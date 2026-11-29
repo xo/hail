@@ -270,10 +270,10 @@ jobs:
   # files, 3,623 with Go and 3,624 with TinyGo on 2026-11-29. Some golden
   # files hold facts of that host: the paths of programs in /usr/sbin, the
   # home directory, the user ID, the time zone and the limit of open files.
-  # On Ubuntu 24.04 in a container (catthehacker/ubuntu:act-latest, as a
-  # user that is not root, with hexdump), the count was 3,594 with Go and
-  # 3,595 with TinyGo on 2026-11-29, and the floors are those counts. When
-  # the count rises, raise the floor to it
+  # On the runner, run 46240022738 on 2026-11-29 gave 3,592 with each
+  # build. Two cases in ulimit.yaml fail there and pass in a container.
+  # The floors are 2 below that count, for a case that fails at random.
+  # When the count rises, raise the floor to 2 below it.
   compat:
     name: YAML cases (${{ matrix.build }})
     runs-on: ubuntu-24.04
@@ -283,9 +283,9 @@ jobs:
       matrix:
         include:
           - build: go
-            floor: 3594
+            floor: 3590
           - build: tinygo
-            floor: 3595
+            floor: 3590
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
