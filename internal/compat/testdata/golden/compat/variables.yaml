@@ -1,0 +1,81 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Appending to a variable
+  exit_code: 0
+  stdout: "x: somethinghere\n"
+  stderr: ""
+- name: Appending an integer to an integer variable
+  exit_code: 0
+  stdout: "x: 10\nx: 15\nx: 15\ny: value\ny: 5\n"
+  stderr: ""
+- name: Append to an unset variable
+  exit_code: 0
+  stdout: "myvar: abc\nmyint: 0\n"
+  stderr: ""
+- name: Parameter length of unset variable with nounset
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: local -I inherits from enclosing scope
+  exit_code: 0
+  stdout: "[global-value]\n[global-value]\n"
+  stderr: ""
+- name: local -I with append
+  exit_code: 0
+  stdout: "[base +more]\n[base]\n"
+  stderr: ""
+- name: local -I combined flags (-Ix)
+  exit_code: 0
+  stdout: "declare -x e\n"
+  stderr: ""
+- name: local -I without an enclosing variable falls through to normal creation
+  exit_code: 0
+  stdout: "[fresh]\n"
+  stderr: ""
+- name: local -I with a matching explicit array kind inherits value and attributes
+  exit_code: 0
+  stdout: "declare -ax a=([0]=\"one\" [1]=\"two\")\ndeclare -A m=([k]=\"v\" )\n"
+  stderr: ""
+- name: local -I when a same-name local already exists updates it in place
+  exit_code: 0
+  stdout: "declare -- v=\"firstsuffix\"\ndeclare -- v=\"outer\"\n"
+  stderr: ""
+- name: local without -I does not inherit the enclosing array kind
+  exit_code: 0
+  stdout: "declare -a m=([0]=\"y\")\ndeclare -A m=([foo]=\"x\" )\n"
+  stderr: ""
+- name: local -I over a same-scope local honors set -a auto-export
+  exit_code: 0
+  stdout: "declare -x v=\"firstsuffix\"\n"
+  stderr: ""
+- name: local -I -a over a dynamic variable inherits its resolved contents
+  exit_code: 0
+  stdout: "inherited_all=1\n"
+  stderr: ""
+  files:
+  - path: "sub"
+    type: dir
+- name: local -g creates a global rather than a local
+  exit_code: 0
+  stdout: "declare -- g=\"1\"\n"
+  stderr: ""
+- name: local -g updates the global while a same-name local shadows it
+  exit_code: 0
+  stdout: "inside: inner\noutside: global\n"
+  stderr: ""
+- name: local -g carries its attributes and array kind to the global
+  exit_code: 0
+  stdout: "declare -x s=\"str\"\ndeclare -a arr=([0]=\"x\" [1]=\"y\")\n"
+  stderr: ""
+- name: local -g with a bare name declares an unset global
+  exit_code: 0
+  stdout: "declare -- bare\nstatus=0\n"
+  stderr: ""

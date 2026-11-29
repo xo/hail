@@ -1,0 +1,52 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic subshell usage
+  exit_code: 0
+  stdout: "hi\n"
+  stderr: ""
+- name: Subshells in sequence
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Subshell env usage
+  exit_code: 0
+  stdout: "subshell_var: value\nsubshell_var: \n"
+  stderr: ""
+- name: Subshell output redirection
+  exit_code: 0
+  stdout: "Dumping out.txt...\nHello\nworld\n"
+  stderr: ""
+  files:
+  - path: "out.txt"
+    type: file
+    contents: "Hello\nworld\n"
+- name: Piped subshell usage
+  exit_code: 0
+  stdout: "1\n"
+  stderr: ""
+- name: Breaks in subshell
+  exit_code: 0
+  stdout: "1\n2\n3\n"
+  stderr: ""
+- name: Exec in subshell
+  exit_code: 0
+  stdout: "Before subshell\nHello from exec in subshell\nAfter subshell\n"
+  stderr: ""
+- name: Nested subshells on one line
+  exit_code: 0
+  stdout: "hi\nx=hi\n"
+  stderr: ""
+- name: A subshell starts outside any loop
+  exit_code: 0
+  stdout: "survived 1: 0\ncontinued 1: 0\nsurvived 2: 0\ncontinued 2: 0\ndone\n"
+  stderr: ""
+  ignored:
+  - stderr

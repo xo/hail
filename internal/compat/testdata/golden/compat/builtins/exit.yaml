@@ -1,0 +1,90 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Exit without code
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Exit with code
+  exit_code: 10
+  stdout: ""
+  stderr: ""
+- name: Exit with i64 max
+  exit_code: 255
+  stdout: ""
+  stderr: ""
+- name: Exit with i64 min
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Exit in for loop
+  exit_code: 42
+  stdout: ""
+  stderr: ""
+- name: Exit in arithmetic for loop body
+  exit_code: 42
+  stdout: ""
+  stderr: ""
+- name: Exit in while loop condition
+  exit_code: 42
+  stdout: ""
+  stderr: ""
+- name: Exit in while loop body
+  exit_code: 42
+  stdout: ""
+  stderr: ""
+- name: Exit in sequence
+  exit_code: 42
+  stdout: ""
+  stderr: ""
+- name: Exit in function
+  exit_code: 42
+  stdout: ""
+  stderr: ""
+- name: Exit in subshell
+  exit_code: 0
+  stdout: "Got past subshell\n"
+  stderr: ""
+- name: Exit in command substitution
+  exit_code: 0
+  stdout: "Got past command substitution\n"
+  stderr: ""
+- name: Exit in and/or
+  exit_code: 42
+  stdout: ""
+  stderr: ""
+- name: Exit in brace group
+  exit_code: 42
+  stdout: ""
+  stderr: ""
+- name: exit with too many arguments abandons the rest of the line
+  exit_code: 0
+  stdout: "next line: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: logout outside a login shell fails
+  exit_code: 0
+  stdout: "logout: 1\nlogout -Z: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: exit in an rc file ends the shell
+  exit_code: 3
+  stdout: "in rc\n"
+  stderr: ""
+  files:
+  - path: "exitrc"
+    type: file
+    contents: "echo \"in rc\"\nexit 3\necho \"after exit\"\n"
+  ignored:
+  - stderr
+- name: "exit takes -- and a negative status"
+  exit_code: 0
+  stdout: "a=4\nb=255\n"
+  stderr: ""

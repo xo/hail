@@ -1,0 +1,41 @@
+# hail pseudo-terminal transcript
+session: read-edit
+about: read -e reads a line with the line editor, which ends at Enter even when the line is not complete shell text
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: read -e -p "name? " x; echo "[$x]"<Enter>
+screen:
+|test$ read -e -p "name? " x; echo "[$x]"
+|name?
+|(cursor at row 2, column 7)
+
+## step 2
+send: it's
+screen:
+|test$ read -e -p "name? " x; echo "[$x]"
+|name? it's
+|(cursor at row 2, column 11)
+
+## step 3
+send: <Ctrl-A>> 
+screen:
+|test$ read -e -p "name? " x; echo "[$x]"
+|name? > it's
+|(cursor at row 2, column 9)
+
+## step 4
+send: <Enter>
+screen:
+|test$ read -e -p "name? " x; echo "[$x]"
+|name? > it's
+|[> it's]
+|test$
+|(cursor at row 4, column 7)
+
+exit: signal: killed

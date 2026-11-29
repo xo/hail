@@ -1,0 +1,120 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: basic
+  exit_code: 0
+  stdout: "1\n2\n3\n1\n0\n1\n2\nsome_output\n"
+  stderr: "+ ls\n+ for f in 1 2 3\n+ echo 1\n+ for f in 1 2 3\n+ echo 2\n+ for f in 1 2 3\n+ echo 3\n+ case 1 in\n+ echo 1\n+ false\n++ echo new\n+ newvar=new\n+ x=10\n+ [[ x == 10 ]]\n+ var=x\n+ [[ -n x ]]\n+ [[ -n x ]]\n+ (( i = 0 ))\n+ (( i < 3 ))\n+ echo 0\n+ (( i++ ))\n+ (( i < 3 ))\n+ echo 1\n+ (( i++ ))\n+ (( i < 3 ))\n+ echo 2\n+ (( i++ ))\n+ (( i < 3 ))\n+ (( x = 3 ))\n+ override=value\n+ echo some_output\n"
+- name: sourced script
+  exit_code: 0
+  stdout: "About to source script\nEntered script\na\nb\nc\nExiting script\nBack from script\n"
+  stderr: "+ echo 'About to source script'\n+ source script.sh\n++ echo 'Entered script'\n++ for f in a b c\n++ echo a\n++ for f in a b c\n++ echo b\n++ for f in a b c\n++ echo c\n++ echo 'Exiting script'\n+ echo 'Back from script'\n"
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "echo \"Entered script\"\nfor f in a b c; do echo $f; done\necho \"Exiting script\"\n"
+- name: functions
+  exit_code: 0
+  stdout: "Before function call\nIn myfunc\ni is 1\ni is 2\nAfter function call\n"
+  stderr: "+ echo 'Before function call'\n+ myfunc\n+ echo 'In myfunc'\n+ for i in 1 2\n+ echo 'i is 1'\n+ for i in 1 2\n+ echo 'i is 2'\n+ echo 'After function call'\n"
+- name: declaration assignments show expanded values
+  exit_code: 0
+  stdout: ""
+  stderr: "+ declare declared=world\n+ export exported=world\n+ exported=world\n+ readonly fixed=world\n+ fixed=world\n+ f\n+ local local_value=world\n+ set +x\n"
+- name: wrapper assignment arguments show expanded values
+  exit_code: 0
+  stdout: "builtin=world\ncommand=world\n"
+  stderr: "+ builtin echo builtin=world\n+ command echo command=world\n+ set +x\n"
+- name: command line
+  exit_code: 0
+  stdout: "In command line script\nx\ny\nz\n"
+  stderr: "+ echo 'In command line script'\n+ for n in x y z\n+ echo x\n+ for n in x y z\n+ echo y\n+ for n in x y z\n+ echo z\n"
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "echo \"In command line script\"\nfor n in x y z; do echo $n; done\n"
+- name: trap
+  exit_code: 0
+  stdout: "In trap\nDoing something\n"
+  stderr: "+ trap 'echo \"In trap\"' DEBUG\n++ echo 'In trap'\n+ echo 'Doing something'\n"
+- name: declaration builtins trace their display and query forms
+  exit_code: 0
+  stdout: ""
+  stderr: "+ declare -p PWD\n+ declare\n+ export\n+ readonly\n+ readonly -p\n+ declare -f f\n+ set +x\n"
+- name: command and builtin trace their query forms
+  exit_code: 0
+  stdout: ""
+  stderr: "+ command -v echo\n+ command -V echo\n+ builtin\n+ command\n+ set +x\n"
+- name: command traces its own options
+  exit_code: 0
+  stdout: ""
+  stderr: "+ command -p echo hi\n+ set +x\n"
+- name: wrappers trace the full invocation for declaration targets
+  exit_code: 0
+  stdout: ""
+  stderr: "+ command declare a=world\n+ builtin declare b=world\n+ command builtin declare c=world\n+ builtin command declare d=world\n+ command export e=world\n+ e=world\n+ set +x\n"
+- name: export and readonly echo assignments but not bare names
+  exit_code: 0
+  stdout: ""
+  stderr: "+ export a=1 b=2\n+ a=1\n+ b=2\n+ readonly c=3 d\n+ c=3\n+ declare e=4\n+ typeset t=5\n+ f\n+ local g=6 h\n+ set +x\n"
+- name: export and readonly echo assignments recognized from strings
+  exit_code: 0
+  stdout: ""
+  stderr: "+ readonly q=1\n+ q=1\n+ command export w=2\n+ w=2\n+ set +x\n"
+- name: assignment operands are traced as single quoted words
+  exit_code: 0
+  stdout: ""
+  stderr: "+ declare 'sp=a b'\n+ export 'esp=a b'\n+ esp='a b'\n+ readonly 'rsp=a b'\n+ rsp='a b'\n+ set +x\n"
+- name: invalid export target is not echoed as an assignment
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: options following an operand keep their position in the trace
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: compound assignment operands are traced as two lines
+  exit_code: 0
+  stdout: ""
+  stderr: "+ b=('1' '2')\n+ declare -a b\n+ c=(['k']='v')\n+ declare -A c\n+ ea=('1' '2')\n+ export ea\n+ ra=('1' '2')\n+ readonly ra\n+ set +x\n"
+- name: DEBUG trap fires for a bare assignment statement
+  exit_code: 0
+  stdout: "<x=1>\n<echo done>\ndone\n<trap - DEBUG>\n"
+  stderr: ""
+- name: "Words starting with # or ~ are quoted in traces"
+  exit_code: 0
+  stdout: ""
+  stderr: "+ : '~' '#a' b# x~\n"
+- name: "[[ ]] traces show unary operands starting with # or ~ like bash"
+  exit_code: 0
+  stdout: ""
+  stderr: "+ [[ -n ~ ]]\n+ [[ -n #a ]]\n+ [[ -n a=~ ]]\n"
+- name: "[[ ]] traces show patterns starting with # or ~ like bash"
+  exit_code: 0
+  stdout: ""
+  stderr: "+ [[ a == ~ ]]\n+ [[ a == ~/x ]]\n+ [[ a != \\#a ]]\n"
+- name: Traces leave commas unquoted, like bash
+  exit_code: 0
+  stdout: ""
+  stderr: "+ : a,b '{a,b}' ,\n"
+- name: Traces of assignments leave commas unquoted, like bash
+  exit_code: 0
+  stdout: ""
+  stderr: "+ t=a,b\n+ t+=c,d\n+ arr=(a,b '{c,d}')\n"
+- name: "[[ ]] traces leave commas in unary operands unquoted, like bash"
+  exit_code: 0
+  stdout: ""
+  stderr: "+ [[ -n a,b ]]\n"
+- name: "[[ ]] traces leave commas in patterns unquoted, like bash"
+  exit_code: 1
+  stdout: ""
+  stderr: "+ [[ x == a,b ]]\n"

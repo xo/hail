@@ -1,0 +1,127 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic dot usage
+  exit_code: 0
+  stdout: "In sourced script\nvar: updated\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "echo \"In sourced script\"\nvar=\"updated\"\n"
+- name: Basic source usage
+  exit_code: 0
+  stdout: "In sourced script\nBASH_SOURCE: './script.sh'\nvar: updated\nIn script func\nFUNCNAME: 'script_func'\nBASH_SOURCE: './script.sh'\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "echo \"In sourced script\"\nfor f in ${FUNCNAME[@]}; do\n  echo \"FUNCNAME: '${f}'\"\ndone\nfor s in ${BASH_SOURCE[@]}; do\n  echo \"BASH_SOURCE: '${s}'\"\ndone\nvar=\"updated\"\n\nfunction script_func() {\n  echo \"In script func\"\n  for f in ${FUNCNAME[@]}; do\n    echo \"FUNCNAME: '${f}'\"\n  done\n  for s in ${BASH_SOURCE[@]}; do\n    echo \"BASH_SOURCE: '${s}'\"\n  done\n}\n"
+- name: Source non-existent file path
+  exit_code: 0
+  stdout: "Result: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Source dir
+  exit_code: 0
+  stdout: "Result: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Source script without args
+  exit_code: 0
+  stdout: "In sourced script\nArgs: outer1 outer2 outer3\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "echo \"In sourced script\"\necho \"Args: $@\"\n"
+- name: Source script with args
+  exit_code: 0
+  stdout: "In sourced script\nArgs: inner1 inner2\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "echo \"In sourced script\"\necho \"Args: $@\"\n"
+- name: Source with redirection
+  exit_code: 0
+  stdout: "Sourced script; dumping...\nIn sourced script\n"
+  stderr: ""
+  files:
+  - path: "out.txt"
+    type: file
+    contents: "In sourced script\n"
+  - path: "script.sh"
+    type: file
+    contents: "echo \"In sourced script\"\n"
+- name: Source /dev/stdin with heredoc redirection
+  exit_code: 0
+  stdout: "VAR in source: scoped\nVAR after source: outer\nINNER after source: from_source\n"
+  stderr: ""
+- name: Source with return
+  exit_code: 0
+  stdout: "Before source\nBefore return\nAfter source, exit code: 42\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "echo \"Before return\"\nreturn 42\necho \"After return\"\n"
+- name: Source with exit
+  exit_code: 42
+  stdout: "Before source\nBefore exit\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "echo \"Before exit\"\nexit 42\necho \"After exit\"\n"
+- name: Source with break in caller's loop
+  exit_code: 0
+  stdout: "Iteration 1\nIn script, breaking\nAfter loop\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "echo \"In script, breaking\"\nbreak\n"
+- name: Source with continue in caller's loop
+  exit_code: 0
+  stdout: "Iteration 1\nIn script, continuing\nIteration 2\nIn script, continuing\nIteration 3\nIn script, continuing\nAfter loop\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "echo \"In script, continuing\"\ncontinue\necho \"After continue\"\n"
+- name: Sourcing a missing file fails and goes on
+  exit_code: 0
+  stdout: "after: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Sourcing a file with an unset variable under set -u ends the shell
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "echo \"sourced $nope\"\n"
+  ignored:
+  - stderr
+- name: "source passes -- and options to the script"
+  exit_code: 0
+  stdout: "2: -- a\n1: -x\n1: b\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "echo \"$#: $*\"\n"
+- name: . --help prints what help . prints
+  exit_code: 0
+  stdout: "same\n"
+  stderr: ""

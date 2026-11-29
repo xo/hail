@@ -1,0 +1,94 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Multi-line if/then/fi
+  exit_code: 0
+  stdout: "yes\n"
+  stderr: ""
+- name: Multi-line function definition
+  exit_code: 0
+  stdout: "hello, world\n"
+  stderr: ""
+- name: Here document
+  exit_code: 0
+  stdout: "first\nsecond\nafter\n"
+  stderr: ""
+- name: Pipeline continued after trailing pipe
+  exit_code: 0
+  stdout: "HI\n"
+  stderr: ""
+- name: And-and continuation
+  exit_code: 0
+  stdout: "yes\n"
+  stderr: ""
+- name: For loop with do/done on separate lines
+  exit_code: 0
+  stdout: "item 1\nitem 2\nitem 3\n"
+  stderr: ""
+- name: While loop
+  exit_code: 0
+  stdout: "i=0\ni=1\ni=2\n"
+  stderr: ""
+- name: Case statement
+  exit_code: 0
+  stdout: "two\n"
+  stderr: ""
+- name: Multi-line subshell and command substitution
+  exit_code: 0
+  stdout: "in-subshell\nfrom-cmd-subst\n"
+  stderr: ""
+- name: Realistic installer-shaped script
+  exit_code: 0
+  stdout: "[install] created dir\n[install] config: platform=detected\n[install] config: dir=./installed\n[install] done\n"
+  stderr: ""
+  files:
+  - path: "installed"
+    type: dir
+  - path: "installed/config"
+    type: file
+    contents: "platform=detected\ndir=./installed\n"
+- name: Stream truncated mid-construct
+  exit_code: 2
+  stdout: "start\nhello\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Syntax error mid-stream
+  exit_code: 2
+  stdout: "before\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Syntax error mid-stream on a line ending in a continuation
+  exit_code: 2
+  stdout: "before\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Backslash line continuation (minimal backend)
+  exit_code: 0
+  stdout: "ab\n"
+  stderr: ""
+- name: Backslash line continuation (basic backend)
+  exit_code: 0
+  stdout: "ab\n"
+  stderr: ""
+- name: Backslash continuation splitting arguments
+  exit_code: 0
+  stdout: "one-two-three\n"
+  stderr: ""
+- name: Backslash before trailing whitespace is not a continuation
+  exit_code: 2
+  stdout: "a \n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Backslash continuation after a comment line
+  exit_code: 0
+  stdout: "ab\n"
+  stderr: ""

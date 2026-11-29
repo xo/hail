@@ -1,0 +1,87 @@
+# hail pseudo-terminal transcript
+session: basic
+about: a command runs, a failed command and a syntax error leave the shell at its prompt, COLUMNS and LINES give the size of the terminal, and Ctrl-D ends the shell with the last status
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: echo hi<Enter>
+screen:
+|test$ echo hi
+|hi
+|test$
+|(cursor at row 3, column 7)
+
+## step 2
+send: echo $COLUMNS $LINES $-<Enter>
+screen:
+|test$ echo hi
+|hi
+|test$ echo $COLUMNS $LINES $-
+|80 24 himBHs
+|test$
+|(cursor at row 5, column 7)
+
+## step 3
+send: nosuchcommand<Enter>
+screen:
+|test$ echo hi
+|hi
+|test$ echo $COLUMNS $LINES $-
+|80 24 himBHs
+|test$ nosuchcommand
+|hail: nosuchcommand: command not found
+|test$
+|(cursor at row 7, column 7)
+
+## step 4
+send: echo )<Enter>
+screen:
+|test$ echo hi
+|hi
+|test$ echo $COLUMNS $LINES $-
+|80 24 himBHs
+|test$ nosuchcommand
+|hail: nosuchcommand: command not found
+|test$ echo )
+|hail: syntax error near unexpected token `)'
+|test$
+|(cursor at row 9, column 7)
+
+## step 5
+send: false<Enter>
+screen:
+|test$ echo hi
+|hi
+|test$ echo $COLUMNS $LINES $-
+|80 24 himBHs
+|test$ nosuchcommand
+|hail: nosuchcommand: command not found
+|test$ echo )
+|hail: syntax error near unexpected token `)'
+|test$ false
+|test$
+|(cursor at row 10, column 7)
+
+## step 6
+send: <Ctrl-D>
+screen:
+|test$ echo hi
+|hi
+|test$ echo $COLUMNS $LINES $-
+|80 24 himBHs
+|test$ nosuchcommand
+|hail: nosuchcommand: command not found
+|test$ echo )
+|hail: syntax error near unexpected token `)'
+|test$ false
+|test$
+|exit
+|
+|(cursor at row 12, column 1)
+
+exit: exit status 1

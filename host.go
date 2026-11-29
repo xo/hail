@@ -1,0 +1,86 @@
+package main
+
+import (
+	"io"
+	"io/fs"
+	"os"
+	"strings"
+
+	"github.com/xo/hail/env"
+	"github.com/xo/hail/interp"
+	"github.com/xo/hail/vfs"
+	"github.com/xo/rline"
+)
+
+// host is what hail takes from the program that runs it. A build for a
+// system takes each part from its process, through osHost. The browser
+// build takes them from the host page (main_js.go).
+type host struct {
+	// args is the command line, with the name of hail first.
+	args []string
+	// env holds the environment, as "name=value" strings.
+	env []string
+	// stdin, stdout and stderr are descriptors 0, 1 and 2.
+	stdin          io.Reader
+	stdout, stderr io.Writer
+	// files are the descriptors above 2 that hail got from its parent.
+	files map[int]*interp.InheritedFile
+	// umask is the umask of the process.
+	umask fs.FileMode
+	// exe is the path of the hail binary, or "" when there is none.
+	exe string
+	// dir is the working directory, or "" to take it from the system.
+	dir string
+	// ns gives the files.
+	ns vfs.Namespace
+	// configDir returns the directory of config.yaml. A nil configDir
+	// reads no config.yaml.
+	configDir func() (string, error)
+	// term is the terminal of an interactive shell, when the host gives
+	// one, such as xterm.js in a web page. A nil term is the terminal of
+	// descriptors 0 and 2, if they are one.
+	term rline.Terminal
+	// signals is true when hail receives the signals of the system. A
+	// host page has none, and gives Ctrl-C through its console.
+	signals bool
+	// started, when it is set, gets the shell after hail makes it, before
+	// the startup files run.
+	started func(*interp.Shell)
+}
+
+// osHost returns the host of a build for a system: the command line, the
+// environment, the files and the descriptors of the process.
+func osHost() *host {
+	h := &host{
+		args:      os.Args,
+		env:       os.Environ(),
+		stdin:     os.Stdin,
+		stdout:    os.Stdout,
+		stderr:    os.Stderr,
+		files:     inheritedFiles(),
+		umask:     startUmask(),
+		ns:        vfs.OS(),
+		configDir: env.Dir,
+		signals:   true,
+	}
+	if exe, err := os.Executable(); err == nil {
+		h.exe = exe
+	}
+	return h
+}
+
+// getenv returns the value of the variable name in the environment of h.
+func (h *host) getenv(name string) string {
+	for _, kv := range h.env {
+		if k, v, ok := strings.Cut(kv, "="); ok && k == name {
+			return v
+		}
+	}
+	return ""
+}
+
+// isTerminal reports whether the descriptor w is a terminal.
+func isTerminal(w any) bool {
+	f, ok := w.(*os.File)
+	return ok && interp.IsTerminal(f)
+}

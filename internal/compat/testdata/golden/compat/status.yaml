@@ -1,0 +1,58 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic status
+  exit_code: 0
+  stdout: "[1] Status: 1; pipe status: 1\n"
+  stderr: "cat: /non/existent: No such file or directory\n"
+- name: Parse error status
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Pipeline status
+  exit_code: 0
+  stdout: "Status: 0; pipe status: 127 0\n"
+  stderr: ""
+- name: Command substitution status
+  exit_code: 0
+  stdout: "[1] Status: 0; pipe status: 0\n[2] Status: 1; pipe status: 1\n"
+  stderr: ""
+- name: Subshell status
+  exit_code: 0
+  stdout: "1\n[1] Status: 0; pipe status: 0\n[2] Status: 1; pipe status: 1\n"
+  stderr: ""
+- name: Stored status
+  exit_code: 0
+  stdout: "Stored status from false: 1\nStored status from true: 0\n"
+  stderr: ""
+- name: Status from assignment
+  exit_code: 0
+  stdout: "Status after assignment: 0\n"
+  stderr: ""
+- name: Status from assignment with xtrace
+  exit_code: 0
+  stdout: "Status after scalar assignment: 0\nStatus after array assignment: 0\nStatus after appending assignment: 0\nStatus after multiple assignments: 0\nStatus after expanded assignment: 0\n"
+  stderr: "+ false\n+ scalar=value\n+ echo 'Status after scalar assignment: 0'\n+ false\n+ arr=(1 2)\n+ echo 'Status after array assignment: 0'\n+ false\n+ appended+=more\n+ echo 'Status after appending assignment: 0'\n+ false\n+ first=1\n+ second=2\n+ echo 'Status after multiple assignments: 0'\n+ false\n+ expanded=fallback\n+ echo 'Status after expanded assignment: 0'\n"
+- name: Status from assignment with command substitution and xtrace
+  exit_code: 0
+  stdout: "Status after substitution assignment: 42\nStatus after substitution assignment: 42\n"
+  stderr: "++ f 42\n++ echo out42\n++ return 42\n+ captured=out42\n+ echo 'Status after substitution assignment: 42'\n+ true\n++ f 42\n++ echo out42\n++ return 42\n+ captured=out42\n+ echo 'Status after substitution assignment: 42'\n"
+- name: Status within assignments
+  exit_code: 0
+  stdout: "x: ; y: 0; z: 42; w: 42\n"
+  stderr: ""
+- name: Status in for loop
+  exit_code: 0
+  stdout: "Loop entry: 0\nLoop 1: 1\nLoop 2: 2\nLoop entry: 0\nLoop 1: 1\nLoop 2: 2\nAfter loop: 0\n"
+  stderr: ""
+- name: Status in arithmetic for loop
+  exit_code: 0
+  stdout: "Loop entry: 0\nLoop 1: 1\nLoop 2: 2\nLoop entry: 0\nLoop 1: 1\nLoop 2: 2\nAfter loop: 0\n"
+  stderr: ""

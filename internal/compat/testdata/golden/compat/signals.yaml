@@ -1,0 +1,296 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: trap runs once for signals that arrive while a program runs
+  exit_code: 0
+  stdout: "child-done\ngot\ndone\n"
+  stderr: ""
+- name: trap runs for each signal that arrives between commands
+  exit_code: 0
+  stdout: "got\ngot\ndone\n"
+  stderr: ""
+- name: trap runs again for its signal arriving during the trap
+  exit_code: 0
+  stdout: "in 1\nin 2\nin 3\nout 3\nout 3\nout 3\ndone\n"
+  stderr: ""
+- name: trap runs again for its signal, nested many deep
+  exit_code: 0
+  stdout: "n=20\n"
+  stderr: ""
+- name: trapped signal interrupts wait
+  exit_code: 0
+  stdout: "got\nwait=138\ndone\n"
+  stderr: ""
+- name: trapped signal doesn't interrupt read
+  exit_code: 0
+  stdout: "got\nread=0 x=line\n"
+  stderr: ""
+- name: trapped signal interrupts read in POSIX mode
+  exit_code: 0
+  stdout: "got\nread=138 x=\n"
+  stderr: ""
+- name: SIGTERM ends a non-interactive shell, after its EXIT trap
+  exit_code: -1
+  signal: terminated
+  stdout: "exit-trap\n"
+  stderr: ""
+- name: SIGINT ends a non-interactive shell, after its EXIT trap
+  exit_code: -1
+  signal: interrupt
+  stdout: "exit-trap\n"
+  stderr: ""
+- name: SIGHUP ends a non-interactive shell, after its EXIT trap
+  exit_code: -1
+  signal: hangup
+  stdout: "exit-trap\n"
+  stderr: ""
+- name: SIGUSR1 ends a non-interactive shell, after its EXIT trap
+  exit_code: -1
+  signal: user defined signal 1
+  stdout: "exit-trap\n"
+  stderr: ""
+- name: SIGTERM ends a shell waiting for a program at once
+  exit_code: -1
+  signal: terminated
+  stdout: "early\n"
+  stderr: ""
+  files:
+  - path: "late"
+    type: file
+- name: SIGTERM ends a shell blocked in read
+  exit_code: -1
+  signal: terminated
+  stdout: "x=[]\n"
+  stderr: ""
+- name: SIGPIPE from a builtin's write ends a pipeline stage
+  exit_code: 0
+  stdout: "status=141\n"
+  stderr: ""
+- name: SIGPIPE from a builtin's write ends a loop writing to a pipeline
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: SIGPIPE from a builtin's write runs the stage's PIPE trap
+  exit_code: 0
+  stdout: "status=0\nprintf=0\nt\nprintf=1\nt\nprintf=1\n"
+  stderr: ""
+- name: trap '' PIPE leaves a builtin's write failing
+  exit_code: 0
+  stdout: "status=0\nprintf=0\nprintf=1\nprintf=1\n"
+  stderr: ""
+- name: trap '' ignores SIGTERM
+  exit_code: 0
+  stdout: "after\n"
+  stderr: ""
+- name: a signal ignored when a non-interactive shell started can't be trapped
+  exit_code: 0
+  stdout: "trap -- '' SIGUSR1\nafter\n"
+  stderr: ""
+- name: SIGTERM ends the shell again after its trap is reset
+  exit_code: -1
+  signal: terminated
+  stdout: "exit-trap\n"
+  stderr: ""
+- name: SIGINT a program handled doesn't end the shell
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: SIGINT a program run by command handled doesn't end the shell
+  exit_code: 0
+  stdout: "child-done\nafter=0\n"
+  stderr: ""
+- name: SIGINT a program died of ends the shell
+  exit_code: -1
+  signal: interrupt
+  stdout: "exit-trap\n"
+  stderr: ""
+- name: INT trap runs though the program handled SIGINT
+  exit_code: 0
+  stdout: "child-done\nint-trap\nafter=0\n"
+  stderr: ""
+- name: INT trap runs when the program died of SIGINT
+  exit_code: 0
+  stdout: "int-trap\nafter=130\n"
+  stderr: ""
+- name: Programs inherit an ignored SIGINT after the shell first waits for one
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: SIGINT during a command substitution ends the shell
+  exit_code: -1
+  signal: interrupt
+  stdout: ""
+  stderr: ""
+- name: signal sent to the shell isn't the subshell's
+  exit_code: 0
+  stdout: "sub-after\nT\nafter=0\n"
+  stderr: ""
+- name: a subshell resets the signal traps it inherits
+  exit_code: 0
+  stdout: "after=138\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: a subshell's own trap handles a signal sent to it
+  exit_code: 0
+  stdout: "sub\nafter=0\n"
+  stderr: ""
+- name: a signal sent to the shell's process isn't its command substitution's
+  exit_code: 0
+  stdout: "trapped\nx=sub\n"
+  stderr: ""
+- name: a trapped signal sent to the shell waits for its subshell
+  exit_code: 0
+  stdout: "sub-after\nT\nafter=0\n"
+  stderr: ""
+- name: a subshell goes on when the shell dies of a signal sent to it
+  exit_code: -1
+  signal: terminated
+  stdout: "sub-after\n"
+  stderr: ""
+- name: a signal sent to a subshell waits for the subshell it runs
+  exit_code: 0
+  stdout: "inner-after\nafter=143\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: SIGQUIT ends a subshell, though the shell ignores it
+  exit_code: 0
+  stdout: "subshell=131\ncmdsubst=131 x=[]\nstage=131 0\nignored-reached\nignored=0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: kill 0 in a pipeline stage ends the stage at once
+  exit_code: 1
+  stdout: "T\nstage=138\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: a program's signal to the shell's group reaches its subshells
+  exit_code: 0
+  stdout: "status=143 143\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: SIGTERM ends an interactive shell's subshell, though the shell ignores it
+  exit_code: 0
+  stdout: "subshell=143\nstage=143 0\nshell survives\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: a subshell has a BASHPID of its own
+  exit_code: 0
+  stdout: "same\ndiffer\ndiffer\ndiffer\n"
+  stderr: ""
+- name: a foreground program's death by a signal is reported
+  exit_code: 0
+  stdout: "after\n"
+  stderr: "Terminated                 sh -c 'kill -TERM $$'\n"
+- name: a signal is caught only while the shell needs it
+  exit_code: 1
+  stdout: "start INT: 0\nafter-program INT: 0\ntrapped USR1: 1\nreset USR1: 0\nagain\nretrapped USR1: 1\n"
+  stderr: ""
+- name: a signal sent to the shell alone leaves its pipeline stages running
+  exit_code: 0
+  stdout: "stage-done\nT\nstatus=0\n"
+  stderr: ""
+- name: a subshell keeps the signals its parent ignores
+  exit_code: 0
+  stdout: "sub-alive\nafter=0\n"
+  stderr: ""
+- name: kill signals a background job running shell code
+  exit_code: 0
+  stdout: "status=143\n"
+  stderr: ""
+- name: CHLD trap runs for each program that ends
+  exit_code: 0
+  stdout: "chld\nchld\ndone\n"
+  stderr: ""
+- name: CHLD trap runs for each background job that ends
+  exit_code: 0
+  stdout: "chld\nchld\ndone\n"
+  stderr: ""
+- name: CHLD trap runs for each background job that ends, with job control
+  exit_code: 0
+  stdout: "chld\nchld\ndone\n"
+  stderr: ""
+- name: CHLD trap interrupts wait in POSIX mode
+  exit_code: 0
+  stdout: "chld\nwait=145\n"
+  stderr: ""
+- name: CHLD trap runs for each subshell and command substitution
+  exit_code: 0
+  stdout: "chld\na b\nchld\nchld\nchld\ndone\n"
+  stderr: ""
+- name: programs inherit the signals the shell ignores
+  exit_code: 0
+  stdout: "foreground: INT=0 QUIT=0 USR1=0 PIPE=0 TSTP=0 TTIN=0 TTOU=0 \nsubshell: INT=0 QUIT=0 USR1=0 PIPE=0 TSTP=0 TTIN=0 TTOU=0 \ncmdsubst: INT=0 QUIT=0 USR1=0 PIPE=0 TSTP=0 TTIN=0 TTOU=0 \ntrap '' USR1: INT=0 QUIT=0 USR1=1 PIPE=0 TSTP=0 TTIN=0 TTOU=0 \n"
+  stderr: ""
+  files:
+  - path: "fg.txt"
+    type: file
+    contents: "SigIgn:\t0000000000000000\n"
+  - path: "sub.txt"
+    type: file
+    contents: "SigIgn:\t0000000000000000\n"
+  - path: "tr.txt"
+    type: file
+    contents: "SigIgn:\t0000000000000200\n"
+- name: programs of async lists ignore SIGINT and SIGQUIT
+  exit_code: 0
+  stdout: "async: INT=1 QUIT=1 USR1=0 PIPE=0 TSTP=0 TTIN=0 TTOU=0 \nprocsubst: INT=1 QUIT=1 USR1=0 PIPE=0 TSTP=0 TTIN=0 TTOU=0 \ncoproc: INT=1 QUIT=1 USR1=0 PIPE=0 TSTP=0 TTIN=0 TTOU=0 \n"
+  stderr: ""
+  files:
+  - path: "bg.txt"
+    type: file
+    contents: "SigIgn:\t0000000000000006\n"
+- name: programs of substitutions ignore stop signals with job control
+  exit_code: 0
+  stdout: "async: INT=0 QUIT=0 USR1=0 PIPE=0 TSTP=0 TTIN=0 TTOU=0 \ncmdsubst: INT=0 QUIT=0 USR1=0 PIPE=0 TSTP=1 TTIN=1 TTOU=1 \nprocsubst: INT=0 QUIT=0 USR1=0 PIPE=0 TSTP=1 TTIN=1 TTOU=1 \n"
+  stderr: ""
+  files:
+  - path: "bg.txt"
+    type: file
+    contents: "SigIgn:\t0000000000000000\n"
+- name: SIGINT breaks out of a loop to the prompt
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stdout
+- name: INT trap runs and the loop goes on
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stdout
+- name: Ctrl+C ends a read from the terminal
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Ctrl+C ends a pipeline stage blocked in a builtin
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: an interactive shell ignores SIGTERM and SIGQUIT
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stdout
+- name: Ctrl+C ends a loop running a program
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stdout

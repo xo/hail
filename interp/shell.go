@@ -1,0 +1,533 @@
+package interp
+
+// This file follows src/shell.rs and src/shell/ of brush-core: the state of
+// a shell.
+
+import (
+	"io"
+	"io/fs"
+	"maps"
+	"os"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/xo/hail/syntax"
+	"github.com/xo/hail/vfs"
+)
+
+// BashVersion is the value of $BASH_VERSION: the release of bash that hail
+// follows, in the form that bash gives it (D9, D11).
+const BashVersion = "5.3.0(1)-release"
+
+// Config is what a new shell starts with.
+type Config struct {
+	// Name is $0. It is also the name at the start of each error message,
+	// as "bash" is in "bash: line 1: x: command not found".
+	Name string
+	// Args are the positional parameters, from $1 on.
+	Args []string
+	// Env is the environment, as "name=value" strings. Each one becomes an
+	// exported variable.
+	Env []string
+	// Dir is the working directory. It must be absolute. The shell keeps it
+	// as a field, and never calls os.Chdir (D7).
+	Dir string
+	// Stdin, Stdout and Stderr are descriptors 0, 1 and 2. A nil one is
+	// closed. An *os.File goes to a child as it is. The shell does not
+	// close them.
+	Stdin  io.Reader
+	Stdout io.Writer
+	Stderr io.Writer
+	// Files are more descriptors of the shell, by number, such as the
+	// descriptors that hail got from its parent. The shell owns them, and
+	// closes each one when no descriptor of the shell refers to it.
+	Files map[int]*InheritedFile
+	// Namespace gives the files of the shell. A nil Namespace is vfs.OS().
+	Namespace vfs.Namespace
+	// Umask is the umask of the shell, which it applies to each file that
+	// it creates (D7). It is also the umask of the process of hail, which
+	// a child gets when the shell has the same umask.
+	Umask fs.FileMode
+	// Path is $BASH, the path of the hail binary.
+	Path string
+	// Self is the path of the hail binary that starts a child that needs a
+	// umask or a limit of its own, as a starter (D6). Its main function
+	// calls proc.RunStarter first. With an empty Self, such a child gets
+	// the umask and the limits of hail.
+	Self string
+	// Version is $HAIL_VERSION, the version of hail.
+	Version string
+	// Pid is $$. A zero Pid is the process ID of hail.
+	Pid int
+	// CommandString is true when the program comes from -c. It puts "-c"
+	// in the messages of syntax errors, as bash does.
+	CommandString bool
+	// Script is true when the program is a script file, named by Name.
+	// The script is then the frame "main" at the bottom of the call stack,
+	// as in FUNCNAME and BASH_SOURCE.
+	Script bool
+}
+
+// Shell is the state of a shell, and runs its commands.
+//
+// A subshell runs on a copy of the state, made by subshell (D6). The copy
+// holds the variables, the functions, the options, the positional
+// parameters, the directory and the table of file descriptors.
+type Shell struct {
+	name   string
+	params []string
+	vars   *varStore
+	funcs  map[string]*function
+	opts   options
+	// status is $?.
+	status int
+	// underscore is $_, the last argument of the last simple command.
+	underscore string
+	pid        int
+	// bgPid is $!, or 0 when no job ran in the background.
+	bgPid int
+	dir   string
+	umask fs.FileMode
+	// procUmask is the umask of the process of hail, and self the path of
+	// a starter (Config.Self).
+	procUmask fs.FileMode
+	self      string
+	files     *fdTable
+	ns        vfs.Namespace
+	// commandString is true for a shell that runs the program of -c.
+	commandString bool
+	// source is the name of the file that . runs, for error messages, or
+	// "" for the program of the shell.
+	source string
+
+	// line is the line of the command that runs, for error messages.
+	// lineBase is added to each line of the tree, because the shell parses
+	// its input one command at a time.
+	line, lineBase int
+	// loopDepth counts the loops around the command that runs, for break
+	// and continue. funcDepth counts the functions, for return.
+	loopDepth, funcDepth, sourceDepth int
+	// subshellDepth is $BASH_SUBSHELL.
+	subshellDepth int
+	// noErrExit counts the contexts where set -e does not apply, such as
+	// the condition of if.
+	noErrExit int
+	// savedOpts holds the options that local - saved in the function that
+	// runs, or nil.
+	savedOpts *options
+	// frames is the call stack, outermost first.
+	frames []frame
+	// src is the text of the program that runs, which the locations of its
+	// tree point into.
+	src string
+
+	// random is the generator of $RANDOM. started and secondsBase give
+	// $SECONDS.
+	random      randState
+	started     time.Time
+	secondsBase int64
+	// bashPid is $BASHPID. pids makes it up for a subshell, which has no
+	// process of its own (D6).
+	bashPid int
+	pids    *newPids
+
+	// traps holds the traps by number (trap.go). running holds the traps
+	// that run now, and hidden the traps that the function that runs does
+	// not inherit. trapStatus is $? before the trap that runs, which exit
+	// with no number takes. trapDepth counts the traps that run.
+	traps      map[int]*trap
+	running    map[int]bool
+	hidden     map[int]*trap
+	trapStatus *int
+	trapDepth  int
+	// pending holds the signals that reached the process that the shell
+	// runs in: the shell at the top, or a subshell (signals.go).
+	pending *sigQueue
+	// trapResult is the status that the last action of a trap ended with.
+	trapResult int
+	// debugDone is true in a stage of a pipeline whose trap DEBUG the
+	// shell ran before the stage started.
+	debugDone bool
+	// getopt is where getopts stands in a word of bundled options.
+	getopt getoptState
+	// disabled holds the builtins that enable -n turned off.
+	disabled map[string]bool
+	// aliases holds the aliases, and hash the paths of commands that the
+	// shell remembers, with the number of times each one ran.
+	aliases map[string]string
+	hash    map[string]*hashEntry
+	// quietRead is true in the subshell of a command substitution that
+	// reads its commands again, which set -v does not show.
+	quietRead bool
+	// dirStack holds the directories that pushd saved, the newest first.
+	// The working directory is the top of the stack, and is not in it.
+	dirStack []string
+	// limits holds the limits that ulimit set, by option.
+	limits map[byte]rlimit
+	// plainBuiltin is true while command or builtin runs a builtin, which
+	// then has none of the properties of a special builtin.
+	plainBuiltin bool
+	// fatal is the kind of error of the builtin that runs that ends a shell
+	// in POSIX mode, as markFatal records it.
+	fatal int
+	// evalDepth counts the calls of eval that run, for the messages of
+	// syntax errors.
+	evalDepth int
+
+	// fam is shared by every copy of the shell (job.go). jobs holds the
+	// jobs that this shell started, and job is the job that this shell
+	// runs in, or nil.
+	fam  *family
+	jobs *jobTable
+	job  *job
+	// parentJobs is the table of jobs of the shell that started a
+	// subshell, which jobs lists.
+	parentJobs *jobTable
+	// curSimple is the simple command that runs, and curPipeline the
+	// pipeline, for the text of a job.
+	curSimple   *syntax.SimpleCommand
+	curPipeline *syntax.Pipeline
+	// breakLoops is true after a job of the foreground stopped: the loops
+	// around the command end, as in bash.
+	breakLoops bool
+	// substs counts the command substitutions that ran, so that a command
+	// with no name takes the status of the last one. substDepth counts the
+	// command substitutions around the shell.
+	substs, substDepth int
+
+	// hist is the history (history.go). comp holds the specifications of
+	// complete (complete.go), and keys the key bindings of bind (bind.go).
+	hist *history
+	comp *completions
+	keys *keymaps
+	// cmdNumber is the number of the command that an interactive shell
+	// reads next, as \# of a prompt gives it (interactive.go).
+	cmdNumber int
+	// inter is the state of an interactive shell between commands, and
+	// lineEditor reads a line with its editor, for read -e and -i
+	// (interactive.go).
+	inter      *interactiveState
+	lineEditor func(prompt, text string) (string, error)
+}
+
+// InheritedFile is a descriptor that the shell gets from its caller.
+type InheritedFile struct {
+	// File is the open file.
+	File *os.File
+	// Read and Write give the access of the file.
+	Read, Write bool
+}
+
+// function is a function of the shell.
+type function struct {
+	def *syntax.FunctionDefinition
+	// lineBase and source are the lineBase and the source of the shell
+	// where the function was defined. src is the text of the program that
+	// defined it.
+	lineBase int
+	source   string
+	src      string
+	// exported, readonly and trace are the attributes of declare -fx,
+	// -fr and -ft.
+	exported, readonly, trace bool
+}
+
+// line returns the line where the function was defined.
+func (fn *function) line() int {
+	if loc, ok := fn.def.Location(); ok {
+		return fn.lineBase + loc.Start.Line
+	}
+	return fn.lineBase
+}
+
+// file returns the file where the function was defined, or "main".
+func (fn *function) file() string {
+	if fn.source != "" {
+		return fn.source
+	}
+	return "main"
+}
+
+// attrs returns the letters of the attributes of the function, after the
+// f, as declare -F prints them.
+func (fn *function) attrs() string {
+	a := "f"
+	if fn.readonly {
+		a += "r"
+	}
+	if fn.trace {
+		a += "t"
+	}
+	if fn.exported {
+		a += "x"
+	}
+	return a
+}
+
+// New returns a shell for the configuration.
+func New(cfg Config) *Shell {
+	s := &Shell{
+		name:          cfg.Name,
+		params:        append([]string(nil), cfg.Args...),
+		vars:          newVarStore(),
+		funcs:         make(map[string]*function),
+		opts:          newOptions(),
+		pid:           cfg.Pid,
+		dir:           cfg.Dir,
+		umask:         cfg.Umask,
+		procUmask:     cfg.Umask,
+		self:          cfg.Self,
+		fam:           &family{win: hostWindows},
+		jobs:          newJobTable(),
+		files:         newFdTable(),
+		traps:         make(map[int]*trap),
+		disabled:      make(map[string]bool),
+		aliases:       make(map[string]string),
+		hash:          make(map[string]*hashEntry),
+		ns:            cfg.Namespace,
+		commandString: cfg.CommandString,
+		hist:          newHistory(),
+		comp:          newCompletions(),
+		keys:          newKeymaps(),
+		cmdNumber:     1,
+		inter:         &interactiveState{},
+	}
+	if s.ns == nil {
+		s.ns = vfs.OS()
+	}
+	if s.pid == 0 {
+		s.pid = os.Getpid()
+	}
+	s.opts.command = cfg.CommandString
+	s.setStdio(cfg.Stdin, cfg.Stdout, cfg.Stderr)
+	for fd, f := range cfg.Files {
+		s.files.set(fd, fileOf(f.File, f.Read, f.Write))
+	}
+	s.bashPid, s.pids = s.pid, &newPids{}
+	s.pending = newSigQueue(s.pid)
+	s.fam.top = s.pending
+	s.fam.ctl.out = cfg.Stderr
+	s.initVars(cfg)
+	s.initDynamicVars()
+	s.initArrays(cfg.Script)
+	return s
+}
+
+// setStdio puts the standard descriptors in the table.
+func (s *Shell) setStdio(stdin io.Reader, stdout, stderr io.Writer) {
+	if stdin != nil {
+		f, _ := stdin.(*os.File)
+		s.files.set(0, newOpenFile(stdin, nil, f, nil))
+	}
+	for fd, w := range []io.Writer{1: stdout, 2: stderr} {
+		if w == nil {
+			continue
+		}
+		f, ok := w.(*os.File)
+		if !ok {
+			// Goroutines of pipelines and of copies to a child can write at
+			// once, so a writer that is not a file takes a lock.
+			w = &lockedWriter{w: w}
+		}
+		s.files.set(fd, newOpenFile(nil, w, f, nil))
+	}
+}
+
+// lockedWriter is a writer that takes a lock for each write.
+type lockedWriter struct {
+	mu sync.Mutex
+	w  io.Writer
+}
+
+// Write writes p to the writer under the lock.
+func (l *lockedWriter) Write(p []byte) (int, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.w.Write(p)
+}
+
+// initVars sets the variables that bash sets when it starts.
+func (s *Shell) initVars(cfg Config) {
+	for _, kv := range cfg.Env {
+		if name, value, ok := strings.Cut(kv, "="); ok && s.importFunc(name, value) {
+			continue
+		}
+		name, value, ok := splitAssignmentPlain(kv)
+		switch {
+		case !ok && s.fam.win:
+			// Windows names variables such as ProgramFiles(x86), which
+			// no shell variable can hold. The children still get them.
+			s.fam.passEnv = append(s.fam.passEnv, kv)
+			continue
+		case !ok:
+			continue
+		case s.fam.win && name != "PATH" && strings.EqualFold(name, "PATH"):
+			// Windows names it Path. The shell reads PATH, as bash on
+			// Windows does.
+			name = "PATH"
+		}
+		v, _ := s.vars.set(name, value)
+		v.exported = true
+	}
+	s.setVar("BASH", cfg.Path)
+	s.setVar("BASH_VERSION", BashVersion)
+	s.setVar("HAIL_VERSION", cfg.Version)
+	s.setVar("IFS", " \t\n")
+	s.setVar("OPTIND", "1")
+	s.setVar("OPTERR", "1")
+	// The prompts from the environment win, as in bash.
+	for _, p := range [][2]string{{"PS2", "> "}, {"PS4", "+ "}} {
+		if _, ok := s.vars.get(p[0]); !ok {
+			s.setVar(p[0], p[1])
+		}
+	}
+	s.setVar("PPID", strconv.Itoa(os.Getppid()))
+	if _, ok := s.vars.get("PATH"); !ok {
+		s.setVar("PATH", "/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:/bin:/sbin:.")
+	}
+	pwd := s.vars.declare("PWD")
+	pwd.value, pwd.set, pwd.exported = s.dir, true, true
+	level := 0
+	if v, ok := s.vars.get("SHLVL"); ok {
+		level, _ = strconv.Atoi(v)
+	}
+	shlvl := s.vars.declare("SHLVL")
+	shlvl.value, shlvl.set, shlvl.exported = strconv.Itoa(level+1), true, true
+}
+
+// splitAssignmentPlain splits "name=value" of an environment.
+func splitAssignmentPlain(kv string) (string, string, bool) {
+	for i := 0; i < len(kv); i++ {
+		if kv[i] == '=' {
+			return kv[:i], kv[i+1:], i > 0 && validName(kv[:i])
+		}
+	}
+	return "", "", false
+}
+
+// setVar sets a variable that the shell itself sets, and ignores the error
+// of a readonly variable.
+func (s *Shell) setVar(name, value string) {
+	v, err := s.vars.set(name, value)
+	if err == nil && s.opts.on("allexport") {
+		v.exported = true
+	}
+}
+
+// Status returns $?, the status of the last command.
+func (s *Shell) Status() int {
+	return s.status
+}
+
+// Param returns the value of a variable or a special parameter, for
+// expansion. It implements [expand.Env].
+func (s *Shell) Param(name string) (string, bool) {
+	switch name {
+	case "?":
+		return strconv.Itoa(s.status), true
+	case "#":
+		return strconv.Itoa(len(s.params)), true
+	case "$":
+		return strconv.Itoa(s.pid), true
+	case "!":
+		if s.bgPid == 0 {
+			return "", false
+		}
+		return strconv.Itoa(s.bgPid), true
+	case "-":
+		return s.opts.flags(), true
+	case "0":
+		return s.name, true
+	case "BASH_SUBSHELL":
+		return strconv.Itoa(s.subshellDepth), true
+	case "LINENO":
+		return strconv.Itoa(s.line), true
+	case "_":
+		if v := s.vars.lookup("_"); v != nil && v.readonly {
+			return v.value, v.set
+		}
+		return s.underscore, true
+	case "SHELLOPTS":
+		return s.opts.shellopts(), true
+	case "BASHOPTS":
+		return s.opts.bashopts(), true
+	}
+	return s.getVar(name)
+}
+
+// Positional returns the positional parameters. It implements
+// [expand.Env].
+func (s *Shell) Positional() []string {
+	return s.params
+}
+
+// subshell returns a copy of the state for a subshell (D6). The copy shares
+// the open files of s, and holds a reference to each one. The caller calls
+// close on the copy when the subshell ends.
+func (s *Shell) subshell() *Shell {
+	c := *s
+	c.params = append([]string(nil), s.params...)
+	c.vars = s.vars.clone()
+	c.disabled = maps.Clone(s.disabled)
+	c.aliases = maps.Clone(s.aliases)
+	c.hash = make(map[string]*hashEntry, len(s.hash))
+	for k, v := range s.hash {
+		e := *v
+		c.hash[k] = &e
+	}
+	c.dirStack = slices.Clone(s.dirStack)
+	c.limits = maps.Clone(s.limits)
+	c.funcs = make(map[string]*function, len(s.funcs))
+	for k, v := range s.funcs {
+		c.funcs[k] = v
+	}
+	c.opts = s.opts.clone()
+	c.files = s.files.clone()
+	// A subshell does not get the descriptors of a coprocess, as in bash.
+	for fd := range c.files.private {
+		c.files.close(fd)
+	}
+	c.frames = slices.Clone(s.frames)
+	c.subshellDepth++
+	c.random.reseed = true
+	c.traps, c.hidden = s.cloneTraps()
+	// A trap does not run while it runs, in the subshells of its action
+	// too, as in bash.
+	c.running = maps.Clone(s.running)
+	c.debugDone = false
+	c.bashPid = s.pids.next()
+	c.pending = newSigQueue(c.bashPid)
+	c.pending.pgid.Store(s.pending.pgid.Load())
+	s.fam.register(c.pending)
+	c.jobs = newJobTable()
+	// jobs in a subshell lists the jobs of the shell that started it.
+	c.parentJobs = s.jobs
+	if len(s.jobs.snapshot()) == 0 {
+		c.parentJobs = s.parentJobs
+	}
+	c.hist = s.hist.forSubshell()
+	c.comp = s.comp.clone()
+	c.keys = s.keys.clone()
+	// A subshell starts outside any loop, as in bash.
+	c.loopDepth = 0
+	return &c
+}
+
+// close drops the descriptors of a subshell, and forgets its process.
+func (s *Shell) close() {
+	s.files.releaseAll()
+	if !s.isTop() {
+		s.fam.unregister(s.pending)
+	}
+}
+
+// setPid gives the subshell s the process ID pid, as the process of a
+// keeper gives one to a job.
+func (s *Shell) setPid(pid int) {
+	s.fam.unregister(s.pending)
+	s.bashPid, s.pending.pid = pid, pid
+	s.fam.register(s.pending)
+}

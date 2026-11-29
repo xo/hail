@@ -1,0 +1,113 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic -c usage
+  exit_code: 0
+  stdout: "hi\n"
+  stderr: ""
+- name: Trailing backslash at end of -c string
+  exit_code: 0
+  stdout: "<\\>\n"
+  stderr: ""
+- name: "Basic -c usage: output"
+  exit_code: 0
+  stdout: "[Character output]\nhi\n\n[Hex output]\n0000: 68 69 \n"
+  stderr: ""
+- name: Basic stdin usage
+  exit_code: 0
+  stdout: "hi\n"
+  stderr: ""
+- name: Basic sequence
+  exit_code: 0
+  stdout: "hi\nthere\n"
+  stderr: ""
+- name: Basic -s usage with -c
+  exit_code: 0
+  stdout: "hi1 hi2\n"
+  stderr: ""
+- name: Basic -s usage with positional args
+  exit_code: 0
+  stdout: "$0 matches $BASH\n$1: arg1\n$2: arg2\n$3: arg3\n"
+  stderr: ""
+- name: Basic -i usage with commands via stdin
+  exit_code: 0
+  stdout: "hi\nthere\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Basic script execution
+  exit_code: 22
+  stdout: "ARGS: 1 2 3\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "echo \"ARGS: $@\"\nexit 22\n"
+- name: Passing option-like arg to script
+  exit_code: 22
+  stdout: "ARGS: -v\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "echo \"ARGS: $@\"\nexit 22\n"
+- name: Ensure ~ is resolvable
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Rc file loading (interactive)
+  exit_code: 0
+  stdout: "Executing in rc file\nExecuting in main script body\n"
+  stderr: ""
+  files:
+  - path: "testrc"
+    type: file
+    contents: "echo \"Executing in rc file\"\n"
+  ignored:
+  - stderr
+- name: Rc file exit ends the shell (interactive)
+  exit_code: 5
+  stdout: "Executing in rc file\n"
+  stderr: ""
+  files:
+  - path: "testrc"
+    type: file
+    contents: "echo \"Executing in rc file\"\nexit 5\n"
+  ignored:
+  - stderr
+- name: Rc file loading (non-interactive)
+  exit_code: 0
+  stdout: "Executing in main script body\n"
+  stderr: ""
+  files:
+  - path: "testrc"
+    type: file
+    contents: "echo \"Executing in rc file\"\n"
+  ignored:
+  - stderr
+- name: Missing rc file
+  exit_code: 0
+  stdout: "Executing in main script body\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Unknown option
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: -f on the command line
+  exit_code: 0
+  stdout: "a*\n"
+  stderr: ""
+  files:
+  - path: "abc"
+    type: file
+  - path: "abd"
+    type: file

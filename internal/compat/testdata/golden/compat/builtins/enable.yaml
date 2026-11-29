@@ -1,0 +1,38 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: List special builtins
+  exit_code: 0
+  stdout: "enable .\nenable :\nenable break\nenable continue\nenable eval\nenable exec\nenable exit\nenable export\nenable readonly\nenable return\nenable set\nenable shift\nenable source\nenable times\nenable trap\nenable unset\n"
+  stderr: ""
+- name: List default-disabled builtins
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: List all builtins
+  exit_code: 0
+  stdout: "enable .\nenable :\nenable [\nenable alias\nenable bg\nenable bind\nenable break\nenable builtin\nenable caller\nenable cd\nenable command\nenable compgen\nenable complete\nenable compopt\nenable continue\nenable declare\nenable dirs\nenable disown\nenable echo\nenable enable\nenable eval\nenable exec\nenable exit\nenable export\nenable false\nenable fc\nenable fg\nenable getopts\nenable hash\nenable help\nenable history\nenable jobs\nenable kill\nenable let\nenable local\nenable logout\nenable mapfile\nenable popd\nenable printf\nenable pushd\nenable pwd\nenable read\nenable readarray\nenable readonly\nenable return\nenable set\nenable shift\nenable shopt\nenable source\nenable suspend\nenable test\nenable times\nenable trap\nenable true\nenable type\nenable typeset\nenable ulimit\nenable umask\nenable unalias\nenable unset\nenable wait\n"
+  stderr: ""
+- name: Disable builtins
+  exit_code: 0
+  stdout: "printf is a shell builtin\nprintf is a shell builtin\nBack\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: enable -p lists only enabled builtins
+  exit_code: 0
+  stdout: "0\nenable -n echo\n"
+  stderr: ""
+- name: enable lists only enabled builtins, -a lists all of them
+  exit_code: 0
+  stdout: "default: 1\nenable set\nenable -n echo\nenable printf\nenable -n echo\nenable printf\nenable -n echo\n"
+  stderr: ""
+- name: enable takes --
+  exit_code: 0
+  stdout: "a=0\nfile\nb=0\nbuiltin\n"
+  stderr: ""

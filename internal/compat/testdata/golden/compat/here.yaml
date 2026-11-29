@@ -1,0 +1,476 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic here doc
+  exit_code: 0
+  stdout: "Something here...\n...and here.\nThis is after\n"
+  stderr: ""
+- name: Basic here doc in a script
+  exit_code: 0
+  stdout: "Something here...\n...and here.\nThis is after\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "cat <<END-MARKER\nSomething here...\n...and here.\nEND-MARKER\necho \"This is after\"\n"
+- name: Here doc in a function
+  exit_code: 0
+  stdout: "Something here...\n"
+  stderr: ""
+- name: Here doc with expansions
+  exit_code: 0
+  stdout: "Something here...\n...and here.\nThis is after\n"
+  stderr: ""
+- name: Here doc with expansions but quoted tag
+  exit_code: 0
+  stdout: "Something here...\n...and here.\n$(echo \"This is after\")\n"
+  stderr: ""
+- name: Here doc with tab removal
+  exit_code: 0
+  stdout: "Something here...\n...and here.\n"
+  stderr: ""
+- name: Basic here string
+  exit_code: 0
+  stdout: "Something here.\n1\n"
+  stderr: ""
+- name: Empty here doc
+  exit_code: 0
+  stdout: "0\n"
+  stderr: ""
+- name: Single-line here doc
+  exit_code: 0
+  stdout: "1\n"
+  stderr: ""
+- name: Here doc with other tokens after tag
+  exit_code: 0
+  stdout: "1\n"
+  stderr: ""
+- name: Multiple here docs
+  exit_code: 0
+  stdout: "1 2 3\n"
+  stderr: ""
+- name: Here doc in a command substitution
+  exit_code: 0
+  stdout: "1\n2 3\n4 5 6\n"
+  stderr: ""
+- name: Here doc in a double-quoted command substitution
+  exit_code: 0
+  stdout: "something\n"
+  stderr: ""
+- name: Here doc in a double-quoted command substitution with spaces
+  exit_code: 0
+  stdout: "something\n"
+  stderr: ""
+- name: Here doc in a command substitution with quotes
+  exit_code: 0
+  stdout: "something \"quoted\"\n"
+  stderr: ""
+- name: Here doc with parameter default containing quotes
+  exit_code: 0
+  stdout: "default value\n"
+  stderr: ""
+- name: Here doc preserves literal double quotes
+  exit_code: 0
+  stdout: "\"double quoted\"\nshe said \"hello\"\n"
+  stderr: ""
+- name: Here doc preserves literal single quotes
+  exit_code: 0
+  stdout: "'single quoted'\nit's a test\n"
+  stderr: ""
+- name: Here doc with mixed quotes and expansion
+  exit_code: 0
+  stdout: "\"hello world\"\n\"world\" and more\n"
+  stderr: ""
+- name: Here doc does not perform brace expansion
+  exit_code: 0
+  stdout: "{a,b,c}\n{1..3}\n"
+  stderr: ""
+- name: Here doc does not perform tilde expansion
+  exit_code: 0
+  stdout: "~\n~/path\n"
+  stderr: ""
+- name: Here doc escape sequences
+  exit_code: 0
+  stdout: "$HOME\n\\backslash\n\\n not a newline\n\\\"not unquoted\\\"\n\\'not unquoted\\'\n"
+  stderr: ""
+- name: Here doc line continuation
+  exit_code: 0
+  stdout: "alphabeta\ndouble\\\nbackslash\nsinglequotes backquotes\nalpha\\\nbeta\nalpha\\\nbeta $HOME\n\\\nquoted body starting with a line continuation\n"
+  stderr: ""
+- name: Here doc backquote escape rules
+  exit_code: 0
+  stdout: "\"q\"\n\\z\n"
+  stderr: ""
+- name: Here doc end tag joined by a line continuation
+  exit_code: 0
+  stdout: "body\nafter\nbodyEOF\n"
+  stderr: ""
+- name: Here doc end tag line continued onto the next line
+  exit_code: 0
+  stdout: "abc\nEX\ndone\n"
+  stderr: ""
+- name: Here doc line continuation with tab stripping
+  exit_code: 0
+  stdout: "alpha\tbeta\n"
+  stderr: ""
+- name: Here doc with command substitution containing quotes
+  exit_code: 0
+  stdout: "hello world\nsingle\n"
+  stderr: ""
+- name: Here doc with arithmetic expansion
+  exit_code: 0
+  stdout: "5\n20\n"
+  stderr: ""
+- name: Here doc in a command substitution with parentheses
+  exit_code: 0
+  stdout: "(something)\n"
+  stderr: ""
+- name: Here doc in a command substitution inside arithmetic
+  exit_code: 0
+  stdout: "3\n"
+  stderr: ""
+- name: Here doc body closing paren in a command substitution inside arithmetic
+  exit_code: 0
+  stdout: "\nrc=0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Here doc with parentheses
+  exit_code: 0
+  stdout: "(something)\n"
+  stderr: ""
+- name: Multiple here docs in a command substitution
+  exit_code: 0
+  stdout: "D E F\n"
+  stderr: ""
+- name: Complex here docs in a command substitution
+  exit_code: 0
+  stdout: "1\n"
+  stderr: ""
+- name: Here doc with quoted delimiter
+  exit_code: 0
+  stdout: "something\n"
+  stderr: ""
+- name: Here doc with quoted delimiter containing backslashes and quotes
+  exit_code: 0
+  stdout: "single\ndouble\nmixed\nescaped\n"
+  stderr: ""
+- name: Here doc with double quoted delimiter
+  exit_code: 0
+  stdout: "something\n"
+  stderr: ""
+- name: Here doc with quoted delimiter inside command substitution
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Here doc with double quoted delimiter inside command substitution
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Here doc with unpaired single quote in command substitution
+  exit_code: 0
+  stdout: "it's here\n"
+  stderr: ""
+- name: Here doc with unpaired backtick in command substitution
+  exit_code: 0
+  stdout: "a ` b\n"
+  stderr: ""
+- name: Here doc with three single quotes in command substitution
+  exit_code: 0
+  stdout: "it's Bob's it's\n"
+  stderr: ""
+- name: "Here doc with unpaired single quote in command substitution (#420)"
+  exit_code: 0
+  stdout: "that's \"cool\"\n"
+  stderr: ""
+- name: "Here doc with unpaired double quote in command substitution (#1066)"
+  exit_code: 0
+  stdout: "she said \"hello\n"
+  stderr: ""
+- name: "Here doc with all three unmatched delimiters in command substitution (#1066)"
+  exit_code: 0
+  stdout: "`hello \"world it's\n"
+  stderr: ""
+- name: "Here doc with quoted parens and backticks in command substitution (#1066)"
+  exit_code: 0
+  stdout: "a (b's c) `touch pwned` d's\n"
+  stderr: ""
+- name: Here doc with unpaired close paren in command substitution
+  exit_code: 0
+  stdout: "This one: “)”\n"
+  stderr: ""
+- name: Here doc body starting with close paren in command substitution
+  exit_code: 0
+  stdout: "x=)\n) two\n) three\n"
+  stderr: ""
+- name: Here doc in command substitution in parameter default
+  exit_code: 0
+  stdout: "she said \"hello ) it's\n"
+  stderr: ""
+- name: Multiple here docs with unbalanced quotes in command substitution
+  exit_code: 0
+  stdout: "b )2 it's\n"
+  stderr: ""
+- name: Tab-stripped here doc with unbalanced quotes in command substitution
+  exit_code: 0
+  stdout: "tab \"stripped )\n"
+  stderr: ""
+- name: Here doc body containing command substitution with its own here doc
+  exit_code: 0
+  stdout: "body inner \"quote ) it's end\n"
+  stderr: ""
+- name: Eval of here doc with unbalanced quotes in command substitution
+  exit_code: 0
+  stdout: "ev \"al )\n"
+  stderr: ""
+- name: Here doc with unterminated command substitution
+  exit_code: 0
+  stdout: "rc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Here doc with unterminated parameter expansion
+  exit_code: 0
+  stdout: "rc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Here doc with command substitution that never closes
+  exit_code: 0
+  stdout: "rc=1\nrc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Here doc with unterminated arithmetic expansions
+  exit_code: 0
+  stdout: "rc=1\nrc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Here doc tag containing command substitution
+  exit_code: 0
+  stdout: "body\n"
+  stderr: ""
+- name: Here doc tag containing parameter expansion
+  exit_code: 0
+  stdout: "body\n"
+  stderr: ""
+- name: Here doc tag containing arithmetic expansion
+  exit_code: 0
+  stdout: "body\nbody\n"
+  stderr: ""
+- name: Expansions after here doc tag on the same line
+  exit_code: 0
+  stdout: "[a]\n[b]\n[3]\n[y]\n[4]\n"
+  stderr: ""
+- name: Here doc in command substitution with multiple blanks before tag
+  exit_code: 0
+  stdout: "two blanks\ntwo tabs\n"
+  stderr: ""
+- name: Here doc in command substitution on the same line as another here doc
+  exit_code: 0
+  stdout: "outer body\ninner body\n"
+  stderr: ""
+- name: Here doc started in command substitution with body after it
+  exit_code: 0
+  stdout: "[BODY]\nafter\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Here doc started in command substitution while another here doc is pending
+  exit_code: 0
+  stdout: "a body\n[b body]\n[c body] [d body]\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Here doc started in nested command substitution with body after it
+  exit_code: 0
+  stdout: "body more\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Here doc started in doubly nested command substitution with body after it
+  exit_code: 0
+  stdout: "[body]\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Here doc started in command substitution in parameter expansion with body after it
+  exit_code: 0
+  stdout: "[body]\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Here doc started in command substitution with commands after it and body after it
+  exit_code: 0
+  stdout: "[BODY]\n[a\nb]\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Here doc started in command substitution in command with its own here doc
+  exit_code: 0
+  stdout: "arg=[b]\na\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Here doc started in command substitution with line continuation after it
+  exit_code: 0
+  stdout: "[  more\nbody] echo after\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Here doc operator with no tag in command substitution
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Here doc operator inside parameter expansion is literal
+  exit_code: 0
+  stdout: "<<\n<< foo\na<<b\n<<-EOF\nafter\n"
+  stderr: ""
+- name: Blanks and operators inside parameter expansion word
+  exit_code: 0
+  stdout: "[ | ] [a  b] [a;b] [ #y] [a #b]\n[(a) && b]\n"
+  stderr: ""
+- name: Shift operator after nested arithmetic expansion
+  exit_code: 0
+  stdout: "4\n8\n16\n"
+  stderr: ""
+- name: Here doc after arithmetic command in command substitution
+  exit_code: 0
+  stdout: "body\n"
+  stderr: ""
+- name: Here doc after arithmetic command inside command substitution
+  exit_code: 0
+  stdout: "[a)b]\n"
+  stderr: ""
+- name: Shift operator after parenthesized arithmetic in arithmetic expansion
+  exit_code: 0
+  stdout: "4 8\n"
+  stderr: ""
+- name: Here doc in subshell in command substitution
+  exit_code: 0
+  stdout: "[BODY\nX]\n"
+  stderr: ""
+- name: Here doc pending while a later expansion spans lines
+  exit_code: 0
+  stdout: "a\nx\ny\nb\np\nq\nc\n3\n"
+  stderr: ""
+- name: Here doc body with command substitution that leaves a here doc open
+  exit_code: 0
+  stdout: "a  b\nrc=0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Here doc body with command substitution that doesn't parse
+  exit_code: 0
+  stdout: "rc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Here doc tag quote removal with nested quotes and backslashes
+  exit_code: 0
+  stdout: "a\nb\nc\nafter\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Here doc tag with ANSI-C quoting
+  exit_code: 0
+  stdout: "a\nafter\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Here doc delimited by end of input
+  exit_code: 0
+  stdout: "body\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Here doc in command substitution closed on its tag line
+  exit_code: 0
+  stdout: "[body]\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Quotes in parameter expansion words in here doc
+  exit_code: 0
+  stdout: "q a  b $y a\"b a}b\nit's ' a\" a b' c don't stop\nz  b z  b   b a  | a__b\n~ ~/x a:~ * c  d\n"
+  stderr: ""
+- name: Single quotes in parameter expansion words in here doc
+  exit_code: 0
+  stdout: "'q' 'a  b' a\\'b 'ab' ''\n'a'b'c' 'hi' it's 'q' 'q'\n"
+  stderr: ""
+- name: Backslashes in parameter expansion words in here doc
+  exit_code: 0
+  stdout: "a\\zb \\z a\\ b| \\~ a\\*b \\' \\{a,b}\nazb a\"b a}b ' a\\zb \\ \\\n\\n \\w \\101 \\[1\\]\na\\zb a\\zb\n"
+  stderr: ""
+- name: Quotes and backslashes in an error message word in here doc
+  exit_code: 0
+  stdout: "msg q azb\n"
+  stderr: ""
+- name: Line continuations in parameter expansion words in here doc
+  exit_code: 0
+  stdout: "ab cd\n"
+  stderr: ""
+- name: Tildes in parameter expansion words in here doc
+  exit_code: 0
+  stdout: "/foo T/foo T/foo /home/user/foo /home/user  b /home/user/x  b /home/user/foo\n~ | ~ ~/x ~  b ~  b\n~ ~\n"
+  stderr: ""
+- name: Parameter expansions nested in patterns and words in here doc
+  exit_code: 0
+  stdout: "q  b   b z  z  b z  b /home/user  b\nz  b z  b   b /foo /home/user  b\n'q' 'q' 'deep' it's\nq  b   b /home/user  b z  b\nq  b 'q'  b q  b q  b\n"
+  stderr: ""
+- name: Quoted words in array and positional parameter expansions in here doc
+  exit_code: 0
+  stdout: "[M  n o] [M  M  n o] [  n o] [P  q r]\n[q  q] ['q  q'] ['q'] ['q'] [it's]\n[Qq  n o] [M  n o] [m  n o]\n"
+  stderr: ""
+- name: Parameter expansion words in arithmetic in here doc
+  exit_code: 0
+  stdout: "rc=1\nrc=1\n"
+  stderr: ""
+- name: Malformed parameter expansions in here doc
+  exit_code: 0
+  stdout: "rc=1\nrc=1\n"
+  stderr: ""
+- name: ANSI-C quotes in here doc
+  exit_code: 0
+  stdout: "[$'a\\tb'] [$'a\\tb'] [a$'\\x41'b]\n"
+  stderr: ""
+- name: Locale-translated quotes in parameter expansion words in here doc
+  exit_code: 0
+  stdout: "[LOCV] [a]\n"
+  stderr: ""
+- name: Braces in here doc
+  exit_code: 0
+  stdout: "{a,b}1 {1..3} {a,b} {a,b}\n"
+  stderr: ""
+- name: Positional parameters and arrays joined in here doc
+  exit_code: 0
+  stdout: "[p  q r] [m  n o] [m  n o] [p  q r] [  q r]\n"
+  stderr: ""
+- name: $* in here doc
+  exit_code: 0
+  stdout: "[p  q r] [p  q r]\n"
+  stderr: ""
+- name: $* alongside $@ in here doc
+  exit_code: 0
+  stdout: "[p q r] [p  q r]\n[p  q r] [p q r] [p q r]\n"
+  stderr: ""
+- name: $@ and array[@] in here doc with IFS set
+  exit_code: 0
+  stdout: "[p  q r] [m  n o] [m  n:o]\n[p  q r] [m  n o] [m  no]\n"
+  stderr: ""
+- name: $@ in a nested word in here doc with IFS set
+  exit_code: 0
+  stdout: "[p  q r] [p  q r]\n"
+  stderr: ""
+- name: $* in here doc with IFS set
+  exit_code: 0
+  stdout: "[p  q:r] [p  q:r]\n"
+  stderr: ""

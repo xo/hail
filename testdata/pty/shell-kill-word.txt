@@ -1,0 +1,62 @@
+# hail pseudo-terminal transcript
+session: shell-kill-word
+about: Esc Ctrl-F and Esc Ctrl-B move over shell words, where a quoted string is one word, Esc Ctrl-D and shell-backward-kill-word kill one, and Ctrl-Y yanks it back, as in bash 5.3
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: bind '"\C-o": shell-backward-kill-word'<Enter>
+screen:
+|test$ bind '"\C-o": shell-backward-kill-word'
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: echo "one two" three
+screen:
+|test$ bind '"\C-o": shell-backward-kill-word'
+|test$ echo "one two" three
+|(cursor at row 2, column 27)
+
+## step 3
+send: <Ctrl-A><Esc><Ctrl-F><Esc><Ctrl-F>!
+screen:
+|test$ bind '"\C-o": shell-backward-kill-word'
+|test$ echo "one two"! three
+|(cursor at row 2, column 22)
+
+## step 4
+send: <Backspace><Esc><Ctrl-B><Esc><Ctrl-D>
+screen:
+|test$ bind '"\C-o": shell-backward-kill-word'
+|test$ echo  three
+|(cursor at row 2, column 12)
+
+## step 5
+send: <Ctrl-E> <Ctrl-Y>
+screen:
+|test$ bind '"\C-o": shell-backward-kill-word'
+|test$ echo  three "one two"
+|(cursor at row 2, column 28)
+
+## step 6
+send: <Ctrl-O>
+screen:
+|test$ bind '"\C-o": shell-backward-kill-word'
+|test$ echo  three
+|(cursor at row 2, column 19)
+
+## step 7
+send: <Ctrl-Y><Enter>
+screen:
+|test$ bind '"\C-o": shell-backward-kill-word'
+|test$ echo  three "one two"
+|three one two
+|test$
+|(cursor at row 4, column 7)
+
+exit: signal: killed

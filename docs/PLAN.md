@@ -1,0 +1,80 @@
+# Plan
+
+hail is a shell in pure Go that runs bash scripts and replaces bash at the
+terminal. It ports much of [brush](https://github.com/reubeno/brush), and it
+is the full example of the `xo` packages ox, rline and transit.
+
+This file holds the direction of the project and the questions that are open
+for the maintainers. The design is in [DESIGN.md](DESIGN.md). The work items
+are in [BACKLOG.md](BACKLOG.md), each with a `W` number. The decisions are in
+[decisions/](decisions/README.md), each with a `D` number.
+
+## Direction
+
+- hail follows brush, and the release of bash that brush follows, until hail
+  is compatible with brush (D11).
+- The parser that runs a script is a port of brush-parser. transit colors
+  text and finds the context for completion, and runs nothing (D5).
+- A subshell runs in a goroutine on a copy of the shell state. hail starts a
+  copy of itself only where a construct needs a real process (D6).
+- hail changes no state of the whole process after it starts: not the
+  directory, not the environment, not the umask, and not a file descriptor
+  (D7).
+- An interactive hail reads `config.yaml`, and never a bashrc. Started under
+  the name `bash` or `sh`, it reads the startup files that bash reads under
+  that name (D19).
+- `$BASH_VERSION` reports the release of bash that hail follows, and
+  `$HAIL_VERSION` reports hail (D9).
+- Key bindings come from the inputrc file of the user, then from
+  `config.yaml` (D14). rline measures a prompt without the bytes between `\[`
+  and `\]` (D15).
+- On Windows, `<(...)` uses a temporary file (D12).
+- hail builds with TinyGo. CI pins TinyGo 0.44.0 and tests Go on Linux, macOS
+  and Windows (D4, D16, D17).
+- Under TinyGo, hail starts a child with a spawner of its own. Under Go, it
+  uses `os/exec` (D24).
+- hail has a build that runs in a web browser, so that a person can try it
+  (D20). Go and TinyGo both build it, and the page ships the build of TinyGo
+  (D22). Its plumbing lives in a new `xo` repository that usql shares (D21).
+- hail reaches files through an interface of its own, built on `io/fs` and
+  compatible with it (D23).
+- The tests of GNU bash are fetched when the tests run, and never committed
+  (D8). The answers of bash 5.3 to the YAML cases of brush are golden files
+  in the repository, so every machine runs every case (D25).
+- Performance, the size of the binary and the use of memory come after the
+  behavior is right. They are measured from the start, so that a change that
+  costs much is seen when it lands.
+
+## The order of the work
+
+The order puts the largest risk first, and gives a program that runs scripts
+early:
+
+1. W2 proves TinyGo for a process, a pipe, a signal and the terminal.
+2. W3 fetches brush and bash at pinned releases, and lists what each holds.
+3. W4 ports the parser, with its tests and a fuzz test.
+4. W23 records the answers of bash 5.3 to the YAML cases, and W5 builds the
+   harness that compares hail with them. Both are done.
+5. W21 gives the file interface of hail and W22 the spawner for TinyGo on
+   Linux. W6 gives `hail -c` and `hail script.sh` on them: simple commands,
+   pipelines, redirections, variables and functions. All three are done.
+6. W7 to W9 add expansion, the builtins and subshells, each measured by the
+   harness. All three are done.
+7. W10 gives the REPL through rline and transit, with W18 in rline. Both are
+   done.
+8. W11 to W14 add job control, Windows, WebAssembly with WASI and the tests of
+   bash.
+9. W19 gives the browser build, with W20 in rline.
+
+## Open questions
+
+1. D11: what level of compatibility with brush is high enough to start to
+   follow GNU bash directly? The maintainer chose on 2026-11-28 to decide this
+   when the harness of W5 gives a count.
+2. What is the name of the shared repository for the plumbing of a browser
+   build (D21)?
+3. Is usql a command inside the browser build of hail, or a separate module
+   that the host page loads? Astra proposed one binary. Gemini and DeepSeek
+   proposed separate modules, because hail builds with TinyGo and usql with
+   standard Go. The maintainer chose on 2026-11-28 to leave this open until
+   both browser builds exist and their sizes can be measured.

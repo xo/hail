@@ -1,0 +1,38 @@
+# hail pseudo-terminal transcript
+session: read-edit-eof
+about: Ctrl-D on an empty line of read -e ends the input, and read fails. With bracketed paste on, readline moves below the line first, so the next output starts on a new row, as in bash 5.3
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: read -e x; echo "status $?"<Enter>
+screen:
+|test$ read -e x; echo "status $?"
+|
+|(cursor at row 2, column 1)
+
+## step 2
+send: <Ctrl-D>
+screen:
+|test$ read -e x; echo "status $?"
+|
+|status 1
+|test$
+|(cursor at row 4, column 7)
+
+## step 3
+send: <Ctrl-D>
+screen:
+|test$ read -e x; echo "status $?"
+|
+|status 1
+|test$
+|exit
+|
+|(cursor at row 6, column 1)
+
+exit: exit status 0

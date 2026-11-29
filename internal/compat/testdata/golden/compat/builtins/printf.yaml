@@ -1,0 +1,362 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: One-variable printf
+  exit_code: 0
+  stdout: "0"
+  stderr: ""
+- name: Basic printf
+  exit_code: 0
+  stdout: "Hello, world"
+  stderr: ""
+- name: printf -v
+  exit_code: 0
+  stdout: "myvar: 'Hello, world'\n"
+  stderr: ""
+- name: printf -v with array index
+  exit_code: 0
+  stdout: "myarray=([5]=\"Hello, world\")\n"
+  stderr: ""
+- name: printf with -v as a format arg
+  exit_code: 0
+  stdout: "-v\n"
+  stderr: ""
+- name: printf -v with attached value
+  exit_code: 0
+  stdout: "a: ''\nmyvar: 'Hello, world'\n"
+  stderr: ""
+- name: printf -vv with attached value
+  exit_code: 0
+  stdout: "va: 'value'\n"
+  stderr: ""
+- name: printf with no-consuming format and extra arguments
+  exit_code: 0
+  stdout: "foo\nno specifiers\n"
+  stderr: ""
+- name: printf format string starting with hyphen via --
+  exit_code: 0
+  stdout: "-5\n-v\n"
+  stderr: ""
+- name: printf with hyphen-prefixed format arguments
+  exit_code: 0
+  stdout: "-5\n-5\n-a -b\n-v\n--foo\n-\nx-abcy\n-1 -2\n-3 -4\n"
+  stderr: ""
+- name: printf with option-like format arguments and attached values
+  exit_code: 0
+  stdout: "-v\n-va\n-vva\n"
+  stderr: ""
+- name: "printf with -- among format arguments"
+  exit_code: 0
+  stdout: "--\n-x\na|--\nb|\n--\nx\n"
+  stderr: ""
+- name: printf with hyphen-prefixed format string (invalid option)
+  exit_code: 0
+  stdout: "Result: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: printf %q
+  exit_code: 0
+  stdout: "[1]\nTEXT\n[2]\n\\$VAR\n[3]\n\\\"\n"
+  stderr: ""
+- name: printf ~%q
+  exit_code: 0
+  stdout: "[1]\n~TEXT\n[2]\n~\\$VAR\n[3]\n~\\\"\n"
+  stderr: ""
+- name: printf %d with integers
+  exit_code: 0
+  stdout: "42\n-17\n0\n"
+  stderr: ""
+- name: printf %o (octal)
+  exit_code: 0
+  stdout: "52\n10\n377\n"
+  stderr: ""
+- name: printf %x and %X (hex)
+  exit_code: 0
+  stdout: "ff\nFF\n2a\n"
+  stderr: ""
+- name: printf %f (float)
+  exit_code: 0
+  stdout: "3.141590\n3.14\n  3.14\n"
+  stderr: ""
+- name: printf %e and %E (scientific)
+  exit_code: 0
+  stdout: "1.234500e+03\n1.234500E+03\n"
+  stderr: ""
+- name: printf %g and %G (general)
+  exit_code: 0
+  stdout: "1234.5\n0.00012345\n"
+  stderr: ""
+- name: printf %c (character)
+  exit_code: 0
+  stdout: "6\n9\n711\n"
+  stderr: ""
+- name: printf width formatting
+  exit_code: 0
+  stdout: "   hi|\nhi   |\n00042|\n"
+  stderr: ""
+- name: printf precision with strings
+  exit_code: 0
+  stdout: "hel\n       hel\n"
+  stderr: ""
+- name: printf argument reuse
+  exit_code: 0
+  stdout: "one two \n1 2 0\n"
+  stderr: ""
+- name: printf with escape sequences
+  exit_code: 0
+  stdout: "hello\nworld\ntab\there\nquote: \"\n"
+  stderr: ""
+- name: printf with backslash escapes
+  exit_code: 0
+  stdout: "\n\t\r\\\n"
+  stderr: ""
+- name: printf missing arguments
+  exit_code: 0
+  stdout: "only_one \n"
+  stderr: ""
+- name: printf with empty format
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: printf with just format string
+  exit_code: 0
+  stdout: "just text\n"
+  stderr: ""
+- name: printf valid string to number conversion
+  exit_code: 0
+  stdout: "42\n0\n"
+  stderr: ""
+- name: printf with percent literal
+  exit_code: 0
+  stdout: "100% complete\n%q\n"
+  stderr: ""
+- name: printf %b (backslash escape expansion)
+  exit_code: 0
+  stdout: "hello\nworld\ntab\there\nquote\\\"here\n"
+  stderr: ""
+- name: printf %b with field width
+  exit_code: 0
+  stdout: "hello\nworld|\ntab\there  |\n"
+  stderr: ""
+- name: printf %T (date/time formatting)
+  exit_code: 0
+  stdout: "2009-02-14\n"
+  stderr: ""
+- name: printf %q argument reuse
+  exit_code: 0
+  stdout: "one\\ with\\ spaces two ''\n"
+  stderr: ""
+- name: printf %b argument reuse
+  exit_code: 0
+  stdout: "one\ntwo three \n"
+  stderr: ""
+- name: printf with quoted character arguments
+  exit_code: 0
+  stdout: "65\n0\n"
+  stderr: ""
+- name: printf with plus/minus signs in numeric arguments
+  exit_code: 0
+  stdout: "42\n-17\n"
+  stderr: ""
+- name: printf %i (signed integer)
+  exit_code: 0
+  stdout: "42\n-17\n"
+  stderr: ""
+- name: printf %u (unsigned integer)
+  exit_code: 0
+  stdout: "42\n4294967295\n"
+  stderr: ""
+- name: printf with asterisk width and precision
+  exit_code: 0
+  stdout: "     hello|\nhel|\n       hel|\n"
+  stderr: ""
+- name: printf with zero precision and zero arg
+  exit_code: 0
+  stdout: "\n"
+  stderr: ""
+- name: printf with zero precision
+  exit_code: 0
+  stdout: "42\n"
+  stderr: ""
+- name: printf with flag characters
+  exit_code: 0
+  stdout: "+42\n 42\n0xff\n0100\n"
+  stderr: ""
+- name: printf left justification
+  exit_code: 0
+  stdout: "left      |\n42        |\n"
+  stderr: ""
+- name: printf zero padding
+  exit_code: 0
+  stdout: "0000000042\n0000003.14\n"
+  stderr: ""
+- name: printf combining flags
+  exit_code: 0
+  stdout: "+000000042\n+42       |\n"
+  stderr: ""
+- name: printf precision with integers
+  exit_code: 0
+  stdout: "00042\n00052\n0002a\n"
+  stderr: ""
+- name: printf with large numbers
+  exit_code: 0
+  stdout: "2147483647\n4294967295\nffffffff\n"
+  stderr: ""
+- name: printf with special characters
+  exit_code: 0
+  stdout: "0\n3\n1\n"
+  stderr: ""
+- name: printf negative numbers
+  exit_code: 0
+  stdout: "-1\n1777777777777777777777\nffffffffffffffff\n18446744073709551615\n"
+  stderr: ""
+- name: printf with empty strings
+  exit_code: 0
+  stdout: "|\n     |\n|\n"
+  stderr: ""
+- name: printf with empty strings for numbers
+  exit_code: 1
+  stdout: "00"
+  stderr: "bash: line 1: printf: : invalid number\nbash: line 2: printf: : invalid number\n"
+- name: printf scientific notation edge cases
+  exit_code: 0
+  stdout: "0.000000e+00\n0.000000E+00\n1e-07\n1E+06\n"
+  stderr: ""
+- name: printf mixed formats in one string
+  exit_code: 0
+  stdout: "Dec: 65, Hex: 41, Oct: 101, Char: 6\n"
+  stderr: ""
+- name: printf wide fields
+  exit_code: 0
+  stdout: "               short|\n                  42|\n"
+  stderr: ""
+- name: printf return value
+  exit_code: 0
+  stdout: "test exit: 0\n"
+  stderr: ""
+- name: printf with invalid format
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: printf with no arguments
+  exit_code: 0
+  stdout: "Result: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: printf string to number conversion with invalid input
+  exit_code: 0
+  stdout: "0\nResult: 1\n"
+  stderr: "bash: line 1: printf: abc: invalid number\n"
+- name: printf %q with empty string
+  exit_code: 0
+  stdout: "''\n~''\n"
+  stderr: ""
+- name: printf -v through nameref
+  exit_code: 0
+  stdout: "target: formatted 42\nref: formatted 42\n"
+  stderr: ""
+- name: printf %q with multiple args and mixed specs
+  exit_code: 0
+  stdout: "foo\\ bar\na\\ b '' x\\'y a\\,b /tmp/x-\\[1\\]/y $'a\\nb' \nk=v\\ w\nm=n\\$o\n~a\\ b\n"
+  stderr: ""
+- name: printf %q shell-sensitive characters
+  exit_code: 0
+  stdout: "\\~\nx:\\~\nx=\\~\n\\#\nx#y\n\\~\nx:\\~\nx=\\~\n\\#\nx#y\n"
+  stderr: ""
+- name: printf %Q
+  exit_code: 0
+  stdout: "foo\\ bar\n"
+  stderr: ""
+- name: printf %q with ignored modifier
+  exit_code: 0
+  stdout: "<foo\\ bar>\n"
+  stderr: ""
+- name: printf %q width and precision semantics
+  exit_code: 0
+  stdout: "<    foo\\ bar>\n<foo\\ >\n<foo\\ b>\n"
+  stderr: ""
+- name: printf %q dynamic and positional modifiers
+  exit_code: 1
+  stdout: "<    foo\\ bar>\n<foo\\ b>\n<"
+  stderr: ""
+  ignored:
+  - stderr
+- name: printf %q alternate form
+  exit_code: 0
+  stdout: "<'foo bar'>\n<'foo bar'>\n"
+  stderr: ""
+- name: printf %q alternate form edge cases
+  exit_code: 0
+  stdout: "<'foo'>\n<   'foo bar'>\n"
+  stderr: ""
+- name: printf %q escapes commas
+  exit_code: 0
+  stdout: "a\\,b\n\\,\n\\{a\\,b\\}\n"
+  stderr: ""
+- name: printf -v followed by --
+  exit_code: 0
+  stdout: "x=ho\ny=---a-\n"
+  stderr: ""
+- name: printf -v given more than once keeps the last
+  exit_code: 0
+  stdout: "x=[] y=[z] rc=0\np=[] q=[r] rc=0\n"
+  stderr: ""
+- name: printf -v leaves later option-like words as data
+  exit_code: 0
+  stdout: "x=[-v,y,--,-x,] y=[]\nx=[--]\n"
+  stderr: ""
+- name: printf -v with no format fails
+  exit_code: 0
+  stdout: "rc=2\nrc=2\nrc=2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: printf -v with an invalid name fails with status 2
+  exit_code: 0
+  stdout: "rc=2\nrc=2\nrc=2\nrc=2\nrc=2\nrc=2\nrc=2\nrc=2\na unset\nrc=2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: printf -v rejects a subscript with text after its closing bracket
+  exit_code: 0
+  stdout: "rc=2\nrc=2\na unset\nnested: rc=0\nquoted: rc=0 x\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: printf -v checks every name it is given
+  exit_code: 0
+  stdout: "rc=2 x=old\nrc=2 x=old\nrc=2 x=old\nrc=0 x=last y=unset\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: printf -v doesn't evaluate a subscript to check the name
+  exit_code: 0
+  stdout: "rc=0 x=new\nrc=0 x=new\nrc=0 x=new\nrc=2 x=old\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: printf -v checks a subscript's brackets as an assignment does
+  exit_code: 0
+  stdout: "rc=0 x=new\nrc=2 x=old\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: printf -v takes a[@] and a[*] as names but can't assign to them
+  exit_code: 0
+  stdout: "rc=0 x=new\nrc=0 x=new\nrc=1 unset\nrc=1 unset\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: printf --help prints help on stdout
+  exit_code: 0
+  stdout: "rc=2\nhelp on stdout\nafter -v: rc=2\n--help after --: rc=0\n"
+  stderr: ""

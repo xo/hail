@@ -1,0 +1,111 @@
+# hail pseudo-terminal transcript
+session: history-duplicates
+about: Up walks each copy of a line that the history holds more than once, as bash does with HISTCONTROL unset
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: echo one<Enter>
+screen:
+|test$ echo one
+|one
+|test$
+|(cursor at row 3, column 7)
+
+## step 2
+send: echo two<Enter>
+screen:
+|test$ echo one
+|one
+|test$ echo two
+|two
+|test$
+|(cursor at row 5, column 7)
+
+## step 3
+send: echo one<Enter>
+screen:
+|test$ echo one
+|one
+|test$ echo two
+|two
+|test$ echo one
+|one
+|test$
+|(cursor at row 7, column 7)
+
+## step 4
+send: <Up>
+screen:
+|test$ echo one
+|one
+|test$ echo two
+|two
+|test$ echo one
+|one
+|test$ echo one
+|(cursor at row 7, column 15)
+
+## step 5
+send: <Up>
+screen:
+|test$ echo one
+|one
+|test$ echo two
+|two
+|test$ echo one
+|one
+|test$ echo two
+|(cursor at row 7, column 15)
+
+## step 6
+send: <Up>
+screen:
+|test$ echo one
+|one
+|test$ echo two
+|two
+|test$ echo one
+|one
+|test$ echo one
+|(cursor at row 7, column 15)
+
+## step 7
+send: <Enter>
+screen:
+|test$ echo one
+|one
+|test$ echo two
+|two
+|test$ echo one
+|one
+|test$ echo one
+|one
+|test$
+|(cursor at row 9, column 7)
+
+## step 8
+send: history<Enter>
+screen:
+|test$ echo one
+|one
+|test$ echo two
+|two
+|test$ echo one
+|one
+|test$ echo one
+|one
+|test$ history
+|    1  echo one
+|    2  echo two
+|    3  echo one
+|    4  echo one
+|    5  history
+|test$
+|(cursor at row 15, column 7)
+
+exit: signal: killed

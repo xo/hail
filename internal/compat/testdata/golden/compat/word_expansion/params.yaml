@@ -1,0 +1,343 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: String length
+  exit_code: 0
+  stdout: "len = 3\n"
+  stderr: ""
+- name: "Parameter expression: default value"
+  exit_code: 0
+  stdout: "${value-default}       : value\n${empty-default}       : \n${declared-default}    : default\n${undeclared-default}  : default\n${value-}              : value\n${empty-}              : \n${declared-}           : \n${undeclared-}         : \n${value:-default}      : value\n${empty:-default}      : default\n${declared:-default}   : default\n${undeclared:-default} : default\n${value:-}             : value\n${empty:-}             : \n${declared:-}          : \n${undeclared:-}        : \n"
+  stderr: ""
+- name: "Parameter expression: assign default value (no colon)"
+  exit_code: 0
+  stdout: "${value=default}       : value\ndeclare -- value=\"value\"\n${empty=default}       : \ndeclare -- empty=\"\"\n${declared=default}    : default\ndeclare -- declared=\"default\"\n${undeclared=default}  : default\ndeclare -- undeclared=\"default\"\n"
+  stderr: ""
+- name: "Parameter expression: assign default value (no colon, empty replacement)"
+  exit_code: 0
+  stdout: "${value=}              : value\ndeclare -- value=\"value\"\n${empty=}              : \ndeclare -- empty=\"\"\n${declared=}           : \ndeclare -- declared=\"\"\n${undeclared=}         : \ndeclare -- undeclared=\"\"\n"
+  stderr: ""
+- name: "Parameter expression: assign default value (colon)"
+  exit_code: 0
+  stdout: "${value:=default}       : value\ndeclare -- value=\"value\"\n${empty:=default}       : default\ndeclare -- empty=\"default\"\n${declared:=default}    : default\ndeclare -- declared=\"default\"\n${undeclared:=default}  : default\ndeclare -- undeclared=\"default\"\n"
+  stderr: ""
+- name: "Parameter expression: assign default value (colon, empty replacement)"
+  exit_code: 0
+  stdout: "${value:=}              : value\ndeclare -- value=\"value\"\n${empty:=}              : \ndeclare -- empty=\"\"\n${declared:=}           : \ndeclare -- declared=\"\"\n${undeclared:=}         : \ndeclare -- undeclared=\"\"\n"
+  stderr: ""
+- name: "Parameter expression: alternative value"
+  exit_code: 0
+  stdout: "${value+default}       : default\n${empty+default}       : default\n${declared+default}    : \n${undeclared+default}  : \n${value+}              : \n${empty+}              : \n${declared+}           : \n${undeclared+}         : \n${value:+default}      : default\n${empty:+default}      : \n${declared:+default}   : \n${undeclared:+default} : \n${value:+}             : \n${empty:+}             : \n${declared:+}          : \n${undeclared:+}        : \n"
+  stderr: ""
+- name: "Parameter expression: advanced alternative value"
+  exit_code: 0
+  stdout: "x\nx\n\\x\n'x'\nx y\nz 'x' 'y' w\nx'y'x\nx y\nxxy\nzxxyz\n"
+  stderr: ""
+- name: "Parameter expression: conditional on empty/unset array"
+  exit_code: 0
+  stdout: "empty[@]+      : []\nempty[*]+      : []\nempty[@]-      : [DEF]\nempty[*]-      : [DEF]\nempty[@] multi : []\nassoc[@]+      : []\nassoc[@]-      : [DEF]\nempty[@]:+     : []\nempty[@]:-     : [DEF]\nnonempty[@]+   : [ALT]\nnonempty[@]-   : [one two]\nsingle[@]+     : [ALT]\nsingle[@]-     : []\n"
+  stderr: ""
+- name: "Parameter expression: quoted [@]/@ alternative with no elements"
+  exit_code: 0
+  stdout: "<x>\n<x>\n<x>\n<x>\n<x>\n<><x>\n<ab>\n"
+  stderr: ""
+- name: "Parameter expression: index-listing combined with conditional operator"
+  exit_code: 0
+  stdout: "[]\n[DEF]\n[]\n[]\n[DEF]\n"
+  stderr: ""
+- name: "Parameter expression: error on condition (interactive)"
+  exit_code: 0
+  stdout: "${value?error message}       : value\n  -> result: 0\n${empty?error message}       : \n  -> result: 0\n  -> result: 1\n  -> result: 1\n${value?}                    : value\n  -> result: 0\n${empty?}                    : \n  -> result: 0\n  -> result: 1\n  -> result: 1\n${value:?error message}      : value\n  -> result: 0\n  -> result: 1\n  -> result: 1\n  -> result: 1\n${value:?}                   : value\n  -> result: 0\n  -> result: 1\n  -> result: 1\n  -> result: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Parameter expression: error on condition (non-interactive)"
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Parameter expression: expanded array as alternate value"
+  exit_code: 0
+  stdout: "Item: 'abc'\nItem: 'def'\nItem: 'ghi'\nItem: ''\nExpression 1: 'abc def ghi '\n  -> 'abc'\n  -> 'def'\n  -> 'ghi'\n  -> ''\nExpression 2: 'abc def ghi '\n  -> 'abc'\n  -> 'def'\n  -> 'ghi'\n  -> ''\nExpression 3: 'abc def ghi '\n  -> 'abc'\n  -> 'def'\n  -> 'ghi'\n  -> ''\nExpression 4: 'abc def ghi '\n  -> 'abc'\n  -> 'def'\n  -> 'ghi'\nExpression 5: 'abc def ghi '\n  -> 'abc def ghi '\nExpression 6: 'abc def ghi '\n  -> 'abc def ghi '\nExpression 7: 'abc def ghi '\n  -> 'abc def ghi '\nExpression 8: 'abc def ghi '\n  -> 'abc'\n  -> 'def'\n  -> 'ghi'\n"
+  stderr: ""
+- name: "Parameter expression: expanded array as default value"
+  exit_code: 0
+  stdout: "Item: 'abc'\nItem: 'def'\nItem: 'ghi'\nItem: ''\nExpression 1: abc def ghi \n  -> 'abc'\n  -> 'def'\n  -> 'ghi'\nExpression 2: abc def ghi \n  -> 'abc'\n  -> 'def'\n  -> 'ghi'\n  -> ''\nExpression 3: abc def ghi \n  -> 'abc'\n  -> 'def'\n  -> 'ghi'\nExpression 4: abc def ghi \n  -> 'abc'\n  -> 'def'\n  -> 'ghi'\n  -> ''\n"
+  stderr: ""
+- name: Remove prefix/suffix
+  exit_code: 0
+  stdout: "${var%}:    prepre-abc-sufsuf\n${var%pre}: prepre-abc-sufsuf\n${var%suf}: prepre-abc-suf\n${var%SUF}: prepre-abc-sufsuf\n${var%SUF}(nocasematch): prepre-abc-sufsuf\n${var%%}:    prepre-abc-sufsuf\n${var%%pre}: prepre-abc-sufsuf\n${var%%suf}: prepre-abc-suf\n${var%%SUF}: prepre-abc-sufsuf\n${var%%SUF}(nocasematch): prepre-abc-sufsuf\n${var#}:     prepre-abc-sufsuf\n${var#pre}:  pre-abc-sufsuf\n${var#suf}:  prepre-abc-sufsuf\n${var#PRE}:  prepre-abc-sufsuf\n${var#PRE}(nocasematch):  prepre-abc-sufsuf\n${var##}:    prepre-abc-sufsuf\n${var##pre}: pre-abc-sufsuf\n${var##suf}: prepre-abc-sufsuf\n${var##PRE}: prepre-abc-sufsuf\n${var##PRE}(nocasematch): prepre-abc-sufsuf\n"
+  stderr: ""
+- name: Indirect variable references
+  exit_code: 0
+  stdout: "Hello\nHeooo\n"
+  stderr: ""
+- name: Indirect variable references with special parameters
+  exit_code: 0
+  stdout: "b\n"
+  stderr: ""
+- name: Indirect variable references with array
+  exit_code: 0
+  stdout: "element2\n\n"
+  stderr: ""
+- name: Shortest prefix/suffix removal with a pattern that matches nothing
+  exit_code: 0
+  stdout: "[abc] [abc] [a**b] [a**b]\n[] [] [bc] [c]\n[a**b] [a**b]\n[abc def] [abc def]\n[abc] [abc] [bc] [ab]\n"
+  stderr: ""
+- name: Variable prefix match
+  exit_code: 0
+  stdout: "var1 var2\nvar1 var2\nDumping *\ni: var1 var2\nDumping @\ni: var1\ni: var2\n"
+  stderr: ""
+- name: Uppercase first character
+  exit_code: 0
+  stdout: "${var^}:   Hello\n${var^h}:  Hello\n${var^H}:  hello\n${var^l}:  hello\n${var^h*}: Hello\n${var^he}: hello\n${var^?}:  Hello\n${var^*}:  Hello\n${var^H}(nocasematch): hello\n${arr^}: Hello\n${arr[@]^}: Hello World\n${arr[*]^}: Hello World\n"
+  stderr: ""
+- name: Uppercase matching pattern
+  exit_code: 0
+  stdout: "${var^^}:  HELLO\n${var^^l}: heLLo\n${var^^L}: hello\n${var^^m}: hello\n${var^^L}(nocasematch): hello\n${arr^^}: HELLO\n${arr[@]^^}: HELLO WORLD\n${arr[*]^^}: HELLO WORLD\n"
+  stderr: ""
+- name: Lowercase first character
+  exit_code: 0
+  stdout: "${var,}:   hELLO\n${var,h}:  HELLO\n${var,H}:  hELLO\n${var,L}:  HELLO\n${var,H*}: hELLO\n${var,HE}: HELLO\n${var,?}:  hELLO\n${var,*}:  hELLO\n${var,h}(nocasematch):  HELLO\n${arr,}: hELLO\n${arr[@],}: hELLO wORLD\n${arr[*],}: hELLO wORLD\n"
+  stderr: ""
+- name: Lowercase matching pattern
+  exit_code: 0
+  stdout: "${var,,}:  hello\n${var,,M}: HELLO\n${var,,L}: HEllO\n${var,,l}: HELLO\n${var,,l}(nocasematch): HELLO\n${arr,,}: hello\n${arr[@],,}: hello world\n${arr[*],,}: hello world\n"
+  stderr: ""
+- name: Case modification with a pattern longer than one character
+  exit_code: 0
+  stdout: "foobar foobar foobar foobar foobar fOObar\nFOOBAR FOOBAR FOOBAR\nfoo boo\n"
+  stderr: ""
+- name: Substring replacement
+  exit_code: 0
+  stdout: "${var/world/WORLD}: Hello, WORLD!\n${arr/world/WORLD}: WORLD\n${arr[@]/world/WORLD}: WORLD WORLD\n${arr[*]/world/WORLD}: WORLD WORLD\n"
+  stderr: ""
+- name: Substring replacement with slashes
+  exit_code: 0
+  stdout: "${var/world//world}: Hello, /world!\n"
+  stderr: ""
+- name: Substring replacement with patterns
+  exit_code: 0
+  stdout: "Replacement 1: a[c]d\nReplacement 2: ad\n"
+  stderr: ""
+- name: Prefix substring replacement
+  exit_code: 0
+  stdout: "${var/#world/WORLD}: Hello, world!\n${var/#Hello/HELLO}: HELLO, world!\n${arr/#world/WORLD}: WORLD\n${arr[@]/#world/WORLD}: WORLD WORLD\n${arr[*]/#world/WORLD}: WORLD WORLD\n"
+  stderr: ""
+- name: Suffix substring replacement
+  exit_code: 0
+  stdout: "${var/%Hello/HELLO}:   Hello, world!\n${var/%world!/WORLD!}: Hello, WORLD!\n${arr/%world/WORLD}: WORLD\n${arr[@]/%world/WORLD}: WORLD WORLD\n${arr[*]/%world/WORLD}: WORLD WORLD\n"
+  stderr: ""
+- name: Global substring replacement
+  exit_code: 0
+  stdout: "${var//world/WORLD}: Hello, WORLD, WORLD!\n${arr//world/WORLD}: WORLD WORLD\n${arr[@]//world/WORLD}: WORLD WORLD WORLD WORLD\n${arr[*]//world/WORLD}: WORLD WORLD WORLD WORLD\n"
+  stderr: ""
+- name: Substring replacement with an empty pattern or an empty value
+  exit_code: 0
+  stdout: "[a  b] [a  b] [a  b] [a  b] [a  b]\n[Za  b] [a  bZ] [Z] [Z]\n[foo boo]\n"
+  stderr: ""
+- name: Global substring removal
+  exit_code: 0
+  stdout: "${var//not }: That is  all\n${var//NOT }: That is all\n"
+  stderr: ""
+- name: Substring from offset
+  exit_code: 0
+  stdout: "${var:0}:   Hello, world!\n${var:7}:   world!\n${var: 7 }: world!\n${var:50}:  \n${var:-1}:  Hello, world!\n${var: -1}: !\n${var: 2 + 3 }: , world!\n"
+  stderr: ""
+- name: Substring with length
+  exit_code: 0
+  stdout: "${var:0:1}:  H\n${var:0:0}:  \n${var:0:50}: Hello, world!\n${var:0:-1}: Hello, world\n${var:0:-3}: Hello, wor\n${var:7:3}:  wor\n${var:50:2}: \n${var:-1:1}: Hello, world!\n${var:-3:1}: Hello, world!\n"
+  stderr: ""
+- name: Substring with negative length
+  exit_code: 0
+  stdout: "${var:2:-2}:    cdef\n${var:0:-1}:    abcdefg\n${var:0:-8}:   []\n${var: -4:-1}: efg\n${var: -4:-4}:[]\n${var:2:-6}:   []\n${var:9:-1}:   []\n${var:1:-n}:    bcdef\n${var:1:(-2)}:  bcdef\n${elem[0]:2:-2}:  cdef\n"
+  stderr: ""
+- name: Substring with a negative length reaching past the offset
+  exit_code: 0
+  stdout: "rc=1\nrc=1\nrc=1\nrc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Substring with negative length past the end of an array
+  exit_code: 0
+  stdout: "${arr[@]:3:-1}: []\n${arr[@]:9:-1}: []\n${arr[*]:9:-1}: []\n${@:5:-1}:      []\n"
+  stderr: ""
+- name: Substring with negative length on arrays
+  exit_code: 0
+  stdout: "rc=1\nrc=1\n[]\nrc=0\nrc=1\nrc=1\nrc=1\nrc=1\n[]\nrc=0\nrc=1\nrc=1\nrc=1\n[]\nrc=0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Substring with an out-of-range offset
+  exit_code: 0
+  stdout: "${var:99:-1}:      []\n${var: -99:-1}:    []\n${var: -99:2}:     []\n${var:99:2}:       []\n${nosuch:0:-1}:    []\n${nosuch: -1:-1}:  []\n${arr[@]:99:-1}:   []\n${arr[@]: -99:-1}: []\n${empty_arr[@]:0:-1}:   []\n${empty_assoc[@]:0:-1}: []\n"
+  stderr: ""
+- name: Substring operator on a scalar referenced as an array
+  exit_code: 0
+  stdout: "${s[@]:0:2}:  he\n${s[@]:1:2}:  el\n${s[@]:1}:    ello\n${s[@]:0:-1}: hell\n${s[*]:1:-1}: ell\n${#s[@]}:     1\nrc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Substring operator on a dynamic scalar referenced as an array
+  exit_code: 0
+  stdout: "${LINENO[@]:1}:    0\n${LINENO[@]:0:1}:  1\n${#LINENO[@]}:     1\n[1]\nrc=0\n"
+  stderr: ""
+- name: Substring on string with multi-byte chars
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Substring operator on arrays
+  exit_code: 0
+  stdout: "${@:2:2}: fghij klmno\n${@:2}: fghij klmno pqrst uvwxy z\n${myarray[@]:2:2}: klmno pqrst\n${myarray[@]:2}: klmno pqrst uvwxy z\n"
+  stderr: ""
+- name: Substring operator on arrays with negative index
+  exit_code: 0
+  stdout: "${@: -2:2}: uvwxy z\n${@: -2}: uvwxy z\n${myarray[@]: -2:2}: uvwxy z\n${myarray[@]: -2}: uvwxy z\n"
+  stderr: ""
+- name: Substring operator on single-element array
+  exit_code: 0
+  stdout: "${myarray[@]:0:1}: abcde fghij klmno pqrst uvwxy z\n${myarray[@]:1}: \n"
+  stderr: ""
+- name: Substring operator past end of array
+  exit_code: 0
+  stdout: "declare -a result1=([0]=\"c\")\ndeclare -a result2=()\n"
+  stderr: ""
+- name: Substring operator on arrays with out-of-range offsets and lengths
+  exit_code: 0
+  stdout: "${arr[@]:1:99}:    b c d e\n${arr[@]:0:0}:    []\n${arr[@]: -2:99}:  d e\n${arr[@]: -9:2}:  []\n${arr[@]:4:1}:     e\n${arr[@]:5:1}:    []\n${arr[*]:1:2}:     b c\n${arr[*]: -2:99}:  d e\n${@:1:99}:         p q r\n${@: -1:99}:       r\n"
+  stderr: ""
+- name: Substring operator on sparse indexed arrays
+  exit_code: 0
+  stdout: "${sparse[@]:0}:     one five nine\n${sparse[@]:1}:     one five nine\n${sparse[@]:2}:     five nine\n${sparse[@]:6}:     nine\n${sparse[@]:9}:     nine\n${sparse[@]:10}:   []\n${sparse[@]:1:1}:   one\n${sparse[@]:1:2}:   one five\n${sparse[@]:5:0}:  []\n${sparse[@]:2:99}:  five nine\n${sparse[@]: -1}:    nine\n${sparse[@]: -5}:    five nine\n${sparse[@]: -10}:   one five nine\n${sparse[@]: -11}:  []\n${sparse[*]:2}:     five nine\n${sparse[*]:1:2}:   one five\n${sparse[*]: -5}:    five nine\n${sparse[*]: -11}:  []\n${solo[@]:0}:       x\n${solo[@]:7}:       x\n${solo[@]:8}:      []\n"
+  stderr: ""
+- name: Substring with negative length on a sparse indexed array
+  exit_code: 0
+  stdout: "rc=1\nrc=1\nrc=1\n[]\nrc=0\n[]\nrc=0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Substring with length (with nested expressions)
+  exit_code: 0
+  stdout: "${var:$offset:${length}}: world\n"
+  stderr: ""
+- name: String length counts characters, not bytes
+  exit_code: 0
+  stdout: "5\n3\n"
+  stderr: ""
+- name: Extglob-like text in parameter expansion default
+  exit_code: 0
+  stdout: "a@(\n"
+  stderr: ""
+- name: Doubled dollar sign before brace
+  exit_code: 0
+  stdout: "PID{u\nrc=0\n"
+  stderr: ""
+- name: Doubled dollar sign before parenthesis
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: ANSI-C quoting in parameter expansion in double quotes
+  exit_code: 0
+  stdout: "[a\tb]\n"
+  stderr: ""
+- name: Quotes in a parameter expansion word within double quotes
+  exit_code: 0
+  stdout: "it's\n'\na\"\na b' c\ndon't stop\n''\n'ab'\n'q' 'a  b' a  b $y\na\"b a\\'b \\a a a\\b\n~ ~ a:~ * {a,b}\nc  d c  d in'ner\n[] [] [ ] [a  b   c]\nxp  q ry\n'q' ~ a\\zb it's  b\n2\n2\n2\n1\n1\n"
+  stderr: ""
+- name: Escaped closing brace in a parameter expansion word within double quotes
+  exit_code: 0
+  stdout: "a}b {k:1} a}b\n"
+  stderr: ""
+- name: A quoted scalar between text in a parameter expansion word within double quotes
+  exit_code: 0
+  stdout: "x xa  by\n"
+  stderr: ""
+- name: Parameter expansions nested in a pattern or replacement within double quotes
+  exit_code: 0
+  stdout: "q  b|  b|z  b|z  z  b\nq  b|  b\nz  b|  b|'q'|'q'\n"
+  stderr: ""
+- name: Backslashes in a pattern or replacement in a conditional or case pattern
+  exit_code: 0
+  stdout: "match\nno match\nmatch\nmatch\nmatch\nmatch\nmatch\nmatch\nmatch\nmatch\nmatch\nmatch\nmatch\n"
+  stderr: ""
+- name: Escaped closing brace in parameter expansion in double quotes
+  exit_code: 0
+  stdout: "[}]\n"
+  stderr: ""
+- name: Tabs in parameter expansion default
+  exit_code: 0
+  stdout: "[a\tb] [a \t b]\n"
+  stderr: ""
+- name: Here-doc operator as parameter expansion default
+  exit_code: 0
+  stdout: "<< <<-\n<< <<-\n"
+  stderr: ""
+- name: Bad substitution in braced parameter expansion
+  exit_code: 0
+  stdout: "before\nrc=1\nrc=1 x=\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Braced last background process ID
+  exit_code: 0
+  stdout: "[none]\nsame\n[set]\ny\n"
+  stderr: ""
+- name: Case-toggling parameter expansion
+  exit_code: 0
+  stdout: "ABc AbC\n"
+  stderr: ""
+- name: An escaped dollar sign in a pattern substitution's replacement is literal
+  exit_code: 0
+  stdout: "1 a$0c\n2 a$1c\n3 a$yc\n4 a$0c\n5 $1b$1 $1bc ab$1\n6 a$$c a${yc}\n7 a\\$1c a\\$1c\n"
+  stderr: ""
+- name: A dollar sign the replacement's expansion yields is literal
+  exit_code: 0
+  stdout: "1 a$1c a$1c\n2 a\\$1c a\\$1c\n3 a$0c\n4 a$1c a$1c\n5 a$1c a[$1][$1]\n6 a$1 c$1\n7 a$1 c$1\n"
+  stderr: ""
+- name: Expansions in a pattern substitution's replacement are performed
+  exit_code: 0
+  stdout: "1 aPc aPc aYc aYc\n2 aCc aBc a3c\n3 a\\Pc a\\Pc\n4 PbP Pbc abP\n5 a$c a$c aqc a\\qc\n"
+  stderr: ""
+- name: An escaped or quoted ampersand in a pattern substitution's replacement is literal
+  exit_code: 0
+  stdout: "1 a<&>c a<&>c\n2 a&c a&c a&c\n3 a\\&c a\\&c a\\&c\n4 a<&>c a<&>c a<&>c\n5 a\\\\c\n"
+  stderr: ""
+- name: An ampersand in a pattern substitution's replacement stands for the match
+  exit_code: 0
+  stdout: "1 a<b>c a<b>c\n2 abbc <a><b><c>\n3 a<\\b>c a<\\b>c\n4 abc abc abc\n5 ax$1bc\n"
+  stderr: ""
+- name: A backslash an unquoted replacement expansion yields escapes an ampersand or backslash
+  exit_code: 0
+  stdout: "1 a&c a&c\n2 a\\c a\\c\n"
+  stderr: ""
+- name: Assignment of a default value in a pattern keeps its backslashes
+  exit_code: 0
+  stdout: "[*]\nmatch\n[a*c]\nmatch\n[a*c]\n"
+  stderr: ""
+- name: $@ in a replacement nested in a parameter expansion word
+  exit_code: 0
+  stdout: "[p q r  b] [m n o  b]\n"
+  stderr: ""
+- name: Message of a checked expansion
+  exit_code: 0
+  stdout: "a b\nparameter null or not set\n"
+  stderr: ""
+- name: Unquoted $@ in a parameter expansion word with IFS lacking a space
+  exit_code: 0
+  stdout: "<p  q r>\n<p  q r>\n<m  n o>\n<xp  q ry>\n"
+  stderr: ""
+- name: Quotes in a parameter expansion word used as a subscript or offset
+  exit_code: 0
+  stdout: "rc=1\n"
+  stderr: ""
+  ignored:
+  - stderr

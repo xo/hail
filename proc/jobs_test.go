@@ -1,0 +1,142 @@
+//go:build unix && (!tinygo || linux)
+
+package proc
+
+import (
+	"os"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+// TestWaitChange stops a child, makes it go on, and expects WaitChange to
+// report each change and then the end.
+func TestWaitChange(t *testing.T) {
+	c := startChild(t, sh, []string{"sh", "-c", "kill -STOP $$; exit 3"}, nil)
+	st, err := c.p.WaitChange()
+	if err != nil || !st.Stopped || st.Signal != syscall.SIGSTOP || st.Exited() {
+		t.Fatalf("WaitChange = %v, %v, want a stop by SIGSTOP", st, err)
+	}
+	if err := syscall.Kill(c.p.Pid, syscall.SIGCONT); err != nil {
+		t.Fatal(err)
+	}
+	st, err = c.p.WaitChange()
+	if err != nil || !st.Continued {
+		t.Fatalf("WaitChange = %v, %v, want a continue", st, err)
+	}
+	st, err = c.p.WaitChange()
+	if err != nil || !st.Exited() || st.Code != 3 {
+		t.Fatalf("WaitChange = %v, %v, want exit status 3", st, err)
+	}
+	c.waited = true
+	noChildren(t)
+}
+
+// TestWaitSkipsStops expects Wait to wait past a stop, for the end.
+func TestWaitSkipsStops(t *testing.T) {
+	c := startChild(t, sh, []string{"sh", "-c", "kill -STOP $$; exit 4"}, nil)
+	go func() {
+		// Send SIGCONT until the child ended. It is the test's own child.
+		for range 100 {
+			time.Sleep(20 * time.Millisecond)
+			if syscall.Kill(c.p.Pid, syscall.SIGCONT) != nil {
+				return
+			}
+		}
+	}()
+	if st := c.wait(t); st.Code != 4 {
+		t.Errorf("Wait = %v, want exit status 4", st)
+	}
+}
+
+// sigIgn reads the mask of ignored signals of the child that runs sh -c
+// with the attributes attr, from /proc.
+func sigIgn(t *testing.T, attr *Attr) uint64 {
+	t.Helper()
+	if _, err := os.Stat("/proc/self/status"); err != nil {
+		t.Skip("no /proc")
+	}
+	r, w := pipe(t)
+	attr.Files = []*os.File{nil, w, w}
+	run(t, sh, []string{"sh", "-c", "grep SigIgn /proc/self/status"}, attr)
+	out := strings.TrimSpace(read(t, r, w))
+	_, hex, _ := strings.Cut(out, ":")
+	n, err := strconv.ParseUint(strings.TrimSpace(hex), 16, 64)
+	if err != nil {
+		t.Fatalf("reading %q: %v", out, err)
+	}
+	return n
+}
+
+// TestIgnore expects the child to start with SIGINT and SIGQUIT ignored,
+// through the starter under Go and through the spawner under TinyGo.
+func TestIgnore(t *testing.T) {
+	want := uint64(1)<<(syscall.SIGINT-1) | 1<<(syscall.SIGQUIT-1)
+	got := sigIgn(t, &Attr{Ignore: []syscall.Signal{syscall.SIGINT, syscall.SIGQUIT}, Starter: self(t)})
+	if got&want != want {
+		t.Errorf("SigIgn = %x, want the bits %x", got, want)
+	}
+	if got := sigIgn(t, &Attr{}); got&want != 0 {
+		t.Errorf("SigIgn without Ignore = %x, want neither bit of %x", got, want)
+	}
+}
+
+// TestSetsid expects the child to lead a new session.
+func TestSetsid(t *testing.T) {
+	r, w := pipe(t)
+	run(t, sh, []string{"sh", "-c", `[ "$(ps -o sid= -p $$ 2>/dev/null || cut -d' ' -f6 /proc/$$/stat)" -eq $$ ] && echo leader`},
+		&Attr{Files: []*os.File{nil, w, w}, Setsid: true})
+	if got := strings.TrimSpace(read(t, r, w)); got != "leader" {
+		t.Errorf("the child says %q, want leader", got)
+	}
+}
+
+// TestKeeper starts a keeper, sends it two signals, expects them back, and
+// expects the keeper to end with status 0 once it is released.
+func TestKeeper(t *testing.T) {
+	k, err := StartKeeper(&Attr{Starter: self(t), Setpgid: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pg, err := syscall.Getpgid(k.Pid); err != nil || pg != k.Pid {
+		t.Errorf("the keeper is in group %d, %v, want %d", pg, err, k.Pid)
+	}
+	for _, sig := range []syscall.Signal{syscall.SIGTERM, syscall.SIGUSR1} {
+		got := sendUntil(t, k, sig)
+		if got != sig {
+			t.Errorf("the keeper sent %v, want %v", got, sig)
+		}
+	}
+	if err := syscall.Kill(k.Pid, syscall.SIGSTOP); err != nil {
+		t.Fatal(err)
+	}
+	if st, err := k.WaitChange(); err != nil || !st.Stopped {
+		t.Errorf("WaitChange = %v, %v, want a stop", st, err)
+	}
+	_ = syscall.Kill(k.Pid, syscall.SIGCONT)
+	k.Release()
+	if st, err := k.Wait(); err != nil || st.Code != 0 || !st.Exited() {
+		t.Errorf("the keeper ended with %v, %v, want exit status 0", st, err)
+	}
+	noChildren(t)
+}
+
+// sendUntil sends sig to the keeper until the keeper sends a signal back,
+// as the keeper catches signals only once its runtime started.
+func sendUntil(t *testing.T, k *Keeper, sig syscall.Signal) syscall.Signal {
+	t.Helper()
+	for range 100 {
+		if err := syscall.Kill(k.Pid, sig); err != nil {
+			t.Fatal(err)
+		}
+		select {
+		case got := <-k.Signals:
+			return got
+		case <-time.After(50 * time.Millisecond):
+		}
+	}
+	t.Fatalf("the keeper sent nothing back for %v", sig)
+	return 0
+}

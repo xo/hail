@@ -1,0 +1,66 @@
+# hail pseudo-terminal transcript
+session: read-edit-initial
+about: read -e -i starts the line with its text, and an undo takes the text back out, as in bash 5.3
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: read -e -i abc -p "name? " x; echo "[$x]"<Enter>
+screen:
+|test$ read -e -i abc -p "name? " x; echo "[$x]"
+|name? abc
+|(cursor at row 2, column 10)
+
+## step 2
+send: d
+screen:
+|test$ read -e -i abc -p "name? " x; echo "[$x]"
+|name? abcd
+|(cursor at row 2, column 11)
+
+## step 3
+send: <Enter>
+screen:
+|test$ read -e -i abc -p "name? " x; echo "[$x]"
+|name? abcd
+|[abcd]
+|test$
+|(cursor at row 4, column 7)
+
+## step 4
+send: read -e -i xyz y; echo "[$y]"<Enter>
+screen:
+|test$ read -e -i abc -p "name? " x; echo "[$x]"
+|name? abcd
+|[abcd]
+|test$ read -e -i xyz y; echo "[$y]"
+|xyz
+|(cursor at row 5, column 4)
+
+## step 5
+send: <Ctrl-_>
+screen:
+|test$ read -e -i abc -p "name? " x; echo "[$x]"
+|name? abcd
+|[abcd]
+|test$ read -e -i xyz y; echo "[$y]"
+|
+|(cursor at row 5, column 1)
+
+## step 6
+send: q<Enter>
+screen:
+|test$ read -e -i abc -p "name? " x; echo "[$x]"
+|name? abcd
+|[abcd]
+|test$ read -e -i xyz y; echo "[$y]"
+|q
+|[q]
+|test$
+|(cursor at row 7, column 7)
+
+exit: signal: killed

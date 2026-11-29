@@ -1,0 +1,90 @@
+# hail pseudo-terminal transcript
+session: trap-prompt
+about: while the shell waits for a key, the trap of SIGUSR1 from another process runs only after Enter, before the command, and the trap of SIGWINCH runs at once, as in bash 5.3. bash writes the output of the trap after the line, and hail draws the prompt and the line again below it
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: trap 'echo got USR1' USR1<Enter>
+screen:
+|test$ trap 'echo got USR1' USR1
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: echo abc
+screen:
+|test$ trap 'echo got USR1' USR1
+|test$ echo abc
+|(cursor at row 2, column 15)
+
+## step 3
+send: <SIGUSR1>
+screen:
+|test$ trap 'echo got USR1' USR1
+|test$ echo abc
+|(cursor at row 2, column 15)
+
+## step 4
+send: d<Enter>
+screen:
+|test$ trap 'echo got USR1' USR1
+|test$ echo abcd
+|got USR1
+|abcd
+|test$
+|(cursor at row 5, column 7)
+
+## step 5
+send: trap 'echo got WINCH' WINCH<Enter>
+screen:
+|test$ trap 'echo got USR1' USR1
+|test$ echo abcd
+|got USR1
+|abcd
+|test$ trap 'echo got WINCH' WINCH
+|test$
+|(cursor at row 6, column 7)
+
+## step 6
+send: echo abc
+screen:
+|test$ trap 'echo got USR1' USR1
+|test$ echo abcd
+|got USR1
+|abcd
+|test$ trap 'echo got WINCH' WINCH
+|test$ echo abc
+|(cursor at row 6, column 15)
+
+## step 7
+send: <SIGWINCH>
+screen:
+|test$ trap 'echo got USR1' USR1
+|test$ echo abcd
+|got USR1
+|abcd
+|test$ trap 'echo got WINCH' WINCH
+|got WINCH
+|test$ echo abc
+|(cursor at row 7, column 15)
+
+## step 8
+send: d<Enter>
+screen:
+|test$ trap 'echo got USR1' USR1
+|test$ echo abcd
+|got USR1
+|abcd
+|test$ trap 'echo got WINCH' WINCH
+|got WINCH
+|test$ echo abcd
+|abcd
+|test$
+|(cursor at row 9, column 7)
+
+exit: signal: killed

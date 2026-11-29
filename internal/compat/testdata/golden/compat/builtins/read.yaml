@@ -1,0 +1,391 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic read usage from file
+  exit_code: 0
+  stdout: "Hello, a => 1\nHello, b => 2\nExited loop; name='', num=''\n"
+  stderr: ""
+  files:
+  - path: "data.txt"
+    type: file
+    contents: "a 1\nb 2\n"
+- name: Basic read usage from file and no var name
+  exit_code: 0
+  stdout: "reply: 'a 1'\nreply: 'b 2'\nExited loop; reply=''\n"
+  stderr: ""
+  files:
+  - path: "data.txt"
+    type: file
+    contents: "a 1\nb 2\n"
+- name: Basic read usage with empty file
+  exit_code: 0
+  stdout: "declare -- name=\"\"\ndeclare -- num=\"\"\ndeclare -- REPLY=\"\"\ndeclare -a arr=()\n"
+  stderr: ""
+- name: Basic read usage from pipe
+  exit_code: 0
+  stdout: "1.\nHello, a\nHello, b\n2.\nHello, 1:a b REPLY:\n3.\ndeclare -a arr=([0]=\"a\" [1]=\"b\")\n"
+  stderr: ""
+- name: read with closed stdin
+  exit_code: 0
+  stdout: "result: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: read from here string
+  exit_code: 0
+  stdout: "myvar: hello\n"
+  stderr: ""
+- name: read from process substitution
+  exit_code: 0
+  stdout: "myvar: hello\n"
+  stderr: ""
+- name: read with custom IFS
+  exit_code: 0
+  stdout: "LINE: '    a    b    c '\n"
+  stderr: ""
+- name: read text with tabs and custom IFS
+  exit_code: 0
+  stdout: "myvar1: |a\tb|\nmyvar1: |c d\te|\n"
+  stderr: ""
+- name: read with empty entries
+  exit_code: 0
+  stdout: "LINE: 'x'\nLINE: ''\nLINE: 'y'\nLINE: ''\nLINE: ''\ndeclare -- READ1=\"x\"\ndeclare -- READ2=\"\"\ndeclare -- READ3=\"y\"\ndeclare -- READ4=\"z\"\n"
+  stderr: ""
+- name: read -a with empty lines
+  exit_code: 0
+  stdout: "declare -a READ=([0]=\"hi\")\ndeclare -a READ=([0]=\"hi\")\n"
+  stderr: ""
+- name: read -a with empty interior field
+  exit_code: 0
+  stdout: "declare -a READ=([0]=\"hi\" [1]=\"\" [2]=\"there\" [3]=\"\" [4]=\"you\")\ndeclare -a READ=([0]=\"hi\" [1]=\"there\" [2]=\"you\")\ndeclare -a READ=([0]=\"hi\" [1]=\"there\" [2]=\"you\")\n"
+  stderr: ""
+- name: read -a with empty leading field
+  exit_code: 0
+  stdout: "declare -a READ=([0]=\"\" [1]=\"hi\" [2]=\"there\" [3]=\"you\")\n"
+  stderr: ""
+- name: read -a with empty trailing field
+  exit_code: 0
+  stdout: "declare -a READ=([0]=\"hi\" [1]=\"there\" [2]=\"you\")\n"
+  stderr: ""
+- name: read -a with empty entries + empty delimiter
+  exit_code: 0
+  stdout: "declare -a READ=([0]=\"hi\" [1]=\"there\" [2]=\"you\")\ndeclare -a READ=([0]=\"hi\" [1]=\"there\" [2]=\"you\")\n"
+  stderr: ""
+- name: read -a with empty entries + empty delimiter + custom IFS
+  exit_code: 0
+  stdout: "declare -a READ=([0]=\"x\" [1]=\"\" [2]=\"y\" [3]=$'z\\nw' [4]=$'v\\n\\n\\nm\\n')\n"
+  stderr: ""
+- name: read with empty delimiter
+  exit_code: 0
+  stdout: "declare -- REPLY=$'x\\n'\n"
+  stderr: ""
+- name: read -t 0 with data available in pipe
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: read -t 0 with no data (empty pipe)
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: read -t with data immediately available
+  exit_code: 0
+  stdout: "exit: 0, line: 'hello world'\n"
+  stderr: ""
+- name: read -t with fractional timeout and data available
+  exit_code: 0
+  stdout: "exit: 0, var: 'test data'\n"
+  stderr: ""
+- name: read -t with regular file (always ready)
+  exit_code: 0
+  stdout: "exit: 0\nexit: 0, line: 'line1'\n"
+  stderr: ""
+  files:
+  - path: "data.txt"
+    type: file
+    contents: "line1\nline2\n"
+- name: read -t negative timeout is invalid
+  exit_code: 0
+  stdout: "exit: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: read rejects an infinite or NaN timeout
+  exit_code: 0
+  stdout: "inf: rc=1 v=''\n-inf: rc=1 v=''\n+inf: rc=1 v=''\nInfinity: rc=1 v=''\nnan: rc=1 v=''\nNaN: rc=1 v=''\n1e400: rc=1 v=''\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: read rejects a timeout that isn't a decimal number
+  exit_code: 0
+  stdout: "[0x10]: rc=1 v=''\n[1:2]: rc=1 v=''\n[1.5.2]: rc=1 v=''\n[++1]: rc=1 v=''\n[ 1]: rc=1 v=''\n[1 ]: rc=1 v=''\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: read accepts a timeout too long to represent
+  exit_code: 0
+  stdout: "9223372036854775807: rc=0 v='x'\n99999999999999999999: rc=0 v='x'\n"
+  stderr: ""
+- name: read treats an empty timeout as zero
+  exit_code: 0
+  stdout: "[]: rc=0 v=''\n[.]: rc=0 v=''\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: read -t with -n option
+  exit_code: 0
+  stdout: "exit: 0, var: 'abc'\n"
+  stderr: ""
+- name: read -t 0 with here string
+  exit_code: 0
+  stdout: "exit: 0\nexit: 0, var: 'hello'\n"
+  stderr: ""
+- name: read -r preserves backslashes
+  exit_code: 0
+  stdout: "line: 'hello\\nworld'\nline: 'path\\\\to\\\\file'\n"
+  stderr: ""
+- name: read without -r processes escape sequences
+  exit_code: 0
+  stdout: "line: 'hellonworld'\nline: 'a\\b'\n"
+  stderr: ""
+- name: read -r with trailing backslash
+  exit_code: 0
+  stdout: "line: 'line with trailing\\'\n"
+  stderr: ""
+- name: read without -r line continuation
+  exit_code: 0
+  stdout: "line: 'firstsecond'\n"
+  stderr: ""
+- name: read -r does not do line continuation
+  exit_code: 0
+  stdout: "line: 'first\\'\n"
+  stderr: ""
+- name: read -n respects delimiter
+  exit_code: 0
+  stdout: "var: 'ab:cd'\n"
+  stderr: ""
+- name: read -N ignores delimiter
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: read -N does not split by IFS
+  exit_code: 0
+  stdout: "var: 'a b c'\n"
+  stderr: ""
+- name: read -N with array
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a b c\")\n"
+  stderr: ""
+- name: read exit code on success
+  exit_code: 0
+  stdout: "exit: 0\n"
+  stderr: ""
+- name: read exit code on EOF
+  exit_code: 0
+  stdout: "exit: 1\n"
+  stderr: ""
+- name: read exit code on EOF with partial data
+  exit_code: 0
+  stdout: "exit: 1, var: 'partial'\n"
+  stderr: ""
+- name: read with IFS containing both whitespace and non-whitespace
+  exit_code: 0
+  stdout: "v1='a' v2='b' v3='c' v4='d'\n"
+  stderr: ""
+- name: read with consecutive non-whitespace delimiters
+  exit_code: 0
+  stdout: "v1='a' v2='' v3='b'\n"
+  stderr: ""
+- name: read assignment to fewer variables than fields
+  exit_code: 0
+  stdout: "v1='a' v2='b c d e'\n"
+  stderr: ""
+- name: read assignment to more variables than fields
+  exit_code: 0
+  stdout: "v1='a' v2='b' v3='' v4=''\n"
+  stderr: ""
+- name: read last variable preserves original delimiters
+  exit_code: 0
+  stdout: "a='x' b='y:z:w'\na='x' b='y::z:w'\nv1='a' v2='b  c:d  e'\n"
+  stderr: ""
+- name: read with consecutive delimiters at field boundary
+  exit_code: 0
+  stdout: "a='x' b=':y'\na='x' b='::y'\nv1='a' v2='' v3='b:c'\n"
+  stderr: ""
+- name: read with empty IFS preserves entire line
+  exit_code: 0
+  stdout: "v1='a b c' v2='' v3=''\nv1='a:b:c' v2=''\ndeclare -a arr=([0]=\"a b c\")\n"
+  stderr: ""
+- name: read REPLY preserves leading and trailing whitespace
+  exit_code: 0
+  stdout: "REPLY='  hello  world  '\nREPLY='\ttab\tseparated\t'\n"
+  stderr: ""
+- name: read -a clears pre-existing array elements
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"new1\" [1]=\"new2\")\n"
+  stderr: ""
+- name: read -N still processes backslashes without -r
+  exit_code: 0
+  stdout: "var='anb'\nvar='a\\b'\n"
+  stderr: ""
+- name: read -r -N for truly raw fixed-length reads
+  exit_code: 0
+  stdout: "var='a\\nb'\nvar='a\\\\b'\n"
+  stderr: ""
+- name: read -u with invalid file descriptor
+  exit_code: 0
+  stdout: "exit: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: read into readonly variable
+  exit_code: 0
+  stdout: "exit: 1, myvar='original'\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: read with mixed IFS into fewer variables
+  exit_code: 0
+  stdout: "a='x' b='y : z : w'\n"
+  stderr: ""
+- name: read -n counts output chars after escape processing
+  exit_code: 0
+  stdout: "var='abc'\nvar='\\ab'\n"
+  stderr: ""
+- name: read -n with backslash-newline continuation
+  exit_code: 0
+  stdout: "var='abc'\n"
+  stderr: ""
+- name: read trailing backslash discarded on EOF
+  exit_code: 0
+  stdout: "var='ab'\nvar='ab'\n"
+  stderr: ""
+- name: read -p reads input correctly
+  exit_code: 0
+  stdout: "var='hello'\n"
+  stderr: ""
+- name: read -u with valid file descriptor
+  exit_code: 0
+  stdout: "var='from fd 3'\n"
+  stderr: ""
+- name: read -u combined with other options
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"hello\" [1]=\"world\" [2]=\"test\")\n"
+  stderr: ""
+- name: read -s with pipe input
+  exit_code: 0
+  stdout: "var='secret'\n"
+  stderr: ""
+- name: read -s with multiple variables
+  exit_code: 0
+  stdout: "v1='a' v2='b' v3='c'\n"
+  stderr: ""
+- name: read into nameref variable
+  exit_code: 0
+  stdout: "result: input_value\nref: input_value\n"
+  stderr: ""
+- name: read -a into nameref array
+  exit_code: 0
+  stdout: "myarr[0]: one\nmyarr[1]: two\nmyarr[2]: three\nref[1]: two\n"
+  stderr: ""
+- name: read into subscripted nameref
+  exit_code: 0
+  stdout: "arr[0]: a\narr[1]: replaced\narr[2]: c\n"
+  stderr: ""
+- name: read with multi-byte UTF-8 input
+  exit_code: 0
+  stdout: "[테스트 héllo]\n[테][b]\n"
+  stderr: ""
+- name: read -d with a multi-byte delimiter
+  exit_code: 0
+  stdout: "[ab]\n"
+  stderr: ""
+- name: read does not swallow bytes after an invalid UTF-8 byte
+  exit_code: 0
+  stdout: "match\none\n[SECOND]\n"
+  stderr: ""
+- name: read with a truncated multi-byte sequence at EOF
+  exit_code: 0
+  stdout: "rc=1\ntwo\nrc2=1\n"
+  stderr: ""
+- name: read -n and -N count characters, not bytes
+  exit_code: 0
+  stdout: "[테스]\n[테스]\n[hél]\n[😀😀]\n[😀😀]\n[é테]\n"
+  stderr: ""
+- name: read into an invalid variable name fails
+  exit_code: 0
+  stdout: "read: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: read with an invalid timeout fails with status 1
+  exit_code: 0
+  stdout: "read: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: read takes control characters from a pipe as data
+  exit_code: 0
+  stdout: "rc=0 len=5\n"
+  stderr: ""
+- name: read options given more than once keep the last
+  exit_code: 0
+  stdout: "x=[ab] rc=0\nx=[a] rc=0\ndeclare -a a2=([0]=\"x\" [1]=\"y\")\na1 unset\nrc=0\n"
+  stderr: ""
+- name: read with combined and attached short options
+  exit_code: 0
+  stdout: "x=[a]\nx=[ab]\nx=[ab]\nx=[a\n]\nx=[a]\nx=[a]\ndeclare -a arr=([0]=\"a\\\\b\" [1]=\"c\")\ndeclare -a arr=([0]=\"a\" [1]=\"b\")\nx=[fd0]\nx=[abc]\nx=[a] rc=0\n"
+  stderr: ""
+- name: "read with -- before the names"
+  exit_code: 0
+  stdout: "x=[a] y=[b c]\nx=[a\\b]\n"
+  stderr: ""
+- name: read with an unknown option or missing value fails with status 2
+  exit_code: 0
+  stdout: "rc=2\nrc=2\nrc=2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: read with an invalid count or descriptor fails with status 1
+  exit_code: 0
+  stdout: "rc=1\nrc=1\nrc=1\nrc=1\nrc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: read checks every -t and -u it is given
+  exit_code: 0
+  stdout: "rc=1 x=keep\nrc=1 x=keep\nrc=1 x=keep\nrc=1 x=keep\nrc=0 x=data\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: read -t with an exponent fails with status 1
+  exit_code: 0
+  stdout: "rc=1 x=[]\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: read -n 0 and -N 0 read nothing
+  exit_code: 0
+  stdout: "x=[] rc=0\nx=[] rc=0\n"
+  stderr: ""
+- name: read option values may begin with a hyphen
+  exit_code: 0
+  stdout: "x=[a] rc=0\nx=[a] rc=0\nx=[a] rc=0\n"
+  stderr: ""
+- name: read takes words after the first name as names
+  exit_code: 0
+  stdout: "x=[a] rc=1\nx=[a] y=[] rc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: read -h is an invalid option and prints nothing on stdout
+  exit_code: 0
+  stdout: "rc=2 len=0\n"
+  stderr: ""

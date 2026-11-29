@@ -1,0 +1,296 @@
+package interp
+
+// This file follows src/traps.rs of brush-core: the traps of the shell,
+// and the points where the shell runs them.
+//
+// EXIT, ERR, DEBUG and RETURN are not signals. The shell runs their traps
+// at points that it chooses: EXIT when the shell or a subshell ends, ERR
+// after a command fails where set -e applies, DEBUG before each simple
+// command and each [[ ]] and (( )), and RETURN when a function or a file of
+// . ends. A trap of a real signal runs at the next safe point after the
+// signal reaches the shell (signals.go).
+
+import (
+	"errors"
+	"strconv"
+	"strings"
+
+	"github.com/xo/hail/expand"
+)
+
+// The numbers of the traps that are not signals. EXIT is 0, as in bash.
+const (
+	trapExit   = 0
+	trapDebug  = 1000
+	trapErr    = 1001
+	trapReturn = 1002
+)
+
+// signalEntry is a signal, with its number and its name, such as SIGINT.
+type signalEntry struct {
+	num  int
+	name string
+}
+
+// trap is the action of a trap. An empty action ignores the signal.
+type trap struct {
+	action string
+	// inherited is true in a subshell for a trap that its parent set. A
+	// subshell lists such a trap, and runs it only in the cases of bash:
+	// ERR with set -E, and DEBUG and RETURN with set -T.
+	inherited bool
+	// fixed is true for a signal that a shell that is not interactive
+	// started with ignored. trap does not change it, as in bash.
+	fixed bool
+}
+
+// trapName returns the name of the trap number n, as trap -p prints it.
+func trapName(n int) string {
+	switch n {
+	case trapExit:
+		return "EXIT"
+	case trapDebug:
+		return "DEBUG"
+	case trapErr:
+		return "ERR"
+	case trapReturn:
+		return "RETURN"
+	}
+	for _, e := range signalTable() {
+		if e.num == n {
+			return e.name
+		}
+	}
+	return strconv.Itoa(n)
+}
+
+// signalNumber returns the number of the signal or the trap that spec
+// names: a number, or a name with or without SIG, in any case.
+func signalNumber(spec string, pseudo bool) (int, bool) {
+	if n, err := strconv.Atoi(spec); err == nil {
+		if n == 0 && pseudo {
+			return trapExit, true
+		}
+		for _, e := range signalTable() {
+			if e.num == n {
+				return n, true
+			}
+		}
+		return 0, false
+	}
+	name := strings.ToUpper(spec)
+	if pseudo {
+		switch name {
+		case "EXIT":
+			return trapExit, true
+		case "DEBUG":
+			return trapDebug, true
+		case "ERR":
+			return trapErr, true
+		case "RETURN":
+			return trapReturn, true
+		}
+	}
+	name = strings.TrimPrefix(name, "SIG")
+	for _, e := range signalTable() {
+		if e.name[3:] == name {
+			return e.num, true
+		}
+	}
+	return 0, false
+}
+
+// cloneTraps returns the traps of a subshell: the traps of s, each one
+// inherited, and the traps of them that the function that runs hides.
+func (s *Shell) cloneTraps() (map[int]*trap, map[int]*trap) {
+	c := make(map[int]*trap, len(s.traps))
+	for n, t := range s.traps {
+		c[n] = &trap{action: t.action, inherited: true, fixed: t.fixed}
+	}
+	var hidden map[int]*trap
+	if s.hidden != nil {
+		hidden = make(map[int]*trap, len(s.hidden))
+		for n, t := range s.hidden {
+			if t != nil && s.traps[n] == t {
+				hidden[n] = c[n]
+			}
+		}
+	}
+	return c, hidden
+}
+
+// activeTrap returns the action of the trap number n when it runs here,
+// and false when it does not: it is not set, it is inherited by a
+// subshell where it does not run, or it is hidden in a function.
+func (s *Shell) activeTrap(n int) (string, bool) {
+	t := s.traps[n]
+	if t == nil || t.action == "" || s.running[n] {
+		return "", false
+	}
+	if t.inherited {
+		switch {
+		case n == trapErr && s.opts.on("errtrace"):
+		case (n == trapDebug || n == trapReturn) && s.functrace():
+		default:
+			return "", false
+		}
+	}
+	if s.hidden != nil && s.hidden[n] == t {
+		return "", false
+	}
+	return t.action, true
+}
+
+// runTrap runs the action of a trap in the shell. $? and PIPESTATUS keep
+// their values across it, as in bash. A trap does not run again while it
+// runs. The error is a change of the flow that the action asks for, such
+// as exit.
+func (s *Shell) runTrap(n int, action string) error {
+	base := s.line - 1
+	if n == trapExit {
+		// The trap EXIT counts its lines from 1, as in bash.
+		base = 0
+	}
+	if s.running == nil {
+		s.running = make(map[int]bool)
+	}
+	s.running[n] = true
+	status, savedTrap := s.status, s.trapStatus
+	pipe := s.vars.scopes[0].vars["PIPESTATUS"]
+	var saved *variable
+	if pipe != nil {
+		saved = pipe.clone()
+	}
+	s.trapStatus = &status
+	s.trapDepth++
+	line := s.line
+	_, err := s.runInputAt(strings.NewReader(action), false, base)
+	s.trapDepth--
+	s.line = line
+	s.trapStatus = savedTrap
+	delete(s.running, n)
+	if saved != nil {
+		s.vars.scopes[0].vars["PIPESTATUS"] = saved
+	}
+	s.trapResult = s.status
+	s.status = status
+	var le *loopError
+	if errors.As(err, &le) {
+		// break and continue in a trap leave the loop with $? from before
+		// the trap.
+		le.status = status
+	}
+	return err
+}
+
+// runExitTrap runs the trap EXIT of the shell, as the shell ends with
+// status. It returns the status that the shell ends with: the status of
+// an exit in the trap, or status.
+func (s *Shell) runExitTrap(status int) int {
+	t := s.traps[trapExit]
+	if t == nil || t.inherited || t.action == "" {
+		return status
+	}
+	delete(s.traps, trapExit)
+	s.status = status
+	err := s.runTrap(trapExit, t.action)
+	var exit *exitError
+	if errors.As(err, &exit) {
+		return exit.status
+	}
+	return status
+}
+
+// runErrTrap runs the trap ERR after a command that failed.
+func (s *Shell) runErrTrap() error {
+	action, ok := s.activeTrap(trapErr)
+	if !ok {
+		return nil
+	}
+	return s.runTrap(trapErr, action)
+}
+
+// errSkip is the error of runDebugTrap that skips the command, as shopt
+// extdebug asks when the trap DEBUG fails.
+var errSkip = errors.New("skip the command")
+
+// runDebugTrap runs the trap DEBUG before a command whose text is cmd. It
+// sets BASH_COMMAND to cmd first. With shopt extdebug, a trap that ends
+// with status 2 in a function returns from the function, and any other
+// status but 0 skips the command, with errSkip.
+func (s *Shell) runDebugTrap(cmd string) error {
+	if s.trapDepth == 0 {
+		s.setBashCommand(cmd)
+	}
+	action, ok := s.activeTrap(trapDebug)
+	if !ok {
+		return nil
+	}
+	if err := s.runTrap(trapDebug, action); err != nil {
+		return err
+	}
+	if !s.opts.shopt["extdebug"] {
+		return nil
+	}
+	switch {
+	case s.trapResult == 2 && s.funcDepth > 0:
+		return &returnError{status: s.status}
+	case s.trapResult != 0:
+		return errSkip
+	}
+	return nil
+}
+
+// bashCommand returns $BASH_COMMAND.
+func (s *Shell) bashCommand() string {
+	v, _ := s.vars.get("BASH_COMMAND")
+	return v
+}
+
+// functrace reports whether functions and subshells inherit the traps
+// DEBUG and RETURN: with set -T, or with shopt extdebug.
+func (s *Shell) functrace() bool {
+	return s.opts.on("functrace") || s.opts.shopt["extdebug"]
+}
+
+// runReturnTrap runs the trap RETURN as a function or a file of . ends.
+func (s *Shell) runReturnTrap() error {
+	action, ok := s.activeTrap(trapReturn)
+	if !ok {
+		return nil
+	}
+	return s.runTrap(trapReturn, action)
+}
+
+// setBashCommand sets $BASH_COMMAND, the command that runs.
+func (s *Shell) setBashCommand(cmd string) {
+	v := s.vars.scopes[0].vars["BASH_COMMAND"]
+	if v == nil {
+		v = &variable{}
+		s.vars.scopes[0].vars["BASH_COMMAND"] = v
+	}
+	if v.kind == expand.Scalar {
+		v.value, v.set = cmd, true
+	}
+}
+
+// hideTraps hides the traps DEBUG, RETURN and ERR that a function does not
+// inherit, as it starts: DEBUG and RETURN without set -T or declare -t,
+// and ERR without set -E. It returns the function that shows them again.
+// A trap that the function sets runs in it.
+func (s *Shell) hideTraps(traced bool) func() {
+	saved := s.hidden
+	hidden := make(map[int]*trap, 3)
+	for k, v := range saved {
+		hidden[k] = v
+	}
+	if !traced && !s.functrace() {
+		hidden[trapDebug] = s.traps[trapDebug]
+		hidden[trapReturn] = s.traps[trapReturn]
+	}
+	if !s.opts.on("errtrace") {
+		hidden[trapErr] = s.traps[trapErr]
+	}
+	s.hidden = hidden
+	return func() { s.hidden = saved }
+}

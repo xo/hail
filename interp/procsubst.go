@@ -1,0 +1,289 @@
+package interp
+
+// This file follows the parts of src/interp.rs and src/expansion.rs of
+// brush-core that run a process substitution and a coprocess. Each one
+// runs as a job, in a subshell on a goroutine of its own (D6).
+
+import (
+	"strconv"
+
+	"github.com/xo/hail/expand"
+	"github.com/xo/hail/syntax"
+	"github.com/xo/hail/vfs"
+)
+
+// procSubst starts the command of a process substitution as a job, joined
+// to the shell by a pipe. It returns the end of the pipe that the shell
+// keeps: the end that reads for <(command), and the end that writes for
+// >(command). The job becomes $!, as in bash.
+//
+// On Unix, the shell gives the end as a descriptor, and a command gets the
+// name /dev/fd/N of that descriptor, as in bash. On Windows, a word gets a
+// temporary file instead (D12, procSubstTemp). The target of a
+// redirection, as in < <(command), keeps the pipe there too.
+func (s *Shell) procSubst(kind syntax.ProcessSubstitutionKind, c *syntax.SubshellCommand) (*openFile, error) {
+	r, w, err := newPipe()
+	if err != nil {
+		s.errorf("cannot make pipe for process substitution: %s", errText(err))
+		s.status = 1
+		return nil, &discardError{status: 1}
+	}
+	sub := s.subshell()
+	// A process substitution resets the traps of signals that it inherits,
+	// and does not list them, as in bash. A signal that the shell ignores
+	// stays ignored.
+	for n, t := range sub.traps {
+		if n > trapExit && n < trapDebug && t.inherited && t.action != "" {
+			delete(sub.traps, n)
+		}
+	}
+	// break and continue in it end it, as in bash.
+	sub.loopDepth = s.loopDepth
+	end := r
+	if kind == syntax.ProcessSubstitutionKindRead {
+		sub.files.set(1, w)
+	} else {
+		sub.files.set(0, r)
+		end = w
+	}
+	j := newJob(jobProcSubst, "")
+	err = s.startJob(sub, j, false, func() error { return sub.runList(&c.List) })
+	if err != nil {
+		end.release()
+		return nil, err
+	}
+	s.bgPid = j.pid
+	return end, nil
+}
+
+// procFd is a descriptor that a process substitution gives a command.
+type procFd struct {
+	fd  int
+	end *openFile
+}
+
+// procSubstWord starts a process substitution that is a word of a simple
+// command. It picks a descriptor that neither the shell nor the other
+// process substitutions of the command use, adds it to fds, and returns
+// the name of the descriptor, such as /dev/fd/63.
+func (s *Shell) procSubstWord(item *syntax.CommandPrefixOrSuffixItemProcessSubstitution, fds *[]procFd) (string, error) {
+	end, err := s.procSubst(item.Kind, &item.Command)
+	if err != nil {
+		return "", err
+	}
+	fd := -1
+	for n := 63; n > 9 && fd < 0; n-- {
+		if s.files.get(n) != nil {
+			continue
+		}
+		used := false
+		for _, p := range *fds {
+			used = used || p.fd == n
+		}
+		if !used {
+			fd = n
+		}
+	}
+	if fd < 0 {
+		end.release()
+		s.errorf("process substitution: %s", errText(errBadFd))
+		s.status = 1
+		return "", &discardError{status: 1}
+	}
+	*fds = append(*fds, procFd{fd: fd, end: end})
+	return "/dev/fd/" + strconv.Itoa(fd), nil
+}
+
+// releaseProcFds drops the descriptors of process substitutions that a
+// command did not get, because it did not run.
+func releaseProcFds(fds []procFd) {
+	for _, p := range fds {
+		p.end.release()
+	}
+}
+
+// coprocVars are the variables of a coprocess, and the descriptors of the
+// shell that its array names.
+type coprocVars struct {
+	name       string
+	rfd, wfd   int
+	rEnd, wEnd *openFile
+}
+
+// runCoproc starts a coprocess: a command that runs as a job, with its
+// standard input and output joined to the shell by two pipes. The array
+// NAME, COPROC by default, holds the descriptors of the shell for the
+// pipes: [0] reads the output of the coprocess, and [1] writes its input.
+// NAME_PID holds its process ID, which is also $!. A subshell does not get
+// the descriptors, as in bash.
+func (s *Shell) runCoproc(c *syntax.CoprocessCommand) error {
+	name := "COPROC"
+	if c.Name != nil {
+		name = c.Name.Value
+	}
+	if !validName(name) {
+		s.errorf("`%s': not a valid identifier", name)
+		s.status = 1
+		return nil
+	}
+	inR, inW, err := newPipe()
+	if err != nil {
+		s.errorf("cannot make pipe for coprocess: %s", errText(err))
+		s.status = 1
+		return nil
+	}
+	outR, outW, err := newPipe()
+	if err != nil {
+		inR.release()
+		inW.release()
+		s.errorf("cannot make pipe for coprocess: %s", errText(err))
+		s.status = 1
+		return nil
+	}
+	sub := s.subshell()
+	sub.files.set(0, inR)
+	sub.files.set(1, outW)
+	_, direct := c.Body.(*syntax.CommandSimple)
+	j := newJob(jobCoproc, commandString(c.String()))
+	err = s.startJob(sub, j, direct, func() error { return sub.runCommand(c.Body) })
+	if err != nil {
+		inW.release()
+		outR.release()
+		return err
+	}
+	rfd := s.files.free()
+	s.files.setPrivate(rfd, outR)
+	wfd := s.files.free()
+	s.files.setPrivate(wfd, inW)
+	j.coproc = &coprocVars{name: name, rfd: rfd, wfd: wfd, rEnd: outR, wEnd: inW}
+	s.setSpecialVar(name, []string{strconv.Itoa(rfd), strconv.Itoa(wfd)})
+	s.setSpecialVar(name+"_PID", []string{strconv.Itoa(j.pid)})
+	s.bgPid = j.pid
+	s.status = 0
+	return nil
+}
+
+// setSpecialVar sets a variable that the shell sets itself: an indexed
+// array of values, or a scalar for one value. A readonly variable keeps
+// its value.
+func (s *Shell) setSpecialVar(name string, values []string) {
+	v := s.vars.declare(name)
+	if v.readonly {
+		return
+	}
+	if len(values) == 1 {
+		v.kind, v.idx, v.assoc = expand.Scalar, nil, nil
+		v.setScalar(values[0])
+		return
+	}
+	v.kind, v.value, v.assoc = expand.Scalar, "", nil
+	v.makeIndexed()
+	v.clear()
+	for i, val := range values {
+		v.idx.set(int64(i), val)
+	}
+}
+
+// reapCoproc closes the descriptors of the coprocess of the job j, and
+// unsets its variables, when wait finds that it ended, as bash does.
+func (s *Shell) reapCoproc(j *job) {
+	cv := j.coproc
+	if cv == nil {
+		return
+	}
+	if s.files.get(cv.rfd) == cv.rEnd {
+		s.files.close(cv.rfd)
+	}
+	if s.files.get(cv.wfd) == cv.wEnd {
+		s.files.close(cv.wfd)
+	}
+	if v, ok := s.vars.get(cv.name + "_PID"); ok && v == strconv.Itoa(j.pid) {
+		_ = s.vars.unset(cv.name)
+		_ = s.vars.unset(cv.name + "_PID")
+	}
+}
+
+// procTemp is the temporary file of a process substitution on Windows
+// (D12).
+type procTemp struct {
+	path string
+	// cmd is the command of >(command), which reads the file after the
+	// command that names it ends. It is nil for <(command).
+	cmd *syntax.SubshellCommand
+}
+
+// procSubstTemp starts a process substitution that is a word of a simple
+// command through a temporary file, as hail does on Windows (D12). No
+// program of Windows can open /dev/fd/N. For <(command), the command runs
+// to its end first, with its output in the file. For >(command), the file
+// starts empty, and endProcTemps runs the command on it after the command
+// that names it. procSubstTemp adds the file to temps, and returns its
+// path. $! does not change, as no job runs.
+func (s *Shell) procSubstTemp(item *syntax.CommandPrefixOrSuffixItemProcessSubstitution, temps *[]procTemp) (string, error) {
+	path, err := s.tempFile("hail-procsubst", "")
+	if err != nil {
+		s.errorf("cannot make temporary file for process substitution: %s", errText(err))
+		s.status = 1
+		return "", &discardError{status: 1}
+	}
+	t := procTemp{path: path}
+	if item.Kind == syntax.ProcessSubstitutionKindRead {
+		if err := s.runProcTemp(&item.Command, path, false); err != nil {
+			s.removeFile(path)
+			return "", err
+		}
+	} else {
+		t.cmd = &item.Command
+	}
+	*temps = append(*temps, t)
+	return path, nil
+}
+
+// endProcTemps runs the command of each >(command) of temps on its file,
+// and removes every file, when the command that names them ends.
+func (s *Shell) endProcTemps(temps []procTemp) {
+	saved := s.status
+	for _, t := range temps {
+		if t.cmd != nil {
+			_ = s.runProcTemp(t.cmd, t.path, true)
+		}
+		s.removeFile(t.path)
+	}
+	s.status = saved
+}
+
+// runProcTemp runs the command c of a process substitution in a subshell
+// on the goroutine of its caller: with its output in the file at path, or
+// with its input from it when read is true.
+func (s *Shell) runProcTemp(c *syntax.SubshellCommand, path string, read bool) error {
+	if err := s.canSubshell(); err != nil {
+		return err
+	}
+	flag := vfs.O_WRONLY | vfs.O_TRUNC
+	if read {
+		flag = vfs.O_RDONLY
+	}
+	f, err := s.open(path, flag, false)
+	if err != nil {
+		s.errorf("process substitution: %v", err)
+		s.status = 1
+		return &discardError{status: 1}
+	}
+	sub := s.subshell()
+	// A process substitution resets the traps of signals that it
+	// inherits, as in procSubst.
+	for n, t := range sub.traps {
+		if n > trapExit && n < trapDebug && t.inherited && t.action != "" {
+			delete(sub.traps, n)
+		}
+	}
+	sub.loopDepth = s.loopDepth
+	if read {
+		sub.files.set(0, f)
+	} else {
+		sub.files.set(1, f)
+	}
+	sub.runInSubshell(func() error { return sub.runList(&c.List) })
+	childEnded(s.pending)
+	return nil
+}

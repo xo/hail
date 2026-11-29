@@ -1,0 +1,12 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: set -a
+  exit_code: 0
+  stdout: "declare -- v1=\"1\"\ndeclare -- v2=\"2\"\ndeclare -- v3=\"3\"\ndeclare -- v4=\"4\"\ndeclare -x v1=\"reassigned\"\ndeclare -x v2=\"2appended\"\ndeclare -i v3=\"3\"\ndeclare -a v4=([0]=\"4\" [1]=\"appended\")\ndeclare -a v5=([0]=\"a\" [1]=\"b\" [2]=\"updated\")\ndeclare -x v6=\"new\"\ndeclare -a v7=([0]=\"new\")\ndeclare -a v8=([0]=\"new\")\ndeclare -x v9=\"new\"\ndeclare -a v10=([0]=\"new\")\n"
+  stderr: ""

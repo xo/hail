@@ -1,0 +1,425 @@
+package interp
+
+// This file follows src/shell/execution.rs of brush-core: how the shell
+// reads a program and runs it.
+//
+// brush parses the whole program before it runs it. bash reads one complete
+// command, runs it, and then reads the next one. So a command that reads
+// standard input reads the rest of a script that comes from standard input,
+// and a syntax error stops the program only when bash reaches it. hail does
+// as bash does.
+
+import (
+	"errors"
+	"io"
+	"strconv"
+	"strings"
+
+	"github.com/xo/hail/syntax"
+)
+
+// Run reads the program from r and runs it, one complete command at a time.
+// It returns the exit status of the shell. Run reads r one byte at a time,
+// so that a child that reads the same input finds the rest of it, as in
+// bash.
+func (s *Shell) Run(r io.Reader) int {
+	status, err := s.runInput(r, true)
+	if st, ok := statusOf(err); ok {
+		status = st
+	}
+	return s.end(status)
+}
+
+// end runs what bash runs when the shell ends with status: the trap EXIT,
+// and then the saving of the history. It returns the status that the
+// shell ends with.
+func (s *Shell) end(status int) int {
+	status = s.runExitTrap(status)
+	s.saveHistory()
+	if s.isTop() && s.opts.interactive && s.opts.shopt["login_shell"] && s.opts.shopt["huponexit"] {
+		// An interactive login shell with huponexit sends SIGHUP to its
+		// jobs as it ends.
+		s.hangUpJobs()
+	}
+	return status
+}
+
+// RunString runs the program src, as Run does.
+func (s *Shell) RunString(src string) int {
+	return s.Run(strings.NewReader(src))
+}
+
+// RunStdin reads the program from descriptor 0 of the shell and runs it, as
+// Run does. A command that changes descriptor 0, such as exec <file, also
+// changes where the program comes from, as in bash.
+func (s *Shell) RunStdin() int {
+	return s.Run(stdinReader{s: s})
+}
+
+// stdinReader reads descriptor 0 of a shell, whatever file it is now.
+type stdinReader struct {
+	s *Shell
+}
+
+// Read reads descriptor 0. A closed descriptor reads as the end of the
+// input.
+func (r stdinReader) Read(p []byte) (int, error) {
+	in, err := r.s.files.reader(0)
+	if err != nil {
+		return 0, io.EOF
+	}
+	return in.Read(p)
+}
+
+// runInput runs the program that r holds. top is true for the program of
+// the shell, and false for a file that . runs.
+//
+// A syntax error ends the program with status 2. In the program of the
+// shell, it ends the shell, with an exitError. A discardError abandons one
+// complete command of the program of the shell, which then goes on with the
+// next one. Any other error that runInput returns is a change of the flow,
+// such as exit.
+func (s *Shell) runInput(r io.Reader, top bool) (int, error) {
+	return s.runInputAt(r, top, 0)
+}
+
+// runInputAt runs the program that r holds, as runInput does. base is the
+// number of the line before the first line of the program, for a program
+// that starts within another one, as the text of eval does.
+//
+// syntax.Reader reads one complete command at a time, with the options of
+// the shell at that moment, so that shopt extglob and an alias that a
+// command defines take effect from the next command.
+func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
+	if s.fam.win {
+		// bash on Windows drops the CR of each CRLF (windows.go).
+		r = &crReader{r: r}
+	}
+	rd := syntax.NewReader(r)
+	rd.SetLine(base + 1)
+	saved := s.lineBase
+	defer func() { s.lineBase = saved }()
+	// The program of the shell adds its lines to the history, with set -o
+	// history on, as bash does in shell_getc. The shell sets the variables
+	// of the history first when the option is on at the start.
+	if top && s.recordsHistory() {
+		s.startHistory()
+	}
+	for {
+		unit, err := rd.ReadCommand(s.readOptions())
+		if errors.Is(err, io.EOF) {
+			return s.status, nil
+		}
+		if top && s.recordsHistory() {
+			s.recordLines(splitLines(unit.Text))
+		}
+		if s.opts.on("verbose") && !s.quietRead {
+			v := unit.Text
+			if !strings.HasSuffix(v, "\n") {
+				v += "\n"
+			}
+			_, _ = io.WriteString(s.files.writer(2), v)
+		}
+		s.lineBase = unit.Line - 1
+		if err != nil {
+			unit, err = s.parseAtEnd(unit, err)
+		}
+		if err != nil {
+			s.syntaxError(err, unit.Expanded)
+			s.status = 2
+			if top {
+				return 2, &exitError{status: 2}
+			}
+			return 2, nil
+		}
+		prog := unit.Program
+		if top && !s.commandString && len(prog.CompleteCommands) > 0 {
+			// bash counts each command that it reads from its input, for
+			// \# of a prompt.
+			s.cmdNumber++
+		}
+		savedSrc := s.src
+		s.src = unit.Expanded
+		err = s.runProgram(prog)
+		s.src = savedSrc
+		if err != nil {
+			var discard *discardError
+			if !errors.As(err, &discard) || !s.discardsOne(top) {
+				return s.status, err
+			}
+			s.status = discard.status
+		}
+		if s.opts.on("onecmd") {
+			// set -t ends the shell after one command.
+			return s.status, &exitError{status: s.status}
+		}
+	}
+}
+
+// discardsOne reports whether a discard abandons only one complete command
+// of the input that runs, so that the input goes on with the next one. It
+// does in the program of the shell. bash runs the text of ., eval, fc and
+// bind -x through parse_and_execute, which goes on after a discard in an
+// interactive shell, outside a subshell. Elsewhere a discard abandons the
+// whole input.
+func (s *Shell) discardsOne(top bool) bool {
+	if top {
+		return true
+	}
+	return s.opts.interactive && s.subshellDepth == 0 && (s.sourceDepth > 0 || s.evalDepth > 0)
+}
+
+// parseAtEnd reads again a command that the end of the input cut short,
+// as bash does at the end of its input. A backslash at the very end is a
+// backslash. A here-document that does not end ends there, with a warning.
+// err is the error of the first read.
+func (s *Shell) parseAtEnd(unit *syntax.InputUnit, err error) (*syntax.InputUnit, error) {
+	var tok syntax.ErrTokenizing
+	if !errors.As(err, &tok) {
+		return unit, err
+	}
+	src := unit.Text
+	switch inner := tok.Inner.(type) {
+	case syntax.ErrUnterminatedEscapeSequence:
+		if !strings.HasSuffix(src, "\\") {
+			return unit, err
+		}
+		src += "\\"
+	case syntax.ErrUnterminatedHereDocuments:
+		// bash names the last line of the input.
+		line := s.lineBase + strings.Count(src, "\n")
+		if !strings.HasSuffix(src, "\n") {
+			line++
+			src += "\n"
+		}
+		tags := strings.Split(inner.Tags, ", ")
+		positions := strings.Split(inner.Positions, ", ")
+		for i, tag := range tags {
+			// The error names each tag as it is written. bash names the
+			// line that ends the body, without the quotes.
+			tag = syntax.UnquoteHereTag(strings.Trim(tag, "`"))
+			at := ""
+			if i < len(positions) {
+				at, _, _ = strings.Cut(positions[i], ",")
+			}
+			if n, err := strconv.Atoi(at); err == nil {
+				at = strconv.Itoa(s.lineBase + n)
+			}
+			_, _ = io.WriteString(s.files.writer(2), s.name+": line "+strconv.Itoa(line)+
+				": warning: here-document at line "+at+" delimited by end-of-file (wanted `"+tag+"')\n")
+			src += tag + "\n"
+		}
+	default:
+		return unit, err
+	}
+	rd := syntax.NewReader(strings.NewReader(src))
+	rd.SetLine(unit.Line)
+	again, err := rd.ReadAll(s.readOptions())
+	if again == nil {
+		return unit, err
+	}
+	return again, err
+}
+
+// incomplete reports whether the text src needs more input before it runs:
+// it stops in the middle of a command, or it ends with a backslash and a
+// new line. err is the error of the parse of src.
+func incomplete(src string, err error, opts syntax.ParserOptions) bool {
+	var tok syntax.ErrTokenizing
+	switch {
+	case err == nil:
+		return strings.HasSuffix(src, "\\\n") && syntax.CheckInput(src, opts) == syntax.InputIncomplete
+	case errors.As(err, &tok):
+		return tok.Inner.IsIncomplete()
+	}
+	_, atEnd := err.(syntax.ErrParsingAtEndOfInput)
+	return atEnd
+}
+
+// parserOptions returns the options of the parser for the options of the
+// shell.
+func (s *Shell) parserOptions() syntax.ParserOptions {
+	opts := syntax.DefaultParserOptions()
+	opts.EnableExtendedGlobbing = s.opts.shopt["extglob"]
+	opts.PosixMode = s.opts.on("posix")
+	return opts
+}
+
+// readOptions returns the options of the parser for a command that the
+// shell reads: the options of parserOptions, and the aliases with shopt
+// expand_aliases on. The parsers of words take no aliases.
+func (s *Shell) readOptions() syntax.ParserOptions {
+	opts := s.parserOptions()
+	if s.opts.shopt["expand_aliases"] {
+		opts.Aliases = s.alias
+	}
+	return opts
+}
+
+// alias returns the text of the alias name, and whether it is one.
+func (s *Shell) alias(name string) (string, bool) {
+	v, ok := s.aliases[name]
+	return v, ok
+}
+
+// runProgram runs the complete commands of a program.
+func (s *Shell) runProgram(prog *syntax.Program) error {
+	if s.opts.on("noexec") {
+		return nil
+	}
+	for i := range prog.CompleteCommands {
+		if err := s.runList(&prog.CompleteCommands[i]); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// syntaxError prints the error of a program that does not parse, as bash
+// prints it.
+func (s *Shell) syntaxError(err error, src string) {
+	where := s.name + ": "
+	if s.source != "" && s.evalDepth == 0 {
+		// An error in a file that . runs names that file, as in bash.
+		where = s.source + ": "
+	}
+	switch {
+	case s.evalDepth > 0:
+		where += "eval: "
+	case s.commandString:
+		where += "-c: "
+	}
+	w := s.files.writer(2)
+	var near syntax.ErrParsingNear
+	var tok syntax.ErrTokenizing
+	if s.opts.interactive && s.source == "" {
+		// An interactive bash names no line and does not repeat the
+		// line, except in a file that . runs.
+		if errors.As(err, &near) {
+			_, _ = io.WriteString(w, s.name+": syntax error near unexpected token `"+tokenAt(src, near.Position.Offset)+"'\n")
+			return
+		}
+		if !errors.As(err, &tok) {
+			_, _ = io.WriteString(w, s.name+": syntax error: unexpected end of file\n")
+			return
+		}
+	}
+	switch {
+	case errors.As(err, &near):
+		line := s.lineBase + near.Position.Line
+		token := tokenAt(src, near.Position.Offset)
+		where += "line " + strconv.Itoa(line) + ": "
+		_, _ = io.WriteString(w, where+"syntax error near unexpected token `"+token+"'\n")
+		_, _ = io.WriteString(w, where+"`"+lineAt(src, near.Position.Offset)+"'\n")
+	case errors.As(err, &tok):
+		line := s.lineBase + strings.Count(src, "\n")
+		if tok.Position != nil {
+			line = s.lineBase + tok.Position.Line
+		}
+		msg := "syntax error: unexpected end of file"
+		// bash names the line where a quote starts.
+		switch inner := tok.Inner.(type) {
+		case syntax.ErrUnterminatedSingleQuote:
+			msg = "unexpected EOF while looking for matching `''"
+			line = s.lineBase + inner.Pos.Line
+		case syntax.ErrUnterminatedAnsiCQuote:
+			msg = "unexpected EOF while looking for matching `''"
+			line = s.lineBase + inner.Pos.Line
+		case syntax.ErrUnterminatedDoubleQuote:
+			msg = "unexpected EOF while looking for matching `\"'"
+			line = s.lineBase + inner.Pos.Line
+		case syntax.ErrUnterminatedBackquote:
+			msg = "unexpected EOF while looking for matching ``'"
+			line = s.lineBase + inner.Pos.Line
+		case syntax.ErrUnterminatedCommandSubstitution, syntax.ErrUnterminatedExpansion:
+			msg = "unexpected EOF while looking for matching `)'"
+		case syntax.ErrUnterminatedVariable:
+			msg = "unexpected EOF while looking for matching `}'"
+		}
+		if !s.opts.interactive || s.source != "" {
+			where += "line " + strconv.Itoa(line) + ": "
+		}
+		_, _ = io.WriteString(w, where+msg+"\n")
+	default:
+		// bash counts a new line after the text, even when the text ends
+		// with none.
+		line := s.lineBase + strings.Count(src, "\n") + 1
+		if !strings.HasSuffix(src, "\n") {
+			line++
+		}
+		msg := "syntax error: unexpected end of file"
+		if word, at, ok := openingWord(src); ok {
+			msg += " from `" + word + "' command on line " + strconv.Itoa(s.lineBase+at)
+		}
+		_, _ = io.WriteString(w, where+"line "+strconv.Itoa(line)+": "+msg+"\n")
+	}
+}
+
+// openingWord returns the first word of src when it opens a compound
+// command, such as if or (, and its line in src.
+func openingWord(src string) (string, int, bool) {
+	trimmed := strings.TrimLeft(src, " \t\n")
+	at := strings.Count(src[:len(src)-len(trimmed)], "\n") + 1
+	word := tokenAt(trimmed, 0)
+	switch word {
+	case "if", "while", "until", "for", "case", "select", "{", "(", "[[":
+		return word, at, true
+	}
+	return "", 0, false
+}
+
+// tokenAt returns the token of the shell that starts at the offset off of
+// src, for a syntax error. The parser can fail at the new line after a
+// reserved word that has no place there, such as fi. bash names the
+// reserved word, and so does tokenAt.
+func tokenAt(src string, off int) string {
+	if off >= len(src) {
+		return "newline"
+	}
+	rest := src[off:]
+	if rest[0] == '\n' {
+		fields := strings.Fields(src[strings.LastIndexByte(src[:off], '\n')+1 : off])
+		if n := len(fields); n > 0 && reservedWords[fields[n-1]] {
+			return fields[n-1]
+		}
+		return "newline"
+	}
+	for _, op := range []string{";;&", ";;", ";&", "&&", "||", "|&", ">>", "<<", "<&", ">&", "<>", "&>", ">|", ";", "&", "|", "(", ")", "<", ">"} {
+		if strings.HasPrefix(rest, op) {
+			return op
+		}
+	}
+	end := strings.IndexAny(rest, " \t\n;&|()<>")
+	if end < 0 {
+		return rest
+	}
+	return rest[:end]
+}
+
+// reservedWords are the reserved words that can end a line.
+var reservedWords = map[string]bool{
+	"then": true, "else": true, "elif": true, "fi": true, "do": true,
+	"done": true, "esac": true, "}": true, "in": true,
+}
+
+// lineAt returns the line of src that holds the offset off, without its new
+// line.
+func lineAt(src string, off int) string {
+	off = min(off, len(src))
+	start := strings.LastIndexByte(src[:off], '\n') + 1
+	end := strings.IndexByte(src[off:], '\n')
+	if end < 0 {
+		return src[start:]
+	}
+	return src[start : off+end]
+}
+
+// splitLines splits text into its lines, each with its new line. The last
+// line can have none.
+func splitLines(text string) []string {
+	lines := strings.SplitAfter(text, "\n")
+	if lines[len(lines)-1] == "" {
+		lines = lines[:len(lines)-1]
+	}
+	return lines
+}

@@ -1,0 +1,752 @@
+package interp
+
+// This file follows src/interp.rs of brush-core: how the shell runs lists,
+// and-or lists, pipelines and compound commands.
+
+import (
+	"errors"
+	"io"
+	"strconv"
+	"strings"
+	"sync"
+
+	"github.com/xo/hail/expand"
+	"github.com/xo/hail/pattern"
+	"github.com/xo/hail/syntax"
+	"github.com/xo/hail/vfs"
+)
+
+// runList runs the items of a list, in order.
+//
+// An item that ends with & runs as a job, in a subshell on a goroutine of
+// its own (D6), with standard input from /dev/null, as bash gives a job
+// when job control is off. $? is then 0, and $! is the job.
+func (s *Shell) runList(l *syntax.CompoundList) error {
+	for i := range l.Items {
+		// set -n stops each command after it, even on the same line.
+		if s.opts.on("noexec") {
+			return nil
+		}
+		// A job that stopped does not go on with its next command.
+		s.pauseIfStopped()
+		// A job of the foreground stopped in a loop, which ends at once.
+		if s.breakLoops && s.loopDepth > 0 {
+			return nil
+		}
+		yieldToHost()
+		// Ctrl-C in an interactive shell abandons the command that runs,
+		// but not a job of &, as in bash.
+		if s.fam.interrupted.Load() && (s.job == nil || s.job.kind == jobForeground) {
+			return &discardError{status: 130}
+		}
+		item := &l.Items[i]
+		if item.Separator == syntax.SeparatorOperatorAsync {
+			if err := s.runAsync(&item.AndOrList); err != nil {
+				return err
+			}
+			if err := s.runPending(); err != nil {
+				return err
+			}
+			continue
+		}
+		if err := s.runAndOr(&item.AndOrList); err != nil {
+			return err
+		}
+		if err := s.runPending(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// runAsync starts the and-or list l as a job of &.
+func (s *Shell) runAsync(l *syntax.AndOrList) error {
+	sub := s.subshell()
+	if !s.jobControl() {
+		// Without job control, a job reads /dev/null, as in bash.
+		null, err := s.open("/dev/null", vfs.O_RDONLY, false)
+		if err != nil {
+			null = stringFile("")
+		}
+		sub.files.set(0, null)
+	}
+	direct := false
+	if len(l.Additional) == 0 && !l.First.Bang && len(l.First.Seq) == 1 {
+		_, direct = l.First.Seq[0].(*syntax.CommandSimple)
+	}
+	j := newJob(jobAsync, andOrText(l))
+	if len(l.Additional) == 0 && len(l.First.Seq) > 1 {
+		// The stages of a job that is one pipeline are its processes.
+		j.pipeline = true
+	}
+	run := func() error { return sub.runAndOr(l) }
+	if len(l.Additional) == 0 && !l.First.Bang && l.First.Timed == nil && len(l.First.Seq) == 1 {
+		// A job that is one subshell runs its list in the subshell of the
+		// job, as bash runs it in the process of the job.
+		run = func() error { return sub.runStage(l.First.Seq[0]) }
+	}
+	err := s.startJob(sub, j, direct, func() error {
+		if err := run(); err != nil {
+			return err
+		}
+		return sub.runPending()
+	})
+	if err != nil {
+		var discard *discardError
+		if errors.As(err, &discard) {
+			// The job did not start, as when bash cannot fork. The shell
+			// goes on.
+			return nil
+		}
+		return err
+	}
+	s.bgPid = j.pid
+	s.status = 0
+	if s.jobControl() && s.opts.interactive {
+		// An interactive shell with job control prints the number and
+		// the process ID of the job.
+		_, _ = io.WriteString(s.files.writer(2), "["+strconv.Itoa(j.num)+"] "+strconv.Itoa(j.pid)+"\n")
+	}
+	return nil
+}
+
+// runAndOr runs an and-or list. set -e does not apply to a pipeline that
+// is followed by && or ||.
+func (s *Shell) runAndOr(l *syntax.AndOrList) error {
+	more := len(l.Additional) > 0
+	if more {
+		s.noErrExit++
+	}
+	err := s.runPipeline(&l.First)
+	if more {
+		s.noErrExit--
+	}
+	if err != nil {
+		return err
+	}
+	for i, next := range l.Additional {
+		var p *syntax.Pipeline
+		switch next := next.(type) {
+		case *syntax.AndOrAnd:
+			if s.status != 0 {
+				continue
+			}
+			p = &next.Pipeline
+		case *syntax.AndOrOr:
+			if s.status == 0 {
+				continue
+			}
+			p = &next.Pipeline
+		}
+		last := i == len(l.Additional)-1
+		if !last {
+			s.noErrExit++
+		}
+		err := s.runPipeline(p)
+		if !last {
+			s.noErrExit--
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// runPipeline runs a pipeline. A pipeline of one command runs in the shell
+// itself. Each stage of a longer pipeline runs in a subshell, as in bash
+// with lastpipe off. With time, the pipeline reports how long it took.
+func (s *Shell) runPipeline(p *syntax.Pipeline) error {
+	if p.Timed != nil {
+		w := startStopwatch()
+		defer w.report(s, p.Timed.IsPosixOutput())
+	}
+	if p.Bang {
+		s.noErrExit++
+	}
+	var err error
+	switch len(p.Seq) {
+	case 0:
+		// A lone ! negates nothing, which succeeds.
+		s.status = 0
+	case 1:
+		err = s.runCommand(p.Seq[0])
+		s.setPipeStatus(s.status)
+	default:
+		var statuses []int
+		s.curPipeline = p
+		statuses, err = s.runStages(p.Seq)
+		s.setPipeStatus(statuses...)
+	}
+	if p.Bang {
+		s.noErrExit--
+		if err == nil {
+			s.status = boolStatus(s.status != 0)
+		}
+		return err
+	}
+	if err == nil && len(p.Seq) > 1 {
+		err = s.checkErrExit()
+	}
+	return err
+}
+
+// boolStatus returns 0 for true and 1 for false.
+func boolStatus(ok bool) int {
+	if ok {
+		return 0
+	}
+	return 1
+}
+
+// checkErrExit returns an exitError when set -e is on, the last command
+// failed, and set -e applies here.
+//
+// It runs the trap ERR first, where set -e applies, as bash does.
+func (s *Shell) checkErrExit() error {
+	if s.status == 0 || s.noErrExit != 0 {
+		return nil
+	}
+	if err := s.runErrTrap(); err != nil {
+		return err
+	}
+	if s.opts.on("errexit") {
+		return &exitError{status: s.status}
+	}
+	return nil
+}
+
+// commandString returns the text of a command that the syntax tree
+// prints, as bash prints it in $BASH_COMMAND: a duplication of a
+// descriptor has no space after its operator, as in 2>&1.
+func commandString(text string) string {
+	if !strings.Contains(text, "& ") {
+		return text
+	}
+	return strings.NewReplacer(">& ", ">&", "<& ", "<&").Replace(text)
+}
+
+// commandText returns the text of the command at the span loc, as the
+// script wrote it, for $BASH_COMMAND.
+func (s *Shell) commandText(loc syntax.Span, ok bool) string {
+	start, end := loc.Start.Offset, loc.End.Offset
+	if !ok || start < 0 || end > len(s.src) || start > end {
+		return ""
+	}
+	return strings.TrimSpace(s.src[start:end])
+}
+
+// runStages runs the stages of a pipeline, each in a subshell on a goroutine
+// of its own (D6). A pipe of the system joins two stages, so that a child
+// gets a real descriptor. The status of the pipeline is the status of its last stage,
+// or with pipefail the status of the last stage that failed. runStages
+// returns the status of each stage.
+//
+// With shopt lastpipe and no job control, the last stage runs in the
+// shell itself, as in bash, so that its assignments stay, and an exit
+// there ends the shell. The error is then that of the last stage.
+func (s *Shell) runStages(seq []syntax.Command) ([]int, error) {
+	lastpipe := s.opts.shopt["lastpipe"] && !s.opts.on("monitor")
+	if err := s.canSubshell(); err != nil {
+		return []int{1}, err
+	}
+	// Each stage on a goroutine of its own counts against maxTasks.
+	tasks := len(seq)
+	if lastpipe {
+		tasks--
+	}
+	for i := 0; i < tasks; i++ {
+		if !s.fam.takeTask() {
+			for range i {
+				s.fam.doneTask()
+			}
+			return []int{1}, s.noSubshell()
+		}
+	}
+	// bash runs the trap DEBUG of a stage that is a simple command in the
+	// shell, before the stage starts, and not in the stage.
+	_, debug := s.activeTrap(trapDebug)
+	subs := make([]*Shell, len(seq))
+	for i := range seq {
+		if lastpipe && i == len(seq)-1 {
+			// The last stage gets its descriptors in a copy of the table
+			// of the shell.
+			c := *s
+			c.files = s.files.clone()
+			subs[i] = &c
+			continue
+		}
+		subs[i] = s.subshell()
+		if i < len(seq)-1 {
+			// set -e and the trap ERR apply to the last stage only.
+			subs[i].noErrExit++
+		}
+	}
+	for i := 0; i < len(seq)-1; i++ {
+		r, w, err := newPipe()
+		if err != nil {
+			for j, sub := range subs {
+				if lastpipe && j == len(subs)-1 {
+					// The copy for the last stage runs in s itself.
+					sub.files.releaseAll()
+					continue
+				}
+				sub.close()
+			}
+			for range tasks {
+				s.fam.doneTask()
+			}
+			s.errorf("pipe error: %s", errText(err))
+			s.status = 1
+			return []int{1}, nil
+		}
+		subs[i].files.set(1, w)
+		subs[i+1].files.set(0, r)
+	}
+	// bash runs a stage that is a simple command in the process of the
+	// stage itself, so a signal to the stage goes to its program.
+	for i, c := range seq {
+		if _, ok := c.(*syntax.CommandSimple); ok && !(lastpipe && i == len(seq)-1) {
+			subs[i].pending.direct.Store(true)
+		}
+	}
+	members := make([]*sigQueue, 0, len(seq))
+	for i := range seq {
+		if !(lastpipe && i == len(seq)-1) {
+			members = append(members, subs[i].pending)
+		}
+	}
+	if j := s.job; j != nil && j.pipeline && j.root == s.pending && j.members == nil {
+		// The stages of a job that is one pipeline are its processes. A
+		// signal that reached the job before its stages started goes to
+		// each of them.
+		j.setMembers(members)
+		for _, n := range s.pending.take() {
+			for _, q := range members {
+				q.deliver(n)
+			}
+		}
+	}
+	// With job control, a pipeline of the shell at the top is a job of the
+	// foreground, which can stop.
+	var fj *job
+	if s.foregroundProgram() {
+		text := ""
+		if s.curPipeline != nil {
+			text = pipelineText(s.curPipeline)
+		}
+		fj = newJob(jobForeground, text)
+		fj.members, fj.pid, fj.changed = members, members[len(members)-1].pid, s.jobs.changed
+		for _, sub := range subs {
+			sub.job = fj
+		}
+		s.foregroundGroup(fj, subs...)
+	}
+	statuses := make([]int, len(seq))
+	var wg sync.WaitGroup
+	var debugErr error
+	for i, c := range seq {
+		if simple, ok := c.(*syntax.CommandSimple); ok && debug && debugErr == nil {
+			debugErr = s.runDebugTrap(commandString(simple.Command.String()))
+			if lastpipe && i == len(seq)-1 {
+				s.debugDone = true
+			} else {
+				subs[i].debugDone = true
+			}
+		}
+		if lastpipe && i == len(seq)-1 {
+			continue
+		}
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			defer s.fam.doneTask()
+			statuses[i] = subs[i].runInSubshell(func() error { return subs[i].runStage(c) })
+			childEnded(s.pending)
+		}()
+	}
+	var lastErr error
+	if lastpipe {
+		last := subs[len(seq)-1]
+		files := s.files
+		s.files = last.files
+		lastErr = s.runCommand(seq[len(seq)-1])
+		s.files.releaseAll()
+		s.files = files
+		statuses[len(seq)-1] = s.status
+		if st, ok := statusOf(lastErr); ok {
+			statuses[len(seq)-1] = st
+		}
+	}
+	if fj != nil {
+		go func() {
+			wg.Wait()
+			fj.finish(statuses[len(statuses)-1])
+			s.fam.ctl.changed(fj)
+		}()
+		if status := s.waitForeground(fj); !fj.ended() {
+			// The job stopped, and goes on in the table of jobs.
+			s.status = status
+			return []int{status}, nil
+		}
+	}
+	wg.Wait()
+	if lastErr == nil {
+		lastErr = debugErr
+	}
+	s.status = statuses[len(statuses)-1]
+	if s.opts.on("pipefail") {
+		for _, st := range statuses {
+			if st != 0 {
+				s.status = st
+			}
+		}
+	}
+	return statuses, lastErr
+}
+
+// runStage runs the command of a stage of a pipeline in s, the subshell of
+// the stage. A stage that is a subshell runs its list in s itself, as bash
+// runs it in the process of the stage, so $BASH_SUBSHELL counts it once.
+func (s *Shell) runStage(c syntax.Command) error {
+	cc, ok := c.(*syntax.CommandCompound)
+	if !ok {
+		return s.runCommand(c)
+	}
+	sub, ok := cc.Command.(*syntax.CompoundCommandSubshell)
+	if !ok {
+		return s.runCommand(c)
+	}
+	if loc, ok := sub.Location(); ok {
+		s.line = s.lineBase + loc.Start.Line
+	}
+	return s.withRedirects(cc.Redirects, func() error { return s.runList(&sub.Command.List) })
+}
+
+// runInSubshell runs f in s, a subshell, and returns its status. An exit or
+// a return ends the subshell with its status. The descriptors of s close
+// when f ends, so that the reader of a pipe sees its end.
+func (s *Shell) runInSubshell(f func() error) int {
+	defer s.close()
+	err := f()
+	status := s.status
+	if st, ok := statusOf(err); ok {
+		status = st
+	}
+	return s.runExitTrap(status)
+}
+
+// runCommand runs one command of a pipeline.
+func (s *Shell) runCommand(c syntax.Command) error {
+	switch c := c.(type) {
+	case *syntax.CommandSimple:
+		return s.runSimple(&c.Command)
+	case *syntax.CommandCompound:
+		return s.runCompound(c.Command, c.Redirects)
+	case *syntax.CommandFunction:
+		return s.define(&c.Definition)
+	}
+	return nil
+}
+
+// define defines a function.
+func (s *Shell) define(def *syntax.FunctionDefinition) error {
+	if loc, ok := def.Location(); ok {
+		s.line = s.lineBase + loc.Start.Line
+	}
+	name := def.Name.Value
+	if old := s.funcs[name]; old != nil && old.readonly {
+		s.errorf("%s: readonly function", name)
+		s.status = 1
+		return nil
+	}
+	fn := &function{def: def, lineBase: s.lineBase, source: s.source, src: s.src}
+	if old := s.funcs[name]; old != nil {
+		fn.exported, fn.trace = old.exported, old.trace
+	}
+	s.funcs[name] = fn
+	s.status = 0
+	return nil
+}
+
+// withRedirects runs f with the redirections of list applied to a copy of
+// the table of descriptors. When a redirection fails, f does not run, and
+// the status is 1.
+func (s *Shell) withRedirects(list *syntax.RedirectList, f func() error) error {
+	if list == nil || len(list.Items) == 0 {
+		return f()
+	}
+	saved := s.files
+	s.files = saved.clone()
+	var before map[int]*openFile
+	defer func() {
+		if before != nil {
+			// The changes that the command makes stay after it.
+			saved.keepChanges(s.files, before)
+		}
+		s.files.releaseAll()
+		s.files = saved
+	}()
+	for _, r := range list.Items {
+		if err := s.redirect(r); err != nil {
+			return s.redirectFailed(err)
+		}
+	}
+	before = s.files.snapshot()
+	return f()
+}
+
+// runCompound runs a compound command with its redirections.
+func (s *Shell) runCompound(c syntax.CompoundCommand, redirects *syntax.RedirectList) error {
+	if loc, ok := c.Location(); ok {
+		s.line = s.lineBase + loc.Start.Line
+	}
+	return s.withRedirects(redirects, func() error {
+		switch c := c.(type) {
+		case *syntax.CompoundCommandBraceGroup:
+			return s.runList(&c.Command.List)
+		case *syntax.CompoundCommandSubshell:
+			return s.runSubshell(c)
+		case *syntax.CompoundCommandForClause:
+			return s.runFor(&c.Command)
+		case *syntax.CompoundCommandWhileClause:
+			return s.runWhile(&c.Command, false)
+		case *syntax.CompoundCommandUntilClause:
+			return s.runWhile(&c.Command, true)
+		case *syntax.CompoundCommandIfClause:
+			return s.runIf(&c.Command)
+		case *syntax.CompoundCommandCaseClause:
+			return s.runCase(&c.Command)
+		case *syntax.CompoundCommandArithmetic:
+			return s.runArith(&c.Command)
+		case *syntax.CompoundCommandArithmeticForClause:
+			return s.runArithFor(&c.Command)
+		case *syntax.CompoundCommandExtendedTest:
+			return s.runExtendedTest(&c.Command)
+		case *syntax.CompoundCommandCoprocess:
+			return s.runCoproc(&c.Command)
+		}
+		return nil
+	})
+}
+
+// runSubshell runs a list in a subshell, on a copy of the state (D6). The
+// subshell runs on the goroutine of its caller, which waits for it anyway.
+// With job control, a subshell of the shell at the top is a job of the
+// foreground, which can stop: it runs on a goroutine of its own, so that
+// the shell can go on without it.
+func (s *Shell) runSubshell(c *syntax.CompoundCommandSubshell) error {
+	if err := s.canSubshell(); err != nil {
+		return err
+	}
+	list := &c.Command.List
+	sub := s.subshell()
+	if !s.foregroundProgram() || !s.fam.takeTask() {
+		s.status = sub.runInSubshell(func() error { return sub.runList(list) })
+		childEnded(s.pending)
+		return s.checkErrExit()
+	}
+	fj := newJob(jobForeground, oneLine(c.String()))
+	fj.root, fj.pid, fj.changed = sub.pending, sub.bashPid, s.jobs.changed
+	sub.job = fj
+	s.foregroundGroup(fj, sub)
+	go func() {
+		defer s.fam.doneTask()
+		fj.finishBy(sub.runInSubshell(func() error { return sub.runList(list) }), sub.pending)
+		childEnded(s.pending)
+		s.fam.ctl.changed(fj)
+	}()
+	s.status = s.waitForeground(fj)
+	if !fj.ended() {
+		return nil
+	}
+	return s.checkErrExit()
+}
+
+// loopControl handles the error of the body of a loop. It returns whether
+// the loop ends, and the error to return from the loop.
+func (s *Shell) loopControl(err error) (bool, error) {
+	if s.breakLoops {
+		// A job of the foreground stopped in the loop.
+		if s.loopDepth <= 1 {
+			s.breakLoops = false
+		}
+		return true, err
+	}
+	var le *loopError
+	if !errors.As(err, &le) {
+		return err != nil, err
+	}
+	s.status = le.status
+	if le.n > 1 {
+		return true, &loopError{n: le.n - 1, again: le.again, status: le.status}
+	}
+	return !le.again, nil
+}
+
+// runFor runs a for loop.
+func (s *Shell) runFor(c *syntax.ForClauseCommand) error {
+	var values []string
+	if c.Values == nil {
+		values = append(values, s.params...)
+	} else {
+		for _, w := range c.Values {
+			fields, err := expand.Fields(s.expandConfig(), w.Value)
+			if err != nil {
+				return s.expandFailed(err)
+			}
+			values = append(values, fields...)
+		}
+	}
+	s.loopDepth++
+	defer func() { s.loopDepth-- }()
+	s.status = 0
+	header := "for " + c.VariableName
+	if c.Values != nil {
+		header += " in"
+		for _, w := range c.Values {
+			header += " " + w.Value
+		}
+	}
+	for _, v := range values {
+		if err := s.runDebugTrap(header); err != nil {
+			if err == errSkip {
+				// shopt extdebug skips this turn of the loop.
+				continue
+			}
+			return err
+		}
+		if s.opts.on("xtrace") {
+			quoted := make([]string, len(values))
+			for i, v := range values {
+				quoted[i] = traceQuote(v)
+			}
+			s.traceLine("for " + c.VariableName + " in " + strings.Join(quoted, " "))
+		}
+		if err := s.setLoopVar(c.VariableName, v); err != nil {
+			s.errorf("%s", err.Error())
+			s.status = 1
+			return nil
+		}
+		end, err := s.loopControl(s.runList(&c.Body.List))
+		if end {
+			return err
+		}
+	}
+	return nil
+}
+
+// setLoopVar sets the variable of a for loop. A name reference takes the
+// value as the name that it refers to, as in bash.
+func (s *Shell) setLoopVar(name, value string) error {
+	if v := s.vars.lookupRaw(name); v != nil && v.nameref {
+		if v.readonly {
+			return &errReadonly{name: name}
+		}
+		v.value, v.set = value, true
+		return nil
+	}
+	_, err := s.vars.set(name, value)
+	return err
+}
+
+// runWhile runs a while loop, or an until loop when until is true.
+func (s *Shell) runWhile(c *syntax.WhileOrUntilClauseCommand, until bool) error {
+	s.loopDepth++
+	defer func() { s.loopDepth-- }()
+	status := 0
+	for {
+		s.noErrExit++
+		err := s.runList(&c.Condition)
+		s.noErrExit--
+		if end, err := s.loopControl(err); end {
+			return err
+		}
+		if (s.status == 0) == until {
+			break
+		}
+		end, err := s.loopControl(s.runList(&c.Body.List))
+		status = s.status
+		if end {
+			return err
+		}
+	}
+	s.status = status
+	return nil
+}
+
+// runIf runs an if command.
+func (s *Shell) runIf(c *syntax.IfClauseCommand) error {
+	ok, err := s.runCondition(&c.Condition)
+	switch {
+	case err != nil:
+		return err
+	case ok:
+		return s.runList(&c.Then)
+	}
+	for i := range c.Elses {
+		e := &c.Elses[i]
+		if e.Condition != nil {
+			ok, err := s.runCondition(e.Condition)
+			if err != nil {
+				return err
+			}
+			if !ok {
+				continue
+			}
+		}
+		return s.runList(&e.Body)
+	}
+	s.status = 0
+	return nil
+}
+
+// runCondition runs the condition of an if command, where set -e does not
+// apply, and reports whether it succeeded.
+func (s *Shell) runCondition(l *syntax.CompoundList) (bool, error) {
+	s.noErrExit++
+	err := s.runList(l)
+	s.noErrExit--
+	return s.status == 0, err
+}
+
+// runCase runs a case command.
+func (s *Shell) runCase(c *syntax.CaseClauseCommand) error {
+	cfg := s.expandConfig()
+	value, err := expand.Literal(cfg, c.Value.Value)
+	if err != nil {
+		return s.expandFailed(err)
+	}
+	s.status = 0
+	run := false
+	for i := range c.Cases {
+		item := &c.Cases[i]
+		if !run {
+			for _, p := range item.Patterns {
+				pat, err := expand.Pattern(cfg, p.Value)
+				if err != nil {
+					return s.expandFailed(err)
+				}
+				if pattern.Match(pat, value, cfg.MatchMode()) {
+					run = true
+					break
+				}
+			}
+		}
+		if !run {
+			continue
+		}
+		if item.Cmd != nil {
+			if err := s.runList(item.Cmd); err != nil {
+				return err
+			}
+		}
+		switch item.PostAction {
+		case syntax.CaseItemPostActionExitCase:
+			return nil
+		case syntax.CaseItemPostActionContinueEvaluatingCases:
+			run = false
+		}
+	}
+	return nil
+}

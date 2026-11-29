@@ -1,0 +1,56 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Parameter case transformation
+  exit_code: 0
+  stdout: "HELLO WORLD\nHElLo WoRlD\nhello world\nHELLO WORLD\nHElLo WoRlD\nhello world\nHELLO WORLD\nHElLo WoRlD\nhello world\nHELLO WORLD\nHElLo WoRlD\nhello world\n"
+  stderr: ""
+- name: "Parameter quote transformations - Q"
+  exit_code: 0
+  stdout: "${var@Q}: '\"\"'\n${var@Q}: 'Hello'\n${var@Q}: 'Hello, world!'\n${var@Q}: 'a '\\''b c'\\'' d'\n${arr1@Q}: 'a'\n${arr2@Q}: \n"
+  stderr: ""
+- name: "Parameter quote transformations - K"
+  exit_code: 0
+  stdout: "${var@K}: '\"\"'\n${var@K}: 'Hello'\n${var@K}: 'Hello, world!'\n${var@K}: 'a '\\''b c'\\'' d'\n${arr1@K}: 'a'\n${arr1[1]@K}: 'b'\n${arr1[@]@K}: 0 \"a\" 1 \"b\" 2 \"c\"\n${arr1[*]@K}: 0 \"a\" 1 \"b\" 2 \"c\"\n${arr2@K}: \n${arr2[b]@K}: '2'\n${arr2[@]@K}: b \"2\" a \"1\" \n${arr2[*]@K}: b \"2\" a \"1\" \n"
+  stderr: ""
+- name: "Parameter quote transformations - k"
+  exit_code: 0
+  stdout: "${var@k}: '\"\"'\n${var@k}: 'Hello'\n${var@k}: 'Hello, world!'\n${arr1@k}: 'a'\n${arr2@k}: \n"
+  stderr: ""
+- name: "Parameter transformations: expand escapes"
+  exit_code: 0
+  stdout: "${var@E}: a\n\"b\n"
+  stderr: ""
+- name: "Parameter transformation: assignment"
+  exit_code: 0
+  stdout: "${var@A}: var='hello'\n${arr@A}: declare -ai arr='1'\n${arr[1]@A}: declare -ai arr='2'\n${arr[@]@A}: declare -ai arr=([0]=\"1\" [1]=\"2\" [2]=\"3\")\n${arr[*]@A}: declare -ai arr=([0]=\"1\" [1]=\"2\" [2]=\"3\")\n${arr2@A}: declare -A arr2\n${arr2[@]@A}: declare -A arr2=([a]=\"b\" )\n${arr2[*]@A}: declare -A arr2=([a]=\"b\" )\n"
+  stderr: ""
+- name: "Parameter transformation: attributes"
+  exit_code: 0
+  stdout: "${var@a}: \n${arr@a}: ai\n${!ref@a}: ai\n"
+  stderr: ""
+- name: Parameter transformation @a through nameref
+  exit_code: 0
+  stdout: "ref @a: i\ntarget @a: i\n"
+  stderr: ""
+- name: Parameter transformation @Q through nameref
+  exit_code: 0
+  stdout: "ref @Q: 'hello world'\n"
+  stderr: ""
+- name: Parameter transformation @A through nameref
+  exit_code: 0
+  stdout: "ref @A: target='hello'\ntarget @A: target='hello'\n"
+  stderr: ""
+- name: "Parameter quote transformations - Q with embedded single quotes"
+  exit_code: 0
+  stdout: "[a'b] 'a'\\''b'\n[a''b] 'a'\\'''\\''b'\n['] \\'\n[''] ''\\'''\\'''\n['a] ''\\''a'\n[a'] 'a'\\'''\n['''] ''\\'''\\'''\\'''\n[] ''\n[a 'b c' d] 'a '\\''b c'\\'' d'\narr@: 'a'\\''b' 'a'\\'''\\''b' \\'\narr*: 'a'\\''b' 'a'\\'''\\''b' \\'\nassoc: 'a'\\'''\\''b'\n"
+  stderr: ""
+- name: "Parameter quote transformations - Q upgrades for control characters"
+  exit_code: 0
+  stdout: "tab: $'a\\tb'\nnewline: $'a\\nb'\n"
+  stderr: ""

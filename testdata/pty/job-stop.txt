@@ -1,0 +1,128 @@
+# hail pseudo-terminal transcript
+session: job-stop
+about: Ctrl-Z stops the program in the foreground, which becomes a job, jobs lists it, bg makes it go on, fg brings it back, and Ctrl-C ends it, as in bash
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: sleep 30; echo after<Enter>
+screen:
+|test$ sleep 30; echo after
+|
+|(cursor at row 2, column 1)
+
+## step 2
+send: <Ctrl-Z>
+screen:
+|test$ sleep 30; echo after
+|^Z
+|[1]+  Stopped                    sleep 30
+|after
+|test$
+|(cursor at row 5, column 7)
+
+## step 3
+send: jobs<Enter>
+screen:
+|test$ sleep 30; echo after
+|^Z
+|[1]+  Stopped                    sleep 30
+|after
+|test$ jobs
+|[1]+  Stopped                    sleep 30
+|test$
+|(cursor at row 7, column 7)
+
+## step 4
+send: bg<Enter>
+screen:
+|test$ sleep 30; echo after
+|^Z
+|[1]+  Stopped                    sleep 30
+|after
+|test$ jobs
+|[1]+  Stopped                    sleep 30
+|test$ bg
+|[1]+ sleep 30 &
+|test$
+|(cursor at row 9, column 7)
+
+## step 5
+send: jobs<Enter>
+screen:
+|test$ sleep 30; echo after
+|^Z
+|[1]+  Stopped                    sleep 30
+|after
+|test$ jobs
+|[1]+  Stopped                    sleep 30
+|test$ bg
+|[1]+ sleep 30 &
+|test$ jobs
+|[1]+  Running                    sleep 30 &
+|test$
+|(cursor at row 11, column 7)
+
+## step 6
+send: fg<Enter>
+screen:
+|test$ sleep 30; echo after
+|^Z
+|[1]+  Stopped                    sleep 30
+|after
+|test$ jobs
+|[1]+  Stopped                    sleep 30
+|test$ bg
+|[1]+ sleep 30 &
+|test$ jobs
+|[1]+  Running                    sleep 30 &
+|test$ fg
+|sleep 30
+|
+|(cursor at row 13, column 1)
+
+## step 7
+send: <Ctrl-C>
+screen:
+|test$ sleep 30; echo after
+|^Z
+|[1]+  Stopped                    sleep 30
+|after
+|test$ jobs
+|[1]+  Stopped                    sleep 30
+|test$ bg
+|[1]+ sleep 30 &
+|test$ jobs
+|[1]+  Running                    sleep 30 &
+|test$ fg
+|sleep 30
+|^C
+|test$
+|(cursor at row 14, column 7)
+
+## step 8
+send: echo $?; jobs<Enter>
+screen:
+|test$ sleep 30; echo after
+|^Z
+|[1]+  Stopped                    sleep 30
+|after
+|test$ jobs
+|[1]+  Stopped                    sleep 30
+|test$ bg
+|[1]+ sleep 30 &
+|test$ jobs
+|[1]+  Running                    sleep 30 &
+|test$ fg
+|sleep 30
+|^C
+|test$ echo $?; jobs
+|130
+|test$
+|(cursor at row 16, column 7)
+
+exit: signal: killed

@@ -1,0 +1,266 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: "test: = operator"
+  exit_code: 1
+  stdout: "ab = ab\nab = ab\n"
+  stderr: ""
+- name: "test: == operator"
+  exit_code: 1
+  stdout: "ab == ab\nab == ab\n"
+  stderr: ""
+- name: "test: files refer to same device and inode"
+  exit_code: 0
+  stdout: "-ef correctly identified device and inode numbers\n-ef correctly identified device and inode numbers that do not match\n"
+  stderr: ""
+- name: "test: file is newer"
+  exit_code: 0
+  stdout: "-nt correctly identified newer file\n-nt correctly identified when file2 does not exist\n"
+  stderr: ""
+  files:
+  - path: "bar"
+    type: file
+  - path: "foo"
+    type: file
+- name: "test: file is older"
+  exit_code: 0
+  stdout: "-ot correctly identified older file\n-ot correctly identified when file1 does not exist\n"
+  stderr: ""
+  files:
+  - path: "bar"
+    type: file
+  - path: "foo"
+    type: file
+- name: "test: parens"
+  exit_code: 0
+  stdout: "Parens work\n"
+  stderr: ""
+- name: "test: -- string"
+  exit_code: 0
+  stdout: "Result(test): 0\nResult([): 0\n"
+  stderr: ""
+- name: "test: invalid operators"
+  exit_code: 0
+  stdout: "Result: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "test: != operator"
+  exit_code: 0
+  stdout: "ab != cd\nempty != x\n"
+  stderr: ""
+- name: "test: -z operator (zero length)"
+  exit_code: 0
+  stdout: "-z empty\n-z unset\n"
+  stderr: ""
+- name: "test: -n operator (non-zero length)"
+  exit_code: 0
+  stdout: "-n x\n-n set\n"
+  stderr: ""
+- name: "test: < operator (string sort before)"
+  exit_code: 1
+  stdout: "a < b\nabc < abd\n"
+  stderr: ""
+- name: "test: > operator (string sort after)"
+  exit_code: 1
+  stdout: "b > a\nabd > abc\n"
+  stderr: ""
+- name: "test: -eq operator"
+  exit_code: 0
+  stdout: "5 -eq 5\n-1 -eq -1\n0 -eq 0\n"
+  stderr: ""
+- name: "test: -ne operator"
+  exit_code: 0
+  stdout: "5 -ne 6\n-1 -ne 1\n"
+  stderr: ""
+- name: "test: -lt operator"
+  exit_code: 0
+  stdout: "3 -lt 5\n-2 -lt -1\n"
+  stderr: ""
+- name: "test: -le operator"
+  exit_code: 0
+  stdout: "3 -le 5\n5 -le 5\n-2 -le -2\n"
+  stderr: ""
+- name: "test: -gt operator"
+  exit_code: 0
+  stdout: "5 -gt 3\n-1 -gt -2\n"
+  stderr: ""
+- name: "test: -ge operator"
+  exit_code: 0
+  stdout: "5 -ge 3\n5 -ge 5\n-1 -ge -1\n"
+  stderr: ""
+- name: "test: -e operator (file exists)"
+  exit_code: 0
+  stdout: "-e existing file\n-e existing dir\n"
+  stderr: ""
+  files:
+  - path: "testdir"
+    type: dir
+  - path: "testfile"
+    type: file
+- name: "test: -a operator (file exists, deprecated)"
+  exit_code: 1
+  stdout: "-a existing file\n"
+  stderr: ""
+  files:
+  - path: "testfile"
+    type: file
+- name: "test: -f operator (regular file)"
+  exit_code: 1
+  stdout: "-f regular file\n"
+  stderr: ""
+  files:
+  - path: "testdir"
+    type: dir
+  - path: "testfile"
+    type: file
+- name: "test: -d operator (directory)"
+  exit_code: 1
+  stdout: "-d directory\n"
+  stderr: ""
+  files:
+  - path: "testdir"
+    type: dir
+  - path: "testfile"
+    type: file
+- name: "test: -h and -L operators (symbolic link)"
+  exit_code: 1
+  stdout: "-h symlink\n-L symlink\n"
+  stderr: ""
+  files:
+  - path: "symlink"
+    type: symlink
+  - path: "target"
+    type: file
+- name: "test: -p operator (named pipe/FIFO)"
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "testfile"
+    type: file
+- name: "test: -S operator (socket)"
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "testfile"
+    type: file
+- name: "test: -b operator (block device)"
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "testfile"
+    type: file
+- name: "test: -c operator (character device)"
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "testfile"
+    type: file
+- name: "test: -r operator (readable)"
+  exit_code: 1
+  stdout: "-r readable\n"
+  stderr: ""
+  files:
+  - path: "testfile"
+    type: file
+- name: "test: -w operator (writable)"
+  exit_code: 1
+  stdout: "-w writable\n"
+  stderr: ""
+  files:
+  - path: "testfile"
+    type: file
+- name: "test: -x operator (executable)"
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "testfile"
+    type: file
+- name: "test: -s operator (size greater than zero)"
+  exit_code: 1
+  stdout: "-s nonempty\n"
+  stderr: ""
+  files:
+  - path: "empty"
+    type: file
+  - path: "nonempty"
+    type: file
+    contents: "content\n"
+- name: "test: -v operator (variable is set)"
+  exit_code: 0
+  stdout: "-v set variable\n-v empty variable\n"
+  stderr: ""
+- name: "test: -R operator (nameref variable)"
+  exit_code: 0
+  stdout: "-R nameref\n"
+  stderr: ""
+- name: "test: -o operator (shell option)"
+  exit_code: 1
+  stdout: "-o errexit enabled\n"
+  stderr: ""
+- name: "test: ! operator (negation)"
+  exit_code: 1
+  stdout: "! a=b\n! -e nonexistent\n"
+  stderr: ""
+- name: "test: -a operator (logical AND)"
+  exit_code: 1
+  stdout: "true -a true\n"
+  stderr: ""
+- name: "test: -o operator (logical OR)"
+  exit_code: 1
+  stdout: "true -o true\ntrue -o false\nfalse -o true\n"
+  stderr: ""
+- name: "test: complex logical expressions"
+  exit_code: 0
+  stdout: "complex 1\ncomplex 2\ncomplex 3\n"
+  stderr: ""
+- name: "test: single argument (non-empty string is true)"
+  exit_code: 0
+  stdout: "non-empty is true\nzero string is true\n"
+  stderr: ""
+- name: "test: no arguments"
+  exit_code: 0
+  stdout: "no args: 1\n"
+  stderr: ""
+- name: "test: special characters in strings"
+  exit_code: 0
+  stdout: "spaces match\ntabs match\nquotes match\nsingle quotes match\n"
+  stderr: ""
+- name: "test: arithmetic comparison with spaces/tabs in operand"
+  exit_code: 0
+  stdout: "leading space: 0\ntrailing space: 0\nboth spaces: 0\nleading tab: 0\ntrailing tab: 0\n"
+  stderr: ""
+- name: "test: arithmetic comparison with newline in operand"
+  exit_code: 0
+  stdout: "newline trailing: 0\n"
+  stderr: ""
+- name: "test: -t operator with whitespace in fd"
+  exit_code: 0
+  stdout: "All -t results match\n"
+  stderr: ""
+- name: test with a non-integer operand fails with status 2
+  exit_code: 0
+  stdout: "test: 2\n[: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: test reports a non-integer operand anywhere in the expression
+  exit_code: 0
+  stdout: "empty: 2\ntrailing junk: 2\ntwo numbers: 2\ntoo large: 2\nnegated: 2\nor: 2\nand: 2\nor list: 2\nvalid operands still work\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: test and [ take words that look like options as operands
+  exit_code: 0
+  stdout: "a=0\nb=0\nc=0\nd=0\ne=0\nf=0\ng=0\nh=1\ni=0\n"
+  stderr: ""

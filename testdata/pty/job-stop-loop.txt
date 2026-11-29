@@ -1,0 +1,54 @@
+# hail pseudo-terminal transcript
+session: job-stop-loop
+about: Ctrl-Z in a loop stops its program and ends the loop, and kill ends the job, which the shell reports at the next prompt
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: for i in 1 2; do sleep 30; echo i=$i; done<Enter>
+screen:
+|test$ for i in 1 2; do sleep 30; echo i=$i; done
+|
+|(cursor at row 2, column 1)
+
+## step 2
+send: <Ctrl-Z>
+screen:
+|test$ for i in 1 2; do sleep 30; echo i=$i; done
+|^Z
+|[1]+  Stopped                    sleep 30
+|test$
+|(cursor at row 4, column 7)
+
+## step 3
+send: kill %1<Enter>
+screen:
+|test$ for i in 1 2; do sleep 30; echo i=$i; done
+|^Z
+|[1]+  Stopped                    sleep 30
+|test$ kill %1
+|
+|[1]+  Stopped                    sleep 30
+|test$
+|(cursor at row 7, column 7)
+
+## step 4
+send: echo next<Enter>
+screen:
+|test$ for i in 1 2; do sleep 30; echo i=$i; done
+|^Z
+|[1]+  Stopped                    sleep 30
+|test$ kill %1
+|
+|[1]+  Stopped                    sleep 30
+|test$ echo next
+|next
+|[1]+  Terminated                 sleep 30
+|test$
+|(cursor at row 10, column 7)
+
+exit: signal: killed

@@ -1,0 +1,912 @@
+# Backlog
+
+This file records the work that is known and not done. Each item names what
+it touches, so that the work can start without finding the context again.
+
+## How to refer to an item
+
+Every item has an identifier of the form `W` followed by a number. Three rules
+govern it:
+
+1. Identifiers are append only. A new item takes the next unused number.
+2. An identifier is never reused.
+3. An identifier is never renumbered.
+
+An item that is finished or abandoned keeps its heading and gains a status
+after a colon, as in `## W1. Set up the repository: Done`. The statuses are
+`Done`, `Dropped` and `Superseded by Wn`. A heading with no status is open.
+
+The decisions of this project are a separate series, `D1`, `D2` and so on, in
+[decisions/](decisions/README.md). Do not mix the two series.
+
+## W1. Set up the repository
+
+Set up the repository for coding agents as every `xo` repository is (D1):
+README, AGENTS, CLAUDE, CONTRIBUTING, the skills, the decisions, this file and
+the plan. Write the design in [DESIGN.md](DESIGN.md) from what three models
+said.
+
+## W2. Prove TinyGo first
+
+Build a small program with TinyGo 0.44.0 that does each of these, on Linux and
+on macOS, and on Windows where the step applies:
+
+- Starts a process with `os/exec`, with a pipe between two processes.
+- Puts a child in a process group and gives it the terminal.
+- Receives `SIGINT` and `SIGCHLD` through `os/signal`.
+- Reads a line with rline on a real terminal, releases the terminal to a
+  child, and takes it back.
+- Colors a line of bash with transit.
+- Parses a command line with ox and loads a YAML file.
+
+Record the size of each binary. A step that fails becomes an item for the
+repository that owns it.
+
+`internal/cmd/probe` holds the program. CONTRIBUTING.md says how to run it.
+
+### What was found on 2026-11-28, on Linux on amd64
+
+| Step | Go 1.27.4 | TinyGo 0.44.0 |
+| --- | --- | --- |
+| `pipe`: two processes and a pipe, through `os/exec` | ok | fails: `files setting not implemented` |
+| `spawn`: the same, with a directory and a process group, through raw system calls | ok | ok |
+| `signal`: `SIGINT` and `SIGCHLD` through `os/signal` | ok | ok |
+| `color`: a line of bash colored by transit | ok | ok |
+| `config`: a command line parsed by ox, with a YAML file | ok | ok |
+| `terminal`: rline on a pseudo-terminal, which gives the terminal to a child in its own group and takes it back | ok | ok, with the child started as in `spawn` |
+
+The binary of the probe is 11.5 MB with Go and 13.0 MB with TinyGo. Without
+debug information, it is 8.3 MB with Go (`-ldflags='-s -w'`) and 7.0 MB with
+TinyGo (`-no-debug`).
+
+TinyGo cannot start a child for a shell through `os/exec`. Its
+`os.StartProcess` works on Linux only. There it refuses a directory, any
+`SysProcAttr` and any file, and `exec.Cmd` always passes the files. On every
+other platform it returns `operation not implemented`. A child started with
+raw system calls, as `spawn` does, works under TinyGo on Linux: the pipe, the
+directory, the process group, and the terminal in the foreground. The
+maintainer chose a spawner of hail's own for TinyGo (D24), which W22 builds.
+
+Two lessons from the probe:
+
+- A shell gives the terminal to the group of a child in the parent and in the
+  child, as bash does. `spawn` first did it only in the child, and the parent
+  read the old foreground group before the child ran.
+- `exec.Cmd.Start` under Go waits until the child calls `execve`, so the
+  foreground is set when it returns. A spawner of hail's own must give the
+  same promise, or say that it does not.
+
+### What is not done
+
+- The probe ran on Linux only. It is not run on macOS, the BSDs or Windows.
+  `spawn` has system calls for Linux only.
+- The terminal step ran on a pseudo-terminal driven by a script, not by a
+  person in a terminal emulator. It did not test Ctrl-C, Ctrl-Z or a resize.
+
+## W3. Pin brush and bash, and list what each holds: Done
+
+Pin a release of brush, and the release of GNU bash that brush follows (D11).
+Write `docs/PORT.md` with a row for each crate and module of brush and the
+package of hail that it goes to, and the count of YAML cases and of bash test
+files. Record the hash of each fetched archive.
+
+[PORT.md](PORT.md) holds the result, from 2026-11-28: brush
+`brush-shell-v0.5.0` and bash 5.3 at patch level 0. The YAML cases of brush
+record no output, contrary to what this item first said. brush runs bash as
+an oracle beside each case, and compares the two. The maintainer chose golden
+files for hail (D25), which W23 records.
+
+## W4. Port the parser: Done
+
+Port the tokenizer, the parser and the AST of brush-parser into `syntax`. Port
+its tests. Add a fuzz test: every input parses or fails, with no panic and no
+hang. The parser answers complete, incomplete or wrong, for the PS2 prompt.
+
+Done on 2026-11-28. The package `syntax` ports the tokenizer, the tree, the
+word parser, the parser, the parser of `test` and the check of
+brush-interactive, in about 17,400 lines with 295 tests. All 222 snapshots of
+brush-parser match. `CheckInput` answers `InputComplete`, `InputIncomplete` or
+`InputInvalid` (D5). Against brush-parser itself, all 3,592 scripts of the
+YAML cases give the same tokens and the same tree, and all 8,870 words give
+the same pieces. The four fuzz tests found one fault of brush, which W25
+holds.
+
+## W5. The harness for the YAML cases of brush: Done
+
+Write `internal/compat`, which reads the YAML cases of brush, runs each under
+hail, and compares the output, the errors, the exit status and the files in
+the directory with the golden files of W23 (D25). 203 cases give their
+expected output in the case itself. The harness runs no bash. It prints a
+count of what passes, by file. Keep the notice of brush with the copied
+cases.
+
+Done on 2026-11-28. `internal/compat` runs a case and compares two answers
+as `comparison.rs` of brush-test-harness does, and `internal/cmd/compat`
+prints the counts by file. The recorder of W23 runs cases through the same
+code. On 2026-11-28:
+
+- bash 5.3, the bash that wrote the golden files, passed all 3,588 cases that
+  have a golden answer, so the harness and the files agree.
+  `TestHarnessAgainstBash` checks this when `HAIL_COMPAT_BASH` names that
+  bash.
+- zsh passed 63 and failed 3,525, so the harness finds differences.
+- The cases of `cases/brush` failed 84 times under bash. They test what brush
+  adds, such as `brushctl`, its flags and the hooks of zsh. Each decision on
+  whether hail gives one of them is a decision of its own.
+
+The harness gives the shell the arguments that bash gets. It does not pass
+`additional_test_args`, which name flags of brush alone, such as
+`--input-backend=reedline`.
+
+## W6. Run a script: Done
+
+`hail -c 'text'` and `hail script.sh` run simple commands, external commands,
+pipelines, redirections, variables, functions, `if`, `for`, `while` and
+`case`. The table of file descriptors and the shell state exist (D6, D7), and
+hail reaches files through the interface of W21 (D23).
+
+Done on 2026-11-28, in the packages `interp` and `expand` and in `main.go`.
+The YAML cases gave 970 passes with a Go build of hail and 972 with a TinyGo
+build, of 3,865, where both gave 0 before. The two builds differ only in
+`compat/builtins/kill.yaml`, because the runtimes of Go and TinyGo handle
+SIGQUIT and SIGUSR1 differently (W11).
+
+- `interp` holds the state of the shell, the table of descriptors, the
+  executor and the builtins that a script needs first, such as `echo`, `cd`,
+  `export`, `local`, `set` and `.`. A subshell, and each stage of a pipeline,
+  runs on a copy of the state (D6). `exit`, `return`, `break` and `continue`
+  are error values that stop at the boundary they belong to.
+- `Run` reads one line at a time and runs each complete command before it
+  reads the next, so a late syntax error stops only there, as in bash. That
+  is the core of W28.
+- `expand` does quotes, `$name`, `${name}`, the special parameters, field
+  splitting and quote removal (D26). An expansion that it does not do yet
+  stops the script with an error, so that no wrong text runs.
+- `&` runs in the foreground, `exec cmd` runs the child and exits, and hail
+  reads no startup file yet. `-r` is refused, because a restricted shell with
+  no restrictions is worse than none.
+- Two readings of the parser differ from bash: `${!}` comes out as text, and a
+  here-document tag written as `$'...'` does not parse.
+- Each line parses the text of the command again from its start, and standard
+  input is read one byte at a time. W28 and W17 replaced the first. The
+  second stays, so that hail never reads past the end of a command, as in
+  bash.
+
+## W7. Expansion: Done
+
+Brace, tilde, parameter, command substitution, arithmetic, field splitting,
+globbing with extglob, and quote removal, in `expand`, `arith` and `pattern`.
+Read the parts of each word with `syntax.ParseWord` when it expands, and
+report a fault in a word then, as bash does (D26).
+
+Done on 2026-11-28, in the new packages `arith` and `pattern`, in `expand`
+and in `interp`. The YAML cases gave 1,579 passes with a Go build and 1,582
+with a TinyGo build, where W6 gave 970 and 972.
+
+- `expand` does every form of `${...}`, indirection, tilde and brace
+  expansion, and globbing in the order of bash.
+- `interp` holds indexed and associative arrays. An associative array keeps
+  the hash table of bash, so its keys list in the order of bash. The
+  builtins `declare`, `typeset` and `let` came with it, and PIPESTATUS,
+  FUNCNAME, BASH_SOURCE, BASH_LINENO, BASH_VERSINFO and GROUPS.
+- `arith` reads and evaluates in one pass, as bash does, so its errors come in
+  the order of bash and with its text.
+- `pattern` matches on bytes with the set of reachable positions, so no
+  pattern takes exponential time. It does extglob, and globbing through `vfs`.
+- The three cases of `shopt-failglob.yaml` that passed before now fail. They
+  passed because W6 refused every glob, and they need `shopt` (W8).
+- Command substitution still stops the script (W9). Length and matching work
+  on bytes, so a UTF-8 locale is not supported yet.
+
+## W8. Builtins: Done
+
+Port the builtins of brush-builtins. `printf`, `read`, `test` and `[[ ]]`
+first, because scripts use them most.
+
+On 2026-11-28 a run of the YAML cases on a build of W8 in progress grew
+without end in memory, and the host froze. The cases with a trap DEBUG ran
+the trap again in each stage of a pipeline of its handler, because a copy of
+the shell state forgot which traps were running. Since then every run of hail
+is contained (rule 15 of AGENTS.md): the harness runs inside a scope of
+systemd with limits of tasks and memory, and `contrib/contain.sh` does the
+same for any other run. Under those limits the same cases stop at the limit,
+and the host stays up.
+
+Done on 2026-11-28, in `interp` and `expand`. The YAML cases gave 2,760
+passes with a Go build and 2,763 with a TinyGo build, where W7 gave 1,580 and
+1,582. No file lost a case. The two builds differ only in `kill.yaml`, by the
+same signals as in W6.
+
+- A subshell keeps the record of the traps that run, so a trap does not run
+  again in the subshells of its own action. `TestTrapNotRerunInSubshell`
+  checks this. The trap DEBUG of a pipeline stage that is a simple command
+  runs in the parent before the stage starts, as in bash.
+- The builtins live in `interp`, one file for each builtin or small family,
+  as `builtin_*.go`. Each reads or changes state that `interp` does not
+  export. `test` and `[` are in `builtin_testcmd.go`, and `[[ ]]` is in
+  `extendedtest.go`. Each file names the file of brush that it follows.
+- `printf` formats by hand, with `%b`, `%q`, `%(fmt)T` and `-v`. `read`
+  reads one byte at a time, so that it never takes input past the delimiter.
+  `test` reads its arguments as bash does, with the errors of bash. `=~`
+  turns the ERE into a Go regexp, and sets BASH_REMATCH.
+- Traps EXIT, ERR, DEBUG and RETURN run where bash runs them, with `set -E`,
+  `set -T` and `extdebug`. A signal that hail sends to itself with `kill`
+  runs its trap.
+- Also: `eval`, `shopt`, `command`, `type`, `hash`, `alias`, `getopts`,
+  `wait`, `kill`, `umask`, `ulimit`, `mapfile`, `enable`, `builtin`,
+  `caller`, `times`, the stack of folders, `declare -n` and `export -f`, the
+  dynamic variables such as RANDOM, SECONDS and BASHPID, and the special
+  builtins of POSIX mode. `help` prints the synopsis of bash and one line of
+  text of hail.
+- Left for later: command and process substitution (W9), `&` and jobs (W11),
+  history, `bind` and completion (W10), and aliases that hold a keyword
+  (W24). The parser reads `@(...)` in `[[ ]]` only with extglob on, and bash
+  5.3 reads it always.
+
+## W9. Subshells and substitutions: Done
+
+Subshells, command substitution, process substitution, background functions
+and coprocesses on goroutines (D6). Name each case that must start a copy of
+hail, and build that path.
+
+Done on 2026-11-28, in `interp`, `expand` and `proc`. The YAML cases gave
+3,169 passes with a Go build and 3,172 with a TinyGo build, where W8 gave
+2,760 and 2,763. No case that passed before fails. The two builds differ
+only in `kill.yaml`.
+
+- Command substitution runs the subshell on the goroutine of the caller, and
+  a second goroutine reads its output. `expand` calls the hook
+  `Config.Subst`. Process substitution gives `/dev/fd/N`, as a word and as
+  the target of a redirection. A coprocess sets the array NAME and NAME_PID.
+- A job of `&`, a background function, a process substitution and a
+  coprocess each run on a goroutine, with a process ID that hail makes. These
+  IDs start at 2^22, above any real ID on Linux, macOS and the BSDs, so that
+  `kill` never reaches a real process with one. `wait` takes IDs and job
+  specs, `-n` and `-p`.
+- Two cases start a copy of hail: a child with a umask that differs from the
+  umask of hail, and a child with limits of `ulimit`. The copy, the starter
+  of `proc`, sets the umask and the limits and then runs the child with
+  execve. While the umask or the limits differ, each command costs one more
+  execve.
+- Subshells nest to 256 levels, and 4,096 run at once. Past either limit,
+  hail prints the error of bash, `fork: Resource temporarily unavailable`.
+  `interp/runaway_test.go` and `main_test.go` run each way to recurse
+  without end, under a cap of time, and check that it stops at the limit.
+- A change to a descriptor in a function, such as `exec 3>file`, now stays
+  after the function. Reads and writes on files loop until done, because the
+  writes of TinyGo can be short without an error.
+- Left for later: `jobs`, `fg`, `bg`, process groups and signals from other
+  processes (W11), and process substitution on Windows (W12). The parser
+  fails on `${ cmd; }` of bash 5.3, on `\"` in backquotes in double quotes,
+  and on a few forms inside `$( )`. Under TinyGo, a goroutine of a pipeline
+  stage crashes at about five levels of nested command substitution (W30).
+
+## W10. The REPL: Done
+
+Read lines with rline, expand `PS1` and `PS2`, keep the history, complete
+commands, files and variables, and color with the bash grammar of transit.
+Write the pseudo-terminal tests with golden transcripts.
+
+Done on 2026-11-28, in the new packages `repl` and `env`, in `interp` and in
+`startup.go`. The YAML cases gave 3,487 passes with a Go build and 3,490 with
+a TinyGo build, where W9 gave 3,169 and 3,172. No file lost a case.
+
+- `repl` reads lines with rline, now v0.11.0 with xo/inputrc v0.9.0, colors them with transit, and finds
+  the context for completion in the tokens of transit. Without a terminal,
+  `-i` reads one byte at a time from standard input.
+- `interp` expands every prompt escape of bash, with `PS0`, `PS4` and
+  `${x@P}`, and runs PROMPT_COMMAND as a string or an array. It keeps the
+  history as bash does, with `history`, `fc` and `!` expansion, and holds
+  `complete`, `compgen`, `compopt` and `bind`. `bind` works on a model of
+  the keymaps of readline. rline v0.11.0 can change bindings while it runs,
+  and hail does not use that yet.
+- `startup.go` reads the startup files by the name and the mode of hail
+  (D19). `env` reads `config.yaml` with ox. The keys are `prompt`,
+  `prompt2`, `env`, `set`, `shopt`, `aliases`, `history`, `editor` and
+  `source`. They are a first draft for W15.
+- 24 sessions on a pseudo-terminal compare the screen after each step with a
+  golden transcript in `testdata/pty`. Each step waits at most 10 seconds and
+  each session at most 60, and the test kills the process group at the end.
+  The sessions run on Linux only.
+- rline v0.10.0 and v0.11.0 and xo/inputrc v0.9.0 took the changes that
+  hail asked for. hail keeps every copy of a line in the history, adds a line
+  to it itself, sorts completions by text, gives `read -e -i` its text, and
+  reads keys of inputrc as bytes. rline still writes "exit" on the prompt
+  line at the end of input when bracketed paste is on, where bash writes it
+  on the next line.
+- Left for later: job control and Ctrl-Z (W11), the key bindings of
+  `config.yaml` and `bind` on the API of rline v0.11.0 (W15), and signals
+  and the terminal on Windows (W12). Three golden answers hold the user, the host or
+  the date of the recording, and fail on another machine.
+
+## W11. Job control on Unix: Done
+
+Process groups, the terminal in the foreground, `jobs`, `fg`, `bg`, `wait`,
+`disown`, and the traps of real signals.
+
+Done on 2026-11-28, in `interp`, `proc` and `repl`. The YAML cases gave
+3,563 passes with a Go build and 3,564 with a TinyGo build, where the step
+before gave 3,498 and 3,501. No case that passed before fails.
+
+- A job of `&` and a coprocess run under a keeper, a copy of hail that holds
+  a real process ID and a process group for the job (D29 proposes this).
+  With `set -m`, a pipeline or a subshell in the foreground also gets one,
+  so that Ctrl-Z stops it.
+- `jobs`, `fg`, `bg`, `disown`, `suspend`, `wait -f` and `wait -n` work with
+  every job spec of bash, and hail prints the notices of bash, also at once
+  with `set -b`. `huponexit` sends SIGHUP to the jobs.
+- hail catches signals from other processes, runs their traps, and dies of a
+  fatal signal with the default action, after the trap EXIT. Ctrl-C ends a
+  `read` from the terminal. `proc` can ignore or reset signals in a child.
+- `wait -n` passed or failed at random, because the runtime of Go runs the
+  newest goroutine first. The shell now yields after it starts a job.
+- One case still differs between the two builds: the runtime of Go replaces
+  a signal that was ignored at start with its own handler, so a Go build can
+  trap it.
+- Left for later: jobs and signals on Windows (W12), the modes of the
+  terminal after a job stops, and "There are stopped jobs." at exit. rline
+  needs a way for hail to run a trap while `ReadLine` waits, so that a trap
+  of WINCH at the prompt runs at once.
+- On 2026-11-29, rline v0.14.0 gave that way, `RunAtPrompt`. At the prompt,
+  hail now acts at once on the signals that readline catches, such as WINCH,
+  INT and TERM, and prints the notices of `set -b`. A trap of another signal,
+  such as USR1 or CHLD, runs after Enter and before the command, as in bash
+  5.3. bash writes the output of such a trap after the typed line and does
+  not draw the line again. rline draws the prompt and the line again below
+  the output.
+
+
+## W12. Windows: Done
+
+`PATHEXT`, CRLF, quoting for a program and for `cmd.exe`, `#!` lines, Ctrl-C
+to a process group, job objects, and process substitution through a
+temporary file (D12). `test -x` decides by the extension and `PATHEXT`,
+because `vfs.Access` on Windows reads only mode bits (W21). Run the YAML cases
+on Windows.
+
+Done on 2026-11-29, with a Go build, tested in `hail-win11` over SSH. The
+YAML cases gave 3,299 passes, 494 failures and 72 skips in the VM, through
+`contrib/vm/hail-vm.sh compat win`. 217 of the failures also fail on Linux.
+Most of the rest cannot pass on Windows: Unix paths, stopped jobs, `ulimit`,
+FIFOs and signals between processes.
+
+- hail finds a program through PATHEXT, and `test -x` follows the rule of
+  Cygwin: an extension in PATHEXT, or a file that starts with `#!` or `MZ`.
+  A `#!` line runs its interpreter as Git for Windows does.
+- Arguments are quoted by the rules of MSVCRT. A `.bat` or `.cmd` file runs
+  through `cmd.exe` with the quoting of Rust against BatBadBut.
+- hail drops a CR before LF in the text it reads as commands, as Git Bash
+  5.3 does, and `$(...)` drops trailing CRs.
+- Process substitution uses a temporary file (D12). Each child runs in a job
+  object, so `kill` of a job ends its tree. Ctrl-C reaches a group, and a
+  job of `&` starts in a group of its own.
+- The REPL works on the console through rline. Windows cannot stop a
+  process, so Ctrl-Z, `fg`, `bg` and `suspend` do not work. A job keeps the
+  process ID that hail makes, and a keeper of D29 is for Unix only.
+- TinyGo 0.44 builds hail for Windows, but the program stops at start: its
+  runtime for Windows has no `syscall.loadlibrary` and no `os/signal`, and
+  runs every goroutine on one thread. A TinyGo build for Windows waits for
+  TinyGo.
+- Open for a maintainer: a program gets no descriptor above 2, a `#!` script
+  for sh with no sh in PATH runs under hail, an exit code of n times 256
+  reads as signal n, and `>>` is a seek to the end and not an atomic append.
+
+
+## W13. WebAssembly with WASI: Done
+
+Build for `wasip1` and `wasip2` with Go and with TinyGo. Builtins and
+functions run. An external command fails with a clear message. CI does not
+test these builds (D17), so write down how a person tests them. W19 is the
+build for a browser.
+
+Done on 2026-11-29 for `wasip1`, in `main`, `interp` and `proc`. W31 holds
+`wasip2`. Go 1.27.4 and TinyGo 0.44.0 both build it, and wazero 1.12.0 runs
+both builds. Builtins, functions, expansion, arithmetic, redirections to
+files and pipelines between builtins and functions run. An external command
+fails with status 126 and "cannot execute: this build of hail cannot start
+a process" before the shell makes a pipe for it (`proc.CanStart`).
+`interp/errno_table.go` gives the text of glibc for an error number, where
+Go said "Try again" and TinyGo "errno 6". hail takes `$PWD` as its directory
+under WASI, because TinyGo starts in "/". `TestWASI` builds with both
+compilers when `HAIL_WASM_TEST` is set, and CONTRIBUTING.md says how a
+person runs it.
+
+- The TinyGo build is 15.2 MB, or 7.4 MB with `-no-debug`. The Go build is
+  19.3 MB.
+- At `-stack-size=8MB` under the scheduler `asyncify`, a function 1,000
+  levels deep ends hail with "out of bounds memory access", and 256 nested
+  command substitutions use up the heap of 4 GB. 12 MB passes the first,
+  and no size passes the second. The build keeps 8 MB (D28), and DESIGN.md
+  holds the table. A maintainer decides whether to limit the depth in this
+  build.
+- node 22.23.5 crashes in the collector of V8 on the TinyGo build. deno
+  2.9.8 runs it.
+
+## W14. The tests of GNU bash: Done
+
+Fetch the pinned release of bash into a directory that git ignores, and run
+its `tests/*.tests` against `*.right` (D8). Print a count of what passes.
+
+Done on 2026-11-29, as `--bash-tests` of `internal/cmd/compat`, with the
+logic in `internal/compat`. CONTRIBUTING.md says how to run it. The tool
+reads the tests from a build of bash outside the repository, and copies
+them to a temporary folder for each run. It runs the 86 scripts `run-*` as
+`make check` runs them, under the pinned bash and then under the shell.
+`$THIS_SH` is a link named `bash` to the shell, and on Linux each test has
+a new pseudo-terminal as its input and its controlling terminal. Each test
+runs in a session of its own with a time limit, and the tool kills what is
+left in the session. It prints, for each test, whether it matches the
+`*.right` files and whether it matches what the pinned bash printed on the
+same host.
+
+- bash 5.3 matches the `*.right` files in 82 tests. The other 4 depend on
+  the host: the numbers of the signals, the locales that are installed, and
+  the printf of the C library.
+- A Go build of hail matches bash in 23 tests, differs in 62, and runs out
+  of time in 1, `procsub`. A TinyGo build matches in 23, differs in 61, and
+  runs out of time in 2, `procsub` and `jobs`.
+- The first cause of each failure of the Go build: parsing 14, builtins
+  and options 13, messages 10, variables and arrays 6, globbing 6, jobs and
+  descriptors 6, the printing of commands 4, expansion 4. The two largest
+  single causes are a process substitution inside a word, such as
+  `f=<(cmd)`, and an error in a compound assignment of an array, which bash
+  reports when the assignment runs and hail reports as a syntax error.
+- The run fixed printf with a width past the range of an int, which used
+  8 GB, getopts with a local OPTIND, which never ended, fc -0, which
+  started an editor, and the messages of arithmetic bases, of dirs, pushd
+  and popd, of a duplication that gives no word, and of the arithmetic of
+  ${x:offset}.
+- The scope of `compat.Contain` sets OOMPolicy=continue, so that a shell
+  that runs out of memory no longer stops the run.
+- The runner leaves POSIX mode when `sh` is bash, and sets `LANG=C.UTF-8`.
+  CONTRIBUTING.md says why.
+
+## W15. The configuration file: Done
+
+Read the startup files by the name and the mode of hail (D19): `config.yaml`
+with ox for an interactive shell, and the startup files of bash under the
+names `bash` and `sh`. Read the inputrc file of the user, then the key
+bindings of `config.yaml` (D14). Set `$BASH_VERSION`, `$BASH_VERSINFO`,
+`$BASH` and `$HAIL_VERSION` (D9).
+
+Done on 2026-11-28, in `env`, `interp` and `repl`. The YAML cases did not
+change: 3,487 passes with a Go build and 3,490 with a TinyGo build.
+
+- `config.yaml` keeps the keys of W10 and adds `editor.bindings`, a list of
+  lines of an inputrc file that hail reads after the inputrc of the user
+  (D14). D27 proposes this format.
+- `bind` keeps its model of the keymaps of readline, which is what `bind -p`
+  and the other listings print, and what a subshell or a shell with no
+  terminal uses. Each change also goes to the session of rline v0.11.0, at
+  once or when the session starts, through `interp.KeyBinder`. `set -o vi`
+  sets the editing mode of rline.
+- hail adds bash's own keys that rline lacks as its own commands, such as
+  `\e/` and `\C-x\C-e`. 27 functions of bash are still missing in rline. A
+  key bound to one does nothing, and hail says why.
+- `$BASH` follows the rule of bash, so a link named `bash` gives the path of
+  the link. `set -o ignoreeof` sets IGNOREEOF to 10, as in bash.
+- `--rcfile` has a meaning only under the name `bash`. Under any other name,
+  hail accepts it and reads `config.yaml`. A maintainer decides whether to
+  change this.
+- rline still needs: a readline command run after a command of hail, the
+  terminal for a `bind -x` command while it runs, the mark and the numeric
+  argument of the line, and a way to add text to the kill ring.
+- On 2026-11-29, hail moved to rline v0.14.0. Ctrl-X Ctrl-E runs the line
+  through `Line.AcceptAndRelease`, in emacs and vi mode. hail adds
+  `display-shell-version` and `dabbrev-expand`, and a long line wraps as in
+  bash. The YAML cases gave 3,606 passes with a Go build, the same as
+  before. A TinyGo build gave 3,598 to 3,601, against 3,603 to 3,605 before.
+  The case of `tostop` passes now under both compilers.
+- The cases that fail now under TinyGo come from a fault of rline v0.14.0.
+  rline writes the prompt again each time it draws the line. With fast keys,
+  the harness sees that copy of the prompt and sends the next key while the
+  command still runs, and the key is lost. A copy of rline that writes the
+  prompt only when it is not on the screen passes each of these cases 10
+  times in 10.
+- On 2026-11-29, hail moved to rline v0.15.0, which has all of those
+  items (rline D90 to D94). The YAML cases gave 3,607 passes with a Go
+  build and 3,608 with a TinyGo build. Each case that failed at random
+  under TinyGo passed 10 times in 10 under both compilers. A long line now
+  wraps as in bash, and a trap that runs `exit` at the prompt ends the
+  shell through the loop of `repl`. rline still draws a line that wraps
+  with the old layout after a resize (backlog 89 of rline).
+
+## W16. CI
+
+A workflow that tests with Go on Linux on amd64 and arm64, on macOS and on
+Windows, and with TinyGo 0.44.0 on Linux, and that runs the harness (D16,
+D17).
+
+## W17. Measure size, speed and memory: Done
+
+Record the size of the binary, the time to start, and the memory of a run of
+the YAML cases, for Go and for TinyGo. Measure again at each release.
+
+Done on 2026-11-29, in `internal/cmd/bench`, `syntax`, `expand` and `interp`.
+CONTRIBUTING.md says how to run the tool. It runs scripts under hail, bash
+and brush, and prints the time and the peak memory of each. The YAML cases
+gave 3,606 passes with a Go build, the same as before, and 3,601 with a
+TinyGo build. The cases that fail now under TinyGo are the ones of the
+fault of rline in W15.
+
+- A `.bashrc` that sources the completion script of warp-cli took 48
+  seconds with a Go build and 190 with a TinyGo build. It now takes 0.6 and
+  1.2 seconds, and bash takes 0.4. The fault was in the Reader of W28.
+- Expansion parsed each word again at each use. A cache of 4,096 parsed
+  words made the scripts of strings 4 times faster. `${#a[@]}` copied the
+  array at each use, and now asks for its length.
+- On one host, in the median of 5 runs, a Go build took from 0.16 to 6.8
+  times the time of bash, and a TinyGo build from 0.42 to 12 times. The
+  slowest scripts parse or source large files. A subshell is faster than in
+  bash, because it runs on a goroutine (D6).
+- `-c true` takes 0.6 ms in bash, 1.7 ms in a Go build and 1.1 ms in a
+  TinyGo build. It needs 10.3 MB in a Go build, and at most 3.8 MB in a
+  TinyGo build and in bash.
+- Over the 3,793 YAML cases that need no terminal, the median peak memory
+  is 3.6 MB for bash, 10.1 MB for a Go build, at most 5.6 MB for a TinyGo
+  build and 7.2 MB for brush.
+- A Go build is 15.1 MB, and 10.7 MB with `-s -w`. A TinyGo build is 17.7
+  MB, and 8.9 MB with `-no-debug`.
+- A TinyGo build runs about twice as slowly as a Go build. Half of that is
+  its collector and half is `-opt=z`. With `-opt=2`, most scripts run 10 to
+  35 percent faster, and the binary is 28.5 MB. A maintainer decides
+  whether to use it, and whether to raise GOGC in a Go build.
+
+## W18. Prompts in rline: Done
+
+rline measures a prompt without the bytes between `\[` and `\]`, and draws
+it with an empty marker (D15). The change goes in rline, through a session in
+that repository. W10 needs it.
+
+On 2026-11-28 the session of rline answered. rline v0.8.1 already takes an
+empty marker, drops the bytes 0x01 and 0x02, which bash puts in place of
+`\[` and `\]`, and gives the escape sequences that it knows no width, such as
+colors and a window title. Two parts are missing in v0.8.1: other text between
+0x01 and 0x02 counts in the width, such as the `\x1b(B` that `tput sgr0`
+writes, and a prompt with a new line is measured as one row. rline wrote and
+staged both as its D71 the same day, together with the places where bash 5.3
+draws the whole prompt again, such as after clear-screen and after a list of
+completions. D71 waits for the maintainer, and so does a release. W10 starts
+on v0.8.1, and moves to that release when it lands. A prompt whose last line
+is wider than the terminal still breaks the redraw, which is item 84 of the
+backlog of rline.
+
+Done on 2026-11-28: the maintainer accepted D71 of rline, and rline v0.9.0
+holds it. W10 requires v0.9.0.
+
+
+## W19. The browser build
+
+Build hail for `GOOS=js` with Go and with TinyGo, and ship the build of
+TinyGo on the page (D20, D22). The host page, which runs hail in a Web Worker
+and draws the terminal with xterm.js, comes from the shared repository of D21.
+The design is in [DESIGN.md](DESIGN.md), under The browser build. It needs
+W20, W21 and the shared repository, whose name is open question 2 in
+[PLAN.md](PLAN.md).
+
+The side of hail was done on 2026-11-29, in the new package `console`, in
+`main`, `repl` and `interp`. The page waits for the repository of D21. Go
+and TinyGo both build for `js`, and node runs both builds through
+`testdata/wasm/host.cjs`, which plays the page. A page sets
+`globalThis.hailReady`, and calls `start` with the command line, the
+environment, the directory, files, the size and the functions `output` and
+`exit`. The session takes `input`, `resize`, `interrupt` and `close`. The
+shells of one module share a `vfs.Mem`. A `console.Console` keeps a line
+discipline of its own, and rline reads it through `rline.WithTerminal`.
+`main.go` takes its process through a `host`, so a hosted shell runs the
+same startup, and `hosted_test.go` runs one under Go and TinyGo on Linux.
+The shell sleeps 1 ms after each 50 ms of work, so that Ctrl-C stops a loop
+that never waits. `TestBrowser` builds with both compilers when
+`HAIL_WASM_TEST` is set.
+
+- With `-no-debug`, the TinyGo build is 7.4 MB, or 1.5 MB with brotli. The
+  Go build is 19.2 MB, or 3.0 MB. A default TinyGo build is 15.1 MB, so D22
+  holds only with `-no-debug`.
+- `test -t`, `read -p` and `read -e` do not see the console as a terminal,
+  because they test an `*os.File`.
+- A script file runs only through `.`.
+- The files end with the module. OPFS, export and import wait for the
+  repository of D21.
+
+## W20. A terminal from a host in rline: Done
+
+rline takes its terminal from a host, such as a web page: the bytes that the
+user types, the size, and an event when the size changes (D20). Today rline
+falls back to its mode with no terminal under `GOOS=js`. The change goes in
+rline, through a session in that repository. W19 needs it.
+
+Done on 2026-11-28 in rline v0.12.0, as `rline.WithTerminal` (rline D79). The
+same release writes a new line at the end of input when bracketed paste is
+on, as readline does (rline D78). It also writes "^C" after the start of the
+line, which the session `interrupt-line` shows, and rline will fix that.
+
+
+## W21. The file interface of hail: Done
+
+Write the types and interfaces through which hail reaches files, built on
+`io/fs` and compatible with it (D23). Add small interfaces to write, create,
+remove and rename, in the style of `io/fs`. Decide how the path of a shell,
+absolute, relative or with a drive on Windows, becomes the name for a file
+system. Write the implementation on the `os` package and one in memory for
+tests. W6 needs it, and W19 adds the one on the storage of the browser.
+
+Done on 2026-11-28, as the package `vfs`, in about 2,500 lines. `vfs/doc.go`
+holds the design. A file system is an `fs.FS`, and writing goes through
+`OpenFileFS`, `MkdirFS`, `RemoveFS`, `RenameFS`, `SymlinkFS` and `AccessFS`.
+`OSNamespace` and `Mem` turn an absolute path into a file system and a name.
+They clean the path as text, except at "..", where they follow symbolic links
+first, as the kernel does. `fstest.TestFS`, one table of behavior tests and
+the tests of ".." pass on both backends, under Go, the race detector and
+TinyGo. `go vet` passes for Linux, macOS, FreeBSD, Windows, wasip1 and js.
+Three gaps stay open:
+
+- `fs.Sub` drops the write interfaces. Add `fs.SubFS` to both backends if a
+  caller needs a writable sub tree.
+- A path that ends in "/" loses the slash, so `vfs` does not report ENOTDIR
+  for `file/`. The interpreter checks the slash itself.
+- On Windows, `Access` reads only mode bits, so `test -x` finds no
+  executable file. W12 decides it by the extension, through `PATHEXT`.
+
+## W22. The spawner for TinyGo: Done
+
+Write the spawner of D24 in `proc`, behind `//go:build tinygo`, from
+`internal/cmd/probe/spawn_linux.go`. It takes the descriptors of the child,
+its directory, its environment, its process group and the terminal for that
+group. It returns after the child calls `execve`, or with the error of
+`execve`, as `exec.Cmd.Start` does. A pipe with `O_CLOEXEC`, on which the
+child writes the errno of a failed step, gives that promise, as the runtime
+of Go does. The probe has no such pipe yet.
+
+Write it for Linux first, on raw system calls. Then macOS and the BSDs, on
+calls into the C library of the system, and then Windows, on `CreateProcess`.
+A platform without a spawner reports that it cannot start a child. The same
+tests run against `os/exec` under Go and against the spawner under TinyGo.
+
+Done on 2026-11-28, as the package `proc`. `proc.Start` takes the path, the
+arguments and an `Attr`: the directory, the environment, the files of the
+child, the process group and the terminal to give to it. It returns after
+the child calls `execve`, or with the error of the step that failed, and a
+failed start leaves no child behind. Under Go it uses `os/exec`. Under TinyGo
+on Linux it uses the spawner, with a pipe that reports the error of the child
+and the descriptors moved in two passes. Elsewhere under TinyGo, and on wasip1
+and js, it returns `ErrNotSupported`. The same 19 tests pass under Go, the race
+detector and TinyGo, on a pseudo-terminal too, where the test of the
+foreground runs. Each piece of the spawner was broken on purpose once, and a
+test failed each time.
+
+What W22 found and settled:
+
+- TinyGo opens a file without close-on-exec, so a file that hail opens
+  reached every child. `vfs` now opens every file with `O_CLOEXEC` on Unix,
+  and a test checks it under TinyGo. The spawner also marks every descriptor
+  above the files of the child as close-on-exec, through `close_range`, which
+  needs Linux 5.11 or later.
+- A nil entry in `Attr.Files` closes that descriptor in the child under both
+  compilers, as bash does for `cmd 2>&-`. Under Go this relies on how
+  `os/exec` passes a nil `*os.File`, which it does not document, and
+  `TestNilCloses` fails if Go changes it. On Windows a nil entry gives the null
+  device.
+- The spawner calls `dup3` in the child after the fork, which D7 allows,
+  because D7 forbids it only on the descriptors of hail. A test that searches
+  the source for such calls exempts `proc`.
+- The spawner assumes the signal set and the `sigaction` layout of Linux on
+  amd64, arm64 and 386. Linux on MIPS differs, and the file says so.
+
+## W23. Record the answers of bash to the YAML cases: Done
+
+Write the tool of D25. It runs each YAML case of brush under the bash 5.3 of
+[PORT.md](PORT.md), built from the pinned archive, and writes a golden file
+for the case: the output, the errors, the exit status and the files left in
+the directory. Each file names the release of bash that wrote it.
+
+Run each case as the harness of brush runs it: no startup files, a new
+temporary directory, and the input and the arguments of the case. Fix `HOME`,
+`LANG`, `TZ` and the other variables that change an answer, and run the tool
+twice to make sure that the second run writes the same files. Keep the fields
+of a case that limit where it runs, such as `incompatible_os`, `skip` and
+`min_oracle_version`. A case that needs `pty` records through a
+pseudo-terminal.
+
+Add a test that fails when a golden file names another release of bash than
+the pin. W5 needs the files.
+
+Done on 2026-11-28. `internal/cmd/golden` records, `internal/compat` holds the
+types of the cases and of the golden files, and
+`internal/compat/testdata/golden/compat` holds the 122 golden files, which
+take 1.4 MB. Of the 3,658 cases, 3,588 are recorded and 70 are skipped: 40
+set `skip`, 29 need a pseudo-terminal (W26), and 1 needs bash 5.2 or earlier.
+No part is unstable, and two recordings were the same, byte for byte. One
+case, "Background job started in a pipeline stage", is marked `timed_out`: a
+job that it starts in the background holds the errors of bash open past the
+time limit of 2 seconds. `TestGoldenFilesNameThePinnedBash` fails when a file
+names another release of bash, or holds other cases than its YAML file.
+
+## W24. Expand aliases while reading: Done
+
+bash expands an alias while it reads a command, so an alias can hold the
+start of a construct, such as `alias begin='if true; then'`, and a definition
+takes effect from the next command that bash reads (D5). brush-parser expands
+no alias. brush expands one when it runs a simple command, in
+`tokenize_alias_body` of `brush-core/src/interp.rs`, and W4 ports the parser
+of brush as it is. Move the expansion into the reading of `syntax`, through a
+source of tokens that the parser reads from, and add cases from the tests of
+bash that show the difference.
+
+Done on 2026-11-28 with W28. The tokenizer of `syntax` expands an alias
+while it reads, as bash does, through `ParserOptions.Aliases`, which interp
+sets when `expand_aliases` is on. An alias can hold reserved words and
+operators, a text that ends in a blank makes the next word a candidate, and
+an alias that is still being read does not expand again. The expansion at
+run time of brush is gone. `docs/PORT.md` names this as a place where the
+port departs from brush.
+
+## W25. Nested parentheses take exponential time: Done
+
+brush-parser takes time that grows four times with each two "(" that it
+cannot match, and the port does the same, as the port follows brush fault for
+fault. On 2026-11-28, 26 "(" before a control byte took 0.94 seconds in
+brush-parser and 0.68 seconds in the port, and each two more took four times
+as long. bash answers at once. The cause is the backtracking between an
+arithmetic command, `((`, and a subshell, `(`. FuzzParse in
+`syntax/fuzz_test.go` found it, and skips such inputs until this is fixed.
+Fix it in the port, with a cache of the rules that the two constructs share,
+and report it to brush.
+
+Done on 2026-11-28. The rule `arithmetic_expression_piece` keeps its result
+for each token, so a second call at the same token reads nothing again. 26
+"(" now take 31 microseconds, where they took 649 ms, and 1,000 "(" take 17
+ms. The port still gives the trees and the errors of brush-parser for all
+3,592 scripts and for 56,154 short inputs made of "(" and ")". FuzzParse no
+longer skips these inputs. The issue for brush is drafted, and a maintainer
+posts it.
+
+## W26. Record the cases that need a pseudo-terminal: Done
+
+29 YAML cases of brush set `pty`, and `internal/cmd/golden` skips them. Give
+the recorder a pseudo-terminal, from `/dev/ptmx` through `golang.org/x/sys`,
+and port the protocol of the harness of brush for such a case: a line
+`#expect:` waits for text, `#send:` sends a key such as `ctrl+c`, and
+`#expect-prompt` waits for the prompt `test$ `. The harness of brush cleans the
+output with `make_expectrl_output_readable`, in `util.rs` of
+brush-test-harness, and the recorder must clean it the same way.
+
+Done on 2026-11-28, in `internal/compat`, `internal/cmd/golden` and
+`internal/cmd/compat`. The 29 cases with `pty` now run, in a pseudo-terminal
+of 80 by 24, with the protocol of the harness of brush (`#expect:`, `#send:`,
+`#expect-prompt`), and their output is cleaned as brush cleans it. Their
+golden answers come from the pinned bash 5.3, built in `/var/tmp/hail-bash`
+after a check of its SHA-256. A Go build passes 26 of them, and the
+harness now counts 3,598 passes with each build.
+
+- bash reads the clock through the vDSO, so no time can be fixed for it. The
+  two cases that print the date compare it by its form: digits, blanks and
+  the case of letters.
+- Each case runs in its own session, and the harness kills every process of
+  that session when the case ends. When the harness made its own scope of
+  systemd, it also kills what is left in the scope at the end.
+- A follow-up on the same day fixed an exported `_` and a fatal error in
+  `eval` in an interactive shell, and made the cases of `ulimit -u` and
+  `ulimit -a` compare with the limits of the harness, which the kernel sets
+  at boot. hail also moved to ox v0.7.0, which refuses a long option after a
+  short one and `--norc=1`, as bash does. Eight more cases pass: 3,606 with
+  a Go build and 3,605 with a TinyGo build.
+- On 2026-11-29, hail moved to ox v0.7.1, which keeps a backslash in a
+  default as written. `internal/cmd/compat` now gives ox the folders of the
+  cases in the form of the host, and no longer turns a backslash of Windows
+  into "/".
+- Two faults are in rline. It reads the settings of the terminal once, so a
+  change by `stty`, such as `tostop`, lasts only until the next prompt. It
+  draws the prompt and the line again at the end of each line, so a pty case
+  can send a key before the command runs, and a Ctrl-D that arrives outside
+  raw mode is lost. Under load this makes some pty cases fail at random.
+
+
+## W27. Options with "+" on the command line, in ox: Done
+
+bash takes `+o name` and `+O name` on its command line, to turn an option or
+a `shopt` option off. ox v0.2.0 reads a word that starts with "+" as an
+argument. Three YAML cases use these forms. The change goes in ox, through a
+session in that repository (rule 7 of AGENTS.md), and hail then moves to that
+release of ox.
+
+Done on 2026-11-28 with ox v0.5.0, whose `AllowPlus` lets a short flag take
+"+" and tells the hook the sign. Each option of `set`, `-o`, `-O` and
+`--posix` is a hook that hail applies in the order of the command line. Nine
+cases of `arguments.yaml` now pass: 3,496 with a Go build and 3,499 with a
+TinyGo build. ox v0.6.0 then took the last three differences: each word
+that starts with "+" is read as options, a letter takes its value only from
+the next word, and `-o` or `-O` with no name lists the options. Three more
+cases pass: 3,498 with a Go build and 3,501 with a TinyGo build. ox still
+reads a long option after a short one, and takes `=value` on `--norc`, where
+bash refuses both.
+
+
+## W28. Read and run one command at a time: Done
+
+bash reads a script one command at a time, and runs each command before it
+reads the next. So a syntax error late in a script stops the script only
+there, after the commands before it ran, and an alias that a command defines
+takes effect from the next command that bash reads (W24). brush-parser reads
+the whole program first. Make the interpreter read through the parser one
+complete command at a time, with the incremental answer of `CheckInput` (D5),
+and add cases that show the difference.
+
+Done on 2026-11-28 with W24, in `syntax/reader.go` and `interp`. A
+`syntax.Reader` reads one complete command at a time, with the options of
+the shell at that moment, and never reads past the new line that ends it.
+Scripts, `-c`, standard input, `.`, `eval`, traps and the REPL all read this
+way. Six more cases pass: 3,569 with a Go build and 3,570 with a TinyGo
+build. The parser still gives the trees of brush-parser for all 3,592
+scripts of the YAML cases. A function of 3,000 lines now reads in 0.075
+seconds, where the old loop took 16.
+
+- On 2026-11-29, W17 found that the Reader parsed the whole of an open
+  function again at each line in some scripts, so its time grew with the
+  square of the length. The count of open constructs went wrong after a
+  `case` inside an item of another `case`, and never closed the brace body
+  of `for x in a; { ...; }`. The second fault could also read past the end
+  of a command. The count now follows bash, and also counts an open array
+  and a line that ends in `|`, `&&` or `||`. The completion script of
+  warp-cli, 9,410 lines, read in 37.6 seconds with a Go build and now reads
+  in 0.029. `syntax/reader_time_test.go` fails when the time grows faster
+  than the length.
+
+## W29. Read every form of ${...} as bash does: Done
+
+brush-parser reads `${!}`, `${x~}`, `${x~~}` and a malformed `${...}` as plain
+text, and reads `[k]+=v` inside `( )` as a value. W7 works around them:
+`expand/fallback.go` turns that text back into the results of bash, and
+`interp` splits `[k]+=v`. W6 found a here-document tag written as `$'...'`
+that does not parse. Fix each reading in `syntax`, with a test that names
+what bash does and with a comparison against brush-parser that shows the
+difference, and remove the workarounds.
+
+Done on 2026-11-28, in `syntax`. `${!}` and `${!:-x}` use `$!`, `${x~}` and
+`${x~~}` toggle the case, a malformed `${...}` is a piece that reports a bad
+substitution when hail reaches it, `[k]+=v` in `( )` appends, and a tag of a
+here-document written as `$'...'` ends at the tag that bash uses.
+`expand/fallback.go` and the split of `[k]+=v` in interp are gone. Two more
+cases pass: 3,571 with a Go build and 3,572 with a TinyGo build. The tests
+that compare with brush-parser list each of these 16 inputs as a departure.
+In one full run under load, the case "a signal sent to the shell's process
+isn't its command substitution's" failed with a Go build. It passed 15 of 15
+runs alone, on this build and on the one before.
+
+## W30. The stack of a goroutine under TinyGo: Done
+
+Under TinyGo, a stage of a pipeline runs on a goroutine with a small fixed
+stack. Arithmetic that recurses 1,024 levels deep, as bash allows, such as
+`a=b; b=a; echo $((a)) | cat`, crashes the TinyGo build there, and a deep
+recursion of shell functions in a stage has the same limit. The main
+goroutine reports the error of bash. Choose between a larger stack, through
+the flag `-stack-size` of TinyGo, which every build of hail then needs, and a
+lower limit of depth under TinyGo, and test the choice under TinyGo.
+
+Done on 2026-11-28. The maintainer chose a larger stack, and every build and
+test with TinyGo passes `-stack-size=8MB` (D28). Under TinyGo 0.44.0 on Linux
+each goroutine is a thread with a stack of that size, and the default is 64
+KiB. At 8 MB a goroutine reaches the depths of the main thread: 1,024 levels
+of arithmetic, 256 levels of subshells and of command substitution, and
+about 1,760 levels of functions. The pages of a stack are used only when the
+recursion reaches them, so 4,000 jobs that wait in `read` use about 515 MB.
+`TestGoroutineStack` fails on a TinyGo build without the flag. hail now has
+FUNCNEST, with the error of bash. The builds for WebAssembly take each stack
+from the heap, so W13 and W19 size it by test.
+
+The golden answer of the case "Date format: glibc flags and modifiers" in
+`prompt.yaml` was recorded in the morning, and the case fails in the
+afternoon. W26 makes the recorder and the harness use a fixed time.
+
+## W31. WebAssembly with WASI preview 2
+
+Build hail for `wasip2` with TinyGo. Go 1.27.4 has no port for it. TinyGo
+builds `wasip2` as Linux on 32-bit ARM with the tag `wasip2`, so every file
+for `linux` or `unix` builds there. rline imports `golang.org/x/sys/unix`,
+which does not compile there, and `interp/pipe_wasm.go` is left out because
+the architecture is ARM. W13 found on a scratch copy that one rewrite of the
+build lines compiles both: `unix` becomes `(unix && !wasip2)`, `linux`
+becomes `(linux && !wasip2)`, and `wasip1` becomes `(wasip1 || wasip2)`.
+That touches 65 files of hail and 14 of rline, so rline needs a session of
+its own (rule 7). The link needs `wasm-tools`, and a run needs wasmtime. A
+maintainer decides whether hail builds for `wasip2`.
+

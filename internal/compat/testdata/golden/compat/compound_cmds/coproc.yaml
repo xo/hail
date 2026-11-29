@@ -1,0 +1,485 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Unnamed coproc with brace group
+  exit_code: 0
+  stdout: "hello from coproc\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc { read -r _ < _sync; echo \"hello from coproc\"; }\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Unnamed coproc with subshell
+  exit_code: 0
+  stdout: "hello from subshell coproc\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc ( read -r _ < _sync; echo \"hello from subshell coproc\" )\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Named coproc with brace group
+  exit_code: 0
+  stdout: "named coproc\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc MYCOPROC { read -r _ < _sync; echo \"named coproc\"; }\nexec 9<&${MYCOPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Named coproc with subshell
+  exit_code: 0
+  stdout: "named subshell coproc\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc MYSUB ( read -r _ < _sync; echo \"named subshell coproc\" )\nexec 9<&${MYSUB[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Coproc with simple command
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Coproc with multi-statement brace group
+  exit_code: 0
+  stdout: "line1\nline2\nline3\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc {\n  read -r _ < _sync\n  echo \"line1\"\n  echo \"line2\"\n  echo \"line3\"\n}\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: COPROC array read FD is functional
+  exit_code: 0
+  stdout: "got: via read fd\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc { read -r _ < _sync; echo \"via read fd\"; }\nexec 9<&${COPROC[0]}\necho x > _sync\nread -r line <&9\necho \"got: $line\"\nwait\n"
+- name: Named coproc FDs are functional
+  exit_code: 0
+  stdout: "got: named fd test\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc MYPROC { read -r _ < _sync; echo \"named fd test\"; }\nexec 9<&${MYPROC[0]}\necho x > _sync\nread -r line <&9\necho \"got: $line\"\nwait\n"
+- name: Read coproc output with cat
+  exit_code: 0
+  stdout: "output from coproc\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc { read -r _ < _sync; echo \"output from coproc\"; }\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Read coproc output with read builtin
+  exit_code: 0
+  stdout: "got: readline test\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc { read -r _ < _sync; echo \"readline test\"; }\nexec 9<&${COPROC[0]}\necho x > _sync\nread -r line <&9\necho \"got: $line\"\nwait\n"
+- name: Read multiple lines from coproc
+  exit_code: 0
+  stdout: "first\nsecond\nthird\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc {\n  read -r _ < _sync\n  echo \"first\"\n  echo \"second\"\n  echo \"third\"\n}\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Read multiple lines with read builtin
+  exit_code: 0
+  stdout: "first=line1\nsecond=line2\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc {\n  read -r _ < _sync\n  echo \"line1\"\n  echo \"line2\"\n}\nexec 9<&${COPROC[0]}\necho x > _sync\n{\n  read -r first\n  read -r second\n} <&9\necho \"first=$first\"\necho \"second=$second\"\nwait\n"
+- name: Named coproc read
+  exit_code: 0
+  stdout: "from named\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc READER { read -r _ < _sync; echo \"from named\"; }\nexec 9<&${READER[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Write to coproc stdin and read back
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Bidirectional communication
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Named coproc bidirectional
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Close write FD to signal EOF
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Bidirectional with cat for EOF
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Coproc running a for loop
+  exit_code: 0
+  stdout: "iteration 1\niteration 2\niteration 3\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc {\n  read -r _ < _sync\n  for i in 1 2 3; do\n    echo \"iteration $i\"\n  done\n}\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Coproc running a while loop
+  exit_code: 0
+  stdout: "count 1\ncount 2\ncount 3\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc {\n  read -r _ < _sync\n  n=1\n  while [ $n -le 3 ]; do\n    echo \"count $n\"\n    n=$((n + 1))\n  done\n}\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Coproc with conditionals
+  exit_code: 0
+  stdout: "true branch\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc {\n  read -r _ < _sync\n  if true; then\n    echo \"true branch\"\n  else\n    echo \"false branch\"\n  fi\n}\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Coproc with case statement
+  exit_code: 0
+  stdout: "matched hello\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc {\n  read -r _ < _sync\n  val=\"hello\"\n  case $val in\n    hello) echo \"matched hello\";;\n    *) echo \"no match\";;\n  esac\n}\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Coproc body with pipeline
+  exit_code: 0
+  stdout: "apple\nbanana\ncherry\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc {\n  read -r _ < _sync\n  echo -e \"banana\\napple\\ncherry\" | sort\n}\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Coproc body with command substitution
+  exit_code: 0
+  stdout: "HELLO\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc {\n  read -r _ < _sync\n  result=$(echo \"hello\" | tr a-z A-Z)\n  echo \"$result\"\n}\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Coproc with arithmetic operations
+  exit_code: 0
+  stdout: "8\n15\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc {\n  read -r _ < _sync\n  a=5\n  b=3\n  echo $((a + b))\n  echo $((a * b))\n}\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Coproc statement returns 0
+  exit_code: 0
+  stdout: "done\nexit status: 0\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc { read -r _ < _sync; echo done; }\nstatus=$?\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\necho \"exit status: $status\"\n"
+- name: Coproc with failing body returns 0 immediately
+  exit_code: 0
+  stdout: "coproc start status: 0\n"
+  stderr: ""
+  files:
+  - path: "test.sh"
+    type: file
+    contents: "coproc { exit 42; }\necho \"coproc start status: $?\"\nwait\n"
+- name: Wait with no args waits for coproc
+  exit_code: 0
+  stdout: "coproc done\nafter wait\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc { read -r _ < _sync; echo \"coproc done\"; }\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\necho \"after wait\"\n"
+- name: Invalid coproc name
+  exit_code: 0
+  stdout: "exit: 1\n"
+  stderr: ""
+  files:
+  - path: "test.sh"
+    type: file
+    contents: "coproc 123bad { echo x; }\necho \"exit: $?\"\n"
+  ignored:
+  - stderr
+- name: Coproc inside a function
+  exit_code: 0
+  stdout: "from function coproc\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\nstart_coproc() {\n  coproc { read -r _ < _sync; echo \"from function coproc\"; }\n}\nstart_coproc\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Coproc inside a conditional
+  exit_code: 0
+  stdout: "conditional coproc\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\nif true; then\n  coproc { read -r _ < _sync; echo \"conditional coproc\"; }\nfi\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Coproc inside a loop body
+  exit_code: 0
+  stdout: "loop coproc 1\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\nfor i in 1; do\n  coproc { read -r _ < _sync; echo \"loop coproc $i\"; }\ndone\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Named coproc inside a function
+  exit_code: 0
+  stdout: "named in func\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\nf() {\n  coproc FUNCPROC { read -r _ < _sync; echo \"named in func\"; }\n}\nf\nexec 9<&${FUNCPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Second unnamed coproc replaces first
+  exit_code: 0
+  stdout: "first\nsecond\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc { read -r _ < _sync; echo \"first\"; }\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nexec 9<&-\nwait\ncoproc { read -r _ < _sync; echo \"second\"; }\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Sequential named coprocs with different names
+  exit_code: 0
+  stdout: "proc1\nproc2\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc PROC1 { read -r _ < _sync; echo \"proc1\"; }\nexec 9<&${PROC1[0]}\necho x > _sync\ncat <&9\nexec 9<&-\nwait\ncoproc PROC2 { read -r _ < _sync; echo \"proc2\"; }\nexec 9<&${PROC2[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Coproc inherits parent environment
+  exit_code: 0
+  stdout: "MY_VAR=inherited\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "export MY_VAR=\"inherited\"\nmkfifo _sync\ncoproc { read -r _ < _sync; echo \"MY_VAR=$MY_VAR\"; }\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Coproc inherits non-exported variables
+  exit_code: 0
+  stdout: "LOCAL_VAR=visible\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "LOCAL_VAR=\"visible\"\nmkfifo _sync\ncoproc { read -r _ < _sync; echo \"LOCAL_VAR=$LOCAL_VAR\"; }\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Coproc cannot modify parent variables
+  exit_code: 0
+  stdout: "in coproc: modified\nin parent: original\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "PARENT_VAR=\"original\"\nmkfifo _sync\ncoproc { read -r _ < _sync; PARENT_VAR=\"modified\"; echo \"in coproc: $PARENT_VAR\"; }\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\necho \"in parent: $PARENT_VAR\"\n"
+- name: Coproc inherits functions
+  exit_code: 0
+  stdout: "hello world\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "greet() { echo \"hello $1\"; }\nexport -f greet\nmkfifo _sync\ncoproc { read -r _ < _sync; greet \"world\"; }\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Coproc inherits aliases
+  exit_code: 0
+  stdout: "ALIASED: test\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "shopt -s expand_aliases\nalias myecho='echo ALIASED:'\nmkfifo _sync\ncoproc { read -r _ < _sync; myecho \"test\"; }\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Coproc body with stderr redirection
+  exit_code: 0
+  stdout: "stdout msg\n"
+  stderr: "stderr msg\n"
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc {\n  read -r _ < _sync\n  echo \"stdout msg\"\n  echo \"stderr msg\" >&2\n}\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Coproc body writing to a file
+  exit_code: 0
+  stdout: "wrote file\nfile content\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc {\n  read -r _ < _sync\n  echo \"file content\" > /tmp/coproc_test_$$\n  echo \"wrote file\"\n}\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\ncat /tmp/coproc_test_$$\nrm -f /tmp/coproc_test_$$\n"
+- name: Coproc producing empty output
+  exit_code: 0
+  stdout: "after empty coproc\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc { read -r _ < _sync; true; }\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\necho \"after empty coproc\"\n"
+- name: Coproc producing multiple lines of output
+  exit_code: 0
+  stdout: "read 10 lines\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc {\n  read -r _ < _sync\n  for i in 1 2 3 4 5 6 7 8 9 10; do\n    echo \"line $i\"\n  done\n}\nexec 9<&${COPROC[0]}\necho x > _sync\ncount=0\nwhile read -r line; do\n  count=$((count + 1))\ndone <&9\necho \"read $count lines\"\nwait\n"
+- name: Coproc with multiline string output
+  exit_code: 0
+  stdout: "first line\nsecond line\nthird line\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc {\n  read -r _ < _sync\n  cat <<'HEREDOC'\nfirst line\nsecond line\nthird line\nHEREDOC\n}\nexec 9<&${COPROC[0]}\necho x > _sync\ncat <&9\nwait\n"
+- name: Transform coproc output to uppercase
+  exit_code: 0
+  stdout: "HELLO\nWORLD\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc {\n  read -r _ < _sync\n  echo \"hello\"\n  echo \"world\"\n}\nexec 9<&${COPROC[0]}\necho x > _sync\nwhile read -r line; do\n  echo \"$line\" | tr a-z A-Z\ndone <&9\nwait\n"
+- name: Coproc output filtered with case
+  exit_code: 0
+  stdout: "starts with a: apple\nstarts with a: avocado\n"
+  stderr: ""
+  files:
+  - path: "_sync"
+    type: other
+  - path: "test.sh"
+    type: file
+    contents: "mkfifo _sync\ncoproc {\n  read -r _ < _sync\n  echo \"apple\"\n  echo \"banana\"\n  echo \"avocado\"\n  echo \"cherry\"\n}\nexec 9<&${COPROC[0]}\necho x > _sync\nwhile read -r line; do\n  case $line in\n    a*) echo \"starts with a: $line\";;\n  esac\ndone <&9\nwait\n"
+- name: Wait for specific coproc PID
+  exit_code: 0
+  stdout: "done\nwait status: 0\n"
+  stderr: ""
+  files:
+  - path: "go"
+    type: file
+  - path: "test.sh"
+    type: file
+    contents: "coproc { echo \"done\"; until [ -e go ]; do :; done; }\npid=$COPROC_PID\nread -r line <&${COPROC[0]}\necho \"$line\"\ntouch go\nwait \"$pid\"\necho \"wait status: $?\"\n"
+- name: "Coproc with failing body - wait captures exit status"
+  exit_code: 0
+  stdout: "exit status: 42\n"
+  stderr: ""
+  files:
+  - path: "go"
+    type: file
+  - path: "test.sh"
+    type: file
+    contents: "coproc { until [ -e go ]; do :; done; exit 42; }\npid=$COPROC_PID\ntouch go\nwait \"$pid\"\necho \"exit status: $?\"\n"
+- name: Wait for named coproc PID
+  exit_code: 0
+  stdout: "done\nstatus: 0\n"
+  stderr: ""
+  files:
+  - path: "go"
+    type: file
+  - path: "test.sh"
+    type: file
+    contents: "coproc MYPROC { echo \"done\"; until [ -e go ]; do :; done; }\npid=$MYPROC_PID\nread -r line <&${MYPROC[0]}\necho \"$line\"\ntouch go\nwait \"$pid\"\necho \"status: $?\"\n"
+- name: COPROC_PID names the coprocess for kill and wait
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: A coprocess's variables are unset once it's waited for
+  exit_code: 0
+  stdout: "status: 0 pid: [unset] fds: [unset]\n"
+  stderr: ""

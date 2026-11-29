@@ -1,0 +1,38 @@
+# hail pseudo-terminal transcript
+session: prompt-escapes
+about: PS1 expands the escapes of bash and the variables, and the bytes between \[ and \] take no width
+
+## step 0
+send: 
+screen:
+|[1:1] ~ $
+|(cursor at row 1, column 11)
+
+## step 1
+send: cd /usr<Enter>
+screen:
+|[1:1] ~ $ cd /usr
+|[2:2] usr $
+|(cursor at row 2, column 13)
+
+## step 2
+send: PS1='$X\n> '<Enter>
+screen:
+|[1:1] ~ $ cd /usr
+|[2:2] usr $ PS1='$X\n> '
+|1
+|>
+|(cursor at row 4, column 3)
+
+## step 3
+send: X=2<Enter>
+screen:
+|[1:1] ~ $ cd /usr
+|[2:2] usr $ PS1='$X\n> '
+|1
+|> X=2
+|2
+|>
+|(cursor at row 6, column 3)
+
+exit: signal: killed

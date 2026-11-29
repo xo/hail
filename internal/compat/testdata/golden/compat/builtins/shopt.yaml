@@ -1,0 +1,52 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: shopt defaults
+  exit_code: 0
+  stdout: "array_expand_once   \toff\nassoc_expand_once   \toff\nautocd              \toff\nbash_source_fullpath\toff\ncdable_vars         \toff\ncdspell             \toff\ncheckhash           \toff\ncheckjobs           \toff\ncheckwinsize        \ton\ncmdhist             \ton\ncompat31            \toff\ncompat32            \toff\ncompat40            \toff\ncompat41            \toff\ncompat42            \toff\ncompat43            \toff\ncompat44            \toff\ncomplete_fullquote  \ton\ndirexpand           \toff\ndirspell            \toff\ndotglob             \toff\nexecfail            \toff\nexpand_aliases      \toff\nextdebug            \toff\nextquote            \ton\nfailglob            \toff\nforce_fignore       \ton\nglobasciiranges     \ton\nglobskipdots        \ton\nglobstar            \toff\ngnu_errfmt          \toff\nhistappend          \toff\nhistreedit          \toff\nhistverify          \toff\nhostcomplete        \ton\nhuponexit           \toff\ninherit_errexit     \toff\ninteractive_comments\ton\nlastpipe            \toff\nlithist             \toff\nlocalvar_inherit    \toff\nlocalvar_unset      \toff\nlogin_shell         \toff\nmailwarn            \toff\nno_empty_cmd_completion\toff\nnocaseglob          \toff\nnocasematch         \toff\nnoexpand_translation\toff\nnullglob            \toff\npatsub_replacement  \ton\nprogcomp            \ton\nprogcomp_alias      \toff\npromptvars          \ton\nrestricted_shell    \toff\nshift_verbose       \toff\nsourcepath          \ton\nvarredir_close      \toff\nxpg_echo            \toff\n"
+  stderr: ""
+- name: shopt interactive defaults
+  exit_code: 0
+  stdout: "array_expand_once   off\nassoc_expand_once   off\nautocd              off\nbash_source_fullpathoff\ncdable_vars         off\ncdspell             off\ncheckhash           off\ncheckjobs           off\ncheckwinsize        on\ncmdhist             on\ncompat31            off\ncompat32            off\ncompat40            off\ncompat41            off\ncompat42            off\ncompat43            off\ncompat44            off\ncomplete_fullquote  on\ndirexpand           off\ndirspell            off\ndotglob             off\nexecfail            off\nexpand_aliases      on\nextdebug            off\nextquote            on\nfailglob            off\nforce_fignore       on\nglobasciiranges     on\nglobskipdots        on\nglobstar            off\ngnu_errfmt          off\nhistappend          off\nhistreedit          off\nhistverify          off\nhostcomplete        on\nhuponexit           off\ninherit_errexit     off\ninteractive_commentson\nlastpipe            off\nlithist             off\nlocalvar_inherit    off\nlocalvar_unset      off\nlogin_shell         off\nmailwarn            off\nno_empty_cmd_completionoff\nnocaseglob          off\nnocasematch         off\nnoexpand_translationoff\nnullglob            off\npatsub_replacement  on\nprogcomp            on\nprogcomp_alias      off\npromptvars          on\nrestricted_shell    off\nshift_verbose       off\nsourcepath          on\nvarredir_close      off\nxpg_echo            off\n"
+  stderr: ""
+- name: shopt -o defaults
+  exit_code: 0
+  stdout: "allexport      \toff\nbraceexpand    \ton\nemacs          \toff\nerrexit        \toff\nerrtrace       \toff\nfunctrace      \toff\nhashall        \ton\nhistexpand     \toff\nhistory        \toff\nignoreeof      \toff\ninteractive-comments\ton\nkeyword        \toff\nmonitor        \toff\nnoclobber      \toff\nnoexec         \toff\nnoglob         \toff\nnolog          \toff\nnotify         \toff\nnounset        \toff\nonecmd         \toff\nphysical       \toff\npipefail       \toff\nposix          \toff\nprivileged     \toff\nverbose        \toff\nvi             \toff\nxtrace         \toff\n"
+  stderr: ""
+- name: shopt -o interactive defaults
+  exit_code: 0
+  stdout: "allexport      off\nbraceexpand    on\nemacs          on\nerrexit        off\nerrtrace       off\nfunctrace      off\nhashall        on\nhistexpand     on\nhistory        on\nignoreeof      off\ninteractive-commentson\nkeyword        off\nnoclobber      off\nnoexec         off\nnoglob         off\nnolog          off\nnotify         off\nnounset        off\nonecmd         off\nphysical       off\npipefail       off\nposix          off\nprivileged     off\nverbose        off\nvi             off\nxtrace         off\n"
+  stderr: ""
+- name: extglob defaults
+  exit_code: 1
+  stdout: "extglob             \toff\n"
+  stderr: ""
+- name: extglob interactive defaults
+  exit_code: 1
+  stdout: "extglob             off\n"
+  stderr: ""
+- name: shopt -o interactive monitor default
+  exit_code: 0
+  stdout: "monitor             on\n"
+  stderr: ""
+- name: shopt toggle
+  exit_code: 1
+  stdout: "Setting checkwinsize\nDisplaying checkwinsize\ncheckwinsize        \ton\nshopt -s checkwinsize\nUnsetting checkwinsize\nDisplaying checkwinsize\ncheckwinsize        \toff\nshopt -u checkwinsize\n"
+  stderr: ""
+- name: shopt -o usage
+  exit_code: 1
+  stdout: "Setting emacs\nDisplaying emacs\nemacs               \ton\nset -o emacs\nUnsetting emacs\nDisplaying emacs\nemacs               \toff\nset +o emacs\n"
+  stderr: ""
+- name: shopt refuses to set and unset at once
+  exit_code: 1
+  stdout: "shopt: cannot set and unset shell options simultaneously\nshopt: 1\nshopt: cannot set and unset shell options simultaneously\nshopt: 1\nshopt -u nullglob\n"
+  stderr: ""
+- name: "shopt takes -- and -o with -s, -u, -p and -q"
+  exit_code: 0
+  stdout: "shopt -s nullglob\nerrexit on\nset -o errexit\nq=1\n"
+  stderr: ""

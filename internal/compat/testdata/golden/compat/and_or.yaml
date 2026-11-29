@@ -1,0 +1,56 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic &&
+  exit_code: 0
+  stdout: "2\n"
+  stderr: ""
+- name: Basic ||
+  exit_code: 0
+  stdout: "1\n"
+  stderr: ""
+- name: Longer chains
+  exit_code: 0
+  stdout: "Got to the end\n1\n2\n3\n4\n"
+  stderr: ""
+- name: Mixed chains
+  exit_code: 0
+  stdout: "1. Got to the end\n2. Got to the end\n3. Got to the end\n"
+  stderr: ""
+- name: And with return in function
+  exit_code: 0
+  stdout: "Before\nExit code: 42\n"
+  stderr: ""
+- name: And with exit
+  exit_code: 42
+  stdout: "Before\n"
+  stderr: ""
+- name: And with break in loop
+  exit_code: 0
+  stdout: "Iteration 1\nAfter loop\n"
+  stderr: ""
+- name: And with continue in loop
+  exit_code: 0
+  stdout: "Iteration 1\nIteration 2\nIteration 3\nAfter loop\n"
+  stderr: ""
+- name: Or with return in function
+  exit_code: 0
+  stdout: "Exit code: 42\n"
+  stderr: ""
+- name: Or with exit
+  exit_code: 42
+  stdout: ""
+  stderr: ""
+- name: Or with break in loop
+  exit_code: 0
+  stdout: "After loop\n"
+  stderr: ""
+- name: Or with continue in loop
+  exit_code: 0
+  stdout: "Iteration 1\nIteration 2\nIteration 3\nAfter loop\n"
+  stderr: ""

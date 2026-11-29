@@ -1,0 +1,48 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: umask with an out-of-range mode fails with status 1
+  exit_code: 0
+  stdout: "umask: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: umask refuses a mode that isn't octal or is past 07777, and keeps the old mask
+  exit_code: 0
+  stdout: "8: 1\numask: 8: octal number out of range\n0778: 1\numask: 0778: octal number out of range\n9a: 1\numask: 9a: octal number out of range\n010000: 1\numask: 010000: octal number out of range\n0022\n07777: 0\n0777\n1000: 0\n0000\n"
+  stderr: ""
+- name: umask in a subshell stays there
+  exit_code: 0
+  stdout: "after a subshell: 0022\nafter a pipeline stage: 0022\n"
+  stderr: ""
+- name: umask -S, -p and --
+  exit_code: 0
+  stdout: "u=rwx,g=rx,o=rx\numask 0022\n0077\n"
+  stderr: ""
+- name: umask -p -S prints a reusable symbolic command
+  exit_code: 0
+  stdout: "umask -S u=rwx,g=rx,o=rx\n"
+  stderr: ""
+- name: umask takes a symbolic mode
+  exit_code: 0
+  stdout: "0027\n0067\n0067\n0777\n0000\n0000\n0220\n0320\n0100\n0072\n0207\n0022\n0222\n0026\n"
+  stderr: ""
+- name: umask symbolic X is conditional on original execute bits
+  exit_code: 0
+  stdout: "0067\n0177\n0677\n0101\n0000\n0666\n0777\n0666\n0777\n0777\n0777\n0111\n0777\n"
+  stderr: ""
+- name: umask refuses an invalid symbolic mode and keeps the old mask
+  exit_code: 0
+  stdout: "z+r: 1\numask: `z': invalid symbolic mode operator\nu+q: 1\numask: `q': invalid symbolic mode character\ng+w,z+r: 1\numask: `z': invalid symbolic mode operator\nu+rz: 1\numask: `z': invalid symbolic mode character\n0022\n"
+  stderr: ""
+- name: umask refuses a symbolic mode missing an operator
+  exit_code: 0
+  stdout: "u: 1\nu+r,: 1\n: 1\n0022\n"
+  stderr: ""
+  ignored:
+  - stderr

@@ -1,0 +1,108 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: "extdebug implies functrace - DEBUG inherited in functions"
+  exit_code: 0
+  stdout: "[debug: echo \"before\"]\nbefore\n[debug: myfunc]\n[debug: myfunc]\n[debug: echo \"in func\"]\nin func\n[debug: echo \"after\"]\nafter\n"
+  stderr: ""
+- name: "extdebug implies functrace - DEBUG inherited in subshells"
+  exit_code: 0
+  stdout: "[debug: echo \"before\"]\nbefore\n[debug: echo \"in subshell\"]\nin subshell\n[debug: echo \"after\"]\nafter\n"
+  stderr: ""
+- name: "DEBUG trap - returns 0 command executes normally"
+  exit_code: 0
+  stdout: ""
+  stderr: "bash: line 3: return: can only `return' from a function or sourced script\nbash: line 4: return: can only `return' from a function or sourced script\nbash: line 5: return: can only `return' from a function or sourced script\n"
+- name: "DEBUG trap - returns 1 command is skipped"
+  exit_code: 0
+  stdout: ""
+  stderr: "bash: line 15: return: can only `return' from a function or sourced script\nbash: line 16: return: can only `return' from a function or sourced script\nbash: line 17: return: can only `return' from a function or sourced script\nbash: line 18: return: can only `return' from a function or sourced script\n"
+- name: "DEBUG trap - returns 2 simulates return from function"
+  exit_code: 0
+  stdout: ""
+  stderr: "bash: line 17: return: can only `return' from a function or sourced script\nbash: line 18: return: can only `return' from a function or sourced script\n"
+- name: "DEBUG trap - return value ignored without extdebug"
+  exit_code: 0
+  stdout: "line 1\nline 2\nline 3\n"
+  stderr: "bash: line 3: return: can only `return' from a function or sourced script\nbash: line 4: return: can only `return' from a function or sourced script\nbash: line 5: return: can only `return' from a function or sourced script\n"
+- name: Skip simple command
+  exit_code: 0
+  stdout: ""
+  stderr: "bash: line 3: return: can only `return' from a function or sourced script\nbash: line 4: return: can only `return' from a function or sourced script\nbash: line 4: return: can only `return' from a function or sourced script\nbash: line 5: return: can only `return' from a function or sourced script\n"
+- name: "Skip in loop - iteration skipped but loop continues"
+  exit_code: 0
+  stdout: ""
+  stderr: "bash: line 3: return: can only `return' from a function or sourced script\nbash: line 3: return: can only `return' from a function or sourced script\nbash: line 3: return: can only `return' from a function or sourced script\nbash: line 8: return: can only `return' from a function or sourced script\n"
+- name: Skip in conditional
+  exit_code: 0
+  stdout: ""
+  stderr: "bash: line 3: return: can only `return' from a function or sourced script\nbash: line 4: return: can only `return' from a function or sourced script\nbash: line 5: return: can only `return' from a function or sourced script\nbash: line 5: return: can only `return' from a function or sourced script\nbash: line 6: return: can only `return' from a function or sourced script\nbash: line 6: return: can only `return' from a function or sourced script\nbash: line 8: return: can only `return' from a function or sourced script\n"
+- name: "Return 2 in nested function - unwinds to caller"
+  exit_code: 0
+  stdout: ""
+  stderr: "bash: line 22: return: can only `return' from a function or sourced script\nbash: line 23: return: can only `return' from a function or sourced script\n"
+- name: "BASH_ARGC - contains argument counts per call frame"
+  exit_code: 0
+  stdout: "BASH_ARGC: 0 3 0\n"
+  stderr: ""
+- name: "BASH_ARGV - contains arguments in reverse order"
+  exit_code: 0
+  stdout: "BASH_ARGV: c b a\n"
+  stderr: ""
+- name: "BASH_ARGC/ARGV - in nested calls"
+  exit_code: 0
+  stdout: "inner ARGC: 2 3 0\ninner ARGV: y x c b a\n"
+  stderr: ""
+- name: "BASH_ARGC/ARGV - empty when no arguments"
+  exit_code: 0
+  stdout: "BASH_ARGC: '0 0'\nBASH_ARGV: ''\n"
+  stderr: ""
+- name: "declare -F - shows function name only without extdebug"
+  exit_code: 0
+  stdout: "myfunc\n"
+  stderr: ""
+- name: "declare -F - shows filename and line number with extdebug"
+  exit_code: 0
+  stdout: "Nmyfunc 1 ./funcs.sh\n"
+  stderr: ""
+  files:
+  - path: "funcs.sh"
+    type: file
+    contents: "myfunc() {\n  echo hi\n}\n"
+- name: "extdebug with errexit - skipped command doesn't trigger errexit"
+  exit_code: 2
+  stdout: ""
+  stderr: "bash: line 4: return: can only `return' from a function or sourced script\n"
+- name: extdebug disabled after being enabled
+  exit_code: 0
+  stdout: ""
+  stderr: "bash: line 3: return: can only `return' from a function or sourced script\nbash: line 4: return: can only `return' from a function or sourced script\nbash: line 5: return: can only `return' from a function or sourced script\nbash: line 6: return: can only `return' from a function or sourced script\n"
+- name: "extdebug with set -T - both affect DEBUG inheritance"
+  exit_code: 0
+  stdout: "[debug: myfunc]\n[debug: myfunc]\n[debug: echo \"in func\"]\nin func\n[debug: echo \"done\"]\ndone\n"
+  stderr: ""
+- name: DEBUG trap with extdebug in function
+  exit_code: 0
+  stdout: "debug 1: myfunc\n"
+  stderr: "bash: line 15: return: can only `return' from a function or sourced script\n"
+- name: DEBUG trap with extdebug controls command execution
+  exit_code: 0
+  stdout: ""
+  stderr: "bash: line 17: return: can only `return' from a function or sourced script\nbash: line 18: return: can only `return' from a function or sourced script\nbash: line 19: return: can only `return' from a function or sourced script\nbash: line 20: return: can only `return' from a function or sourced script\n"
+- name: extdebug with recursive function
+  exit_code: 0
+  stdout: "depth: 0\ndepth: 1\ndepth: 1\ndepth: 1\ndepth: 1\ndepth: 2\ndepth: 2\ndepth: 2\ndepth: 2\ndepth: 3\ndepth: 3\ndepth: 3\ndepth: 3\ndepth: 4\ndepth: 4\ndepth: 4\n"
+  stderr: ""
+- name: BASH_COMMAND shows compound command
+  exit_code: 0
+  stdout: "cmd: true\ncmd: echo \"in if\"\nin if\n"
+  stderr: ""
+- name: DEBUG trap can modify variables
+  exit_code: 0
+  stdout: ""
+  stderr: "bash: line 4: return: can only `return' from a function or sourced script\nbash: line 5: return: can only `return' from a function or sourced script\nbash: line 6: return: can only `return' from a function or sourced script\nbash: line 7: return: can only `return' from a function or sourced script\n"

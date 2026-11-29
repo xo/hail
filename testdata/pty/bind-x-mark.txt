@@ -1,0 +1,104 @@
+# hail pseudo-terminal transcript
+session: bind-x-mark
+about: a shell command of bind -x sees the mark in READLINE_MARK and a numeric argument in READLINE_ARGUMENT, only when one was typed, and moves the mark, as in bash 5.3
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: m() { echo "mark=$READLINE_MARK point=$READLINE_POINT"; }<Enter>
+screen:
+|test$ m() { echo "mark=$READLINE_MARK point=$READLINE_POINT"; }
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: mk() { m; echo "arg=${READLINE_ARGUMENT-none}"; READLINE_MARK=2; }<Enter>
+screen:
+|test$ m() { echo "mark=$READLINE_MARK point=$READLINE_POINT"; }
+|test$ mk() { m; echo "arg=${READLINE_ARGUMENT-none}"; READLINE_MARK=2; }
+|test$
+|(cursor at row 3, column 7)
+
+## step 3
+send: bind -x '"\C-o": mk'<Enter>
+screen:
+|test$ m() { echo "mark=$READLINE_MARK point=$READLINE_POINT"; }
+|test$ mk() { m; echo "arg=${READLINE_ARGUMENT-none}"; READLINE_MARK=2; }
+|test$ bind -x '"\C-o": mk'
+|test$
+|(cursor at row 4, column 7)
+
+## step 4
+send: : abcdef
+screen:
+|test$ m() { echo "mark=$READLINE_MARK point=$READLINE_POINT"; }
+|test$ mk() { m; echo "arg=${READLINE_ARGUMENT-none}"; READLINE_MARK=2; }
+|test$ bind -x '"\C-o": mk'
+|test$ : abcdef
+|(cursor at row 4, column 15)
+
+## step 5
+send: <Ctrl-A><Ctrl-F><Ctrl-F><Ctrl-F><Ctrl-F><Ctrl-F><Ctrl-@><Ctrl-E>
+screen:
+|test$ m() { echo "mark=$READLINE_MARK point=$READLINE_POINT"; }
+|test$ mk() { m; echo "arg=${READLINE_ARGUMENT-none}"; READLINE_MARK=2; }
+|test$ bind -x '"\C-o": mk'
+|test$ : abcdef
+|(cursor at row 4, column 15)
+
+## step 6
+send: <Ctrl-O>
+screen:
+|test$ m() { echo "mark=$READLINE_MARK point=$READLINE_POINT"; }
+|test$ mk() { m; echo "arg=${READLINE_ARGUMENT-none}"; READLINE_MARK=2; }
+|test$ bind -x '"\C-o": mk'
+|mark=5 point=8
+|arg=none
+|test$ : abcdef
+|(cursor at row 6, column 15)
+
+## step 7
+send: <Esc>3<Ctrl-O>
+screen:
+|test$ m() { echo "mark=$READLINE_MARK point=$READLINE_POINT"; }
+|test$ mk() { m; echo "arg=${READLINE_ARGUMENT-none}"; READLINE_MARK=2; }
+|test$ bind -x '"\C-o": mk'
+|mark=5 point=8
+|arg=none
+|mark=2 point=8
+|arg=3
+|test$ : abcdef
+|(cursor at row 8, column 15)
+
+## step 8
+send: <Ctrl-X><Ctrl-X>X
+screen:
+|test$ m() { echo "mark=$READLINE_MARK point=$READLINE_POINT"; }
+|test$ mk() { m; echo "arg=${READLINE_ARGUMENT-none}"; READLINE_MARK=2; }
+|test$ bind -x '"\C-o": mk'
+|mark=5 point=8
+|arg=none
+|mark=2 point=8
+|arg=3
+|test$ : Xabcdef
+|(cursor at row 8, column 10)
+
+## step 9
+send: <Enter>
+screen:
+|test$ m() { echo "mark=$READLINE_MARK point=$READLINE_POINT"; }
+|test$ mk() { m; echo "arg=${READLINE_ARGUMENT-none}"; READLINE_MARK=2; }
+|test$ bind -x '"\C-o": mk'
+|mark=5 point=8
+|arg=none
+|mark=2 point=8
+|arg=3
+|test$ : Xabcdef
+|test$
+|(cursor at row 9, column 7)
+
+exit: signal: killed

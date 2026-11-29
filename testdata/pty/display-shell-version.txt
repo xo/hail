@@ -1,0 +1,35 @@
+# hail pseudo-terminal transcript
+session: display-shell-version
+about: Ctrl-X Ctrl-V writes the version of bash below the line, and the line comes back below it, as in bash 5.3. hail gives the release that it follows
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: echo abc
+screen:
+|test$ echo abc
+|(cursor at row 1, column 15)
+
+## step 2
+send: <Ctrl-X><Ctrl-V>
+screen:
+|test$ echo abc
+|GNU bash, version 5.3.0(1)-release (x86_64-pc-linux-gnu)
+|test$ echo abc
+|(cursor at row 3, column 15)
+
+## step 3
+send: <Enter>
+screen:
+|test$ echo abc
+|GNU bash, version 5.3.0(1)-release (x86_64-pc-linux-gnu)
+|test$ echo abc
+|abc
+|test$
+|(cursor at row 5, column 7)
+
+exit: signal: killed

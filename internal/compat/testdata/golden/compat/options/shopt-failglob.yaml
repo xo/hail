@@ -1,0 +1,75 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: failglob errors on unmatched glob
+  exit_code: 0
+  stdout: "exit=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: failglob does not affect matching glob
+  exit_code: 0
+  stdout: "realfile.txt\n"
+  stderr: ""
+  files:
+  - path: "realfile.txt"
+    type: file
+- name: failglob does not affect quoted glob chars
+  exit_code: 0
+  stdout: "non-existent-*.txt\n"
+  stderr: ""
+- name: failglob with negation
+  exit_code: 0
+  stdout: "exit=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: failglob in subshell
+  exit_code: 0
+  stdout: "outer=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: failglob lone ] is not a glob
+  exit_code: 0
+  stdout: "foo]\n"
+  stderr: ""
+- name: failglob lone [ is not a glob
+  exit_code: 0
+  stdout: "[abc\n"
+  stderr: ""
+- name: failglob aborts compound list
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: failglob in multi-member pipeline
+  exit_code: 0
+  stdout: "after\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: failglob extglob pattern
+  exit_code: 0
+  stdout: "after\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: failglob takes precedence over nullglob
+  exit_code: 0
+  stdout: "exit=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: failglob on unquoted variable with glob chars
+  exit_code: 0
+  stdout: "exit=1\n"
+  stderr: ""
+  ignored:
+  - stderr

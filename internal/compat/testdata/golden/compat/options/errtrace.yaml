@@ -1,0 +1,92 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: errtrace disabled by default
+  exit_code: 0
+  stdout: "errtrace test\n"
+  stderr: ""
+- name: errtrace can be enabled and disabled
+  exit_code: 0
+  stdout: "E is set\nE is unset\n"
+  stderr: ""
+- name: "errtrace disabled - functions don't inherit ERR trap"
+  exit_code: 0
+  stdout: "ERR trapped\nafter\n"
+  stderr: ""
+- name: "errtrace enabled - functions inherit ERR trap"
+  exit_code: 0
+  stdout: "ERR trapped\nERR trapped\nafter\n"
+  stderr: ""
+- name: errtrace with nested functions
+  exit_code: 0
+  stdout: "ERR trapped\nERR trapped\nERR trapped\nafter\n"
+  stderr: ""
+- name: errtrace toggling mid-script
+  exit_code: 0
+  stdout: "ERR trapped\nERR trapped\nafter first call\nERR trapped\nafter second call\n"
+  stderr: ""
+- name: "errtrace disabled - subshell doesn't inherit ERR trap"
+  exit_code: 0
+  stdout: "trap -- 'echo \"ERR\"' ERR\nno ERR trap fired\nafter\n"
+  stderr: ""
+- name: "errtrace enabled - subshell inherits ERR trap"
+  exit_code: 0
+  stdout: "ERR trap inherited\nERR\nafter false in subshell\nafter\n"
+  stderr: ""
+- name: "errtrace disabled - command substitution doesn't inherit ERR trap"
+  exit_code: 0
+  stdout: "result: trap -- 'echo \"[ERR trapped]\" >&2' ERR\nno trap inherited\n"
+  stderr: ""
+- name: "errtrace enabled - command substitution inherits ERR trap"
+  exit_code: 0
+  stdout: "result: after false in subshell\n"
+  stderr: "[ERR in subshell]\n"
+- name: "errtrace with pipeline - last command fails"
+  exit_code: 0
+  stdout: "after pipeline\n"
+  stderr: "[ERR: 1]\n"
+- name: "errtrace with pipeline - middle command fails (pipefail)"
+  exit_code: 0
+  stdout: "after pipeline\n"
+  stderr: "[ERR: 1]\n"
+- name: "errtrace - ERR trap in pipeline subshells"
+  exit_code: 0
+  stdout: "after false in brace\ndone\n"
+  stderr: "[ERR: false]\n"
+- name: "errtrace with errexit - ERR trap fires before exit"
+  exit_code: 1
+  stdout: "ERR trap fired\n"
+  stderr: ""
+- name: errtrace with errexit in function
+  exit_code: 1
+  stdout: "ERR trap\n"
+  stderr: ""
+- name: "errtrace - ERR trap in deeply nested function"
+  exit_code: 0
+  stdout: "ERR at level 3\nERR at level 2\nERR at level 1\nERR at level 0\nafter\n"
+  stderr: ""
+- name: "errtrace - ERR trap can be changed inside function"
+  exit_code: 0
+  stdout: "inner ERR\ninner ERR\ninner ERR\nafter\n"
+  stderr: ""
+- name: "errtrace - ERR trap can be cleared inside function"
+  exit_code: 0
+  stdout: "no ERR in func\nafter\n"
+  stderr: ""
+- name: "errtrace - ERR trap in background job"
+  exit_code: 0
+  stdout: "bg done\nmain done\n"
+  stderr: "ERR\n"
+- name: "errtrace - ERR trap inherited in sourced script"
+  exit_code: 0
+  stdout: "in sourced\nERR trapped\nafter false in sourced\nafter source\n"
+  stderr: ""
+  files:
+  - path: "failing.sh"
+    type: file
+    contents: "echo \"in sourced\"\nfalse\necho \"after false in sourced\"\n"

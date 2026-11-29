@@ -1,0 +1,26 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic local usage
+  exit_code: 0
+  stdout: "before call: x==5\nin myfunc: x==10\nafter call: x==5\n"
+  stderr: ""
+- name: Local with empty array
+  exit_code: 0
+  stdout: "declare -a x=()\nx[0]: \n"
+  stderr: ""
+- name: Multiple local operands expand before assignments are applied
+  exit_code: 0
+  stdout: "declare -- first=\"one\"\ndeclare -- second=\"\"\n"
+  stderr: ""
+- name: local outside a function is refused before its options are read
+  exit_code: 0
+  stdout: "local: 1\n"
+  stderr: ""
+  ignored:
+  - stderr

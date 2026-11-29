@@ -1,0 +1,160 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Non-existent program
+  exit_code: 0
+  stdout: "Result: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Re-hash non-existent program
+  exit_code: 1
+  stdout: "/some/path\n1. Result: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Existent program
+  exit_code: 0
+  stdout: "Result: 0\n"
+  stderr: ""
+- name: Display not-yet-hashed program
+  exit_code: 0
+  stdout: "1. Result: 1\n/usr/sbin/ls\n2. Result: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Display hashed program
+  exit_code: 0
+  stdout: "1. Result: 0\n/some/path\n2. Result: 0\n"
+  stderr: ""
+- name: Display multiple hashed programs
+  exit_code: 0
+  stdout: "1. Result: 0\n2. Result: 0\nsomecmd1\t/some/path\nsomecmd2\t/some/path\n3. Result: 0\n"
+  stderr: ""
+- name: Display -l path
+  exit_code: 0
+  stdout: "1. Result: 0\n/some/spaces path\n2. Result: 0\nbuiltin hash -p /some/spaces path somecmd\n3. Result: 0\n"
+  stderr: ""
+- name: Remove
+  exit_code: 1
+  stdout: "1. Result: 0\n/some/path\n2. Result: 0\n3. Result: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Remove all
+  exit_code: 1
+  stdout: "1. Result: 0\n2. Result: 0\n3. Result: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Hash file path
+  exit_code: 0
+  stdout: "1. Result: 0\n2. Result: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: hash -p refuses a directory
+  exit_code: 0
+  stdout: "[a directory is refused]\nhash: adir: Is a directory\nrc=1\nrc=1\nhash: z1: not found\nrc=1\n[any other path is taken at face value]\nrc=0\nrc=0\nz2\tafile\nz3\t/nonexistent/x\nrc=0\n[refused once per name]\nhash: adir: Is a directory\nhash: adir: Is a directory\nrc=1\n[a relative path resolves against the shell's working directory]\nhash: reldir: Is a directory\nrc=1\nrc=0\nreldir\nrc=0\n[hash NAME stays strict about executables]\nhash: only: not found\nrc=1\n"
+  stderr: ""
+  files:
+  - path: "adir"
+    type: dir
+  - path: "afile"
+    type: file
+  - path: "d1"
+    type: dir
+  - path: "d1/only"
+    type: file
+  - path: "sub"
+    type: dir
+  - path: "sub/reldir"
+    type: dir
+  - path: "sub2"
+    type: dir
+- name: Display the whole table
+  exit_code: 0
+  stdout: "[empty]\nhash: hash table empty\nrc=0\n[populated, in insertion order]\nhits\tcommand\n   0\t/some/path\n   0\t/other/path\nrc=0\n[emptied again]\nhash: hash table empty\nrc=0\n"
+  stderr: ""
+- name: Display the whole table in reusable form
+  exit_code: 0
+  stdout: "builtin hash -p /some/path sc1\nbuiltin hash -p '/some/spaces path' sc2\nrc=0\n"
+  stderr: ""
+- name: Count hits per hashed command
+  exit_code: 0
+  stdout: "hits\tcommand\n   2\t<TMPDIR>/prog\nrc=0\n"
+  stderr: ""
+  files:
+  - path: "prog"
+    type: file
+    executable: true
+    contents: "#!/bin/sh\n:\n"
+- name: Assigning PATH empties the table
+  exit_code: 0
+  stdout: "prog in x\nstatus: 127\n"
+  stderr: ""
+  files:
+  - path: "x"
+    type: dir
+  - path: "x/prog"
+    type: file
+    executable: true
+    contents: "#!/bin/sh\necho \"prog in x\"\n"
+  - path: "y"
+    type: dir
+  - path: "y/.keep"
+    type: file
+  ignored:
+  - stderr
+- name: Hash a path starting with a dot
+  exit_code: 0
+  stdout: ".nosuch\nstatus: 0\n"
+  stderr: ""
+- name: Hash paths starting with a dot, as given
+  exit_code: 0
+  stdout: "0=./././prog\n./././prog\n0=.//prog\n.//prog\n./nosuch/\nstatus: 0\n./nosuch//\nstatus: 0\n"
+  stderr: ""
+  files:
+  - path: "sub"
+    type: dir
+  - path: "sub/prog"
+    type: file
+    executable: true
+    contents: "#!/bin/sh\necho \"0=$0\"\n"
+- name: Hash a builtin or function
+  exit_code: 0
+  stdout: "echo: 0\nf: 0\nhashed: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: command -p hashes what it finds
+  exit_code: 0
+  stdout: "/bin/cat\nstatus: 0\n"
+  stderr: ""
+- name: Run a hashed path that doesn't exist
+  exit_code: 0
+  stdout: "status: 127\nsays no such file\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: hash -t with no names fails with status 1
+  exit_code: 0
+  stdout: "rc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: hash -d or -t with no names is checked before anything else
+  exit_code: 0
+  stdout: "rc=1\nrc=1\nrc=1\nrc=1\n/bin/true\nrc=0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: hash -r -p empties the table, then adds the path
+  exit_code: 0
+  stdout: "/bin/sh\nseeded: 1\n"
+  stderr: ""

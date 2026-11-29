@@ -1,0 +1,504 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Simple prompts
+  exit_code: 0
+  stdout: "Prompt: '$ '\nPrompt: 'a\r\n> '\nPrompt: '\\'\nPrompt: '\\?'\nPrompt: '\\81'\n"
+  stderr: ""
+- name: Working dir based prompts
+  exit_code: 0
+  stdout: "Prompt: '/usr '\nPrompt: 'usr '\nPrompt: '/usr'\nPrompt: '/usr /usr'\nPrompt: '/usr /usr'\n"
+  stderr: ""
+- name: Working dir based prompts and escaping
+  exit_code: 0
+  stdout: "------ Testing: subdir=subdir -------\n~/subdir ~\nPrompt: '~/subdir '\n~\n------ Testing: subdir=sub dir -------\n~/sub dir ~\nPrompt: '~/sub dir '\n~\n------ Testing: subdir=sub\\dir -------\n~/sub\\dir ~\nPrompt: '~/sub\\dir '\n~\n------ Testing: subdir=$((39+3)) -------\n~/$((39+3)) ~\nPrompt: '~/$((39+3)) '\n~\n------ Testing: subdir=`echo hi` -------\n~/`echo hi` ~\nPrompt: '~/`echo hi` '\n~\n------ Testing: subdir=$prompt -------\n~/$prompt ~\nPrompt: '~/$prompt '\n~\n------ Testing: subdir=${prompt} -------\n~/${prompt} ~\nPrompt: '~/${prompt} '\n~\n------ Testing: subdir=$(echo hi) -------\n~/$(echo hi) ~\nPrompt: '~/$(echo hi) '\n~\n"
+  stderr: ""
+  files:
+  - path: "$((39+3))"
+    type: dir
+  - path: "$(echo hi)"
+    type: dir
+  - path: "$prompt"
+    type: dir
+  - path: "${prompt}"
+    type: dir
+  - path: "`echo hi`"
+    type: dir
+  - path: "sub dir"
+    type: dir
+  - path: "sub\\dir"
+    type: dir
+  - path: "subdir"
+    type: dir
+- name: Working dir with expansion and quoting characters
+  exit_code: 0
+  stdout: "------ Testing: subdir=$x -------\nPrompt: '~/$x'\nPrompt: '$x'\nPrompt: '\\~/$x'\nPrompt: '\\XVAL'\nPrompt: '\\XVAL'\nPrompt: '\"~/$x\"'\nPrompt: '~/$xXVAL'\nPrompt (without promptvars): '~/$x'\n------ Testing: subdir=a$ -------\nPrompt: '~/a$'\nPrompt: 'a$'\nPrompt: '\\~/a$'\nPrompt: '\\a$'\nPrompt: '\\a$'\nPrompt: '\"~/a$\"'\nPrompt: '~/a$XVAL'\nPrompt (without promptvars): '~/a$'\n------ Testing: subdir=$$ -------\nPrompt: '~/$$'\nPrompt: '$$'\nPrompt: '\\~/$$'\nPrompt: '\\$$'\nPrompt: '\\$$'\nPrompt: '\"~/$$\"'\nPrompt: '~/$$XVAL'\nPrompt (without promptvars): '~/$$'\n------ Testing: subdir=a\\$x -------\nPrompt: '~/a\\$x'\nPrompt: 'a\\$x'\nPrompt: '\\~/a\\$x'\nPrompt: '\\a\\$x'\nPrompt: '\\a\\$x'\nPrompt: '\"~/a\\$x\"'\nPrompt: '~/a\\$xXVAL'\nPrompt (without promptvars): '~/a\\$x'\n------ Testing: subdir=a\\\\$x -------\nPrompt: '~/a\\\\$x'\nPrompt: 'a\\\\$x'\nPrompt: '\\~/a\\\\$x'\nPrompt: '\\a\\\\$x'\nPrompt: '\\a\\\\$x'\nPrompt: '\"~/a\\\\$x\"'\nPrompt: '~/a\\\\$xXVAL'\nPrompt (without promptvars): '~/a\\\\$x'\n------ Testing: subdir=a\\\\b -------\nPrompt: '~/a\\\\b'\nPrompt: 'a\\\\b'\nPrompt: '\\~/a\\\\b'\nPrompt: '\\a\\\\b'\nPrompt: '\\a\\\\b'\nPrompt: '\"~/a\\\\b\"'\nPrompt: '~/a\\\\bXVAL'\nPrompt (without promptvars): '~/a\\\\b'\n------ Testing: subdir=a\\ -------\nPrompt: '~/a\\'\nPrompt: 'a\\'\nPrompt: '\\~/a\\'\nPrompt: '\\a\\'\nPrompt: '\\a\\'\nPrompt: '\"~/a\\\"'\nPrompt: '~/a\\XVAL'\nPrompt (without promptvars): '~/a\\'\n------ Testing: subdir=a\"b -------\nPrompt: '~/a\"b'\nPrompt: 'a\"b'\nPrompt: '\\~/a\"b'\nPrompt: '\\a\"b'\nPrompt: '\\a\"b'\nPrompt: '\"~/a\"b\"'\nPrompt: '~/a\"bXVAL'\nPrompt (without promptvars): '~/a\"b'\n------ Testing: subdir=\"q -------\nPrompt: '~/\"q'\nPrompt: '\"q'\nPrompt: '\\~/\"q'\nPrompt: '\\\"q'\nPrompt: '\\\"q'\nPrompt: '\"~/\"q\"'\nPrompt: '~/\"qXVAL'\nPrompt (without promptvars): '~/\"q'\n------ Testing: subdir=a\\\"b -------\nPrompt: '~/a\\\"b'\nPrompt: 'a\\\"b'\nPrompt: '\\~/a\\\"b'\nPrompt: '\\a\\\"b'\nPrompt: '\\a\\\"b'\nPrompt: '\"~/a\\\"b\"'\nPrompt: '~/a\\\"bXVAL'\nPrompt (without promptvars): '~/a\\\"b'\n------ Testing: subdir=it's -------\nPrompt: '~/it's'\nPrompt: 'it's'\nPrompt: '\\~/it's'\nPrompt: '\\it's'\nPrompt: '\\it's'\nPrompt: '\"~/it's\"'\nPrompt: '~/it'sXVAL'\nPrompt (without promptvars): '~/it's'\n------ Testing: subdir=a\\`b -------\nPrompt: '~/a\\`b'\nPrompt: 'a\\`b'\nPrompt: '\\~/a\\`b'\nPrompt: '\\a\\`b'\nPrompt: '\\a\\`b'\nPrompt: '\"~/a\\`b\"'\nPrompt: '~/a\\`bXVAL'\nPrompt (without promptvars): '~/a\\`b'\n------ Testing: subdir=~ -------\nPrompt: '~/~'\nPrompt: '~'\nPrompt: '\\~/~'\nPrompt: '\\~'\nPrompt: '\\~'\nPrompt: '\"~/~\"'\nPrompt: '~/~XVAL'\nPrompt (without promptvars): '~/~'\n------ Testing: subdir=!! -------\nPrompt: '~/!!'\nPrompt: '!!'\nPrompt: '\\~/!!'\nPrompt: '\\!!'\nPrompt: '\\!!'\nPrompt: '\"~/!!\"'\nPrompt: '~/!!XVAL'\nPrompt (without promptvars): '~/!!'\n------ Testing: subdir=* -------\nPrompt: '~/*'\nPrompt: '*'\nPrompt: '\\~/*'\nPrompt: '\\*'\nPrompt: '\\*'\nPrompt: '\"~/*\"'\nPrompt: '~/*XVAL'\nPrompt (without promptvars): '~/*'\n------ Testing: subdir=\\w -------\nPrompt: '~/\\w'\nPrompt: '\\w'\nPrompt: '\\~/\\w'\nPrompt: '\\\\w'\nPrompt: '\\\\w'\nPrompt: '\"~/\\w\"'\nPrompt: '~/\\wXVAL'\nPrompt (without promptvars): '~/\\w'\n------ Testing: subdir=\\[x\\] -------\nPrompt: '~/\\[x\\]'\nPrompt: '\\[x\\]'\nPrompt: '\\~/\\[x\\]'\nPrompt: '\\\\[x\\]'\nPrompt: '\\\\[x\\]'\nPrompt: '\"~/\\[x\\]\"'\nPrompt: '~/\\[x\\]XVAL'\nPrompt (without promptvars): '~/\\[x\\]'\n"
+  stderr: ""
+  files:
+  - path: "!!"
+    type: dir
+  - path: "\"q"
+    type: dir
+  - path: "$$"
+    type: dir
+  - path: "$x"
+    type: dir
+  - path: "*"
+    type: dir
+  - path: "\\[x\\]"
+    type: dir
+  - path: "\\w"
+    type: dir
+  - path: "a\"b"
+    type: dir
+  - path: "a$"
+    type: dir
+  - path: "a\\"
+    type: dir
+  - path: "a\\\"b"
+    type: dir
+  - path: "a\\$x"
+    type: dir
+  - path: "a\\\\$x"
+    type: dir
+  - path: "a\\\\b"
+    type: dir
+  - path: "a\\`b"
+    type: dir
+  - path: "it's"
+    type: dir
+  - path: "~"
+    type: dir
+- name: Working dir with several expansion and quoting characters at once
+  exit_code: 0
+  stdout: "------ Testing: subdir=a\"b$x`echo c`\\d -------\nPrompt: '~/a\"b$x`echo c`\\d'\nPrompt: 'a\"b$x`echo c`\\d'\nPrompt: '[~/a\"b$x`echo c`\\d]XVAL'\nPrompt: '\"a\"b$x`echo c`\\d\"'\nPrompt: '~/a\"b$x`echo c`\\d/sub'\n------ Testing: subdir=it's \"$x\" \\ -------\nPrompt: '~/it's \"$x\" \\'\nPrompt: 'it's \"$x\" \\'\nPrompt: '[~/it's \"$x\" \\]XVAL'\nPrompt: '\"it's \"$x\" \\\"'\nPrompt: '~/it's \"$x\" \\/sub'\n------ Testing: subdir=a$(echo c) -------\nPrompt: '~/a$(echo c)'\nPrompt: 'a$(echo c)'\nPrompt: '[~/a$(echo c)]XVAL'\nPrompt: '\"a$(echo c)\"'\nPrompt: '~/a$(echo c)/sub'\n------ Testing: subdir=a${x}b -------\nPrompt: '~/a${x}b'\nPrompt: 'a${x}b'\nPrompt: '[~/a${x}b]XVAL'\nPrompt: '\"a${x}b\"'\nPrompt: '~/a${x}b/sub'\n------ Testing: subdir=$((1+1)) -------\nPrompt: '~/$((1+1))'\nPrompt: '$((1+1))'\nPrompt: '[~/$((1+1))]XVAL'\nPrompt: '\"$((1+1))\"'\nPrompt: '~/$((1+1))/sub'\n"
+  stderr: ""
+  files:
+  - path: "$((1+1))"
+    type: dir
+  - path: "$((1+1))/sub"
+    type: dir
+  - path: "a\"b$x`echo c`\\d"
+    type: dir
+  - path: "a\"b$x`echo c`\\d/sub"
+    type: dir
+  - path: "a$(echo c)"
+    type: dir
+  - path: "a$(echo c)/sub"
+    type: dir
+  - path: "a${x}b"
+    type: dir
+  - path: "a${x}b/sub"
+    type: dir
+  - path: "it's \"$x\" \\"
+    type: dir
+  - path: "it's \"$x\" \\/sub"
+    type: dir
+- name: Working dir in parameter expansion words
+  exit_code: 0
+  stdout: "------ Testing: subdir=$x -------\nPrompt: '$x'\nPrompt: '$x'\nPrompt: '~/$x'\nPrompt: '$xVAL'\nPrompt: '$xVAL'\n------ Testing: subdir=a\"b -------\nPrompt: 'a\"b'\nPrompt: 'a\"b'\nPrompt: '~/a\"b'\nPrompt: 'a\"bVAL'\nPrompt: 'a\"bVAL'\n------ Testing: subdir=a'b'c -------\nPrompt: 'a'b'c'\nPrompt: 'a'b'c'\nPrompt: '~/a'b'c'\nPrompt: 'abcVAL'\nPrompt: 'a'b'cVAL'\n------ Testing: subdir=a\\zb -------\nPrompt: 'a\\zb'\nPrompt: 'a\\zb'\nPrompt: '~/a\\zb'\nPrompt: 'a\\zbVAL'\nPrompt: 'a\\zbVAL'\n------ Testing: subdir=a\\\\b -------\nPrompt: 'a\\\\b'\nPrompt: 'a\\\\b'\nPrompt: '~/a\\\\b'\nPrompt: 'a\\\\bVAL'\nPrompt: 'a\\\\bVAL'\n------ Testing: subdir=a b -------\nPrompt: 'a b'\nPrompt: 'a b'\nPrompt: '~/a b'\nPrompt: 'a bVAL'\nPrompt: 'a bVAL'\n------ Testing: subdir=`echo hi` -------\nPrompt: '`echo hi`'\nPrompt: '`echo hi`'\nPrompt: '~/`echo hi`'\nPrompt: '`echo hi`VAL'\nPrompt: '`echo hi`VAL'\n------ Testing: subdir=$(echo hi) -------\nPrompt: '$(echo hi)'\nPrompt: '$(echo hi)'\nPrompt: '~/$(echo hi)'\nPrompt: '$(echo hi)VAL'\nPrompt: '$(echo hi)VAL'\n"
+  stderr: ""
+  files:
+  - path: "$(echo hi)"
+    type: dir
+  - path: "$x"
+    type: dir
+  - path: "`echo hi`"
+    type: dir
+  - path: "a b"
+    type: dir
+  - path: "a\"b"
+    type: dir
+  - path: "a'b'c"
+    type: dir
+  - path: "a\\\\b"
+    type: dir
+  - path: "a\\zb"
+    type: dir
+- name: Shell name with expansion characters
+  exit_code: 0
+  stdout: "Prompt: na$x`echo hi`\\$x\n"
+  stderr: ""
+- name: Shell name when running a script
+  exit_code: 0
+  stdout: "names the shell\n"
+  stderr: ""
+- name: Working dir with non-ASCII characters
+  exit_code: 0
+  stdout: "00000000  7e 2f 61 4d 2d 43 4d 2d  29 62                    |~/aM-CM-)b|\n0000000a\n00000000  61 4d 2d 43 4d 2d 29 62                           |aM-CM-)b|\n00000008\n00000000  7e 2f 4d 2d 66 4d 2d 17  4d 2d 25 4d 2d 66 4d 2d  |~/M-fM-.M-%M-fM-|\n00000010  1c 4d 2d 2c                                       |.M-,|\n00000014\n00000000  4d 2d 66 4d 2d 17 4d 2d  25 4d 2d 66 4d 2d 1c 4d  |M-fM-.M-%M-fM-.M|\n00000010  2d 2c                                             |-,|\n00000012\n"
+  stderr: ""
+  files:
+  - path: "aéb"
+    type: dir
+  - path: "日本"
+    type: dir
+- name: Working dir with non-ASCII characters in a UTF-8 locale
+  exit_code: 0
+  stdout: "00000000  7e 2f 61 c3 a9 62                                 |~/a..b|\n00000006\n00000000  61 c3 a9 62                                       |a..b|\n00000004\n00000000  7e 2f e6 97 a5 e6 9c ac                           |~/......|\n00000008\n00000000  e6 97 a5 e6 9c ac                                 |......|\n00000006\n"
+  stderr: ""
+  files:
+  - path: "aéb"
+    type: dir
+  - path: "日本"
+    type: dir
+- name: Date format with expansion characters
+  exit_code: 0
+  stdout: "Prompt: '$x'\nPrompt: '`echo hi`'\nPrompt: '$(echo hi)'\nPrompt: 'a\\\\b'\nPrompt: '\"$x\"'\nPrompt: '$xXVAL'\n"
+  stderr: ""
+- name: Octal escapes yielding expansion characters
+  exit_code: 0
+  stdout: "Prompt: 'XVAL'\nPrompt: 'hi'\nPrompt: '$x'\nPrompt: '\\XVAL'\nPrompt: '\"XVAL\"'\nPrompt: ''XVAL''\nPrompt (without promptvars): '$x \\$x'\n"
+  stderr: ""
+- name: Quotes in prompts
+  exit_code: 0
+  stdout: "Prompt: [\"XVAL\"]\nPrompt: ['XVAL']\nPrompt: [\"a]\nPrompt: [it's]\nPrompt: [a\"b\"c]\nPrompt: [\"$x\"]\nPrompt: [$\"x\"]\nPrompt: [$'x\n']\nPrompt: [q]\nPrompt: [XVAL]\nPrompt: [it's]\nPrompt: [a\"]\nPrompt: [$ don't XVAL]\nPrompt: [a  b]\nPrompt: [\"a  b\"]\nPrompt: [a  b]\nPrompt: ['hi']\nPrompt (without promptvars): [\"$x\"]\nPrompt (without promptvars): ['$x']\nPrompt (without promptvars): [a\\\"b]\nPrompt (without promptvars): [a\\b]\nPrompt (without promptvars): [$x]\n"
+  stderr: ""
+- name: Single quotes in parameter expansion words in prompts
+  exit_code: 0
+  stdout: "Prompt: ['q']\nPrompt: ['XVAL']\nPrompt: ['ab']\nPrompt: ['a'b'c']\nPrompt: ['hi']\nPrompt: ['q''q']\n"
+  stderr: ""
+- name: Backslashes in parameter expansion words in prompts
+  exit_code: 0
+  stdout: "Prompt: [a\\zb]\nPrompt: [\\-]\nPrompt: [C:\\dir]\nPrompt: [\\n]\nPrompt: [\\ |]\nPrompt: [\\~]\nPrompt: [a\\*b]\nPrompt: [\\{a,b}]\nPrompt: [\\']\nPrompt: [azb]\nPrompt: [a\"b]\nPrompt: [a\"b]\nPrompt: [a}b]\nPrompt: [$x]\nPrompt: [$x]\nPrompt: [\\]\nPrompt: [a\\zba\\zb]\n"
+  stderr: ""
+- name: Line continuations in parameter expansion words in prompts
+  exit_code: 0
+  stdout: "Prompt: [ab cd]\n"
+  stderr: ""
+- name: Tildes in parameter expansion words in prompts
+  exit_code: 0
+  stdout: "Prompt: [/foo]\nPrompt: [T/foo]\nPrompt: [T/foo]\nPrompt: [/home/user/foo]\nPrompt: [/home/user  b]\nPrompt: [/home/user/x  b]\nPrompt: [/home/user/foo]\nPrompt: [~/foo]\nPrompt: [~]\nPrompt: [~]\nPrompt: [~/x]\nPrompt: [~  b]\nPrompt: [~~]\n"
+  stderr: ""
+- name: Parameter expansions nested in patterns and words in prompts
+  exit_code: 0
+  stdout: "Prompt: [q  b]\nPrompt: [  b]\nPrompt: [z  z  b]\nPrompt: [z  b]\nPrompt: [/home/user  b]\nPrompt: [z  b]\nPrompt: [z  b]\nPrompt: [  b]\nPrompt: [/foo]\nPrompt: [/home/user  b]\nPrompt: ['q']\nPrompt: ['q']\nPrompt: [it's]\nPrompt: [q  b]\nPrompt: [  b]\nPrompt: [/home/user  b]\nPrompt: [z  b]\nPrompt: [q  b]\nPrompt: ['q'  b]\nPrompt: [q  bq  b]\n"
+  stderr: ""
+- name: Quoted words in array and positional parameter expansions in prompts
+  exit_code: 0
+  stdout: "Prompt: [M  n o]\nPrompt: [M  M  n o]\nPrompt: [P  q r]\nPrompt: [q  q]\nPrompt: ['q  q']\nPrompt: ['q']\nPrompt: [Qq  n o]\nPrompt: [M  n o]\n"
+  stderr: ""
+- name: ANSI-C quotes in patterns and replacements in prompts
+  exit_code: 0
+  stdout: "Prompt: [$z  b]\nPrompt: [a  b]\n"
+  stderr: ""
+- name: ANSI-C quotes in parameter expansion words in prompts
+  exit_code: 0
+  stdout: "Prompt: [$'a\\x41b']\nPrompt: [a$'\\x41'b]\nPrompt: [$'a\\x41b']\n"
+  stderr: ""
+- name: Malformed parameter expansions in prompts
+  exit_code: 0
+  stdout: "Prompt: [${bad name} $x]\nreported\nPrompt: [${x!} $x]\nreported\nPrompt: [${x:+\"a} $x]\nreported\nPrompt: [${x $x]\nreported\n"
+  stderr: ""
+- name: A prompt that fails to expand is shown as written
+  exit_code: 0
+  stdout: "Prompt: [$((1 +)) $x]\nreported\nPrompt: [$((1/0)) $x]\nreported\nPrompt: [${u:?gone} $x]\nreported\nPrompt: [`echo unterminated $x]\nreported\nPrompt: [$nounset_zz $x]\nreported\nstill running\n"
+  stderr: ""
+- name: A command that fails in a prompt doesn't stop its expansion
+  exit_code: 0
+  stdout: "Prompt: [ XVAL]\nPrompt: [ XVAL]\nreported\n"
+  stderr: ""
+- name: Unbalanced quotes in prompts
+  exit_code: 0
+  stdout: "Prompt: [\"unbalanced XVAL]\nPrompt: ['unbalanced XVAL]\nPrompt: [XVAL \"]\nPrompt: [XVAL ']\n"
+  stderr: ""
+- name: Unterminated substitutions in prompts
+  exit_code: 0
+  stdout: "Prompt: []\nreported\nPrompt: [$x ${]\nreported\n"
+  stderr: ""
+- name: $@ and array[@] in prompts with IFS set
+  exit_code: 0
+  stdout: "Prompt: [p  q r]\nPrompt: [m  n o]\nPrompt: [p  q:r]\nPrompt: [m  n:o]\nPrompt: [p  q r]\n"
+  stderr: ""
+- name: Words that are not expanded in prompts
+  exit_code: 0
+  stdout: "Prompt: [*]\nPrompt: [file?]\nPrompt: [{a,b}]\nPrompt: [{a,b}]\nPrompt: [{a,b}]\nPrompt: [~]\nPrompt: [a  b]\nPrompt: [<(echo hi)]\nPrompt: [~]\nPrompt: [~/x]\nPrompt: [a=~]\nPrompt: [3]\nPrompt: [3]\n"
+  stderr: ""
+  files:
+  - path: "file1"
+    type: file
+  - path: "file2"
+    type: file
+- name: Parameter expansion forms in prompts
+  exit_code: 0
+  stdout: "Prompt: [XVAL]\nPrompt: [XVAL]\nPrompt: [XVALXVAL]\nPrompt: [aXVALb]\nPrompt: [4]\nPrompt: [VA]\nPrompt: [xval]\nPrompt: [XvAL]\nPrompt: [VAL]\nPrompt: [XVA]\nPrompt: [default]\nPrompt: [XVAL]\nPrompt: [set]\nPrompt: [XVAL]\nPrompt: [x]\nPrompt: ['XVAL']\nPrompt: [two  three]\nPrompt: [one two  three four]\nPrompt: [one two  three four]\nPrompt: [3]\nPrompt: [0 1 2]\nPrompt: [value]\nPrompt: [p1]\nPrompt: [p2  p3]\nPrompt: [p1 p2  p3]\nPrompt: [p1 p2  p3]\nPrompt: [2]\nPrompt: [assignedassigned]\nu=assigned\n"
+  stderr: ""
+- name: Special parameters in prompts
+  exit_code: 0
+  stdout: "After false: [1]\nAfter true: [0]\npid matches\nflags match\nvariables match\n"
+  stderr: ""
+- name: Substitutions and arithmetic in prompts
+  exit_code: 0
+  stdout: "Prompt: [hi]\nPrompt: [from f: arg]\nPrompt: [nested]\nPrompt: [mixed]\nPrompt: [mixed]\nPrompt: [5]\nPrompt: [$x]\nPrompt: [a\nb]\nPrompt: [a|]\nPrompt: [a)]\nPrompt: [)]\nPrompt: [3]\nPrompt: [6]\nPrompt: [15]\nPrompt: [6]\nPrompt: [56]\nPrompt: [8]\nPrompt: [6]\nPrompt: [6666]\n"
+  stderr: ""
+- name: Case command with unparenthesized pattern in prompt command substitution
+  exit_code: 0
+  stdout: "Prompt: [matched]\n"
+  stderr: ""
+- name: Side effects of prompt expansion
+  exit_code: 0
+  stdout: "Prompt: [1 set-by-prompt sub]\nPrompt: [2 set-by-prompt sub]\ncount=2 v=set-by-prompt inner=unset\n"
+  stderr: ""
+- name: Expansions next to prompt escapes
+  exit_code: 0
+  stdout: "00000000  7e 2f 64 69 72 58 56 41  4c                       |~/dirXVAL|\n00000009\n00000000  58 56 41 4c 7e 2f 64 69  72                       |XVAL~/dir|\n00000009\n00000000  7e 2f 64 69 72 2f 58 56  41 4c                    |~/dir/XVAL|\n0000000a\n00000000  58 56 41 4c 64 69 72 58  56 41 4c                 |XVALdirXVAL|\n0000000b\n00000000  7e 2f 64 69 72 73 75 62                           |~/dirsub|\n00000008\n00000000  73 75 62 7e 2f 64 69 72                           |sub~/dir|\n00000008\n00000000  7e 2f 64 69 72 73 75 62                           |~/dirsub|\n00000008\n00000000  7e 2f 64 69 72 33                                 |~/dir3|\n00000006\n00000000  24 58 56 41 4c                                    |$XVAL|\n00000005\n00000000  58 56 41 4c 24                                    |XVAL$|\n00000005\n00000000  24 24                                             |$$|\n00000002\n00000000  24 28 65 63 68 6f 20 73  75 62 29                 |$(echo sub)|\n0000000b\n00000000  0a 58 56 41 4c 0a                                 |.XVAL.|\n00000006\n00000000  1b 5b 30 6d 58 56 41 4c  1b 5b 30 6d              |.[0mXVAL.[0m|\n0000000c\n00000000  58 56 41 4c                                       |XVAL|\n00000004\n00000000  1b 5b 31 6d 58 56 41 4c  1b 5b 30 6d              |.[1mXVAL.[0m|\n0000000c\n00000000  24 78                                             |$x|\n00000002\n00000000  5c 58 56 41 4c                                    |\\XVAL|\n00000005\n00000000  58 56 41 4c 5c                                    |XVAL\\|\n00000005\n00000000  41                                                |A|\n00000001\n00000000  7e 2f 64 69 72                                    |~/dir|\n00000005\n00000000  7e 2f 64 69 72                                    |~/dir|\n00000005\n00000000  7e 2f 64 69 72                                    |~/dir|\n00000005\n00000000  7e 2f 64 69 72                                    |~/dir|\n00000005\n00000000  24 7e 2f 64 69 72                                 |$~/dir|\n00000006\n00000000  24 5c 78                                          |$\\x|\n00000003\n00000000  24 7e 2f 64 69 72                                 |$~/dir|\n00000006\n00000000  24 5c 7b 78 7d                                    |$\\{x}|\n00000005\n00000000  24 5c 28 65 63 68 6f 20  68 69 29                 |$\\(echo hi)|\n0000000b\n"
+  stderr: ""
+  files:
+  - path: "dir"
+    type: dir
+- name: Results of prompt expansion are not expanded again
+  exit_code: 0
+  stdout: "Prompt: [$x]\nPrompt: [$x]\nPrompt: [$(echo sub)]\nPrompt: [`echo sub`]\nPrompt: [\\w \\u \\$ \\n \\\\ \\044x]\nPrompt: [\"q\" 's' \\\"]\nPrompt: [$x]\nPrompt: [$(echo sub)]\nPrompt: [\\w \\u \\$ \\n \\\\ \\044x]\nPrompt: [$x]\nPrompt: [w]\n"
+  stderr: ""
+- name: Prompt transformation of a prompt transformation
+  exit_code: 0
+  stdout: "Once: [\\w $x]\nNested: [\\w $x]\nTwice: [~ XVAL]\n"
+  stderr: ""
+- name: Multi-line prompts with expansions
+  exit_code: 0
+  stdout: "Prompt: [first XVAL\nsecond sub\n$ ]\nPrompt: [one\ntwo]\nPrompt: [a  b XVAL  c]\n"
+  stderr: ""
+- name: PS4 expansions
+  exit_code: 0
+  stdout: "+XVAL:3:$:default> echo traced\ntraced\n+XVAL:3:$:default> set +x\n+main:7> f\n+f:6> echo 'in f'\nin f\n+main:7> set +x\n"
+  stderr: ""
+- name: PS4 with command substitution
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: PS4 with working dir holding expansion characters
+  exit_code: 0
+  stdout: "+~/$(echo hi)> echo traced\ntraced\n+~/$(echo hi)> set +x\n"
+  stderr: ""
+  files:
+  - path: "$(echo hi)"
+    type: dir
+- name: PS1 with working dir holding expansion characters
+  exit_code: 0
+  stdout: "prompt: test$ \nprompt: test$ \nprompt: test$ \nprompt: test$ \nprompt: ~/$(echo hi >&2; echo hi)$ \nprompt: ~/$(echo hi >&2; echo hi)$ \n"
+  stderr: ""
+  files:
+  - path: "$(echo hi >&2; echo hi)"
+    type: dir
+  ignored:
+  - stderr
+- name: Non-printing chars
+  exit_code: 0
+  stdout: "Prompt: 'Prompt>'\n"
+  stderr: ""
+- name: Hostname in prompts
+  exit_code: 0
+  stdout: "Prompt: 'ken-desktop '\nPrompt: 'ken-desktop '\n"
+  stderr: ""
+- name: Shell name
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Shell version info
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Simple date
+  exit_code: 0
+  stdout: "\\d date matches\n"
+  stderr: ""
+- name: Date format with plain string
+  exit_code: 0
+  stdout: "Date format with plain string: 'something'\n"
+  stderr: ""
+- name: Date format with year
+  exit_code: 0
+  stdout: "Date format with year: 'Sat Nov 28{%Y}'\n"
+  stderr: ""
+  clock:
+  - stdout
+- name: "Date format: POSIX locale forms"
+  exit_code: 0
+  stdout: "%c: matches\n%x: matches\n%X: matches\n%r: matches\n%D: matches\n%T: matches\n%Z: matches\n%a %b %e %Y: matches\n"
+  stderr: ""
+- name: "Date format: unknown and incomplete directives"
+  exit_code: 0
+  stdout: "Unknown directives: '[%E][%O][%v][%]%'\n"
+  stderr: ""
+- name: "Date format: directives glibc doesn't have"
+  exit_code: 0
+  stdout: "Extra directives: '[%f][%N][%q][%Q][%:z][%3f][%.f]'\n"
+  stderr: ""
+- name: "Date format: glibc flags and modifiers"
+  exit_code: 0
+  stdout: "Flags and modifiers: '[NOV][SAT][NOV][NOVEMBER][SATURDAY][+0000][26][2026][28]'\nWidths and padding: '[  Sat][    November][     UTC][     2026-11-28][  11/28/26][28][0020][006][+0][+   0][pm]'\n"
+  stderr: ""
+  clock:
+  - stdout
+- name: "Date format: POSIX TZ string without DST rules"
+  exit_code: 0
+  stdout: "Offset and zone: '+0100 CET'\n"
+  stderr: ""
+- name: "Date format: TZ set in the shell"
+  exit_code: 0
+  stdout: "assigned: JST\nexported with colon: CET\nPOSIX string: EST\nprefix assignment: IST\n"
+  stderr: ""
+- name: "Time format: A"
+  exit_code: 0
+  stdout: "Time matches\n"
+  stderr: ""
+- name: "Time format: @"
+  exit_code: 0
+  stdout: "Time matches\n"
+  stderr: ""
+- name: "Time format: T"
+  exit_code: 0
+  stdout: "Time matches\n"
+  stderr: ""
+- name: "Time format: t"
+  exit_code: 0
+  stdout: "Time matches\n"
+  stderr: ""
+- name: Current history number
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Current command number
+  exit_code: 0
+  stdout: "3\n"
+  stderr: ""
+- name: Current command number at each interactive prompt
+  exit_code: 0
+  stdout: "prompt: 1\nprompt: 2\nprompt: 3\nprompt: 4\nprompt: 5\nprompt: 6\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Current command number skips blank and comment-only lines
+  exit_code: 0
+  stdout: "prompt: 1\nprompt: 2\nprompt: 2\nprompt: 2\nprompt: 3\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Current command number in a -c string
+  exit_code: 0
+  stdout: "1\n1\n"
+  stderr: ""
+- name: Escaped dollar-sign
+  exit_code: 0
+  stdout: "Prompt: '$'\n"
+  stderr: ""
+- name: Var in prompt
+  exit_code: 0
+  stdout: "Prompt (dollar-sign not escaped, with promptvars): value\nPrompt (dollar-sign not escaped, without promptvars): $var\nPrompt (dollar-sign escaped, with promptvars): $var\nPrompt (dollar-sign escaped, without promptvars): $var\n"
+  stderr: ""
+- name: Tilde in prompt
+  exit_code: 0
+  stdout: "Prompt (with promptvars): ~\nPrompt (without promptvars): ~\n"
+  stderr: ""
+- name: Working dir above, at and beside home
+  exit_code: 0
+  stdout: ".: '~'\n.: '~'\nsub: '~/sub'\nsub: 'sub'\n..: '<parent>'\n..: '<parent-name>'\n../homer: '<parent>/homer'\n../homer: 'homer'\n../homer/sub: '<parent>/homer/sub'\n../homer/sub: 'sub'\n/: '/'\n/: '/'\n"
+  stderr: ""
+  files:
+  - path: "home"
+    type: dir
+  - path: "home/sub"
+    type: dir
+  - path: "homer"
+    type: dir
+  - path: "homer/sub"
+    type: dir
+- name: Command substitution in prompt
+  exit_code: 0
+  stdout: "Without spaces: Hello\nWith spaces:  Hello \n"
+  stderr: ""
+- name: Backquoted command substitution in prompt
+  exit_code: 0
+  stdout: "Without spaces: Hello\nWith spaces:  Hello \n"
+  stderr: ""
+- name: Parameter expansion with non-printing chars
+  exit_code: 0
+  stdout: "Conditional (set): 'text'\nConditional (unset): ''\n"
+  stderr: ""
+- name: Command substitution in prompt and exit code
+  exit_code: 0
+  stdout: "1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Prompt expansion error
+  exit_code: 0
+  stdout: "[[\\$] $(( 1 + ))]\nrc=0\nreported\n[${x:?oops} b]\nrc=0\nreported\n"
+  stderr: ""
+- name: PS4 expansion error
+  exit_code: 0
+  stdout: "traced\nraw PS4 prefix\nreported\n"
+  stderr: ""
+- name: Prompt expansion error (interactive mode)
+  exit_code: 0
+  stdout: "after PS1\nafter PS0: 0\nafter PS1 with nounset\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Brackets and var
+  exit_code: 0
+  stdout: "Prompt:  > \n"
+  stderr: ""
+- name: Brackets and var (interactive mode)
+  exit_code: 0
+  stdout: "Prompt: \x01\x02ken > \n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Backslash-CR survives prompt expansion (issue #1119)"
+  exit_code: 0
+  stdout: "00000000  1b 5d 31 33 33 3b 43 1b  5c 0d                    |.]133;C.\\.|\n0000000a\n"
+  stderr: ""
+- name: Backslash before non-special char preserves backslash
+  exit_code: 0
+  stdout: "00000000  5c 58                                             |\\X|\n00000002\n00000000  5c 5a                                             |\\Z|\n00000002\n00000000  5c 6e                                             |\\n|\n00000002\n00000000  5c 09                                             |\\.|\n00000002\n"
+  stderr: ""
+- name: Backslash before dollar escapes parameter expansion
+  exit_code: 0
+  stdout: "00000000  24 76 61 72                                       |$var|\n00000004\n"
+  stderr: ""
+- name: Double backslash before dollar yields backslash + expansion
+  exit_code: 0
+  stdout: "00000000  5c 68 65 6c 6c 6f                                 |\\hello|\n00000006\n"
+  stderr: ""
+- name: Backslash before escaped dollar
+  exit_code: 0
+  stdout: "00000000  5c 24                                             |\\$|\n00000002\n"
+  stderr: ""
+- name: Many backslashes before non-special
+  exit_code: 0
+  stdout: "00000000  5c 5c 58                                          |\\\\X|\n00000003\n00000000  5c 0d                                             |\\.|\n00000002\n"
+  stderr: ""
+- name: Backslash before newline is line continuation
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Trailing literal backslash survives
+  exit_code: 0
+  stdout: "00000000  5c                                                |\\|\n00000001\n00000000  5c 58 5c                                          |\\X\\|\n00000003\n"
+  stderr: ""
+- name: Backslash followed by working-dir prompt piece
+  exit_code: 0
+  stdout: "00000000  5c                                                |\\|\n00000001\n00000000  5c 2f                                             |\\/|\n00000002\n"
+  stderr: ""
+- name: "Bare \\$ leaves no protective backslash (issue #1167)"
+  exit_code: 0
+  stdout: "00000000  24                                                |$|\n00000001\n00000000  24 76 61 72                                       |$var|\n00000004\n"
+  stderr: ""
+- name: Backslash adjacent to unrecognized escape sequence
+  exit_code: 0
+  stdout: "00000000  5c 58                                             |\\X|\n00000002\n00000000  5c 3f                                             |\\?|\n00000002\n00000000  22                                                |\"|\n00000001\n00000000  60                                                |`|\n00000001\n"
+  stderr: ""
+- name: ANSI-C quotes in a nested word in a replacement in a prompt
+  exit_code: 0
+  stdout: "[$z  b]\n"
+  stderr: ""
+- name: Gettext quotes in a parameter expansion word in a prompt
+  exit_code: 0
+  stdout: "[LOCV]\n"
+  stderr: ""

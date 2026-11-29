@@ -1,0 +1,40 @@
+# hail pseudo-terminal transcript
+session: trap-signal
+about: the traps of SIGUSR1 and SIGWINCH run for a signal that another process sends, and SIGTERM and SIGQUIT do not end the shell
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: trap 'echo got USR1' USR1; trap 'echo got WINCH' WINCH<Enter>
+screen:
+|test$ trap 'echo got USR1' USR1; trap 'echo got WINCH' WINCH
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: sh -c 'kill -USR1 $PPID; kill -WINCH $PPID'<Enter>
+screen:
+|test$ trap 'echo got USR1' USR1; trap 'echo got WINCH' WINCH
+|test$ sh -c 'kill -USR1 $PPID; kill -WINCH $PPID'
+|got USR1
+|got WINCH
+|test$
+|(cursor at row 5, column 7)
+
+## step 3
+send: sh -c 'kill -TERM $PPID; kill -QUIT $PPID'; echo alive<Enter>
+screen:
+|test$ trap 'echo got USR1' USR1; trap 'echo got WINCH' WINCH
+|test$ sh -c 'kill -USR1 $PPID; kill -WINCH $PPID'
+|got USR1
+|got WINCH
+|test$ sh -c 'kill -TERM $PPID; kill -QUIT $PPID'; echo alive
+|alive
+|test$
+|(cursor at row 7, column 7)
+
+exit: signal: killed

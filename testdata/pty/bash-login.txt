@@ -1,0 +1,35 @@
+# hail pseudo-terminal transcript
+session: bash-login
+about: a login shell under the name bash reads the profile of the system, then ~/.bash_profile, and not ~/.bashrc
+
+## step 0
+send: 
+screen:
+|system profile ran
+|profile ran
+|test$
+|(cursor at row 3, column 7)
+
+## step 1
+send: shopt login_shell<Enter>
+screen:
+|system profile ran
+|profile ran
+|test$ shopt login_shell
+|login_shell             on
+|test$
+|(cursor at row 5, column 7)
+
+## step 2
+send: logout<Enter>
+screen:
+|system profile ran
+|profile ran
+|test$ shopt login_shell
+|login_shell             on
+|test$ logout
+|logout
+|
+|(cursor at row 7, column 1)
+
+exit: exit status 0

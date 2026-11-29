@@ -1,0 +1,50 @@
+# hail pseudo-terminal transcript
+session: bind-x-read
+about: a shell command of bind -x can read the terminal, which echoes what the user types. bash 5.3 leaves the terminal as readline sets it, with no echo, and Enter sends a carriage return that read does not end at
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: bind -x '"\C-t": read -r -p "name? " n; READLINE_LINE+=" $n"'<Enter>
+screen:
+|test$ bind -x '"\C-t": read -r -p "name? " n; READLINE_LINE+=" $n"'
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: echo abc
+screen:
+|test$ bind -x '"\C-t": read -r -p "name? " n; READLINE_LINE+=" $n"'
+|test$ echo abc
+|(cursor at row 2, column 15)
+
+## step 3
+send: <Ctrl-T>
+screen:
+|test$ bind -x '"\C-t": read -r -p "name? " n; READLINE_LINE+=" $n"'
+|name?
+|(cursor at row 2, column 7)
+
+## step 4
+send: zed<Enter>
+screen:
+|test$ bind -x '"\C-t": read -r -p "name? " n; READLINE_LINE+=" $n"'
+|name? zed
+|test$ echo abc zed
+|(cursor at row 3, column 15)
+
+## step 5
+send: <Enter>
+screen:
+|test$ bind -x '"\C-t": read -r -p "name? " n; READLINE_LINE+=" $n"'
+|name? zed
+|test$ echo abc zed
+|abc zed
+|test$
+|(cursor at row 5, column 7)
+
+exit: signal: killed

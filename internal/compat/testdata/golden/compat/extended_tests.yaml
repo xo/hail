@@ -1,0 +1,414 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Extended test with redirect
+  exit_code: 0
+  stdout: "Result: 1\n"
+  stderr: ""
+- name: File extended tests
+  exit_code: 0
+  stdout: "-a correctly checked /tmp\n-a correctly checked non-existent path\n-c correctly checked /dev/null\n-c correctly checked /tmp\n"
+  stderr: ""
+- name: Existence tests
+  exit_code: 0
+  stdout: "-e correctly identified empty string as non-existent\n-e correctly identified non-existent path\n! -e correctly identified non-existent path\n-e correctly identified existing non-dir\n-d correctly identified existing dir\n"
+  stderr: ""
+  files:
+  - path: "test-dir"
+    type: dir
+  - path: "test-file"
+    type: file
+- name: Directory tests
+  exit_code: 0
+  stdout: "-d correctly identified empty string as non-existent\n-d correctly identified non-existent path\n! -d correctly identified non-existent path\n-d correctly identified non-dir file\n-d correctly identified existing dir\n"
+  stderr: ""
+  files:
+  - path: "test-dir"
+    type: dir
+  - path: "test-file"
+    type: file
+- name: File regular tests
+  exit_code: 0
+  stdout: "-f correctly identified empty string as non-existent\n-f correctly identified non-existent path\n! -f correctly identified non-existent path\n-f correctly identified regular file\n-f correctly identified directory as non-regular file\n"
+  stderr: ""
+  files:
+  - path: "test-dir"
+    type: dir
+  - path: "test-file"
+    type: file
+- name: File symbolic link tests
+  exit_code: 0
+  stdout: "-L correctly identified non-existent path\n-L correctly identified non-link file\n-L correctly identified valid symbolic link\n-L correctly identified dangling symbolic link\n"
+  stderr: ""
+  files:
+  - path: "dangling-link"
+    type: symlink
+  - path: "test-file"
+    type: file
+  - path: "valid-link"
+    type: symlink
+- name: File sticky bit tests
+  exit_code: 0
+  stdout: "-k correctly identified file without sticky bit\n-k correctly identified file with sticky bit\n"
+  stderr: ""
+  files:
+  - path: "test-file"
+    type: file
+- name: Fifo test
+  exit_code: 1
+  stdout: "-p correctly identified non-fifo file\n"
+  stderr: ""
+  files:
+  - path: "fifo-file"
+    type: other
+  - path: "test-file"
+    type: file
+- name: File executable tests
+  exit_code: 1
+  stdout: "-x correctly identified non-existent path\n-x correctly identified non-executable file\n-x correctly identified link to non-executable file\n-x correctly identified other-only-executable file\n-x correctly identified link to other-only-executable file\n"
+  stderr: "chmod: cannot operate on dangling symlink 'test-file'\nchmod: cannot operate on dangling symlink 'test-file'\n"
+  files:
+  - path: "test-file"
+    type: symlink
+- name: File writable tests
+  exit_code: 1
+  stdout: "-w correctly identified non-existent path\n-w correctly identified non-writable file\n-w correctly identified link to non-writable file\n-w correctly identified other-only-writable file\n-w correctly identified link to other-only-writable file\n"
+  stderr: "chmod: cannot operate on dangling symlink 'test-file'\nchmod: cannot operate on dangling symlink 'test-file'\n"
+  files:
+  - path: "test-file"
+    type: symlink
+- name: Variable set and nameref tests
+  exit_code: 0
+  stdout: "-R correctly identified nameref variable that is set\n-R correctly identified nameref variable that isn't set\n"
+  stderr: ""
+- name: Files refer to same device and inode tests
+  exit_code: 0
+  stdout: "-ef correctly identified device and inode numbers\n-ef correctly identified device and inode numbers that do not match\n"
+  stderr: ""
+- name: File is newer
+  exit_code: 0
+  stdout: "-nt correctly identified newer file\n-nt correctly identified when file2 does not exist\n"
+  stderr: ""
+  files:
+  - path: "bar"
+    type: file
+  - path: "foo"
+    type: file
+- name: File is older
+  exit_code: 0
+  stdout: "-ot correctly identified older file\n-ot correctly identified when file1 does not exist\n"
+  stderr: ""
+  files:
+  - path: "bar"
+    type: file
+  - path: "foo"
+    type: file
+- name: Unary string extended tests
+  exit_code: 1
+  stdout: "-z: Pass\n-n: Pass\n"
+  stderr: ""
+- name: Shell option extended tests
+  exit_code: 1
+  stdout: "1: option enabled\n"
+  stderr: ""
+- name: Binary string extended tests
+  exit_code: 0
+  stdout: "1. Pass\n2. Pass\n4. Pass\n7. Pass\n12. Pass\n"
+  stderr: ""
+- name: Binary string matching
+  exit_code: 0
+  stdout: "1. Pass\n3. Pass\n"
+  stderr: ""
+- name: Binary string matching with expansion
+  exit_code: 0
+  stdout: "2. Pass\n"
+  stderr: ""
+- name: Quoted pattern binary string matching
+  exit_code: 0
+  stdout: "2. Matches\n"
+  stderr: ""
+- name: Tilde binary string matching
+  exit_code: 0
+  stdout: "1. Matches\n"
+  stderr: ""
+- name: Arithmetic extended tests
+  exit_code: 0
+  stdout: "1. Pass\n4. Pass\n6. Pass\n8. Pass\n9. Pass\n10. Pass\n14. Pass\n17. Pass\n18. Pass\n"
+  stderr: ""
+- name: Regex
+  exit_code: 1
+  stdout: "1. Pass\n2. Pass\n3. Pass\n4. Pass\n"
+  stderr: ""
+- name: Regex with leading ] in bracket expression
+  exit_code: 0
+  stdout: "1. Matched\n2. Matched\n3. Matched\n4. Matched\n5. Not matched\n6. Not matched\n7. Matched\n8. Matched\n9. Matched\n10. Not matched\n11. Matched\n12. Matched\n13. Matched\n14. Not matched\n15. Not matched\ndone\n"
+  stderr: ""
+- name: Regex with '-' as a range endpoint
+  exit_code: 0
+  stdout: "1. matched: +\n1. matched: ,\n1. matched: -\n2. matched: -\n2. matched: .\n2. matched: /\ndone\n"
+  stderr: ""
+- name: Regex with a reversed range
+  exit_code: 0
+  stdout: "status=2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Regex with stacked quantifiers
+  exit_code: 0
+  stdout: "status=0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Regex with case insensitivity
+  exit_code: 0
+  stdout: "1. Pass\n"
+  stderr: ""
+- name: Regex with capture
+  exit_code: 0
+  stdout: "Match found!\n0: 'Hello, world.'\n1: 'Hello'\n2: 'world'\n"
+  stderr: ""
+- name: Regex with capture including optional matches
+  exit_code: 0
+  stdout: "Match found!\n0: 'Hello world.'\n1: 'Hello'\n2: ''\n3: 'world'\n"
+  stderr: ""
+- name: Regex with quoting
+  exit_code: 1
+  stdout: "5. Matched\n6. Matched\n"
+  stderr: ""
+- name: Regex with escaping
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Regex with double parens
+  exit_code: 0
+  stdout: "Matches\n"
+  stderr: ""
+- name: Regex with special chars in parens
+  exit_code: 1
+  stdout: "1. Matched\n"
+  stderr: ""
+- name: Regex with spaces inside parens
+  exit_code: 0
+  stdout: "1. Matched\n2. Matched: [a ]\n3. No match\n4. Matched: [ ]\n"
+  stderr: ""
+- name: Regex with unescaped open bracket in character class
+  exit_code: 0
+  stdout: "Matched\n"
+  stderr: ""
+- name: Empty and space checks
+  exit_code: 1
+  stdout: "2. Only space\n3. Only space\n"
+  stderr: ""
+- name: Newlines in test expression
+  exit_code: 0
+  stdout: "Succeeded\n"
+  stderr: ""
+- name: Variable set checks
+  exit_code: 0
+  stdout: "2. Set with value\n3. Not set\n"
+  stderr: ""
+- name: Variable set checks on array elements
+  exit_code: 0
+  stdout: "1. Indexed element set\n2. Indexed element unset\n3. Associative element set\n4. Associative element unset\n5. test -v sees the element\n"
+  stderr: ""
+- name: Variables in extended tests
+  exit_code: 0
+  stdout: "1. Pass\n2. Pass\n"
+  stderr: ""
+- name: Regex with min/max counts
+  exit_code: 1
+  stdout: "2. Matches\n"
+  stderr: ""
+- name: Regex with newline
+  exit_code: 0
+  stdout: "1. Matches\n"
+  stderr: ""
+- name: Arithmetic comparisons with whitespace in operands
+  exit_code: 0
+  stdout: "1. leading space\n2. trailing space\n3. both spaces\n4. leading tab\n5. trailing tab\n6. newline\n7. -lt with space\n8. -gt with space\n9. -ne with space\n10. -le with space\n11. -ge with space\n12. negative with space\n"
+  stderr: ""
+- name: Terminal fd check with whitespace
+  exit_code: 0
+  stdout: "All -t results match\n"
+  stderr: ""
+- name: Nameref -R with attribute removal
+  exit_code: 0
+  stdout: "ref is a nameref\ntarget is not a nameref\nno longer a nameref\n"
+  stderr: ""
+- name: Nameref -v follows nameref
+  exit_code: 0
+  stdout: "ref is set (via target)\nref not set (target gone)\n"
+  stderr: ""
+- name: Nameref -v to array element treats resolved name literally
+  exit_code: 0
+  stdout: "unset\n"
+  stderr: ""
+- name: Nameref -v with explicit subscript on nameref to whole array
+  exit_code: 0
+  stdout: "set\n"
+  stderr: ""
+- name: Nameref -v to nonexistent array index
+  exit_code: 0
+  stdout: "unset\n"
+  stderr: ""
+- name: Newline after ( in [[ ]]
+  exit_code: 0
+  stdout: "ok\n"
+  stderr: ""
+- name: Newline after ( before bare word in [[ ]]
+  exit_code: 0
+  stdout: "ok\n"
+  stderr: ""
+- name: Newline before ) after binary test in [[ ]]
+  exit_code: 0
+  stdout: "ok\n"
+  stderr: ""
+- name: Newline before ) after unary test in [[ ]]
+  exit_code: 0
+  stdout: "ok\n"
+  stderr: ""
+- name: Newline before ) after nested parens in [[ ]]
+  exit_code: 0
+  stdout: "ok\n"
+  stderr: ""
+- name: Multiple newlines before ) in [[ ]]
+  exit_code: 0
+  stdout: "ok\n"
+  stderr: ""
+- name: Newline after && in [[ ]]
+  exit_code: 0
+  stdout: "ok\n"
+  stderr: ""
+- name: Newline before && after binary test in [[ ]]
+  exit_code: 0
+  stdout: "ok\n"
+  stderr: ""
+- name: Newline before || after binary test in [[ ]]
+  exit_code: 0
+  stdout: "ok\n"
+  stderr: ""
+- name: "Leading newline after [[ "
+  exit_code: 0
+  stdout: "ok\n"
+  stderr: ""
+- name: Newline after ! in [[ ]]
+  exit_code: 0
+  stdout: "ok\n"
+  stderr: ""
+- name: Newline before ]] after binary test
+  exit_code: 0
+  stdout: "ok\n"
+  stderr: ""
+- name: Newline before ]] after unary test
+  exit_code: 0
+  stdout: "ok\n"
+  stderr: ""
+- name: Newline before ]] after parenthesized expression
+  exit_code: 0
+  stdout: "ok\n"
+  stderr: ""
+- name: Newline before ]] after not of parenthesized expression
+  exit_code: 0
+  stdout: "ok\n"
+  stderr: ""
+- name: "Error: newline before ]] after bare word"
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Error: newline before ) after bare word"
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Error: newline before && after bare word"
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Error: newline before ) after not of bare word"
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Regex anchors match the whole string, not lines
+  exit_code: 0
+  stdout: "ok 1\nok 2\nok 3\n[ \t\nabc]\n"
+  stderr: ""
+- name: Unary operator takes an operator-like word as operand
+  exit_code: 0
+  stdout: "1: 1\n2: 0\n3: 1\n4: 0\n5: 1\n6: 1\n7: 1\n8: 0\n9: 1\n10: 1\n11: 0\n"
+  stderr: ""
+- name: Quoted or expanded unary operator is a plain word
+  exit_code: 0
+  stdout: "1: 1\n2: 0\n3: 0\n4: 0\n5: 0\n6: 1\n7: 1\n"
+  stderr: ""
+- name: "Error: word after unary operand of [[ ]]"
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Error: unary operator as left side of binary test"
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Error: unary operator as left side of arithmetic test"
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Error: unary operator as left side of < test"
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Error: unary operator as left side of =~ test"
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Error: unary operator followed by ||"
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Error: unary operator followed by ]]"
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Error: unary operator followed by ) in [[ ]]"
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Error: negated unary operator followed by ]]"
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Error: ]] as unary operand"
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr

@@ -1,0 +1,68 @@
+# hail pseudo-terminal transcript
+session: line-wrap
+about: a line wider than the terminal goes on in the next row, with no mark, and each line of a command after the first starts with PS2 at the left edge, as in bash 5.3. bash fills each row to the edge, and starts a row that only wraps at the left edge. rline ends the row two columns early, and draws PS2 in front of such a row
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: echo aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+screen:
+|test$ echo aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+|aaaaaaaaaaaaaaaaaaaaa
+|(cursor at row 2, column 22)
+
+## step 2
+send: <Enter>
+screen:
+|test$ echo aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+|aaaaaaaaaaaaaaaaaaaaa
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+|aaaaaaaaaa
+|test$
+|(cursor at row 5, column 7)
+
+## step 3
+send: for i in 1; do<Enter>
+screen:
+|test$ echo aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+|aaaaaaaaaaaaaaaaaaaaa
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+|aaaaaaaaaa
+|test$ for i in 1; do
+|>
+|(cursor at row 6, column 3)
+
+## step 4
+send: echo bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb<Enter>
+screen:
+|test$ echo aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+|aaaaaaaaaaaaaaaaaaaaa
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+|aaaaaaaaaa
+|test$ for i in 1; do
+|> echo bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+|bbbbbbbbbbbbbbbbb
+|>
+|(cursor at row 8, column 3)
+
+## step 5
+send: done<Enter>
+screen:
+|test$ echo aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+|aaaaaaaaaaaaaaaaaaaaa
+|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+|aaaaaaaaaa
+|test$ for i in 1; do
+|> echo bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+|bbbbbbbbbbbbbbbbb
+|> done
+|bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+|bbbbbbbbbb
+|test$
+|(cursor at row 11, column 7)
+
+exit: signal: killed

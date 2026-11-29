@@ -1,0 +1,332 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic export usage
+  exit_code: 0
+  stdout: "Looking for unexported variable...\nExporting and looking for it again...\nMY_TEST_VAR=value\nExporting with new value...\nMY_TEST_VAR=changed value\n"
+  stderr: ""
+- name: Exporting array
+  exit_code: 0
+  stdout: "declare -ax arr=([0]=\"a\" [1]=\"1\" [2]=\"2\")\n"
+  stderr: ""
+- name: Export of an absent name exports a later scalar assignment
+  exit_code: 0
+  stdout: "declare -x pending\ndeclare -x pending=\"value\"\npending=value\n"
+  stderr: ""
+- name: Export -a of absent names preserves later assignment types
+  exit_code: 0
+  stdout: "status: 0\ndeclare -x hooks\ndeclare -x scalar\ndeclare -ax hooks=([0]=\"first\" [1]=\"second\")\ndeclare -x scalar=\"hello\"\n"
+  stderr: ""
+- name: Export -a of bare names preserves existing types and values
+  exit_code: 0
+  stdout: "status: 0\ndeclare -x scalar=\"hello\"\ndeclare -ax indexed=([3]=\"three\" [7]=\"seven\")\ndeclare -Ax associative=([key]=\"value\" )\n"
+  stderr: ""
+- name: Export -a of unset and empty arrays does not create elements
+  exit_code: 0
+  stdout: "declare -ax pending\ndeclare -ax empty=()\ndeclare -Ax associative\nlengths: 0 0 0\ndeclare -ax pending=([0]=\"one\" [1]=\"two\")\ndeclare -ax empty=([0]=\"three\" [1]=\"four\")\n"
+  stderr: ""
+- name: Export -a scalar assignments create indexed arrays
+  exit_code: 0
+  stdout: "status: 0\ndeclare -ax fresh=([0]=\"first\")\ndeclare -ax scalar=([0]=\"next\")\n"
+  stderr: ""
+- name: Export -a scalar appends preserve element zero
+  exit_code: 0
+  stdout: "declare -ax fresh=([0]=\"first\")\ndeclare -ax scalar=([0]=\"hellonext\")\ndeclare -ax indexed=([0]=\"zerosuffix\" [3]=\"three\")\n"
+  stderr: ""
+- name: Export -a scalar assignment preserves other array indices
+  exit_code: 0
+  stdout: "declare -ax indexed=([0]=\"zero\" [3]=\"three\" [7]=\"seven\")\n"
+  stderr: ""
+- name: Export -a compound assignments and appends
+  exit_code: 0
+  stdout: "declare -ax scalar=([0]=\"one\" [1]=\"two words\" [2]=\"five\" [3]=\"six\")\ndeclare -ax fresh=([0]=\"three\" [1]=\"four\")\n"
+  stderr: ""
+- name: Export -a assignment to unset arrays does not add empty elements
+  exit_code: 0
+  stdout: "declare -ax pending=([0]=\"one\" [1]=\"two\")\ndeclare -ax scalar_pending=([0]=\"suffix\")\n"
+  stderr: ""
+- name: Export -a generated assignments do not expand values again
+  exit_code: 0
+  stdout: "declare -ax generated=([0]=\"\\$(printf expanded)\")\ndeclare -ax scalar=([0]=\"hellonext\")\n"
+  stderr: ""
+- name: Export -an bare names unexport without converting or creating
+  exit_code: 0
+  stdout: "status: 0\nabsent status: 1\ndeclare -- scalar=\"hello\"\ndeclare -a indexed=([0]=\"one\" [1]=\"two\")\ndeclare -A associative=([key]=\"value\" )\n"
+  stderr: ""
+- name: Export -an assignments create unexported indexed arrays
+  exit_code: 0
+  stdout: "declare -a fresh=([0]=\"first\")\ndeclare -a scalar=([0]=\"oldnext\")\ndeclare -a compound=([0]=\"one\" [1]=\"two\")\n"
+  stderr: ""
+- name: Export -af still exports functions
+  exit_code: 0
+  stdout: "status: 0\nexported: 0\nunexported: 1\n"
+  stderr: ""
+- name: Export -a invalid identifiers do not prevent later operands
+  exit_code: 0
+  stdout: "export: `1bad': not a valid identifier\nstatus: 1\ndeclare -ax first=([0]=\"one\")\ndeclare -ax second=([0]=\"two\")\n"
+  stderr: ""
+- name: Export -a associative assignment fails but exports and continues
+  exit_code: 0
+  stdout: "export: map: cannot convert associative to indexed array\nstatus: 1\ndeclare -Ax map=([key]=\"old\" )\ndeclare -ax next=([0]=\"ok\")\n"
+  stderr: ""
+- name: Export -a unset associative assignment fails without conversion
+  exit_code: 0
+  stdout: "export: map: cannot convert associative to indexed array\nstatus: 1\ndeclare -Ax map\ndeclare -ax next=([0]=\"ok\")\n"
+  stderr: ""
+- name: Export -a readonly assignment fails but exports and continues
+  exit_code: 0
+  stdout: "export: fixed: readonly variable\nstatus: 1\ndeclare -rx fixed=\"old\"\ndeclare -ax next=([0]=\"ok\")\n"
+  stderr: ""
+- name: Export -a compound assignment to an associative array is fatal
+  exit_code: 0
+  stdout: "map: cannot convert associative to indexed array\nstatus: 1\n"
+  stderr: ""
+- name: Export -af without operands lists no variables
+  exit_code: 0
+  stdout: "status: 0\n"
+  stderr: ""
+- name: Export -a lists only exported indexed arrays with canonical values
+  exit_code: 0
+  stdout: "declare -ax BRUSH_EXPORT_EMPTY=()\ndeclare -ax BRUSH_EXPORT_INDEXED=([2]=\"two words\" [7]=\"quote\\\" slash\\\\ dollar\\$\")\ndeclare -ax BRUSH_EXPORT_PENDING\ndeclare -ax BRUSH_EXPORT_EMPTY=()\ndeclare -ax BRUSH_EXPORT_INDEXED=([2]=\"two words\" [7]=\"quote\\\" slash\\\\ dollar\\$\")\ndeclare -ax BRUSH_EXPORT_PENDING\n"
+  stderr: ""
+- name: Export -a listings retain integer and readonly attributes
+  exit_code: 0
+  stdout: "declare -aix BRUSH_EXPORT_INTS=([0]=\"1\" [1]=\"2\")\ndeclare -arx BRUSH_EXPORT_READONLY=([0]=\"fixed\")\n"
+  stderr: ""
+- name: Export -a arrays do not become child environment strings
+  exit_code: 0
+  stdout: "BRUSH_EXPORT_SCALAR=scalar\n"
+  stderr: ""
+- name: Export -a lists exported dynamic indexed arrays
+  exit_code: 0
+  stdout: "export -a matches declarations: 0\nexport -ap matches declarations: 0\n"
+  stderr: ""
+- name: Export -a dynamic arrays do not become child environment strings
+  exit_code: 0
+  stdout: "environment match: 1\n"
+  stderr: ""
+- name: Export -a rejects assignment to dynamic associative arrays
+  exit_code: 0
+  stdout: "export: BASH_ALIASES: cannot convert associative to indexed array\nstatus: 1\ndeclare -Ax BASH_ALIASES=([sample]=\"value\" )\ndeclare -ax next=([0]=\"ok\")\n"
+  stderr: ""
+- name: Export -a appends to a resolved dynamic scalar
+  exit_code: 0
+  stdout: "declare -ax BASH_SUBSHELL=([0]=\"02\")\n"
+  stderr: ""
+- name: Export -a assigns to a dynamic integer scalar
+  exit_code: 0
+  stdout: "declare -aix RANDOM=([0]=\"7\")\n"
+  stderr: ""
+- name: Export -a reparses a quoted compound assignment
+  exit_code: 0
+  stdout: "declare -ax q=([0]=\"1\" [1]=\"2\")\n"
+  stderr: ""
+- name: Export -a assignment to a function's local leaves an exported global array
+  exit_code: 0
+  stdout: "declare -ax v=()\n"
+  stderr: ""
+- name: Export -A exports associative arrays
+  exit_code: 0
+  stdout: "status: 0\ndeclare -Ax map=([key]=\"value\" )\ndeclare -x plain\n"
+  stderr: ""
+- name: Export scalar assignment with parameter expansion
+  exit_code: 0
+  stdout: "hello world\n"
+  stderr: ""
+- name: Export scalar assignment with command substitution
+  exit_code: 0
+  stdout: "hello\n"
+  stderr: ""
+- name: Export structured assignment does not recursively expand its value
+  exit_code: 0
+  stdout: "declare -x result=\"\\$(printf expanded)\"\n"
+  stderr: ""
+- name: Export generated assignment does not expand its value again
+  exit_code: 0
+  stdout: "declare -x result=\"\\$(printf expanded)\"\n"
+  stderr: ""
+- name: Export indexed array with arithmetic key
+  exit_code: 0
+  stdout: "declare -ax arr=([4]=\"value\")\n"
+  stderr: ""
+- name: Export associative array with expanded key
+  exit_code: 0
+  stdout: "declare -Ax map=([\"space key\"]=\"value\" )\n"
+  stderr: ""
+- name: Unexporting variable
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Export with assignment through nameref
+  exit_code: 0
+  stdout: "MY_EXPORT_VAR: exported_value\nMY_EXPORT_VAR=exported_value\n"
+  stderr: ""
+- name: Export append to existing variable
+  exit_code: 0
+  stdout: "MYVAR: -O3 -pipe -Wno-foo\n"
+  stderr: ""
+- name: Export append to already-exported variable
+  exit_code: 0
+  stdout: "MYVAR: -O3 -pipe -Wno-baz\n"
+  stderr: ""
+- name: Export append to unset variable
+  exit_code: 0
+  stdout: "MYVAR: first\n"
+  stderr: ""
+- name: Multiple export operands expand before assignments are applied
+  exit_code: 0
+  stdout: "declare -x first=\"one\"\ndeclare -x second=\"\"\n"
+  stderr: ""
+- name: Export command substitutions expand left to right exactly once
+  exit_code: 0
+  stdout: "declare -x first=\"one\"\ndeclare -x second=\"x\"\nmarker: x\n"
+  stderr: ""
+  files:
+  - path: "marker.txt"
+    type: file
+    contents: "x"
+- name: Export expansion error occurs before any operand is applied
+  exit_code: 0
+  stdout: "status: 1\nstate: unset\n"
+  stderr: ""
+  files:
+  - path: "state.txt"
+    type: file
+    contents: "unset"
+- name: Disabled export uses ordinary argument expansion
+  exit_code: 0
+  stdout: "status: 127\nunset\n"
+  stderr: ""
+- name: Temporary environment is not visible to an export operand
+  exit_code: 0
+  stdout: "declare -x y=\"\"\n"
+  stderr: ""
+- name: Redirections do not apply to an export operand's command substitution
+  exit_code: 0
+  stdout: "declare -x w=\"val\"\n"
+  stderr: "to-stderr\n"
+- name: Unset variable in an export operand is fatal under set -u
+  exit_code: 0
+  stdout: "status: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Function shadowing export receives its arguments
+  exit_code: 0
+  stdout: "shadow export: [y=2] count=1\n"
+  stderr: ""
+- name: Export rejects an array element target
+  exit_code: 0
+  stdout: "status: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Export identifier failure inside a pipeline exits with bash's status
+  exit_code: 0
+  stdout: "pipeline: 4\ndirect: 1\n"
+  stderr: ""
+- name: Export recognizes an assignment produced through command
+  exit_code: 0
+  stdout: "declare -x wrapped=\"world\"\n"
+  stderr: ""
+- name: export rejects dash-prefixed operands after a name
+  exit_code: 0
+  stdout: "export: `-x': not a valid identifier\nexport v -x: 1\nexport: `-x': not a valid identifier\nexport -- -x: 1\nexport: `+r': not a valid identifier\nexport w=1 +r: 1\n"
+  stderr: ""
+- name: Usage error in a special builtin is fatal in POSIX mode
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Usage error in a special builtin is not fatal outside POSIX mode
+  exit_code: 0
+  stdout: "still running: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: export --help prints help on stdout
+  exit_code: 0
+  stdout: "rc=2\nhelp on stdout\n"
+  stderr: ""
+- name: export --help is fatal in POSIX mode
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+- name: export -f of a missing function
+  exit_code: 0
+  stdout: "export: nofunc: not a function\nexport: 1\n"
+  stderr: ""
+- name: export reports a readonly variable and goes on
+  exit_code: 0
+  stdout: "r: readonly variable\nexport: 1 r=1 y=3\ndeclare -rx r=\"1\"\ndeclare -x y=\"3\"\nr: readonly variable\nexport -n: 1\ndeclare -r r=\"1\"\nunset: 1 r=1\n"
+  stderr: ""
+- name: export rejects a name that isn't an identifier
+  exit_code: 0
+  stdout: "a b=1: 1\n1x=2: 1\na-b: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: export rejects an invalid name and goes on with the rest
+  exit_code: 0
+  stdout: "export: `1x': not a valid identifier\nrc=1\nexport: `a-b=1': not a valid identifier\nexport: `=x': not a valid identifier\nrc=1\nexport: `arr[1]': not a valid identifier\nrc=1\nalso=2\n"
+  stderr: ""
+- name: export takes a word that expanded into an assignment
+  exit_code: 0
+  stdout: "A=x\nA=xy\n1\n"
+  stderr: ""
+- name: "export takes -- and -n"
+  exit_code: 0
+  stdout: "B=2\n0\nB=2\n"
+  stderr: ""
+- name: export -f with no names lists the exported functions
+  exit_code: 1
+  stdout: "1\n0\n"
+  stderr: ""
+- name: export -nf of a name that isn't a function fails with status 1
+  exit_code: 0
+  stdout: "rc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: export rejects attribute options other than -a and -A
+  exit_code: 0
+  stdout: "-i: 2\n-r: 2\n-u: 2\n-x: 2\n-t: 2\n-g: 2\ndeclare_status: 1\n"
+  stderr: ""
+- name: export -n on a missing variable creates nothing
+  exit_code: 0
+  stdout: "status: 0\ndeclare_status: 1\n"
+  stderr: ""
+- name: export -n with an assignment creates the variable unexported
+  exit_code: 0
+  stdout: "status: 0\ndeclare -- zz_n=\"5\"\ndeclare -- zz_n2=\"x\"\n"
+  stderr: ""
+- name: set -a does not export what export -n assigns
+  exit_code: 0
+  stdout: "declare -- zz_na=\"1\"\ndeclare -x zz_nb=\"2\"\n"
+  stderr: ""
+- name: export with no operands lists in declare -p form
+  exit_code: 0
+  stdout: "declare -x zz_v=\"1\"\n"
+  stderr: ""
+- name: export -p lists arrays, attributes and quoted values in declare -p form
+  exit_code: 0
+  stdout: "declare -ax a=([0]=\"1\" [1]=\"2\")\ndeclare -ix i=\"5\"\ndeclare -x x=\"a\\\"b\\$c\"\n"
+  stderr: ""
+- name: export -n outranks set -a
+  exit_code: 0
+  stdout: "declare -- v=\"2\"\ndeclare -- w=\"1\"\ndeclare -- nv=\"3\"\n"
+  stderr: ""
+- name: export -h is an invalid option and prints nothing on stdout
+  exit_code: 0
+  stdout: "rc=2 len=0\n"
+  stderr: ""
+- name: export treats a plus option as an invalid identifier operand
+  exit_code: 0
+  stdout: "export: `+x': not a valid identifier\nstatus=1\ndeclare -x zz_plus=\"1\"\n"
+  stderr: ""

@@ -1,0 +1,19 @@
+# hail pseudo-terminal transcript
+session: config-yaml-norc
+about: --norc keeps an interactive hail from reading config.yaml
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: echo ${FROM_CONFIG-none}<Enter>
+screen:
+|test$ echo ${FROM_CONFIG-none}
+|none
+|test$
+|(cursor at row 3, column 7)
+
+exit: signal: killed

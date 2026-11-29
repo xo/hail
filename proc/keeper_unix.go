@@ -1,0 +1,100 @@
+//go:build linux || (!tinygo && unix)
+
+package proc
+
+import (
+	"fmt"
+	"io"
+	"os"
+	"os/signal"
+	"syscall"
+)
+
+// keptSignals are the signals that a keeper catches and sends to hail. A
+// signal that stops a process stops the keeper, which hail sees. Any other
+// signal ends the keeper, which hail also sees.
+var keptSignals = []os.Signal{
+	syscall.SIGHUP, syscall.SIGINT, syscall.SIGQUIT, syscall.SIGUSR1,
+	syscall.SIGUSR2, syscall.SIGPIPE, syscall.SIGALRM, syscall.SIGTERM,
+}
+
+// startKeeper starts the keeper with a pipe for its signals on descriptor
+// 3, and the pipe that it reads on descriptor 4.
+func startKeeper(attr *Attr) (*Keeper, error) {
+	sigR, sigW, err := os.Pipe()
+	if err != nil {
+		return nil, fmt.Errorf("starting a keeper: %w", err)
+	}
+	ctlR, ctlW, err := os.Pipe()
+	if err != nil {
+		_ = sigR.Close()
+		_ = sigW.Close()
+		return nil, fmt.Errorf("starting a keeper: %w", err)
+	}
+	ka := &Attr{
+		Dir: "/",
+		// A keeper needs one thread of the runtime of Go, and a script
+		// can start many keepers.
+		Env:     []string{"GOMAXPROCS=1"},
+		Files:   []*os.File{nil, nil, nil, sigW, ctlR},
+		Setpgid: attr.Setpgid,
+		Pgid:    attr.Pgid,
+	}
+	p, err := start(attr.Starter, []string{attr.Starter, starterArg, keeperArg}, ka)
+	_ = sigW.Close()
+	_ = ctlR.Close()
+	if err != nil {
+		_ = sigR.Close()
+		_ = ctlW.Close()
+		return nil, fmt.Errorf("starting a keeper: %w", err)
+	}
+	// The keeper writes a 0 once it catches its signals, so that a signal
+	// sent to it after StartKeeper returns reaches hail.
+	var b [1]byte
+	if _, err := io.ReadFull(sigR, b[:]); err != nil || b[0] != 0 {
+		_ = sigR.Close()
+		_ = ctlW.Close()
+		_, _ = p.Wait()
+		return nil, fmt.Errorf("starting a keeper: the keeper ended at once")
+	}
+	sigs := make(chan syscall.Signal, 16)
+	go func() {
+		defer close(sigs)
+		defer func() { _ = sigR.Close() }()
+		var b [1]byte
+		for {
+			if _, err := io.ReadFull(sigR, b[:]); err != nil {
+				return
+			}
+			sigs <- syscall.Signal(b[0])
+		}
+	}()
+	return &Keeper{Process: p, Signals: sigs, ctl: ctlW}, nil
+}
+
+// runKeeper is the keeper. It writes the number of each signal that it
+// catches to descriptor 3, and ends when descriptor 4 ends, which is when
+// hail releases it or ends itself.
+func runKeeper([]string) {
+	out := os.NewFile(3, "signals")
+	in := os.NewFile(4, "control")
+	ch := make(chan os.Signal, 16)
+	signal.Notify(ch, keptSignals...)
+	if _, err := out.Write([]byte{0}); err != nil {
+		os.Exit(0)
+	}
+	go func() {
+		var b [1]byte
+		for {
+			if _, err := in.Read(b[:]); err != nil {
+				os.Exit(0)
+			}
+		}
+	}()
+	for sig := range ch {
+		n, _ := sig.(syscall.Signal)
+		if _, err := out.Write([]byte{byte(n)}); err != nil {
+			os.Exit(0)
+		}
+	}
+}

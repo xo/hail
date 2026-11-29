@@ -1,0 +1,108 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic unset usage
+  exit_code: 0
+  stdout: "var: \n"
+  stderr: ""
+- name: Unset multiple variables
+  exit_code: 0
+  stdout: "var1: , var2: \n"
+  stderr: ""
+- name: Unset function
+  exit_code: 127
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Unset -f function
+  exit_code: 127
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Unset indexed array element
+  exit_code: 0
+  stdout: "declare -a myarray=([1]=\"b\" [2]=\"c\")\ndeclare -a myarray=([1]=\"b\" [2]=\"c\")\ndeclare -a myarray=([1]=\"b\")\ndeclare -a myarray=()\n"
+  stderr: ""
+- name: Unset associative array element
+  exit_code: 0
+  stdout: "[1]\ndeclare -A myarray=()\n[2]\ndeclare -A myarray=()\n[3]\ndeclare -A myarray=()\n"
+  stderr: ""
+- name: Unset array element with interesting expression
+  exit_code: 0
+  stdout: "Initial array:\ndeclare -a myarray=([0]=\"a\" [1]=\"b\" [2]=\"c\" [3]=\"d\" [4]=\"e\")\n\nAfter removing element at index 4:\ndeclare -a myarray=([0]=\"a\" [1]=\"b\" [2]=\"c\" [3]=\"d\")\n\nAfter removing element at index 3:\ndeclare -a myarray=([0]=\"a\" [1]=\"b\" [2]=\"c\")\n\n"
+  stderr: ""
+- name: Unset array element with negative index
+  exit_code: 0
+  stdout: "Initial array:\ndeclare -a myarray=([0]=\"a\" [1]=\"b\" [2]=\"c\" [3]=\"d\" [4]=\"e\")\n\nAfter removing last element (index -1):\ndeclare -a myarray=([0]=\"a\" [1]=\"b\" [2]=\"c\" [3]=\"d\")\n\nAfter removing new last element (index -1 again):\ndeclare -a myarray=([0]=\"a\" [1]=\"b\" [2]=\"c\")\n\nAfter removing second-to-last element (index -2):\ndeclare -a myarray=([0]=\"a\" [2]=\"c\")\n\n"
+  stderr: ""
+- name: Unset array element with negative index out of bounds
+  exit_code: 0
+  stdout: "Initial array:\ndeclare -a myarray=([0]=\"a\" [1]=\"b\" [2]=\"c\")\n\nAfter attempting to remove with index -4 (out of bounds):\ndeclare -a myarray=([0]=\"a\" [1]=\"b\" [2]=\"c\")\nReturn code: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Unset array element with variable negative index
+  exit_code: 0
+  stdout: "Initial array:\ndeclare -a myarray=([0]=\"10\" [1]=\"20\" [2]=\"30\" [3]=\"40\" [4]=\"50\")\n\nAfter removing with variable index i=-1:\ndeclare -a myarray=([0]=\"10\" [1]=\"20\" [2]=\"30\" [3]=\"40\")\n\nAfter removing with variable index i=-2:\ndeclare -a myarray=([0]=\"10\" [1]=\"20\" [3]=\"40\")\n\n"
+  stderr: ""
+- name: Unset local in same function
+  exit_code: 0
+  stdout: "Before call: var=global\nIn myfunc\ndeclare -i var=\"10\"\nAfter unset\ndeclare -- var\nAfter call: var=global\n"
+  stderr: ""
+- name: Unset locals in callers
+  exit_code: 0
+  stdout: "before calls: var=global\nentered firstfunc: var=first\nentered secondfunc: var=second\nentered thirdfunc: var=second\nafter first unset: var=first\n   ...and updated: var=first:updated\nafter second unset: var=global\n   ...and updated: var=global:updated\nafter third unset: var=\n   ...and updated: var=:updated\nleaving firstfunc: var=:updated\nleaving secondfunc: var=:updated\nleaving firstfunc: var=:updated\nafter calls: var=:updated\n"
+  stderr: ""
+- name: Unset with nameref
+  exit_code: 0
+  stdout: "[Before unset]\nref: value\nvar: value\n[After unset]\nref: \nvar: \n"
+  stderr: ""
+- name: Unset -n removes nameref itself
+  exit_code: 0
+  stdout: "before: target=value ref=value\nafter unset -n: target=value\nref is gone\ndeclare -- target=\"value\"\ntarget still declared\n"
+  stderr: ""
+- name: Unset array element through nameref
+  exit_code: 0
+  stdout: "declare -a target=([0]=\"a\" [1]=\"b\" [3]=\"d\" [4]=\"e\")\ndeclare -a target=([1]=\"b\" [3]=\"d\" [4]=\"e\")\n"
+  stderr: ""
+- name: Unset odd function names
+  exit_code: 0
+  stdout: "[Checking existing]\n[ is a shell builtin\n[Defining function]\n[Checking defined]\n[ is a function\n[ () \n{ \n    :\n}\n[Unsetting function]\nunset result: 0\n[Checking after unset]\n[ is a shell builtin\n"
+  stderr: ""
+- name: unset -f with -v is an error
+  exit_code: 0
+  stdout: "result: 1\nresult: 1\nx=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: unset does not evaluate an associative key arithmetically
+  exit_code: 0
+  stdout: "declare -A zz_m=([2]=\"numeric\" )\n"
+  stderr: ""
+- name: unset with a star or at subscript leaves an associative array alone
+  exit_code: 0
+  stdout: "status: 0\ndeclare -A zz_m=([k]=\"v\" )\nstatus: 0\ndeclare -A zz_m=([k]=\"v\" )\n"
+  stderr: ""
+- name: unset -v rejects a name that isn't a variable's
+  exit_code: 0
+  stdout: "unset -v: 1 1\nunset: `1x': not a valid identifier\nunset: `a[1': not a valid identifier\nunset: `b c': not a valid identifier\nunset: 0\n"
+  stderr: ""
+- name: unset refuses an element of a readonly array
+  exit_code: 0
+  stdout: "status: 1\ndeclare -ar zz_a=([0]=\"1\" [1]=\"2\")\nstatus: 1\ndeclare -Ar zz_m=([k]=\"1\" )\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: unset goes on to the remaining names after a readonly one
+  exit_code: 1
+  stdout: "status: 1 b=unset\nstatus: 1 c=unset\nstatus: 1 d=unset\nstatus: 1 i=0\ndeclare -ar zz_a=([0]=\"1\" [1]=\"2\")\ndeclare -Ar zz_m=([k]=\"1\" )\ndeclare -r zz_r=\"1\"\ne=unset\n"
+  stderr: ""
+  ignored:
+  - stderr

@@ -1,0 +1,154 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: ulimit -c
+  exit_code: 0
+  stdout: "unlimited\n"
+  stderr: ""
+- name: ulimit -d
+  exit_code: 0
+  stdout: "unlimited\n"
+  stderr: ""
+- name: ulimit -f
+  exit_code: 0
+  stdout: "unlimited\n"
+  stderr: ""
+- name: ulimit -l
+  exit_code: 0
+  stdout: "8192\n"
+  stderr: ""
+- name: ulimit -m
+  exit_code: 0
+  stdout: "unlimited\n"
+  stderr: ""
+- name: ulimit -n
+  exit_code: 0
+  stdout: "524288\n"
+  stderr: ""
+- name: ulimit -s
+  exit_code: 0
+  stdout: "8192\n"
+  stderr: ""
+- name: ulimit -t
+  exit_code: 0
+  stdout: "unlimited\n"
+  stderr: ""
+- name: ulimit -u
+  exit_code: 0
+  stdout: "246135\n"
+  stderr: ""
+- name: ulimit -v
+  exit_code: 0
+  stdout: "unlimited\n"
+  stderr: ""
+- name: ulimit -p
+  exit_code: 0
+  stdout: "8\n"
+  stderr: ""
+- name: ulimit -d unlimited
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: ulimit -f unlimited
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: ulimit -m unlimited
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: ulimit with an invalid number fails with status 1
+  exit_code: 0
+  stdout: "ulimit: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: ulimit reports an invalid number and leaves the limit alone
+  exit_code: 0
+  stdout: "ulimit: 12abc: invalid number\nrc=1\nulimit: 1+1: invalid number\nrc=1\nulimit: abc: invalid number\nrc=1\nkept\nrc=0\n500\n"
+  stderr: ""
+- name: ulimit in a subshell stays there
+  exit_code: 0
+  stdout: "after a subshell: 512\nafter a pipeline stage: 512\n"
+  stderr: ""
+- name: ulimit with no options reports the file size limit
+  exit_code: 0
+  stdout: "unlimited\n"
+  stderr: ""
+- name: ulimit -S and -H report the soft and hard limits
+  exit_code: 0
+  stdout: "524288\n524288\n524288\n"
+  stderr: ""
+- name: ulimit sets a limit given as a separate or attached value
+  exit_code: 0
+  stdout: "100\n99\n98\n0\n"
+  stderr: ""
+- name: ulimit sets the file size limit from an operand
+  exit_code: 0
+  stdout: "100000000\nulimit -- 90000000: 0\n90000000\n"
+  stderr: ""
+- name: ulimit sets a limit to its soft limit
+  exit_code: 0
+  stdout: "ulimit -n soft: 0\n524288\n"
+  stderr: ""
+- name: ulimit sets several limits at once
+  exit_code: 0
+  stdout: "100\n0\n"
+  stderr: ""
+- name: ulimit ignores operands after the first value
+  exit_code: 0
+  stdout: "ulimit -n 100 200: 0\n100\n"
+  stderr: ""
+- name: ulimit rejects an unknown option and a negative limit
+  exit_code: 0
+  stdout: "ulimit -Z: 2\nulimit -n -1: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: ulimit rejects a limit too large for its unit
+  exit_code: 0
+  stdout: "ulimit -c 2^55: 1\nulimit -c 2^63-1: 1\nulimit -v 2^54: 1\ncore limit unchanged\nulimit -c 0 -v 2^54: 1\ncore limit set before the bad one: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: ulimit lists several resources in the order given
+  exit_code: 0
+  stdout: "open files                          (-n) 524288\ncore file size              (blocks, -c) unlimited\nstack size                  (kbytes, -s) 8192\ncpu time                   (seconds, -t) unlimited\n"
+  stderr: ""
+- name: ulimit labels a resource it reports alongside one it sets
+  exit_code: 0
+  stdout: "open files                          (-n) 524288\n"
+  stderr: ""
+- name: ulimit takes a limit's value after --
+  exit_code: 0
+  stdout: "ulimit -n -- 100: 0\n100\n"
+  stderr: ""
+- name: ulimit rejects a resource this platform lacks with status 2
+  exit_code: 0
+  stdout: "ulimit -b: 2\nulimit -k: 2\nulimit -P: 2\nulimit -T: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: ulimit --help fails with status 2
+  exit_code: 0
+  stdout: "ulimit --help: 2\n"
+  stderr: ""
+- name: ulimit rejects an unknown long option with status 2
+  exit_code: 0
+  stdout: "ulimit --bogus: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: ulimit -a lists every limit
+  exit_code: 0
+  stdout: "real-time non-blocking time  (microseconds, -R) unlimited\ncore file size              (blocks, -c) unlimited\ndata seg size               (kbytes, -d) unlimited\nscheduling priority                 (-e) 30\nfile size                   (blocks, -f) unlimited\npending signals                     (-i) 246135\nmax locked memory           (kbytes, -l) 8192\nmax memory size             (kbytes, -m) unlimited\nopen files                          (-n) 524288\npipe size                (512 bytes, -p) 8\nPOSIX message queues         (bytes, -q) 819200\nreal-time priority                  (-r) 0\nstack size                  (kbytes, -s) 8192\ncpu time                   (seconds, -t) unlimited\nmax user processes                  (-u) 246135\nvirtual memory              (kbytes, -v) unlimited\nfile locks                          (-x) unlimited\n"
+  stderr: ""
+- name: ulimit -a with another resource lists each limit once
+  exit_code: 0
+  stdout: "same\n"
+  stderr: ""

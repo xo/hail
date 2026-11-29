@@ -1,0 +1,48 @@
+# hail pseudo-terminal transcript
+session: read-edit-history
+about: Up in read -e brings back the command that runs, which bash adds to the history before it runs it
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: echo one<Enter>
+screen:
+|test$ echo one
+|one
+|test$
+|(cursor at row 3, column 7)
+
+## step 2
+send: read -e x; echo "[$x]"<Enter>
+screen:
+|test$ echo one
+|one
+|test$ read -e x; echo "[$x]"
+|
+|(cursor at row 4, column 1)
+
+## step 3
+send: <Up>
+screen:
+|test$ echo one
+|one
+|test$ read -e x; echo "[$x]"
+|read -e x; echo "[$x]"
+|(cursor at row 4, column 23)
+
+## step 4
+send: <Enter>
+screen:
+|test$ echo one
+|one
+|test$ read -e x; echo "[$x]"
+|read -e x; echo "[$x]"
+|[read -e x; echo "[$x]"]
+|test$
+|(cursor at row 6, column 7)
+
+exit: signal: killed

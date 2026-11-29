@@ -1,0 +1,31 @@
+# hail pseudo-terminal transcript
+session: complete-filename
+about: Esc / completes a file name, even where a command name goes
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: fil<Esc>/
+screen:
+|test$ file-one.txt
+|(cursor at row 1, column 20)
+
+## step 2
+send: <Ctrl-A>cat 
+screen:
+|test$ cat file-one.txt
+|(cursor at row 1, column 11)
+
+## step 3
+send: <Enter>
+screen:
+|test$ cat file-one.txt
+|1
+|test$
+|(cursor at row 3, column 7)
+
+exit: signal: killed

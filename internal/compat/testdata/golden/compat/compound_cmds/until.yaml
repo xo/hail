@@ -1,0 +1,48 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Single-line until loop
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Arithmetic in until loop
+  exit_code: 0
+  stdout: "5\n4\n3\n2\n1\n"
+  stderr: ""
+- name: Until with return in condition
+  exit_code: 0
+  stdout: "Exit code: 42\n"
+  stderr: ""
+- name: Until with exit in condition
+  exit_code: 42
+  stdout: ""
+  stderr: ""
+- name: Until with break in condition inside outer loop
+  exit_code: 0
+  stdout: "Outer iteration 1\nAfter until\nOuter iteration 2\nAfter until\nOuter iteration 3\nAfter until\nAfter outer loop\n"
+  stderr: ""
+- name: Until with break 2 in condition inside outer loop
+  exit_code: 0
+  stdout: "Outer iteration 1\nAfter outer loop\n"
+  stderr: ""
+- name: Until with continue 2 in condition inside outer loop
+  exit_code: 0
+  stdout: "Outer iteration 1\nOuter iteration 2\nOuter iteration 3\nAfter outer loop\n"
+  stderr: ""
+- name: Until with continue in condition inside outer loop
+  exit_code: 0
+  stdout: "Outer iteration 1\nAfter until\nOuter iteration 2\nAfter until\nOuter iteration 3\nAfter until\nAfter outer loop\n"
+  stderr: ""
+- name: Until with return in body
+  exit_code: 0
+  stdout: "Iteration 0\nIteration 1\nExit code: 42\n"
+  stderr: ""
+- name: Until with exit in body
+  exit_code: 42
+  stdout: "Iteration 0\nIteration 1\n"
+  stderr: ""

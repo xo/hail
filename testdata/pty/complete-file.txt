@@ -1,0 +1,88 @@
+# hail pseudo-terminal transcript
+session: complete-file
+about: Tab completes a file name after a command, with a / after a directory, and a list of matches
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: cat fi<Tab>
+screen:
+|test$ cat file-one.txt
+|(cursor at row 1, column 24)
+
+## step 2
+send: <Enter>
+screen:
+|test$ cat file-one.txt
+|1
+|test$
+|(cursor at row 3, column 7)
+
+## step 3
+send: ls di<Tab>
+screen:
+|test$ cat file-one.txt
+|1
+|test$ ls dir/
+|(cursor at row 3, column 14)
+
+## step 4
+send: <Tab>
+screen:
+|test$ cat file-one.txt
+|1
+|test$ ls dir/inner.txt
+|(cursor at row 3, column 24)
+
+## step 5
+send: <Enter>
+screen:
+|test$ cat file-one.txt
+|1
+|test$ ls dir/inner.txt
+|dir/inner.txt
+|test$
+|(cursor at row 5, column 7)
+
+## step 6
+send: cat <Tab><Tab>
+screen:
+|test$ cat file-one.txt
+|1
+|test$ ls dir/inner.txt
+|dir/inner.txt
+|test$ cat
+|dir/          file-one.txt  other.txt
+|test$ cat
+|(cursor at row 7, column 11)
+
+## step 7
+send: o<Tab>
+screen:
+|test$ cat file-one.txt
+|1
+|test$ ls dir/inner.txt
+|dir/inner.txt
+|test$ cat
+|dir/          file-one.txt  other.txt
+|test$ cat other.txt
+|(cursor at row 7, column 21)
+
+## step 8
+send: <Enter>
+screen:
+|test$ cat file-one.txt
+|1
+|test$ ls dir/inner.txt
+|dir/inner.txt
+|test$ cat
+|dir/          file-one.txt  other.txt
+|test$ cat other.txt
+|test$
+|(cursor at row 8, column 7)
+
+exit: signal: killed

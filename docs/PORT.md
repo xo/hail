@@ -1,0 +1,332 @@
+# Port
+
+This file names the release of brush that hail ports, the release of GNU
+bash that hail follows, and where each part of brush goes in hail. W3 of
+[BACKLOG.md](BACKLOG.md) wrote it on 2026-11-28. D11 holds why hail follows
+brush.
+
+## The pinned releases
+
+### brush
+
+| Field | Value |
+| --- | --- |
+| Release | `brush-shell-v0.5.0`, published on 2026-11-26 |
+| Tag object | `fb37b00bc81218559ed9271376938133c334e9ba` |
+| Commit | `c10a42388bced8949a905fb784040ca31eb1ae93` |
+| Archive | `https://github.com/reubeno/brush/archive/refs/tags/brush-shell-v0.5.0.tar.gz` |
+| Size of the archive | 1,633,198 bytes |
+| SHA-256 of the archive | `c55a57d399112d5509b17518e756acb613886702bccfe9243ba2020a664fc066` |
+| License | MIT, "Copyright (c) 2024 reuben olinsky" |
+
+### GNU bash
+
+| Field | Value |
+| --- | --- |
+| Release | 5.3, patch level 0 |
+| Archive | `https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz` |
+| Size of the archive | 11,355,854 bytes |
+| SHA-256 of the archive | `0d5cd86965f869a26cf64f4b71be7b96f90a3ba8b3d74e27e8e9d9d5550f31ba` |
+| Signature | `bash-5.3.tar.gz.sig`, a good signature from Chet Ramey, DSA key `7C0135FB088AAF6C66C650B9BB5869F064EA74AB`, made on 2025-07-30 |
+| License | GPLv3 or later. The repository never holds a file of it (D8) |
+
+The signature was checked on 2026-11-28 against `gnu-keyring.gpg` from
+`https://ftp.gnu.org/gnu/`. The key is not certified by a key that this
+project trusts. So the check proves that the archive matches what the GNU
+keyring names, and no more.
+
+### How brush chose bash 5.3
+
+brush says that it targets bash 5.3 and later, in
+`docs/reference/compatibility.md`. Two parts of brush use bash, and they pin
+it differently:
+
+- The YAML cases record no output. The harness of brush runs each case under
+  brush and under a real bash, which brush calls the oracle, and compares the
+  output, the errors, the exit status and the files in the directory. In CI,
+  the oracle is the newest bash of Homebrew, so it is not pinned. 46 cases set
+  `min_oracle_version`, most of them to 5.3.
+- The run of the tests of bash itself, in `e2e/bash-tests`, builds bash from
+  the tag `bash-5.3` of the git repository of bash, at the commit
+  `b8c60bc9ca365f8261fa97900b6fa939f6ebc303`. It applies no patch.
+
+hail takes 5.3 at patch level 0, as the second part does. The archive above
+and that tag name the same release. Nobody compared their files.
+
+hail does not run bash beside each case. It keeps the answers of the pinned
+bash as golden files (D25), which W23 records.
+
+## What each part of brush holds
+
+The counts are lines of Rust, with comments and tests, as `wc -l` counts
+them. The rows of each table of modules add up to the count of its crate.
+
+| Crate | Lines | What it holds | Where it goes in hail |
+| --- | --- | --- | --- |
+| `brush-parser` | 12,446 | The tokenizer, the parser, the AST, words, patterns, arithmetic, prompts | `syntax`, `arith`, `pattern`, `repl` |
+| `brush-core` | 28,957 | The interpreter, expansion, variables, jobs, files, the platform layer | `interp`, `expand`, `arith`, `pattern`, `proc`, `vfs`, `repl`, `builtins` |
+| `brush-builtins` | 9,513 | The builtins, one file each | `builtins` |
+| `brush-interactive` | 9,660 | Three line editors, highlighting, the check for complete input, hooks | `repl`, through rline and transit |
+| `brush-shell` | 2,811 | The program: arguments, configuration, events, commands shipped inside it | `main.go` with ox, `env` |
+| `brush-test-harness` | 2,878 | The harness of the YAML cases | `internal/compat` |
+| `brush-clap-adapter` | 613 | Arguments of builtins through clap | Not ported. ox parses arguments |
+| `brush-winnow-args-adapter` | 557 | Arguments of builtins through winnow | Not ported. ox parses arguments |
+| `brush-coreutils-builtins` | 207 | Builtins from uutils | Not ported |
+| `brush-experimental-builtins` | 73 | Experimental builtins | Not ported |
+| `brush-bundled-tests` | 88 | Tests of the commands shipped inside brush | Not ported |
+| `brush` | 5 | A crate that names the others | Not ported |
+
+### brush-parser
+
+| Module | Lines | Holds | hail |
+| --- | --- | --- | --- |
+| `parser/` | 3,384 | The grammar on rust-peg and winnow, and its tests | `syntax`, by hand (D5) |
+| `tokenizer.rs`, `tokenizer/` | 2,789 | The tokenizer, with here-documents and quotes | `syntax` |
+| `ast.rs` | 2,559 | The abstract syntax tree | `syntax` |
+| `word.rs` | 2,171 | The parts of a word | `syntax` |
+| `pattern.rs` | 386 | Patterns and extglob | `pattern` |
+| `readline_binding.rs` | 241 | The syntax of `bind` | `repl`. rline reads inputrc through `xo/inputrc` |
+| `arithmetic.rs` | 210 | The grammar of arithmetic | `arith` |
+| `prompt.rs` | 204 | The escapes of `PS1` | `repl` |
+| `error.rs`, `source.rs`, `lib.rs` | 273 | Errors and positions | `syntax` |
+| `snapshot_tests.rs` | 124 | Snapshot tests | `syntax`, as tests |
+| `test_command.rs` | 105 | The expressions of `test` and `[[ ]]` | `syntax` |
+
+### brush-core
+
+| Module | Lines | Holds | hail |
+| --- | --- | --- | --- |
+| `interp.rs`, `shell.rs`, `shell/` | 5,313 | The interpreter and the state of the shell | `interp` |
+| `commands.rs`, `callstack.rs`, `functions.rs` | 1,923 | Running commands and functions | `interp` |
+| `variables.rs`, `env.rs`, `wellknownvars.rs` | 2,489 | Variables and the environment | `interp` |
+| `options.rs`, `namedoptions.rs` | 1,273 | `set -o` and `shopt` | `interp` |
+| `openfiles.rs`, `ioutils.rs` | 526 | The table of open files | `interp` (D7) |
+| `traps.rs`, `results.rs`, `error.rs` | 1,029 | Traps, results and errors | `interp` |
+| `expansion.rs`, `expansion/` | 2,979 | Word expansion and field splitting | `expand` |
+| `braceexpansion.rs`, `escape.rs` | 722 | Braces and escapes | `expand`, and the escapes of `$'...'` in `syntax` (W29) |
+| `arithmetic.rs`, `int_utils.rs` | 490 | Arithmetic | `arith` |
+| `patterns.rs`, `regex.rs` | 1,373 | Matching and `=~` | `pattern` |
+| `extendedtests.rs` | 625 | Running `[[ ]]` | `interp` |
+| `jobs.rs`, `processes.rs`, `terminal.rs`, `timing.rs` | 973 | Jobs, processes, the terminal, `time` | `proc` |
+| `pathsearch.rs`, `pathcache.rs` | 294 | `PATH` and `hash` | `proc` |
+| `sys/` | 3,575 | The platform layer, with stubs for other platforms | `proc` and `vfs`. hail has no tokio |
+| `completion.rs`, `completion/` | 2,148 | Programmable completion | `repl` |
+| `history.rs` | 1,185 | History, `HISTFILE` and `fc` | `repl` |
+| `prompt.rs` | 280 | Expanding `PS1` | `repl` |
+| `interfaces/` | 425 | Key bindings | `repl` |
+| `builtins.rs`, `builtins/` | 820 | The registry of builtins | `builtins` |
+| The rest | 515 | `extensions.rs`, `sourceinfo.rs`, `keywords.rs`, `tasks.rs`, `tests.rs`, `sys.rs`, `lib.rs` and tracing | Where each is used |
+
+### brush-interactive
+
+| Module | Lines | Holds | hail |
+| --- | --- | --- | --- |
+| `vt/`, `reedline/`, `minimal/` | 6,946 | Three line editors | Not ported. rline replaces them |
+| `highlighting.rs`, `styles.rs` | 671 | Highlighting | `repl`, through transit |
+| `completeness.rs` | 186 | Whether the input is complete | `repl`, through the answer of the parser (D5) |
+| `interactive_shell.rs`, `completion.rs` | 620 | The interactive loop | `repl` |
+| `term_detection.rs`, `term_integration.rs` | 712 | The terminal emulator and its marks | `repl`. Port what rline does not give |
+| `zsh_hooks.rs` | 350 | `precmd` and `preexec`, as bash-preexec gives them | Not decided |
+| The rest | 175 | `input_backend.rs`, `options.rs`, `error.rs`, `refs.rs`, `lib.rs` and tracing | `repl` |
+
+### brush-shell
+
+| Module | Lines | Holds | hail |
+| --- | --- | --- | --- |
+| `entry.rs`, `args.rs`, `productinfo.rs`, `error_formatter.rs`, `lib.rs`, `main.rs` | 1,644 | The start of the program, its arguments and its errors | `main.go`, with ox |
+| `config.rs` | 441 | A TOML file of configuration, in layers | `env`, as `config.yaml` (D19) |
+| `events.rs`, `brushctl.rs` | 437 | The builtin `brushctl` and its events | Not decided |
+| `bundled.rs` | 289 | Commands shipped inside the binary, run as a child of brush | Not ported. D6 and D24 start a copy of hail where needed |
+
+### Other parts
+
+- `fuzz/` holds three fuzz targets: `fuzz_parse`, `fuzz_arithmetic` and
+  `fuzz_highlight`. W4 ports the first two as Go fuzz tests.
+- `e2e/` runs popular shell tools against brush, such as bash-completion and
+  starship. hail can run them later.
+- `xtask`, `benchmarks`, `schemas` and `docs` are not ported.
+
+## The tests
+
+### The YAML cases of brush
+
+The cases are in `brush-shell/tests/cases`:
+
+| Folder | Files | Cases | Marked `known_failure` |
+| --- | --- | --- | --- |
+| `compat` | 122 | 3,658 | 870 |
+| `brush` | 12 | 207 | 2 |
+| All | 134 | 3,865 | 872 |
+
+A case gives the input as `stdin` in 3,643 cases, and arguments as `args` in
+437. 203 cases give `expected_stdout`, so they run without an oracle. 41 cases
+set `skip`, and 34 cases need a pseudo-terminal through `pty`.
+
+### The tests of GNU bash
+
+The folder `tests` of the archive holds 738 files in one subfolder:
+
+| Kind | Files |
+| --- | --- |
+| `run-*`, one script for each test | 88 |
+| `*.tests` | 83 |
+| `*.right`, the expected output | 87 |
+| `*.sub`, scripts that a test sources | 451 |
+
+brush lists 75 of the 88 `run-*` scripts as expected failures, in
+`e2e/bash-tests/xfail-list.txt`.
+
+## How brush-parser is ported
+
+W4 ports brush-parser into the package `syntax`. These rules hold for every
+file of the port.
+
+### Files
+
+- One Go file ports one Rust file, and says so in a comment after the package
+  clause: `// This file ports src/ast.rs of brush-parser.`
+- `syntax/LICENSE.brush` holds the notice of brush, which the MIT license
+  asks every copy to keep.
+- The files of the port are `source.go`, `ast.go`, `tokenizer.go`, `word.go`,
+  `testexpr.go`, `parser.go` and `errors.go`. A Rust file that is too long for
+  one Go file is split by topic, such as `ast_string.go` for the methods that
+  print the tree.
+- `arithmetic.rs` and `pattern.rs` go to `arith` and `pattern` in W7, and
+  `prompt.rs` and `readline_binding.rs` go to `repl` in W10.
+
+### Types
+
+| Rust | Go |
+| --- | --- |
+| A struct | A struct with the same fields, in the same order, named in Go style |
+| An enum whose variants hold data | An interface with an unexported marker method, and one struct for each variant |
+| An enum whose variants hold no data | A defined integer type, with one constant for each variant and a `String` method |
+| `Option<T>` of a struct | `*T` |
+| `Option<T>` of a string or a number, where `None` and the zero value differ | `*T`, or a value with a separate `bool` |
+| `Box<T>` | `*T` |
+| `Vec<T>` | `[]T` |
+| `Arc<T>` | `T` |
+| `usize` | `int` |
+| `impl Display` | A `String` method that prints the same text |
+
+A field keeps the meaning of the field of brush, so that the snapshots can
+check it. The Go name can differ: `byte_offset` is `Offset`.
+
+### Behavior
+
+- The port behaves as brush-parser does, fault for fault. A fault that a
+  test of hail finds is fixed in a change of its own, with a test, and named
+  in the comment.
+- The parser is a recursive descent parser written by hand (D5). Each rule of
+  the PEG grammar in `parser/peg.rs` becomes a function of the same name, in
+  Go style, with the rule in its comment.
+- An error that brush prints keeps the text of brush, because the shell
+  prints it.
+- The package uses no reflection, no cgo and no module outside the standard
+  library, so that it builds with TinyGo and stays small.
+
+### Where the port departs from brush
+
+D11 has hail follow brush. Four items of the backlog asked for a departure,
+and the port names each one in the comments of its files.
+
+- W28: bash reads one complete command, runs it, and then reads the next
+  one. brush-parser reads the whole program first. `syntax.Reader` reads
+  as bash does, in `reader.go`, which is not a port. It drives the
+  tokenizer of brush, and asks the parser of brush, at each new line,
+  whether the tokens so far make a whole command. The tokenizer has three
+  fields that brush does not have. `lineAtATime` ends a new line at once,
+  so that the tokenizer never reads past the line that ends a command.
+  `recording` keeps the text that the tokenizer read. `alias` is the
+  expander of W24. Without aliases, `ParseProgram` reads a whole program
+  as brush-parser does, token for token.
+- W24: bash expands an alias while it reads a command. brush-parser expands
+  none, and brush expands one when it runs a simple command, in
+  `tokenize_alias_body` of `brush-core/src/interp.rs`. `syntax/alias.go`,
+  which is not a port, expands an alias in the tokenizer, as
+  `read_token_word` and `alias_expand_token` of bash do. It keeps the last
+  tokens as bash names them, and follows the rules of bash for where a word
+  can be an alias. The tokenizer drops the word and reads the text of the
+  alias in its place. The field `Aliases` of `ParserOptions` turns this on.
+  brush has no such field. `interp` no longer expands an alias when a
+  command runs.
+- W25: brush-parser takes time that doubles with each "(" that it cannot
+  match. An arithmetic command `((` and a subshell `(` both start with
+  "(", and the parser tries one and then the other, so the rule
+  `arithmetic_expression_piece` runs again and again at the same token.
+  On 2026-11-28, 26 "(" took 0.93 seconds in brush-parser. The port keeps
+  the result of that rule for each token, in `pieceCache` of
+  `parser_peg.go`. A second call at the same token also records the
+  failures that the first call recorded. So each tree and each error stays
+  that of brush-parser, and 60 "(" take less than a millisecond. brush has
+  no such cache. This is a fix that brush does not have.
+- W29: bash reads some forms of a word that brush-parser does not read,
+  and the port follows bash in each one:
+  - `${!}` is the parameter `$!`. brush reads every "!" after `${` as an
+    indirection. bash reads it as one only before a name, a digit, "@",
+    "*", and "#" or "?" outside the POSIX mode. So `${!-x}`, `${!:-x}`
+    and `${!:1}` use `$!`, `${!-}` is `$!` and not the indirection of
+    `$-`, and `${!$}` is a bad substitution. The change is in
+    `parameterIndirection`.
+  - `${x~}` and `${x~~}` change the case of the first character, or of
+    each character, that a pattern matches. bash does not document them.
+    The port reads them as `ParameterExprToggleCaseFirstChar` and
+    `ParameterExprToggleCasePattern`, two types that brush does not have.
+  - A `${...}` that matches no form, such as `${x!}`, is a
+    `WordPieceBadSubstitution`, a piece that brush does not have. brush
+    reads it as text. bash reports a bad substitution when the word
+    expands, and `expand` does so when it reaches the piece. Its text
+    runs to the "}" that closes it, with a "}" for each "{" in it, so the
+    default of `${x:-${y!}}` is `${y!}`. A `${` that no "}" closes runs
+    to the end of the text, as in the body of a here-document or in a
+    prompt. A `$(` or `$[` in it that does not parse still makes the word
+    fail, as in brush.
+  - In the value of an array, `[k]+=v` adds `v` to the element `k`.
+    brush reads it as a value with no key. The port reads it with the
+    field `Append` of `AssignmentArrayElement`, which brush does not
+    have.
+  - A here-document tag written with `$'...'` or `$"..."` ends at the
+    tag with the quotes removed, and with the escapes of `$'...'`
+    expanded, as in bash 5.3. So `<<$'EOF'` ends at the line `EOF`.
+    brush removes the quotes and keeps the "$", and looks for the line
+    `$EOF`. `UnquoteHereTag` in `tokenizer.go` reads the tag. The
+    escapes of `$'...'` are in `syntax/ansic.go`, which `expand` and the
+    builtin `echo` use too.
+
+  `expand/fallback.go`, which turned the text of brush back into the
+  results of bash, is gone, and `interp` no longer splits `[k]+=v`.
+
+### Tests
+
+- Each test of brush-parser becomes a Go test of the same name, in Go style.
+- A test that compares with a snapshot calls `matchSnapshot`, in
+  `syntax/ron_test.go`. Each type that a snapshot holds gets a method `ron`, in
+  a test file, that writes it with the type `ron` of that file.
+- The snapshots are in `syntax/testdata/brush/snapshots`, copied without
+  change. A test never edits one.
+- The tests pass under `go test ./syntax` and under `tinygo test ./syntax`.
+- `syntax/brush_test.go` compares the port with brush-parser itself, through
+  the Rust program `internal/brushref`, on every script of the YAML cases of
+  brush. CONTRIBUTING.md says how to run it. A script gives the same tokens
+  and the same tree, with every location, the same text when the tree is
+  printed, and the same errors. A word gives the same pieces. The map
+  `brushDepartures` names each input where the port departs from brush on
+  purpose (W29), and the test checks that each of these still differs. On
+  2026-11-28, 3,591 of the 3,592 scripts gave the same tokens and 3,590 the
+  same tree, and 8,858 of the 8,871 words in them gave the same pieces. The
+  other 1, 2 and 13 are the departures. brush-parser 0.5.0 on crates.io has
+  the same source as the pinned tag.
+- `TestDeparturesFromBrush` in the same file shows what brush-parser and
+  the port give for an example of each departure of W29.
+  `TestParensMatchBrush` compares every text of up to 6 characters made of
+  "(", ")", a space, "x", ";" and a new line, and runs of "(" up to 14
+  deep, so that the cache of W25 is checked against a parser without one.
+  On 2026-11-28, all 56,154 texts matched.
+- `TestReaderMatchesBrush` in the same file reads each of those scripts
+  with `syntax.Reader`, one complete command at a time, and checks that it
+  gives the commands of the parse of the whole program. On 2026-11-28, all
+  3,592 scripts matched.
+- `syntax/fuzz_test.go` holds five fuzz tests: `FuzzParse`, `FuzzRead`,
+  `FuzzTokenize`, `FuzzParseWord` and `FuzzParseTestCommand`. Each input
+  must not panic and must not hang, and `CheckInput` must agree with the
+  parser. TinyGo does not run a fuzz test, so only Go runs them.

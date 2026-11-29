@@ -1,0 +1,504 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Fatal error (interactive/subshell)
+  exit_code: 0
+  stdout: "before expansion\nafter expansion\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Fatal error (non-interactive/subshell)
+  exit_code: 0
+  stdout: "before expansion\nafter expansion\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Fatal error (interactive/command substitution)
+  exit_code: 0
+  stdout: "before expansion\nafter expansion\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Fatal error (non-interactive/command substitution)
+  exit_code: 0
+  stdout: "before expansion\nafter expansion\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Fatal error (interactive/sourced file)
+  exit_code: 0
+  stdout: "before expansion\nafter expansion\nafter sourcing script with error\n"
+  stderr: ""
+  files:
+  - path: "error.sh"
+    type: file
+    contents: "echo \"before expansion\"\necho \"${non_existent_var:?missing parameter}\"\necho \"after expansion\"\n"
+  ignored:
+  - stderr
+- name: Fatal error (non-interactive/sourced file)
+  exit_code: 1
+  stdout: "before expansion\n"
+  stderr: ""
+  files:
+  - path: "error.sh"
+    type: file
+    contents: "echo \"before expansion\"\necho \"${non_existent_var:?missing parameter}\"\necho \"after expansion\"\n"
+  ignored:
+  - stderr
+- name: Fatal error (interactive/executed script)
+  exit_code: 0
+  stdout: "before expansion\nafter expansion\n"
+  stderr: ""
+  files:
+  - path: "error.sh"
+    type: file
+    contents: "echo \"before expansion\"\necho \"${non_existent_var:?missing parameter}\"\necho \"after expansion\"\n"
+  ignored:
+  - stderr
+- name: Fatal error (non-interactive/executed script)
+  exit_code: 1
+  stdout: "before expansion\n"
+  stderr: ""
+  files:
+  - path: "error.sh"
+    type: file
+    contents: "echo \"before expansion\"\necho \"${non_existent_var:?missing parameter}\"\necho \"after expansion\"\n"
+  ignored:
+  - stderr
+- name: Shell language syntax error (command line)
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Shell language syntax error (non-interactive)
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Shell language syntax error (interactive)
+  exit_code: 0
+  stdout: "after syntax error\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Special built-in error (command line)
+  exit_code: 0
+  stdout: "before shift\nafter shift\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Special built-in error (non-interactive)
+  exit_code: 0
+  stdout: "before shift\nafter shift\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Special built-in error (interactive)
+  exit_code: 0
+  stdout: "before shift\nafter shift\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Regular utility error (command line)
+  exit_code: 0
+  stdout: "before cat\nafter cat (status 1)\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Regular utility error (non-interactive)
+  exit_code: 0
+  stdout: "before cat\nafter cat (status 1)\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Regular utility error (interactive)
+  exit_code: 0
+  stdout: "before cat\nafter cat (status 1)\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Special built-in redirection error (command line)
+  exit_code: 0
+  stdout: "before special redirection\nafter special redirection\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Special built-in redirection error (non-interactive)
+  exit_code: 0
+  stdout: "before special redirection\nafter special redirection\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Special built-in redirection error (interactive)
+  exit_code: 0
+  stdout: "before special redirection\nafter special redirection\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Compound command redirection error (command line)
+  exit_code: 0
+  stdout: "before compound redirection\nafter compound redirection\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Compound command redirection error (non-interactive)
+  exit_code: 0
+  stdout: "before compound redirection\nafter compound redirection\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Compound command redirection error (interactive)
+  exit_code: 0
+  stdout: "before compound redirection\nafter compound redirection\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Function redirection error (command line)
+  exit_code: 0
+  stdout: "before function redirection\nafter function redirection\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Function redirection error (non-interactive)
+  exit_code: 0
+  stdout: "before function redirection\nafter function redirection\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Function redirection error (interactive)
+  exit_code: 0
+  stdout: "before function redirection\nafter function redirection\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Utility redirection error (command line)
+  exit_code: 0
+  stdout: "before cat redirection\nafter cat redirection\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Utility redirection error (non-interactive)
+  exit_code: 0
+  stdout: "before cat redirection\nafter cat redirection\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Utility redirection error (interactive)
+  exit_code: 0
+  stdout: "before cat redirection\nafter cat redirection\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Variable assignment error (command line)
+  exit_code: 0
+  stdout: "before readonly assignment\nafter readonly assignment\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Variable assignment error (non-interactive)
+  exit_code: 0
+  stdout: "before readonly assignment\nafter readonly assignment\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: A special builtin named by an expansion keeps its redirection error fatal in POSIX mode
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: local of a readonly variable fails
+  exit_code: 0
+  stdout: "in f: 1\nf: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: A special builtin's misuse in the EXIT trap sets the shell's status in POSIX mode
+  exit_code: 0
+  stdout: "in subshell\nafter subshell: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Variable assignment error (interactive)
+  exit_code: 0
+  stdout: "before readonly assignment\nafter readonly assignment\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Expansion error (command line)
+  exit_code: 127
+  stdout: "before expansion\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Expansion error (non-interactive)
+  exit_code: 1
+  stdout: "before expansion\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Expansion error (interactive)
+  exit_code: 0
+  stdout: "before expansion\nafter expansion\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Command not found (command line)
+  exit_code: 0
+  stdout: "after missing command (status 127)\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Command not found (non-interactive)
+  exit_code: 0
+  stdout: "after missing command (status 127)\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Command not found (interactive)
+  exit_code: 0
+  stdout: "after missing command (status 127)\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Unrecoverable read error (command line)
+  exit_code: 0
+  stdout: "before closing stdin\nafter closing stdin\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Unrecoverable read error (non-interactive)
+  exit_code: 0
+  stdout: "before closing stdin\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Unrecoverable read error (interactive)
+  exit_code: 0
+  stdout: "before closing stdin\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Failing special built-in (non-POSIX mode, non-interactive)
+  exit_code: 0
+  stdout: "after builtin call (status 1)\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Failing special built-in (non-POSIX mode, interactive)
+  exit_code: 0
+  stdout: "after builtin call (status 1)\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Failing special built-in (POSIX mode, non-interactive)
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Failing special built-in (POSIX mode, interactive)
+  exit_code: 0
+  stdout: "after builtin call (status 1)\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: A special builtin's misuse doesn't end a POSIX shell when its status is tested, and an assignment error does
+  exit_code: 1
+  stdout: "ran ||\nsurvived set -o bogus ||\nsurvived if shift x\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Prefix assignment to a readonly variable (POSIX mode, non-interactive)
+  exit_code: 0
+  stdout: "after\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: errexit with failing command (non-interactive)
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: errexit with failing command (interactive)
+  exit_code: 1
+  stdout: "before false\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: errexit with unbound variable access (interactive)
+  exit_code: 1
+  stdout: "before false\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Error messages are uncolored when stderr is not a terminal
+  exit_code: 0
+  stdout: "command not found: plain\nbuiltin error: plain\n"
+  stderr: ""
+- name: Expansion error in a redirected group
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Builtin diagnostics carry the script location
+  exit_code: 1
+  stdout: ""
+  stderr: "bash: line 1: export: `1x=2': not a valid identifier\n"
+- name: Builtin usage errors are reported without an error prefix
+  exit_code: 0
+  stdout: "bash: line 1: export: -Z: invalid option\n"
+  stderr: ""
+- name: Builtin I/O errors are reported as bash reports them
+  exit_code: 1
+  stdout: ""
+  stderr: "bash: line 1: cd: /nonexistent-dir: No such file or directory\n"
+- name: Parameter expansion errors name the parameter
+  exit_code: 0
+  stdout: "y: parameter null or not set\ny: parameter not set\ny: custom message\nzz: unbound variable\narr[1]: unbound variable\n"
+  stderr: ""
+- name: Arithmetic errors name the expression and the token at fault
+  exit_code: 0
+  stdout: "1/0: division by 0 (error token is \"0\")\n5%0: division by 0 (error token is \"0\")\n1+: arithmetic syntax error: operand expected (error token is \"+\")\n((: 1/0: division by 0 (error token is \"0\")\n"
+  stderr: ""
+- name: Special builtin runtime error is fatal in POSIX mode
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Unsetting a readonly variable is fatal in POSIX mode
+  exit_code: 0
+  stdout: "unset: 1\noutside POSIX mode: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: unset -v's invalid name is fatal in POSIX mode, and plain unset's isn't
+  exit_code: 0
+  stdout: "unset -v 1x: 1\nunset -v 'a[1': 1\nsurvived: 0\nunset 1x: 0\nsurvived: 0\nunset -f 1x: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Builtin errors in a pipeline are reported on the command's stderr
+  exit_code: 0
+  stdout: "shopt: cannot set and unset shell options simultaneously\nshopt: 1 0\nexport: 2 0\ncd: 1 0\nlast stage: 0 1\n"
+  stderr: ""
+- name: A special builtin's usage and assignment errors are fatal in POSIX mode
+  exit_code: 0
+  stdout: "status 2: set -o bogus\nstatus 2: set --bogus\nstatus 2: trap -Z\nstatus 2: shift abc\nstatus 1: readonly 1x\nstatus 1: export 1x=2 y=3\nstatus 1: readonly r=1; readonly r=2\nstatus 1: readonly r=1; unset r\nstatus 1: readonly r=1; export r=2\nstatus 1: . /nonexistent-file\nstatus 2: f() { return abc; }; f\nstatus 2: return 3\nstatus 2: exec -Z\nstatus 2: export --help >/dev/null\nstatus 2: for i in 1; do break abc; done\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: A special builtin's ordinary failures are not fatal in POSIX mode
+  exit_code: 0
+  stdout: "survived 1: trap x BOGUS\nsurvived 1: set -- a; shift 3\nsurvived 1: export -f nofunc\nsurvived 1: unset -f -v x\nsurvived 0: unset 1x\nsurvived 1: for i in 1; do break 0; done\nsurvived 0: break\nsurvived 0: continue 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: A failed exec ends a non-interactive shell unless execfail is set
+  exit_code: 127
+  stdout: "missing: 127\nnot executable: 126\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: A special builtin's redirection error is fatal in POSIX mode
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Builtins attribute their diagnostics as bash does
+  exit_code: 0
+  stdout: "enable: nosuch: not a shell builtin\ncd: HOME not set\n[: missing `]'\nhelp: no help topics match `nosuchtopic'.  Try `help help' or `man -k nosuchtopic' or `info nosuchtopic'.\nkill: BOGUS: invalid signal specification\ntype: nosuch: not found\nunalias: nosuch: not found\n"
+  stderr: ""
+- name: An assignment error drops the rest of the line
+  exit_code: 0
+  stdout: "next line: 1\nnext line after f: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: An error in a redirected group drops the rest of the line
+  exit_code: 0
+  stdout: "next line: 1\nnext line: 1\nnext line: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: An error in a redirected compound command drops the rest of the line
+  exit_code: 0
+  stdout: "next line: 1\nnext line: 1\nnext line: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: An error in a redirected group isn't a failure for ||
+  exit_code: 0
+  stdout: "next line\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: An error in a redirected group isn't a false condition
+  exit_code: 0
+  stdout: "next line\nnext line\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: An error in a redirected group abandons the enclosing loop
+  exit_code: 0
+  stdout: "after for\nafter until\nafter while\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: An error in a redirected group abandons the function it's in
+  exit_code: 0
+  stdout: "next line\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: An error in a redirected group doesn't run the ERR trap
+  exit_code: 0
+  stdout: "next line\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: An error in a redirected group drops the rest of the line (POSIX mode)
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: A fatal error in a redirected group drops the rest of the line (interactive)
+  exit_code: 0
+  stdout: "next line\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: An error in a redirected group drops the rest of the line (interactive)
+  exit_code: 0
+  stdout: "next line\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: A syntax error in a sourced file fails the source and goes on
+  exit_code: 0
+  stdout: "after: 2\n"
+  stderr: ""
+  files:
+  - path: "bad.sh"
+    type: file
+    contents: "echo )\n"
+  ignored:
+  - stderr
+- name: A syntax error in a sourced file ends a POSIX shell
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "bad.sh"
+    type: file
+    contents: "echo )\n"
+  ignored:
+  - stderr

@@ -1,0 +1,76 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic eval usage
+  exit_code: 0
+  stdout: "1 + 1 == 2\n"
+  stderr: ""
+- name: eval with return in function
+  exit_code: 0
+  stdout: "Exit code: 42\n"
+  stderr: ""
+- name: eval with exit
+  exit_code: 42
+  stdout: ""
+  stderr: ""
+- name: eval with break in loop
+  exit_code: 0
+  stdout: "After loop\n"
+  stderr: ""
+- name: eval with continue in loop
+  exit_code: 0
+  stdout: "Iteration 1\nIteration 2\nIteration 3\nAfter loop\n"
+  stderr: ""
+- name: eval with nested break levels
+  exit_code: 0
+  stdout: "After outer loop\n"
+  stderr: ""
+- name: Eval of code with syntax error
+  exit_code: 0
+  stdout: "rc=2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: eval with a syntax error returns 2
+  exit_code: 0
+  stdout: "after eval: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: eval with an unset variable under set -u ends the shell
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: eval with ${x?} on an unset variable ends the shell
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: command eval with an unset variable under set -u ends the shell
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: builtin eval with an unset variable under set -u ends the shell
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: eval passes the evaluated command's options through
+  exit_code: 0
+  stdout: "a\n-- b\nc\n--help\n"
+  stderr: ""
+- name: eval rejects an unknown option with status 2
+  exit_code: 0
+  stdout: "rc=2\n"
+  stderr: ""

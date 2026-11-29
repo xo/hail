@@ -1,0 +1,36 @@
+# hail pseudo-terminal transcript
+session: read-interrupt
+about: Ctrl-C ends a read from the terminal, and the shell shows its prompt with status 130
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: read x; echo unreached<Enter>
+screen:
+|test$ read x; echo unreached
+|
+|(cursor at row 2, column 1)
+
+## step 2
+send: <Ctrl-C>
+screen:
+|test$ read x; echo unreached
+|^C
+|test$
+|(cursor at row 3, column 7)
+
+## step 3
+send: echo $?<Enter>
+screen:
+|test$ read x; echo unreached
+|^C
+|test$ echo $?
+|130
+|test$
+|(cursor at row 5, column 7)
+
+exit: signal: killed

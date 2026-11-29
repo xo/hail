@@ -1,0 +1,51 @@
+# Decisions
+
+Every decision this project made is a file in this folder, one per decision,
+named by its number and its title. This table is the index. Find the number
+here, then open the file.
+
+Each file opens with its status. "Decided" means a maintainer chose it.
+"Proposed" means an agent or a peer session suggested it and no maintainer has
+confirmed it. "Open" means nobody has chosen yet. A decision that changes an
+earlier one says so in its status, as "Amends D1", and the earlier one says it
+back, as "Amended by D3". Read the status before the decision.
+
+A new decision gets the next number and a file of its own. Add its row here.
+`TestTheDecisionIndexIsComplete` fails when a decision has no row or a row is
+wrong, and it prints the row to add. D2 holds the layout.
+
+Other `xo` repositories keep their own decision logs with the same numbering. A
+reference to one of theirs names the repository, as in "usql's D1". A bare
+number means a decision of hail.
+
+| # | Decision | Status |
+| --- | --- | --- |
+| [D1](D001-every-xo-repository-is-set-up-for-coding-agents-the-same-way.md) | Every xo repository is set up for coding agents the same way | Decided |
+| [D2](D002-a-large-project-keeps-one-file-per-decision.md) | A large project keeps one file per decision | Decided |
+| [D3](D003-hail-reads-config-yaml-and-never-a-bashrc.md) | hail reads config.yaml and never a bashrc | Decided. Amended by D10, D13 and D18. Superseded by D19 |
+| [D4](D004-hail-builds-with-tinygo.md) | hail builds with TinyGo | Decided |
+| [D5](D005-the-parser-that-runs-a-script-is-a-port-of-brush-parser.md) | The parser that runs a script is a port of brush-parser | Decided. Amended by D26 |
+| [D6](D006-a-subshell-runs-in-a-goroutine-on-a-copy-of-the-shell-state.md) | A subshell runs in a goroutine on a copy of the shell state | Decided. Amended by D29 |
+| [D7](D007-hail-changes-no-state-of-the-whole-process-after-it-starts.md) | hail changes no state of the whole process after it starts | Decided |
+| [D8](D008-the-tests-of-gnu-bash-are-fetched-and-never-committed.md) | The tests of GNU bash are fetched and never committed | Decided. Amended by D25 |
+| [D9](D009-bash-version-reports-the-release-of-bash-that-hail-follows.md) | BASH_VERSION reports the release of bash that hail follows | Decided |
+| [D10](D010-config-yaml-applies-to-an-interactive-shell-only.md) | config.yaml applies to an interactive shell only | Decided. Amends D3. Superseded by D19 |
+| [D11](D011-hail-follows-brush-until-it-is-compatible.md) | hail follows brush until it is compatible | Decided |
+| [D12](D012-process-substitution-on-windows-uses-a-temporary-file.md) | Process substitution on Windows uses a temporary file | Decided |
+| [D13](D013-started-as-bash-hail-reads-the-startup-files-of-bash.md) | Started as bash, hail reads the startup files of bash | Decided. Amends D3. Superseded by D19 |
+| [D14](D014-key-bindings-come-from-inputrc-and-then-config-yaml.md) | Key bindings come from inputrc and then config.yaml | Decided |
+| [D15](D015-rline-measures-a-prompt-without-the-bytes-in-brackets.md) | rline measures a prompt without the bytes in brackets | Decided |
+| [D16](D016-ci-pins-tinygo-0-44-0-and-the-go-line-follows-it.md) | CI pins TinyGo 0.44.0, and the go line follows it | Decided |
+| [D17](D017-ci-tests-linux-macos-windows-and-tinygo-on-linux.md) | CI tests Linux, macOS, Windows and TinyGo on Linux | Decided |
+| [D18](D018-started-as-sh-hail-acts-as-bash-does-under-that-name.md) | Started as sh, hail acts as bash does under that name | Decided. Amends D3. Superseded by D19 |
+| [D19](D019-the-name-and-the-mode-of-hail-decide-which-startup-files-it-reads.md) | The name and the mode of hail decide which startup files it reads | Decided. Supersedes D3, D10, D13 and D18 |
+| [D20](D020-hail-has-a-browser-build-that-a-person-can-try.md) | hail has a browser build that a person can try | Decided |
+| [D21](D021-the-plumbing-of-a-browser-build-lives-in-a-shared-xo-repository.md) | The plumbing of a browser build lives in a shared xo repository | Decided |
+| [D22](D022-both-compilers-build-the-browser-build-and-the-page-ships-tinygo.md) | Both compilers build the browser build, and the page ships TinyGo | Decided |
+| [D23](D023-hail-reaches-files-through-an-interface-built-on-io-fs.md) | hail reaches files through an interface built on io/fs | Decided |
+| [D24](D024-under-tinygo-hail-starts-a-child-with-a-spawner-of-its-own.md) | Under TinyGo, hail starts a child with a spawner of its own | Decided |
+| [D25](D025-the-answers-of-bash-to-the-yaml-cases-are-golden-files.md) | The answers of bash to the YAML cases are golden files | Decided. Amends D8 |
+| [D26](D026-a-word-in-the-tree-holds-its-text-and-expansion-reads-its-parts.md) | A word in the tree holds its text, and expansion reads its parts | Decided. Amends D5 |
+| [D27](D027-config-yaml-holds-key-bindings-as-lines-of-an-inputrc-file.md) | config.yaml holds key bindings as lines of an inputrc file | Proposed |
+| [D28](D028-a-build-of-tinygo-gives-each-goroutine-a-stack-of-8-mb.md) | A build of TinyGo gives each goroutine a stack of 8 MB | Decided |
+| [D29](D029-a-job-that-another-process-can-signal-runs-under-a-keeper.md) | A job that another process can signal runs under a keeper | Proposed. Amends D6 |

@@ -1,0 +1,173 @@
+# hail pseudo-terminal transcript
+session: complete-keys
+about: Esc ~, Esc @ and Esc ! complete a user, a host of HOSTFILE and a command, Ctrl-X @ lists the hosts, Ctrl-X g lists what a pattern matches, Ctrl-X * puts it in, Esc g completes a pattern, and Esc Tab completes a word of the history, as in bash 5.3
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: echo ~roo
+screen:
+|test$ echo ~roo
+|(cursor at row 1, column 16)
+
+## step 2
+send: <Esc>~
+screen:
+|test$ echo ~root/
+|(cursor at row 1, column 18)
+
+## step 3
+send: <Ctrl-U>ssh al
+screen:
+|test$ ssh al
+|(cursor at row 1, column 13)
+
+## step 4
+send: <Esc>@
+screen:
+|test$ ssh alpha
+|(cursor at row 1, column 17)
+
+## step 5
+send: <Ctrl-U>ssh @b
+screen:
+|test$ ssh @b
+|(cursor at row 1, column 13)
+
+## step 6
+send: <Esc>@
+screen:
+|test$ ssh @beta
+|(cursor at row 1, column 17)
+
+## step 7
+send: <Ctrl-U>x @
+screen:
+|test$ x @
+|(cursor at row 1, column 10)
+
+## step 8
+send: <Ctrl-X>@
+screen:
+|test$ x @
+|@alpha  @beta
+|test$ x @
+|(cursor at row 3, column 10)
+
+## step 9
+send: <Ctrl-U>ech
+screen:
+|test$ x @
+|@alpha  @beta
+|test$ ech
+|(cursor at row 3, column 10)
+
+## step 10
+send: <Esc>!
+screen:
+|test$ x @
+|@alpha  @beta
+|test$ echo
+|(cursor at row 3, column 12)
+
+## step 11
+send: <Ctrl-U>ls a*
+screen:
+|test$ x @
+|@alpha  @beta
+|test$ ls a*
+|(cursor at row 3, column 12)
+
+## step 12
+send: <Ctrl-X>g
+screen:
+|test$ x @
+|@alpha  @beta
+|test$ ls a*
+|a1.txt  a2.txt
+|test$ ls a*
+|(cursor at row 5, column 12)
+
+## step 13
+send: <Ctrl-X>*
+screen:
+|test$ x @
+|@alpha  @beta
+|test$ ls a*
+|a1.txt  a2.txt
+|test$ ls a1.txt a2.txt
+|(cursor at row 5, column 24)
+
+## step 14
+send: <Ctrl-U>ls a?
+screen:
+|test$ x @
+|@alpha  @beta
+|test$ ls a*
+|a1.txt  a2.txt
+|test$ ls a?
+|(cursor at row 5, column 12)
+
+## step 15
+send: <Esc>g
+screen:
+|test$ x @
+|@alpha  @beta
+|test$ ls a*
+|a1.txt  a2.txt
+|test$ ls a
+|(cursor at row 5, column 11)
+
+## step 16
+send: <Ctrl-U>echo uniqueword<Enter>
+screen:
+|test$ x @
+|@alpha  @beta
+|test$ ls a*
+|a1.txt  a2.txt
+|test$ echo uniqueword
+|uniqueword
+|test$
+|(cursor at row 7, column 7)
+
+## step 17
+send: echo uni
+screen:
+|test$ x @
+|@alpha  @beta
+|test$ ls a*
+|a1.txt  a2.txt
+|test$ echo uniqueword
+|uniqueword
+|test$ echo uni
+|(cursor at row 7, column 15)
+
+## step 18
+send: <Esc><Tab>
+screen:
+|test$ x @
+|@alpha  @beta
+|test$ ls a*
+|a1.txt  a2.txt
+|test$ echo uniqueword
+|uniqueword
+|test$ echo uniqueword
+|(cursor at row 7, column 23)
+
+## step 19
+send: <Ctrl-U>
+screen:
+|test$ x @
+|@alpha  @beta
+|test$ ls a*
+|a1.txt  a2.txt
+|test$ echo uniqueword
+|uniqueword
+|test$
+|(cursor at row 7, column 7)
+
+exit: signal: killed

@@ -1,0 +1,48 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: basic redirection to fd 3
+  exit_code: 0
+  stdout: "hello\nworld\n+ echo hello\n+ echo world\n+ set +x\n"
+  stderr: ""
+  files:
+  - path: "trace.txt"
+    type: file
+    contents: "+ echo hello\n+ echo world\n+ set +x\n"
+- name: redirection takes effect immediately
+  exit_code: 0
+  stdout: "before setting BASH_XTRACEFD\nafter setting BASH_XTRACEFD\nContent of trace file:\n+ echo 'after setting BASH_XTRACEFD'\n+ set +x\n"
+  stderr: "+ echo 'before setting BASH_XTRACEFD'\n+ BASH_XTRACEFD=3\n"
+  files:
+  - path: "trace.txt"
+    type: file
+    contents: "+ echo 'after setting BASH_XTRACEFD'\n+ set +x\n"
+- name: unsetting BASH_XTRACEFD returns to stderr
+  exit_code: 0
+  stdout: "redirected\nback to stderr\nContent of trace file:\n+ echo redirected\n+ unset BASH_XTRACEFD\n"
+  stderr: "+ echo 'back to stderr'\n+ set +x\n"
+  files:
+  - path: "trace.txt"
+    type: file
+    contents: "+ echo redirected\n+ unset BASH_XTRACEFD\n"
+- name: invalid fd value falls back to stderr
+  exit_code: 0
+  stdout: "should go to stderr\n"
+  stderr: "bash: line 1: BASH_XTRACEFD: 999: invalid value for trace file descriptor\n+ echo 'should go to stderr'\n+ set +x\n"
+- name: non-numeric value falls back to stderr
+  exit_code: 0
+  stdout: "should go to stderr\n"
+  stderr: "bash: line 1: BASH_XTRACEFD: invalid: invalid value for trace file descriptor\n+ echo 'should go to stderr'\n+ set +x\n"
+- name: empty value falls back to stderr
+  exit_code: 0
+  stdout: "should go to stderr\n"
+  stderr: "+ echo 'should go to stderr'\n"
+- name: redirect to file that fails writes
+  exit_code: 0
+  stdout: "first echo\nfirst echo result: 0\n"
+  stderr: ""

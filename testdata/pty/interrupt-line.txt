@@ -1,0 +1,33 @@
+# hail pseudo-terminal transcript
+session: interrupt-line
+about: Ctrl-C gives up the line that the user types, and the shell shows a new prompt
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: echo never
+screen:
+|test$ echo never
+|(cursor at row 1, column 17)
+
+## step 2
+send: <Ctrl-C>
+screen:
+|test$ echo never^C
+|test$
+|(cursor at row 2, column 7)
+
+## step 3
+send: echo after<Enter>
+screen:
+|test$ echo never^C
+|test$ echo after
+|after
+|test$
+|(cursor at row 4, column 7)
+
+exit: signal: killed

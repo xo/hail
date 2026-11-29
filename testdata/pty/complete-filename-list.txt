@@ -1,0 +1,73 @@
+# hail pseudo-terminal transcript
+session: complete-filename-list
+about: Esc / completes a file name as far as the matches agree, the next Esc / changes nothing, the one after it lists the matches, and Ctrl-X / lists them, as in bash 5.3
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: cat fil<Esc>/
+screen:
+|test$ cat file-
+|(cursor at row 1, column 16)
+
+## step 2
+send: <Esc>/
+screen:
+|test$ cat file-
+|(cursor at row 1, column 16)
+
+## step 3
+send: <Esc>/
+screen:
+|test$ cat file-
+|file-one.txt  file-two.txt
+|test$ cat file-
+|(cursor at row 3, column 16)
+
+## step 4
+send: <Ctrl-X>/
+screen:
+|test$ cat file-
+|file-one.txt  file-two.txt
+|test$ cat file-
+|file-one.txt  file-two.txt
+|test$ cat file-
+|(cursor at row 5, column 16)
+
+## step 5
+send: o
+screen:
+|test$ cat file-
+|file-one.txt  file-two.txt
+|test$ cat file-
+|file-one.txt  file-two.txt
+|test$ cat file-o
+|(cursor at row 5, column 17)
+
+## step 6
+send: <Esc>/
+screen:
+|test$ cat file-
+|file-one.txt  file-two.txt
+|test$ cat file-
+|file-one.txt  file-two.txt
+|test$ cat file-one.txt
+|(cursor at row 5, column 24)
+
+## step 7
+send: <Enter>
+screen:
+|test$ cat file-
+|file-one.txt  file-two.txt
+|test$ cat file-
+|file-one.txt  file-two.txt
+|test$ cat file-one.txt
+|1
+|test$
+|(cursor at row 7, column 7)
+
+exit: signal: killed

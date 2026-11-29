@@ -1,0 +1,21 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: set -C
+  exit_code: 0
+  stdout: "Result (non existing): 0\nFile contents: hi\n\nResult (device file): 0\n\nResult (existing file): 1\nFile contents: \n\nResult (clobber): 0\nFile contents: hi\n\n"
+  stderr: ""
+  files:
+  - path: "existing-file"
+    type: file
+    contents: "hi\n"
+  - path: "non-existing-file"
+    type: file
+    contents: "hi\n"
+  ignored:
+  - stderr

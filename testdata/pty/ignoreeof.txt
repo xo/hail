@@ -1,0 +1,85 @@
+# hail pseudo-terminal transcript
+session: ignoreeof
+about: with ignoreeof, Ctrl-D does not end the shell, and says how to leave. set -o ignoreeof sets IGNOREEOF to 10 over the value of the environment, and a value of IGNOREEOF counts again. With bracketed paste off, bash writes the message and exit after the prompt, on its line
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: set -o ignoreeof<Enter>
+screen:
+|test$ set -o ignoreeof
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: <Ctrl-D>
+screen:
+|test$ set -o ignoreeof
+|test$ Use "exit" to leave the shell.
+|test$
+|(cursor at row 3, column 7)
+
+## step 3
+send: <Ctrl-D>
+screen:
+|test$ set -o ignoreeof
+|test$ Use "exit" to leave the shell.
+|test$ Use "exit" to leave the shell.
+|test$
+|(cursor at row 4, column 7)
+
+## step 4
+send: echo $IGNOREEOF<Enter>
+screen:
+|test$ set -o ignoreeof
+|test$ Use "exit" to leave the shell.
+|test$ Use "exit" to leave the shell.
+|test$ echo $IGNOREEOF
+|10
+|test$
+|(cursor at row 6, column 7)
+
+## step 5
+send: IGNOREEOF=1<Enter>
+screen:
+|test$ set -o ignoreeof
+|test$ Use "exit" to leave the shell.
+|test$ Use "exit" to leave the shell.
+|test$ echo $IGNOREEOF
+|10
+|test$ IGNOREEOF=1
+|test$
+|(cursor at row 7, column 7)
+
+## step 6
+send: <Ctrl-D>
+screen:
+|test$ set -o ignoreeof
+|test$ Use "exit" to leave the shell.
+|test$ Use "exit" to leave the shell.
+|test$ echo $IGNOREEOF
+|10
+|test$ IGNOREEOF=1
+|test$ Use "exit" to leave the shell.
+|test$
+|(cursor at row 8, column 7)
+
+## step 7
+send: <Ctrl-D>
+screen:
+|test$ set -o ignoreeof
+|test$ Use "exit" to leave the shell.
+|test$ Use "exit" to leave the shell.
+|test$ echo $IGNOREEOF
+|10
+|test$ IGNOREEOF=1
+|test$ Use "exit" to leave the shell.
+|test$ exit
+|
+|(cursor at row 9, column 1)
+
+exit: exit status 0

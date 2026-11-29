@@ -1,0 +1,108 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: making var readonly
+  exit_code: 0
+  stdout: "Invoking declare -p...\ndeclare -r my_var=\"value\"\n"
+  stderr: ""
+- name: using readonly with value
+  exit_code: 0
+  stdout: "Invoking declare -p...\ndeclare -r my_var=\"my_value\"\n"
+  stderr: ""
+- name: readonly array after append
+  exit_code: 0
+  stdout: "2\n"
+  stderr: ""
+- name: Multiple readonly operands expand before assignments are applied
+  exit_code: 0
+  stdout: "declare -r first=\"one\"\ndeclare -r second=\"\"\n"
+  stderr: ""
+- name: readonly on nameref makes nameref readonly
+  exit_code: 0
+  stdout: "declare -n ref=\"target\"\ndeclare -r target=\"value\"\nexit: 0\ntarget: value\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: readonly target through nameref assignment
+  exit_code: 0
+  stdout: "exit: 1\ntarget: value\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: a failed readonly assignment inside a pipeline reports its status
+  exit_code: 0
+  stdout: "pipeline: 1\n"
+  stderr: "bash: line 2: r: readonly variable\n"
+- name: readonly reports a readonly variable and goes on
+  exit_code: 0
+  stdout: "readonly: 1 r=1 z=5\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: readonly -a with an assignment converts and types the variable
+  exit_code: 0
+  stdout: "value_status=0\ndeclare -ar e5=([0]=\"y\")\nassoc_status=0\ndeclare -Ar na=([k]=\"v\" )\n"
+  stderr: ""
+- name: readonly -f marks a function readonly rather than displaying it
+  exit_code: 1
+  stdout: "status: 0\noriginal\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: readonly blocks a plain subscripted assignment
+  exit_code: 0
+  stdout: "status: 1\ndeclare -ar arr=([0]=\"one\")\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: readonly blocks appending to an array element
+  exit_code: 0
+  stdout: "status: 1\ndeclare -Ar map=([k]=\"one\" )\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: readonly blocks adding a new array element
+  exit_code: 0
+  stdout: "status: 1\ndeclare -ar arr=([0]=\"one\")\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: readonly blocks an assignment expansion on an array element
+  exit_code: 0
+  stdout: "declare -ar c=([0]=\"one\")\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: readonly blocks an assignment expansion on a scalar
+  exit_code: 0
+  stdout: "after\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: readonly blocks an arithmetic assignment to an array element
+  exit_code: 0
+  stdout: "status: 1\ndeclare -ar a=([0]=\"one\")\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: readonly blocks an arithmetic assignment to a scalar
+  exit_code: 0
+  stdout: "status: 1\ndeclare -r s=\"1\"\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: readonly blocks mapfile from replacing an array
+  exit_code: 0
+  stdout: "status: 1\ndeclare -ar m=([0]=\"one\")\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: readonly -a without a value does not retype an existing variable
+  exit_code: 0
+  stdout: "status: 0\nstatus: 0\nstatus: 0\nstatus: 0\ndeclare -r s=\"1\"\ndeclare -r r=\"1\"\ndeclare -r v\ndeclare -ar ra=([0]=\"1\")\n"
+  stderr: ""

@@ -1,0 +1,37 @@
+# hail pseudo-terminal transcript
+session: job-done
+about: the shell reports a job that ended before the next prompt
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: { sleep 0.2 & } 2>/dev/null<Enter>
+screen:
+|test$ { sleep 0.2 & } 2>/dev/null
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: sleep 0.5<Enter>
+screen:
+|test$ { sleep 0.2 & } 2>/dev/null
+|test$ sleep 0.5
+|[1]+  Done                       sleep 0.2
+|test$
+|(cursor at row 4, column 7)
+
+## step 3
+send: jobs<Enter>
+screen:
+|test$ { sleep 0.2 & } 2>/dev/null
+|test$ sleep 0.5
+|[1]+  Done                       sleep 0.2
+|test$ jobs
+|test$
+|(cursor at row 5, column 7)
+
+exit: signal: killed

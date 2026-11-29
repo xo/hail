@@ -1,0 +1,25 @@
+# hail pseudo-terminal transcript
+session: complete-variable
+about: Tab completes the name of a variable after $
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: echo $HAIL_TEST_V<Tab>
+screen:
+|test$ echo $HAIL_TEST_VALUE
+|(cursor at row 1, column 29)
+
+## step 2
+send: <Enter>
+screen:
+|test$ echo $HAIL_TEST_VALUE
+|xyz
+|test$
+|(cursor at row 3, column 7)
+
+exit: signal: killed

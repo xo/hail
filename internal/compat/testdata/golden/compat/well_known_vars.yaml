@@ -1,0 +1,151 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic defaulted PATH var
+  exit_code: 0
+  stdout: "PATH is set and non-empty\n"
+  stderr: ""
+- name: Basic variables
+  exit_code: 0
+  stdout: "declare -- BASH\ndeclare -r BASHOPTS\ndeclare -i BASHPID\ndeclare -A BASH_ALIASES\ndeclare -a BASH_ARGC\ndeclare -a BASH_ARGV\ndeclare -- BASH_ARGV0\ndeclare -A BASH_CMDS\ndeclare -- BASH_COMMAND\ndeclare -a BASH_LINENO\ndeclare -- BASH_LOADABLES_PATH\ndeclare -- BASH_MONOSECONDS\ndeclare -a BASH_SOURCE\ndeclare -- BASH_SUBSHELL\ndeclare -ar BASH_VERSINFO\ndeclare -- BASH_VERSION\ndeclare -- COMP_WORDBREAKS\ndeclare -a DIRSTACK\ndeclare -- EPOCHREALTIME\ndeclare -- EPOCHSECONDS\ndeclare -ir EUID\ndeclare -a FUNCNAME\ndeclare -a GROUPS\ndeclare -i HISTCMD\ndeclare -- HOSTNAME\ndeclare -- HOSTTYPE\ndeclare -- IFS\ndeclare -x LC_ALL\ndeclare -- LINENO\ndeclare -- MACHTYPE\ndeclare -x OLDPWD\ndeclare -- OPTERR\ndeclare -i OPTIND\ndeclare -- OSTYPE\ndeclare -x PATH\ndeclare -ir PPID\ndeclare -- PS4\ndeclare -x PWD\ndeclare -i RANDOM\ndeclare -x RUST_BACKTRACE\ndeclare -- SECONDS\ndeclare -- SHELL\ndeclare -r SHELLOPTS\ndeclare -x SHLVL\ndeclare -i SRANDOM\ndeclare -- TERM\ndeclare -ir UID\ndeclare -- _\n"
+  stderr: ""
+- name: Static well-known variables
+  exit_code: 0
+  stdout: "EUID: 1000\nUID: 1000\nBASHPID == \\$$:  0\nBASH_ARGV0 == $0:  0\nMACHTYPE == ${BASH_VERSINFO[5]:  0\n"
+  stderr: ""
+- name: OSTYPE pattern match for current platform
+  exit_code: 0
+  stdout: "prefix=linux\n"
+  stderr: ""
+- name: dollar-_
+  exit_code: 0
+  stdout: "$_ matches $0 on start\n$_ after first echo command: last\n\n$_ after second echo command: echo\nSpawning child process...\n_=/usr/sbin/env\n$_ after child process exited: Spawning child process...\n"
+  stderr: ""
+- name: BASH_ALIASES
+  exit_code: 0
+  stdout: "Initial BASH_ALIASES: \nUpdated BASH_ALIASES:  y\nFinal BASH_ALIASES: \n"
+  stderr: ""
+- name: BASHOPTS
+  exit_code: 0
+  stdout: "BASHOPTS: checkwinsize:cmdhist:complete_fullquote:extquote:force_fignore:globasciiranges:globskipdots:hostcomplete:interactive_comments:patsub_replacement:progcomp:promptvars:sourcepath\n"
+  stderr: ""
+- name: BASH_SOURCE
+  skipped: the case needs bash 5.2 or earlier
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: FUNCNAME
+  exit_code: 0
+  stdout: "Input entry\ndeclare -a FUNCNAME\nIn function: $1: 4\ndeclare -a FUNCNAME=([0]=\"myfunc\")\nIn function: $1: 3\ndeclare -a FUNCNAME=([0]=\"myfunc\" [1]=\"myfunc\")\nIn function: $1: 2\ndeclare -a FUNCNAME=([0]=\"myfunc\" [1]=\"myfunc\" [2]=\"myfunc\")\nIn function: $1: 1\ndeclare -a FUNCNAME=([0]=\"myfunc\" [1]=\"myfunc\" [2]=\"myfunc\" [3]=\"myfunc\")\nIn function: $1: 0\ndeclare -a FUNCNAME=([0]=\"myfunc\" [1]=\"myfunc\" [2]=\"myfunc\" [3]=\"myfunc\" [4]=\"myfunc\")\nInput exit\ndeclare -a FUNCNAME\n"
+  stderr: ""
+- name: "BASH_ARGV/BASH_ARGC - sourced script without arguments"
+  exit_code: 0
+  stdout: "declare -a BASH_ARGV=([0]=\"./argv.sh\")\ndeclare -a BASH_ARGC=([0]=\"1\" [1]=\"0\")\n"
+  stderr: ""
+  files:
+  - path: "argv.sh"
+    type: file
+    contents: "declare -p BASH_ARGV BASH_ARGC\n"
+- name: "BASH_ARGV/BASH_ARGC - nested sourced scripts without arguments"
+  exit_code: 0
+  stdout: "declare -a BASH_ARGV=([0]=\"./inner.sh\" [1]=\"./outer.sh\")\ndeclare -a BASH_ARGC=([0]=\"1\" [1]=\"1\" [2]=\"0\")\n"
+  stderr: ""
+  files:
+  - path: "inner.sh"
+    type: file
+    contents: "declare -p BASH_ARGV BASH_ARGC\n"
+  - path: "outer.sh"
+    type: file
+    contents: ". ./inner.sh\n"
+- name: "BASH_ARGV/BASH_ARGC - empty inside function without extdebug"
+  exit_code: 0
+  stdout: "declare -a BASH_ARGV=()\ndeclare -a BASH_ARGC=()\n"
+  stderr: ""
+- name: "BASH_ARGV/BASH_ARGC - sourced script without arguments with extdebug"
+  exit_code: 0
+  stdout: "declare -a BASH_ARGV=([0]=\"./argv.sh\")\ndeclare -a BASH_ARGC=([0]=\"1\" [1]=\"0\")\n"
+  stderr: ""
+  files:
+  - path: "argv.sh"
+    type: file
+    contents: "declare -p BASH_ARGV BASH_ARGC\n"
+- name: BASH_SUBSHELL
+  exit_code: 0
+  stdout: "Initial BASH_SUBSHELL: 0\nSubshell BASH_SUBSHELL: 1\nNested subshell BASH_SUBSHELL: 2\nCommand substitution BASH_SUBSHELL: 1\n"
+  stderr: ""
+- name: BASH_SUBSHELL counts a subshell in a pipeline stage once
+  exit_code: 0
+  stdout: "last stage: 1\nfirst stage: 1\ngroup stage: 1\nsubstitution: 2\n"
+  stderr: ""
+- name: BASH_VERSINFO
+  exit_code: 0
+  stdout: "len(BASH_VERSINFO):  6\nCleaned BASH_VERSINFO[0]: d\nCleaned BASH_VERSINFO[1]: d\nCleaned BASH_VERSINFO[2]: d\nCleaned BASH_VERSINFO[3]: d\n"
+  stderr: ""
+- name: BASH_VERSION
+  exit_code: 0
+  stdout: "Cleaned BASH_VERSION: d.d.d(d)-release\n"
+  stderr: ""
+- name: COMP_WORDBREAKS
+  exit_code: 0
+  stdout: "COMP_WORDBREAKS:  $'\\n'\n  $'\\t'\n  ' '\n  '\"'\n  '&'\n  '('\n  ':'\n  ';'\n  '<'\n  '='\n  '>'\n  '@'\n  '|'\n  \\'\n"
+  stderr: ""
+- name: EPOCHSECONDS
+  exit_code: 0
+  stdout: "EPOCHSECONDS is a number\nEPOCHSECONDS is still a number\nTime is moving forward\nTime is moving forward within the shell\n"
+  stderr: ""
+- name: GROUPS
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: LINENO
+  exit_code: 0
+  stdout: "LINENO: 1\nLINENO: 2\nLINENO: 3\n"
+  stderr: ""
+- name: LINENO with multi-line input
+  exit_code: 0
+  stdout: "LINENO: 2\nLINENO: 2\nLINENO: 2\n"
+  stderr: ""
+- name: RANDOM
+  exit_code: 0
+  stdout: "Confirmed RANDOM at least isn't static\nRANDOM value is within expected range\nRANDOM value is within expected range\n"
+  stderr: ""
+- name: SHELL
+  exit_code: 0
+  stdout: "declare -- SHELL=\"/usr/bin/bash\"\nSHELL: /usr/bin/bash\n"
+  stderr: ""
+- name: SHELLOPTS
+  exit_code: 0
+  stdout: "SHELLOPTS: braceexpand:hashall:interactive-comments\n"
+  stderr: ""
+- name: SHLVL
+  exit_code: 0
+  stdout: "SHLVL: 1\nbash SHLVL: 2\nnested SHLVL: 2\n"
+  stderr: ""
+- name: SRANDOM
+  exit_code: 0
+  stdout: "Confirmed SRANDOM at least isn't static\n"
+  stderr: ""
+- name: EPOCHREALTIME has fixed six-digit microsecond precision
+  exit_code: 0
+  stdout: "done\n"
+  stderr: ""
+- name: Appending to SECONDS adds to its value
+  exit_code: 0
+  stdout: "1\n1\n"
+  stderr: ""
+- name: SECONDS has the integer attribute
+  exit_code: 0
+  stdout: "declare -i SECONDS\ndeclare -ix SECONDS\n"
+  stderr: ""
+- name: BASH_SOURCE, BASH_LINENO, and BASH_ARGV can't be unset
+  exit_code: 0
+  stdout: "BASH_SOURCE: 1\nBASH_LINENO: 1\nBASH_ARGV: 1\nFUNCNAME: 0\n"
+  stderr: ""
+  ignored:
+  - stderr

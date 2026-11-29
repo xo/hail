@@ -1,0 +1,174 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Single-line for loop
+  exit_code: 0
+  stdout: "1\n2\n3\n"
+  stderr: ""
+- name: Multi-line for loop
+  exit_code: 0
+  stdout: "1\n2\n3\n"
+  stderr: ""
+- name: Empty for loop
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: for loop without in
+  exit_code: 0
+  stdout: "Loop 1\na\nb\nc\nLoop 2: no semicolon\na\nb\nc\n"
+  stderr: ""
+- name: for loop without in but spaces
+  exit_code: 0
+  stdout: "Loop 1\na\nb c\nd\nLoop 2: no semicolon\na\nb c\nd\n"
+  stderr: ""
+- name: Break in for loop
+  exit_code: 0
+  stdout: "1\n"
+  stderr: ""
+- name: Break in nested for loop
+  exit_code: 0
+  stdout: "f=1 g=a\nLeft inner loop\nf=2 g=a\nLeft inner loop\nf=3 g=a\nLeft inner loop\n"
+  stderr: ""
+- name: Break 1 in nested for loops
+  exit_code: 0
+  stdout: "f=1 g=a\nf=2 g=a\nf=3 g=a\n"
+  stderr: ""
+- name: Break 2 in nested for loops
+  exit_code: 0
+  stdout: "f=1 g=a\n"
+  stderr: ""
+- name: Break out of nested for/while loops
+  exit_code: 0
+  stdout: "f=1\n"
+  stderr: ""
+- name: Continue in for loop
+  exit_code: 0
+  stdout: "1\n2\n3\n"
+  stderr: ""
+- name: Continue with bad N
+  exit_code: 1
+  stdout: "1\n"
+  stderr: "bash: line 3: continue: 0: loop count out of range\n"
+- name: Continue in nested for loop
+  exit_code: 0
+  stdout: "f=a g=1\nf=a g=2\nf=a g=3\nLeft inner loop\nf=b g=1\nf=b g=2\nf=b g=3\nLeft inner loop\nf=c g=1\nf=c g=2\nf=c g=3\nLeft inner loop\n"
+  stderr: ""
+- name: Continue in nested for loop with explicit N=1
+  exit_code: 0
+  stdout: "f=a g=1\nf=a g=2\nf=a g=3\nLeft inner loop\nf=b g=1\nf=b g=2\nf=b g=3\nLeft inner loop\nf=c g=1\nf=c g=2\nf=c g=3\nLeft inner loop\n"
+  stderr: ""
+- name: Continue in nested for loop with explicit N=2
+  exit_code: 0
+  stdout: "f=a g=1\nf=b g=1\nf=c g=1\n"
+  stderr: ""
+- name: Continue in nested for loop with too large N
+  exit_code: 0
+  stdout: "f=a g=1\nf=b g=1\nf=c g=1\n"
+  stderr: ""
+- name: Multi-line for loop in a script
+  exit_code: 0
+  stdout: "1\n2\n3\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "for f in 1 2 3; do\n  echo $f\ndone\n"
+- name: For loop piped
+  exit_code: 0
+  stdout: "ab\nbd\n"
+  stderr: ""
+- name: For loop output redirection
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "out.txt"
+    type: file
+    contents: "a\nb\nc\n"
+- name: For reserved word handling
+  exit_code: 0
+  stdout: "for\n"
+  stderr: ""
+- name: For with return in body
+  exit_code: 0
+  stdout: "Iteration 1\nIteration 2\nExit code: 42\n"
+  stderr: ""
+- name: For with exit in body
+  exit_code: 42
+  stdout: "Iteration 1\nIteration 2\n"
+  stderr: ""
+- name: For loop with nameref variable
+  exit_code: 0
+  stdout: "loop: target=\nloop: target=\nloop: target=\nfinal: target=\n"
+  stderr: ""
+- name: continue with a non-numeric argument aborts the script
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: break with a count of zero
+  exit_code: 0
+  stdout: "after loop: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: break and continue with a count of zero leave every loop
+  exit_code: 0
+  stdout: "after break: 1\nafter continue: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: break and continue outside a loop
+  exit_code: 0
+  stdout: "after break: 0\nafter continue: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: break and continue check for a loop before their options
+  exit_code: 0
+  stdout: "after break -Z: 0\nafter continue -Z: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: break and continue act only on the loops of the current function
+  exit_code: 0
+  stdout: "f went on: 0\nloop body 1\nf went on: 0\nloop body 2\ng went on\nloop body 1\ng went on\nloop body 2\nsubshell went on\nafter subshell: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: break and continue in a substitution act on the enclosing loops
+  exit_code: 0
+  stdout: "captured []\ncaptured []\n[]\nafter process substitution\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: break and continue past the outermost loop
+  exit_code: 0
+  stdout: "after break: 0\n1a\n2a\nafter continue: 0\n"
+  stderr: ""
+- name: break and continue read their operand as bash does
+  exit_code: 0
+  stdout: "after --: 0\nafter blanks: 0\nhelp: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: break and continue clamp their count to the loop depth
+  exit_code: 0
+  stdout: "after: 0\nf end\nloop 1\nf end\nloop 2\n"
+  stderr: ""
+- name: break and continue take a count above 127
+  exit_code: 0
+  stdout: "after break: 0\nafter continue: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: break and continue report a negative count and fail with status 1
+  exit_code: 0
+  stdout: "break -1: 1\nbreak reported\ncontinue -1: 1\ncontinue reported\n"
+  stderr: ""

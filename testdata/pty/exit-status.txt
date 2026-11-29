@@ -1,0 +1,19 @@
+# hail pseudo-terminal transcript
+session: exit-status
+about: exit ends the shell with its status and writes exit
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: exit 3<Enter>
+screen:
+|test$ exit 3
+|exit
+|
+|(cursor at row 3, column 1)
+
+exit: exit status 3

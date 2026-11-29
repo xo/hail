@@ -1,0 +1,36 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Single quotes
+  exit_code: 0
+  stdout: "Quoted string\nabc ${var} def\n"
+  stderr: ""
+- name: Double quotes
+  exit_code: 0
+  stdout: "\"\n"
+  stderr: ""
+- name: "Double quotes: escaping"
+  exit_code: 0
+  stdout: "00000000  31 2e 20 5c 27 0a                                 |1. \\'.|\n00000006\n00000000  32 2e 20 5c 78 0a                                 |2. \\x.|\n00000006\n\\n\n"
+  stderr: ""
+- name: ANSI-C quotes
+  exit_code: 0
+  stdout: "Single quoted len: 2\n00000000  5c 6e                                             |\\n|\n00000002\nANSI-C quoted len: 1\n00000000  0a                                                |.|\n00000001\n"
+  stderr: ""
+- name: ANSI-C quotes with escape sequences
+  exit_code: 0
+  stdout: "00000000  30 2e 20 20 5c 78                                 |0.  \\x|\n00000006\n00000000  31 2e 20 20 65                                    |1.  e|\n00000005\n00000000  32 2e 20 20 5c 78 67 67                           |2.  \\xgg|\n00000008\n00000000  33 2e 20 20 65                                    |3.  e|\n00000005\n00000000  34 2e 20 20 65                                    |4.  e|\n00000005\n00000000  35 2e 20 20 65 52 7d                              |5.  eR}|\n00000007\n00000000  36 2e 20 20                                       |6.  |\n00000004\n00000000  37 2e 20 20                                       |7.  |\n00000004\n00000000  38 2e 20 20 65                                    |8.  e|\n00000005\n00000000  39 2e 20 20 27 22                                 |9.  '\"|\n00000006\n00000000  31 30 2e 20 f0 9f 90 a2                           |10. ....|\n00000008\n00000000  31 31 2e 20 41                                    |11. A|\n00000005\n00000000  31 32 2e 20 08                                    |12. .|\n00000005\n00000000  31 33 2e 20 01                                    |13. .|\n00000005\n00000000  31 34 2e 20                                       |14. |\n00000004\n00000000  31 35 2e 20 01                                    |15. .|\n00000005\n00000000  31 36 2e 20 61 62 63 20                           |16. abc |\n00000008\n00000000  31 37 2e 20 01                                    |17. .|\n00000005\n00000000  31 38 2e 20 1a                                    |18. .|\n00000005\n00000000  31 39 2e 20 01                                    |19. .|\n00000005\n00000000  32 30 2e 20 1a                                    |20. .|\n00000005\n00000000  32 31 2e 20                                       |21. |\n00000004\n00000000  32 32 2e 20 01                                    |22. .|\n00000005\n00000000  32 33 2e 20 0f                                    |23. .|\n00000005\n00000000  32 34 2e 20 10                                    |24. .|\n00000005\n00000000  32 35 2e 20 19                                    |25. .|\n00000005\n00000000  32 36 2e 20 1a                                    |26. .|\n00000005\n00000000  32 37 2e 20                                       |27. |\n00000004\n00000000  32 38 2e 20 1b                                    |28. .|\n00000005\n00000000  32 39 2e 20 1d                                    |29. .|\n00000005\n00000000  33 30 2e 20                                       |30. |\n00000004\n00000000  33 31 2e 20 1b                                    |31. .|\n00000005\n00000000  33 32 2e 20 7f                                    |32. .|\n00000005\n00000000  33 33 2e 20 0a                                    |33. .|\n00000005\n00000000  33 34 2e 20 1e                                    |34. .|\n00000005\n00000000  33 35 2e 20 1f                                    |35. .|\n00000005\n00000000  33 36 2e 20 5c 63                                 |36. \\c|\n00000006\n00000000  33 37 2e 20 1c                                    |37. .|\n00000005\n00000000  33 38 2e 20 1c 6e                                 |38. .n|\n00000006\n00000000  33 39 2e 20 5c                                    |39. \\|\n00000005\n"
+  stderr: ""
+- name: ANSI-C quote syntax inside double quotes (literal, not processed)
+  exit_code: 0
+  stdout: "$'\\t'\n$'\\'abcd\\''\nlen: 5\n$'\\n'\n"
+  stderr: ""
+- name: gettext style quotes
+  exit_code: 0
+  stdout: "Content: [Hello, world]\n"
+  stderr: ""

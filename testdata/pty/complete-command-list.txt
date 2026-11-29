@@ -1,0 +1,43 @@
+# hail pseudo-terminal transcript
+session: complete-command-list
+about: Esc ! on a name that the matches cannot complete further lists them on the second press, as in bash 5.3
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: zzfun_alpha() { :; }; zzfun_beta() { :; }<Enter>
+screen:
+|test$ zzfun_alpha() { :; }; zzfun_beta() { :; }
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: zzfun_<Esc>!
+screen:
+|test$ zzfun_alpha() { :; }; zzfun_beta() { :; }
+|test$ zzfun_
+|(cursor at row 2, column 13)
+
+## step 3
+send: <Esc>!
+screen:
+|test$ zzfun_alpha() { :; }; zzfun_beta() { :; }
+|test$ zzfun_
+|zzfun_alpha  zzfun_beta
+|test$ zzfun_
+|(cursor at row 4, column 13)
+
+## step 4
+send: <Ctrl-U>
+screen:
+|test$ zzfun_alpha() { :; }; zzfun_beta() { :; }
+|test$ zzfun_
+|zzfun_alpha  zzfun_beta
+|test$
+|(cursor at row 4, column 7)
+
+exit: signal: killed

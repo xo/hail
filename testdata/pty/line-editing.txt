@@ -1,0 +1,31 @@
+# hail pseudo-terminal transcript
+session: line-editing
+about: Ctrl-A goes to the start of the line, and Backspace deletes
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: cho hi!
+screen:
+|test$ cho hi!
+|(cursor at row 1, column 14)
+
+## step 2
+send: <Backspace><Ctrl-A>e
+screen:
+|test$ echo hi
+|(cursor at row 1, column 8)
+
+## step 3
+send: <Enter>
+screen:
+|test$ echo hi
+|hi
+|test$
+|(cursor at row 3, column 7)
+
+exit: signal: killed

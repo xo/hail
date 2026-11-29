@@ -1,0 +1,32 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic usage
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stdout
+- name: times ignores its arguments
+  exit_code: 0
+  stdout: "times: 0\ntimes x -x: 0\ntimes -- -x: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: times rejects an option
+  exit_code: 0
+  stdout: "times: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: times operands in POSIX mode
+  exit_code: 0
+  stdout: "after times x: 0\nafter times x -x: 0\n"
+  stderr: ""
+  ignored:
+  - stderr

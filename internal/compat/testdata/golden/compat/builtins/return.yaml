@@ -1,0 +1,107 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Return outside function or script
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Return outside function with stderr to /dev/full
+  exit_code: 0
+  stdout: "exit: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Return in directly invoked script
+  exit_code: 0
+  stdout: "Got past return\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "return 42\necho \"Got past return\"\n"
+  ignored:
+  - stderr
+- name: Return from sourced script
+  exit_code: 42
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "return 42\necho \"Got past return\"\n"
+- name: Return from subshell
+  exit_code: 42
+  stdout: "Got past subshell\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Return from nested sourced script
+  exit_code: 0
+  stdout: "Got to end of outer script\n"
+  stderr: ""
+  files:
+  - path: "inner.sh"
+    type: file
+    contents: "return 42\necho \"Got past inner return\"\n"
+  - path: "outer.sh"
+    type: file
+    contents: "source inner.sh\necho \"Got to end of outer script\"\n"
+- name: Return in function
+  exit_code: 0
+  stdout: "Calling myfunc()...\nIn myfunc()\nReturned: 5\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "myfunc() {\n    echo \"In myfunc()\"\n    return 5\n    echo \"Should not get here\"\n}\necho \"Calling myfunc()...\"\nmyfunc\necho \"Returned: $?\"\n"
+- name: Return in for loop in function
+  exit_code: 0
+  stdout: "In myfunc: 1\nReturned: 5\n"
+  stderr: ""
+- name: Return in arithmetic for loop in function
+  exit_code: 0
+  stdout: "In myfunc: 0\nReturned: 5\n"
+  stderr: ""
+- name: Return in while loop in function
+  exit_code: 0
+  stdout: "In myfunc: 0\nReturned: 33\n"
+  stderr: ""
+- name: Return in case
+  exit_code: 0
+  stdout: "In case\nReturned: 5\n"
+  stderr: ""
+- name: Return in brace group
+  exit_code: 0
+  stdout: "In brace group\nReturned: 5\n"
+  stderr: ""
+- name: Return in and/or
+  exit_code: 0
+  stdout: "In and/or\nReturned: 5\n"
+  stderr: ""
+- name: Return from nested clauses
+  exit_code: 5
+  stdout: "Shifted and fell through\nReturning\n"
+  stderr: ""
+- name: return with a non-numeric argument returns 2
+  exit_code: 0
+  stdout: "f returned 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: return with too many arguments abandons the rest of the line
+  exit_code: 0
+  stdout: "next line: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "return takes -- and a negative status"
+  exit_code: 0
+  stdout: "a=255\nb=0\nc=0\nd=6\n"
+  stderr: ""

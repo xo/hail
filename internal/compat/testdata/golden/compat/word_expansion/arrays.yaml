@@ -1,0 +1,40 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Array access
+  exit_code: 0
+  stdout: "a b c\na b c\n${y[@]}: a b c\n${y[*]}: a b c\nvar1: a b c\na b c\nvar2: a b c\na b c\nvar3: a b c\na b c\nvar4: a b c\na b c\nquoted-@ => Element: a\nquoted-@ => Element: b\nquoted-@ => Element: c\n@ => Element: a\n@ => Element: b\n@ => Element: c\nquoted-* => Element: a b c\n* => Element: a\n* => Element: b\n* => Element: c\n"
+  stderr: ""
+- name: Empty arrays
+  exit_code: 0
+  stdout: "Quoted at-sign element: ||\n"
+  stderr: ""
+- name: Mixing array elements and other words
+  exit_code: 0
+  stdout: "ELEMENT: a\nELEMENT: b\nELEMENT: c d e f\nELEMENT: a\nELEMENT: b\nELEMENT: c\nELEMENT: d\nELEMENT: e\nELEMENT: f\n"
+  stderr: ""
+- name: Passing array elements to func
+  exit_code: 0
+  stdout: "In function\nARG: |a|\nARG: |b|\nARG: |c|\nARG: |e|\nARG: |f|\nIn function\nARG: |a|\nARG: |b|\nARG: |c|\nARG: |e|\nARG: |f|\n"
+  stderr: ""
+- name: Array length
+  exit_code: 0
+  stdout: "len(y)    = 1\nlen(y[*]) = 3\nlen(y[@]) = 3\n"
+  stderr: ""
+- name: "Array length: single item"
+  exit_code: 0
+  stdout: "len(z)    = 14\nlen(z[*]) = 1\nlen(z[@]) = 1\n"
+  stderr: ""
+- name: "Array keys: indexed array"
+  exit_code: 0
+  stdout: "@: 0 1 2\n*: 0 1 2\nDumping [@]\n@i: 0\n@i: 1\n@i: 2\nDumping [*]\n*i: 0 1 2\n"
+  stderr: ""
+- name: "Array keys: empty array"
+  exit_code: 0
+  stdout: "@: \n*: \nDumping [@]\nDumping [*]\n*i: \n"
+  stderr: ""

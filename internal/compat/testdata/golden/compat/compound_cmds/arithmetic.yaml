@@ -1,0 +1,38 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic arithmetic statements
+  exit_code: 1
+  stdout: "0 == 0\n"
+  stderr: ""
+- name: Arithmetic statements with parens
+  exit_code: 0
+  stdout: "1\n"
+  stderr: ""
+- name: Arithmetic statements with parens and operators
+  exit_code: 0
+  stdout: "0 == 0\n1 != 0\n"
+  stderr: ""
+- name: A failed expansion in an arithmetic command ends a script
+  exit_code: 0
+  stdout: "rc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: A failed expansion in an arithmetic expansion ends a script
+  exit_code: 0
+  stdout: "rc=1\nrc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: An error in an arithmetic command fails only that command
+  exit_code: 0
+  stdout: "after a syntax error: 1 x=2\nafter division by 0: 1\nelse: 1\n"
+  stderr: ""
+  ignored:
+  - stderr

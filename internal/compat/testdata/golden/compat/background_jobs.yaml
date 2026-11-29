@@ -1,0 +1,124 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Single background job via -c without explicit wait
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Single background job via stdin without explicit wait
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Background compound command via -c without explicit wait
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Background compound command via stdin without explicit wait
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Multiple background jobs via -c without explicit wait
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Multiple background jobs via stdin without explicit wait
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Background and foreground via -c without explicit wait
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Background and foreground via stdin without explicit wait
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Background job side effect observed after wait via -c
+  exit_code: 0
+  stdout: "exists\n"
+  stderr: ""
+  files:
+  - path: "bg_done"
+    type: file
+- name: Background job side effect observed after wait via stdin
+  exit_code: 0
+  stdout: "exists\n"
+  stderr: ""
+  files:
+  - path: "bg_done"
+    type: file
+- name: Single background job with explicit wait via -c
+  exit_code: 0
+  stdout: "hello\n"
+  stderr: ""
+- name: Single background job with explicit wait via stdin
+  exit_code: 0
+  stdout: "hello\n"
+  stderr: ""
+- name: Two sequential background jobs with explicit wait via -c
+  exit_code: 0
+  stdout: "1\n2\n"
+  stderr: ""
+- name: Two sequential background jobs with explicit wait via stdin
+  exit_code: 0
+  stdout: "1\n2\n"
+  stderr: ""
+- name: Kill a background pipeline by job spec
+  exit_code: 0
+  stdout: "status: 143\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: $! names the last background job's process
+  exit_code: 0
+  stdout: "running\n"
+  stderr: ""
+- name: Background job started in a pipeline stage
+  exit_code: 0
+  timed_out: true
+  stdout: "done\n"
+  stderr: ""
+- name: A background program stops on writing to the terminal, with tostop set
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stdout
+- name: A background job started in a command substitution runs during it
+  exit_code: 0
+  stdout: "x=ran during the loop\n"
+  stderr: ""
+  files:
+  - path: "ran.txt"
+    type: file
+    contents: "ran\n"
+- name: A program can signal a job by its $!
+  exit_code: 0
+  stdout: "signaled\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: A signal to a compound job's $! leaves its program running
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: An error or exit in a background job ends only that job
+  exit_code: 0
+  stdout: "after error: 0\nafter eval: 0\nafter exit: 0\n"
+  stderr: ""
+  ignored:
+  - stderr

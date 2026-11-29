@@ -1,0 +1,22 @@
+# hail pseudo-terminal transcript
+session: config-yaml
+about: an interactive hail reads config.yaml: the prompt, a variable, an alias, an option and a script with a function
+
+## step 0
+send: 
+screen:
+|conf $
+|(cursor at row 1, column 8)
+
+## step 1
+send: greet; fn; echo $SHELLOPTS<Enter>
+screen:
+|conf $ greet; fn; echo $SHELLOPTS
+|hello
+|fn from a script, yes
+|braceexpand:emacs:hashall:histexpand:history:interactive-comments:monitor:noclob
+|ber
+|conf $
+|(cursor at row 6, column 8)
+
+exit: signal: killed

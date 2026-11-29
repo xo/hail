@@ -1,0 +1,848 @@
+package interp
+
+// This file follows src/jobs.rs of brush-core: the jobs of the shell. A job
+// is a list that ends with &, a process substitution, a coprocess, or, in a
+// shell with job control, a command of the foreground that stopped. Each
+// runs in a subshell on a goroutine of its own, as a process of hail (D6).
+//
+// A job of & and a coprocess also get a keeper, a copy of hail that stands
+// for the job (proc.Keeper), when the shell is hail itself and not a test:
+// the process ID of the keeper is the $! of the job, so that another
+// program sees it and can signal it, and with job control the process group
+// of the keeper is the group of the job. Without a keeper, a job has a
+// process ID that hail makes up, above every ID of the system. job_unix.go
+// and jobctl.go hold the job control.
+
+import (
+	"runtime"
+	"slices"
+	"sync"
+	"sync/atomic"
+	"syscall"
+
+	"github.com/xo/hail/proc"
+)
+
+// The limits on subshells. bash starts a process for each subshell, and a
+// script that starts subshells without end, such as a function that calls
+// itself in a command substitution, stops when the system refuses to start
+// more. hail runs each subshell in its own process, so it counts them
+// itself, and refuses a subshell past either limit, as the system refuses
+// a process.
+const (
+	// maxSubshellDepth is the highest $BASH_SUBSHELL.
+	maxSubshellDepth = 256
+	// maxTasks is the most subshells that run on goroutines of their own
+	// at one time: the stages of pipelines and the jobs.
+	maxTasks = 4096
+	// maxKeepers is the most keepers that run at one time. A job past it
+	// has a made-up process ID.
+	maxKeepers = 64
+)
+
+// errNoSubshell is the error of a subshell past a limit. bash prints the
+// same text when the system refuses to start a process.
+var errNoSubshell = syscall.EAGAIN
+
+// family is the state that a shell shares with every copy of it.
+type family struct {
+	// tasks counts the subshells that run on goroutines of their own, and
+	// keepers the keepers that run.
+	tasks, keepers atomic.Int32
+
+	// interrupted is true after the user pressed Ctrl-C while a command of
+	// an interactive shell ran (Shell.Interrupt).
+	interrupted atomic.Bool
+	// interactive is true when the shell at the top is interactive, for
+	// the receiver of signals.
+	interactive atomic.Bool
+	// win is true when the shell follows the rules of Windows
+	// (windows.go). New sets it on Windows.
+	win bool
+	// passEnv holds the variables of the environment of hail on Windows
+	// whose names no shell variable can hold. Each child gets them.
+	passEnv []string
+	// top is the queue of signals of the shell at the top, and hub its
+	// receiver of signals, or nil (signals.go).
+	top *sigQueue
+	hub *sigHub
+	// ctl is the job control of the shell at the top (jobctl.go).
+	ctl jobControl
+
+	mu sync.Mutex
+	// jobs holds the jobs that run, by process ID, so that kill finds the
+	// job of a process ID.
+	jobs map[int]*job
+	// procs holds the queue of signals of each subshell that runs, by
+	// process ID.
+	procs map[int]*sigQueue
+}
+
+// interruptIfInteractive acts on Ctrl-C as an interactive shell does: it
+// abandons the command that runs, and wakes a command that waits for input.
+func (f *family) interruptIfInteractive() {
+	if f.interactive.Load() {
+		f.interrupted.Store(true)
+		f.top.wake()
+	}
+}
+
+// takeTask counts a new goroutine of a subshell. It fails past maxTasks.
+func (f *family) takeTask() bool {
+	if f.tasks.Add(1) > maxTasks {
+		f.tasks.Add(-1)
+		return false
+	}
+	return true
+}
+
+// doneTask counts a goroutine of a subshell that ended.
+func (f *family) doneTask() {
+	f.tasks.Add(-1)
+}
+
+// find returns the job that runs with the process ID pid, or nil.
+func (f *family) find(pid int) *job {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.jobs[pid]
+}
+
+// add records the job j as one that runs.
+func (f *family) add(j *job) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.jobs == nil {
+		f.jobs = make(map[int]*job)
+	}
+	f.jobs[j.pid] = j
+}
+
+// remove forgets the job j, which ended.
+func (f *family) remove(j *job) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.jobs[j.pid] == j {
+		delete(f.jobs, j.pid)
+	}
+}
+
+// ownGroup reports whether the process of q runs in a job with a process
+// group of its own.
+func (f *family) ownGroup(q *sigQueue) bool {
+	return q.pgid.Load() != 0
+}
+
+// The kinds of job.
+const (
+	// jobAsync is a list that ends with &.
+	jobAsync = iota
+	// jobProcSubst is a process substitution.
+	jobProcSubst
+	// jobCoproc is a coprocess.
+	jobCoproc
+	// jobForeground is a command that a shell with job control runs in the
+	// foreground. It joins the table of jobs when it stops.
+	jobForeground
+)
+
+// The states of a job.
+const (
+	jobRunning = iota
+	jobStopped
+	jobDone
+)
+
+// job is a subshell that runs on a goroutine of its own, or a program that
+// a shell with job control runs in the foreground.
+type job struct {
+	// pid is the process ID of the job, its $! and its $BASHPID: the
+	// process ID of its keeper or of its program, or one that hail made
+	// up.
+	pid int
+	// num is the number of the job, for %n, or 0 while the job is not in
+	// the table of jobs.
+	num  int
+	kind int
+	// text is the command of the job, as jobs prints it.
+	text string
+	// root is the queue of signals of the subshell of the job, and
+	// members the processes that kill %n reaches: the stages of a job that
+	// is one pipeline, or root.
+	root    *sigQueue
+	members []*sigQueue
+	// pipeline is true for a job of & that is one pipeline: its stages are
+	// its processes.
+	pipeline bool
+	// ignoreInt is true for a job that a shell without job control
+	// started: it ignores SIGINT and SIGQUIT, and so do its programs.
+	ignoreInt bool
+	// pgid is the process group of the job, or 0 when the job runs in the
+	// group of hail.
+	pgid int
+	// keeper is the copy of hail that stands for the job, or nil.
+	keeper *proc.Keeper
+	// files is the table of descriptors of the subshell of the job.
+	files *fdTable
+	// reaped is true once wait found that the job ended. Only the shell
+	// that started the job reads and changes it.
+	reaped bool
+	// coproc holds the variables of a coprocess, or nil.
+	coproc *coprocVars
+	// done is closed when the job ends, and then changed, the channel of
+	// the table of the job, gets a value.
+	done    chan struct{}
+	changed chan struct{}
+
+	mu       sync.Mutex
+	status   int
+	finished bool
+	// state is jobRunning, jobStopped or jobDone. stopSig is the signal
+	// that stopped the job.
+	state   int
+	stopSig int
+	// termSig is the signal that ended the last program of the job, and
+	// core is true when it wrote a core file, for the notices.
+	termSig int
+	core    bool
+	// notified is true once the shell printed the state of the job.
+	notified bool
+	// nohup is true for a job that disown -h marked: it gets no SIGHUP
+	// when the shell ends.
+	nohup bool
+	// background is true for a job that runs in the background.
+	background bool
+	// keeperStopped is true while the keeper is stopped.
+	keeperStopped bool
+	// expect counts the signals that the shell sent to the group of the job
+	// and already gave to its subshells, so that the copy that the keeper
+	// sends back is dropped.
+	expect map[int]int
+	// programs holds the programs of the job that run, by process ID.
+	programs map[int]*program
+	// resume is closed when the job goes on after a stop.
+	resume chan struct{}
+	// paused counts the subshells of the job that wait for it to go on.
+	paused int
+}
+
+// program is a program that a shell runs, as its waiter sees it.
+type program struct {
+	pid int
+	// changed gets a value when the program stops, goes on or ends.
+	changed chan struct{}
+
+	mu      sync.Mutex
+	stopped bool
+	stopSig int
+	ended   bool
+	status  proc.Status
+}
+
+// set records the status st of the program, and tells its shell.
+func (p *program) set(st proc.Status) {
+	p.mu.Lock()
+	switch {
+	case st.Stopped:
+		p.stopped = true
+		if sig, ok := st.Signal.(syscall.Signal); ok {
+			p.stopSig = int(sig)
+		}
+	case st.Continued:
+		p.stopped = false
+	default:
+		p.stopped, p.ended, p.status = false, true, st
+	}
+	p.mu.Unlock()
+	select {
+	case p.changed <- struct{}{}:
+	default:
+	}
+}
+
+// state returns whether the program stopped and with which signal,
+// whether it ended, and its status.
+func (p *program) state() (bool, int, bool, proc.Status) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.stopped, p.stopSig, p.ended, p.status
+}
+
+// newJob returns a job of the kind kind, with the command text.
+func newJob(kind int, text string) *job {
+	return &job{kind: kind, text: text, done: make(chan struct{}), resume: make(chan struct{})}
+}
+
+// finish records the status of the job, unless it ended already.
+func (j *job) finish(status int) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.finished {
+		return
+	}
+	j.status, j.finished = status, true
+	j.state, j.notified = jobDone, false
+	j.end()
+}
+
+// end closes done and tells the table of the job. The caller holds mu.
+func (j *job) end() {
+	close(j.done)
+	j.wakeTable()
+	if j.keeper != nil {
+		j.keeper.Release()
+		if j.keeperStopped {
+			// A stopped keeper reads nothing until it goes on.
+			_ = sendSignal(j.keeper.Pid, sigCONT)
+		}
+	}
+	if j.state == jobStopped {
+		close(j.resume)
+	}
+}
+
+// wakeTable tells the table of the job that the job changed.
+func (j *job) wakeTable() {
+	select {
+	case j.changed <- struct{}{}:
+	default:
+	}
+}
+
+// result returns the status of the job, after it ended.
+func (j *job) result() int {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	return j.status
+}
+
+// ended reports whether the job ended.
+func (j *job) ended() bool {
+	select {
+	case <-j.done:
+		return true
+	default:
+		return false
+	}
+}
+
+// stopped reports whether the job stopped, and the signal that stopped it.
+func (j *job) stopped() (bool, int) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	return j.state == jobStopped, j.stopSig
+}
+
+// setStopped records that the job stopped on the signal sig.
+func (j *job) setStopped(sig int) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.finished || j.state == jobStopped {
+		return
+	}
+	j.state, j.stopSig, j.notified = jobStopped, sig, false
+	j.wakeTable()
+}
+
+// setRunning records that the job goes on after a stop, and lets its
+// subshells go on.
+func (j *job) setRunning() {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.finished || j.state != jobStopped {
+		return
+	}
+	j.state = jobRunning
+	close(j.resume)
+	j.resume = make(chan struct{})
+	j.wakeTable()
+}
+
+// addProgram records the program p of the job.
+func (j *job) addProgram(p *program) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.programs == nil {
+		j.programs = make(map[int]*program)
+	}
+	j.programs[p.pid] = p
+}
+
+// programChanged records a change of the program p of the job: a stop
+// stops the job, and an end forgets the program. The job goes on only
+// through fg, bg or a keeper that goes on, which make every program go on.
+func (j *job) programChanged(p *program) {
+	stopped, sig, ended, st := p.state()
+	switch {
+	case ended:
+		j.mu.Lock()
+		delete(j.programs, p.pid)
+		if sig, ok := st.Signal.(syscall.Signal); ok {
+			j.termSig, j.core = int(sig), st.CoreDumped
+		} else {
+			j.termSig = 0
+		}
+		j.mu.Unlock()
+	case stopped:
+		j.setStopped(sig)
+	}
+}
+
+// pause waits while the job is stopped, as the subshells of a job that
+// stopped do not go on with their next command. It returns at once for a
+// job that runs.
+func (j *job) pause() {
+	j.mu.Lock()
+	if j.state != jobStopped || j.finished {
+		j.mu.Unlock()
+		return
+	}
+	ch := j.resume
+	j.paused++
+	j.mu.Unlock()
+	<-ch
+	j.mu.Lock()
+	j.paused--
+	j.mu.Unlock()
+}
+
+// setMembers records the processes of the job.
+func (j *job) setMembers(qs []*sigQueue) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	j.members = qs
+}
+
+// processes returns the processes of the job that kill %n reaches.
+func (j *job) processes() []*sigQueue {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	return j.members
+}
+
+// signalPid sends the signal sig to the process ID of the job, its $!: to
+// the program that a job of one command runs, or to the subshell of the
+// last process of the job.
+func (j *job) signalPid(sig int) {
+	if sig == 0 || j.ended() {
+		return
+	}
+	switch qs := j.processes(); {
+	case len(qs) > 0:
+		qs[len(qs)-1].deliver(sig)
+	case j.root != nil:
+		j.root.deliver(sig)
+	default:
+		// A job of one program of the foreground.
+		_ = sendSignal(j.pid, sig)
+	}
+}
+
+// signalMembers sends the signal sig to each process of the job, as kill
+// %n does without job control.
+func (j *job) signalMembers(sig int) {
+	qs := j.processes()
+	if len(qs) == 0 {
+		j.signalPid(sig)
+		return
+	}
+	for _, q := range qs {
+		q.deliver(sig)
+	}
+}
+
+// relayed acts on a signal that the keeper of the job got from another
+// process: it goes to the $! of the job, unless the shell sent it to the
+// group of the job itself.
+func (j *job) relayed(sig int) {
+	j.mu.Lock()
+	if j.expect[sig] > 0 {
+		j.expect[sig]--
+		j.mu.Unlock()
+		return
+	}
+	fg := !j.background
+	j.mu.Unlock()
+	if fg {
+		// A job in the foreground gets its signals from the terminal, as
+		// Ctrl-C, which reach each program of its group already.
+		for _, q := range j.goroutines() {
+			q.push(sig)
+		}
+		return
+	}
+	j.signalPid(sig)
+}
+
+// expectRelay records that the shell sends the signal sig to the group of
+// the job, which holds its keeper.
+func (j *job) expectRelay(sig int) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.keeper == nil {
+		return
+	}
+	if j.expect == nil {
+		j.expect = make(map[int]int)
+	}
+	j.expect[sig]++
+}
+
+// watchKeeper follows the keeper of the job: it gives the job each signal
+// that the keeper sends, and records each stop and continue of the keeper.
+// A keeper that a signal ends, such as SIGKILL, takes the job with it.
+func (s *Shell) watchKeeper(j *job) {
+	k := j.keeper
+	go func() {
+		for sig := range k.Signals {
+			j.relayed(int(sig))
+		}
+	}()
+	go func() {
+		defer s.fam.keepers.Add(-1)
+		for {
+			st, err := k.WaitChange()
+			if err != nil {
+				return
+			}
+			switch {
+			case st.Stopped:
+				j.mu.Lock()
+				j.keeperStopped = true
+				j.mu.Unlock()
+				sig := sigSTOP
+				if n, ok := st.Signal.(syscall.Signal); ok {
+					sig = int(n)
+				}
+				j.setStopped(sig)
+				s.fam.ctl.changed(j)
+			case st.Continued:
+				j.mu.Lock()
+				j.keeperStopped = false
+				j.mu.Unlock()
+				j.continuePrograms()
+				j.setRunning()
+				s.fam.ctl.changed(j)
+			default:
+				if n, ok := st.Signal.(syscall.Signal); ok && !j.ended() {
+					// A signal that no process can catch ended the keeper.
+					j.signalMembers(int(n))
+					j.mu.Lock()
+					j.termSig = int(n)
+					j.mu.Unlock()
+				}
+				return
+			}
+		}
+	}()
+}
+
+// continuePrograms sends SIGCONT to each program of the job that stopped.
+func (j *job) continuePrograms() {
+	j.mu.Lock()
+	var pids []int
+	for pid, p := range j.programs {
+		if stopped, _, _, _ := p.state(); stopped {
+			pids = append(pids, pid)
+		}
+	}
+	j.mu.Unlock()
+	for _, pid := range pids {
+		_ = sendSignal(pid, sigCONT)
+	}
+}
+
+// jobTable holds the jobs that one shell started, for wait and for %n.
+// The goroutine of the shell changes it, and the notices that print at
+// once read it, under mu. A subshell starts with an empty table, as in
+// bash.
+type jobTable struct {
+	mu   sync.Mutex
+	list []*job
+	// cur and prev are the jobs that %+ and %- name, or nil.
+	cur, prev *job
+	// changed gets a value when a job of the table ends or stops.
+	changed chan struct{}
+}
+
+// newJobTable returns an empty table.
+func newJobTable() *jobTable {
+	return &jobTable{changed: make(chan struct{}, 1)}
+}
+
+// maxFinished is the most jobs that ended that a table keeps for wait.
+const maxFinished = 1024
+
+// add adds the job j to the table, and gives it the next number, unless it
+// is a process substitution. The table forgets the process substitutions
+// that ended, and the oldest jobs that ended past maxFinished, as bash
+// forgets them.
+func (t *jobTable) add(j *job) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.list = slices.DeleteFunc(t.list, func(o *job) bool { return o.kind == jobProcSubst && o.ended() && o.reaped })
+	if len(t.list) >= maxFinished {
+		n := len(t.list) - maxFinished + 1
+		t.list = slices.DeleteFunc(t.list, func(o *job) bool {
+			if n > 0 && o.ended() {
+				n--
+				return true
+			}
+			return false
+		})
+	}
+	if j.kind != jobProcSubst {
+		n := 0
+		for _, o := range t.list {
+			n = max(n, o.num)
+		}
+		j.num = n + 1
+		// A new job becomes the current job, unless the current job
+		// stopped. It then becomes the previous job, unless that one
+		// stopped too, as in bash.
+		switch {
+		case t.cur == nil || !stoppedJob(t.cur):
+			t.setCurrentLocked(j)
+		case t.prev == nil || !stoppedJob(t.prev):
+			t.prev = j
+		}
+	}
+	t.list = append(t.list, j)
+}
+
+// stoppedJob reports whether the job j stopped.
+func stoppedJob(j *job) bool {
+	stopped, _ := j.stopped()
+	return stopped
+}
+
+// snapshot returns the jobs of the table, in the order that they started.
+func (t *jobTable) snapshot() []*job {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return slices.Clone(t.list)
+}
+
+// touch makes the job j the current job, as a job that stops, and fg and
+// bg, make it.
+func (t *jobTable) touch(j *job) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.setCurrentLocked(j)
+}
+
+// setCurrentLocked makes the job j the current job, and the current job
+// the previous one. The caller holds mu.
+func (t *jobTable) setCurrentLocked(j *job) {
+	if t.cur != j {
+		t.prev, t.cur = t.cur, j
+	}
+	if t.prev == j {
+		t.prev = nil
+	}
+}
+
+// forget takes the job j out of the table: it has no number from now on.
+func (t *jobTable) forget(j *job) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.forgetLocked(j)
+}
+
+// forgetLocked is forget for a caller that holds mu. When j was the
+// current or the previous job, another job takes its place: the previous
+// job, or else the stopped job, or else the job, with the highest number.
+func (t *jobTable) forgetLocked(j *job) {
+	j.num = 0
+	if t.cur == j {
+		t.cur, t.prev = t.prev, nil
+	}
+	if t.prev == j {
+		t.prev = nil
+	}
+	if t.cur == nil || t.cur.num == 0 {
+		t.cur = t.pickLocked(nil)
+	}
+	if (t.prev == nil || t.prev.num == 0) && t.cur != nil {
+		t.prev = t.pickLocked(t.cur)
+	}
+}
+
+// byPid returns the job of the process ID pid, or nil.
+func (t *jobTable) byPid(pid int) *job {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	for _, j := range t.list {
+		if j.pid == pid {
+			return j
+		}
+	}
+	return nil
+}
+
+// byNum returns the job number n, or nil.
+func (t *jobTable) byNum(n int) *job {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	for _, j := range t.list {
+		if j.num == n {
+			return j
+		}
+	}
+	return nil
+}
+
+// current returns the job that %% and %+ name, or nil.
+func (t *jobTable) current() *job {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.curLocked()
+}
+
+// curLocked returns the current job, for a caller that holds mu.
+func (t *jobTable) curLocked() *job {
+	if t.cur != nil && t.cur.num != 0 {
+		return t.cur
+	}
+	return nil
+}
+
+// previous returns the job that %- names, or nil.
+func (t *jobTable) previous() *job {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.previousLocked()
+}
+
+// previousLocked is previous for a caller that holds mu.
+func (t *jobTable) previousLocked() *job {
+	if t.prev != nil && t.prev.num != 0 {
+		return t.prev
+	}
+	return nil
+}
+
+// pickLocked returns the stopped job with the highest number, or else the
+// job with the highest number, leaving out the job not. The caller holds
+// mu.
+func (t *jobTable) pickLocked(not *job) *job {
+	var first *job
+	for i := len(t.list) - 1; i >= 0; i-- {
+		j := t.list[i]
+		if j == not || j.num == 0 {
+			continue
+		}
+		if stoppedJob(j) {
+			return j
+		}
+		if first == nil {
+			first = j
+		}
+	}
+	return first
+}
+
+// canSubshell reports whether a new subshell of s stays within the depth
+// of maxSubshellDepth. When it does not, it prints the error and returns
+// the error that abandons the command.
+func (s *Shell) canSubshell() error {
+	if s.subshellDepth < maxSubshellDepth {
+		return nil
+	}
+	return s.noSubshell()
+}
+
+// noSubshell prints the error of a subshell past a limit, as bash prints
+// it when the system refuses to start a process, and returns the error
+// that abandons the command.
+func (s *Shell) noSubshell() error {
+	s.errorf("fork: %s", errText(errNoSubshell))
+	s.status = 1
+	return &discardError{status: 1}
+}
+
+// startKeeper starts a keeper for a job of s, when s is hail itself: the
+// job then has a process ID that another program sees. With job control,
+// the keeper leads the process group of the job. It returns nil when the
+// job does without a keeper.
+func (s *Shell) startKeeper() *proc.Keeper {
+	if s.self == "" || s.fam.hub == nil {
+		return nil
+	}
+	if s.fam.keepers.Add(1) > maxKeepers {
+		s.fam.keepers.Add(-1)
+		return nil
+	}
+	monitor := s.jobControl()
+	k, err := proc.StartKeeper(&proc.Attr{Starter: s.self, Setpgid: monitor})
+	if err != nil {
+		s.fam.keepers.Add(-1)
+		return nil
+	}
+	return k
+}
+
+// startJob runs run in the subshell sub on a goroutine of its own, as the
+// job j of s. A job of & and a coprocess get a keeper. direct is true for
+// a job of one simple command. The job ends when run returns. startJob
+// fails past the limits of subshells, and then closes sub.
+func (s *Shell) startJob(sub *Shell, j *job, direct bool, run func() error) error {
+	if s.subshellDepth >= maxSubshellDepth || !s.fam.takeTask() {
+		sub.close()
+		return s.noSubshell()
+	}
+	if j.kind == jobAsync || j.kind == jobCoproc {
+		if k := s.startKeeper(); k != nil {
+			j.keeper = k
+			sub.setPid(k.Pid)
+			if s.jobControl() {
+				j.pgid = k.Pid
+				sub.pending.pgid.Store(int64(k.Pid))
+			}
+		}
+	}
+	j.pid, j.root, j.changed, j.files = sub.bashPid, sub.pending, s.jobs.changed, sub.files
+	j.background = true
+	j.ignoreInt = !s.opts.on("monitor")
+	sub.pending.direct.Store(direct)
+	sub.job = j
+	s.jobs.add(j)
+	s.fam.add(j)
+	if j.keeper != nil {
+		s.watchKeeper(j)
+	}
+	go func() {
+		defer s.fam.doneTask()
+		status := sub.runInSubshell(run)
+		s.fam.remove(j)
+		j.finishBy(status, sub.pending)
+		childEnded(s.pending)
+		s.fam.ctl.changed(j)
+	}()
+	// The job runs before the shell goes on, as the process of a job of
+	// bash runs while the shell forks the next one. Otherwise the runtime
+	// runs the newest goroutine first, and two jobs that end at once end
+	// in the wrong order for wait -n.
+	runtime.Gosched()
+	return nil
+}
+
+// finishBy records the status of the job, which its subshell, with the
+// queue of signals q, ended with. A status that a signal gave makes the
+// notice of the job name the signal.
+func (j *job) finishBy(status int, q *sigQueue) {
+	if sig := int(q.killedBy.Load()); sig != 0 && status == 128+sig {
+		j.mu.Lock()
+		j.termSig = sig
+		j.mu.Unlock()
+	}
+	j.finish(status)
+}
+
+// pauseIfStopped waits while the job that s runs in is stopped, as the
+// subshells of a job that stopped do not go on with their next command.
+func (s *Shell) pauseIfStopped() {
+	if s.job != nil {
+		s.job.pause()
+	}
+}

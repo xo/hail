@@ -1,0 +1,202 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: mapfile basic
+  exit_code: 0
+  stdout: "declare -a arr=([0]=$'a\\n' [1]=$'b\\n' [2]=$'c\\n')\n"
+  stderr: ""
+- name: mapfile -t
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a\" [1]=\"b\" [2]=\"c\")\n"
+  stderr: ""
+- name: readarray -t
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a\" [1]=\"b\" [2]=\"c\")\n"
+  stderr: ""
+- name: mapfile default MAPFILE
+  exit_code: 0
+  stdout: "declare -a MAPFILE=([0]=\"a\" [1]=\"b\")\n"
+  stderr: ""
+- name: mapfile -O starts at offset
+  exit_code: 0
+  stdout: "declare -a arr=([3]=\"a\" [4]=\"b\" [5]=\"c\")\n"
+  stderr: ""
+- name: mapfile -O 0 preserves existing
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a\" [1]=\"b\" [2]=\"z\" [3]=\"w\")\n"
+  stderr: ""
+- name: mapfile without -O clears existing
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a\" [1]=\"b\")\n"
+  stderr: ""
+- name: mapfile -O preserves sparse array
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"x\" [2]=\"a\" [3]=\"b\" [5]=\"y\" [10]=\"z\")\n"
+  stderr: ""
+- name: mapfile -O large offset
+  exit_code: 0
+  stdout: "declare -a arr=([100]=\"a\" [101]=\"b\")\n"
+  stderr: ""
+- name: mapfile -O wraps an index past the largest origin to 0
+  exit_code: 0
+  stdout: "rc=0\ndeclare -a arr=([0]=\"b\" [1]=\"c\" [4294967295]=\"a\")\n"
+  stderr: ""
+- name: mapfile rejects a bad origin or line count with status 1
+  exit_code: 0
+  stdout: "-O abc: 1\n-O 2^63: 1\n-n 2^32: 1\n-s 2^32: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: mapfile -O negative
+  exit_code: 0
+  stdout: "exit: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: mapfile into nonexistent variable
+  exit_code: 0
+  stdout: "declare -a newvar=([0]=\"a\" [1]=\"b\")\n"
+  stderr: ""
+- name: mapfile into string variable
+  exit_code: 0
+  stdout: "declare -a myvar=([0]=\"a\" [1]=\"b\")\n"
+  stderr: ""
+- name: mapfile -O into string variable
+  exit_code: 0
+  stdout: "declare -a myvar=([0]=\"hello\" [2]=\"a\" [3]=\"b\")\n"
+  stderr: ""
+- name: mapfile into associative array
+  exit_code: 0
+  stdout: "exit: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: mapfile -d custom delimiter
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"hello\" [1]=\"there\" [2]=\"general\" [3]=\"kenobi\")\n"
+  stderr: ""
+- name: mapfile -d empty string (NUL)
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a\" [1]=\"b\" [2]=\"c\")\n"
+  stderr: ""
+- name: mapfile -n limits count
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a\" [1]=\"b\")\n"
+  stderr: ""
+- name: mapfile -n 0 no limit
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a\" [1]=\"b\" [2]=\"c\")\n"
+  stderr: ""
+- name: mapfile -s
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"c\" [1]=\"d\")\n"
+  stderr: ""
+- name: mapfile -s with -n
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"b\" [1]=\"c\")\n"
+  stderr: ""
+- name: mapfile -u reads from fd
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a\" [1]=\"b\" [2]=\"c\")\n"
+  stderr: ""
+- name: mapfile -u invalid fd
+  exit_code: 0
+  stdout: "exit: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: mapfile -O with -s and -n
+  exit_code: 0
+  stdout: "declare -a arr=([10]=\"b\" [11]=\"c\")\n"
+  stderr: ""
+- name: mapfile multiple invocations without -O
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"x\" [1]=\"y\" [2]=\"z\")\n"
+  stderr: ""
+- name: mapfile multiple invocations with -O
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a\" [1]=\"b\" [2]=\"x\" [3]=\"y\" [4]=\"z\")\n"
+  stderr: ""
+- name: mapfile empty input
+  exit_code: 0
+  stdout: "declare -a arr=()\n"
+  stderr: ""
+- name: mapfile empty input clears existing
+  exit_code: 0
+  stdout: "declare -a arr=()\n"
+  stderr: ""
+- name: mapfile -O empty input preserves
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"x\" [1]=\"y\" [2]=\"z\")\n"
+  stderr: ""
+- name: mapfile into nameref variable
+  exit_code: 0
+  stdout: "declare -a target=([0]=\"a\" [1]=\"b\" [2]=\"c\")\n"
+  stderr: ""
+- name: mapfile -O into nameref variable
+  exit_code: 0
+  stdout: "declare -a target=([0]=\"x\" [1]=\"y\" [2]=\"a\" [3]=\"b\")\n"
+  stderr: ""
+- name: A signal that ends the shell ends a mapfile waiting for input
+  exit_code: -1
+  signal: terminated
+  stdout: "exit-trap\n"
+  stderr: ""
+  files:
+  - path: "p"
+    type: other
+- name: mapfile options given more than once keep the last
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a\" [1]=\"b\")\ndeclare -a arr=([0]=\"a\" [1]=\"b\")\ndeclare -a arr=([0]=\"x\" [1]=\"a\" [2]=\"b\")\ndeclare -a arr=([0]=\"a\" [1]=$'b,c\\n')\n"
+  stderr: ""
+- name: mapfile with combined and attached short options
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a\" [1]=\"b\")\ndeclare -a arr=([0]=\"a\" [1]=$'b\\n')\ndeclare -a arr=([0]=\"a\" [1]=\"b\")\ndeclare -a arr=([0]=\"x\" [1]=\"a\" [2]=\"b\")\ndeclare -a arr=([0]=\"a\" [1]=\"b\")\ndeclare -a arr=([0]=\"a\" [1]=$'b\\n')\n"
+  stderr: ""
+- name: "mapfile with -- before the array name"
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a\" [1]=\"b\")\n"
+  stderr: ""
+- name: mapfile with an unknown option or missing value fails with status 2
+  exit_code: 0
+  stdout: "rc=2\nrc=2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: mapfile with an invalid count fails with status 1
+  exit_code: 0
+  stdout: "rc=1\nrc=1\nrc=1\nrc=1\nrc=1\nrc=1\nrc=1\nrc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: mapfile checks every count, origin and descriptor it is given
+  exit_code: 0
+  stdout: "failed=1 keep\nfailed=1 keep\nfailed=1 keep\nfailed=1 keep\nfailed=1 keep\nfailed=0 b\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: mapfile -C calls back for each group of lines
+  exit_code: 0
+  stdout: "cb 0 a\ncb 1 b\ndeclare -a arr=([0]=\"a\" [1]=\"b\")\n"
+  stderr: ""
+- name: mapfile ignores words after the array name
+  exit_code: 0
+  stdout: "rc=0\ndeclare -a arr=([0]=\"a\" [1]=\"b\")\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: mapfile into an invalid name fails
+  exit_code: 0
+  stdout: "rc=1\nrc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: mapfile option values may begin with a hyphen
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a\" [1]=\"\" [2]=$'b\\n')\ndeclare -a arr=([0]=\"a\" [1]=\"b\")\n"
+  stderr: ""

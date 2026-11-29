@@ -1,0 +1,50 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Undefined variables
+  exit_code: 0
+  stdout: "Undefined: \nUndefined: \n"
+  stderr: ""
+- name: Defined variables
+  exit_code: 0
+  stdout: "Defined: xyz\nDefined: var\nDefined: prefixxyzsuffix\nDefined: prefixxyz\n"
+  stderr: ""
+- name: Undefined positional params
+  exit_code: 0
+  stdout: "Param: \nParam: \n"
+  stderr: ""
+- name: High-numbered positional params
+  exit_code: 0
+  stdout: "Param: 9\nParam: \n"
+  stderr: ""
+- name: Nameref indirect expansion returns target name
+  exit_code: 0
+  stdout: "indirect: target\ndirect: the_value\n"
+  stderr: ""
+- name: Nameref with string operations
+  exit_code: 0
+  stdout: "upper: HELLO WORLD\nlower: hello world\nlength: 11\nsubstring: Hello\nreplace: Hello Bash\n"
+  stderr: ""
+- name: Nameref with default value expansion
+  exit_code: 0
+  stdout: "default: default_value\nassign default: assigned\nunset_var: assigned\n"
+  stderr: ""
+- name: Nameref with error expansion
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Nameref with alternative expansion
+  exit_code: 0
+  stdout: "alternative\n''\n"
+  stderr: ""
+- name: Nameref with pattern removal
+  exit_code: 0
+  stdout: "## */: bash\n%% /*: \n# */: usr/local/bin/bash\n% /*: /usr/local/bin\n"
+  stderr: ""

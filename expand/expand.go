@@ -1,0 +1,561 @@
+package expand
+
+// This file follows src/expansion.rs of brush-core: the steps of the
+// expansion of a word, in the order of bash.
+
+import (
+	"strings"
+
+	"github.com/xo/hail/arith"
+	"github.com/xo/hail/pattern"
+	"github.com/xo/hail/syntax"
+	"github.com/xo/hail/vfs"
+)
+
+// DefaultIFS is the value that field splitting uses when IFS is unset: a
+// space, a tab and a new line.
+const DefaultIFS = " \t\n"
+
+// Kind is the kind of value of a variable.
+type Kind int
+
+// The kinds of value.
+const (
+	// Scalar is a variable with one value.
+	Scalar Kind = iota
+	// Indexed is an array indexed by integers.
+	Indexed
+	// Associative is an array indexed by strings.
+	Associative
+)
+
+// Var is a variable of the shell, as expansion reads it.
+type Var interface {
+	// Kind returns the kind of value of the variable.
+	Kind() Kind
+	// IsSet reports whether the variable has a value. An array that was
+	// given a value is set, even when it holds no element.
+	IsSet() bool
+	// Index returns the element at the index i of an indexed array, or the
+	// value of a scalar for the index 0. A negative i counts back from the
+	// end of the array. bad is true when it counts back past the start.
+	Index(i int64) (value string, ok, bad bool)
+	// Key returns the element at the key k of an associative array.
+	Key(k string) (string, bool)
+	// Keys returns the indices or the keys of the elements, in order. A
+	// scalar that is set has the one index 0.
+	Keys() []string
+	// Values returns the values of the elements, in order.
+	Values() []string
+	// Attrs returns the letters of the attributes of the variable, as
+	// ${x@a} gives them, such as "ax".
+	Attrs() string
+}
+
+// Counter is a Var that counts its elements without a copy of them, for
+// ${#a[@]}. Expansion counts the values of a Var that does not implement
+// it.
+type Counter interface {
+	// Len returns the number of elements, as len(Values()) does.
+	Len() int
+}
+
+// Env gives expansion the parameters of the shell. Its methods of
+// arith.Env give arithmetic the variables.
+type Env interface {
+	arith.Env
+	// Param returns the value of the variable name, or of the special
+	// parameter name, such as "?", "#", "$", "!", "-" or "0". For an array,
+	// it returns the element 0. The bool is false when the parameter is
+	// not set.
+	Param(name string) (string, bool)
+	// Positional returns the positional parameters, from $1 on.
+	Positional() []string
+	// Lookup returns the variable name, or nil when there is none.
+	Lookup(name string) Var
+	// Assign sets the variable name to value, as ${x:=value} does, with
+	// the attributes of the variable.
+	Assign(name, value string) error
+	// AssignElement sets the element of the array name at key to value.
+	// key is the decimal index of an indexed array, or a key.
+	AssignElement(name, key, value string) error
+	// Names returns the names of the variables that start with prefix and
+	// are set, sorted, as ${!prefix*} gives them.
+	Names(prefix string) []string
+	// Home returns the home directory of the user user, or of the shell
+	// for "", as ~ and ~user give it.
+	Home(user string) (string, bool)
+}
+
+// NameRefs is an [Env] whose variables can be name references, as declare
+// -n makes them. Env reads and assigns through a name reference itself.
+// ${!name} of a name reference gives the name that it refers to.
+type NameRefs interface {
+	// RefName returns the value of the name reference name: the name of
+	// the variable that it refers to. The bool is false when name is not
+	// a name reference that is set.
+	RefName(name string) (string, bool)
+}
+
+// Config holds what an expansion needs from the shell.
+type Config struct {
+	// Env gives the parameters.
+	Env Env
+	// NoUnset makes the expansion of a parameter that is not set fail with
+	// an [*UnsetError], as set -u asks.
+	NoUnset bool
+	// NoGlob turns off filename expansion, as set -f does.
+	NoGlob bool
+	// NoBrace turns off brace expansion, as set +B does.
+	NoBrace bool
+	// Options are the options of the parser of words.
+	Options syntax.ParserOptions
+
+	// Namespace and Dir give the files and the working directory for
+	// filename expansion.
+	Namespace vfs.Namespace
+	Dir       string
+	// ExtGlob, NullGlob, FailGlob, NoCaseGlob, DotGlob, GlobStar and
+	// NoCaseMatch are the options of shopt of the same names.
+	ExtGlob, NullGlob, FailGlob, NoCaseGlob, DotGlob, GlobStar, NoCaseMatch bool
+	// GlobSkipDots is shopt globskipdots: a pattern never matches "." and
+	// "..".
+	GlobSkipDots bool
+	// PatsubReplacement is shopt patsub_replacement: a "&" in the text of
+	// ${x/pattern/text} stands for the match.
+	PatsubReplacement bool
+	// Warn reports a problem that does not stop the expansion, such as
+	// "a: bad array subscript" for ${a[-9]}. A nil Warn drops it.
+	Warn func(msg string)
+	// Subst runs the command of a command substitution, $(command) or
+	// `command`, and returns its output with the new lines at its end
+	// removed. backquoted is true for `command`. An error of Subst stops
+	// the expansion, and the expansion returns it as it is. With a nil
+	// Subst, a command substitution fails with an [*UnsupportedError].
+	Subst func(command string, backquoted bool) (string, error)
+	// Prompt expands a value as a prompt string, for ${x@P}: the escapes
+	// of a prompt, such as \w, and then the second pass of [Prompt]. An
+	// error of Prompt stops the expansion. With a nil Prompt, ${x@P}
+	// expands only the escapes that need nothing from the shell, such as
+	// \n and \e.
+	Prompt func(text string) (string, error)
+}
+
+// Fields expands word and splits the result into fields: brace expansion,
+// then tilde, parameter and arithmetic expansion, then field splitting,
+// filename expansion and quote removal, in the order of bash.
+func Fields(cfg *Config, word string) ([]string, error) {
+	words := []string{word}
+	if !cfg.NoBrace {
+		words = Braces(cfg, word)
+	}
+	var out []string
+	for _, w := range words {
+		x, err := expandWord(&expander{cfg: cfg}, w, cfg.Options)
+		if err != nil {
+			return nil, err
+		}
+		fields := split(x.out, x.ifs())
+		for _, f := range fields {
+			names, err := x.glob(f)
+			if err != nil {
+				return nil, err
+			}
+			out = append(out, names...)
+		}
+	}
+	return out, nil
+}
+
+// Literal expands word to one string, with no field splitting and no
+// filename expansion. It is the expansion of a here-string, of the word of
+// a case command and of the target of a redirection. "$@" joins the
+// parameters with a space.
+func Literal(cfg *Config, word string) (string, error) {
+	x, err := expandWord(&expander{cfg: cfg, literal: true}, word, cfg.Options)
+	if err != nil {
+		return "", err
+	}
+	return join(x.out), nil
+}
+
+// Assignment expands the value of an assignment, as Literal does, but a
+// tilde after a ":" expands too, as in PATH=~/bin:~/sbin.
+func Assignment(cfg *Config, word string) (string, error) {
+	opts := cfg.Options
+	opts.TildeExpansionAfterColon = true
+	x, err := expandWord(&expander{cfg: cfg, literal: true}, word, opts)
+	if err != nil {
+		return "", err
+	}
+	return join(x.out), nil
+}
+
+// Pattern expands word to a pattern of package pattern. A character that
+// came from a quote or an escape gets a backslash before it when it is
+// special in a pattern, so that it matches only itself.
+func Pattern(cfg *Config, word string) (string, error) {
+	x, err := expandWord(&expander{cfg: cfg, literal: true}, word, cfg.Options)
+	if err != nil {
+		return "", err
+	}
+	return patternText(x.out), nil
+}
+
+// Regex expands word to a regular expression, as the right side of =~ in
+// [[ ]] is expanded. A character that came from a quote or an escape gets
+// a backslash before it when it is special in an extended regular
+// expression, so that it matches only itself.
+func Regex(cfg *Config, word string) (string, error) {
+	x, err := expandWord(&expander{cfg: cfg, literal: true}, word, cfg.Options)
+	if err != nil {
+		return "", err
+	}
+	var b strings.Builder
+	for _, c := range x.out {
+		switch {
+		case c.brk:
+			b.WriteByte(' ')
+		case c.quoted:
+			b.WriteString(QuoteRegex(c.text))
+		default:
+			b.WriteString(c.text)
+		}
+	}
+	return b.String(), nil
+}
+
+// QuoteRegex returns s with a backslash before each byte that is special in
+// an extended regular expression, so that the expression matches s and
+// nothing else.
+func QuoteRegex(s string) string {
+	if !strings.ContainsAny(s, `\^$.|?*+()[]{}`) {
+		return s
+	}
+	var b strings.Builder
+	for i := 0; i < len(s); i++ {
+		if strings.IndexByte(`\^$.|?*+()[]{}`, s[i]) >= 0 {
+			b.WriteByte('\\')
+		}
+		b.WriteByte(s[i])
+	}
+	return b.String()
+}
+
+// Heredoc expands the body of a here-document whose delimiter was not
+// quoted. Only "$", "`" and "\" are special in it.
+func Heredoc(cfg *Config, body string) (string, error) {
+	pieces, err := syntax.ParseHeredoc(body, cfg.Options)
+	if err != nil {
+		return "", &BadSubstitutionError{Text: body}
+	}
+	x := &expander{cfg: cfg, literal: true, opts: cfg.Options, heredoc: true}
+	if err := x.pieces(pieces, body, true, false); err != nil {
+		return "", err
+	}
+	return join(x.out), nil
+}
+
+// Prompt expands text as bash expands a prompt string after it decodes
+// its escapes, with shopt promptvars on: as the body of a here-document,
+// but \" stands for '"' and a backslash before a new line removes both.
+// There is no field splitting, no filename expansion and no tilde
+// expansion, and "$@" joins the parameters with a space.
+func Prompt(cfg *Config, text string) (string, error) {
+	pieces, err := parseDoubleQuotedText(text, syntax.DoubleQuotedTextPrompt, cfg.Options)
+	if err != nil {
+		return "", &BadSubstitutionError{Text: text}
+	}
+	x := &expander{cfg: cfg, literal: true, opts: cfg.Options, heredoc: true}
+	if err := x.pieces(pieces, text, true, false); err != nil {
+		return "", err
+	}
+	return join(x.out), nil
+}
+
+// Arith expands the text of an arithmetic expression, as in double quotes
+// with the double quotes removed, and evaluates it, as $((expr)), ((expr))
+// and the arithmetic for loop do.
+func Arith(cfg *Config, expr string) (int64, error) {
+	text, err := ArithText(cfg, expr)
+	if err != nil {
+		return 0, err
+	}
+	return arith.Eval(cfg.Env, text)
+}
+
+// ArithText expands the text of an arithmetic expression, as [Arith] does,
+// without evaluating it.
+func ArithText(cfg *Config, expr string) (string, error) {
+	if !strings.ContainsAny(expr, "$`\"\\") {
+		return expr, nil
+	}
+	pieces, err := parseDoubleQuotedText(expr, syntax.DoubleQuotedTextWordInDoubleQuotes, cfg.Options)
+	if err != nil {
+		return "", &BadSubstitutionError{Text: expr}
+	}
+	x := &expander{cfg: cfg, literal: true, opts: cfg.Options}
+	if err := x.pieces(pieces, expr, true, false); err != nil {
+		return "", err
+	}
+	return join(x.out), nil
+}
+
+// chunk is a part of the result of an expansion, before field splitting.
+type chunk struct {
+	// text is the text of the chunk, with its quotes removed.
+	text string
+	// quoted is true when the text came from a quote or an escape. A quoted
+	// chunk is never split, and it makes a field even when it is empty.
+	quoted bool
+	// split is true when the text came from an unquoted expansion, and so is
+	// split on IFS.
+	split bool
+	// brk is true for a break between two fields, such as between two
+	// parameters of "$@". A break has no text.
+	brk bool
+}
+
+// expander expands one word into chunks.
+type expander struct {
+	cfg *Config
+	out []chunk
+	// emptyAt is set when "$@" expanded to no field in double quotes, so
+	// that the quotes around it make no empty field.
+	emptyAt bool
+	// literal is true for an expansion that makes one string and no
+	// fields, as for the value of an assignment. There, $* joins the
+	// parameters with the first character of IFS, as "$*" does.
+	literal bool
+	// opts are the options that the word was parsed with. The word of
+	// ${x:-word} takes them, so that a tilde after a colon expands in it
+	// in the value of an assignment.
+	opts syntax.ParserOptions
+	// heredoc is true in the body of a here-document, where the word of
+	// ${x:-word} reads $'...' as text.
+	heredoc bool
+}
+
+// expandWord parses word with the options opts and expands its pieces
+// with x.
+func expandWord(x *expander, word string, opts syntax.ParserOptions) (*expander, error) {
+	x.opts = opts
+	pieces, err := parseWord(word, opts)
+	if err != nil {
+		return nil, &BadSubstitutionError{Text: word}
+	}
+	if err := x.pieces(pieces, word, false, false); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// ifs returns the value of IFS, or DefaultIFS when it is not set.
+func (x *expander) ifs() string {
+	if v, ok := x.cfg.Env.Param("IFS"); ok {
+		return v
+	}
+	return DefaultIFS
+}
+
+// add appends text to the result.
+func (x *expander) add(text string, quoted, split bool) {
+	x.out = append(x.out, chunk{text: text, quoted: quoted, split: split})
+}
+
+// brk appends a break between two fields.
+func (x *expander) brk() {
+	x.out = append(x.out, chunk{brk: true})
+}
+
+// pieces expands the pieces of a word. word is the text that the offsets of
+// the pieces point into. quoted is true inside double quotes. splitText is
+// true for the word of an unquoted expansion, such as the y of ${x:-y},
+// whose unquoted text is split as the result of an expansion is.
+func (x *expander) pieces(pieces []syntax.WordPieceWithSource, word string, quoted, splitText bool) error {
+	for _, p := range pieces {
+		raw := word[p.StartIndex:p.EndIndex]
+		switch piece := p.Piece.(type) {
+		case *syntax.WordPieceText:
+			x.add(piece.Text, quoted, splitText && !quoted)
+		case *syntax.WordPieceBadSubstitution:
+			return &BadSubstitutionError{Text: piece.Text}
+		case *syntax.WordPieceSingleQuotedText:
+			x.add(piece.Text, true, false)
+		case *syntax.WordPieceAnsiCQuotedText:
+			x.add(syntax.ANSIC(piece.Text), true, false)
+		case *syntax.WordPieceDoubleQuotedSequence:
+			if err := x.doubleQuoted(piece.Pieces, word); err != nil {
+				return err
+			}
+		case *syntax.WordPieceGettextDoubleQuotedSequence:
+			if err := x.doubleQuoted(piece.Pieces, word); err != nil {
+				return err
+			}
+		case *syntax.WordPieceEscapeSequence:
+			// A backslash and a new line join two lines, and leave nothing.
+			if c := piece.Text[1:]; c != "\n" {
+				x.add(c, true, false)
+			}
+		case *syntax.WordPieceTildeExpansion:
+			x.add(x.tilde(piece.Expr, raw), true, false)
+		case *syntax.WordPieceParameterExpansion:
+			if err := x.param(piece.Expr, raw, quoted); err != nil {
+				return err
+			}
+		case *syntax.WordPieceArithmeticExpression:
+			v, err := Arith(x.cfg, piece.Expr.Value)
+			if err != nil {
+				return err
+			}
+			x.add(formatInt(v), quoted, !quoted)
+		case *syntax.WordPieceCommandSubstitution:
+			if err := x.subst(piece.Command, raw, quoted, false); err != nil {
+				return err
+			}
+		case *syntax.WordPieceBackquotedCommandSubstitution:
+			if err := x.subst(piece.Command, raw, quoted, true); err != nil {
+				return err
+			}
+		default:
+			return &UnsupportedError{Text: raw, What: "this expansion"}
+		}
+	}
+	return nil
+}
+
+// subst expands a command substitution, whose text in the word is raw. Its
+// output is split into fields when it is not in double quotes.
+func (x *expander) subst(command, raw string, quoted, backquoted bool) error {
+	if x.cfg.Subst == nil {
+		return &UnsupportedError{Text: raw, What: "command substitution"}
+	}
+	out, err := x.cfg.Subst(command, backquoted)
+	if err != nil {
+		return err
+	}
+	x.add(out, quoted, !quoted)
+	return nil
+}
+
+// doubleQuoted expands the pieces in a pair of double quotes. Empty quotes
+// make an empty field, unless they hold only a "$@" with no parameters.
+func (x *expander) doubleQuoted(pieces []syntax.WordPieceWithSource, word string) error {
+	n := len(x.out)
+	x.emptyAt = false
+	if err := x.pieces(pieces, word, true, false); err != nil {
+		return err
+	}
+	if len(x.out) == n && !x.emptyAt {
+		x.add("", true, false)
+	}
+	return nil
+}
+
+// join returns the text of the chunks, with a space for each break.
+func join(chunks []chunk) string {
+	var b strings.Builder
+	for _, c := range chunks {
+		if c.brk {
+			b.WriteByte(' ')
+			continue
+		}
+		b.WriteString(c.text)
+	}
+	return b.String()
+}
+
+// patternText returns the chunks as a pattern: quoted text is quoted for
+// package pattern, and other text keeps its pattern characters.
+func patternText(chunks []chunk) string {
+	var b strings.Builder
+	for _, c := range chunks {
+		switch {
+		case c.brk:
+			b.WriteByte(' ')
+		case c.quoted:
+			b.WriteString(pattern.Quote(c.text))
+		default:
+			b.WriteString(c.text)
+		}
+	}
+	return b.String()
+}
+
+// field is a field after splitting: its text, and the same text as a
+// pattern for filename expansion.
+type field struct {
+	text, pattern string
+}
+
+// split splits the chunks into fields on the characters of ifs, as bash
+// does. Only a chunk from an unquoted expansion is split. A run of the
+// white space of ifs ends a field. Each other character of ifs ends a field
+// too, with the white space around it, so two such characters in a row make
+// an empty field. White space at the start and at the end makes no field.
+func split(chunks []chunk, ifs string) []field {
+	var fields []field
+	var text, pat strings.Builder
+	// started is true when the field has begun, even if it is empty.
+	// afterSpace is true when white space of ifs ended the last field, so
+	// that one other character of ifs that follows it belongs to the same
+	// break.
+	started, afterSpace := false, false
+	emit := func() {
+		fields = append(fields, field{text: text.String(), pattern: pat.String()})
+		text.Reset()
+		pat.Reset()
+		started = false
+	}
+	for _, c := range chunks {
+		switch {
+		case c.brk:
+			if started {
+				emit()
+			}
+			afterSpace = false
+			continue
+		case !c.split:
+			text.WriteString(c.text)
+			if c.quoted {
+				pat.WriteString(pattern.Quote(c.text))
+			} else {
+				pat.WriteString(c.text)
+			}
+			if c.quoted || c.text != "" {
+				started, afterSpace = true, false
+			}
+			continue
+		}
+		for i := 0; i < len(c.text); i++ {
+			ch := c.text[i]
+			switch {
+			case strings.IndexByte(ifs, ch) < 0:
+				text.WriteByte(ch)
+				pat.WriteByte(ch)
+				started, afterSpace = true, false
+			case isSpace(ch):
+				if started {
+					emit()
+					afterSpace = true
+				}
+			case afterSpace:
+				afterSpace = false
+			default:
+				emit()
+			}
+		}
+	}
+	if started {
+		emit()
+	}
+	return fields
+}
+
+// isSpace reports whether c is white space, which field splitting treats
+// apart from the other characters of IFS. As in bash, this is the white
+// space of the C locale, with the carriage return, the vertical tab and the
+// form feed.
+func isSpace(c byte) bool {
+	return c == ' ' || c >= '\t' && c <= '\r'
+}

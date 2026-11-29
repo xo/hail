@@ -1,0 +1,132 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: "Expansion with curly braces: commas"
+  exit_code: 0
+  stdout: "{a,b} =>\na b\n\n{a} =>\n{a}\n\n{a} =>\n{a}\n\na{,}b =>\nab ab\n\n{} =>\n{}\n\n1{a,b}2 =>\n1a2 1b2\n\n1{a,b}2{c,d}3 =>\n1a2c3 1a2d3 1b2c3 1b2d3\n\n{a,b}{1,2} =>\na1 a2 b1 b2\n\nW\\{1,2}X =>\nW{1,2}X\n\nW{1,2\\}X =>\nW{1,2}X\n\n\"W{1,2}X\" =>\nW{1,2}X\n\n{$var,$ba}r =>\nvalue other\n\n\\${a,b} =>\n$a $b\n\n"
+  stderr: ""
+- name: "Expansion with curly braces: alpha ranges"
+  exit_code: 0
+  stdout: "{a..f} =>\na b c d e f\n\n{a..f..2} =>\na c e\n\n{a..f..0} =>\na b c d e f\n\n{m..f} =>\nm l k j i h g f\n\n"
+  stderr: ""
+- name: "Expansion with curly braces: numeric ranges"
+  exit_code: 0
+  stdout: "{2..9} =>\n2 3 4 5 6 7 8 9\n\n{+2..+9} =>\n2 3 4 5 6 7 8 9\n\n{2..2} =>\n2\n\n{2..1} =>\n2 1\n\n{10..2..0} =>\n10 9 8 7 6 5 4 3 2\n\n{10..2..2} =>\n10 8 6 4 2\n\n{10..2..-2} =>\n10 8 6 4 2\n\n{2..9..2} =>\n2 4 6 8\n\n{2..9..0} =>\n2 3 4 5 6 7 8 9\n\n{-1..-10} =>\n-1 -2 -3 -4 -5 -6 -7 -8 -9 -10\n\n{-10..-1} =>\n-10 -9 -8 -7 -6 -5 -4 -3 -2 -1\n\n{-1..-10..2} =>\n-1 -3 -5 -7 -9\n\n"
+  stderr: ""
+- name: "Expansion with curly braces: nested"
+  exit_code: 0
+  stdout: "W{{1..3},a,x}Y =>\nW1Y W2Y W3Y WaY WxY\n\n"
+  stderr: ""
+- name: Iterate through modified array
+  exit_code: 0
+  stdout: "With quotes:\nElement: 'a'\nElement: 'b'\nElement: 'c'\nWithout quotes:\nElement: 'a'\nElement: 'b'\nElement: 'c'\n"
+  stderr: ""
+- name: "Expansion with curly braces: zero-padded numeric sequences"
+  exit_code: 0
+  stdout: "01 02 03 04 05\n01 02 03 04 05\n001 002 003\n09 10 11\n00 01 02 03\n0009 0010 0011\n05 04 03 02 01\n010 007 004 001\n01 03 05 07 09\nx01y x02y x03y\n"
+  stderr: ""
+- name: "Expansion with curly braces: a lone zero does not pad"
+  exit_code: 0
+  stdout: "0 1 2 3\n0 1 2 3 4 5 6 7 8 9 10\n10 9 8 7 6 5 4 3 2 1 0\n0 1 2 3\n1 2 3 4 5\n"
+  stderr: ""
+- name: "Expansion with curly braces: zero padding with signs"
+  exit_code: 0
+  stdout: "-01 000 001\n005 004 003 002 001 000 -01 -02\n-1 00 01\n-001 0000 0001 0002\n01 00 -1\n-01 -02 -03 -04 -05\n00 -1 -2 -3\n1 2 3\n001 002 003 004 005\n"
+  stderr: ""
+- name: "Expansion with curly braces: numeric bound too large for the sequence"
+  exit_code: 0
+  stdout: "{99999999999999999999..1}\n{1..99999999999999999999}\n{-9223372036854775809..-9223372036854775807}\n"
+  stderr: ""
+- name: "Expansion with curly braces: increment too large for the sequence"
+  exit_code: 0
+  stdout: "{1..5..99999999999999999999}\n{1..5..-99999999999999999999}\n{1..5..9223372036854775808}\n{a..e..99999999999999999999}\nx{1..5..99999999999999999999}y\nstill running\n"
+  stderr: ""
+- name: "Expansion with curly braces: increment at the edge of the range"
+  exit_code: 0
+  stdout: "1\n5\n{1..5..-9223372036854775808}\na\n{a..e..-9223372036854775808}\n"
+  stderr: ""
+- name: "Expansion with curly braces: decreasing sequence with an increment of i64::MIN"
+  exit_code: 0
+  stdout: "{5..1..-9223372036854775808}\n{3..3..-9223372036854775808}\n{e..a..-9223372036854775808}\n"
+  stderr: ""
+- name: "Expansion with curly braces: decreasing sequence stepping past the end of the range"
+  exit_code: 0
+  stdout: "-9223372036854775807\n-9223372036854775806\nz\nz\nZ\n"
+  stderr: ""
+- name: "Expansion with curly braces: increasing sequence stepping past the end of the range"
+  exit_code: 0
+  stdout: "9223372036854775800 9223372036854775805\n9223372036854775806\n1\n1\na\na\n"
+  stderr: ""
+- name: "Expansion with curly braces: numeric bounds at the edge of the range"
+  exit_code: 0
+  stdout: "-9223372036854775808 -9223372036854775807 -9223372036854775806\n9223372036854775805 9223372036854775806 9223372036854775807\n"
+  stderr: ""
+- name: "Expansion with curly braces: unquoted array[@] inside the list"
+  exit_code: 0
+  stdout: "Count: 3\n[x1]\n[2]\n[xy]\n"
+  stderr: ""
+- name: "Expansion with curly braces: quoted array[@] inside the list"
+  exit_code: 0
+  stdout: "Count: 3\n[x1 1]\n[2]\n[xy]\n"
+  stderr: ""
+- name: "Expansion with curly braces: empty array inside the list"
+  exit_code: 0
+  stdout: "Count: 2\n[x]\n[xy]\n"
+  stderr: ""
+- name: "Expansion with curly braces: empty array and positional elements survive"
+  exit_code: 0
+  stdout: "Array count: 4\n[]\n[2a]\n[]\n[2b]\nTrailing empty count: 2\n[a2]\n[b2]\nPositional count: 4\n[]\n[2a]\n[]\n[2b]\n"
+  stderr: ""
+- name: "Expansion with curly braces: quoted $@ inside the list"
+  exit_code: 0
+  stdout: "Count: 3\n[prep p]\n[q]\n[prez]\n"
+  stderr: ""
+- name: "Expansion with curly braces: unquoted $* inside the list"
+  exit_code: 0
+  stdout: "Count: 4\n[p]\n[p]\n[q]\n[z]\n"
+  stderr: ""
+- name: "Expansion with curly braces: empty alternative yields no word"
+  exit_code: 0
+  stdout: "Count: 1\n[a]\nCount: 0\nCount: 3\n"
+  stderr: ""
+- name: "Expansion with curly braces: empty alternative with a prefix keeps the prefix"
+  exit_code: 0
+  stdout: "Count: 2\n[x]\n[x]\n"
+  stderr: ""
+- name: "Expansion with curly braces: quoted empty string in the list survives"
+  exit_code: 0
+  stdout: "Count: 2\n[]\n[]\nCount: 2\n[]\n[a]\n"
+  stderr: ""
+- name: "Expansion with curly braces: empty alternative next to an empty expansion"
+  exit_code: 0
+  stdout: "Count: 0\nCount: 1\n[a]\n"
+  stderr: ""
+- name: No brace expansion in assignments
+  exit_code: 0
+  stdout: "[a{b,c}]\n[{a,b}]\n[{a,b}{c,d}]\n{k,l}\n[a{b,c}]\n"
+  stderr: ""
+- name: No brace expansion in here-strings
+  exit_code: 0
+  stdout: "{a,b}\n{a,b}\n"
+  stderr: ""
+- name: No brace expansion in case words or patterns
+  exit_code: 0
+  stdout: "word literal\npattern literal\npattern is literal\n"
+  stderr: ""
+- name: No brace expansion in [[ ]] operands
+  exit_code: 0
+  stdout: "lhs literal\nrhs literal\nunary literal\nregex lhs literal\n"
+  stderr: ""
+- name: Brace expansion still applies in command words and for lists
+  exit_code: 0
+  stdout: "[a]\n[b]\n[x1]\n[x2]\n2\n"
+  stderr: ""
+- name: A parameter expansion with braces inside a brace expression
+  exit_code: 0
+  stdout: "xay x{1..2}y\n"
+  stderr: ""

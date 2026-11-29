@@ -1,0 +1,314 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Redirection to null
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Output redirection to file
+  exit_code: 0
+  stdout: "out.txt\nhi\n"
+  stderr: ""
+  files:
+  - path: "out.txt"
+    type: file
+    contents: "hi\n"
+- name: Output redirection to file (append)
+  exit_code: 0
+  stdout: "out.txt\nhi\nthere\n"
+  stderr: ""
+  files:
+  - path: "out.txt"
+    type: file
+    contents: "hi\nthere\n"
+- name: Input redirection from file
+  exit_code: 0
+  stdout: "Something here.\n"
+  stderr: ""
+  files:
+  - path: "in.txt"
+    type: file
+    contents: "Something here.\n"
+- name: Redirection to fd
+  exit_code: 0
+  stdout: ""
+  stderr: "hi\n"
+- name: Redirecting stdout + stderr to file
+  exit_code: 0
+  stdout: "[Writing]\n[Contents of file.txt]\nstdout\nstderr\n"
+  stderr: ""
+  files:
+  - path: "file.txt"
+    type: file
+    contents: "stdout\nstderr\n"
+- name: Invalid stdout + stderr redir
+  exit_code: 1
+  stdout: "[Writing]\n[Contents of file.txt]\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Redirecting an fd
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "stderr.txt"
+    type: file
+    contents: "hi-error\n"
+  - path: "stdout.txt"
+    type: file
+    contents: "hi-out\n"
+- name: Almost redirecting but not actually redirecting
+  exit_code: 0
+  stdout: ""
+  stderr: "1\n"
+- name: Redirection with arbitrary fd number
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "file.txt"
+    type: file
+    contents: "hi\n"
+- name: "Process substitution: basic"
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stdout
+- name: "Process substitution: not in simple commands"
+  exit_code: 0
+  stdout: "/dev/fd/63\n"
+  stderr: ""
+- name: "Process substitution: builtins"
+  exit_code: 0
+  stdout: "var: 100\n"
+  stderr: ""
+- name: "Process substitution: input redirection"
+  exit_code: 0
+  stdout: "hi\n"
+  stderr: ""
+- name: "Process substitution: output redirection"
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: "Process substitution: wait for an output consumer"
+  exit_code: 0
+  stdout: "out:hi\nafter wait\n"
+  stderr: ""
+- name: "Process substitution: input"
+  exit_code: 0
+  stdout: "updated\nDone.\nvalue\n"
+  stderr: ""
+- name: Input redirection from /dev/null
+  exit_code: 0
+  stdout: "exit: 0\n"
+  stderr: ""
+- name: Redirect stderr to /dev/null
+  exit_code: 0
+  stdout: "exit: 2\n"
+  stderr: ""
+- name: Append redirection to /dev/null
+  exit_code: 0
+  stdout: "exit: 0\n"
+  stderr: ""
+- name: Redirect to /dev/null via variable
+  exit_code: 0
+  stdout: "exit: 0\n"
+  stderr: ""
+- name: Read and write /dev/null
+  exit_code: 0
+  stdout: "exit: 0\n"
+  stderr: ""
+- name: Redirect stdout and stderr
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+- name: "Process substitution: input + output"
+  exit_code: 0
+  stdout: "hi\n"
+  stderr: ""
+- name: Redirection in command substitution
+  exit_code: 0
+  stdout: "\n"
+  stderr: "hi\n"
+  files:
+  - path: "stderr.txt"
+    type: file
+- name: Redirection in command substitution to non-standard fd
+  exit_code: 0
+  stdout: "\n"
+  stderr: ""
+  files:
+  - path: "output.txt"
+    type: file
+  ignored:
+  - stderr
+- name: Redirection in command substitution in braces to non-standard fd
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "output.txt"
+    type: file
+    contents: "hi\n"
+  ignored:
+  - stderr
+- name: Redirection in command substitution in subshell to non-standard fd
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "output.txt"
+    type: file
+    contents: "hi\n"
+  ignored:
+  - stderr
+- name: Expansions in a command don't see its redirections
+  exit_code: 0
+  stdout: "[stdin-data]\n[stdin-data]\n"
+  stderr: ""
+- name: Redirection failure
+  exit_code: 0
+  stdout: "following-command\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Redirection for opening read and write
+  exit_code: 0
+  stdout: "hi\n"
+  stderr: ""
+  files:
+  - path: "file.txt"
+    type: file
+    contents: "hi\n"
+- name: Close stdout
+  exit_code: 0
+  stdout: "This should appear\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Close stderr
+  exit_code: 0
+  stdout: "This should appear\n"
+  stderr: ""
+- name: Close stdout of external command
+  exit_code: 0
+  stdout: "This should appear\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Close standard streams of external commands: exit status"
+  exit_code: 0
+  stdout: "stdout: 1\nstdin: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Redirect for an external command with one file descriptor to spare
+  exit_code: 0
+  stdout: "status: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Redirect external command output between stdout and stderr
+  exit_code: 0
+  stdout: "to stdout\n"
+  stderr: "to stderr\n"
+- name: Redirect external command output to the shell's stdin
+  exit_code: 0
+  stdout: "status: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Close output file descriptor
+  exit_code: 0
+  stdout: "Cannot write to closed fd\n"
+  stderr: ""
+  files:
+  - path: "test.txt"
+    type: file
+    contents: "test\n"
+  ignored:
+  - stderr
+- name: Close input file descriptor
+  exit_code: 0
+  stdout: "Read: line1\nCannot read from closed fd\n"
+  stderr: ""
+  files:
+  - path: "input.txt"
+    type: file
+    contents: "line1\nline2\n"
+  ignored:
+  - stderr
+- name: Duplicate input file descriptor
+  exit_code: 0
+  stdout: "Read: test input line\n"
+  stderr: ""
+  files:
+  - path: "input.txt"
+    type: file
+    contents: "test input line\n"
+- name: Input file descriptor duplication from stdin
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Multiple file descriptor redirections
+  exit_code: 127
+  stdout: "[3]\nfd3\n[4]\n[5]\n"
+  stderr: ""
+  files:
+  - path: "fd3.txt"
+    type: file
+    contents: "fd3\n"
+  - path: "fd4.txt"
+    type: file
+    contents: "fd4\n"
+  - path: "fd5.txt"
+    type: file
+    contents: "fd5\n"
+  ignored:
+  - stderr
+- name: High file descriptor numbers
+  exit_code: 0
+  stdout: "[10]\ntest\n"
+  stderr: ""
+  files:
+  - path: "fd10.txt"
+    type: file
+    contents: "test\n"
+- name: Redirection with out-of-range io number falls back to a word
+  exit_code: 0
+  stdout: "hi 299999999999999999999999999999999999999999999999999999\n"
+  stderr: ""
+  files:
+  - path: "out.txt"
+    type: file
+    contents: "hi 299999999999999999999999999999999999999999999999999999\n"
+- name: Redirection with out-of-range io number duplicated to a valid fd
+  exit_code: 0
+  stdout: "99999999999999999999\n"
+  stderr: ""
+- name: Redirection with out-of-range io numbers on both sides of a dup
+  exit_code: 0
+  stdout: "exit: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Inheritance of fds from parent
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "output.txt"
+    type: file
+    contents: "hi\n"
+  - path: "test.sh"
+    type: file
+    contents: "echo hi >&3\n"

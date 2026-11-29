@@ -1,0 +1,62 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic pwd usage
+  exit_code: 0
+  stdout: "/\nResult: 0\n/usr\nResult: 0\n"
+  stderr: ""
+- name: pwd -LP
+  exit_code: 0
+  stdout: "symlink\nsymlink\nlevel3\nsymlink\nsymlink\nlevel3\nsymlink\nsymlink\nlevel3\n/home/ken\n/home/ken\n/home/ken\n"
+  stderr: ""
+  files:
+  - path: "level1"
+    type: dir
+  - path: "level1/level2"
+    type: dir
+  - path: "level1/level2/level3"
+    type: dir
+  - path: "level1/symlink"
+    type: symlink
+- name: pwd with moved dir
+  exit_code: 0
+  stdout: "pwd -L: subdir\npwd -P: renamed\n"
+  stderr: ""
+  files:
+  - path: "renamed"
+    type: dir
+- name: pwd with removed dir
+  exit_code: 0
+  stdout: "pwd -L: subdir\npwd -P: \n"
+  stderr: "pwd: error retrieving current directory: getcwd: cannot access parent directories: No such file or directory\nbasename: missing operand\nTry 'basename --help' for more information.\n"
+- name: "pwd takes -- and both of -L and -P"
+  exit_code: 0
+  stdout: "/\n"
+  stderr: ""
+- name: pwd takes the last of -L and -P
+  exit_code: 0
+  stdout: "real\nlink\n"
+  stderr: ""
+  files:
+  - path: "link"
+    type: symlink
+  - path: "real"
+    type: dir
+- name: pwd ignores operands
+  exit_code: 0
+  stdout: "/\nrc=0\n"
+  stderr: ""
+- name: pwd takes options only before the first operand
+  exit_code: 0
+  stdout: "real\nlink\nlink\nrc=0\n"
+  stderr: ""
+  files:
+  - path: "link"
+    type: symlink
+  - path: "real"
+    type: dir

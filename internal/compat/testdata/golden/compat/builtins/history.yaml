@@ -1,0 +1,613 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: basic history saving
+  exit_code: 0
+  stdout: "something\nelse\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "echo something\necho else\n"
+- name: existing history file
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "a b c\n1 2 3\nhistory >history-output.txt\n"
+  - path: "history-output.txt"
+    type: file
+    contents: "    1  a b c\n    2  1 2 3\n    3  history >history-output.txt\n"
+  ignored:
+  - stdout
+- name: existing history file with timestamps
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "#1750000000\na b c\n#1750000001\n1 2 3\nhistory >history-output.txt\n"
+  - path: "history-output.txt"
+    type: file
+    contents: "    1  a b c\n    2  1 2 3\n    3  history >history-output.txt\n"
+  ignored:
+  - stdout
+- name: existing history file with timestamps and HISTTIMEFORMAT
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "#1750000000\na b c\n#1750000001\n1 2 3\n"
+  ignored:
+  - stdout
+- name: history N
+  exit_code: 0
+  stdout: "    2  : cmd2\n    3  history 2\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\n: cmd2\nhistory 2\n"
+- name: history N with more than the history holds
+  exit_code: 0
+  stdout: "    1  : cmd1\n    2  history 5\n    1  : cmd1\n    2  history 5\n    3  history 9223372036854775807\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\nhistory 5\nhistory 9223372036854775807\n"
+- name: history with duplicates
+  exit_code: 0
+  stdout: "    1  : cmd1\n    2  : cmd1\n    3  : cmd1\n    4  : cmd2\n    5  : cmd1\n    6  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\n: cmd1\n: cmd1\n: cmd2\n: cmd1\nhistory\n"
+- name: history -c
+  exit_code: 0
+  stdout: "    1  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "history\n"
+- name: history -d
+  exit_code: 0
+  stdout: "    1  history -d 1\n    2  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "history -d 1\nhistory\n"
+- name: "history -d: negative offset"
+  exit_code: 0
+  stdout: "    1  : cmd1\n    2  history -d -2\n    3  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\nhistory -d -2\nhistory\n"
+- name: history -a
+  exit_code: 0
+  stdout: "[histfile]\n[histfile after -a]\necho \"[histfile]\"\ncat $HISTFILE\nhistory -a\n[histfile after second -a]\necho \"[histfile]\"\ncat $HISTFILE\nhistory -a\necho \"[histfile after -a]\"\ncat $HISTFILE\nhistory -a\n"
+  stderr: "cat: history-file.txt: No such file or directory\n"
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "echo \"[histfile]\"\ncat $HISTFILE\nhistory -a\necho \"[histfile after -a]\"\ncat $HISTFILE\nhistory -a\necho \"[histfile after second -a]\"\ncat $HISTFILE\n"
+- name: history -w
+  exit_code: 0
+  stdout: "[histfile]\n[histfile after -w]\necho \"[histfile]\"\ncat $HISTFILE\nhistory -w\n[histfile after second -w]\necho \"[histfile]\"\ncat $HISTFILE\nhistory -w\necho \"[histfile after -w]\"\ncat $HISTFILE\nhistory -w\n"
+  stderr: "cat: history-file.txt: No such file or directory\n"
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "echo \"[histfile]\"\ncat $HISTFILE\nhistory -w\necho \"[histfile after -w]\"\ncat $HISTFILE\nhistory -w\necho \"[histfile]\"\ncat $HISTFILE\nhistory -w\necho \"[histfile after -w]\"\ncat $HISTFILE\nhistory -w\necho \"[histfile after second -w]\"\ncat $HISTFILE\n"
+- name: history -w with explicit file
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\nhistory -w some-file.txt\n"
+  - path: "some-file.txt"
+    type: file
+    contents: ": cmd1\nhistory -w some-file.txt\n"
+- name: history -s
+  exit_code: 0
+  stdout: "    1  a b c\n    2  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "a b c\nhistory\n"
+- name: HISTCMD
+  exit_code: 0
+  stdout: "2\n4\n6\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\necho $HISTCMD\n: cmd2\necho $HISTCMD\n: cmd3\necho $HISTCMD\n"
+- name: HISTTIMEFORMAT
+  exit_code: 0
+  stdout: "    1  century=20 : cmd1\n    2  century=20 : cmd2\n    3  century=20 history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\n: cmd2\nhistory\n"
+- name: HISTTIMEFORMAT with TZ set in the shell
+  exit_code: 0
+  stdout: "    2  UTC history 1\n    4  JST history 1\n"
+  stderr: ""
+- name: history file with unreadable lines
+  exit_code: 0
+  stdout: "hi\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "!binary://79"
+  ignored:
+  - stderr
+- name: HISTFILE loaded from environment
+  exit_code: 0
+  stdout: "    1  a b c\n    2  1 2 3\n    3  history\n"
+  stderr: ""
+  files:
+  - path: ".bashrc"
+    type: file
+    contents: "unset HISTTIMEFORMAT\n"
+  - path: "history-file.txt"
+    type: file
+    contents: "a b c\n1 2 3\nhistory\n"
+  ignored:
+  - stderr
+- name: HISTFILE changed by .bashrc
+  exit_code: 0
+  stdout: "    1  x y z\n    2  history\n"
+  stderr: ""
+  files:
+  - path: ".bashrc"
+    type: file
+    contents: "unset HISTTIMEFORMAT\nHISTFILE=other-history-file.txt\n"
+  - path: "history-file.txt"
+    type: file
+    contents: "a b c\n1 2 3\n"
+  - path: "other-history-file.txt"
+    type: file
+    contents: "x y z\nhistory\n"
+  ignored:
+  - stderr
+- name: HISTFILE emptied by .bashrc
+  exit_code: 0
+  stdout: "    1  history\n"
+  stderr: ""
+  files:
+  - path: ".bashrc"
+    type: file
+    contents: "unset HISTTIMEFORMAT\nHISTFILE=\n"
+  - path: "history-file.txt"
+    type: file
+    contents: "a b c\n1 2 3\n"
+  ignored:
+  - stderr
+- name: empty HISTFILE in environment
+  exit_code: 0
+  stdout: "    1  history\n"
+  stderr: ""
+  files:
+  - path: ".bashrc"
+    type: file
+    contents: "unset HISTTIMEFORMAT\n"
+  ignored:
+  - stderr
+- name: history -w with empty HISTFILE
+  exit_code: 0
+  stdout: "status: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: history -s in .bashrc suppresses loading HISTFILE
+  exit_code: 0
+  stdout: "    1  marker\n    2  history\n"
+  stderr: ""
+  files:
+  - path: ".bashrc"
+    type: file
+    contents: "unset HISTTIMEFORMAT\nhistory -s marker\n"
+  - path: "history-file.txt"
+    type: file
+    contents: "a b c\n1 2 3\nmarker\nhistory\n"
+  ignored:
+  - stderr
+- name: history -s then -c in .bashrc still loads HISTFILE
+  exit_code: 0
+  stdout: "    1  a b c\n    2  1 2 3\n    3  history\n"
+  stderr: ""
+  files:
+  - path: ".bashrc"
+    type: file
+    contents: "unset HISTTIMEFORMAT\nhistory -s marker\nhistory -c\n"
+  - path: "history-file.txt"
+    type: file
+    contents: "a b c\n1 2 3\nhistory\n"
+  ignored:
+  - stderr
+- name: history -s then -d in .bashrc still loads HISTFILE
+  exit_code: 0
+  stdout: "    1  a b c\n    2  1 2 3\n    3  history\n"
+  stderr: ""
+  files:
+  - path: ".bashrc"
+    type: file
+    contents: "unset HISTTIMEFORMAT\nhistory -s marker\nhistory -d 1\n"
+  - path: "history-file.txt"
+    type: file
+    contents: "a b c\n1 2 3\nhistory\n"
+  ignored:
+  - stderr
+- name: loaded history entries without timestamps are stamped with load time
+  exit_code: 0
+  stdout: "    1  [stamped] a b c\n    2  [stamped] 1 2 3\n    3  [stamped] history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "a b c\n1 2 3\n"
+  ignored:
+  - stderr
+- name: history -d from the middle renumbers later entries
+  exit_code: 0
+  stdout: "    1  : a\n    2  : c\n    3  history -d 2\n    4  : d\n    5  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": a\n: c\nhistory -d 2\n: d\nhistory\n"
+- name: history -d of the last entry
+  exit_code: 0
+  stdout: "    1  : a\n    2  : b\n    3  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": a\n: b\nhistory\n"
+- name: history -d repeatedly
+  exit_code: 0
+  stdout: "    1  : c\n    2  history -d 1\n    3  history -d 1\n    4  history -d 2\n    5  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": c\nhistory -d 1\nhistory -d 1\nhistory -d 2\nhistory\n"
+- name: history -d range
+  exit_code: 0
+  stdout: "    1  : a\n    2  : d\n    3  history -d 2-3\n    4  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": a\n: d\nhistory -d 2-3\nhistory\n"
+- name: history numbering after history -c
+  exit_code: 0
+  stdout: "    1  : c\n    2  : d\n    3  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": c\n: d\nhistory\n"
+- name: HISTCMD after history -d
+  exit_code: 0
+  stdout: "4\n6\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": b\n: c\nhistory -d 1\necho $HISTCMD\n: d\necho $HISTCMD\n"
+- name: history -a after history -d
+  exit_code: 0
+  stdout: "[histfile]\n: a\nhistory -a\n: b\nhistory -d -2\nhistory -a\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": a\nhistory -a\n: b\nhistory -d -2\nhistory -a\necho \"[histfile]\"\ncat $HISTFILE\n"
+- name: history -a after history -d of an entry already appended
+  exit_code: 0
+  stdout: "[histfile]\n: a\n: b\nhistory -a\n: c\nhistory -a\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": a\n: b\nhistory -a\n: c\nhistory -a\necho \"[histfile]\"\ncat $HISTFILE\n"
+- name: history -w after history -d
+  exit_code: 0
+  stdout: "[histfile]\n: a\n: c\nhistory -d 2\nhistory -w\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": a\n: c\nhistory -d 2\nhistory -w\n: a\n: c\nhistory -d 2\nhistory -w\necho \"[histfile]\"\ncat $HISTFILE\n"
+- name: history -d in history loaded from HISTFILE
+  exit_code: 0
+  stdout: "    1  one\n    2  three\n    3  history -d 2\n    4  : four\n    5  history\n"
+  stderr: ""
+  files:
+  - path: ".bashrc"
+    type: file
+    contents: "unset HISTTIMEFORMAT\n"
+  - path: "history-file.txt"
+    type: file
+    contents: "one\ntwo\nthree\n"
+  ignored:
+  - stderr
+- name: HISTCONTROL=ignoredups
+  exit_code: 0
+  stdout: "    1  : a\n    2  : b\n    3  : a\n    4  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": a\n: b\n: a\nhistory\n"
+  ignored:
+  - stderr
+- name: HISTCONTROL=ignorespace
+  exit_code: 0
+  stdout: "    1  : shown\n    2  : shown\n    3  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": shown\n: shown\nhistory\n"
+  ignored:
+  - stderr
+- name: HISTCONTROL=ignoreboth
+  exit_code: 0
+  stdout: "    1  : a\n    2  : b\n    3  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": a\n: b\nhistory\n"
+  ignored:
+  - stderr
+- name: HISTCONTROL=erasedups
+  exit_code: 0
+  stdout: "    1  : b\n    2  : c\n    3  : a\n    4  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": b\n: c\n: a\nhistory\n"
+  ignored:
+  - stderr
+- name: HISTCONTROL with unknown values in its list
+  exit_code: 0
+  stdout: "    1  : a\n    2  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": a\nhistory\n"
+  ignored:
+  - stderr
+- name: History keeps a command's surrounding whitespace
+  exit_code: 0
+  stdout: "    1  : first\n    2    : indented\n    3  : trailing  \n    4  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": first\n  : indented\n: trailing  \nhistory\n"
+  ignored:
+  - stderr
+- name: HISTCONTROL=ignoredups tells apart lines differing in whitespace
+  exit_code: 0
+  stdout: "    1  : same\n    2  : same \n    3   : same\n    4  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": same\n: same \n : same\nhistory\n"
+  ignored:
+  - stderr
+- name: HISTCONTROL=erasedups tells apart lines differing in whitespace
+  exit_code: 0
+  stdout: "    1  : same \n    2   : same\n    3  : other\n    4  : same\n    5  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": same \n : same\n: other\n: same\nhistory\n"
+  ignored:
+  - stderr
+- name: set +o history stops recording
+  exit_code: 0
+  stdout: "    1  : a\n    2  set +o history\n    3  : b\n    4  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": a\nset +o history\n: b\nhistory\n"
+  ignored:
+  - stderr
+- name: HISTIGNORE
+  exit_code: 0
+  stdout: "skip\n    1  : a\n    2  : b\n    3  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": a\n: b\nhistory\n"
+  ignored:
+  - stderr
+- name: cmdhist saves a multi-line command as one line
+  exit_code: 0
+  stdout: "    1  for x in 1; do   : inside; done\n    2  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "for x in 1; do   : inside; done\nhistory\n"
+  ignored:
+  - stderr
+- name: History expansion
+  exit_code: 0
+  stdout: "one\none\n    1  echo one\n    2  echo one\n    3  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "echo one\necho one\nhistory\n"
+  ignored:
+  - stderr
+- name: history rejects an unknown option with status 2
+  exit_code: 0
+  stdout: "history -z: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: history --help fails with status 2
+  exit_code: 0
+  stdout: "history --help: 2\n"
+  stderr: ""
+- name: history rejects an unknown long option with status 2
+  exit_code: 0
+  stdout: "history --bogus: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: history -s takes words that look like options after --
+  exit_code: 0
+  stdout: "-x y\n"
+  stderr: ""
+- name: "history -s keeps a -- after its first word"
+  exit_code: 0
+  stdout: "a -- b\n"
+  stderr: ""
+- name: history -s rejects an unknown option with status 2
+  exit_code: 0
+  stdout: "history -s -x: 2\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "history -s -x\necho \"history -s -x: $?\"\n"
+  ignored:
+  - stderr
+- name: history -d takes an attached negative offset
+  exit_code: 0
+  stdout: "history -d-1: 0\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "echo \"history -d-1: $?\"\n"
+- name: history -w takes its file name after --
+  exit_code: 0
+  stdout: "one\n"
+  stderr: ""
+  files:
+  - path: "written.txt"
+    type: file
+    contents: "echo one\nhistory -w -- written.txt\n"
+- name: history -w takes its file name after other options
+  exit_code: 0
+  stdout: "one\n"
+  stderr: ""
+  files:
+  - path: "written.txt"
+    type: file
+- name: history -w in a bundle takes the next word as its file name
+  exit_code: 0
+  stdout: "one\n"
+  stderr: ""
+  files:
+  - path: "written.txt"
+    type: file
+- name: history -w rejects an attached file name
+  exit_code: 0
+  stdout: "one\nhistory -wwritten.txt: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: history rejects more than one of -anrw with status 1
+  exit_code: 0
+  stdout: "history -a -w: 1\nhistory -aw: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: history -s with -p stores its arguments
+  exit_code: 0
+  stdout: "history -sp: 0\na b\nhistory -ps: 0\nc d\n"
+  stderr: ""
+- name: history -s stops reading options at its first argument
+  exit_code: 0
+  stdout: "a -x\n"
+  stderr: ""
+- name: history -s rejects a negative number as an option
+  exit_code: 0
+  stdout: "history -s -1: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "history -d -- -1 is an error"
+  exit_code: 0
+  stdout: "one\nhistory -d -- -1: 2\n    1  echo one\n    2  history -d -- -1; echo \"history -d -- -1: $?\"\n    3  history\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: history -d requires an offset
+  exit_code: 0
+  stdout: "history -d: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: history -d rejects a non-numeric offset with status 1
+  exit_code: 0
+  stdout: "history -d abc: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: history takes its count after --
+  exit_code: 0
+  stdout: "one\n    2  history -- 1\n"
+  stderr: ""
+- name: history rejects a negative or non-numeric count with status 2
+  exit_code: 0
+  stdout: "history -1: 2\nhistory abc: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: history rejects more than one count
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: history -w ignores arguments after its file name
+  exit_code: 0
+  stdout: "one\n3\n"
+  stderr: ""
+  files:
+  - path: "written.txt"
+    type: file
+    contents: "echo one\nhistory -w written.txt -c\n"
+- name: history -c with -s only clears the history
+  exit_code: 0
+  stdout: "one\n    1  history\n"
+  stderr: ""

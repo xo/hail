@@ -1,0 +1,344 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic set variable access
+  exit_code: 0
+  stdout: "value\n"
+  stderr: ""
+- name: Unset variable triggers error
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Command line -u
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Special parameter $@ does not error
+  exit_code: 0
+  stdout: "args: \n"
+  stderr: ""
+- name: Special parameter $* does not error
+  exit_code: 0
+  stdout: "args: \n"
+  stderr: ""
+- name: "Special parameter $# does not error"
+  exit_code: 0
+  stdout: "count: 0\n"
+  stderr: ""
+- name: Special parameter $? does not error
+  exit_code: 0
+  stdout: "status: 0\n"
+  stderr: ""
+- name: Special parameter $$ does not error
+  exit_code: 0
+  stdout: "ok\n"
+  stderr: ""
+- name: Special parameter $! does not error when no background jobs
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Special parameter $0 does not error
+  exit_code: 0
+  stdout: "ok\n"
+  stderr: ""
+- name: "Special parameter $- does not error"
+  exit_code: 0
+  stdout: "ok\n"
+  stderr: ""
+- name: Unset positional parameter triggers error
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Set positional parameter does not error
+  exit_code: 0
+  stdout: "arg\n"
+  stderr: ""
+- name: Positional parameters beyond provided args error
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Unset variable with default does not error
+  exit_code: 0
+  stdout: "default\n"
+  stderr: ""
+- name: "Empty vs unset with :- operator"
+  exit_code: 0
+  stdout: "default\ndefault\n"
+  stderr: ""
+- name: "Empty vs unset with - operator"
+  exit_code: 0
+  stdout: "\ndefault\n"
+  stderr: ""
+- name: Unset array element with default
+  exit_code: 0
+  stdout: "default\n"
+  stderr: ""
+- name: Unset array treated as unset variable
+  exit_code: 0
+  stdout: "\nshould not print\n"
+  stderr: ""
+- name: Unset array with default does not error
+  exit_code: 0
+  stdout: "default\n"
+  stderr: ""
+- name: Unset variable in conditional test errors
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Unset variable in [[ test errors
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Unset variable with default in conditional works
+  exit_code: 0
+  stdout: "empty\n"
+  stderr: ""
+- name: test -v for unset variable
+  exit_code: 0
+  stdout: "unset\n"
+  stderr: ""
+- name: test -z with unset variable errors
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Unset variable in command substitution errors
+  exit_code: 0
+  stdout: "should not print\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Unset variable with default in command substitution
+  exit_code: 0
+  stdout: "default\n"
+  stderr: ""
+- name: Unset variable in arithmetic defaults to zero
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: set +u disables unset variable check
+  exit_code: 0
+  stdout: "\nok\n"
+  stderr: ""
+- name: set -u can be re-enabled
+  exit_code: 1
+  stdout: "\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: set +u in function does not affect parent
+  exit_code: 0
+  stdout: "\n\nshould not print\n"
+  stderr: ""
+- name: Unset variable in function body errors
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Local unset variable errors
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Local variable declaration with value works
+  exit_code: 0
+  stdout: "value\n"
+  stderr: ""
+- name: Function parameter shadows unset global
+  exit_code: 0
+  stdout: "arg\n"
+  stderr: ""
+- name: Unset variable in subshell errors
+  exit_code: 0
+  stdout: "should not print\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: set +u in subshell does not affect parent
+  exit_code: 1
+  stdout: "\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Variable set then unset errors on access
+  exit_code: 1
+  stdout: "value\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Variable set then unset with default works
+  exit_code: 0
+  stdout: "default\n"
+  stderr: ""
+- name: Unsetting non-existent variable does not error
+  exit_code: 0
+  stdout: "ok\n"
+  stderr: ""
+- name: Exported unset variable errors
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Exported variable with value works
+  exit_code: 0
+  stdout: "value\n"
+  stderr: ""
+- name: Unset variable in pattern errors
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Length of unset variable errors
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Length of empty variable works
+  exit_code: 0
+  stdout: "0\n"
+  stderr: ""
+- name: Indirect expansion of unset variable errors
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Indirect expansion to set variable works
+  exit_code: 0
+  stdout: "value\n"
+  stderr: ""
+- name: Unset variable in case pattern errors
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Unset variable with default in case works
+  exit_code: 0
+  stdout: "matched\n"
+  stderr: ""
+- name: Unset variable in for loop errors
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Unset variable with default in for loop works
+  exit_code: 0
+  stdout: "a\nb\nc\n"
+  stderr: ""
+- name: Unset variable in while condition errors
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: read into variable then access works
+  exit_code: 0
+  stdout: "default\n"
+  stderr: ""
+- name: Variable unset before read then set works
+  exit_code: 0
+  stdout: "test\n"
+  stderr: ""
+- name: Associative array unset key with default
+  exit_code: 0
+  stdout: "default\n"
+  stderr: ""
+- name: Unset variable with default in pipeline works
+  exit_code: 0
+  stdout: "default\n"
+  stderr: ""
+- name: Unset variable in here doc errors
+  exit_code: 0
+  stdout: "should not print\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Unset variable with default in here doc works
+  exit_code: 0
+  stdout: "default\n"
+  stderr: ""
+- name: Empty string is not unset
+  exit_code: 0
+  stdout: "var is: ''\n"
+  stderr: ""
+- name: Null value vs unset
+  exit_code: 0
+  stdout: "\ndefault\n"
+  stderr: ""
+- name: IFS unset behavior
+  exit_code: 0
+  stdout: "ok\n"
+  stderr: ""
+- name: PATH unset would error
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: set -u with set -e
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: declare without value then access errors
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: declare with value then access works
+  exit_code: 0
+  stdout: "value\n"
+  stderr: ""
+- name: readonly without value then access errors
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Nameref to set variable with set -u
+  exit_code: 0
+  stdout: "value\n"
+  stderr: ""
+- name: Nameref to unset variable with set -u errors
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Unset variable in a -c string exits with status 127
+  exit_code: 127
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr

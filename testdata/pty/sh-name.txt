@@ -1,0 +1,21 @@
+# hail pseudo-terminal transcript
+session: sh-name
+about: under the name sh, hail is in POSIX mode and reads the file that ENV names
+
+## step 0
+send: 
+screen:
+|env ran
+|test$
+|(cursor at row 2, column 7)
+
+## step 1
+send: shopt -o posix<Enter>
+screen:
+|env ran
+|test$ shopt -o posix
+|posix           on
+|test$
+|(cursor at row 4, column 7)
+
+exit: signal: killed

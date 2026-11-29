@@ -1,0 +1,19 @@
+# hail pseudo-terminal transcript
+session: job-notify
+about: with set -b, the shell reports a job that ended at once
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: set -b; { sleep 0.2 & } 2>/dev/null<Enter>
+screen:
+|test$ set -b; { sleep 0.2 & } 2>/dev/null
+|[1]+  Done                       sleep 0.2
+|test$
+|(cursor at row 3, column 7)
+
+exit: signal: killed

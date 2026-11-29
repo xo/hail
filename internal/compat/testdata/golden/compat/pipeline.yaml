@@ -1,0 +1,113 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic pipe
+  exit_code: 0
+  stdout: "(standard input)\n"
+  stderr: ""
+- name: Longer pipe
+  exit_code: 0
+  stdout: "1\n"
+  stderr: ""
+- name: Invert result
+  exit_code: 0
+  stdout: "! false: 0\n! true: 1\n"
+  stderr: ""
+- name: Standalone negation (no command)
+  exit_code: 0
+  stdout: "After !: 1\nAfter ! !: 0\n"
+  stderr: ""
+- name: Exit codes for piped commands
+  exit_code: 33
+  stdout: "-> 10-> 0-> 33"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    executable: true
+    contents: "#!/bin/sh\n(cat; echo -n \"-> $1\")\nexit $1\n"
+- name: Side effects in pipe commands
+  exit_code: 0
+  stdout: "var: 0\nvar: 1\nhi\nvar: 1\nhi\nvar: 1\n"
+  stderr: ""
+- name: pipeline extension
+  exit_code: 0
+  stdout: "1\n1\n0\n"
+  stderr: ""
+- name: Possible broken pipe case
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: printf broken pipe returns 141 in PIPESTATUS
+  exit_code: 0
+  stdout: "Last: 0, PIPESTATUS: 141 0\n"
+  stderr: ""
+- name: Function stage writing more than a pipe buffer before the next stage is spawned
+  exit_code: 0
+  stdout: "5000\nLast: 0, PIPESTATUS: 0 0\n"
+  stderr: ""
+- name: Builtin that fails in a pipeline stage
+  exit_code: 0
+  stdout: "status: 0\ngot an error message: yes\n"
+  stderr: ""
+- name: Exit in a pipeline's last stage
+  exit_code: 0
+  stdout: "status: 3\n"
+  stderr: ""
+- name: Break and return in a pipeline's last stage
+  exit_code: 0
+  stdout: "i=1\ni=2\nafter return\nf: 0\n"
+  stderr: ""
+- name: Compound command writing more than a pipe holds
+  exit_code: 0
+  stdout: "256\n256\nlast\n"
+  stderr: ""
+- name: Endless producer into head
+  exit_code: 0
+  stdout: "y\n"
+  stderr: ""
+- name: Compound writer exceeds pipe capacity
+  exit_code: 0
+  stdout: "4096\n"
+  stderr: ""
+- name: Control flow in a pipeline stage stays in its subshell
+  exit_code: 0
+  stdout: "after exit: 3\nx\nafter exec: 0\nafter group: 6\nf still running: 4\nloop body 1\nloop body 2\n"
+  stderr: ""
+- name: A special builtin's fatal error in a pipeline stage ends only that stage
+  exit_code: 0
+  stdout: "after usage error: 2\nafter exit: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: An expansion error in a pipeline stage ends only that stage
+  exit_code: 0
+  stdout: "after ${x?}: 1 0\nafter f: 1 0\nafter group: 1 0\nlast stage: 0 1\nafter set -u: 1 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: An expansion error in a pipeline stage's prefix assignment ends only that stage
+  exit_code: 0
+  stdout: "last: 0 1\nfirst: 1 0\nassignment only: 0 1\nfunction: 0 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: An error turned into a result in a pipeline stage ends only that stage
+  exit_code: 0
+  stdout: "eval: 0 1\nfunction: 0 1\ngroup: 0 1\neval exit: 0 8\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Control flow in the last stage applies with lastpipe
+  exit_code: 5
+  stdout: "f returned 4\n"
+  stderr: ""
+- name: time reports a subshell's timing on the subshell's stderr
+  exit_code: 0
+  stdout: "status: 3\nstatus: 0\n"
+  stderr: ""

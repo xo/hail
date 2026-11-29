@@ -1,0 +1,666 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: errexit with set -o errexit
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: errexit status check
+  exit_code: 0
+  stdout: "errexit        \ton\n"
+  stderr: ""
+- name: Basic non-error case
+  exit_code: 0
+  stdout: "Text after call\n"
+  stderr: ""
+- name: Basic error case
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Command line -e
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Multiple commands before error
+  exit_code: 1
+  stdout: "first\nsecond\n"
+  stderr: ""
+- name: Error in middle of script
+  exit_code: 1
+  stdout: "before\n"
+  stderr: ""
+- name: Error in if condition
+  exit_code: 0
+  stdout: "else branch\nafter if\n"
+  stderr: ""
+- name: Error in elif condition
+  exit_code: 0
+  stdout: "else branch\nafter if\n"
+  stderr: ""
+- name: Error in if body
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Error in elif body
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Error in else body
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Error in if condition with compound test
+  exit_code: 0
+  stdout: "else\nafter\n"
+  stderr: ""
+- name: Error in while condition
+  exit_code: 0
+  stdout: "after while\n"
+  stderr: ""
+- name: Error in while body
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Error in until condition
+  exit_code: 0
+  stdout: "after until\n"
+  stderr: ""
+- name: Error in until body
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Error on right side of &&
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Error on left side of &&
+  exit_code: 0
+  stdout: "after &&\n"
+  stderr: ""
+- name: Error on left side of && as the last command of a for loop
+  exit_code: 0
+  stdout: "after for\n"
+  stderr: ""
+- name: Error on both sides of ||
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Error on left side of ||
+  exit_code: 0
+  stdout: "after ||\n"
+  stderr: ""
+- name: Error on right side of ||
+  exit_code: 0
+  stdout: "after ||\n"
+  stderr: ""
+- name: Error after && chain
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Complex boolean expression
+  exit_code: 0
+  stdout: "after complex expression\n"
+  stderr: ""
+- name: Negated command with failure
+  exit_code: 0
+  stdout: "after negation\n"
+  stderr: ""
+- name: Negated command with success
+  exit_code: 0
+  stdout: "after negation\n"
+  stderr: ""
+- name: Error after negated command
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Error in first command of pipeline (without pipefail)
+  exit_code: 0
+  stdout: "after pipeline\n"
+  stderr: ""
+- name: Error in first command of pipeline (without pipefail, negated)
+  exit_code: 0
+  stdout: "after pipeline\n"
+  stderr: ""
+- name: Error in first command of pipeline (with pipefail)
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Error in first command of pipeline (with pipefail, negated)
+  exit_code: 0
+  stdout: "after pipeline\n"
+  stderr: ""
+- name: Error in middle of pipeline (without pipefail)
+  exit_code: 0
+  stdout: "after pipeline\n"
+  stderr: ""
+- name: Error in middle of pipeline (without pipefail, negated)
+  exit_code: 0
+  stdout: "after pipeline\n"
+  stderr: ""
+- name: Error in middle of pipeline (with pipefail)
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Error in middle of pipeline (with pipefail, negated)
+  exit_code: 0
+  stdout: "after pipeline\n"
+  stderr: ""
+- name: Error in last command of pipeline (without pipefail)
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Error in last command of pipeline (without pipefail, negated)
+  exit_code: 0
+  stdout: "after pipeline\n"
+  stderr: ""
+- name: Error in last command of pipeline (with pipefail)
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Error in last command of pipeline (with pipefail, negated)
+  exit_code: 0
+  stdout: "after pipeline\n"
+  stderr: ""
+- name: Errors in multiple commands of pipeline (without pipefail)
+  exit_code: 3
+  stdout: ""
+  stderr: ""
+- name: Errors in multiple commands of pipeline (without pipefail, negated)
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Errors in multiple commands of pipeline (with pipefail)
+  exit_code: 3
+  stdout: ""
+  stderr: ""
+- name: Errors in multiple commands of pipeline (with pipefail, negated)
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Pipeline in conditional
+  exit_code: 0
+  stdout: "else\nafter\n"
+  stderr: ""
+- name: Negated pipeline
+  exit_code: 0
+  stdout: "after\n"
+  stderr: ""
+- name: Error in function body exits function and script
+  exit_code: 1
+  stdout: "in function\n"
+  stderr: ""
+- name: Function returning error in conditional
+  exit_code: 0
+  stdout: "else\nafter\n"
+  stderr: ""
+- name: Function called with &&
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Function called with ||
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Function called with negation
+  exit_code: 0
+  stdout: "after\n"
+  stderr: ""
+- name: Error in function body with set -e inside function
+  exit_code: 1
+  stdout: "before error\n"
+  stderr: ""
+- name: Function with explicit return still respects set -e
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Error in subshell exits subshell but not parent
+  exit_code: 1
+  stdout: "before subshell\nin subshell\n"
+  stderr: ""
+- name: Subshell with set -e exits on error
+  exit_code: 0
+  stdout: "before\nafter subshell\n"
+  stderr: ""
+- name: Subshell failure in conditional
+  exit_code: 0
+  stdout: "else\nafter\n"
+  stderr: ""
+- name: Subshell with &&
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Error in command substitution
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Error in command substitution with assignment
+  exit_code: 0
+  stdout: "var is: value\nafter\n"
+  stderr: ""
+- name: Command substitution in conditional
+  exit_code: 0
+  stdout: "matched\nafter\n"
+  stderr: ""
+- name: set +e disables error exit
+  exit_code: 0
+  stdout: "with -e\nafter false with +e\n"
+  stderr: ""
+- name: set -e can be re-enabled
+  exit_code: 1
+  stdout: "after false with +e\n"
+  stderr: ""
+- name: set +e in function
+  exit_code: 0
+  stdout: "in function after false\nshould not print\n"
+  stderr: ""
+- name: Non-zero exit status triggers exit
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Specific non-zero exit status
+  exit_code: 42
+  stdout: ""
+  stderr: ""
+- name: Zero exit status
+  exit_code: 0
+  stdout: "after exit 0\n"
+  stderr: ""
+- name: Assignment from failing command
+  exit_code: 0
+  stdout: "after assignment\n"
+  stderr: ""
+- name: Local variable assignment with failing command
+  exit_code: 0
+  stdout: "after local\nafter function\n"
+  stderr: ""
+- name: Error after successful conditional
+  exit_code: 1
+  stdout: "in if\n"
+  stderr: ""
+- name: Nested conditionals with error
+  exit_code: 0
+  stdout: "inner else\nafter inner if\nafter outer if\n"
+  stderr: ""
+- name: Error in case branch
+  exit_code: 0
+  stdout: "after case\n"
+  stderr: ""
+- name: Error in case statement body
+  exit_code: 1
+  stdout: "matched\n"
+  stderr: ""
+- name: case pattern matching on non-match
+  exit_code: 0
+  stdout: "after case\n"
+  stderr: ""
+- name: Error in ; list
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Semicolon separated commands respect set -e
+  exit_code: 1
+  stdout: "first\nsecond\n"
+  stderr: ""
+- name: Error in background job
+  exit_code: 0
+  stdout: "after wait\n"
+  stderr: ""
+- name: set -e with set -o pipefail
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: set -e without pipefail allows pipeline errors
+  exit_code: 0
+  stdout: "after pipeline\n"
+  stderr: ""
+- name: test builtin false result in conditional
+  exit_code: 0
+  stdout: "else\nafter\n"
+  stderr: ""
+- name: test builtin false result standalone
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: "[ builtin false result in conditional"
+  exit_code: 0
+  stdout: "else\nafter\n"
+  stderr: ""
+- name: "[ builtin false result standalone"
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: trap ERR
+  exit_code: 1
+  stdout: "error trapped\n"
+  stderr: ""
+- name: trap EXIT
+  exit_code: 1
+  stdout: "exit trapped\n"
+  stderr: ""
+- name: Error in function in conditional
+  exit_code: 0
+  stdout: "else\nafter\n"
+  stderr: ""
+- name: Negated function call
+  exit_code: 0
+  stdout: "in function\nafter\n"
+  stderr: ""
+- name: Function in pipeline on internal error
+  exit_code: 0
+  stdout: "after\n"
+  stderr: ""
+- name: Error after function in boolean context
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Arithmetic command (( )) standalone with false result
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Arithmetic command (( )) standalone with true result
+  exit_code: 0
+  stdout: "after arithmetic\n"
+  stderr: ""
+- name: Arithmetic command (( )) in if condition
+  exit_code: 0
+  stdout: "else\nafter\n"
+  stderr: ""
+- name: Arithmetic command (( )) with &&
+  exit_code: 0
+  stdout: "after\n"
+  stderr: ""
+- name: Arithmetic for loop condition false
+  exit_code: 0
+  stdout: "after for loop\n"
+  stderr: ""
+- name: Arithmetic for loop with errexit in body
+  exit_code: 1
+  stdout: "iteration 0\n"
+  stderr: ""
+- name: Extended test [[ ]] standalone with false result
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Extended test [[ ]] standalone with true result
+  exit_code: 0
+  stdout: "after test\n"
+  stderr: ""
+- name: Extended test [[ ]] in if condition
+  exit_code: 0
+  stdout: "else\nafter\n"
+  stderr: ""
+- name: Extended test [[ ]] with &&
+  exit_code: 0
+  stdout: "after\n"
+  stderr: ""
+- name: Extended test [[ ]] with ||
+  exit_code: 0
+  stdout: "not matched\nafter\n"
+  stderr: ""
+- name: Brace group in pipeline with errexit
+  exit_code: 0
+  stdout: "after pipeline\n"
+  stderr: ""
+- name: Brace group in pipeline with pipefail
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Brace group with internal error and errexit
+  exit_code: 1
+  stdout: "in brace\n"
+  stderr: ""
+- name: Nested subshells with errexit
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Deeply nested subshells with errexit
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Functions calling functions with errexit
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Nested function call in conditional
+  exit_code: 0
+  stdout: "else\nafter inner call\nafter\n"
+  stderr: ""
+- name: if with && and pipeline
+  exit_code: 0
+  stdout: "then\nafter\n"
+  stderr: ""
+- name: if with || and pipeline failure
+  exit_code: 0
+  stdout: "else\nafter\n"
+  stderr: ""
+- name: Negated pipeline in conditional
+  exit_code: 0
+  stdout: "then\nafter\n"
+  stderr: ""
+- name: Command substitution in argument with errexit
+  exit_code: 0
+  stdout: "value: result\nafter echo\n"
+  stderr: ""
+- name: PIPESTATUS with pipefail and multiple failures
+  exit_code: 0
+  stdout: "Exit: 3; PIPESTATUS: 2 3 0\n"
+  stderr: ""
+- name: PIPESTATUS preserved correctly with pipefail
+  exit_code: 0
+  stdout: "Exit: 5; PIPESTATUS: 0 5 0\n"
+  stderr: ""
+- name: pipefail in conditional
+  exit_code: 0
+  stdout: "else\nExit: 0\n"
+  stderr: ""
+- name: eval with failing command
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: eval with successful command
+  exit_code: 0
+  stdout: "after eval\n"
+  stderr: ""
+- name: eval with && chain
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: eval with || chain
+  exit_code: 0
+  stdout: "after eval\n"
+  stderr: ""
+- name: eval in conditional
+  exit_code: 0
+  stdout: "else\nafter\n"
+  stderr: ""
+- name: eval with multiple commands
+  exit_code: 1
+  stdout: "first\n"
+  stderr: ""
+- name: source script with failing command
+  exit_code: 1
+  stdout: "in sourced\n"
+  stderr: ""
+- name: source script with successful commands
+  exit_code: 0
+  stdout: "in sourced\nafter source\n"
+  stderr: ""
+- name: dot operator with failing command
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: source in conditional
+  exit_code: 0
+  stdout: "else\nafter\n"
+  stderr: ""
+- name: trap DEBUG with errexit
+  exit_code: 1
+  stdout: "DEBUG\nfirst\nDEBUG\n"
+  stderr: ""
+- name: trap DEBUG in conditional with errexit
+  exit_code: 0
+  stdout: "DEBUG\nDEBUG\nelse\nDEBUG\nafter\n"
+  stderr: ""
+- name: BASH_COMMAND set during errexit
+  exit_code: 1
+  stdout: "failed: false\n"
+  stderr: ""
+- name: BASH_COMMAND in function with errexit
+  exit_code: 1
+  stdout: "failed: false\n"
+  stderr: ""
+- name: Division by zero in arithmetic expansion
+  exit_code: 0
+  stdout: "before\nshould not print\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Division by zero in (( ))
+  exit_code: 1
+  stdout: "before\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Division by variable zero
+  exit_code: 0
+  stdout: "should not print\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Multiple assignments with middle failure
+  exit_code: 0
+  stdout: "a=a b= c=c\nafter\n"
+  stderr: ""
+- name: Multiple assignments all succeed
+  exit_code: 0
+  stdout: "a=a b=b c=c\nafter\n"
+  stderr: ""
+- name: Multiple assignments first fails
+  exit_code: 0
+  stdout: "a= b=b c=c\nafter\n"
+  stderr: ""
+- name: time with failing command
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: time with successful command
+  exit_code: 0
+  stdout: "after time\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: time in conditional
+  exit_code: 0
+  stdout: "else\nafter\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: time with pipeline
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Extended test with valid regex
+  exit_code: 0
+  stdout: "matched\nafter\n"
+  stderr: ""
+- name: Extended test regex no match
+  exit_code: 0
+  stdout: "no match\nafter\n"
+  stderr: ""
+- name: case with extglob pattern
+  exit_code: 0
+  stdout: "matched\nafter\n"
+  stderr: ""
+- name: case with extglob no match
+  exit_code: 0
+  stdout: "after\n"
+  stderr: ""
+- name: EXIT trap runs before errexit terminates
+  exit_code: 1
+  stdout: "EXIT trap: 1\n"
+  stderr: ""
+- name: Multiple traps with errexit
+  exit_code: 1
+  stdout: "ERR: 1\nEXIT: 1\n"
+  stderr: ""
+- name: coproc with failing command
+  exit_code: 5
+  stdout: ""
+  stderr: ""
+- name: coproc with successful command
+  exit_code: 0
+  stdout: "from coproc\nafter coproc\n"
+  stderr: ""
+- name: coproc in conditional
+  exit_code: 0
+  stdout: "else\nafter\n"
+  stderr: ""
+- name: coproc with name and brace group
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Subshell in assignment with errexit
+  exit_code: 0
+  stdout: "should not print\n"
+  stderr: "bash: line 2: exit 5 : arithmetic syntax error in expression (error token is \"5 \")\n"
+- name: Arithmetic in condition of && chain
+  exit_code: 0
+  stdout: "not matched\nafter\n"
+  stderr: ""
+- name: Nested eval with errexit
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Command group with errexit
+  exit_code: 1
+  stdout: "first\n"
+  stderr: ""
+- name: Empty command with errexit
+  exit_code: 0
+  stdout: "after colon\n"
+  stderr: ""
+- name: true command with errexit
+  exit_code: 0
+  stdout: "after true\n"
+  stderr: ""
+- name: break in errexit context
+  exit_code: 0
+  stdout: "i=1\nafter loop\n"
+  stderr: ""
+- name: continue in errexit context
+  exit_code: 0
+  stdout: "i=1\ni=3\nafter loop\n"
+  stderr: ""
+- name: Complex nested structure
+  exit_code: 1
+  stdout: "inner else\n"
+  stderr: ""
+- name: with -u
+  exit_code: 1
+  stdout: "before\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: with -x and if/else ending in assignment
+  exit_code: 0
+  stdout: "after else\n"
+  stderr: "+ false\n+ E=else\n+ echo 'after else'\n"
+- name: with -x and assignment after exempted failing command
+  exit_code: 0
+  stdout: "after value\n"
+  stderr: "+ false\n+ E=value\n+ echo 'after value'\n"
+- name: syntax error
+  exit_code: 2
+  stdout: "before\n"
+  stderr: ""
+  ignored:
+  - stderr

@@ -1,0 +1,208 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: complete with no options
+  exit_code: 0
+  stdout: "complete -W 'foo' mycmd\n"
+  stderr: ""
+- name: complete -p with no such completion spec fails
+  exit_code: 0
+  stdout: "rc=1\ncomplete: mycmd: no completion specification\nrc=1\ncomplete: _DefaultCmD_: no completion specification\nrc=1\ncomplete: _EmptycmD_: no completion specification\nrc=1\ncomplete: _InitialWorD_: no completion specification\n"
+  stderr: ""
+- name: complete -p lists every spec, including -D, -E, and -I
+  exit_code: 0
+  stdout: "-D\n-E\n-I\nacmd\nbcmd\n---\n-D\n-E\n-I\nacmd\nbcmd\n---\n-W 'x'\n-F f\n-W 'y'\n-W 'x'\n"
+  stderr: ""
+- name: "Roundtrip: complete -W"
+  exit_code: 0
+  stdout: "complete -W 'foo' mycmd\ncomplete -W 'foo bar' mycmd\n"
+  stderr: ""
+- name: "Roundtrip: complete -P"
+  exit_code: 0
+  stdout: "complete -P 'myprefix' mycmd\ncomplete -P 'my prefix' mycmd\n"
+  stderr: ""
+- name: compopt +o wins over -o for the same option
+  exit_code: 0
+  stdout: "complete -W 'x' cmd\ncomplete -W 'x' cmd\ncomplete -o nospace -W 'x' cmd\n"
+  stderr: ""
+- name: "Roundtrip: complete -S"
+  exit_code: 0
+  stdout: "complete -S 'mysuffix' mycmd\ncomplete -S 'my suffix' mycmd\n"
+  stderr: ""
+- name: "Roundtrip: complete -F"
+  exit_code: 0
+  stdout: "complete -F myfunc mycmd\n"
+  stderr: ""
+- name: "Roundtrip: complete -G"
+  exit_code: 0
+  stdout: "complete -G 'pattern' mycmd\ncomplete -G 'pat tern' mycmd\n"
+  stderr: ""
+- name: "Roundtrip: complete -X"
+  exit_code: 0
+  stdout: "complete -X 'pattern' mycmd\ncomplete -X 'pat tern' mycmd\n"
+  stderr: ""
+- name: "Roundtrip: complete -C"
+  exit_code: 0
+  stdout: "complete -C 'cmd' mycmd\ncomplete -C 'c md' mycmd\n"
+  stderr: ""
+- name: "Roundtrip: complete -A"
+  exit_code: 0
+  stdout: "complete -a mycmd\ncomplete -A arrayvar mycmd\ncomplete -A binding mycmd\ncomplete -b mycmd\ncomplete -c mycmd\ncomplete -d mycmd\ncomplete -A disabled mycmd\ncomplete -A enabled mycmd\ncomplete -e mycmd\ncomplete -f mycmd\ncomplete -A function mycmd\ncomplete -g mycmd\ncomplete -A helptopic mycmd\ncomplete -A hostname mycmd\ncomplete -j mycmd\ncomplete -k mycmd\ncomplete -A running mycmd\ncomplete -s mycmd\ncomplete -A setopt mycmd\ncomplete -A shopt mycmd\ncomplete -A signal mycmd\ncomplete -A stopped mycmd\ncomplete -u mycmd\ncomplete -v mycmd\n"
+  stderr: ""
+- name: "Roundtrip: complete -o options"
+  exit_code: 0
+  stdout: "--- Testing option: bashdefault ------------------\ncomplete -o bashdefault mycmd_bashdefault\n--- Testing option: default ------------------\ncomplete -o default mycmd_default\n--- Testing option: dirnames ------------------\ncomplete -o dirnames mycmd_dirnames\n--- Testing option: filenames ------------------\ncomplete -o filenames mycmd_filenames\n--- Testing option: noquote ------------------\ncomplete -o noquote mycmd_noquote\n--- Testing option: nosort ------------------\ncomplete -o nosort mycmd_nosort\n--- Testing option: nospace ------------------\ncomplete -o nospace mycmd_nospace\n--- Testing option: plusdirs ------------------\ncomplete -o plusdirs mycmd_plusdirs\n"
+  stderr: ""
+- name: compopt +o disables an option
+  exit_code: 0
+  stdout: "rc=0\ncomplete -o filenames -W 'x' mycmd\n"
+  stderr: ""
+- name: "compopt takes command names starting with + or - after --"
+  exit_code: 0
+  stdout: "rc=0\ncomplete -o nospace -W 'x' +cmd\ncomplete -o nospace -W 'x' -cmd\n"
+  stderr: ""
+- name: compopt takes a lone + as a command name
+  exit_code: 0
+  stdout: "rc=1\ncompopt: +: no completion specification\ncomplete -o nospace -W 'x' ls\n"
+  stderr: ""
+- name: compopt with no options prints each spec's options
+  exit_code: 0
+  stdout: "compopt +o bashdefault +o default +o dirnames +o filenames +o fullquote +o noquote +o nosort -o nospace +o plusdirs ls\ncompopt +o bashdefault +o default +o dirnames +o filenames +o fullquote +o noquote +o nosort +o nospace +o plusdirs cat\nrc=0\ncompopt +o bashdefault +o default +o dirnames +o filenames +o fullquote +o noquote +o nosort +o nospace +o plusdirs -D\nrc=0\n"
+  stderr: ""
+- name: compopt with no options reports names that have no completion spec
+  exit_code: 0
+  stdout: "compopt: nope: no completion specification\nrc=1\ncompopt +o bashdefault +o default +o dirnames +o filenames +o fullquote +o noquote +o nosort -o nospace +o plusdirs ls\ncompopt: nope: no completion specification\ncompopt +o bashdefault +o default +o dirnames +o filenames +o fullquote +o noquote +o nosort +o nospace +o plusdirs cat\nrc=1\n"
+  stderr: ""
+- name: compopt -E or -I with no options prints the spec's options
+  exit_code: 0
+  stdout: "compopt: _DefaultCmD_: no completion specification\nrc=1\ncompopt: _EmptycmD_: no completion specification\nrc=1\ncompopt: _InitialWorD_: no completion specification\nrc=1\ncompopt +o bashdefault +o default +o dirnames -o filenames +o fullquote +o noquote +o nosort +o nospace +o plusdirs -E\nrc=0\ncompopt +o bashdefault +o default +o dirnames +o filenames -o fullquote +o noquote +o nosort +o nospace +o plusdirs -I\nrc=0\ncompopt +o bashdefault +o default +o dirnames -o filenames +o fullquote +o noquote +o nosort +o nospace +o plusdirs -E\ncompopt +o bashdefault +o default +o dirnames +o filenames -o fullquote +o noquote +o nosort +o nospace +o plusdirs -I\nrc=0\n"
+  stderr: ""
+- name: compopt with no options quotes names as complete -p does
+  exit_code: 0
+  stdout: "compopt +o bashdefault +o default +o dirnames +o filenames +o fullquote +o noquote +o nosort +o nospace +o plusdirs 'a b'\ncompopt +o bashdefault +o default +o dirnames +o filenames +o fullquote +o noquote +o nosort +o nospace +o plusdirs 'x'\\''y'\ncompopt +o bashdefault +o default +o dirnames +o filenames +o fullquote +o noquote +o nosort +o nospace +o plusdirs -foo\ncompopt +o bashdefault +o default +o dirnames +o filenames +o fullquote +o noquote +o nosort +o nospace +o plusdirs '*'\nrc=0\n"
+  stderr: ""
+- name: compopt with options and names prints nothing
+  exit_code: 0
+  stdout: "rc=0\nrc=0\nrc=0\nrc=0\ncomplete -W 'x' ls\ncomplete -o nospace -W 'y' -D\n"
+  stderr: ""
+- name: complete and compopt take the fullquote option
+  exit_code: 0
+  stdout: "rc=0\ncomplete -o fullquote -W 'x' ls\nrc=0\ncomplete -W 'x' ls\nrc=0\ncomplete -o fullquote -W 'x' ls\na\nb\nrc=0\n"
+  stderr: ""
+- name: complete -r
+  exit_code: 1
+  stdout: "[Removing non-existent]\n0\n[Removing existing]\n0\n"
+  stderr: ""
+- name: compopt with a name that has no completion spec fails
+  exit_code: 0
+  stdout: "rc=1\ncompopt: b: no completion specification\ncomplete -o nospace -W 'x' a\nb has a spec: rc=1\n"
+  stderr: ""
+- name: compopt -D, -E, or -I with no such completion spec fails
+  exit_code: 0
+  stdout: "rc=1\ncompopt: _DefaultCmD_: no completion specification\nrc=1\ncompopt: _EmptycmD_: no completion specification\nrc=1\ncompopt: _InitialWorD_: no completion specification\n"
+  stderr: ""
+- name: compopt -D, -E, or -I updates an existing completion spec
+  exit_code: 0
+  stdout: "rc=0\n-o nospace\nrc=0\n-o nospace\nrc=0\n-o nospace\n"
+  stderr: ""
+- name: complete -r with no args
+  exit_code: 0
+  stdout: "0\n"
+  stderr: ""
+- name: compopt outside a completion fails
+  exit_code: 0
+  stdout: "compopt: not currently executing completion function\nrc=1\ncompopt: not currently executing completion function\nrc=1\n"
+  stderr: ""
+- name: compopt in a function that compgen -F runs fails
+  exit_code: 0
+  stdout: "compopt rc=1\nx\ncompgen rc=0\n"
+  stderr: ""
+- name: complete -r with special options
+  exit_code: 0
+  stdout: "0\ncomplete -W 'token' mycmd\n"
+  stderr: ""
+- name: complete -p prints options, actions, and arguments in bash's order
+  exit_code: 0
+  stdout: "complete -o default -o nospace -a -v -A function -G '*.c' -W 'w1 w2' -P 'pre' -S 'suf' -X '*.x' -C 'cmd' -F fn mycmd\ncomplete -a -b -A arrayvar -A signal other\ncomplete -W 'x' -X '*.y' 'a b'\n"
+  stderr: ""
+- name: complete -p output round-trips
+  exit_code: 0
+  stdout: "complete -o filenames -A function -W 'w1 w2' -P 'pre' -X '*.x' mycmd\ncomplete -X '*.y' -F fn -D\nround-tripped\n"
+  stderr: ""
+- name: complete -p quotes names like bash, so its output round-trips
+  exit_code: 0
+  stdout: "complete -W 'x' -F '#fn' '~'\ncomplete -F a,b cmd1\ncomplete -F fn a,b\nround-tripped\n"
+  stderr: ""
+- name: complete actions are generated once each, in bash's order
+  exit_code: 0
+  stdout: "zzqa\nzzqf\n---\nzzqa\n---\ncomplete -o nosort -a -A function mycmd\n"
+  stderr: ""
+- name: compgen -W preserves duplicates
+  exit_code: 0
+  stdout: "a\nb\na\nc\nb\n"
+  stderr: ""
+- name: compgen -W preserves order
+  exit_code: 0
+  stdout: "z\ny\nx\na\n"
+  stderr: ""
+- name: complete -p shows a -X pattern with a leading ! as given
+  exit_code: 0
+  stdout: "complete -f -X '!*.txt' mycmd\n"
+  stderr: ""
+- name: compopt and complete -p take words after the first name as names
+  exit_code: 0
+  stdout: "compopt +o bashdefault +o default +o dirnames +o filenames +o fullquote +o noquote +o nosort +o nospace +o plusdirs ls\nrc=1\ncompopt: -o: no completion specification\ncompopt: nospace: no completion specification\ncomplete -W 'x' ls\ncomplete -W 'x' ls\ncomplete -W 'x' -foo\nrc=0\n"
+  stderr: ""
+- name: compopt -D, -E, or -I ignores names given alongside
+  exit_code: 0
+  stdout: "rc=0\ncomplete -o nospace -W 'x' -D\ncomplete -W 'y' cat\n"
+  stderr: ""
+- name: compopt +o wins over -o in any order and number, for each spec it updates
+  exit_code: 0
+  stdout: "complete -o filenames -W 'x' a\ncomplete -W 'y' b\ncomplete -o dirnames -W 'z' -D\ncomplete -o nospace -W 'w' -E\ncomplete -o nosort -W 'v' -I\n"
+  stderr: ""
+- name: compopt takes +o and -o with the option name attached
+  exit_code: 0
+  stdout: "rc=0\ncomplete -o dirnames -o filenames -W 'x' cmd\n"
+  stderr: ""
+- name: complete and compopt pick one of -D, -E, and -I, in that order
+  exit_code: 0
+  stdout: "complete -W 'x' -E\ncomplete -W 'y' -D\ncomplete -o filenames -W 'd' -D\ncomplete -o nospace -W 'e' -E\ncomplete -W 'i' -I\n"
+  stderr: ""
+- name: complete takes the last of a repeated option argument
+  exit_code: 0
+  stdout: "complete -G '*.b' -W 'y' -P 'b' -S 'd' -X 'q' -C 'c2' -F g cmd\n"
+  stderr: ""
+- name: complete takes flags clustered and option arguments attached
+  exit_code: 0
+  stdout: "complete -o nospace -d c1\ncomplete -f -W 'ab' c2\ncomplete -o nospace -a c3\ncomplete -d -A function -W 'x' c4\n"
+  stderr: ""
+- name: complete -p takes precedence over -r
+  exit_code: 0
+  stdout: "complete -W 'x' c\nrc=0\ncomplete -W 'x' c\nrc=0\ncomplete -W 'x' c\n"
+  stderr: ""
+- name: complete and compopt reject unknown options and names
+  exit_code: 0
+  stdout: "complete -x d: rc=2\ncomplete -A bogus d: rc=2\ncomplete -o bogus d: rc=2\ncomplete -A: rc=2\ncomplete -o: rc=2\ncomplete -W: rc=2\ncomplete -W x -A bogus d: rc=2\ncompopt -x c: rc=2\ncompopt -o bogus c: rc=2\ncompopt +o bogus c: rc=2\ncompopt +x c: rc=2\ncompopt -o: rc=2\ncompopt +o: rc=2\ncomplete -W 'x' c\n"
+  stderr: ""
+- name: compopt takes +D, +E, and +I as -D, -E, and -I
+  exit_code: 0
+  stdout: "rc=0\nrc=0\nrc=0\ncomplete -o nospace -W 'x' -D\ncomplete -o nospace -W 'y' -E\ncomplete -o dirnames -W 'z' -I\n"
+  stderr: ""
+- name: complete with options but no names is a usage error
+  exit_code: 0
+  stdout: "rc=2\nrc=2\n"
+  stderr: ""
+- name: complete -F rejects a function name with blanks or metacharacters
+  exit_code: 0
+  stdout: "rc=2\nrc=2\n"
+  stderr: ""
+- name: complete -p shows an empty -F function name unquoted
+  exit_code: 0
+  stdout: "complete -F  c\n"
+  stderr: ""

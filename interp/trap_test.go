@@ -1,0 +1,179 @@
+package interp
+
+import (
+	"io"
+	"strings"
+	"testing"
+)
+
+// TestTrapNotRerunInSubshell checks that a trap that runs does not run
+// again in a subshell of its action, such as a stage of a pipeline in a
+// function that the action calls. A build that ran it again started
+// copies of the shell without end, and filled the memory of the host.
+// This test checks the state of a subshell, and so fails without running
+// away.
+func TestTrapNotRerunInSubshell(t *testing.T) {
+	sh := New(Config{Name: "bash", Stdout: io.Discard, Stderr: io.Discard, Dir: "/", Path: "/bin/hail"})
+	sh.traps[trapDebug] = &trap{action: "handler"}
+	sh.running = map[int]bool{trapDebug: true}
+	if _, ok := sh.activeTrap(trapDebug); ok {
+		t.Fatal("the trap DEBUG is active while it runs")
+	}
+	sub := sh.subshell()
+	defer sub.close()
+	if !sub.running[trapDebug] {
+		t.Fatal("a subshell of a trap that runs does not know that it runs")
+	}
+	if t2 := sub.traps[trapDebug]; t2 != nil {
+		t2.inherited = false
+	}
+	if _, ok := sub.activeTrap(trapDebug); ok {
+		t.Error("a subshell of the action of DEBUG runs DEBUG again")
+	}
+	sh.running = nil
+	sub2 := sh.subshell()
+	defer sub2.close()
+	if _, ok := sub2.activeTrap(trapDebug); ok {
+		t.Error("a subshell runs an inherited trap DEBUG without set -T")
+	}
+}
+
+// TestTrapHiddenInSubshellOfFunction checks that a subshell of a function
+// keeps the traps that the function hides hidden.
+func TestTrapHiddenInSubshellOfFunction(t *testing.T) {
+	sh := New(Config{Name: "bash", Stdout: io.Discard, Stderr: io.Discard, Dir: "/", Path: "/bin/hail"})
+	sh.traps[trapDebug] = &trap{action: "handler"}
+	show := sh.hideTraps(false)
+	defer show()
+	sub := sh.subshell()
+	defer sub.close()
+	sub.traps[trapDebug].inherited = false
+	if _, ok := sub.activeTrap(trapDebug); ok {
+		t.Error("a subshell of a function runs the trap DEBUG that the function hides")
+	}
+}
+
+// TestTraps runs scripts that use trap.
+func TestTraps(t *testing.T) {
+	check(t, []scriptTest{
+		{
+			name:   "debug handler with a pipeline in a function",
+			script: "h() { echo x | cat; }\ntrap h DEBUG\necho one\necho two\n",
+			stdout: "x\none\nx\ntwo\n",
+		},
+		{
+			name:   "debug before each stage of a pipeline",
+			script: "trap 'echo \"d: $BASH_COMMAND\"' DEBUG\ntrue | false\ntrap - DEBUG\n",
+			stdout: "d: true\nd: false\nd: trap - DEBUG\n",
+		},
+		{
+			name:   "debug not inherited by a function",
+			script: "trap 'echo d' DEBUG\nf() { echo in; }\nf\ntrap - DEBUG\n",
+			stdout: "d\nin\nd\n",
+		},
+		{
+			name:   "debug inherited by a function with set -T",
+			script: "set -T\ntrap 'echo d' DEBUG\nf() { echo in; }\nf\ntrap - DEBUG\n",
+			stdout: "d\nd\nd\nin\nd\n",
+		},
+		{
+			name:   "subshell does not run inherited debug",
+			script: "trap 'echo d' DEBUG\n(echo sub)\ntrap - DEBUG\n",
+			stdout: "sub\nd\n",
+		},
+		{
+			name:   "exit trap",
+			script: "trap 'echo \"bye $?\"' EXIT\nexit 3\n",
+			stdout: "bye 3\n",
+			status: 3,
+		},
+		{
+			name:   "exit in exit trap",
+			script: "trap 'exit 7' EXIT\necho body\n",
+			stdout: "body\n",
+			status: 7,
+		},
+		{
+			name:   "err trap and conditions",
+			script: "trap 'echo \"err $?\"' ERR\nfalse\nif false; then :; fi\nfalse || true\n! false\necho done\n",
+			stdout: "err 1\ndone\n",
+		},
+		{
+			name:   "return trap with functrace",
+			script: "set -T\ntrap 'echo r' RETURN\nf() { :; }\nf\n",
+			stdout: "r\n",
+		},
+		{
+			name:   "trap -p",
+			script: "trap 'echo \"a b\"' INT\ntrap -- '' TERM\ntrap -p\ntrap - INT\ntrap -p INT\n",
+			stdout: "trap -- 'echo \"a b\"' SIGINT\ntrap -- '' SIGTERM\n",
+		},
+		{
+			name:   "invalid signal",
+			script: "trap 'x' INT BOGUS; echo $?\n",
+			stdout: "1\n",
+			stderr: "bash: line 1: trap: BOGUS: invalid signal specification\n",
+		},
+		{
+			name:   "kill to the shell runs its trap",
+			script: "trap 'echo got' USR1\nkill -USR1 $$\necho after\n",
+			stdout: "got\nafter\n",
+		},
+		{
+			name:   "kill -l",
+			script: "kill -l 9 137 TERM\n",
+			stdout: "KILL\nKILL\n15\n",
+		},
+	})
+}
+
+// TestTrapList checks the first line of trap -l.
+func TestTrapList(t *testing.T) {
+	got := run(t, t.TempDir(), "trap -l", "")
+	first, _, _ := strings.Cut(got.stdout, "\n")
+	if want := " 1) SIGHUP\t 2) SIGINT\t 3) SIGQUIT\t 4) SIGILL\t 5) SIGTRAP"; first != want {
+		t.Errorf("trap -l = %q, want %q", first, want)
+	}
+}
+
+// TestAtPrompt checks that the shell acts at the prompt on a signal that
+// bash acts on while readline waits, such as SIGWINCH, and leaves a signal
+// such as SIGUSR1 in the queue for the next command, as bash 5.3 does.
+func TestAtPrompt(t *testing.T) {
+	var out strings.Builder
+	sh := New(Config{Name: "bash", Stdout: &out, Stderr: io.Discard, Dir: "/", Path: "/bin/hail"})
+	winch, _ := signalNumber("WINCH", false)
+	usr1, _ := signalNumber("USR1", false)
+	sh.traps[winch] = &trap{action: "echo winch"}
+	sh.traps[usr1] = &trap{action: "echo usr1"}
+	woken := 0
+	sh.SetPromptWaker(func() bool { woken++; return true })
+	sh.pending.push(usr1)
+	if sh.AtPrompt(io.Discard) || out.String() != "" {
+		t.Fatalf("at the prompt the trap of SIGUSR1 ran and wrote %q", out.String())
+	}
+	if got := sh.pending.peek(); len(got) != 1 || got[0] != usr1 {
+		t.Errorf("the queue holds %v after the prompt, want only SIGUSR1", got)
+	}
+	// Once a trap runs, the traps that wait run too, as in bash.
+	sh.pending.push(winch)
+	if woken != 2 {
+		t.Errorf("the shell woke the editor %d times for two signals, want 2", woken)
+	}
+	if sh.AtPrompt(io.Discard) {
+		t.Fatal("AtPrompt says that the shell must end")
+	}
+	if want := "winch\nusr1\n"; out.String() != want {
+		t.Errorf("at the prompt the traps wrote %q, want %q", out.String(), want)
+	}
+	sh.traps[winch] = &trap{action: "exit 4"}
+	sh.pending.push(winch)
+	if !sh.AtPrompt(io.Discard) || sh.status != 4 {
+		t.Errorf("a trap that runs exit at the prompt ends the shell with status %d, want it to end with 4", sh.status)
+	}
+	sh.SetPromptWaker(nil)
+	sh.pending.push(usr1)
+	if woken != 3 {
+		t.Errorf("the shell woke the editor after SetPromptWaker(nil)")
+	}
+}

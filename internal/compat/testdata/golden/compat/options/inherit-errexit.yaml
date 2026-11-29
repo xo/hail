@@ -1,0 +1,50 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: inherit_errexit disabled by default
+  exit_code: 0
+  stdout: "disabled\n"
+  stderr: ""
+- name: "inherit_errexit disabled - command substitution ignores errexit"
+  exit_code: 0
+  stdout: "result: still running\nafter\n"
+  stderr: ""
+- name: "inherit_errexit enabled - command substitution inherits errexit"
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: inherit_errexit with nested command substitution
+  exit_code: 0
+  stdout: "should not print\n"
+  stderr: ""
+- name: "inherit_errexit disabled - nested substitution continues"
+  exit_code: 0
+  stdout: "result: outer: inner\nafter\n"
+  stderr: ""
+- name: inherit_errexit with backtick substitution
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: inherit_errexit with assignment
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: inherit_errexit in function
+  exit_code: 0
+  stdout: "after local\nshould not print\n"
+  stderr: ""
+- name: inherit_errexit toggling
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: inherit_errexit with multiple commands in substitution
+  exit_code: 0
+  stdout: "result: start\nafter false\nafter\n"
+  stderr: ""

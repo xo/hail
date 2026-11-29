@@ -1,0 +1,88 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: wait for specific failed PID
+  exit_code: 0
+  stdout: "status: 5\n"
+  stderr: ""
+- name: wait for successful PID
+  exit_code: 0
+  stdout: "status: 0\n"
+  stderr: ""
+- name: wait in conditional for failed PID
+  exit_code: 0
+  stdout: "else\n"
+  stderr: ""
+- name: wait with no arguments
+  exit_code: 0
+  stdout: "after wait all\n"
+  stderr: ""
+- name: wait -n not implemented
+  exit_code: 0
+  stdout: "first done, status: 0\nsecond done, status: 5\n"
+  stderr: ""
+- name: Background job failure with wait
+  exit_code: 0
+  stdout: "status: 3\n"
+  stderr: ""
+- name: wait %job returns the job's status
+  exit_code: 0
+  stdout: "status: 3\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: wait for several jobs returns the last one's status
+  exit_code: 0
+  stdout: "status: 4\nstatus: 5\nstill here\n"
+  stderr: ""
+- name: wait %job for a job that already finished
+  exit_code: 0
+  stdout: "status: 3\n"
+  stderr: ""
+- name: wait for a job that doesn't exist fails with status 127
+  exit_code: 0
+  stdout: "wait %9: 127\nwait -n: 127\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: kill and wait take a job's $!
+  exit_code: 0
+  stdout: "status: 143\nstatus: 3\n"
+  stderr: ""
+- name: wait for a process that isn't the shell's child
+  exit_code: 0
+  stdout: "status: 127\nstatus: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: wait for a job's $! once it has finished
+  exit_code: 0
+  stdout: "status: 5\nstatus: 5\n"
+  stderr: ""
+- name: wait %job for a job killed before it
+  exit_code: 0
+  stdout: "status: 143\n"
+  stderr: ""
+- name: a job's program that handles the signal sent to its $! is waited for
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: a job's program that handles the signal sent to its job spec is waited for
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: a job's program gets a signal sent to its $! once, and the job goes on
+  exit_code: 0
+  stdout: "status: 0\ngot\n"
+  stderr: ""
+- name: wait interrupted by a trapped signal as a child ends returns the signal's status
+  exit_code: 0
+  stdout: "wait: 138\n"
+  stderr: ""

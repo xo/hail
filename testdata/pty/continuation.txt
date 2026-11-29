@@ -1,0 +1,61 @@
+# hail pseudo-terminal transcript
+session: continuation
+about: a command that is not complete shows PS2 on its next line, and runs once it is complete
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: if true<Enter>
+screen:
+|test$ if true
+|more>
+|(cursor at row 2, column 7)
+
+## step 2
+send: then echo yes<Enter>
+screen:
+|test$ if true
+|more> then echo yes
+|more>
+|(cursor at row 3, column 7)
+
+## step 3
+send: fi<Enter>
+screen:
+|test$ if true
+|more> then echo yes
+|more> fi
+|yes
+|test$
+|(cursor at row 5, column 7)
+
+## step 4
+send: echo 'a<Enter>
+screen:
+|test$ if true
+|more> then echo yes
+|more> fi
+|yes
+|test$ echo 'a
+|more>
+|(cursor at row 6, column 7)
+
+## step 5
+send: b'<Enter>
+screen:
+|test$ if true
+|more> then echo yes
+|more> fi
+|yes
+|test$ echo 'a
+|more> b'
+|a
+|b
+|test$
+|(cursor at row 9, column 7)
+
+exit: signal: killed

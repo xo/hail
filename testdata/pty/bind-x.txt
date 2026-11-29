@@ -1,0 +1,60 @@
+# hail pseudo-terminal transcript
+session: bind-x
+about: a shell command of bind -x changes the line and the cursor through READLINE_LINE and READLINE_POINT
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: up() { READLINE_LINE=${READLINE_LINE^^}; READLINE_POINT=0; }<Enter>
+screen:
+|test$ up() { READLINE_LINE=${READLINE_LINE^^}; READLINE_POINT=0; }
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: bind -x '"\C-o": up'<Enter>
+screen:
+|test$ up() { READLINE_LINE=${READLINE_LINE^^}; READLINE_POINT=0; }
+|test$ bind -x '"\C-o": up'
+|test$
+|(cursor at row 3, column 7)
+
+## step 3
+send: echo hi
+screen:
+|test$ up() { READLINE_LINE=${READLINE_LINE^^}; READLINE_POINT=0; }
+|test$ bind -x '"\C-o": up'
+|test$ echo hi
+|(cursor at row 3, column 14)
+
+## step 4
+send: <Ctrl-O>
+screen:
+|test$ up() { READLINE_LINE=${READLINE_LINE^^}; READLINE_POINT=0; }
+|test$ bind -x '"\C-o": up'
+|test$ ECHO HI
+|(cursor at row 3, column 7)
+
+## step 5
+send: echo 
+screen:
+|test$ up() { READLINE_LINE=${READLINE_LINE^^}; READLINE_POINT=0; }
+|test$ bind -x '"\C-o": up'
+|test$ echo ECHO HI
+|(cursor at row 3, column 12)
+
+## step 6
+send: <Enter>
+screen:
+|test$ up() { READLINE_LINE=${READLINE_LINE^^}; READLINE_POINT=0; }
+|test$ bind -x '"\C-o": up'
+|test$ echo ECHO HI
+|ECHO HI
+|test$
+|(cursor at row 5, column 7)
+
+exit: signal: killed

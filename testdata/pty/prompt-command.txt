@@ -1,0 +1,36 @@
+# hail pseudo-terminal transcript
+session: prompt-command
+about: PROMPT_COMMAND runs before each prompt and PS0 after each command is read, and $? stays
+
+## step 0
+send: 
+screen:
+|before
+|test$
+|(cursor at row 2, column 7)
+
+## step 1
+send: false<Enter>
+screen:
+|before
+|test$ false
+|after
+|before
+|test$
+|(cursor at row 5, column 7)
+
+## step 2
+send: echo $?<Enter>
+screen:
+|before
+|test$ false
+|after
+|before
+|test$ echo $?
+|after
+|1
+|before
+|test$
+|(cursor at row 9, column 7)
+
+exit: signal: killed

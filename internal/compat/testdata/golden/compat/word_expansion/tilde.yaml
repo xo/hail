@@ -1,0 +1,106 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: "Tilde expansion: basic"
+  exit_code: 0
+  stdout: "~: TEST_ROOT\n"
+  stderr: ""
+  files:
+  - path: "subdir"
+    type: dir
+- name: "Tilde expansion: explicit user"
+  exit_code: 0
+  stdout: "~root: /root\n~<non-existent-username>: ~nonexistentuserwhodoesnotexist\n"
+  stderr: ""
+- name: "Tilde expansion: working dirs"
+  exit_code: 0
+  stdout: "~+: TEST_ROOT/subdir\n~-: TEST_ROOT\n~- (without OLDPWD): ~-\n"
+  stderr: ""
+  files:
+  - path: "subdir"
+    type: dir
+- name: "Tilde expansion: dir stack"
+  exit_code: 0
+  stdout: "~2: TEST_ROOT/a/b/c/d/e\n~9: ~9\n~+2: TEST_ROOT/a/b/c/d/e\n~+9: ~+9\n~-2: TEST_ROOT/a/b\n~-9: ~-9\n"
+  stderr: ""
+  files:
+  - path: "a"
+    type: dir
+  - path: "a/b"
+    type: dir
+  - path: "a/b/c"
+    type: dir
+  - path: "a/b/c/d"
+    type: dir
+  - path: "a/b/c/d/e"
+    type: dir
+  - path: "a/b/c/d/e/f"
+    type: dir
+  - path: "a/b/c/d/e/f/g"
+    type: dir
+- name: "Tilde expansion: after colons"
+  exit_code: 0
+  stdout: "D: something:TEST_ROOT\nD: something:~\nD: something:~\nD: something:TEST_ROOT:another:TEST_ROOT\n"
+  stderr: ""
+- name: "Tilde expansion: unexpanded tildes"
+  exit_code: 0
+  stdout: "D: ~\nD: x~\n"
+  stderr: ""
+- name: "Tilde expansion: colon context sensitivity"
+  exit_code: 0
+  stdout: "echo tilde: /testhome\nassignment tilde: /testhome\necho with colon: /testhome:~/bin\n/testhome:~/bin\nassignment with colon: /testhome:/testhome/bin\nPATH: /usr/bin:/testhome:/bin:/testhome/local\n"
+  stderr: ""
+- name: "Tilde expansion: parameter defaults"
+  exit_code: 0
+  stdout: "Use default value with tilde\nDefault: ~\nmyvar after :-: \nAssign default value with tilde\nAssign default: ~\nmyvar after :=: ~\nUse default with colon-tilde\nDefault colon-tilde: ~:~/bin\nAssign default with colon-tilde\nAssign colon-tilde: ~:~/bin\nmyvar3 after := ~:~/bin\n"
+  stderr: ""
+- name: "Tilde expansion: OLDPWD declared without a value"
+  exit_code: 0
+  stdout: "<~->\n<~-/x>\n<~->\n<~->\n<>\n"
+  stderr: ""
+- name: "Tilde expansion: out-of-range dir stack index"
+  exit_code: 0
+  stdout: "D: ~99999999999999999999\nD: ~-99999999999999999999\nD: ~+99999999999999999999\n"
+  stderr: ""
+- name: Tilde expansion in list
+  exit_code: 0
+  stdout: "./file.txt ./file.txt.bak\n"
+  stderr: ""
+  files:
+  - path: "file.txt"
+    type: file
+  - path: "file.txt.bak"
+    type: file
+- name: "Tilde expansion: after the = of an assignment-shaped argument"
+  exit_code: 0
+  stdout: "y=ROOT/z\nROOT/z\nROOT/z\n"
+  stderr: ""
+- name: "Tilde expansion: in a pattern and its replacement"
+  exit_code: 0
+  stdout: "/foo foo /home/user/foo ~/foo\nT/foo T/foo ~/foo /home/user//home/user /home/user//home/user/bar\n/foo T/foo /home/user//home/user\nT/foo\n"
+  stderr: ""
+- name: "Tilde expansion: none after a pattern anchor"
+  exit_code: 0
+  stdout: "/home/user/foo /home/user/foo T/foo fooT\nTfoo /home/user/foo T\n/home/user/foo T/foo\n/home/user/foo\n/home/user/foo T/foo foo~ /home/user/foo ~/foo fooT T/foo ~/foo foo~\nT/foo T+/foo / T\nin a conditional\nin a case word\n"
+  stderr: ""
+- name: Tilde after a colon in a word nested in an assignment's value
+  exit_code: 0
+  stdout: "[x:/home/user]\n[a  x:~]\n[/home/user:~  b]\n[a  b]\n[x:~  b]\n"
+  stderr: ""
+- name: Tilde after a colon in the word of an assigned default in an assignment's value
+  exit_code: 0
+  stdout: "[x:~] [x:~]\n[x:~] [x:~]\n"
+  stderr: ""
+- name: Tilde in the word of an assigned default
+  exit_code: 0
+  stdout: "[x:/home/user] [/home/user]\n[x:~]\nx:~\n"
+  stderr: ""
+- name: "Tilde expansion: before a character that can't end a tilde prefix"
+  exit_code: 0
+  stdout: "[~;~  b] [~,~  b] [~ ~  b] [~x  b]\n[~;~ b]\n[/home/user:~  b] [/home/user/;  b]\n"
+  stderr: ""

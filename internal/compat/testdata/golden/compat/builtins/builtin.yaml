@@ -1,0 +1,102 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: builtin with no builtin
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: builtin with unknown builtin
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: valid builtin
+  exit_code: 0
+  stdout: "Hello world\n"
+  stderr: ""
+- name: valid builtin with hyphen args
+  exit_code: 0
+  stdout: "Hello\nWorld\n"
+  stderr: ""
+- name: builtin passing through results
+  exit_code: 0
+  stdout: "builtin false => 1\nbuiltin true => 0\n"
+  stderr: ""
+- name: builtin with non-decl builtin
+  exit_code: 0
+  stdout: "variable=value\n"
+  stderr: ""
+- name: builtin expands assignment-looking argument for ordinary builtin
+  exit_code: 0
+  stdout: "argument=world\n"
+  stderr: ""
+- name: builtin expands assignment-looking argument for simple builtin
+  exit_code: 0
+  stdout: "[argument=world]\n"
+  stderr: ""
+- name: builtin expands assignment-looking builtin name
+  exit_code: 0
+  stdout: "status=1 last=<missing=world>\n"
+  stderr: ""
+- name: builtin with decl builtin
+  exit_code: 0
+  stdout: "declare -- variable=\"value\"\n"
+  stderr: ""
+- name: builtin forwards expanded declaration assignments
+  exit_code: 0
+  stdout: "declare -- declared=\"world\"\ndeclare -x exported=\"world\"\n"
+  stderr: ""
+- name: builtin with disabled builtin
+  exit_code: 0
+  stdout: "0\n1\n0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Function shadowing builtin receives its arguments
+  exit_code: 0
+  stdout: "shadow builtin: [echo hi] count=2\n"
+  stderr: ""
+- name: builtin forwards a value with no field separators intact
+  exit_code: 0
+  stdout: "declare -- declared=\"world\"\ndeclare -x exported=\"world\"\n"
+  stderr: ""
+- name: builtin does not preserve assignment splitting semantics
+  exit_code: 0
+  stdout: "declare -- c=\"x\"\ndeclare -- y\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: builtin splits assignment-shaped words for ordinary builtins
+  exit_code: 0
+  stdout: "[a=1][2]\n"
+  stderr: ""
+- name: builtin --help prints help on stdout
+  exit_code: 0
+  stdout: "rc=2\nhelp on stdout\n"
+  stderr: ""
+- name: builtin rejects options
+  exit_code: 0
+  stdout: "rc=2\nrc=0\nrc=1\nrc=1\nrc=2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: builtin drops a special builtin's fatal errors in POSIX mode
+  exit_code: 0
+  stdout: "still running: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: builtin expands a ~ after the = of a declaration it passes on
+  exit_code: 0
+  stdout: "ROOT/z\nROOT/w\n"
+  stderr: ""
+- name: builtin passes --help on to the builtin it runs
+  exit_code: 0
+  stdout: "rc=2\nsame as help cd\n"
+  stderr: ""

@@ -1,0 +1,34 @@
+# hail pseudo-terminal transcript
+session: complete-programmable
+about: a specification of complete completes the arguments of its command
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: complete -W "alpha beta" zz; zz() { echo "zz $*"; }<Enter>
+screen:
+|test$ complete -W "alpha beta" zz; zz() { echo "zz $*"; }
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: zz a<Tab>
+screen:
+|test$ complete -W "alpha beta" zz; zz() { echo "zz $*"; }
+|test$ zz alpha
+|(cursor at row 2, column 16)
+
+## step 3
+send: <Enter>
+screen:
+|test$ complete -W "alpha beta" zz; zz() { echo "zz $*"; }
+|test$ zz alpha
+|zz alpha
+|test$
+|(cursor at row 4, column 7)
+
+exit: signal: killed

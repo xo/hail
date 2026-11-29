@@ -1,0 +1,122 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic function invocation
+  exit_code: 0
+  stdout: "Calling myfunc()...\nIn myfunc().\nReturned.\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "myfunc() {\n    echo \"In myfunc().\"\n}\necho \"Calling myfunc()...\"\nmyfunc\necho \"Returned.\"\n"
+- name: Function invocation with args
+  exit_code: 0
+  stdout: "Calling myfunc()...\nIn myfunc()\n1: a\n*: a b c\nReturned.\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "myfunc() {\n    echo \"In myfunc()\"\n    echo \"1: $1\"\n    echo \"*: $*\"\n}\necho \"Calling myfunc()...\"\nmyfunc a b c\necho \"Returned.\"\n"
+- name: Function invocation with empty arg
+  exit_code: 0
+  stdout: "count: 3\n$1: a\n$2: b\n$3: c\ncount: 3\n$1: a\n$2: \n$3: c\n"
+  stderr: ""
+- name: Function definition with output redirection
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "test.txt"
+    type: file
+    contents: "In myfunc()\nIn myfunc()\n"
+- name: Function call with env variables
+  exit_code: 0
+  stdout: "default\noverridden\ndefault\n"
+  stderr: ""
+- name: Function definition without braces
+  exit_code: 0
+  stdout: "true\n"
+  stderr: ""
+- name: Function with extended test body
+  exit_code: 0
+  stdout: "hello is a thing\nempty string is not a thing\n"
+  stderr: ""
+- name: Function with extended test body and redirect
+  exit_code: 0
+  stdout: "Result: 0\n"
+  stderr: ""
+- name: Nested function definition
+  exit_code: 0
+  stdout: "Calling outer from toplevel\nEntered outer\nInvoking inner\nIn inner\nReturning from outer\nCalling inner from toplevel\nIn inner\n"
+  stderr: ""
+- name: Exporting functions to child instance
+  exit_code: 0
+  stdout: "In mytestfunc\n"
+  stderr: ""
+- name: Function names with interesting characters
+  exit_code: 0
+  stdout: "In my/func\n"
+  stderr: ""
+- name: Functions shadowing builtins
+  exit_code: 0
+  stdout: "Func result: 0\nIn custom dot function\nCall result: 0\n"
+  stderr: ""
+- name: Reserved words cannot be used as function names without function keyword
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Reserved words can be used as function names with function keyword
+  exit_code: 0
+  stdout: "normal for: 1\n"
+  stderr: ""
+- name: Reserved words can be used as function names with function keyword and parens
+  exit_code: 0
+  stdout: "done\n"
+  stderr: ""
+- name: Functions shadowing builtins (POSIX mode)
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Empty string arguments preserved with nullglob
+  exit_code: 0
+  stdout: "arg count: 5\narg: '3'\narg: '-'\narg: '2'\narg: ''\narg: '1.2.3b_alpha4'\n"
+  stderr: ""
+- name: Multiple empty string arguments
+  exit_code: 0
+  stdout: "count: 4\n1: ''\n2: 'non-empty'\n3: ''\n4: 'last'\n"
+  stderr: ""
+- name: Prefix assignment in a function leaves the caller's prefix assignment alone
+  exit_code: 0
+  stdout: "[1]\nh: 2\n[1]\n"
+  stderr: ""
+- name: Prefix assignments to one variable build on each other
+  exit_code: 0
+  stdout: "[12]\n"
+  stderr: ""
+- name: Prefix assignment with += appends to the value where it's visible
+  exit_code: 0
+  stdout: "BAR=ab\nN=8\ng: 12\n[1]\n[a] [5]\n"
+  stderr: ""
+- name: Prefix assignment can't override a readonly variable
+  exit_code: 0
+  stdout: "g: 1\nf: 1 rc=0\nk: 1\nh: rc=0\nB=3\nR=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: A function definition's redirection applies to the function's errors
+  exit_code: 0
+  stdout: "after f: 1 0\nafter g: 1\n"
+  stderr: ""
+- name: A compound command's redirection applies to errors in it
+  exit_code: 0
+  stdout: "after group: 1\nafter job\n"
+  stderr: ""

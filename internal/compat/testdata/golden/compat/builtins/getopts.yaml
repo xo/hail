@@ -1,0 +1,236 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic getopts
+  exit_code: 0
+  stdout: "Beginning of args\nOption a; OPTARG=\nOPTIND is now 2\nOPTERR is now 1\n----------------\nOption b; OPTARG=my_b_arg\nOPTIND is now 4\nOPTERR is now 1\n----------------\nResult: 0\noption: ?\nEnd of args\nOPTARG: \nOPTIND: 4\n"
+  stderr: ""
+- name: "getopts: no args"
+  exit_code: 0
+  stdout: "Result: 1\nmyvar: ?\nOPTARG: \nOPTIND: 1\nOPTERR: 1\n"
+  stderr: ""
+- name: "getopts: toplevel positional parameters"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: a\nOPTARG: value\nOPTIND: 3\nOPTERR: 1\n"
+  stderr: ""
+- name: "getopts: function positional parameters"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: b\nOPTARG: value\nOPTIND: 3\nOPTERR: 1\n"
+  stderr: ""
+- name: "getopts: function script parameters"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: a\nOPTARG: value\nOPTIND: 3\nOPTERR: 1\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "getopts \"a:b:\" myvar\necho \"Result: $?\"\necho \"myvar: ${myvar}\"\necho \"OPTARG: ${OPTARG}\"\necho \"OPTIND: ${OPTIND}\"\necho \"OPTERR: ${OPTERR}\"\n"
+- name: "getopts: no options given"
+  exit_code: 0
+  stdout: "Done; result: 0\nmyvar: ?\nOPTARG: \nOPTIND: 1\nOPTERR: 1\n"
+  stderr: ""
+- name: "getopts: options and non-options"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: a\nOPTARG: \nOPTIND: 2\nOPTERR: 1\n----------------\nResult: 0\nmyvar: b\nOPTARG: value\nOPTIND: 4\nOPTERR: 1\n----------------\nDone; result: 0\nmyvar: ?\nOPTARG: \nOPTIND: 4\nOPTERR: 1\n"
+  stderr: ""
+- name: "getopts: --"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: a\nOPTARG: \nOPTIND: 2\nOPTERR: 1\n----------------\nResult: 0\nmyvar: b\nOPTARG: value\nOPTIND: 4\nOPTERR: 1\n----------------\nDone; result: 0\nmyvar: ?\nOPTARG: \nOPTIND: 5\nOPTERR: 1\n"
+  stderr: ""
+- name: "getopts: -- as first arg"
+  exit_code: 0
+  stdout: "Done; result: 0\nmyvar: ?\nOPTARG: \nOPTIND: 2\nOPTERR: 1\n"
+  stderr: ""
+- name: "getopts: invalid option when optstr starts with colon"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: ?\nOPTARG: b\nOPTIND: 2\nOPTERR: 1\n"
+  stderr: ""
+- name: "getopts: invalid option when optstr does not start with colon"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: ?\nOPTARG: \nOPTIND: 2\nOPTERR: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "getopts: multiple options in one token"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: f\nOPTARG: \nOPTIND: 1\nOPTERR: 1\n----------------\nResult: 0\nmyvar: e\nOPTARG: \nOPTIND: 1\nOPTERR: 1\n----------------\nResult: 0\nmyvar: d\nOPTARG: \nOPTIND: 1\nOPTERR: 1\n----------------\nResult: 0\nmyvar: c\nOPTARG: \nOPTIND: 1\nOPTERR: 1\n----------------\nResult: 0\nmyvar: b\nOPTARG: \nOPTIND: 1\nOPTERR: 1\n----------------\nResult: 0\nmyvar: a\nOPTARG: something\nOPTIND: 3\nOPTERR: 1\n----------------\nResult: 0\nmyvar: g\nOPTARG: \nOPTIND: 4\nOPTERR: 1\n----------------\nDone; result: 0\nmyvar: ?\nOPTARG: \nOPTIND: 4\nOPTERR: 1\n"
+  stderr: ""
+- name: "getopts: short option and value in single arg"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: p\nOPTARG: -\nOPTIND: 2\nOPTERR: 1\n"
+  stderr: ""
+- name: "getopts: OPTERR=0 suppresses error for unknown option"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: ?\nOPTARG: UNSET\nOPTIND: 2\n"
+  stderr: ""
+- name: "getopts: OPTERR=1 shows error for unknown option"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: ?\nOPTARG: UNSET\nOPTIND: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "getopts: OPTERR nonzero shows error"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: ?\nOPTARG: UNSET\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "getopts: missing required argument without leading colon"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: ?\nOPTARG: UNSET\nOPTIND: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "getopts: missing required argument with leading colon"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: :\nOPTARG: a\nOPTIND: 2\n"
+  stderr: ""
+- name: "getopts: missing required argument with OPTERR=0"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: ?\nOPTARG: UNSET\nOPTIND: 2\n"
+  stderr: ""
+- name: "getopts: combined unknown and missing arg errors"
+  exit_code: 0
+  stdout: "a=foo\nunknown\nunknown\nDone: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "getopts: bare dash as argument"
+  exit_code: 0
+  stdout: "Result: 1\nmyvar: ?\nOPTARG: UNSET\nOPTIND: 1\n"
+  stderr: ""
+- name: "getopts: leading colon with dash-colon option"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: ?\nOPTARG: :\nOPTIND: 2\n"
+  stderr: ""
+- name: "getopts: unknown option in middle of combined flags"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: a\nOPTARG: UNSET\nOPTIND: 1\n----------------\nResult: 0\nmyvar: ?\nOPTARG: UNSET\nOPTIND: 1\n----------------\nResult: 0\nmyvar: c\nOPTARG: UNSET\nOPTIND: 2\n----------------\nDone; result: 0\nmyvar: ?\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "getopts: missing arg in combined flags"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: b\nOPTARG: UNSET\nOPTIND: 1\n----------------\nResult: 0\nmyvar: ?\nOPTARG: UNSET\nOPTIND: 2\n----------------\nFinal: 0\nmyvar: ?\nOPTARG: UNSET\nOPTIND: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "getopts: combined flags with arg-taking option consumes next arg"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: b\nOPTARG: UNSET\nOPTIND: 1\n----------------\nResult: 0\nmyvar: a\nOPTARG: nextarg\nOPTIND: 3\n----------------\nDone; result: 0\nmyvar: ?\nOPTIND: 3\n"
+  stderr: ""
+- name: "getopts: OPTIND reset between calls"
+  exit_code: 0
+  stdout: "myvar: b; OPTARG: UNSET; OPTIND: 2\nmyvar: a; OPTARG: foo; OPTIND: 4\n--- reset ---\nmyvar: b; OPTARG: UNSET; OPTIND: 2\nmyvar: a; OPTARG: bar; OPTIND: 4\n"
+  stderr: ""
+- name: "getopts: empty optstring"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: ?\nOPTARG: UNSET\nOPTIND: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "getopts: OPTIND=0"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: a\nOPTARG: value\nOPTIND: 3\n"
+  stderr: ""
+- name: "getopts: negative OPTIND treated as reset"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: a\nOPTARG: value\nOPTIND: 3\n"
+  stderr: ""
+- name: "getopts: bare dash among other args"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: a\nOPTARG: UNSET\nOPTIND: 2\n----------------\nDone; result: 0\nmyvar: ?\nOPTIND: 2\n"
+  stderr: ""
+- name: "getopts: OPTIND past end of args"
+  exit_code: 0
+  stdout: "Result: 1\nmyvar: ?\nOPTARG: UNSET\nOPTIND: 3\n"
+  stderr: ""
+- name: "getopts: missing arg with leading colon in combined flags"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: b\nOPTARG: UNSET\nOPTIND: 1\n----------------\nResult: 0\nmyvar: :\nOPTARG: a\nOPTIND: 2\n----------------\nDone; result: 0\n"
+  stderr: ""
+- name: "getopts: non-numeric OPTIND treated as reset"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: a\nOPTARG: value\nOPTIND: 3\n"
+  stderr: ""
+- name: "getopts: option value is empty string"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: a\nOPTARG: ''\nOPTIND: 3\n"
+  stderr: ""
+- name: "getopts: option value looks like another option"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: a\nOPTARG: -b\nOPTIND: 3\n"
+  stderr: ""
+- name: "getopts: OPTIND=0 resets mid-parse of combined options"
+  exit_code: 0
+  stdout: "first: a\nafter reset: a\n"
+  stderr: ""
+- name: "getopts: OPTERR non-numeric treated as enabled"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: ?\nOPTARG: UNSET\nOPTIND: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "getopts: invalid variable name rejected"
+  exit_code: 0
+  stdout: "Result: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "getopts: duplicate option char in optstring uses first definition"
+  exit_code: 0
+  stdout: "myvar: a\nOPTARG: UNSET\nOPTIND: 2\n"
+  stderr: ""
+- name: "getopts: optstring is only a colon"
+  exit_code: 0
+  stdout: "Result: 0\nmyvar: ?\nOPTARG: a\nOPTIND: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "getopts: empty string argument is not an option"
+  exit_code: 0
+  stdout: "Result: 1\nmyvar: ?\nOPTIND: 1\n"
+  stderr: ""
+- name: getopts writes through nameref
+  exit_code: 0
+  stdout: "Result: 0\nresult: a\nref: a\nOPTARG: value\n"
+  stderr: ""
+- name: getopts writes through subscripted nameref
+  exit_code: 0
+  stdout: "Result: 0\narr[1]: a\nref: a\n"
+  stderr: ""
+- name: "getopts reads a leading -- as the end of its own options"
+  exit_code: 0
+  stdout: "status=0 opt=a\n"
+  stderr: ""
+- name: getopts --help prints help on stdout
+  exit_code: 0
+  stdout: "rc=2\nhelp on stdout\n"
+  stderr: ""
+- name: getopts takes --help after its optstring as an argument
+  exit_code: 0
+  stdout: "rc=0 opt=?\nrc=0 opt=b\n"
+  stderr: ""
+- name: getopts rejects an option before its optstring
+  exit_code: 0
+  stdout: "rc=2\nrc=2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: getopts rejects a name that isn't an identifier
+  exit_code: 0
+  stdout: "getopts: 1\ngetopts: `1x': not a valid identifier\n"
+  stderr: ""
+- name: getopts keeps its place in bundled options out of shell variables
+  exit_code: 0
+  stdout: "opt=a OPTIND=1\nprefixed: []\nopt=b OPTIND=2\n"
+  stderr: ""
+- name: getopts' place in bundled options follows subshell rules
+  exit_code: 0
+  stdout: "1: opt=a OPTIND=1\nsubshell: opt=b OPTIND=2\nsubstitution: opt=b OPTIND=2\n2: opt=b OPTIND=2\n3: opt=c OPTIND=3\nafter reset: opt=a OPTIND=1\n"
+  stderr: ""

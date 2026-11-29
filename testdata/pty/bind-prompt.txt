@@ -1,0 +1,66 @@
+# hail pseudo-terminal transcript
+session: bind-prompt
+about: bind at the prompt changes the next key, and bind -r takes the binding away
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: bind '"\C-o": "echo bound"'<Enter>
+screen:
+|test$ bind '"\C-o": "echo bound"'
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: <Ctrl-O>
+screen:
+|test$ bind '"\C-o": "echo bound"'
+|test$ echo bound
+|(cursor at row 2, column 17)
+
+## step 3
+send: <Enter>
+screen:
+|test$ bind '"\C-o": "echo bound"'
+|test$ echo bound
+|bound
+|test$
+|(cursor at row 4, column 7)
+
+## step 4
+send: bind -r '\C-o'<Enter>
+screen:
+|test$ bind '"\C-o": "echo bound"'
+|test$ echo bound
+|bound
+|test$ bind -r '\C-o'
+|test$
+|(cursor at row 5, column 7)
+
+## step 5
+send: echo x<Ctrl-O>
+screen:
+|test$ bind '"\C-o": "echo bound"'
+|test$ echo bound
+|bound
+|test$ bind -r '\C-o'
+|test$ echo x
+|(cursor at row 5, column 13)
+
+## step 6
+send: <Enter>
+screen:
+|test$ bind '"\C-o": "echo bound"'
+|test$ echo bound
+|bound
+|test$ bind -r '\C-o'
+|test$ echo x
+|x
+|test$
+|(cursor at row 7, column 7)
+
+exit: signal: killed

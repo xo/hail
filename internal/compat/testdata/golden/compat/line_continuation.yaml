@@ -1,0 +1,36 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Line continuation inside operators
+  exit_code: 0
+  stdout: "and\nor\npipe\ncase\nbody\n"
+  stderr: ""
+- name: Line number after a line continuation
+  exit_code: 0
+  stdout: "2\n4\n"
+  stderr: ""
+- name: Line number of a word after a line continuation
+  exit_code: 0
+  stdout: "1\n"
+  stderr: ""
+- name: Line continuation after a dollar sign
+  exit_code: 0
+  stdout: "cmdsub 1 1 2 ansi\n"
+  stderr: ""
+- name: Line continuation in quotes
+  exit_code: 0
+  stdout: "ab c\\\nd e\\\nf\n[g\\\nh]\n"
+  stderr: ""
+- name: Line continuation in an extglob
+  exit_code: 0
+  stdout: "unquoted\ndouble-quoted\nsingle-quoted\n"
+  stderr: ""
+- name: Line continuation in single quotes in a parameter expansion in double quotes
+  exit_code: 0
+  stdout: "'ab'\n"
+  stderr: ""

@@ -1,0 +1,148 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Test type with no arguments
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Test type with a valid command
+  exit_code: 0
+  stdout: "ls is /usr/sbin/ls\n"
+  stderr: ""
+- name: Test type with an invalid command
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Test type with -t option and a builtin command
+  exit_code: 0
+  stdout: "builtin\n"
+  stderr: ""
+- name: Test type with -t option and an external command
+  exit_code: 0
+  stdout: "file\n"
+  stderr: ""
+- name: Test type with -t option and non-existent command
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Test type with -a option and non-existent command
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Test type with -a option and a command with multiple definitions
+  exit_code: 0
+  stdout: "true is a shell builtin\ntrue is /usr/sbin/true\ntrue is /usr/bin/true\ntrue is /sbin/true\ntrue is /bin/true\n"
+  stderr: ""
+- name: Test type with -p option and a builtin command
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: Test type with -p option and an external command
+  exit_code: 0
+  stdout: "/usr/sbin/ls\n"
+  stderr: ""
+- name: Test type with -p option and non-existent command
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Test type with -P option and a builtin command
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Test type with -P option and an external command
+  exit_code: 0
+  stdout: "/usr/sbin/ls\n"
+  stderr: ""
+- name: Test type with -P option and non-existent command
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Test type with -f option and a function
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Test type with -f option and a command
+  exit_code: 0
+  stdout: "ls is /usr/sbin/ls\n"
+  stderr: ""
+- name: Test type with -a option and a function
+  exit_code: 0
+  stdout: "myfunc is a function\nmyfunc () \n{ \n    echo \"Hello, world!\"\n}\n"
+  stderr: ""
+- name: Test type with hashed path
+  exit_code: 0
+  stdout: "ls is hashed (/some/ls)\n"
+  stderr: ""
+- name: Test type -a with hashed path
+  exit_code: 0
+  stdout: "ls is /usr/sbin/ls\nls is /usr/bin/ls\nls is /sbin/ls\nls is /bin/ls\n"
+  stderr: ""
+- name: Test type -P with hashed path
+  exit_code: 0
+  stdout: "/some/ls\n"
+  stderr: ""
+- name: Test type -P -a with hashed path
+  exit_code: 0
+  stdout: "/some/ls\n/usr/sbin/ls\n/usr/bin/ls\n/sbin/ls\n/bin/ls\n"
+  stderr: ""
+- name: Test type -p -a with hashed path
+  exit_code: 0
+  stdout: "/usr/sbin/ls\n/usr/bin/ls\n/sbin/ls\n/bin/ls\n"
+  stderr: ""
+- name: Test type honors expand_aliases
+  exit_code: 0
+  stdout: "rc=1\nrc=1\nrc=1\nza is aliased to `ls'\nrc=0\nalias\nrc=0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Test type and execution skip a directory found in PATH
+  exit_code: 0
+  stdout: "rc=1\nrc=1\nrc=127\n"
+  stderr: ""
+  files:
+  - path: "pdir"
+    type: dir
+  - path: "pdir/prog"
+    type: dir
+  ignored:
+  - stderr
+- name: Test type reports a missing name
+  exit_code: 0
+  stdout: "type: nonexistent: not found\nrc=1\ntype: nonexistent: not found\necho is a shell builtin\nrc=1\n"
+  stderr: ""
+- name: Test type reports a non-executable file found in PATH
+  exit_code: 0
+  stdout: "[an executable later in PATH beats a non-executable earlier]\nnx is d2/nx\nrc=0\nnx is d2/nx\nrc=0\nD2\nrun rc=0\n[only a non-executable exists]\nonly is d1/only\nrc=0\nfile\nrc=0\nd1/only\nrc=0\nd1/only\nrc=0\ntype: only: not found\nrc=1\nrun rc=126\n[the fallback keeps searching the rest of PATH]\nonly2 is d2/only2\nrc=0\n"
+  stderr: ""
+  files:
+  - path: "d1"
+    type: dir
+  - path: "d1/nx"
+    type: file
+  - path: "d1/only"
+    type: file
+  - path: "d2"
+    type: dir
+  - path: "d2/nx"
+    type: file
+    executable: true
+    contents: "#!/bin/sh\necho D2\n"
+  - path: "d2/only2"
+    type: file
+- name: "type takes -- and combined options"
+  exit_code: 0
+  stdout: "builtin\nbuiltin\nfile\nfile\nfile\nfile\nrc=1\n"
+  stderr: ""

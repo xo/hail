@@ -1,0 +1,28 @@
+# hail pseudo-terminal transcript
+session: job-disown
+about: disown takes a job out of the table of jobs
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: { sleep 30 & } 2>/dev/null; disown; jobs<Enter>
+screen:
+|test$ { sleep 30 & } 2>/dev/null; disown; jobs
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: kill %1; echo $?<Enter>
+screen:
+|test$ { sleep 30 & } 2>/dev/null; disown; jobs
+|test$ kill %1; echo $?
+|bash: kill: %1: no such job
+|1
+|test$
+|(cursor at row 5, column 7)
+
+exit: signal: killed

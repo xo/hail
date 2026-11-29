@@ -1,0 +1,107 @@
+# hail pseudo-terminal transcript
+session: history
+about: Up brings back the last command, history lists the commands, and the shell writes HISTFILE when it ends
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: echo one<Enter>
+screen:
+|test$ echo one
+|one
+|test$
+|(cursor at row 3, column 7)
+
+## step 2
+send:  echo secret<Enter>
+screen:
+|test$ echo one
+|one
+|test$  echo secret
+|secret
+|test$
+|(cursor at row 5, column 7)
+
+## step 3
+send: echo two<Enter>
+screen:
+|test$ echo one
+|one
+|test$  echo secret
+|secret
+|test$ echo two
+|two
+|test$
+|(cursor at row 7, column 7)
+
+## step 4
+send: <Up>
+screen:
+|test$ echo one
+|one
+|test$  echo secret
+|secret
+|test$ echo two
+|two
+|test$ echo two
+|(cursor at row 7, column 15)
+
+## step 5
+send: <Enter>
+screen:
+|test$ echo one
+|one
+|test$  echo secret
+|secret
+|test$ echo two
+|two
+|test$ echo two
+|two
+|test$
+|(cursor at row 9, column 7)
+
+## step 6
+send: history<Enter>
+screen:
+|test$ echo one
+|one
+|test$  echo secret
+|secret
+|test$ echo two
+|two
+|test$ echo two
+|two
+|test$ history
+|    1  echo one
+|    2  echo two
+|    3  echo two
+|    4  history
+|test$
+|(cursor at row 14, column 7)
+
+## step 7
+send: exit<Enter>
+screen:
+|test$ echo one
+|one
+|test$  echo secret
+|secret
+|test$ echo two
+|two
+|test$ echo two
+|two
+|test$ history
+|    1  echo one
+|    2  echo two
+|    3  echo two
+|    4  history
+|test$ exit
+|exit
+|
+|(cursor at row 16, column 1)
+
+exit: exit status 0

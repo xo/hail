@@ -1,0 +1,48 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: echo with only --
+  exit_code: 0
+  stdout: "--\n"
+  stderr: ""
+- name: "echo with -- and args"
+  exit_code: 0
+  stdout: "-- -1 --aaa ?^1as-\n"
+  stderr: ""
+- name: echo -e
+  exit_code: 0
+  stdout: "00000000  31 2e 20 65 0a                                    |1. e.|\n00000005\n00000000  32 2e 20 5c 78 7b 36 35  7d 0a                    |2. \\x{65}.|\n0000000a\n"
+  stderr: ""
+- name: echo options after an operand are operands
+  exit_code: 0
+  stdout: "hi -n\na -e x\\ty\na -n\na -n\n"
+  stderr: ""
+- name: echo with repeated options
+  exit_code: 0
+  stdout: "a rc=0\nb rc=0\nc\td\ne\tf\n"
+  stderr: ""
+- name: echo uses the last of -e and -E
+  exit_code: 0
+  stdout: "a\\tb\nc\td\ne\\tf\ng\th\n"
+  stderr: ""
+- name: echo words that are not options
+  exit_code: 0
+  stdout: "- a\n-nx b\n-x c-- d\te\n"
+  stderr: ""
+- name: echo interprets escapes with xpg_echo
+  exit_code: 0
+  stdout: "a\tb\nc\\td\n"
+  stderr: ""
+- name: echo takes no options in POSIX mode with xpg_echo
+  exit_code: 0
+  stdout: "-n a\tb\n-e c\n"
+  stderr: ""
+- name: echo takes --help, -h and a word of unknown letters as operands
+  exit_code: 0
+  stdout: "--help\n-h\n-enx a\\tb\n-- a\n-- -n\n"
+  stderr: ""

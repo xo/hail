@@ -1,0 +1,80 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic case statement with double semi
+  exit_code: 0
+  stdout: "hi\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "case x in\nx) echo hi;;\nesac\n"
+- name: Basic catch-all pattern against multi-line input
+  exit_code: 0
+  stdout: "caught it\n"
+  stderr: ""
+- name: One-line case statement with double semi
+  exit_code: 0
+  stdout: "hi\n"
+  stderr: ""
+- name: Interesting characters in cases
+  exit_code: 0
+  stdout: "curly brace\n"
+  stderr: ""
+- name: Case with case insensitive pattern
+  exit_code: 0
+  stdout: "matched\n"
+  stderr: ""
+- name: Interesting patterns in cases
+  exit_code: 0
+  stdout: "starts with hyphen\nstarts with exclamation\nstarts with asterisk\nstarts with open parenthesis\nstarts with open curly brace\nstarts with colon\nstarts with single quote\n"
+  stderr: ""
+- name: Empty case
+  exit_code: 0
+  stdout: "Dropped out\n"
+  stderr: ""
+- name: Case with non-dsemi
+  exit_code: 0
+  stdout: "b\n"
+  stderr: ""
+- name: Case with fall-through
+  exit_code: 0
+  stdout: "b\nc\n"
+  stderr: ""
+- name: Case with resuming switch
+  exit_code: 0
+  stdout: "b\n*\n"
+  stderr: ""
+- name: Case status values
+  exit_code: 0
+  stdout: "1: 11\n2: 0\n3: 11\n4: 11\n"
+  stderr: ""
+- name: Case with reserved words
+  exit_code: 0
+  stdout: "saw case\n"
+  stderr: ""
+- name: Case with return in function
+  exit_code: 0
+  stdout: "matched a\nExit code: 42\n"
+  stderr: ""
+- name: Case with exit
+  exit_code: 42
+  stdout: "matched a\n"
+  stderr: ""
+- name: Case with break in loop
+  exit_code: 0
+  stdout: "one\nAfter case iteration 1\ntwo\nAfter loop\n"
+  stderr: ""
+- name: Case with continue in loop
+  exit_code: 0
+  stdout: "one\nAfter case iteration 1\ntwo\nthree\nAfter case iteration 3\nAfter loop\n"
+  stderr: ""
+- name: Case with return and fall-through
+  exit_code: 0
+  stdout: "matched a\nExit code: 42\n"
+  stderr: ""

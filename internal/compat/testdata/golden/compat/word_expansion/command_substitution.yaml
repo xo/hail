@@ -1,0 +1,293 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Command substitution
+  exit_code: 0
+  stdout: "1:\nhi\n2:\nhi\n3:\nhi\n4:\nupdated\nvar=value\n"
+  stderr: ""
+- name: Command substitution with embedded parens
+  exit_code: 0
+  stdout: "$x: 1\nhi\n"
+  stderr: ""
+- name: Command substitution with subshell
+  exit_code: 0
+  stdout: "$x: hi\n"
+  stderr: ""
+- name: Command substitution exit code
+  exit_code: 0
+  stdout: "2. Made it past true\n"
+  stderr: ""
+- name: Command substitution with exec
+  exit_code: 0
+  stdout: "x: hi\n"
+  stderr: ""
+- name: Backtick command substitution
+  exit_code: 0
+  stdout: "hi\n"
+  stderr: ""
+- name: Backtick command substitution with escaping
+  exit_code: 0
+  stdout: "hi\n"
+  stderr: ""
+- name: Backtick command substitution with backslashes
+  exit_code: 0
+  stdout: "\\\n"
+  stderr: ""
+- name: Backtick command substitution with trailing backslashes
+  exit_code: 0
+  stdout: "two: <\\> len=1\nfour: <\\> len=1\nsix: <\\\\> len=2\n"
+  stderr: ""
+- name: Backtick command substitution escape rules
+  exit_code: 0
+  stdout: "<\\2>\nabc\n$HOME\n\"q\"\na\\\"b\n"
+  stderr: ""
+- name: Backtick command substitution escape rules in double quotes
+  exit_code: 0
+  stdout: "\\a\nabc $HOME\n\"q\"\n"
+  stderr: ""
+- name: Backtick command substitution unescaping double quotes in double quotes
+  exit_code: 0
+  stdout: "q\na\"b\n"
+  stderr: ""
+- name: Backtick command substitution line continuations
+  exit_code: 0
+  stdout: "echo\nab\nab\n"
+  stderr: ""
+- name: Backtick command substitution in double quotes
+  exit_code: 0
+  stdout: "First line\n Second line \nThirdlinehere\n"
+  stderr: ""
+- name: Ignore single quote in comment in command substitution
+  exit_code: 0
+  stdout: "Batman\n"
+  stderr: ""
+- name: Ignore double quote in comment in command substitution
+  exit_code: 0
+  stdout: "parsed\n"
+  stderr: ""
+- name: Ignore parentheses in comment in command substitution
+  exit_code: 0
+  stdout: "Sad\n"
+  stderr: ""
+- name: Ignore dollar in comment in command substitution
+  exit_code: 0
+  stdout: "Mr. Crabs ^\n"
+  stderr: ""
+- name: Positional parameter count not mistaken for comment
+  exit_code: 0
+  stdout: "0\n"
+  stderr: ""
+- name: Comment after blanks in command substitution
+  exit_code: 0
+  stdout: "0 blanks: hi\n1 blank: hi\n2 blanks: hi\n3 blanks: hi\n"
+  stderr: ""
+- name: Comment after tabs in command substitution
+  exit_code: 0
+  stdout: "1 tab: hi\n2 tabs: hi\nblank and tab: hi\n"
+  stderr: ""
+- name: Hash after blanks that is not a comment in command substitution
+  exit_code: 0
+  stdout: "1: a#b\n2: a # b\n3: one\ntwo\n4:  # not a comment\n"
+  stderr: ""
+- name: Ignore single quote in comment in command substitution (backticks)
+  exit_code: 0
+  stdout: "Batman\n"
+  stderr: ""
+- name: Ignore double quote in comment in command substitution (backticks)
+  exit_code: 0
+  stdout: "parsed\n"
+  stderr: ""
+- name: Ignore parentheses in comment in command substitution (backticks)
+  exit_code: 0
+  stdout: "Sad\n"
+  stderr: ""
+- name: Ignore dollar in comment in command substitution (backticks)
+  exit_code: 0
+  stdout: "Mr. Crabs ^\n"
+  stderr: ""
+- name: Positional parameter count not mistaken for comment (backticks)
+  exit_code: 0
+  stdout: "0\n"
+  stderr: ""
+- name: Command substitution with only input redir
+  exit_code: 0
+  stdout: "x: Some text\n"
+  stderr: ""
+  files:
+  - path: "file.txt"
+    type: file
+    contents: "Some text\n"
+- name: Command substitution with only input redir in pipeline
+  exit_code: 0
+  stdout: "$?: 0\nx: File Contents\n"
+  stderr: ""
+  files:
+  - path: "file.txt"
+    type: file
+    contents: "File Contents\n"
+  ignored:
+  - stderr
+- name: Backquote with only input redir
+  exit_code: 0
+  stdout: "x: Some text\n"
+  stderr: ""
+  files:
+  - path: "file.txt"
+    type: file
+    contents: "Some text\n"
+- name: Command substitution as simple command preserves exit code
+  exit_code: 0
+  stdout: "exit code: 1\nexit code: 0\nexit code: 42\n"
+  stderr: ""
+- name: Backtick substitution as simple command preserves exit code
+  exit_code: 0
+  stdout: "exit code: 1\nexit code: 0\n"
+  stderr: ""
+- name: Command substitution with exec as simple command
+  exit_code: 0
+  stdout: "exit code: 0\nexit code: 1\n"
+  stderr: ""
+- name: Command substitution strips null bytes
+  exit_code: 0
+  stdout: "00000000  61 62 0a                                          |ab.|\n00000003\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Backtick substitution strips null bytes
+  exit_code: 0
+  stdout: "00000000  61 62 0a                                          |ab.|\n00000003\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Command substitution strips multiple null bytes
+  exit_code: 0
+  stdout: "00000000  68 65 6c 6c 6f 77 6f 72  6c 64 65 6e 64 0a        |helloworldend.|\n0000000e\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Command substitution with only null bytes produces empty string
+  exit_code: 0
+  stdout: "00000000  0a                                                |.|\n00000001\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Variable assignment from command substitution strips null bytes
+  exit_code: 0
+  stdout: "00000000  61 62 0a                                          |ab.|\n00000003\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Input redirection substitution strips null bytes
+  exit_code: 0
+  stdout: "00000000  61 62 0a                                          |ab.|\n00000003\n"
+  stderr: ""
+  files:
+  - path: "file.txt"
+    type: file
+    contents: "a\x00b"
+  ignored:
+  - stderr
+- name: Nested command substitution strips null bytes
+  exit_code: 0
+  stdout: "00000000  61 62 0a                                          |ab.|\n00000003\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Nested command substitution exit code
+  exit_code: 0
+  stdout: "exit code: 1\nexit code: 0\n"
+  stderr: ""
+- name: Syntax error inside command substitution
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Case statement with unparenthesized pattern in command substitution
+  exit_code: 0
+  stdout: "matched\n"
+  stderr: ""
+- name: Case statement with unparenthesized pattern in command substitution in here doc
+  exit_code: 0
+  stdout: "matched\n"
+  stderr: ""
+- name: Command substitution with embedded extglob
+  exit_code: 0
+  stdout: "abc xyz\nxyz\n"
+  stderr: ""
+  files:
+  - path: "abc"
+    type: file
+  - path: "abd"
+    type: file
+  - path: "xyz"
+    type: file
+- name: Command substitution with quoted paren in extglob
+  exit_code: 0
+  stdout: "@()) @(a|)|b)x @())\n@())\n@(a|)|b)x\n@(')x @(a')|b) @($a\\)x @())x\n@(')x\n@(PIDa\\)x @(PID')x\n"
+  stderr: ""
+- name: Extglob containing backquotes or command substitution in quotes
+  exit_code: 0
+  stdout: "@())x @(()x\n@())x @(\\))x\n@())x\n"
+  stderr: ""
+- name: Extglob containing parameter expansion with blanks in quotes
+  exit_code: 0
+  stdout: "match\n"
+  stderr: ""
+- name: Extglob containing dollar and single quote in double quotes
+  exit_code: 0
+  stdout: "match\n"
+  stderr: ""
+- name: Escaped backslash in backquoted command
+  exit_code: 0
+  stdout: "\"\n@(\")x\n"
+  stderr: ""
+- name: Extglob containing backquoted command that fails
+  exit_code: 0
+  stdout: "@(})x\n@()x\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Extglob with unquoted command substitution containing a comment
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Extglob with unterminated construct inside quotes
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Single quote after escaped or doubled dollar sign
+  exit_code: 0
+  stdout: "$a\\x\nPIDa\\x\n"
+  stderr: ""
+- name: Extglob containing backquoted command with close paren
+  exit_code: 0
+  stdout: "x\n"
+  stderr: ""
+  files:
+  - path: "x"
+    type: file
+- name: Pathname expansion of extglob containing backquoted command
+  exit_code: 0
+  stdout: "x\n"
+  stderr: ""
+  files:
+  - path: "x"
+    type: file
+- name: Large builtin output after a nested command substitution
+  exit_code: 0
+  stdout: "131072\n"
+  stderr: ""
+- name: Function substitution
+  exit_code: 0
+  stdout: "rc=1\nx=hi\n"
+  stderr: ""

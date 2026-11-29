@@ -1,0 +1,407 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Default IFS value
+  exit_code: 0
+  stdout: "IFS has default value\n"
+  stderr: ""
+- name: Field splitting with default IFS
+  exit_code: 0
+  stdout: "Fields: one two three four\n"
+  stderr: ""
+- name: Field splitting with custom single-char IFS
+  exit_code: 0
+  stdout: "one two three\n"
+  stderr: ""
+- name: Field splitting with multi-char IFS
+  exit_code: 0
+  stdout: "one two three four\n"
+  stderr: ""
+- name: Empty IFS disables field splitting
+  exit_code: 0
+  stdout: "[one two\tthree]\n"
+  stderr: ""
+- name: Empty IFS with expansion
+  exit_code: 0
+  stdout: "Count: 1\n[a b c]\n"
+  stderr: ""
+- name: Unset IFS uses default splitting
+  exit_code: 0
+  stdout: "one two three\n"
+  stderr: ""
+- name: IFS whitespace vs non-whitespace splitting
+  exit_code: 0
+  stdout: "Count: 4\nArgs:  one  two\n"
+  stderr: ""
+- name: IFS whitespace splitting ignores leading/trailing
+  exit_code: 0
+  stdout: "Count: 2\nArgs: one two\n"
+  stderr: ""
+- name: Mixed whitespace and non-whitespace IFS
+  exit_code: 0
+  stdout: "Count: 4\n[one]\n[two]\n[three]\n[four]\n"
+  stderr: ""
+- name: Mixed IFS leading non-whitespace
+  exit_code: 0
+  stdout: "Count: 4\n[]\n[one]\n[]\n[two]\n"
+  stderr: ""
+- name: Mixed IFS trailing non-whitespace
+  exit_code: 0
+  stdout: "Count: 2\n[one]\n[two]\n"
+  stderr: ""
+- name: IFS only whitespace multiple chars
+  exit_code: 0
+  stdout: "Count: 3\nArgs: one two three\n"
+  stderr: ""
+- name: IFS only non-whitespace multiple chars
+  exit_code: 0
+  stdout: "Count: 7\n[]\n[]\n[one]\n[]\n[]\n[two]\n[]\n"
+  stderr: ""
+- name: IFS only tab character
+  exit_code: 0
+  stdout: "Count: 2\nArgs: a b\n"
+  stderr: ""
+- name: IFS only newline character
+  exit_code: 0
+  stdout: "Count: 2\nArgs: a b\n"
+  stderr: ""
+- name: IFS affects command substitution
+  exit_code: 0
+  stdout: "3\na b c\n"
+  stderr: ""
+- name: IFS with command substitution multiline
+  exit_code: 0
+  stdout: "Count: 3\na|b|c\n"
+  stderr: ""
+- name: IFS affects arithmetic expansion
+  exit_code: 0
+  stdout: "Count: 2\n2 4\n"
+  stderr: ""
+- name: IFS in array expansion
+  exit_code: 0
+  stdout: "one:two:three\n"
+  stderr: ""
+- name: IFS with $* vs $@
+  exit_code: 0
+  stdout: "one:two:three\none two three\n"
+  stderr: ""
+- name: IFS with $* unquoted
+  exit_code: 0
+  stdout: "Count: 4\n[a]\n[b]\n[c]\n[d]\n"
+  stderr: ""
+- name: IFS null char handling
+  exit_code: 0
+  stdout: "Empty var count: 0\n"
+  stderr: ""
+- name: IFS preservation across commands
+  exit_code: 0
+  stdout: "First: :\na b\nAfter: :\n"
+  stderr: ""
+- name: IFS in subshell
+  exit_code: 0
+  stdout: "In subshell: [:]\nCount: 3\nParent: [:]\n"
+  stderr: ""
+- name: IFS local to command
+  exit_code: 0
+  stdout: "a:b:c\nAfter: [ \t\n]\n"
+  stderr: ""
+- name: IFS does not affect for loop literal words
+  exit_code: 0
+  stdout: "[a:b:c]\n"
+  stderr: ""
+- name: IFS affects for loop variable expansion
+  exit_code: 0
+  stdout: "[a]\n[b]\n[c]\n"
+  stderr: ""
+- name: IFS affects for loop command substitution
+  exit_code: 0
+  stdout: "[x]\n[y]\n[z]\n"
+  stderr: ""
+- name: IFS with quoted vs unquoted expansion
+  exit_code: 0
+  stdout: "Unquoted: a b c\nQuoted: a:b:c\n"
+  stderr: ""
+- name: IFS with partially quoted expansion
+  exit_code: 0
+  stdout: "Count: 1\na:b:c:more\n"
+  stderr: ""
+- name: IFS whitespace sequence handling
+  exit_code: 0
+  stdout: "Count: 2\nArgs: a b\n"
+  stderr: ""
+- name: IFS non-whitespace sequence handling
+  exit_code: 0
+  stdout: "Count: 5\n[a]\n[]\n[]\n[]\n[b]\n"
+  stderr: ""
+- name: IFS with parameter expansion
+  exit_code: 0
+  stdout: "3\na b c\n"
+  stderr: ""
+- name: IFS with parameter expansion default value
+  exit_code: 0
+  stdout: "Count: 3\na b c\n"
+  stderr: ""
+- name: IFS with parameter expansion empty default
+  exit_code: 0
+  stdout: "Count: 0\n"
+  stderr: ""
+- name: IFS with parameter length
+  exit_code: 0
+  stdout: "Count: 1\n[5]\n"
+  stderr: ""
+- name: IFS with glob pattern literal
+  exit_code: 0
+  stdout: "[*.txt:*.sh]\n"
+  stderr: ""
+- name: IFS newline handling
+  exit_code: 0
+  stdout: "Count: 3\na|b|c\n"
+  stderr: ""
+- name: IFS tab handling
+  exit_code: 0
+  stdout: "Count: 3\na|b|c\n"
+  stderr: ""
+- name: IFS with backslash in value
+  exit_code: 0
+  stdout: "Count: 4\n[a\\]\n[b]\n[c\\]\n[d]\n"
+  stderr: ""
+- name: IFS first char for joining
+  exit_code: 0
+  stdout: "[a:b:c]\n"
+  stderr: ""
+- name: IFS first char empty IFS
+  exit_code: 0
+  stdout: "[abc]\n"
+  stderr: ""
+- name: IFS multiple whitespace at start
+  exit_code: 0
+  stdout: "Count: 2\na b\n"
+  stderr: ""
+- name: IFS multiple whitespace at end
+  exit_code: 0
+  stdout: "Count: 2\na b\n"
+  stderr: ""
+- name: IFS with read builtin integration
+  exit_code: 0
+  stdout: "x=[a] y=[b] z=[c]\n"
+  stderr: ""
+- name: IFS whitespace before non-whitespace
+  exit_code: 0
+  stdout: "Count: 2\n[]\n[a]\n"
+  stderr: ""
+- name: IFS non-whitespace before whitespace
+  exit_code: 0
+  stdout: "Count: 2\n[]\n[a]\n"
+  stderr: ""
+- name: Array star join in scalar assignment honors IFS
+  exit_code: 0
+  stdout: "[a:b:c]\n"
+  stderr: ""
+- name: Array at join in scalar assignment uses space
+  exit_code: 0
+  stdout: "[a b c]\n"
+  stderr: ""
+- name: Export assignment from array star honors IFS
+  exit_code: 0
+  stdout: "[/first/bin:/usr/lib/llvm/21/bin:/usr/bin]\n"
+  stderr: ""
+- name: Split on IFS then rejoin via star
+  exit_code: 0
+  stdout: "[x:y:z]\n"
+  stderr: ""
+- name: Positional star join in scalar assignment honors IFS
+  exit_code: 0
+  stdout: "[a:b:c]\n"
+  stderr: ""
+- name: Assign-default array star join honors IFS
+  exit_code: 0
+  stdout: "[a:b:c]\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Assign-default array at join uses space
+  exit_code: 0
+  stdout: "[a b c]\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Use-default array star join honors IFS
+  exit_code: 0
+  stdout: "[a:b:c]\n"
+  stderr: ""
+- name: Assign-default positional star join honors IFS
+  exit_code: 0
+  stdout: "[a:b:c]\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Run of non-whitespace delimiters yields empty fields
+  exit_code: 0
+  stdout: "Count: 5\n[a]\n[b]\n[]\n[]\n[c]\n"
+  stderr: ""
+- name: Leading delimiter yields an empty field, trailing one does not
+  exit_code: 0
+  stdout: ":a -> 2\n  []\n  [a]\na: -> 1\n  [a]\n:a: -> 2\n  []\n  [a]\n: -> 1\n  []\n:: -> 2\n  []\n  []\n"
+  stderr: ""
+- name: Whitespace around a delimiter belongs to the same run
+  exit_code: 0
+  stdout: "a : b -> 2\n  [a]\n  [b]\na :: b -> 3\n  [a]\n  []\n  [b]\na:  :b -> 3\n  [a]\n  []\n  [b]\n  a  b   -> 2\n  [a]\n  [b]\n"
+  stderr: ""
+- name: Carriage return, vertical tab and form feed split like whitespace
+  exit_code: 0
+  stdout: "count=3\ncount=3\ncount=3\n"
+  stderr: ""
+- name: A delimiter split across two expansions in one word
+  exit_code: 0
+  stdout: "Count: 3\n[1]\n[]\n[4]\n"
+  stderr: ""
+- name: Each field of an array expansion splits on its own
+  exit_code: 0
+  stdout: "Count: 5\n[a]\n[b]\n[c]\n[]\n[d]\n"
+  stderr: ""
+- name: Empty IFS disables splitting of variable expansion
+  exit_code: 0
+  stdout: "split: 1 elements\n"
+  stderr: ""
+- name: Unset IFS uses default splitting
+  exit_code: 0
+  stdout: "split: 3 elements\n"
+  stderr: ""
+- name: "Local IFS=: then unset restores default splitting"
+  exit_code: 0
+  stdout: "split: 3 elements\n  [0]='a'\n  [1]='b'\n  [2]='c'\n"
+  stderr: ""
+- name: Local IFS='' disables splitting of variable
+  exit_code: 0
+  stdout: "split: 1 elements\n  [0]='a b c'\n"
+  stderr: ""
+- name: "Brace expansion with local IFS=: then unset"
+  exit_code: 0
+  stdout: "Count: 4\n[python3_11]\n[python3_12]\n[python3_13]\n[python3_14]\n"
+  stderr: ""
+- name: Brace expansion with local IFS=''
+  exit_code: 0
+  stdout: "Count: 4\n[python3_11]\n[python3_12]\n[python3_13]\n[python3_14]\n"
+  stderr: ""
+- name: Mixed variable and brace expansion with local IFS=''
+  exit_code: 0
+  stdout: "Count: 4\n[python3_11]\n[python3_12]\n[python3_13]\n[python3_14]\n"
+  stderr: ""
+- name: Command substitution with local IFS=''
+  exit_code: 0
+  stdout: "Count: 1\n[a b c]\n"
+  stderr: ""
+- name: Arithmetic expansion with local IFS=''
+  exit_code: 0
+  stdout: "Count: 2\n[2]\n[4]\n"
+  stderr: ""
+- name: Special parameters with local IFS=''
+  exit_code: 0
+  stdout: "Count: 0\n"
+  stderr: ""
+- name: Complex mixed variable and brace expansion with local IFS=''
+  exit_code: 0
+  stdout: "Count: 3\n[file1.txt]\n[file2.txt]\n[file3.txt]\n"
+  stderr: ""
+- name: "Empty IFS with set -- variable splitting"
+  exit_code: 0
+  stdout: "Count: 1\n[a b c]\n"
+  stderr: ""
+- name: Empty IFS with for-loop variable splitting
+  exit_code: 0
+  stdout: "[x y z]\n"
+  stderr: ""
+- name: Empty IFS with comma brace expansion
+  exit_code: 0
+  stdout: "Count: 3\n[a]\n[b]\n[c]\n"
+  stderr: ""
+- name: Empty IFS with sequence brace expansion
+  exit_code: 0
+  stdout: "Count: 5\n[1]\n[2]\n[3]\n[4]\n[5]\n"
+  stderr: ""
+- name: Empty IFS with parameter default value expansion
+  exit_code: 0
+  stdout: "Count: 1\n[a b c]\n"
+  stderr: ""
+- name: Empty IFS scoping across nested functions
+  exit_code: 0
+  stdout: "Outer before count: 3\nInner count: 1\nOuter after count: 3\n"
+  stderr: ""
+- name: Empty IFS with positional parameters expansion
+  exit_code: 0
+  stdout: "Count: 3\n[a]\n[b]\n[c]\n"
+  stderr: ""
+- name: Brace expansion preserves array[@] element separation
+  exit_code: 0
+  stdout: "Count: 6\n[a1]\n[2]\n[3]\n[b1]\n[2]\n[3]\n"
+  stderr: ""
+- name: Brace expansion with array[*] concatenates elements
+  exit_code: 0
+  stdout: "Count: 2\n[a1 2 3]\n[b1 2 3]\n"
+  stderr: ""
+- name: Brace expansion with unquoted array[@] splits elements
+  exit_code: 0
+  stdout: "Count: 6\n[a1]\n[2]\n[3]\n[b1]\n[2]\n[3]\n"
+  stderr: ""
+- name: "Brace expansion stays separate under IFS=:"
+  exit_code: 0
+  stdout: "Count: 4\n[python3_11]\n[python3_12]\n[python3_13]\n[python3_14]\n"
+  stderr: ""
+- name: Brace expansion stays separate under IFS=, (the list separator)
+  exit_code: 0
+  stdout: "Count: 4\n[ac]\n[ad]\n[bc]\n[bd]\n"
+  stderr: ""
+- name: "Brace expansion under IFS=: still splits the expansions inside it"
+  exit_code: 0
+  stdout: "Count: 3\n[1]\n[2]\n[x]\n"
+  stderr: ""
+- name: "Brace expansion under IFS=: with quoted array[*] inside the list"
+  exit_code: 0
+  stdout: "Count: 2\n[1:2]\n[z]\n"
+  stderr: ""
+- name: "Brace expansion under IFS=: with tilde prefix"
+  exit_code: 0
+  stdout: "Count: 2\n[/h/x]\n[/h/y]\n"
+  stderr: ""
+- name: Empty IFS joins "$*" with no separator
+  exit_code: 0
+  stdout: "[abc]\n[abc]\n[123]\n[123]\n"
+  stderr: ""
+- name: Unset IFS joins "$*" with a space
+  exit_code: 0
+  stdout: "[a b c]\n[1 2 3]\n"
+  stderr: ""
+- name: Empty IFS join inside a larger double-quoted word
+  exit_code: 0
+  stdout: "[<abc>]\n[3]\njoined\n"
+  stderr: ""
+- name: Literal word text is not field-split
+  exit_code: 0
+  stdout: "Count: 1\nCount: 2\n[a:b]\n[c]\nCount: 1\n"
+  stderr: ""
+- name: Literal word text still globs under a non-default IFS
+  exit_code: 0
+  stdout: "Count: 2\n[a:1]\n[a:2]\nCount: 2\n"
+  stderr: ""
+  files:
+  - path: "a:1"
+    type: file
+  - path: "a:2"
+    type: file
+- name: Expansion result adjacent to literal text
+  exit_code: 0
+  stdout: "Count: 2\n[1]\n[2:3]\nCount: 2\n[1]\n[:3]\nCount: 1\n[pre:1]\n"
+  stderr: ""
+- name: Default and alternate value words are split like any expansion result
+  exit_code: 0
+  stdout: "Count: 2\nCount: 1\nCount: 2\n[c:d]\nCount: 2\n"
+  stderr: ""
+- name: compgen -W splits its word list on IFS
+  exit_code: 0
+  stdout: "a\nb c\np\nq\n"
+  stderr: ""

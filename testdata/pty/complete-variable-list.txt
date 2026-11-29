@@ -1,0 +1,115 @@
+# hail pseudo-terminal transcript
+session: complete-variable-list
+about: Esc $ completes the name of a variable, with or without the $, a press that completes nothing lists the matches on the next press, Ctrl-X $ lists them, and Tab lists them with the $ in the same way, as in bash 5.3
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: echo $ZZ<Esc>$
+screen:
+|test$ echo $ZZ_
+|(cursor at row 1, column 16)
+
+## step 2
+send: <Esc>$
+screen:
+|test$ echo $ZZ_
+|(cursor at row 1, column 16)
+
+## step 3
+send: <Esc>$
+screen:
+|test$ echo $ZZ_
+|$ZZ_A  $ZZ_B
+|test$ echo $ZZ_
+|(cursor at row 3, column 16)
+
+## step 4
+send: <Ctrl-X>$
+screen:
+|test$ echo $ZZ_
+|$ZZ_A  $ZZ_B
+|test$ echo $ZZ_
+|$ZZ_A  $ZZ_B
+|test$ echo $ZZ_
+|(cursor at row 5, column 16)
+
+## step 5
+send: <Ctrl-U>echo ZZ_<Esc>$
+screen:
+|test$ echo $ZZ_
+|$ZZ_A  $ZZ_B
+|test$ echo $ZZ_
+|$ZZ_A  $ZZ_B
+|test$ echo ZZ_
+|(cursor at row 5, column 15)
+
+## step 6
+send: <Esc>$
+screen:
+|test$ echo $ZZ_
+|$ZZ_A  $ZZ_B
+|test$ echo $ZZ_
+|$ZZ_A  $ZZ_B
+|test$ echo ZZ_
+|ZZ_A  ZZ_B
+|test$ echo ZZ_
+|(cursor at row 7, column 15)
+
+## step 7
+send: <Ctrl-U>echo $ZZ<Tab>
+screen:
+|test$ echo $ZZ_
+|$ZZ_A  $ZZ_B
+|test$ echo $ZZ_
+|$ZZ_A  $ZZ_B
+|test$ echo ZZ_
+|ZZ_A  ZZ_B
+|test$ echo $ZZ_
+|(cursor at row 7, column 16)
+
+## step 8
+send: <Tab>
+screen:
+|test$ echo $ZZ_
+|$ZZ_A  $ZZ_B
+|test$ echo $ZZ_
+|$ZZ_A  $ZZ_B
+|test$ echo ZZ_
+|ZZ_A  ZZ_B
+|test$ echo $ZZ_
+|(cursor at row 7, column 16)
+
+## step 9
+send: <Tab>
+screen:
+|test$ echo $ZZ_
+|$ZZ_A  $ZZ_B
+|test$ echo $ZZ_
+|$ZZ_A  $ZZ_B
+|test$ echo ZZ_
+|ZZ_A  ZZ_B
+|test$ echo $ZZ_
+|$ZZ_A  $ZZ_B
+|test$ echo $ZZ_
+|(cursor at row 9, column 16)
+
+## step 10
+send: <Ctrl-U>
+screen:
+|test$ echo $ZZ_
+|$ZZ_A  $ZZ_B
+|test$ echo $ZZ_
+|$ZZ_A  $ZZ_B
+|test$ echo ZZ_
+|ZZ_A  ZZ_B
+|test$ echo $ZZ_
+|$ZZ_A  $ZZ_B
+|test$
+|(cursor at row 9, column 7)
+
+exit: signal: killed

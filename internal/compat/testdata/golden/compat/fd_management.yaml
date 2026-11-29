@@ -1,0 +1,20 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Many concurrent background jobs each using command substitution
+  exit_code: 0
+  stdout: "60\n"
+  stderr: ""
+- name: Subshell of backgrounded jobs with redirects piped to a filter
+  exit_code: 0
+  stdout: "50\n"
+  stderr: ""
+- name: Deeply nested command substitution with redirects stays within the fd limit
+  exit_code: 0
+  stdout: "1\n"
+  stderr: ""

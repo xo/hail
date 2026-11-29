@@ -1,0 +1,185 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic alias usage
+  exit_code: 0
+  stdout: "alias myalias='echo'\nhello\n"
+  stderr: ""
+- name: Alias listing
+  exit_code: 0
+  stdout: "alias a='echo'\nalias b='ls -l'\n---\nalias a='echo'\nalias b='ls -l'\n---\nalias a='echo'\nexit=0\n"
+  stderr: ""
+- name: Alias listing is sorted by name
+  exit_code: 0
+  stdout: "alias a='1'\nalias b='2'\nalias c='3'\nalias d='4'\nalias e='5'\nalias f='6'\n"
+  stderr: ""
+- name: Redefining an alias
+  exit_code: 0
+  stdout: "one\ntwo\n"
+  stderr: ""
+- name: Unalias
+  exit_code: 0
+  stdout: "aliased\ngone: 127\n"
+  stderr: ""
+- name: Unalias all
+  exit_code: 0
+  stdout: "exit=0\n"
+  stderr: ""
+- name: Unalias non-existent alias
+  exit_code: 0
+  stdout: "exit=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Alias body with quoted args
+  exit_code: 0
+  stdout: "[-a]\n[--format]\n[table {{.Names}}\\t{{.State}}]\n"
+  stderr: ""
+- name: Alias body with single-quoted args
+  exit_code: 0
+  stdout: "[a b]\n[c]\n"
+  stderr: ""
+- name: Alias body with escaped chars
+  exit_code: 0
+  stdout: "[a b]\n[c]\n"
+  stderr: ""
+- name: Alias body with ANSI-C quoting
+  exit_code: 0
+  stdout: "[a\tb]\n"
+  stderr: ""
+- name: Alias body with variable expansion
+  exit_code: 0
+  stdout: "[a]\n[b]\n[a b]\n"
+  stderr: ""
+- name: Alias body with tilde expansion
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: Alias body with command substitution
+  exit_code: 0
+  stdout: "inner\n"
+  stderr: ""
+- name: Alias body with pathname expansion
+  exit_code: 0
+  stdout: "[aa.txt]\n[ab.txt]\n"
+  stderr: ""
+  files:
+  - path: "aa.txt"
+    type: file
+  - path: "ab.txt"
+    type: file
+- name: Alias body is expanded at use time
+  exit_code: 0
+  stdout: "first\nsecond\n"
+  stderr: ""
+- name: Alias with empty body
+  exit_code: 0
+  stdout: "exit=0\n"
+  stderr: ""
+- name: Args are appended after the alias body
+  exit_code: 0
+  stdout: "[first]\n[second]\n[third fourth]\n"
+  stderr: ""
+- name: Alias takes precedence over function
+  exit_code: 0
+  stdout: "alias-version\nfunction-version\n"
+  stderr: ""
+- name: Alias for a command name is not recursively re-expanded
+  exit_code: 0
+  stdout: "prefix hello\n"
+  stderr: ""
+- name: Aliases are not expanded when expand_aliases is unset
+  exit_code: 0
+  stdout: "not-expanded\n"
+  stderr: ""
+- name: Alias used in a pipeline
+  exit_code: 0
+  stdout: "HELLO\n"
+  stderr: ""
+- name: Alias used after && and ||
+  exit_code: 0
+  stdout: "ran\nran\n"
+  stderr: ""
+- name: Alias used in a function body
+  exit_code: 0
+  stdout: "from-alias\n"
+  stderr: ""
+- name: Alias used in a for loop body
+  exit_code: 0
+  stdout: "item 1\nitem 2\n"
+  stderr: ""
+- name: Quoting the command name suppresses alias expansion
+  exit_code: 0
+  stdout: "aliased\nbackslash-suppressed\nquote-suppressed\n"
+  stderr: ""
+- name: Alias body containing a pipeline
+  exit_code: 0
+  stdout: "HELLO\n"
+  stderr: ""
+- name: Alias body containing a redirection
+  exit_code: 0
+  stdout: "written\n"
+  stderr: ""
+  files:
+  - path: "out.txt"
+    type: file
+    contents: "written\n"
+- name: Alias body containing a command separator
+  exit_code: 0
+  stdout: "one\ntwo\n"
+  stderr: ""
+- name: Alias defined and used on the same line
+  exit_code: 127
+  stdout: ""
+  stderr: "bash: line 2: sl: command not found\n"
+- name: Alias with trailing space
+  exit_code: 0
+  stdout: "replaced also-replaced\n"
+  stderr: ""
+- name: Alias referencing to alias
+  exit_code: 0
+  stdout: "hello\n"
+  stderr: ""
+- name: Alias to keywords
+  exit_code: 0
+  stdout: "true\n"
+  stderr: ""
+- name: alias display quotes values
+  exit_code: 0
+  stdout: "alias q1='a'\\''b'\nalias q2=\\'\nalias q3='a'\\'''\\''b'\nalias q4='a \"b\" $c'\nalias q5='a\tb'\nalias q6='a\nb'\nalias q1='a'\\''b'\nalias q2=\\'\nalias q3='a'\\'''\\''b'\nalias q4='a \"b\" $c'\nalias q5='a\tb'\nalias q6='a\nb'\nalias q1='a'\\''b'\nalias q3='a'\\'''\\''b'\n"
+  stderr: ""
+- name: alias lists a definition without the alias prefix in POSIX mode
+  exit_code: 0
+  stdout: "x='y'\nalias x='y'\n"
+  stderr: ""
+- name: alias rejects a compound value
+  exit_code: 0
+  stdout: "rc=1\nrc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: alias and unalias take --
+  exit_code: 0
+  stdout: "alias a='b'\nrc=1\n"
+  stderr: ""
+- name: "alias prints a name that starts with - after --"
+  exit_code: 0
+  stdout: "alias -- -a='b'\n"
+  stderr: ""
+- name: alias lists every definition in POSIX mode without the prefix or --, unless -p
+  exit_code: 0
+  stdout: "alias -- -a='b'\nalias x='y'\n-a='b'\nx='y'\nalias -- -a='b'\nalias x='y'\n-a='b'\n"
+  stderr: ""
+- name: alias supplying a declaration builtin still splits its compound operand
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a\" [1]=\"b\")\n"
+  stderr: ""
+- name: alias supplying export assigns and exports
+  exit_code: 0
+  stdout: "E1=val\ndeclare -x E1=\"val\"\n"
+  stderr: ""

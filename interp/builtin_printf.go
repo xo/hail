@@ -1,0 +1,1020 @@
+package interp
+
+// This file follows printf.rs of brush-builtins: printf. brush formats
+// through the printf of uutils. hail formats by hand, as bash does,
+// because the package fmt of Go has no %b, %q or %(fmt)T, does not reuse
+// the format for more arguments, and reads numbers and widths otherwise
+// (docs/DESIGN.md).
+
+import (
+	"errors"
+	"math"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/xo/hail/expand"
+)
+
+// printfUsage is the usage of printf.
+const printfUsage = "printf [-v var] format [arguments]"
+
+// builtinPrintf is printf.
+func builtinPrintf(s *Shell, args []string) (int, error) {
+	args = args[1:]
+	target, bad, invalid := "", "", false
+	for len(args) > 0 && len(args[0]) > 1 && args[0][0] == '-' {
+		a := args[0]
+		if a == "--" {
+			args = args[1:]
+			break
+		}
+		if a[1] != 'v' {
+			return s.usageError("printf", a[:2], printfUsage), nil
+		}
+		switch {
+		case len(a) > 2:
+			target, args = a[2:], args[1:]
+		case len(args) > 1:
+			target, args = args[1], args[2:]
+		default:
+			s.errorf("printf: -v: option requires an argument")
+			_, _ = s.files.writer(2).Write([]byte("printf: usage: " + printfUsage + "\n"))
+			return 2, nil
+		}
+		if !validAssignTarget(target) && !invalid {
+			bad, invalid = target, true
+		}
+	}
+	if invalid {
+		s.errorf("printf: `%s': not a valid identifier", bad)
+		return 2, nil
+	}
+	if len(args) == 0 {
+		_, _ = s.files.writer(2).Write([]byte("printf: usage: " + printfUsage + "\n"))
+		return 2, nil
+	}
+	p := &printer{s: s, format: args[0], args: args[1:]}
+	p.run()
+	if target != "" {
+		if err := s.assignVar(target, p.out.String(), false); err != nil {
+			return s.assignFailed(err)
+		}
+		return p.status, nil
+	}
+	if st, err := s.writeOut("printf", p.out.String()); st != 0 || err != nil {
+		return st, err
+	}
+	return p.status, nil
+}
+
+// validAssignTarget reports whether name can be assigned by a builtin such
+// as printf -v and read: the name of a variable, or of an element as in
+// a[1].
+func validAssignTarget(name string) bool {
+	i := strings.IndexByte(name, '[')
+	if i < 0 {
+		return validName(name)
+	}
+	if !validName(name[:i]) {
+		return false
+	}
+	end, ok := subscriptEnd(name, i)
+	return ok && end == len(name)-1 && end > i+1
+}
+
+// subscriptEnd returns the offset of the "]" that closes the subscript
+// that starts with the "[" at the offset open of s, as bash finds it: a
+// "[" inside opens one more level, quotes and $(...) hide brackets, and a
+// backslash escapes the byte after it.
+func subscriptEnd(s string, open int) (int, bool) {
+	depth := 0
+	for i := open; i < len(s); i++ {
+		switch c := s[i]; c {
+		case '\\':
+			i++
+		case '\'':
+			end := strings.IndexByte(s[i+1:], '\'')
+			if end < 0 {
+				return 0, false
+			}
+			i += end + 1
+		case '"':
+			j := i + 1
+			for j < len(s) && s[j] != '"' {
+				if s[j] == '\\' {
+					j++
+				}
+				j++
+			}
+			if j >= len(s) {
+				return 0, false
+			}
+			i = j
+		case '$':
+			if i+1 < len(s) && s[i+1] == '(' {
+				parens := 0
+				j := i + 1
+				for ; j < len(s); j++ {
+					if s[j] == '(' {
+						parens++
+					} else if s[j] == ')' {
+						parens--
+						if parens == 0 {
+							break
+						}
+					}
+				}
+				if j >= len(s) {
+					return 0, false
+				}
+				i = j
+			}
+		case '[':
+			depth++
+		case ']':
+			depth--
+			if depth == 0 {
+				return i, true
+			}
+		}
+	}
+	return 0, false
+}
+
+// assignFailed reports an assignment of a builtin that failed, such as one
+// to a readonly variable, and returns status 1.
+func (s *Shell) assignFailed(err error) (int, error) {
+	var ro *errReadonly
+	var bad *badSubscript
+	var msg *expand.MessageError
+	var circ *errCircular
+	if errors.As(err, &ro) || errors.As(err, &bad) || errors.As(err, &msg) || errors.As(err, &circ) {
+		s.errorf("%s", err.Error())
+		return 1, nil
+	}
+	return 1, s.expandFailed(err)
+}
+
+// printer formats the arguments of printf.
+type printer struct {
+	s      *Shell
+	format string
+	args   []string
+	// next is the index of the next argument.
+	next int
+	out  strings.Builder
+	// status is 1 after an error in an argument.
+	status int
+	// stop is true after \c in an argument of %b, which ends the output.
+	stop bool
+}
+
+// run formats the arguments, and reuses the format while arguments remain,
+// as bash does.
+func (p *printer) run() {
+	for {
+		start := p.next
+		if !p.once() || p.stop {
+			return
+		}
+		if p.next >= len(p.args) || p.next == start {
+			return
+		}
+	}
+}
+
+// arg returns the next argument, and false when none remains.
+func (p *printer) arg() (string, bool) {
+	if p.next >= len(p.args) {
+		return "", false
+	}
+	p.next++
+	return p.args[p.next-1], true
+}
+
+// once formats the format one time. It returns false after an error that
+// ends printf.
+func (p *printer) once() bool {
+	f := p.format
+	for i := 0; i < len(f); i++ {
+		c := f[i]
+		switch c {
+		case '\\':
+			text, n := formatEscape(f[i:])
+			p.out.WriteString(text)
+			i += n - 1
+		case '%':
+			n, ok := p.spec(f[i:])
+			if !ok || p.stop {
+				return false
+			}
+			i += n - 1
+		default:
+			p.out.WriteByte(c)
+		}
+	}
+	return true
+}
+
+// formatEscape expands the escape at the start of text, in the format of
+// printf. It returns the text and the length of the escape.
+func formatEscape(text string) (string, int) {
+	if len(text) < 2 {
+		return "\\", 1
+	}
+	c := text[1]
+	switch c {
+	case 'a':
+		return "\a", 2
+	case 'b':
+		return "\b", 2
+	case 'e', 'E':
+		return "\x1b", 2
+	case 'f':
+		return "\f", 2
+	case 'n':
+		return "\n", 2
+	case 'r':
+		return "\r", 2
+	case 't':
+		return "\t", 2
+	case 'v':
+		return "\v", 2
+	case '\\', '\'', '"', '?':
+		return string(c), 2
+	case '0', '1', '2', '3', '4', '5', '6', '7':
+		n, v := 1, 0
+		for n < 4 && n < len(text) && text[n] >= '0' && text[n] <= '7' {
+			v = v*8 + int(text[n]-'0')
+			n++
+		}
+		return string([]byte{byte(v)}), n
+	case 'x':
+		v, n := hexDigits(text[2:], 2)
+		if n == 0 {
+			return "\\x", 2
+		}
+		return string([]byte{byte(v)}), 2 + n
+	case 'u', 'U':
+		max := 4
+		if c == 'U' {
+			max = 8
+		}
+		v, n := hexDigits(text[2:], max)
+		if n == 0 {
+			return text[:2], 2
+		}
+		return string(rune(v)), 2 + n
+	}
+	return text[:2], 2
+}
+
+// hexDigits reads up to max hex digits at the start of s, and returns
+// their value and how many it read.
+func hexDigits(s string, max int) (int, int) {
+	v, n := 0, 0
+	for n < max && n < len(s) {
+		d, ok := hexValue(s[n])
+		if !ok {
+			break
+		}
+		v = v*16 + d
+		n++
+	}
+	return v, n
+}
+
+// hexValue returns the value of the hex digit c.
+func hexValue(c byte) (int, bool) {
+	switch {
+	case c >= '0' && c <= '9':
+		return int(c - '0'), true
+	case c >= 'a' && c <= 'f':
+		return int(c-'a') + 10, true
+	case c >= 'A' && c <= 'F':
+		return int(c-'A') + 10, true
+	}
+	return 0, false
+}
+
+// spec formats the conversion at the start of f, which starts with "%". It
+// returns the length of the conversion, and false after an error that ends
+// printf.
+func (p *printer) spec(f string) (int, bool) {
+	if len(f) > 1 && f[1] == '%' {
+		p.out.WriteByte('%')
+		return 2, true
+	}
+	i := 1
+	var flags string
+	for i < len(f) && strings.IndexByte("-+ #0'", f[i]) >= 0 {
+		if f[i] != '\'' {
+			flags += string(f[i])
+		}
+		i++
+	}
+	// A width or a precision past the range of an int of C is an error, as
+	// in bash. One from an argument is dropped. bigWidth and bigPrec hold
+	// one in the format, for after the conversion is known.
+	width, hasWidth := 0, false
+	var bigWidth, bigPrec string
+	if i < len(f) && f[i] == '*' {
+		i++
+		n, ok := p.intArgC()
+		width, hasWidth = n, true
+		switch {
+		case !ok:
+			width = 0
+		case width < 0:
+			flags += "-"
+			width = -width
+		}
+	} else {
+		n, k, ok := printfDigits(f[i:])
+		if k > 0 {
+			width, hasWidth = n, true
+			if !ok {
+				width, bigWidth = 0, f[i:i+k]
+			}
+		}
+		i += k
+	}
+	prec, hasPrec := 0, false
+	if i < len(f) && f[i] == '.' {
+		i++
+		hasPrec = true
+		if i < len(f) && f[i] == '*' {
+			i++
+			n, ok := p.intArgC()
+			prec = n
+			if !ok || prec < 0 {
+				hasPrec, prec = false, 0
+			}
+		} else {
+			n, k, ok := printfDigits(f[i:])
+			prec = n
+			if !ok {
+				hasPrec, prec, bigPrec = false, 0, f[i:i+k]
+			}
+			i += k
+		}
+	}
+	// The modifiers of length of C mean nothing here.
+	for i < len(f) && strings.IndexByte("hlLjzt", f[i]) >= 0 {
+		i++
+	}
+	if i >= len(f) {
+		p.s.errorf("printf: `%%': missing format character")
+		p.status = 1
+		return i, false
+	}
+	conv := f[i]
+	i++
+	if bigWidth != "" || bigPrec != "" {
+		p.status = 1
+		switch conv {
+		case 'b', 'q', 'Q', '(':
+			// bash formats these conversions itself, and drops the width or
+			// the precision.
+			for _, big := range []string{bigWidth, bigPrec} {
+				if big != "" {
+					p.s.errorf("printf: %s: Numerical result out of range", big)
+				}
+			}
+		default:
+			// bash hands the others to the printf of C, which fails with
+			// EOVERFLOW, and printf ends.
+			p.s.errorf("printf: Value too large for defined data type")
+			return i, false
+		}
+	}
+	spec := convSpec{flags: flags, width: width, hasWidth: hasWidth, prec: prec, hasPrec: hasPrec}
+	switch conv {
+	case 'd', 'i':
+		p.pad(spec, formatInt(spec, p.intArg()))
+	case 'o', 'u', 'x', 'X':
+		p.pad(spec, formatUint(spec, conv, uint64(p.intArg())))
+	case 'e', 'E', 'f', 'F', 'g', 'G', 'a', 'A':
+		p.pad(spec, formatFloat(spec, conv, p.floatArg()))
+	case 'c':
+		a, _ := p.arg()
+		if a == "" {
+			p.pad(spec, "\x00")
+		} else {
+			p.pad(spec, a[:1])
+		}
+	case 's':
+		a, _ := p.arg()
+		p.pad(spec, precise(spec, a))
+	case 'b':
+		a, _ := p.arg()
+		text, stop := printfB(a)
+		p.pad(spec, precise(spec, text))
+		if stop {
+			p.stop = true
+		}
+	case 'q', 'Q':
+		a, _ := p.arg()
+		if conv == 'Q' {
+			a = precise(spec, a)
+		}
+		q := printfQuote(a, spec.has('#'))
+		if conv == 'q' {
+			q = precise(spec, q)
+		}
+		p.pad(spec, q)
+	case '(':
+		end := strings.Index(f[i:], ")T")
+		if end < 0 {
+			p.s.errorf("printf: `(': invalid format character")
+			p.status = 1
+			return i, false
+		}
+		layout := f[i : i+end]
+		i += end + 2
+		p.pad(spec, precise(spec, p.timeArg(layout)))
+	default:
+		p.s.errorf("printf: `%c': invalid format character", conv)
+		p.status = 1
+		return i, false
+	}
+	return i, true
+}
+
+// convSpec holds the flags, the width and the precision of a conversion.
+type convSpec struct {
+	flags       string
+	width, prec int
+	hasWidth    bool
+	hasPrec     bool
+}
+
+// has reports whether the spec has the flag c.
+func (c convSpec) has(flag byte) bool {
+	return strings.IndexByte(c.flags, flag) >= 0
+}
+
+// pad writes text, padded with spaces to the width of the spec. A width
+// counts bytes, as in the C locale.
+func (p *printer) pad(spec convSpec, text string) {
+	if n := spec.width - len(text); spec.hasWidth && n > 0 {
+		if spec.has('-') {
+			p.out.WriteString(text + strings.Repeat(" ", n))
+			return
+		}
+		p.out.WriteString(strings.Repeat(" ", n) + text)
+		return
+	}
+	p.out.WriteString(text)
+}
+
+// precise cuts text to the precision of the spec, in bytes.
+func precise(spec convSpec, text string) string {
+	if spec.hasPrec && spec.prec < len(text) {
+		return text[:spec.prec]
+	}
+	return text
+}
+
+// intArg reads the next argument as an integer, as bash reads it: decimal,
+// octal after a 0, hex after 0x, or the code of the character after a
+// quote. A bad number prints an error and gives the part that was read.
+func (p *printer) intArg() int64 {
+	a, ok := p.arg()
+	if !ok {
+		return 0
+	}
+	n, msg := parsePrintfInt(a)
+	if msg != "" {
+		p.s.errorf("printf: %s: %s", a, msg)
+		p.status = 1
+	}
+	return n
+}
+
+// intArgC reads the next argument as a width or a precision. A number past
+// the range of an int of C prints an error, and gives false.
+func (p *printer) intArgC() (int, bool) {
+	a, ok := p.arg()
+	if !ok {
+		return 0, true
+	}
+	n, msg := parsePrintfInt(a)
+	big := n < math.MinInt32 || n > math.MaxInt32
+	if big && msg == "" {
+		msg = "Numerical result out of range"
+	}
+	if msg != "" {
+		p.s.errorf("printf: %s: %s", a, msg)
+		p.status = 1
+	}
+	if big {
+		return 0, false
+	}
+	return int(n), true
+}
+
+// printfDigits reads the digits at the start of f, as a width or a
+// precision in a format. It returns the number, the count of digits, and
+// false when the number is past the range of an int of C.
+func printfDigits(f string) (int, int, bool) {
+	n, k, ok := 0, 0, true
+	for k < len(f) && f[k] >= '0' && f[k] <= '9' {
+		if n = n*10 + int(f[k]-'0'); n > math.MaxInt32 {
+			ok, n = false, math.MaxInt32
+		}
+		k++
+	}
+	return n, k, ok
+}
+
+// parsePrintfInt reads an integer argument of printf. The message is not
+// empty when the argument is not a whole number.
+func parsePrintfInt(a string) (int64, string) {
+	if len(a) > 0 && (a[0] == '\'' || a[0] == '"') {
+		if len(a) == 1 {
+			return 0, ""
+		}
+		return int64(a[1]), ""
+	}
+	t := strings.TrimLeft(a, " \t\n\v\f\r")
+	neg := false
+	if t != "" && (t[0] == '-' || t[0] == '+') {
+		neg = t[0] == '-'
+		t = t[1:]
+	}
+	base := 10
+	switch {
+	case len(t) > 1 && t[0] == '0' && (t[1] == 'x' || t[1] == 'X'):
+		base = 16
+		t = t[2:]
+		if t == "" || !isDigitOf(t[0], 16) {
+			return 0, "invalid hex number"
+		}
+	case len(t) > 1 && t[0] == '0':
+		base = 8
+	}
+	end := 0
+	for end < len(t) && isDigitOf(t[end], base) {
+		end++
+	}
+	if end == 0 {
+		return 0, "invalid number"
+	}
+	u, err := strconv.ParseUint(t[:end], base, 64)
+	var n int64
+	switch {
+	case err != nil || !neg && u > math.MaxInt64:
+		n = math.MaxInt64
+		if neg {
+			n = math.MinInt64
+		}
+		return n, "Numerical result out of range"
+	case neg && u > 1<<63:
+		return math.MinInt64, "Numerical result out of range"
+	case neg:
+		n = -int64(u)
+	default:
+		n = int64(u)
+	}
+	if end < len(t) {
+		return n, "invalid number"
+	}
+	return n, ""
+}
+
+// isDigitOf reports whether c is a digit in base.
+func isDigitOf(c byte, base int) bool {
+	switch base {
+	case 8:
+		return c >= '0' && c <= '7'
+	case 16:
+		_, ok := hexValue(c)
+		return ok
+	}
+	return c >= '0' && c <= '9'
+}
+
+// floatArg reads the next argument as a floating point number.
+func (p *printer) floatArg() float64 {
+	a, ok := p.arg()
+	if !ok {
+		return 0
+	}
+	if len(a) > 0 && (a[0] == '\'' || a[0] == '"') {
+		if len(a) == 1 {
+			return 0
+		}
+		return float64(a[1])
+	}
+	t := strings.TrimLeft(a, " \t\n\v\f\r")
+	end := floatPrefix(t)
+	if end == 0 {
+		p.s.errorf("printf: %s: invalid number", a)
+		p.status = 1
+		return 0
+	}
+	v, err := strconv.ParseFloat(t[:end], 64)
+	if err != nil && !errors.Is(err, strconv.ErrRange) {
+		p.s.errorf("printf: %s: invalid number", a)
+		p.status = 1
+		return 0
+	}
+	if end < len(t) {
+		p.s.errorf("printf: %s: invalid number", a)
+		p.status = 1
+	}
+	return v
+}
+
+// floatPrefix returns the length of the number at the start of t, as
+// strtod reads it: a decimal or hex number with an exponent, inf, or nan.
+func floatPrefix(t string) int {
+	i := 0
+	if i < len(t) && (t[i] == '+' || t[i] == '-') {
+		i++
+	}
+	lower := strings.ToLower(t[i:])
+	for _, word := range []string{"infinity", "inf", "nan"} {
+		if strings.HasPrefix(lower, word) {
+			return i + len(word)
+		}
+	}
+	base := 10
+	if strings.HasPrefix(lower, "0x") {
+		base = 16
+		i += 2
+	}
+	start := i
+	for i < len(t) && isDigitOf(t[i], base) {
+		i++
+	}
+	if i < len(t) && t[i] == '.' {
+		i++
+		for i < len(t) && isDigitOf(t[i], base) {
+			i++
+		}
+	}
+	if i == start || i == start+1 && t[start] == '.' {
+		if base == 16 {
+			return start - 1
+		}
+		return 0
+	}
+	exp := byte('e')
+	if base == 16 {
+		exp = 'p'
+	}
+	if i < len(t) && (t[i]|0x20) == exp {
+		j := i + 1
+		if j < len(t) && (t[j] == '+' || t[j] == '-') {
+			j++
+		}
+		k := j
+		for k < len(t) && t[k] >= '0' && t[k] <= '9' {
+			k++
+		}
+		if k > j {
+			i = k
+		}
+	}
+	return i
+}
+
+// formatInt formats n as %d does in C.
+func formatInt(spec convSpec, n int64) string {
+	if spec.hasPrec && spec.prec == 0 && n == 0 {
+		return signOf(spec, false)
+	}
+	digits := strconv.FormatUint(uint64(n), 10)
+	neg := n < 0
+	if neg {
+		digits = strconv.FormatUint(-uint64(n), 10)
+	}
+	return zeroPad(spec, signOf(spec, neg), digits)
+}
+
+// signOf returns the sign that a number takes: "-" for a negative number,
+// and "+" or " " with the flags + and space.
+func signOf(spec convSpec, neg bool) string {
+	switch {
+	case neg:
+		return "-"
+	case spec.has('+'):
+		return "+"
+	case spec.has(' '):
+		return " "
+	}
+	return ""
+}
+
+// zeroPad pads the digits of a number to its precision with zeros, or to
+// its width with the flag 0, after its sign or prefix.
+func zeroPad(spec convSpec, prefix, digits string) string {
+	if spec.hasPrec && len(digits) < spec.prec {
+		digits = strings.Repeat("0", spec.prec-len(digits)) + digits
+	}
+	if spec.has('0') && !spec.has('-') && !spec.hasPrec && spec.hasWidth {
+		if n := spec.width - len(prefix) - len(digits); n > 0 {
+			digits = strings.Repeat("0", n) + digits
+		}
+	}
+	return prefix + digits
+}
+
+// formatUint formats n as %o, %u, %x or %X does in C.
+func formatUint(spec convSpec, conv byte, n uint64) string {
+	if spec.hasPrec && spec.prec == 0 && n == 0 {
+		if conv == 'o' && spec.has('#') {
+			return "0"
+		}
+		return ""
+	}
+	var digits, prefix string
+	switch conv {
+	case 'o':
+		digits = strconv.FormatUint(n, 8)
+		if spec.has('#') && digits[0] != '0' && (!spec.hasPrec || spec.prec <= len(digits)) {
+			digits = "0" + digits
+		}
+	case 'u':
+		digits = strconv.FormatUint(n, 10)
+	case 'x', 'X':
+		digits = strconv.FormatUint(n, 16)
+		if spec.has('#') && n != 0 {
+			prefix = "0x"
+		}
+		if conv == 'X' {
+			digits, prefix = strings.ToUpper(digits), strings.ToUpper(prefix)
+		}
+	}
+	return zeroPad(spec, prefix, digits)
+}
+
+// formatFloat formats v as a conversion of a floating point number does
+// in C.
+func formatFloat(spec convSpec, conv byte, v float64) string {
+	upper := conv == 'E' || conv == 'F' || conv == 'G' || conv == 'A'
+	neg := math.Signbit(v)
+	sign := signOf(spec, neg)
+	if math.IsInf(v, 0) || math.IsNaN(v) {
+		text := "inf"
+		if math.IsNaN(v) {
+			text = "nan"
+		}
+		if upper {
+			text = strings.ToUpper(text)
+		}
+		return sign + text
+	}
+	a := math.Abs(v)
+	prec := 6
+	if spec.hasPrec {
+		prec = spec.prec
+	}
+	var body string
+	switch conv | 0x20 {
+	case 'f':
+		body = strconv.FormatFloat(a, 'f', prec, 64)
+		if spec.has('#') && prec == 0 {
+			body += "."
+		}
+	case 'e':
+		body = formatExp(a, prec, spec.has('#'))
+	case 'g':
+		body = formatG(a, prec, spec.has('#'))
+	case 'a':
+		body = formatHexFloat(a, spec)
+	}
+	if upper {
+		body = strings.ToUpper(body)
+	}
+	if spec.has('0') && !spec.has('-') && spec.hasWidth {
+		if n := spec.width - len(sign) - len(body); n > 0 {
+			prefix := ""
+			if conv|0x20 == 'a' {
+				prefix, body = body[:2], body[2:]
+			}
+			body = prefix + strings.Repeat("0", n) + body
+		}
+	}
+	return sign + body
+}
+
+// formatExp formats a as %e does in C, with at least two digits in the
+// exponent.
+func formatExp(a float64, prec int, alt bool) string {
+	body := strconv.FormatFloat(a, 'e', prec, 64)
+	if alt && prec == 0 {
+		mant, exp, _ := strings.Cut(body, "e")
+		body = mant + ".e" + exp
+	}
+	return body
+}
+
+// formatG formats a as %g does in C: as %e when the exponent is below -4
+// or not below the precision, and as %f otherwise, without the zeros at
+// the end unless alt is true.
+func formatG(a float64, prec int, alt bool) string {
+	if prec == 0 {
+		prec = 1
+	}
+	exp := 0
+	if a != 0 {
+		e := strconv.FormatFloat(a, 'e', prec-1, 64)
+		_, es, _ := strings.Cut(e, "e")
+		exp, _ = strconv.Atoi(es)
+	}
+	var body string
+	if exp < -4 || exp >= prec {
+		body = strconv.FormatFloat(a, 'e', prec-1, 64)
+		if !alt {
+			mant, e, _ := strings.Cut(body, "e")
+			body = trimZeros(mant) + "e" + e
+		} else if !strings.Contains(body, ".") {
+			mant, e, _ := strings.Cut(body, "e")
+			body = mant + ".e" + e
+		}
+		return body
+	}
+	body = strconv.FormatFloat(a, 'f', prec-1-exp, 64)
+	if !alt {
+		return trimZeros(body)
+	}
+	if !strings.Contains(body, ".") {
+		body += "."
+	}
+	return body
+}
+
+// trimZeros removes the zeros at the end of the fraction of a number, and
+// the point when nothing follows it.
+func trimZeros(s string) string {
+	if !strings.Contains(s, ".") {
+		return s
+	}
+	s = strings.TrimRight(s, "0")
+	return strings.TrimSuffix(s, ".")
+}
+
+// formatHexFloat formats a as %a does in bash, whose numbers are the long
+// double of x86: the first hex digit holds the top four bits of the
+// mantissa, from 8 to f.
+func formatHexFloat(a float64, spec convSpec) string {
+	if a == 0 {
+		if spec.hasPrec && spec.prec > 0 {
+			return "0x0." + strings.Repeat("0", spec.prec) + "p+0"
+		}
+		return "0x0p+0"
+	}
+	frac, exp := math.Frexp(a)
+	// frac is in [0.5, 1). Its first hex digit holds four bits, from 8 to
+	// f, and the exponent counts the other ones.
+	mant := uint64(math.Ldexp(frac, 64))
+	exp -= 4
+	digits := strconv.FormatUint(mant, 16)
+	first, rest := digits[:1], strings.TrimRight(digits[1:], "0")
+	if spec.hasPrec {
+		if spec.prec < len(rest) {
+			rest = rest[:spec.prec]
+		} else {
+			rest += strings.Repeat("0", spec.prec-len(rest))
+		}
+	}
+	body := "0x" + first
+	if rest != "" || spec.has('#') {
+		body += "." + rest
+	}
+	sign := "+"
+	if exp < 0 {
+		sign, exp = "-", -exp
+	}
+	return body + "p" + sign + strconv.Itoa(exp)
+}
+
+// printfB expands the escapes of an argument of %b, as echo -e does, with
+// an octal number after \ or \0. It returns whether the text held \c,
+// which ends the output of printf.
+func printfB(text string) (string, bool) {
+	var b strings.Builder
+	for i := 0; i < len(text); i++ {
+		c := text[i]
+		if c != '\\' || i+1 >= len(text) {
+			b.WriteByte(c)
+			continue
+		}
+		e := text[i+1]
+		switch {
+		case e == 'c':
+			return b.String(), true
+		case e == '0':
+			n, v := 2, 0
+			for n < 5 && i+n < len(text) && text[i+n] >= '0' && text[i+n] <= '7' {
+				v = v*8 + int(text[i+n]-'0')
+				n++
+			}
+			b.WriteByte(byte(v))
+			i += n - 1
+		case e >= '1' && e <= '7':
+			out, n := formatEscape(text[i:])
+			b.WriteString(out)
+			i += n - 1
+		case e == '\'' || e == '"' || e == '?':
+			b.WriteByte('\\')
+			b.WriteByte(e)
+			i++
+		default:
+			out, n := formatEscape(text[i:])
+			b.WriteString(out)
+			i += n - 1
+		}
+	}
+	return b.String(), false
+}
+
+// printfQuote quotes text as %q does: with backslashes, as $'...' when it
+// holds a control character or a byte above 127, and as two single quotes
+// when it is empty. With alt, for %#q, it quotes in single quotes.
+func printfQuote(text string, alt bool) string {
+	if alt {
+		return expand.QuoteShell(text)
+	}
+	if text == "" {
+		return "''"
+	}
+	for i := 0; i < len(text); i++ {
+		if c := text[i]; c < 0x20 || c >= 0x7f {
+			return ansiQuote(text)
+		}
+	}
+	var b strings.Builder
+	for i := 0; i < len(text); i++ {
+		c := text[i]
+		switch c {
+		case ' ', '\'', '"', '\\', '|', '&', ';', '(', ')', '<', '>', '!', '{', '}',
+			'*', '[', ']', '?', '^', '$', '`', ',':
+			b.WriteByte('\\')
+		case '#':
+			if i == 0 {
+				b.WriteByte('\\')
+			}
+		case '~':
+			if i == 0 || text[i-1] == ':' || text[i-1] == '=' {
+				b.WriteByte('\\')
+			}
+		}
+		b.WriteByte(c)
+	}
+	return b.String()
+}
+
+// timeArg formats the next argument as a time with the layout of
+// strftime, for %(layout)T. The argument is seconds since the epoch, -1
+// for now, and -2 for the time when the shell started. No argument is
+// now.
+func (p *printer) timeArg(layout string) string {
+	var t time.Time
+	a, ok := p.arg()
+	n := int64(-1)
+	if ok {
+		var msg string
+		n, msg = parsePrintfInt(a)
+		if msg != "" {
+			p.s.errorf("printf: %s: %s", a, msg)
+			p.status = 1
+		}
+	}
+	switch n {
+	case -1:
+		t = time.Now()
+	case -2:
+		t = p.s.started
+	default:
+		t = time.Unix(n, 0)
+	}
+	if layout == "" {
+		layout = "%X"
+	}
+	return strftime(layout, t.In(p.s.location()))
+}
+
+// location returns the time zone that $TZ names, as a name of the zone
+// database or in the form of POSIX, or the local time zone.
+func (s *Shell) location() *time.Location {
+	tz, ok := s.vars.get("TZ")
+	if !ok {
+		return time.Local
+	}
+	switch tz {
+	case "", "UTC", "UTC0", "GMT", "GMT0", ":UTC":
+		return time.UTC
+	}
+	if loc, err := time.LoadLocation(strings.TrimPrefix(tz, ":")); err == nil {
+		return loc
+	}
+	if loc, ok := posixZone(tz, time.Now()); ok {
+		return loc
+	}
+	return time.Local
+}

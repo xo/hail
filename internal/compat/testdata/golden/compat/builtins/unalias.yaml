@@ -1,0 +1,28 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Unalias basic usage
+  exit_code: 0
+  stdout: "prefixed something\nsomething\n"
+  stderr: ""
+- name: Unalias non-existent alias
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: unalias with no names fails with status 2
+  exit_code: 0
+  stdout: "rc=2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: unalias with no names leaves the aliases alone, and -a needs none
+  exit_code: 0
+  stdout: "unalias --: 2\nreported\nalias a1='echo one'\nunalias -a: 0\n"
+  stderr: ""

@@ -1,0 +1,43 @@
+# hail pseudo-terminal transcript
+session: history-expansion
+about: !! runs the last command again, and the shell writes the line that it runs
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: echo one<Enter>
+screen:
+|test$ echo one
+|one
+|test$
+|(cursor at row 3, column 7)
+
+## step 2
+send: !!<Enter>
+screen:
+|test$ echo one
+|one
+|test$ !!
+|echo one
+|one
+|test$
+|(cursor at row 6, column 7)
+
+## step 3
+send: !nosuch<Enter>
+screen:
+|test$ echo one
+|one
+|test$ !!
+|echo one
+|one
+|test$ !nosuch
+|hail: !nosuch: event not found
+|test$
+|(cursor at row 8, column 7)
+
+exit: signal: killed

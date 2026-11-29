@@ -1,0 +1,98 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic pushd usage
+  exit_code: 0
+  stdout: "/ /\n0\n/\n/usr / /\n/usr / /\n0\n/usr\n/ /\n0\n/\n/\n0\n"
+  stderr: ""
+- name: pushd without dir change
+  exit_code: 0
+  stdout: "/ /usr\n/ /usr\n"
+  stderr: ""
+- name: popd without dir change
+  exit_code: 0
+  stdout: "/ /\n/usr / /\n/usr /\n/usr /\n"
+  stderr: ""
+- name: popd with empty stack
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: pushd to non-existent dir
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: basic dirs usage
+  exit_code: 0
+  stdout: "/\n"
+  stderr: ""
+- name: dirs with tilde replacement
+  exit_code: 0
+  stdout: "HOME: /usr\nNew PWD: /usr\n~\n/usr\n"
+  stderr: ""
+- name: dirs to clear
+  exit_code: 0
+  stdout: "/usr /usr\n/ /usr /usr\n/\n"
+  stderr: ""
+- name: Directory stack errors fail with status 1
+  exit_code: 0
+  stdout: "pushd: 1\ndirs: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: pushd and popd succeed when the stack listing can't be written
+  exit_code: 0
+  stdout: "pushd rc=0\npopd rc=0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: pushd -n and popd -n may be repeated
+  exit_code: 0
+  stdout: "pushd: 0 /usr\n/\npopd: 0 /usr\n1\n"
+  stderr: ""
+- name: pushd with no directory swaps the top two
+  exit_code: 0
+  stdout: "rc=0\n/\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: pushd with no directory swaps only the top two
+  exit_code: 0
+  stdout: "/tmp / /usr\nrc=0\n/tmp\n/ /tmp /usr\nrc=0\n/\n/ /tmp /usr\n"
+  stderr: ""
+- name: pushd with no directory and an empty stack
+  exit_code: 0
+  stdout: "rc=1\n/\n/\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: dirs takes +N and -N
+  exit_code: 0
+  stdout: "/tmp\nrc=0\n/usr\nrc=0\nrc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: pushd takes +N and -N
+  exit_code: 0
+  stdout: "rc=0 /tmp /usr /\nrc=0 / /tmp /usr\nrc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: popd takes +N and -N
+  exit_code: 0
+  stdout: "rc=0 / /usr\nrc=0 / /usr\nrc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: DIRSTACK includes the current directory
+  exit_code: 0
+  stdout: "empty=1\nafter_pushd=2\n"
+  stderr: ""

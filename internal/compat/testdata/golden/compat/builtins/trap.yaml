@@ -1,0 +1,520 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: "trap -l - lists all signal names"
+  exit_code: 0
+  stdout: "has HUP\nhas INT\nhas TERM\n"
+  stderr: ""
+- name: trap registration
+  exit_code: 0
+  stdout: "trap -- 'echo 2' SIGINT\ntrap -- 'echo 3' SIGINT\ntrap -- 'echo 4' SIGINT\n"
+  stderr: ""
+- name: trap unregistering
+  exit_code: 0
+  stdout: "[Case 1]\n[Case 2]\n"
+  stderr: ""
+- name: trap EXIT
+  exit_code: 0
+  stdout: "trap -- 'echo \"[exit]\"' EXIT\n[exit]\n"
+  stderr: ""
+- name: "trap EXIT: status code handling"
+  exit_code: 1
+  stdout: "trap -- 'echo \"[exit]: \\$?: $?\"' EXIT\n[exit]: $?: 1\n"
+  stderr: ""
+- name: trap DEBUG
+  exit_code: 1
+  stdout: "[command: trap -p DEBUG]\ntrap -- 'echo [command: ${BASH_COMMAND}]' DEBUG\n[command: echo First]\nFirst\n[command: echo Second]\nSecond\n[command: false]\n"
+  stderr: ""
+- name: "trap ERR - registration only"
+  exit_code: 0
+  stdout: "trap -- 'echo [err]' ERR\n"
+  stderr: ""
+- name: "trap ERR - basic invocation"
+  exit_code: 0
+  stdout: "ERR: 1\ncontinues\nERR: 1\ncontinues again\n"
+  stderr: ""
+- name: "trap ERR - not triggered in conditional"
+  exit_code: 0
+  stdout: "else\nafter\n"
+  stderr: ""
+- name: "trap ERR - not triggered with && short-circuit"
+  exit_code: 0
+  stdout: "after\n"
+  stderr: ""
+- name: "trap ERR - not triggered with ||"
+  exit_code: 0
+  stdout: "fallback\nafter\n"
+  stderr: ""
+- name: "trap ERR - not triggered with negation"
+  exit_code: 0
+  stdout: "after\n"
+  stderr: ""
+- name: "trap ERR - not triggered in while condition"
+  exit_code: 0
+  stdout: "after while\n"
+  stderr: ""
+- name: "trap ERR - not triggered in until condition"
+  exit_code: 0
+  stdout: "ERR\nafter until\n"
+  stderr: ""
+- name: "trap ERR - not triggered as part of || list"
+  exit_code: 0
+  stdout: "after\n"
+  stderr: ""
+- name: "trap ERR - not triggered for negated command"
+  exit_code: 0
+  stdout: "after\n"
+  stderr: ""
+- name: "trap ERR - triggered after && chain completes then fails"
+  exit_code: 0
+  stdout: "ERR trapped\nafter\n"
+  stderr: ""
+- name: "trap ERR - execution doesn't affect control flow"
+  exit_code: 0
+  stdout: "result: 1\n"
+  stderr: ""
+- name: "trap ERR - multiple failures trigger multiple traps"
+  exit_code: 0
+  stdout: "ERR 1\nERR 2\nERR 3\ntotal: 3\n"
+  stderr: ""
+- name: A trap leaves PIPESTATUS as it found it
+  exit_code: 0
+  stdout: "signal: 0\nerr: 0 1\n"
+  stderr: ""
+- name: "trap ERR - has access to exit status"
+  exit_code: 0
+  stdout: "ERR with status: 42\nafter\n"
+  stderr: ""
+- name: "trap ERR - exit in the handler ends the shell"
+  exit_code: 3
+  stdout: "in ERR\n"
+  stderr: ""
+- name: "trap ERR - exit in the handler sets the status under errexit"
+  exit_code: 3
+  stdout: "in ERR\n"
+  stderr: ""
+- name: "trap ERR - exit in the handler ends the shell from a function"
+  exit_code: 3
+  stdout: "in ERR\n"
+  stderr: ""
+- name: "trap ERR - exit with no status in the handler exits with the failed status"
+  exit_code: 4
+  stdout: ""
+  stderr: ""
+- name: "trap ERR - return in the handler returns from the function"
+  exit_code: 0
+  stdout: "f: 7\ng: 5\n"
+  stderr: ""
+- name: "trap ERR - break in the handler ends the loop"
+  exit_code: 0
+  stdout: "after: 1\n"
+  stderr: ""
+- name: "trap ERR - not run for exit"
+  exit_code: 3
+  stdout: ""
+  stderr: ""
+- name: "trap ERR - with errtrace, runs once for a function that returns a failure"
+  exit_code: 0
+  stdout: "in ERR: 3\nf: 3\n"
+  stderr: ""
+- name: "trap ERR - runs for a pipeline whose last stage exits"
+  exit_code: 0
+  stdout: "in ERR: 3\nin ERR: 4\nin ERR: 5\nafter: 5\n"
+  stderr: ""
+- name: "trap ERR - exit in the handler sets the status for a failed pipeline stage under errexit"
+  exit_code: 7
+  stdout: "in ERR\n"
+  stderr: ""
+- name: "trap ERR - exit in a pipeline stage's handler ends only the stage"
+  exit_code: 0
+  stdout: "after: 3\n"
+  stderr: ""
+- name: "trap ERR - return in a pipeline stage's handler ends only the stage"
+  exit_code: 0
+  stdout: "in f: 3\nf: 0\n"
+  stderr: ""
+- name: "trap ERR - exit in the last stage's handler ends the shell with lastpipe"
+  exit_code: 3
+  stdout: "in ERR\n"
+  stderr: ""
+- name: "trap ERR - has access to BASH_COMMAND"
+  exit_code: 0
+  stdout: "ERR for: nonexistent_command_xyz 2> /dev/null\nafter\n"
+  stderr: ""
+- name: "trap ERR - has access to LINENO"
+  exit_code: 0
+  stdout: "ERR at line: 2\nafter\n"
+  stderr: ""
+- name: return in EXIT trap within function
+  exit_code: 0
+  stdout: "should not print in func\nafter func\n"
+  stderr: "bash: line 1: return: can only `return' from a function or sourced script\n"
+- name: subshell inherits signal traps (for trap -p display)
+  exit_code: 0
+  stdout: "trap -- 'echo \"[parent int]\"' SIGINT\n---\ntrap -- 'echo \"[parent int]\"' SIGINT\ntrap -- 'echo \"[parent term]\"' SIGTERM\n"
+  stderr: ""
+- name: subshell can override inherited trap
+  exit_code: 0
+  stdout: "trap -- 'echo \"[parent int]\"' SIGINT\n---\ntrap -- 'echo \"[subshell int]\"' SIGINT\n"
+  stderr: ""
+- name: subshell inherits EXIT trap
+  exit_code: 0
+  stdout: "trap -- 'echo \"[exit]\"' EXIT\n---\ntrap -- 'echo \"[exit]\"' EXIT\n[exit]\n"
+  stderr: ""
+- name: subshell inherits DEBUG trap
+  exit_code: 0
+  stdout: "[debug]\ntrap -- 'echo \"[debug]\"' DEBUG\n[debug]\n---\ntrap -- 'echo \"[debug]\"' DEBUG\n"
+  stderr: ""
+- name: subshell does not execute inherited DEBUG trap
+  exit_code: 0
+  stdout: "[debug]\nparent\n[debug]\n---\nsubshell\n[debug]\nback in parent\n"
+  stderr: ""
+- name: subshell can set its own EXIT trap
+  exit_code: 0
+  stdout: "parent\nsubshell\n[subshell exit]\nback in parent\n[parent exit]\n"
+  stderr: ""
+- name: subshell inherited EXIT trap does not fire
+  exit_code: 0
+  stdout: "parent\nsubshell\nback in parent\n[exit]\n"
+  stderr: ""
+- name: command substitution inherits signal trap (trap -p display)
+  exit_code: 0
+  stdout: "trap -- 'echo \"[int]\"' SIGINT\n"
+  stderr: ""
+- name: command substitution does not fire inherited signal trap
+  exit_code: 0
+  stdout: "result: after kill\n"
+  stderr: "[int]\n"
+- name: command substitution can set its own trap
+  exit_code: 0
+  stdout: "trap -- 'echo \"[subshell int]\"' SIGINT\n"
+  stderr: ""
+- name: command substitution EXIT trap not inherited from parent
+  exit_code: 0
+  stdout: "result: trap -- 'echo \"[parent exit]\"' EXIT\ninside\n[parent exit]\n"
+  stderr: ""
+- name: command substitution can have its own EXIT trap
+  exit_code: 0
+  stdout: "result: inside\n[sub exit]\n[parent exit]\n"
+  stderr: ""
+- name: nested command substitution trap inheritance
+  exit_code: 0
+  stdout: "outer: inner: trap -- 'echo \"[int]\"' SIGINT\n"
+  stderr: ""
+- name: pipeline component inherits signal trap (trap -p display)
+  exit_code: 0
+  stdout: "trap -- 'echo \"[int]\"' SIGINT\n"
+  stderr: ""
+- name: pipeline component can override trap
+  exit_code: 0
+  stdout: "trap -- 'echo \"[pipe int]\"' SIGINT\n"
+  stderr: ""
+- name: pipeline EXIT trap behavior
+  exit_code: 0
+  stdout: "trap -- 'echo \"[exit]\"' EXIT\nin pipe\nafter pipe\n[exit]\n"
+  stderr: ""
+- name: multiple pipeline stages trap inheritance
+  exit_code: 0
+  stdout: "trap -- 'echo \"[int]\"' SIGINT\n"
+  stderr: ""
+- name: process substitution inherits signal trap
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: process substitution output trap inheritance
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: process substitution can set own EXIT trap
+  exit_code: 0
+  stdout: "inside\n[sub exit]\nafter\n[parent exit]\n"
+  stderr: ""
+- name: background job inherits signal trap (trap -p display)
+  exit_code: 0
+  stdout: "trap -- 'echo \"[int]\"' SIGINT\n"
+  stderr: ""
+- name: background job does not fire inherited signal trap
+  exit_code: 0
+  stdout: "before kill\nmain done\n"
+  stderr: "[int]\n"
+- name: background job EXIT trap behavior
+  exit_code: 0
+  stdout: "trap -- 'echo \"[exit]\"' EXIT\nbg job\nmain continues\n[exit]\n"
+  stderr: ""
+- name: background job can set own traps
+  exit_code: 0
+  stdout: "trap -- 'echo \"[bg int]\"' SIGINT\ntrap -- 'echo \"[parent int]\"' SIGINT\n"
+  stderr: ""
+- name: "coproc - EXIT trap behavior"
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: "coproc - DEBUG trap inheritance"
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: "coproc - ERR trap with errtrace"
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: "RETURN trap - fires on function return"
+  exit_code: 0
+  stdout: "in func\nafter func\n"
+  stderr: ""
+- name: "RETURN trap - fires with return value"
+  exit_code: 0
+  stdout: "in func\nafter func\n"
+  stderr: ""
+- name: "RETURN trap - fires on sourced script completion"
+  exit_code: 0
+  stdout: "in sourced\n[return]\nafter source\n"
+  stderr: ""
+  files:
+  - path: "sourced.sh"
+    type: file
+    contents: "echo \"in sourced\"\n"
+- name: "RETURN trap - not inherited in function without functrace"
+  exit_code: 0
+  stdout: "in inner\nafter inner\ndone\n"
+  stderr: ""
+- name: "RETURN trap - inherited with functrace"
+  exit_code: 0
+  stdout: "in inner\n[return: inner]\nafter inner\n[return: outer]\ndone\n"
+  stderr: ""
+- name: "RETURN trap - in explicit subshell"
+  exit_code: 0
+  stdout: "in func\nafter subshell\n"
+  stderr: ""
+- name: "RETURN trap - does not fire for regular commands"
+  exit_code: 0
+  stdout: "cmd1\ncmd2\ndone\n"
+  stderr: ""
+- name: "RETURN trap - does not fire for subshell completion"
+  exit_code: 0
+  stdout: "in subshell\nafter subshell\n"
+  stderr: ""
+- name: trap SIGUSR1
+  exit_code: 0
+  stdout: "trap -- 'echo \"[usr1 received]\"' SIGUSR1\n[usr1 received]\nafter signal\n"
+  stderr: ""
+- name: trap SIGUSR2
+  exit_code: 0
+  stdout: "trap -- 'echo \"[usr2 received]\"' SIGUSR2\n[usr2 received]\nafter signal\n"
+  stderr: ""
+- name: trap multiple signals with same handler
+  exit_code: 0
+  stdout: "[signal received]\n[signal received]\ndone\n"
+  stderr: ""
+- name: trap handler can inspect signal
+  exit_code: 0
+  stdout: "handler called\nafter\n"
+  stderr: ""
+- name: "trap - clears trap"
+  exit_code: 0
+  stdout: "trap -- 'echo \"[int]\"' SIGINT\n"
+  stderr: ""
+- name: trap '' ignores signal
+  exit_code: 0
+  stdout: "trap -- '' SIGINT\nsurvived\n"
+  stderr: ""
+- name: trap with empty string can be cleared
+  exit_code: 0
+  stdout: "trap -- '' SIGINT\n"
+  stderr: ""
+- name: "trap -p - with no args shows all traps"
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: "trap -p - with specific signal"
+  exit_code: 0
+  stdout: "trap -- 'echo \"[int]\"' SIGINT\ntrap -- 'echo \"[term]\"' SIGTERM\n"
+  stderr: ""
+- name: "trap -p - with multiple signals"
+  exit_code: 0
+  stdout: "trap -- 'echo \"[int]\"' SIGINT\ntrap -- 'echo \"[term]\"' SIGTERM\ntrap -- 'echo \"[usr1]\"' SIGUSR1\n"
+  stderr: ""
+- name: "trap -p - for unset trap shows nothing"
+  exit_code: 0
+  stdout: "done\n"
+  stderr: ""
+- name: "trap -p - output is re-executable"
+  exit_code: 0
+  stdout: "trap -- 'echo \"hello world\"' SIGINT\n"
+  stderr: ""
+- name: "trap handler - single quotes preserved"
+  exit_code: 0
+  stdout: "trap -- 'echo '\\''quoted'\\''' SIGINT\n"
+  stderr: ""
+- name: "trap handler - double quotes in handler"
+  exit_code: 0
+  stdout: "trap -- 'echo \"double quoted\"' SIGINT\n"
+  stderr: ""
+- name: "trap handler - special characters"
+  exit_code: 0
+  stdout: "trap -- 'echo $HOME; echo \"done\"' SIGINT\n"
+  stderr: ""
+- name: "trap handler - newlines in handler"
+  exit_code: 0
+  stdout: "trap -- 'echo line1\necho line2' SIGINT\n"
+  stderr: ""
+- name: "DEBUG trap - sees BASH_COMMAND"
+  exit_code: 0
+  stdout: "cmd: x=1\ncmd: echo \"x is $x\"\nx is 1\n"
+  stderr: ""
+- name: "DEBUG trap - BASH_COMMAND reports the command after alias substitution"
+  exit_code: 0
+  stdout: "cmd: echo hello there\nhello there\n"
+  stderr: ""
+- name: "DEBUG trap - output is not captured by the command's own redirection"
+  exit_code: 0
+  stdout: "[debug: echo hidden > /dev/null]\n[debug: echo visible]\nvisible\n"
+  stderr: ""
+- name: "DEBUG trap - sees LINENO"
+  exit_code: 0
+  stdout: "line: 2\nfirst\nline: 3\nsecond\n"
+  stderr: ""
+- name: "DEBUG trap - fires before each simple command"
+  exit_code: 0
+  stdout: "a\nb\nc\ncount: 4\n"
+  stderr: ""
+- name: "DEBUG trap - in loop"
+  exit_code: 0
+  stdout: "[debug: for i in 1 2]\n[debug: echo \"iter $i\"]\niter 1\n[debug: for i in 1 2]\n[debug: echo \"iter $i\"]\niter 2\n"
+  stderr: ""
+- name: "EXIT trap - has access to exit status"
+  exit_code: 42
+  stdout: "exiting with: 42\n"
+  stderr: ""
+- name: "EXIT trap - runs even after errexit"
+  exit_code: 1
+  stdout: "[exit trap ran]\n"
+  stderr: ""
+- name: "EXIT trap - can modify exit status"
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: "EXIT trap - exit in the handler sets the status of a shell that ends normally"
+  exit_code: 7
+  stdout: "body\nin EXIT\n"
+  stderr: ""
+- name: "EXIT trap - exit in the handler sets the status of a -c command"
+  exit_code: 7
+  stdout: "in EXIT\n"
+  stderr: ""
+- name: "EXIT trap - exit in the handler sets the status of a script"
+  exit_code: 7
+  stdout: "body\nin EXIT\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "trap 'echo \"in EXIT\"; exit 7' EXIT\necho \"body\"\n"
+- name: "EXIT trap - set by the ERR trap, its exit wins over the ERR trap's"
+  exit_code: 9
+  stdout: "in EXIT\n"
+  stderr: ""
+- name: "EXIT trap - multiple assignments last one wins"
+  exit_code: 0
+  stdout: "done\nsecond\n"
+  stderr: ""
+- name: EXIT trap fires in -c mode
+  exit_code: 0
+  stdout: "hello\nexiting\n"
+  stderr: ""
+- name: EXIT trap in -c mode has access to exit status
+  exit_code: 42
+  stdout: "status: 42\n"
+  stderr: ""
+- name: EXIT trap in -c mode runs after errexit
+  exit_code: 1
+  stdout: "trapped\n"
+  stderr: ""
+- name: EXIT trap in -c mode with multiple assignments last one wins
+  exit_code: 0
+  stdout: "done\nsecond\n"
+  stderr: ""
+- name: "trap - clear multiple signals at once"
+  exit_code: 0
+  stdout: "trap -- 'echo \"[handler]\"' SIGINT\ntrap -- 'echo \"[handler]\"' SIGTERM\ntrap -- 'echo \"[handler]\"' SIGUSR1\n---\ndone\n"
+  stderr: ""
+- name: "trap - ignore multiple signals"
+  exit_code: 0
+  stdout: "trap -- '' SIGINT\ntrap -- '' SIGTERM\ndone\n"
+  stderr: ""
+- name: "DEBUG trap - BASH_COMMAND reports commands before expansion"
+  exit_code: 0
+  stdout: "cmd: <echo $value>\nworld\ncmd: <declare declared=$value>\ncmd: <printf '%s\\n' \"$value\">\nworld\n"
+  stderr: ""
+- name: "DEBUG trap - before each stage of a pipeline"
+  exit_code: 0
+  stdout: "debug: true\ndebug: false\ndebug: echo done\ndone\ndebug: trap - DEBUG\n"
+  stderr: ""
+- name: ERR trap with errtrace runs once for a subshell that exits
+  exit_code: 0
+  stdout: "ERR 3\nafter: 3\n"
+  stderr: ""
+- name: trap -p lists traps in bash's order
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: ERR trap runs once for a failing brace group
+  exit_code: 0
+  stdout: "err\nerr\ndone\n"
+  stderr: ""
+- name: ERR trap runs twice for a failing subshell that ends a pipeline
+  exit_code: 0
+  stdout: "err 3\nerr 3\nstatus: 3\nerr 4\nerr 4\nstatus: 4\n"
+  stderr: ""
+- name: ERR trap set inside a function runs there
+  exit_code: 0
+  stdout: "err\nin-f\n"
+  stderr: ""
+- name: ERR trap doesn't run for the call that set it
+  exit_code: 0
+  stdout: "first call: 3\nerr\nsecond call: 3\n"
+  stderr: ""
+- name: ERR trap set inside a subshell runs there
+  exit_code: 0
+  stdout: "err\nin-sub\nafter\n"
+  stderr: ""
+- name: "EXIT trap - exit in the handler sets a subshell's status"
+  exit_code: 0
+  stdout: "rc=5\n"
+  stderr: ""
+- name: "DEBUG trap - exit in the handler ends the shell"
+  exit_code: 4
+  stdout: ""
+  stderr: ""
+- name: "trap rejects -- after the action as a signal"
+  exit_code: 0
+  stdout: "rc=1\ntrap -- 'echo x' SIGINT\nrc=0\ntrap -- 'echo y' SIGINT\n"
+  stderr: ""
+- name: trap sets and resets the valid signals around an invalid one
+  exit_code: 0
+  stdout: "set: 1\ntrap -- 'echo x' SIGINT\ntrap -- 'echo x' SIGUSR1\nreset: 1\ntrap -- 'echo x' SIGUSR1\nexit: 1\ny\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "trap takes -- before the action, and - to reset"
+  exit_code: 0
+  stdout: "trap -- 'echo x' SIGUSR1\ndone\n"
+  stderr: ""
+- name: trap -l lists the signals in columns
+  exit_code: 0
+  stdout: " 1) SIGHUP\t 2) SIGINT\t 3) SIGQUIT\t 4) SIGILL\t 5) SIGTRAP\n"
+  stderr: ""
+- name: trap -P prints the action alone
+  exit_code: 0
+  stdout: "echo x\n"
+  stderr: ""

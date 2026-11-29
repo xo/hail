@@ -1,0 +1,637 @@
+# Contributing to hail
+
+Report a bug, ask a question, or propose a feature in
+[Discussions](https://github.com/xo/hail/discussions).
+
+Read three things before you change anything:
+
+- [AGENTS.md](AGENTS.md) holds the rules. It is written for a coding agent,
+  and every rule in it applies to a person.
+- [docs/DESIGN.md](docs/DESIGN.md) holds the design.
+- [docs/decisions/](docs/decisions/README.md) holds each decision, with its
+  status.
+
+Do not decide an open question on your own. The open questions are at the end
+of [docs/PLAN.md](docs/PLAN.md). Ask the maintainers.
+
+## Running the tests
+
+Run the tests with Go and with TinyGo:
+
+```bash
+go test ./...
+```
+
+```bash
+tinygo test -stack-size=8MB ./...
+```
+
+Every build of hail by TinyGo, and every test, needs `-stack-size=8MB`. Under
+TinyGo each goroutine has a stack of fixed size, 64 KB without the flag, and
+a deep recursion in a pipeline stage crashes hail. `TestGoroutineStack` fails
+without the flag. D28 holds the measurements. Build hail with TinyGo in the
+same way:
+
+```bash
+tinygo build -stack-size=8MB -o hail .
+```
+
+Run the tests that start hail through `contrib/contain.sh`, as the section
+on running a build of hail safely says:
+
+```bash
+contrib/contain.sh go test ./...
+```
+
+On Linux, the tests of the interactive shell run hail on a pseudo-terminal,
+send keys, and compare the screen after each key with a golden transcript in
+`testdata/pty`. Each session runs in a new home directory, so no file of
+yours reaches hail. After a change that alters what the screen shows, write
+the transcripts again and read the diff before you keep it:
+
+```bash
+contrib/contain.sh go test -run TestInteractive -update .
+```
+
+A test that needs bash skips when bash is not on the path. The tests of GNU
+bash are read from a build of bash outside the repository, and never
+committed (D8). The section on running the tests of bash says how.
+
+The tests of Windows itself are in the files that end with
+`_windows_test.go`. The tests of the rules of Windows in `interp`, in
+`interp/windows_test.go`, and of the command lines in `proc`, run on every
+system. Run the tests of Windows in the Windows VM, as
+[docs/VMS.md](docs/VMS.md) says:
+
+```bash
+contrib/vm/hail-vm.sh test win ./proc
+```
+
+```bash
+RUN='Win|Windows|Shebang|CRReader' contrib/vm/hail-vm.sh test win ./interp
+```
+
+## Checking the platform
+
+`internal/cmd/probe` checks what hail needs from the platform and from ox,
+rline and transit, under each compiler. W2 in
+[docs/BACKLOG.md](docs/BACKLOG.md) holds what it found. Build it with each
+compiler:
+
+```bash
+go build -o /tmp/probe-go ./internal/cmd/probe
+```
+
+```bash
+tinygo build -o /tmp/probe-tinygo ./internal/cmd/probe
+```
+
+Run each binary with no arguments. It runs every step but `terminal`, and
+prints `ok`, `skipped` or `FAIL` for each step:
+
+```bash
+/tmp/probe-tinygo
+```
+
+The step `terminal` needs a terminal. Run it in a terminal emulator, type a
+line at the prompt `probe-1$`, type a line for the child, and type a line at
+the prompt `probe-2$`:
+
+```bash
+/tmp/probe-tinygo terminal
+```
+
+Under TinyGo 0.44.0 the step `pipe` fails, because `os/exec` cannot start a
+child there. That is the finding of W2, and not a fault of the probe.
+
+## Comparing the parser with brush-parser
+
+The package `syntax` is a port of brush-parser. `internal/brushref` is a small
+Rust program that prints what brush-parser makes of each input, at the release
+that `docs/PORT.md` pins. The tests in `syntax/brush_test.go` give it the
+scripts of the YAML cases of brush, and compare its answers with the answers
+of the port. They need Rust, and a checkout of brush at the pinned release.
+
+Build the program. Cargo fetches brush-parser and the crates it needs from
+crates.io:
+
+```bash
+(cd internal/brushref && cargo build --release)
+```
+
+Name the program and the folder of the YAML cases, and run the tests:
+
+```bash
+HAIL_BRUSHREF=$PWD/internal/brushref/target/release/brushref HAIL_BRUSH_CASES=/path/to/brush/brush-shell/tests/cases go test -run MatchBrush -v ./syntax
+```
+
+Without the two variables, the tests skip. Each test prints how many inputs
+match, and the first inputs that differ.
+
+## Running a build of hail safely
+
+A shell can start copies of itself without end, through `"$BASH"` in a
+script. A fault in hail then fills the process table and the memory of the
+host within seconds. On 2026-11-28 a build of hail did this during a run of
+the YAML cases, and the host stopped.
+
+`internal/cmd/compat` and `internal/cmd/golden` contain themselves. Each runs
+itself again inside a scope of systemd with `TasksMax=4096` and
+`MemoryMax=8G`, and says so on its first line. Without systemd, each lowers
+the limit of processes of the user instead. Run every other command that
+starts hail through `contrib/contain.sh`:
+
+```bash
+contrib/contain.sh ./hail -c 'echo hi'
+```
+
+`HAIL_TASKS` and `HAIL_MEMORY` change its limits, which are 1024 tasks and
+4 GB.
+
+## Running the YAML cases
+
+`internal/cmd/compat` runs the YAML cases of brush under a shell, and
+compares each answer with the golden answer of bash, or with the answer that
+the case gives. It prints how many cases pass, fail and are skipped, by file.
+Build hail with Go, or with TinyGo and `-stack-size=8MB` (D28), then run,
+from the root of the repository:
+
+```bash
+go run ./internal/cmd/compat --shell /path/to/hail
+```
+
+`--run compat/arrays` keeps the cases whose file and name hold that text.
+`--verbose` prints what differs in each case that fails. `--strict` exits with
+status 1 when a case fails. The harness starts the shell as `bash`, so that
+its errors begin with "bash:", as the golden answers do.
+
+On Windows, the harness holds itself and each case in a job object with
+the same limits, and the cases run the programs of Unix from Git for
+Windows (`compat.TestPath`, or `HAIL_COMPAT_PATH`). The cases that set
+`pty` are skipped there. `contrib/vm/hail-vm.sh compat win` runs the cases
+in the Windows VM and prints the report.
+
+On Linux, a case that sets `pty` runs on a pseudo-terminal, as in the harness
+of brush. The input of such a case is a script for the terminal:
+
+- A line `#expect:text` waits for the text in the output.
+- A line `#send:key` sends a key: `Ctrl+C`, `Ctrl+D`, `Tab` or `Enter`.
+- A line `#expect-prompt` waits for the prompt `test$ `.
+- Any other line is typed, with no line feed.
+
+Each wait ends after the `timeout_in_seconds` of the case, or after 10
+seconds. A wait that fails ends the case with the exit status 1, and its
+error takes the place of the errors of the shell. The output of the case is
+all that the shell wrote to the terminal, without escape sequences and
+carriage returns, as `make_expectrl_output_readable` of brush cleans it. On
+another system, the harness skips these cases.
+
+Each case runs in a session of its own. When the case ends, the harness and
+the recorder kill every process that is still in that session, such as a job that the case left
+running. `internal/cmd/compat` and `internal/cmd/golden` also kill every other
+process of their systemd scope when they end, or when Ctrl+C stops them, so
+that nothing of a case outlives the run. They do this only in a scope that
+they made for themselves, and not in the scope of `contrib/contain.sh`.
+
+Two cases in `prompt.yaml` print the date and the time, and their golden
+answers hold the time at which bash ran. brush runs bash and the shell under
+test at the same moment, which golden files cannot do, and the clock of bash
+cannot be fixed without a library that fakes the clock of every program. So
+the recorder marks such a part with `clock`, and the harness compares it by
+its form. Each run of digits counts as one digit, each run of blanks as one
+blank, and each word counts only by the case of its letters. `clockCases` in
+`internal/compat/clock.go` names these cases.
+
+Two cases in `builtins/ulimit.yaml` print the limit of processes of a user
+and the limit of pending signals. Linux sets both from the memory of the
+host, and they can change after a restart. So when the harness loads the
+golden answers, it puts in the limits of its own process, which the shell
+under test inherits, and compares the answer exactly. `hostLimitCases` in
+`internal/compat/limits.go` names these cases.
+
+To check the harness itself, run it under the bash that wrote the golden
+files. Every case with a golden answer must pass, the cases that set `pty`
+among them:
+
+```bash
+HAIL_COMPAT_BASH=/path/to/bash-5.3/install/bin/bash go test -run Harness -v ./internal/compat
+```
+
+## Recording the answers of bash
+
+The harness compares hail with golden files that hold the answers of bash
+5.3 to the YAML cases of brush (D25). `internal/cmd/golden` records them. A
+person records them on Linux, after a change of the pinned release of bash or
+of the copied cases, and commits the files.
+
+Build bash from the archive that `docs/PORT.md` pins, in a folder outside the
+repository, and make sure that its SHA-256 is the one in `docs/PORT.md`:
+
+```bash
+curl -fLO https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz
+```
+
+```bash
+sha256sum bash-5.3.tar.gz
+```
+
+```bash
+tar -xzf bash-5.3.tar.gz && cd bash-5.3 && ./configure --prefix="$PWD/install" -q && make -s -j"$(nproc)" && make -s install
+```
+
+Then record, from the root of the repository:
+
+```bash
+go run ./internal/cmd/golden --bash /path/to/bash-5.3/install/bin/bash
+```
+
+The tool refuses a bash of another release. It runs each case as the harness
+runs it, the cases that set `pty` on a pseudo-terminal among them, and it
+marks the parts that hold the time of the recording with `clock`. It prints
+how many cases it recorded, skipped and found unstable. Read the diff of the
+golden files before you keep it, and run `go test ./internal/compat`.
+
+## Running the tests of bash
+
+The tests of GNU bash are the scripts `tests/run-*` in the archive of bash.
+Each script runs one or more test scripts, `*.tests`, under the shell that
+`$THIS_SH` names, and compares their output with a `*.right` file. These
+files are under the GPLv3, so the repository never holds them (D8).
+`internal/cmd/compat --bash-tests` runs them from a build of bash outside the
+repository (W14).
+
+If `/var/tmp/hail-bash/bash-5.3` is not there, build bash from the archive
+that `docs/PORT.md` pins, as the section on recording the answers of bash
+says. Fetch the archive:
+
+```bash
+mkdir -p /var/tmp/hail-bash && cd /var/tmp/hail-bash && curl -fLO https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz
+```
+
+Make sure that its SHA-256 is the one in `docs/PORT.md`:
+
+```bash
+sha256sum bash-5.3.tar.gz
+```
+
+Build bash, and then the helper programs of the tests, such as `recho`, in
+the same folder:
+
+```bash
+tar -xzf bash-5.3.tar.gz && cd bash-5.3 && ./configure --prefix="$PWD/install" -q && make -s -j"$(nproc)" && make -s install
+```
+
+```bash
+make -s recho zecho printenv xcase
+```
+
+Build hail with Go, or with TinyGo and `-stack-size=8MB` (D28). Then run,
+from the root of the repository:
+
+```bash
+go run ./internal/cmd/compat --bash-tests /var/tmp/hail-bash/bash-5.3/tests --shell ./hail
+```
+
+The tool contains itself, as for the YAML cases. It copies the folder of the
+tests to a new temporary folder, with the helper programs, and runs each
+script there, as `make check` of bash runs it:
+
+- `$THIS_SH` is a link named `bash` to the shell. Some tests print the name
+  of the shell, and `make check` runs a shell named `bash`.
+- `$BUILD_DIR` is the folder of the build, and PATH starts with the folder of
+  the tests.
+- On Linux, the input of the test is a new pseudo-terminal, which is also
+  its controlling terminal, as when `make check` runs in a terminal. On
+  another system, the tool skips the tests that use `/dev/tty` or start an
+  interactive shell.
+- Where `sh` is bash, the tool runs each script outside the POSIX mode.
+  Otherwise `run-test` stops at its first line, which unsets a variable that
+  is read-only in bash, and its test never runs.
+
+Each test runs in a session of its own, with a time limit of 2 minutes, or
+the time that `--timeout` gives. When a test ends, the tool kills every
+process that is still in its session. The tests write files of fixed names
+in `/tmp`, so the tool runs the shells one after the other. `--jobs` sets how
+many tests of one shell run at once.
+
+The tool runs every test under the pinned bash first, and then under the
+shell of `--shell`. The bash is `bash` in the folder above `--bash-tests`,
+or the one that `--bash` names. The tool refuses a bash of another release.
+Without `--shell`, it runs only the bash.
+
+A test matches when each output that its script compares is the same as its
+`*.right` file, and the script prints nothing more. The lines that begin
+with `warning:` do not count, because the scripts print them to warn of a
+known difference. A test can also differ, run out of time, or be skipped,
+with the reason, such as a missing helper program.
+
+The tool prints a line for each test, with three verdicts: the pinned bash
+against the `*.right` files, the shell against the `*.right` files, and the
+shell against what the pinned bash printed on this host, in the column
+`SAME`. Then it prints the totals. Some `*.right` files depend on the host
+on which they were written, such as the numbers of the signals and the
+locales that are installed. So compare a shell with the column `SAME`. That
+comparison counts the path of the shell and of the temporary folders as the
+same.
+
+`--run alias` keeps the tests whose name holds that text. `--verbose` prints
+why each test fails under bash, and why each test differs under the shell
+from bash, with up to 20 lines of a diff. For a test that ran out of time,
+it prints the last lines of its output. `--strict` exits with status 1 when
+a test under the shell differs from bash.
+
+## Measuring hail
+
+`internal/cmd/bench` runs a set of scripts under hail, bash and brush, and
+prints the time and the memory of each run (W17). It is not part of hail.
+Like `internal/cmd/compat`, it runs itself inside a scope of systemd with
+limits of processes and memory, and each run of a script has a time limit.
+
+Build hail with Go, and with TinyGo and `-stack-size=8MB` (D28):
+
+```bash
+go build -o hail . && tinygo build -stack-size=8MB -o hail-tinygo .
+```
+
+To compare with brush, build it from the release that `docs/PORT.md` pins,
+in a folder outside the repository. Make sure that the SHA-256 of the
+archive is the one in `docs/PORT.md` before you build. Cargo fetches the
+crates of brush from crates.io:
+
+```bash
+mkdir -p /var/tmp/hail-brush && cd /var/tmp/hail-brush && curl -fLO https://github.com/reubeno/brush/archive/refs/tags/brush-shell-v0.5.0.tar.gz
+```
+
+```bash
+sha256sum brush-shell-v0.5.0.tar.gz
+```
+
+```bash
+tar -xzf brush-shell-v0.5.0.tar.gz && cd brush-brush-shell-v0.5.0 && cargo build --release -p brush-shell
+```
+
+Then run the tool from the root of the repository. It builds a small
+helper with the go command, so it needs the root of the repository as its
+working directory:
+
+```bash
+go run ./internal/cmd/bench --hail ./hail --tinygo ./hail-tinygo --brush /var/tmp/hail-brush/brush-brush-shell-v0.5.0/target/release/brush
+```
+
+The tool compares every shell with the bash on the path, or with the one
+that `--bash` names. It also runs the pinned bash 5.3, from the folder of
+the section on recording the answers of bash, when it is there. `--brush`
+can also come from `HAIL_BENCH_BRUSH`. `--shell name=path` adds another
+shell, such as a build of hail before a change. The tool skips a shell that
+it does not find. `--runs` sets the number of runs that count, 5 by default,
+`--run` keeps the scripts whose name holds a text, and `--timeout` sets the
+time limit of one run, 2 minutes by default.
+
+The scripts are in `internal/cmd/bench/testdata`, and the tool writes three
+large scripts of its own. Each script prints a result. The first run of
+each script under each shell does not count. The tool compares its output
+and its exit status with those of bash, and marks the shell with `*` when
+they differ. For each script and shell, the tool prints the median of the
+runs: the wall time, the user and system time, and the peak resident
+memory of the largest process, as wait4 reports it. It then prints the
+wall time of each shell as a multiple of the time of bash.
+
+On Linux, Go starts a child with vfork. The child counts the memory of its
+parent as its own until it runs exec. So a small helper,
+`internal/cmd/bench/helper`, starts each shell. The helper holds from 2 to
+6 MB. A peak marked with `<=` is not more than the memory of the helper,
+and the shell held at most that much.
+
+`--cases` runs the script of each YAML case once under each shell, without
+its files, and prints the peak memory of the cases and the time of the
+whole run. It leaves out the cases that need a pseudo-terminal.
+
+The Go benchmarks measure the tokenizer, the parser, the reader of
+commands and the expansion of words. Run them before and after a change,
+and compare the two runs:
+
+```bash
+go test -run XXX -bench . -count 10 ./syntax ./expand
+```
+
+`syntax/reader_time_test.go` fails when the time to read a large function
+grows faster than its length. `HAIL_READER_SCRIPTS` names more scripts for
+`TestReaderOpenAgreesWithParser` to read, separated as the folders of PATH
+are, such as the completions that a host installs.
+
+### Results of 2026-11-29
+
+The host has an AMD Ryzen 9 9950X with 16 cores and 32 threads, and runs
+Linux 6.18. hail was built with Go 1.27.4 and TinyGo 0.44.0. bash is the
+bash of the host. brush is `brush-shell-v0.5.0`. The time is the median of
+5 runs. The table gives the time of bash in milliseconds, and the time of
+each other shell as a multiple of it:
+
+| Script | bash, ms | bash 5.3 | hail (Go) | hail (TinyGo) | brush |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| startup/empty script | 0.5 | 0.99 | 3.14 | 2.03 | 2.50 |
+| startup/-c true | 0.6 | 0.85 | 3.02 | 1.94 | 2.52 |
+| startup/source one large case | 5.1 | 1.43 | 4.93 | 8.46 | 3.26 |
+| startup/source many functions | 11.8 | 1.24 | 4.37 | 9.36 | 5.05 |
+| parse/-n of a large script | 10.0 | 1.18 | 6.76 | 11.96 | 5.47 |
+| compute/arithmetic | 209 | 1.39 | 2.03 | 4.25 | 2.07 |
+| compute/strings | 173 | 1.34 | 1.81 | 3.92 | 2.25 |
+| compute/arrays | 64.1 | 1.31 | 1.51 | 3.06 | 83.21 * |
+| compute/functions | 203 | 1.14 | 2.01 | 4.21 | 2.13 * |
+| compute/case and [[ ]] | 115 | 1.14 | 1.54 | 3.38 | 2.87 |
+| compute/printf and read | 72.1 | 1.17 | 1.30 | 2.97 | 1.74 |
+| processes/pipelines | 386 | 1.06 | 0.88 | 1.56 | 1.94 |
+| processes/subshells | 252 | 1.10 | 0.16 | 0.42 | 0.12 |
+| processes/files | 145 | 1.16 | 1.51 | 3.05 | 2.14 |
+| realistic/build | 18.5 | 1.14 | 1.97 | 3.39 | 1.75 |
+| realistic/words | 128 | 1.26 | 1.54 | 3.31 | 1.50 * |
+
+\* The answer of brush differs from that of bash. On `compute/functions`,
+brush ends with the exit status 134 at a recursion of depth 500.
+
+The peak resident memory of each run, in MB:
+
+| Script | bash | bash 5.3 | hail (Go) | hail (TinyGo) | brush |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| startup/empty script | <= 5.8 | <= 5.6 | 13.6 | <= 5.8 | 6.5 |
+| startup/-c true | <= 5.8 | <= 3.8 | 10.3 | <= 3.8 | 6.7 |
+| startup/source one large case | 7.0 | 9.0 | 25.6 | 17.4 | 20.2 |
+| startup/source many functions | 9.2 | 12.3 | 36.1 | 26.5 | 58.9 |
+| parse/-n of a large script | <= 5.7 | <= 5.8 | 20.4 | <= 5.8 | 60.7 |
+| compute/arithmetic | <= 5.8 | <= 5.8 | 17.8 | <= 3.8 | 7.3 |
+| compute/strings | <= 3.6 | <= 5.9 | 17.4 | <= 5.8 | 8.9 |
+| compute/arrays | 8.6 | 11.2 | 21.9 | 10.3 | 14.3 |
+| compute/functions | 6.1 | 6.7 | 21.3 | 26.3 | 19.7 |
+| compute/case and [[ ]] | <= 5.6 | <= 3.8 | 17.0 | <= 3.8 | 8.9 |
+| compute/printf and read | <= 5.9 | <= 5.9 | 19.9 | <= 5.8 | 7.6 |
+| processes/pipelines | <= 5.5 | <= 5.8 | 19.3 | <= 5.9 | 7.4 |
+| processes/subshells | <= 5.9 | <= 5.7 | 19.6 | <= 5.9 | 7.8 |
+| processes/files | <= 5.8 | <= 5.8 | 20.5 | <= 5.8 | 7.4 |
+| realistic/build | <= 5.8 | <= 5.8 | 21.2 | <= 5.8 | 9.7 |
+| realistic/words | <= 5.8 | <= 5.9 | 21.0 | <= 5.8 | 8.4 |
+
+The scripts of the 3,793 YAML cases that run without a pseudo-terminal,
+with `--cases`, 16 at a time. The time is for the whole run, in seconds.
+The peak memory is of each case, in MB:
+
+| Shell | Wall | User | System | Peak, median | Peak, 99th percentile | Peak, largest |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| bash | 1.5 | 5.4 | 0.8 | 3.6 | 5.8 | 20.0 |
+| hail (Go) | 2.2 | 9.3 | 8.0 | 10.1 | 14.9 | 21.7 |
+| hail (TinyGo) | 2.0 | 8.5 | 4.2 | <= 5.6 | 7.8 | 20.3 |
+| brush | 16.6 | 9.3 | 9.2 | 7.2 | 8.9 | 14.1 |
+
+The largest peak of bash and of the TinyGo build is in the case "exec in a
+subshell ends the subshell", and that of the Go build is in "Deeply nested
+command substitution with redirects stays within the fd limit". brush gave
+no answer in 15 seconds to two cases of `history.yaml`.
+
+The size of the binary of hail, built from the same tree:
+
+| Build | Size in bytes |
+| --- | ---: |
+| `go build` | 15,063,397 |
+| `go build -ldflags='-s -w'` | 10,686,727 |
+| `CGO_ENABLED=0 go build` | 15,035,898 |
+| `CGO_ENABLED=0 go build -ldflags='-s -w'` | 10,666,144 |
+| `tinygo build -stack-size=8MB` | 17,725,360 |
+| `tinygo build -stack-size=8MB -no-debug` | 8,906,816 |
+| `tinygo build -stack-size=8MB -opt=2` | 28,513,960 |
+
+With `CGO_ENABLED=1`, which is the default of Go on Linux, `go build`
+links the C library. ox, inputrc and rline import `os/user`, which then
+uses cgo. `CGO_ENABLED=0` or `-tags osusergo` gives a static binary.
+
+TinyGo 0.44.0 builds hail with the garbage collector of Boehm and with
+`-opt=z`, which favors size. On the scripts that compute, the TinyGo build
+spends from 23 to 35 percent of its wall time in system time, except on
+`compute/arrays`, and the Go build spends from 3 to 12 percent. In a run of
+3 times each, with `-opt=2` the TinyGo build read the large script with
+`-n` in 7.4 times the time of bash, where the default build took 11.7
+times. It ran most scripts that compute 10 to 35 percent faster, and
+`compute/arithmetic` 5 percent slower. The binary is 11 MB larger.
+`-gc=conservative`, the collector of TinyGo itself, was slower than the
+default or as fast on all but the startup scripts.
+
+## Building for WebAssembly
+
+hail has two builds for WebAssembly: the WASI build, for a runtime such as
+wasmtime or wazero (W13), and the browser build, for a web page (W19). CI
+tests neither (D17), so test them by hand after a change to them, to
+`proc`, to `console`, to `main.go` or to a file with a build constraint on
+`wasip1` or `js`. Neither build can start a process. An external command
+fails with status 126 and the message "cannot execute: this build of hail
+cannot start a process".
+
+Build the WASI build with each compiler:
+
+```bash
+GOOS=wasip1 GOARCH=wasm go build -o hail.wasm .
+tinygo build -stack-size=8MB -target wasip1 -o hail.wasm .
+```
+
+Go 1.27.4 has no port for `wasip2`. TinyGo 0.44.0 builds `wasip2` as Linux
+on 32-bit ARM with the tag `wasip2`, and hail does not build there yet. The
+notes of W13 in [docs/BACKLOG.md](docs/BACKLOG.md) say why.
+
+Build the browser build with each compiler:
+
+```bash
+GOOS=js GOARCH=wasm go build -o hail.wasm .
+tinygo build -stack-size=8MB -target wasm -o hail.wasm .
+```
+
+The page ships the build of TinyGo (D22). Build it with `-no-debug`, which
+drops the debug information. On 2026-11-29 that build was 7.4 MB, and
+1.5 MB with brotli. The build of Go with `-ldflags='-s -w'` was 19.2 MB,
+and 3.0 MB with brotli. Without `-no-debug`, the build of TinyGo is 15.1 MB.
+
+### Running the WASI build
+
+A WASI runtime gives hail its files through the directories that it
+mounts, and its working directory through `$PWD`. wazero is a runtime in
+pure Go. Install it into a folder outside the repository, so that it does
+not enter `go.mod`:
+
+```bash
+GOBIN=/var/tmp/wazero go install github.com/tetratelabs/wazero/cmd/wazero@v1.12.0
+```
+
+Run the build inside limits, with the whole file system mounted:
+
+```bash
+contrib/contain.sh /var/tmp/wazero/wazero run -mount /:/ -env PWD="$PWD" \
+	-env PATH="$PATH" hail.wasm -c 'echo hi | while read l; do echo "<$l>"; done'
+```
+
+wasmtime works too, with `--dir=/` and `--env`. node 22 runs the build of Go
+through `node:wasi`, but the build of TinyGo crashes node 22.23.5 in its
+garbage collector, a fault of V8. deno 2.9.8, which has a newer V8, runs
+both builds with the same script.
+
+WASI has no signals, no terminal modes and no processes. hail reads its
+commands from standard input with no line editor, and `-i` gives an
+interactive shell that reads plain lines.
+
+### Running the browser build
+
+`testdata/wasm/host.cjs` plays the host page under node, without a browser.
+It starts a shell through the API in `main_js.go`, types each argument into
+it, and prints the screen and the exit status. Give it the support file of
+the compiler that built hail:
+
+```bash
+contrib/contain.sh node testdata/wasm/host.cjs \
+	"$(go env GOROOT)/lib/wasm/wasm_exec.js" hail.wasm 'echo hi\r' 'exit\r'
+contrib/contain.sh node testdata/wasm/host.cjs \
+	"$(tinygo env TINYGOROOT)/targets/wasm_exec.js" hail.wasm 'echo hi\r' 'exit\r'
+```
+
+The two characters `\r` in an argument stand for Enter, and `^C` for
+Ctrl-C.
+
+### The tests
+
+`TestWASI` and `TestBrowser` in `wasm_test.go` build hail with Go and with
+TinyGo, and run the builds. They run only when `HAIL_WASM_TEST` is set.
+`TestWASI` needs wasmtime or wazero on the path, and `TestBrowser` needs
+node. Each part skips when its compiler or its runtime is not there. A
+build of TinyGo for WebAssembly takes the whole stack of each goroutine
+from its heap, so give the tests more memory:
+
+```bash
+HAIL_WASM_TEST=1 HAIL_MEMORY=16G PATH=/var/tmp/wazero:$PATH \
+	contrib/contain.sh go test -run 'TestWASI|TestBrowser' -v .
+```
+
+The tests take about three minutes, most of it in the builds of TinyGo.
+
+## Agent skills
+
+The repository carries two agent skills. A skill is a set of instructions that
+a coding agent loads for a task. `simple-english` sets how prose is written,
+and `go-pedantry` sets how Go is written. The standing rules in
+[AGENTS.md](AGENTS.md) say when to load each.
+
+`skills-lock.json` names the source of each skill. The `skills` command from
+npm writes that file, and version 1.7.0 is the one used here. It writes each
+skill into two folders. Codex and the other agents read
+`.agents/skills/<name>`, and Claude Code reads `.claude/skills/<name>`.
+
+To add a skill or to update one, run this in the repository root:
+
+```bash
+npx skills@1.7.0 add AminBlg/SimpleEnglish --skill simple-english --agent codex claude-code --copy -y
+```
+
+```bash
+npx skills@1.7.0 add oborchers/fractional-cto --skill go-pedantry --agent codex claude-code --copy -y
+```
+
+Keep `--copy`. Without it, the command writes `.claude/skills/<name>` as a
+symbolic link. A Windows checkout writes a symbolic link as a text file, and
+Claude Code then loads no skill and says nothing. `TestSkillsAreCopies` fails
+on a link, on a missing copy, and when the two folders differ. See D1.
+
+`.claude/settings.local.json` holds the Claude Code permissions of one person.
+The root `.gitignore` ignores it.

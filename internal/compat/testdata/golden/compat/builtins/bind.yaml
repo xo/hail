@@ -1,0 +1,92 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: bind succeeds in non-interactive mode
+  exit_code: 0
+  stdout: "exit: 0\n"
+  stderr: ""
+- name: bind -l
+  exit_code: 0
+  stdout: "[bind -l]\nabort\naccept-line\nalias-expand-line\narrow-key-prefix\nbackward-byte\nbackward-char\nbackward-delete-char\nbackward-kill-line\nbackward-kill-word\nbackward-word\nbash-vi-complete\nbeginning-of-history\nbeginning-of-line\nbracketed-paste-begin\ncall-last-kbd-macro\ncapitalize-word\ncharacter-search\ncharacter-search-backward\nclear-display\nclear-screen\ncomplete\ncomplete-command\ncomplete-filename\ncomplete-hostname\ncomplete-into-braces\ncomplete-username\ncomplete-variable\ncopy-backward-word\ncopy-forward-word\ncopy-region-as-kill\ndabbrev-expand\ndelete-char\ndelete-char-or-list\ndelete-horizontal-space\ndigit-argument\ndisplay-shell-version\ndo-lowercase-version\ndowncase-word\ndump-functions\ndump-macros\ndump-variables\ndynamic-complete-history\nedit-and-execute-command\nemacs-editing-mode\nend-kbd-macro\nend-of-history\nend-of-line\nexchange-point-and-mark\nexecute-named-command\nexport-completions\nfetch-history\nforward-backward-delete-char\nforward-byte\nforward-char\nforward-search-history\nforward-word\nglob-complete-word\nglob-expand-word\nglob-list-expansions\nhistory-and-alias-expand-line\nhistory-expand-line\nhistory-search-backward\nhistory-search-forward\nhistory-substring-search-backward\nhistory-substring-search-forward\ninsert-comment\ninsert-completions\ninsert-last-argument\nkill-line\nkill-region\nkill-whole-line\nkill-word\nmagic-space\nmenu-complete\nmenu-complete-backward\nnext-history\nnext-screen-line\nnon-incremental-forward-search-history\nnon-incremental-forward-search-history-again\nnon-incremental-reverse-search-history\nnon-incremental-reverse-search-history-again\nold-menu-complete\noperate-and-get-next\noverwrite-mode\npossible-command-completions\npossible-completions\npossible-filename-completions\npossible-hostname-completions\npossible-username-completions\npossible-variable-completions\nprevious-history\nprevious-screen-line\nprint-last-kbd-macro\nquoted-insert\nre-read-init-file\nredraw-current-line\nreverse-search-history\nrevert-line\nself-insert\nset-mark\nshell-backward-kill-word\nshell-backward-word\nshell-expand-line\nshell-forward-word\nshell-kill-word\nshell-transpose-words\nskip-csi-sequence\nspell-correct-word\nstart-kbd-macro\ntab-insert\ntilde-expand\ntranspose-chars\ntranspose-words\ntty-status\nundo\nuniversal-argument\nunix-filename-rubout\nunix-line-discard\nunix-word-rubout\nupcase-word\nvi-append-eol\nvi-append-mode\nvi-arg-digit\nvi-bWord\nvi-back-to-indent\nvi-backward-bigword\nvi-backward-word\nvi-bword\nvi-change-case\nvi-change-char\nvi-change-to\nvi-char-search\nvi-column\nvi-complete\nvi-delete\nvi-delete-to\nvi-eWord\nvi-edit-and-execute-command\nvi-editing-mode\nvi-end-bigword\nvi-end-word\nvi-eof-maybe\nvi-eword\nvi-fWord\nvi-fetch-history\nvi-first-print\nvi-forward-bigword\nvi-forward-word\nvi-fword\nvi-goto-mark\nvi-insert-beg\nvi-insertion-mode\nvi-match\nvi-movement-mode\nvi-next-word\nvi-overstrike\nvi-overstrike-delete\nvi-prev-word\nvi-put\nvi-redo\nvi-replace\nvi-rubout\nvi-search\nvi-search-again\nvi-set-mark\nvi-subst\nvi-tilde-expand\nvi-undo\nvi-unix-word-rubout\nvi-yank-arg\nvi-yank-pop\nvi-yank-to\nyank\nyank-last-arg\nyank-nth-arg\nyank-pop\nbind -l result: 0 0 0\n"
+  stderr: ""
+  files:
+  - path: "run.sh"
+    type: file
+    contents: "# List bindable actions but ignore brush custom entries\necho \"[bind -l]\"\nbind -l | grep -v brush- | sort\necho \"bind -l result: ${PIPESTATUS[@]}\"\n"
+  ignored:
+  - stderr
+- name: bind -q/-P/-p
+  exit_code: 0
+  stdout: "[bind -q]\nclear-screen is not bound to any keys.\nbind -q result: 1\n[bind -P]\nclear-screen is not bound to any keys\nbind -P result: 0 0\n[bind -p]\n# clear-screen (not bound)\nbind -p result: 0 0\n"
+  stderr: ""
+  files:
+  - path: "run.sh"
+    type: file
+    contents: "# Basic-check some known bindings\nwell_known_func=\"clear-screen\"\n\necho \"[bind -q]\"\nbind -q ${well_known_func}\necho \"bind -q result: ${PIPESTATUS[@]}\"\n\necho \"[bind -P]\"\nbind -P | grep ${well_known_func}\necho \"bind -P result: ${PIPESTATUS[@]}\"\n\necho \"[bind -p]\"\nbind -p | grep ${well_known_func}\necho \"bind -p result: ${PIPESTATUS[@]}\"\n"
+  ignored:
+  - stderr
+- name: bind -x/-X/-r/-u
+  exit_code: 0
+  stdout: "[bind -x]\nbind -x result: 0\n[bind -X]\n\"\\C-t\" \"echo hi\"\nbind -X result: 0\n[bind -r]\nbind -r result: 0\nbind -X result: 0\n[bind -r (again)]\nbind -r (again) result: 0\n[bind -u]\nbind -u result: 0\n[bind -q (after -u)]\nclear-screen is not bound to any keys.\nbind -q (after -u) result: 1\n"
+  stderr: ""
+  files:
+  - path: "run.sh"
+    type: file
+    contents: "# Bind a key and check it\necho \"[bind -x]\"\nbind -x '\"\\C-t\":echo hi'\necho \"bind -x result: $?\"\n\necho \"[bind -X]\"\nbind -X\necho \"bind -X result: $?\"\n\n# Unbind it via -r\necho \"[bind -r]\"\nbind -r '\\C-t'\necho \"bind -r result: $?\"\nbind -X\necho \"bind -X result: $?\"\necho \"[bind -r (again)]\"\nbind -r '\\C-t'\necho \"bind -r (again) result: $?\"\n\n# Unbind via -u\nwell_known_func=\"clear-screen\"\necho \"[bind -u]\"\nbind -u ${well_known_func}\necho \"bind -u result: $?\"\necho \"[bind -q (after -u)]\"\nbind -q ${well_known_func}\necho \"bind -q (after -u) result: $?\"\n"
+  ignored:
+  - stderr
+- name: bind keyseq
+  exit_code: 0
+  stdout: "[bind keyseq]\nbind keyseq result: 0\nclear-screen can be invoked via \"\\C-t\".\nbind -q result: 0\n"
+  stderr: ""
+  files:
+  - path: "run.sh"
+    type: file
+    contents: "well_known_func=\"clear-screen\"\nbind -u ${well_known_func} # Ensure it's unbound first\n\n# Bind a keyseq\necho \"[bind keyseq]\"\nbind '\"\\C-t\":clear-screen'\necho \"bind keyseq result: $?\"\n\n# List current bindings\nbind -q ${well_known_func}\necho \"bind -q result: $?\"\n"
+  ignored:
+  - stderr
+- name: bind macro 1
+  exit_code: 0
+  stdout: "[bind -S (pre)]\nbind -S result: 0 1\n[bind -s (pre)]\nbind -s result: 0 1\n[bind macro]\nbind macro result: 0\n[bind -S]\n\\C-r outputs \\e[0;1A\\e[0;0A\nbind -S result: 0 0\n[bind -s]\n\"\\C-r\": \"\\e[0;1A\\e[0;0A\"\nbind -s result: 0 0\n[bind -r]\nbind -r result: 0\n[bind -s (after -r)]\nbind -s (after -r) result: 0 1\n[bind -S (after -r)]\nbind -S (after -r) result: 0 1\n"
+  stderr: ""
+  files:
+  - path: "run.sh"
+    type: file
+    contents: "key_to_bind='\\C-r'\n\necho \"[bind -S (pre)]\"\nbind -S | grep \"${key_to_bind}\"\necho \"bind -S result: ${PIPESTATUS[@]}\"\n\necho \"[bind -s (pre)]\"\nbind -s | grep \"${key_to_bind}\"\necho \"bind -s result: ${PIPESTATUS[@]}\"\n\necho \"[bind macro]\"\nbind '\"\\C-r\": \"\\e[0;1A\\e[0;0A\"'\necho \"bind macro result: $?\"\n\necho \"[bind -S]\"\nbind -S | grep \"${key_to_bind}\"\necho \"bind -S result: ${PIPESTATUS[@]}\"\n\necho \"[bind -s]\"\nbind -s | grep \"${key_to_bind}\"\necho \"bind -s result: ${PIPESTATUS[@]}\"\n\necho \"[bind -r]\"\nbind -r \"${key_to_bind}\"\necho \"bind -r result: ${PIPESTATUS[@]}\"\n\necho \"[bind -s (after -r)]\"\nbind -s | grep \"${key_to_bind}\"\necho \"bind -s (after -r) result: ${PIPESTATUS[@]}\"\n\necho \"[bind -S (after -r)]\"\nbind -S | grep \"${key_to_bind}\"\necho \"bind -S (after -r) result: ${PIPESTATUS[@]}\"\n"
+  ignored:
+  - stderr
+- name: bind macro 2
+  exit_code: 0
+  stdout: "[bind macro]\nbind macro result: 0\n[bind -S]\n\\ec outputs  \\C-b\\C-k`something`\\e\\C-e\nbind -S result: 0 0\n"
+  stderr: ""
+  files:
+  - path: "run.sh"
+    type: file
+    contents: "key_to_bind='\\ec'\n\necho \"[bind macro]\"\nbind '\"\\ec\": \" \\C-b\\C-k`something`\\e\\C-e\"'\necho \"bind macro result: $?\"\n\necho \"[bind -S]\"\nbind -S | grep \"${key_to_bind}\"\necho \"bind -S result: ${PIPESTATUS[@]}\"\n"
+  ignored:
+  - stderr
+- name: bind -m takes each keymap name
+  exit_code: 0
+  stdout: "emacs: 0\nemacs-standard: 0\nemacs-meta: 0\nemacs-ctlx: 0\nvi: 0\nvi-move: 0\nvi-command: 0\nvi-insert: 0\nattached: 0\nno keymap: 2\n"
+  stderr: ""
+  files:
+  - path: "run.sh"
+    type: file
+    contents: "for keymap in emacs emacs-standard emacs-meta emacs-ctlx vi vi-move vi-command vi-insert; do\n  bind -m \"${keymap}\" -p >/dev/null\n  echo \"${keymap}: $?\"\ndone\nbind -memacs -p >/dev/null; echo \"attached: $?\"\nbind -m; echo \"no keymap: $?\"\n"
+  ignored:
+  - stderr
+- name: bind -m with an unknown keymap fails with status 1
+  exit_code: 0
+  stdout: "rc=1\n"
+  stderr: ""
+  files:
+  - path: "run.sh"
+    type: file
+    contents: "bind -m bogus -p >/dev/null; echo \"rc=$?\"\n"
+  ignored:
+  - stderr

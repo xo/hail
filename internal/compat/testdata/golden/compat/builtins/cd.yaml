@@ -1,0 +1,129 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic cd usage
+  exit_code: 0
+  stdout: "cd /\n0\npwd: /\ncd usr\n0\npwd: /usr\ncd\n1\npwd: /usr\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: cd to file
+  exit_code: 0
+  stdout: "file\n1\nfile\n"
+  stderr: ""
+  files:
+  - path: "file"
+    type: file
+    contents: "file contents"
+  ignored:
+  - stderr
+- name: cd -
+  exit_code: 0
+  stdout: "pwd: /\npwd: /usr\noldpwd: /\n/\n0\npwd: /\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: cd ~
+  exit_code: 0
+  stdout: "Set HOME: my_home\nSubshell 1: HOME=my_home\npwd: my_home\nSubshell 2: HOME=my_home\npwd: my_home\nSubshell 3: HOME=my_home\npwd: my_home\n"
+  stderr: ""
+  files:
+  - path: "my_home"
+    type: dir
+- name: cd with symlink
+  exit_code: 0
+  stdout: "symlink\nlevel1\n"
+  stderr: ""
+  files:
+  - path: "level1"
+    type: dir
+  - path: "level1/level2"
+    type: dir
+  - path: "level1/level2/level3"
+    type: dir
+  - path: "level1/symlink"
+    type: symlink
+- name: cd -L
+  exit_code: 0
+  stdout: "[Case 1]\nsymlink\nlevel1\n[Case 2]\nsymlink\nlevel1\n[Case 3]\nsymlink\nlevel1\n[Case 4]\nsymlink\n"
+  stderr: ""
+  files:
+  - path: "level1"
+    type: dir
+  - path: "level1/level2"
+    type: dir
+  - path: "level1/level2/level3"
+    type: dir
+  - path: "level1/symlink"
+    type: symlink
+- name: cd -P
+  exit_code: 0
+  stdout: "[Case 1]\ncd ./symlink => symlink\ncd -P .. => level2\n[Case 2]\ncd -P ./symlink => level3\ncd .. => level2\n"
+  stderr: ""
+  files:
+  - path: "level1"
+    type: dir
+  - path: "level1/level2"
+    type: dir
+  - path: "level1/level2/level3"
+    type: dir
+  - path: "level1/symlink"
+    type: symlink
+- name: OLDPWD
+  exit_code: 1
+  stdout: "[0]\n\n[1]\nNOTSET\n[2]\ndeclare -x OLDPWD\n[3]\nNOT_IN_ENV\n\n[Unsetting + cd'ing...]\n[4]\n[5]\n"
+  stderr: ""
+  files:
+  - path: "subdir"
+    type: dir
+- name: cd .. from a deleted directory
+  exit_code: 0
+  stdout: "status: 0\nback at the start\n"
+  stderr: ""
+- name: cd --help prints help on stdout
+  exit_code: 0
+  stdout: "rc=2\nhelp on stdout\nnothing on stderr\n"
+  stderr: ""
+- name: "cd takes -- and both of -L and -P"
+  exit_code: 0
+  stdout: "-d\n/\n"
+  stderr: ""
+  files:
+  - path: "-d"
+    type: dir
+- name: cd takes the last of -L and -P
+  exit_code: 0
+  stdout: "real\nlink\n"
+  stderr: ""
+  files:
+  - path: "link"
+    type: symlink
+  - path: "real"
+    type: dir
+- name: cd --help prints what help cd prints
+  exit_code: 0
+  stdout: "same\n"
+  stderr: ""
+- name: cd -h is an invalid option and prints nothing on stdout
+  exit_code: 0
+  stdout: "rc=2 len=0\nerror on stderr\n"
+  stderr: ""
+- name: cd --help after an operand is an operand
+  exit_code: 0
+  stdout: "rc=2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: cd --help with stdout closed or read-only fails quietly
+  exit_code: 0
+  stdout: "rc=2\nrc=2\n"
+  stderr: ""
+- name: cd --help with stdout full fails quietly
+  exit_code: 0
+  stdout: "rc=2\n"
+  stderr: ""

@@ -1,0 +1,43 @@
+# hail pseudo-terminal transcript
+session: trap-prompt-chld
+about: the trap of SIGCHLD for a job that ends while the shell waits for a key runs only after Enter, before the command, as in bash 5.3
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: trap 'echo got CHLD' CHLD; { sleep 0.3 & } 2>/dev/null<Enter>
+screen:
+|test$ trap 'echo got CHLD' CHLD; { sleep 0.3 & } 2>/dev/null
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: echo abc
+screen:
+|test$ trap 'echo got CHLD' CHLD; { sleep 0.3 & } 2>/dev/null
+|test$ echo abc
+|(cursor at row 2, column 15)
+
+## step 3
+send: 
+screen:
+|test$ trap 'echo got CHLD' CHLD; { sleep 0.3 & } 2>/dev/null
+|test$ echo abc
+|(cursor at row 2, column 15)
+
+## step 4
+send: d<Enter>
+screen:
+|test$ trap 'echo got CHLD' CHLD; { sleep 0.3 & } 2>/dev/null
+|test$ echo abcd
+|got CHLD
+|abcd
+|[1]+  Done                       sleep 0.3
+|test$
+|(cursor at row 6, column 7)
+
+exit: signal: killed

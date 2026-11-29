@@ -1,0 +1,52 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: First char is equals sign
+  exit_code: 127
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Basic assignment
+  exit_code: 0
+  stdout: "x: yz\n"
+  stderr: ""
+- name: Invalid variable name
+  exit_code: 127
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Quoted equals sign
+  exit_code: 127
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Multiple equals signs
+  exit_code: 0
+  stdout: "x: y=z\n"
+  stderr: ""
+- name: Assignment with tilde expansion
+  exit_code: 0
+  stdout: "~/file1.txt: /some/dir/file1.txt\n~/file1.txt:~/file2.txt: /some/dir/file1.txt:/some/dir/file2.txt\n~:~/bin:~/local/bin: /some/dir:/some/dir/bin:/some/dir/local/bin\nPATH-like: /usr/bin:/some/dir:/bin:/some/dir/local\n"
+  stderr: ""
+- name: Array assignment with tilde expansion
+  exit_code: 0
+  stdout: "Array elements:\n  /testhome\n  /testhome/bin\n  /root\nArray with colons:\n  /testhome:~/bin\n  /usr/bin:~\n"
+  stderr: ""
+- name: Append assignment with tilde expansion
+  exit_code: 0
+  stdout: "After append tilde: /usr/bin:/testhome\nAfter append colon-tilde: /usr/bin:/testhome:/testhome/local\n"
+  stderr: ""
+- name: A compound assignment after an ordinary command is a syntax error
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr

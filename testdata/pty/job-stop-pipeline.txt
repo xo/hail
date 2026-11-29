@@ -1,0 +1,65 @@
+# hail pseudo-terminal transcript
+session: job-stop-pipeline
+about: Ctrl-Z stops a pipeline, and fg and Ctrl-C end it
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: sleep 30 | cat<Enter>
+screen:
+|test$ sleep 30 | cat
+|
+|(cursor at row 2, column 1)
+
+## step 2
+send: <Ctrl-Z>
+screen:
+|test$ sleep 30 | cat
+|^Z
+|[1]+  Stopped                    sleep 30 | cat
+|test$
+|(cursor at row 4, column 7)
+
+## step 3
+send: jobs<Enter>
+screen:
+|test$ sleep 30 | cat
+|^Z
+|[1]+  Stopped                    sleep 30 | cat
+|test$ jobs
+|[1]+  Stopped                    sleep 30 | cat
+|test$
+|(cursor at row 6, column 7)
+
+## step 4
+send: fg %1<Enter>
+screen:
+|test$ sleep 30 | cat
+|^Z
+|[1]+  Stopped                    sleep 30 | cat
+|test$ jobs
+|[1]+  Stopped                    sleep 30 | cat
+|test$ fg %1
+|sleep 30 | cat
+|
+|(cursor at row 8, column 1)
+
+## step 5
+send: <Ctrl-C>
+screen:
+|test$ sleep 30 | cat
+|^Z
+|[1]+  Stopped                    sleep 30 | cat
+|test$ jobs
+|[1]+  Stopped                    sleep 30 | cat
+|test$ fg %1
+|sleep 30 | cat
+|^C
+|test$
+|(cursor at row 9, column 7)
+
+exit: signal: killed

@@ -1,0 +1,73 @@
+# hail pseudo-terminal transcript
+session: dabbrev-expand
+about: dabbrev-expand puts in the newest word of the history that starts with the word at the cursor, with no space after it, and the next press puts in the next word, as in bash 5.3
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: bind '"\C-o": dabbrev-expand'<Enter>
+screen:
+|test$ bind '"\C-o": dabbrev-expand'
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: echo alpha1 beta<Enter>
+screen:
+|test$ bind '"\C-o": dabbrev-expand'
+|test$ echo alpha1 beta
+|alpha1 beta
+|test$
+|(cursor at row 4, column 7)
+
+## step 3
+send: echo alpha2<Enter>
+screen:
+|test$ bind '"\C-o": dabbrev-expand'
+|test$ echo alpha1 beta
+|alpha1 beta
+|test$ echo alpha2
+|alpha2
+|test$
+|(cursor at row 6, column 7)
+
+## step 4
+send: echo al<Ctrl-O>
+screen:
+|test$ bind '"\C-o": dabbrev-expand'
+|test$ echo alpha1 beta
+|alpha1 beta
+|test$ echo alpha2
+|alpha2
+|test$ echo alpha2
+|(cursor at row 6, column 18)
+
+## step 5
+send: <Ctrl-O>
+screen:
+|test$ bind '"\C-o": dabbrev-expand'
+|test$ echo alpha1 beta
+|alpha1 beta
+|test$ echo alpha2
+|alpha2
+|test$ echo alpha1
+|(cursor at row 6, column 18)
+
+## step 6
+send: <Enter>
+screen:
+|test$ bind '"\C-o": dabbrev-expand'
+|test$ echo alpha1 beta
+|alpha1 beta
+|test$ echo alpha2
+|alpha2
+|test$ echo alpha1
+|alpha1
+|test$
+|(cursor at row 8, column 7)
+
+exit: signal: killed

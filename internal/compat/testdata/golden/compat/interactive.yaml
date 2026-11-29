@@ -1,0 +1,168 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic interactive test
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stdout
+- name: SIGINT ends the command an interactive shell is running
+  exit_code: 130
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stdout
+- name: Programs inherit an ignored SIGINT after the shell first waits for one
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: An interactive shell's inherited _ isn't exported by its first prompt
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "out.txt"
+    type: file
+  ignored:
+  - stdout
+- name: Simple tab completion
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: PROMPT_COMMAND
+  exit_code: 0
+  stdout: "declare -a calls=([0]=\"0\" [1]=\"0\" [2]=\"first\" [3]=\"second\" [4]=\"third\" [5]=\"third\")\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: PROMPT_COMMAND in a non-interactive shell reading stdin
+  exit_code: 0
+  stdout: "one\ntwo\n"
+  stderr: ""
+- name: prompt expansion in a non-interactive shell reading stdin
+  exit_code: 0
+  stdout: "one\ntwo\n"
+  stderr: ""
+- name: PS0 expansion in a non-interactive shell reading stdin
+  exit_code: 0
+  stdout: "one\ntwo\n"
+  stderr: ""
+- name: PROMPT_COMMAND preserves the last argument in $_
+  exit_code: 0
+  stdout: "UNDERSCORE[USER-ARG]\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: PROMPT_COMMAND as an indexed array
+  exit_code: 0
+  stdout: "INDEXED-0\nINDEXED-1\ncommand-ran\nINDEXED-0\nINDEXED-1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: PROMPT_COMMAND array elements each see the last command's status
+  exit_code: 0
+  stdout: "PC-SAW[0]\nPC-SAW[6]\nAFTER[6]\nPC-SAW[0]\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: exit from PROMPT_COMMAND ends the shell with its status
+  exit_code: 7
+  stdout: "PC-A\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: PROMPT_COMMAND as an associative array is ignored
+  exit_code: 0
+  stdout: "command-ran\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: return does not exit the shell, from PROMPT_COMMAND or the prompt
+  exit_code: 0
+  stdout: "PC-A\nPC-B\nSTILL-ALIVE\nPC-A\nPC-B\nSTILL-ALIVE-AFTER-BARE-RETURN\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: prompt expansion preserves the last argument in $_
+  exit_code: 0
+  stdout: "UNDERSCORE[USER-ARG]\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: prompt expansion preserves $? and PIPESTATUS
+  exit_code: 0
+  stdout: "AFTER[5][4 5]\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Interactive -c running a program
+  exit_code: 0
+  stdout: "done\n"
+  stderr: ""
+- name: A fatal error in a function drops the rest of the interactive line
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stdout
+- name: A fatal error in a builtin drops the rest of the interactive line
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stdout
+- name: A fatal error in a builtin ends an interactive shell's subshell
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stdout
+- name: A fatal expansion error drops the rest of the interactive line
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stdout
+- name: A fatal expansion error ends an interactive shell's subshell
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stdout
+- name: A fatal error in eval drops only the eval'd code in an interactive shell
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "went-on.txt"
+    type: file
+  ignored:
+  - stdout
+- name: A fatal error in a sourced file drops only that file in an interactive shell
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "echo \"$unset_var\"\ntouch skipped.txt\n"
+  - path: "skipped.txt"
+    type: file
+  - path: "went-on.txt"
+    type: file
+  ignored:
+  - stdout
+- name: Rendered PS1 keeps quotes and escape output as written
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stdout

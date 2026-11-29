@@ -1,0 +1,1010 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Nameref basic read
+  exit_code: 0
+  stdout: "ref: hello world\ntarget: hello world\n"
+  stderr: ""
+- name: Nameref write through reference
+  exit_code: 0
+  stdout: "before: original\nafter: modified\nref: modified\n"
+  stderr: ""
+- name: Nameref append with +=
+  exit_code: 0
+  stdout: "target: hello world\nref: hello world\n"
+  stderr: ""
+- name: Nameref to unset variable
+  exit_code: 0
+  stdout: "ref: ''\nref set: ''\nref: now exists\nnonexistent: now exists\n"
+  stderr: ""
+- name: "Nameref reassignment - change target"
+  exit_code: 0
+  stdout: "ref -> var1: first\nvar1 after: var2\nref -> var2: second\n"
+  stderr: ""
+- name: Nameref chained (A -> B -> C)
+  exit_code: 0
+  stdout: "top: final_value\nmiddle: final_value\nultimate: changed\n"
+  stderr: ""
+- name: Nameref circular reference
+  exit_code: 0
+  stdout: "a: ''\ndone\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Nameref self-reference
+  exit_code: 0
+  stdout: "self: ''\ndone\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Nameref in function - pass by reference"
+  exit_code: 0
+  stdout: "before: original\nafter: modified by function\n"
+  stderr: ""
+- name: "Nameref in function scope - local nameref to outer var"
+  exit_code: 0
+  stdout: "before: outer_value\ninside func: outer_value\nafter: modified_by_func\n"
+  stderr: ""
+- name: "Nameref in function - multiple namerefs (swap)"
+  exit_code: 0
+  stdout: "before: a=alpha b=beta\nafter: a=beta b=alpha\n"
+  stderr: ""
+- name: Nameref with export
+  exit_code: 0
+  stdout: "x\n"
+  stderr: ""
+- name: Nameref unset through ref removes target
+  exit_code: 0
+  stdout: "before: target=value ref=value\nafter: target='' ref=''\ndeclare -n ref=\"target\"\nref still declared\ntarget is gone\n"
+  stderr: ""
+- name: Nameref unset target directly
+  exit_code: 0
+  stdout: "ref: exists\nref after unset: ''\n"
+  stderr: ""
+- name: Nameref array append with +=
+  exit_code: 0
+  stdout: "target: a b c d\ncount: 4\ndeclare -a target=([0]=\"a\" [1]=\"b\" [2]=\"c\" [3]=\"d\")\n"
+  stderr: ""
+- name: Nameref array element unset
+  exit_code: 0
+  stdout: "declare -a target=([0]=\"a\" [1]=\"b\" [3]=\"d\")\n"
+  stderr: ""
+- name: Nameref array slicing
+  exit_code: 0
+  stdout: "slice: b c\nall: a b c d e\ncount: 5\n"
+  stderr: ""
+- name: Nameref to array element
+  exit_code: 0
+  stdout: "ref: two\narr[2]: changed\n"
+  stderr: ""
+- name: Nameref in subshell
+  exit_code: 0
+  stdout: "inside: subshell_value\noutside: original\n"
+  stderr: ""
+- name: Nameref in command substitution
+  exit_code: 0
+  stdout: "result: cmd_sub_value\ntarget: original\n"
+  stderr: ""
+- name: Nameref with integer attribute
+  exit_code: 0
+  stdout: "target: 0\ntarget: 0\ndeclare -- ref=\"42\"\ndeclare -- target=\"0\"\n"
+  stderr: ""
+- name: Nameref with set -u and unset target
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Nameref to empty string target name
+  exit_code: 0
+  stdout: "ref: ''\ndone\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Multiple namerefs to same target
+  exit_code: 0
+  stdout: "ref2: from_ref1\ntarget: from_ref1\nref1: from_ref2\ntarget: from_ref2\n"
+  stderr: ""
+- name: Circular reference in assignment context
+  exit_code: 0
+  stdout: "exit: 1\ndone\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Nameref with prefix enumeration
+  exit_code: 0
+  stdout: "prefix: ref_one ref_two\n"
+  stderr: ""
+- name: Nameref with local in nested functions
+  exit_code: 0
+  stdout: "ref sees: outer_value\nafter inner: modified_by_inner\n"
+  stderr: ""
+- name: Nameref for-in loop changes target
+  exit_code: 0
+  stdout: "ref=a\nref=b\nref=c\nvar1=a var2=b var3=c\n"
+  stderr: ""
+- name: "Nameref to array element - arithmetic increment"
+  exit_code: 0
+  stdout: "before: 30\nafter: 31\narr[2]: 31\n"
+  stderr: ""
+- name: "Nameref to array element - arithmetic compound assign"
+  exit_code: 0
+  stdout: "before: 200\nafter: 250\narr[1]: 250\n"
+  stderr: ""
+- name: "Nameref to array element - arithmetic expression"
+  exit_code: 0
+  stdout: "arr[2]: 600\n"
+  stderr: ""
+- name: "Nameref to array element - string append"
+  exit_code: 0
+  stdout: "arr[0]: hello there\n"
+  stderr: ""
+- name: "Nameref to array element - length"
+  exit_code: 0
+  stdout: "len: 20\n"
+  stderr: ""
+- name: "Nameref to array element - parameter transformations"
+  exit_code: 0
+  stdout: "upper: HELLO WORLD\nQ: 'hello world'\n"
+  stderr: ""
+- name: "Nameref to array element - substring"
+  exit_code: 0
+  stdout: "sub: bcd\n"
+  stderr: ""
+- name: "Nameref to array element - pattern substitution"
+  exit_code: 0
+  stdout: "first: bye world hello\nall: bye world bye\n"
+  stderr: ""
+- name: "Nameref to array element - default value"
+  exit_code: 0
+  stdout: "default: fallback\n"
+  stderr: ""
+- name: "Nameref to array element - negative index"
+  exit_code: 0
+  stdout: "ref: e\n"
+  stderr: ""
+- name: Nameref to associative array element
+  exit_code: 0
+  stdout: "ref: bar\nmap_foo: changed\n"
+  stderr: ""
+- name: "Nameref to array element - unset through ref"
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a\" [1]=\"b\" [3]=\"d\")\n"
+  stderr: ""
+- name: Nameref chain 4 levels
+  exit_code: 0
+  stdout: "a: deep\nfinal: changed\n"
+  stderr: ""
+- name: Nameref 3-level chain to array element
+  exit_code: 0
+  stdout: "top: B\narr[1]: CHANGED\n"
+  stderr: ""
+- name: "Nameref to associative array - keys and values"
+  exit_code: 0
+  stdout: "x: 1\nz: 3\nkey=x\nkey=y\nkey=z\n"
+  stderr: ""
+- name: "Nameref - declare -p shows nameref attribute"
+  exit_code: 0
+  stdout: "declare -n ref=\"target\"\ndeclare -- target=\"hello\"\n"
+  stderr: ""
+- name: "Nameref - test -v follows nameref"
+  exit_code: 0
+  stdout: "unset\nset\n"
+  stderr: ""
+- name: "Nameref to array - length and keys"
+  exit_code: 0
+  stdout: "len: 5\nkeys: 0 1 2 3 4\nelem0len: 1\n"
+  stderr: ""
+- name: Nameref with printf -v
+  exit_code: 0
+  stdout: "formatted: num=42\n"
+  stderr: ""
+- name: "Nameref - declare +n removes attribute"
+  exit_code: 0
+  stdout: "before: value\nafter: target\ndeclare -- ref=\"target\"\n"
+  stderr: ""
+- name: Nameref to IFS
+  exit_code: 0
+  stdout: "ifs: ':'\n"
+  stderr: ""
+- name: "Nameref to array - whole array assignment"
+  exit_code: 0
+  stdout: "declare -a myarr=([0]=\"x\" [1]=\"y\" [2]=\"z\")\n"
+  stderr: ""
+- name: Nameref local -n recursive function
+  exit_code: 0
+  stdout: "result: 3 2 1 \n"
+  stderr: ""
+- name: "Nameref to array - negative index access"
+  exit_code: 0
+  stdout: "last: e\n"
+  stderr: ""
+- name: Nameref in eval
+  exit_code: 0
+  stdout: "eval: eval_val\n"
+  stderr: ""
+- name: Nameref in here-string
+  exit_code: 0
+  stdout: "here_data\n"
+  stderr: ""
+- name: Nameref in extended test operators
+  exit_code: 0
+  stdout: "eq ok\nregex ok\nlt ok\n"
+  stderr: ""
+- name: Nameref to sparse array
+  exit_code: 0
+  stdout: "keys: 5 10\nlen: 2\nelem5: five\n"
+  stderr: ""
+- name: Nameref concurrent writes through two refs
+  exit_code: 0
+  stdout: "target: init_one_two\n"
+  stderr: ""
+- name: "Nameref to array element - ternary in arithmetic"
+  exit_code: 0
+  stdout: "ternary: 100\n"
+  stderr: ""
+- name: Nameref chain to assoc array element
+  exit_code: 0
+  stdout: "top: v\n"
+  stderr: ""
+- name: "Nameref to array element - set test"
+  exit_code: 0
+  stdout: "set: SET\nunset: \n"
+  stderr: ""
+- name: Nameref local -n overrides outer nameref
+  exit_code: 0
+  stdout: "inner: B\nouter: A\n"
+  stderr: ""
+- name: Nameref target lowercase transform
+  exit_code: 0
+  stdout: "target: hello\n"
+  stderr: ""
+- name: Nameref export -n unexports target
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: "Nameref to array - push via index"
+  exit_code: 0
+  stdout: "arr: a b c\nlen: 3\n"
+  stderr: ""
+- name: "Nameref with readonly target - write fails"
+  exit_code: 0
+  stdout: "exit: 1\ntarget: immutable\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Nameref - declare -a through nameref applies to target"
+  exit_code: 0
+  stdout: "declare -a myarr=([0]=\"1\" [1]=\"2\" [2]=\"3\")\n"
+  stderr: ""
+- name: "Nameref - declare -A through nameref applies to target"
+  exit_code: 0
+  stdout: "a: 1\nb: 2\n"
+  stderr: ""
+- name: "Nameref to array element - test -v treats resolved name literally"
+  exit_code: 0
+  stdout: "ref expands to: c\nunset\nunset\n"
+  stderr: ""
+- name: "Nameref to array element - test -v with nonexistent index"
+  exit_code: 0
+  stdout: "unset\n"
+  stderr: ""
+- name: Nameref to arr[@] expands all elements
+  exit_code: 0
+  stdout: "ref: x y z\n"
+  stderr: ""
+- name: Nameref circular with 3 nodes
+  exit_code: 0
+  stdout: "c1: ''\nexit: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Nameref in case pattern
+  exit_code: 0
+  stdout: "matched hello\n"
+  stderr: ""
+- name: Nameref local shadowing in nested functions
+  exit_code: 0
+  stdout: "g ref: B\nf ref: A\na=A b=modified_B\n"
+  stderr: ""
+- name: Nameref to special variable RANDOM
+  exit_code: 0
+  stdout: "different (dynamic)\n"
+  stderr: ""
+- name: Nameref for-in loop retargets through iteration
+  exit_code: 0
+  stdout: "ref=A\nref=B\nref=C\nvar1=A var2=B var3=C\n"
+  stderr: ""
+- name: "Nameref declared without value - bare declare -n"
+  exit_code: 0
+  stdout: "ref: ''\ndeclare -n ref\nref after assign: ''\ndeclare -n ref=\"value\"\n"
+  stderr: ""
+- name: "Nameref declared without value - expansion behavior"
+  exit_code: 0
+  stdout: "set: \ndefault: fallback\nlength: 0\n"
+  stderr: ""
+- name: Nameref to numeric-only target name
+  exit_code: 0
+  stdout: "exit: 1\nref: ''\ndone\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Nameref to name with special characters
+  exit_code: 0
+  stdout: "exit1: 1\nexit2: 1\nexit3: 1\ndone\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Nameref to name with spaces
+  exit_code: 0
+  stdout: "exit: 1\ndone\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Nameref to positional parameter name
+  exit_code: 0
+  stdout: "exit: 1\ndone\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Nameref to @ or *
+  exit_code: 0
+  stdout: "exit1: 1\nexit2: 1\ndone\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Nameref assignment writes to target not retargets
+  exit_code: 0
+  stdout: "var1: var2\nref: var2\ndeclare -n ref=\"var1\"\ndeclare -- var1=\"var2\"\n"
+  stderr: ""
+- name: Unset -n on non-nameref variable
+  exit_code: 0
+  stdout: "var: 'value'\ndeclare -- var=\"value\"\n"
+  stderr: ""
+- name: Unset vs unset -n on same nameref
+  exit_code: 0
+  stdout: "before: target=value ref=value\nafter unset ref: target='' ref=''\ntarget restored: ref=restored\n"
+  stderr: ""
+- name: Unset -n then recreate nameref
+  exit_code: 0
+  stdout: "before: hello\nafter unset -n:\nref gone\nrecreated: hello\n"
+  stderr: ""
+- name: Unset nameref where target is already unset
+  exit_code: 0
+  stdout: "exit: 0\ndeclare -n ref=\"nonexistent\"\nref still exists\n"
+  stderr: ""
+- name: Unset -n nameref where target is already unset
+  exit_code: 0
+  stdout: "exit: 0\nref gone\n"
+  stderr: ""
+- name: Unset -v on nameref removes target
+  exit_code: 0
+  stdout: "target: ''\ndeclare -n ref=\"target\"\nref exists\ntarget gone\n"
+  stderr: ""
+- name: Unset nameref in function scope
+  exit_code: 0
+  stdout: "inside f: target=''\noutside: target=''\n"
+  stderr: ""
+- name: Nameref with uppercase attribute -u
+  exit_code: 0
+  stdout: "target: HELLO WORLD\nref: HELLO WORLD\n"
+  stderr: ""
+- name: Nameref combined -nx export
+  exit_code: 0
+  stdout: "MYVAR: exported_value\ndeclare -nx ref=\"MYVAR\"\ndeclare -- MYVAR=\"exported_value\"\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Nameref combined -na conflict
+  exit_code: 0
+  stdout: "exit: 0\ndeclare -a ref=([0]=\"target\")\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Nameref combined -nA conflict
+  exit_code: 0
+  stdout: "exit: 0\ndeclare -A ref=([0]=\"target\" )\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Declare -rn readonly nameref
+  exit_code: 0
+  stdout: "ref: val\nretarget exit: 1\nunset -n exit: 1\ndeclare -nr ref=\"target\"\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Readonly nameref - cannot unset -n"
+  exit_code: 1
+  stdout: "exit: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Make target readonly through nameref
+  exit_code: 0
+  stdout: "declare -r target=\"value\"\ntarget write exit: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Export through nameref - child sees it"
+  exit_code: 0
+  stdout: "child: exported_value\n"
+  stderr: ""
+- name: Unexport through nameref with declare +x
+  exit_code: 0
+  stdout: "not exported\ntarget: was_exported\n"
+  stderr: ""
+- name: Nameref with := assign default creates target
+  exit_code: 0
+  stdout: "before: ''\nassign: created\nafter: created\ndeclare -- brand_new=\"created\"\n"
+  stderr: ""
+- name: Nameref with :? error on unset
+  exit_code: 0
+  stdout: "bash: line 2: ref: variable is required\nouter continues\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Nameref with @E escape
+  exit_code: 0
+  stdout: "E: hello\tworld\n\n"
+  stderr: ""
+- name: Nameref substring with negatives
+  exit_code: 0
+  stdout: "offset 3: defghij\noffset 3 len 4: defg\nnegative offset: hij\nnegative offset len: hi\n"
+  stderr: ""
+- name: Nameref with case modification operators
+  exit_code: 0
+  stdout: "^: Hello world\n^^: HELLO WORLD\n,: hello world\n,,: hello world\n"
+  stderr: ""
+- name: Nameref with pattern removal prefix and suffix anchors
+  exit_code: 0
+  stdout: "prefix: bye hello hello\nsuffix: hello hello bye\n"
+  stderr: ""
+- name: Nameref indirection on chain
+  exit_code: 0
+  stdout: "!top: ultimate\n!middle: ultimate\ntop: deep_value\n"
+  stderr: ""
+- name: "Nameref indirection - ${!ref} on non-nameref"
+  exit_code: 0
+  stdout: "!ref (not nameref): value\n!nref (nameref): target\n"
+  stderr: ""
+- name: Nameref indirection with array nameref keys
+  exit_code: 0
+  stdout: "!ref[@]: 0 1 2\n"
+  stderr: ""
+- name: Nameref indirection on nameref to array element
+  exit_code: 0
+  stdout: "!ref: arr[1]\n"
+  stderr: ""
+- name: Nameref in (( )) comparison
+  exit_code: 0
+  stdout: "equal\ngreater\nless\n"
+  stderr: ""
+- name: Nameref in $((ref)) expression
+  exit_code: 0
+  stdout: "expr: 10\nexpr2: 49\n"
+  stderr: ""
+- name: Nameref array element in arithmetic for loop
+  exit_code: 0
+  stdout: "ref=1 arr[0]=1\nref=2 arr[0]=2\nref=3 arr[0]=3\nref=4 arr[0]=4\nref=5 arr[0]=5\n"
+  stderr: ""
+- name: Nameref in arithmetic assignment chain
+  exit_code: 0
+  stdout: "a=42 b=42\n"
+  stderr: ""
+- name: Nameref in pipe components
+  exit_code: 0
+  stdout: "pipe_test\npipe read: pipe_test\n"
+  stderr: ""
+- name: Nameref in trap handler
+  exit_code: 0
+  stdout: "trap: ref=after_trap target=after_trap\n"
+  stderr: ""
+- name: Nameref in brace group
+  exit_code: 0
+  stdout: "inside: modified\noutside: modified\n"
+  stderr: ""
+- name: Nameref in while loop
+  exit_code: 0
+  stdout: "loop: ref=0\nloop: ref=1\nloop: ref=2\nfinal target: 3\n"
+  stderr: ""
+- name: Nameref in until loop
+  exit_code: 0
+  stdout: "until: ref=3\nuntil: ref=2\nuntil: ref=1\nfinal target: 0\n"
+  stderr: ""
+- name: Nameref in here-doc
+  exit_code: 0
+  stdout: "ref is: heredoc_value\ntarget is: heredoc_value\n"
+  stderr: ""
+- name: Nameref in condition of if statement
+  exit_code: 0
+  stdout: "greater\nstring match\n"
+  stderr: ""
+- name: Nameref in background job
+  exit_code: 0
+  stdout: "bg ref: bg_test\nmain target: bg_test\n"
+  stderr: ""
+- name: "Nameref in function - target name same as local in caller"
+  exit_code: 0
+  stdout: "after g: val=modified\n"
+  stderr: ""
+- name: "Nameref scope - same name different targets in nested calls"
+  exit_code: 0
+  stdout: "outer before: A\ninner: B\nouter after: A\na=A b=B_modified\n"
+  stderr: ""
+- name: "Nameref in function - ref to caller local"
+  exit_code: 0
+  stdout: "revealed: hidden\nafter: secret=exposed\n"
+  stderr: ""
+- name: "Nameref in function - local var shadows nameref target"
+  exit_code: 0
+  stdout: "ref: local_target\nlocal target: modified\nglobal target: global_target\n"
+  stderr: ""
+- name: "Nameref - return value pattern via nameref"
+  exit_code: 0
+  stdout: "answer: 42\n"
+  stderr: ""
+- name: "Nameref - multiple out params via namerefs"
+  exit_code: 0
+  stdout: "17/5 = 3 remainder 2\n"
+  stderr: ""
+- name: Nameref with declare -g in function
+  exit_code: 0
+  stdout: "global_target: from_function\ndeclare -n ref=\"global_target\"\nref exists globally\n"
+  stderr: ""
+- name: Nameref global pointing to local
+  exit_code: 0
+  stdout: "gref in f: local_value\ngref outside: ''\n"
+  stderr: ""
+- name: "Circular nameref - 4 node cycle"
+  exit_code: 0
+  stdout: "a: ''\ndone\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Chain where intermediate target is unset
+  exit_code: 0
+  stdout: "top: value\ntop after: ''\n"
+  stderr: ""
+- name: "Nameref chain - declare -p at each level"
+  exit_code: 0
+  stdout: "declare -n a=\"b\"\ndeclare -n b=\"val\"\ndeclare -- val=\"hello\"\n"
+  stderr: ""
+- name: "Nameref self-reference - write attempt"
+  exit_code: 0
+  stdout: "exit: 0\ndone\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Nameref self-reference - declare -p"
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: "Circular nameref - write attempt"
+  exit_code: 0
+  stdout: "write exit: 1\ndone\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Nameref to SECONDS
+  exit_code: 0
+  stdout: "type check: 1\n"
+  stderr: ""
+- name: Nameref to FUNCNAME in function
+  exit_code: 0
+  stdout: "funcname[0]: f\n"
+  stderr: ""
+- name: Nameref to BASH_REMATCH
+  exit_code: 0
+  stdout: "match: 123\ngroup1: 123\n"
+  stderr: ""
+- name: Nameref to REPLY
+  exit_code: 0
+  stdout: "REPLY: input_data\n"
+  stderr: ""
+- name: Nameref to OPTIND
+  exit_code: 0
+  stdout: "optind: 1\nOPTIND: 5\n"
+  stderr: ""
+- name: Nameref -v with nameref chain
+  exit_code: 0
+  stdout: "set\nunset\n"
+  stderr: ""
+- name: Nameref -R on regular variable
+  exit_code: 0
+  stdout: "not nameref\n"
+  stderr: ""
+- name: Nameref -R on unset variable
+  exit_code: 0
+  stdout: "not nameref\n"
+  stderr: ""
+- name: Nameref in test -z / -n
+  exit_code: 0
+  stdout: "empty: yes\nnonempty: no\nempty: no\nnonempty: yes\n"
+  stderr: ""
+- name: Nameref compound array assignment to nonexistent
+  exit_code: 0
+  stdout: "declare -a newarray=([0]=\"alpha\" [1]=\"beta\" [2]=\"gamma\")\n"
+  stderr: ""
+- name: Nameref compound assignment replaces
+  exit_code: 0
+  stdout: "declare -a target=([0]=\"new1\" [1]=\"new2\")\n"
+  stderr: ""
+- name: Nameref += integer append on integer var
+  exit_code: 0
+  stdout: "target: 15\ntarget: 18\n"
+  stderr: ""
+- name: "Nameref to array - copy array"
+  exit_code: 0
+  stdout: "declare -a dst=([0]=\"1\" [1]=\"2\" [2]=\"3\")\n"
+  stderr: ""
+- name: "Nameref to array - declare -p shows array type"
+  exit_code: 0
+  stdout: "declare -n ref=\"arr\"\ndeclare -a arr=([0]=\"x\" [1]=\"y\" [2]=\"z\")\n"
+  stderr: ""
+- name: "Nameref to assoc array - declare -p shows assoc type"
+  exit_code: 0
+  stdout: "declare -n ref=\"map\"\ndeclare -A map=([a]=\"1\" )\n"
+  stderr: ""
+- name: "Nameref to array - string operations on element 0"
+  exit_code: 0
+  stdout: "upper: HELLO WORLD\nlength: 11\nsub: hello\n"
+  stderr: ""
+- name: "Nameref to array - append to specific index"
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a\" [1]=\"bX\" [2]=\"c\")\n"
+  stderr: ""
+- name: "Nameref to associative array - delete key"
+  exit_code: 0
+  stdout: "x=1\nz=3\n"
+  stderr: ""
+- name: "Nameref to associative array - key existence"
+  exit_code: 0
+  stdout: "x set: yes\ny set: yes\nz set: \n"
+  stderr: ""
+- name: "Nameref to array element - computed index"
+  exit_code: 0
+  stdout: "ref: 40\narr[3]: 99\n"
+  stderr: ""
+- name: "Nameref to array element - out of bounds"
+  exit_code: 0
+  stdout: "ref: ''\ndeclare -a arr=([0]=\"a\" [1]=\"b\" [2]=\"c\" [10]=\"new\")\n"
+  stderr: ""
+- name: "Nameref to assoc array - missing key then assign"
+  exit_code: 0
+  stdout: "ref: ''\nmap[missing]: new\n"
+  stderr: ""
+- name: "Nameref to arr[@] - write attempt"
+  exit_code: 0
+  stdout: "exit: 1\ndeclare -a arr=([0]=\"a\" [1]=\"b\" [2]=\"c\")\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Nameref to arr[*] expansion
+  exit_code: 0
+  stdout: "ref: a b c\n"
+  stderr: ""
+- name: Declare -i through nameref adds integer to target
+  exit_code: 0
+  stdout: "myvar: 0\nmyvar: 42\ndeclare -i myvar=\"42\"\n"
+  stderr: ""
+- name: Declare -u through nameref adds uppercase to target
+  exit_code: 0
+  stdout: "myvar: HELLO\ndeclare -u myvar=\"HELLO\"\n"
+  stderr: ""
+- name: Declare -x through nameref exports target
+  exit_code: 0
+  stdout: "declare -x target=\"value\"\n"
+  stderr: ""
+- name: Typeset -n creates nameref
+  exit_code: 0
+  stdout: "ref: typeset_val\ndeclare -n ref=\"target\"\n"
+  stderr: ""
+- name: Typeset +n removes nameref attribute
+  exit_code: 0
+  stdout: "before: value\nafter: target\ndeclare -- ref=\"target\"\n"
+  stderr: ""
+- name: "For loop nameref - modify each target"
+  exit_code: 0
+  stdout: "a=10 b=20 c=30\n"
+  stderr: ""
+- name: Nameref to variable with empty string value
+  exit_code: 0
+  stdout: "ref: ''\nset: SET\ndefault: DEFAULT\nnocolon default: \n"
+  stderr: ""
+- name: Nameref to variable with newline value
+  exit_code: 0
+  stdout: "ref: line1\nline2\n---\n2\n"
+  stderr: ""
+- name: Nameref to set empty var with set -u
+  exit_code: 0
+  stdout: "ref: ''\nsurvived\n"
+  stderr: ""
+- name: Nameref with set -u and default expansion
+  exit_code: 0
+  stdout: "default: safe\nsurvived\n"
+  stderr: ""
+- name: "Nameref with set -u - ${ref+x} does not error"
+  exit_code: 0
+  stdout: "set test: \nsurvived\n"
+  stderr: ""
+- name: Nameref multiple declare -n retargets
+  exit_code: 0
+  stdout: "first: A\nsecond: B\n"
+  stderr: ""
+- name: Nameref in array subscript context
+  exit_code: 0
+  stdout: "arr[ref]: c\n"
+  stderr: ""
+- name: "Two namerefs to same target - unset via one access via other"
+  exit_code: 0
+  stdout: "ref2: ''\ntarget: ''\n"
+  stderr: ""
+- name: Nameref with word splitting
+  exit_code: 0
+  stdout: "word: one\nword: two\nword: three\n---\nword: one two three\n"
+  stderr: ""
+- name: Nameref to _ (underscore variable)
+  exit_code: 0
+  stdout: "ref: ref=_\n"
+  stderr: ""
+- name: Nameref preserves target type across reassignment
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a\" [1]=\"b\" [2]=\"c\")\n"
+  stderr: ""
+- name: Nameref with command in value is literal
+  exit_code: 0
+  stdout: "ref: $(echo injected)\n"
+  stderr: ""
+- name: Nameref target created by assignment
+  exit_code: 0
+  stdout: "brand_new_var: created\ndeclare -- brand_new_var=\"created\"\n"
+  stderr: ""
+- name: Nameref array index assignment
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"X\" [1]=\"b\" [2]=\"Z\")\n"
+  stderr: ""
+- name: Nameref assoc array assignment
+  exit_code: 0
+  stdout: "key1=val1\nkey2=val2\n"
+  stderr: ""
+- name: Nameref in source command
+  exit_code: 0
+  stdout: "target: from_source\n"
+  stderr: ""
+- name: "Nameref to integer variable - arithmetic coercion"
+  exit_code: 0
+  stdout: "num: 25\nnum after expr: 12\n"
+  stderr: ""
+- name: Nameref with declare giving value
+  exit_code: 0
+  stdout: "target: value\ndeclare -- target=\"value\"\ndeclare -n ref=\"target\"\n"
+  stderr: ""
+- name: Read -r into nameref
+  exit_code: 0
+  stdout: "result: hello\\tworld\n"
+  stderr: ""
+- name: Nameref in process substitution
+  exit_code: 0
+  stdout: "proc_sub\n"
+  stderr: ""
+- name: Nameref in environment prefix assignment
+  exit_code: 0
+  stdout: "new\ntarget after: old\n"
+  stderr: ""
+- name: Local non-nameref shadows outer nameref
+  exit_code: 0
+  stdout: "g ref: plain\nf ref: T\ntarget: T\n"
+  stderr: ""
+- name: Local -n referencing same-scope local
+  exit_code: 0
+  stdout: "ref: local_val\ntarget: changed\n"
+  stderr: ""
+- name: Nameref with array slice reassignment
+  exit_code: 0
+  stdout: "before: 1 2 3\nafter: 2 3\n"
+  stderr: ""
+- name: Declare -p -n lists only namerefs
+  exit_code: 0
+  stdout: "declare -n r1=\"a\"\ndeclare -n r2=\"b\"\n"
+  stderr: ""
+- name: Integer variable evaluates arithmetic on assignment
+  exit_code: 0
+  stdout: "x: 25\nx: 12\nx: 3\nx: 10\n"
+  stderr: ""
+- name: Integer variable with variable references in expression
+  exit_code: 0
+  stdout: "x: 15\nx: 20\n"
+  stderr: ""
+- name: Integer variable += with arithmetic
+  exit_code: 0
+  stdout: "x: 15\nx: 21\n"
+  stderr: ""
+- name: Integer variable through nameref evaluates arithmetic
+  exit_code: 0
+  stdout: "num: 25\nnum: 12\nnum: 22\n"
+  stderr: ""
+- name: Expansion :? error with regular variable
+  exit_code: 0
+  stdout: "exit: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Expansion :? with no message
+  exit_code: 0
+  stdout: "exit: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Nameref retarget to self after creation is rejected
+  exit_code: 0
+  stdout: "ref: val\nexit: 1\nref: val\ndeclare -n ref=\"target\"\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Circular via retarget
+  exit_code: 0
+  stdout: "a: value\na after: ''\ndone\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Self-reference by adding -n to existing var
+  exit_code: 0
+  stdout: "exit: 0\ndeclare -n x=\"x\"\nval: ''\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Array assignment through nameref-to-subscript errors
+  exit_code: 0
+  stdout: "exit: 1\ndeclare -a arr=([0]=\"1\" [1]=\"2\" [2]=\"3\")\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Integer array element via nameref with +=
+  exit_code: 0
+  stdout: "arr[1]: 25\n"
+  stderr: ""
+- name: Nameref in select loop
+  exit_code: 0
+  stdout: "target=banana ref=banana\n"
+  stderr: "1) apple\n2) banana\n3) cherry\n#? "
+- name: Nameref to LINENO
+  exit_code: 0
+  stdout: "ref: 2\n"
+  stderr: ""
+- name: Nameref to BASH_SOURCE
+  exit_code: 0
+  stdout: "ref0: ''\n"
+  stderr: ""
+- name: Compound array append through subscripted nameref errors
+  exit_code: 0
+  stdout: "exit: 1\narr: a b c\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Readonly propagates through 2-level nameref chain
+  exit_code: 0
+  stdout: "declare -r target=\"original\"\nexit: 1\nexit: 1\nexit: 1\ntarget: original\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Export -n (remove export) through nameref
+  exit_code: 0
+  stdout: "target=exported_value\ntarget no longer exported\n"
+  stderr: ""
+- name: Declare -n with invalid target name containing spaces
+  exit_code: 0
+  stdout: "exit: 1\nexit: 1\ndone\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Declare -n with invalid target name special chars
+  exit_code: 0
+  stdout: "exit: 1\nexit: 1\ndone\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Env var lookup through subscripted nameref
+  exit_code: 0
+  stdout: "ref: two\nref length: 3\n"
+  stderr: ""
+- name: Subscripted nameref with [@] returns empty
+  exit_code: 0
+  stdout: "ref[@]: \ncount: 0\n"
+  stderr: ""
+- name: Subscripted nameref with explicit subscript returns empty
+  exit_code: 0
+  stdout: "ref[0]: ''\nref[1]: ''\n"
+  stderr: ""
+- name: "Subscripted nameref - member keys returns empty"
+  exit_code: 0
+  stdout: "keys: ''\n"
+  stderr: ""
+- name: Let assignment through subscripted nameref
+  exit_code: 0
+  stdout: "arr[1]: 42\narr[1]: 50\n"
+  stderr: ""
+- name: Arithmetic (( )) with subscripted nameref
+  exit_code: 0
+  stdout: "arr[0]: 150\nexpr: 300\n"
+  stderr: ""
+- name: String length through subscripted nameref
+  exit_code: 0
+  stdout: "len: 20\n"
+  stderr: ""
+- name: "Long nameref chain (8 levels - at bash max)"
+  exit_code: 0
+  stdout: "c1: deep_value\nfinal_target: changed\n"
+  stderr: ""
+- name: Nameref chain exceeds max depth
+  exit_code: 0
+  stdout: "c1: ''\ndone\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Declare -x through subscripted nameref applies to base
+  exit_code: 0
+  stdout: "1\n"
+  stderr: ""
+- name: Exported nameref passes literal value to child
+  exit_code: 0
+  stdout: "myref: target\ntarget: value\n"
+  stderr: ""
+- name: Subscripted nameref with set -u when element is set
+  exit_code: 0
+  stdout: "ref: b\n"
+  stderr: ""
+- name: Subscripted nameref with set -u when element is unset
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Nameref with := default creates target through nameref
+  exit_code: 0
+  stdout: "before: ''\nresult: hello\nnew_var: hello\n"
+  stderr: ""
+- name: Nameref with := default when target exists but is empty
+  exit_code: 0
+  stdout: "result: fallback\ntarget: fallback\n"
+  stderr: ""
+- name: Readonly nameref in for-in loop fails
+  exit_code: 0
+  stdout: "should not print: \nshould not print: \nshould not print: \nexit: 0\ndone\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Circular nameref with set -e does not abort script
+  exit_code: 0
+  stdout: "val: ''\nscript continues\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Nameref to unset variable with set -eu errors and exits
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: Export through subscripted nameref is rejected by bash
+  exit_code: 0
+  stdout: "exit: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Readonly through subscripted nameref makes base readonly
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a\" [1]=\"b\" [2]=\"c\")\nexit: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Declare -p on subscripted nameref shows nameref itself
+  exit_code: 0
+  stdout: "declare -n ref=\"arr[1]\"\nref value: b\n"
+  stderr: ""

@@ -1,0 +1,565 @@
+package interp
+
+// This file follows src/commands.rs and src/pathsearch.rs of brush-core:
+// how the shell finds an external command and starts it. Every child
+// starts through proc (rule 14 of AGENTS.md).
+
+import (
+	"bytes"
+	"errors"
+	"io/fs"
+	"maps"
+	"os"
+	"slices"
+	"strings"
+	"syscall"
+
+	"github.com/xo/hail/proc"
+	"github.com/xo/hail/vfs"
+)
+
+// errIsDir is the error of a command whose path names a directory.
+var errIsDir = syscall.EISDIR
+
+// errNotFound is the error of a command that no directory of PATH holds.
+var errNotFound = errors.New("command not found")
+
+// resolve returns the file system and the name of path, which is absolute
+// or relative to the directory of the shell.
+func (s *Shell) resolve(path string) (fs.FS, string, error) {
+	if s.fam.win && path == "/dev/null" {
+		// Windows names the null device NUL (windows.go).
+		path = winNull
+	}
+	return s.ns.Resolve(vfs.Abs(s.dir, path))
+}
+
+// lookPath finds the file that runs for the command name. A name with a "/"
+// is a path. Another name is looked up in each directory of PATH. The first
+// file that the user can run wins. When no file can run, the first file
+// that exists wins, so that the start fails with "Permission denied", as in
+// bash. A directory never wins.
+func (s *Shell) lookPath(name string) (string, error) {
+	if !s.hasSlash(name) && s.opts.on("hashall") {
+		if e := s.hash[name]; e != nil && (vfs.IsAbs(e.path) || !strings.HasPrefix(e.path, "./")) {
+			if s.isFile(e.path) {
+				e.hits++
+				return e.path, nil
+			}
+			delete(s.hash, name)
+		}
+		path, err := s.searchPath(name, "")
+		if err == nil {
+			hits := 1
+			if e := s.hash[name]; e != nil {
+				// A path relative to the working directory is searched for
+				// again, and keeps its count.
+				hits = e.hits + 1
+			}
+			s.hash[name] = &hashEntry{path: path, hits: hits}
+		}
+		return path, err
+	}
+	return s.searchPath(name, "")
+}
+
+// hashEntry is a command that the shell remembers, as hash shows it.
+type hashEntry struct {
+	path string
+	hits int
+}
+
+// isFile reports whether path names a file that is not a directory.
+func (s *Shell) isFile(path string) bool {
+	info, err := s.stat(path, false)
+	return err == nil && !info.IsDir()
+}
+
+// searchPath finds the file of the command name, as lookPath does, without
+// the table of hash. A path that is not empty is searched in place of
+// $PATH, as command -p asks.
+func (s *Shell) searchPath(name, path string) (string, error) {
+	if s.hasSlash(name) {
+		fsys, n, err := s.resolve(name)
+		if err != nil {
+			return "", err
+		}
+		info, err := fs.Stat(fsys, n)
+		switch {
+		case err != nil:
+			return "", err
+		case info.IsDir():
+			return "", errIsDir
+		}
+		return name, nil
+	}
+	// With PATH unset, bash looks in the working directory only, and runs
+	// the command by its name.
+	dirs := []string{""}
+	if path != "" {
+		dirs = s.splitPath(path)
+	} else if p, ok := s.vars.get("PATH"); ok {
+		dirs = s.splitPath(p)
+	}
+	first := ""
+	for _, dir := range dirs {
+		for i, file := range s.candidates(name) {
+			candidate := file
+			switch dir {
+			case "":
+			case ".":
+				candidate = "./" + file
+			default:
+				candidate = s.joinDir(dir, file)
+			}
+			fsys, n, err := s.resolve(candidate)
+			if err != nil {
+				continue
+			}
+			info, err := fs.Stat(fsys, n)
+			if err != nil || info.IsDir() {
+				continue
+			}
+			if s.canExec(fsys, n) {
+				return candidate, nil
+			}
+			if first == "" && i == 0 {
+				first = candidate
+			}
+		}
+	}
+	if first != "" {
+		return first, nil
+	}
+	return "", errNotFound
+}
+
+// splitPath splits a value of PATH into its directories. An empty one is
+// the working directory. On Windows the separator is ";".
+func (s *Shell) splitPath(path string) []string {
+	dirs := strings.Split(path, s.listSep())
+	for i, d := range dirs {
+		if d == "" {
+			dirs[i] = "."
+		}
+	}
+	return dirs
+}
+
+// allPaths returns every file in the directories of PATH that runs for the
+// command name, as type -a lists them.
+func (s *Shell) allPaths(name string) []string {
+	p, ok := s.vars.get("PATH")
+	if !ok {
+		return nil
+	}
+	var out []string
+	for _, dir := range s.splitPath(p) {
+		for _, file := range s.candidates(name) {
+			candidate := s.joinDir(dir, file)
+			fsys, n, err := s.resolve(candidate)
+			if err != nil {
+				continue
+			}
+			if info, err := fs.Stat(fsys, n); err == nil && !info.IsDir() && s.canExec(fsys, n) {
+				out = append(out, candidate)
+			}
+		}
+	}
+	return out
+}
+
+// runExternal runs an external command, and sets $? to its status.
+func (s *Shell) runExternal(args []string) error {
+	name := args[0]
+	path, err := s.lookPath(name)
+	if err != nil {
+		if errors.Is(err, errNotFound) {
+			s.errorf("%s: command not found", name)
+			s.status = 127
+			return nil
+		}
+		s.errorf("%s: %s", name, errText(err))
+		s.status = 127
+		if errors.Is(err, errIsDir) {
+			s.status = 126
+		}
+		return nil
+	}
+	s.status = s.start(path, args)
+	return nil
+}
+
+// runFile runs the file at path with the arguments args, and sets $? to
+// its status.
+func (s *Shell) runFile(path string, args []string) error {
+	s.status = s.start(path, args)
+	return nil
+}
+
+// start starts the file at path with the arguments args, waits for it, and
+// returns its status. The child gets the directory of the shell, its
+// exported variables, and its table of descriptors (D7). It also gets _
+// with path, as bash gives each program that it starts.
+func (s *Shell) start(path string, args []string) int {
+	env := slices.DeleteFunc(s.environ(), func(kv string) bool {
+		return strings.HasPrefix(kv, "_=")
+	})
+	return s.startEnv(path, args, append(env, "_="+path))
+}
+
+// startEnv starts the file at path as start does, with the environment
+// env and nothing more. exec gives it the exported variables, without the
+// _ that start adds, as exec of bash does, and exec -c gives it none.
+func (s *Shell) startEnv(path string, args, env []string) int {
+	if !proc.CanStart {
+		// No child can start, as in a WebAssembly build, so the shell
+		// makes no pipe for one.
+		return s.startFailed(path, args, proc.ErrNotSupported)
+	}
+	if s.fam.win {
+		// Windows runs only programs and batch files. A script runs
+		// through the interpreter of its #! line (windows.go).
+		file, argv, err := s.winCommand(path, args)
+		if err != nil {
+			return s.startFailed(path, args, err)
+		}
+		path, args = file, argv
+	}
+	files, done, wait, err := s.files.childFiles()
+	if err != nil {
+		s.errorf("%s: %s", args[0], errText(err))
+		return 126
+	}
+	// A relative path stays relative to the directory of the child, so
+	// that a script started as ./prog sees ./prog as its $0, as in bash.
+	attr := s.childAttr(env, files)
+	fg := s.foregroundProgram()
+	switch {
+	case fg:
+		// With job control, a program of the foreground leads a process
+		// group of its own, and gets the terminal.
+		attr.Setpgid = true
+		if c := &s.fam.ctl; c.hasTTY {
+			attr.Foreground, attr.TTY = true, c.tty
+		}
+	case s.pending.pgid.Load() != 0:
+		// A program of a job joins the process group of the job.
+		attr.Setpgid, attr.Pgid = true, int(s.pending.pgid.Load())
+	}
+	p, err := proc.Start(path, args, attr)
+	if err != nil && attr.Setpgid && attr.Pgid != 0 {
+		// The group of the job is gone, as when its keeper died.
+		attr.Setpgid, attr.Pgid = false, 0
+		p, err = proc.Start(path, args, attr)
+	}
+	done()
+	if j := s.job; err == nil && j != nil && j.root == s.pending && s.pending.direct.Load() && s.funcDepth == 0 && j.files != nil {
+		// The program is the whole job, as in bash, where it replaces the
+		// process of the job. The job keeps no descriptor of its own, so
+		// that a pipe that the program does not use, such as the output
+		// of a stage around the job, sees its end when the stage ends.
+		s.files.releaseFiles()
+		j.files.releaseFiles()
+	}
+	if err != nil {
+		wait()
+		return s.startFailed(path, args, err)
+	}
+	pr := &program{pid: p.Pid, changed: make(chan struct{}, 1)}
+	var fj *job
+	if fg {
+		fj = newJob(jobForeground, s.commandText1())
+		fj.pid, fj.pgid, fj.changed = p.Pid, p.Pid, s.jobs.changed
+		fj.addProgram(pr)
+	}
+	j := s.job
+	if j != nil {
+		j.addProgram(pr)
+	}
+	s.pending.addChild(p.Pid)
+	q := s.pending
+	go func() {
+		for {
+			st, err := p.WaitChange()
+			if err != nil {
+				st = proc.Status{Code: 127}
+			}
+			pr.set(st)
+			if j != nil {
+				j.programChanged(pr)
+			}
+			if fj != nil {
+				fj.programChanged(pr)
+			}
+			if err != nil || st.Stopped || st.Continued {
+				if err != nil {
+					break
+				}
+				continue
+			}
+			q.removeChild(p.Pid)
+			if fj != nil {
+				fj.finish(exitStatus(st))
+				s.fam.ctl.changed(fj)
+			}
+			childEnded(q)
+			break
+		}
+	}()
+	status, st, ok := s.waitProgram(pr, fj)
+	if !ok {
+		// The program stopped, or a signal ends the shell: the copies of
+		// its descriptors go on until it ends.
+		go wait()
+		return status
+	}
+	wait()
+	if fg {
+		s.takeTerminal()
+	}
+	if sig, ok := st.Signal.(syscall.Signal); ok {
+		s.programKilled(p.Pid, int(sig), st.CoreDumped)
+	} else if t := s.traps[sigINT]; s.isTop() && s.fam.hub != nil && t == nil && !s.opts.interactive {
+		// A shell that is not interactive ignores a SIGINT that came while
+		// it waited for a program that did not die of it, as bash does.
+		s.pending.drop(sigINT)
+	}
+	return status
+}
+
+// exitStatus returns the status of a program that ended, as $? gives it.
+func exitStatus(st proc.Status) int {
+	if st.Signal != nil {
+		if sig, ok := st.Signal.(syscall.Signal); ok {
+			return 128 + int(sig)
+		}
+		return 128
+	}
+	return st.Code
+}
+
+// waitProgram waits for the program pr of s to end. It returns its status
+// and how it ended, and true. With job control, a program of the
+// foreground that stops makes its job fj a job of the table, and
+// waitProgram returns the status of the stop and false. A signal that ends
+// s also stops the wait, with false.
+func (s *Shell) waitProgram(pr *program, fj *job) (int, proc.Status, bool) {
+	s.forwardSignals(pr.pid)
+	for {
+		stopped, _, ended, st := pr.state()
+		if ended {
+			return exitStatus(st), st, true
+		}
+		if stopped && fj != nil && s.jobControl() {
+			return s.stopForeground(fj), st, false
+		}
+		select {
+		case <-pr.changed:
+		case <-s.pending.woken:
+			if s.forwardSignals(pr.pid) {
+				continue
+			}
+			if status := s.checkSignals(); status != 0 {
+				return status, proc.Status{}, false
+			}
+		}
+	}
+}
+
+// forwardSignals gives the program pid each signal that would end s, when
+// s is a subshell that runs one program: the program is its process, as in
+// bash. It reports whether s is such a subshell.
+func (s *Shell) forwardSignals(pid int) bool {
+	if !s.pending.direct.Load() || s.isTop() {
+		return false
+	}
+	for _, n := range s.pending.peek() {
+		if s.endsAtOnce(n) {
+			s.pending.drop(n)
+			_ = sendSignal(pid, n)
+		}
+	}
+	return true
+}
+
+// foregroundProgram reports whether a program that s starts now runs as a
+// job of the foreground of its own: with job control, from the shell at
+// the top itself, outside a command substitution.
+func (s *Shell) foregroundProgram() bool {
+	return s.jobControl() && s.job == nil && s.substDepth == 0
+}
+
+// programKilled acts on a program that the signal n ended: the shell at the
+// top reports it, as bash reports a command of the foreground, and acts on
+// SIGINT as if it got the signal itself.
+func (s *Shell) programKilled(pid, n int, core bool) {
+	if !s.isTop() || s.fam.hub == nil || s.substDepth != 0 {
+		return
+	}
+	if n == sigINT {
+		t := s.traps[sigINT]
+		switch {
+		case t != nil && t.action != "":
+			s.pending.push(sigINT)
+		case t != nil:
+		case s.opts.interactive:
+			s.interruptedByChild()
+		default:
+			s.pending.drop(sigINT)
+			s.dieOfSignal(sigINT)
+		}
+		return
+	}
+	s.reportKilled(pid, n, core, s.commandText1())
+}
+
+// commandText1 returns the text of the simple command that runs, as jobs
+// prints it.
+func (s *Shell) commandText1() string {
+	if s.curSimple == nil {
+		return ""
+	}
+	return commandString(s.curSimple.String())
+}
+
+// childAttr returns what a child of the shell gets: the directory of the
+// shell, the environment env and the descriptors files. A child whose umask
+// or limits differ from those of hail starts through a copy of hail, which
+// sets them (D6).
+func (s *Shell) childAttr(env []string, files []*os.File) *proc.Attr {
+	attr := &proc.Attr{Dir: s.dir, Env: env, Files: files, Ignore: s.childIgnores()}
+	if s.fam.hub != nil && s.opts.interactive && s.opts.on("monitor") {
+		// The shell ignores these two, and its programs do not.
+		attr.Default = []syscall.Signal{syscall.Signal(sigTTIN), syscall.Signal(sigTTOU)}
+	}
+	if s.self == "" {
+		return attr
+	}
+	if len(attr.Ignore) > 0 || len(attr.Default) > 0 {
+		attr.Starter = s.self
+	}
+	if s.umask != s.procUmask {
+		attr.SetUmask, attr.Umask, attr.Starter = true, uint32(s.umask.Perm()), s.self
+	}
+	for _, opt := range slices.Sorted(maps.Keys(s.limits)) {
+		r, ok := findResource(opt)
+		if !ok || r.num < 0 {
+			continue
+		}
+		l := s.limits[opt]
+		attr.Limits = append(attr.Limits, proc.Limit{Resource: r.num, Soft: l.soft, Hard: l.hard})
+		attr.Starter = s.self
+	}
+	return attr
+}
+
+// childIgnores returns the signals that a program of s starts with ignored,
+// as bash starts it: each signal that trap ” ignores, SIGINT and SIGQUIT
+// in a job of & without job control, and the signals that stop a process
+// in a substitution with job control.
+func (s *Shell) childIgnores() []syscall.Signal {
+	var sigs []syscall.Signal
+	for n, t := range s.traps {
+		if t.action == "" && n > trapExit && n < trapDebug && n != sigKILL && n != sigSTOP {
+			sigs = append(sigs, syscall.Signal(n))
+		}
+	}
+	if s.job != nil && s.job.ignoreInt {
+		sigs = append(sigs, syscall.Signal(sigINT), syscall.Signal(sigQUIT))
+	}
+	if s.opts.on("monitor") && (s.substDepth > 0 || s.job != nil && s.job.kind == jobProcSubst) {
+		sigs = append(sigs, syscall.Signal(sigTSTP), syscall.Signal(sigTTIN), syscall.Signal(sigTTOU))
+	}
+	slices.Sort(sigs)
+	return slices.Compact(sigs)
+}
+
+// startFailed handles a child that did not start. A file that is not in a
+// format that the system runs is a script, and runs in a new shell, as in
+// bash.
+func (s *Shell) startFailed(path string, args []string, err error) int {
+	switch {
+	case errors.Is(err, syscall.ENOEXEC):
+		return s.runScriptFile(path, args)
+	case errors.Is(err, proc.ErrNotSupported):
+		// bash says "cannot execute" when the system does not run a file
+		// that it found, and returns 126.
+		s.errorf("%s: cannot execute: this build of hail cannot start a process", args[0])
+		return 126
+	case errors.Is(err, syscall.ENOENT):
+		// The file exists, so its interpreter does not.
+		if interp, ok := s.interpreter(path); ok {
+			s.errorf("%s: %s: bad interpreter: No such file or directory", args[0], interp)
+			return 126
+		}
+		s.errorf("%s: %s", args[0], errText(err))
+		return 127
+	}
+	s.errorf("%s: %s", args[0], errText(err))
+	return 126
+}
+
+// interpreter returns the interpreter that the #! line of the file at path
+// names.
+func (s *Shell) interpreter(path string) (string, bool) {
+	data, err := s.readFile(path)
+	if err != nil {
+		return "", false
+	}
+	interp, _, ok := shebang(data, s.fam.win)
+	return interp, ok
+}
+
+// readFile reads the file at path, which is absolute or relative to the
+// directory of the shell.
+func (s *Shell) readFile(path string) ([]byte, error) {
+	fsys, name, err := s.resolve(path)
+	if err != nil {
+		return nil, err
+	}
+	return fs.ReadFile(fsys, name)
+}
+
+// runScriptFile runs the file at path as a script of the shell, in a new
+// shell that gets the exported variables, as bash does with a file that the
+// system cannot run. The new shell runs on the goroutine of its caller, on
+// a copy of the table of descriptors (D6).
+func (s *Shell) runScriptFile(path string, args []string) int {
+	if s.canSubshell() != nil {
+		return 1
+	}
+	data, err := s.readFile(path)
+	if err != nil {
+		s.errorf("%s: %s", args[0], errText(err))
+		return 126
+	}
+	if i := bytes.IndexByte(data, 0); i >= 0 && !bytes.Contains(data[:i], []byte("\n")) {
+		s.errorf("%s: cannot execute binary file: Exec format error", args[0])
+		return 126
+	}
+	shlvl, _ := s.vars.get("SHLVL")
+	bash, _ := s.vars.get("BASH")
+	version, _ := s.vars.get("HAIL_VERSION")
+	child := New(Config{
+		Name:      args[0],
+		Args:      args[1:],
+		Env:       append(s.environ(), "SHLVL="+shlvl),
+		Dir:       s.dir,
+		Namespace: s.ns,
+		Umask:     s.umask,
+		Path:      bash,
+		Version:   version,
+		Pid:       s.pid,
+	})
+	if v := child.vars.lookup("SHLVL"); v != nil {
+		v.value = shlvl
+	}
+	child.files.releaseAll()
+	child.files = s.files.clone()
+	child.subshellDepth = s.subshellDepth + 1
+	// The new shell counts against the limits of subshells of s.
+	child.fam, child.pids, child.job, child.self, child.procUmask = s.fam, s.pids, s.job, s.self, s.procUmask
+	defer child.close()
+	return child.RunString(string(data))
+}

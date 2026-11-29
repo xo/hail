@@ -1,0 +1,1147 @@
+# Design
+
+This file holds the design of hail before any code exists. It records what
+three AI models said about the design, where they agreed, where they did not,
+and what this project takes from them. The decisions that come out of it are in
+[decisions/](decisions/README.md). The questions that a maintainer must answer
+are at the end of [PLAN.md](PLAN.md).
+
+A decision holds over this file. If the two disagree, the decision is right,
+and this file is wrong and must be fixed. A part of this file that no decision
+names is a proposal.
+
+## What hail is
+
+hail is a shell, written in pure Go, that runs bash scripts and replaces bash
+at the terminal. Pure Go means that it uses no cgo and links no C library. It
+ports much of [brush][brush], a bash written in Rust under the MIT license.
+
+hail is also the full example of three `xo` packages:
+
+- [ox][ox] parses the command line of hail, and loads its configuration file.
+- [rline][rline] reads each line that the user types. It gives editing,
+  history, completion and the keys of the user's inputrc file.
+- [transit][transit] parses bash text in the editor, to color it and to find
+  what to complete at the cursor.
+
+hail must build with [TinyGo][tinygo] (D4). It runs on Linux, macOS, the BSDs
+and Windows. On Windows it runs natively, not through MSYS or Cygwin. It also
+runs in a web browser, so that a person can try it without installing it
+(D20).
+
+An interactive hail reads `config.yaml` in its configuration directory, as
+[usql][usql] does, and never `~/.bashrc` (D19).
+
+## How the design was made
+
+On 2026-11-28 the same questions went to three models: Gemini 3.1 Pro,
+DeepSeek V4 Pro and GPT-6 Astra. The questions covered the parser, the model
+of execution, file descriptors, job control, Windows, the expansion engines,
+TinyGo, the tests, the license of the tests, the configuration file and the
+risks. Each model answered on its own, without the answers of the others.
+
+The sections below give the position of this project first. A table after
+each one shows what each model said, where that changes the picture.
+
+## The parser
+
+All three models agreed. The parser that runs a script is a port of
+brush-parser, written by hand as a recursive descent parser in Go. transit
+does not run anything. It colors text and finds the context for completion
+(D5).
+
+A tree-sitter grammar cannot run bash, for these reasons:
+
+- bash expands an alias while it reads, and the expansion can change how the
+  rest of the line is read.
+- A here-document is read after the line that names it, so reading and parsing
+  take turns.
+- `shopt -s extglob` changes how a pattern is read, and it can change between
+  two commands of one script.
+- tree-sitter is built to give a tree for any text, even a wrong one. A shell
+  must stop, and give the error message that bash gives.
+
+The parser keeps its state between calls. It returns one of three answers for
+the text it has: complete, incomplete, or wrong. `syntax.CheckInput` gives
+the answer, as `InputComplete`, `InputIncomplete` or `InputInvalid`. The
+REPL shows the `PS2` prompt only when the answer is incomplete. REPL means
+the loop that reads a line, runs it and prints the result. rline already asks
+the caller for this through `WithContinue`.
+
+The port takes the grammar, the abstract syntax tree (AST) and the tests of
+brush-parser. It does not take the PEG machinery of the Rust crate. PEG is a
+kind of grammar that the Rust crate generates a parser from.
+
+### Reading one command at a time
+
+bash reads one complete command, runs it, and then reads the next one.
+brush-parser reads the whole program first. W28 made hail read as bash
+does, through `syntax.Reader`:
+
+- `ReadCommand` drives the tokenizer of the port, and at each new line asks
+  the parser whether the tokens so far make a whole command. A command is
+  the commands of one line, or of the lines that a compound command, a
+  quote or a here-document joins. It returns the tree, the text as written,
+  and the text with the aliases expanded, which the offsets of the tree
+  count. The lines of the tree count from the start of the command, and
+  the command knows its line in the input.
+- So a syntax error stops a script where bash stops it, after the commands
+  before it ran, and an `exit` before it means that the error is never
+  seen. A here-document is read with its command.
+- The reader reads its input one byte at a time, and never past the new
+  line that ends a command. A command that reads standard input, such as
+  `read`, finds the next line of a script that comes from standard input.
+- Each command takes the options of the shell at the time that it is read,
+  so `shopt -s extglob` and an alias take effect from the next command.
+- While a construct such as `if` or `{` is open, a command cannot end. The
+  reader then asks the parser only after 1, 2, 4, 8 and so on lines, so
+  that a function of many lines does not take time that grows with the
+  square of its lines.
+- `interp` reads a script, `hail -c`, standard input, `.`, `eval`, the
+  action of a trap, `PROMPT_COMMAND` and each command of the REPL through
+  the reader. A command substitution is read as a whole when it runs, for
+  its syntax errors, and with aliases on, its lines are read again one at a
+  time.
+
+### Aliases
+
+bash expands an alias while it reads a command, so an alias can hold the
+start of a construct, such as `alias begin='if true; then'`. brush expands
+one when it runs a simple command. W24 moved the expansion into the
+tokenizer of `syntax`, as a departure from brush that
+[PORT.md](PORT.md) names:
+
+- The expander keeps the last tokens as the lexer of bash names them, and
+  follows the rules of bash for where a word can be an alias: the name of a
+  command, after an assignment or a redirection that comes first, and the
+  word after an alias whose text ends with a blank. A quoted word, a
+  pattern of `case`, the inside of `[[ ]]` and `(( ))`, and an argument are
+  never an alias.
+- The tokenizer drops the word and reads the text of the alias in its
+  place, as bash pushes the text onto its input. So the text can hold
+  operators, reserved words, a here-document or a new line. An alias does
+  not expand inside its own text, so an alias that names itself, or two
+  that name each other, stop.
+- `shopt expand_aliases` turns it on. It is on in an interactive shell. A
+  definition takes effect from the next command that the shell reads, and
+  not in the line that defines it. `type` and `command -v` find an alias
+  only with the option on.
+
+### Words
+
+A word in the AST holds its text and its span, as in brush-parser (D26).
+When the interpreter expands the word, `syntax.ParseWord` reads its parts. A
+part is a literal, a quoted section, a parameter expansion, a command
+substitution or an arithmetic expansion. Each part keeps its offsets in the
+word and its raw text. Expansion returns fields that remember which bytes
+came from a quote, because field splitting, globbing, `"$@"` and the right
+side of `=~` depend on that.
+
+Astra and DeepSeek chose structured parts in the tree. Gemini chose them too,
+and added that bash and brush both lex a word again when they expand it. The
+maintainer first took structured parts in the tree (D5), and then took the
+way of brush (D26). bash reports a fault in a word only when the command
+runs, and parts read at expansion find it at the same time. The inside of an
+arithmetic expansion is parsed when it runs too. An arithmetic expression can
+be built from a variable at run time, so it cannot always be parsed in
+advance.
+
+### Words that bash reads and brush does not
+
+W29 made `syntax` read five forms as bash does, as departures from brush
+that [PORT.md](PORT.md) names. brush-parser reads `${!}` and `${x~}` as
+text, and W7 had turned that text back into the results of bash in
+`expand`. Now the parser reads `${!}` as `$!`, and `${x~}` and `${x~~}` as
+forms of their own. A `${...}` that matches no form is a piece of its own,
+and `expand` reports a bad substitution when it reaches it, so bash and
+hail report the fault at the same time. `[k]+=v` in the value of an array
+is an element that adds to `k`, and a here-document tag written as
+`$'...'` or `$"..."` ends at the tag with its quotes removed.
+
+### Nested parentheses
+
+brush-parser takes time that doubles with each "(" that it cannot match,
+because an arithmetic command and a subshell both start with "(", and it
+tries each in turn. W25 gave the port a cache of the one rule of arithmetic
+that both paths run, `arithmetic_expression_piece`. The cache keeps the
+trees and the errors of brush-parser, and a run of 60 "(" now fails in less
+than a millisecond, where brush-parser would take years.
+
+### The parser and transit disagree
+
+The parser and transit will not agree on every text. The models offered two
+ways to hide that:
+
+| Model | Answer |
+| --- | --- |
+| Gemini | Accept small differences. Coloring that is wrong in a rare case does no harm. |
+| DeepSeek | Color from the spans of the parser when the text parses. Use transit only for text that is incomplete or wrong. |
+| Astra | Lay the parser's own classes and errors over transit's colors, in the places where the two often disagree: here-documents, extglob, substitutions and `[[ ]]`. Share test cases between the two. |
+
+The project starts with transit alone and keeps a shared set of test cases.
+Each case that colors wrongly is a fault in the bash grammar of transit, and
+goes to transit. A layer from the parser comes later, if the shared cases show
+that it is needed.
+
+## Running without fork
+
+Go cannot fork a process that runs Go code. bash forks for a subshell, a
+command substitution, each stage of a pipeline, a background job, a process
+substitution and a coprocess. hail needs another way to run each one.
+
+All three models chose the same model (D6):
+
+- A subshell runs in the same process, in a goroutine, on a copy of the shell
+  state. The copy holds the variables, the functions, the options, the traps,
+  the positional parameters, the directory and the table of file descriptors.
+- `exit` in a subshell ends that goroutine and gives its status to the parent.
+  It never ends the process.
+- An external command runs through `os/exec`, which starts a real process on
+  every platform.
+- hail starts a copy of itself only where a construct needs a real process.
+  These are the cases: a process ID that another process sees, a signal sent
+  to the subshell itself, a process group for job control, a resource limit
+  from `ulimit`, a umask for an external command that differs from the umask
+  of hail, and `exec`, which replaces the process.
+
+Astra added a rule. hail decides before a subshell starts whether it runs in
+the process or in a copy of hail. Moving a subshell that already runs is much
+harder than starting a copy with the state that it needs.
+
+`$BASHPID` in a subshell that runs in the process is a number that hail makes
+up. The models agree that no design gives a real one without a real process.
+
+### How W9 builds it
+
+W9 built this model on 2026-11-28, in `interp` and `proc`:
+
+- A command substitution runs in a subshell on the goroutine of its caller.
+  A second goroutine reads its output from a pipe.
+- A list that ends with `&`, a process substitution and a coprocess each run
+  as a job: a subshell on a goroutine of its own. `wait` waits for the jobs.
+- A made-up process ID is above every process ID that a system gives: Linux
+  stays below 2^22, and macOS and the BSDs below 100,000. So `kill` with a
+  made-up ID never reaches a real process. `kill` sends a signal to a job
+  itself. A job of one simple command passes it to its program, as the
+  process of the job is that program in bash. Any other job ends at once.
+- bash starts a process for each subshell, so a script that starts
+  subshells without end stops when the system refuses a process. hail
+  counts its subshells, and refuses one past a depth of 256 or past 4,096
+  on goroutines at once, with the message of bash for a refused process.
+- Under TinyGo, each goroutine is a thread with a stack of fixed size. Every
+  build of TinyGo passes `-stack-size=8MB`, so that a goroutine reaches the
+  same depths as the main thread: 1,024 levels of arithmetic, and 256 levels
+  of command substitution and of subshells (D28).
+- A child with a umask or limits of its own starts through a starter: a
+  copy of hail that sets them and then runs the child with execve. A pipe
+  brings back the error of execve, so the shell sees it as it does without
+  a starter.
+
+Three cases of D6 still needed a real process, and W11 decided them: a
+process ID that another process sees or signals, a signal from another
+process to a subshell, and a process group for job control. The next
+section says how.
+
+### State that belongs to the whole process
+
+The directory, the environment, the umask and the resource limits belong to
+the whole process in every operating system. A goroutine cannot have its own.
+So hail never changes them after it starts (D7):
+
+- The directory is a field of the shell state. hail resolves every relative
+  path against it, and passes it to a child as `Cmd.Dir`.
+- The environment is the shell's own variables, marked for export. hail
+  builds `Cmd.Env` from them for each child, and never calls `os.Setenv`.
+- The umask is a field of the shell state. hail applies it to every file that
+  it creates itself. `SysProcAttr` has no field for a umask, so a child that
+  needs a umask other than the umask of hail starts through a copy of hail,
+  which sets it and then runs the child (D6).
+- `ulimit` takes effect only in a copy of hail. A limit set in the process
+  limits the shell itself.
+
+### File descriptors
+
+Each shell state has a table of virtual file descriptors. A redirection such
+as `3>file`, `{var}>file` or `exec 3<&0` changes the table and nothing else.
+hail never calls `dup2` on its own descriptors. Two entries that a
+duplication makes share one open file, so they share the offset, as they do
+in bash.
+
+hail makes real descriptors only when it starts a child. On Unix,
+`Cmd.ExtraFiles` puts each one at its number. On Windows, `ExtraFiles` does
+not work, and a handle has no number that a child can see. So hail passes
+standard input, output and error, and a program of Windows does not get a
+descriptor above 2. A builtin and a function still see it.
+
+`/dev/fd/N` is a name that hail resolves itself when a builtin opens it. An
+external command that opens it needs a real descriptor and a system that has
+`/dev/fd`.
+
+A process substitution, `<(...)`, uses a pipe and `/dev/fd/N` on Unix. On
+Windows, the models did not agree:
+
+| Model | Answer |
+| --- | --- |
+| Gemini | Use a named pipe, `\\.\pipe\hail-<id>`. |
+| DeepSeek | Use a temporary file. |
+| Astra | A named pipe works only for a program that can open one. A temporary file changes the behavior. Fail clearly, or offer a temporary file as a mode that the user turns on. |
+
+The maintainer chose a temporary file (D12). No bash build on Windows gives a
+native program a path that it can open, and D12 records what each build
+does.
+
+## Job control and signals
+
+On Unix, each pipeline gets a process group, through `SysProcAttr.Setpgid`.
+hail gives the terminal to the group that runs in the foreground with
+`TIOCSPGRP`, and takes it back after the group ends or stops. The models
+named these traps:
+
+- Exactly one part of hail waits for the children. `Cmd.Wait` does not report
+  a job that stopped, so job control needs its own wait loop on `wait4` with
+  `WUNTRACED`. That loop and `Cmd.Wait` must never wait for the same child.
+- `SIGCHLD` says only that something changed. Two children that end together
+  can give one signal.
+- hail ignores `SIGTTOU` and `SIGTTIN` while it moves the terminal, and a child
+  must not inherit that.
+- `fg` gives the terminal and sends `SIGCONT` to the group. `bg` sends
+  `SIGCONT` only.
+- `EXIT`, `ERR`, `DEBUG` and `RETURN` are not signals. The interpreter runs
+  them at points that it chooses. A real signal arrives through `os/signal`,
+  and the interpreter runs its trap at the next safe point, never in the
+  goroutine that received it.
+
+### How W11 builds it
+
+W11 built job control on Unix on 2026-11-28, in `proc`, `interp`, `repl`
+and `main`:
+
+- Each process of the shell has a queue of signals: the shell at the top,
+  and each subshell, with the process ID that hail makes up for it. `kill`
+  puts a signal in the queue of its target. A shell takes the signals of
+  its queue between two commands, and while it waits for a program, for
+  `wait` or for input, and runs the trap, ignores the signal, or ends, as
+  bash does. A subshell keeps the signals that its parent ignores, and
+  takes the default action of the others.
+- `Shell.HandleSignals` receives the signals of other processes through
+  `os/signal`, and puts them in the queue of the shell at the top. It
+  catches each signal that ends a process, so that the trap `EXIT` runs
+  first, and gives the signal its default action again before hail sends
+  it to itself. The runtime of Go ignores `SIGUSR1` when nothing catches
+  it, and the runtime of TinyGo does not, which was the difference between
+  the two builds in `kill.yaml`. An interactive shell ignores `SIGTERM` and
+  `SIGQUIT`, catches `SIGTSTP`, and ignores `SIGTTIN` and `SIGTTOU`. A
+  program starts with the default action of each of these. hail queues
+  `SIGCHLD` itself, as each child ends, because most of its children are
+  goroutines.
+- The runtime of Go replaces the action of a signal that hail started with
+  ignored, except for `SIGHUP` and `SIGINT`. So a build by Go does not know
+  that hail started with `SIGUSR1` ignored, and a trap on it works. A build
+  by TinyGo reads the actions as hail starts, and keeps them.
+- A program that must start with a signal ignored, or with the default
+  action of a signal that hail ignores, starts through the starter under
+  Go (`proc.Attr.Ignore` and `proc.Attr.Default`). These are the programs
+  of a job of `&` without job control, which ignore `SIGINT` and `SIGQUIT`,
+  the programs of a substitution with job control, which ignore the
+  signals that stop a process, and each signal of `trap ''`. The spawner of
+  TinyGo sets the actions itself.
+- A job of `&` and a coprocess get a keeper: a copy of hail, started
+  through the starter of `proc`, that stands for the job. Its process ID is
+  the `$!` and the `$BASHPID` of the job, so that another program sees the
+  job and can signal it. The keeper sends hail each signal that it gets,
+  and hail gives it to the job. A job of one simple command gives the
+  signal to its program, as the program is the process of the job in bash.
+  A process substitution, a subshell and a stage of a pipeline keep a
+  process ID that hail makes up, as they are many and short. A keeper costs
+  one start of hail, about 1.5 ms. At most 64 run at once, and a job past
+  that has a made-up process ID. A test of `interp` runs without keepers.
+- With `set -m`, each program that the shell at the top runs in the
+  foreground leads a process group of its own, and gets the terminal. A job
+  of `&` runs in the process group of its keeper, which each of its
+  programs joins. A pipeline or a subshell of the foreground runs on
+  goroutines, and gets a keeper too, which leads its group and gets the
+  terminal. A goroutine cannot join that group. A subshell of such a job
+  that reads the terminal takes it back for the read.
+- The group of hail cannot hold the programs of a job. A shell that a
+  terminal starts leads its session, so its group is orphaned, and the
+  kernel drops `SIGTSTP` for an orphaned group: Ctrl-Z would not stop them.
+- Each program has a goroutine that waits for it with `wait4`, with
+  `WUNTRACED` and `WCONTINUED` (`proc.Process.WaitChange`). Under Go, hail
+  never calls `Wait` of `exec.Cmd`. A job stops when one of its programs or
+  its keeper stops. Its subshells stop before their next command, and go
+  on with it.
+- Ctrl-Z makes the command of the foreground a job of the table, and the
+  shell goes on with the next command of the line, as bash does. A loop
+  around the command ends. `jobs`, `fg`, `bg`, `disown`, `suspend`, `wait
+  -f`, the job specs and `compgen -j` follow bash. An interactive shell
+  prints the jobs that ended or stopped before each prompt, and with `set
+  -b` at once, in the formats of bash. A shell that is not interactive
+  prints that a signal ended a program of the foreground, as bash does.
+- `wait -n` found the jobs in a random order, because the runtime of Go
+  runs the newest goroutine first. The shell now yields after it starts a
+  job, and `wait -n` lets a job that started first end before it returns a
+  later one.
+- While rline waits for a key, the shell acts on a signal as bash does
+  while readline waits. bash acts at once only on the signals that
+  readline catches: SIGINT, SIGTERM, SIGHUP, SIGQUIT, SIGALRM, SIGTSTP,
+  SIGTTIN, SIGTTOU and SIGWINCH. So a trap of SIGWINCH runs at once, and a
+  trap of SIGUSR1 or SIGCHLD runs after Enter, before the command. A
+  signal without a trap that ends the shell ends it at once. With `set -b`,
+  the notice of a job that ends prints at once. hail runs these through
+  `Session.RunAtPrompt` (rline's D87): `interp.Shell.SetPromptWaker` tells
+  `repl` that something waits, and rline runs `interp.Shell.AtPrompt` on
+  the goroutine that reads the line. rline then draws the prompt and the
+  line again below what the trap or the notice wrote. bash 5.3 writes the
+  same text after the line and draws the line again only at the next key,
+  so the screen differs there (rline's D93). When a trap that runs `exit`
+  at the prompt ends the shell, the function returns an error. rline then
+  gives up the line and returns the error from `ReadLine` (rline's D94),
+  and the loop of `repl` ends the shell.
+
+On Windows, there is no `SIGTSTP` and no group in the foreground. hail gives
+background jobs, `wait`, and Ctrl-C to a group made with
+`CREATE_NEW_PROCESS_GROUP`. A job object ends a whole tree of processes. `fg`
+and `bg` cannot stop a job and start it again. The models agree on this.
+W12 built it, as the section on Windows says.
+
+### The terminal
+
+rline must give the terminal back while a command runs, and take it again for
+the next line. rline already has `Session.Release` for this, made for the
+pager of usql. hail tests it with a full screen program, such as an editor,
+and with a job that stops. A gap goes to rline.
+
+`ReadLine` takes the prompt text for each line, so hail expands `PS1` before
+each read. The `\[` and `\]` of bash mark bytes that take no width. rline must
+measure the prompt without them. rline learns the marks, and hail gives it
+the whole prompt with an empty marker (D15).
+
+hail reads the inputrc file of the user as bash does, and applies the key
+bindings of `config.yaml` over it (D14).
+
+W26 found two gaps in rline v0.13.0, and rline v0.14.0 closed both:
+
+- rline read the settings of the terminal once, when it started, and put
+  them back after each line. So a change that a command made, such as
+  `stty tostop`, lasted only until the next prompt. rline now reads the
+  settings each time it takes the terminal, as readline does (rline's
+  D88). A job of `&` that writes to the terminal stops with `tostop`.
+- At the end of each line, rline drew the prompt and the line again, also
+  when nothing changed. A program that waits for the prompt could see that
+  copy before the command ran, and a Ctrl-D that it then sent came while
+  the terminal was out of raw mode. Linux keeps an end of file in that mode
+  as a zero byte, which the editor later read as Ctrl-@. rline now only
+  moves to the end of the line, as readline does (rline's D89). bash loses
+  a Ctrl-D typed while a command runs in the same way. hail loses no key
+  that comes after the prompt, and `TestInteractiveTypeAhead` checks this.
+
+One part of the second gap stays in rline v0.14.0. Each time rline draws
+the line, it writes the prompt again in front of it. readline writes only
+the text after the prompt. When the keys of a line come faster than rline
+draws them, rline draws the line once, with the prompt, in the same write
+as the end of the line. A harness that waits for the prompt sees that copy,
+and sends its next key while the command runs. Under TinyGo this happens in
+nearly every run of some YAML cases that set `pty`, such as "existing
+history file" in `history.yaml`, and the key is lost. A build of hail on a
+copy of rline that writes the prompt only when it is not on the screen
+passed those cases in 10 runs of 10, with Go and with TinyGo.
+
+hail draws a line that is wider than the terminal as bash draws it, with
+rline v0.14.0 (rline's D86). The rows after the first have no mark at the
+end of the row before them, and a line of a command after the first starts
+with `PS2` at the left edge. Two gaps stay in rline. rline ends each row two
+columns before the edge of the terminal, where readline fills the row. Item
+87 of the backlog of rline holds this. rline also draws the continuation
+prompt, `PS2`, in front of a row that only wraps, where bash starts that
+row at the left edge.
+
+### How W10 builds the REPL
+
+W10 built the interactive shell on 2026-11-28, in `repl`, `interp`, `env`
+and `main`:
+
+- `repl` holds the loop. On a terminal, rline reads each command. Enter
+  ends the command only when `syntax` says that it is complete, so a command
+  of several lines comes back at once, with `PS2` at the start of each line
+  after the first. Without a terminal, such as `hail -i` with a pipe, the
+  shell reads one byte at a time from its descriptor 0, as for a script,
+  and writes the prompts and the lines to standard error, as readline does.
+- `interp` does the rest: it expands the prompts, runs `PROMPT_COMMAND`,
+  keeps the history and expands `!!`, and gives the completions of
+  `complete`. `repl` calls it in the order that `interp/interactive.go`
+  names. The builtins `history`, `fc`, `bind`, `complete`, `compgen` and
+  `compopt` live in `interp`, as the other builtins do.
+- transit colors the line, and finds the word at the cursor and the simple
+  command around it, from the tokens of the bash grammar. `interp` then
+  splits the command into `COMP_WORDS` and runs the specification of
+  `complete`, or completes a command, a variable or a file name (D5).
+- The shell keeps the history, as bash keeps it and not readline:
+  `HISTCONTROL`, `HISTIGNORE`, `history -s` and the history file. rline
+  adds no line itself and keeps every copy of a line (rline's D72). The
+  shell copies its history into rline before each read, so that Up walks
+  each line that the shell keeps, a duplicate among them. rline has no
+  history file of its own, so it writes no file.
+- `read -e -i` starts the line in rline with the text of `-i` (rline's
+  D73). With `complete -o nosort`, rline shows the completions in the order
+  that the specification gave (rline's D75).
+- At the end of the input, such as Ctrl-D on an empty line, the shell writes
+  "exit" where rline leaves the cursor. With bracketed paste on, as it is by
+  default, rline moves the cursor to the next line first, as readline does
+  (rline's D78). With bracketed paste off, rline leaves the cursor after the
+  prompt (rline's D74). `read -e` ends the same way.
+- `bind` keeps a model of the key bindings of readline in `interp`. W15
+  joined it to rline, as the next section says. The model reads key
+  sequences and macros as bytes, as readline reads them, so that `"\377"`
+  is one byte and `"\C-\\"` is the byte 0x1c.
+- On a terminal, hail catches SIGINT, SIGQUIT and SIGTERM, as an
+  interactive bash ignores them. Ctrl-C ends the program that runs, which
+  gets the default action, and the shell then abandons the rest of the
+  command line, with status 130. W11 added process groups, the terminal in
+  the foreground and Ctrl-Z.
+- `main` reads the command line of bash with ox. ox v0.5.0 takes a word
+  that starts with "+" for an option that allows it (ox's D52). A hook of
+  each option records it, so that hail applies the options of `set` and
+  `shopt` in the order of the command line, and `-o errexit +o errexit`
+  ends with errexit off, as in bash (W27).
+- ox v0.6.0 reads the rest of the command line of bash 5.3, through three
+  options of ox's D53. With `PlusWords`, each word that starts with "+"
+  holds options, so `+z` fails with "+z: invalid option", and a lone `+`
+  is skipped. With `LetterClusters`, a letter that takes a value takes the
+  next word, so `-oe errexit` turns on e and gives errexit to o, and `-oO a
+  b` gives a to o and b to O. An `=` is a letter of its own, so `-e=` fails
+  with "-=: invalid option" after it turns on e. With `OptionalAtEnd`, a
+  lone `-o`, `+o`, `-O` or `+O` at the end lists the options, in the form
+  of `set -o`, `set +o`, `shopt` or `shopt -p`. bash lists them while it
+  reads the command line, so the listing shows the options of `set` that
+  came before it, with history off and emacs on unless `--noediting` came
+  first. It shows the options of `shopt` as a shell starts, because bash
+  applies `-O` and `+O` after the command line.
+- ox v0.7.0 reads long options as bash does, with `BashLongFlags` (ox's
+  D54). A long option comes only before the first short option or plus
+  form, and takes its value only from the next word. After a short option,
+  bash reads `--` as letters, so `-e --noediting` fails with "--: invalid
+  option". A value after `=` fails with the whole word, as in "--norc=1:
+  invalid option". Each error prints the usage and ends with status 2, or
+  with status 1 and no usage while errexit is on.
+- `main` reads the startup files by the name of hail and its mode (D19).
+  `env` reads `config.yaml` through ox, and `main` applies it: the
+  variables, the options, the aliases and the history, and then the scripts
+  that it names.
+
+### How W15 joins bind to rline
+
+bash has one set of keymaps, those of readline. hail has two: the model in
+`interp`, which `bind` prints, and the keymaps of rline, which run the keys.
+W15 keeps them in step on 2026-11-28:
+
+- The model stays the source of what `bind -p`, `-P`, `-s`, `-S`, `-v`,
+  `-V`, `-l`, `-q`, `-u` and `-X` print. A shell with no terminal, and a
+  subshell, have only the model, as a bash with no terminal has only
+  readline's tables. The YAML cases run that way.
+- Each change to the model after it reads the defaults and the inputrc file
+  is a change: a key sequence that is bound or unbound, or a variable that
+  is set. `bind`, `bind -x`, `-r`, `-u` and `-f`, `set -o vi` and
+  `set -o emacs`, and the key bindings of `config.yaml` make changes. On a
+  terminal, `repl` gives the shell an `interp.KeyBinder`, and each change
+  goes to rline at once, through `Session.Bind`, `Unbind`, `AddCommand` and
+  `SetVariable` (rline's D76). Before the editor starts, the changes wait,
+  so that `bind` in `~/.bashrc` and the key bindings of `config.yaml` reach
+  rline after it reads the inputrc file (D14).
+- hail does not use `ParseAndBind` and `ReadInputrc` of rline. They parse
+  the line or the file again, and can disagree with the model. A line that
+  binds a key to a function that readline does not have takes the old
+  binding away in bash and in the model, and leaves it in rline. `bind -f`
+  reads its file through the file interface of hail (D23), relative to the
+  directory of the shell (D7), and rline reads it with `os.Open`.
+- When the editor starts, the shell also binds the keys that bash binds and
+  readline does not, such as `"\e/"` to complete-filename and
+  `"\C-x\C-e"` to edit-and-execute-command, where the inputrc file did not
+  change them. `repl` adds the functions of bash that readline does not
+  have and that are cheap, as commands of rline. insert-last-argument goes
+  to rline as yank-last-arg. A key that the user binds to another function
+  that rline does not have, such as shell-expand-line, runs nothing, and the
+  shell says why.
+- rline v0.13.0 lets a command of hail run a command of rline after it,
+  with a completer of its own (rline's D80). complete-filename,
+  complete-command, complete-variable, complete-username and
+  complete-hostname run `complete` with a completer that completes the word
+  as a file, a command, a variable, a user or a host, whatever the word is,
+  through `Shell.CompleteAs`. The five possible-*-completions run
+  `possible-completions` with the same completers, and list the matches.
+  glob-complete-word, glob-expand-word and glob-list-expansions read the
+  word as a pattern, and run `complete`, `insert-completions` and
+  `possible-completions`. dynamic-complete-history completes the word with
+  the shell words of the history.
+- shell-forward-word, shell-backward-word, shell-kill-word,
+  shell-backward-kill-word and shell-transpose-words port the scans of
+  bashline.c, where a quoted string is one word. The kills go to the kill
+  ring through `Line.Kill` (rline's D83), so that yank brings them back.
+- A command of `bind -x` runs in the shell with `READLINE_LINE`,
+  `READLINE_POINT` and `READLINE_MARK`, and with `READLINE_ARGUMENT` when
+  the user typed a numeric argument (rline's D82). Its changes to the line,
+  the cursor and the mark go back to rline. It runs through `Line.Release`
+  (rline's D81): rline takes the line off the screen and leaves raw mode,
+  the command writes where the line was, and rline then draws the prompt
+  and the line again below, as bash does. The command can read the
+  terminal, which echoes what the user types. bash leaves the terminal in
+  the mode of readline, without echo.
+- Ctrl-X Ctrl-E, and v in vi command mode, run
+  `fc -e "${VISUAL:-${EDITOR:-emacs}}"` on the line, or vi in place of
+  emacs for v, through `Line.AcceptAndRelease` (rline's D85). rline leaves
+  the line on the screen, moves below it and leaves raw mode, and the shell
+  runs the editor and the command there. rline then hands the line back
+  with nothing drawn after it, and the loop does not run the line again. bash
+  accepts the line first in the same way, and the screen is the same.
+- rline v0.14.0 gives the command that `Line.Complete` runs the command
+  before the command of hail as the command that ran last, as bash's
+  commands see `rl_last_func` (rline's D84). So the keys of bash that
+  complete, such as `"\e/"`, list the matches on the next press after a
+  press that completed nothing, as readline's complete does, without
+  show-all-if-ambiguous. dabbrev-expand runs `menu-complete` with the words
+  of the history, the newest line first and not sorted, and the next press
+  puts in the next word. bash binds no key to it. One gap stays in rline:
+  the command sees any completion before it as the same command, so Tab
+  after an Esc / that completed nothing lists at once, and bash does not.
+- display-shell-version, on Ctrl-X Ctrl-V, writes the line of bash, such as
+  "GNU bash, version 5.3.0(1)-release (x86_64-pc-linux-gnu)", below the
+  line through `Line.Print` (rline's D85). rline keeps the line above it
+  and draws it again below, as bash does. hail gives the release of bash
+  that it follows, `interp.BashVersion`.
+
+## Windows
+
+- hail looks up a command with `PATHEXT`, in the order that it gives.
+- hail reads both `C:\path` and `C:/path`. It does not turn `/c/path` into
+  `C:\path`. Gemini and Astra said that this translation causes more faults
+  than it fixes. DeepSeek said to accept both.
+- The names of environment variables do not depend on case. hail keeps the
+  case that the user wrote, for display.
+- hail reads a script that ends its lines with CRLF.
+- A program gets its arguments as one string. `syscall.EscapeArg` quotes them
+  as most programs read them. A `.bat` or `.cmd` file goes through `cmd.exe`,
+  which reads the string by other rules. Quoting cannot make every argument
+  safe there. This is the fault known as BatBadBut. hail runs a batch file
+  only through a path that names that limit.
+- Windows has no executable bit and no `#!` line. If a script starts with
+  `#!`, hail reads the line and runs the interpreter that it names.
+
+### How W12 builds it
+
+W12 built hail for Windows on 2026-11-29, in `interp`, `proc`, `vfs` and
+`internal/compat`, and tested it in the VM of [VMS.md](VMS.md). The shell
+follows the rules of Windows when `family.win` is set, which is on Windows.
+`interp/windows.go` holds the rules without a build constraint, so that its
+tests run on Linux too.
+
+- PATH and CDPATH are lists split by ";", as `C:` holds a ":". The
+  environment names PATH as `Path`, and hail imports it as PATH, as bash on
+  Windows does. Any other name keeps its case. A variable whose name no shell
+  variable can hold, such as `ProgramFiles(x86)`, still reaches each child.
+  Without HOME, `~` is `USERPROFILE`.
+- A name with "/", "\" or a drive is a path. Any other name is looked up in
+  each directory of PATH as written, and then with each extension of
+  PATHEXT, as Cygwin tries them. hail joins a directory and a name with
+  "\".
+- A file can run when its extension is in PATHEXT, or when it starts with
+  "#!" or "MZ". Cygwin decides so on a file system without permissions,
+  which Git for Windows and MSYS2 use. `test -x` and the lookup decide the
+  same way, because `vfs.Access` reads only the mode bits there (W21).
+- A file that is not `.exe`, `.com`, `.bat` or `.cmd` and does not start
+  with "MZ" runs through its `#!` line, as Git for Windows does in
+  `compat/mingw.c`. The interpreter of `#!/usr/bin/env name` is name. Any
+  other interpreter is the last element of its path, such as sh for
+  `/bin/sh`, unless the line names a file of Windows such as
+  `C:/Python/python.exe`. hail finds it in PATH with PATHEXT. Where no sh or
+  bash is in PATH, hail runs a script of sh or bash itself, under that name.
+  The interpreter gets the argument of the line, the path of the script and
+  the arguments, as on Linux. A file without a `#!` line runs in a new
+  shell, as bash runs a file that the system cannot run.
+- `proc` joins the arguments of a program by the rules of the C runtime of
+  Microsoft, which CommandLineToArgvW follows. It runs a batch file through
+  `cmd.exe /d /e:ON /v:OFF /c`, with the arguments quoted for `cmd.exe` as
+  the standard library of Rust quotes them since BatBadBut. An argument with
+  an operator of `cmd.exe` goes in quotes, a quote doubles, and "%" becomes
+  `%%cd:~,%`, so that no variable expands. A line break cannot reach a batch
+  file, and such an argument is an error.
+- hail drops the CR of each CRLF in the text that it reads as commands: a
+  script file, a file of `.`, standard input, `-c` and `eval`. A command
+  substitution drops the CRs and the new lines at its end, so that
+  `$(cmd /c echo hi)` is `hi`. `read` and `mapfile` keep a CR. This is what
+  the bash of Git for Windows in the VM does, bash 5.3.15 of MSYS2, whose
+  option igncr is off. hail follows it because most scripts that run on Windows were
+  written for it, and a script that a Windows editor saved with CRLF then
+  runs.
+- A process substitution that is a word gives the path of a temporary file
+  in TMPDIR, TEMP or TMP (D12). `<(cmd)` runs `cmd` to its end first.
+  `>(cmd)` runs `cmd` on the file after the command that names it, so its
+  output comes after. hail removes the file when the command ends. The
+  target of a redirection, as in `< <(cmd)`, keeps the pipe.
+- `/dev/null` is the device NUL. `>>` opens a file to write and moves to
+  its end, as `cmd.exe` does, because the programs of Git for Windows cannot
+  write a file that only allows appends.
+- Each child starts suspended, joins a job object of its own, and then
+  runs, so that what it starts joins the job too. A program of a job of `&`
+  ignores SIGINT in bash, and on Windows it leads a console process group
+  of its own, which Ctrl-C at the console does not reach. A program of the
+  foreground shares the group of hail, and gets Ctrl-C with it.
+- `kill` maps each signal (`proc.Kill`). SIGINT and SIGQUIT send
+  Ctrl-Break to a program that leads its group. Most other signals end the
+  job object of the program, with what it started, and its status then
+  reports the signal. Signal 0 checks that a process runs. SIGSTOP,
+  SIGTSTP, SIGCONT, SIGTTIN and SIGTTOU fail.
+- A program that Ctrl-C ended exits with `STATUS_CONTROL_C_EXIT`, which
+  hail reads as SIGINT. A program of Cygwin, MSYS2 or Git for Windows that a
+  signal ended exits with the signal times 256, which hail reads as that
+  signal. hail itself exits with `STATUS_CONTROL_C_EXIT` when SIGINT ends
+  it, and with 128 and the signal for another signal.
+- hail catches Ctrl-C and the close of the console through `os/signal`.
+  Windows ends a program of Go that does not catch Ctrl-C, so hail catches
+  it always, and the traps and the mode of the shell decide what it does,
+  as on Unix.
+- The REPL runs on the console, through the support of rline for Windows.
+  `IsTerminal` reads the console mode. rline reads keys in raw mode, so
+  Ctrl-C at the prompt is a key. While a command runs, rline gives back the
+  console, and Ctrl-C ends the program of the foreground, as on Unix.
+
+What cannot work on Windows:
+
+- Job control. Windows cannot stop a process and start it again, and has
+  no process group that holds the console in the foreground. Ctrl-Z, `fg`,
+  `bg` and `suspend` need a stop, so an interactive hail on Windows has no
+  job control, and says nothing about it. `jobs`, `wait`, `disown` and
+  `kill` work.
+- Keepers (D29). A keeper gives a job a process ID that another process can
+  signal, and a process group. On Windows no process can send another a
+  signal, only Ctrl-Break to a group or the end of the process. So a job of
+  `&` keeps a process ID that hail makes (W9), which no other process can
+  signal, and `kill` from hail reaches its programs through their job
+  objects.
+- Signals other than SIGINT and SIGTERM do not reach hail, and hail cannot
+  die of a signal: it exits with a status instead.
+- A program of Windows gets no descriptor above 2, and a closed descriptor
+  is the null device for it.
+- Process substitution does not stream, and a command that never ends never
+  gives its file (D12). A named pipe of MSYS2, from `mkfifo`, is a file that
+  only programs of MSYS2 open.
+- A program of Git for Windows sees its own process IDs, which are not those
+  of Windows, so `kill $$` in `sh -c` does not reach hail.
+
+## Expansion
+
+The models agreed on which parts need an engine of their own:
+
+| Part | Engine |
+| --- | --- |
+| Globbing and extglob | Hand written. hail reads directories with `os.ReadDir`. A pattern does not become a regular expression for `regexp`. |
+| `[[ =~ ]]` | Go's `regexp` has no back references. bash uses the ERE of the C library. Astra and DeepSeek said that a small engine with back references is needed. Gemini said to start with `regexp`. |
+| Arithmetic | Hand written, with bash's order of operators and 64-bit integers that wrap. |
+| `printf` | Hand written. `fmt` does not give `%b`, `%q`, `-v` or the reuse of the format for more arguments. |
+| Locale | The C locale only, at first. TinyGo has no `strcoll`. |
+
+The project starts `=~` on `regexp`, with a test that fails on a back
+reference, and decides on an engine when the tests of bash show the need.
+
+## TinyGo and WebAssembly
+
+TinyGo builds the examples of rline today. On 2026-11-28, TinyGo 0.44.0 built
+`rline/_examples/bash`, which is 7.1 MB, and `rline/_examples/transit`, which
+links the bash grammar and is 15.6 MB. Both ran with input from a pipe. No
+test ran them on a terminal.
+
+"It compiles" is not "it works". Astra ranked TinyGo first among the risks.
+So the first work proves a process, a pipe, a signal and the terminal under
+TinyGo before the interpreter grows (W2).
+
+W2 found that risk on 2026-11-28. Under TinyGo 0.44.0, `os/exec` cannot start
+a child for a shell. `os.StartProcess` works on Linux only, and there it
+refuses a directory, any `SysProcAttr` and any file. Everything else that W2
+tested works under TinyGo on Linux: signals, rline on a terminal, the colors
+of transit, ox with a YAML file, and a child started with raw system calls,
+with a pipe, a directory, a process group and the terminal in the foreground.
+W2 in [BACKLOG.md](BACKLOG.md) holds the table.
+
+So a build of TinyGo starts a child with a spawner of its own, in `proc`, and
+a build of Go uses `os/exec` (D24). The spawner gives the promise of
+`exec.Cmd.Start`: it returns after the child calls `execve`, or with the
+error of `execve`. Linux uses raw system calls, as the probe does. macOS and
+the BSDs use their C library, and Windows uses `CreateProcess`. Until a
+platform has its spawner, a build of TinyGo for it cannot start a child.
+
+W12 found on 2026-11-29 that TinyGo 0.44.0 builds hail for Windows, and that
+the build cannot run there. The build of TinyGo for Windows panics with
+"todo: syscall.loadlibrary" at the first call into a DLL, so
+`golang.org/x/sys/windows`, the console of rline and `CreateProcess` do not
+work. It also has no `os/signal` and no `os.Executable`. Its scheduler runs
+every goroutine on one thread, so a goroutine that waits on a pipe stops the
+others, and a pipeline of hail stops at its first stage. So no spawner for
+Windows is written, and a build of TinyGo for Windows stays a build that
+compiles.
+
+CI pins TinyGo 0.44.0, and the go line of `go.mod` stays at a release of Go
+that it builds (D16). CI runs `tinygo test` on Linux (D17).
+
+Under TinyGo 0.44.0 on Linux, each goroutine is a thread of the system, with
+a stack of fixed size, 64 KB by default. A deep recursion in a pipeline stage
+crashed there. So every build and test of hail by TinyGo passes
+`-stack-size=8MB`, the size of the stack of the main thread (D28). TinyGo
+takes the size only from a flag, so each command names it.
+
+hail has two WebAssembly builds. CI tests neither, and a person tests them by
+hand (D17):
+
+- The WASI build, for `wasip1` and `wasip2`, runs in a runtime such as
+  wasmtime or wazero. Standard input and output are real there, and a
+  terminal can be.
+- The browser build, for `GOOS=js`, runs in a web page. The next section
+  holds its design.
+
+Neither build has a process to start. hail runs builtins and functions there.
+An external command fails with a clear message. Each backend is behind a
+build constraint:
+
+| Constraint | Holds |
+| --- | --- |
+| `unix` | Processes, process groups, `wait4`, the terminal |
+| `windows` | Processes, process groups for Ctrl-C, job objects |
+| `wasip1 \|\| wasip2` | No processes. Standard input and output from the runtime |
+| `js` | No processes. The terminal, the files and the interrupt come from the host page |
+| `tinygo` | Only where TinyGo lacks a function that Go has, as ox does |
+
+### How W13 builds it
+
+W13 built the WASI build on 2026-11-29. Go 1.27.4 builds `wasip1` and has
+no port for `wasip2`. TinyGo 0.44.0 builds `wasip1`, and builds `wasip2`
+as Linux on 32-bit ARM with the tag `wasip2`. So under TinyGo's `wasip2`,
+every file for `linux` or `unix` builds, and rline imports
+`golang.org/x/sys/unix`, which does not compile there. A file that ends in
+`_wasm.go` does not build there either, because the architecture is ARM.
+hail does not build for `wasip2` yet, and BACKLOG.md says what it needs.
+
+WASI gives hail these, as found with wazero 1.12.0:
+
+- Files: the directories that the runtime mounts. hail reaches them through
+  `vfs.OS`, and resolves a relative path against its own directory, as on
+  every system (D7).
+- The working directory: Go takes it from `$PWD`, and TinyGo starts in
+  "/". hail takes `$PWD` when it names a directory (`pwd_wasip1.go`).
+- The environment: what the runtime passes.
+- Signals: none. `HandleSignals` does nothing there.
+- The terminal: no terminal modes. hail reads plain lines, with no line
+  editor, and `-i` gives an interactive shell that reads them.
+- Processes: none. `proc.CanStart` is false, and the shell says "cannot
+  execute: this build of hail cannot start a process" with status 126
+  before it makes a pipe for the child. A command that is not found gives
+  127, as everywhere.
+
+Go gives some error numbers of `wasip1` and `js` a text that differs from
+glibc, such as "Try again" for EAGAIN, and TinyGo gives only "errno" and
+the number. So the shell keeps the text of glibc for those builds
+(`interp/errno_table.go`).
+
+Under TinyGo, both WebAssembly builds use the scheduler `asyncify`. It
+takes the whole stack of each goroutine from the heap when the goroutine
+starts, and the heap of `wasm32` holds at most 4 GB. W13 ran the deep
+recursions of `TestGoroutineStack` in the WASI build of TinyGo at each size,
+with a function in place of `cat`:
+
+| Size | What passed |
+| --- | --- |
+| 1 MB, 2 MB | Not every case of arithmetic |
+| 4 MB, 6 MB | All but a function 1,000 levels deep |
+| 8 MB | Arithmetic, subshells and FUNCNEST. Not a function 1,000 levels deep, and not 256 command substitutions |
+| 12 MB, 16 MB, 32 MB | A function 1,000 levels deep. Not 256 command substitutions |
+
+A function that recurses past the stack ends hail with "out of bounds
+memory access", and a smaller stack can corrupt the heap first, which
+showed as a wrong syntax error at 2 MB. Each command substitution starts a
+goroutine that reads its output, so 256 of them take 256 stacks. At 8 MB,
+that is 2 GB of the heap, and the heap ran out. No size passes every case,
+so the builds keep the 8 MB of D28. The build of Go passes every case.
+
+## The browser build
+
+hail runs in a web browser, so that a person can try it from the
+documentation without installing it (D20). On 2026-11-28 the same three models
+answered questions on this build, and agreed on the design below. The
+questions that stay open are in [PLAN.md](PLAN.md).
+
+- The build is for `GOOS=js`. WASI is a second backend for runtimes, and not
+  the base for the browser.
+- hail runs in a Web Worker. xterm.js draws the terminal on the main thread of
+  the page. The two exchange the bytes that the user types, the output, the
+  size of the terminal and the interrupt as messages.
+- Under `GOOS=js`, a goroutine that waits on a channel lets the event loop of
+  the browser run. So the handler of a message can feed standard input, and
+  the build needs no `SharedArrayBuffer`.
+- rline gets its terminal from the host page: the bytes that the user types,
+  the size, and an event when the size changes. rline v0.12.0 takes such a
+  terminal through `rline.WithTerminal` (rline's D79). W19 uses it.
+- A browser has no signals. Ctrl-C reaches hail as an interrupt event, and
+  hail cancels the command that runs, as it does for `SIGINT`. The host tells
+  Ctrl-C apart from the copy of a selection.
+- Files live in the private storage of the browser (OPFS) or in memory.
+  Storage can be cleared, so the page offers export and import. Two tabs must
+  not write one file. The page uses Web Locks, or keeps the state of each tab
+  apart.
+
+### Paths and the file interface
+
+The shell keeps every path as a path of the operating system: its working
+directory, `$PWD`, and the arguments of a command. An external command gets
+those strings as they are. The package `vfs` turns a path into a file system
+and an `io/fs` name only to do work on a file (D23, W21).
+
+A name of `io/fs` cannot hold "..", and the kernel resolves ".." after it
+follows symbolic links. So `vfs` cleans a path as text, except at "..". There
+it makes the path before the ".." physical, by reading each symbolic link,
+and then takes the parent. A path with no ".." costs no system call. The
+logical paths of `cd -L` and `$PWD` are text, and the interpreter cleans them
+itself before it asks `vfs` for a file.
+
+### Files in the browser
+
+Standard Go under `GOOS=js` sends each call of the `os` package to a
+`globalThis.fs` object in the page. TinyGo does not. Its browser target
+emulates files in `syscall/file_emulated.go` and `os/file_other.go`, as
+found on 2026-11-28. So a shim for `globalThis.fs` cannot serve a TinyGo
+build.
+
+So hail reaches files through types and interfaces of its own, built on
+`io/fs` and compatible with it (D23). One implementation sits on the `os`
+package, and one on the storage of the browser. `io/fs` has no interface to
+write, so hail adds small ones in the style of `io/fs`. This fits D7, where
+the directory is already a field of the shell state. Astra and DeepSeek both
+proposed an interface of this kind over the shim.
+
+Go and TinyGo both build the browser build. The page ships the build of
+TinyGo, because its file is smaller (D22).
+
+### How W19 builds the hail side
+
+W19 built the part of hail on 2026-11-29. The host page and the shared
+repository of D21 do not exist yet. The API below is what a page calls:
+
+- Before the page runs the module, it sets a function
+  `globalThis.hailReady`. hail calls it from the event loop of the page,
+  with an object that has one method, `start`. `main_js.go` holds the API.
+- `start` takes the command line, the environment, the working directory,
+  files to write first, the size of the terminal, a function `output` that
+  takes the bytes that the terminal shows, and a function `exit` that takes
+  the exit status. It returns a session.
+- A session has four methods: `input` takes the bytes that the user types,
+  `resize` the new size, `interrupt` a Ctrl-C, and `close` the end of the
+  input.
+- Every shell of one module shares one file system in memory, a `vfs.Mem`.
+  hail makes the working directory and `/tmp` in it.
+- Without `globalThis.hailReady`, the module runs as a command, as
+  `go_js_wasm_exec` runs it under node.
+
+The package `console` holds the terminal. A terminal of Unix has a line
+discipline in its kernel: while no program reads keys in raw mode, it
+echoes each key, keeps the line until Enter, and turns Ctrl-C into SIGINT.
+A page has no kernel, so a `console.Console` does this work. rline reads
+keys from it through `rline.WithTerminal`, and turns its raw mode on and
+off. The shell reads descriptor 0 from it while a command runs, and writes
+descriptors 1 and 2 to it. It turns each new line of the output into a
+carriage return and a new line, as a terminal does in both modes, because
+rline leaves that to the terminal. Ctrl-C in the other mode calls
+`Shell.Interrupt`, as SIGINT does on Windows, and wakes a builtin that
+waits for a line.
+
+`main.go` takes what it takes from the process through a `host`: the
+command line, the environment, the standard descriptors, the directory,
+the namespace of files and the terminal. A build for a system fills it
+from its process, and `hosted.go` fills it for a page. So the browser build
+runs the same startup as every other build, and the tests run a hosted
+shell under Go and TinyGo on Linux. A hosted shell reads no `config.yaml`,
+and handles no signal.
+
+A page runs hail on the thread of its event loop. The runtime of Go goes
+back to the page only when every goroutine waits, so a loop that never
+waits, such as `while :; do :; done`, would keep the page from giving hail
+Ctrl-C. Under `GOOS=js`, the shell sleeps for one millisecond each time it
+ran for 50 ms (`interp/yield_js.go`). A sleep of a nanosecond does not do,
+because the runtime does not go back to the page when the timer is already
+due.
+
+TinyGo cannot switch to another goroutine while JavaScript that Go called
+calls Go again. So hail calls `hailReady` through `setTimeout`, and the
+page must not call `start` from inside a call that came from hail.
+
+Four gaps stay open:
+
+- `test -t`, `read -p` and `read -e` test for a terminal through an
+  `*os.File`, so the shell does not see the console as a terminal there.
+- A script file runs only through `.`, because the shell starts a file
+  as a process.
+- The files live in memory and end with the module. The adapter for OPFS,
+  export and import belong to the shared repository.
+- bash writes a new line after "^C" when Ctrl-C stops a command, and hail
+  does not, on a terminal of Linux too.
+
+### Where the plumbing lives
+
+The host page, the protocol with the Worker, the console package in Go, the
+adapters for files and a tool that packs the build go in a new `xo`
+repository, which hail and usql share (D21). It holds only the plumbing. Its
+name is open question 2 in [PLAN.md](PLAN.md).
+
+Whether usql runs as a command inside the browser build of hail, or as a
+separate module that the page loads, stays open until both builds exist. It is
+open question 3 in [PLAN.md](PLAN.md).
+
+### What the browser build is not
+
+usql can run in a browser with the same design. At the request of the
+maintainer, the notes on that went to usql on 2026-11-28, and usql filed them
+as its W84. A SQLite driver for the browser, and the choice of how to build
+one, belong to usql and are outside the scope of hail.
+
+## Tests
+
+hail has three sources of tests:
+
+- The YAML cases of brush, which state a script and its input. Most record no
+  output. brush runs each case under the shell and under bash, which brush
+  calls the oracle, and compares the two. hail keeps the answers of the
+  pinned bash as golden files instead, so that a machine with no bash runs
+  every case (D25). The cases are MIT. hail copies them with the notice of
+  brush, and runs them with a harness of its own. On Linux the harness runs
+  the cases that need a terminal on a pseudo-terminal, with the protocol of
+  brush (W26). It kills each process that a case leaves in its session, and
+  compares the parts of an answer that hold the date by their form, because
+  a golden answer holds the time of the recording. The limits that the
+  kernel sets as the host starts, of processes and of pending signals, are
+  those of the host that runs the harness.
+- The tests of GNU bash, in `tests/*.tests` with `*.right` files that hold
+  the expected output. They are under the GPLv3 (D8).
+- Differential tests, which run one script under hail and under a pinned
+  release of bash, and compare the output, the errors and the exit status.
+
+### The license of the bash tests
+
+The models agreed on the result and differed on the reason. GPLv3 files can sit
+beside MIT files, but they keep their license. A folder or a separate module
+does not change a license. The clean way is that the repository never commits
+them. A test fetches a pinned release of bash, at a pinned hash, into a
+directory that git ignores, and runs from there. This keeps the repository
+under one license (D8).
+
+### Other tests
+
+- The parser has fuzz tests. Each input must parse or fail without a panic
+  or a hang.
+- The REPL has tests that drive a pseudo-terminal and compare against golden
+  transcripts, as `cli_test.go` does in usql.
+- A test that needs bash skips when bash is not on the path.
+
+## The configuration file
+
+An interactive hail reads `config.yaml` from its directory under
+`os.UserConfigDir`, which is `~/.config/hail` on Linux. It never reads a
+bashrc, except under the names `bash` and `sh` (D19).
+
+The models agreed that the file holds settings, not code. It names:
+
+- The prompt, the options of `set -o` and of `shopt`, and the aliases.
+- The environment variables to set.
+- The history file, its size, and its policy.
+- The key bindings and the colors of the editor. The key bindings are the
+  lines of an inputrc file, and apply after the inputrc file of the user
+  (D14, D27).
+- A list of bash scripts to source, which is where functions go.
+
+The models did not agree on when the file applies:
+
+| Model | Answer |
+| --- | --- |
+| Gemini | Always, unless hail is started as `bash` or with a flag for compatibility. Then hail reads the bash startup files. |
+| DeepSeek | For an interactive shell only. `--norc` and `--posix` turn it off. |
+| Astra | For an interactive shell only. A setting for the user must not change how a script runs. |
+
+The maintainer took the answer of DeepSeek and Astra. A script run by hail
+behaves the same on every machine. `BASH_ENV` and `ENV` work as in bash, and
+are separate from `config.yaml`.
+
+The maintainer also took a part of the answer of Gemini. Started under the
+name `bash`, hail reads the startup files of bash by the rules of bash, and
+not `config.yaml`. Started under the name `sh`, it acts as bash does under
+that name, in POSIX mode. D19 holds all of these rules.
+
+### What hail calls itself
+
+The models gave three answers on `$BASH_VERSION` and `$BASH`:
+
+| Model | `$BASH_VERSION` | `$BASH` |
+| --- | --- | --- |
+| Gemini | A bash version with `(hail)` after it | Not stated |
+| DeepSeek | A bash version with `(hail)` after it, unset with `--posix` | The path of hail |
+| Astra | Unset. Set `HAIL_VERSION` instead | Unset. Set `HAIL` instead |
+
+Many scripts test `$BASH_VERSION` before they use a feature of bash. Unset, a
+script takes its POSIX path or stops. Set, a script trusts hail with every
+feature of that release.
+
+The maintainer chose to report the version of the release of bash that hail
+follows, in the form that bash uses (D9). `$HAIL_VERSION` holds the version
+of hail, for a script that must behave differently under hail.
+
+`$BASH` holds the path that started hail, as bash finds it from its name:
+the name made absolute when it holds a slash, or else the first match in
+`PATH`. hail takes that path only when it leads to its own binary, such as a
+link named `bash`, so that `"$BASH"` starts hail under the same name.
+Otherwise `$BASH` holds the path of the binary.
+
+## The layout
+
+hail follows usql: the command is `main.go` in the root, and each part is a
+package in its own folder. The names are proposals:
+
+| Package | Holds |
+| --- | --- |
+| `syntax` | The tokenizer, the parser and the AST, ported from brush-parser |
+| `expand` | Word expansion: tilde, parameter, command substitution, field splitting, quote removal |
+| `arith` | Arithmetic expansion and `(( ))` |
+| `pattern` | Globbing, extglob and the matching of `case` and `[[ == ]]` |
+| `interp` | The shell state, the interpreter, subshells and the table of file descriptors |
+| `vfs` | The file interface of hail, built on `io/fs`, with its implementations (D23) |
+| `builtins` | The builtins, ported from brush-builtins |
+| `proc` | Processes, process groups, job control and signals, one file per platform. Under TinyGo, the spawner of D24 |
+| `env` | The configuration file and the directories, as `env` is in usql |
+| `repl` | The prompt, history, completion and colors, through rline and transit |
+| `console` | The terminal of the browser build, which a host page feeds (W19) |
+| `internal/compat` | The harness that runs the YAML cases and the tests of bash |
+
+## Risks
+
+The models ranked the risks in this order. The ranking of Astra comes first,
+because DeepSeek gave the same list in a different order:
+
+1. TinyGo. Each feature that needs a process, a signal or the terminal must
+   be proven under TinyGo, not only compiled.
+2. The meaning of bash. Expansion, quoting, redirection, `errexit`, traps and
+   subshells interact in many ways.
+3. Job control and the terminal. A race over the terminal leaves the user with
+   a broken terminal or a shell that hangs.
+4. Security. A configuration file and the variables `ENV` and `BASH_ENV` run
+   code. Fuzz tests and the tests of bash run untrusted scripts.
+5. Scope. hail must name the release of bash that it follows, and the
+   platforms that it supports, and keep a public count of what passes.
+
+## What the other repositories need
+
+| Repository | Change |
+| --- | --- |
+| rline | After a resize, draw a line that wraps with the new layout, so that no row of the old draw stays on the screen (backlog 89 of rline). rline v0.15.0 gave the items before it: the prompt written once (rline D90), the layout of readline for a line that wraps (rline D91), the double press of completion (rline D92), and `RunAtPrompt` that can end the line (rline D94). |
+| transit | Fix each case of the shared set that the bash grammar colors wrongly. Run its tests under TinyGo. |
+| ox | Nothing at the moment. ox v0.7.0 reads long options as bash does (ox D54), and ox v0.7.1 keeps a backslash in a default as written. |
+
+Each change goes to that repository, through a session there, and not into
+hail.
+
+[brush]: https://github.com/reubeno/brush
+[ox]: https://github.com/xo/ox
+[rline]: https://github.com/xo/rline
+[transit]: https://github.com/xo/transit
+[tinygo]: https://tinygo.org
+[usql]: https://github.com/xo/usql

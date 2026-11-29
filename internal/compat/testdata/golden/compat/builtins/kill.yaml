@@ -1,0 +1,198 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: kill -l
+  exit_code: 0
+  stdout: "HUP\nINT\nQUIT\nILL\nTRAP\nABRT\nBUS\nFPE\nKILL\nUSR1\nSEGV\nUSR2\nPIPE\nALRM\nTERM\nSTKFLT\nCHLD\nCONT\nSTOP\nTSTP\nTTIN\nTTOU\nURG\nXCPU\nXFSZ\nVTALRM\nPROF\nWINCH\nIO\nPWR\nSYS\nSIGHUP\nSIGINT\nSIGQUIT\nSIGILL\nSIGTRAP\nSIGABRT\nSIGBUS\nSIGFPE\nSIGKILL\nSIGUSR1\nSIGSEGV\nSIGUSR2\nSIGPIPE\nSIGALRM\nSIGTERM\nSIGSTKFLT\nSIGCHLD\nSIGCONT\nSIGSTOP\nSIGTSTP\nSIGTTIN\nSIGTTOU\nSIGURG\nSIGXCPU\nSIGXFSZ\nSIGVTALRM\nSIGPROF\nSIGWINCH\nSIGIO\nSIGPWR\nSIGSYS\n1\n2\n2\n1\n0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: kill -s
+  exit_code: -1
+  signal: user defined signal 1
+  stdout: ""
+  stderr: ""
+- name: kill -n
+  exit_code: -1
+  signal: killed
+  stdout: ""
+  stderr: ""
+- name: kill -s with its signal attached
+  exit_code: -1
+  signal: user defined signal 1
+  stdout: ""
+  stderr: ""
+- name: kill -n with its signal attached
+  exit_code: -1
+  signal: terminated
+  stdout: ""
+  stderr: ""
+- name: kill -SIGNAME
+  exit_code: -1
+  signal: hangup
+  stdout: ""
+  stderr: ""
+- name: "kill -s SIG -- pid"
+  exit_code: -1
+  signal: hangup
+  stdout: ""
+  stderr: ""
+- name: "kill -SIG -- pid"
+  exit_code: -1
+  signal: killed
+  stdout: ""
+  stderr: ""
+- name: kill -n 0
+  exit_code: 0
+  stdout: "OK\n"
+  stderr: ""
+- name: A shell ignores SIGQUIT, even when not interactive
+  exit_code: 0
+  stdout: "survived\nstatus: 0\n"
+  stderr: ""
+- name: A program that a signal ends is reported
+  exit_code: 0
+  stdout: "status: 143\n"
+  stderr: "Terminated                 sh -c 'kill -TERM $$'\n"
+- name: An interactive shell without a terminal survives SIGTERM
+  exit_code: 0
+  stdout: "survived\nstatus: 0\n"
+  stderr: ""
+- name: kill -sigspec
+  exit_code: -1
+  signal: user defined signal 1
+  stdout: ""
+  stderr: ""
+- name: kill -sigspec (numeric)
+  exit_code: -1
+  signal: killed
+  stdout: ""
+  stderr: ""
+- name: kill -0 (numeric)
+  exit_code: 0
+  stdout: "OK\n"
+  stderr: ""
+- name: kill -0 (numeric, non-existent)
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: kill continues a stopped job sent SIGTERM, so it can act on it
+  exit_code: 0
+  stdout: "terminated\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: kill continues a job sent SIGTERM that stopped again in the background
+  exit_code: 0
+  stdout: "terminated\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: A stopped job that survives SIGTERM runs on
+  exit_code: 0
+  stdout: "caught\nrunning: 1\nstopped: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: kill -sigspec (numeric, full name resolution)
+  exit_code: 0
+  stdout: "KILL\n"
+  stderr: ""
+- name: kill -sigspec (numeric, invalid)
+  exit_code: 0
+  stdout: "exit code: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: kill -s without a signal fails with status 1
+  exit_code: 0
+  stdout: "missing signal: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: kill with a bad or missing signal fails with status 1
+  exit_code: 0
+  stdout: "unknown signal: 1\nmissing signal: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: kill sends SIGTERM by default
+  exit_code: 0
+  stdout: "got TERM\n"
+  stderr: ""
+- name: "kill takes -- before a process group, and -s 0"
+  exit_code: 0
+  stdout: "a=0\nb=0\nc=0\nd=1\ne=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: kill takes -N after a signal as a process group
+  exit_code: 0
+  stdout: "a=0\n0\nb=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: kill takes -N alone as a signal number
+  exit_code: 0
+  stdout: "1\nrc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: kill takes the words after its first operand as operands
+  exit_code: 0
+  stdout: "done\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: kill takes its signal in each form
+  exit_code: 0
+  stdout: "KILL\n1\n0\na=1\n0\nb=1\n0\nc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: kill takes options after a -SIG shorthand
+  exit_code: 0
+  stdout: "a=0\nb=0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: "kill takes -- after a signal"
+  exit_code: 0
+  stdout: "0\na=1\n0\nb=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: kill -s takes a signal number
+  exit_code: -1
+  signal: terminated
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: kill -l with several signals prints each
+  exit_code: 0
+  stdout: "TERM\nKILL\n"
+  stderr: ""
+- name: kill -l maps an exit status above 128 to its signal
+  exit_code: 0
+  stdout: "HUP\n"
+  stderr: ""
+- name: kill -l looks up a mix of names, numbers and exit statuses
+  exit_code: 0
+  stdout: "KILL\nINT\n15\n9\nINT\nrc=1\nKILL\nTERM\nrc=1\n"
+  stderr: ""
+- name: kill -l names the operand it couldn't look up
+  exit_code: 0
+  stdout: "300: invalid signal specification\n"
+  stderr: ""
+- name: kill -l lists the signals in columns
+  exit_code: 0
+  stdout: " 1) SIGHUP\t 2) SIGINT\t 3) SIGQUIT\t 4) SIGILL\t 5) SIGTRAP\n"
+  stderr: ""

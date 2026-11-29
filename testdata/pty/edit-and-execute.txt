@@ -1,0 +1,39 @@
+# hail pseudo-terminal transcript
+session: edit-and-execute
+about: Ctrl-X Ctrl-E edits the line in $EDITOR and runs what the editor leaves, and the history holds both
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: echo one
+screen:
+|test$ echo one
+|(cursor at row 1, column 15)
+
+## step 2
+send: <Ctrl-X><Ctrl-E>
+screen:
+|test$ echo one
+|echo two
+|two
+|test$
+|(cursor at row 4, column 7)
+
+## step 3
+send: history<Enter>
+screen:
+|test$ echo one
+|echo two
+|two
+|test$ history
+|    1  echo one
+|    2  echo two
+|    3  history
+|test$
+|(cursor at row 8, column 7)
+
+exit: signal: killed

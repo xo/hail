@@ -1,0 +1,25 @@
+# hail pseudo-terminal transcript
+session: history-file
+about: the shell reads HISTFILE when it starts, and Up walks it
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: <Up>
+screen:
+|test$ echo from-file
+|(cursor at row 1, column 21)
+
+## step 2
+send: <Enter>
+screen:
+|test$ echo from-file
+|from-file
+|test$
+|(cursor at row 3, column 7)
+
+exit: signal: killed

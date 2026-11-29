@@ -1,0 +1,1354 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Display vars
+  exit_code: 0
+  stdout: "declare -- myvar=\"something\"\ndeclare -a myarr=([0]=\"a\" [1]=\"b\" [2]=\"c\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Display vars with interesting chars
+  exit_code: 0
+  stdout: "declare -- testvar=\"\\\"abc\\\"\"\ntestvar='\"abc\"'\n-------------------------\ndeclare -- testvar=\"a b c\"\ntestvar='a b c'\n-------------------------\ndeclare -- testvar=\"'\"\ntestvar=\\'\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Display vars with adjacent single quotes
+  exit_code: 0
+  stdout: "declare -- testvar=\"a''b\"\ntestvar='a'\\'''\\''b'\n-------------------------\ndeclare -- testvar=\"''\"\ntestvar=''\\'''\\'''\n-------------------------\ndeclare -- testvar=\"'a\"\ntestvar=''\\''a'\n-------------------------\ndeclare -- testvar=\"a'\"\ntestvar='a'\\'''\n-------------------------\ndeclare -a arr=([0]=\"a''b\" [1]=\"'\")\n-------------------------\ndeclare -A m=([k]=\"a''b\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Display vars with interesting chars 2
+  exit_code: 0
+  stdout: "declare -- testvar=$'a\\nb'\ntestvar=$'a\\nb'\n-------------------------\ndeclare -- testvar=$'\\003'\ntestvar=$'\\003'\n-------------------------\ndeclare -- testvar=$'\\b'\ntestvar=$'\\b'\n-------------------------\ndeclare -- testvar=$'\\E[34mabc\\E[0m'\ntestvar=$'\\E[34mabc\\E[0m'\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Declare integer
+  exit_code: 0
+  stdout: "declare -i num=\"10\"\n10\n20\ndeclare -- num=\"20\"\n20\n2010\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Appending to an integer wraps around on overflow
+  exit_code: 0
+  stdout: "-9223372036854775808\ndeclare -ai arr=([0]=\"-9223372036854775808\")\ndeclare -Ai assoc=([key]=\"9223372036854775807\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Declare integer with non-integer string
+  exit_code: 0
+  stdout: "declare -i var=\"0\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Removing integer attribute prevents arithmetic evaluation
+  exit_code: 0
+  stdout: "declare -- var=\"1+2\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Invalid integer declaration does not evaluate value
+  exit_code: 0
+  stdout: "status: 1\nside effect: 0\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Readonly integer declaration does not evaluate value
+  exit_code: 0
+  stdout: "status: 1\nside effect: 0\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Update integer with non-integer string
+  exit_code: 0
+  stdout: "declare -i var=\"10\"\ndeclare -i var=\"0\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Update integer indexed array with non-integer string
+  exit_code: 0
+  stdout: "declare -ai arr=()\ndeclare -ai arr=([0]=\"0\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Update integer associative array with non-integer string
+  exit_code: 0
+  stdout: "declare -Ai arr=()\ndeclare -Ai arr=([key]=\"0\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Declare readonly variable
+  exit_code: 0
+  stdout: "declare -r var=\"readonly\"\nreadonly\nchange result: 1\nvar: readonly\n+r result: 1\ndeclare -r var=\"readonly\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+  ignored:
+  - stderr
+- name: Declare array
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"element1\" [1]=\"element2\" [2]=\"element3\")\n[0]: element1\n[1]: element1\n[2]: element1\n[3]: element1\nSTAR: element1 element2 element3\nAT: element1 element2 element3\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Declare associative array
+  exit_code: 0
+  stdout: "declare -A arr=([x1]=\"1\" [x2]=\"2\" )\n[x]: 1\n[y]: 2\n[z]: \nSTAR: 1 2\nAT: 1 2\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: declare -a keeps an unset variable unset
+  exit_code: 0
+  stdout: "declare -a v\ndeclare -a w=([0]=\"a\" [1]=\"b\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: declare -a refuses readonly and associative variables
+  exit_code: 0
+  stdout: "status: 1\nstatus: 1\nstatus: 1\ndeclare -r r=\"1\"\ndeclare -ar ra=([0]=\"1\")\ndeclare -A m\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+  ignored:
+  - stderr
+- name: declare -a keeps a dynamic variable's value
+  exit_code: 0
+  stdout: "DIRSTACK unchanged: 0\nGROUPS unchanged: 0\nRANDOM is a number: 0\nstatus: 1\ndeclare -A BASH_ALIASES=([sample]=\"value\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+  ignored:
+  - stderr
+- name: declare reports a failing operand and goes on
+  exit_code: 0
+  stdout: "status: 1\nstatus: 1\ndeclare -a o=([0]=\"2\")\ndeclare -a p=([0]=\"3\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+  ignored:
+  - stderr
+- name: declare -A keeps an unset variable unset
+  exit_code: 0
+  stdout: "declare -A v\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: declare -A refuses readonly and indexed variables
+  exit_code: 0
+  stdout: "status: 1\nstatus: 1\ndeclare -r r=\"1\"\ndeclare -a i\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+  ignored:
+  - stderr
+- name: Declare and export variable
+  exit_code: 0
+  stdout: "myexportedvar=exported variable\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Declare and export unset variable
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Re-declaring variable
+  exit_code: 0
+  stdout: "var: value\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Appending via declare
+  exit_code: 0
+  stdout: "declare -- var=\"value\"\ndeclare -- var=\"valueappended\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Multiple declare operands expand before assignments are applied
+  exit_code: 0
+  stdout: "declare -- first=\"one\"\ndeclare -- second=\"\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Declare command substitutions expand left to right exactly once
+  exit_code: 0
+  stdout: "declare -- first=\"one\"\ndeclare -- second=\"x\"\nmarker: x\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+  - path: "marker.txt"
+    type: file
+    contents: "x"
+- name: Declare expansion error occurs before any operand is applied
+  exit_code: 0
+  stdout: "status: 1\nstate: unset\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+  - path: "state.txt"
+    type: file
+    contents: "unset"
+- name: Aliases preserve declaration assignment expansion
+  exit_code: 0
+  stdout: "declare -- declared=\"world\"\ndeclare -x exported=\"world\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Disabled declare uses ordinary argument expansion
+  exit_code: 0
+  stdout: "status: 127\nunset\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Declaring without value
+  exit_code: 0
+  stdout: "declare -- var\ndeclare -- var2=\"\"\n3: Variable is set\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Displaying local vars
+  exit_code: 0
+  stdout: "Dumping local variables (should be empty)\nDump all variables\ndeclare -a array=([0]=\"a\" [1]=\"b\" [2]=\"c\")\ndeclare -A assoc_array=([x1]=\"1\" [x2]=\"2\" )\ndeclare -i int_var=\"10\"\ndeclare -r ro_var=\"readonly\"\ndeclare -t traced=\"value\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Using local to detect function presence
+  exit_code: 0
+  stdout: "Not in function\nIn function\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Displaying function names
+  exit_code: 0
+  stdout: "Dumping function names\nDumping function names again\ndeclare -f test\ndeclare -f test\nDumping test\ntest\ndeclare -f test\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Displaying functions
+  exit_code: 0
+  stdout: "Dumping functions\nDumping functions again\ntest () \n{ \n    :\n}\ntest () \n{ \n    :\n}\nDumping test\ntest () \n{ \n    :\n}\ntest () \n{ \n    :\n}\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Displaying functions with compound bodies
+  exit_code: 0
+  stdout: "f () \n{ \n    local x=1;\n    if [ 1 ]; then\n        echo \"a b\";\n    fi;\n    for i in 1 2;\n    do\n        :;\n    done\n}\ng () \n{ \n    if [ 1 ]; then\n        echo a;\n        echo b;\n    else\n        echo c;\n    fi\n}\nh () \n{ \n    while :; do\n        break;\n    done;\n    { \n        echo a\n    };\n    case x in \n        a)\n            echo b\n        ;;\n    esac\n}\ni () \n{ \n    until :; do\n        echo x;\n    done;\n    ( echo s;\n    echo t )\n}\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Displaying a function whose compound commands have redirections
+  exit_code: 0
+  stdout: "f () \n{ \n    if true; then\n        :;\n    fi 2>&1;\n    while false; do\n        :;\n    done 3> /dev/null;\n    { \n        :\n    } 2> /dev/null\n}\ng () \n{ \n    [[ -n x ]] 2>&1 | cat\n}\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Displaying a function with a quoted here-document delimiter
+  exit_code: 0
+  stdout: "f () \n{ \n    cat <<'EOF'\nx $y\nEOF\n\n}\nx $y\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Displaying a function with case patterns
+  exit_code: 0
+  stdout: "f () \n{ \n    case \"$1\" in \n        a | b | c)\n            echo abc\n        ;;\n        d | e)\n            echo de\n        ;;\n        single)\n            echo one\n        ;;\n        *)\n\n        ;;\n    esac\n}\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Displaying non-existent functions
+  exit_code: 0
+  stdout: "Result (-f): 1\nResult (-F): 1\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Valid conversions
+  exit_code: 0
+  stdout: "Conversion result: 0\ndeclare -a arr1=([0]=\"a\" [1]=\"b\" [2]=\"c\")\nConversion result: 0\ndeclare -A arr2=([x1]=\"1\" [x2]=\"2\" )\nConversion result: 0\ndeclare -a scalar1=([0]=\"value\")\nConversion result: 0\ndeclare -A scalar2=([0]=\"value\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Bad conversions
+  exit_code: 0
+  stdout: "Conversion result: 1\ndeclare -a arr1=([0]=\"a\" [1]=\"b\" [2]=\"c\")\nConversion result: 1\ndeclare -A arr2=([x1]=\"1\" [x2]=\"2\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+  ignored:
+  - stderr
+- name: Declare -p using invalid forms
+  exit_code: 0
+  stdout: "Result: 1\nResult: 1\nResult: 0\nResult: 1\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+  ignored:
+  - stderr
+- name: Declare -p error shows expanded assignment
+  exit_code: 0
+  stdout: "status: 1\nerror: missing=world: not found\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Updating value
+  exit_code: 0
+  stdout: "declare -- var=\"value\"\ndeclare -- var=\"changed\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Updating value attributes
+  exit_code: 0
+  stdout: "declare -ix var=\"10\"\ndeclare -- var=\"10\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Updating array
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a\" [1]=\"b\" [2]=\"c\")\ndeclare -a arr=([0]=\"d\" [1]=\"e\")\ndeclare -a arr=([0]=\"10\" [1]=\"e\")\ndeclare -- arr2=\"a\"\ndeclare -A arr2=([key]=\"value\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Updating causing conversion
+  exit_code: 0
+  stdout: "declare -- assoc_array=\"scalar-value\"\n\"0\" => scalar-value\n\"key\" => key-value\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Uppercase attribute
+  exit_code: 0
+  stdout: "declare -u var=\"value\"\ndeclare -u var=\"ABCD\"\ndeclare -u another=\"ABCDEFG\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Lowercase attribute
+  exit_code: 0
+  stdout: "declare -l var=\"value\"\ndeclare -l var=\"abcd\"\ndeclare -l another=\"abcdefg\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Capitalize attribute
+  exit_code: 0
+  stdout: "declare -c var=\"value\"\ndeclare -c var=\"Abcd efg\"\ndeclare -c another=\"Abcdefg\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Declare invalid identifiers
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+  ignored:
+  - stderr
+- name: Nameref declare -p shows nameref attribute
+  exit_code: 0
+  stdout: "declare -n ref=\"target\"\ndeclare -- target=\"hello\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Nameref declare -n with initial value
+  exit_code: 0
+  stdout: "ref: original\ntarget: original\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Nameref remove attribute with +n
+  exit_code: 0
+  stdout: "as nameref: value\nafter +n: ref=target\ndeclare -- ref=\"target\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Nameref to array via declare
+  exit_code: 0
+  stdout: "ref[0]: one\nref[1]: two\nref[@]: one two three\nref[*]: one two three\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Nameref array modification via declare
+  exit_code: 0
+  stdout: "arr[1]: modified\nref[1]: modified\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Nameref to associative array via declare
+  exit_code: 0
+  stdout: "ref[key1]: val1\nref[key2]: val2\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Nameref array iteration in function via local -n
+  exit_code: 0
+  stdout: "count: 3\nelem: first\nelem: second\nelem: third\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Nameref get keys via declare
+  exit_code: 0
+  stdout: "keys (sorted): a b c \ncount: 3\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Nameref array length via declare
+  exit_code: 0
+  stdout: "length: 5\nfirst element length: 3\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Nameref declare -n filter
+  exit_code: 0
+  stdout: "declare -n ref1=\"regular\"\ndeclare -n ref2=\"regular\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted scalar assignment
+  exit_code: 0
+  stdout: "hello\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted scalar with dollar sign preserved
+  exit_code: 0
+  stdout: "$Y\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Double-quoted scalar assignment expands
+  exit_code: 0
+  stdout: "world\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted array assignment with -a
+  exit_code: 0
+  stdout: "1 2 3\n3\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted array assignment with deferred expansion
+  exit_code: 0
+  stdout: "a b\n2\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted array assignment with IFS splitting
+  exit_code: 0
+  stdout: "a b\n2\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Double-quoted compound assignment with escaped expansion
+  exit_code: 0
+  stdout: "a b\n2\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Variable-generated compound assignment syntax
+  exit_code: 0
+  stdout: "a b\n2\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Command-substitution-generated compound assignment syntax
+  exit_code: 0
+  stdout: "a b\n2\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted compound value in parsed assignment is reparsed
+  exit_code: 0
+  stdout: "a b\n2\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted array assignment without -a is scalar
+  exit_code: 0
+  stdout: "declare -- arr=\"(1 2 3)\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted array assignment Gentoo rpm.eclass pattern
+  exit_code: 0
+  stdout: "lzma zstd\n1\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: local -a single-quoted array assignment
+  exit_code: 0
+  stdout: "a b\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted indexed element assignment
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"hello\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Quoted array assignment does not execute value as shell code
+  exit_code: 0
+  stdout: "status: 0\ndeclare -a arr=([0]=\"(x); printf \\\"INJECTED\\\\n\\\"; #\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Quoted array assignment propagates assignment failure
+  exit_code: 0
+  stdout: "status: 1\ndeclare -ar arr=([0]=\"old\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Quoted array assignment applies uppercase attribute
+  exit_code: 0
+  stdout: "declare -au arr=([0]=\"AB\" [1]=\"CD\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Quoted array assignment applies integer attribute
+  exit_code: 0
+  stdout: "declare -ai arr=([0]=\"3\" [1]=\"12\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Quoted assignment uses existing indexed array type
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"new\" [1]=\"values\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Quoted assignment uses existing associative array type
+  exit_code: 0
+  stdout: "declare -A map=([new]=\"value\" [other]=\"two\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Quoted assignment uses declaration target scope
+  exit_code: 0
+  stdout: "declare -- arr=\"scalar\"\ndeclare -a arr=([0]=\"new\" [1]=\"values\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Quoted global assignment ignores local array type
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"local\")\ndeclare -- arr=\"(new values)\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Quoted local declaration does not inherit global array type
+  exit_code: 0
+  stdout: "declare -- arr=\"(local values)\"\ndeclare -a arr=([0]=\"global\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted nonzero indexed element assignment
+  exit_code: 0
+  stdout: "declare -a arr=([5]=\"hello\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted indexed element append assignment
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"onetwo\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted associative element append assignment
+  exit_code: 0
+  stdout: "declare -A map=([key]=\"onetwo\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted arithmetic indexed element assignment
+  exit_code: 0
+  stdout: "declare -a arr=([4]=\"value\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted variable arithmetic indexed element assignment
+  exit_code: 0
+  stdout: "declare -a arr=([4]=\"value\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted parameter-expanded indexed element assignment
+  exit_code: 0
+  stdout: "declare -a arr=([4]=\"value\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted command-substitution indexed element assignment
+  exit_code: 0
+  stdout: "declare -a arr=([5]=\"value\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted parameter-expanded associative element assignment
+  exit_code: 0
+  stdout: "declare -A map=([\"space key\"]=\"value\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted indexed subscript expands without re-expanding value
+  exit_code: 0
+  stdout: "declare -a arr=([2]=\"\\$value\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted associative subscript expands without re-expanding value
+  exit_code: 0
+  stdout: "declare -A map=([\"space key\"]=\"\\$value\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted append assignment
+  exit_code: 0
+  stdout: "status: 0\ndeclare -- text=\"onetwo\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted array-like scalar assignment with +a
+  exit_code: 0
+  stdout: "status: 0\ndeclare -- arr=\"(1 2)\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Cannot remove indexed array attribute with +a
+  exit_code: 0
+  stdout: "status: 1\ndeclare -a arr=([0]=\"1\" [1]=\"2\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Cannot update indexed array while removing attribute with +a
+  exit_code: 0
+  stdout: "status: 1\ndeclare -a arr=([0]=\"1\" [1]=\"2\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Single-quoted associative array assignment
+  exit_code: 0
+  stdout: "status: 0\ndeclare -A map=([alpha]=\"one\" [beta]=\"two\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Function shadowing declare receives its arguments
+  exit_code: 0
+  stdout: "shadow declare: [x=1] count=1\nshadow declare: [a b c] count=3\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Function shadowing local and readonly receives its arguments
+  exit_code: 0
+  stdout: "shadow readonly: [r=1] count=1\nshadow local: [l=2] count=1\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Function shadowing declare is reached through command
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Temporary environment is not visible to a declare operand
+  exit_code: 0
+  stdout: "declare -- y=\"\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Temporary IFS does not split an unquoted compound declare operand
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a:b\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Temporary IFS does split a quoted compound declare operand
+  exit_code: 0
+  stdout: "declare -a arr=([0]=\"a\" [1]=\"b\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Redirections do not apply to a declare operand's command substitution
+  exit_code: 0
+  stdout: "declare -- w=\"val\"\n"
+  stderr: "to-stderr\n"
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Unset variable in a declare operand is fatal under set -u
+  exit_code: 0
+  stdout: "status: 1\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+  ignored:
+  - stderr
+- name: Unset variable in a local operand is fatal under set -u
+  exit_code: 0
+  stdout: "status: 1\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+  ignored:
+  - stderr
+- name: "$_ - declare display and query forms"
+  exit_code: 0
+  stdout: "declare -p: [PWD]\ndeclare bare: [declare]\ndeclare -f: [f]\ndeclare assign: [declared=world]\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: "$_ - export and readonly display forms"
+  exit_code: 0
+  stdout: "export bare: [export]\nreadonly bare: [readonly]\nreadonly -p: [-p]\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Assignment value ending in a bracket is not a subscripted name
+  exit_code: 0
+  stdout: "declare -- x=\"[a]\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Assignment value containing brackets is preserved
+  exit_code: 0
+  stdout: "declare -a a=([1]=\"v[2]\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Bare subscripted name declares an array
+  exit_code: 0
+  stdout: "declare -a arr\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Removing array attribute reports an error
+  exit_code: 0
+  stdout: "status: 1\ndeclare -a arr=([0]=\"1\" [1]=\"2\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+  ignored:
+  - stderr
+- name: Removing array attribute from a declared but unset array fails
+  exit_code: 0
+  stdout: "status: 1\ndeclare -a arr\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+  ignored:
+  - stderr
+- name: Removing associative array attribute fails
+  exit_code: 0
+  stdout: "status: 1\ndeclare -A map=([k]=\"v\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+  ignored:
+  - stderr
+- name: Parsed associative subscript is expanded
+  exit_code: 0
+  stdout: "declare -A m=([\"a b\"]=\"v\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Subscript of a parsed element assignment is expanded a second time
+  exit_code: 0
+  stdout: "declare -A m=([SECOND]=\"v\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Compound element key is not expanded a second time
+  exit_code: 0
+  stdout: "declare -A m=([\"\\$(echo SECOND)\"]=\"v\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Quoted element subscript is expanded exactly once
+  exit_code: 0
+  stdout: "declare -A m=([\"\\$(echo SECOND)\"]=\"v\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Parsed indexed subscript is arithmetically evaluated
+  exit_code: 0
+  stdout: "declare -a arr=([4]=\"v\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Compound associative key is expanded exactly once
+  exit_code: 0
+  stdout: "declare -A m=([\"a b\"]=\"v\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Compound indexed key is arithmetically evaluated
+  exit_code: 0
+  stdout: "declare -a a=([4]=\"v\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Compound value assigned to an array element targets the whole array
+  exit_code: 0
+  stdout: "status: 0\ndeclare -a n=([0]=\"9\" [1]=\"8\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Empty subscript is rejected
+  exit_code: 1
+  stdout: "status: 1\nbash: line 3: declare: b: not found\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+  ignored:
+  - stderr
+- name: "An attribute given as both - and + is not set"
+  exit_code: 0
+  stdout: "declare -- zzx=\"1\"\ndeclare -- zzy=\"1\"\ndeclare -- zzi=\"1+1\"\ndeclare -- zzo=\"1\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: "An attribute given as both - and + is removed"
+  exit_code: 0
+  stdout: "declare -- zzx=\"1\"\ndeclare -- zzi=\"1\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Display filtered by readonly and trace attributes
+  exit_code: 0
+  stdout: "-r:\ndeclare -r zzro=\"1\"\ndeclare -rt zzboth=\"3\"\n-t:\ndeclare -rt zzboth=\"3\"\ndeclare -t zztr=\"2\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Display filtered by several attributes lists any that match
+  exit_code: 0
+  stdout: "declare -r zzro=\"1\"\ndeclare -rt zzboth=\"3\"\ndeclare -t zztr=\"2\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Display is not filtered by a plus attribute option
+  exit_code: 0
+  stdout: "zzex=1\nzzplain=2\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Display is filtered by -X, not +X, when both are given
+  exit_code: 0
+  stdout: "declare -x zzex=\"1\"\ndeclare -x zzex=\"1\"\ndeclare -i zzint=\"2\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Combining -a and -A is rejected
+  exit_code: 0
+  stdout: "status: 2\ndeclare -A both=([x]=\"\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+  ignored:
+  - stderr
+- name: Combining -a and -A with a compound operand still creates the variable
+  exit_code: 0
+  stdout: "status: 2\ndeclare -A both=([x]=\"\" )\ndeclare_status: 0\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+  ignored:
+  - stderr
+- name: Display diagnostics name the builtin as invoked
+  exit_code: 0
+  stdout: "declare: nosuch: not found: ok\ntypeset: nosuch: not found: ok\nlocal: nosuch: not found: ok\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Display quotes an associative key of @
+  exit_code: 0
+  stdout: "declare -A zzat=([\"*\"]=\"star\" [\"@\"]=\"at\" [k]=\"v\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Display filtered by array attributes includes unassigned arrays
+  exit_code: 0
+  stdout: "-a:\ndeclare -a zzempty\ndeclare -a zzfull=([0]=\"1\")\n-A:\ndeclare -A zzemptyA\ndeclare -A zzfullA=([k]=\"v\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Declaration diagnostics name the builtin and quote the operand
+  exit_code: 0
+  stdout: "local: can only be used in a function\ndeclare: missing=w: not found\ndeclare: nosuchvar: not found\ndeclare: da: cannot destroy array variables in this way\ndeclare: `bad-name=1': not a valid identifier\nlocal: `bad-name2=1': not a valid identifier\nreadonly: `bad-name3=1': not a valid identifier\nexport: nosuchfn: not a function\nexport: `e[0]': not a valid identifier\ndeclare: ro: readonly variable\ndeclare: am: cannot convert associative to indexed array\ndeclare: ia: cannot convert indexed to associative array\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: declare -fx exports a function
+  exit_code: 1
+  stdout: "0\nrc=0\n1\nrc=0\n0\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: declare -f with both -x and +x leaves a function unexported
+  exit_code: 1
+  stdout: "rc=0\n0\nrc=0\n0\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: declare -F -x lists only exported functions
+  exit_code: 0
+  stdout: "declare -fx g\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: declare -f with attribute flags doesn't display the function
+  exit_code: 0
+  stdout: "[]\nrc=0\n[]\nrc=0\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: declare -f with attribute flags on a missing function
+  exit_code: 0
+  stdout: "rc=1\nrc=1\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: declare -ft records the trace attribute
+  exit_code: 0
+  stdout: "declare -ft f\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Declaration builtins quote an invalid operand in full
+  exit_code: 0
+  stdout: "declare: `1x=2': not a valid identifier\ntypeset: `1x': not a valid identifier\nreadonly: `a b=1': not a valid identifier\nlocal: `1x=2': not a valid identifier\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Quoted declaration with = in its subscript
+  exit_code: 0
+  stdout: "declare: 0\ndeclare -A m=([a=b]=\"1\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+  ignored:
+  - stderr
+- name: Quoted declaration with text after its subscript
+  exit_code: 1
+  stdout: "declare: 1\ndeclare: 1\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+  ignored:
+  - stderr
+- name: Declaration expansion depends on the command name as written
+  exit_code: 0
+  stdout: "declare -- x=\"a b\"\ndeclare -- y=\"a\"\ndeclare -- z=\"a\"\ndeclare -- w=\"a\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: A quoted declaration's subscript is expanded and evaluated
+  exit_code: 0
+  stdout: "declare -a a=([3]=\"x\")\ndeclare -A m=([foo]=\"x\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: A command word that expands to nothing doesn't make the next word a declaration utility
+  exit_code: 0
+  stdout: "declare -- x=\"a\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: A function shadowing declare receives a compound assignment's name
+  exit_code: 0
+  stdout: "shadow declare: [a]\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: "Declaration builtins take dash-prefixed operands after -- as names"
+  exit_code: 0
+  stdout: "declare: `-x': not a valid identifier\ndeclare -- -x: 1\ntypeset: `-x': not a valid identifier\ntypeset -- -x: 1\nreadonly: `-x': not a valid identifier\nreadonly -- -x: 1\nlocal: `-x': not a valid identifier\nlocal -- -x: 1\ndeclare -- y=\"-z\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: Declaration builtins take dash-prefixed words after the first operand as names
+  exit_code: 0
+  stdout: "declare: 1\ndeclare -- a=\"1\"\ntypeset: 1\ndeclare -- t=\"1\"\nreadonly: 1\ndeclare -r c=\"1\"\nlocal: 1\ndeclare -- x=\"2\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: the integer attribute evaluates an arithmetic value on assignment
+  exit_code: 0
+  stdout: "declare -i x=\"2\"\ndeclare -i y=\"6\"\ndeclare -ai a=([0]=\"2\" [1]=\"6\")\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: declare -g with a subscripted operand under a shadowing local
+  exit_code: 0
+  stdout: "declare -a g=([0]=\"2\")\ndeclare -A g=([x]=\"1\" )\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: declare assigns through a nameref
+  exit_code: 0
+  stdout: "declare -- tgt=\"hello\"\ndeclare -n nr=\"tgt\"\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: a subscripted assignment through a nameref targets the referenced array
+  exit_code: 0
+  stdout: "declare -A m=([key]=\"v\" )\ndeclare -A m=([key]=\"v\" )\n"
+  stderr: "bash: line 5: warning: r: removing nameref attribute\n"
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: declare +f drops the function restriction
+  exit_code: 0
+  stdout: "declare: f: not found\nstatus: 1\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: declare +F drops names-only display and declares a variable instead
+  exit_code: 0
+  stdout: "f\nstatus: 0\ndeclare -- f\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: declare +g declares locally inside a function
+  exit_code: 0
+  stdout: "inside: inner\noutside: outer\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: declare +p displays just as -p does
+  exit_code: 0
+  stdout: "declare -- x=\"1\"\ndeclare -- x=\"1\"\nstatus: 0\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"
+- name: declare +ft combines a mode option and an attribute option
+  exit_code: 0
+  stdout: "status: 0\ndeclare -ft f\ndeclare -- f\n"
+  stderr: ""
+  files:
+  - path: "helpers.sh"
+    type: file
+    contents: "stable_print_assoc_array() {\n    # TODO(nameref): enable use of nameref when implemented; for now\n    # we assume the name of the array is assoc_array\n    # local -n assoc_array=$1\n    local key\n\n    for key in $(printf \"%s\\n\" \"${!assoc_array[@]}\" | sort -n); do\n        echo \"\\\"${key}\\\" => ${assoc_array[${key}]}\"\n    done\n}\n"

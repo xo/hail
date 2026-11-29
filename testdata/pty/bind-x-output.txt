@@ -1,0 +1,43 @@
+# hail pseudo-terminal transcript
+session: bind-x-output
+about: the output of a shell command of bind -x goes where the line was, and the prompt and the line come back below it, as in bash 5.3
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: bind -x '"\C-o": echo "output of bind -x"'<Enter>
+screen:
+|test$ bind -x '"\C-o": echo "output of bind -x"'
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: echo abc
+screen:
+|test$ bind -x '"\C-o": echo "output of bind -x"'
+|test$ echo abc
+|(cursor at row 2, column 15)
+
+## step 3
+send: <Ctrl-O>
+screen:
+|test$ bind -x '"\C-o": echo "output of bind -x"'
+|output of bind -x
+|test$ echo abc
+|(cursor at row 3, column 15)
+
+## step 4
+send: <Enter>
+screen:
+|test$ bind -x '"\C-o": echo "output of bind -x"'
+|output of bind -x
+|test$ echo abc
+|abc
+|test$
+|(cursor at row 5, column 7)
+
+exit: signal: killed

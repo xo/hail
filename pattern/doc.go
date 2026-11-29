@@ -1,0 +1,28 @@
+// Package pattern matches the patterns of the shell, and expands a pattern
+// into the names of files.
+//
+// A pattern is the text of a case item, of the right side of == in [[ ]],
+// of the pattern in ${x#pattern} and its kin, and of a word that names
+// files, such as *.go. In a pattern, "*" matches any text, "?" matches one
+// character, and a bracket expression such as [a-z] or [[:digit:]] matches
+// one character of a set. A backslash makes the character after it match
+// only itself. With [ExtGlob], the forms ?(a|b), *(a|b), +(a|b), @(a|b) and
+// !(a|b) match zero or one, zero or more, one or more, exactly one, or none
+// of the patterns in the parentheses.
+//
+// The package ports the patterns of brush-parser and brush-core, in
+// pattern.rs and patterns.rs. brush turns a pattern into a regular
+// expression. This package does not, as docs/DESIGN.md says: it matches
+// a pattern by hand, on bytes, as bash does in the C locale. A pattern
+// never fails to compile. Text that starts no valid form, such as a "["
+// with no "]", matches itself, as in bash.
+//
+// The matcher keeps the set of the offsets in the text that the pattern so
+// far can reach, and takes each part of the pattern in turn. So the time is
+// bounded by the length of the pattern times the square of the length of
+// the text, and no pattern takes exponential time.
+//
+// [Glob] reads directories through a [vfs.Namespace], from a working
+// directory that the caller gives, and never through the directory of the
+// process (D7, D23).
+package pattern

@@ -1,0 +1,170 @@
+package interp
+
+// This file follows src/callstack.rs and src/wellknownvars.rs of
+// brush-core: the arrays that bash keeps up to date, FUNCNAME,
+// BASH_SOURCE, BASH_LINENO, PIPESTATUS, BASH_VERSINFO and GROUPS.
+
+import (
+	"runtime"
+	"strconv"
+	"strings"
+
+	"github.com/xo/hail/expand"
+)
+
+// frame is a frame of the call stack: a function that runs, a file that .
+// runs, or the script of the shell at the bottom.
+type frame struct {
+	// name is the name of the function, "source" for a file of ., or
+	// "main" for the script.
+	name string
+	// source is the file that holds the function, the file of ., or the
+	// script.
+	source string
+	// line is the line of the caller that called the function or ran
+	// the file, or 0 for the script.
+	line int
+	// args are the arguments of the frame, for BASH_ARGV and BASH_ARGC.
+	// pushed is false for a function that ran without shopt extdebug,
+	// whose arguments bash does not record.
+	args   []string
+	pushed bool
+	// function is true for the frame of a function.
+	function bool
+}
+
+// pushFrame adds a frame to the call stack, and returns the function that
+// removes it.
+func (s *Shell) pushFrame(f frame) func() {
+	s.frames = append(s.frames, f)
+	s.updateStack()
+	return func() {
+		s.frames = s.frames[:len(s.frames)-1]
+		s.updateStack()
+	}
+}
+
+// updateStack sets FUNCNAME, BASH_SOURCE and BASH_LINENO from the call
+// stack, innermost frame first. As in bash, FUNCNAME has elements only in
+// a function.
+func (s *Shell) updateStack() {
+	n := len(s.frames)
+	names := make([]string, 0, n)
+	sources := make([]string, 0, n)
+	lines := make([]string, 0, n)
+	for i := n - 1; i >= 0; i-- {
+		f := s.frames[i]
+		names = append(names, f.name)
+		sources = append(sources, f.source)
+		lines = append(lines, strconv.Itoa(f.line))
+	}
+	if s.funcDepth == 0 {
+		names = nil
+	}
+	s.setSpecialArray("FUNCNAME", names, false)
+	s.setSpecialArray("BASH_SOURCE", sources, true)
+	s.setSpecialArray("BASH_LINENO", lines, true)
+	s.updateArgv()
+}
+
+// updateArgv sets BASH_ARGV and BASH_ARGC from the call stack, innermost
+// frame first: the arguments of each frame in reverse, and their number.
+// The frame of the shell itself has no argument. A function that ran
+// without shopt extdebug records none, and in it both arrays are empty,
+// as in bash.
+func (s *Shell) updateArgv() {
+	var argv, argc []string
+	complete := true
+	for i := len(s.frames) - 1; i >= 0; i-- {
+		f := s.frames[i]
+		if f.name == "main" && i == 0 && !f.function {
+			continue
+		}
+		if !f.pushed {
+			complete = false
+			break
+		}
+		argc = append(argc, strconv.Itoa(len(f.args)))
+		for j := len(f.args) - 1; j >= 0; j-- {
+			argv = append(argv, f.args[j])
+		}
+	}
+	if complete {
+		argc = append(argc, "0")
+	}
+	for _, name := range []string{"BASH_ARGV", "BASH_ARGC"} {
+		if v := s.vars.scopes[0].vars[name]; v != nil && v.readonly {
+			return
+		}
+	}
+	s.setSpecialArray("BASH_ARGV", argv, true)
+	s.setSpecialArray("BASH_ARGC", argc, true)
+}
+
+// setSpecialArray sets the global indexed array name to values, as the
+// shell itself does. An empty list leaves the array declared and unset,
+// unless set is true.
+func (s *Shell) setSpecialArray(name string, values []string, set bool) {
+	v, ok := s.vars.scopes[0].vars[name]
+	if !ok {
+		v = &variable{}
+		s.vars.scopes[0].vars[name] = v
+	}
+	v.kind, v.value = expand.Indexed, ""
+	v.idx = &indexedArray{}
+	for i, val := range values {
+		v.idx.set(int64(i), val)
+	}
+	v.set = set || len(values) > 0
+}
+
+// setPipeStatus sets PIPESTATUS to the statuses of the commands of the
+// last pipeline.
+func (s *Shell) setPipeStatus(statuses ...int) {
+	values := make([]string, len(statuses))
+	for i, st := range statuses {
+		values[i] = strconv.Itoa(st)
+	}
+	s.setSpecialArray("PIPESTATUS", values, true)
+}
+
+// initArrays sets the arrays that bash sets when it starts.
+func (s *Shell) initArrays(script bool) {
+	if script {
+		s.frames = []frame{{name: "main", source: s.name}}
+	}
+	s.updateStack()
+	major, rest, _ := strings.Cut(BashVersion, ".")
+	minor, rest, _ := strings.Cut(rest, ".")
+	patch, rest, _ := strings.Cut(rest, "(")
+	build, rest, _ := strings.Cut(rest, ")")
+	release := strings.TrimPrefix(rest, "-")
+	s.setSpecialArray("BASH_VERSINFO", []string{major, minor, patch, build, release, machType()}, true)
+	s.vars.scopes[0].vars["BASH_VERSINFO"].readonly = true
+	if groups := groupIDs(); len(groups) > 0 {
+		s.setSpecialArray("GROUPS", groups, true)
+	}
+}
+
+// machType returns the type of the machine, as $MACHTYPE and
+// ${BASH_VERSINFO[5]} give it, such as x86_64-pc-linux-gnu.
+func machType() string {
+	arch := runtime.GOARCH
+	switch arch {
+	case "amd64":
+		arch = "x86_64"
+	case "arm64":
+		arch = "aarch64"
+	case "386":
+		arch = "i686"
+	}
+	switch runtime.GOOS {
+	case "linux":
+		return arch + "-pc-linux-gnu"
+	case "darwin":
+		return arch + "-apple-darwin"
+	case "windows":
+		return arch + "-pc-msys"
+	}
+	return arch + "-unknown-" + runtime.GOOS
+}

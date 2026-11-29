@@ -1,0 +1,21 @@
+# hail pseudo-terminal transcript
+session: bash-name
+about: under the name bash, hail reads ~/.bashrc and not config.yaml
+
+## step 0
+send: 
+screen:
+|bashrc ran
+|rc $
+|(cursor at row 2, column 6)
+
+## step 1
+send: echo $0<Enter>
+screen:
+|bashrc ran
+|rc $ echo $0
+|bash
+|rc $
+|(cursor at row 4, column 6)
+
+exit: signal: killed

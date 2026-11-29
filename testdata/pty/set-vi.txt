@@ -1,0 +1,101 @@
+# hail pseudo-terminal transcript
+session: set-vi
+about: set -o vi at the prompt puts the next line in vi mode, where Esc and x delete a character, and set -o emacs puts it back
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: set -o vi<Enter>
+screen:
+|test$ set -o vi
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: echo abcd
+screen:
+|test$ set -o vi
+|test$ echo abcd
+|(cursor at row 2, column 16)
+
+## step 3
+send: <Esc>
+screen:
+|test$ set -o vi
+|test$ echo abcd
+|(cursor at row 2, column 15)
+
+## step 4
+send: x
+screen:
+|test$ set -o vi
+|test$ echo abc
+|(cursor at row 2, column 14)
+
+## step 5
+send: <Enter>
+screen:
+|test$ set -o vi
+|test$ echo abc
+|abc
+|test$
+|(cursor at row 4, column 7)
+
+## step 6
+send: set -o | grep -e ^vi -e ^emacs<Enter>
+screen:
+|test$ set -o vi
+|test$ echo abc
+|abc
+|test$ set -o | grep -e ^vi -e ^emacs
+|emacs           off
+|vi              on
+|test$
+|(cursor at row 7, column 7)
+
+## step 7
+send: set -o emacs<Enter>
+screen:
+|test$ set -o vi
+|test$ echo abc
+|abc
+|test$ set -o | grep -e ^vi -e ^emacs
+|emacs           off
+|vi              on
+|test$ set -o emacs
+|test$
+|(cursor at row 8, column 7)
+
+## step 8
+send: cho emacs<Ctrl-A>e
+screen:
+|test$ set -o vi
+|test$ echo abc
+|abc
+|test$ set -o | grep -e ^vi -e ^emacs
+|emacs           off
+|vi              on
+|test$ set -o emacs
+|test$ echo emacs
+|(cursor at row 8, column 8)
+
+## step 9
+send: <Enter>
+screen:
+|test$ set -o vi
+|test$ echo abc
+|abc
+|test$ set -o | grep -e ^vi -e ^emacs
+|emacs           off
+|vi              on
+|test$ set -o emacs
+|test$ echo emacs
+|emacs
+|test$
+|(cursor at row 10, column 7)
+
+exit: signal: killed

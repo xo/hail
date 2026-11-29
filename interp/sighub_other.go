@@ -1,0 +1,32 @@
+//go:build !unix && (!windows || tinygo)
+
+package interp
+
+// This file stands in for sighub_unix.go and sighub_windows.go where hail
+// receives no signal: WebAssembly, and a build of TinyGo for Windows, which
+// has no os/signal.
+
+import (
+	"os"
+	"syscall"
+)
+
+// sigHub is empty: no signal reaches the shell.
+type sigHub struct{}
+
+// HandleSignals does nothing.
+func (s *Shell) HandleSignals() {}
+
+// syncSignals does nothing.
+func (s *Shell) syncSignals() {}
+
+// die ends hail with the status of the signal n.
+func (h *sigHub) die(n int) {
+	os.Exit(128 + n)
+}
+
+// expectSelf does nothing.
+func (h *sigHub) expectSelf(int) {}
+
+// resync does nothing.
+func (h *sigHub) resync(syscall.Signal) {}

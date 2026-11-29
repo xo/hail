@@ -1,0 +1,32 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: shift past the end fails with status 1
+  exit_code: 0
+  stdout: "shift: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: A non-numeric shift count is misuse, in bash's words
+  exit_code: 0
+  stdout: "shift x: 2\nshift: x: numeric argument required\n"
+  stderr: ""
+- name: shift with a negative count reports it and fails with status 1
+  exit_code: 0
+  stdout: "shift -1: 1 2\nreported\nshift -0: 0 2\n"
+  stderr: ""
+- name: shift takes --
+  exit_code: 0
+  stdout: "0 c\n"
+  stderr: ""
+- name: shift with too many arguments abandons the rest of the line
+  exit_code: 0
+  stdout: "next line: 2 2\n"
+  stderr: ""
+  ignored:
+  - stderr

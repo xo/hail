@@ -1,0 +1,493 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Single file expansion
+  exit_code: 0
+  stdout: "file1.txt\n"
+  stderr: ""
+- name: Expansion with noglob
+  exit_code: 0
+  stdout: "*.txt: *.txt\n"
+  stderr: ""
+  files:
+  - path: "file1.txt"
+    type: file
+  - path: "file2.txt"
+    type: file
+- name: Multiple file expansion
+  exit_code: 0
+  stdout: "file1.txt file2.txt\nfile1.txt file2.txt\n"
+  stderr: ""
+  files:
+  - path: "file1.txt"
+    type: file
+  - path: "file2.txt"
+    type: file
+- name: File expansion with nocaseglob
+  exit_code: 0
+  stdout: "*.txt: FILE1.TXT file2.txt\n*.TXT: FILE1.TXT file2.txt\n"
+  stderr: ""
+  files:
+  - path: "FILE1.TXT"
+    type: file
+  - path: "file2.txt"
+    type: file
+- name: Nested directory expansion
+  exit_code: 0
+  stdout: "dir/file1.txt\n"
+  stderr: ""
+  files:
+  - path: "dir"
+    type: dir
+  - path: "dir/file1.txt"
+    type: file
+- name: Multiple level directory expansion
+  exit_code: 0
+  stdout: "dir/subdir/file1.txt\n"
+  stderr: ""
+  files:
+  - path: "dir"
+    type: dir
+  - path: "dir/subdir"
+    type: dir
+  - path: "dir/subdir/file1.txt"
+    type: file
+- name: Expansion with no matches
+  exit_code: 0
+  stdout: "*.jpg\n"
+  stderr: ""
+  files:
+  - path: "file1.txt"
+    type: file
+- name: Expansion with no matches + nullglob
+  exit_code: 0
+  stdout: "*.jpg:\n"
+  stderr: ""
+  files:
+  - path: "file1.txt"
+    type: file
+- name: Expansion with matches and non-matches in directory
+  exit_code: 0
+  stdout: "dir/file.jpg\n"
+  stderr: ""
+  files:
+  - path: "dir"
+    type: dir
+  - path: "dir/file.jpg"
+    type: file
+  - path: "dir/file.txt"
+    type: file
+- name: Expansion with matches and non-matches in directory + nullglob
+  exit_code: 0
+  stdout: "dir/*.jpg: dir/file.jpg\n"
+  stderr: ""
+  files:
+  - path: "dir"
+    type: dir
+  - path: "dir/file.jpg"
+    type: file
+  - path: "dir/file.txt"
+    type: file
+- name: Expansion with special characters
+  exit_code: 0
+  stdout: "file1.txt file2.txt\n"
+  stderr: ""
+  files:
+  - path: "file1.txt"
+    type: file
+  - path: "file2.txt"
+    type: file
+- name: Expansion with brackets
+  exit_code: 0
+  stdout: "file1.txt file2.txt\n"
+  stderr: ""
+  files:
+  - path: "file1.txt"
+    type: file
+  - path: "file2.txt"
+    type: file
+- name: Expansion with range
+  exit_code: 0
+  stdout: "file1.txt file2.txt\n"
+  stderr: ""
+  files:
+  - path: "file1.txt"
+    type: file
+  - path: "file2.txt"
+    type: file
+- name: Expansion with negation
+  exit_code: 0
+  stdout: "file1.txt\n"
+  stderr: ""
+  files:
+  - path: "file1.txt"
+    type: file
+  - path: "file2.txt"
+    type: file
+- name: Expansion with tilde
+  exit_code: 0
+  stdout: "/some/dir/file1.txt\n/some/dir/file1.txt:~/file1.txt\n"
+  stderr: ""
+- name: Expansion with dots
+  exit_code: 0
+  stdout: "./file1.txt\n../file1.txt\n"
+  stderr: ""
+- name: Expansion with mixed patterns
+  exit_code: 0
+  stdout: "dir/subdir/file1.txt\n"
+  stderr: ""
+  files:
+  - path: "dir"
+    type: dir
+  - path: "dir/subdir"
+    type: dir
+  - path: "dir/subdir/file1.txt"
+    type: file
+- name: Expansion with escaped characters
+  exit_code: 0
+  stdout: "file*.txt\n"
+  stderr: ""
+  files:
+  - path: "file*.txt"
+    type: file
+- name: "Pathname expansion: extglob disabled"
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "ab.txt"
+    type: file
+  - path: "abadac.txt"
+    type: file
+  - path: "abc.txt"
+    type: file
+  - path: "abd.txt"
+    type: file
+  - path: "def.txt"
+    type: file
+  - path: "f.txt"
+    type: file
+  - path: "fabadac.txt"
+    type: file
+  ignored:
+  - stderr
+- name: "Pathname expansion: Inverted patterns"
+  exit_code: 0
+  stdout: "1:  def.txt\n2:  abd.txt def.txt\n3:  abc.txt abd.txt def.txt\n4:  !(*)\n"
+  stderr: ""
+  files:
+  - path: "abc.txt"
+    type: file
+  - path: "abd.txt"
+    type: file
+  - path: "def.txt"
+    type: file
+  ignored:
+  - stderr
+- name: "Pathname expansion: Degenerate inverted pattern"
+  exit_code: 0
+  stdout: "abc.txt abd.txt def.txt\n"
+  stderr: ""
+  files:
+  - path: "abc.txt"
+    type: file
+  - path: "abd.txt"
+    type: file
+  - path: "def.txt"
+    type: file
+- name: "Pathname expansion: Extended patterns"
+  exit_code: 0
+  stdout: "1:  abc.txt abd.txt\n2:  abc.txt\n3:  @(abc)\n4:  abc.txt\n"
+  stderr: ""
+  files:
+  - path: "abc.txt"
+    type: file
+  - path: "abd.txt"
+    type: file
+  ignored:
+  - stderr
+- name: "Pathname expansion: Optional patterns"
+  exit_code: 0
+  stdout: "ab.txt abc.txt\n"
+  stderr: ""
+  files:
+  - path: "ab.txt"
+    type: file
+  - path: "abc.txt"
+    type: file
+  ignored:
+  - stderr
+- name: "Pathname expansion: Star patterns"
+  exit_code: 0
+  stdout: "ab.txt abadac.txt\n"
+  stderr: ""
+  files:
+  - path: "ab.txt"
+    type: file
+  - path: "abadac.txt"
+    type: file
+  ignored:
+  - stderr
+- name: "Pathname expansion: Plus patterns"
+  exit_code: 0
+  stdout: "fabadac.txt\n"
+  stderr: ""
+  files:
+  - path: "f.txt"
+    type: file
+  - path: "fabadac.txt"
+    type: file
+  ignored:
+  - stderr
+- name: "Pathname expansion: quoting"
+  exit_code: 0
+  stdout: "./test.txt\nsubdir/test.txt\ntest.*\n"
+  stderr: ""
+  files:
+  - path: "subdir"
+    type: dir
+  - path: "subdir/test.txt"
+    type: file
+  - path: "test.txt"
+    type: file
+- name: "Pathname expansion: dot files (no dotglob)"
+  exit_code: 0
+  stdout: "*   :  *\n*i* :  *i*\n./* :  ./*\n.*  :  .dir .file\n./.*:  ./.dir ./.file\n"
+  stderr: ""
+  files:
+  - path: ".dir"
+    type: file
+  - path: ".file"
+    type: file
+- name: "Pathname expansion: dot files after empty quotes (no dotglob)"
+  exit_code: 0
+  stdout: "\"\".* :  .file\n''.* :  .file\n$e\"\".*:  .file\nsub/\"\".*:  sub/.hidden\n\"\"*  :  sub\n"
+  stderr: ""
+  files:
+  - path: ".file"
+    type: file
+  - path: "sub"
+    type: dir
+  - path: "sub/.hidden"
+    type: file
+- name: Glob results are sorted
+  exit_code: 0
+  stdout: "apple.txt banana.txt cherry.txt\n"
+  stderr: ""
+  files:
+  - path: "apple.txt"
+    type: file
+  - path: "banana.txt"
+    type: file
+  - path: "cherry.txt"
+    type: file
+- name: Multiple globs on one command line
+  exit_code: 0
+  stdout: "a.txt b.txt x.log y.log\n"
+  stderr: ""
+  files:
+  - path: "a.txt"
+    type: file
+  - path: "b.txt"
+    type: file
+  - path: "x.log"
+    type: file
+  - path: "y.log"
+    type: file
+- name: Glob does not expand in variable assignment
+  exit_code: 0
+  stdout: "*.txt\n"
+  stderr: ""
+  files:
+  - path: "file1.txt"
+    type: file
+  - path: "file2.txt"
+    type: file
+- name: Glob expands in unquoted variable use
+  exit_code: 0
+  stdout: "file1.txt file2.txt\n"
+  stderr: ""
+  files:
+  - path: "file1.txt"
+    type: file
+  - path: "file2.txt"
+    type: file
+- name: Glob with trailing slash matches directories
+  exit_code: 0
+  stdout: "mydir/\n"
+  stderr: ""
+  files:
+  - path: "mydir"
+    type: dir
+  - path: "mydir/file.txt"
+    type: file
+  - path: "myfile.txt"
+    type: file
+- name: Trailing path filters glob results
+  exit_code: 0
+  stdout: "b/banana.txt\na/apple.txt b/banana.txt\n"
+  stderr: ""
+  files:
+  - path: "README.md"
+    type: file
+  - path: "a"
+    type: dir
+  - path: "a/apple.txt"
+    type: file
+  - path: "b"
+    type: dir
+  - path: "b/banana.txt"
+    type: file
+  - path: "photos"
+    type: dir
+  - path: "photos/photo.png"
+    type: file
+- name: Trailing literal keeps dangling symlinks but drops missing
+  exit_code: 0
+  stdout: "link.txt: a/link.txt\nreal.txt: a/real.txt b/real.txt\n"
+  stderr: ""
+  files:
+  - path: "a"
+    type: dir
+  - path: "a/link.txt"
+    type: symlink
+  - path: "a/real.txt"
+    type: file
+  - path: "b"
+    type: dir
+  - path: "b/real.txt"
+    type: file
+  - path: "c"
+    type: dir
+  - path: "c/other.txt"
+    type: file
+- name: Trailing literal with directory symlinks
+  exit_code: 0
+  stdout: "*/file.txt: linkdir/file.txt realdir/file.txt\n"
+  stderr: ""
+  files:
+  - path: "danglingdir"
+    type: symlink
+  - path: "linkdir"
+    type: symlink
+  - path: "realdir"
+    type: dir
+  - path: "realdir/file.txt"
+    type: file
+- name: Globstar disabled by default
+  exit_code: 0
+  stdout: "**/c.txt\n"
+  stderr: ""
+  files:
+  - path: "a"
+    type: dir
+  - path: "a/b"
+    type: dir
+  - path: "a/b/c.txt"
+    type: file
+- name: Globstar recursive matching
+  exit_code: 0
+  stdout: "a/b/c.txt a/d.txt e.txt\n"
+  stderr: ""
+  files:
+  - path: "a"
+    type: dir
+  - path: "a/b"
+    type: dir
+  - path: "a/b/c.txt"
+    type: file
+  - path: "a/d.txt"
+    type: file
+  - path: "e.txt"
+    type: file
+- name: GLOBIGNORE filters glob results
+  exit_code: 0
+  stdout: "a.txt c.txt\n"
+  stderr: ""
+  files:
+  - path: "a.txt"
+    type: file
+  - path: "b.txt"
+    type: file
+  - path: "c.txt"
+    type: file
+- name: GLOBIGNORE with multiple patterns
+  exit_code: 0
+  stdout: "a.txt\nd.log\n"
+  stderr: ""
+  files:
+  - path: "a.txt"
+    type: file
+  - path: "b.txt"
+    type: file
+  - path: "c.txt"
+    type: file
+  - path: "d.log"
+    type: file
+- name: GLOBIGNORE implicitly enables dotglob
+  exit_code: 0
+  stdout: ".hidden.txt\n"
+  stderr: ""
+  files:
+  - path: ".hidden.txt"
+    type: file
+  - path: "a.txt"
+    type: file
+- name: Unsetting GLOBIGNORE restores behavior
+  exit_code: 0
+  stdout: "b.txt\na.txt b.txt\n"
+  stderr: ""
+  files:
+  - path: "a.txt"
+    type: file
+  - path: "b.txt"
+    type: file
+- name: Star does not match slash in path
+  exit_code: 0
+  stdout: "top.txt\n"
+  stderr: ""
+  files:
+  - path: "dir"
+    type: dir
+  - path: "dir/file.txt"
+    type: file
+  - path: "top.txt"
+    type: file
+- name: "Pathname expansion: dot files (with dotglob)"
+  exit_code: 0
+  stdout: "*   :  .dir .file\n*i* :  .dir .file\n./* :  ./.dir ./.file\n.*  :  .dir .file\n./.*:  ./.dir ./.file\n"
+  stderr: ""
+  files:
+  - path: ".dir"
+    type: file
+  - path: ".file"
+    type: file
+- name: "Pathname expansion: extglob containing parameter expansion"
+  exit_code: 0
+  stdout: "x x x x\n"
+  stderr: ""
+  files:
+  - path: "x"
+    type: file
+- name: Backslash from a variable in a path component without glob characters
+  exit_code: 0
+  stdout: "sub/file\nsub/file\na*b/f\nx/f\n\\x/*\n"
+  stderr: ""
+  files:
+  - path: "a*b"
+    type: dir
+  - path: "a*b/f"
+    type: file
+  - path: "sub"
+    type: dir
+  - path: "sub/file"
+    type: file
+  - path: "x"
+    type: dir
+  - path: "x/f"
+    type: file

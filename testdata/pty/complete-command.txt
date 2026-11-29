@@ -1,0 +1,25 @@
+# hail pseudo-terminal transcript
+session: complete-command
+about: Tab completes the name of a command, a builtin among them
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: ech<Tab>
+screen:
+|test$ echo
+|(cursor at row 1, column 12)
+
+## step 2
+send: done<Enter>
+screen:
+|test$ echo done
+|done
+|test$
+|(cursor at row 3, column 7)
+
+exit: signal: killed

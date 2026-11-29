@@ -1,0 +1,47 @@
+# hail pseudo-terminal transcript
+session: edit-and-execute-vi
+about: v in vi command mode edits the line in $EDITOR and runs what the editor leaves, as in bash 5.3
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: set -o vi<Enter>
+screen:
+|test$ set -o vi
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: echo one
+screen:
+|test$ set -o vi
+|test$ echo one
+|(cursor at row 2, column 15)
+
+## step 3
+send: <Esc>v
+screen:
+|test$ set -o vi
+|test$ echo one
+|echo two
+|two
+|test$
+|(cursor at row 5, column 7)
+
+## step 4
+send: echo three<Enter>
+screen:
+|test$ set -o vi
+|test$ echo one
+|echo two
+|two
+|test$ echo three
+|three
+|test$
+|(cursor at row 7, column 7)
+
+exit: signal: killed

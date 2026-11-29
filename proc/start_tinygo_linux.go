@@ -1,0 +1,447 @@
+//go:build tinygo && linux
+
+// TinyGo cannot start a child for a shell through os/exec, so a build by
+// TinyGo on Linux starts a child with raw system calls (D24, W22). This file
+// grew from the spawner of the probe, in internal/cmd/probe/spawn_linux.go.
+
+package proc
+
+import (
+	"errors"
+	"fmt"
+	"io/fs"
+	"runtime"
+	"syscall"
+	"unsafe"
+
+	"golang.org/x/sys/unix"
+)
+
+// sysProcess is empty, because the spawner keeps nothing but the process ID.
+type sysProcess struct{}
+
+// sigset is a signal set of the kernel, for rt_sigprocmask.
+type sigset [2]uint32
+
+// sigsetSize is the size of a signal set of the kernel, in bytes. It is 8 on
+// each architecture of Linux that TinyGo builds hail for. MIPS has 16, and
+// this file does not handle MIPS.
+const sigsetSize = 8
+
+// numSig is the number of signals of Linux.
+const numSig = 64
+
+// step is a step of the child. When a step fails, the child writes the step
+// to the error pipe with the errno, so that the parent can say which step
+// failed.
+type step uint32
+
+// The steps of the child, in order.
+const (
+	stepGroup step = iota + 1
+	stepTerminal
+	stepDescriptors
+	stepDir
+	stepExec
+	stepSession
+	stepCtty
+)
+
+// child holds everything that the child reads or writes after the fork. The
+// parent makes it before the fork, so that the child allocates nothing.
+type child struct {
+	path *byte
+	argv []*byte
+	env  []*byte
+	dir  *byte
+	// fds[i] is the descriptor of hail that becomes descriptor i of the
+	// child, or -1 to leave descriptor i closed.
+	fds []int
+	// pipe is the write end of the error pipe.
+	pipe int
+
+	setpgid    bool
+	pgid       int
+	foreground bool
+	tty        int
+	setsid     bool
+	setctty    bool
+	// ignore has bit n-1 set for each signal n that the child starts with
+	// ignored, and dfl for each that it starts with its default action.
+	ignore, dflSigs uint64
+
+	// pg is the group that the child gives the terminal to.
+	pg int32
+	// mask is the signal mask of hail before the fork. The child gets it
+	// back just before execve.
+	mask sigset
+	// act holds the old action of a signal, and dfl is the default action.
+	// The kernel reads and writes at most 32 bytes for each. The first word
+	// of an action is its handler.
+	act, dfl, ign [8]uintptr
+	// report is what the child writes to the error pipe: the errno, then the
+	// step.
+	report [2]uint32
+}
+
+// start starts the child with clone, and waits on the error pipe until the
+// child called execve or failed.
+//
+// The error pipe has O_CLOEXEC. When execve succeeds, the kernel closes the
+// write end in the child, and the parent reads end of file. When a step
+// fails, the child writes the errno and the step to the pipe and exits with
+// status 127. The parent then waits for the child, so that no zombie stays,
+// and returns the error of that step.
+func start(path string, argv []string, attr *Attr) (*Process, error) {
+	c, err := newChild(path, argv, attr)
+	if err != nil {
+		return nil, err
+	}
+	pid, rd, err := c.fork()
+	runtime.KeepAlive(attr.Files)
+	if err != nil {
+		return nil, err
+	}
+	var rep [2]uint32
+	n, err := readFull(rd, (*[8]byte)(unsafe.Pointer(&rep))[:])
+	_ = syscall.Close(rd)
+	switch {
+	case err != nil:
+		// The state of the child is not known. End it, so that Start leaves
+		// no child behind.
+		_ = syscall.Kill(pid, syscall.SIGKILL)
+		reap(pid)
+		return nil, fmt.Errorf("reading the error pipe: %w", err)
+	case n == 0:
+		return &Process{Pid: pid}, nil
+	}
+	reap(pid)
+	if n != len(rep)*4 {
+		return nil, fmt.Errorf("reading the error pipe: %d bytes, want %d", n, len(rep)*4)
+	}
+	return nil, c.err(path, attr.Dir, step(rep[1]), syscall.Errno(rep[0]))
+}
+
+// newChild makes what the child needs from path, argv and attr.
+func newChild(path string, argv []string, attr *Attr) (*child, error) {
+	pathp, err := syscall.BytePtrFromString(path)
+	if err != nil {
+		return nil, fmt.Errorf("converting the path: %w", err)
+	}
+	argvp, err := syscall.SlicePtrFromStrings(argv)
+	if err != nil {
+		return nil, fmt.Errorf("converting the arguments: %w", err)
+	}
+	// SlicePtrFromStrings of a nil Env gives a list with only its end, which
+	// is an empty environment.
+	envp, err := syscall.SlicePtrFromStrings(attr.Env)
+	if err != nil {
+		return nil, fmt.Errorf("converting the environment: %w", err)
+	}
+	var dirp *byte
+	if attr.Dir != "" {
+		if dirp, err = syscall.BytePtrFromString(attr.Dir); err != nil {
+			return nil, fmt.Errorf("converting the directory: %w", err)
+		}
+	}
+	var ignore, dflSigs uint64
+	for _, sig := range attr.Ignore {
+		if sig > 0 && sig <= numSig {
+			ignore |= 1 << (sig - 1)
+		}
+	}
+	for _, sig := range attr.Default {
+		if sig > 0 && sig <= numSig {
+			dflSigs |= 1 << (sig - 1)
+		}
+	}
+	fds := make([]int, len(attr.Files))
+	for i, f := range attr.Files {
+		fds[i] = -1
+		if f != nil {
+			fds[i] = int(f.Fd())
+		}
+	}
+	return &child{
+		path:       pathp,
+		argv:       argvp,
+		env:        envp,
+		dir:        dirp,
+		fds:        fds,
+		setpgid:    attr.Setpgid,
+		pgid:       attr.Pgid,
+		foreground: attr.Foreground,
+		tty:        attr.TTY,
+		setsid:     attr.Setsid,
+		setctty:    attr.Setctty,
+		ignore:     ignore,
+		dflSigs:    dflSigs,
+	}, nil
+}
+
+// needsIgnore reports false: the spawner itself makes the child ignore the
+// signals of attr.Ignore.
+func needsIgnore(*Attr) bool {
+	return false
+}
+
+// fork makes the error pipe and forks. In the parent, it returns the process
+// ID of the child and the read end of the pipe. The child never returns.
+//
+// fork holds syscall.ForkLock, so that no other fork of hail copies the write
+// end of the pipe. It blocks every signal across the fork, as the runtime of
+// Go does. So the child runs no handler of hail, and its TIOCSPGRP from a
+// background group raises no SIGTTOU.
+func (c *child) fork() (int, int, error) {
+	syscall.ForkLock.Lock()
+	defer syscall.ForkLock.Unlock()
+	var p [2]int
+	if err := syscall.Pipe2(p[:], syscall.O_CLOEXEC); err != nil {
+		return 0, 0, fmt.Errorf("making the error pipe: %w", err)
+	}
+	c.pipe = p[1]
+	all := sigset{^uint32(0), ^uint32(0)}
+	sigprocmask(unix.SIG_SETMASK, &all, &c.mask)
+	r, _, errno := syscall.RawSyscall6(syscall.SYS_CLONE, uintptr(syscall.SIGCHLD), 0, 0, 0, 0, 0)
+	if errno == 0 && r == 0 {
+		c.run()
+	}
+	if errno == 0 && c.setpgid {
+		// The parent sets the group and the terminal too, as a shell does,
+		// so that both hold when Start returns, whichever of the two runs
+		// first. Every signal is still blocked, so TIOCSPGRP raises no
+		// SIGTTOU. The child reports its own errors. The parent ignores
+		// its own, as it fails when the child already called execve.
+		pg := int32(c.pgid)
+		if pg == 0 {
+			pg = int32(r)
+		}
+		_, _, _ = syscall.RawSyscall(syscall.SYS_SETPGID, r, uintptr(pg), 0)
+		if c.foreground {
+			_, _, _ = syscall.RawSyscall(syscall.SYS_IOCTL, uintptr(c.tty), syscall.TIOCSPGRP, uintptr(unsafe.Pointer(&pg)))
+		}
+	}
+	sigprocmask(unix.SIG_SETMASK, &c.mask, nil)
+	_ = syscall.Close(p[1])
+	if errno != 0 {
+		_ = syscall.Close(p[0])
+		return 0, 0, fmt.Errorf("forking: %w", errno)
+	}
+	return int(r), p[0], nil
+}
+
+// run is the child after the fork. It makes raw system calls only. It
+// allocates nothing and calls nothing of the runtime, because the other
+// threads of hail did not come with the fork, and a lock that one of them
+// held stays held. It ends in execve, or in fail.
+func (c *child) run() {
+	if c.setsid {
+		if _, _, e := syscall.RawSyscall(syscall.SYS_SETSID, 0, 0, 0); e != 0 {
+			c.fail(stepSession, e)
+		}
+	}
+	if c.setpgid {
+		if _, _, e := syscall.RawSyscall(syscall.SYS_SETPGID, 0, uintptr(c.pgid), 0); e != 0 {
+			c.fail(stepGroup, e)
+		}
+		if c.foreground {
+			c.pg = int32(c.pgid)
+			if c.pg == 0 {
+				pid, _, _ := syscall.RawSyscall(syscall.SYS_GETPID, 0, 0, 0)
+				c.pg = int32(pid)
+			}
+			if _, _, e := syscall.RawSyscall(syscall.SYS_IOCTL, uintptr(c.tty), syscall.TIOCSPGRP, uintptr(unsafe.Pointer(&c.pg))); e != 0 {
+				c.fail(stepTerminal, e)
+			}
+		}
+	}
+	c.setDescriptors()
+	if c.setctty {
+		if _, _, e := syscall.RawSyscall(syscall.SYS_IOCTL, 0, syscall.TIOCSCTTY, 1); e != 0 {
+			c.fail(stepCtty, e)
+		}
+	}
+	if c.dir != nil {
+		if _, _, e := syscall.RawSyscall(syscall.SYS_CHDIR, uintptr(unsafe.Pointer(c.dir)), 0, 0); e != 0 {
+			c.fail(stepDir, e)
+		}
+	}
+	c.resetHandlers()
+	_, _, _ = syscall.RawSyscall6(syscall.SYS_RT_SIGPROCMASK, unix.SIG_SETMASK, uintptr(unsafe.Pointer(&c.mask)), 0, sigsetSize, 0, 0)
+	_, _, e := syscall.RawSyscall(syscall.SYS_EXECVE,
+		uintptr(unsafe.Pointer(c.path)),
+		uintptr(unsafe.Pointer(&c.argv[0])),
+		uintptr(unsafe.Pointer(&c.env[0])))
+	c.fail(stepExec, e)
+}
+
+// setDescriptors gives the child the descriptors of fds, in two passes.
+//
+// The low numbers, from 0 to the end of fds or to 2, are the targets. The
+// first pass moves each descriptor that a later target can overwrite out of
+// the way, to a number above the targets. These are the error pipe, when it
+// sits on a target, and each fds[i] below i. The second pass then puts
+// fds[i] at i, in order. It overwrites only i, and no later entry of fds
+// holds i, because the first pass moved each such entry.
+//
+// The first pass moves a descriptor with F_DUPFD_CLOEXEC, which takes the
+// lowest free number at or above the targets. So it never overwrites a
+// descriptor that is in use, and the copy closes at execve.
+func (c *child) setDescriptors() {
+	low := max(len(c.fds), 3)
+	if c.pipe < low {
+		fd, _, e := syscall.RawSyscall(syscall.SYS_FCNTL, uintptr(c.pipe), syscall.F_DUPFD_CLOEXEC, uintptr(low))
+		if e != 0 {
+			c.fail(stepDescriptors, e)
+		}
+		c.pipe = int(fd)
+	}
+	for i, fd := range c.fds {
+		if fd < 0 || fd >= i {
+			continue
+		}
+		nfd, _, e := syscall.RawSyscall(syscall.SYS_FCNTL, uintptr(fd), syscall.F_DUPFD_CLOEXEC, uintptr(low))
+		if e != 0 {
+			c.fail(stepDescriptors, e)
+		}
+		c.fds[i] = int(nfd)
+	}
+	for i, fd := range c.fds {
+		var e syscall.Errno
+		switch {
+		case fd < 0:
+			// The descriptor was not open, or it is closed now.
+			_, _, _ = syscall.RawSyscall(syscall.SYS_CLOSE, uintptr(i), 0, 0)
+		case fd == i:
+			// dup3 refuses to copy a descriptor onto itself. Clear
+			// FD_CLOEXEC instead, so that the descriptor stays open.
+			_, _, e = syscall.RawSyscall(syscall.SYS_FCNTL, uintptr(i), syscall.F_SETFD, 0)
+		default:
+			_, _, e = syscall.RawSyscall(syscall.SYS_DUP3, uintptr(fd), uintptr(i), 0)
+		}
+		if e != 0 {
+			c.fail(stepDescriptors, e)
+		}
+	}
+	for i := len(c.fds); i < 3; i++ {
+		_, _, _ = syscall.RawSyscall(syscall.SYS_CLOSE, uintptr(i), 0, 0)
+	}
+	// os.OpenFile of TinyGo opens a file without O_CLOEXEC, so such a file
+	// of hail stays open across execve. Mark every descriptor above the
+	// targets close-on-exec, so that the child gets none of them, as under
+	// Go. Linux has CLOSE_RANGE_CLOEXEC from 5.11. An older kernel fails
+	// here, and the child then keeps such files.
+	_, _, _ = syscall.RawSyscall(unix.SYS_CLOSE_RANGE, uintptr(low), ^uintptr(0), unix.CLOSE_RANGE_CLOEXEC)
+}
+
+// resetHandlers sets the action of each signal that hail handles back to the
+// default, as the runtime of Go does in a child. Otherwise a signal that
+// arrives after the mask is restored, and before execve, runs a handler of
+// hail in the child. A signal that hail ignores stays ignored, as under Go
+// and as execve does. A signal of Attr.Ignore is ignored.
+func (c *child) resetHandlers() {
+	for sig := uintptr(1); sig <= numSig; sig++ {
+		if sig == uintptr(syscall.SIGKILL) || sig == uintptr(syscall.SIGSTOP) {
+			continue
+		}
+		if c.ignore&(1<<(sig-1)) != 0 {
+			// The first word of an action is its handler, and 1 is
+			// SIG_IGN. The other words of ign are 0.
+			c.ign[0] = 1
+			_, _, _ = syscall.RawSyscall6(syscall.SYS_RT_SIGACTION, sig, uintptr(unsafe.Pointer(&c.ign)), 0, sigsetSize, 0, 0)
+			continue
+		}
+		if _, _, e := syscall.RawSyscall6(syscall.SYS_RT_SIGACTION, sig, 0, uintptr(unsafe.Pointer(&c.act)), sigsetSize, 0, 0); e != 0 {
+			continue
+		}
+		// The handler 0 is SIG_DFL, and 1 is SIG_IGN.
+		if c.act[0] > 1 || c.act[0] == 1 && c.dflSigs&(1<<(sig-1)) != 0 {
+			_, _, _ = syscall.RawSyscall6(syscall.SYS_RT_SIGACTION, sig, uintptr(unsafe.Pointer(&c.dfl)), 0, sigsetSize, 0, 0)
+		}
+	}
+}
+
+// fail writes the step and the errno to the error pipe, and ends the child
+// with status 127. It does not return.
+func (c *child) fail(s step, e syscall.Errno) {
+	c.report[0], c.report[1] = uint32(e), uint32(s)
+	_, _, _ = syscall.RawSyscall(syscall.SYS_WRITE, uintptr(c.pipe), uintptr(unsafe.Pointer(&c.report[0])), unsafe.Sizeof(c.report))
+	for {
+		_, _, _ = syscall.RawSyscall(syscall.SYS_EXIT_GROUP, 127, 0, 0)
+	}
+}
+
+// err gives the error of the step s of the child. The errors of chdir and
+// execve are of type [*fs.PathError], as under Go.
+func (c *child) err(path, dir string, s step, e syscall.Errno) error {
+	switch s {
+	case stepGroup:
+		return fmt.Errorf("putting the child in process group %d: %w", c.pgid, e)
+	case stepTerminal:
+		return fmt.Errorf("giving the terminal on descriptor %d to the child: %w", c.tty, e)
+	case stepDescriptors:
+		return fmt.Errorf("setting the descriptors of the child: %w", e)
+	case stepDir:
+		return &fs.PathError{Op: "chdir", Path: dir, Err: e}
+	case stepExec:
+		return &fs.PathError{Op: "fork/exec", Path: path, Err: e}
+	case stepSession:
+		return fmt.Errorf("starting a new session for the child: %w", e)
+	case stepCtty:
+		return fmt.Errorf("giving the child its controlling terminal: %w", e)
+	}
+	return fmt.Errorf("starting the child: unknown step %d: %w", s, e)
+}
+
+// readFull reads from fd until b is full or the pipe ends. It returns the
+// number of bytes read.
+func readFull(fd int, b []byte) (int, error) {
+	n := 0
+	for n < len(b) {
+		m, err := syscall.Read(fd, b[n:])
+		switch {
+		case errors.Is(err, syscall.EINTR):
+			continue
+		case err != nil:
+			return n, err
+		case m == 0:
+			return n, nil
+		}
+		n += m
+	}
+	return n, nil
+}
+
+// waitChange waits for the child with wait4, and tells a stop and a
+// continue apart from an end.
+func (p *Process) waitChange() (Status, error) {
+	ws, err := wait4(p.Pid, syscall.WUNTRACED|syscall.WCONTINUED)
+	if err != nil {
+		return Status{}, fmt.Errorf("waiting for process %d: %w", p.Pid, err)
+	}
+	return waitStatus(ws), nil
+}
+
+// reap waits for a child that failed to start, so that it does not stay a
+// zombie.
+func reap(pid int) {
+	_, _ = wait4(pid, 0)
+}
+
+// wait4 waits for a change of the child pid that the options name, and
+// tries again when a signal interrupts the wait.
+func wait4(pid, options int) (syscall.WaitStatus, error) {
+	var ws syscall.WaitStatus
+	for {
+		_, err := syscall.Wait4(pid, &ws, options, nil)
+		if !errors.Is(err, syscall.EINTR) {
+			return ws, err
+		}
+	}
+}
+
+// sigprocmask sets the signal mask of the thread, and saves the old one in
+// old when old is not nil.
+func sigprocmask(how int, set, old *sigset) {
+	_, _, _ = syscall.RawSyscall6(syscall.SYS_RT_SIGPROCMASK, uintptr(how), uintptr(unsafe.Pointer(set)), uintptr(unsafe.Pointer(old)), sigsetSize, 0, 0)
+}

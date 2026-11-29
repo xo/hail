@@ -1,0 +1,71 @@
+# hail pseudo-terminal transcript
+session: config-vi
+about: editor.vi of config.yaml starts the editor in vi mode, and the key bindings of config.yaml go to the keymap of vi insert mode
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: <Ctrl-O>
+screen:
+|test$ echo vi-config
+|(cursor at row 1, column 21)
+
+## step 2
+send: <Enter>
+screen:
+|test$ echo vi-config
+|vi-config
+|test$
+|(cursor at row 3, column 7)
+
+## step 3
+send: echo abcd
+screen:
+|test$ echo vi-config
+|vi-config
+|test$ echo abcd
+|(cursor at row 3, column 16)
+
+## step 4
+send: <Esc>
+screen:
+|test$ echo vi-config
+|vi-config
+|test$ echo abcd
+|(cursor at row 3, column 15)
+
+## step 5
+send: x
+screen:
+|test$ echo vi-config
+|vi-config
+|test$ echo abc
+|(cursor at row 3, column 14)
+
+## step 6
+send: <Enter>
+screen:
+|test$ echo vi-config
+|vi-config
+|test$ echo abc
+|abc
+|test$
+|(cursor at row 5, column 7)
+
+## step 7
+send: echo $SHELLOPTS<Enter>
+screen:
+|test$ echo vi-config
+|vi-config
+|test$ echo abc
+|abc
+|test$ echo $SHELLOPTS
+|braceexpand:hashall:histexpand:history:interactive-comments:monitor:vi
+|test$
+|(cursor at row 7, column 7)
+
+exit: signal: killed

@@ -1,0 +1,282 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: fc -l lists recent commands
+  exit_code: 0
+  stdout: "1\t : cmd1\n2\t : cmd2\n3\t : cmd3\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\n: cmd2\n: cmd3\nfc -l\n"
+- name: fc -l with range (positive indices)
+  exit_code: 0
+  stdout: "2\t : cmd2\n3\t : cmd3\n4\t : cmd4\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\n: cmd2\n: cmd3\n: cmd4\n: cmd5\nfc -l 2 4\n"
+- name: fc -l with single argument
+  exit_code: 0
+  stdout: "2\t : cmd2\n3\t : cmd3\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\n: cmd2\n: cmd3\nfc -l 2\n"
+- name: fc -l with negative indices
+  exit_code: 0
+  stdout: "3\t : cmd3\n4\t : cmd4\n5\t : cmd5\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\n: cmd2\n: cmd3\n: cmd4\n: cmd5\nfc -l -3 -1\n"
+- name: fc -l with a negative index past the start
+  exit_code: 0
+  stdout: "1\t : cmd1\n2\t : cmd2\n1\t : cmd1\n2\t : cmd2\n3\t fc -l -- -9223372036854775808\n1\t : cmd1\n2\t : cmd2\n3\t fc -l -- -9223372036854775808\n4\t fc -l -9223372036854775807 -1\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\n: cmd2\nfc -l -- -9223372036854775808\nfc -l -9223372036854775807 -1\nfc -l -- -9223372036854775809\n"
+- name: fc -l with string search
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\n: other\n: cmd2\n: something\nfc -l cmd\n"
+  ignored:
+  - stderr
+- name: fc -l with -n (no line numbers)
+  exit_code: 0
+  stdout: "\t : cmd1\n\t : cmd2\n\t : cmd3\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\n: cmd2\n: cmd3\nfc -ln\n"
+- name: fc -l with -r (reverse order)
+  exit_code: 0
+  stdout: "3\t : cmd3\n2\t : cmd2\n1\t : cmd1\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\n: cmd2\n: cmd3\nfc -lr\n"
+- name: fc -l with -n and -r combined
+  exit_code: 0
+  stdout: "\t : cmd3\n\t : cmd2\n\t : cmd1\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\n: cmd2\n: cmd3\nfc -lnr\n"
+- name: fc -l with range and -r
+  exit_code: 0
+  stdout: "4\t : cmd4\n3\t : cmd3\n2\t : cmd2\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\n: cmd2\n: cmd3\n: cmd4\n: cmd5\nfc -lr 2 4\n"
+- name: fc -l 0 means -1
+  exit_code: 0
+  stdout: "3\t : cmd3\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\n: cmd2\n: cmd3\nfc -l 0\n"
+- name: fc -l keeps a history number in 32 bits
+  exit_code: 0
+  stdout: "2\t : cmd2\n3\t fc -l 4294967295\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\n: cmd2\nfc -l 4294967295\nfc -l 9223372036854775807\n"
+- name: fc -l defaults to last 16 commands
+  exit_code: 0
+  stdout: "3\t : cmd3\n4\t : cmd4\n5\t : cmd5\n6\t : cmd6\n7\t : cmd7\n8\t : cmd8\n9\t : cmd9\n10\t : cmd10\n11\t : cmd11\n12\t : cmd12\n13\t : cmd13\n14\t : cmd14\n15\t : cmd15\n16\t : cmd16\n17\t : cmd17\n18\t : cmd18\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\n: cmd2\n: cmd3\n: cmd4\n: cmd5\n: cmd6\n: cmd7\n: cmd8\n: cmd9\n: cmd10\n: cmd11\n: cmd12\n: cmd13\n: cmd14\n: cmd15\n: cmd16\n: cmd17\n: cmd18\nfc -l\n"
+- name: fc -s re-executes last command
+  exit_code: 0
+  stdout: "hello\nhello\n"
+  stderr: "echo hello\n"
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "echo hello\necho hello\n"
+- name: fc -s with command argument
+  exit_code: 0
+  stdout: "hello\nworld\nworld\n"
+  stderr: "echo world\n"
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "echo hello\necho world\necho world\n"
+- name: fc -s with pattern replacement
+  exit_code: 0
+  stdout: "hello\ngoodbye\n"
+  stderr: "echo goodbye\n"
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "echo hello\necho goodbye\n"
+- name: fc -s with command number
+  exit_code: 0
+  stdout: "first\nsecond\nthird\nfirst\n"
+  stderr: "echo first\n"
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "echo first\necho second\necho third\necho first\n"
+- name: fc -s with negative offset
+  exit_code: 0
+  stdout: "first\nsecond\nthird\nsecond\n"
+  stderr: "echo second\n"
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "echo first\necho second\necho third\necho second\n"
+- name: fc -s with string prefix match
+  exit_code: 1
+  stdout: "aaa\nbbb\naac\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "echo aaa\necho bbb\necho aac\nfc -s aa\n"
+  ignored:
+  - stderr
+- name: fc -s with pattern replacement and command number
+  exit_code: 0
+  stdout: "first\nsecond\nhello\ngoodbye\n"
+  stderr: "echo goodbye\n"
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "echo first\necho second\necho hello\necho goodbye\n"
+- name: fc -s with pattern replacement and string prefix
+  exit_code: 0
+  stdout: "aaa\nhello world\ngoodbye world\n"
+  stderr: "echo goodbye world\n"
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "echo aaa\n: somecommand\necho hello world\necho goodbye world\n"
+- name: fc -s with pattern replacement and negative index
+  exit_code: 0
+  stdout: "one\ntwo\nhello world\ngoodbye world\n"
+  stderr: "echo goodbye world\n"
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "echo one\necho two\necho hello world\necho goodbye world\n"
+- name: fc -s pattern replacement when pattern doesn't match
+  exit_code: 0
+  stdout: "hello\nhello\n"
+  stderr: "echo hello\n"
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "echo hello\necho hello\n"
+- name: fc -s pattern replacement replaces all occurrences
+  exit_code: 0
+  stdout: "test test test\nfoo foo foo\n"
+  stderr: "echo foo foo foo\n"
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "echo test test test\necho foo foo foo\n"
+- name: fc -s with empty replacement
+  exit_code: 0
+  stdout: "hello world\nworld\n"
+  stderr: "echo  world\n"
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "echo hello world\necho  world\n"
+- name: fc with invalid range
+  exit_code: 0
+  stdout: "1\t : cmd1\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\nfc -l 100 200\n"
+- name: fc -s with nonexistent command
+  exit_code: 1
+  stdout: "hello\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "echo hello\nfc -s xyz\n"
+  ignored:
+  - stderr
+- name: fc -l with both string and number
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": cmd1\n: cmd2\n: cmd3\n: other\nfc -l cmd 3\n"
+  ignored:
+  - stderr
+- name: fc -l numbering after history -d
+  exit_code: 0
+  stdout: "1\t : b\n2\t : c\n3\t history -d 1\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": b\n: c\nhistory -d 1\nfc -l 1 3\n"
+- name: history after fc -s
+  exit_code: 0
+  stdout: "b\nb\n    1  : a\n    2  echo b\n    3  echo b\n    4  history\n"
+  stderr: "echo b\n"
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": a\necho b\necho b\nhistory\n"
+- name: fc -s when HISTCONTROL leaves out the fc line
+  exit_code: 0
+  stdout: "first\nsecond\nsecond\n    1  echo first\n    2  echo second\n    3  history\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: "echo first\necho second\nhistory\n"
+  ignored:
+  - stderr
+- name: fc -l when HISTCONTROL leaves out the fc line
+  exit_code: 0
+  stdout: "1\t : a\n2\t : b\n1\t : a\n2\t : b\n3\t fc -l\n"
+  stderr: ""
+  files:
+  - path: "history-file.txt"
+    type: file
+    contents: ": a\n: b\nfc -l\n"
+  ignored:
+  - stderr
+- name: fc rejects -h and an unknown option with status 2
+  exit_code: 0
+  stdout: "rc=2\nrc=2\n"
+  stderr: ""
+  ignored:
+  - stderr

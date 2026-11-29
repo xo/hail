@@ -1,0 +1,83 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Expansion with escaped characters
+  exit_code: 0
+  stdout: "file*.txt\n"
+  stderr: ""
+  files:
+  - path: "file*.txt"
+    type: file
+- name: Basic pattern matching
+  exit_code: 0
+  stdout: "Matched: abc using a*\nNo match: abc using b*\nNo match: ?bc using abc\nNo match: ?bc using aabc\nMatched: ac using [ab]c\nMatched: bc using [ab]c\nNo match: cc using [ab]c\nMatched: ad using [a-c]d\nMatched: bd using [a-c]d\nNo match: dd using [a-c]d\nNo match: 1 using [[:alpha:]]\nMatched: a using [[:alpha:]]\nMatched: a/b using *b\nMatched: a/b using a/b\nMatched: a/b using */*\n"
+  stderr: ""
+- name: Extglob pattern matching
+  exit_code: 0
+  stdout: "No match: aabc using !(a*)\nNo match: abc using !(a*)\nMatched: def using !(a*)\nNo match: a.foo.tar.gz using a.!(foo|bar).tar.gz\nNo match: a.bar.tar.gz using a.!(foo|bar).tar.gz\nMatched: a.baz.tar.gz using a.!(foo|bar).tar.gz\nMatched: a.tar.tar.gz using a.!(foo|bar).tar.gz\nMatched: a..tar.gz using a.!(foo|bar).tar.gz\nNo match: a.tar.gz using a.!(foo|bar).tar.gz\nMatched: abc using @(abc|def)\nMatched: def using @(abc|def)\nNo match: ghi using @(abc|def)\nMatched: abc using ab?(c)\nMatched: ab using ab?(c)\nNo match: abd using ab?(c)\nMatched:  using *(ab|ac)\nMatched: ab using *(ab|ac)\nMatched: abab using *(ab|ac)\nNo match: ad using *(ab|ac)\nNo match:  using +(ab|ac)\nMatched: ab using +(ab|ac)\nMatched: abab using +(ab|ac)\nNo match: ad using +(ab|ac)\n"
+  stderr: ""
+- name: Extglob with escaping
+  exit_code: 1
+  stdout: "1. Matched\n3. Matched\n"
+  stderr: ""
+- name: "Patterns: quoting"
+  exit_code: 1
+  stdout: "1. Matched\n"
+  stderr: ""
+- name: "Patterns: escaped special characters"
+  exit_code: 0
+  stdout: "Did *not* match: 'abc'\nDid *not* match: '*'\n"
+  stderr: ""
+- name: "Pattern matching: character ranges"
+  exit_code: 0
+  stdout: "1. Matched\n3. Matched\n4. Matched\n6. Matched\n"
+  stderr: ""
+- name: "Pattern matching: invalid character ranges"
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: "Pattern matching: escaped hyphen in bracket"
+  exit_code: 0
+  stdout: "1. Matched\n2. Matched\n3. Matched\n5. Matched\n7. Matched\n"
+  stderr: ""
+- name: "Pattern matching: character sets"
+  exit_code: 0
+  stdout: "2. Matched\n5. Matched\n6. Matched\n7. Matched\n8. Matched\n9. Matched\n"
+  stderr: ""
+- name: "Pattern matching: character classes"
+  exit_code: 1
+  stdout: "1. Matched\n"
+  stderr: ""
+- name: "Pattern matching: case sensitivity"
+  exit_code: 1
+  stdout: "3. Matched\n"
+  stderr: ""
+- name: "Pattern matching: stars in negative extglobs"
+  exit_code: 0
+  stdout: "1. Matched\n"
+  stderr: ""
+- name: "Pattern matching: quotes in character class"
+  exit_code: 0
+  stdout: "1. Matched\n"
+  stderr: ""
+- name: "Pattern matching: leading ] in bracket expression"
+  exit_code: 0
+  stdout: "1. Matched\n2. Matched\n3. Matched\n4. Matched\n5. Not matched\na_b_c\n[|hello\n]\n"
+  stderr: ""
+- name: "Pattern matching: ranges starting at a leading ] in bracket expression"
+  exit_code: 0
+  stdout: "in-range: ]\nin-range: a\nin-range: ^\ninverted reversed range matched: ]\ninverted reversed range matched: a\ninverted reversed range matched: A\ninverted reversed range matched: ^\ninverted reversed range matched: -\ndone\n"
+  stderr: ""
+- name: "Pattern matching: invalid range leaving a leading ^ member"
+  exit_code: 0
+  stdout: "1. matched: ^\n1. matched: a\n2. matched: ^\ndone\n"
+  stderr: ""
+- name: "Pattern matching: '-' as a range endpoint"
+  exit_code: 0
+  stdout: "1. matched: +\n1. matched: ,\n1. matched: -\n2. matched: -\n2. matched: .\n2. matched: /\ndone\n"
+  stderr: ""

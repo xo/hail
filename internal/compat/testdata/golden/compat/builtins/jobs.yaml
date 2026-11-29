@@ -1,0 +1,98 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: Basic async job
+  exit_code: 0
+  stdout: "hi\n"
+  stderr: ""
+- name: fg resumes a stopped job without a terminal to give it
+  exit_code: 0
+  stdout: "resumed\nfg: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: fg resumes every process of a stopped job
+  exit_code: 0
+  stdout: "child resumed\nparent resumed\nfg: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: bg on a job already in the background says so
+  exit_code: 0
+  stdout: "bg: 0\nbg: job 1 already in background\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: fg without a current job reports on stderr
+  exit_code: 0
+  stdout: "fg: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: fg and bg report a job that doesn't exist on stderr, naming the builtin first
+  exit_code: 0
+  stdout: "fg: 1\nfg: %5: no such job\nbg: 1\nbg: %5: no such job\n"
+  stderr: ""
+- name: fg without job control says so
+  exit_code: 0
+  stdout: "fg: 1\nfg: no job control\n"
+  stderr: ""
+- name: An interactive shell without a terminal has no job control
+  exit_code: 0
+  stdout: "no job control\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Job builtins fail with status 1 for a job that doesn't exist
+  exit_code: 0
+  stdout: "jobs: 1\ndisown: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: Job builtins check for job control before their options
+  exit_code: 0
+  stdout: "fg: 1\nbg: 1\ndisown: 2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: wait returns once a job stops, and the job stays stopped
+  exit_code: 0
+  stdout: "wait: 147\nstopped: 1\nresumed\nfg: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: fg notices a job it continued stopping again
+  exit_code: 0
+  stdout: "wait: 147\nfg: 147\nresumed\nfg: 0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: set -m gives a job a process group of its own
+  exit_code: 0
+  stdout: "own-group\n"
+  stderr: ""
+- name: wait for every job reports none of them
+  exit_code: 0
+  stdout: "done\n"
+  stderr: ""
+- name: wait for a job that's stopped returns at once
+  exit_code: 0
+  stdout: "first: 147\nagain: 147\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: wait for every job leaves out the stopped ones
+  exit_code: 0
+  stdout: "all: 0\nstopped: 1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: jobs in a pipeline lists the shell's jobs
+  exit_code: 0
+  stdout: "1\n"
+  stderr: ""

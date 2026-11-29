@@ -1,0 +1,16 @@
+/hail
+/hail.exe
+/hail.wasm
+/build/
+/coverage.out
+
+# the tests of GNU bash are fetched here and never committed, see D8
+/internal/compat/testdata/bash/
+
+# the agent skills are committed (D1), but the rest of .claude is one
+# person's settings and worktrees
+/.claude/settings.local.json
+/.claude/worktrees/
+
+.vscode/
+/internal/brushref/target/

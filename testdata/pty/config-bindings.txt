@@ -1,0 +1,56 @@
+# hail pseudo-terminal transcript
+session: config-bindings
+about: the key bindings of config.yaml go over those of the inputrc file, which still hold for the other keys, and bind shows both
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: <Ctrl-O>
+screen:
+|test$ echo from-config
+|(cursor at row 1, column 23)
+
+## step 2
+send: <Enter>
+screen:
+|test$ echo from-config
+|from-config
+|test$
+|(cursor at row 3, column 7)
+
+## step 3
+send: <Ctrl-T>
+screen:
+|test$ echo from-config
+|from-config
+|test$ echo also-inputrc
+|(cursor at row 3, column 24)
+
+## step 4
+send: <Enter>
+screen:
+|test$ echo from-config
+|from-config
+|test$ echo also-inputrc
+|also-inputrc
+|test$
+|(cursor at row 5, column 7)
+
+## step 5
+send: bind -s<Enter>
+screen:
+|test$ echo from-config
+|from-config
+|test$ echo also-inputrc
+|also-inputrc
+|test$ bind -s
+|"\C-o": "echo from-config"
+|"\C-t": "echo also-inputrc"
+|test$
+|(cursor at row 8, column 7)
+
+exit: signal: killed

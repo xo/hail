@@ -1,0 +1,112 @@
+//go:build unix && (!tinygo || linux)
+
+package interp
+
+import (
+	"bytes"
+	"os"
+	"strings"
+	"testing"
+)
+
+// TestJobBuiltins checks jobs, fg, bg, disown and suspend in a shell
+// without a terminal, as the YAML cases run them.
+func TestJobBuiltins(t *testing.T) {
+	check(t, []scriptTest{
+		{name: "jobs lists a job that runs", script: `sleep 1 & jobs; kill %1; wait`,
+			stdout: "[1]+  Running                    sleep 1 &\n"},
+		{name: "jobs lists a pipeline and a subshell on one line each", script: `sleep 1 | cat & { sleep 1; :; } & jobs; kill %1 %2; wait`,
+			stdout: "[1]-  Running                    sleep 1 | cat &\n[2]+  Running                    { sleep 1; :; } &\n"},
+		{name: "jobs -p and -x", script: `sleep 1 & [ "$(jobs -p)" = $! ] && jobs -x echo %1 | grep -qx $! && echo same; kill %1; wait`,
+			stdout: "same\n"},
+		{name: "a job that ended is listed once", script: `(exit 3) & wait $!; jobs; (exit 4) & sleep 0.1; jobs; jobs`,
+			stdout: "[1]+  Exit 4                     ( exit 4 )\n"},
+		{name: "job specs by text", script: `sleep 1 & sh -c 'sleep 1' & jobs %sl; jobs %?-c; jobs %s; echo $?; kill %1 %2; wait`,
+			stdout: "[1]-  Running                    sleep 1 &\n[2]+  Running                    sh -c 'sleep 1' &\n1\n",
+			stderr: "bash: line 1: jobs: s: ambiguous job spec\nbash: line 1: jobs: %s: no such job\n"},
+		{name: "a job that does not exist", script: `jobs %9; echo $?; disown %9; echo $?; wait %9; echo $?`,
+			stdout: "1\n1\n127\n",
+			stderr: "bash: line 1: jobs: %9: no such job\nbash: line 1: disown: %9: no such job\nbash: line 1: wait: %9: no such job\n"},
+		{name: "disown takes a job out of the table", script: `sleep 1 & disown; jobs; wait; echo $?; kill $!; wait`,
+			stdout: "0\n"},
+		{name: "disown -h keeps the job", script: `sleep 1 & disown -h %1; jobs; kill %1; wait`,
+			stdout: "[1]+  Running                    sleep 1 &\n"},
+		{name: "fg and bg need job control", script: `fg; echo $?; bg -Z; echo $?; disown -Z; echo $?`,
+			stdout: "1\n1\n2\n",
+			stderr: "bash: line 1: fg: no job control\nbash: line 1: bg: no job control\nbash: line 1: disown: -Z: invalid option\ndisown: usage: disown [-h] [-ar] [jobspec ... | pid ...]\n"},
+		{name: "fg with job control and no job", script: `set -m; fg; echo $?; bg %5; echo $?`,
+			stdout: "1\n1\n",
+			stderr: "bash: line 1: fg: current: no such job\nbash: line 1: bg: %5: no such job\n"},
+		{name: "suspend without job control", script: `suspend; echo $?`, stdout: "1\n",
+			stderr: "bash: line 1: suspend: cannot suspend: no job control\n"},
+		{name: "suspend with an operand abandons the line", script: "suspend x; echo same\necho next $?", stdout: "next 2\n",
+			stderr: "bash: line 1: suspend: too many arguments\n"},
+		{name: "compgen -j", script: `sleep 1 & sh -c 'sleep 1' & compgen -j; compgen -A running s; kill %1 %2; wait`,
+			stdout: "sh\nsleep\nsh\nsleep\n"},
+		{name: "kill -l EXIT", script: `kill -l EXIT`, stdout: "0\n"},
+		{name: "a stopped job with set -m", script: `set -m; sh -c 'kill -STOP $$; echo resumed'; echo "st=$?"; jobs; fg >/dev/null; echo "fg=$?"`,
+			stdout: "st=147\n[1]+  Stopped                    sh -c 'kill -STOP $$; echo resumed'\nresumed\nfg=0\n"},
+		{name: "wait returns when a job stops", script: `set -m; sh -c 'kill -STOP $$; echo resumed' & wait %1; echo "w=$?"; jobs -s | wc -l; kill -9 %1; wait`,
+			stdout: "w=147\n1\n"},
+		{name: "a subshell lists the jobs of its parent", script: `sleep 1 & jobs | wc -l; kill %1; wait`, stdout: "1\n"},
+	})
+}
+
+// TestWaitNextOrder runs two jobs that end at once many times, and expects
+// wait -n to find them in the order that they started nearly always, as
+// bash does.
+func TestWaitNextOrder(t *testing.T) {
+	wrong := 0
+	for range 100 {
+		got := run(t, t.TempDir(), `(exit 0) & (exit 5) & wait -n; echo $?; wait -n; echo $?`, "")
+		if got.stdout != "0\n5\n" {
+			wrong++
+		}
+	}
+	// bash itself finds the second job first about once in thirty runs.
+	if wrong > 5 {
+		t.Errorf("wait -n found the second job first in %d of 100 runs", wrong)
+	}
+}
+
+// TestSubshellSignals checks signals that kill sends to the processes of a
+// shell that run in hail.
+func TestSubshellSignals(t *testing.T) {
+	check(t, []scriptTest{
+		{name: "a subshell keeps the signals that its parent ignores", script: `trap '' USR1; ( kill -USR1 $BASHPID; echo alive ); echo $?`,
+			stdout: "alive\n0\n"},
+		{name: "a subshell resets a trap that it inherits", script: `trap 'echo T' USR1; ( kill -USR1 $BASHPID; echo alive ); echo $?`,
+			stdout: "138\n"},
+		{name: "a job runs its own trap for a signal that kill sends", script: `{ trap 'echo got; exit 7' USR1; while :; do sleep 0.05; done; } & sleep 0.2; kill -USR1 $!; wait $!; echo $?`,
+			stdout: "got\n7\n"},
+		{name: "a job of a pipeline gets kill %n in each stage", script: `sleep 3 | sleep 3 & kill %1; wait %1; echo $?`,
+			stdout: "143\n"},
+		{name: "a trap on SIGPIPE runs for a failed write", script: `{ trap 'echo t >&2' PIPE; sleep 0.1; echo x; echo "w=$?" >&2; } | true`,
+			stderr: "t\nbash: line 1: echo: write error: Broken pipe\nw=1\n"},
+	})
+}
+
+// TestHandleSignals runs a shell that receives the signals of other
+// processes, as hail does, in the test process itself. Each signal comes
+// from a child that the script starts.
+func TestHandleSignals(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	dir := t.TempDir()
+	sh := New(Config{
+		Name: "bash", Env: []string{"PATH=" + os.Getenv("PATH"), "HOME=" + dir}, Dir: dir,
+		Stdin: strings.NewReader(""), Stdout: &stdout, Stderr: &stderr, Umask: 0o022,
+	})
+	sh.HandleSignals()
+	defer sh.fam.hub.stop()
+	script := `trap 'echo usr1' USR1; trap 'echo usr2' USR2
+sh -c 'kill -USR2 $PPID; kill -USR1 $PPID; kill -USR1 $PPID; echo child'
+trap 'echo chld' CHLD; /bin/true; trap - CHLD
+sleep 5 & sh -c 'sleep 0.2; kill -USR1 $PPID' & wait %1; echo "wait=$?"; kill %1
+trap - USR1 USR2
+echo end`
+	status := sh.RunString(script)
+	want := "child\nusr1\nusr2\nchld\nusr1\nwait=138\nend\n"
+	if status != 0 || stdout.String() != want {
+		t.Errorf("status %d, stdout %q, stderr %q, want status 0 and stdout %q", status, stdout.String(), stderr.String(), want)
+	}
+}

@@ -1,0 +1,134 @@
+# Rules for agents working on hail
+
+This file holds rules that an agent can break without noticing. It is not a
+design document. The reasoning behind the project lives in the documents listed
+below.
+
+## Standing rules
+
+These hold in every `xo` repository, for every coding agent (D1).
+
+1. Stage changes for review. Commit and push only when a maintainer says so.
+2. Load the `simple-english` skill before you write any text that a person
+   reads: a document, a code comment, an error message or a commit message.
+   Follow it for that text.
+3. Load the `go-pedantry` skill before you write or review Go code. Follow it
+   where it does not conflict with a rule in this file. A rule here wins.
+
+`CLAUDE.md` holds one line that imports this file, so that Claude Code and
+every other agent read the same rules. Edit this file, not that one.
+
+## Which document to read
+
+| Task | Document |
+| --- | --- |
+| How hail is built, and why | [docs/DESIGN.md](docs/DESIGN.md) |
+| The pinned releases of brush and bash, where each part of brush goes, and how it is ported | [docs/PORT.md](docs/PORT.md) |
+| The plan, and the questions open for the maintainers | [docs/PLAN.md](docs/PLAN.md) |
+| Planned work, and how to cite it | [docs/BACKLOG.md](docs/BACKLOG.md) |
+| Why something is the way it is | [docs/decisions/README.md](docs/decisions/README.md) |
+| Running the tests | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Checking what the platform gives hail under TinyGo | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Running the YAML cases of brush under hail | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Recording the answers of bash to the YAML cases | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Measuring hail against bash and brush | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Running the tests of GNU bash under hail | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Building and testing the WebAssembly builds | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Testing hail in the Windows and macOS VMs | [docs/VMS.md](docs/VMS.md) |
+| Installing the agent skills | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| What hail does, for a user | [README.md](README.md) |
+
+A document that is not in this table does not exist. If you find one, either
+add a row for it or delete it.
+
+Do not decide an open question on your own. The open questions are at the end
+of `docs/PLAN.md`. Ask the maintainers.
+
+## Hard rules
+
+1. hail builds with Go and with TinyGo (D4). Code for one compiler goes behind
+   `//go:build tinygo` or `//go:build !tinygo`, in a file that names the
+   reason. Build with both before you say that a change works. Every build
+   and test of hail by TinyGo passes `-stack-size=8MB` (D28).
+2. hail is pure Go. Do not add cgo, and do not add a module that needs it.
+   `internal/brushref` is a Rust program that only the tests use, to compare
+   the parser with brush-parser. It is not part of hail.
+3. hail never reads `~/.bashrc`, `~/.bash_profile`, `~/.bash_login` or
+   `~/.profile`. It reads `config.yaml`, for an interactive shell only. The
+   exceptions are a hail started under the name `bash` or `sh`, which reads
+   the startup files that bash reads under that name, and not `config.yaml`.
+   D19 holds every rule.
+4. Do not call `os.Chdir`, `os.Setenv`, `os.Unsetenv`, `syscall.Umask` or
+   `dup2` after start-up. The directory, the environment, the umask and the
+   file descriptors are fields of the shell state (D7). A child that needs a
+   umask of its own starts through a copy of hail (D6). The spawner of `proc`
+   calls `dup3` in the child after the fork, on the descriptors of the child,
+   which this rule allows. The starter of `proc` is that copy of hail. It sets
+   its umask and its limits at its own start-up, and then runs the child.
+5. Do not use transit to run a script. The parser in `syntax` runs scripts,
+   and transit only colors text and finds the context for completion (D5).
+6. Do not commit a file from GNU bash. Its tests are under the GPLv3, and a
+   test fetches them into a directory that git ignores (D8). A golden file of
+   what bash answered to a YAML case is not a file of bash, and is committed
+   (D25). A YAML case from brush keeps the notice of brush beside it.
+7. A change that hail needs in ox, rline or transit goes to that repository,
+   and not into a copy or a workaround here. Ask a maintainer to start a
+   session in that repository.
+8. Compilation is not evidence. A feature works when a test runs it, under Go
+   and under TinyGo. Where bash is on the path, compare with bash.
+9. The repository root holds four documents: `README.md`, `AGENTS.md`,
+   `CLAUDE.md` and `CONTRIBUTING.md`. Every other document goes under
+   `docs/`. See D1.
+10. Backlog identifiers are append only. Never reuse a `W` number and never
+    renumber one. See the rules at the top of `docs/BACKLOG.md`.
+11. A decision that is superseded stays in `docs/decisions/` for its history.
+    Cite the decision that supersedes it. D19 holds the rules of D3, D10, D13
+    and D18.
+12. hail reaches files through its own interface, built on `io/fs` (D23). Do
+    not call `os.Open`, `os.Create` or another file function of the `os`
+    package outside the implementation of that interface on `os`. A test can
+    read its `testdata` with the `os` package.
+13. `internal/cmd/probe` checks what the platform gives hail under Go and
+    under TinyGo (W2). Run it with both compilers after a change to the
+    version of Go, TinyGo, ox, rline or transit. `internal/cmd/golden`
+    records the answers of bash, `internal/cmd/compat` runs the cases under a
+    shell, and `internal/compat` reads the cases and the golden files and
+    compares the answers (D25). `internal/cmd/bench` measures hail against
+    bash and brush (W17). None of the five is part of hail, and rules 4, 12
+    and 14 do not apply to them.
+14. Start a child only through `proc`. Under Go, `proc` uses `os/exec`. Under
+    TinyGo, `os/exec` cannot start a child for a shell, and `proc` uses the
+    spawner of D24. Code outside `proc` never imports `os/exec`.
+15. Run a build of hail only inside limits of processes and memory. A shell
+    can start copies of itself without end, through `"$BASH"` in a script,
+    and on 2026-11-28 a build of hail did this during a run of the YAML cases
+    and took the host down. `internal/cmd/compat`, `internal/cmd/golden`
+    and `internal/cmd/bench` contain themselves. Run every other command
+    that starts hail through `contrib/contain.sh`, such as
+    `contrib/contain.sh ./hail -c 'echo hi'`.
+
+## Writing
+
+Documentation and comments in this project are written in plain English.
+Short sentences, active voice, no semicolons, and no em dashes. State the fact
+rather than its importance.
+
+Do not name a maintainer in the documentation or in a comment. Write "the
+maintainer" for a decision that was made, with its date, and "a maintainer"
+for a rule or for something still to decide.
+
+## Sibling repositories
+
+| Repository | What it holds |
+| --- | --- |
+| `xo/ox` | The command line parser of hail, and the loader of `config.yaml` |
+| `xo/rline` | Line editing, history, completion and inputrc |
+| `xo/inputrc` | The reader of inputrc files, which rline uses |
+| `xo/transit` | The pure Go port of tree-sitter, and its bash grammar |
+| `xo/terminfo` | The color depth of the terminal |
+| `xo/usql` | The peer whose conventions hail follows, such as `config.yaml` |
+| `xo/dbmeta` | The peer whose layout of documents hail follows |
+
+Each repository records its own decisions as `D1`, `D2` and so on. A reference
+to another repository's decision names the repository, as in "usql's D1". A
+bare number means a decision of hail.

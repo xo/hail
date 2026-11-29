@@ -1,0 +1,58 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: caller in function
+  exit_code: 1
+  stdout: "In outer\nIn inner\n[Calling caller 0]\n3 outer script.sh\n[Calling caller 1]\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "function outer() {\n    echo \"In outer\"\n    inner\n}\n\nfunction inner() {\n    echo \"In inner\"\n\n    echo \"[Calling caller 0]\"\n    caller 0\n\n    echo \"[Calling caller 1]\"\n    caller 1\n}\n"
+- name: caller no args
+  exit_code: 0
+  stdout: "In myfunc\n2 NULL\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "function myfunc() {\n    echo \"In myfunc\"\n    caller\n}\n"
+- name: caller no args (nested)
+  exit_code: 0
+  stdout: "In myouterfunc\nIn myfunc\n8 script.sh\n"
+  stderr: ""
+  files:
+  - path: "script.sh"
+    type: file
+    contents: "function myfunc() {\n    echo \"In myfunc\"\n    caller\n}\n\nfunction myouterfunc() {\n    echo \"In myouterfunc\"\n    myfunc\n}\n"
+- name: caller invalid expr
+  exit_code: 2
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: caller out of range
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: caller with a frame number out of range
+  exit_code: 0
+  stdout: "rc=2\nrc=2\nrc=1\nrc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: caller not in function
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: caller outside a function fails with status 1 whatever its operand
+  exit_code: 0
+  stdout: "caller notanumber: 1\ncaller 2^64-1: 1\ncaller -1: 1\n"
+  stderr: ""
+  ignored:
+  - stderr

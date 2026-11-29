@@ -1,0 +1,589 @@
+package interp
+
+// This file follows cd.rs, pwd.rs, dirs.rs, pushd.rs and popd.rs of
+// brush-builtins. The directory is a field of the shell state, and cd never
+// calls os.Chdir (D7). The directory stack of pushd is a field too, and
+// ~N reads it through StackDir.
+
+import (
+	"io/fs"
+	"strconv"
+	"strings"
+	"syscall"
+
+	"github.com/xo/hail/vfs"
+)
+
+// errNotDir and errLoop are the errors of a path that names a file where
+// a directory is needed, and of a path with too many symbolic links.
+var (
+	errNotDir = syscall.ENOTDIR
+	errLoop   = syscall.ELOOP
+)
+
+// builtinCd is cd. -L, the default, reads ".." in the path as text, and
+// -P follows each symbolic link. A relative directory is looked up in
+// CDPATH first. -@ is taken and changes nothing, because hail reads no
+// extended attributes.
+func builtinCd(s *Shell, args []string) (int, error) {
+	physical := s.opts.on("physical")
+	rest := args[1:]
+	for len(rest) > 0 && len(rest[0]) > 1 && rest[0][0] == '-' {
+		a := rest[0]
+		if a == "--" {
+			rest = rest[1:]
+			break
+		}
+		for _, c := range a[1:] {
+			switch c {
+			case 'L':
+				physical = false
+			case 'P':
+				physical = true
+			case 'e', '@':
+			default:
+				return s.usageError("cd", "-"+string(c), "cd [-L|[-P [-e]]] [-@] [dir]"), nil
+			}
+		}
+		rest = rest[1:]
+	}
+	var dir string
+	show := false
+	switch len(rest) {
+	case 0:
+		home, ok := s.vars.get("HOME")
+		if !ok {
+			s.errorf("cd: HOME not set")
+			return 1, nil
+		}
+		dir = home
+	case 1:
+		dir = rest[0]
+		if dir == "-" {
+			old, ok := s.vars.get("OLDPWD")
+			if !ok {
+				s.errorf("cd: OLDPWD not set")
+				return 1, nil
+			}
+			dir, show = old, true
+		}
+	default:
+		s.errorf("cd: too many arguments")
+		return 1, nil
+	}
+	if dir == "" {
+		return 0, nil
+	}
+	if target, ok := s.cdPath(dir, physical); ok {
+		if err := s.chdir(target); err != nil {
+			s.errorf("cd: %s: %s", dir, errText(err))
+			return 1, nil
+		}
+		return s.writeOut("cd", s.dir+"\n")
+	}
+	target, err := s.cdTarget(dir, physical)
+	if err == nil {
+		err = s.chdir(target)
+	}
+	if err != nil {
+		s.errorf("cd: %s: %s", dir, errText(err))
+		return 1, nil
+	}
+	if show {
+		return s.writeOut("cd", s.dir+"\n")
+	}
+	return 0, nil
+}
+
+// cdPath looks up the relative directory dir in the directories of
+// CDPATH, as cd does. It returns the directory that it found.
+func (s *Shell) cdPath(dir string, physical bool) (string, bool) {
+	cdpath, ok := s.vars.get("CDPATH")
+	if !ok || cdpath == "" || vfs.IsAbs(dir) || dir == "." || dir == ".." ||
+		strings.HasPrefix(dir, "./") || strings.HasPrefix(dir, "../") {
+		return "", false
+	}
+	for _, base := range strings.Split(cdpath, s.listSep()) {
+		if base == "" {
+			// An empty entry is the working directory, and cd prints
+			// nothing for it.
+			continue
+		}
+		target, err := s.cdTarget(s.joinDir(base, dir), physical)
+		if err == nil {
+			return target, true
+		}
+	}
+	return "", false
+}
+
+// cdTarget returns the absolute path of the directory dir, logical or
+// physical, and an error when it is no directory that the user can enter.
+func (s *Shell) cdTarget(dir string, physical bool) (string, error) {
+	abs := vfs.Abs(s.dir, dir)
+	target := logicalPath(abs)
+	if physical {
+		real, err := s.realPath(abs)
+		if err != nil {
+			return "", err
+		}
+		target = real
+	}
+	err := s.checkDir(target)
+	if err != nil && !physical {
+		// bash tries the path as the kernel reads it when the logical one
+		// fails, as for a ".." after a symbolic link.
+		if real, rerr := s.realPath(abs); rerr == nil && s.checkDir(real) == nil {
+			return real, nil
+		}
+	}
+	return target, err
+}
+
+// checkDir returns an error when path is no directory that the user can
+// enter.
+func (s *Shell) checkDir(path string) error {
+	fsys, name, err := s.ns.Resolve(path)
+	if err != nil {
+		return err
+	}
+	info, err := fs.Stat(fsys, name)
+	switch {
+	case err != nil:
+		return err
+	case !info.IsDir():
+		return errNotDir
+	}
+	return vfs.Access(fsys, name, vfs.AccessExec)
+}
+
+// chdir makes target the working directory of the shell, and sets PWD and
+// OLDPWD.
+func (s *Shell) chdir(target string) error {
+	old := s.dir
+	s.dir = target
+	s.setVar("OLDPWD", old)
+	s.setVar("PWD", target)
+	s.updateDirStack()
+	return nil
+}
+
+// logicalPath cleans the absolute path p as text: it drops each "." and
+// empty element, and each ".." with the element before it.
+func logicalPath(p string) string {
+	if !strings.HasPrefix(p, "/") {
+		return p
+	}
+	var out []string
+	for _, e := range strings.Split(p, "/") {
+		switch e {
+		case "", ".":
+		case "..":
+			if len(out) > 0 {
+				out = out[:len(out)-1]
+			}
+		default:
+			out = append(out, e)
+		}
+	}
+	return "/" + strings.Join(out, "/")
+}
+
+// realPath returns the absolute path p with every symbolic link followed,
+// as the kernel reads it.
+func (s *Shell) realPath(p string) (string, error) {
+	if !strings.HasPrefix(p, "/") {
+		return logicalPath(p), nil
+	}
+	rest := strings.Split(p, "/")
+	var out []string
+	links := 0
+	for len(rest) > 0 {
+		e := rest[0]
+		rest = rest[1:]
+		switch e {
+		case "", ".":
+			continue
+		case "..":
+			if len(out) > 0 {
+				out = out[:len(out)-1]
+			}
+			continue
+		}
+		cur := "/" + strings.Join(append(out, e), "/")
+		fsys, name, err := s.ns.Resolve(cur)
+		if err != nil {
+			return "", err
+		}
+		info, err := fs.Lstat(fsys, name)
+		if err != nil {
+			return "", err
+		}
+		if info.Mode()&fs.ModeSymlink == 0 {
+			out = append(out, e)
+			continue
+		}
+		if links++; links > vfs.MaxLinks {
+			return "", errLoop
+		}
+		target, err := fs.ReadLink(fsys, name)
+		if err != nil {
+			return "", err
+		}
+		if strings.HasPrefix(target, "/") {
+			out = nil
+		}
+		rest = append(strings.Split(target, "/"), rest...)
+	}
+	return "/" + strings.Join(out, "/"), nil
+}
+
+// builtinPwd is pwd. -P prints the directory with each symbolic link
+// followed.
+func builtinPwd(s *Shell, args []string) (int, error) {
+	physical := s.opts.on("physical")
+	rest := args[1:]
+	for len(rest) > 0 && len(rest[0]) > 1 && rest[0][0] == '-' {
+		a := rest[0]
+		rest = rest[1:]
+		if a == "--" {
+			break
+		}
+		for _, c := range a[1:] {
+			switch c {
+			case 'L':
+				physical = false
+			case 'P':
+				physical = true
+			default:
+				return s.usageError("pwd", "-"+string(c), "pwd [-LP]"), nil
+			}
+		}
+	}
+	dir := s.dir
+	if physical {
+		real, err := s.realPath(s.dir)
+		if err != nil {
+			s.errorf("pwd: error retrieving current directory: %s", errText(err))
+			return 1, nil
+		}
+		dir = real
+	}
+	return s.writeOut("pwd", dir+"\n")
+}
+
+// StackDir returns the directory n of the directory stack, from the top,
+// or from the bottom with fromBottom. The top is the working directory. It
+// implements [expand.DirStack].
+func (s *Shell) StackDir(n int, fromBottom bool) (string, bool) {
+	stack := s.fullStack()
+	if fromBottom {
+		n = len(stack) - 1 - n
+	}
+	if n < 0 || n >= len(stack) {
+		return "", false
+	}
+	return stack[n], true
+}
+
+// fullStack returns the directory stack with the working directory on
+// top.
+func (s *Shell) fullStack() []string {
+	return append([]string{s.dir}, s.dirStack...)
+}
+
+// updateDirStack sets DIRSTACK to the directory stack.
+func (s *Shell) updateDirStack() {
+	if v := s.vars.scopes[0].vars["DIRSTACK"]; v != nil && v.readonly {
+		return
+	}
+	if s.vars.lookupRaw("DIRSTACK") == nil {
+		// An unset DIRSTACK stays unset.
+		return
+	}
+	s.setSpecialArray("DIRSTACK", s.fullStack(), true)
+}
+
+// stackIndex reads +N or -N of dirs, pushd and popd into an index of the
+// full stack, from the top.
+func (s *Shell) stackIndex(arg string) (int, bool, bool) {
+	if len(arg) < 2 || arg[0] != '+' && arg[0] != '-' || !digits(arg[1:]) {
+		return 0, false, false
+	}
+	n, err := strconv.Atoi(arg[1:])
+	if err != nil || n < 0 {
+		return 0, true, false
+	}
+	size := len(s.dirStack) + 1
+	if arg[0] == '-' {
+		n = size - 1 - n
+	}
+	return n, true, n >= 0 && n < size
+}
+
+// tildeDir returns dir with $HOME at its start written as ~, as dirs
+// prints it without -l.
+func (s *Shell) tildeDir(dir string) string {
+	home, ok := s.vars.get("HOME")
+	if !ok || home == "" || home == "/" {
+		return dir
+	}
+	if dir == home {
+		return "~"
+	}
+	if strings.HasPrefix(dir, home+"/") {
+		return "~" + dir[len(home):]
+	}
+	return dir
+}
+
+// dirsUsage holds the usage of dirs, pushd and popd.
+var dirsUsage = map[string]string{
+	"dirs":  "dirs [-clpv] [+N] [-N]",
+	"pushd": "pushd [-n] [+N | -N | dir]",
+	"popd":  "popd [-n] [+N | -N]",
+}
+
+// invalidStackNumber reports an argument of dirs, pushd or popd that
+// starts with + or - and is neither an option nor a number, as bash does,
+// and returns the status 2.
+func (s *Shell) invalidStackNumber(name, arg string) int {
+	s.errorf("%s: %s: invalid number", name, arg)
+	_, _ = s.files.writer(2).Write([]byte(name + ": usage: " + dirsUsage[name] + "\n"))
+	return 2
+}
+
+// isStackSign reports whether arg starts with + or -, as an index of the
+// directory stack does.
+func isStackSign(arg string) bool {
+	return arg != "" && (arg[0] == '+' || arg[0] == '-')
+}
+
+// builtinDirs is dirs. As in bash, each option is a word of its own, and
+// any other word that starts with + or - must be an index.
+func builtinDirs(s *Shell, args []string) (int, error) {
+	long, perLine, verbose, clearIt := false, false, false, false
+	index := -1
+	for _, a := range args[1:] {
+		switch a {
+		case "-l":
+			long = true
+			continue
+		case "-p":
+			perLine = true
+			continue
+		case "-v":
+			perLine, verbose = true, true
+			continue
+		case "-c":
+			clearIt = true
+			continue
+		}
+		if a == "--" {
+			break
+		}
+		if !isStackSign(a) {
+			return s.usageError("dirs", a, dirsUsage["dirs"]), nil
+		}
+		if n, isIndex, ok := s.stackIndex(a); isIndex {
+			if !ok {
+				if len(s.dirStack) == 0 {
+					s.errorf("dirs: directory stack empty")
+				} else {
+					s.errorf("dirs: %s: directory stack index out of range", a)
+				}
+				return 1, nil
+			}
+			index = n
+			continue
+		}
+		return s.invalidStackNumber("dirs", a), nil
+	}
+	if clearIt {
+		s.dirStack = nil
+		s.updateDirStack()
+		return 0, nil
+	}
+	stack := s.fullStack()
+	show := func(d string) string {
+		if long {
+			return d
+		}
+		return s.tildeDir(d)
+	}
+	if index >= 0 {
+		return s.writeOut("dirs", show(stack[index])+"\n")
+	}
+	var b strings.Builder
+	for i, d := range stack {
+		switch {
+		case verbose:
+			n := strconv.Itoa(i)
+			if len(n) < 2 {
+				n = " " + n
+			}
+			b.WriteString(n + "  " + show(d) + "\n")
+		case perLine:
+			b.WriteString(show(d) + "\n")
+		default:
+			if i > 0 {
+				b.WriteByte(' ')
+			}
+			b.WriteString(show(d))
+		}
+	}
+	if !perLine {
+		b.WriteByte('\n')
+	}
+	return s.writeOut("dirs", b.String())
+}
+
+// printStack prints the directory stack as dirs does, after pushd and
+// popd. A write error does not change their status, as in bash.
+func (s *Shell) printStack() (int, error) {
+	_, err := builtinDirs(s, []string{"dirs"})
+	return 0, err
+}
+
+// builtinPushd is pushd. As in bash, a word that starts with + or -, other
+// than -n, --, and - for the previous directory, must be an index.
+func builtinPushd(s *Shell, args []string) (int, error) {
+	noCd := false
+	var operand string
+	for _, a := range args[1:] {
+		switch {
+		case a == "-n":
+			noCd = true
+		case a == "--":
+		case operand != "":
+		case a != "-" && isStackSign(a):
+			if _, isIndex, _ := s.stackIndex(a); !isIndex {
+				return s.invalidStackNumber("pushd", a), nil
+			}
+			operand = a
+		default:
+			operand = a
+		}
+	}
+	if operand == "" {
+		if len(s.dirStack) == 0 {
+			s.errorf("pushd: no other directory")
+			return 1, nil
+		}
+		top := s.dirStack[0]
+		if noCd {
+			return s.printStack()
+		}
+		if err := s.chdirStack(top); err != nil {
+			s.errorf("pushd: %s: %s", top, errText(err))
+			return 1, nil
+		}
+		s.dirStack[0] = s.oldDir()
+		s.updateDirStack()
+		return s.printStack()
+	}
+	if n, isIndex, ok := s.stackIndex(operand); isIndex {
+		if !ok {
+			if len(s.dirStack) == 0 {
+				s.errorf("pushd: directory stack empty")
+			} else {
+				s.errorf("pushd: %s: directory stack index out of range", operand)
+			}
+			return 1, nil
+		}
+		stack := s.fullStack()
+		rotated := append(stack[n:], stack[:n]...)
+		if err := s.chdirStack(rotated[0]); err != nil {
+			s.errorf("pushd: %s: %s", rotated[0], errText(err))
+			return 1, nil
+		}
+		s.dirStack = rotated[1:]
+		s.updateDirStack()
+		return s.printStack()
+	}
+	if noCd {
+		target, err := s.cdTarget(operand, s.opts.on("physical"))
+		if err != nil {
+			s.errorf("pushd: %s: %s", operand, errText(err))
+			return 1, nil
+		}
+		s.dirStack = append([]string{target}, s.dirStack...)
+		s.updateDirStack()
+		return s.printStack()
+	}
+	old := s.dir
+	target, err := s.cdTarget(operand, s.opts.on("physical"))
+	if err != nil {
+		s.errorf("pushd: %s: %s", operand, errText(err))
+		return 1, nil
+	}
+	s.dirStack = append([]string{old}, s.dirStack...)
+	_ = s.chdir(target)
+	return s.printStack()
+}
+
+// oldDir returns $OLDPWD, the directory before the last cd.
+func (s *Shell) oldDir() string {
+	v, _ := s.vars.get("OLDPWD")
+	return v
+}
+
+// chdirStack changes to the directory dir of the stack.
+func (s *Shell) chdirStack(dir string) error {
+	if err := s.checkDir(dir); err != nil {
+		return err
+	}
+	return s.chdir(dir)
+}
+
+// builtinPopd is popd.
+func builtinPopd(s *Shell, args []string) (int, error) {
+	noCd := false
+	index := 0
+	for _, a := range args[1:] {
+		if a == "-n" || a == "--" {
+			noCd = noCd || a == "-n"
+			continue
+		}
+		n, isIndex, ok := s.stackIndex(a)
+		if !isIndex && isStackSign(a) {
+			return s.invalidStackNumber("popd", a), nil
+		}
+		if !isIndex {
+			s.errorf("popd: %s: invalid argument", a)
+			_, _ = s.files.writer(2).Write([]byte("popd: usage: popd [-n] [+N | -N]\n"))
+			return 2, nil
+		}
+		if !ok {
+			if len(s.dirStack) == 0 {
+				s.errorf("popd: directory stack empty")
+			} else {
+				s.errorf("popd: %s: directory stack index out of range", a)
+			}
+			return 1, nil
+		}
+		index = n
+	}
+	if len(s.dirStack) == 0 {
+		s.errorf("popd: directory stack empty")
+		return 1, nil
+	}
+	if index > 0 {
+		s.dirStack = append(s.dirStack[:index-1], s.dirStack[index:]...)
+		s.updateDirStack()
+		return s.printStack()
+	}
+	if noCd {
+		s.dirStack = s.dirStack[1:]
+		s.updateDirStack()
+		return s.printStack()
+	}
+	top := s.dirStack[0]
+	if err := s.chdirStack(top); err != nil {
+		s.errorf("popd: %s: %s", top, errText(err))
+		return 1, nil
+	}
+	s.dirStack = s.dirStack[1:]
+	s.updateDirStack()
+	return s.printStack()
+}

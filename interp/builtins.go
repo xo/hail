@@ -1,0 +1,318 @@
+package interp
+
+// This file follows src/builtins.rs of brush-core and the files of
+// brush-builtins for the smallest builtins: colon.rs, true_.rs, false_.rs,
+// echo.rs, exit.rs, return_.rs, break_.rs, continue_.rs and shift.rs. It
+// holds the table of every builtin. doc.go says why the builtins live in
+// this package.
+
+import (
+	"io"
+	"strconv"
+	"strings"
+	"syscall"
+
+	"github.com/xo/hail/syntax"
+)
+
+// builtin runs a builtin with its arguments, args[0] being its name. It
+// returns the status, and an error that changes the flow, such as the
+// exitError of exit.
+type builtin func(s *Shell, args []string) (int, error)
+
+// builtins maps the name of each builtin to its function.
+var builtins map[string]builtin
+
+func init() {
+	builtins = map[string]builtin{
+		":":         builtinTrue,
+		"true":      builtinTrue,
+		"false":     builtinFalse,
+		"echo":      builtinEcho,
+		"exit":      builtinExit,
+		"return":    builtinReturn,
+		"break":     builtinBreak,
+		"continue":  builtinBreak,
+		"shift":     builtinShift,
+		"unset":     builtinUnset,
+		"set":       builtinSet,
+		"cd":        builtinCd,
+		"pwd":       builtinPwd,
+		".":         builtinSource,
+		"source":    builtinSource,
+		"exec":      builtinExec,
+		"let":       builtinLet,
+		"test":      builtinTest,
+		"printf":    builtinPrintf,
+		"shopt":     builtinShopt,
+		"read":      builtinRead,
+		"trap":      builtinTrap,
+		"kill":      builtinKill,
+		"eval":      builtinEval,
+		"getopts":   builtinGetopts,
+		"mapfile":   builtinMapfile,
+		"readarray": builtinMapfile,
+		"type":      builtinType,
+		"command":   builtinCommand,
+		"builtin":   builtinBuiltin,
+		"enable":    builtinEnable,
+		"hash":      builtinHash,
+		"alias":     builtinAlias,
+		"unalias":   builtinUnalias,
+		"[":         builtinTest,
+		"dirs":      builtinDirs,
+		"pushd":     builtinPushd,
+		"popd":      builtinPopd,
+		"umask":     builtinUmask,
+		"ulimit":    builtinUlimit,
+		"caller":    builtinCaller,
+		"times":     builtinTimes,
+		"wait":      builtinWait,
+		"jobs":      builtinJobs,
+		"fg":        builtinFg,
+		"bg":        builtinBg,
+		"disown":    builtinDisown,
+		"suspend":   builtinSuspend,
+		"help":      builtinHelp,
+		"logout":    builtinLogout,
+		"history":   builtinHistory,
+		"fc":        builtinFc,
+		"complete":  builtinComplete,
+		"compgen":   builtinCompgen,
+		"compopt":   builtinCompopt,
+		"bind":      builtinBind,
+	}
+	// A declaration builtin that runs as a plain builtin, as through
+	// builtin or command, gets no assignment of an array.
+	for name, d := range declarationBuiltins {
+		builtins[name] = func(s *Shell, args []string) (int, error) {
+			return d(s, args, nil)
+		}
+	}
+}
+
+// IsBuiltin reports whether name is a builtin of hail.
+func IsBuiltin(name string) bool {
+	_, ok := builtins[name]
+	return ok
+}
+
+// builtinTrue is : and true.
+func builtinTrue(*Shell, []string) (int, error) {
+	return 0, nil
+}
+
+// builtinFalse is false.
+func builtinFalse(*Shell, []string) (int, error) {
+	return 1, nil
+}
+
+// writeOut writes text to the standard output of a builtin. A write error
+// prints the message of bash and gives status 1. A write to a pipe that
+// has no reader ends the shell or the subshell with status 141, as the
+// signal SIGPIPE ends bash.
+func (s *Shell) writeOut(name, text string) (int, error) {
+	if _, err := io.WriteString(s.files.writer(1), text); err != nil {
+		if brokenPipe(err) {
+			// The write raises SIGPIPE in the process of the shell. It
+			// ends the process, unless the shell traps or ignores it.
+			t := s.traps[sigPIPE]
+			switch {
+			case t == nil || t.action != "" && t.inherited:
+				return 141, &exitError{status: 141}
+			case t.action != "":
+				if err := s.runTrap(sigPIPE, t.action); err != nil {
+					return 1, err
+				}
+			}
+			err = syscall.EPIPE
+		}
+		s.errorf("%s: write error: %s", name, errText(err))
+		return 1, nil
+	}
+	return 0, nil
+}
+
+// builtinEcho is echo. -n leaves out the new line, -e expands escapes and
+// -E does not. The options end at the first argument that is not one.
+func builtinEcho(s *Shell, args []string) (int, error) {
+	args = args[1:]
+	// shopt xpg_echo makes echo expand escapes by default.
+	newline, escapes := true, s.opts.shopt["xpg_echo"]
+	for len(args) > 0 {
+		a := args[0]
+		if len(a) < 2 || a[0] != '-' || strings.Trim(a[1:], "neE") != "" {
+			break
+		}
+		for _, c := range a[1:] {
+			switch c {
+			case 'n':
+				newline = false
+			case 'e':
+				escapes = true
+			case 'E':
+				escapes = false
+			}
+		}
+		args = args[1:]
+	}
+	var b strings.Builder
+	for i, a := range args {
+		if i > 0 {
+			b.WriteByte(' ')
+		}
+		if escapes {
+			text, stop := syntax.EchoEscapes(a)
+			b.WriteString(text)
+			if stop {
+				return s.writeOut("echo", b.String())
+			}
+			continue
+		}
+		b.WriteString(a)
+	}
+	if newline {
+		b.WriteByte('\n')
+	}
+	return s.writeOut("echo", b.String())
+}
+
+// skipDashes drops a first argument "--", which ends the options of a
+// builtin that takes none.
+func skipDashes(args []string) []string {
+	if len(args) > 0 && args[0] == "--" {
+		return args[1:]
+	}
+	return args
+}
+
+// parseNumber reads a number as bash reads the operand of a builtin, with
+// blanks around it.
+func parseNumber(arg string) (int64, bool) {
+	n, err := strconv.ParseInt(strings.Trim(arg, " \t\n"), 10, 64)
+	return n, err == nil
+}
+
+// tooMany reports that a builtin got too many arguments. bash abandons the
+// rest of the complete command, with status 2.
+func (s *Shell) tooMany(name string) (int, error) {
+	s.errorf("%s: too many arguments", name)
+	return 2, &discardError{status: 2}
+}
+
+// builtinExit is exit. It ends the shell, or the subshell that runs it.
+func builtinExit(s *Shell, args []string) (int, error) {
+	args = skipDashes(args[1:])
+	status := s.status
+	if s.trapStatus != nil {
+		// exit with no number in a trap takes $? from before the trap.
+		status = *s.trapStatus
+	}
+	switch {
+	case len(args) > 1:
+		return s.tooMany("exit")
+	case len(args) == 1:
+		n, ok := parseNumber(args[0])
+		if !ok {
+			s.errorf("exit: %s: numeric argument required", args[0])
+			n = 2
+		}
+		status = int(uint8(n))
+	}
+	if s.opts.interactive && s.subshellDepth == 0 {
+		s.writeExit()
+	}
+	return status, &exitError{status: status}
+}
+
+// builtinLogout is logout. It ends a login shell, as exit does, and fails
+// in any other shell.
+func builtinLogout(s *Shell, args []string) (int, error) {
+	if !s.opts.shopt["login_shell"] {
+		s.errorf("logout: not login shell: use `exit'")
+		return 1, nil
+	}
+	return builtinExit(s, args)
+}
+
+// builtinReturn is return. It ends the function or the sourced file that
+// runs it.
+func builtinReturn(s *Shell, args []string) (int, error) {
+	if s.funcDepth == 0 && s.sourceDepth == 0 {
+		s.errorf("return: can only `return' from a function or sourced script")
+		return 2, nil
+	}
+	args = skipDashes(args[1:])
+	status := s.status
+	switch {
+	case len(args) > 1:
+		return s.tooMany("return")
+	case len(args) == 1:
+		n, ok := parseNumber(args[0])
+		if !ok {
+			s.errorf("return: %s: numeric argument required", args[0])
+			n = 2
+		}
+		status = int(uint8(n))
+	}
+	return status, &returnError{status: status}
+}
+
+// builtinBreak is break and continue. They act on the loops of the current
+// function or subshell only. A count below 1 is an error, and leaves every
+// loop. A count that is not a number ends the shell, as in bash.
+func builtinBreak(s *Shell, args []string) (int, error) {
+	name := args[0]
+	if s.loopDepth == 0 {
+		s.errorf("%s: only meaningful in a `for', `while', or `until' loop", name)
+		return 0, nil
+	}
+	args = args[1:]
+	if len(args) > 0 && args[0] == "--help" {
+		return 2, nil
+	}
+	args = skipDashes(args)
+	n := int64(1)
+	if len(args) > 0 {
+		v, ok := parseNumber(args[0])
+		switch {
+		case !ok:
+			s.errorf("%s: %s: numeric argument required", name, args[0])
+			return 2, &exitError{status: 2}
+		case v < 1:
+			s.errorf("%s: %s: loop count out of range", name, args[0])
+			return 1, &loopError{n: s.loopDepth, status: 1}
+		}
+		n = v
+	}
+	return 0, &loopError{n: int(min(n, int64(s.loopDepth))), again: name == "continue"}
+}
+
+// builtinShift is shift.
+func builtinShift(s *Shell, args []string) (int, error) {
+	args = skipDashes(args[1:])
+	n := int64(1)
+	switch {
+	case len(args) > 1:
+		return s.tooMany("shift")
+	case len(args) == 1:
+		v, ok := parseNumber(args[0])
+		if !ok {
+			s.errorf("shift: %s: numeric argument required", args[0])
+			return 2, nil
+		}
+		if v < 0 {
+			s.errorf("shift: %s: shift count out of range", args[0])
+			return 1, nil
+		}
+		n = v
+	}
+	if n > int64(len(s.params)) {
+		if s.opts.shopt["shift_verbose"] {
+			s.errorf("shift: %d: shift count out of range", n)
+		}
+		return 1, nil
+	}
+	s.params = s.params[n:]
+	return 0, nil
+}

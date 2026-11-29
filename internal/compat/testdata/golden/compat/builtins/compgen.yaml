@@ -1,0 +1,427 @@
+# Written by internal/cmd/golden from the answers of bash. Do not edit.
+bash: 5.3.0(1)-release
+env:
+  LC_ALL: C
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PS1: "test$ "
+  RUST_BACKTRACE: "1"
+cases:
+- name: compgen -A alias
+  exit_code: 0
+  stdout: "myalias\nmyalias2\n"
+  stderr: ""
+- name: compgen -A alias is sorted by name
+  exit_code: 0
+  stdout: "a\nb\nc\nd\ne\nf\n"
+  stderr: ""
+- name: compgen -A binding
+  exit_code: 0
+  stdout: "tab-insert\n"
+  stderr: ""
+- name: compgen -A builtin
+  exit_code: 0
+  stdout: "cd\n"
+  stderr: ""
+- name: compgen lists builtins sorted by name
+  exit_code: 0
+  stdout: "caller\ncd\ncommand\ncompgen\ncomplete\ncompopt\ncontinue\n---\necho\nenable\neval\nexec\nexit\nexport\n"
+  stderr: ""
+- name: compgen lists enabled and disabled builtins sorted by name
+  exit_code: 0
+  stdout: "cd\ncommand\necho\n---\ncaller\ncompgen\ncomplete\ncompopt\ncontinue\n---\nenable\neval\nexec\nexit\nexport\n"
+  stderr: ""
+- name: compgen -A directory
+  exit_code: 0
+  stdout: "somedir\nsomedir2\n"
+  stderr: ""
+  files:
+  - path: "somedir"
+    type: dir
+  - path: "somedir2"
+    type: dir
+  - path: "somefile"
+    type: file
+- name: compgen -A file
+  exit_code: 0
+  stdout: "somedir\nsomedir2\nsomefile\n"
+  stderr: ""
+  files:
+  - path: "somedir"
+    type: dir
+  - path: "somedir2"
+    type: dir
+  - path: "somefile"
+    type: file
+- name: compgen -A file with dot files
+  exit_code: 0
+  stdout: "[without dotglob]\n.dir\n.file\n[with dotglob]\n.dir\n.file\n"
+  stderr: ""
+  files:
+  - path: ".dir"
+    type: dir
+  - path: ".file"
+    type: file
+- name: compgen -A function
+  exit_code: 0
+  stdout: "myfunc\nmyfunc2\n"
+  stderr: ""
+- name: compgen -A function is sorted by name
+  exit_code: 0
+  stdout: "a\nb\nc\nd\ne\nf\n"
+  stderr: ""
+- name: compgen -A function only returns functions matching the prefix
+  exit_code: 0
+  stdout: "zzfa\nzzfb\n[0]\n[1]\n"
+  stderr: ""
+- name: compgen -A command is sorted by name
+  exit_code: 0
+  stdout: "zzfa\nzzfc\nzzfe\n"
+  stderr: ""
+- name: compgen -A command only returns functions matching the prefix
+  exit_code: 0
+  stdout: "zzfa\nzzfb\n"
+  stderr: ""
+- name: compgen -A keyword
+  exit_code: 0
+  stdout: "esac\n"
+  stderr: ""
+- name: compgen -A variable
+  exit_code: 0
+  stdout: "myvar\nmyvar2\n"
+  stderr: ""
+- name: compgen -W
+  exit_code: 0
+  stdout: "1. Basic compgen -W\nthree\ntwo\n2. compgen -W with expansion\nvalue\n"
+  stderr: ""
+- name: compgen -W splits before expanding each word
+  exit_code: 0
+  stdout: "[brace words after default splitting]\na\nb\nc\n[IFS separator breaks brace syntax]\nx{1\n2}\n[empty list fields are removed]\na\nb\n"
+  stderr: ""
+- name: compgen -W does not pathname-expand
+  exit_code: 0
+  stdout: "[glob pattern should be literal]\n*.txt\n[question mark glob should be literal]\n?.log\n"
+  stderr: ""
+  files:
+  - path: "bar.txt"
+    type: file
+  - path: "baz.log"
+    type: file
+  - path: "foo.txt"
+    type: file
+- name: compgen -W with unsorted values
+  exit_code: 0
+  stdout: "c\nb\nd\na\n"
+  stderr: ""
+- name: compgen -W with options
+  exit_code: 0
+  stdout: "--abc\n"
+  stderr: ""
+- name: compgen with no matches
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+- name: compgen -f with tilde
+  exit_code: 0
+  stdout: "HOME base: testhome\n~ base: testhome\n[0]\nHOME\n[1]\nHOME/item1\n"
+  stderr: ""
+  files:
+  - path: "testhome"
+    type: dir
+  - path: "testhome/item1"
+    type: file
+- name: compgen -f with quoted tilde
+  exit_code: 0
+  stdout: "[0]\n~/item1\n"
+  stderr: ""
+  files:
+  - path: "item1"
+    type: file
+- name: compgen -f with quoted var
+  exit_code: 0
+  stdout: "[0]\n$HOME/item1\n"
+  stderr: ""
+  files:
+  - path: "item1"
+    type: file
+- name: compgen -f with quoted + escaped var
+  exit_code: 0
+  stdout: "[0]\n"
+  stderr: ""
+  files:
+  - path: "item1"
+    type: file
+- name: compgen with interesting hyphens
+  exit_code: 0
+  stdout: "-beforethree-after\n-beforetwo-after\n"
+  stderr: ""
+- name: compgen -X
+  exit_code: 0
+  stdout: "[Take 1]\nbar\n[Take 2]\nbar\n[Take 3]\nfoo\n"
+  stderr: ""
+- name: compgen -X with a leading ! keeps only matches
+  exit_code: 0
+  stdout: "foo\nfab\nrc=0\nrc=1\n"
+  stderr: ""
+- name: compgen -X with replacement
+  exit_code: 0
+  stdout: "[Take 1]\nsomething\n"
+  stderr: ""
+- name: compgen -X with extglob
+  exit_code: 1
+  stdout: "[Take 1]\nREADME\n[Take 2]\nREADME\n[Take 3]\n[Take 4]\n[Take 5]\nREADME\n[Take 6]\nREADME\n[Take 7]\n"
+  stderr: ""
+  files:
+  - path: "README"
+    type: file
+- name: compgen -o dirnames
+  exit_code: 0
+  stdout: "[Take 1]\ncompletion\n[Take 2]\nsubdir\n[Take 3]\ncompletion\n[Take 4]\ncdir\ncdir2\n[Take 5]\ncdir\ncdir2\n[Take 6]\ncdir\ncdir2\ncompletion\n"
+  stderr: ""
+  files:
+  - path: "cdir"
+    type: dir
+  - path: "cdir2"
+    type: dir
+  - path: "cfile"
+    type: file
+  - path: "subdir"
+    type: dir
+  - path: "subfile"
+    type: file
+- name: compgen -o default
+  exit_code: 0
+  stdout: "[Take 1]\ncompletion\n[Take 2]\nsubdir\nsubfile\n"
+  stderr: ""
+  files:
+  - path: "subdir"
+    type: dir
+  - path: "subfile"
+    type: file
+- name: compgen -o bashdefault
+  exit_code: 0
+  stdout: "[Take 1]\ncompletion\n[Take 2]\n"
+  stderr: ""
+  files:
+  - path: "subdir"
+    type: dir
+  - path: "subfile"
+    type: file
+- name: compgen -o plusdirs
+  exit_code: 0
+  stdout: "[Take 1]\ncdir\ncompletionsuffix\n"
+  stderr: ""
+  files:
+  - path: "cdir"
+    type: dir
+  - path: "cfile"
+    type: file
+- name: compgen -A command
+  skipped: the case sets skip
+  exit_code: 0
+  stdout: ""
+  stderr: ""
+- name: compgen -A command in a constrained PATH
+  exit_code: 0
+  stdout: "!\n.\n:\n[\n[[\n]]\nalias\nbg\nbind\nbreak\nbuiltin\ncaller\ncase\ncd\ncommand\ncompgen\ncomplete\ncompopt\ncontinue\ncoproc\ndeclare\ndirs\ndisown\ndo\ndone\necho\nelif\nelse\nenable\nesac\neval\nexec\nexit\nexport\nfalse\nfc\nfg\nfi\nfor\nfunction\ngetopts\nhash\nhelp\nhistory\nif\nin\njobs\nkill\nlet\nlocal\nlogout\nmapfile\npopd\nprintf\npushd\npwd\nread\nreadarray\nreadonly\nreturn\nselect\nset\nshift\nshopt\nsource\nsuspend\ntest\nthen\ntime\ntimes\ntrap\ntrue\ntype\ntypeset\nulimit\numask\nunalias\nunset\nuntil\nwait\nwhile\n{\n}\n"
+  stderr: ""
+- name: compgen -A command builtins in a constrained PATH
+  exit_code: 0
+  stdout: "cd\n"
+  stderr: ""
+- name: compgen -A command keywords in a constrained PATH
+  exit_code: 0
+  stdout: "[\n[[\n"
+  stderr: ""
+- name: compgen -A command function in a constrained PATH
+  exit_code: 0
+  stdout: "myfunc\nmyfunc2\n"
+  stderr: ""
+- name: compgen -A command with executable symlink
+  exit_code: 1
+  stdout: "[Valid]\nlink_valid\n[Invalid]\n"
+  stderr: ""
+  files:
+  - path: "test-bin"
+    type: dir
+  - path: "test-bin/dummy_exe"
+    type: file
+    executable: true
+  - path: "test-bin/dummy_non_exe"
+    type: file
+  - path: "test-links"
+    type: dir
+  - path: "test-links/link_broken"
+    type: symlink
+  - path: "test-links/link_non_exec"
+    type: symlink
+  - path: "test-links/link_valid"
+    type: symlink
+  - path: "test-links/link_valid_rec"
+    type: symlink
+- name: compgen -A command includes aliases but not disabled builtins, in order
+  exit_code: 1
+  stdout: "zzqa\nzzqc\nzzqb\nzzqf\nzzqx\n[disabled]\n"
+  stderr: ""
+  files:
+  - path: "test-bin"
+    type: dir
+  - path: "test-bin/zzqx"
+    type: file
+    executable: true
+- name: compgen -k lists keywords in bash's order
+  exit_code: 0
+  stdout: "if\nthen\nelse\nelif\nfi\ncase\nesac\nfor\nselect\nwhile\nuntil\ndo\ndone\nin\nfunction\ntime\n{\n}\n!\n[[\n]]\ncoproc\n"
+  stderr: ""
+- name: compgen -A command lists keywords in bash's order
+  exit_code: 0
+  stdout: "do\ndone\nfi\nfor\nfunction\n"
+  stderr: ""
+- name: compgen -F ignores a function that asks for completion to restart
+  exit_code: 0
+  stdout: "rc=1\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: compgen -F tells the function about an empty line
+  exit_code: 1
+  stdout: "#=3 1=<compgen> 2=<xy> 3=<> LINE=<> POINT=<0>\nWORDS=<> NWORDS=0 CWORD=<-1>\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: compgen -C tells the command about an empty line
+  exit_code: 0
+  stdout: "<compgen>\n<xy>\n<>\nLINE=<> POINT=<0> #=3\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: compgen -F sets COMP_KEY and COMP_TYPE to 0
+  exit_code: 1
+  stdout: "KEY=0 TYPE=0\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: compgen -C passes words with commas or braces intact
+  exit_code: 0
+  stdout: "<a,b>\n<{a,b}>\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: compgen -F leaves no COMP_* variables set
+  exit_code: 0
+  stdout: "[unset] [unset] [unset]\n"
+  stderr: ""
+- name: compgen -F leaves no COMP_* variables set, even ones set before or re-created
+  exit_code: 0
+  stdout: "[unset] [unset] [unset]\n"
+  stderr: ""
+- name: compgen -F function's prefix assignment to a COMP_* variable is temporary
+  exit_code: 1
+  stdout: "same\n0\n"
+  stderr: ""
+- name: compgen -A helptopic includes keywords
+  exit_code: 0
+  stdout: "while\n"
+  stderr: ""
+- name: compgen -V
+  exit_code: 0
+  stdout: "rc=0\ndeclare -a out=([0]=\"b\")\n"
+  stderr: ""
+- name: compgen -W closes a quote left open at the end of the list
+  exit_code: 0
+  stdout: "foo\nrc=0\nfoo bar\nrc=0\nfoo bar\nrc=0\na\nb c\nrc=0\nfoo\nrc=0\nfo\nrc=0\nfoo\\\nrc=0\n"
+  stderr: ""
+- name: compgen -W with a $ before a quote
+  exit_code: 0
+  stdout: "$'a\na$b\nPIDa\nPIDb\nPIDPIDd\nA\nB\n"
+  stderr: ""
+- name: compgen -W with an expansion error
+  exit_code: 0
+  stdout: "next1\nnext2\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: compgen -W with an unset variable under set -u
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: compgen -W with ${x?} on an unset variable
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: compgen -W with an unset variable under set -u, in a function
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: compgen -W with an unset variable under set -u, before ||
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: command compgen -W with ${x?} on an unset variable
+  exit_code: 1
+  stdout: ""
+  stderr: ""
+  ignored:
+  - stderr
+- name: compgen -W with an unset variable under set -u ends only its subshell
+  exit_code: 0
+  stdout: "rc=1\nnext\n"
+  stderr: ""
+  ignored:
+  - stderr
+- name: compgen -A shopt lists names in order
+  exit_code: 0
+  stdout: "cdable_vars\ncdspell\ncheckhash\ncheckwinsize\ncmdhist\nexecfail\nexpand_aliases\nextdebug\nextglob\nextquote\n"
+  stderr: ""
+- name: compgen -A setopt lists names in order
+  exit_code: 0
+  stdout: "allexport\nbraceexpand\nemacs\nerrexit\nerrtrace\nfunctrace\nhashall\nhistexpand\nhistory\nignoreeof\n"
+  stderr: ""
+- name: compgen takes the last of a repeated option argument, and repeated flags
+  exit_code: 0
+  stdout: "c\nd\nbxd\nxa\nxb\n"
+  stderr: ""
+- name: compgen takes flags clustered and option arguments attached
+  exit_code: 0
+  stdout: "ab\nzz\nwhile\nwhz\n"
+  stderr: ""
+- name: compgen takes each shorthand action flag
+  exit_code: 0
+  stdout: "zyalias\nzzalias\nrc=0\necho\nrc=0\nzzdir\nrc=0\nZZEXP\nrc=0\nzzdir\nzzfile\nfunction\nrc=0\nzzvar\nrc=0\nrc=1\nzzfunc\nrc=0\necho\nrc=0\nrc=1\n"
+  stderr: ""
+  files:
+  - path: "zzdir"
+    type: dir
+  - path: "zzfile"
+    type: file
+- name: compgen rejects unknown options and names
+  exit_code: 0
+  stdout: "compgen -x: rc=2\ncompgen -A bogus: rc=2\ncompgen -o bogus: rc=2\ncompgen -A: rc=2\ncompgen -o: rc=2\ncompgen -W: rc=2\ncompgen -X: rc=2\n"
+  stderr: ""
+- name: compgen ignores words after the first
+  exit_code: 0
+  stdout: "ab\nac\nrc=0\nab\nac\nrc=0\n"
+  stderr: ""
+- name: compgen with no options succeeds
+  exit_code: 0
+  stdout: "rc=0\nrc=0\nrc=0\nrc=1\n"
+  stderr: ""
+- name: compgen -F and -C warn that they may not work as expected
+  exit_code: 0
+  stdout: "compgen: warning: -F option may not work as you expect\na\ncompgen: warning: -C option may not work as you expect\nb compgen  \n"
+  stderr: ""
+- name: compgen -A signal lists signals by number, with DEBUG, ERR, and RETURN last
+  exit_code: 0
+  stdout: "EXIT\nSIGHUP\nSIGINT\nSIGKILL\nSIGTERM\nDEBUG\nERR\nRETURN\n"
+  stderr: ""
+- name: compgen -A variable lists names sorted
+  exit_code: 0
+  stdout: "zv1\nzv2\nzv3\nzv4\nzv5\nzv6\nzv7\nzv8\n"
+  stderr: ""
