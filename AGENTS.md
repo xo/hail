@@ -34,6 +34,7 @@ every other agent read the same rules. Edit this file, not that one.
 | Measuring hail against bash and brush | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Running the tests of GNU bash under hail | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Building and testing the WebAssembly builds | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Making the recordings in docs/demos | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Testing hail in the Windows and macOS VMs | [docs/VMS.md](docs/VMS.md) |
 | Installing the agent skills | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | What hail does, for a user | [README.md](README.md) |
@@ -46,10 +47,12 @@ of `docs/PLAN.md`. Ask the maintainers.
 
 ## Hard rules
 
-1. hail builds with Go and with TinyGo (D4). Code for one compiler goes behind
-   `//go:build tinygo` or `//go:build !tinygo`, in a file that names the
-   reason. Build with both before you say that a change works. Every build
-   and test of hail by TinyGo passes `-stack-size=8MB` (D28).
+1. hail builds with Go on every system, and with TinyGo on Linux and on
+   WebAssembly (D4, D30). TinyGo on macOS, Windows, FreeBSD and NetBSD is not
+   supported. Code for one compiler goes behind `//go:build tinygo` or
+   `//go:build !tinygo`, in a file that names the reason. Build with both
+   on Linux before you say that a change works. Every build and test of hail
+   by TinyGo passes `-stack-size=8MB` (D28).
 2. hail is pure Go. Do not add cgo, and do not add a module that needs it.
    `internal/brushref` is a Rust program that only the tests use, to compare
    the parser with brush-parser. It is not part of hail.
@@ -94,8 +97,9 @@ of `docs/PLAN.md`. Ask the maintainers.
     records the answers of bash, `internal/cmd/compat` runs the cases under a
     shell, and `internal/compat` reads the cases and the golden files and
     compares the answers (D25). `internal/cmd/bench` measures hail against
-    bash and brush (W17). None of the five is part of hail, and rules 4, 12
-    and 14 do not apply to them.
+    bash and brush (W17). `web` packs and serves the browser build, and the
+    module in `test` drives it in Chrome (D31). None of these seven is part
+    of hail, and rules 4, 12 and 14 do not apply to them.
 14. Start a child only through `proc`. Under Go, `proc` uses `os/exec`. Under
     TinyGo, `os/exec` cannot start a child for a shell, and `proc` uses the
     spawner of D24. Code outside `proc` never imports `os/exec`.

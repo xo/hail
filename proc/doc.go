@@ -39,6 +39,11 @@
 // with execve (D6). The main function of hail calls [RunStarter] first, and
 // a test binary that is a starter does the same in its TestMain.
 //
+// On FreeBSD and DragonFly, the package syscall gives a child its path as
+// argv[0] when argv[0] is longer than the path. A child with such an
+// argv[0], as from exec -a, starts through the starter too, when
+// [Attr.Starter] is set.
+//
 // The starter gets one more descriptor, the end of a pipe, which closes when
 // execve succeeds. When a step fails, the starter writes the step and the
 // errno on it. So [Start] keeps its promise through a starter too, and the

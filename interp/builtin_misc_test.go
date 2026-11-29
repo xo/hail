@@ -28,6 +28,25 @@ func TestGetopts(t *testing.T) {
 		{name: "local OPTIND in a recursive function",
 			script: `f() { typeset OPTIND=1 opt; while getopts :abcxyz opt; do echo $opt; [[ $opt = y ]] && f -abc; done; }; f -xyz`,
 			stdout: "x\ny\na\nb\nc\nz\n", status: 1},
+		// A subshell and a command substitution go on from the place in
+		// the word of the parent, and the parent keeps its place, as in
+		// bash. hail once started the word again in the subshell.
+		{name: "place in a subshell",
+			script: `getopts abc o -abc; (getopts abc o -abc; echo "($o)"); echo "$(getopts abc o -abc; echo "$o")"; getopts abc o -abc; echo $o`,
+			stdout: "(b)\nb\nb\n"},
+		// OPTIND=1 starts getopts again when OPTIND is already 1, as
+		// sv_optind of bash does. So do declare, local without a value,
+		// and an assignment before a command.
+		{name: "OPTIND=1 again",
+			script: `getopts ab o -ab; OPTIND=1; getopts ab o -ab; echo $o; declare OPTIND; getopts ab o -ab; echo $o; OPTIND=1 true; getopts ab o -ab; echo $o`,
+			stdout: "a\na\na\n"},
+		{name: "local OPTIND without a value",
+			script: `f() { local OPTIND; getopts abc o -abc; echo "f $o"; }; getopts abc o -abc; f; getopts abc o -abc; echo $o`,
+			stdout: "f a\nb\n"},
+		// A function without a local OPTIND moves the place of its caller.
+		{name: "global OPTIND in a function",
+			script: `f() { getopts abc o -abc; echo "f $o"; }; getopts abc o -abc; f; getopts abc o -abc; echo $o`,
+			stdout: "f b\nc\n"},
 	})
 }
 

@@ -59,6 +59,10 @@ type family struct {
 	// win is true when the shell follows the rules of Windows
 	// (windows.go). New sets it on Windows.
 	win bool
+	// fifo is true when a process substitution that is a word gets a named
+	// pipe, as /dev/fd names only the standard descriptors
+	// (devFdNamesAll). New sets it on FreeBSD without fdescfs.
+	fifo bool
 	// passEnv holds the variables of the environment of hail on Windows
 	// whose names no shell variable can hold. Each child gets them.
 	passEnv []string

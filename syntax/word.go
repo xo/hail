@@ -118,7 +118,22 @@ type WordPieceBadSubstitution struct {
 	Text string
 }
 
+// WordPieceProcessSubstitution is a process substitution inside a word,
+// such as the <(command) of x=<(command) or of a<(command)b. bash reads it
+// as part of the word, and expands it to the name of a file, such as
+// /dev/fd/63. A process substitution that is a whole word is a
+// [CommandPrefixOrSuffixItemProcessSubstitution], as in brush. brush-parser
+// has no such piece. It splits the word there, and the port departs from it
+// here.
+type WordPieceProcessSubstitution struct {
+	// Kind is the direction: <(command) or >(command).
+	Kind ProcessSubstitutionKind
+	// Command is the text of the command, without "<(" and ")".
+	Command string
+}
+
 func (*WordPieceText) wordPiece()                          {}
+func (*WordPieceProcessSubstitution) wordPiece()           {}
 func (*WordPieceSingleQuotedText) wordPiece()              {}
 func (*WordPieceAnsiCQuotedText) wordPiece()               {}
 func (*WordPieceDoubleQuotedSequence) wordPiece()          {}

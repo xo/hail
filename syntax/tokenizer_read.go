@@ -45,6 +45,24 @@ type tokenizer struct {
 	// freeStates holds the states of tokens that nextToken gave back, for
 	// the next tokens, so that each token does not make a new one.
 	freeStates []*tokenParseState
+	// hereCuts holds the here-documents in command substitutions that
+	// cutHereDocAtClose ended, for the warnings of bash.
+	hereCuts []HereDocCut
+	// paramInDoubleQuotes tells consumeNestedExpansion that the ${...}
+	// that it consumes is in double quotes.
+	paramInDoubleQuotes bool
+}
+
+// HereDocCut is a here-document in a command substitution whose body
+// ended at a line of its tag and the ")" that closes the command
+// substitution, such as "EOF)". bash ends the body there, and warns that
+// it ends at the end of the file. brush has no such type.
+type HereDocCut struct {
+	// Tag is the tag, with its quotes removed.
+	Tag string
+	// Line is the line of the here tag, and EndLine the line that ended
+	// the body. They count from 1 at the start of the text read.
+	Line, EndLine int
 }
 
 // takeAliasPushed returns true if delimit replaced a word with the text of
@@ -297,6 +315,9 @@ func (t *tokenizer) consumeNestedExpansion(state *tokenParseState, expansion nes
 	frame.hasExpansion = true
 	frame.depth = depth
 	frame.closersNeeded = expansion.closersAfterOpening()
+	frame.commandWord = true
+	frame.inDoubleQuotes = expansion == expParameterExpansion && t.paramInDoubleQuotes
+	t.paramInDoubleQuotes = false
 
 	// The frames share the queue of tokens, but no token is queued across a
 	// push or a pop. The tokenizer reads tokens from the input, and so
@@ -356,6 +377,11 @@ func (t *tokenizer) consumeExpansionContents(state *tokenParseState, expansion n
 			return expansion.unterminatedError()
 		}
 
+		if expansion == expCommandSubstitution && result.token != nil &&
+			result.reason != reasonHereDocumentBodyStart && result.reason != reasonHereDocumentBodyEnd &&
+			result.reason != reasonHereDocumentEndTag {
+			t.crossState.frame.noteToken(result.token)
+		}
 		appendExpansionToken(state, &bodies, result)
 	}
 }
@@ -476,6 +502,7 @@ func (t *tokenizer) consumeDollarOrBackquote(state *tokenParseState, c rune, inD
 		if err := t.appendNextChar(state); err != nil {
 			return err
 		}
+		t.paramInDoubleQuotes = inDoubleQuotes
 		return t.consumeNestedExpansion(state, expParameterExpansion)
 
 	case ok && afterDollar == '$':
@@ -499,6 +526,21 @@ func (t *tokenizer) consumeDollarOrBackquote(state *tokenParseState, c rune, inD
 		state.appendChar('$')
 	}
 	return nil
+}
+
+// consumeProcessSubstitution consumes a process substitution in a word,
+// from its "<" or ">" (c, the next character) and "(" to the ")" that closes
+// it, and adds it to the token of state. The command is read as the command
+// of $(command) is. brush has no such step (see readToken).
+func (t *tokenizer) consumeProcessSubstitution(state *tokenParseState, c rune) error {
+	if err := t.consumeChar(); err != nil {
+		return err
+	}
+	state.appendChar(c)
+	if err := t.appendNextChar(state); err != nil {
+		return err
+	}
+	return t.consumeNestedExpansion(state, expCommandSubstitution)
 }
 
 // appendNextChar consumes the next character, which the caller peeked, and

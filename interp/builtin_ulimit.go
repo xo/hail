@@ -57,7 +57,7 @@ func (s *Shell) limitOf(r resource) (rlimit, error) {
 	}
 	if r.num < 0 {
 		// The size of a pipe, in blocks of 512 bytes.
-		return rlimit{soft: 8, hard: 8}, nil
+		return rlimit{soft: pipeBlocks, hard: pipeBlocks}, nil
 	}
 	return getLimit(r.num)
 }

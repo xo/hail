@@ -27,3 +27,7 @@ func resources() []resource {
 		{'x', "file locks", "", 1, unix.RLIMIT_LOCKS},
 	}
 }
+
+// pipeBlocks is the size of a pipe that ulimit -p gives, in blocks of 512
+// bytes: PIPE_BUF of Linux is 4,096 bytes.
+const pipeBlocks = 8

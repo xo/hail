@@ -170,8 +170,13 @@ func (h *sigHub) set(sig syscall.Signal, catch, ignore bool) {
 }
 
 // receive gives each signal n that arrives on ch to the shell at the top.
+// It closes each mark of flushSignals that arrives on ch.
 func (h *sigHub) receive(n int, ch chan os.Signal) {
-	for range ch {
+	for v := range ch {
+		if m, ok := v.(sigMark); ok {
+			close(m)
+			continue
+		}
 		h.mu.Lock()
 		if h.expect[n] > 0 {
 			h.expect[n]--
@@ -185,6 +190,65 @@ func (h *sigHub) receive(n int, ch chan os.Signal) {
 			h.fam.interruptIfInteractive()
 		}
 		h.fam.top.push(n)
+	}
+}
+
+// sigMark is a value that flushSignals sends on the channel of a signal,
+// after the signals that wait there. receive closes it.
+type sigMark chan struct{}
+
+// String implements [os.Signal].
+func (sigMark) String() string { return "mark" }
+
+// Signal implements [os.Signal].
+func (sigMark) Signal() {}
+
+// flushSignals waits until each signal with a trap that reached hail before
+// the call is in the queue of the shell at the top. The shell at the top
+// calls it after a program ends. A program can send hail a signal and then
+// end, as sh -c 'kill -USR1 $PPID' does. bash takes the signal during its
+// wait for the program, and runs the trap before the next command. hail
+// gets the signal from os/signal, on goroutines of its own, and can see the
+// end of the program first.
+//
+// flushSignals cannot see a signal that the kernel took from its queue for
+// a thread of hail whose handler did not run yet. Such a signal still
+// reaches the shell late. On a host under a heavy load, this happened in
+// about 1 run in 1000 of a program that sends hail a signal and ends.
+func (s *Shell) flushSignals() {
+	h := s.fam.hub
+	if h == nil || !s.isTop() {
+		return
+	}
+	var sigs []os.Signal
+	var chans []chan os.Signal
+	h.mu.Lock()
+	for sig, ch := range h.caught {
+		if t := s.traps[int(sig)]; t != nil && t.action != "" && !t.inherited {
+			sigs = append(sigs, sig)
+			chans = append(chans, ch)
+		}
+	}
+	h.mu.Unlock()
+	if len(chans) == 0 {
+		return
+	}
+	// signal.Stop returns after os/signal sent each signal that the
+	// runtime took to the channels of that signal. Under TinyGo, it
+	// returns after os/signal took each signal from the runtime, and a
+	// signal can still be on its way to its channel. The channel idle only
+	// serves this call.
+	idle := make(chan os.Signal, 1)
+	signal.Notify(idle, sigs...)
+	signal.Stop(idle)
+	// A mark goes on the channel after the signals that wait there, and
+	// receive closes it after it gave them to the shell. Only the shell at
+	// the top closes a channel of h.caught, in syncSignals, so each channel
+	// is still open here.
+	for _, ch := range chans {
+		m := make(sigMark)
+		ch <- m
+		<-m
 	}
 }
 

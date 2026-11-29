@@ -109,11 +109,17 @@ func runBrushref(t *testing.T, bin, mode string, inputs []string) []string {
 // a new difference fails the test and does not pass as a departure.
 var brushDepartures = map[string]map[string]string{
 	"tokens": {
-		"cat <<$'E\\x4fF'\na\nEOF\necho after\n": "W29: the here tag $'E\\x4fF' ends at the line EOF",
+		"cat <<$'E\\x4fF'\na\nEOF\necho after\n":     "W29: the here tag $'E\\x4fF' ends at the line EOF",
+		"x=$(cat <<EOF\nbody\nEOF)\necho \"[$x]\"\n": "a line EOF) ends the here-document in $(",
 	},
 	"parse": {
 		"a=(x y)\na+=([0]+=z)\ndeclare -p a\ndeclare -A m=([k]=v)\nm+=([k]+=w [j]+=u)\ndeclare -p m\ndeclare -a d=(p q)\ndeclare -a d+=([1]+=r)\ndeclare -p d\n": "W29: [k]+=v in ( ) adds to the element k",
-		"cat <<$'E\\x4fF'\na\nEOF\necho after\n": "W29: the here tag $'E\\x4fF' ends at the line EOF",
+		"cat <<$'E\\x4fF'\na\nEOF\necho after\n":     "W29: the here tag $'E\\x4fF' ends at the line EOF",
+		"x=$(cat <<EOF\nbody\nEOF)\necho \"[$x]\"\n": "a line EOF) ends the here-document in $(",
+		"echo a=(1 2)\necho \"after: $?\"\n":         "a=( after a name that takes no array is a syntax error",
+		// The parse of the whole program expands no alias, so the name is
+		// mydecl and not declare. Reader expands it, as bash does.
+		"shopt -s expand_aliases\nalias mydecl='declare -a'\nv=\"a b\"\nmydecl arr=($v)\ndeclare -p arr\n": "a=( after a name that takes no array is a syntax error",
 	},
 	"word": {
 		`"${!}"`:           "W29: ${!} is $!",
@@ -129,6 +135,8 @@ var brushDepartures = map[string]map[string]string{
 		`x="a ${y!} b"`:    "W29: a ${...} that matches no form is a bad substitution",
 		"x=${ echo hi; }":  "W29: a ${...} that matches no form is a bad substitution",
 		"a ${USER b\n":     "W29: a ${ that no } closes is a bad substitution to the end",
+		"\"$(case x in x) echo matched;; esac)\"": "the ) of a pattern of case does not end $(",
+		"$(case x in x) echo matched;; esac)\n":   "the ) of a pattern of case does not end $(",
 	},
 }
 
@@ -269,8 +277,20 @@ func parseRecord(input string) string {
 // does not parse as a whole must give a syntax error in Reader too.
 func TestReaderMatchesBrush(t *testing.T) {
 	_, inputs := brushInputs(t)
-	matched := 0
+	matched, departed := 0, 0
 	for _, input := range inputs {
+		if _, ok := readerDepartures[input]; ok {
+			// Reader reads the input as bash does, and the parse of the
+			// whole program cannot. Check that the two still differ.
+			whole, wholeErr := NewParser(strings.NewReader(input), DefaultParserOptions()).ParseProgram()
+			unit, readErr := NewReader(strings.NewReader(input)).ReadAll(DefaultParserOptions())
+			same := (wholeErr != nil) == (readErr != nil) && (wholeErr != nil || unit.Program.String() == whole.String())
+			if same {
+				t.Errorf("input %q: Reader must depart from the whole program (%s), and it matches", input, readerDepartures[input])
+			}
+			departed++
+			continue
+		}
 		whole, wholeErr := NewParser(strings.NewReader(input), DefaultParserOptions()).ParseProgram()
 		rd := NewReader(strings.NewReader(input))
 		var got []string
@@ -302,7 +322,16 @@ func TestReaderMatchesBrush(t *testing.T) {
 			matched++
 		}
 	}
-	t.Logf("reader: %d of %d inputs match the parser of the whole program", matched, len(inputs))
+	t.Logf("reader: %d of %d inputs match the parser of the whole program, and %d depart from it", matched, len(inputs), departed)
+}
+
+// readerDepartures holds the inputs of the YAML cases that Reader reads
+// differently from the parse of the whole program on purpose. Reader has
+// the expander of aliases, which knows where a command can start, and so
+// reads some words as bash does where the parse of the whole program
+// follows brush-parser.
+var readerDepartures = map[string]string{
+	"c[(1)]=x\ndeclare -p c\ni=1\nd[(i+1)*2]=y\ndeclare -p d\n": "the subscript of an assignment is one piece of the word",
 }
 
 // TestDeparturesFromBrush shows each place where the port reads an input
@@ -357,6 +386,22 @@ func TestDeparturesFromBrush(t *testing.T) {
 		{"parse", "cat <<$'EOF'\nbody\nEOF\n", "ERROR: unterminated here document", "HereDocument("},
 		{"parse", "cat <<$\"EOF\"\nbody\nEOF\n", "ERROR: unterminated here document", "HereDocument("},
 		{"parse", "cat <<E$'O\\x41'F\nbody\nEOAF\n", "ERROR: unterminated here document", "HereDocument("},
+		// A process substitution after the text of a word is part of the
+		// word. brush ends the word before it.
+		{"word", "x<(true)y", `piece: Text("x<(true)y")`, `piece: ProcessSubstitution(Read, "true")`},
+		{"parse", "echo x<(true)y", "echo x <(( true )) y", "echo x<(true)y"},
+		{"parse", "f=<(echo a)", "ERROR: syntax error", "AssignmentWord("},
+		// ${#-} is the length of $-, and ${#%} is a bad substitution.
+		{"word", "${#-}", "UseDefaultValues(", "ParameterLength(\n        parameter: Special(CurrentOptionFlags)"},
+		{"word", "${#%}", "RemoveSmallestSuffixPattern(", `BadSubstitution("${#%}")`},
+		// a=( after a name that takes no array is a syntax error.
+		{"parse", "printf x a=(1)", "printf x a=(1)", "ERROR: syntax error at line 1 col 12"},
+		// esac without a "(" before it ends a case, and is no pattern.
+		{"parse", "case x in esac) echo done; esac", "case x in \n    esac)", "ERROR: syntax error at line 1 col 15"},
+		// A line of the tag and ")" ends a here-document in $(...).
+		{"parse", "x=$(cat <<EOF\nbody\nEOF)\n", "ERROR: unterminated here document", `x=$(cat <<EOF\nbody\nEOF\n)`},
+		// The ")" of a pattern of case does not end $(...).
+		{"word", "$(case x in x) echo a;; esac)", `CommandSubstitution("case x in x")`, `CommandSubstitution("case x in x) echo a;; esac")`},
 	}
 	for _, tt := range tests {
 		want := runBrushref(t, bin, tt.mode, []string{tt.input})[0]

@@ -52,8 +52,8 @@
 // # Backends
 //
 // [OS] returns the namespace of the files of the operating system. Its files
-// are in the files os.go and os_access_*.go, which are the only files of hail
-// that call the file functions of the os package. [NewMem] returns a file
-// system in memory for tests. A later change adds a backend on the storage of
-// the browser (W19).
+// are in the files os.go, os_access_*.go and os_mkfifo_*.go, which are the
+// only files of hail that call the file functions of the os package.
+// [NewMem] returns a file system in memory for tests. A later change adds a
+// backend on the storage of the browser (W19).
 package vfs

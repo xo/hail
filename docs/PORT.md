@@ -295,6 +295,43 @@ and the port names each one in the comments of its files.
 
   `expand/fallback.go`, which turned the text of brush back into the
   results of bash, is gone, and `interp` no longer splits `[k]+=v`.
+- On 2026-11-29, the tests of GNU bash found more places where bash reads
+  a script differently from brush-parser. The port follows bash in each
+  one. `brushDepartures` and `readerDepartures` in `syntax/brush_test.go`
+  list the inputs of the YAML cases that they change, and
+  `syntax/departure_test.go` tests each one:
+  - A process substitution after the text of a word is a part of the
+    word, as in `f=<(cmd)` and `a<(cmd)b`. brush ends the word before
+    the "<". The tokenizer reads it as it reads `$(...)`, and the word
+    gets a `WordPieceProcessSubstitution`. A process substitution that
+    starts a word is still an operator and a subshell, as in brush.
+  - A syntax error in the value of an array, such as the "&" of
+    `a=(x & y)`, is an `ErrParsingInArray`. bash reports it, drops the
+    rest of the line, and goes on with the next line, with the status 1.
+    `Reader` goes on in the same way.
+  - The assignment of an array after the name of a command, as in
+    `echo a=(1)`, is a syntax error at the "(", unless the name is
+    `alias`, `declare`, `export`, `local`, `readonly`, `typeset`, `eval`
+    or `let`. brush reads it after any name.
+  - In `$(...)`, the ")" that ends a pattern of `case`, and the "(" that
+    can start one, close and open nothing. brush ends `$(case a in a)
+    ...)` at the ")" of the pattern.
+  - In `$(...)`, a line of the here tag with a ")" after it, as `EOF)`,
+    ends the body of the here-document. bash warns that the body ends at
+    the end of the file, and `InputUnit.HereDocCuts` notes each one for
+    the warning.
+  - `esac` without a "(" before it ends a `case`, and is not a pattern.
+  - `${#-}` and `${#?}` are the lengths of `$-` and `$?`. `${#%}`,
+    `${#:}`, `${#=}`, `${#+}`, `${#/}` and a `${#...}` that changes case
+    are bad substitutions.
+  - In the POSIX mode, a "'" in a `${...}` in double quotes is text, as
+    in `"${x+'a}"`, unless it follows an operator that takes a pattern,
+    such as "#".
+  - Where an assignment can come, `Reader` reads the subscript of an array
+    element as one piece of the word, as in `a[1 + 1]=x` and
+    `c[(1)]=x`. The parse of the whole program has no expander of
+    aliases, which knows where a command starts, and reads it as brush
+    does.
 
 ### Tests
 

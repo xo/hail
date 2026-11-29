@@ -176,6 +176,27 @@ func Symlink(fsys fs.FS, oldname, newname string) error {
 	return unsupported("symlink", newname)
 }
 
+// MkfifoFS is a file system that creates named pipes.
+type MkfifoFS interface {
+	fs.FS
+
+	// Mkfifo creates the named pipe name with the mode perm, before the
+	// umask of the process.
+	//
+	// If there is an error, it is of type [*fs.PathError].
+	Mkfifo(name string, perm fs.FileMode) error
+}
+
+// Mkfifo creates the named pipe name in fsys, as [MkfifoFS.Mkfifo] does. If
+// fsys is not a [MkfifoFS], Mkfifo returns an [*fs.PathError] that wraps
+// [errors.ErrUnsupported].
+func Mkfifo(fsys fs.FS, name string, perm fs.FileMode) error {
+	if m, ok := fsys.(MkfifoFS); ok {
+		return m.Mkfifo(name, perm)
+	}
+	return unsupported("mkfifo", name)
+}
+
 // AccessMode is a set of the permissions that [Access] checks. The value 0
 // checks only that the file exists.
 type AccessMode uint32

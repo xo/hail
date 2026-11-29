@@ -778,6 +778,69 @@ func TestInteractiveColors(t *testing.T) {
 	}
 }
 
+// TestInteractiveStyle checks the colors of the keyword "if" on the line:
+// onedark by default, in the colors of the terminal, the style that
+// config.yaml names, an override of config.yaml, and onedark after a
+// warning when config.yaml names a style that does not exist.
+func TestInteractiveStyle(t *testing.T) {
+	self, err := os.Executable()
+	if err != nil {
+		t.Skipf("finding the test binary: %v", err)
+	}
+	dir := t.TempDir()
+	mine := filepath.Join(dir, "mine.json")
+	if err := os.WriteFile(mine, []byte(`{"name": "mine", "default": "", "captures": {"keyword": "#123456"}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		name   string
+		env    []string
+		config string
+		// keyword is the escape before "if", and warning a text that the
+		// output must hold.
+		keyword, warning string
+	}{
+		{name: "onedark-256", keyword: "\x1b[38;5;176m"},
+		{name: "onedark-truecolor", env: []string{"COLORTERM=truecolor"}, keyword: "\x1b[38;2;198;120;221m"},
+		{name: "onedark-16", env: []string{"TERM=xterm"}, keyword: "\x1b[95m"},
+		{name: "dracula", env: []string{"COLORTERM=truecolor"}, config: "editor:\n  style: dracula\n", keyword: "\x1b[38;2;255;121;198m"},
+		{name: "file", env: []string{"COLORTERM=truecolor"}, config: "editor:\n  style: " + mine + "\n", keyword: "\x1b[38;2;18;52;86m"},
+		{
+			name: "override", env: []string{"COLORTERM=truecolor"},
+			config:  "editor:\n  style: dracula\n  styles:\n    keyword: '#ff0000'\n",
+			keyword: "\x1b[38;2;255;0;0m",
+		},
+		{
+			name: "no-such-style", env: []string{"COLORTERM=truecolor"},
+			config:  "editor:\n  style: nope\n",
+			keyword: "\x1b[38;2;198;120;221m",
+			warning: `editor.style: "nope": no style has this name (hail --list-styles lists them). hail uses onedark`,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			s := session{
+				name:  "style",
+				env:   test.env,
+				steps: []step{{send: "if true; then :; fi", expect: "fi"}, {send: keyEnter, expect: "test$ "}},
+			}
+			if test.config != "" {
+				s.files = map[string]string{".config/hail/config.yaml": test.config}
+			}
+			rec, err := record(self, t.TempDir(), s)
+			if err != nil {
+				t.Fatalf("recording: %v", err)
+			}
+			if !strings.Contains(string(rec.raw), test.keyword+"if") {
+				t.Errorf("the keyword if does not follow %q: %q", test.keyword, rec.raw)
+			}
+			if test.warning != "" && !strings.Contains(string(rec.raw), test.warning) {
+				t.Errorf("the output lacks the warning %q: %q", test.warning, rec.raw)
+			}
+		})
+	}
+}
+
 // TestInteractiveTypeAhead checks that a key typed with no pause reaches
 // the editor. Ctrl-D comes at once after the prompt that follows the
 // output of a command, or in the same write as the Enter of the command,

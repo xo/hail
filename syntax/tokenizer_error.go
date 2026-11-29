@@ -110,6 +110,23 @@ func (e ErrUnterminatedExtendedGlob) Error() string {
 func (ErrUnterminatedExtendedGlob) IsIncomplete() bool { return true }
 func (ErrUnterminatedExtendedGlob) tokenizerError()    {}
 
+// ErrUnterminatedSubscript is the error for the subscript of an element of
+// an array in an assignment, as in "a[1 + 1]=x", that the input does not
+// close. brush has no such error, because it reads no such subscript.
+type ErrUnterminatedSubscript struct {
+	// Pos is the position at the end of the input.
+	Pos Position
+}
+
+// Error returns the message of the error.
+func (e ErrUnterminatedSubscript) Error() string {
+	return "unterminated subscript near " + e.Pos.String()
+}
+
+// IsIncomplete returns true.
+func (ErrUnterminatedSubscript) IsIncomplete() bool { return true }
+func (ErrUnterminatedSubscript) tokenizerError()    {}
+
 // ErrUnterminatedVariable is the error for a parameter expansion (${...})
 // that the input does not close.
 type ErrUnterminatedVariable struct{}

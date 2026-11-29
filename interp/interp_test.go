@@ -148,6 +148,10 @@ func TestCompoundCommands(t *testing.T) {
 		{name: "if status", script: "if false; then :; fi; echo $?", stdout: "0\n"},
 		{name: "for", script: "for i in 1 2 3; do echo $i; done", stdout: "1\n2\n3\n"},
 		{name: "for over parameters", script: "for i; do echo $i; done", stdout: "a1\na2\n"},
+		{name: "for with a bad name", script: "for a-b in $(echo no >&2); do echo no; done; echo $?", stdout: "1\n",
+			stderr: "bash: line 1: `a-b': not a valid identifier\n"},
+		{name: "for with a bad name in POSIX mode", script: "set -o posix; for a[1] in x; do :; done; echo no", status: 2,
+			stderr: "bash: line 1: `a[1]': not a valid identifier\n"},
 		{name: "while", script: "x=; while [ \"$x\" != aaa ]; do x=a$x; echo $x; done", stdout: "a\naa\naaa\n"},
 		{name: "until", script: "until true; do echo no; done; echo $?", stdout: "0\n"},
 		{name: "break and continue", script: "for i in 1 2 3 4; do [ $i = 2 ] && continue; [ $i = 4 ] && break; echo $i; done", stdout: "1\n3\n"},
@@ -224,6 +228,7 @@ func TestBuiltins(t *testing.T) {
 		{name: "set invalid", script: "set -Z; echo $?", stdout: "2\n", stderr: "bash: line 1: set: -Z: invalid option\nset: usage: set [-abefhkmnptuvxBCEHPT] [-o option-name] [--] [-] [arg ...]\n"},
 		{name: "source", script: "echo 'echo in $1; y=2; return 4; echo no' >s.sh; . ./s.sh arg; echo $? $y $1", stdout: "in arg\n4 2 a1\n"},
 		{name: "source missing", script: "source nosuch; echo $?", stdout: "1\n", stderr: "bash: line 1: nosuch: No such file or directory\n"},
+		{name: "source a directory", script: "mkdir d; source d; echo $?; . .; echo $?", stdout: "1\n1\n", stderr: "bash: line 1: source: d: is a directory\nbash: line 1: .: .: is a directory\n"},
 		{name: "exec", script: "exec sh -c 'exit 5'; echo no", status: 5},
 	})
 }
@@ -251,6 +256,22 @@ func TestSyntaxErrors(t *testing.T) {
 		{name: "here document at the end", script: "cat <<EOF\nbody", stdout: "body\n", stderr: "bash: line 2: warning: here-document at line 1 delimited by end-of-file (wanted `EOF')\n"},
 		{name: "quoted here document at the end", script: "cat <<'EOF'\nbody", stdout: "body\n", stderr: "bash: line 2: warning: here-document at line 1 delimited by end-of-file (wanted `EOF')\n"},
 		{name: "ANSI-C here document at the end", script: "cat <<$'E\\x4fF'\nbody", stdout: "body\n", stderr: "bash: line 2: warning: here-document at line 1 delimited by end-of-file (wanted `EOF')\n"},
+		// After an error in the value of an array, bash drops the rest of
+		// the line and goes on with the next line, with status 1.
+		{name: "array goes on", script: "a=(x & y); echo same\necho $?", stdout: "1\n",
+			stderr: "bash: line 1: syntax error near unexpected token `&'\nbash: line 1: `a=(x & y); echo same'\n"},
+		{name: "array in a construct", script: "if true; then\n a=(x ; y)\n echo in\nfi\n",
+			stdout: "in\n", status: 2,
+			stderr: "bash: line 2: syntax error near unexpected token `;'\nbash: line 2: ` a=(x ; y)'\n" +
+				"bash: line 4: syntax error near unexpected token `fi'\nbash: line 4: `fi'\n"},
+		{name: "array in eval", script: "eval $'a=(x | y)\\necho next'; echo $?", stdout: "next\n0\n",
+			stderr: "bash: eval: line 1: syntax error near unexpected token `|'\nbash: eval: line 1: `a=(x | y)'\n"},
+		{name: "array in POSIX mode", script: "set -o posix\na=(x & y)\necho no", status: 1,
+			stderr: "bash: line 2: syntax error near unexpected token `&'\nbash: line 2: `a=(x & y)'\n"},
+		// A line of the tag and the ")" of a command substitution ends a
+		// here-document in it, with a warning.
+		{name: "here document closed by the command substitution", script: "echo a\nx=$(cat <<EOF\nhi\nEOF)\necho $x",
+			stdout: "a\nhi\n", stderr: "bash: line 4: warning: here-document at line 2 delimited by end-of-file (wanted `EOF')\n"},
 	})
 }
 

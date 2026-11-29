@@ -19,6 +19,7 @@ import (
 	"github.com/xo/hail/repl"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/ox/otx"
+	"github.com/xo/transit/styles"
 )
 
 // systemProfile is the startup file of a login shell for every user, which
@@ -52,6 +53,8 @@ type startup struct {
 	noediting bool
 	// conf is config.yaml, once it is read.
 	conf *env.Config
+	// style is the style that editor.style names, or nil for the default.
+	style *styles.Style
 }
 
 // run reads the startup files, as D19 says. It reports whether the shell
@@ -212,6 +215,17 @@ func (st *startup) config() bool {
 	if conf.Vi {
 		_ = st.sh.SetOption("vi", true)
 	}
+	if conf.Style != "" {
+		// A style that cannot be read leaves the default, after a warning.
+		// A relative path is relative to the directory of the file.
+		style, err := repl.LoadStyle(conf.Style, func(path string) ([]byte, error) {
+			return readScript(st.h.ns, dir, st.home(path))
+		})
+		if err != nil {
+			st.warn("%s: editor.style: %v. hail uses %s", file, err, repl.DefaultStyle)
+		}
+		st.style = style
+	}
 	if len(conf.Bindings) > 0 {
 		// The key bindings go over those of the inputrc file of the user
 		// (D14), in the keymap of the editing mode that the lines above
@@ -242,6 +256,7 @@ func (st *startup) replConfig() repl.Config {
 	cfg.Stderr, _ = st.h.stderr.(*os.File)
 	if st.conf != nil {
 		cfg.Color = cfg.Color && st.conf.Color
+		cfg.Style = st.style
 		cfg.Styles = st.conf.Styles
 	}
 	// config.yaml, the command line and the startup files set the mode

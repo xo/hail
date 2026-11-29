@@ -1,19 +1,23 @@
 # The VMs that test hail
 
-hail runs on Linux, macOS and Windows (D17). Two virtual machines test it on
-Windows and on macOS, on the incus of the development host of a maintainer.
-They are in the incus project `hail`. `contrib/vm/hail-vm.sh` starts and stops
-them, runs a command in them, and runs the tests of hail in them.
+hail runs on Linux, macOS and Windows (D17), and builds of Go also run on
+FreeBSD and NetBSD. Four virtual machines test it on Windows, macOS, FreeBSD
+and NetBSD, on the incus of the development host of a maintainer. They are
+in the incus project `hail`. `contrib/vm/hail-vm.sh` starts and stops them,
+runs a command in them, and runs the tests of hail in them.
 
 | VM | System | Profiles | Memory |
 | --- | --- | --- | --- |
 | `hail-win11` | Windows 11 Pro, with Office Professional Plus 2024 | `windows11`: 8 CPUs, Secure Boot, a vTPM, a root of 128 GiB | 12 GiB |
 | `hail-macos` | macOS 15 on Intel (x86_64) | `default` and `macos`: 4 CPUs, a root of 80 GiB | 8 GiB |
+| `hail-freebsd` | FreeBSD 14.5 on amd64 | `default`: 4 CPUs, a root of 24 GiB | 4 GiB |
+| `hail-netbsd` | NetBSD 11.1 on amd64 | `default`: 4 CPUs, a root of 24 GiB | 4 GiB |
 
-The user of both VMs is `user`, and it logs in by itself at boot. Each VM has
-the snapshot `copied`, from before its first start, which a test can go back
-to. `boot.autostart` is `false` on each, so a restart of the host starts
-neither.
+The user of each VM is `user`. In Windows and macOS it logs in by itself at
+boot. Each of these two VMs has the snapshot `copied`, from before its first
+start, which a test can go back to. The section on FreeBSD and NetBSD says
+how those two VMs were made, and names their snapshots. `boot.autostart` is
+`false` on each VM, so a restart of the host starts none.
 
 ## Logging in, and SSH
 
@@ -143,21 +147,113 @@ agent of Windows answers about 20 seconds after a start, and then stops, as
 the section above says. `incus query "/1.0/instances/hail-win11/console?project=hail&type=vga" --raw`
 writes a picture of the screen, as PNG.
 
+## FreeBSD and NetBSD
+
+The maintainer asked for the VMs `hail-freebsd` and `hail-netbsd`, and they
+were made on 2026-11-29 from the images of the standard incus image
+server. A build of TinyGo needs to work only on Linux and WebAssembly (D30),
+so these two VMs test builds of Go.
+
+| VM | Image | Address on the bridge on 2026-11-29 | Snapshot |
+| --- | --- | --- | --- |
+| `hail-freebsd` | `images:freebsd/14.5/cloud`, FreeBSD 14.5-RELEASE-p4 | 10.28.155.131 | `setup` |
+| `hail-netbsd` | `images:netbsd/11.1`, NetBSD 11.1 | 10.28.155.89 | `setup` |
+
+Each VM was made with this command, with the name and the image of the
+VM:
+
+```bash
+incus init images:freebsd/14.5/cloud hail-freebsd --vm --project hail -c limits.cpu=4 -c limits.memory=4GiB -c boot.autostart=false -c security.secureboot=false -d root,size=24GiB
+```
+
+The project `hail` has no images of its own, so incus keeps each image in
+the cache of the project `default`.
+
+The incus agent does not run in either VM. Each image starts an agent at
+boot, but incus 7.7 on the development host gives agents for Linux, macOS
+and Windows only, and FreeBSD 14.5 has no driver for the VirtIO socket. So
+`incus exec` fails with "VM agent isn't currently running", and
+`hail-vm.sh` reaches both VMs over SSH. The image of FreeBSD reads cloud-init
+data with nuageinit only at its first boot, and that boot had no data, so
+the VMs were set up from the serial console instead. `root` logs in there
+without a password:
+
+```bash
+incus console hail-freebsd --project hail
+```
+
+The setup did these steps in each VM, as `root` on the console:
+
+1. It made the user `user`, in the group `wheel`, with `/bin/sh` as its
+   shell.
+2. It wrote the public keys of the maintainer, from `~/.ssh/authorized_keys`
+   and `~/.ssh/id_ed25519.pub` of the development host, into
+   `/home/user/.ssh/authorized_keys`.
+3. It let the group `wheel` run sudo without a password, so that
+   `hail-vm.sh stop` can shut the system down.
+4. It set the host name to the name of the VM.
+5. It installed bash 5.3.20 and git. FreeBSD has bash, git 2.56.1 and sudo
+   from pkg. NetBSD has bash and git-base 2.55.0 from pkgin, and sudo was
+   already there.
+
+The snapshot `setup` holds each VM after these steps, stopped. SSH reaches
+each VM at its address on the bridge, as `user`:
+
+```bash
+ssh user@"$(incus list hail-freebsd --project hail -f csv -c 4 | cut -d' ' -f1)" uname -a
+```
+
+The bash of FreeBSD is `/usr/local/bin/bash`, and the bash of NetBSD is
+`/usr/pkg/bin/bash`. Both systems have `timeout`, and `hail-vm.sh` uses it
+for the limit of time.
+
+The systems differ from Linux in ways that the tests meet:
+
+- FreeBSD gives `/dev/fd/0`, `1` and `2` only, unless fdescfs is mounted on
+  `/dev/fd`, and the VM does not mount it. So hail gives a process
+  substitution a named pipe there, as bash does. NetBSD has a node in
+  `/dev/fd` for each descriptor up to 63.
+- Neither system has `/proc`, and the YAML cases that read it fail under
+  bash too.
+- Signals have the numbers of BSD, such as 30 for SIGUSR1, and `wc` puts
+  spaces before its count.
+- The sh of NetBSD names the limit of processes `ulimit -p`, and the sh of
+  FreeBSD names it `ulimit -u`.
+
+On 2026-11-29 every test of Go passed in each VM. The YAML cases gave
+these counts. A build of Go on the development host passed 3614 cases on
+the same day:
+
+| Shell | FreeBSD | NetBSD |
+| --- | --- | --- |
+| hail, built with Go | 3489 passed, 304 failed, 72 skipped | 3452 passed, 341 failed, 72 skipped |
+| bash 5.3.20 of the system | 3516 passed, 277 failed, 72 skipped | 3562 passed, 231 failed, 72 skipped |
+
+The harness opens a pseudo-terminal only on Linux, so 30 more cases are
+skipped than on the host. Each case that hail fails there and passes on
+the host also fails under the bash of that system. The golden files hold
+the answers of bash on the development host, such as its host name, its
+home directory and the numbers of the signals of Linux.
+
 ## The rules
 
-- Run one VM at a time, in any project. Windows takes 12 GiB and macOS takes
-  8 GiB. `hail-vm.sh start` refuses to start a VM while another one runs.
+- Run one VM at a time, in any project. Windows takes 12 GiB, macOS takes
+  8 GiB, and FreeBSD and NetBSD take 4 GiB each. `hail-vm.sh start` refuses
+  to start a VM while another one runs.
 - Run a build of hail only inside limits of processes and memory (rule 15
   of AGENTS.md). On 2026-11-28 the development host froze while
   `hail-win11` ran. A build of hail that started copies of itself without end
   took the memory of the host.
 - Stop a VM when a test ends. `hail-vm.sh stop` shuts each system down from
-  inside: Windows with `shutdown /s /t 0` over SSH. It waits until incus
-  says STOPPED, and then stops the VM through ACPI.
+  inside: Windows with `shutdown /s /t 0` over SSH, macOS with
+  `shutdown -h now`, and FreeBSD and NetBSD with `sudo /sbin/shutdown -p now`
+  over SSH. It waits until incus says STOPPED, and then stops the VM
+  through ACPI.
 - Give each run in a VM a limit of time. A runaway there can only take the
   VM, and the VM still holds a share of the memory of the host.
-  `hail-vm.sh exec` and `test` end a command in Windows, with each process
-  that it started, after `HAIL_VM_TIMEOUT` seconds, 600 by default.
+  `hail-vm.sh exec` and `test` end a command in Windows, FreeBSD and
+  NetBSD, with each process that it started, after `HAIL_VM_TIMEOUT`
+  seconds, 600 by default.
 - The macOS copy has the serial number, the MLB, the UUID and the ROM of
   ivy-macos. Do not sign in to the App Store or to iCloud in it, and do not
   change its EFI partition. Apple allows macOS in a VM only on Apple
@@ -170,7 +266,8 @@ writes a picture of the screen, as PNG.
 
 No Go toolchain runs in the VMs. Go and TinyGo build hail and its test
 binaries for the system of the VM on the development host. `hail-vm.sh`
-copies them into Windows with scp, and into macOS with `incus file push`.
+copies them into Windows with scp, into macOS with `incus file push`, and
+into FreeBSD and NetBSD with tar over SSH.
 `hail-vm.sh test` does each step:
 
 ```bash
@@ -221,4 +318,49 @@ GOOS=windows GOARCH=amd64 go build -o /tmp/hail.exe . && scp /tmp/hail.exe user@
 
 ```bash
 contrib/vm/hail-vm.sh exec win 'C:\hail\hail.exe' -c 'echo hi'
+```
+
+### FreeBSD and NetBSD
+
+`hail-vm.sh test freebsd` and `hail-vm.sh test netbsd` build the test
+binaries with Go, with `GOOS=freebsd` or `GOOS=netbsd`. They copy the files
+of the repository that git does not ignore into `/home/user/hail`, as some
+tests read files outside their package, such as the documents. Then they
+put each test binary in the folder of its package, and run it there. The
+default packages are all the packages that have tests, as `go test ./...`
+runs them:
+
+```bash
+contrib/vm/hail-vm.sh test freebsd
+```
+
+```bash
+RUN=TestProcSubstFifo contrib/vm/hail-vm.sh test freebsd ./interp
+```
+
+No systemd runs in these VMs, so `contrib/contain.sh` cannot contain a
+run there. `hail-vm.sh` runs each command in them through sh, with
+`ulimit -u` (`ulimit -p` in NetBSD) at the processes of `user` and
+`HAIL_TASKS`, 1024 by default, with `ulimit -v` at `HAIL_MEMORY`, 4G by
+default, and under `timeout` with `HAIL_VM_TIMEOUT`. The VM itself has
+4 GiB, so a runaway takes the VM and not the host. `internal/cmd/compat`
+also lowers the limit of processes itself.
+
+`hail-vm.sh compat freebsd` runs the YAML cases in `/home/user/compat`
+against hail. A flag `--shell` runs them against another shell instead,
+such as the bash of the system:
+
+```bash
+contrib/vm/hail-vm.sh compat netbsd --shell /usr/pkg/bin/bash > /tmp/compat-netbsd-bash.txt
+```
+
+`hail-vm.sh exec` runs a command in `/home/user/hail`, or in the folder of
+`HAIL_VM_DIR`, with the same limits:
+
+```bash
+GOOS=freebsd GOARCH=amd64 go build -o /tmp/hail-freebsd . && scp /tmp/hail-freebsd user@"$(incus list hail-freebsd --project hail -f csv -c 4 | cut -d' ' -f1)":hail/hail
+```
+
+```bash
+contrib/vm/hail-vm.sh exec freebsd ./hail -c 'echo hi'
 ```

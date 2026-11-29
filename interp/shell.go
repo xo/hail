@@ -190,6 +190,9 @@ type Shell struct {
 	// pipeline, for the text of a job.
 	curSimple   *syntax.SimpleCommand
 	curPipeline *syntax.Pipeline
+	// procScope holds the process substitutions in the words of the
+	// command that runs, which close when it ends (procsubst_word.go).
+	procScope *procScope
 	// breakLoops is true after a job of the foreground stopped: the loops
 	// around the command end, as in bash.
 	breakLoops bool
@@ -280,7 +283,7 @@ func New(cfg Config) *Shell {
 		umask:         cfg.Umask,
 		procUmask:     cfg.Umask,
 		self:          cfg.Self,
-		fam:           &family{win: hostWindows},
+		fam:           &family{win: hostWindows, fifo: !devFdNamesAll()},
 		jobs:          newJobTable(),
 		files:         newFdTable(),
 		traps:         make(map[int]*trap),
@@ -492,6 +495,7 @@ func (s *Shell) subshell() *Shell {
 	}
 	c.frames = slices.Clone(s.frames)
 	c.subshellDepth++
+	c.procScope = nil
 	c.random.reseed = true
 	c.traps, c.hidden = s.cloneTraps()
 	// A trap does not run while it runs, in the subshells of its action

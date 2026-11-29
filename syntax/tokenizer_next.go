@@ -3,6 +3,8 @@ package syntax
 // This file ports src/tokenizer.rs of brush-parser.
 
 import (
+	"bytes"
+	"slices"
 	"strings"
 	"unicode/utf8"
 )
@@ -75,7 +77,43 @@ func (t *tokenizer) readToken(state *tokenParseState) (tokenizeResult, error) {
 			c = 0
 		}
 
+		// bash reads "<(" or ">(" after the text of a word as a process
+		// substitution in the word, as in x=<(command) or a<(command)b.
+		// brush ends the word there, and the port departs from it. A
+		// process substitution that starts a word is still an operator and
+		// a subshell, as in brush.
+		procSubst := false
+		if (c == '<' || c == '>') && state.unquoted() && !state.tokenIsOperator &&
+			state.startedToken() && !state.onlyBlanksSoFar() &&
+			!inArithmeticExpansion && !inParameterExpansion && frame.arithmeticCommandParens == 0 &&
+			!isInHereDocs(frame.hereState) {
+			if procSubst, err = t.peekSecondIs('('); err != nil {
+				return tokenizeResult{}, err
+			}
+		}
+
+		// With the expander of aliases, which knows where a command can
+		// start, bash reads the subscript of an array element in an
+		// assignment as one piece of the word, blanks and all, as in
+		// a[1 + 1]=x and in the [k ey]=v of a=([k ey]=v). brush ends the
+		// word at the blank.
+		subscript := false
+		if c == '[' && t.alias != nil && state.unquoted() && !inExpansion && !state.tokenIsOperator &&
+			frame.arithmeticCommandParens == 0 && !isInHereDocs(frame.hereState) {
+			if state.startedToken() {
+				subscript = isVarName(string(state.tokenSoFar)) && t.alias.assignmentAcceptable()
+			} else {
+				subscript = t.alias.array > 0
+			}
+		}
+
 		switch {
+		case procSubst:
+			err = t.consumeProcessSubstitution(state, c)
+
+		case subscript:
+			err = t.consumeSubscript(state)
+
 		case !ok:
 			// At the end of the input, the current token, if there is one,
 			// ends.
@@ -86,7 +124,8 @@ func (t *tokenizer) readToken(state *tokenParseState) (tokenizeResult, error) {
 			// Also check for leading tabs to remove.
 			err = t.hereDocChar(state, &result, c)
 
-		case state.unquoted() && !state.inOperator() && inExpansion && closingChar == c && frame.closersNeeded == 1:
+		case state.unquoted() && !state.inOperator() && inExpansion && closingChar == c && frame.closersNeeded == 1 &&
+			!frame.inCasePattern():
 			// Look for the closing character that ends the nested expansion.
 			// A closing character that closes an opening character in the
 			// contents is read like all other characters, below. An operator
@@ -106,6 +145,13 @@ func (t *tokenizer) readToken(state *tokenParseState) (tokenizeResult, error) {
 			// must be a separate token because it does not make the prefix
 			// of an operator.
 			result, err = t.operatorChar(state, c, inArithmeticExpansion, inParameterExpansion)
+
+		case c == '\'' && inParameterExpansion && frame.inDoubleQuotes && t.options.PosixMode &&
+			state.unquoted() && posixQuoteIsText(state.tokenSoFar):
+			// In the POSIX mode, a "'" in a ${...} in double quotes is
+			// text, as in "${x+'a}". brush reads it as a quote.
+			err = t.consumeChar()
+			state.appendChar(c)
 
 		case doesCharNewlyAffectQuoting(state, c):
 			// The character changes the escape or the quotes.
@@ -311,8 +357,11 @@ func (t *tokenizer) hereDocChar(state *tokenParseState, result **tokenizeResult,
 	switch {
 	case c == '\n':
 		// See if this new line follows the end tag.
-		_, err := t.removeHereEndTag(state, result, true)
-		return err
+		removed, err := t.removeHereEndTag(state, result, true)
+		if err != nil || removed {
+			return err
+		}
+		return t.cutHereDocAtClose(state, result)
 	case c == '\\' && len(t.crossState.frame.currentHereTags) != 0 &&
 		!t.crossState.frame.currentHereTags[0].tagWasEscapedOrQuoted:
 		// In the body of a here-document whose tag is not quoted, a
@@ -327,6 +376,134 @@ func (t *tokenizer) hereDocChar(state *tokenParseState, result **tokenizeResult,
 			state.appendChar(escaped)
 		}
 	}
+	return nil
+}
+
+// consumeSubscript consumes the subscript of an element of an array, from
+// its "[" (the next character) to the "]" that closes it, and adds it to
+// the token of state. As in parse_matched_pair of bash, a "[" in it needs a
+// "]" of its own, and the quotes and the expansions in it are read as in a
+// word. brush has no such step (see readToken).
+func (t *tokenizer) consumeSubscript(state *tokenParseState) error {
+	if err := t.appendNextChar(state); err != nil {
+		return err
+	}
+	depth := 1
+	// quote is the quote that the next character is in, or 0. escapes
+	// tells if a backslash escapes in single quotes, as in $'...'.
+	var quote rune
+	escapes := false
+	for depth > 0 {
+		if quote != '\'' {
+			if err := t.skipLineContinuations(); err != nil {
+				return err
+			}
+		}
+		c, ok, err := t.peekChar()
+		if err != nil {
+			return err
+		}
+		if !ok {
+			return ErrUnterminatedSubscript{Pos: t.crossState.cursor}
+		}
+		if quote == 0 && c == '$' {
+			second, _, err := t.peekSecondChar()
+			if err != nil {
+				return err
+			}
+			if second == '\'' {
+				// $'...' is a quote in which a backslash escapes.
+				if err := t.appendNextChar(state); err != nil {
+					return err
+				}
+				if err := t.appendNextChar(state); err != nil {
+					return err
+				}
+				quote, escapes = '\'', true
+				continue
+			}
+		}
+		if quote != '\'' && (c == '$' || c == '`') {
+			if err := t.consumeDollarOrBackquote(state, c, quote == '"'); err != nil {
+				return err
+			}
+			continue
+		}
+		if err := t.appendNextChar(state); err != nil {
+			return err
+		}
+		switch {
+		case c == '\\' && (quote != '\'' || escapes):
+			// Take the escaped character as it is.
+			escaped, ok, err := t.nextChar()
+			if err != nil {
+				return err
+			}
+			if ok {
+				state.appendChar(escaped)
+			}
+		case quote != 0:
+			if c == quote {
+				quote = 0
+			}
+		case c == '\'' || c == '"':
+			quote, escapes = c, false
+		case c == '[':
+			depth++
+		case c == ']':
+			depth--
+		}
+	}
+	return nil
+}
+
+// cutHereDocAtClose ends the body of the first pending here-document in the
+// contents of a command substitution, when the line that the body just
+// read starts with the tag and has a ")" after it, as "EOF)" does. bash
+// ends the body there, and reads the rest of the line again, so that its
+// ")" can close the command substitution. It warns that the body ends at
+// the end of the file, and the tokenizer notes a HereDocCut for the
+// warning. The text of the command substitution ends the body with its tag
+// on a line of its own, so that it parses again with the same body. brush
+// has no such step, and reads on to the end of the input. It sets result
+// when it ends the body.
+func (t *tokenizer) cutHereDocAtClose(state *tokenParseState, result **tokenizeResult) error {
+	frame := &t.crossState.frame
+	if !frame.hasExpansion || frame.expansion != expCommandSubstitution || len(frame.currentHereTags) == 0 {
+		return nil
+	}
+	next := &frame.currentHereTags[0]
+	tag := next.tag
+	if next.tagWasEscapedOrQuoted {
+		tag = UnquoteHereTag(tag)
+	}
+	tag = strings.TrimSuffix(tag, "\n")
+	body := state.tokenSoFar[:len(state.tokenSoFar)-1]
+	start := bytes.LastIndexByte(body, '\n') + 1
+	line := body[start:]
+	if tag == "" || !bytes.HasPrefix(line, []byte(tag)) || bytes.IndexByte(line[len(tag):], ')') < 0 {
+		return nil
+	}
+	// Give back the rest of the line, with its new line, in the reverse
+	// order that unreadChars keeps.
+	rest := []rune(string(state.tokenSoFar[start+len(tag):]))
+	slices.Reverse(rest)
+	resumeAt := t.crossState.cursor
+	t.crossState.cursor.Line--
+	t.crossState.cursor.Column = utf8.RuneCount(line[:len(tag)]) + 1
+	t.crossState.cursor.Offset -= len(state.tokenSoFar) - start - len(tag)
+	if t.unread != nil {
+		rest = append(t.unread.chars, rest...)
+		resumeAt = t.unread.resumeAt
+	}
+	t.unread = &unreadChars{chars: rest, resumeAt: resumeAt}
+	state.tokenSoFar = state.tokenSoFar[:start]
+	t.hereCuts = append(t.hereCuts, HereDocCut{Tag: tag, Line: next.position.Line, EndLine: t.crossState.cursor.Line})
+	r, err := t.delimit(state, reasonHereDocumentBodyEnd)
+	if err != nil {
+		return err
+	}
+	*result = r
 	return nil
 }
 

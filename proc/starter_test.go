@@ -42,10 +42,11 @@ func TestStarterLimit(t *testing.T) {
 	}
 }
 
-// TestStarterLimitFails gives a soft limit above the hard limit, which
-// setrlimit refuses, and expects its error.
+// TestStarterLimitFails gives a limit of a resource that the system does
+// not have, which setrlimit refuses, and expects its error. FreeBSD lowers
+// a soft limit above the hard limit, where Linux refuses it.
 func TestStarterLimitFails(t *testing.T) {
-	attr := &Attr{Starter: self(t), Limits: []Limit{{Resource: syscall.RLIMIT_CORE, Soft: 2, Hard: 1}}}
+	attr := &Attr{Starter: self(t), Limits: []Limit{{Resource: 1000, Soft: 1, Hard: 1}}}
 	p, err := Start(sh, []string{"sh", "-c", "true"}, attr)
 	if !errors.Is(err, syscall.EINVAL) {
 		t.Errorf("Start = %v, %v, want an error that wraps EINVAL", p, err)

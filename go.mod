@@ -10,6 +10,7 @@ require (
 	github.com/xo/rline v0.15.0
 	github.com/xo/transit v0.7.8
 	github.com/xo/transit/grammars/bash v0.7.8
+	github.com/xo/transit/styles v0.7.9
 	golang.org/x/sys v0.50.0
 )
 

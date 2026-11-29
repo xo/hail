@@ -36,6 +36,13 @@ func builtinSource(s *Shell, args []string) (int, error) {
 			data, err = io.ReadAll(r)
 		}
 	} else if err == nil {
+		if s.isDir(path) {
+			// NetBSD reads a directory as a file, and Linux fails with
+			// EISDIR, so the shell checks first, as bash does.
+			s.markFatal(fatalAssign)
+			s.errorf("%s: %s: is a directory", name, file)
+			return 1, nil
+		}
 		data, err = s.readFile(path)
 	}
 	if err != nil {

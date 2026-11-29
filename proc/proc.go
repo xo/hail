@@ -60,7 +60,9 @@ type Attr struct {
 	// resources for the child. A child with either one starts through a
 	// copy of hail at the path Starter, which sets them and then runs the
 	// child in its own process (D6). Windows has neither, and leaves them
-	// out.
+	// out. On FreeBSD, a child whose argv[0] is longer than its path
+	// starts through the starter too, when Starter is set, so that it
+	// keeps its argv[0].
 	SetUmask bool
 	Umask    uint32
 	Limits   []Limit
@@ -183,7 +185,7 @@ func Start(path string, argv []string, attr *Attr) (*Process, error) {
 	}
 	var p *Process
 	var err error
-	if needsStarter(attr) {
+	if needsStarter(path, argv, attr) {
 		p, err = startStarter(path, argv, attr)
 	} else {
 		p, err = start(path, argv, attr)

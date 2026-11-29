@@ -13,7 +13,7 @@ import (
 
 // needsStarter reports false: the umask and the limits of attr are left
 // out.
-func needsStarter(*Attr) bool {
+func needsStarter(string, []string, *Attr) bool {
 	return false
 }
 

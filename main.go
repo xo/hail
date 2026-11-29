@@ -55,6 +55,13 @@ Shell options:
 	-abefhkmnptuvxBCEHPT or -o option
 `
 
+// hailUsage is what hail prints after usage under a name other than bash
+// or sh: the long options that bash does not have.
+const hailUsage = `hail long options:
+	--list-styles			list the styles of the colors
+	--preview-style STYLE		show bash in a style, by name or file
+`
+
 // letterFlags are the options of set that the command line takes as
 // letters, with the name that ox and set -o know each one by. A letter with
 // "-" turns its option on, and with "+" turns it off, as in bash.
@@ -212,7 +219,17 @@ func run(h *host) int {
 		return 0
 	case otx.Bool(ctx, "help"):
 		fmt.Fprintf(h.stdout, usage, name, name)
+		if shellName(name) == "" {
+			_, _ = io.WriteString(h.stdout, hailUsage)
+		}
 		return 0
+	case otx.Bool(ctx, "list-styles"):
+		for _, s := range repl.StyleNames() {
+			fmt.Fprintln(h.stdout, s)
+		}
+		return 0
+	case otx.String(ctx, "preview-style") != "":
+		return previewStyle(h, name, otx.String(ctx, "preview-style"))
 	}
 	// bash reads its long options before the others, so --version and
 	// --help win over a lone -o.
@@ -407,6 +424,13 @@ func parseArgs(argv []string) (*cmdline, context.Context, []string, error) {
 			return nil
 		}), ox.Short(f.letter), ox.AllowPlus())
 	}
+	if len(argv) > 0 && shellName(argv[0]) == "" {
+		// Under the name bash or sh, hail takes the options of bash only,
+		// and refuses these as bash does (D19).
+		flags = flags.
+			Bool("list-styles", "list the styles of the colors").
+			String("preview-style", "show bash in a style, by name or file", ox.Spec("STYLE"))
+	}
 	var ctx context.Context
 	var args []string
 	err := ox.RunError(context.Background(),
@@ -427,6 +451,31 @@ func parseArgs(argv []string) (*cmdline, context.Context, []string, error) {
 		args = args[1:]
 	}
 	return cl, ctx, args, err
+}
+
+// previewStyle writes the style that value names, by name or by the path
+// of a style file, with a sample of bash in its colors, to the standard
+// output of h, and returns the exit status. NO_COLOR and TERM=dumb take the
+// colors off, as they do on the line.
+func previewStyle(h *host, name, value string) int {
+	dir, err := workingDir(h)
+	if err != nil {
+		fmt.Fprintf(h.stderr, "%s: error retrieving current directory: %v\n", name, err)
+		return 1
+	}
+	style, err := repl.LoadStyle(value, func(path string) ([]byte, error) {
+		return readScript(h.ns, dir, path)
+	})
+	if err != nil {
+		fmt.Fprintf(h.stderr, "%s: --preview-style: %v\n", name, err)
+		return 1
+	}
+	color := h.getenv("NO_COLOR") == "" && h.getenv("TERM") != "dumb"
+	if err := repl.Preview(h.stdout, style, nil, color); err != nil {
+		fmt.Fprintf(h.stderr, "%s: --preview-style: %v\n", name, err)
+		return 1
+	}
+	return 0
 }
 
 // chooseProgram finds where the program comes from, and sets $0 and the

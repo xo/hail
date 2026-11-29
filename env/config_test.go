@@ -28,8 +28,10 @@ history:
 editor:
   vi: true
   color: false
+  style: dracula
   styles:
     keyword: bold
+    string: '#ff0000'
   bindings:
     - '"\C-o": "> out"'
     - set keymap vi-command
@@ -58,7 +60,8 @@ source:
 		HistoryIgnore:   []string{"ls", "bg"},
 		Vi:              true,
 		Color:           false,
-		Styles:          map[string]string{"keyword": "bold"},
+		Style:           "dracula",
+		Styles:          map[string]string{"keyword": "bold", "string": "#ff0000"},
 		Bindings:        []string{`"\C-o": "> out"`, "set keymap vi-command", `"z": end-of-line`},
 		Source:          []string{"a.sh"},
 	}

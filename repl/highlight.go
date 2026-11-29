@@ -3,7 +3,8 @@ package repl
 // This file colors the line as the user types it, with the highlight query
 // of the bash grammar of transit. It follows highlighting.rs and styles.rs
 // of brush-interactive, which color with the tokens of the parser of brush.
-// transit runs nothing: it only colors (D5).
+// transit runs nothing: it only colors (D5). The colors come from a style
+// of transit (style.go).
 
 import (
 	"context"
@@ -13,24 +14,8 @@ import (
 	"github.com/xo/rline"
 	"github.com/xo/transit"
 	"github.com/xo/transit/grammars/bash"
+	"github.com/xo/transit/styles"
 )
-
-// DefaultStyles maps the first part of the name of a capture of the
-// highlight query, such as "keyword" for "keyword.conditional", to the rline
-// style that draws it.
-var DefaultStyles = map[string]string{
-	"keyword":     "ansi-fuchsia",
-	"string":      "ansi-green",
-	"comment":     "ansi-gray",
-	"variable":    "ansi-teal",
-	"property":    "ansi-teal",
-	"function":    "bold",
-	"operator":    "ansi-olive",
-	"punctuation": "ansi-olive",
-	"number":      "ansi-blue",
-	"constant":    "ansi-blue",
-	"embedded":    "ansi-teal",
-}
 
 // stylePrefix starts the name of each style of hail in rline, so that it
 // does not take the name of a style of rline.
@@ -40,10 +25,9 @@ const stylePrefix = "hail-"
 type highlighter struct {
 	parser *transit.Parser
 	query  *transit.Query
-	names  []string
-	// styles maps the name of each capture to the name of its rline style,
-	// or to "" for a capture that has none.
-	styles map[string]string
+	// styles holds the name of the rline style of each capture of the
+	// query, by its index, or "" for a capture that has no color.
+	styles []string
 }
 
 // newHighlighter loads the bash grammar and its highlight query.
@@ -63,37 +47,53 @@ func newHighlighter() (*highlighter, error) {
 	return &highlighter{
 		parser: parser,
 		query:  query,
-		names:  query.CaptureNames(),
-		styles: make(map[string]string),
+		styles: make([]string, len(query.CaptureNames())),
 	}, nil
 }
 
-// defineStyles gives rline a style for each group of captures, from
-// DefaultStyles and then from styles.
-func (h *highlighter) defineStyles(p *rline.Prompt, styles map[string]string) {
-	all := make(map[string]string, len(DefaultStyles)+len(styles))
-	for k, v := range DefaultStyles {
-		all[k] = v
+// styleDefiner gives a name to the spec of a style, as rline.Prompt does.
+type styleDefiner interface {
+	DefineStyle(name, spec string)
+}
+
+// defineStyles gives p an rline style for each capture name of the query,
+// from the style and then from the overrides, as captureSpec says. A name
+// that starts with an underscore belongs to a predicate, and has no color.
+func (h *highlighter) defineStyles(p styleDefiner, style *styles.Style, overrides map[string]string) {
+	if style == nil {
+		style = defaultStyle()
 	}
-	for k, v := range styles {
-		all[k] = v
-	}
-	for group, spec := range all {
+	for i, capture := range h.query.CaptureNames() {
+		h.styles[i] = ""
+		if strings.HasPrefix(capture, "_") {
+			continue
+		}
+		spec := captureSpec(style, capture, overrides)
 		if spec == "" {
 			continue
 		}
-		p.DefineStyle(stylePrefix+group, spec)
-		h.styles[group] = stylePrefix + group
+		name := stylePrefix + strings.ReplaceAll(capture, ".", "-")
+		p.DefineStyle(name, spec)
+		h.styles[i] = name
 	}
 }
 
-// highlight marks up the line l with the captures of the query.
-func (h *highlighter) highlight(l *rline.LineStyle) {
-	src := []byte(l.Text())
+// span is a part of the text, from the byte start to the byte end, that
+// the rline style named style draws.
+type span struct {
+	start, end int
+	style      string
+}
+
+// spans returns the parts of src that the captures of the query color, in
+// order. A capture inside a part that is colored already keeps the color of
+// that part.
+func (h *highlighter) spans(src []byte) []span {
 	tree, err := h.parser.Parse(context.Background(), src, nil)
 	if err != nil {
-		return
+		return nil
 	}
+	var spans []span
 	cursor := transit.NewQueryCursor()
 	last := 0
 	for m, i := range cursor.Captures(context.Background(), h.query, tree.RootNode(), src) {
@@ -102,10 +102,17 @@ func (h *highlighter) highlight(l *rline.LineStyle) {
 		if start < last || end <= start {
 			continue
 		}
-		group, _, _ := strings.Cut(h.names[c.Index], ".")
-		if style := h.styles[group]; style != "" {
-			l.Style(start, end-start, style)
+		if style := h.styles[c.Index]; style != "" {
+			spans = append(spans, span{start: start, end: end, style: style})
 			last = end
 		}
+	}
+	return spans
+}
+
+// highlight marks up the line l with the captures of the query.
+func (h *highlighter) highlight(l *rline.LineStyle) {
+	for _, s := range h.spans([]byte(l.Text())) {
+		l.Style(s.start, s.end-s.start, s.style)
 	}
 }

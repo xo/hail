@@ -1,4 +1,4 @@
-//go:build unix && !linux && !tinygo
+//go:build unix && !linux && !tinygo && !freebsd && !netbsd
 
 package proc
 

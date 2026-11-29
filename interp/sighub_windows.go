@@ -59,6 +59,10 @@ func (h *sigHub) receive() {
 // the shell acts on each one by its traps.
 func (s *Shell) syncSignals() {}
 
+// flushSignals does nothing: on Windows, hail gets Ctrl-C and the end of
+// the console, and no signal that a program sends to it.
+func (s *Shell) flushSignals() {}
+
 // die ends hail as the signal n would. Windows has no such end, so hail
 // exits with STATUS_CONTROL_C_EXIT for SIGINT, as a program that Ctrl-C
 // ends, which proc reads back as SIGINT. Any other signal gives the status

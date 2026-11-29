@@ -274,6 +274,11 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 	if hasValue && s.opts.on("allexport") && !opts.off['x'] {
 		v.exported = true
 	}
+	if name == "OPTIND" && spec.implied == 0 {
+		// declare, local and typeset of OPTIND tell getopts, with a value
+		// or without one, as in bash.
+		s.optindSet()
+	}
 	return 0, nil
 }
 

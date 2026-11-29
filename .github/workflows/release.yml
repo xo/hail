@@ -1,0 +1,157 @@
+name: Release
+# a release builds the archives of every target, so it runs only for a pushed
+# version tag, and not for each push. The Test workflow tests each push
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+env:
+  APP: hail
+  VER: ${{ github.ref_name }}
+  # hail is pure Go (AGENTS.md rule 2), so one Linux runner builds every
+  # target, and no build links the C library
+  CGO_ENABLED: '0'
+  # CI pins TinyGo (D16)
+  TINYGO_VERSION: 0.44.0
+
+jobs:
+  build:
+    name: Build for ${{ matrix.goos }}/${{ matrix.goarch }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # keep the pairs that no test runner covers in step with the job
+        # cross of test.yml
+        include:
+          - { goos: linux, goarch: amd64 }
+          - { goos: linux, goarch: arm64 }
+          - { goos: darwin, goarch: amd64 }
+          - { goos: darwin, goarch: arm64 }
+          - { goos: windows, goarch: amd64 }
+          - { goos: windows, goarch: arm64 }
+          - { goos: freebsd, goarch: amd64 }
+          - { goos: netbsd, goarch: amd64 }
+    env:
+      GOOS: ${{ matrix.goos }}
+      GOARCH: ${{ matrix.goarch }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      # main.go has no variable for the version. Go takes the version from
+      # the tag of the checkout, and --version prints it
+      - name: Build
+        run: |
+          dir=build/$GOOS/$GOARCH
+          bin=$APP
+          if [ "$GOOS" = windows ]; then
+            bin=$APP.exe
+          fi
+          mkdir -p "$dir"
+          go build -trimpath -ldflags='-s -w' -o "$dir/$bin" .
+          echo "DIR=$dir" >> "$GITHUB_ENV"
+          echo "BIN=$bin" >> "$GITHUB_ENV"
+      # go version reads the binary of any target, and runs on the host
+      - name: Check the version
+        run: |
+          got=$(GOOS= GOARCH= go version -m "$DIR/$BIN" | awk '$1 == "mod" { print $3 }')
+          if [ "$got" != "$VER" ]; then
+            echo "::error::$DIR/$BIN has the version '$got', want '$VER'"
+            exit 1
+          fi
+          echo "$DIR/$BIN: $got"
+      - name: Archive
+        run: |
+          cp LICENSE "$DIR"
+          name=$APP-${VER#v}-$GOOS-$GOARCH
+          if [ "$GOOS" = windows ]; then
+            (cd "$DIR" && zip -q "$name.zip" "$BIN" LICENSE && unzip -l "$name.zip")
+          else
+            tar -C "$DIR" -cjf "$DIR/$name.tar.bz2" "$BIN" LICENSE
+            tar -jvtf "$DIR/$name.tar.bz2"
+          fi
+          sha256sum "$DIR"/*
+      - name: Archive artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: |
+            build/*/*/*.tar.bz2
+            build/*/*/*.zip
+          if-no-files-found: error
+
+  # the builds for WebAssembly by TinyGo, without debug information. The page
+  # of the browser build ships the build of TinyGo (D22)
+  build_for_wasm:
+    name: Build for ${{ matrix.goos }}/wasm
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { goos: wasip1, target: wasip1 }
+          - { goos: js, target: wasm }
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      # TinyGo builds with the Go on the path
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Setup TinyGo
+        uses: acifani/setup-tinygo@v2
+        with:
+          tinygo-version: ${{ env.TINYGO_VERSION }}
+      # the browser build runs only with the wasm_exec.js of the TinyGo that
+      # built it, so its archive holds that file
+      - name: Build
+        run: |
+          dir=build/${{ matrix.goos }}/wasm
+          mkdir -p "$dir"
+          tinygo build -stack-size=8MB -no-debug -target ${{ matrix.target }} -o "$dir/$APP.wasm" .
+          cp LICENSE "$dir"
+          files=("$APP.wasm" LICENSE)
+          if [ "${{ matrix.goos }}" = js ]; then
+            cp "$(tinygo env TINYGOROOT)/targets/wasm_exec.js" "$dir"
+            files+=(wasm_exec.js)
+          fi
+          name=$APP-${VER#v}-${{ matrix.goos }}-wasm
+          tar -C "$dir" -cjf "$dir/$name.tar.bz2" "${files[@]}"
+          tar -jvtf "$dir/$name.tar.bz2"
+          sha256sum "$dir"/*
+      - name: Archive artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-${{ matrix.goos }}-wasm
+          path: build/*/*/*.tar.bz2
+          if-no-files-found: error
+
+  release:
+    name: Draft Release
+    needs:
+      - build
+      - build_for_wasm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+      - name: Release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: ${{ env.APP }} ${{ env.VER }}
+          draft: true
+          generate_release_notes: true
+          files: |
+            dist-*/*/*/*.tar.bz2
+            dist-*/*/*/*.zip

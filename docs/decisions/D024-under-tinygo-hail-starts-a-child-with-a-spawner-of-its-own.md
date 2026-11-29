@@ -1,6 +1,6 @@
 # D24. Under TinyGo, hail starts a child with a spawner of its own
 
-Status: Decided.
+Status: Decided. Amended by D30.
 
 The maintainer decided on 2026-11-28 that a build of hail by TinyGo starts a
 child with a spawner of its own, in the package `proc`. A build by Go starts

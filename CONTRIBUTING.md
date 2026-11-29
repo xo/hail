@@ -16,14 +16,20 @@ of [docs/PLAN.md](docs/PLAN.md). Ask the maintainers.
 
 ## Running the tests
 
-Run the tests with Go and with TinyGo:
+Run the tests with Go, with cgo turned off, as CI does. hail is pure Go,
+and ox, inputrc and rline import `os/user`, which links the C library when
+cgo is on:
 
 ```bash
-go test ./...
+CGO_ENABLED=0 go test ./...
 ```
 
+On Linux, run the tests with TinyGo too. TinyGo on other systems is not
+supported (D30). The tools under `internal` are not part of hail, and run
+under Go only, so leave them out:
+
 ```bash
-tinygo test -stack-size=8MB ./...
+tinygo test -stack-size=8MB $(go list ./... | grep -v /internal/)
 ```
 
 Every build of hail by TinyGo, and every test, needs `-stack-size=8MB`. Under
@@ -41,6 +47,14 @@ on running a build of hail safely says:
 
 ```bash
 contrib/contain.sh go test ./...
+```
+
+Under TinyGo each goroutine is a thread, and the tests of `interp` start
+more than the 1024 tasks that `contrib/contain.sh` allows by default. Give
+the TinyGo tests a higher limit:
+
+```bash
+HAIL_TASKS=8192 HAIL_MEMORY=8G contrib/contain.sh tinygo test -stack-size=8MB $(go list ./... | grep -v /internal/)
 ```
 
 On Linux, the tests of the interactive shell run hail on a pseudo-terminal,
@@ -70,6 +84,52 @@ contrib/vm/hail-vm.sh test win ./proc
 ```bash
 RUN='Win|Windows|Shebang|CRReader' contrib/vm/hail-vm.sh test win ./interp
 ```
+
+## CI
+
+CI is two workflows of GitHub Actions, in `.github/workflows`. Every build
+and test by Go in them sets `CGO_ENABLED=0`.
+
+`test.yml` runs for each push and each pull request. It has five jobs:
+
+- `test` runs on Linux on amd64 and arm64, on macOS and on Windows. It
+  makes sure that gofmt finds nothing to change, builds hail, and makes
+  sure that no build links `runtime/cgo`. It runs `go vet` in the root
+  module and in the module in `test/`, and then `go test`. On Linux and
+  macOS, the tests run through `contrib/contain.sh`.
+- `tinygo` builds and tests hail with TinyGo 0.44.0 on Linux, with
+  `-stack-size=8MB` (D16, D28, D30). It leaves out the tools under
+  `internal`.
+- `wasm` builds the WASI build and the browser build with each compiler.
+  It sets `HAIL_WASM_TEST=1` and runs `TestWASI`, `TestBrowser` and the
+  test in `test/` that drives the page in Chrome. It installs wazero, and
+  uses the Google Chrome and the node of the runner.
+- `cross` builds and vets hail with Go for each release target that no
+  runner tests: macOS on amd64, Windows on arm64, FreeBSD and NetBSD.
+- `compat` runs the YAML cases under a build of Go and a build of TinyGo,
+  and prints the report. It fails when the count of the cases that pass
+  falls below the floor of the build. The floors are in the matrix of the
+  job.
+
+The count of the YAML cases that pass on the runner is lower than on the
+host that recorded the golden files. Some golden files hold facts of that
+host, such as the paths of programs, the home directory and the time zone.
+When the count on the runner rises, the job prints a notice. Then raise the
+floor in `test.yml` to the new count.
+
+On Linux, each job that starts hail first starts a systemd user manager,
+through `.github/actions/user-systemd`. `contrib/contain.sh` and the
+harness then run inside a scope with limits. If the manager does not start,
+they fall back to `ulimit -u`, and the step prints a warning.
+
+`release.yml` runs when a maintainer pushes a tag that starts with `v`. It
+builds hail with Go for Linux, macOS and Windows on amd64 and arm64, and for
+FreeBSD and NetBSD on amd64. main.go has no variable for the version. Go
+takes the version from the tag, and the job makes sure that each binary
+holds it. The job also builds the WASI build and the browser build with
+TinyGo and `-no-debug`. The archive of the browser build holds the
+`wasm_exec.js` of TinyGo. The job makes a draft release with the archives,
+and a maintainer publishes it.
 
 ## Checking the platform
 
@@ -517,9 +577,9 @@ default or as fast on all but the startup scripts.
 
 hail has two builds for WebAssembly: the WASI build, for a runtime such as
 wasmtime or wazero (W13), and the browser build, for a web page (W19). CI
-tests neither (D17), so test them by hand after a change to them, to
-`proc`, to `console`, to `main.go` or to a file with a build constraint on
-`wasip1` or `js`. Neither build can start a process. An external command
+builds both and runs their tests, as the section on CI says. Test them by
+hand too after a change to them, to `proc`, to `console`, to `web`, to `main.go` or
+to a file with a build constraint on `wasip1` or `js`. Neither build can start a process. An external command
 fails with status 126 and the message "cannot execute: this build of hail
 cannot start a process".
 
@@ -590,6 +650,42 @@ contrib/contain.sh node testdata/wasm/host.cjs \
 The two characters `\r` in an argument stand for Enter, and `^C` for
 Ctrl-C.
 
+### The host page
+
+The folder `web/` holds the host page and a tool that packs it. The page
+draws the terminal with ghostty-web, and runs hail in a Web Worker. The
+folder moves to the shared repository of D21 when a maintainer names it.
+
+The tool builds hail with TinyGo for `js/wasm`, with `-no-debug` and
+`-stack-size=8MB`. It copies `wasm_exec.js` from the same toolchain, and
+writes the page beside the build. Run it from the root of the repository:
+
+```bash
+go run ./web -o build/web
+```
+
+The folder `build/web` then holds `index.html`, `page.js`, `worker.js`,
+`session.json`, `theme.json`, `wasm_exec.js` and `main.wasm`. git ignores
+`build/`. Add `-go` to build with Go in place of TinyGo. `session.json`
+holds the title, the first line that the page shows, the style of the
+colors, and the command line, the environment and the files of the shell.
+`-session FILE` names another file to use in its place. The tool writes
+`theme.json` from the style that the key `style` of `session.json` names,
+`onedark` by default: the background, the foreground and the cursor of the
+terminal.
+
+A browser runs a worker and a WebAssembly module only from a server, and
+not from a file. Add `-serve` with an address to serve the folder after the
+build:
+
+```bash
+go run ./web -o build/web -serve localhost:8099
+```
+
+Then open `http://localhost:8099/` in a browser. The server stops with
+Ctrl-C. The page loads ghostty-web from cdn.jsdelivr.net, so the browser
+needs the network.
+
 ### The tests
 
 `TestWASI` and `TestBrowser` in `wasm_test.go` build hail with Go and with
@@ -605,6 +701,77 @@ HAIL_WASM_TEST=1 HAIL_MEMORY=16G PATH=/var/tmp/wazero:$PATH \
 ```
 
 The tests take about three minutes, most of it in the builds of TinyGo.
+
+`TestPage` drives the host page in a headless Chrome through chromedp. It
+lives in the folder `test/`, which is a Go module of its own, so that
+chromedp stays out of the `go.mod` of hail. `go test ./...` at the root
+does not enter it. The test packs the page with each compiler through
+`go run ./web`, serves it, and types into the terminal. It checks `echo`,
+a pipeline, `read`, the arrows, history, Tab, a resize, Ctrl-C on a loop
+and `exit`. It runs only when `HAIL_WASM_TEST` is set. It looks for Chrome
+on the path, or at the path in `HAIL_CHROME`, and skips when it finds
+none. Run it inside limits, because it starts Chrome:
+
+```bash
+cd test
+HAIL_WASM_TEST=1 HAIL_MEMORY=8G ../contrib/contain.sh go test -run TestPage -v ./...
+```
+
+The test takes about 40 seconds, most of it in the build of TinyGo.
+
+## Making the recordings
+
+The README shows recordings of hail from the folder `docs/demos`. Each
+recording has a tape file, such as `demo.tape`, which
+[vhs](https://github.com/charmbracelet/vhs) reads. vhs types the keys of
+the tape into a terminal in a headless Chrome, and writes a GIF.
+`demo.tape` also writes the screenshot `colors.png`.
+
+vhs needs ttyd, ffmpeg and Chrome. Put none of these tools in the
+repository. To install vhs and ttyd in a folder of your own, such as
+`/var/tmp/vhs`:
+
+1. Install vhs with Go, at an exact version:
+
+   ```bash
+   GOBIN=/var/tmp/vhs go install github.com/charmbracelet/vhs@v0.12.1
+   ```
+
+2. Download `ttyd.x86_64` and `SHA256SUMS` from the release 1.7.7 of
+   [tsl0922/ttyd](https://github.com/tsl0922/ttyd/releases), and make sure
+   that the SHA-256 of the binary matches:
+
+   ```bash
+   sha256sum -c --ignore-missing SHA256SUMS
+   install -m 755 ttyd.x86_64 /var/tmp/vhs/ttyd
+   ```
+
+3. Install ffmpeg and Chrome from the packages of your system.
+
+Then run `docs/demos/record.sh` from the root of the repository, with the
+folder of the tools on the path:
+
+```bash
+PATH=/var/tmp/vhs:$PATH docs/demos/record.sh            # every tape
+PATH=/var/tmp/vhs:$PATH docs/demos/record.sh vi.tape    # one tape
+```
+
+The script builds hail, and runs each tape in a new home directory in a
+temporary folder. The home directory holds a few small files to show, and
+for `config.tape` the `config.yaml` of `docs/demos`. The environment of vhs
+holds only that home directory, the path, `TERM=xterm-256color`,
+`COLORTERM=truecolor`, a short `PS1` and an empty history file. So no name,
+file or history of your own reaches a recording. vhs runs inside
+`contrib/contain.sh`, so that hail runs inside limits. The script gives it
+4096 tasks and 8 GB, because Chrome runs inside the same limits and needs
+more than the 1024 tasks that `contrib/contain.sh` gives by default.
+
+Keep each recording under 20 seconds and under 1 MB. Look at the frames of
+a new recording before you keep it, such as the last frame:
+
+```bash
+ffmpeg -sseof -0.05 -i docs/demos/demo.gif -frames:v 1 /tmp/last.png
+```
 
 ## Agent skills
 

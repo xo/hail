@@ -1,0 +1,31 @@
+name: Start a systemd user manager
+description: >-
+  Starts a systemd user manager for the user of the runner, so that
+  contrib/contain.sh and internal/cmd/compat can run a command in a scope
+  with TasksMax and MemoryMax (AGENTS.md rule 15).
+runs:
+  using: composite
+  steps:
+    # a hosted runner starts its user without a login session, so that user
+    # has no systemd user manager, and systemd-run --user fails. Lingering
+    # starts one. If it does not start, contain.sh and the harness fall back
+    # to a lower limit of processes (ulimit -u), which does not limit memory.
+    # The runner is a VM of its own, so a run that escapes that limit takes
+    # down only the runner
+    - name: Start a systemd user manager
+      shell: bash
+      run: |
+        uid=$(id -u)
+        sudo loginctl enable-linger "$(id -un)" || true
+        for _ in $(seq 30); do
+          [ -S "/run/user/$uid/bus" ] && break
+          sleep 1
+        done
+        echo "XDG_RUNTIME_DIR=/run/user/$uid" >> "$GITHUB_ENV"
+        echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$uid/bus" >> "$GITHUB_ENV"
+        if XDG_RUNTIME_DIR=/run/user/$uid DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$uid/bus \
+          systemd-run --user --scope --quiet --expand-environment=no true; then
+          echo "systemd-run --user works, so each run gets a scope with TasksMax and MemoryMax"
+        else
+          echo "::warning::systemd-run --user does not work, so each run falls back to ulimit -u"
+        fi

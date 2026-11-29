@@ -51,8 +51,15 @@ func runHosted(cfg hostConfig) int {
 		umask:  0o022,
 		ns:     cfg.Files,
 		term:   c,
-		// Ctrl-C abandons the command that runs, as SIGINT does.
-		started: func(sh *interp.Shell) { c.SetInterrupt(sh.Interrupt) },
+		// Ctrl-C abandons the command that runs, as SIGINT does. The
+		// console echoes "^C". bash then writes a new line, so that the
+		// next prompt starts at the left edge, where rline draws it.
+		started: func(sh *interp.Shell) {
+			c.SetInterrupt(func() {
+				_, _ = c.Write([]byte("\n"))
+				sh.Interrupt()
+			})
+		},
 	}
 	h.dir = cfg.Dir
 	if h.dir == "" {

@@ -167,6 +167,24 @@ func (e ErrParsingNear) Error() string {
 
 func (ErrParsingNear) parseError() {}
 
+// ErrParsingInArray is a syntax error in the value of an assignment of an
+// array, such as the "&" of a=(x & y). brush-parser reports it as an
+// ErrParsingNear, and the port departs from it here. bash reports it as it
+// reads the value, and then drops the rest of the line and goes on with the
+// next line, with the status 1. Reader goes on in the same way after it.
+type ErrParsingInArray struct {
+	// Near is the error at the token that cannot be in the value.
+	Near ErrParsingNear
+}
+
+// Error returns the text of the error near the token.
+func (e ErrParsingInArray) Error() string { return e.Near.Error() }
+
+// Unwrap returns the error near the token.
+func (e ErrParsingInArray) Unwrap() error { return e.Near }
+
+func (ErrParsingInArray) parseError() {}
+
 // ErrParsingAtEndOfInput is a syntax error at the end of the input. The
 // input stops before the end of a command, so more input can complete it.
 type ErrParsingAtEndOfInput struct{}

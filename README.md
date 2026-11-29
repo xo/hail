@@ -2,6 +2,7 @@
   <a href="#status" title="Status">Status</a> |
   <a href="#goals" title="Goals">Goals</a> |
   <a href="#configuration" title="Configuration">Configuration</a> |
+  <a href="#styles" title="Styles">Styles</a> |
   <a href="#related-projects" title="Related projects">Related projects</a> |
   <a href="#documents" title="Documents">Documents</a> |
   <a href="#contributing" title="Contributing">Contributing</a> |
@@ -34,6 +35,10 @@ hail ports much of [brush][brush], a bash written in Rust. It is also the full
 example of three `xo` packages: [ox][ox] for the command line, [rline][rline]
 for line editing, and [transit][transit] for syntax highlighting.
 
+<p align="center">
+  <img src="docs/demos/demo.gif" alt="hail colors a for loop and a pipeline in the style onedark as they are typed, runs them, and completes a command, a variable and a file name with Tab" width="80%"/>
+</p>
+
 ## Status
 
 hail runs scripts, and gives an interactive shell with job control on Unix.
@@ -43,18 +48,29 @@ It does not pass every test of brush yet. The design is in
 
 ## Building
 
-Build hail with Go, or with TinyGo and the flag `-stack-size=8MB`. Under
-TinyGo, each goroutine has a stack of fixed size, and hail needs 8 MB for a
-deep recursion in a pipeline stage
-([D28](docs/decisions/D028-a-build-of-tinygo-gives-each-goroutine-a-stack-of-8-mb.md)):
+Build hail with Go, with cgo turned off. hail uses no C code, but some of
+the packages that it uses import `os/user`, which links the C library when
+cgo is on. With `CGO_ENABLED=0`, the binary is static:
 
 ```bash
-go build .
+CGO_ENABLED=0 go build .
 ```
+
+On Linux, and for WebAssembly, you can also build hail with TinyGo. TinyGo
+on macOS, Windows, FreeBSD and NetBSD is not supported
+([D30](docs/decisions/D030-tinygo-builds-of-hail-are-supported-on-linux-and-webassembly-only.md)).
+Give TinyGo the flag `-stack-size=8MB`. Under TinyGo, each goroutine has a
+stack of fixed size, and hail needs 8 MB for a deep recursion in a pipeline
+stage
+([D28](docs/decisions/D028-a-build-of-tinygo-gives-each-goroutine-a-stack-of-8-mb.md)):
 
 ```bash
 tinygo build -stack-size=8MB .
 ```
+
+Each release on GitHub holds a build of Go for Linux, macOS and Windows, on
+amd64 and arm64, and for FreeBSD and NetBSD on amd64. It also holds the
+builds of TinyGo for WASI and for the browser.
 
 ## Goals
 
@@ -102,8 +118,9 @@ history:
 editor:
   vi: false               # edit in vi mode, as set -o vi does
   color: true             # color the line as you type it
-  styles:                 # the style of each kind of word
-    keyword: bold ansi-fuchsia
+  style: onedark          # the style of the colors, by name or path
+  styles:                 # the style of a kind of word, over the style
+    keyword: 'bold #c678dd'
   bindings:               # key bindings, as lines of an inputrc file
     - '"\C-o": "> output"'
     - 'set completion-ignore-case on'
@@ -137,6 +154,73 @@ login shell reads `~/.bashrc`. Under the name `sh`, a login shell reads
 `/etc/profile` and `~/.profile`, and an interactive shell reads the file
 that `$ENV` names.
 
+## Styles
+
+hail colors the line with a style of [transit][transit]. A style gives a
+color and a font to each kind of word, such as a keyword, a string or a
+comment. hail bundles the 168 styles of transit, and the default style is
+`onedark`.
+
+<p align="center">
+  <img src="docs/demos/colors.png" alt="A for loop on the line of hail, in the colors of onedark: the keywords in purple, the commands in bold blue, the strings in green and the variable in red" width="80%"/>
+</p>
+
+To choose a style, name it under `editor.style` in `config.yaml`:
+
+```yaml
+editor:
+  style: dracula
+```
+
+`editor.style` also takes the path of a style file. A style file is a JSON
+file in the form of the styles of transit. A relative path is relative to
+the directory of `config.yaml`. `editor.styles` changes the style of a kind
+of word, over the style. The kinds of word are `comment`, `constant`,
+`embedded`, `function`, `keyword`, `number`, `operator`, `property` and
+`string`. A value is a style of transit, such as `'bold #c678dd'`, or a
+style of rline, such as `bold ansi-fuchsia`. An empty value takes the color
+off. Put a value that holds `#` in quotes, because YAML starts a comment at
+` #`:
+
+```yaml
+editor:
+  style: ~/styles/mine.json
+  styles:
+    comment: 'italic #6272a4'
+    keyword: bold ansi-fuchsia
+    string: ''
+```
+
+If hail cannot find or read the style, it writes a warning when it starts,
+and uses `onedark`.
+
+To list the styles, and to see a style before you choose it, run:
+
+```bash
+hail --list-styles
+hail --preview-style dracula
+hail --preview-style ~/styles/mine.json
+for s in $(hail --list-styles); do hail --preview-style "$s"; done
+```
+
+hail does not take these two options under the name `bash` or `sh`,
+because bash does not have them.
+
+hail draws the colors of the style in the colors that the terminal has.
+With `COLORTERM=truecolor` or `COLORTERM=24bit`, it draws each color as the
+style gives it. On a terminal of 256 or 16 colors, such as
+`TERM=xterm-256color` or `TERM=xterm`, it draws the nearest color of the
+terminal. `NO_COLOR` and `editor.color: false` turn the colors off. With
+`TERM=dumb`, hail draws no colors and does not edit the line.
+
+hail keeps the background of the terminal. Choose a dark style for a dark
+terminal, and a light style for a light terminal. The browser build draws
+its terminal in the background and the foreground of `onedark`.
+
+<p align="center">
+  <img src="docs/demos/config.gif" alt="hail reads config.yaml: the prompt, an alias and the style dracula. hail --list-styles lists the styles, and hail --preview-style dracula shows a sample in that style" width="80%"/>
+</p>
+
 ## The command line
 
 hail takes the command line of bash 5.3. `+` turns an option off, as in
@@ -157,6 +241,15 @@ and variables with Tab, and the arguments of a command that `complete`
 names. It keeps the history in `HISTFILE`, with `HISTSIZE`, `HISTFILESIZE`,
 `HISTCONTROL`, `HISTIGNORE` and `HISTTIMEFORMAT`, expands `!!` and the other
 history references, and gives the builtins `history` and `fc`.
+
+The recordings in [docs/demos](docs/demos) show the history with Up and
+Ctrl-R, the editing mode of vi, and job control:
+
+<p align="center">
+  <img src="docs/demos/history.gif" alt="Up brings back the commands before, Ctrl-R finds a command by a part of it, and history lists the commands" width="80%"/>
+  <img src="docs/demos/vi.gif" alt="After set -o vi, Esc and the keys of vi change words of the line" width="80%"/>
+  <img src="docs/demos/jobs.gif" alt="Ctrl-Z stops less, sleep runs in the background, jobs lists both, and fg brings less back" width="80%"/>
+</p>
 
 `bind` and `set -o vi` change the keys at once. `bind -x` binds a key to a
 shell command, which reads and changes `READLINE_LINE`, `READLINE_POINT`

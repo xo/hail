@@ -349,6 +349,9 @@ func (s *Shell) waitProgram(pr *program, fj *job) (int, proc.Status, bool) {
 	for {
 		stopped, _, ended, st := pr.state()
 		if ended {
+			// The signals that the program sent to hail reach the queue
+			// before the shell goes on, as in bash.
+			s.flushSignals()
 			return exitStatus(st), st, true
 		}
 		if stopped && fj != nil && s.jobControl() {
@@ -436,9 +439,9 @@ func (s *Shell) childAttr(env []string, files []*os.File) *proc.Attr {
 	if s.self == "" {
 		return attr
 	}
-	if len(attr.Ignore) > 0 || len(attr.Default) > 0 {
-		attr.Starter = s.self
-	}
+	// proc decides whether a child needs the starter for the signals of
+	// Ignore and Default, or for an argv[0] that os/exec drops on FreeBSD.
+	attr.Starter = s.self
 	if s.umask != s.procUmask {
 		attr.SetUmask, attr.Umask, attr.Starter = true, uint32(s.umask.Perm()), s.self
 	}

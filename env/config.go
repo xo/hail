@@ -23,8 +23,9 @@
 //	editor:
 //	  vi: false
 //	  color: true
+//	  style: dracula
 //	  styles:
-//	    keyword: bold ansi-fuchsia
+//	    keyword: 'bold #ff79c6'
 //	  bindings:
 //	    - '"\C-o": "> output"'
 //	    - 'set completion-ignore-case on'
@@ -71,10 +72,13 @@ type Config struct {
 	HistoryIgnore   []string `ox:"HISTIGNORE,key:history.ignore"`
 
 	// Vi starts the editor in vi mode, as set -o vi does. Color colors the
-	// line as the user types it, and Styles gives the style of each kind of
-	// word, as repl.DefaultStyles does.
+	// line as the user types it. Style names the style of transit that
+	// gives the colors: a style that hail bundles, by its name, or a style
+	// file, by its path. An empty Style is repl.DefaultStyle. Styles gives
+	// the style of a kind of word, over Style.
 	Vi     bool              `ox:"edit in vi mode,key:editor.vi"`
 	Color  bool              `ox:"color the line,key:editor.color,default:true"`
+	Style  string            `ox:"the style of the colors\\, a name or the path of a file,key:editor.style"`
 	Styles map[string]string `ox:"the styles of the colors,key:editor.styles"`
 	// Bindings holds the key bindings, as the lines of an inputrc file.
 	// They apply after the inputrc file of the user, in order, as though

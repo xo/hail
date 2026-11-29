@@ -10,10 +10,11 @@ import (
 	"sync"
 )
 
-// This file and the files os_access_*.go hold the os backend. They are the
-// only files of hail that call the file functions of the os package, such as
-// os.Open, os.Stat and os.Remove (rule 12 of AGENTS.md, D23). Code in other
-// places reaches files through the interfaces of this package.
+// This file and the files os_access_*.go and os_mkfifo_*.go hold the os
+// backend. They are the only files of hail that call the file functions of
+// the os package, such as os.Open, os.Stat and os.Remove (rule 12 of
+// AGENTS.md, D23). Code in other places reaches files through the
+// interfaces of this package.
 
 // OSNamespace is the [Namespace] of the files of the operating system. On
 // Windows it has one file system for each volume, made when a path first
@@ -22,10 +23,10 @@ import (
 //
 // Each file system of OSNamespace is an [fs.StatFS], [fs.ReadDirFS],
 // [fs.ReadFileFS] and [fs.ReadLinkFS], and an [OpenFileFS], [MkdirFS],
-// [RemoveFS], [RenameFS], [SymlinkFS] and [AccessFS]. OpenFile returns an
-// [*os.File]. An error keeps the error of the os package, which holds the
-// error number of the system, but names the file with its name in the file
-// system.
+// [RemoveFS], [RenameFS], [SymlinkFS], [MkfifoFS] and [AccessFS]. OpenFile
+// returns an [*os.File]. An error keeps the error of the os package, which
+// holds the error number of the system, but names the file with its name in
+// the file system.
 type OSNamespace struct {
 	mu   sync.Mutex
 	vols map[string]*osFS

@@ -444,6 +444,13 @@ func (a *aliasExpander) note(sym lexSym, end int) {
 	}
 }
 
+// assignmentAcceptable returns true if a word after the last token can be
+// an assignment, as assignment_acceptable of bash: where a command can
+// start, and not in a pattern of case, in [[ ]] or in ((...)).
+func (a *aliasExpander) assignmentAcceptable() bool {
+	return a.commandPosition() && !a.casePat && !a.condCmd && !a.arith && a.array == 0
+}
+
 // commandPosition returns true if a word after the last token can be the
 // name of a command, as command_token_position of bash.
 func (a *aliasExpander) commandPosition() bool {

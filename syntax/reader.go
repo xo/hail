@@ -6,8 +6,10 @@ package syntax
 // the parser of the port.
 
 import (
+	"bytes"
 	"errors"
 	"io"
+	"slices"
 	"unicode/utf8"
 )
 
@@ -27,6 +29,10 @@ type InputUnit struct {
 	// line that SetLine gave. The lines of the positions in the tree count
 	// from 1 at that line.
 	Line int
+	// HereDocCuts holds the here-documents in command substitutions whose
+	// bodies ended at the ")" of the command substitution, for which bash
+	// warns. Their lines count as the lines of the tree do.
+	HereDocCuts []HereDocCut
 }
 
 // Reader reads a program one complete command at a time, as bash does. It
@@ -103,6 +109,7 @@ func (r *Reader) read(options ParserOptions, all bool) (*InputUnit, error) {
 	// that column.
 	t.crossState.cursor = Position{Offset: 0, Line: 1, Column: r.column}
 	t.recorded = t.recorded[:0]
+	t.hereCuts = nil
 	r.in.text = r.in.text[:0]
 
 	// The tokens of each command go in the same array. The tree of a
@@ -169,9 +176,10 @@ func (r *Reader) read(options ParserOptions, all bool) (*InputUnit, error) {
 	}
 
 	cmd := &InputUnit{
-		Text:     string(r.in.text),
-		Expanded: string(t.recorded),
-		Line:     r.line,
+		Text:        string(r.in.text),
+		Expanded:    string(t.recorded),
+		Line:        r.line,
+		HereDocCuts: t.hereCuts,
 	}
 	r.line += t.crossState.cursor.Line - 1
 	r.column = t.crossState.cursor.Column
@@ -182,11 +190,50 @@ func (r *Reader) read(options ParserOptions, all bool) (*InputUnit, error) {
 		prog, err = ParseTokens(tokens, options)
 	}
 	if err != nil {
+		var arr ErrParsingInArray
+		if !all && errors.As(err, &arr) {
+			r.resumeAfter(cmd, arr.Near.Position.Line)
+			return cmd, err
+		}
 		r.eof = true
 		return cmd, err
 	}
 	cmd.Program = prog
 	return cmd, nil
+}
+
+// resumeAfter makes the Reader go on after a syntax error in the value of
+// an assignment of an array, at the line line of the command cmd, as bash
+// does (ErrParsingInArray). bash drops the rest of that line, and reads the
+// next line as the start of a new command. The Reader can have read lines
+// after it already, while a construct was open. It reads them again.
+func (r *Reader) resumeAfter(cmd *InputUnit, line int) {
+	text := r.in.text
+	end := 0
+	for range line {
+		i := bytes.IndexByte(text[end:], '\n')
+		if i < 0 {
+			end = len(text)
+			break
+		}
+		end += i + 1
+	}
+	// The bytes that come next were all read, so they are in text. The
+	// Reader reads them again before more input.
+	r.in.pending = nil
+	if rest := text[end:]; len(rest) != 0 {
+		r.in.again = append(slices.Clone(rest), r.in.again...)
+		r.eof = false
+	}
+	cmd.Text = string(text[:end])
+	r.line = cmd.Line + line
+	r.column = 1
+	// A new tokenizer starts with no state of the command, and peeks no
+	// character of the input that it gave back.
+	t := newTokenizer(r.in, DefaultTokenizerOptions())
+	t.recording = true
+	t.lineAtATime = true
+	r.t = t
 }
 
 // setAliases sets up the expansion of aliases for the next command. The
@@ -216,6 +263,9 @@ type inputReader struct {
 	pending []byte
 	// text holds the bytes read since the Reader cleared it.
 	text []byte
+	// again holds bytes that the Reader gave back after a syntax error
+	// (resumeAfter). They come before more input, and go into text again.
+	again []byte
 }
 
 // readByte reads one byte. An error of the reader ends the input, as the
@@ -224,6 +274,12 @@ func (in *inputReader) readByte() (byte, bool) {
 	if len(in.pending) != 0 {
 		b := in.pending[0]
 		in.pending = in.pending[1:]
+		return b, true
+	}
+	if len(in.again) != 0 {
+		b := in.again[0]
+		in.again = in.again[1:]
+		in.text = append(in.text, b)
 		return b, true
 	}
 	for {

@@ -1,6 +1,6 @@
 # D21. The plumbing of a browser build lives in a shared xo repository
 
-Status: Decided.
+Status: Decided. Amended by D31.
 
 The maintainer decided on 2026-11-28 that the plumbing of a browser build goes
 in a new repository in the `xo` namespace, which hail and usql both use. The

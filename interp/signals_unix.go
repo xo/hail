@@ -13,16 +13,28 @@ import (
 )
 
 // signalTable returns the signals of the system, in the order of their
-// numbers, as kill -l lists them. Linux adds the real-time signals, which
-// bash names from SIGRTMIN and SIGRTMAX.
+// numbers, as kill -l lists them. Linux and NetBSD add the real-time
+// signals, which bash names from SIGRTMIN and SIGRTMAX. The signals below
+// them are those up to 31, or up to the first real-time signal, such as
+// SIGPWR, 32, of NetBSD.
 func signalTable() []signalEntry {
 	var table []signalEntry
-	for n := 1; n < 32; n++ {
-		if name := unix.SignalName(syscall.Signal(n)); name != "" {
+	rtMin, rtMax := realtimeSignals()
+	last := 31
+	if rtMin > 0 {
+		last = rtMin - 1
+	}
+	for n := 1; n <= last; n++ {
+		name := unix.SignalName(syscall.Signal(n))
+		if n == int(syscall.SIGABRT) {
+			// NetBSD names 6 SIGIOT, and bash there names it SIGABRT.
+			name = "SIGABRT"
+		}
+		if name != "" {
 			table = append(table, signalEntry{num: n, name: name})
 		}
 	}
-	if rtMin, rtMax := realtimeSignals(); rtMin > 0 {
+	if rtMin > 0 {
 		mid := (rtMax - rtMin) / 2
 		for n := rtMin; n <= rtMax; n++ {
 			var name string

@@ -33,7 +33,7 @@ func (p *tokenParser) simpleCommand(pos int) (SimpleCommand, int, bool) {
 			word := wordFromToken(w)
 			c.WordOrName = &word
 			next = end
-			if suffix, end, ok := p.cmdSuffix(next); ok {
+			if suffix, end, ok := p.cmdSuffix(next, w); ok {
 				c.Suffix = &suffix
 				next = end
 			}
@@ -43,7 +43,7 @@ func (p *tokenParser) simpleCommand(pos int) (SimpleCommand, int, bool) {
 	if w, next, ok := p.cmdName(pos); ok {
 		word := wordFromToken(w)
 		c := SimpleCommand{WordOrName: &word}
-		if suffix, end, ok := p.cmdSuffix(next); ok {
+		if suffix, end, ok := p.cmdSuffix(next, w); ok {
 			c.Suffix = &suffix
 			next = end
 		}
@@ -122,7 +122,17 @@ func (p *tokenParser) cmdPrefix(pos int) (CommandPrefix, int, bool) {
 //	            ast::CommandPrefixOrSuffixItem::Word(ast::Word::from(w))
 //	        }
 //	    )+ { ast::CommandSuffix(s) }
-func (p *tokenParser) cmdSuffix(pos int) (CommandSuffix, int, bool) {
+//
+// The port departs from brush in one place. bash reads the assignment of
+// an array, such as a=(1 2), after the name of a command only when the
+// name is one of the builtins in arrayAssignBuiltins, as the flag
+// PST_ASSIGNOK of its parser does. After another name, such as in
+// "echo a=(1)", the "(" is a syntax error. brush reads the assignment
+// after any name.
+func (p *tokenParser) cmdSuffix(pos int, name Token) (CommandSuffix, int, bool) {
+	saved := p.noArrays
+	p.noArrays = !arrayAssignBuiltins[name.Str()]
+	defer func() { p.noArrays = saved }()
 	var items []CommandPrefixOrSuffixItem
 	for {
 		if p.nonPosixExtensionsEnabled(pos) {
@@ -450,6 +460,15 @@ func (p *tokenParser) assignmentWord(pos int) (Assignment, Word, int, bool) {
 	return parsed, wordFromToken(t), next, true
 }
 
+// arrayAssignBuiltins are the names of commands after which bash reads
+// the assignment of an array, such as a=(1 2): the builtins that bash marks
+// ASSIGNMENT_BUILTIN, and eval and let. The name must be written without
+// quotes.
+var arrayAssignBuiltins = map[string]bool{
+	"alias": true, "declare": true, "export": true, "local": true, "readonly": true, "typeset": true,
+	"eval": true, "let": true,
+}
+
 // mayBeAssignment returns false if text cannot be an assignment: it does
 // not start with a letter or "_", or it has no "=". The rule name_equals
 // of the grammar of words needs both.
@@ -464,12 +483,30 @@ func (p *tokenParser) arrayAssignmentWord(pos int) (Assignment, Word, int, bool)
 	if !ok {
 		return Assignment{}, Word{}, pos, false
 	}
+	paren := next
 	if _, next, ok = p.specificOperator(next, "("); !ok {
 		return Assignment{}, Word{}, pos, false
 	}
+	assignShaped := strings.HasSuffix(t.Str(), "=") && mayBeAssignment(t.Str())
+	if p.noArrays && assignShaped {
+		// After a name that takes no array (see cmdSuffix), the "(" is a
+		// syntax error. The parse goes on as in brush, so that it records
+		// the same failures, and ParseTokens reports the error at the
+		// "(".
+		p.arrayRejects = append(p.arrayRejects, paren)
+	}
 	elements, next := p.arrayElements(next)
-	end, next, ok := p.specificOperator(next, ")")
+	end, after, ok := p.specificOperator(next, ")")
 	if !ok {
+		if next < len(p.tokens) && assignShaped {
+			if _, op := p.tokens[next].(OperatorToken); op {
+				p.arrayBreaks = append(p.arrayBreaks, next)
+			}
+		}
+		return Assignment{}, Word{}, pos, false
+	}
+	next = after
+	if p.noArrays && assignShaped {
 		return Assignment{}, Word{}, pos, false
 	}
 	parsed, err := parseArrayAssignment(t.Str(), elements, p.options)

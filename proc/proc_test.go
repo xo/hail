@@ -211,9 +211,11 @@ func TestSignal(t *testing.T) {
 	}
 }
 
+// TestArgv0 gives the child an argv[0] longer than its path, which the
+// package syscall drops on FreeBSD, and proc keeps through the starter.
 func TestArgv0(t *testing.T) {
 	r, w := pipe(t)
-	run(t, sh, []string{"custom-name", "-c", `printf '%s\n' "$0"`}, &Attr{Files: []*os.File{nil, w, w}})
+	run(t, sh, []string{"custom-name", "-c", `printf '%s\n' "$0"`}, &Attr{Files: []*os.File{nil, w, w}, Starter: self(t)})
 	if got, want := read(t, r, w), "custom-name\n"; got != want {
 		t.Errorf("$0 = %q, want %q", got, want)
 	}

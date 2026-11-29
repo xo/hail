@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hail</title>
+<!-- ghostty-web 0.4.0, pinned, with the SHA-384 of each file that the page loads.
+     Its module holds the wasm of the terminal inline, as a data URL. -->
+<script type="importmap">
+{
+  "imports": {
+    "ghostty-web": "https://cdn.jsdelivr.net/npm/ghostty-web@0.4.0/dist/ghostty-web.js"
+  },
+  "integrity": {
+    "https://cdn.jsdelivr.net/npm/ghostty-web@0.4.0/dist/ghostty-web.js": "sha384-d8OPGO8aw++xkE2HTuTFZ22Fjy63MXiTWzZ6einB5358A9V/gb0AUhiUkoJ0QmYf",
+    "https://cdn.jsdelivr.net/npm/ghostty-web@0.4.0/dist/__vite-browser-external-2447137e.js": "sha384-4oWAMxYz+QpfSYS/05JEqxMHiNYePbiUXAwOmUBGSw/2zcyTSM61elWn7t8NF6MP"
+  }
+}
+</script>
+<style>
+  /* The colors of onedark, until page.js reads theme.json. */
+  :root { color-scheme: dark; }
+  html, body { height: 100%; margin: 0; background: #282c34; color: #abb2bf; }
+  body { display: flex; flex-direction: column; font: 14px system-ui, sans-serif; }
+  #terminal { flex: 1; min-height: 0; padding: 8px; box-sizing: border-box; overflow: hidden; }
+  #status { position: fixed; top: 8px; right: 16px; padding: 4px 8px; border-radius: 4px; background: #2e3440; }
+</style>
+</head>
+<body>
+<div id="terminal"></div>
+<div id="status">Loading…</div>
+<noscript>This page runs a shell in WebAssembly, and needs JavaScript.</noscript>
+<script type="module" src="page.js"></script>
+</body>
+</html>

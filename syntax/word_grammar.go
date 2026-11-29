@@ -151,6 +151,15 @@ type wordParser struct {
 	// result.
 	parameterExpansionCache map[int]cachedWordPiece
 	braceExprCache          map[int]cachedBraceExpr
+
+	// The fields below are additions of hail. brush has none of them.
+
+	// dquote counts the double quotes around the position.
+	dquote int
+	// sqText is true where a "'" is text and starts no quote: in the
+	// POSIX mode, in the word of ${x+word} and of the other operators that
+	// take no pattern, in double quotes (see posixQuoteIsText).
+	sqText bool
 }
 
 // runWordRule parses input with rule, as a public rule of the crate peg
@@ -351,9 +360,70 @@ const (
 // unexpandedWord parses a word.
 //
 //	pub(crate) rule unexpanded_word() -> Vec<WordPieceWithSource> = traced(<word(<![_]>)>)
+//
+// The port departs from brush here. bash reads a process substitution
+// without quotes, <(command) or >(command), as a piece of the word, so the
+// text with no quotes also stops at one. The pieces of a parameter
+// expansion, an arithmetic expression or a brace expansion do not stop
+// there. expand parses the words of a parameter expansion again with
+// ParseWord when it expands them.
 func (p *wordParser) unexpandedWord(pos int) ([]WordPieceWithSource, int, bool) {
-	pieces, end := p.word(pos, p.atEOF)
-	return pieces, end, true
+	stop := func(q int) (int, bool) {
+		if end, ok := p.atEOF(q); ok {
+			return end, true
+		}
+		if p.startsProcessSubstitution(q) {
+			return q, true
+		}
+		return q, false
+	}
+	pieces, pos := p.word(pos, stop)
+	for p.startsProcessSubstitution(pos) {
+		piece, end, ok := p.processSubstitution(pos)
+		if !ok {
+			// A "<(" that no ")" closes is text.
+			piece, end = &WordPieceText{Text: p.input[pos : pos+2]}, pos+2
+		}
+		pieces = append(pieces, WordPieceWithSource{Piece: piece, StartIndex: pos, EndIndex: end})
+		pos = end
+		for {
+			piece, end, ok := p.wordPieceWithSource(pos, stop)
+			if !ok {
+				break
+			}
+			pieces = append(pieces, piece)
+			pos = end
+		}
+	}
+	return pieces, pos, true
+}
+
+// startsProcessSubstitution reports whether a process substitution starts
+// at pos: "<(" or ">(". It records no failure.
+func (p *wordParser) startsProcessSubstitution(pos int) bool {
+	return strings.HasPrefix(p.input[pos:], "<(") || strings.HasPrefix(p.input[pos:], ">(")
+}
+
+// processSubstitution parses a process substitution at pos, <(command) or
+// >(command), up to the ")" that closes it. The tokenizer finds where the
+// command ends, as for $(command). brush has no such rule.
+func (p *wordParser) processSubstitution(pos int) (WordPiece, int, bool) {
+	if !p.startsProcessSubstitution(pos) {
+		return nil, pos, false
+	}
+	kind := ProcessSubstitutionKindRead
+	if p.input[pos] == '>' {
+		kind = ProcessSubstitutionKindWrite
+	}
+	body, next, ok := p.commandSubstitutionBody(pos + 2)
+	if !ok {
+		return nil, pos, false
+	}
+	end, ok := p.lit(next, ")")
+	if !ok {
+		return nil, pos, false
+	}
+	return &WordPieceProcessSubstitution{Kind: kind, Command: body}, end, true
 }
 
 // word parses the pieces of a word, up to stop. It always matches.
@@ -485,8 +555,10 @@ func (p *wordParser) wordPiece(pos int, stop stopRule) (WordPiece, int, bool) {
 	if s, end, ok := p.doubleQuotedSequence(pos); ok {
 		return &WordPieceDoubleQuotedSequence{Pieces: s}, end, true
 	}
-	if s, end, ok := p.singleQuotedLiteralText(pos); ok {
-		return &WordPieceSingleQuotedText{Text: s}, end, true
+	if !p.sqText {
+		if s, end, ok := p.singleQuotedLiteralText(pos); ok {
+			return &WordPieceSingleQuotedText{Text: s}, end, true
+		}
 	}
 	if s, end, ok := p.ansiCQuotedText(pos); ok {
 		return &WordPieceAnsiCQuotedText{Text: s}, end, true
@@ -582,6 +654,8 @@ func (p *wordParser) gettextDoubleQuotedSequence(pos int) ([]WordPieceWithSource
 // doubleQuotedSequenceRest parses the pieces of a double-quoted sequence
 // from cur, and the closing quote. The sequence starts at pos.
 func (p *wordParser) doubleQuotedSequenceRest(pos, cur int) ([]WordPieceWithSource, int, bool) {
+	p.dquote++
+	defer func() { p.dquote-- }()
 	var pieces []WordPieceWithSource
 	for {
 		piece, end, ok := p.doubleQuotedSequenceInner(cur)
@@ -698,7 +772,11 @@ func (p *wordParser) unquotedLiteralTextPiece(pos int, stop stopRule) (int, bool
 	if blocked {
 		return pos, false
 	}
-	_, end, ok := p.char(pos, isUnquotedLiteralChar, reprUnquotedLiteralChar)
+	match := isUnquotedLiteralChar
+	if p.sqText {
+		match = func(c rune) bool { return c == '\'' || isUnquotedLiteralChar(c) }
+	}
+	_, end, ok := p.char(pos, match, reprUnquotedLiteralChar)
 	return end, ok
 }
 
@@ -768,6 +846,8 @@ func (p *wordParser) doubleQuoteBodyText(pos int) (int, bool) {
 //	pub(crate) rule unexpanded_double_quoted_text(o: &DoubleQuotedTextRules) -> Vec<WordPieceWithSource> =
 //	    runs:quoted_text_run(o)* ![_] { runs.into_iter().flatten().collect() }
 func (p *wordParser) unexpandedDoubleQuotedText(pos int, o doubleQuotedTextRules) ([]WordPieceWithSource, int, bool) {
+	p.dquote++
+	defer func() { p.dquote-- }()
 	var pieces []WordPieceWithSource
 	for {
 		run, end, ok := p.quotedTextRun(pos, o)

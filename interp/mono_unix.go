@@ -8,7 +8,7 @@ import "golang.org/x/sys/unix"
 // $BASH_MONOSECONDS gives them.
 func monoSeconds() int64 {
 	var ts unix.Timespec
-	if unix.ClockGettime(unix.CLOCK_MONOTONIC, &ts) != nil {
+	if unix.ClockGettime(clockMonotonic, &ts) != nil {
 		return 0
 	}
 	return int64(ts.Sec)

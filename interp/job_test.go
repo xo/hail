@@ -30,8 +30,8 @@ func TestJobs(t *testing.T) {
 		{name: "function", script: `f() { echo "in f $1"; }; f x & wait`, stdout: "in f x\n"},
 		{name: "exit in a job", script: `{ exit 3; echo no; } & wait $!; echo $?`, stdout: "3\n"},
 		{name: "trap in a job", script: `{ trap 'echo bye' EXIT; } & wait`, stdout: "bye\n"},
-		{name: "trapped signal stops wait", script: `trap 'echo got' USR1; { sleep 0.1; kill -USR1 $$; } & sleep 5 & p=$!; wait $p; echo $?; kill $p; wait`,
-			stdout: "got\n138\n"},
+		{name: "trapped signal stops wait", script: `trap 'echo got' USR1; { sleep 0.1; kill -USR1 $$; } & sleep 5 & p=$!; wait $p; kill -l $?; kill $p; wait`,
+			stdout: "got\nUSR1\n"},
 	})
 }
 
@@ -46,7 +46,7 @@ func TestCoprocesses(t *testing.T) {
 		{name: "bad name", script: "coproc 1x { :; }\necho $?", stdout: "1\n", stderr: "bash: line 1: `1x': not a valid identifier\n"},
 		{name: "a subshell does not get the descriptors", script: "coproc { cat; }\n( echo x >&${COPROC[1]} ); echo $?\neval \"exec ${COPROC[1]}>&-\"; wait",
 			stdout: "1\n", stderr: "bash: line 2: 62: Bad file descriptor\n"},
-		{name: "a child does not get the descriptors", script: "coproc { cat >out; }\nsh -c 'echo x >&62' 2>/dev/null || echo failed\neval \"exec ${COPROC[1]}>&-\"; wait; wc -c <out",
+		{name: "a child does not get the descriptors", script: "coproc { cat >out; }\nsh -c 'echo x >&62' 2>/dev/null || echo failed\neval \"exec ${COPROC[1]}>&-\"; wait; wc -c <out | tr -d ' '",
 			stdout: "failed\n0\n"},
 		{name: "in a function", script: "f() { coproc { echo in f; }; }\nf; read r <&${COPROC[0]}; echo $r; wait", stdout: "in f\n"},
 		{name: "wait unsets the variables", script: "coproc { :; }\nwait $!; echo \"[${COPROC[@]}] [$COPROC_PID]\"", stdout: "[] []\n"},

@@ -37,9 +37,16 @@ func TestCommandSubstitution(t *testing.T) {
 }
 
 func TestProcessSubstitution(t *testing.T) {
+	names := scriptTest{name: "names", script: `echo <(:) <(:)`, stdout: "/dev/fd/63 /dev/fd/62\n"}
+	if !devFdNamesAll() {
+		// /dev/fd names only the standard descriptors here, so each process
+		// substitution is a named pipe in /tmp (TestProcSubstFifo).
+		names.script = `set -- <(:) <(:); [[ $1 == /tmp/sh-np.* && $2 == /tmp/sh-np.* && $1 != "$2" ]] && echo two`
+		names.stdout = "two\n"
+	}
 	check(t, []scriptTest{
 		{name: "read", script: `cat <(echo hi)`, stdout: "hi\n"},
-		{name: "names", script: `echo <(:) <(:)`, stdout: "/dev/fd/63 /dev/fd/62\n"},
+		names,
 		{name: "redirection", script: `read x < <(echo in); echo $x`, stdout: "in\n"},
 		{name: "write", script: `echo out > >(cat); wait $!`, stdout: "out\n"},
 		{name: "builtin", script: `source <(echo v=1); echo $v`, stdout: "1\n"},

@@ -124,6 +124,20 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 		if err != nil {
 			unit, err = s.parseAtEnd(unit, err)
 		}
+		if arr := (syntax.ErrParsingInArray{}); errors.As(err, &arr) {
+			// bash drops the rest of the line after an error in the value
+			// of an array, and goes on with the next line, with status 1.
+			// A shell in POSIX mode that is not interactive ends.
+			s.syntaxError(err, unit.Expanded)
+			s.status = 1
+			if s.opts.on("posix") && !s.opts.interactive {
+				if top {
+					return 1, &exitError{status: 1}
+				}
+				return 1, nil
+			}
+			continue
+		}
 		if err != nil {
 			s.syntaxError(err, unit.Expanded)
 			s.status = 2
@@ -131,6 +145,12 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 				return 2, &exitError{status: 2}
 			}
 			return 2, nil
+		}
+		for _, cut := range unit.HereDocCuts {
+			// bash ends such a body at the ")" of the command
+			// substitution, and warns as it reads the command.
+			_, _ = io.WriteString(s.files.writer(2), s.name+": line "+strconv.Itoa(s.lineBase+cut.EndLine)+
+				": warning: here-document at line "+strconv.Itoa(s.lineBase+cut.Line)+" delimited by end-of-file (wanted `"+cut.Tag+"')\n")
 		}
 		prog := unit.Program
 		if top && !s.commandString && len(prog.CompleteCommands) > 0 {
@@ -335,6 +355,8 @@ func (s *Shell) syntaxError(err error, src string) {
 			msg = "unexpected EOF while looking for matching `)'"
 		case syntax.ErrUnterminatedVariable:
 			msg = "unexpected EOF while looking for matching `}'"
+		case syntax.ErrUnterminatedSubscript:
+			msg = "unexpected EOF while looking for matching `]'"
 		}
 		if !s.opts.interactive || s.source != "" {
 			where += "line " + strconv.Itoa(line) + ": "

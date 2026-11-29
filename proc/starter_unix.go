@@ -11,9 +11,11 @@ import (
 	"syscall"
 )
 
-// needsStarter reports whether the child of attr starts through a starter.
-func needsStarter(attr *Attr) bool {
-	return attr.SetUmask || len(attr.Limits) > 0 || attr.Starter != "" && needsIgnore(attr)
+// needsStarter reports whether the child at path with the arguments argv
+// and attr starts through a starter.
+func needsStarter(path string, argv []string, attr *Attr) bool {
+	return attr.SetUmask || len(attr.Limits) > 0 ||
+		attr.Starter != "" && (needsIgnore(attr) || argv0Lost(path, argv))
 }
 
 // runStarter sets the umask and the limits of st, closes the descriptors

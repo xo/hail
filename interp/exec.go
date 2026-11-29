@@ -442,6 +442,7 @@ func (s *Shell) runCommand(c syntax.Command) error {
 	case *syntax.CommandSimple:
 		return s.runSimple(&c.Command)
 	case *syntax.CommandCompound:
+		defer s.openProcScope()()
 		return s.runCompound(c.Command, c.Redirects)
 	case *syntax.CommandFunction:
 		return s.define(&c.Definition)
@@ -586,6 +587,17 @@ func (s *Shell) loopControl(err error) (bool, error) {
 
 // runFor runs a for loop.
 func (s *Shell) runFor(c *syntax.ForClauseCommand) error {
+	if !validName(c.VariableName) {
+		// bash checks the name when the loop runs, before it expands the
+		// words. A shell in POSIX mode that is not interactive ends.
+		s.errorf("`%s': not a valid identifier", c.VariableName)
+		if s.opts.on("posix") && !s.opts.interactive {
+			s.status = 2
+			return &exitError{status: 2}
+		}
+		s.status = 1
+		return nil
+	}
 	var values []string
 	if c.Values == nil {
 		values = append(values, s.params...)

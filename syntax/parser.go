@@ -11,6 +11,7 @@ package syntax
 
 import (
 	"io"
+	"slices"
 	"strings"
 )
 
@@ -87,6 +88,14 @@ func ParseTokens(tokens []Token, options ParserOptions) (*Program, error) {
 	tp := newTokenParser(tokens, options)
 	program, end, ok := tp.program(0)
 	if err := tp.result(end, ok); err != nil {
+		if len(tp.arrayRejects) > 0 {
+			// bash stops at the first "(" of an array after a name that
+			// takes none (see cmdSuffix).
+			return nil, ErrParsingNear{Position: tp.tokens[slices.Min(tp.arrayRejects)].Location().Start}
+		}
+		if near, ok := err.(ErrParsingNear); ok && slices.Contains(tp.arrayBreaks, tp.maxErrPos) {
+			return nil, ErrParsingInArray{Near: near}
+		}
 		return nil, err
 	}
 	return &program, nil

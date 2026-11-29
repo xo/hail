@@ -6,6 +6,8 @@ package syntax
 // texts, in TestDeparturesFromBrush.
 
 import (
+	"errors"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -289,5 +291,415 @@ func TestHereTagDollarQuotes(t *testing.T) {
 			t.Errorf("%q: got the tag %q, the body %q and expansion %v, want %q, %q and false",
 				input, doc.HereEnd.Value, doc.Doc.Value, doc.RequiresExpansion, tt.tag, "body $x\n")
 		}
+	}
+}
+
+// TestProcessSubstitutionInWord reads a process substitution that follows
+// the text of a word. bash reads it as part of the word, so f=<(cmd) is an
+// assignment and a<(cmd)b is one word. brush-parser ends the word before
+// the "<", and reads an operator and a subshell. A process substitution
+// that starts a word stays an operator and a subshell, as in brush.
+func TestProcessSubstitutionInWord(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		input string
+		words []string
+	}{
+		{"f=<(echo a)", []string{"f=<(echo a)"}},
+		{"echo x<(true)y", []string{"echo", "x<(true)y"}},
+		{"echo a>(cat) b", []string{"echo", "a>(cat)", "b"}},
+		{"echo 2>(cat)", []string{"echo", "2>(cat)"}},
+		{"cat a<(echo ')' $(x) \"(\")b c", []string{"cat", "a<(echo ')' $(x) \"(\")b", "c"}},
+		{"echo a<(b)<(c)", []string{"echo", "a<(b)<(c)"}},
+		{"echo a<(b\n)", []string{"echo", "a<(b\n)"}},
+		// These stay as they were: a process substitution that starts a
+		// word, a quoted "<", a redirection and arithmetic.
+		{"cat <(true)", []string{"cat", "<", "(", "true", ")"}},
+		{`echo a\<b "a<(b)"`, []string{"echo", `a\<b`, `"a<(b)"`}},
+		{"echo a<b", []string{"echo", "a", "<", "b"}},
+		{"((x<(1)))", []string{"(", "(", "x", "<", "(", "1", ")", ")", ")"}},
+		{"echo $((x<(1)))", []string{"echo", "$((x<(1)))"}},
+	}
+	for _, tt := range tests {
+		tokens, err := UncachedTokenizeStr(tt.input, DefaultTokenizerOptions())
+		if err != nil {
+			t.Errorf("%q: %v", tt.input, err)
+			continue
+		}
+		var words []string
+		for _, tok := range tokens {
+			words = append(words, tok.Str())
+		}
+		if !slices.Equal(words, tt.words) {
+			t.Errorf("%q: got the tokens %q, want %q", tt.input, words, tt.words)
+		}
+	}
+
+	pieces := []struct {
+		word string
+		want []WordPiece
+	}{
+		{"x<(true)y", []WordPiece{
+			&WordPieceText{Text: "x"},
+			&WordPieceProcessSubstitution{Kind: ProcessSubstitutionKindRead, Command: "true"},
+			&WordPieceText{Text: "y"},
+		}},
+		{"a>(cat >&2)", []WordPiece{
+			&WordPieceText{Text: "a"},
+			&WordPieceProcessSubstitution{Kind: ProcessSubstitutionKindWrite, Command: "cat >&2"},
+		}},
+		{"<(a)<(b)", []WordPiece{
+			&WordPieceProcessSubstitution{Kind: ProcessSubstitutionKindRead, Command: "a"},
+			&WordPieceProcessSubstitution{Kind: ProcessSubstitutionKindRead, Command: "b"},
+		}},
+		// A "<(" that no ")" closes is text, and a tilde after a process
+		// substitution is text.
+		{"a<(b", []WordPiece{&WordPieceText{Text: "a"}, &WordPieceText{Text: "<("}, &WordPieceText{Text: "b"}}},
+		{"<(a)~", []WordPiece{
+			&WordPieceProcessSubstitution{Kind: ProcessSubstitutionKindRead, Command: "a"},
+			&WordPieceText{Text: "~"},
+		}},
+		// In quotes, after a backslash and in ${...}, it is text.
+		{`"<(a)"\<(b)`, nil},
+		{"${x:-<(a)}", nil},
+	}
+	for _, tt := range pieces {
+		got, err := ParseWord(tt.word, DefaultParserOptions())
+		if err != nil {
+			t.Errorf("ParseWord(%q): %v", tt.word, err)
+			continue
+		}
+		if tt.want == nil {
+			for _, p := range got {
+				if _, ok := p.Piece.(*WordPieceProcessSubstitution); ok {
+					t.Errorf("ParseWord(%q): got a process substitution, want none", tt.word)
+				}
+			}
+			continue
+		}
+		if len(got) != len(tt.want) {
+			t.Errorf("ParseWord(%q): got %d pieces, want %d", tt.word, len(got), len(tt.want))
+			continue
+		}
+		for i := range got {
+			g, w := &ron{}, &ron{}
+			g.node(got[i].Piece)
+			w.node(tt.want[i])
+			if g.String() != w.String() {
+				t.Errorf("ParseWord(%q): piece %d is %s, want %s", tt.word, i, g, w)
+			}
+		}
+	}
+
+	// f=<(echo a) is an assignment, whose value is the word <(echo a).
+	program := parseForTest(t, "f=<(echo a)")
+	cmd := program.CompleteCommands[0].Items[0].AndOrList.First.Seq[0].(*CommandSimple)
+	item, ok := cmd.Command.Prefix.Items[0].(*CommandPrefixOrSuffixItemAssignmentWord)
+	if !ok {
+		t.Fatalf("f=<(echo a): got %T, want an assignment", cmd.Command.Prefix.Items[0])
+	}
+	if v, ok := item.Assignment.Value.(*AssignmentValueScalar); !ok || v.Word.Value != "<(echo a)" {
+		t.Errorf("f=<(echo a): got the value %v, want <(echo a)", item.Assignment.Value)
+	}
+}
+
+// TestCaseInCommandSubstitution reads a case command inside $(...). bash
+// parses the command, so the ")" that ends a pattern, and the "(" that can
+// start one, close and open nothing. brush-parser counts them, and ends
+// the command substitution at the ")" of the first pattern.
+func TestCaseInCommandSubstitution(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		input string
+		words []string
+	}{
+		{"echo $(case a in a) echo x; esac ) b", []string{"echo", "$(case a in a) echo x; esac )", "b"}},
+		{"echo $(while :; do case $HOME in /*) echo abs ;; esac; done)", []string{"echo", "$(while :; do case $HOME in /*) echo abs ;; esac; done)"}},
+		{"echo $(case a in (a) echo ok;; esac)", []string{"echo", "$(case a in (a) echo ok;; esac)"}},
+		{": $(case x in x) ;; x) esac)", []string{":", "$(case x in x) ;; x) esac)"}},
+		{": $(case x in x|y) a() { echo a; } esac)", []string{":", "$(case x in x|y) a() { echo a; } esac)"}},
+		{": $(case x in (x) case y in (y) echo a;; esac ;; (y) foo;; esac)", []string{":", "$(case x in (x) case y in (y) echo a;; esac ;; (y) foo;; esac)"}},
+		{"echo $(case a in\n a) echo k;;\n b) (echo l)\nesac) c", []string{"echo", "$(case a in\n a) echo k;;\n b) (echo l)\nesac)", "c"}},
+		// A word case that is not a command opens no case.
+		{"echo $(echo case a in a) b", []string{"echo", "$(echo case a in a)", "b"}},
+		{"echo $(f() (x)) $( (a) )", []string{"echo", "$(f() (x))", "$( (a) )"}},
+	}
+	for _, tt := range tests {
+		tokens, err := UncachedTokenizeStr(tt.input, DefaultTokenizerOptions())
+		if err != nil {
+			t.Errorf("%q: %v", tt.input, err)
+			continue
+		}
+		var words []string
+		for _, tok := range tokens {
+			words = append(words, tok.Str())
+		}
+		if !slices.Equal(words, tt.words) {
+			t.Errorf("%q: got the tokens %q, want %q", tt.input, words, tt.words)
+		}
+	}
+	pieces, err := ParseWord(`"$(case x in x) echo matched;; esac)"`, DefaultParserOptions())
+	if err != nil {
+		t.Fatal(err)
+	}
+	inner := pieces[0].Piece.(*WordPieceDoubleQuotedSequence).Pieces
+	if c, ok := inner[0].Piece.(*WordPieceCommandSubstitution); !ok || c.Command != "case x in x) echo matched;; esac" || len(inner) != 1 {
+		t.Errorf("got the pieces %#v, want one command substitution of all the case", inner)
+	}
+}
+
+// TestEsacIsNoPattern reads esac where a pattern of case can start. bash
+// reads it as the end of the case without a "(" before it, and as a
+// pattern after a "(". brush-parser reads it as a pattern in both places.
+func TestEsacIsNoPattern(t *testing.T) {
+	t.Parallel()
+	for _, input := range []string{"case x in esac) echo done; esac", "case esac in esac) ;; *) echo x;; esac", "case x in esac|x) ;; esac"} {
+		_, err := NewParser(strings.NewReader(input), DefaultParserOptions()).ParseProgram()
+		var near ErrParsingNear
+		if !errors.As(err, &near) {
+			t.Errorf("%q: got %v, want a syntax error", input, err)
+		}
+	}
+	for _, input := range []string{"case x in (esac) echo done;; esac", "case x in x|esac) ;; esac", "case x in x) echo esac;; esac"} {
+		if _, err := NewParser(strings.NewReader(input), DefaultParserOptions()).ParseProgram(); err != nil {
+			t.Errorf("%q: %v", input, err)
+		}
+	}
+}
+
+// TestSpecialParameterLength reads ${#-} and the forms near it. bash reads
+// ${#-} and ${#?} as the length of $- and of $?, and ${#%}, ${#:}, ${#=},
+// ${#+}, ${#/} and a ${#...} that changes case as bad substitutions.
+// brush-parser reads each of them as $# with an operator.
+func TestSpecialParameterLength(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		word string
+		want string
+	}{
+		{"${#-}", "ParameterLength(\n        parameter: Special(CurrentOptionFlags)"},
+		{"${#?}", "ParameterLength(\n        parameter: Special(LastExitStatus)"},
+		{"${#%}", `BadSubstitution("${#%}")`},
+		{"${#:}", `BadSubstitution("${#:}")`},
+		{"${#=}", `BadSubstitution("${#=}")`},
+		{"${#+}", `BadSubstitution("${#+}")`},
+		{"${#/}", `BadSubstitution("${#/}")`},
+		{"${#^x}", `BadSubstitution("${#^x}")`},
+		{"${#,}", `BadSubstitution("${#,}")`},
+		// These keep the forms of brush: $# with an operand.
+		{"${#-x}", "UseDefaultValues("},
+		{"${#:-}", "UseDefaultValues("},
+		{"${##}", "ParameterLength("},
+		{"${#//}", "ReplaceSubstring("},
+	}
+	for _, tt := range tests {
+		pieces, err := ParseWord(tt.word, DefaultParserOptions())
+		if err != nil {
+			t.Errorf("ParseWord(%q): %v", tt.word, err)
+			continue
+		}
+		r := &ron{}
+		parseTestResults{input: tt.word, result: pieces}.ron(r)
+		if !strings.Contains(r.String(), tt.want) {
+			t.Errorf("ParseWord(%q) gives\n%s\nwhich does not hold %q", tt.word, r, tt.want)
+		}
+	}
+}
+
+// TestHereDocCutAtClose reads a here-document in $(...) whose body ends at
+// a line of the tag and the ")" that closes the command substitution, as
+// "EOF)" does. bash ends the body there, and warns that the body ends at
+// the end of the file. brush-parser reads on to the end of the input, and
+// finds no end tag. The text of the command substitution puts the tag on a
+// line of its own, and Reader notes the cut, for the warning.
+func TestHereDocCutAtClose(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		input string
+		words []string
+	}{
+		{"x=$(cat <<EOF\nhi\nEOF)\necho $x\n", []string{"x=$(cat <<EOF\nhi\nEOF\n)", "\n", "echo", "$x", "\n"}},
+		{"x=$(cat <<EOF\nhi\nEOF )\n", []string{"x=$(cat <<EOF\nhi\nEOF\n )", "\n"}},
+		{"echo $(\ncat <<\\)\nhi\n))\n", []string{"echo", "$(\ncat <<\\)\nhi\n)\n)", "\n"}},
+		// A line of the tag alone still ends the body.
+		{"x=$(cat <<EOF\nhi\nEOF\n)\n", []string{"x=$(cat <<EOF\nhi\nEOF\n)", "\n"}},
+	}
+	for _, tt := range tests {
+		tokens, err := UncachedTokenizeStr(tt.input, DefaultTokenizerOptions())
+		if err != nil {
+			t.Errorf("%q: %v", tt.input, err)
+			continue
+		}
+		var words []string
+		for _, tok := range tokens {
+			words = append(words, tok.Str())
+		}
+		if !slices.Equal(words, tt.words) {
+			t.Errorf("%q: got the tokens %q, want %q", tt.input, words, tt.words)
+		}
+	}
+	// Outside $(...), the body goes on.
+	if _, err := UncachedTokenizeStr("cat <<EOF\nhi\nEOF)\n", DefaultTokenizerOptions()); err == nil {
+		t.Error("cat <<EOF with the line EOF): got no error, want an unterminated here-document")
+	}
+	rd := NewReader(strings.NewReader("echo a\nx=$(cat <<EOF\nhi\nEOF)\necho b\n"))
+	var cuts []HereDocCut
+	for {
+		u, err := rd.ReadCommand(DefaultParserOptions())
+		if err != nil {
+			break
+		}
+		cuts = append(cuts, u.HereDocCuts...)
+	}
+	if want := []HereDocCut{{Tag: "EOF", Line: 1, EndLine: 3}}; !slices.Equal(cuts, want) {
+		t.Errorf("got the cuts %+v, want %+v", cuts, want)
+	}
+}
+
+// TestPosixQuoteInBracedWord reads a "'" in a ${...} in double quotes in
+// the POSIX mode. bash reads it as text in the word of an operator that
+// takes no pattern, such as the + of "${x+'a}", and as a quote after an
+// operator that takes one, such as the # of "${x#'a'}". brush-parser reads
+// it as a quote in every mode.
+func TestPosixQuoteInBracedWord(t *testing.T) {
+	t.Parallel()
+	posix := DefaultParserOptions()
+	posix.PosixMode = true
+	tests := []struct {
+		input string
+		words []string
+	}{
+		{`echo "foo ${IFS+'bar} baz"`, []string{"echo", `"foo ${IFS+'bar} baz"`}},
+		{`echo "${IFS+'}'z}"`, []string{"echo", `"${IFS+'}'z}"`}},
+		{`echo "${x#'}'}"`, []string{"echo", `"${x#'}'}"`}},
+		{`echo ${IFS+'}'z}`, []string{"echo", `${IFS+'}'z}`}},
+	}
+	for _, tt := range tests {
+		tokens, err := UncachedTokenizeStr(tt.input, posix.TokenizerOptions())
+		if err != nil {
+			t.Errorf("%q: %v", tt.input, err)
+			continue
+		}
+		var words []string
+		for _, tok := range tokens {
+			words = append(words, tok.Str())
+		}
+		if !slices.Equal(words, tt.words) {
+			t.Errorf("%q: got the tokens %q, want %q", tt.input, words, tt.words)
+		}
+	}
+	// Outside the POSIX mode, the "'" of "foo ${IFS+'bar} baz" is a quote,
+	// which the input does not close.
+	if _, err := UncachedTokenizeStr(`echo "foo ${IFS+'bar} baz"`, DefaultTokenizerOptions()); err == nil {
+		t.Error(`"foo ${IFS+'bar} baz": got no error outside the POSIX mode`)
+	}
+
+	pieces := []struct {
+		word string
+		want string
+	}{
+		// The word of + ends at the first "}".
+		{`"${IFS+'}'z}"`, `alternative_value: Some("\'")`},
+		{`"${IFS:-'a}"`, `default_value: Some("\'a")`},
+		// After # the "'" is a quote.
+		{`"${x#'}'}"`, `pattern: Some("\'}\'")`},
+		// Outside double quotes it is a quote.
+		{`${IFS+'}'z}`, `alternative_value: Some("\'}\'z")`},
+	}
+	for _, tt := range pieces {
+		got, err := ParseWord(tt.word, posix)
+		if err != nil {
+			t.Errorf("ParseWord(%q): %v", tt.word, err)
+			continue
+		}
+		r := &ron{}
+		parseTestResults{input: tt.word, result: got}.ron(r)
+		if !strings.Contains(r.String(), tt.want) {
+			t.Errorf("ParseWord(%q) gives\n%s\nwhich does not hold %q", tt.word, r, tt.want)
+		}
+	}
+	if got, err := ParseHeredoc("${IFS+'}'z}\n", posix); err != nil || len(got) != 2 {
+		t.Errorf("ParseHeredoc: got %d pieces, %v; want the expansion and the text after it", len(got), err)
+	}
+}
+
+// TestArrayAfterName reads the assignment of an array after the name of a
+// command. bash reads it only after alias, declare, export, local,
+// readonly, typeset, eval and let, and reports a syntax error at the "("
+// after any other name. brush-parser reads it after any name.
+func TestArrayAfterName(t *testing.T) {
+	t.Parallel()
+	for _, input := range []string{"declare a=(1 2)", "local -a a=(x)", "export a=(1)", "eval a=(1)", "let a=(1)", "a=(1) echo", "declare -a b a=(1)"} {
+		if _, err := NewParser(strings.NewReader(input), DefaultParserOptions()).ParseProgram(); err != nil {
+			t.Errorf("%q: %v", input, err)
+		}
+	}
+	tests := []struct {
+		input string
+		col   int
+	}{
+		{"echo a=(1 2)", 8},
+		{"printf %s -a a=(a 'b  c')", 16},
+		{"command declare a=(1)", 19},
+		{"f x a=(1\n2)", 7},
+		{"echo a=(1", 8},
+	}
+	for _, tt := range tests {
+		_, err := NewParser(strings.NewReader(tt.input), DefaultParserOptions()).ParseProgram()
+		near, ok := err.(ErrParsingNear)
+		if !ok || near.Position.Column != tt.col {
+			t.Errorf("%q: got %v, want a syntax error at the column %d", tt.input, err, tt.col)
+		}
+	}
+}
+
+// TestReaderSubscript reads the subscript of an array element in an
+// assignment with Reader. bash reads it as one piece of the word, blanks,
+// parentheses and all, where an assignment can come, and in the value of
+// an array. brush-parser ends the word at the blank or at the "(". Only
+// Reader departs: its expander of aliases knows where a command can
+// start.
+func TestReaderSubscript(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		input string
+		want  string
+	}{
+		{"a[7 + 8]=\"test 2\"", `a[7 + 8]="test 2"`},
+		{"c[(1)]=x", "c[(1)]=x"},
+		{"x=1 a[1 + 2]=z", "x=1 a[1 + 2]=z"},
+		{"a=([1 + 1]=y [k]=v)", "a=([1 + 1]=y [k]=v)"},
+		{"a[$(echo ']') + 1]=q", "a[$(echo ']') + 1]=q"},
+		// An argument and a test are not assignments.
+		{"echo a[1 2]", "echo a[1 2]"},
+		{"[ 1 = 1 ]", "[ 1 = 1 ]"},
+	}
+	for _, tt := range tests {
+		u, err := NewReader(strings.NewReader(tt.input)).ReadCommand(DefaultParserOptions())
+		if err != nil {
+			t.Errorf("%q: %v", tt.input, err)
+			continue
+		}
+		if got := u.Program.String(); got != tt.want {
+			t.Errorf("%q: got %q, want %q", tt.input, got, tt.want)
+		}
+	}
+	cmd := func(input string) *SimpleCommand {
+		u, err := NewReader(strings.NewReader(input)).ReadCommand(DefaultParserOptions())
+		if err != nil {
+			t.Fatalf("%q: %v", input, err)
+		}
+		return &u.Program.CompleteCommands[0].Items[0].AndOrList.First.Seq[0].(*CommandSimple).Command
+	}
+	if c := cmd("a[7 + 8]=x"); c.Prefix == nil || len(c.Prefix.Items) != 1 || c.WordOrName != nil {
+		t.Errorf("a[7 + 8]=x: got %+v, want one assignment", c)
+	}
+	if c := cmd("echo a[1 2]"); c.Suffix == nil || len(c.Suffix.Items) != 2 {
+		t.Errorf("echo a[1 2]: got %+v, want two words after echo", c)
+	}
+	_, err := NewReader(strings.NewReader("a[1 + 1")).ReadCommand(DefaultParserOptions())
+	var tok ErrTokenizing
+	if !errors.As(err, &tok) || tok.Inner != (ErrUnterminatedSubscript{Pos: Position{Offset: 7, Line: 1, Column: 8}}) {
+		t.Errorf("a[1 + 1: got %v, want an unterminated subscript", err)
 	}
 }

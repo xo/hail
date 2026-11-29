@@ -55,6 +55,17 @@ type tokenParser struct {
 	// pieceCache holds the result of arithmeticExpressionPiece for each
 	// index of a token where it ran (W25).
 	pieceCache map[int]cachedPiece
+
+	// arrayBreaks holds the index of each operator that ends the value of
+	// an assignment of an array before its ")", as the "&" of a=(x & y).
+	// A syntax error there is an ErrParsingInArray. brush has no such
+	// field.
+	arrayBreaks []int
+	// noArrays is true after the name of a command that takes no
+	// assignment of an array (see cmdSuffix), and arrayRejects holds the
+	// index of the "(" of each such assignment. brush has neither field.
+	noArrays     bool
+	arrayRejects []int
 }
 
 // cachedPiece is the result of arithmeticExpressionPiece at one index of a

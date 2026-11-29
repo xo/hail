@@ -18,6 +18,11 @@ var arrayTests = []scriptTest{
 	{name: "scalar to array", script: `x=1; x[2]=3; declare -p x; echo "${x[@]}"`,
 		stdout: "declare -a x=([0]=\"1\" [2]=\"3\")\n1 3\n"},
 	{name: "negative set", script: `a=(1 2 3); a[-1]=z; echo "${a[*]}"`, stdout: "1 2 z\n"},
+	// bash reads the subscript of an assignment as one piece of the word.
+	{name: "subscript with blanks", script: `a[7 + 8]="test 2"; c[(1)]=x; b=([1 + 1]=y); declare -A m; m[a b]=1; echo a[1 2]; declare -p a b c m`,
+		stdout: "a[1 2]\ndeclare -a a=([15]=\"test 2\")\ndeclare -a b=([2]=\"y\")\ndeclare -a c=([1]=\"x\")\ndeclare -A m=([\"a b\"]=\"1\" )\n"},
+	{name: "array after a name that takes none", script: "echo a=(1 2)\necho no", status: 2,
+		stderr: "bash: line 1: syntax error near unexpected token `('\nbash: line 1: `echo a=(1 2)'\n"},
 	{name: "bad negative set", script: "a=(1 2 3); a[-4]=x; echo same\necho next $?",
 		stdout: "next 1\n", stderr: "bash: line 1: a[-4]: bad array subscript\n"},
 	{name: "bad negative read", script: `a=(1 2 3); echo "[${a[-4]}]" $?`,
@@ -92,6 +97,13 @@ var expansionTests = []scriptTest{
 		stdout: "a.txt b.txt\n.h.txt\nnomatch*\n*.txt\n"},
 	{name: "case patterns", script: `for w in abc x.go '*'; do case $w in a*) echo A;; *.go) echo GO;; \*) echo STAR;; esac; done`,
 		stdout: "A\nGO\nSTAR\n"},
+	// The answers of bash 5.3 for the length of a special parameter, and
+	// the forms near it that are bad substitutions.
+	{name: "length of $- and $?", script: "set --; x=$-; [ ${#-} = ${#x} ] && echo same; false; echo ${#?} ${#-x}; echo ${#%}; echo same\necho ${#/}\necho ${#^x}",
+		stdout: "same\n1 0\n", stderr: "bash: line 1: ${#%}: bad substitution\nbash: line 2: ${#/}: bad substitution\nbash: line 3: ${#^x}: bad substitution\n", status: 1},
+	// In the POSIX mode, a "'" in ${x+word} in double quotes is text.
+	{name: "quote in POSIX mode", script: "set -o posix\necho \"${IFS+'}'z}\" \"foo ${IFS+'bar} baz\"; x=ab; echo \"${x#'a'}\"",
+		stdout: "''z} foo 'bar baz\nb\n"},
 }
 
 func TestExpansions(t *testing.T) {

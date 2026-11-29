@@ -5,7 +5,10 @@ package syntax
 // It holds the rules of the grammar of words that parse a parameter
 // expansion. See word_grammar.go.
 
-import "strconv"
+import (
+	"strconv"
+	"strings"
+)
 
 // parameterExpansion parses a parameter expansion, ${...} or $name. It
 // parses a "$" that starts no expansion as text.
@@ -180,7 +183,29 @@ func (p *wordParser) indirectParameter(pos int) (bool, Parameter, int, bool) {
 //
 // The rule parameter_expression_word always matches, so the value of each
 // form is never None.
+//
+// The port departs from brush for the length of a special parameter. bash
+// reads ${#-} and ${#?} as the length of $- and of $?, where brush reads
+// $# with an empty default or error. bash reads ${#%}, ${#:}, ${#=},
+// ${#+}, ${#/} and a ${#...} that changes case as a bad substitution,
+// where brush reads $# with an empty operand.
 func (p *wordParser) parameterExpression(pos int) (ParameterExpr, int, bool) {
+	// A "'" is a quote again in a nested ${...}, until operandWord says
+	// otherwise.
+	saved := p.sqText
+	p.sqText = false
+	defer func() { p.sqText = saved }()
+	if rest := p.input[pos:]; len(rest) >= 3 && rest[0] == '#' {
+		switch {
+		case rest[2] == '}' && rest[1] == '-':
+			return &ParameterExprParameterLength{Parameter: &ParameterSpecial{Param: &SpecialParameterCurrentOptionFlags{}}}, pos + 2, true
+		case rest[2] == '}' && rest[1] == '?':
+			return &ParameterExprParameterLength{Parameter: &ParameterSpecial{Param: &SpecialParameterLastExitStatus{}}}, pos + 2, true
+		case rest[2] == '}' && strings.IndexByte("%:=+/", rest[1]) >= 0,
+			strings.IndexByte("^,~", rest[1]) >= 0:
+			return nil, pos, false
+		}
+	}
 	for _, op := range []string{"-", "=", "?", "+"} {
 		indirect, param, next, ok := p.indirectParameter(pos)
 		if !ok {
@@ -191,7 +216,7 @@ func (p *wordParser) parameterExpression(pos int) (ParameterExpr, int, bool) {
 		if !ok {
 			continue
 		}
-		value, end := p.parameterExpressionWord(next)
+		value, end := p.operandWord(next, false)
 		switch op {
 		case "-":
 			return &ParameterExprUseDefaultValues{Parameter: param, Indirect: indirect, TestType: testType, DefaultValue: &value}, end, true
@@ -217,7 +242,7 @@ func (p *wordParser) parameterExpression(pos int) (ParameterExpr, int, bool) {
 		if !ok {
 			continue
 		}
-		pattern, end := p.parameterExpressionWord(next)
+		pattern, end := p.operandWord(next, true)
 		switch op {
 		case "%%":
 			return &ParameterExprRemoveLargestSuffixPattern{Parameter: param, Indirect: indirect, Pattern: &pattern}, end, true
@@ -371,7 +396,7 @@ func (p *wordParser) nonPosixParameterExpression(pos int) (ParameterExpr, int, b
 		if !ok {
 			continue
 		}
-		pattern, end := p.parameterExpressionWord(next)
+		pattern, end := p.operandWord(next, true)
 		switch op {
 		case "^^":
 			return &ParameterExprUppercasePattern{Parameter: param, Indirect: indirect, Pattern: &pattern}, end, true
@@ -700,4 +725,16 @@ func (p *wordParser) parameterSearchPattern(pos int) (string, int) {
 func (p *wordParser) parameterExpressionWord(pos int) (string, int) {
 	_, end := p.word(pos, p.stopAt("}", `['}']`))
 	return p.input[pos:end], end
+}
+
+// operandWord parses the word after the operator of a parameter
+// expression, as parameterExpressionWord does. pattern is true for an
+// operator that takes a pattern, such as "#" or "/". In the POSIX mode, in
+// double quotes, a "'" in the word of another operator is text, as bash
+// reads it. brush reads it as a quote.
+func (p *wordParser) operandWord(pos int, pattern bool) (string, int) {
+	saved := p.sqText
+	p.sqText = !pattern && p.options.PosixMode && p.dquote > 0
+	defer func() { p.sqText = saved }()
+	return p.parameterExpressionWord(pos)
 }

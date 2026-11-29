@@ -21,3 +21,7 @@ func getLimit(int) (rlimit, error) {
 func isRoot() bool {
 	return false
 }
+
+// pipeBlocks is the size of a pipe that ulimit -p gives, in blocks of 512
+// bytes: the value that hail gives where it does not know PIPE_BUF.
+const pipeBlocks = 8

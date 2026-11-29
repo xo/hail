@@ -1,6 +1,6 @@
 # D17. CI tests Linux, macOS, Windows and TinyGo on Linux
 
-Status: Decided.
+Status: Decided. Amended by D32.
 
 The maintainer decided on 2026-11-28 that CI tests hail with Go on Linux on
 amd64 and arm64, on macOS and on Windows, as usql does. CI also runs

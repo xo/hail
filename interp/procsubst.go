@@ -65,33 +65,44 @@ type procFd struct {
 // procSubstWord starts a process substitution that is a word of a simple
 // command. It picks a descriptor that neither the shell nor the other
 // process substitutions of the command use, adds it to fds, and returns
-// the name of the descriptor, such as /dev/fd/63.
+// the name of the descriptor, such as /dev/fd/63. Where /dev/fd names only
+// the standard descriptors, as on FreeBSD without fdescfs, it returns the
+// name of a named pipe instead, as bash does there (procSubstFifo).
 func (s *Shell) procSubstWord(item *syntax.CommandPrefixOrSuffixItemProcessSubstitution, fds *[]procFd) (string, error) {
+	if s.fam.fifo {
+		return s.procSubstFifo(item, fds)
+	}
 	end, err := s.procSubst(item.Kind, &item.Command)
 	if err != nil {
 		return "", err
 	}
-	fd := -1
-	for n := 63; n > 9 && fd < 0; n-- {
+	fd, err := s.procSubstFd(*fds)
+	if err != nil {
+		end.release()
+		return "", err
+	}
+	*fds = append(*fds, procFd{fd: fd, end: end})
+	return "/dev/fd/" + strconv.Itoa(fd), nil
+}
+
+// procSubstFd picks the highest descriptor from 63 down to 10 that neither
+// the shell nor the process substitutions of fds use, as bash does.
+func (s *Shell) procSubstFd(fds []procFd) (int, error) {
+	for n := 63; n > 9; n-- {
 		if s.files.get(n) != nil {
 			continue
 		}
 		used := false
-		for _, p := range *fds {
+		for _, p := range fds {
 			used = used || p.fd == n
 		}
 		if !used {
-			fd = n
+			return n, nil
 		}
 	}
-	if fd < 0 {
-		end.release()
-		s.errorf("process substitution: %s", errText(errBadFd))
-		s.status = 1
-		return "", &discardError{status: 1}
-	}
-	*fds = append(*fds, procFd{fd: fd, end: end})
-	return "/dev/fd/" + strconv.Itoa(fd), nil
+	s.errorf("process substitution: %s", errText(errBadFd))
+	s.status = 1
+	return -1, &discardError{status: 1}
 }
 
 // releaseProcFds drops the descriptors of process substitutions that a

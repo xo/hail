@@ -511,11 +511,36 @@ change: 3,487 passes with a Go build and 3,490 with a TinyGo build.
   shell through the loop of `repl`. rline still draws a line that wraps
   with the old layout after a resize (backlog 89 of rline).
 
-## W16. CI
+## W16. CI: Done
 
 A workflow that tests with Go on Linux on amd64 and arm64, on macOS and on
 Windows, and with TinyGo 0.44.0 on Linux, and that runs the harness (D16,
 D17).
+
+Done on 2026-11-29, in `.github/workflows/test.yml`,
+`.github/workflows/release.yml` and `.github/actions/user-systemd`, with the
+shape of the workflows of kenshaw/iv. D30 holds the decision of the
+maintainer that TinyGo needs to work only on Linux and WebAssembly.
+
+- test.yml tests with Go, with `CGO_ENABLED=0`, on Linux on amd64 and
+  arm64, on macOS and on Windows. It fails when a build links `runtime/cgo`.
+  It tests with TinyGo 0.44.0 on Linux, leaving out the tools under
+  `internal`, and builds and vets the release targets that no runner tests.
+- The job `wasm` builds both WebAssembly builds with each compiler and runs
+  their tests, and the test of the page in `test/` (D32).
+- The job `compat` runs the YAML cases under a Go build and a TinyGo build,
+  and fails when the count of passes falls below a floor in the job. On
+  Ubuntu 24.04 in a container, 3,577 cases passed with Go and 3,578 with
+  TinyGo, where the host that recorded the golden files gives 3,606 (W32).
+  The floor is 3,570 until the first run on GitHub.
+- A hosted runner has no manager of systemd for the user. The action
+  `user-systemd` turns on linger for the runner. If that fails,
+  `contrib/contain.sh` and `compat.Contain` limit only the count of
+  processes, and each job has a time limit.
+- release.yml builds eight Go targets and the two TinyGo WebAssembly builds
+  for a tag, and drafts a release. Go 1.27 stamps the version from the tag.
+- `-race` needs cgo, so CI runs no race detector. No linter runs yet. A
+  maintainer chooses a `.golangci.yml`, as iv, ox and rline have.
 
 ## W17. Measure size, speed and memory: Done
 
@@ -575,7 +600,7 @@ Done on 2026-11-28: the maintainer accepted D71 of rline, and rline v0.9.0
 holds it. W10 requires v0.9.0.
 
 
-## W19. The browser build
+## W19. The browser build: Done
 
 Build hail for `GOOS=js` with Go and with TinyGo, and ship the build of
 TinyGo on the page (D20, D22). The host page, which runs hail in a Web Worker
@@ -607,6 +632,23 @@ that never waits. `TestBrowser` builds with both compilers when
 - A script file runs only through `.`.
 - The files end with the module. OPFS, export and import wait for the
   repository of D21.
+
+The host page was built on 2026-11-29 in `web/`, until the repository of
+D21 has a name (D31). `go run ./web` builds hail with TinyGo, or with Go
+after `-go`, copies `wasm_exec.js` from the same toolchain, writes the page,
+and serves it after `-serve`. ghostty-web 0.4.0 draws the terminal, from
+cdn.jsdelivr.net with a hash of each file, and hail runs in a Web Worker.
+`TestPage` in the module `test/` drives the page in headless Chrome through
+chromedp, with both compilers, when `HAIL_WASM_TEST` is set.
+
+- With `-no-debug`, the TinyGo module is 7.4 MB, 2.1 MB with gzip and 1.5 MB
+  with brotli. ghostty-web adds 682 KB, or 193 KB with gzip.
+- ghostty-web drops text that comes with no key press, such as the text of
+  a keyboard on a phone. The page sends such text itself, and an
+  autocorrection is ignored, because the terminal holds no text to replace.
+- `main_js.go` drops empty writes, which ghostty-web refuses. A hosted shell
+  writes a new line after "^C". A native hail does not yet, as bash does.
+- After a resize, `COLUMNS` changes one command late.
 
 ## W20. A terminal from a host in rline: Done
 
@@ -909,4 +951,158 @@ becomes `(linux && !wasip2)`, and `wasip1` becomes `(wasip1 || wasip2)`.
 That touches 65 files of hail and 14 of rline, so rline needs a session of
 its own (rule 7). The link needs `wasm-tools`, and a run needs wasmtime. A
 maintainer decides whether hail builds for `wasip2`.
+
+## W32. Golden answers that hold the facts of one host
+
+Some golden files of the YAML cases hold facts of the host that recorded
+them: the path `/usr/sbin/ls`, the home directory, the user ID, the time
+zone and `ulimit -n`. Another host passes fewer cases, as Ubuntu 24.04 did
+in W16. Make the harness substitute these facts, as it does for the limits
+of W26, or record such cases in a fixed environment, so that every host
+gives the same count.
+
+## W33. FreeBSD and NetBSD: Done
+
+Build hail with Go for FreeBSD and NetBSD, and test it in VMs of the project
+`hail` (docs/VMS.md).
+
+Done on 2026-11-29, in `proc`, `interp` and `vfs`, with the VMs
+`hail-freebsd` (FreeBSD 14.5) and `hail-netbsd` (NetBSD 11.1). Every Go test
+passes on both. The YAML cases gave 3,489 passes on FreeBSD and 3,452 on
+NetBSD, where the bash of each system gives 3,516 and 3,562. Each case that
+hail fails there and passes on Linux also fails under the bash of that
+system: the golden files hold facts of the Linux host (W32), and the
+numbers of signals and the programs of the BSDs differ. On Linux the step
+gave 3,614 passes with a Go build and 3,615 with a TinyGo build.
+
+- `proc` decodes the status of wait4 itself, because Go reads a stop by
+  SIGSTOP as a continue on macOS and the BSDs, and stopped jobs hung.
+- hail dies of a signal such as SIGUSR1 with its default action, through
+  sigaction, as it does on Linux.
+- `ulimit` lists the resources of bash on each system, and prints
+  `unlimited`.
+- On FreeBSD, `exec -a` starts the child through the starter, because Go
+  replaces a long argv[0]. Process substitution uses a named pipe in
+  TMPDIR when `/dev/fd` names only 0, 1 and 2, as bash does there, through
+  the new `vfs.Mkfifo` (D23).
+- NetBSD lacks `CLOCK_MONOTONIC` in x/sys, and `kill -l` lists its
+  real-time signals. `.` of a directory prints "is a directory", as bash
+  does.
+- The incus agent works in neither VM, so `contrib/vm/hail-vm.sh` reaches
+  them over SSH. Neither has systemd, so the script limits processes,
+  memory and time with `ulimit` and `timeout`.
+
+## W34. The words of the signals of each system
+
+hail prints the descriptions of signals that glibc gives, such as "Stopped
+(signal)" for SIGSTOP in jobs and in the notice of a job. bash prints the
+words of the C library of its system: on FreeBSD, "Suspended (signal)" for
+SIGSTOP and "Suspended" for SIGTSTP. Give interp/jobctl.go a table for
+FreeBSD and NetBSD, from their sys_siglist, and test it in the VMs of
+docs/VMS.md against the bash of each system.
+
+## W35. A pseudo-terminal for the harness on the BSDs
+
+internal/compat opens a pseudo-terminal only on Linux (pty_linux.go), so
+FreeBSD and NetBSD skip the 30 YAML cases that need one. Both systems have
+posix_openpt. FreeBSD names the device with the ioctl FIODGNAME, and NetBSD
+with TIOCPTSNAME. Add pty_freebsd.go and pty_netbsd.go, and run
+`hail-vm.sh compat freebsd` and `compat netbsd`.
+
+## W36. The name of the terminal without /proc
+
+ttyName in interp/prompt.go reads /proc/self/fd/N for `\l`, so `\l` is tty
+on macOS and the BSDs. Find the terminal another way there, as ttyname(3)
+does: the device number of descriptor 0, looked up in /dev and /dev/pts
+through vfs.
+
+## W37. ulimit -n after the runtime raised it
+
+The runtime of Go raises the soft limit of open files to the hard limit as
+hail starts, and gives children the old limit. So `ulimit -n` in hail shows
+the raised limit, where bash shows the soft limit that it got: 1024 against
+3403 in hail-netbsd. Any host whose soft limit is below its hard limit shows
+this, Linux too. Find a way to report the old limit, or record the choice
+in a decision.
+
+## W38. The last column of kill -l
+
+bash ends each entry of `kill -l` and `trap -l` with a tab, also the last
+one, and then writes a new line. signalColumns in interp/builtin_trap.go
+ends the last entry with the new line alone.
+
+## W39. ulimit and kill -l on macOS
+
+interp/ulimit_bsd.go serves macOS and the other systems of the BSD family.
+It lists fewer resources than bash on macOS (no -l, -m or -u), and gives a
+pipe size of 8 where PIPE_BUF of macOS is 512 bytes. It names
+unix.RLIMIT_AS, which OpenBSD lacks, so GOOS=openbsd does not build.
+Compare `ulimit -a` and `kill -l` with the bash of hail-macos.
+
+## W40. Read scripts as the tests of GNU bash expect: Done
+
+The tests of GNU bash 5.3 in the area of parsing found places where
+brush-parser reads a script differently from bash. Fix each one in `syntax`,
+with a test that names what bash does, and list each departure in
+`syntax/brush_test.go` and docs/PORT.md.
+
+Done on 2026-11-29, in `syntax`, `expand` and `interp`, as the first step
+of the chain of compatibility:
+
+- A process substitution after the text of a word is part of the word, as
+  in `f=<(cmd)`, and its descriptor stays open until the command ends.
+- An error in the value of an array drops the rest of the line, and the
+  script goes on with status 1. In POSIX mode the shell exits.
+- The `)` of a case pattern does not end `$(...)`, and a line `EOF)` ends a
+  here-document in `$(...)`, with the warning of bash.
+- `esac` without a `(` is no pattern. `${#-}` and `${#?}` are lengths, and
+  `${#%}` and its kin are bad substitutions.
+- A `'` in a double-quoted `${x+word}` is text in POSIX mode.
+- `a=(...)` after a name other than the declaration builtins, `eval` and
+  `let` is a syntax error. `a[1 + 1]=x` is one word.
+- A bad name in `for` is an error when the loop runs.
+
+The files posix2, posixexp2, quote, more-exp and procsub of the tests of
+bash now match bash, and the lines that differ in the area went from 1,373
+to 523. The YAML cases gave 3,614 passes with a Go build and 3,615 with a
+TinyGo build. W41 and W42 hold the choices that are left.
+
+## W41. A process substitution that starts a word
+
+hail reads `<(a)b`, `<(a)<(b)` and `a=(<(x))` as brush does: a process
+substitution that starts a word is an operator and a subshell, and the text
+after it is another word. bash keeps one word. Reading every `<(` as a word
+adds about 30 departures from brush in the tokens. A maintainer decides.
+
+## W42. The command substitution ${ cmd; } of bash 5.3
+
+bash 5.3 adds `${ cmd; }`, which runs `cmd` in the shell itself and
+expands to its output, and `${| cmd; }`, which expands to `$REPLY`. hail
+reads both as bad substitutions (W29), so the test comsub2 of bash fails
+in all of its 205 lines. It is a feature across `syntax`, `expand` and
+`interp`. A maintainer decides whether hail adds it.
+
+## W43. The styles of transit for the line: Done
+
+Color the line with the styles of transit, with onedark as the default, and
+show it in the documentation, with recordings as brush has.
+
+Done on 2026-11-29, in `repl`, `env`, `main.go` and `web`. D33 proposes the
+keys and the options. `editor.style` in `config.yaml` names a style or a
+style file, `editor.styles` changes one kind of word over it, and
+`--list-styles` and `--preview-style` list and show the 168 styles. The
+browser page takes its colors from the same style. `repl/bundled.go` holds
+the entries that the line needs, so a Go build grows by 104 KB and the
+TinyGo build for the browser by 75 KB. `docs/demos` holds five recordings of
+vhs and a screenshot, each from a real run of hail, and README.md shows
+them. CONTRIBUTING.md says how to make them again.
+
+- transit could give a way to link one style without the whole bundle of
+  JSON, so that hail can drop `repl/bundled.go` (rule 7).
+- `console.Console` reports no palette, so rline draws the browser build in
+  256 colors, not the exact colors of the style.
+- A hosted shell reads no `config.yaml`, so only the colors of the page
+  follow `session.json`.
+- rline writes `1;37m` and then `22m` for a bright color in 8 colors, which
+  drops the brightness. That is a change for rline.
 

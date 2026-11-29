@@ -24,8 +24,8 @@ hail is also the full example of three `xo` packages:
 - [transit][transit] parses bash text in the editor, to color it and to find
   what to complete at the cursor.
 
-hail must build with [TinyGo][tinygo] (D4). It runs on Linux, macOS, the BSDs
-and Windows. On Windows it runs natively, not through MSYS or Cygwin. It also
+hail must build with [TinyGo][tinygo] on Linux and on WebAssembly (D4,
+D30). A build of Go runs on Linux, macOS, the BSDs and Windows. On Windows it runs natively, not through MSYS or Cygwin. It also
 runs in a web browser, so that a person can try it without installing it
 (D20).
 
@@ -528,6 +528,46 @@ and `main`:
   variables, the options, the aliases and the history, and then the scripts
   that it names.
 
+### The colors of the line
+
+The maintainer asked on 2026-11-29 for the colors of a style of transit,
+with `onedark` as the default. A style of the module
+`github.com/xo/transit/styles` gives a color and a font to each capture name
+of a highlight query, as a style string such as `bold #61afef`. usql takes
+its colors from the same module.
+
+- `repl/highlight.go` runs the highlight query of the bash grammar of
+  transit on the line, and `repl/style.go` gives rline a style for each
+  capture name of the query. The style of a capture is `Lookup` of the style
+  of transit, which tries the whole name and then each shorter prefix by
+  dots. An entry of `editor.styles` wins over it, by the same rule. The
+  entry is a style string of transit or the spec of a style of rline.
+- hail gives rline each RGB color as it is, as `color=#rrggbb`, and each
+  ANSI color or color of 256 by its number, as `ansi-color=N`. rline finds
+  the colors of the terminal from `COLORTERM` and `TERM`, or asks the
+  terminal of a page, and draws the nearest color that the terminal has.
+  rline draws no color with `NO_COLOR`, and does not edit with `TERM=dumb`.
+  So hail does not find the colors of the terminal itself.
+- hail keeps the background of the terminal, and draws text that no
+  capture names in the color of the terminal, as transit advises for a
+  line editor.
+- The module embeds 168 styles as 600 KB of JSON. Linked whole, it made the
+  build of Go 650 KB larger and the build of TinyGo 770 KB larger. So hail
+  does not call `styles.Get` or `styles.Names`, and the linker leaves the
+  JSON out. `repl/bundled.go` holds, for each style, its name, its source,
+  its default entry and the entry of each of the 9 capture names of the
+  bash query, as text. `TestBundledStyles` makes the file from the module
+  at the version of `go.mod`, and fails when the file differs. A style file
+  of a user goes through `styles.Parse`.
+- `hail --list-styles` lists the names, and `hail --preview-style` writes a
+  sample of bash in a style, through rline, so that the sample has the
+  colors of the line. Under the name `bash` or `sh`, hail does not take the
+  two options, as bash does not have them (D19).
+- The tool in `web/` writes `theme.json` from the style that `session.json`
+  names, `onedark` by default. The page gives ghostty-web its background,
+  its foreground and its cursor. A style has no colors for the 16 colors of
+  the terminal, so the page keeps those of ghostty-web.
+
 ### How W15 joins bind to rline
 
 bash has one set of keymaps, those of readline. hail has two: the model in
@@ -726,6 +766,50 @@ What cannot work on Windows:
 - A program of Git for Windows sees its own process IDs, which are not those
   of Windows, so `kill $$` in `sh -c` does not reach hail.
 
+## FreeBSD and NetBSD
+
+A build of Go runs on FreeBSD and NetBSD, and the VMs of
+[VMS.md](VMS.md) test it there. A build of TinyGo needs to work on Linux
+and WebAssembly only (D30). The code of Unix serves both systems, with
+these differences, found on 2026-11-29 on FreeBSD 14.5 and NetBSD 11.1:
+
+- `proc` reads the status of wait4 itself. The methods of
+  `syscall.WaitStatus` on macOS and the BSDs read a stop by SIGSTOP as a
+  child that went on, and miss the status of a child that went on, which
+  is 0x13 on FreeBSD, 0x137f on macOS and 0xffff on Linux and NetBSD.
+  Without this, a job that stopped hung the shell.
+- On FreeBSD, the package syscall gives a child its path as argv[0] when
+  argv[0] is longer than the path. So such a child, as from `exec -a`,
+  starts through the starter (D6), which calls execve itself.
+- FreeBSD names in `/dev/fd` only descriptors 0, 1 and 2, unless fdescfs
+  is mounted there. bash then gives a process substitution a named pipe in
+  TMPDIR, such as `/tmp/sh-np.123`, and hail does the same when `/dev/fd`
+  is not fdescfs. The job of the substitution opens the pipe, and waits
+  there until the command opens the other end. When the command ends,
+  hail opens the other end without waiting, so that a job that still
+  waits goes on, and removes the pipe. The pipe is made through `vfs`
+  (`vfs.Mkfifo`, D23). NetBSD names each descriptor up to 63, as Linux
+  does.
+- Go keeps a handler that ignores SIGUSR1 when nothing catches it. To end
+  by a signal, and for the starter to give a signal its default action,
+  hail calls sigaction itself, as on Linux.
+- `ulimit` lists the resources that bash lists on each system, gives no
+  limit as `unlimited`, where both systems give the largest signed number,
+  and gives a pipe size of 1, as PIPE_BUF is 512 bytes. `kill -l` lists
+  SIGPWR and the real-time signals 33 to 63 of NetBSD.
+- `.` reads a directory as a file on NetBSD, so it checks for a directory
+  first, as bash does.
+
+What does not work yet:
+
+- The harness of the YAML cases opens a pseudo-terminal only on Linux, so
+  the cases that need one are skipped on the BSDs.
+- hail names the signals in the words of glibc, such as "Stopped
+  (signal)". bash on FreeBSD uses the words of its C library, such as
+  "Suspended (signal)".
+- `\l` in a prompt reads the name of the terminal from `/proc`, so it is
+  `tty` on the BSDs.
+
 ## Expansion
 
 The models agreed on which parts need an engine of their own:
@@ -763,9 +847,9 @@ W2 in [BACKLOG.md](BACKLOG.md) holds the table.
 So a build of TinyGo starts a child with a spawner of its own, in `proc`, and
 a build of Go uses `os/exec` (D24). The spawner gives the promise of
 `exec.Cmd.Start`: it returns after the child calls `execve`, or with the
-error of `execve`. Linux uses raw system calls, as the probe does. macOS and
-the BSDs use their C library, and Windows uses `CreateProcess`. Until a
-platform has its spawner, a build of TinyGo for it cannot start a child.
+error of `execve`. Linux uses raw system calls, as the probe does. A build
+of TinyGo needs to work only on Linux and on WebAssembly (D30), so Linux is
+the only system with a spawner. The WebAssembly builds start no process.
 
 W12 found on 2026-11-29 that TinyGo 0.44.0 builds hail for Windows, and that
 the build cannot run there. The build of TinyGo for Windows panics with
@@ -775,10 +859,15 @@ work. It also has no `os/signal` and no `os.Executable`. Its scheduler runs
 every goroutine on one thread, so a goroutine that waits on a pipe stops the
 others, and a pipeline of hail stops at its first stage. So no spawner for
 Windows is written, and a build of TinyGo for Windows stays a build that
-compiles.
+compiles. The maintainer decided on 2026-11-29 that TinyGo on macOS,
+Windows, FreeBSD and NetBSD is not supported (D30).
 
 CI pins TinyGo 0.44.0, and the go line of `go.mod` stays at a release of Go
-that it builds (D16). CI runs `tinygo test` on Linux (D17).
+that it builds (D16). CI tests hail with Go on Linux, macOS and Windows,
+and runs `tinygo test` on Linux (D17). Every build and test of Go in CI
+sets `CGO_ENABLED=0`. ox, inputrc and rline import `os/user`, which links
+the C library when cgo is on, and a step of CI fails when a build links
+`runtime/cgo`.
 
 Under TinyGo 0.44.0 on Linux, each goroutine is a thread of the system, with
 a stack of fixed size, 64 KB by default. A deep recursion in a pipeline stage
@@ -786,8 +875,10 @@ crashed there. So every build and test of hail by TinyGo passes
 `-stack-size=8MB`, the size of the stack of the main thread (D28). TinyGo
 takes the size only from a flag, so each command names it.
 
-hail has two WebAssembly builds. CI tests neither, and a person tests them by
-hand (D17):
+hail has two WebAssembly builds. CI builds both with each compiler, and
+runs their tests: `TestWASI` under wazero, `TestBrowser` under node, and
+the test in `test/` that drives the page in Chrome. CONTRIBUTING.md says
+how to run them by hand:
 
 - The WASI build, for `wasip1` and `wasip2`, runs in a runtime such as
   wasmtime or wazero. Standard input and output are real there, and a
@@ -867,9 +958,11 @@ questions that stay open are in [PLAN.md](PLAN.md).
 
 - The build is for `GOOS=js`. WASI is a second backend for runtimes, and not
   the base for the browser.
-- hail runs in a Web Worker. xterm.js draws the terminal on the main thread of
-  the page. The two exchange the bytes that the user types, the output, the
-  size of the terminal and the interrupt as messages.
+- hail runs in a Web Worker. ghostty-web draws the terminal on the main thread
+  of the page. The two exchange the bytes that the user types, the output,
+  the size of the terminal and the interrupt as messages. The design named
+  xterm.js first. On 2026-11-29 the maintainer chose ghostty-web, which is
+  in the section below.
 - Under `GOOS=js`, a goroutine that waits on a channel lets the event loop of
   the browser run. So the handler of a message can feed standard input, and
   the build needs no `SharedArrayBuffer`.
@@ -918,8 +1011,9 @@ TinyGo, because its file is smaller (D22).
 
 ### How W19 builds the hail side
 
-W19 built the part of hail on 2026-11-29. The host page and the shared
-repository of D21 do not exist yet. The API below is what a page calls:
+W19 built the part of hail on 2026-11-29. The shared repository of D21 does
+not exist yet. The host page is in hail until it does, in the section below.
+The API below is what a page calls:
 
 - Before the page runs the module, it sets a function
   `globalThis.hailReady`. hail calls it from the event loop of the page,
@@ -968,6 +1062,11 @@ TinyGo cannot switch to another goroutine while JavaScript that Go called
 calls Go again. So hail calls `hailReady` through `setTimeout`, and the
 page must not call `start` from inside a call that came from hail.
 
+bash writes a new line after "^C" when Ctrl-C stops a command. A hosted
+shell writes it too, in the interrupt that `hosted.go` gives the console.
+Without it, rline drew the next prompt after "^C", over the end of the
+prompt. hail on a terminal of Linux does not write it yet.
+
 Four gaps stay open:
 
 - `test -t`, `read -p` and `read -e` test for a terminal through an
@@ -976,8 +1075,73 @@ Four gaps stay open:
   as a process.
 - The files live in memory and end with the module. The adapter for OPFS,
   export and import belong to the shared repository.
-- bash writes a new line after "^C" when Ctrl-C stops a command, and hail
-  does not, on a terminal of Linux too.
+- hail sets `COLUMNS` and `LINES` before it reads each command. bash sets
+  them at once when the size changes, through readline. So after a resize
+  at the prompt, the first command sees the old size.
+
+### The host page
+
+The maintainer decided on 2026-11-29 to build the host page inside hail, in
+the folder `web/`, until a maintainer names the repository of D21. The
+folder imports no package of hail, so that it moves there as it is.
+[CONTRIBUTING.md](../CONTRIBUTING.md) says how to build, serve and test it.
+
+- `web/main.go` is the tool that packs the page. It builds hail with TinyGo
+  for `js/wasm`, with `-no-debug` and `-stack-size=8MB` (D22, D28), or with
+  Go after `-go`. It copies `wasm_exec.js` from the toolchain that built the
+  module, because the file of Go and the file of TinyGo differ. It writes
+  the page from `web/static`, and it serves the folder with the content
+  type `application/wasm` after `-serve`.
+- `index.html` loads ghostty-web and `page.js`. `page.js` draws the
+  terminal, sizes it to the window with the fit addon of ghostty-web, and
+  starts `worker.js` in a Web Worker. The worker loads `wasm_exec.js` and
+  `main.wasm`, and calls the API of `main_js.go`.
+- `session.json` holds the title, the first line that the page shows, the
+  style of the colors, and the options of `start`: the command line, the
+  environment, the directory and the files. For hail, the files are a home
+  directory with a welcome file. The file stays in hail when the folder
+  moves.
+- The tool writes `theme.json` from the style of `session.json`, and
+  `page.js` gives its colors to ghostty-web and to the page. The tool
+  imports the module styles of transit, and no package of hail.
+- After `exit`, a key starts a new shell in the same module, which finds
+  the files of the last one.
+
+The page and the worker exchange these messages. The page sends `start`
+with the URLs of the runtime and the module and the options, `input` with
+the bytes that the user typed, `resize` with the columns and the rows,
+`interrupt` for Ctrl-C, and `close`. The worker sends `output` with the
+bytes that the terminal shows, `exit` with the exit status, `log` with a
+line that the runtime wrote to the console, such as a panic, and `error`
+when the module did not load or crashed. The worker transfers the buffer of
+each output, so that no copy is made.
+
+A typed key reaches the worker as a message, and the handler of the message
+calls `input` of the session. Under `GOOS=js`, a goroutine that waits for a
+line lets the event loop of the worker run, as in a page. So typing works
+in a worker with no change to the hail side, and no `SharedArrayBuffer`.
+
+ghostty-web is the terminal emulator of Ghostty, built to WebAssembly by
+Coder, with the API of xterm.js. Its module holds the WebAssembly of the
+terminal inline, 423 KB, so the page loads one file from cdn.jsdelivr.net.
+An import map pins release 0.4.0 and holds the SHA-384 of each file that the
+page loads. The page can move to the WebAssembly of Ghostty itself when
+Ghostty publishes a build with a renderer and input. The `ghostty-vt.wasm`
+of Ghostty has only the parser and the state of the screen.
+
+ghostty-web differs from xterm.js in three ways that the page meets:
+
+- It reads keys from `keydown`, and takes text from an `input` event only
+  at the end of a composition. Text that a tool inserts with no key does
+  not reach it.
+- Its handler of keys takes `true` to mean that the page handled the key,
+  where xterm.js takes `false`.
+- It throws a `RangeError` on an empty write. So `main_js.go` does not
+  call `output` with no bytes, and `page.js` drops an empty output.
+
+ghostty-web copies a selection when the mouse lets it go. Ctrl-C with a
+selection clears it. Ctrl-C with no selection goes to hail as an interrupt.
+A paste goes to hail, in brackets when the line editor asked for them.
 
 ### Where the plumbing lives
 
@@ -1048,7 +1212,8 @@ The models agreed that the file holds settings, not code. It names:
 - The history file, its size, and its policy.
 - The key bindings and the colors of the editor. The key bindings are the
   lines of an inputrc file, and apply after the inputrc file of the user
-  (D14, D27).
+  (D14, D27). The colors come from a style of transit, which
+  `editor.style` names, as the section on the colors of the line says.
 - A list of bash scripts to source, which is where functions go.
 
 The models did not agree on when the file applies:
@@ -1111,6 +1276,8 @@ package in its own folder. The names are proposals:
 | `repl` | The prompt, history, completion and colors, through rline and transit |
 | `console` | The terminal of the browser build, which a host page feeds (W19) |
 | `internal/compat` | The harness that runs the YAML cases and the tests of bash |
+| `web` | The host page of the browser build and the tool that packs it, until the repository of D21 exists (W19) |
+| `test` | A module of its own, for the tests that need modules that hail does not need, such as chromedp |
 
 ## Risks
 

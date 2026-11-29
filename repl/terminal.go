@@ -105,7 +105,7 @@ func newTerminal(sh *interp.Shell, cfg Config) (*terminal, error) {
 	// bash draws the prompt in no color of its own: PS1 gives its colors.
 	p.DefineStyle("rline-prompt", "")
 	if hl != nil {
-		hl.defineStyles(p, cfg.Styles)
+		hl.defineStyles(p, cfg.Style, cfg.Styles)
 	}
 	return t, nil
 }

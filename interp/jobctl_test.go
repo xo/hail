@@ -44,11 +44,11 @@ func TestJobBuiltins(t *testing.T) {
 		{name: "compgen -j", script: `sleep 1 & sh -c 'sleep 1' & compgen -j; compgen -A running s; kill %1 %2; wait`,
 			stdout: "sh\nsleep\nsh\nsleep\n"},
 		{name: "kill -l EXIT", script: `kill -l EXIT`, stdout: "0\n"},
-		{name: "a stopped job with set -m", script: `set -m; sh -c 'kill -STOP $$; echo resumed'; echo "st=$?"; jobs; fg >/dev/null; echo "fg=$?"`,
-			stdout: "st=147\n[1]+  Stopped                    sh -c 'kill -STOP $$; echo resumed'\nresumed\nfg=0\n"},
-		{name: "wait returns when a job stops", script: `set -m; sh -c 'kill -STOP $$; echo resumed' & wait %1; echo "w=$?"; jobs -s | wc -l; kill -9 %1; wait`,
-			stdout: "w=147\n1\n"},
-		{name: "a subshell lists the jobs of its parent", script: `sleep 1 & jobs | wc -l; kill %1; wait`, stdout: "1\n"},
+		{name: "a stopped job with set -m", script: `set -m; sh -c 'kill -STOP $$; echo resumed'; echo "st=$(kill -l $?)"; jobs; fg >/dev/null; echo "fg=$?"`,
+			stdout: "st=STOP\n[1]+  Stopped                    sh -c 'kill -STOP $$; echo resumed'\nresumed\nfg=0\n"},
+		{name: "wait returns when a job stops", script: `set -m; sh -c 'kill -STOP $$; echo resumed' & wait %1; echo "w=$(kill -l $?)"; jobs -s | wc -l | tr -d ' '; kill -9 %1; wait`,
+			stdout: "w=STOP\n1\n"},
+		{name: "a subshell lists the jobs of its parent", script: `sleep 1 & jobs | wc -l | tr -d ' '; kill %1; wait`, stdout: "1\n"},
 	})
 }
 
@@ -75,8 +75,8 @@ func TestSubshellSignals(t *testing.T) {
 	check(t, []scriptTest{
 		{name: "a subshell keeps the signals that its parent ignores", script: `trap '' USR1; ( kill -USR1 $BASHPID; echo alive ); echo $?`,
 			stdout: "alive\n0\n"},
-		{name: "a subshell resets a trap that it inherits", script: `trap 'echo T' USR1; ( kill -USR1 $BASHPID; echo alive ); echo $?`,
-			stdout: "138\n"},
+		{name: "a subshell resets a trap that it inherits", script: `trap 'echo T' USR1; ( kill -USR1 $BASHPID; echo alive ); kill -l $?`,
+			stdout: "USR1\n"},
 		{name: "a job runs its own trap for a signal that kill sends", script: `{ trap 'echo got; exit 7' USR1; while :; do sleep 0.05; done; } & sleep 0.2; kill -USR1 $!; wait $!; echo $?`,
 			stdout: "got\n7\n"},
 		{name: "a job of a pipeline gets kill %n in each stage", script: `sleep 3 | sleep 3 & kill %1; wait %1; echo $?`,
@@ -100,12 +100,12 @@ func TestHandleSignals(t *testing.T) {
 	defer sh.fam.hub.stop()
 	script := `trap 'echo usr1' USR1; trap 'echo usr2' USR2
 sh -c 'kill -USR2 $PPID; kill -USR1 $PPID; kill -USR1 $PPID; echo child'
-trap 'echo chld' CHLD; /bin/true; trap - CHLD
-sleep 5 & sh -c 'sleep 0.2; kill -USR1 $PPID' & wait %1; echo "wait=$?"; kill %1
+trap 'echo chld' CHLD; sh -c :; trap - CHLD
+sleep 5 & sh -c 'sleep 0.2; kill -USR1 $PPID' & wait %1; echo "wait=$(kill -l $?)"; kill %1
 trap - USR1 USR2
 echo end`
 	status := sh.RunString(script)
-	want := "child\nusr1\nusr2\nchld\nusr1\nwait=138\nend\n"
+	want := "child\nusr1\nusr2\nchld\nusr1\nwait=USR1\nend\n"
 	if status != 0 || stdout.String() != want {
 		t.Errorf("status %d, stdout %q, stderr %q, want status 0 and stdout %q", status, stdout.String(), stderr.String(), want)
 	}

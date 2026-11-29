@@ -83,6 +83,21 @@ func TestReaderOneCommandAtATime(t *testing.T) {
 			{line: 1, text: "echo a\n"},
 			{line: 2, text: "if true; then\n echo b\n )\n", err: true},
 		}},
+		// bash drops the rest of the line after an error in the value of an
+		// array, and goes on with the next line.
+		{"error in an array goes on", "a=(x & y); echo same\necho next\n", []unitWant{
+			{line: 1, text: "a=(x & y); echo same\n", err: true},
+			{line: 2, text: "echo next\n"},
+		}},
+		{"error in an array of lines", "a=(x\n| y)\necho next\n", []unitWant{
+			{line: 1, text: "a=(x\n| y)\n", err: true},
+			{line: 3, text: "echo next\n"},
+		}},
+		{"error in an array in a construct", "if true; then\n:\n a=(x ; y)\n echo in\nfi\necho after\n", []unitWant{
+			{line: 1, text: "if true; then\n:\n a=(x ; y)\n", err: true},
+			{line: 4, text: " echo in\n"},
+			{line: 5, text: "fi\n", err: true},
+		}},
 		{"command substitution over lines", "echo $(echo a\necho b)\necho c\n", []unitWant{
 			{line: 1, text: "echo $(echo a\necho b)\n"},
 			{line: 3, text: "echo c\n"},

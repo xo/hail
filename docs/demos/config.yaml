@@ -1,0 +1,9 @@
+# The config.yaml of config.tape. record.sh puts it in the configuration
+# directory of the home directory of the recording.
+prompt: '\[\e[35m\]\W\[\e[0m\] \$ '
+aliases:
+  hi: echo hello from config.yaml
+editor:
+  style: dracula
+  styles:
+    comment: 'italic #6272a4'

@@ -29,8 +29,8 @@ are in [BACKLOG.md](BACKLOG.md), each with a `W` number. The decisions are in
   `config.yaml` (D14). rline measures a prompt without the bytes between `\[`
   and `\]` (D15).
 - On Windows, `<(...)` uses a temporary file (D12).
-- hail builds with TinyGo. CI pins TinyGo 0.44.0 and tests Go on Linux, macOS
-  and Windows (D4, D16, D17).
+- hail builds with TinyGo on Linux and WebAssembly (D4, D30). CI pins TinyGo
+  0.44.0 and tests Go on Linux, macOS and Windows (D16, D17).
 - Under TinyGo, hail starts a child with a spawner of its own. Under Go, it
   uses `os/exec` (D24).
 - hail has a build that runs in a web browser, so that a person can try it

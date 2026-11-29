@@ -20,6 +20,9 @@ func (s *Shell) HandleSignals() {}
 // syncSignals does nothing.
 func (s *Shell) syncSignals() {}
 
+// flushSignals does nothing.
+func (s *Shell) flushSignals() {}
+
 // die ends hail with the status of the signal n.
 func (h *sigHub) die(n int) {
 	os.Exit(128 + n)

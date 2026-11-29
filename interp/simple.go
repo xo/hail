@@ -37,6 +37,7 @@ func (s *Shell) expandConfig() *expand.Config {
 		PatsubReplacement: sh["patsub_replacement"],
 		Warn:              func(msg string) { s.errorf("%s", msg) },
 		Subst:             s.substitute,
+		ProcSubst:         s.procSubstText,
 		Prompt:            s.expandPrompt,
 	}
 }
@@ -95,15 +96,18 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 	var assigns []*syntax.Assignment
 	var redirects []syntax.IoRedirect
 	var args []string
-	// procFds holds the descriptors of the process substitutions of the
-	// command, which it gets with its redirections.
-	var procFds []procFd
-	// temps holds the temporary files of the process substitutions of
-	// the command on Windows (D12).
-	var temps []procTemp
+	// scope holds the process substitutions of the command, which it gets
+	// with its redirections.
+	scope := &procScope{}
+	outer := s.procScope
+	s.procScope = scope
 	defer func() {
-		if len(temps) > 0 {
-			s.endProcTemps(temps)
+		s.procScope = outer
+		if !scope.live {
+			releaseProcFds(scope.fds)
+		}
+		if len(scope.temps) > 0 {
+			s.endProcTemps(scope.temps)
 		}
 	}()
 	// arrays holds, for each argument of a declaration builtin, the
@@ -165,9 +169,9 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 			case *syntax.CommandPrefixOrSuffixItemProcessSubstitution:
 				var name string
 				if s.fam.win {
-					name, err = s.procSubstTemp(item, &temps)
+					name, err = s.procSubstTemp(item, &scope.temps)
 				} else {
-					name, err = s.procSubstWord(item, &procFds)
+					name, err = s.procSubstWord(item, &scope.fds)
 				}
 				if err == nil {
 					args = append(args, name)
@@ -175,7 +179,6 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 				}
 			}
 			if err != nil {
-				releaseProcFds(procFds)
 				return s.expandFailed(err)
 			}
 		}
@@ -195,9 +198,12 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 		s.files.releaseAll()
 		s.files = saved
 	}()
-	for _, p := range procFds {
+	// From here on, a process substitution in a word goes into the table
+	// of the command at once, as in x=<(command) before the name.
+	for _, p := range scope.fds {
 		s.files.set(p.fd, p.end)
 	}
+	scope.fds, scope.live = nil, true
 	for _, r := range redirects {
 		if err := s.redirect(r); err != nil {
 			err = s.redirectFailed(err)

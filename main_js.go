@@ -132,9 +132,10 @@ type jsWriter struct {
 	fn js.Value
 }
 
-// Write satisfies io.Writer.
+// Write satisfies io.Writer. It does not call the function for an empty
+// write. ghostty-web 0.4.0 throws a RangeError on an empty Uint8Array.
 func (w jsWriter) Write(p []byte) (int, error) {
-	if w.fn.Type() != js.TypeFunction {
+	if len(p) == 0 || w.fn.Type() != js.TypeFunction {
 		return len(p), nil
 	}
 	a := js.Global().Get("Uint8Array").New(len(p))

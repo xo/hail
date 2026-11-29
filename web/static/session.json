@@ -1,0 +1,20 @@
+{
+  "title": "hail",
+  "style": "onedark",
+  "banner": "hail, a bash shell in pure Go, running in your browser.\nType echo \"$(<welcome.txt)\" to read the welcome file.\n\n",
+  "options": {
+    "args": ["hail"],
+    "env": [
+      "HOME=/home/user",
+      "USER=user",
+      "PATH=/bin",
+      "TERM=xterm-256color",
+      "COLORTERM=truecolor",
+      "LANG=C.UTF-8"
+    ],
+    "dir": "/home/user",
+    "files": {
+      "/home/user/welcome.txt": "Welcome to hail.\n\nhail is a bash shell in pure Go. This copy runs in your browser, in\nWebAssembly. Builtins and functions run. A command outside the shell\ncannot run, because a browser cannot start a process.\n\nThe files live in memory, and end when you close the page.\n\nTry these:\n\n  for i in 1 2 3; do echo \"line $i\"; done\n  echo hello | while read w; do echo \"${w^^}\"; done\n  read name; echo \"hello, $name\"\n  help\n"
+    }
+  }
+}

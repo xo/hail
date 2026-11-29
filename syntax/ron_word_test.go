@@ -71,6 +71,12 @@ func (p *WordPieceBadSubstitution) ron(r *ron) {
 	r.tuple("BadSubstitution", func() { r.str(p.Text) })
 }
 
+// ron writes the piece as ProcessSubstitution(Read, "..."). brush has no
+// such piece, so no snapshot holds one.
+func (p *WordPieceProcessSubstitution) ron(r *ron) {
+	r.tuple("ProcessSubstitution", func() { p.Kind.ron(r) }, func() { r.str(p.Command) })
+}
+
 func (p *WordPieceDoubleQuotedSequence) ron(r *ron) {
 	r.tuple("DoubleQuotedSequence", func() { r.pieces(p.Pieces) })
 }

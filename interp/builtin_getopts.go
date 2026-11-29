@@ -13,15 +13,33 @@ import (
 const getoptsUsage = "getopts optstring name [arg ...]"
 
 // getoptState is where getopts stands in a word of bundled options, such as
-// -abc. lastInd is the value of OPTIND that getopts set last, and lastVar
-// is the variable that held it. When OPTIND differs, the script moved it,
-// and getopts starts again at the start of the word that OPTIND names. When
-// another variable holds OPTIND, as after local OPTIND=1 in a function, the
-// script set OPTIND again, and getopts starts again too.
+// -abc. lastInd is the value of OPTIND that getopts set last. When OPTIND
+// differs, the script moved it, and getopts starts again at the start of
+// the word that OPTIND names. own is true while getopts sets OPTIND, so
+// that optindSet leaves the state alone.
+//
+// The state is a value in the shell state, and a subshell gets a copy of
+// it. A getopts in a subshell goes on from where the parent stood, and the
+// parent does not see what the subshell did, as in bash.
 type getoptState struct {
 	charIndex int
 	lastInd   int
-	lastVar   *variable
+	own       bool
+}
+
+// optindSet runs after the script sets or declares OPTIND, as sv_optind of
+// bash does. When OPTIND is now unset, not a number, or a number of 1 or
+// less, getopts starts again at the start of a word. This holds when
+// OPTIND held the same value before, as in OPTIND=1 after getopts read -a
+// of -ab, and for local OPTIND in a function.
+func (s *Shell) optindSet() {
+	if s.getopt.own {
+		return
+	}
+	v, _ := s.vars.get("OPTIND")
+	if n, err := strconv.Atoi(strings.TrimSpace(v)); err != nil || n <= 1 {
+		s.getopt.charIndex = 0
+	}
 }
 
 // builtinGetopts is getopts.
@@ -57,14 +75,15 @@ func builtinGetopts(s *Shell, args []string) (int, error) {
 		}
 	}
 	st := &s.getopt
-	if reset || ind != st.lastInd || s.vars.lookup("OPTIND") != st.lastVar {
+	if reset || ind != st.lastInd {
 		st.charIndex = 0
 	}
 	i := ind - 1
 	setInd := func() error {
 		st.lastInd = i + 1
+		st.own = true
 		err := s.assignVar("OPTIND", strconv.Itoa(i+1), false)
-		st.lastVar = s.vars.lookup("OPTIND")
+		st.own = false
 		return err
 	}
 	end := func() (int, error) {

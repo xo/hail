@@ -11,6 +11,7 @@ import (
 
 	"github.com/xo/hail/interp"
 	"github.com/xo/rline"
+	"github.com/xo/transit/styles"
 )
 
 // Config is how the interactive shell reads its commands.
@@ -31,10 +32,14 @@ type Config struct {
 	Color bool
 	// Vi starts the editor in vi mode, as set -o vi does.
 	Vi bool
+	// Style is the style of transit that colors the line. nil colors it in
+	// DefaultStyle.
+	Style *styles.Style
 	// Styles maps the name of a capture of the highlight query of transit,
-	// such as "keyword" or "string", to the rline style that draws it, such
-	// as "bold ansi-fuchsia". It is added to DefaultStyles, and wins over
-	// it.
+	// such as "keyword" or "string", to the style that draws it: a style
+	// string of transit, such as "bold #c678dd", or the spec of a style of
+	// rline, such as "bold ansi-fuchsia". It wins over Style. A name also
+	// applies to each capture name that it starts, before a dot.
 	Styles map[string]string
 	// InputrcFile is the inputrc file to read in place of the user's, as
 	// $INPUTRC names it. Empty reads the file of the user, as readline

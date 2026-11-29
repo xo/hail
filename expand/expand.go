@@ -133,6 +133,12 @@ type Config struct {
 	// the expansion, and the expansion returns it as it is. With a nil
 	// Subst, a command substitution fails with an [*UnsupportedError].
 	Subst func(command string, backquoted bool) (string, error)
+	// ProcSubst starts the command of a process substitution in a word, as
+	// in x=<(command) or a<(command)b, and returns the name of the file
+	// that the word gets, such as /dev/fd/63. An error of ProcSubst stops
+	// the expansion, and the expansion returns it as it is. With a nil
+	// ProcSubst, a process substitution fails with an [*UnsupportedError].
+	ProcSubst func(kind syntax.ProcessSubstitutionKind, command string) (string, error)
 	// Prompt expands a value as a prompt string, for ${x@P}: the escapes
 	// of a prompt, such as \w, and then the second pass of [Prompt]. An
 	// error of Prompt stops the expansion. With a nil Prompt, ${x@P}
@@ -417,6 +423,10 @@ func (x *expander) pieces(pieces []syntax.WordPieceWithSource, word string, quot
 			if err := x.subst(piece.Command, raw, quoted, true); err != nil {
 				return err
 			}
+		case *syntax.WordPieceProcessSubstitution:
+			if err := x.procSubst(piece, raw, quoted); err != nil {
+				return err
+			}
 		default:
 			return &UnsupportedError{Text: raw, What: "this expansion"}
 		}
@@ -435,6 +445,25 @@ func (x *expander) subst(command, raw string, quoted, backquoted bool) error {
 		return err
 	}
 	x.add(out, quoted, !quoted)
+	return nil
+}
+
+// procSubst expands a process substitution, whose text in the word is raw,
+// to the name of the file that ProcSubst gives. In double quotes, as in the
+// word of "${x:-<(command)}", it is text, as in bash.
+func (x *expander) procSubst(piece *syntax.WordPieceProcessSubstitution, raw string, quoted bool) error {
+	if quoted {
+		x.add(raw, true, false)
+		return nil
+	}
+	if x.cfg.ProcSubst == nil {
+		return &UnsupportedError{Text: raw, What: "process substitution"}
+	}
+	name, err := x.cfg.ProcSubst(piece.Kind, piece.Command)
+	if err != nil {
+		return err
+	}
+	x.add(name, true, false)
 	return nil
 }
 

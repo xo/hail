@@ -1,6 +1,6 @@
 # D4. hail builds with TinyGo
 
-Status: Decided.
+Status: Decided. Amended by D30.
 
 The maintainer decided on 2026-11-28 that hail builds with TinyGo, as ox
 does (ox's D2). CI tests both compilers.

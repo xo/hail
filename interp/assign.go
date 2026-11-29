@@ -74,6 +74,9 @@ func (s *Shell) setValue(v *variable, name, value string, appendTo bool) error {
 		s.opts.set["ignoreeof"] = true
 		s.inter.eofs = 0
 	}
+	if name == "OPTIND" {
+		s.optindSet()
+	}
 	return nil
 }
 

@@ -1,0 +1,339 @@
+name: Test
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+env:
+  # hail is pure Go (AGENTS.md rule 2). ox, inputrc and rline import os/user,
+  # which links cgo when cgo is on, so every build and test by Go turns it off
+  CGO_ENABLED: '0'
+  # CI pins TinyGo (D16). TinyGo needs to work only on Linux and on
+  # WebAssembly (D30)
+  TINYGO_VERSION: 0.44.0
+
+jobs:
+  # Go on Linux on amd64 and arm64, on macOS and on Windows (D17)
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-24.04
+          - ubuntu-24.04-arm
+          - macos-latest
+          - windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      # the go line of go.mod, which follows the pinned TinyGo (D16). The
+      # cache holds the modules of hail and of the module of the browser
+      # test in test/
+      - name: Install Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            test/go.sum
+
+      - name: Versions
+        run: |
+          go version
+          go env GOOS GOARCH CGO_ENABLED
+
+      - name: Check formatting
+        run: |
+          out=$(gofmt -l .)
+          if [ -n "$out" ]; then
+            echo "these files are not formatted:"
+            echo "$out"
+            exit 1
+          fi
+
+      - name: Build
+        run: |
+          go build ./...
+          go build -o "hail$(go env GOEXE)" .
+
+      # CGO_ENABLED=0 above keeps runtime/cgo out. This step fails when a
+      # change brings it back, such as a step or a script that turns cgo on
+      - name: Check that no build links cgo
+        run: |
+          bin=hail$(go env GOEXE)
+          if go list -deps ./... | grep -x runtime/cgo; then
+            echo "a package of hail depends on runtime/cgo"
+            exit 1
+          fi
+          if ! go version -m "$bin" | grep -w CGO_ENABLED=0; then
+            echo "$bin was not built with CGO_ENABLED=0"
+            exit 1
+          fi
+          if go tool nm "$bin" | grep ' runtime/cgo\.'; then
+            echo "$bin links runtime/cgo"
+            exit 1
+          fi
+
+      # test/ is a module of its own, which ./... leaves out. Vet builds it,
+      # so that it keeps building where its test does not run
+      - name: Vet
+        run: |
+          go vet ./...
+          (cd test && go vet ./...)
+
+      - name: Start a systemd user manager
+        if: runner.os == 'Linux'
+        uses: ./.github/actions/user-systemd
+
+      # the tests start hail, so on Unix they run inside the limits of
+      # contrib/contain.sh (AGENTS.md rule 15). contain.sh is a bash script
+      # for Unix, and Windows has no ulimit, so there they run without it.
+      # The tests of the interactive shell make a pseudo-terminal of their
+      # own on Linux, and need no terminal from the runner. TestForeground
+      # needs one, and skips
+      - name: Test
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            go test -timeout 20m ./...
+          else
+            contrib/contain.sh go test -timeout 20m ./...
+          fi
+
+  # TinyGo on Linux (D16, D17, D28, D30). The tools under internal are not
+  # part of hail (AGENTS.md rule 13), and run under Go only. TestBashSuiteRun
+  # of internal/compat starts a child in a directory, which os/exec cannot do
+  # under TinyGo (W2)
+  tinygo:
+    name: Test TinyGo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      # TinyGo builds with the Go on the path
+      - name: Install Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Install TinyGo
+        uses: acifani/setup-tinygo@v2
+        with:
+          tinygo-version: ${{ env.TINYGO_VERSION }}
+
+      - name: Versions
+        run: |
+          go version
+          tinygo version
+
+      - name: Build
+        run: |
+          tinygo build -stack-size=8MB -o hail .
+
+      - name: Start a systemd user manager
+        uses: ./.github/actions/user-systemd
+
+      # under TinyGo each goroutine is a thread, and the tests of interp
+      # start more than the 1024 tasks that contain.sh allows by default
+      - name: Test
+        env:
+          HAIL_TASKS: '8192'
+          HAIL_MEMORY: 8G
+        run: |
+          contrib/contain.sh tinygo test -stack-size=8MB $(go list ./... | grep -v /internal/)
+
+  # Both builds for WebAssembly, by both compilers (D22), and their tests.
+  # The tests build hail again with each compiler, and skip unless
+  # HAIL_WASM_TEST is set. TestWASI and TestBrowser are in the root module.
+  # The test that drives the page of the browser build in Chrome, with
+  # chromedp, is in the module in test/, so that go.mod of hail does not
+  # name chromedp. CONTRIBUTING.md says how to run them by hand
+  wasm:
+    name: Test WebAssembly
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            test/go.sum
+
+      # the browser build of TinyGo needs wasm-opt, which the action installs
+      - name: Install TinyGo
+        uses: acifani/setup-tinygo@v2
+        with:
+          tinygo-version: ${{ env.TINYGO_VERSION }}
+
+      # TestWASI needs a WASI runtime. It goes into a folder outside the
+      # checkout, so that it does not enter go.mod
+      - name: Install wazero
+        run: |
+          GOBIN=$RUNNER_TEMP/bin go install github.com/tetratelabs/wazero/cmd/wazero@v1.12.0
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      # the hosted Ubuntu runner ships Google Chrome as google-chrome, and
+      # node. A test skips when it finds neither, so fail here instead
+      - name: Versions
+        run: |
+          go version
+          tinygo version
+          wazero version
+          node --version
+          google-chrome --version
+
+      - name: Build with Go
+        run: |
+          GOOS=wasip1 GOARCH=wasm go build -o hail-wasip1-go.wasm .
+          GOOS=js GOARCH=wasm go build -o hail-js-go.wasm .
+
+      - name: Build with TinyGo
+        run: |
+          tinygo build -stack-size=8MB -target wasip1 -o hail-wasip1-tinygo.wasm .
+          tinygo build -stack-size=8MB -no-debug -target wasm -o hail-js-tinygo.wasm .
+
+      - name: Sizes
+        run: |
+          ls -l hail-*.wasm
+
+      - name: Start a systemd user manager
+        uses: ./.github/actions/user-systemd
+
+      # a build of TinyGo for WebAssembly takes the stack of each goroutine
+      # from its heap, so the tests get more memory than contain.sh gives by
+      # default
+      - name: Test
+        env:
+          HAIL_WASM_TEST: '1'
+          HAIL_MEMORY: 12G
+        run: |
+          contrib/contain.sh go test -run 'TestWASI|TestBrowser' -timeout 30m -v .
+
+      # chromedp finds google-chrome on the path
+      - name: Test the page in Chrome
+        env:
+          HAIL_WASM_TEST: '1'
+          HAIL_MEMORY: 12G
+        run: |
+          cd test
+          ../contrib/contain.sh go test -timeout 30m -v ./...
+
+  # The release builds of each pair that no runner above tests. The Release
+  # workflow runs only for a tag, so this job finds a pair that does not
+  # build before a tag does
+  cross:
+    name: Build for each release target
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      # keep the pairs in step with the matrix of release.yml
+      - name: Build and vet
+        run: |
+          for pair in darwin/amd64 windows/arm64 freebsd/amd64 netbsd/amd64; do
+            echo "== $pair"
+            GOOS=${pair%/*} GOARCH=${pair#*/} go build -o /dev/null .
+            GOOS=${pair%/*} GOARCH=${pair#*/} go vet ./...
+          done
+
+  # The YAML cases of brush, under a build of hail by Go and by TinyGo
+  # (W5, D25). The job fails when the count of the cases that pass falls
+  # below the floor of the build.
+  #
+  # The floor is lower than the count on the host that recorded the golden
+  # files, 3,606 for each build on 2026-11-29. Some golden files hold facts
+  # of that host: the paths of programs in /usr/sbin, the home directory,
+  # the user ID, the time zone and the limit of open files. On Ubuntu 24.04
+  # in a container, the count was 3,577 with Go and 3,578 with TinyGo. When
+  # the count rises, raise the floor to it
+  compat:
+    name: YAML cases (${{ matrix.build }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - build: go
+            floor: 3570
+          - build: tinygo
+            floor: 3570
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Install TinyGo
+        if: matrix.build == 'tinygo'
+        uses: acifani/setup-tinygo@v2
+        with:
+          tinygo-version: ${{ env.TINYGO_VERSION }}
+
+      # some cases print bytes with hexdump, which Ubuntu has in
+      # bsdextrautils
+      - name: Install the programs of the cases
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends bsdextrautils
+
+      - name: Build hail with Go
+        if: matrix.build == 'go'
+        run: |
+          go build -o hail .
+
+      - name: Build hail with TinyGo
+        if: matrix.build == 'tinygo'
+        run: |
+          tinygo build -stack-size=8MB -o hail .
+
+      # the harness is a tool, and always builds with Go
+      - name: Build the harness
+        run: |
+          go build -o "$RUNNER_TEMP/compat" ./internal/cmd/compat
+
+      - name: Start a systemd user manager
+        uses: ./.github/actions/user-systemd
+
+      # the harness contains itself, and its first line says how
+      - name: Run the cases
+        env:
+          FLOOR: ${{ matrix.floor }}
+        run: |
+          "$RUNNER_TEMP/compat" --shell "$PWD/hail" | tee "$RUNNER_TEMP/compat.txt"
+          total=$(awk '$1 == "TOTAL" { print $2 }' "$RUNNER_TEMP/compat.txt")
+          if [ -z "$total" ]; then
+            echo "::error::the harness printed no TOTAL line"
+            exit 1
+          fi
+          echo "$total cases pass, and the floor is $FLOOR"
+          if [ "$total" -lt "$FLOOR" ]; then
+            echo "::error::$total cases pass, below the floor of $FLOOR"
+            exit 1
+          fi
+          if [ "$total" -gt "$FLOOR" ]; then
+            echo "::notice::$total cases pass, above the floor of $FLOOR. Raise the floor in test.yml"
+          fi

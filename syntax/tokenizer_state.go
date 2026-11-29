@@ -227,6 +227,147 @@ type expansionFrame struct {
 	// of an arithmetic expansion, "<<" is always a shift. See
 	// nestedExpansion.isArithmetic.
 	arithmeticCommandParens int
+
+	// The fields below are additions of hail. brush has none of them.
+
+	// cases holds the state of each case command that is open in the
+	// contents of a command substitution, the innermost last. The ")" that
+	// ends a pattern, and the "(" that can start one, close and open
+	// nothing, as in bash, which parses the contents of $(...) as a
+	// command. brush counts them, and ends $(case a in a) ...) at the ")"
+	// of the pattern.
+	cases []caseState
+	// commandWord is true when the next word of the contents can be a
+	// reserved word, such as case or esac.
+	commandWord bool
+	// inDoubleQuotes is true for the contents of a ${...} in double
+	// quotes. In the POSIX mode, a "'" there is text, unless it follows an
+	// operator that takes a pattern (see posixQuoteIsText).
+	inDoubleQuotes bool
+}
+
+// posixQuoteIsText returns true if a "'" after text, the contents of a
+// ${...} in double quotes so far, is text in the POSIX mode, as in
+// "${x+'a}". bash reads it as a quote after an operator that takes a
+// pattern, such as the "#" of "${x#'a'}", as parse_matched_pair does with
+// dolbrace_state. brush reads every "'" there as a quote.
+func posixQuoteIsText(text []byte) bool {
+	const ops = "#%^,~:-=?+/"
+	afterOp := false
+	for i, c := range text {
+		switch {
+		case afterOp:
+			if strings.IndexByte(ops, c) < 0 {
+				return true
+			}
+		case i > 0 && strings.IndexByte("%#/^,", c) >= 0:
+			return false
+		case strings.IndexByte(ops, c) >= 0:
+			afterOp = true
+		}
+	}
+	return true
+}
+
+// caseState is where the tokenizer is in a case command that is open in the
+// contents of a command substitution.
+type caseState int
+
+// The states of a case command.
+const (
+	// caseWord waits for the word after case.
+	caseWord caseState = iota
+	// caseIn waits for the in after the word.
+	caseIn
+	// casePatternStart waits for the first word of a pattern, or for esac.
+	casePatternStart
+	// casePattern is in a pattern, after its first word.
+	casePattern
+	// caseBody is in the commands of an item, after the ")" of its pattern.
+	caseBody
+)
+
+// inCasePattern returns true if the next ")" ends the pattern of a case
+// command (see expansionFrame.cases).
+func (f *expansionFrame) inCasePattern() bool {
+	n := len(f.cases)
+	return n > 0 && (f.cases[n-1] == casePatternStart || f.cases[n-1] == casePattern)
+}
+
+// noteToken notes a token of the contents of a command substitution, with
+// its text as written, to follow the case commands in them (see
+// expansionFrame.cases). It is a rough form of the parser of bash, which
+// knows the reserved words only where a command can start.
+func (f *expansionFrame) noteToken(tok Token) {
+	text := strings.TrimLeft(tok.Str(), " \t")
+	if text == "" {
+		return
+	}
+	n := len(f.cases)
+	top := caseBody
+	if n > 0 {
+		top = f.cases[n-1]
+	}
+	if _, op := tok.(OperatorToken); op {
+		switch {
+		case n > 0 && (top == caseWord || top == caseIn || top == casePatternStart) && (text == "\n" || text == "("):
+			// New lines can come before in and before a pattern. The "("
+			// that can start a pattern opens nothing.
+			return
+		case n > 0 && (top == casePatternStart || top == casePattern) && text == ")":
+			f.cases[n-1] = caseBody
+			f.commandWord = true
+			return
+		case n > 0 && top == casePattern && text == "|":
+			f.cases[n-1] = casePatternStart
+			return
+		case n > 0 && top == caseBody && (text == ";;" || text == ";&" || text == ";;&"):
+			f.cases[n-1] = casePatternStart
+			return
+		}
+		switch text {
+		case "\n", ";", "&", "&&", "||", "|", "|&", "(", ")", ";;", ";&", ";;&":
+			f.commandWord = true
+		default:
+			// A redirection. Its target comes next.
+			f.commandWord = false
+		}
+		return
+	}
+	switch {
+	case n > 0 && top == caseWord:
+		f.cases[n-1] = caseIn
+		f.commandWord = false
+		return
+	case n > 0 && top == caseIn:
+		if text == "in" {
+			f.cases[n-1] = casePatternStart
+		}
+		return
+	case n > 0 && top == casePatternStart && text == "esac":
+		f.cases = f.cases[:n-1]
+		f.commandWord = true
+		return
+	case n > 0 && (top == casePatternStart || top == casePattern):
+		f.cases[n-1] = casePattern
+		return
+	}
+	if f.commandWord {
+		switch text {
+		case "case":
+			f.cases = append(f.cases, caseWord)
+			f.commandWord = false
+			return
+		case "esac":
+			if n > 0 {
+				f.cases = f.cases[:n-1]
+			}
+			return
+		case "if", "then", "else", "elif", "fi", "while", "until", "do", "done", "{", "}", "!", "time":
+			return
+		}
+	}
+	f.commandWord = false
 }
 
 // newExpansionFrame returns the bottom frame, which is the default frame of
@@ -241,6 +382,11 @@ func newExpansionFrame() expansionFrame {
 // closing character that does not end the expansion takes one away.
 func (f *expansionFrame) noteUnquotedChar(c rune) {
 	if !f.hasExpansion {
+		return
+	}
+	if c == '(' && f.inCasePattern() || c == ')' && f.inCasePattern() {
+		// The "(" that can start a pattern of a case, and the ")" that ends
+		// one, open and close nothing (see expansionFrame.cases).
 		return
 	}
 	if opening, ok := f.expansion.openingChar(); ok && opening == c {

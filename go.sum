@@ -24,5 +24,7 @@ github.com/xo/transit v0.7.8 h1:/YhM1w3retsPtY0wYOvqZgvcrUxhlR0HIzxUlfHuxNk=
 github.com/xo/transit v0.7.8/go.mod h1:ueke4BlW4h4kIbUEgQbZZSDLxKYSWWIMxXIjprpdT/8=
 github.com/xo/transit/grammars/bash v0.7.8 h1:RCusF4uTVBihlWCydqj5RM5vq0D/yWkOAggmOJ2Xm/4=
 github.com/xo/transit/grammars/bash v0.7.8/go.mod h1:+epwo7u7zpkxq8qoDIFoL5jQHBRyGnM5JBNk0xvpN5k=
+github.com/xo/transit/styles v0.7.9 h1:zlLHTFst6xrMY0oPc4hvcw1u/WB6k6g0kK2DtLZ5PDA=
+github.com/xo/transit/styles v0.7.9/go.mod h1:VSvOlIHSFF048RVnU7zEGYO5TbgPt4d4IwGYqTa0C6g=
 golang.org/x/sys v0.50.0 h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=
 golang.org/x/sys v0.50.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=
