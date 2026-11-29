@@ -54,6 +54,12 @@ func builtinHash(s *Shell, args []string) (int, error) {
 		}
 		return s.listHash(list)
 	}
+	if hasPath && !show {
+		if err := s.restrictedHash(path); err != nil {
+			s.errorf("hash: %s", err)
+			return 1, nil
+		}
+	}
 	status := 0
 	var b strings.Builder
 	for _, name := range names {

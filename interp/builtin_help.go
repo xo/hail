@@ -3,7 +3,8 @@ package interp
 // This file follows help.rs of brush-builtins: help, which describes the
 // builtins. hail gives a short form: the synopsis of each builtin, as
 // bash gives it, and one line of its own that says what the builtin does.
-// It does not give the long text of bash.
+// A build with the tag gnubash gives the texts of bash under the names
+// bash and sh, in help_gnu.go (D38).
 
 import (
 	"slices"
@@ -88,6 +89,9 @@ func builtinHelp(s *Shell, args []string) (int, error) {
 	flags, patterns, bad := parseFlags(args[1:], "dms")
 	if bad != "" {
 		return s.usageError("help", bad, "help [-dms] [pattern ...]"), nil
+	}
+	if g := s.gnuTexts(); g != nil {
+		return s.gnuHelpBuiltin(g, flags, patterns)
 	}
 	names := make([]string, 0, len(helpTopics))
 	for name := range helpTopics {

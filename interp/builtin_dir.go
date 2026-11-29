@@ -28,6 +28,10 @@ var (
 // CDPATH first. -@ is taken and changes nothing, because hail reads no
 // extended attributes.
 func builtinCd(s *Shell, args []string) (int, error) {
+	if s.refused("cd", "") {
+		// bash checks this before the options.
+		return 1, nil
+	}
 	physical := s.opts.on("physical")
 	rest := args[1:]
 	for len(rest) > 0 && len(rest[0]) > 1 && rest[0][0] == '-' {
@@ -627,6 +631,9 @@ func builtinPushd(s *Shell, args []string) (int, error) {
 			}
 			return 1, nil
 		}
+		if s.refused("pushd", "") {
+			return 1, nil
+		}
 		stack := s.fullStack()
 		rotated := append(stack[n:], stack[:n]...)
 		if err := s.chdirStack(rotated[0]); err != nil {
@@ -645,6 +652,10 @@ func builtinPushd(s *Shell, args []string) (int, error) {
 		s.dirStack = append([]string{target}, s.dirStack...)
 		s.updateDirStack()
 		return s.printStack()
+	}
+	if s.refused("pushd", "") {
+		// pushd changes the directory through cd, which refuses it.
+		return 1, nil
 	}
 	old := s.dir
 	target, err := s.cdTarget(operand, s.opts.on("physical"))
@@ -716,6 +727,9 @@ func builtinPopd(s *Shell, args []string) (int, error) {
 		s.dirStack = s.dirStack[1:]
 		s.updateDirStack()
 		return s.printStack()
+	}
+	if s.refused("popd", "") {
+		return 1, nil
 	}
 	top := s.dirStack[0]
 	if err := s.chdirStack(top); err != nil {

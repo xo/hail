@@ -360,8 +360,10 @@ tar -xzf bash-5.3.tar.gz && cd bash-5.3 && ./configure --prefix="$PWD/install" -
 make -s recho zecho printenv xcase
 ```
 
-Build hail with Go, or with TinyGo and `-stack-size=8MB` (D28). Then run,
-from the root of the repository:
+Build hail with Go, or with TinyGo and `-stack-size=8MB` (D28). Build it
+with the tag `gnubash`, as the next section says, because the test
+`builtins` compares the texts of `help`. Then run, from the root of the
+repository:
 
 ```bash
 go run ./internal/cmd/compat --bash-tests /var/tmp/hail-bash/bash-5.3/tests --shell ./hail
@@ -375,6 +377,9 @@ script there, as `make check` of bash runs it:
   of the shell, and `make check` runs a shell named `bash`.
 - `$BUILD_DIR` is the folder of the build, and PATH starts with the folder of
   the tests.
+- `$TMPDIR` is `/tmp`. The test `rsh` gets a folder of its own, because
+  `rsh1.sub` and `rsh2.sub` write `sh` and `a` there, and another test that
+  runs at the same time can remove them.
 - On Linux, the input of the test is a new pseudo-terminal, which is also
   its controlling terminal, as when `make check` runs in a terminal. On
   another system, the tool skips the tests that use `/dev/tty` or start an
@@ -414,6 +419,39 @@ why each test fails under bash, and why each test differs under the shell
 from bash, with up to 20 lines of a diff. For a test that ran out of time,
 it prints the last lines of its output. `--strict` exits with status 1 when
 a test under the shell differs from bash.
+
+## Building with the texts of the help of bash
+
+A build with the tag `gnubash`, run under the name `bash` or `sh`, gives
+the texts of GNU bash for `--help`, `help` and `--help` of a builtin (D38).
+The texts are under the GPL, so git does not keep them. Any other build
+gives the help of hail. The builds of a release have no tag.
+
+You need the bash 5.3 that the section on the tests of bash builds in
+`/var/tmp/hail-bash/bash-5.3`. Write the texts from the root of the
+repository. The tool writes `gnu_texts.go` and `interp/gnu_texts.go`:
+
+```bash
+go run ./internal/cmd/gnutexts --bash /var/tmp/hail-bash/bash-5.3/install/bin/bash
+```
+
+Build with the tag, with Go or with TinyGo:
+
+```bash
+go build -tags gnubash -o hail .
+```
+
+```bash
+tinygo build -tags gnubash -stack-size=8MB -o hail .
+```
+
+A build with the tag fails when the two files are not there. Run the tests
+of the help with the tag. TestGNUHelpAsBash compares hail with the bash 5.3
+that comes first on the path, and skips when there is none:
+
+```bash
+contrib/contain.sh go test -tags gnubash -run 'Help|PlusOptions' . ./interp
+```
 
 ## Measuring hail
 

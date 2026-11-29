@@ -29,15 +29,30 @@ var systemProfile = "/etc/profile"
 
 // shellName returns the name that decides the startup files of hail: "bash"
 // or "sh" when argv0 names one of them, with any directory, a "-" before it
-// for a login shell, or ".exe" after it, and "" for any other name.
+// for a login shell, or ".exe" after it, and "" for any other name. The
+// name rbash gives "bash", because bash under that name is bash with its
+// restrictions (D39).
 func shellName(argv0 string) string {
-	base := path.Base(filepath.ToSlash(strings.TrimPrefix(argv0, "-")))
-	base = strings.TrimSuffix(base, ".exe")
-	switch base {
+	switch base := baseName(argv0); base {
 	case "bash", "sh":
 		return base
+	case "rbash":
+		return "bash"
 	}
 	return ""
+}
+
+// restrictedName reports whether argv0 names rbash, which starts a
+// restricted shell, as RESTRICTED_SHELL_NAME of bash does (D39).
+func restrictedName(argv0 string) bool {
+	return baseName(argv0) == "rbash"
+}
+
+// baseName returns the base of argv0, without a "-" before it for a login
+// shell or ".exe" after it.
+func baseName(argv0 string) string {
+	base := path.Base(filepath.ToSlash(strings.TrimPrefix(argv0, "-")))
+	return strings.TrimSuffix(base, ".exe")
 }
 
 // startup holds what decides the startup files of a shell.

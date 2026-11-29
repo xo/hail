@@ -153,6 +153,56 @@ jobs:
         run: |
           contrib/contain.sh tinygo test -stack-size=8MB $(go list ./... | grep -v /internal/)
 
+  # The build with the tag gnubash, which holds the texts of the help of
+  # GNU bash (D38). git does not keep the texts. The job builds the pinned
+  # bash 5.3 (docs/PORT.md), writes the texts with internal/cmd/gnutexts,
+  # and runs the tests of the help under Go and TinyGo. The tests compare
+  # hail with the bash 5.3 that comes first on the path.
+  gnubash:
+    name: Test the tag gnubash
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Install TinyGo
+        uses: acifani/setup-tinygo@v2
+        with:
+          tinygo-version: ${{ env.TINYGO_VERSION }}
+
+      - name: Build bash 5.3
+        run: |
+          mkdir -p "$RUNNER_TEMP/bash" && cd "$RUNNER_TEMP/bash"
+          curl -fsSLO https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz
+          echo "0d5cd86965f869a26cf64f4b71be7b96f90a3ba8b3d74e27e8e9d9d5550f31ba  bash-5.3.tar.gz" | sha256sum -c -
+          tar -xzf bash-5.3.tar.gz
+          cd bash-5.3 && ./configure --prefix="$PWD/install" -q && make -s -j"$(nproc)" && make -s install
+          echo "$RUNNER_TEMP/bash/bash-5.3/install/bin" >> "$GITHUB_PATH"
+
+      - name: Write the texts
+        run: |
+          go run ./internal/cmd/gnutexts --bash "$RUNNER_TEMP/bash/bash-5.3/install/bin/bash"
+
+      - name: Build and vet
+        run: |
+          go build -tags gnubash -o /dev/null .
+          go vet -tags gnubash ./...
+          tinygo build -tags gnubash -stack-size=8MB -o /dev/null .
+
+      - name: Start a systemd user manager
+        uses: ./.github/actions/user-systemd
+
+      - name: Test
+        run: |
+          contrib/contain.sh go test -tags gnubash -run 'Help|PlusOptions' . ./interp
+          contrib/contain.sh tinygo test -tags gnubash -stack-size=8MB -run 'Help' . ./interp
+
   # Both builds for WebAssembly, by both compilers (D22), and their tests.
   # Only TinyGo builds the WASI build for wasip2 (W31). The test of
   # internal/cmd/wasip2tags, which the job test runs, fails when a build

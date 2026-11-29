@@ -14,3 +14,7 @@
 
 .vscode/
 /internal/brushref/target/
+
+# the texts of GNU bash for the builds with the tag gnubash, see D38
+/gnu_texts.go
+/interp/gnu_texts.go

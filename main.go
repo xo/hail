@@ -30,38 +30,6 @@ import (
 	"github.com/xo/ox/otx"
 )
 
-// usage is what bash prints after an option that it does not take.
-const usage = `Usage:	%s [GNU long option] [option] ...
-	%s [GNU long option] [option] script-file ...
-GNU long options:
-	--debug
-	--debugger
-	--dump-po-strings
-	--dump-strings
-	--help
-	--init-file
-	--login
-	--noediting
-	--noprofile
-	--norc
-	--posix
-	--pretty-print
-	--rcfile
-	--restricted
-	--verbose
-	--version
-Shell options:
-	-ilrsD or -c command or -O shopt_option		(invocation only)
-	-abefhkmnptuvxBCEHPT or -o option
-`
-
-// hailUsage is what hail prints after usage under a name other than bash
-// or sh: the long options that bash does not have.
-const hailUsage = `hail long options:
-	--list-styles			list the styles of the colors
-	--preview-style STYLE		show bash in a style, by name or file
-`
-
 // letterFlags are the options of set that the command line takes as
 // letters, with the name that ox and set -o know each one by. A letter with
 // "-" turns its option on, and with "+" turns it off, as in bash.
@@ -218,10 +186,7 @@ func run(h *host) int {
 		fmt.Fprintf(h.stdout, "hail, version %s\nCompatible with GNU bash, version %s\n", version(), interp.BashVersion)
 		return 0
 	case otx.Bool(ctx, "help"):
-		fmt.Fprintf(h.stdout, usage, name, name)
-		if shellName(name) == "" {
-			_, _ = io.WriteString(h.stdout, hailUsage)
-		}
+		_, _ = io.WriteString(h.stdout, helpText(name))
 		return 0
 	case otx.Bool(ctx, "list-styles"):
 		for _, s := range repl.StyleNames() {
@@ -244,13 +209,11 @@ func run(h *host) int {
 	}
 	// hail does not support these options of bash yet. Each one ends hail
 	// with status 2, so that hail never runs a program in a way that differs
-	// from bash without a word. -r restricts what the shell can do, so hail
-	// refuses it rather than run without the restrictions.
+	// from bash without a word.
 	for _, f := range []struct {
 		on   bool
 		flag string
 	}{
-		{cl.restricted, "-r"},
 		{cl.dump != "", cl.dump},
 		{otx.Bool(ctx, "dump-po-strings"), "--dump-po-strings"},
 	} {
@@ -270,6 +233,18 @@ func run(h *host) int {
 		Umask:     h.umask,
 		Version:   version(),
 		Path:      name,
+	}
+	// -r and the name rbash start a restricted shell. The restrictions
+	// start after the startup files, as in bash (D39).
+	restricted := cl.restricted || restrictedName(name)
+	cfg.Restricted = restricted
+	if shellName(name) != "" {
+		// Under the names bash and sh, a login shell runs ~/.bash_logout as
+		// it ends, as bash does under both names (D19).
+		cfg.LogoutFile = "~/.bash_logout"
+		// help gives the texts of GNU bash, in a build that holds them
+		// (D38).
+		cfg.BashHelp = true
 	}
 	if h.exe != "" {
 		cfg.Path, cfg.Self = h.exe, h.exe
@@ -332,6 +307,9 @@ func run(h *host) int {
 	if st.run() {
 		return sh.Finish()
 	}
+	if restricted || sh.Restricted() {
+		sh.Restrict()
+	}
 	if !st.interactive {
 		if program == nil {
 			return sh.RunStdin()
@@ -355,6 +333,25 @@ func run(h *host) int {
 // an error, the command line holds what ox read before the error.
 func parseArgs(argv []string) (*cmdline, context.Context, []string, error) {
 	cl := new(cmdline)
+	var ctx context.Context
+	var args []string
+	err := ox.RunError(context.Background(), append(commandOptions(cl, argv),
+		ox.Args(argv[1:]...),
+		ox.Exec(func(c context.Context, a []string) error {
+			ctx, args = c, a
+			return nil
+		}),
+	)...)
+	// A lone "-" ends the options, as "--" does.
+	if len(args) > 0 && args[0] == "-" {
+		args = args[1:]
+	}
+	return cl, ctx, args, err
+}
+
+// commandOptions returns the options of ox that define the command line of
+// hail, run under the name argv[0], with hooks that fill cl.
+func commandOptions(cl *cmdline, argv []string) []ox.Option {
 	// bash takes -c, -s, -l and -D with "+" too, and gives each one the
 	// meaning that it has with "-".
 	always := func(p *bool) func(bool) error {
@@ -438,26 +435,14 @@ func parseArgs(argv []string) (*cmdline, context.Context, []string, error) {
 			Bool("list-styles", "list the styles of the colors").
 			String("preview-style", "show bash in a style, by name or file", ox.Spec("STYLE"))
 	}
-	var ctx context.Context
-	var args []string
-	err := ox.RunError(context.Background(),
-		ox.Args(argv[1:]...),
-		ox.Usage("bash", "a shell that runs bash scripts"),
+	return []ox.Option{
+		ox.Usage(commandName(argv), "a shell that runs bash scripts"),
 		ox.StopAtArg(),
 		ox.PlusWords(),
 		ox.LetterClusters(),
 		ox.BashLongFlags(),
 		flags,
-		ox.Exec(func(c context.Context, a []string) error {
-			ctx, args = c, a
-			return nil
-		}),
-	)
-	// A lone "-" ends the options, as "--" does.
-	if len(args) > 0 && args[0] == "-" {
-		args = args[1:]
 	}
-	return cl, ctx, args, err
 }
 
 // previewStyle writes the style that value names, by name or by the path
@@ -586,7 +571,7 @@ func badOption(stderr io.Writer, name string, argv []string, cl *cmdline, err er
 		// bash ends at once after -e, without its usage.
 		return 1
 	}
-	fmt.Fprintf(stderr, usage, name, name)
+	_, _ = io.WriteString(stderr, usageText(name))
 	return 2
 }
 

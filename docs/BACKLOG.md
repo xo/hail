@@ -1502,3 +1502,46 @@ or give FUNCNEST a default under TinyGo, so that a change does not break
 the test again. `objdump -d` of the build shows the size of each frame in
 the `sub` of its prologue.
 
+## W61. Run ~/.bash_logout under the names bash and sh: Done
+
+Done on 2026-11-30. The maintainer decided that hail started as `bash` or
+`sh` runs `~/.bash_logout` as bash does, and D19 holds the rule.
+`Config.LogoutFile` of `interp` names the file, and `main` sets it under the
+two names. TestLogoutFile compares nine ways to end a shell with bash 5.3.
+
+## W62. Give the texts of the help of bash in a build with a tag: Done
+
+Done on 2026-11-30. The maintainer decided that the texts of the help of
+GNU bash, which are under the GPL, are only in a build with the tag
+`gnubash`, and D38 holds the rules. `internal/cmd/gnutexts` writes them
+from a built bash 5.3 into two files that git ignores. `interp/help_gnu.go`
+ports `help.def` of bash, and the help of ox replaces the usage of bash in
+any other build. CI builds bash 5.3 and tests the tag in the job `gnubash`.
+
+## W63. A hashed program that is not there, on Windows
+
+After `hash -p /nosuch/x cat`, bash reports
+`/nosuch/x: No such file or directory` and returns 127. On Windows, hail
+reports `cat: No such file or directory` and returns 126, as run
+46293588661 of CI showed on 2026-11-29. The case "hash order, hits and
+checkhash" in `interp/builtins_compat_test.go` skips on Windows until this
+is fixed. Find the path that the error takes in `startEnv` and
+`winCommand` of `interp`, in the Windows VM (docs/VMS.md).
+
+## W64. The restricted shell and the name rbash: Done
+
+Done on 2026-11-30. The maintainer decided that hail gives the restricted
+shell of bash, and D39 holds the rules. `interp/restricted.go` holds the
+state and the checks, and each builtin calls them. `-r` and the name
+`rbash` start restricted after the startup files. TestRestricted and
+TestRestrictedAsBash compare hail with bash 5.3, and the test `rsh` of bash
+matches.
+
+
+## W65. kill -s CONT acts as bg: Done
+
+Done on 2026-11-30. The test `jobs` of bash failed in about half of its
+runs. After `kill -s CONT %2`, `jobs` listed the job as stopped until the
+shell saw it go on. `kill_pid` of bash marks the job running in the
+background at once, as `bg` does, and `signalJob` of `interp` now does the
+same while job control is on. A case of TestJobBuiltins covers it.

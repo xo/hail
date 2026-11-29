@@ -50,7 +50,7 @@ var setOptions = []setOption{
 }
 
 // flagOrder is the order of the letters in $-, as bash gives it.
-const flagOrder = "abefhikmnptuvxBCEHPT"
+const flagOrder = "abefhikmnprtuvxBCEHPT"
 
 // shoptNames lists the options of shopt.
 var shoptNames = []string{
@@ -77,6 +77,9 @@ type options struct {
 	shopt map[string]bool
 	// interactive, stdin and command give the letters i, s and c of $-.
 	interactive, stdin, command bool
+	// restricted is true when the restrictions of a restricted shell are
+	// on, as -r gives in $- (restricted.go).
+	restricted bool
 }
 
 // newOptions returns the options that bash starts with.
@@ -115,8 +118,8 @@ func (o options) flags() string {
 	var b strings.Builder
 	for i := 0; i < len(flagOrder); i++ {
 		c := flagOrder[i]
-		if c == 'i' {
-			if o.interactive {
+		if c == 'i' || c == 'r' {
+			if c == 'i' && o.interactive || c == 'r' && o.restricted {
 				b.WriteByte(c)
 			}
 			continue
@@ -295,6 +298,11 @@ func (s *Shell) Shopt(name string, on bool) error {
 	for _, n := range shoptNames {
 		if n != name {
 			continue
+		}
+		if name == "restricted_shell" {
+			// It tells whether the shell started restricted, and shopt
+			// does not change it, as in bash.
+			return nil
 		}
 		s.opts.shopt[name] = on
 		if name == "array_expand_once" || name == "assoc_expand_once" {

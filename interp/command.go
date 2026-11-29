@@ -177,6 +177,9 @@ func (s *Shell) allPaths(name string) []string {
 // runExternal runs an external command, and sets $? to its status.
 func (s *Shell) runExternal(args []string) error {
 	name := args[0]
+	if s.restrictedCommand(name) {
+		return nil
+	}
 	path, err := s.lookPath(name)
 	if err != nil {
 		if fn, ok := s.funcs["command_not_found_handle"]; ok && errors.Is(err, errNotFound) && s.canSubshell() == nil {

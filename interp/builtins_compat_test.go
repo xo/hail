@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -43,6 +44,8 @@ type scriptFileTest struct {
 	files map[string]string
 	// env holds more variables of the environment.
 	env []string
+	// windows, when it is set, skips the test on Windows, and says why.
+	windows string
 }
 
 // checkScripts runs each test as a script file in a directory of its own.
@@ -50,6 +53,9 @@ func checkScripts(t *testing.T, tests []scriptFileTest) {
 	t.Helper()
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			if runtime.GOOS == "windows" && tt.windows != "" {
+				t.Skip(tt.windows)
+			}
 			dir := t.TempDir()
 			for name, text := range tt.files {
 				if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o644); err != nil {
@@ -232,14 +238,16 @@ func TestBuiltinsAsBash(t *testing.T) {
 			want:   "./t.sh: line 1: enable: nosuch: not a shell builtin\n./t.sh: line 1: enable: test: not dynamically loaded\n1\n",
 		},
 		{
-			name:   "popd reads nothing after --",
-			script: "cd /\npushd /tmp >/dev/null\npopd -- +8\n",
-			want:   "/\n",
+			name:    "popd reads nothing after --",
+			windows: "the shell of the test mounts no /tmp, which main mounts on Windows (D36)",
+			script:  "cd /\npushd /tmp >/dev/null\npopd -- +8\n",
+			want:    "/\n",
 		},
 		{
-			name:   "dirs -v with an index",
-			script: "cd /\npushd /tmp >/dev/null\ndirs -v +1\n",
-			want:   " 1  /\n",
+			name:    "dirs -v with an index",
+			windows: "the shell of the test mounts no /tmp, which main mounts on Windows (D36)",
+			script:  "cd /\npushd /tmp >/dev/null\ndirs -v +1\n",
+			want:    " 1  /\n",
 		},
 		{
 			name:   "cd with a readonly PWD",
@@ -247,8 +255,9 @@ func TestBuiltinsAsBash(t *testing.T) {
 			want:   "./t.sh: line 2: PWD: readonly variable\n1\n",
 		},
 		{
-			name:   "hash order, hits and checkhash",
-			script: "hash -p /nosuch/x cat\nhash -p /bin/sh sh\ntype -p sh >/dev/null\nhash\ncat </dev/null; echo $?\nset +o hashall\nhash -r; echo $?\n",
+			name:    "hash order, hits and checkhash",
+			windows: "Windows reports a hashed program that is not there in another way (W63)",
+			script:  "hash -p /nosuch/x cat\nhash -p /bin/sh sh\ntype -p sh >/dev/null\nhash\ncat </dev/null; echo $?\nset +o hashall\nhash -r; echo $?\n",
 			want: "hits\tcommand\n   1\t/bin/sh\n   0\t/nosuch/x\n" +
 				"./t.sh: line 5: /nosuch/x: No such file or directory\n127\n./t.sh: line 7: hash: hashing disabled\n1\n",
 		},

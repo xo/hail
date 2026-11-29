@@ -246,6 +246,9 @@ func builtinCommand(s *Shell, args []string) (int, error) {
 	if len(rest) == 0 {
 		return 0, nil
 	}
+	if flags['p'] && s.refused("command", "-p") {
+		return 1, nil
+	}
 	if flags['v'] || flags['V'] {
 		o := describeOpts{mode: describeShort}
 		if lastFlag(args[1:], "vV") == 'V' {
@@ -332,6 +335,10 @@ func builtinEnable(s *Shell, args []string) (int, error) {
 	if bad != "" {
 		return s.usageError("enable", bad, "enable [-a] [-dnps] [-f filename] [name ...]"), nil
 	}
+	if (flags['f'] || flags['d']) && s.refused("enable", "") {
+		// A restricted shell loads and unloads no builtin, as in bash.
+		return 1, nil
+	}
 	if len(names) > 0 && !flags['p'] && flags['f'] {
 		s.errorf("enable: cannot open shared object: hail does not load builtins")
 		return 1, nil
@@ -381,9 +388,13 @@ func builtinEnable(s *Shell, args []string) (int, error) {
 			status = 1
 			continue
 		}
-		if flags['n'] {
+		switch {
+		case flags['n']:
 			s.disabled[name] = true
-		} else {
+		case s.disabled[name] && s.refused("enable", ""):
+			// A restricted shell turns no builtin back on.
+			status = 1
+		default:
 			delete(s.disabled, name)
 		}
 	}

@@ -457,7 +457,9 @@ func (s *Shell) dispatch(args []string, arrays []*syntax.Assignment, look int) e
 			// A builtin prints its help on --help, and fails with status
 			// 2, as in bash.
 			s.status = 2
-			if t, ok := helpTopics[name]; ok {
+			if g := s.gnuTexts(); g != nil {
+				s.gnuBuiltinHelp(g, name)
+			} else if t, ok := helpTopics[name]; ok {
 				_, _ = s.writeOut(name, name+": "+t.synopsis+"\n    "+t.short+"\n")
 			}
 			return s.specialFailed(name, plain, nil)

@@ -33,6 +33,7 @@ every other agent read the same rules. Edit this file, not that one.
 | Recording the answers of bash to the YAML cases | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Measuring hail against bash and brush | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Running the tests of GNU bash under hail | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Building with the texts of the help of bash, the tag gnubash | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Building and testing the WebAssembly builds | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Making the recordings in docs/demos | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Testing hail in the Windows and macOS VMs | [docs/VMS.md](docs/VMS.md) |
@@ -56,11 +57,11 @@ of `docs/PLAN.md`. Ask the maintainers.
 2. hail is pure Go. Do not add cgo, and do not add a module that needs it.
    `internal/brushref` is a Rust program that only the tests use, to compare
    the parser with brush-parser. It is not part of hail.
-3. hail never reads `~/.bashrc`, `~/.bash_profile`, `~/.bash_login` or
-   `~/.profile`. It reads `config.yaml`, for an interactive shell only. The
+3. hail never reads `~/.bashrc`, `~/.bash_profile`, `~/.bash_login`,
+   `~/.profile` or `~/.bash_logout`. It reads `config.yaml`, for an interactive shell only. The
    exceptions are a hail started under the name `bash` or `sh`, which reads
    the startup files that bash reads under that name, and not `config.yaml`.
-   D19 holds every rule.
+   The name `rbash` reads what `bash` reads (D39). D19 holds every rule.
 4. Do not call `os.Chdir`, `os.Setenv`, `os.Unsetenv`, `syscall.Umask` or
    `dup2` after start-up. The directory, the environment, the umask and the
    file descriptors are fields of the shell state (D7). A child that needs a
@@ -73,7 +74,10 @@ of `docs/PLAN.md`. Ask the maintainers.
 6. Do not commit a file from GNU bash. Its tests are under the GPLv3, and a
    test fetches them into a directory that git ignores (D8). A golden file of
    what bash answered to a YAML case is not a file of bash, and is committed
-   (D25). A YAML case from brush keeps the notice of brush beside it.
+   (D25). A YAML case from brush keeps the notice of brush beside it. The
+   texts of the help of bash are also under the GPL. `internal/cmd/gnutexts`
+   writes them into two files that git ignores, for a build with the tag
+   `gnubash` (D38).
 7. A change that hail needs in ox, rline or transit goes to that repository,
    and not into a copy or a workaround here. Ask a maintainer to start a
    session in that repository.
@@ -100,8 +104,9 @@ of `docs/PLAN.md`. Ask the maintainers.
     bash and brush (W17). `web` packs and serves the browser build, and the
     module in `test` drives it in Chrome (D31). `internal/cmd/wasip2tags`
     gives each build line the tag `wasip2` where it needs it (W31). Run it
-    after a change to a build line. None of these eight is part of hail,
-    and rules 4, 12 and 14 do not apply to them.
+    after a change to a build line. `internal/cmd/gnutexts` writes the
+    texts of the help of bash for the tag `gnubash` (D38). None of these
+    nine is part of hail, and rules 4, 12 and 14 do not apply to them.
 14. Start a child only through `proc`. Under Go, `proc` uses `os/exec`. Under
     TinyGo, `os/exec` cannot start a child for a shell, and `proc` uses the
     spawner of D24. Code outside `proc` never imports `os/exec`.

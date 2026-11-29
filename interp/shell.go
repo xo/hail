@@ -70,6 +70,20 @@ type Config struct {
 	// The script is then the frame "main" at the bottom of the call stack,
 	// as in FUNCNAME and BASH_SOURCE.
 	Script bool
+	// LogoutFile is the file that a login shell runs when exit, logout or
+	// the end of the input at a prompt ends it, as bash runs
+	// ~/.bash_logout. A "~/" at its start stands for $HOME. An empty
+	// LogoutFile runs no file.
+	LogoutFile string
+	// Restricted is true when the shell starts restricted, by -r or under
+	// the name rbash (D39). It takes no function from the environment, and
+	// shopt restricted_shell is on. Shell.Restrict turns the restrictions
+	// on, which a caller does after the startup files, as bash does.
+	Restricted bool
+	// BashHelp is true when help and --help of a builtin give the texts of
+	// GNU bash, in a build with the tag gnubash that holds them (D38). Any
+	// other shell gives the short texts of hail.
+	BashHelp bool
 }
 
 // Shell is the state of a shell, and runs its commands.
@@ -123,6 +137,12 @@ type Shell struct {
 	loopDepth, funcDepth, sourceDepth int
 	// subshellDepth is $BASH_SUBSHELL.
 	subshellDepth int
+	// logoutFile is Config.LogoutFile. loggedOut is true once the shell
+	// ran it, so that it runs once.
+	logoutFile string
+	loggedOut  bool
+	// bashHelp is Config.BashHelp.
+	bashHelp bool
 	// noErrExit counts the contexts where set -e does not apply, such as
 	// the condition of if.
 	noErrExit int
@@ -359,6 +379,8 @@ func New(cfg Config) *Shell {
 	s.pending = newSigQueue(s.pid)
 	s.fam.top = s.pending
 	s.fam.ctl.out = cfg.Stderr
+	s.logoutFile, s.bashHelp = cfg.LogoutFile, cfg.BashHelp
+	s.opts.shopt["restricted_shell"] = cfg.Restricted
 	s.initVars(cfg)
 	s.initDynamicVars()
 	s.initArrays(cfg.Script)
@@ -401,7 +423,9 @@ func (l *lockedWriter) Write(p []byte) (int, error) {
 // initVars sets the variables that bash sets when it starts.
 func (s *Shell) initVars(cfg Config) {
 	for _, kv := range cfg.Env {
-		if name, value, ok := strings.Cut(kv, "="); ok && s.importFunc(name, value) {
+		// A restricted shell takes no function from the environment, as
+		// bash does. The children still get the variable.
+		if name, value, ok := strings.Cut(kv, "="); ok && !cfg.Restricted && s.importFunc(name, value) {
 			continue
 		}
 		name, value, ok := splitAssignmentPlain(kv)

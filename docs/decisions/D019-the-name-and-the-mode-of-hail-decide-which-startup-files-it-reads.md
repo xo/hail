@@ -19,7 +19,7 @@ what it reads at start-up:
 | `sh` | Either | The startup files that bash reads under the name `sh`, in POSIX mode |
 
 Under any name but `bash` and `sh`, hail never reads `~/.bashrc`,
-`~/.bash_profile`, `~/.bash_login` or `~/.profile`.
+`~/.bash_profile`, `~/.bash_login`, `~/.profile` or `~/.bash_logout`.
 
 Under the name `bash`, hail reads `/etc/profile`, then the first of
 `~/.bash_profile`, `~/.bash_login` and `~/.profile` for a login shell, and
@@ -31,6 +31,25 @@ Under the name `sh`, hail turns on POSIX mode. As a login shell it reads
 that `$ENV` names.
 
 Under the names `bash` and `sh`, hail does not read `config.yaml`.
+
+## What the maintainer added on 2026-11-30
+
+Under the names `bash` and `sh`, a login shell runs `~/.bash_logout` as it
+ends, as bash does under both names. bash runs the file in `bash_logout` of
+`builtins/exit.def`, and hail follows it:
+
+- `exit`, `logout` and the end of the input at a prompt run the file.
+- The file runs once, before the trap `EXIT`.
+- A subshell runs no file, and neither does a script that reaches its end.
+- `--noprofile` does not stop the file.
+- The shell ends with the status from before the file, unless the file runs
+  `exit`.
+
+bash also runs the file when `TMOUT` ends an interactive shell. hail has no
+`TMOUT` yet.
+
+On the same day, the maintainer added the name `rbash` (D39). Under it, hail
+reads what it reads under the name `bash`, and starts restricted.
 
 ## config.yaml
 

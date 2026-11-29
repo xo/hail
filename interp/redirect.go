@@ -47,6 +47,9 @@ func (s *Shell) redirect(r syntax.IoRedirect) error {
 		if r.Append {
 			flag = vfs.O_WRONLY | vfs.O_CREATE | vfs.O_APPEND
 		}
+		if err := s.restrictedRedirect(name, flag); err != nil {
+			return err
+		}
 		f, err := s.open(name, flag, !r.Append)
 		if err != nil {
 			return err
@@ -246,6 +249,9 @@ func (s *Shell) redirectFile(r *syntax.IoRedirectFile, fd int) error {
 		default:
 			return &redirectError{msg: name + ": ambiguous redirect"}
 		}
+		if err := s.restrictedRedirect(name, flag); err != nil {
+			return err
+		}
 		f, err := s.open(name, flag, clobber)
 		if err != nil {
 			return err
@@ -289,6 +295,9 @@ func (s *Shell) duplicate(fd int, word, raw string, r *syntax.IoRedirectFile) er
 	n, err := strconv.Atoi(num)
 	if err != nil || n < 0 || num == "" || num[0] == '+' {
 		if r.Kind == syntax.IoFileRedirectKindDuplicateOutput && r.Fd == nil && r.FdVar == "" {
+			if err := s.restrictedRedirect(word, vfs.O_WRONLY); err != nil {
+				return err
+			}
 			f, err := s.open(word, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_TRUNC, true)
 			if err != nil {
 				return err

@@ -155,8 +155,8 @@ func (s BashSuite) run(shell, work string, t BashTest) BashResult {
 		return r
 	}
 	r.tmp = tmp
-	out, home := filepath.Join(tmp, "out"), filepath.Join(tmp, "home")
-	for _, d := range []string{out, home} {
+	out, home, private := filepath.Join(tmp, "out"), filepath.Join(tmp, "home"), filepath.Join(tmp, "tmp")
+	for _, d := range []string{out, home, private} {
 		if err := os.Mkdir(d, 0o755); err != nil {
 			r.Err = fmt.Errorf("making a folder for the test: %w", err)
 			return r
@@ -164,7 +164,11 @@ func (s BashSuite) run(shell, work string, t BashTest) BashResult {
 	}
 	cmd := exec.Command("/bin/sh", "-c", bashTestRunner, "sh", out, t.Script)
 	cmd.Dir = work
-	cmd.Env = s.env(shell, work, tmp, home)
+	tmpdir := "/tmp"
+	if privateTmp[t.Name] {
+		tmpdir = private
+	}
+	cmd.Env = s.env(shell, work, tmp, home, tmpdir)
 	closeTerminal, err := attachTerminal(cmd)
 	if err != nil {
 		r.Err = fmt.Errorf("opening a terminal for %s: %w", t.Script, err)
@@ -205,10 +209,17 @@ func (s BashSuite) run(shell, work string, t BashTest) BashResult {
 	return r
 }
 
+// privateTmp holds the tests that write fixed names in $TMPDIR, such as sh
+// and a in rsh1.sub. Each run of them gets a TMPDIR of its own, so that the
+// runs of bash and of the shell, which run at once, do not share the
+// files. Every other test gets /tmp, as make check of bash gives it.
+var privateTmp = map[string]bool{"rsh": true}
+
 // env returns the environment of a test: what the make target check and
 // run-all of bash set, with a new home folder for each test, and a fixed
-// PATH and locale, so that every host runs the tests the same way.
-func (s BashSuite) env(shell, work, tmp, home string) []string {
+// PATH and locale, so that every host runs the tests the same way. tmpdir
+// is $TMPDIR.
+func (s BashSuite) env(shell, work, tmp, home, tmpdir string) []string {
 	env := []string{
 		"BASH_TSTOUT=" + filepath.Join(tmp, "bashtst"),
 		"BUILD_DIR=" + s.BuildDir,
@@ -216,7 +227,7 @@ func (s BashSuite) env(shell, work, tmp, home string) []string {
 		"LANG=" + bashTestLang,
 		"PATH=.:" + work + ":" + TestPath,
 		"THIS_SH=" + shell,
-		"TMPDIR=/tmp",
+		"TMPDIR=" + tmpdir,
 	}
 	for _, k := range []string{"USER", "LOGNAME"} {
 		if v, ok := os.LookupEnv(k); ok {

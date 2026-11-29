@@ -94,8 +94,9 @@ func TestJobsCompat(t *testing.T) {
 // against what bash 5.3 prints.
 func TestTrapCompat(t *testing.T) {
 	check(t, []scriptTest{
-		{name: "BASH_TRAPSIG", script: `trap 'echo "sig=$BASH_TRAPSIG"' USR1; kill -USR1 $$; trap 'echo "exit=$BASH_TRAPSIG"' EXIT; echo "out=${BASH_TRAPSIG-unset}"`,
-			stdout: "sig=10\nout=unset\nexit=0\n"},
+		// The number of SIGUSR1 is 10 on Linux and 30 on macOS.
+		{name: "BASH_TRAPSIG", script: `trap '[ "$BASH_TRAPSIG" = "$(kill -l USR1)" ] && echo sig=USR1' USR1; kill -USR1 $$; trap 'echo "exit=$BASH_TRAPSIG"' EXIT; echo "out=${BASH_TRAPSIG-unset}"`,
+			stdout: "sig=USR1\nout=unset\nexit=0\n"},
 		{name: "trap -p -P", script: `trap -p -P; echo "st=$?"`, stdout: "st=2\n",
 			stderr: "bash: line 1: trap: cannot specify both -p and -P\n"},
 		{name: "return in a trap takes $? from before the trap", script: `f() { kill -USR1 $$; return 222; }; trap 'false; return' USR1; f; echo "f=$?"; g() { false; return; }; trap 'g; echo "g=$?"; return' USR1; f; echo "f=$?"`,

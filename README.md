@@ -68,6 +68,12 @@ stage
 tinygo build -stack-size=8MB .
 ```
 
+The texts of `help` in GNU bash are under the GPL, so a build of hail does
+not hold them, and `help` gives a short text of its own for each builtin. A
+build with the tag `gnubash`, run under the name `bash`, gives the texts of
+bash. CONTRIBUTING.md says how to make that build
+([D38](docs/decisions/D038-the-texts-of-the-help-of-gnu-bash-are-only-in-a-build-with-the-tag-gnubash.md)).
+
 Each release on GitHub holds a build of Go for Linux, macOS and Windows, on
 amd64 and arm64, and for FreeBSD and NetBSD on amd64. It also holds the
 builds of TinyGo for WASI and for the browser.
@@ -152,7 +158,15 @@ a login shell reads `/etc/profile` and the first of `~/.bash_profile`,
 `~/.bash_login` and `~/.profile`, and an interactive shell that is not a
 login shell reads `~/.bashrc`. Under the name `sh`, a login shell reads
 `/etc/profile` and `~/.profile`, and an interactive shell reads the file
-that `$ENV` names.
+that `$ENV` names. Under both names, a login shell runs `~/.bash_logout`
+when `exit` or `logout` ends it.
+
+Started under the name `rbash`, or with `-r`, hail is a restricted shell,
+as bash is: it refuses `cd`, commands with a `/` in their names, changes
+to `PATH`, redirections of output and more, after the startup files. A
+restricted shell is not a sandbox. A program that it runs can start a
+shell without the restrictions
+([D39](docs/decisions/D039-hail-has-the-restricted-shell-of-bash-and-the-name-rbash.md)).
 
 ## Styles
 

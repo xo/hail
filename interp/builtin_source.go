@@ -36,6 +36,9 @@ func builtinSource(s *Shell, args []string) (int, error) {
 	}
 	args = append([]string{name}, rest...)
 	file := rest[0]
+	if (hasPath || s.hasSlash(file)) && s.refused(name, file) {
+		return 1, nil
+	}
 	path, found := s.findSource(file, dirs, hasPath)
 	if !found {
 		s.markFatal(fatalAssign)
@@ -187,6 +190,9 @@ func builtinExec(s *Shell, args []string) (int, error) {
 	}
 	if len(rest) == 0 {
 		return 0, nil
+	}
+	if s.refused("exec", "") {
+		return 1, nil
 	}
 	path, err := s.lookPath(rest[0])
 	if err != nil {

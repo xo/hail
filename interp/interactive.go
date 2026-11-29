@@ -251,6 +251,7 @@ func (s *Shell) AtEndOfInput() bool {
 		}
 	}
 	s.writeExit()
+	s.logout()
 	return true
 }
 

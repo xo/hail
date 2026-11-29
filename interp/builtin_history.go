@@ -66,6 +66,9 @@ func builtinHistory(s *Shell, args []string) (int, error) {
 		}
 		name = v
 	}
+	if s.hasSlash(name) && s.refused("history", name) {
+		return 1, nil
+	}
 	h := s.hist
 	var err error
 	switch {

@@ -226,7 +226,31 @@ func builtinExit(s *Shell, args []string) (int, error) {
 		}
 		status = int(uint8(n))
 	}
+	s.logout()
 	return status, &exitError{status: status}
+}
+
+// logout runs the logout file of a login shell, as bash_logout of bash
+// does in exit.def. It runs once, and never in a subshell.
+func (s *Shell) logout() {
+	if s.logoutFile == "" || s.loggedOut || s.subshellDepth > 0 || !s.isTop() || !s.opts.shopt["login_shell"] {
+		return
+	}
+	s.loggedOut = true
+	file := s.logoutFile
+	if rest, ok := strings.CutPrefix(file, "~/"); ok {
+		home, _ := s.vars.get("HOME")
+		if home == "" {
+			return
+		}
+		file = strings.TrimSuffix(home, "/") + "/" + rest
+	}
+	// The shell ends with the status from before the file, unless the file
+	// runs exit.
+	status := s.status
+	if !s.SourceFile(file) {
+		s.status = status
+	}
 }
 
 // builtinLogout is logout. It ends a login shell, as exit does, and fails

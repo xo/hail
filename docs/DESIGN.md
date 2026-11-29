@@ -533,7 +533,13 @@ and `main`:
   option". A value after `=` fails with the whole word, as in "--norc=1:
   invalid option". Each error prints the usage and ends with status 2, or
   with status 1 and no usage while errexit is on.
+- The usage and `--help` are the help that ox makes from the options. A
+  build with the tag `gnubash`, run under the name `bash` or `sh`, gives
+  the texts of bash in their place, and `help` gives the texts of bash too
+  (D38). The texts are under the GPL, and git does not keep them.
 - `main` reads the startup files by the name of hail and its mode (D19).
+  `-r` and the name `rbash` start a restricted shell, and `main` turns the
+  restrictions on after the startup files (D39).
   `env` reads `config.yaml` through ox, and `main` applies it: the
   variables, the options, the aliases and the history, and then the scripts
   that it names.

@@ -3,7 +3,6 @@
 package main
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -22,9 +21,11 @@ func TestPlusOptions(t *testing.T) {
 	const plain = "hBc braceexpand:hashall:interactive-comments\n"
 	const errexit = "ehBc braceexpand:errexit:hashall:interactive-comments\n"
 	// bad is what bash writes for an option that it does not take: the
-	// error and its usage.
+	// error and its usage. usageMark stands for the usage, which is the
+	// help of ox under the name hail, and the usage of bash in bash (D38).
+	const usageMark = "\x00usage"
 	bad := func(msg string) string {
-		return "hail: " + msg + "\n" + fmt.Sprintf(usage, "hail", "hail")
+		return "hail: " + msg + "\n" + usageMark
 	}
 	bash := findBash53(t)
 	if bash == "" {
@@ -119,16 +120,28 @@ func TestPlusOptions(t *testing.T) {
 		{[]string{"-e", "-r", "+r"}, "", "hail: +r: invalid option\n", 1},
 	} {
 		t.Run(strings.Join(tt.args, " "), func(t *testing.T) {
+			want := strings.Replace(tt.stderr, usageMark, usageText("hail"), 1)
 			stdout, stderr, st := runPlain(t, "", tt.args...)
-			if stdout != tt.stdout || stderr != tt.stderr || st.Code != tt.status {
-				t.Errorf("hail gives %q, %q, %d, want %q, %q, %d", stdout, stderr, st.Code, tt.stdout, tt.stderr, tt.status)
+			if stdout != tt.stdout || stderr != want || st.Code != tt.status {
+				t.Errorf("hail gives %q, %q, %d, want %q, %q, %d", stdout, stderr, st.Code, tt.stdout, want, tt.status)
 			}
 			if bash == "" {
 				return
 			}
 			stdout, stderr, st = runPlain(t, bash, tt.args...)
-			if stdout != tt.stdout || stderr != tt.stderr || st.Code != tt.status {
-				t.Errorf("bash gives %q, %q, %d, want %q, %q, %d", stdout, stderr, st.Code, tt.stdout, tt.stderr, tt.status)
+			want, usage := strings.CutSuffix(tt.stderr, usageMark)
+			if usage {
+				// Only the error is compared, and bash gives its own usage
+				// after it.
+				var rest string
+				stderr, rest, _ = strings.Cut(stderr, "\n")
+				stderr += "\n"
+				if !strings.HasPrefix(rest, "Usage:") {
+					t.Errorf("bash gives no usage after the error: %q", rest)
+				}
+			}
+			if stdout != tt.stdout || stderr != want || st.Code != tt.status {
+				t.Errorf("bash gives %q, %q, %d, want %q, %q, %d", stdout, stderr, st.Code, tt.stdout, want, tt.status)
 			}
 		})
 	}
@@ -178,6 +191,10 @@ func TestListOptions(t *testing.T) {
 				return
 			}
 			bout, berr, bst := runPlain(t, bash, tt.args...)
+			// After an error, hail gives the help of ox and bash its own
+			// usage (D38), so only the line of the error is compared.
+			stderr, _, _ = strings.Cut(stderr, "\n")
+			berr, _, _ = strings.Cut(berr, "\n")
 			if stdout != bout || stderr != berr || st.Code != bst.Code {
 				t.Errorf("hail gives %q, %q, %d, and bash %q, %q, %d", stdout, stderr, st.Code, bout, berr, bst.Code)
 			}

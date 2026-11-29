@@ -453,11 +453,13 @@ func (s *Shell) hangUpJobs() {
 // signalJob sends the signal sig to the job j, as kill %n does: to its
 // process group with job control, and to each of its processes without.
 // A job that stopped also gets SIGCONT after SIGTERM or SIGHUP, so that it
-// can act on the signal, as in bash.
+// can act on the signal, as in bash. With job control, SIGCONT to a job
+// that stopped makes it run in the background, as bg does.
 func (s *Shell) signalJob(j *job, sig int) {
 	if sig == 0 || j.ended() {
 		return
 	}
+	wasStopped, _ := j.stopped()
 	if j.pgid != 0 {
 		j.expectRelay(sig)
 		for _, q := range j.goroutines() {
@@ -469,6 +471,15 @@ func (s *Shell) signalJob(j *job, sig int) {
 		if sig == sigCONT || sig == sigTERM || sig == sigHUP {
 			j.continuePrograms()
 		}
+	}
+	if wasStopped && sig == sigCONT && s.opts.on("monitor") {
+		// kill that continues a stopped job acts as bg, as kill_pid of
+		// bash does: jobs shows the job running in the background at
+		// once, before the shell sees it go on.
+		j.mu.Lock()
+		j.background = true
+		j.mu.Unlock()
+		j.setRunning()
 	}
 	if stopped, _ := j.stopped(); stopped && (sig == sigTERM || sig == sigHUP) {
 		s.continueJob(j)

@@ -168,6 +168,13 @@ func (s *Shell) setKey(v *variable, name, key, value string, appendTo bool) erro
 	if v.noassign {
 		return nil
 	}
+	if v.dynamic == dynCmds {
+		if err := s.restrictedHash(value); err != nil {
+			// bash reports it, and the assignment does not fail.
+			s.errorf("%s", err)
+			return nil
+		}
+	}
 	if v.kind == expand.Scalar {
 		v.makeIndexed()
 	}

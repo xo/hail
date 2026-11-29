@@ -24,13 +24,6 @@ func (s *Shell) usageError(name, opt, usage string) int {
 	return 2
 }
 
-// unsupportedOption reports an option of a builtin that hail takes and does
-// not support, such as set -r, and returns status 1.
-func (s *Shell) unsupportedOption(name, opt string) (int, error) {
-	s.errorf("%s: %s: hail does not support this option yet", name, opt)
-	return 1, nil
-}
-
 // parseFlags reads the options of a builtin from args, which hold the
 // arguments after the name. allowed holds the letters that it takes. It
 // returns the letters found, the arguments after the options, and the
@@ -395,9 +388,15 @@ loop:
 					return 2, nil
 				}
 			case 'r':
-				// hail refuses the restricted mode rather than run without
-				// its restrictions.
-				return s.unsupportedOption("set", string(a[0])+"r")
+				if !on {
+					if s.opts.restricted {
+						// A restricted shell stays restricted, as in bash.
+						s.usageError("set", "+r", setUsage)
+						return 1, nil
+					}
+					continue
+				}
+				s.Restrict()
 			case 'i':
 				return s.usageError("set", string(a[0])+"i", setUsage), nil
 			default:

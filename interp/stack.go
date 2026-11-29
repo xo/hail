@@ -151,6 +151,12 @@ func (s *Shell) initArrays(script bool) {
 	}
 }
 
+// MachType returns the type of the machine, as $MACHTYPE gives it, such as
+// x86_64-pc-linux-gnu.
+func MachType() string {
+	return machType()
+}
+
 // machType returns the type of the machine, as $MACHTYPE and
 // ${BASH_VERSINFO[5]} give it, such as x86_64-pc-linux-gnu.
 func machType() string {
