@@ -22,10 +22,14 @@ const (
 // environ returns the environment of a child: the exported variables and
 // the exported functions, sorted.
 func (s *Shell) environ() []string {
+	for _, name := range []string{"SHELLOPTS", "BASHOPTS"} {
+		// An exported SHELLOPTS gives a child the options that are on.
+		s.refresh(s.vars.scopes[0].vars[name])
+	}
 	env := append(s.vars.environ(), s.fam.passEnv...)
 	for _, name := range s.funcNames() {
 		if fn := s.funcs[name]; fn.exported {
-			env = append(env, funcEnvPrefix+name+funcEnvSuffix+"="+funcEnvValue(fn))
+			env = append(env, funcEnvPrefix+name+funcEnvSuffix+"="+s.funcEnvValue(fn))
 		}
 	}
 	slices.Sort(env)
@@ -33,29 +37,16 @@ func (s *Shell) environ() []string {
 }
 
 // funcEnvValue returns the value of the variable of the environment of an
-// exported function, as bash writes it: () and the body, with each line
-// after the first one indented by one space.
-func funcEnvValue(fn *function) string {
-	lines := strings.Split(fn.def.String(), "\n")
-	if len(lines) < 2 {
-		return "() " + fn.def.Body.String()
-	}
-	var b strings.Builder
-	b.WriteString("() ")
-	for i, line := range lines[1:] {
-		trimmed := strings.TrimLeft(line, " \t")
-		switch {
-		case i == 0:
-			b.WriteString(strings.TrimRight(line, " ") + " ")
-		case i == 1:
-			b.WriteString(" " + trimmed)
-		case trimmed == "}" && i == len(lines)-2:
-			b.WriteString("\n}")
-		default:
-			b.WriteString("\n " + trimmed)
-		}
-	}
-	return b.String()
+// exported function, as bash writes it: () and the body on one line, with a
+// new line and a space before each command after the first.
+func (s *Shell) funcEnvValue(fn *function) string {
+	return syntax.FunctionText("", &fn.def.Body, false, s.parserOptions())
+}
+
+// funcText returns the text of the function name, as declare -f and type
+// print it.
+func (s *Shell) funcText(name string, fn *function) string {
+	return syntax.FunctionText(name, &fn.def.Body, true, s.parserOptions())
 }
 
 // importFunc defines the function of the variable of the environment

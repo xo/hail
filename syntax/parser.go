@@ -151,5 +151,18 @@ func (p *tokenParser) result(end int, ok bool) error {
 		}
 		p.fail(end)
 	}
-	return convertPegParseError(p.maxErrPos, p.tokens)
+	err := convertPegParseError(p.maxErrPos, p.tokens)
+	if _, near := err.(ErrParsingNear); near && p.arithForErr != nil {
+		arithFor := *p.arithForErr
+		arithFor.Brush = err
+		return arithFor
+	}
+	if p.condErr != nil && !p.condErr.AtEnd {
+		// In [[ ]], bash reads "]]" as the end of the command always. An
+		// error before it needs no more input.
+		cond := *p.condErr
+		cond.Brush = err
+		return cond
+	}
+	return err
 }

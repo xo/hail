@@ -592,6 +592,16 @@ func (l *RedirectList) format(b *strings.Builder) {
 	}
 }
 
+// writeFdOrVar writes the name in braces when name is not "", and fd
+// otherwise.
+func writeFdOrVar(b *strings.Builder, fd *IoFd, name string) {
+	if name != "" {
+		b.WriteString("{" + name + "}")
+		return
+	}
+	writeFd(b, fd)
+}
+
 // writeFd writes fd when it is not nil.
 func writeFd(b *strings.Builder, fd *IoFd) {
 	if fd != nil {
@@ -603,7 +613,7 @@ func writeFd(b *strings.Builder, fd *IoFd) {
 func (r *IoRedirectFile) String() string { return toString(r.format) }
 
 func (r *IoRedirectFile) format(b *strings.Builder) {
-	writeFd(b, r.Fd)
+	writeFdOrVar(b, r.Fd, r.FdVar)
 	b.WriteString(r.Kind.String())
 	b.WriteByte(' ')
 	r.Target.format(b)
@@ -613,7 +623,7 @@ func (r *IoRedirectFile) format(b *strings.Builder) {
 func (r *IoRedirectHereDocument) String() string { return toString(r.format) }
 
 func (r *IoRedirectHereDocument) format(b *strings.Builder) {
-	writeFd(b, r.Fd)
+	writeFdOrVar(b, r.Fd, r.FdVar)
 	b.WriteString("<<")
 	r.Doc.format(b)
 }
@@ -622,7 +632,7 @@ func (r *IoRedirectHereDocument) format(b *strings.Builder) {
 func (r *IoRedirectHereString) String() string { return toString(r.format) }
 
 func (r *IoRedirectHereString) format(b *strings.Builder) {
-	writeFd(b, r.Fd)
+	writeFdOrVar(b, r.Fd, r.FdVar)
 	b.WriteString("<<< ")
 	r.Word.format(b)
 }

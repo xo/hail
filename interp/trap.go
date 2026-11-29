@@ -163,8 +163,30 @@ func (s *Shell) runTrap(n int, action string) error {
 	}
 	s.trapStatus = &status
 	s.trapDepth++
+	savedNest, savedDebug := s.trapNest, s.trapDebug
+	s.trapNest, s.trapDebug = s.funcDepth+s.sourceDepth, n == trapDebug
+	defer func() { s.trapNest, s.trapDebug = savedNest, savedDebug }()
 	line := s.line
+	// BASH_TRAPSIG holds the number of the trap while it runs, as in bash
+	// 5.3. DEBUG, ERR and RETURN have the numbers 65, 66 and 67 of bash
+	// on Linux.
+	oldSig, hadSig := s.vars.get("BASH_TRAPSIG")
+	num := n
+	switch n {
+	case trapDebug:
+		num = 65
+	case trapErr:
+		num = 66
+	case trapReturn:
+		num = 67
+	}
+	s.setVar("BASH_TRAPSIG", strconv.Itoa(num))
 	_, err := s.runInputAt(strings.NewReader(action), false, base)
+	if hadSig {
+		s.setVar("BASH_TRAPSIG", oldSig)
+	} else {
+		_ = s.vars.unset("BASH_TRAPSIG")
+	}
 	s.trapDepth--
 	s.line = line
 	s.trapStatus = savedTrap
@@ -181,6 +203,17 @@ func (s *Shell) runTrap(n int, action string) error {
 		le.status = status
 	}
 	return err
+}
+
+// trapSavedStatus returns $? from before the trap that runs, which return
+// and exit with no number take, as get_exitstat of bash does. It reports
+// false outside a trap, in the trap DEBUG, and in a function or a sourced
+// file that the trap called.
+func (s *Shell) trapSavedStatus() (int, bool) {
+	if s.trapStatus == nil || s.trapDebug || s.trapNest != s.funcDepth+s.sourceDepth {
+		return 0, false
+	}
+	return *s.trapStatus, true
 }
 
 // runExitTrap runs the trap EXIT of the shell, as the shell ends with
@@ -248,9 +281,9 @@ func (s *Shell) bashCommand() string {
 }
 
 // functrace reports whether functions and subshells inherit the traps
-// DEBUG and RETURN: with set -T, or with shopt extdebug.
+// DEBUG and RETURN: with set -T, which shopt extdebug turns on.
 func (s *Shell) functrace() bool {
-	return s.opts.on("functrace") || s.opts.shopt["extdebug"]
+	return s.opts.on("functrace")
 }
 
 // runReturnTrap runs the trap RETURN as a function or a file of . ends.
@@ -286,6 +319,11 @@ func (s *Shell) hideTraps(traced bool) func() {
 	}
 	if !traced && !s.functrace() {
 		hidden[trapDebug] = s.traps[trapDebug]
+		hidden[trapReturn] = s.traps[trapReturn]
+	}
+	if s.running[trapDebug] {
+		// A function that the trap DEBUG calls does not run the trap
+		// RETURN, as in bash.
 		hidden[trapReturn] = s.traps[trapReturn]
 	}
 	if !s.opts.on("errtrace") {

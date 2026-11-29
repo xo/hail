@@ -1,4 +1,4 @@
-//go:build (tinygo && !linux) || wasip1 || js
+//go:build (tinygo && !linux) || wasip1 || js || wasip2
 
 // A build by TinyGo for a platform other than Linux has no spawner yet, and a
 // WebAssembly build has no processes (D20, D24).

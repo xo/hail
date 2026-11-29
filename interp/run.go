@@ -95,6 +95,11 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 		// bash on Windows drops the CR of each CRLF (windows.go).
 		r = &crReader{r: r}
 	}
+	var hr *histReader
+	if top {
+		hr = &histReader{s: s, r: r, line: base}
+		r = hr
+	}
 	rd := syntax.NewReader(r)
 	rd.SetLine(base + 1)
 	saved := s.lineBase
@@ -107,6 +112,9 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 	}
 	for {
 		unit, err := rd.ReadCommand(s.readOptions())
+		if hr != nil {
+			hr.commandRead()
+		}
 		if errors.Is(err, io.EOF) {
 			return s.status, nil
 		}
@@ -150,6 +158,14 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 			}
 			return 2, nil
 		}
+		for _, left := range unit.HereDocsLeft {
+			plural := ""
+			if left.Count != 1 {
+				plural = "s"
+			}
+			_, _ = io.WriteString(s.files.writer(2), s.name+": line "+strconv.Itoa(s.lineBase+left.Line)+
+				": warning: command substitution: "+strconv.Itoa(left.Count)+" unterminated here-document"+plural+"\n")
+		}
 		for _, cut := range unit.HereDocCuts {
 			// bash ends such a body at the ")" of the command
 			// substitution, and warns as it reads the command.
@@ -164,6 +180,10 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 		}
 		savedSrc := s.src
 		s.src = unit.Expanded
+		// bash reads the whole command before it runs it, and a command
+		// that names no line of its own, such as a select with a bad
+		// name, names the line where the reading stopped.
+		s.line = unit.Line + strings.Count(strings.TrimSuffix(unit.Expanded, "\n"), "\n")
 		err = s.runProgram(prog)
 		s.src = savedSrc
 		if err != nil {
@@ -218,6 +238,7 @@ func (s *Shell) parseAtEnd(unit *syntax.InputUnit, err error) (*syntax.InputUnit
 		}
 		tags := strings.Split(inner.Tags, ", ")
 		positions := strings.Split(inner.Positions, ", ")
+		bodyLines := strings.Split(inner.BodyLines, ", ")
 		for i, tag := range tags {
 			// The error names each tag as it is written. bash names the
 			// line that ends the body, without the quotes.
@@ -227,6 +248,16 @@ func (s *Shell) parseAtEnd(unit *syntax.InputUnit, err error) (*syntax.InputUnit
 				at, _, _ = strings.Cut(positions[i], ",")
 			}
 			if n, err := strconv.Atoi(at); err == nil {
+				at = strconv.Itoa(s.lineBase + n)
+			}
+			// bash names the line after which it reads the body, which is
+			// the last line when no new line came before the end.
+			switch {
+			case i >= len(bodyLines) || bodyLines[i] == "":
+			case bodyLines[i] == "0":
+				at = strconv.Itoa(line)
+			default:
+				n, _ := strconv.Atoi(bodyLines[i])
 				at = strconv.Itoa(s.lineBase + n)
 			}
 			_, _ = io.WriteString(s.files.writer(2), s.name+": line "+strconv.Itoa(line)+
@@ -239,7 +270,7 @@ func (s *Shell) parseAtEnd(unit *syntax.InputUnit, err error) (*syntax.InputUnit
 	rd := syntax.NewReader(strings.NewReader(src))
 	rd.SetLine(unit.Line)
 	again, err := rd.ReadAll(s.readOptions())
-	if again == nil || errors.As(err, &tok) {
+	if _, atEnd := err.(syntax.ErrParsingAtEndOfInput); again == nil || atEnd || errors.As(err, &tok) {
 		// The input ended inside the command, after the bodies too. The
 		// lines of the tags added above are not lines of the input.
 		return unit, err
@@ -336,6 +367,20 @@ func (s *Shell) syntaxError(err error, unit *syntax.InputUnit) {
 		s.substSyntaxError(w, where, subst, src, lineAt)
 		return
 	}
+	var cond syntax.ErrCondSyntax
+	if errors.As(err, &cond) {
+		s.condSyntaxError(w, where, cond, src, lineAt)
+		return
+	}
+	var arithFor syntax.ErrArithForExpressions
+	if errors.As(err, &arithFor) {
+		if !s.opts.interactive || s.source != "" {
+			where += "line " + strconv.Itoa(s.lineBase+arithFor.Position.Line) + ": "
+		}
+		_, _ = io.WriteString(w, where+arithFor.Message()+"\n")
+		_, _ = io.WriteString(w, where+"syntax error: `(("+arithFor.Text+"))'\n")
+		return
+	}
 	if s.opts.interactive && s.source == "" {
 		// An interactive bash names no line and does not repeat the
 		// line, except in a file that . runs.
@@ -395,6 +440,10 @@ func (s *Shell) syntaxError(err error, unit *syntax.InputUnit) {
 		}
 		_, _ = io.WriteString(w, where+msg+"\n")
 	default:
+		if cond, ok := syntax.CondErrorAtEnd(src, s.parserOptions()); ok && cond.Message != "" {
+			// bash reports the error in [[ ]] first.
+			_, _ = io.WriteString(w, where+"line "+strconv.Itoa(s.lineBase+cond.MessageLine)+": "+cond.Message+"\n")
+		}
 		line := s.lineAfterEnd(src)
 		msg := "syntax error: unexpected end of file"
 		if word, at, ok := openingWord(src); ok {
@@ -402,6 +451,26 @@ func (s *Shell) syntaxError(err error, unit *syntax.InputUnit) {
 		}
 		_, _ = io.WriteString(w, where+"line "+strconv.Itoa(line)+": "+msg+"\n")
 	}
+}
+
+// condSyntaxError prints a syntax error in [[ ]]: the message of the
+// parser of [[ ]], when bash gives one, and the token where it stopped.
+// lineAt returns the line of the input at an offset of src.
+func (s *Shell) condSyntaxError(w io.Writer, where string, err syntax.ErrCondSyntax, src string, lineAt func(string, int) string) {
+	near := "syntax error near `" + err.Near + "'"
+	if s.opts.interactive && s.source == "" {
+		if err.Message != "" {
+			_, _ = io.WriteString(w, s.name+": "+err.Message+"\n")
+		}
+		_, _ = io.WriteString(w, s.name+": "+near+"\n")
+		return
+	}
+	if err.Message != "" {
+		_, _ = io.WriteString(w, where+"line "+strconv.Itoa(s.lineBase+err.MessageLine)+": "+err.Message+"\n")
+	}
+	where += "line " + strconv.Itoa(s.lineBase+err.NearPosition.Line) + ": "
+	_, _ = io.WriteString(w, where+near+"\n")
+	_, _ = io.WriteString(w, where+"`"+strings.TrimSuffix(lineAt(src, err.NearPosition.Offset), "\n")+"'\n")
 }
 
 // substSyntaxExit returns the status with which a shell that is not

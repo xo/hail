@@ -142,6 +142,12 @@ type lexState struct {
 	lastOp      string
 	lastEnd     int
 	assignOpens bool
+	// declCmd is true in a command whose name takes the assignment of an
+	// array as an argument, as declare does (arrayAssignBuiltins).
+	// declAssign is true when the last token is an argument of it in the
+	// form of an assignment, so that a "(" right after it opens an array,
+	// as PST_ASSIGNOK of bash allows.
+	declCmd, declAssign bool
 	// saved is the state before the last redirection, for a "<" or ">"
 	// that turns out to start a process substitution.
 	saved *lexState
@@ -316,7 +322,16 @@ func (a *aliasExpander) word(text string, beforeRedir bool, end int) (string, bo
 		a.assignOpens = strings.HasSuffix(text, "=")
 		return "", false
 	}
+	declArg := false
+	switch {
+	case a.commandPosition() && !a.casePat:
+		a.declCmd = !quoted && arrayAssignBuiltins[text]
+	case a.declCmd && !a.casePat && isAssignmentWord(text):
+		declArg = true
+		a.assignOpens = strings.HasSuffix(text, "=")
+	}
 	a.note(symWord, end)
+	a.declAssign = declArg
 	return "", false
 }
 
@@ -352,7 +367,7 @@ func (a *aliasExpander) operator(text string, start, end, arithParens int) {
 		}
 		a.lastEnd = end
 		return
-	case text == "(" && a.last == symAssign && a.assignOpens && start == a.lastEnd:
+	case text == "(" && (a.last == symAssign || a.declAssign) && a.assignOpens && start == a.lastEnd:
 		// The value of an array assignment, as in "a=(1 2)". bash reads
 		// it as a part of the word.
 		a.array = 1
@@ -387,6 +402,9 @@ func (a *aliasExpander) operator(text string, start, end, arithParens int) {
 		}
 	}
 	sym, ok := operatorSyms[text]
+	if ok {
+		a.declCmd = false
+	}
 	if !ok {
 		// A redirection.
 		saved := a.lexState
@@ -439,6 +457,7 @@ func (a *aliasExpander) open() bool {
 // note records the token sym, which ends at the offset end.
 func (a *aliasExpander) note(sym lexSym, end int) {
 	a.beforeLast, a.last = a.last, sym
+	a.declAssign = false
 	a.lastEnd = end
 	switch sym {
 	case symFor, symSelect:

@@ -33,6 +33,10 @@ type InputUnit struct {
 	// bodies ended at the ")" of the command substitution, for which bash
 	// warns. Their lines count as the lines of the tree do.
 	HereDocCuts []HereDocCut
+	// HereDocsLeft holds the command substitutions that ended before the
+	// bodies of their here-documents, as in $(cat <<EOF), for which bash
+	// warns. Their lines count as the lines of the tree do.
+	HereDocsLeft []HereDocLeft
 }
 
 // Reader reads a program one complete command at a time, as bash does. It
@@ -113,6 +117,7 @@ func (r *Reader) read(options ParserOptions, all bool) (*InputUnit, error) {
 	t.crossState.cursor = Position{Offset: 0, Line: 1, Column: r.column}
 	t.recorded = t.recorded[:0]
 	t.hereCuts = nil
+	t.hereLeft = nil
 	r.in.text = r.in.text[:0]
 
 	// The tokens of each command go in the same array. The tree of a
@@ -183,10 +188,11 @@ func (r *Reader) read(options ParserOptions, all bool) (*InputUnit, error) {
 	}
 
 	cmd := &InputUnit{
-		Text:        string(r.in.text),
-		Expanded:    string(t.recorded),
-		Line:        r.line,
-		HereDocCuts: t.hereCuts,
+		Text:         string(r.in.text),
+		Expanded:     string(t.recorded),
+		Line:         r.line,
+		HereDocCuts:  t.hereCuts,
+		HereDocsLeft: t.hereLeft,
 	}
 	r.line += t.crossState.cursor.Line - 1
 	r.column = t.crossState.cursor.Column

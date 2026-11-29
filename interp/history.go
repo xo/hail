@@ -81,6 +81,13 @@ type history struct {
 	// substOld and substNew are the texts of the last substitution of
 	// history expansion, for :& and for :s with no old text.
 	substOld, substNew string
+	// multiline is true once the shell read a history file with
+	// timestamps while HISTTIMEFORMAT was set, as history_multiline_entries
+	// of readline.
+	multiline bool
+	// searchString is the text of the last !?text? search, and
+	// searchMatch the word of the entry that it found, for :%.
+	searchString, searchMatch string
 	// shared is true while a subshell and its parent share entries and
 	// assigned.
 	shared bool
@@ -283,6 +290,33 @@ func (s *Shell) loadHistory() {
 	s.startHistory()
 	name := s.histFileName()
 	if name == "" || len(s.hist.entries) > 0 {
+		return
+	}
+	s.truncateHistFile(name)
+	_ = s.readHistoryFile(name, 0)
+}
+
+// enableHistory does what set -o history does in bash, in
+// bash_set_history, bash_history_enable and load_history. HISTCONTROL and
+// HISTIGNORE take effect, even from the environment. When the session
+// added no entry yet, the shell reads the history file. It sets HISTSIZE
+// to 500 and HISTFILESIZE to the value of HISTSIZE when they are not set,
+// and cuts the file to HISTFILESIZE entries first.
+func (s *Shell) enableHistory() {
+	s.histAssigned("HISTCONTROL")
+	s.histAssigned("HISTIGNORE")
+	if s.hist.session != 0 {
+		return
+	}
+	if _, ok := s.vars.get("HISTSIZE"); !ok {
+		s.setVar("HISTSIZE", "500")
+	}
+	if _, ok := s.vars.get("HISTFILESIZE"); !ok {
+		size, _ := s.vars.get("HISTSIZE")
+		s.setVar("HISTFILESIZE", size)
+	}
+	name := s.histFileName()
+	if name == "" {
 		return
 	}
 	s.truncateHistFile(name)
@@ -785,7 +819,8 @@ func (s *Shell) readHistoryFile(name string, skip int) error {
 
 // parseHistory reads the entries of the text of a history file.
 func (s *Shell) parseHistory(text string) []histEntry {
-	comment := s.hist.comment || s.opts.interactive
+	h := s.hist
+	comment := h.comment || s.opts.interactive
 	now := time.Now()
 	var out []histEntry
 	var stamp time.Time
@@ -794,11 +829,29 @@ func (s *Shell) parseHistory(text string) []histEntry {
 	if text == "" {
 		return nil
 	}
+	// As readline does, a file with timestamps, read while the history
+	// writes them, makes the entries of each later file span lines: a
+	// line with no timestamp before it goes on the entry before it. Blank
+	// lines are kept then, except after a timestamp, and dropped
+	// otherwise.
+	if _, ok := s.vars.get("HISTTIMEFORMAT"); ok && comment && isTimestampLine(text) {
+		h.multiline = true
+	}
+	skipBlanks := !h.multiline
 	for line := range strings.SplitSeq(text, "\n") {
+		if line == "" && skipBlanks {
+			continue
+		}
 		if comment && isTimestampLine(line) {
 			if n, err := strconv.ParseInt(line[1:], 10, 64); err == nil {
 				stamp, stamped = time.Unix(n, 0), true
 			}
+			skipBlanks = true
+			continue
+		}
+		skipBlanks = !h.multiline
+		if !stamped && h.multiline && len(out) > 0 {
+			out[len(out)-1].line += "\n" + line
 			continue
 		}
 		e := histEntry{line: line, time: now, stamped: comment}
@@ -978,5 +1031,5 @@ func (s *Shell) histTime(e histEntry) string {
 	if !ok || format == "" {
 		return ""
 	}
-	return strftime(format, e.time.In(s.location()))
+	return strftime(format, e.time.In(s.location(e.time)))
 }

@@ -67,8 +67,8 @@ type family struct {
 	// pipe, as /dev/fd names only the standard descriptors
 	// (devFdNamesAll). New sets it on FreeBSD without fdescfs.
 	fifo bool
-	// passEnv holds the variables of the environment of hail on Windows
-	// whose names no shell variable can hold. Each child gets them.
+	// passEnv holds the variables of the environment of hail whose names
+	// no shell variable can hold. Each child gets them.
 	passEnv []string
 	// top is the queue of signals of the shell at the top, and hub its
 	// receiver of signals, or nil (signals.go).
@@ -232,6 +232,8 @@ type job struct {
 	resume chan struct{}
 	// paused counts the subshells of the job that wait for it to go on.
 	paused int
+	// table is the table of jobs that holds the job, or nil.
+	table *jobTable
 }
 
 // program is a program that a shell runs, as its waiter sees it.
@@ -344,11 +346,17 @@ func (j *job) stopped() (bool, int) {
 // setStopped records that the job stopped on the signal sig.
 func (j *job) setStopped(sig int) {
 	j.mu.Lock()
-	defer j.mu.Unlock()
 	if j.finished || j.state == jobStopped {
+		j.mu.Unlock()
 		return
 	}
 	j.state, j.stopSig, j.notified = jobStopped, sig, false
+	t := j.table
+	j.mu.Unlock()
+	if t != nil {
+		// A job that stops becomes the current job, as in bash.
+		t.touchListed(j)
+	}
 	j.wakeTable()
 }
 
@@ -599,6 +607,9 @@ func (t *jobTable) add(j *job) {
 			return false
 		})
 	}
+	j.mu.Lock()
+	j.table = t
+	j.mu.Unlock()
 	if j.kind != jobProcSubst {
 		n := 0
 		for _, o := range t.list {
@@ -637,6 +648,15 @@ func (t *jobTable) touch(j *job) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	t.setCurrentLocked(j)
+}
+
+// touchListed makes the job j the current job, when it still has a number.
+func (t *jobTable) touchListed(j *job) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if j.num != 0 {
+		t.setCurrentLocked(j)
+	}
 }
 
 // setCurrentLocked makes the job j the current job, and the current job

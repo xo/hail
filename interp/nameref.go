@@ -8,7 +8,6 @@ package interp
 import (
 	"strings"
 
-	"github.com/xo/hail/arith"
 	"github.com/xo/hail/expand"
 )
 
@@ -56,14 +55,16 @@ func (s *Shell) element(base, index string) (string, bool) {
 		values := v.Values()
 		return strings.Join(values, " "), len(values) > 0
 	}
+	// The subscript of the reference expands each time the shell reads
+	// it, as in bash.
 	if v.kind == expand.Associative {
-		key, err := expand.Literal(s.expandConfig(), index)
+		key, err := expand.Subscript(s.expandConfig(), index)
 		if err != nil {
 			return "", false
 		}
 		return v.Key(key)
 	}
-	i, err := arith.Eval(s, index)
+	i, err := expand.Arith(s.expandConfig(), index)
 	if err != nil {
 		return "", false
 	}
@@ -110,6 +111,18 @@ func (s *Shell) RefName(name string) (string, bool) {
 		return target, true
 	}
 	return v.value, true
+}
+
+// errInvalidRef is the error of an assignment of a value to a name
+// reference that refers to nothing, when the value is not a name that it
+// can refer to, as in declare -n r; r=/.
+type errInvalidRef struct {
+	value string
+}
+
+// Error returns the text that bash prints after its prefix.
+func (e *errInvalidRef) Error() string {
+	return "`" + e.value + "': not a valid identifier"
 }
 
 // errCircular is the error of an assignment through a chain of name

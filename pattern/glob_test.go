@@ -43,7 +43,7 @@ func newTree(t *testing.T, paths ...string) vfs.Namespace {
 }
 
 // The answers below are those of bash 5.3 on the same tree, checked on
-// 2026-11-28.
+// 2026-11-28, with LC_ALL=C on 2026-11-29. bash sorts the whole paths.
 func TestGlob(t *testing.T) {
 	ns := newTree(t, "a/b/c/", "a/f", "a/b/g", "a-b/c", ".hid/x/y", "z", "e.txt", "a/d.txt", "a/b/c.txt")
 	tests := []struct {
@@ -52,8 +52,8 @@ func TestGlob(t *testing.T) {
 		want []string
 	}{
 		{"*", GlobConfig{}, []string{"a", "a-b", "e.txt", "z"}},
-		{"*/*", GlobConfig{}, []string{"a/b", "a/d.txt", "a/f", "a-b/c"}},
-		{"*/", GlobConfig{}, []string{"a/", "a-b/"}},
+		{"*/*", GlobConfig{}, []string{"a-b/c", "a/b", "a/d.txt", "a/f"}},
+		{"*/", GlobConfig{}, []string{"a-b/", "a/"}},
 		{"a/*/", GlobConfig{}, []string{"a/b/"}},
 		{".*", GlobConfig{}, []string{".hid"}},
 		{".*", GlobConfig{MatchDots: true}, []string{".", "..", ".hid"}},

@@ -6,9 +6,11 @@ package interp
 // HOSTTYPE and UID.
 
 import (
+	"maps"
 	"math/rand/v2"
 	"os"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -34,6 +36,8 @@ const (
 	dynAliases
 	dynCmds
 	dynHistCmd
+	dynShellOpts
+	dynBashOpts
 )
 
 // randState holds the generator of $RANDOM, as bash makes it: the minimal
@@ -88,6 +92,11 @@ func (s *Shell) seedRandom() {
 func (s *Shell) initDynamicVars() {
 	s.started = time.Now()
 	s.seedRandom()
+	if v, ok := s.vars.get("BASH_ARGV0"); ok {
+		// bash assigns BASH_ARGV0 from the environment as any other
+		// variable, and the assignment sets $0.
+		s.name = v
+	}
 	for _, d := range []struct {
 		name    string
 		kind    dynamicVar
@@ -106,9 +115,23 @@ func (s *Shell) initDynamicVars() {
 		v := &variable{dynamic: d.kind, integer: d.integer, set: true}
 		s.vars.scopes[0].vars[d.name] = v
 	}
+	for name, kind := range map[string]dynamicVar{"SHELLOPTS": dynShellOpts, "BASHOPTS": dynBashOpts} {
+		// bash keeps these readonly, and gives them the options that
+		// are on each time a script reads them. One that came from the
+		// environment stays exported.
+		old := s.vars.scopes[0].vars[name]
+		v := &variable{dynamic: kind, set: true, readonly: true}
+		v.exported = old != nil && old.exported
+		s.vars.scopes[0].vars[name] = v
+	}
+	if v := s.vars.scopes[0].vars["PPID"]; v != nil {
+		// PPID is a readonly integer, as in bash.
+		v.integer, v.readonly = true, true
+	}
 	for name, kind := range map[string]dynamicVar{"BASH_ALIASES": dynAliases, "BASH_CMDS": dynCmds} {
-		v := &variable{dynamic: kind, set: true}
+		v := &variable{dynamic: kind}
 		v.makeAssoc()
+		v.set = true
 		s.vars.scopes[0].vars[name] = v
 	}
 	if _, ok := s.vars.get("SHELL"); !ok {
@@ -149,14 +172,17 @@ func (s *Shell) refresh(v *variable) {
 		if v.kind != expand.Associative {
 			return
 		}
-		v.assoc = newAssocArray()
+		// bash copies its table of aliases or of commands, bucket by
+		// bucket, into a table of the same size.
 		if v.dynamic == dynAliases {
-			for name, value := range s.aliases {
-				v.assoc.set(name, value)
+			v.assoc = newAssocArraySize(aliasBuckets)
+			for _, name := range tableOrder(slices.Collect(maps.Keys(s.aliases)), aliasBuckets) {
+				v.assoc.set(name, s.aliases[name])
 			}
 		} else {
-			for name, e := range s.hash {
-				v.assoc.set(name, e.path)
+			v.assoc = newAssocArraySize(hashBuckets)
+			for _, name := range tableOrder(slices.Collect(maps.Keys(s.hash)), hashBuckets) {
+				v.assoc.set(name, s.hash[name].path)
 			}
 		}
 		return
@@ -165,8 +191,12 @@ func (s *Shell) refresh(v *variable) {
 		return
 	}
 	switch v.dynamic {
+	case dynShellOpts:
+		v.value = s.opts.shellopts()
+	case dynBashOpts:
+		v.value = s.opts.bashopts()
 	case dynArgv0:
-		v.value = s.name
+		v.value, _ = s.Param("0")
 	case dynMonoSeconds:
 		v.value = strconv.FormatInt(monoSeconds(), 10)
 	case dynRandom:
@@ -193,8 +223,8 @@ func (s *Shell) refresh(v *variable) {
 }
 
 // assigned runs the effect of an assignment to a variable that the shell
-// computes: a value of RANDOM seeds its generator, and a value of SECONDS
-// counts on from that value.
+// computes: a value of RANDOM seeds its generator, a value of SECONDS
+// counts on from that value, and a value of BASH_ARGV0 sets $0.
 func (s *Shell) assigned(v *variable) {
 	switch v.dynamic {
 	case dynRandom:
@@ -203,6 +233,9 @@ func (s *Shell) assigned(v *variable) {
 	case dynSeconds:
 		n, _ := strconv.ParseInt(strings.TrimSpace(v.value), 10, 64)
 		s.secondsBase, s.started = n, time.Now()
+	case dynArgv0:
+		// An assignment to BASH_ARGV0 sets $0, as in bash.
+		s.argv0, s.argv0Set = v.value, true
 	}
 }
 

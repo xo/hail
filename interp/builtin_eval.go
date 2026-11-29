@@ -8,9 +8,14 @@ import (
 )
 
 // builtinEval is eval. The lines of the text count on from the line of
-// eval, as in bash, and a syntax error names eval.
+// eval, as in bash, and a syntax error names eval. eval takes no option,
+// as no_options of bash checks.
 func builtinEval(s *Shell, args []string) (int, error) {
-	args = skipDashes(args[1:])
+	_, args, oerr := parseOpts(args[1:], "")
+	if oerr != nil {
+		s.markFatal(fatalUsage)
+		return s.optFailed("eval", oerr, "eval [arg ...]"), nil
+	}
 	if len(args) == 0 {
 		return 0, nil
 	}

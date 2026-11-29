@@ -4,9 +4,11 @@ package interp
 // changes the commands that the shell remembers.
 
 import (
+	"cmp"
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 )
 
 // hashUsage is the usage of hash.
@@ -14,6 +16,11 @@ const hashUsage = "hash [-lr] [-p pathname] [-dt] [name ...]"
 
 // builtinHash is hash.
 func builtinHash(s *Shell, args []string) (int, error) {
+	if !s.opts.on("hashall") {
+		// bash checks this before the options.
+		s.errorf("hash: hashing disabled")
+		return 1, nil
+	}
 	items, names, oe := parseOpts(args[1:], "lrp:dt")
 	if oe != nil {
 		return s.optFailed("hash", oe, hashUsage), nil
@@ -64,6 +71,8 @@ func builtinHash(s *Shell, args []string) (int, error) {
 				status = 1
 				continue
 			}
+			// A look in the table counts as a hit, as in bash.
+			e.hits++
 			switch {
 			case list:
 				b.WriteString("builtin hash -p " + e.path + " " + name + "\n")
@@ -78,7 +87,7 @@ func builtinHash(s *Shell, args []string) (int, error) {
 				status = 1
 				continue
 			}
-			s.hash[name] = &hashEntry{path: path}
+			s.hashPut(name, path, 0, true)
 		case strings.Contains(name, "/") || s.builtinEnabled(name) || s.funcs[name] != nil:
 		default:
 			p, err := s.searchPath(name, "")
@@ -87,7 +96,9 @@ func builtinHash(s *Shell, args []string) (int, error) {
 				status = 1
 				continue
 			}
-			s.hash[name] = &hashEntry{path: p}
+			// bash removes the command first, so it moves in the table.
+			delete(s.hash, name)
+			s.hashPut(name, p, 0, false)
 		}
 	}
 	if st, err := s.writeOut("hash", b.String()); st != 0 || err != nil {
@@ -96,8 +107,9 @@ func builtinHash(s *Shell, args []string) (int, error) {
 	return status, nil
 }
 
-// listHash prints the commands that the shell remembers, sorted by name:
-// as a table of hits, or with -l as commands that remember them again.
+// listHash prints the commands that the shell remembers, in the order of
+// the table of bash: as a table of hits, or with -l as commands that
+// remember them again.
 func (s *Shell) listHash(commands bool) (int, error) {
 	if len(s.hash) == 0 {
 		if commands {
@@ -105,11 +117,7 @@ func (s *Shell) listHash(commands bool) (int, error) {
 		}
 		return s.writeOut("hash", "hash: hash table empty\n")
 	}
-	names := make([]string, 0, len(s.hash))
-	for name := range s.hash {
-		names = append(names, name)
-	}
-	slices.Sort(names)
+	names := s.hashOrder()
 	var b strings.Builder
 	if !commands {
 		b.WriteString("hits\tcommand\n")
@@ -127,4 +135,75 @@ func (s *Shell) listHash(commands bool) (int, error) {
 		b.WriteString(hits + "\t" + e.path + "\n")
 	}
 	return s.writeOut("hash", b.String())
+}
+
+// hashSeq counts the commands that shells added to their tables, for the
+// order of hash.
+var hashSeq atomic.Int64
+
+// hashPut remembers path for the command name, with hits. With keep, a
+// command that the table holds keeps its place, as hash_insert of bash
+// keeps it.
+func (s *Shell) hashPut(name, path string, hits int, keep bool) {
+	if e := s.hash[name]; e != nil && keep {
+		e.path, e.hits = path, hits
+		return
+	}
+	s.hash[name] = &hashEntry{path: path, hits: hits, seq: hashSeq.Add(1)}
+}
+
+// hashOrder returns the names of the commands that the shell remembers, in
+// the order that bash walks its table of them, of 256 buckets.
+func (s *Shell) hashOrder() []string {
+	names := make([]string, 0, len(s.hash))
+	for name := range s.hash {
+		names = append(names, name)
+	}
+	slices.SortFunc(names, func(a, b string) int {
+		return cmp.Compare(s.hash[a].seq, s.hash[b].seq)
+	})
+	return bashTableOrder(names, 256)
+}
+
+// bashTableOrder returns names, which are in the order that they went into
+// a hash table of bash with n buckets, in the order that hash_walk of
+// hashlib.c walks the table: by bucket, chosen by hash_string, the newest
+// name of a bucket first. The table grows four times larger when it holds
+// twice as many names as buckets.
+func bashTableOrder(names []string, n int) []string {
+	buckets := make([][]string, n)
+	add := func(name string) {
+		i := bashHashString(name) & uint32(len(buckets)-1)
+		buckets[i] = append([]string{name}, buckets[i]...)
+	}
+	count := 0
+	for _, name := range names {
+		if count >= 2*len(buckets) {
+			old := buckets
+			buckets = make([][]string, 4*len(old))
+			for _, list := range old {
+				for _, name := range list {
+					add(name)
+				}
+			}
+		}
+		add(name)
+		count++
+	}
+	out := make([]string, 0, len(names))
+	for _, list := range buckets {
+		out = append(out, list...)
+	}
+	return out
+}
+
+// bashHashString is hash_string of hashlib.c of bash, a hash of FNV-1 that
+// reads each byte as a signed char.
+func bashHashString(s string) uint32 {
+	h := uint32(2166136261)
+	for i := 0; i < len(s); i++ {
+		h *= 16777619
+		h ^= uint32(int32(int8(s[i])))
+	}
+	return h
 }

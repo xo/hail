@@ -98,8 +98,10 @@ of `docs/PLAN.md`. Ask the maintainers.
     shell, and `internal/compat` reads the cases and the golden files and
     compares the answers (D25). `internal/cmd/bench` measures hail against
     bash and brush (W17). `web` packs and serves the browser build, and the
-    module in `test` drives it in Chrome (D31). None of these seven is part
-    of hail, and rules 4, 12 and 14 do not apply to them.
+    module in `test` drives it in Chrome (D31). `internal/cmd/wasip2tags`
+    gives each build line the tag `wasip2` where it needs it (W31). Run it
+    after a change to a build line. None of these eight is part of hail,
+    and rules 4, 12 and 14 do not apply to them.
 14. Start a child only through `proc`. Under Go, `proc` uses `os/exec`. Under
     TinyGo, `os/exec` cannot start a child for a shell, and `proc` uses the
     spawner of D24. Code outside `proc` never imports `os/exec`.

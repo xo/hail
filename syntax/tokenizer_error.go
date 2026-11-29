@@ -266,6 +266,10 @@ type ErrUnterminatedHereDocuments struct {
 	Tags string
 	// Positions holds the positions of the tags, separated by ", ".
 	Positions string
+	// BodyLines holds, for each tag, the line of the new line after which
+	// its body starts, or 0 when no body started, separated by ", ". bash
+	// names that line in its warning. brush has no such field.
+	BodyLines string
 }
 
 // Error returns the message of the error.

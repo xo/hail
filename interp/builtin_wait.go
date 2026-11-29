@@ -6,6 +6,7 @@ package interp
 
 import (
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -39,18 +40,23 @@ func builtinWait(s *Shell, args []string) (int, error) {
 		case 'f':
 			force = true
 		case 'p':
-			if !validAssignTarget(it.arg) {
+			if !s.validTarget(it.arg) {
 				s.errorf("wait: `%s': not a valid identifier", it.arg)
 				return 2, nil
 			}
 			pvar = it.arg
-			_ = s.vars.unset(pvar)
+			if err := s.vars.unset(pvar); err != nil {
+				s.errorf("wait: %s: cannot unset: readonly variable", pvar)
+				return 1, nil
+			}
 		}
 	}
 	untilEnd := force || !s.jobControl()
 	setPid := func(j *job) {
 		if pvar != "" {
-			s.setVar(pvar, strconv.Itoa(j.pid))
+			if err := s.assignVar(pvar, strconv.Itoa(j.pid), false); err != nil {
+				s.errorf("%s", err.Error())
+			}
 		}
 	}
 	defer s.notifyJobs()
@@ -129,8 +135,26 @@ func (s *Shell) waitResult(j *job) int {
 // with string, and %?string for the job whose command holds string. When
 // none matches, it prints the error of bash, and returns the status that
 // goes with it.
+//
+// As in bash, fg, bg and jobs read any operand as a job spec, and warn
+// when it has no "%". disown reads a number as a process ID, and any other
+// operand as a job spec. wait and kill read an operand that starts with a
+// digit as a process ID.
 func (s *Shell) findJob(name, id string) (*job, int) {
-	if spec, ok := strings.CutPrefix(id, "%"); ok {
+	spec, isSpec := strings.CutPrefix(id, "%")
+	if !isSpec && id != "" {
+		_, err := strconv.Atoi(strings.TrimSpace(id))
+		switch {
+		case name == "fg" || name == "bg" || name == "jobs" || name == "disown" && err != nil:
+			s.errorf("%s: warning: %s: job specification requires leading `%%'", name, id)
+			spec, isSpec = id, true
+		case name == "disown":
+		case id[0] < '0' || id[0] > '9':
+			s.errorf("%s: `%s': not a pid or valid job spec", name, id)
+			return nil, 1
+		}
+	}
+	if isSpec {
 		var j *job
 		switch {
 		case spec == "" || spec == "%" || spec == "+":
@@ -154,13 +178,17 @@ func (s *Shell) findJob(name, id string) (*job, int) {
 		}
 		return j, 0
 	}
-	pid, err := strconv.Atoi(id)
+	pid, err := strconv.Atoi(strings.TrimSpace(id))
 	if err != nil {
 		s.errorf("%s: `%s': not a pid or valid job spec", name, id)
 		return nil, 1
 	}
 	if j := s.jobs.byPid(pid); j != nil {
 		return j, 0
+	}
+	if name == "disown" {
+		s.errorf("%s: %s: no such job", name, id)
+		return nil, 127
 	}
 	s.errorf("%s: pid %s is not a child of this shell", name, id)
 	return nil, 127
@@ -214,22 +242,17 @@ func (s *Shell) waitAny(js []*job, untilEnd bool) (*job, int, error) {
 		if s.fam.interrupted.Load() && (s.job == nil || s.job.kind == jobForeground) {
 			return nil, sigINT, nil
 		}
-		for i, j := range js {
-			if j.ended() || !untilEnd && stoppedJob(j) {
-				if i > 0 && yields < 3 {
-					// A job that started before it may end at the same
-					// moment on another thread. Let it, so that wait -n
-					// finds the jobs in the order that they started, as
-					// bash almost always does.
-					yields++
-					runtime.Gosched()
-					break
-				}
-				return j, 0, nil
-			}
-		}
-		if yields > 0 && yields < 3 {
+		found := slices.IndexFunc(js, func(j *job) bool { return j.ended() || !untilEnd && stoppedJob(j) })
+		if found > 0 && yields < 3 {
+			// A job that started before it may end at the same moment on
+			// another thread. Let it, so that wait -n finds the jobs in the
+			// order that they started, as bash almost always does.
+			yields++
+			runtime.Gosched()
 			continue
+		}
+		if found >= 0 {
+			return js[found], 0, nil
 		}
 		select {
 		case <-s.jobs.changed:

@@ -185,6 +185,41 @@ func (e ErrParsingInArray) Unwrap() error { return e.Near }
 
 func (ErrParsingInArray) parseError() {}
 
+// ErrArithForExpressions is a syntax error in the header of an arithmetic
+// for loop that does not hold three expressions, as in for ((i=0; i<3)).
+// brush-parser reports it as an ErrParsingNear, and the port departs from
+// it here. bash reports how many expressions it found, and the header.
+type ErrArithForExpressions struct {
+	// Count is the number of expressions, which is not 3.
+	Count int
+	// Text is the text between "((" and "))".
+	Text string
+	// Position is the start of the word for.
+	Position Position
+	// Brush is the error that brush-parser gives for the same input.
+	Brush ParseError
+}
+
+// Error returns the text of the error that brush-parser gives, so that the
+// errors of the two parsers read the same. Message returns the message of
+// bash.
+func (e ErrArithForExpressions) Error() string {
+	if e.Brush != nil {
+		return e.Brush.Error()
+	}
+	return e.Message()
+}
+
+// Message returns the message of bash.
+func (e ErrArithForExpressions) Message() string {
+	if e.Count < 3 {
+		return "syntax error: arithmetic expression required"
+	}
+	return "syntax error: `;' unexpected"
+}
+
+func (ErrArithForExpressions) parseError() {}
+
 // ErrParsingAtEndOfInput is a syntax error at the end of the input. The
 // input stops before the end of a command, so more input can complete it.
 type ErrParsingAtEndOfInput struct{}

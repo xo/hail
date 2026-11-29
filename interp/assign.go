@@ -5,6 +5,7 @@ package interp
 // of declare.
 
 import (
+	"errors"
 	"math"
 	"strconv"
 	"strings"
@@ -27,16 +28,48 @@ func (s *Shell) assignVar(name, value string, appendTo bool) error {
 	if _, ok := s.vars.ref(name); !ok {
 		return &errCircular{name: name}
 	}
-	return s.setValue(s.vars.declare(name), name, value, appendTo)
+	s.warnSelfRef(name)
+	return s.setValue(s.vars.declare(name), s.refTarget(name), value, appendTo)
+}
+
+// refTarget returns the name of the variable that name refers to through
+// its chain of name references, or name itself. A message names that
+// variable, as bash does, as in "foo: readonly variable" for ref=x with
+// declare -n ref=foo.
+func (s *Shell) refTarget(name string) string {
+	if target, ok := s.vars.ref(name); ok && validName(target) {
+		return target
+	}
+	return name
+}
+
+// warnSelfRef warns of an assignment through a name reference of a
+// function that refers to its own name, as local -n v=v makes, which
+// assigns the variable of that name in a scope around it. bash follows the
+// reference until its limit.
+func (s *Shell) warnSelfRef(name string) {
+	sc := s.vars.localScope()
+	if sc == nil {
+		return
+	}
+	if v := sc.vars[name]; v != nil && v.nameref && v.set && v.value == name {
+		s.errorf("warning: %s: maximum nameref depth (%d) exceeded", name, maxNameRefs)
+	}
 }
 
 // assignElementText sets the element of the array base at the index text
 // index, as base[index]=value does.
+//
+// The key of an associative array can be @ or *, as in bash 5.3. With
+// shopt array_expand_once on, it is index as it is, with no expansion, as
+// for the builtins that assign a name that they get, such as read.
 func (s *Shell) assignElementText(base, index, value string, appendTo bool) error {
-	if index == "@" || index == "*" {
+	v := s.vars.lookup(base)
+	assoc := v != nil && v.kind == expand.Associative
+	if (index == "@" || index == "*") && !assoc {
 		return &badSubscript{text: base + "[" + index + "]"}
 	}
-	key, err := s.elementKey(s.vars.lookup(base), base, index)
+	key, err := s.elementKeyOnce(v, base, index, s.expandOnce())
 	if err != nil {
 		return err
 	}
@@ -49,13 +82,21 @@ func (s *Shell) setValue(v *variable, name, value string, appendTo bool) error {
 	if v.readonly {
 		return &errReadonly{name: name}
 	}
+	if v.noassign {
+		return nil
+	}
+	// A name reference checks the value before declare -i evaluates it,
+	// as in bash.
+	if v.nameref && !appendTo && !validRefName(value) {
+		return &errInvalidRef{value: value}
+	}
 	old, _ := v.scalar()
 	value, err := s.convert(v, old, value, appendTo)
 	if err != nil {
 		return err
 	}
 	if v.nameref && !validRefName(value) {
-		return &expand.MessageError{Msg: "`" + value + "': invalid variable name for name reference"}
+		return &errInvalidRef{value: value}
 	}
 	v.setScalar(value)
 	if v.dynamic != dynNone {
@@ -76,6 +117,11 @@ func (s *Shell) setValue(v *variable, name, value string, appendTo bool) error {
 	}
 	if name == "OPTIND" {
 		s.optindSet()
+	}
+	if name == "POSIXLY_CORRECT" || name == "POSIX_PEDANTIC" {
+		// A value turns the POSIX mode on, as sv_strict_posix of bash
+		// does.
+		_ = s.SetOption("posix", true)
 	}
 	return nil
 }
@@ -119,6 +165,9 @@ func (s *Shell) setKey(v *variable, name, key, value string, appendTo bool) erro
 	if v.readonly {
 		return &errReadonly{name: name}
 	}
+	if v.noassign {
+		return nil
+	}
 	if v.kind == expand.Scalar {
 		v.makeIndexed()
 	}
@@ -140,6 +189,14 @@ func (s *Shell) setKey(v *variable, name, key, value string, appendTo bool) erro
 		v.idx.set(i, value)
 	}
 	v.set = true
+	switch v.dynamic {
+	case dynAliases:
+		// An element of BASH_ALIASES is an alias, as in bash.
+		s.aliases[key] = value
+	case dynCmds:
+		// An element of BASH_CMDS is a command that hash remembers.
+		s.hash[key] = &hashEntry{path: value}
+	}
 	return nil
 }
 
@@ -158,9 +215,20 @@ func (e *badSubscript) Error() string {
 // a[index]=value: the key of an associative array, or the arithmetic of an
 // indexed array, with a negative index counted back from the end.
 func (s *Shell) elementKey(v *variable, name, index string) (string, error) {
+	return s.elementKeyOnce(v, name, index, false)
+}
+
+// elementKeyOnce is elementKey. With once, the index does not expand: it
+// is the key of an associative array as it is, and the arithmetic of an
+// indexed array evaluates as it is, as with shopt array_expand_once on for
+// the builtins that assign a name that they get, such as printf -v.
+func (s *Shell) elementKeyOnce(v *variable, name, index string, once bool) (string, error) {
 	cfg := s.expandConfig()
 	if v != nil && v.kind == expand.Associative {
-		key, err := expand.Literal(cfg, index)
+		key, err := index, error(nil)
+		if !once {
+			key, err = expand.Literal(cfg, index)
+		}
 		if err != nil {
 			return "", err
 		}
@@ -169,10 +237,16 @@ func (s *Shell) elementKey(v *variable, name, index string) (string, error) {
 		}
 		return key, nil
 	}
-	if index == "" {
+	if index == "" || index == "@" || index == "*" {
 		return "", &badSubscript{text: name + "[" + index + "]"}
 	}
-	i, err := expand.Arith(cfg, index)
+	var i int64
+	var err error
+	if once {
+		i, err = arith.Eval(s, index)
+	} else {
+		i, err = expand.Arith(cfg, index)
+	}
 	if err != nil {
 		return "", err
 	}
@@ -199,6 +273,8 @@ type arrayValue struct {
 	value  string
 	// appendTo is true for [key]+=value, which adds to the element.
 	appendTo bool
+	// text is the element as it was written, for a message.
+	text string
 }
 
 // expandArray expands the elements of the value of an array assignment,
@@ -206,11 +282,30 @@ type arrayValue struct {
 // split into fields, as a word of a command is. The key of an indexed
 // array is arithmetic. Every element expands before the variable changes,
 // so a=(${a[@]} x) reads the old elements.
-func (s *Shell) expandArray(v *variable, name string, elems []syntax.AssignmentArrayElement) ([]arrayValue, error) {
+//
+// A bad element prints its error, and expandArray returns the elements
+// before it with an *errBadElement. In a declaration builtin (decl), the
+// message quotes an element that has no key, as bash does.
+func (s *Shell) expandArray(v *variable, name string, elems []syntax.AssignmentArrayElement, decl bool) ([]arrayValue, error) {
 	cfg := s.expandConfig()
 	assoc := v != nil && v.kind == expand.Associative
+	if assoc && len(elems) > 0 && elems[0].Key == nil && !isAssignmentText(elems[0].Value.Value) {
+		return s.expandKeyValues(name, elems)
+	}
 	var out []arrayValue
+	var bad error
 	for _, el := range elems {
+		if el.Key == nil && assoc {
+			// bash skips an element with no key in an associative array
+			// whose first element has a key.
+			word := el.Value.Value
+			if decl {
+				word = "'" + strings.ReplaceAll(word, "'", `'\''`) + "'"
+			}
+			s.errorf("%s: %s: must use subscript when assigning associative array", name, word)
+			bad = &errBadElement{}
+			continue
+		}
 		if el.Key == nil {
 			fields, err := expand.Fields(cfg, el.Value.Value)
 			if err != nil {
@@ -221,6 +316,13 @@ func (s *Shell) expandArray(v *variable, name string, elems []syntax.AssignmentA
 			}
 			continue
 		}
+		// bash reports an element with a bad key with the text of the
+		// element, and assigns only the elements before it.
+		op := "="
+		if el.Append {
+			op = "+="
+		}
+		text := "[" + el.Key.Value + "]" + op + el.Value.Value
 		value, err := expand.Assignment(cfg, el.Value.Value)
 		if err != nil {
 			return nil, err
@@ -230,20 +332,98 @@ func (s *Shell) expandArray(v *variable, name string, elems []syntax.AssignmentA
 			return nil, err
 		}
 		if !assoc {
-			if el.Key.Value == "" {
-				return nil, &badSubscript{text: name + "[" + el.Key.Value + "]"}
+			switch el.Key.Value {
+			case "":
+				s.errorf("%s: bad array subscript", text)
+				return out, &errBadElement{}
+			case "@", "*":
+				s.errorf("%s: cannot assign to non-numeric index", text)
+				return out, &errBadElement{}
 			}
-			i, err := arith.Eval(s, key)
+			// The key expanded with the element, and expands again as
+			// arithmetic, as in bash, unless shopt array_expand_once is
+			// on.
+			var i int64
+			if s.expandOnce() {
+				i, err = arith.Eval(s, key)
+			} else {
+				i, err = expand.Arith(cfg, key)
+			}
 			if err != nil {
 				return nil, err
 			}
 			key = strconv.FormatInt(i, 10)
 		} else if key == "" {
-			return nil, &badSubscript{text: name + "[" + el.Key.Value + "]"}
+			s.errorf("%s: bad array subscript", text)
+			return out, &errBadElement{}
 		}
-		out = append(out, arrayValue{key: key, hasKey: true, value: value, appendTo: el.Append})
+		out = append(out, arrayValue{key: key, hasKey: true, value: value, appendTo: el.Append, text: text})
+	}
+	return out, bad
+}
+
+// errBadElement is the error of an element of an array assignment that
+// bash rejects, as [*]=x of an indexed array. The message is printed
+// already. The elements before it are assigned, and the error abandons the
+// complete command, as in bash.
+type errBadElement struct{}
+
+// Error returns a text for a log. The shell printed the message.
+func (*errBadElement) Error() string {
+	return "bad element of an array"
+}
+
+// expandKeyValues expands the elements of the value of an assignment of
+// an associative array whose first element has no key, as in
+// (k1 v1 k2 v2), as bash 5.1 and later do. The words are keys and values
+// in turn, and none is split into fields. An element with a key is a word
+// like any other. An empty key prints an error, and its pair is skipped.
+func (s *Shell) expandKeyValues(name string, elems []syntax.AssignmentArrayElement) ([]arrayValue, error) {
+	cfg := s.expandConfig()
+	words := make([]string, len(elems))
+	for i, el := range elems {
+		words[i] = el.Value.Value
+		if el.Key != nil {
+			op := "="
+			if el.Append {
+				op = "+="
+			}
+			words[i] = "[" + el.Key.Value + "]" + op + el.Value.Value
+		}
+	}
+	var out []arrayValue
+	for i := 0; i < len(words); i += 2 {
+		key, err := expand.Literal(cfg, words[i])
+		if err != nil {
+			return nil, err
+		}
+		var value string
+		if i+1 < len(words) {
+			if value, err = expand.Assignment(cfg, words[i+1]); err != nil {
+				return nil, err
+			}
+		}
+		if key == "" {
+			s.errorf("%s: bad array subscript", words[i])
+			continue
+		}
+		out = append(out, arrayValue{key: key, hasKey: true, value: value})
 	}
 	return out, nil
+}
+
+// isAssignmentText reports whether text has the form of an assignment, a
+// name and then "=" or "+=", as a word that bash marks W_ASSIGNMENT.
+func isAssignmentText(text string) bool {
+	i := strings.IndexByte(text, '=')
+	if i <= 0 {
+		return false
+	}
+	name := strings.TrimSuffix(text[:i], "+")
+	if j := strings.IndexByte(name, '['); j > 0 && strings.HasSuffix(name, "]") {
+		name = name[:j]
+	}
+	return validName(name)
 }
 
 // setArray gives v the elements values, as name=(...) does, or adds them
@@ -253,6 +433,9 @@ func (s *Shell) expandArray(v *variable, name string, elems []syntax.AssignmentA
 func (s *Shell) setArray(v *variable, name string, values []arrayValue, appendTo bool) error {
 	if v.readonly {
 		return &errReadonly{name: name}
+	}
+	if v.noassign {
+		return nil
 	}
 	if v.kind == expand.Scalar {
 		if !appendTo {
@@ -291,6 +474,10 @@ func (s *Shell) setArray(v *variable, name string, values []arrayValue, appendTo
 			i, _ = strconv.ParseInt(el.key, 10, 64)
 			if i < 0 {
 				r, ok := v.idx.resolve(i)
+				if !ok && el.text != "" {
+					s.errorf("%s: bad array subscript", el.text)
+					return &errBadElement{}
+				}
 				if !ok {
 					return &badSubscript{text: name + "[" + el.key + "]"}
 				}
@@ -322,7 +509,23 @@ func (s *Shell) assignTo(a *syntax.Assignment, target func(name string) (*variab
 		if _, ok := a.Name.(*syntax.AssignmentNameArrayElementName); ok {
 			return &expand.MessageError{Msg: assignmentNameText(a) + ": cannot assign list to array member"}
 		}
-		values, err := s.expandArray(s.vars.lookup(name), name, value.Elements)
+		values, err := s.expandArray(s.vars.lookup(name), name, value.Elements, false)
+		if bad := (*errBadElement)(nil); errors.As(err, &bad) {
+			v, terr := target(name)
+			if terr != nil {
+				return terr
+			}
+			if serr := s.setArray(v, s.refTarget(name), values, a.Append); serr != nil {
+				return serr
+			}
+			return err
+		}
+		if ae := (*arith.Error)(nil); errors.As(err, &ae) && !a.Append {
+			// bash empties the array before an element fails.
+			if v, terr := target(name); terr == nil {
+				_ = s.setArray(v, name, nil, false)
+			}
+		}
 		if err != nil {
 			return err
 		}
@@ -330,8 +533,8 @@ func (s *Shell) assignTo(a *syntax.Assignment, target func(name string) (*variab
 		if err != nil {
 			return err
 		}
-		s.traceAssign(name+appendOp(a.Append), "("+traceArray(values)+")")
-		return s.setArray(v, name, values, a.Append)
+		s.traceAssignList(name+appendOp(a.Append), value)
+		return s.setArray(v, s.refTarget(name), values, a.Append)
 	case *syntax.AssignmentValueScalar:
 		text, err := expand.Assignment(s.expandConfig(), value.Word.Value)
 		if err != nil {
@@ -358,7 +561,8 @@ func (s *Shell) assignTo(a *syntax.Assignment, target func(name string) (*variab
 			return err
 		}
 		s.traceAssign(name+appendOp(a.Append), text)
-		if err := s.setValue(v, name, text, a.Append); err != nil {
+		s.warnSelfRef(name)
+		if err := s.setValue(v, s.refTarget(name), text, a.Append); err != nil {
 			return err
 		}
 		s.checkTraceFd(name, text)
@@ -394,20 +598,6 @@ func traceArrayQuoted(values []arrayValue) string {
 			q = "['" + strings.ReplaceAll(v.key, "'", `'\''`) + "']=" + q
 		}
 		parts[i] = q
-	}
-	return strings.Join(parts, " ")
-}
-
-// traceArray returns the elements of an array assignment as set -x prints
-// them.
-func traceArray(values []arrayValue) string {
-	parts := make([]string, len(values))
-	for i, v := range values {
-		if v.hasKey {
-			parts[i] = "[" + v.key + "]=" + traceQuote(v.value)
-			continue
-		}
-		parts[i] = traceQuote(v.value)
 	}
 	return strings.Join(parts, " ")
 }

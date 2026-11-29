@@ -6,6 +6,8 @@ package interp
 // ~N reads it through StackDir.
 
 import (
+	"errors"
+	"fmt"
 	"io/fs"
 	"strconv"
 	"strings"
@@ -76,8 +78,7 @@ func builtinCd(s *Shell, args []string) (int, error) {
 	}
 	if target, ok := s.cdPath(dir, physical); ok {
 		if err := s.chdir(target); err != nil {
-			s.errorf("cd: %s: %s", dir, errText(err))
-			return 1, nil
+			return s.cdFailed("cd", dir, err)
 		}
 		return s.writeOut("cd", s.dir+"\n")
 	}
@@ -86,8 +87,7 @@ func builtinCd(s *Shell, args []string) (int, error) {
 		err = s.chdir(target)
 	}
 	if err != nil {
-		s.errorf("cd: %s: %s", dir, errText(err))
-		return 1, nil
+		return s.cdFailed("cd", dir, err)
 	}
 	if show {
 		return s.writeOut("cd", s.dir+"\n")
@@ -161,15 +161,33 @@ func (s *Shell) checkDir(path string) error {
 	return vfs.Access(fsys, name, vfs.AccessExec)
 }
 
+// errBound is the error of chdir when OLDPWD or PWD is readonly. chdir
+// printed the error, and the directory changed, as in bash.
+var errBound = errors.New("cannot set PWD or OLDPWD")
+
 // chdir makes target the working directory of the shell, and sets PWD and
-// OLDPWD.
+// OLDPWD, as bindpwd of bash does.
 func (s *Shell) chdir(target string) error {
 	old := s.dir
 	s.dir = target
-	s.setVar("OLDPWD", old)
-	s.setVar("PWD", target)
+	var failed error
+	for _, kv := range [][2]string{{"OLDPWD", old}, {"PWD", target}} {
+		if err := s.assignVar(kv[0], kv[1], false); err != nil {
+			s.errorf("%s", err.Error())
+			failed = errBound
+		}
+	}
 	s.updateDirStack()
-	return nil
+	return failed
+}
+
+// cdFailed reports the error err of the builtin name on the directory dir,
+// and returns status 1. chdir printed errBound already.
+func (s *Shell) cdFailed(name, dir string, err error) (int, error) {
+	if !errors.Is(err, errBound) {
+		s.errorf("%s: %s: %s", name, dir, errText(err))
+	}
+	return 1, nil
 }
 
 // logicalPath cleans the absolute path p as text: it drops each "." and
@@ -527,6 +545,10 @@ func builtinDirs(s *Shell, args []string) (int, error) {
 		return s.tildeDir(d)
 	}
 	if index >= 0 {
+		if verbose {
+			// -v numbers the one entry too, as in bash.
+			return s.writeOut("dirs", fmt.Sprintf("%2d  %s\n", index, show(stack[index])))
+		}
 		return s.writeOut("dirs", show(stack[index])+"\n")
 	}
 	var b strings.Builder
@@ -590,8 +612,7 @@ func builtinPushd(s *Shell, args []string) (int, error) {
 			return s.printStack()
 		}
 		if err := s.chdirStack(top); err != nil {
-			s.errorf("pushd: %s: %s", top, errText(err))
-			return 1, nil
+			return s.cdFailed("pushd", top, err)
 		}
 		s.dirStack[0] = s.oldDir()
 		s.updateDirStack()
@@ -609,8 +630,7 @@ func builtinPushd(s *Shell, args []string) (int, error) {
 		stack := s.fullStack()
 		rotated := append(stack[n:], stack[:n]...)
 		if err := s.chdirStack(rotated[0]); err != nil {
-			s.errorf("pushd: %s: %s", rotated[0], errText(err))
-			return 1, nil
+			return s.cdFailed("pushd", rotated[0], err)
 		}
 		s.dirStack = rotated[1:]
 		s.updateDirStack()
@@ -656,9 +676,13 @@ func builtinPopd(s *Shell, args []string) (int, error) {
 	noCd := false
 	index := 0
 	for _, a := range args[1:] {
-		if a == "-n" || a == "--" {
-			noCd = noCd || a == "-n"
+		if a == "-n" {
+			noCd = true
 			continue
+		}
+		if a == "--" || a == "" {
+			// bash reads no argument after "--" or an empty word.
+			break
 		}
 		n, isIndex, ok := s.stackIndex(a)
 		if !isIndex && isStackSign(a) {
@@ -695,8 +719,7 @@ func builtinPopd(s *Shell, args []string) (int, error) {
 	}
 	top := s.dirStack[0]
 	if err := s.chdirStack(top); err != nil {
-		s.errorf("popd: %s: %s", top, errText(err))
-		return 1, nil
+		return s.cdFailed("popd", top, err)
 	}
 	s.dirStack = s.dirStack[1:]
 	s.updateDirStack()

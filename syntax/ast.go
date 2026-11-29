@@ -434,6 +434,10 @@ func (c *CompoundCommandExtendedTest) Location() (Span, bool) { return c.Command
 type ArithmeticCommand struct {
 	// Expr is the text of the expression. It is not parsed or expanded.
 	Expr UnexpandedArithmeticExpr
+	// Text is the text between "((" and "))" as the script wrote it, with
+	// its spaces, or "" when the parser does not know it. bash prints this
+	// text when it prints the command. brush has no such field.
+	Text string
 	// Loc is the location of the command.
 	Loc Span
 }
@@ -480,6 +484,10 @@ type ArithmeticForClauseCommand struct {
 	Condition *UnexpandedArithmeticExpr
 	// Updater is evaluated after each pass. It is nil when the loop has none.
 	Updater *UnexpandedArithmeticExpr
+	// Text is the text between "((" and "))" as the script wrote it, with
+	// its spaces, or "" when the parser does not know it. bash prints this
+	// text when it prints the loop. brush has no such field.
+	Text string
 	// Body is the command that runs on each pass.
 	Body DoGroupCommand
 	// Loc is the location of the loop.
@@ -957,6 +965,11 @@ type IoRedirectFile struct {
 	// Fd is the file descriptor to redirect. It is nil when the redirection
 	// names none.
 	Fd *IoFd
+	// FdVar is the name in braces before the operator, such as the fd of
+	// {fd}>file, or "". The shell gives the redirection a new descriptor
+	// of 10 or more, and sets the variable to its number. Fd is then nil.
+	// brush has no such field.
+	FdVar string
 	// Kind is the kind of the redirection.
 	Kind IoFileRedirectKind
 	// Target is the target of the redirection.
@@ -968,6 +981,11 @@ type IoRedirectHereDocument struct {
 	// Fd is the file descriptor to redirect. It is nil when the redirection
 	// names none.
 	Fd *IoFd
+	// FdVar is the name in braces before the operator, such as the fd of
+	// {fd}>file, or "". The shell gives the redirection a new descriptor
+	// of 10 or more, and sets the variable to its number. Fd is then nil.
+	// brush has no such field.
+	FdVar string
 	// Doc is the here-document.
 	Doc IoHereDocument
 }
@@ -977,6 +995,11 @@ type IoRedirectHereString struct {
 	// Fd is the file descriptor to redirect. It is nil when the redirection
 	// names none.
 	Fd *IoFd
+	// FdVar is the name in braces before the operator, such as the fd of
+	// {fd}>file, or "". The shell gives the redirection a new descriptor
+	// of 10 or more, and sets the variable to its number. Fd is then nil.
+	// brush has no such field.
+	FdVar string
 	// Word is the here-string.
 	Word Word
 }

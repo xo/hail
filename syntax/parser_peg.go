@@ -71,6 +71,12 @@ type tokenParser struct {
 	// of an array (see procSubstWord). brush has neither field.
 	text    string
 	inArray bool
+	// arithForErr is the error of the first header of an arithmetic for
+	// loop that does not hold three expressions. brush has no such field.
+	arithForErr *ErrArithForExpressions
+	// condErr is the error of the first extended test command that does
+	// not parse (checkCond). brush has no such field.
+	condErr *ErrCondSyntax
 }
 
 // cachedPiece is the result of arithmeticExpressionPiece at one index of a
@@ -124,6 +130,23 @@ func (p *tokenParser) slice(start, end int) string {
 		prevEnd, hasPrev = loc.End.Offset, true
 	}
 	return b.String()
+}
+
+// textBetween returns the text of the input between the tokens open and
+// closing, or "" when the parser does not know the input. The words of the
+// text must be the words of value, which is the same text with its spaces
+// made single. Otherwise, as after an alias, the offsets do not count the
+// text, and textBetween returns "". brush has no such function.
+func (p *tokenParser) textBetween(open, closing Token, value string) string {
+	from, to := open.Location().End.Offset, closing.Location().Start.Offset
+	if p.text == "" || from < 0 || to > len(p.text) || from > to {
+		return ""
+	}
+	text := p.text[from:to]
+	if strings.Join(strings.Fields(text), " ") != strings.Join(strings.Fields(value), " ") {
+		return ""
+	}
+	return text
 }
 
 // locationsAreContiguous returns true if the token right starts where the
@@ -278,12 +301,19 @@ func (p *tokenParser) andOrOp(pos int) (PipelineOperator, int, bool) {
 //	    }
 func (p *tokenParser) pipeline(pos int) (Pipeline, int, bool) {
 	start := pos
-	timed, next, ok := p.pipelineTimed(pos)
-	if ok {
-		pos = next
-	}
+	// As in bash, and not in brush, time and ! come in any order and any
+	// number, as in ! time cmd and time time -p cmd. One -p, or one --
+	// after time, gives the format of POSIX to the one report.
+	var timed PipelineTimed
 	bangs := 0
 	for {
+		if t, next, ok := p.pipelineTimed(pos); ok {
+			if _, posix := timed.(*PipelineTimedTimedWithPosixOutput); timed == nil || !posix && t.IsPosixOutput() {
+				timed = t
+			}
+			pos = next
+			continue
+		}
 		next, ok := p.bang(pos)
 		if !ok {
 			break
@@ -314,6 +344,14 @@ func (p *tokenParser) pipelineTimed(pos int) (PipelineTimed, int, bool) {
 		return nil, pos, false
 	}
 	if e, end, ok := p.specificWord(next, "-p"); ok {
+		loc := spanWithin(s.Location(), e.Location())
+		if e, after, ok := p.specificWord(end, "--"); ok {
+			loc, end = spanWithin(s.Location(), e.Location()), after
+		}
+		return &PipelineTimedTimedWithPosixOutput{Loc: loc}, end, true
+	}
+	if e, end, ok := p.specificWord(next, "--"); ok {
+		// bash gives time -- the format of POSIX too.
 		return &PipelineTimedTimedWithPosixOutput{Loc: spanWithin(s.Location(), e.Location())}, end, true
 	}
 	return &PipelineTimedTimed{Loc: s.Location()}, next, true

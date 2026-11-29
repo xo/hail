@@ -2,10 +2,9 @@
 
 Status: Decided.
 
-The maintainer decided on 2026-11-29 that, in a build of Go, `ulimit -n`
-shows the soft limit of open files that the process has, after the runtime of
-Go raised it. hail does not try to show the limit that it started with. This
-answers W37.
+The maintainer decided on 2026-11-29 that `ulimit -n` shows the soft limit
+of open files that the process has, after the runtime raised it. hail does
+not try to show the limit that it started with. This answers W37.
 
 Before `main` runs, the `syscall` package of Go raises the soft limit of open
 files to one less than the hard limit. macOS caps it at 10240. Go keeps the
@@ -19,7 +18,10 @@ starts. So `ulimit -n` in hail can show a larger number than in bash:
 A program that hail starts still gets the old limit, so `sh -c 'ulimit -n'`
 in hail shows what bash shows. After `ulimit -n N`, hail and each child have
 the limit N, because `syscall.Setrlimit` clears the old limit that Go kept.
-A build of TinyGo does not raise the limit, and shows what bash shows.
+TinyGo 0.44 raises the limit too, to one less than the hard limit, so the
+same holds for a build of TinyGo. This was found on 2026-11-29: under
+`prlimit --nofile=1024:4096`, `hail -c 'ulimit -n'` printed 4095 with both
+builds, where bash printed 1024.
 
 The other choice was to read the limit before the runtime raises it. Only a
 package that Go starts before `syscall` can do that. That package would need

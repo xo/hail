@@ -1,4 +1,4 @@
-//go:build (linux || (!tinygo && unix)) && !freebsd && !dragonfly
+//go:build (linux || (!tinygo && unix)) && !freebsd && !dragonfly && !wasip2
 
 package proc
 

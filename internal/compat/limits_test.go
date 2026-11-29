@@ -1,8 +1,10 @@
 package compat
 
 import (
+	"os/exec"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -11,26 +13,66 @@ import (
 // of them, and leaves the answer of another case as it is.
 func TestHostLimits(t *testing.T) {
 	t.Parallel()
-	nproc, ok := hostLimit('u')
+	nproc, ok := hostLimit('u', false)
 	if !ok {
 		t.Skip("the limits of the host are not known here")
 	}
-	sigpending, _ := hostLimit('i')
+	nofile, ok := hostLimit('n', false)
+	if !ok {
+		t.Fatal("the soft limit of open files is not known")
+	}
+	nofileHard, ok := hostLimit('n', true)
+	if !ok {
+		t.Fatal("the hard limit of open files is not known")
+	}
 	const file = "compat/builtins/ulimit.yaml"
 	if got := string(HostLimits(file, "ulimit -u", []byte("12345\n"))); got != nproc+"\n" {
 		t.Errorf("ulimit -u: got %q, want %q", got, nproc+"\n")
 	}
-	all := "pending signals                     (-i) 12345\n" +
-		"open files                          (-n) 1024\n" +
+	stack, ok := hostLimit('s', false)
+	if !ok {
+		t.Fatal("the limit of the stack is not known")
+	}
+	all := "open files                          (-n) 1024\n" +
+		"pipe size                (512 bytes, -p) 7\n" +
+		"stack size                  (kbytes, -s) 1\n" +
 		"max user processes                  (-u) unlimited\n"
-	want := "pending signals                     (-i) " + sigpending + "\n" +
-		"open files                          (-n) 1024\n" +
+	want := "open files                          (-n) " + nofile + "\n" +
+		"pipe size                (512 bytes, -p) 7\n" +
+		"stack size                  (kbytes, -s) " + stack + "\n" +
 		"max user processes                  (-u) " + nproc + "\n"
 	if got := string(HostLimits(file, "ulimit -a lists every limit", []byte(all))); got != want {
 		t.Errorf("ulimit -a: got %q, want %q", got, want)
 	}
-	if got := string(HostLimits(file, "ulimit -n", []byte("12345\n"))); got != "12345\n" {
-		t.Errorf("ulimit -n: got %q, want it as it was", got)
+	const softHard = "ulimit -S and -H report the soft and hard limits"
+	want = nofile + "\n" + nofileHard + "\n" + nofile + "\n"
+	if got := string(HostLimits(file, softHard, []byte("1\n2\n3\n"))); got != want {
+		t.Errorf("ulimit -Sn and -Hn: got %q, want %q", got, want)
+	}
+	// A count of values that is not the count of limits leaves them alone.
+	if got := string(HostLimits(file, softHard, []byte("1\n2\n"))); got != "1\n2\n" {
+		t.Errorf("two values for three limits: got %q, want them as they were", got)
+	}
+	if got := string(HostLimits(file, "ulimit -p", []byte("12345\n"))); got != "12345\n" {
+		t.Errorf("ulimit -p: got %q, want it as it was", got)
+	}
+}
+
+// TestChildOpenFiles checks that the soft limit of open files that a case
+// gets is the limit of a child of the process, which the runtime of Go
+// does not raise (D35).
+func TestChildOpenFiles(t *testing.T) {
+	t.Parallel()
+	got, ok := hostLimit('n', false)
+	if !ok {
+		t.Skip("the limits of the host are not known here")
+	}
+	out, err := exec.Command("/bin/sh", "-c", "ulimit -Sn").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := strings.TrimSpace(string(out)); got != want {
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
@@ -62,11 +104,11 @@ func TestHostLimitCasesExist(t *testing.T) {
 			}
 			stdout := golden.Cases[i].Stdout
 			holds := limitLine.Match(stdout)
-			if alone != 0 {
-				holds = aloneLine.Match(stdout)
+			if len(alone) > 0 {
+				holds = len(aloneLine.FindAllIndex(stdout, -1)) == len(alone)
 			}
 			if !holds {
-				t.Errorf("the golden answer of %s: %q holds no limit for HostLimits: %q", file, name, stdout)
+				t.Errorf("the golden answer of %s: %q does not hold the limits that hostLimitCases names: %q", file, name, stdout)
 			}
 		}
 	}

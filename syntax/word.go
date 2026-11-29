@@ -380,6 +380,7 @@ func (k DoubleQuotedTextKind) rules() doubleQuotedTextRules {
 func ParseDoubleQuotedText(text string, kind DoubleQuotedTextKind, options ParserOptions) ([]WordPieceWithSource, error) {
 	rules := kind.rules()
 	pieces, loc := runWordRule(text, options, func(p *wordParser, pos int) ([]WordPieceWithSource, int, bool) {
+		p.text, p.textKind = true, kind
 		return p.unexpandedDoubleQuotedText(pos, rules)
 	})
 	if loc != nil {

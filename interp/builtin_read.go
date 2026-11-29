@@ -374,8 +374,9 @@ func (s *Shell) readInput(r *byteReader, o readOpts) ([]byte, []bool, int) {
 			}
 			text, escaped = append(text, c), append(escaped, false)
 		}
-		if utf8Chars && c >= 0xc0 {
-			// A character of UTF-8 counts once, with all of its bytes.
+		if utf8Chars && c >= 0xc2 && c <= 0xf4 {
+			// A character of UTF-8 counts once, with all of its bytes. A
+			// byte that cannot start one is a character by itself.
 			need := 1
 			switch {
 			case c >= 0xf0:
@@ -435,7 +436,7 @@ func (s *Shell) readAssign(o readOpts, names []string, text []byte, escaped []bo
 			return 1, nil
 		}
 		if v.kind == expand.Associative {
-			s.errorf("read: %s: cannot convert associative to indexed array", o.array)
+			s.errorf("read: %s: not an indexed array", o.array)
 			return 1, nil
 		}
 		values := make([]arrayValue, len(fields))
@@ -450,13 +451,13 @@ func (s *Shell) readAssign(o readOpts, names []string, text []byte, escaped []bo
 	}
 	if len(names) == 0 {
 		if err := s.assignVar("REPLY", string(text), false); err != nil {
-			return s.assignFailed(err)
+			return readFailed(s.assignFailed(err))
 		}
 		return 0, nil
 	}
 	rest := readText{text: text, escaped: escaped}
 	for i, name := range names {
-		if !validAssignTarget(name) {
+		if !s.validTarget(name) {
 			s.errorf("read: `%s': not a valid identifier", name)
 			return 1, nil
 		}
@@ -467,10 +468,23 @@ func (s *Shell) readAssign(o readOpts, names []string, text []byte, escaped []bo
 			value = rest.word(ifs)
 		}
 		if err := s.assignVar(name, value, false); err != nil {
-			return s.assignFailed(err)
+			if i == len(names)-1 {
+				return s.assignFailed(err)
+			}
+			return readFailed(s.assignFailed(err))
 		}
 	}
 	return 0, nil
+}
+
+// readFailed turns the status 1 of an assignment that failed into 2, as
+// bash fails when it cannot assign REPLY or a name before the last one.
+// The last name and the array of -a fail with status 1.
+func readFailed(status int, err error) (int, error) {
+	if err == nil && status == 1 {
+		return 2, nil
+	}
+	return status, err
 }
 
 // readText is the rest of the input of read, as its fields are taken.
@@ -494,6 +508,22 @@ func isIFSWhite(c byte) bool {
 	return c == ' ' || c == '\t' || c == '\n'
 }
 
+// isSpace reports whether c is white space for isspace of C: a blank, a
+// new line, or \v, \f or \r.
+func isSpace(c byte) bool {
+	return isIFSWhite(c) || c == '\v' || c == '\f' || c == '\r'
+}
+
+// ifsWhite returns the test of white space that splits a field of read,
+// as get_word_from_string of bash has it: a blank or a new line when ifs
+// is " \t\n", and any white space of isspace otherwise.
+func ifsWhite(ifs string) func(byte) bool {
+	if ifs == " \t\n" {
+		return isIFSWhite
+	}
+	return isSpace
+}
+
 // skipSpace drops the white space of ifs at the start.
 func (t *readText) skipSpace(ifs string) {
 	i := 0
@@ -504,26 +534,42 @@ func (t *readText) skipSpace(ifs string) {
 }
 
 // word takes the next field, and the delimiter after it: white space of
-// ifs, or one other character of ifs with white space around it.
+// ifs, or one other character of ifs with white space around it, as
+// get_word_from_string of bash does.
 func (t *readText) word(ifs string) string {
-	t.skipSpace(ifs)
+	white := ifsWhite(ifs)
 	i := 0
+	for i < len(t.text) && t.isIFS(i, ifs) && white(t.text[i]) {
+		i++
+	}
+	t.text, t.escaped = t.text[i:], t.escaped[i:]
+	i = 0
 	for i < len(t.text) && !t.isIFS(i, ifs) {
 		i++
 	}
 	w := string(t.text[:i])
-	t.text, t.escaped = t.text[i:], t.escaped[i:]
-	t.skipSpace(ifs)
-	if len(t.text) > 0 && t.isIFS(0, ifs) && !isIFSWhite(t.text[0]) {
-		t.text, t.escaped = t.text[1:], t.escaped[1:]
-		t.skipSpace(ifs)
+	whiteSep := i < len(t.text) && white(t.text[i])
+	if i < len(t.text) {
+		i++
 	}
+	for i < len(t.text) && t.isIFSSpace(i, ifs) {
+		i++
+	}
+	if i < len(t.text) && whiteSep && t.isIFS(i, ifs) && !white(t.text[i]) {
+		i++
+		for i < len(t.text) && t.isIFS(i, ifs) && white(t.text[i]) {
+			i++
+		}
+	}
+	t.text, t.escaped = t.text[i:], t.escaped[i:]
 	return w
 }
 
 // last takes the rest of the text, for the last name. When the rest is
 // one field and its delimiter, it is the field. Otherwise it is the rest,
-// without the white space of ifs at its ends.
+// without the white space of ifs at its ends. Escaped white space at the
+// end goes too, as strip_trailing_ifs_whitespace of bash drops it, and so
+// does any white space of isspace in ifs.
 func (t *readText) last(ifs string) string {
 	t.skipSpace(ifs)
 	whole := *t
@@ -532,7 +578,11 @@ func (t *readText) last(ifs string) string {
 		return w
 	}
 	end := len(whole.text)
-	for end > 0 && whole.isIFSSpace(end-1, ifs) {
+	for end > 0 {
+		c := whole.text[end-1]
+		if !(whole.isIFS(end-1, ifs) && isSpace(c) || whole.escaped[end-1] && isIFSWhite(c)) {
+			break
+		}
 		end--
 	}
 	return string(whole.text[:end])

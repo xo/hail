@@ -1104,3 +1104,103 @@ func TestSubstSyntaxAtRead(t *testing.T) {
 		}
 	}
 }
+
+// TestDeclarationArraySubscript reads, with Reader, the key of an element
+// in the value of an array after a name that takes arrays, as declare
+// does. bash reads it blanks and all, as it does where an assignment can
+// come. brush-parser ends the word at the blank.
+func TestDeclarationArraySubscript(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		input string
+		want  string
+	}{
+		{`declare -A w=([six]=6 [foo bar]="q")`, `declare -A w=([six]=6 [foo bar]="q")`},
+		{"local -A x=([a b]=1)", "local -A x=([a b]=1)"},
+		// After another name, the "(" is no array, and the blank ends the
+		// word.
+		{"echo [a b]=1", "echo [a b]=1"},
+	}
+	for _, tt := range tests {
+		u, err := NewReader(strings.NewReader(tt.input)).ReadCommand(DefaultParserOptions())
+		if err != nil {
+			t.Errorf("%q: %v", tt.input, err)
+			continue
+		}
+		if got := u.Program.String(); got != tt.want {
+			t.Errorf("%q: got %q, want %q", tt.input, got, tt.want)
+		}
+	}
+}
+
+// TestArrayElementKeyEnd parses the key of an element of an array. As in
+// bash, it ends where a subscript ends: quotes and a backslash hide a
+// "]", and a "[" inside opens one more level. brush-parser ends the key
+// at the first "]".
+func TestArrayElementKeyEnd(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		element, key, value string
+	}{
+		{`[\]]=rb`, `\]`, "rb"},
+		{`["]"]=q`, `"]"`, "q"},
+		{"[a[1]]=x", "a[1]", "x"},
+		{"[k]=v", "k", "v"},
+	}
+	for _, tt := range tests {
+		got, err := parseArrayElements([]string{tt.element}, DefaultParserOptions())
+		if err != nil || len(got) != 1 || got[0].Key == nil {
+			t.Errorf("%q: got %+v, %v", tt.element, got, err)
+			continue
+		}
+		if got[0].Key.Value != tt.key || got[0].Value.Value != tt.value {
+			t.Errorf("%q: got key %q and value %q, want %q and %q", tt.element, got[0].Key.Value, got[0].Value.Value, tt.key, tt.value)
+		}
+	}
+	for _, tt := range []struct {
+		s    string
+		want int
+		ok   bool
+	}{
+		{"a[1]", 3, true},
+		{"a[b[1]]", 6, true},
+		{"a[$(echo ])]", 11, true},
+		{"a[']']", 5, true},
+		{"a[1", 0, false},
+	} {
+		got, ok := SubscriptEnd(tt.s, 1)
+		if got != tt.want || ok != tt.ok {
+			t.Errorf("SubscriptEnd(%q): got %d, %v, want %d, %v", tt.s, got, ok, tt.want, tt.ok)
+		}
+	}
+}
+
+// TestJoinedArrayWord parses the assignment of an array that a word
+// touches after its ")", as in a=(4*3)/2. bash reads one word, whose value
+// is not in parentheses, so that the assignment is one of a scalar.
+// brush-parser ends the word at the ")".
+func TestJoinedArrayWord(t *testing.T) {
+	t.Parallel()
+	for _, tt := range []struct {
+		input, value string
+	}{
+		{"a=(4*3)/2", "(4*3)/2"},
+		{"c=(1 2)x", "(1 2)x"},
+	} {
+		prog, err := NewParser(strings.NewReader(tt.input), DefaultParserOptions()).ParseProgram()
+		if err != nil {
+			t.Errorf("%q: %v", tt.input, err)
+			continue
+		}
+		c := prog.CompleteCommands[0].Items[0].AndOrList.First.Seq[0].(*CommandSimple).Command
+		item, ok := c.Prefix.Items[0].(*CommandPrefixOrSuffixItemAssignmentWord)
+		if !ok {
+			t.Errorf("%q: got %+v, want an assignment", tt.input, c.Prefix.Items[0])
+			continue
+		}
+		v, ok := item.Assignment.Value.(*AssignmentValueScalar)
+		if !ok || v.Word.Value != tt.value {
+			t.Errorf("%q: got %+v, want the scalar %q", tt.input, item.Assignment.Value, tt.value)
+		}
+	}
+}

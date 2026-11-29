@@ -83,6 +83,9 @@ type Shell struct {
 	vars   *varStore
 	funcs  map[string]*function
 	opts   options
+	// paramsSet counts the times that set gave new positional parameters,
+	// for a file of . with arguments, which keeps them, as in bash.
+	paramsSet int
 	// status is $?.
 	status int
 	// underscore is $_, the last argument of the last simple command.
@@ -90,6 +93,13 @@ type Shell struct {
 	pid        int
 	// bgPid is $!, or 0 when no job ran in the background.
 	bgPid int
+	// keepFds holds the descriptors that redirections with {name} opened
+	// for the command that runs, which stay open after it (keepFdVars).
+	keepFds []int
+	// startErr is true after a program failed to start, for exec with
+	// shopt execfail.
+	startErr bool
+
 	dir   string
 	umask fs.FileMode
 	// procUmask is the umask of the process of hail, and self the path of
@@ -116,6 +126,10 @@ type Shell struct {
 	// noErrExit counts the contexts where set -e does not apply, such as
 	// the condition of if.
 	noErrExit int
+	// stageSimple is the simple command that a stage of a pipeline runs,
+	// or nil. Its status goes to the shell of the pipeline, which checks
+	// it for set -e.
+	stageSimple *syntax.SimpleCommand
 	// savedOpts holds the options that local - saved in the function that
 	// runs, or nil.
 	savedOpts *options
@@ -144,6 +158,11 @@ type Shell struct {
 	hidden     map[int]*trap
 	trapStatus *int
 	trapDepth  int
+	// trapNest is the depth of functions and sourced files at the start of
+	// the trap that runs, and trapDebug is true while it is the trap DEBUG
+	// (trapSavedStatus).
+	trapNest  int
+	trapDebug bool
 	// pending holds the signals that reached the process that the shell
 	// runs in: the shell at the top, or a subshell (signals.go).
 	pending *sigQueue
@@ -191,6 +210,14 @@ type Shell struct {
 	// pipeline, for the text of a job.
 	curSimple   *syntax.SimpleCommand
 	curPipeline *syntax.Pipeline
+	// argRefs records the arguments of the simple command that runs that
+	// were written as references to elements, as in a[$k] (see
+	// arrayRefArgs).
+	argRefs arrayRefArgs
+	// argv0 is $0 after an assignment to BASH_ARGV0, when argv0Set is
+	// true. The messages of the shell still start with its name.
+	argv0    string
+	argv0Set bool
 	// arithCmd is "((" or "let" while that command evaluates its
 	// expression, for the messages of Warn.
 	arithCmd string
@@ -200,6 +227,11 @@ type Shell struct {
 	// breakLoops is true after a job of the foreground stopped: the loops
 	// around the command end, as in bash.
 	breakLoops bool
+	// stdinRedir is stdin_redir of bash: true after a compound command
+	// with a redirection of the standard input started, so that a job of &
+	// in it reads that input and not /dev/null (redir_compat.go). An input
+	// pipe to a stage of a pipeline sets it too.
+	stdinRedir bool
 	// substs counts the command substitutions that ran, so that a command
 	// with no name takes the status of the last one. substDepth counts the
 	// command substitutions around the shell.
@@ -374,9 +406,10 @@ func (s *Shell) initVars(cfg Config) {
 		}
 		name, value, ok := splitAssignmentPlain(kv)
 		switch {
-		case !ok && s.fam.win:
-			// Windows names variables such as ProgramFiles(x86), which
-			// no shell variable can hold. The children still get them.
+		case !ok && strings.Contains(kv, "="):
+			// No shell variable can hold a name such as v[0], or the
+			// ProgramFiles(x86) of Windows. The children still get it, as
+			// in bash.
 			s.fam.passEnv = append(s.fam.passEnv, kv)
 			continue
 		case !ok:
@@ -398,6 +431,13 @@ func (s *Shell) initVars(cfg Config) {
 		s.setVar("BASH", s.fam.msys.Shell(cfg.Path))
 	} else {
 		s.setVar("BASH", cfg.Path)
+	}
+	for _, name := range []string{"POSIXLY_CORRECT", "POSIX_PEDANTIC"} {
+		if _, ok := s.vars.get(name); ok {
+			// bash starts in the POSIX mode with either in its
+			// environment.
+			_ = s.SetOption("posix", true)
+		}
 	}
 	s.setVar("BASH_VERSION", BashVersion)
 	s.setVar("HAIL_VERSION", cfg.Version)
@@ -466,6 +506,9 @@ func (s *Shell) Param(name string) (string, bool) {
 	case "-":
 		return s.opts.flags(), true
 	case "0":
+		if s.argv0Set {
+			return s.argv0, true
+		}
 		return s.name, true
 	case "BASH_SUBSHELL":
 		return strconv.Itoa(s.subshellDepth), true
@@ -540,6 +583,7 @@ func (s *Shell) subshell() *Shell {
 	c.keys = s.keys.clone()
 	// A subshell starts outside any loop, as in bash.
 	c.loopDepth = 0
+	c.keepFds = nil
 	return &c
 }
 

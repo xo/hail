@@ -1,4 +1,4 @@
-//go:build !linux
+//go:build !linux && !freebsd && !netbsd
 
 package compat
 
@@ -9,5 +9,5 @@ import (
 
 // runPty fails, because this system gives the harness no pseudo-terminal.
 func runPty(*exec.Cmd, *Case) (GoldenCase, error) {
-	return GoldenCase{}, errors.New("a case that sets pty needs Linux")
+	return GoldenCase{}, errors.New("a case that sets pty needs Linux, FreeBSD or NetBSD")
 }

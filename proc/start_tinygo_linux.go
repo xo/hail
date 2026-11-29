@@ -1,4 +1,4 @@
-//go:build tinygo && linux
+//go:build tinygo && linux && !wasip2
 
 // TinyGo cannot start a child for a shell through os/exec, so a build by
 // TinyGo on Linux starts a child with raw system calls (D24, W22). This file
@@ -70,7 +70,8 @@ type child struct {
 	// ignored, and dfl for each that it starts with its default action.
 	ignore, dflSigs uint64
 
-	// pg is the group that the child gives the terminal to.
+	// pg is the group that the child, and the parent after the fork, give
+	// the terminal to. Each process writes its own copy.
 	pg int32
 	// mask is the signal mask of hail before the fork. The child gets it
 	// back just before execve.
@@ -192,6 +193,13 @@ func needsIgnore(*Attr) bool {
 // end of the pipe. It blocks every signal across the fork, as the runtime of
 // Go does. So the child runs no handler of hail, and its TIOCSPGRP from a
 // background group raises no SIGTTOU.
+//
+// fork allocates nothing while the signals are blocked. The collector of
+// TinyGo stops every thread with a signal before it marks, and waits until
+// each one stops. A thread that blocks every signal and then waits for the
+// lock of the collector, as an allocation does, never stops, and the whole
+// process hangs. A variable whose address goes to a system call escapes to
+// the heap, so the parent uses the field pg of c for the process group.
 func (c *child) fork() (int, int, error) {
 	syscall.ForkLock.Lock()
 	defer syscall.ForkLock.Unlock()
@@ -212,13 +220,13 @@ func (c *child) fork() (int, int, error) {
 		// first. Every signal is still blocked, so TIOCSPGRP raises no
 		// SIGTTOU. The child reports its own errors. The parent ignores
 		// its own, as it fails when the child already called execve.
-		pg := int32(c.pgid)
-		if pg == 0 {
-			pg = int32(r)
+		c.pg = int32(c.pgid)
+		if c.pg == 0 {
+			c.pg = int32(r)
 		}
-		_, _, _ = syscall.RawSyscall(syscall.SYS_SETPGID, r, uintptr(pg), 0)
+		_, _, _ = syscall.RawSyscall(syscall.SYS_SETPGID, r, uintptr(c.pg), 0)
 		if c.foreground {
-			_, _, _ = syscall.RawSyscall(syscall.SYS_IOCTL, uintptr(c.tty), syscall.TIOCSPGRP, uintptr(unsafe.Pointer(&pg)))
+			_, _, _ = syscall.RawSyscall(syscall.SYS_IOCTL, uintptr(c.tty), syscall.TIOCSPGRP, uintptr(unsafe.Pointer(&c.pg)))
 		}
 	}
 	sigprocmask(unix.SIG_SETMASK, &c.mask, nil)

@@ -5,6 +5,7 @@ package syntax
 import (
 	"bytes"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 )
@@ -335,13 +336,16 @@ func (t *tokenizer) endOfInput(state *tokenParseState, result **tokenizeResult) 
 
 		tags := make([]string, len(frame.currentHereTags))
 		positions := make([]string, len(frame.currentHereTags))
+		bodyLines := make([]string, len(frame.currentHereTags))
 		for i, tag := range frame.currentHereTags {
 			tags[i] = "`" + strings.TrimRight(tag.tag, "\n") + "`"
 			positions[i] = tag.position.String()
+			bodyLines[i] = strconv.Itoa(tag.bodyLine)
 		}
 		return ErrUnterminatedHereDocuments{
 			Tags:      strings.Join(tags, ", "),
 			Positions: strings.Join(positions, ", "),
+			BodyLines: strings.Join(bodyLines, ", "),
 		}
 	}
 
@@ -357,6 +361,7 @@ func (t *tokenizer) hereDocChar(state *tokenParseState, result **tokenizeResult,
 	if len(tags) != 0 && tags[0].removeTabs &&
 		(!state.startedToken() || state.endsWith("\n")) && c == '\t' {
 		// Consume the tab, but do not include it.
+		t.hereTabs++
 		return t.consumeChar()
 	}
 
@@ -369,6 +374,7 @@ func (t *tokenizer) hereDocChar(state *tokenParseState, result **tokenizeResult,
 	case c == '\n':
 		// See if this new line follows the end tag.
 		removed, err := t.removeHereEndTag(state, result, true)
+		t.hereTabs = 0
 		if err != nil || removed {
 			return err
 		}

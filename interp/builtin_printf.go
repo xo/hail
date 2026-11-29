@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/xo/hail/expand"
 )
@@ -42,7 +43,7 @@ func builtinPrintf(s *Shell, args []string) (int, error) {
 			_, _ = s.files.writer(2).Write([]byte("printf: usage: " + printfUsage + "\n"))
 			return 2, nil
 		}
-		if !validAssignTarget(target) && !invalid {
+		if !s.validTarget(target) && !invalid {
 			bad, invalid = target, true
 		}
 	}
@@ -54,7 +55,7 @@ func builtinPrintf(s *Shell, args []string) (int, error) {
 		_, _ = s.files.writer(2).Write([]byte("printf: usage: " + printfUsage + "\n"))
 		return 2, nil
 	}
-	p := &printer{s: s, format: args[0], args: args[1:]}
+	p := &printer{s: s, format: args[0], args: args[1:], utf8: s.utf8Locale(), lines: target == ""}
 	p.run()
 	if target != "" {
 		if err := s.assignVar(target, p.out.String(), false); err != nil {
@@ -62,7 +63,10 @@ func builtinPrintf(s *Shell, args []string) (int, error) {
 		}
 		return p.status, nil
 	}
-	if st, err := s.writeOut("printf", p.out.String()); st != 0 || err != nil {
+	if p.wrote {
+		return p.wst, p.werr
+	}
+	if st, err := s.writeOut("printf", p.out.String()[p.flushed:]); st != 0 || err != nil {
 		return st, err
 	}
 	return p.status, nil
@@ -149,7 +153,8 @@ func (s *Shell) assignFailed(err error) (int, error) {
 	var bad *badSubscript
 	var msg *expand.MessageError
 	var circ *errCircular
-	if errors.As(err, &ro) || errors.As(err, &bad) || errors.As(err, &msg) || errors.As(err, &circ) {
+	var inv *errInvalidRef
+	if errors.As(err, &ro) || errors.As(err, &bad) || errors.As(err, &msg) || errors.As(err, &circ) || errors.As(err, &inv) {
 		s.errorf("%s", err.Error())
 		return 1, nil
 	}
@@ -168,6 +173,48 @@ type printer struct {
 	status int
 	// stop is true after \c in an argument of %b, which ends the output.
 	stop bool
+	// utf8 is true in a locale of UTF-8, where %ls, %lc, %S and %C count
+	// characters, and 'c gives the code of a character.
+	utf8 bool
+	// lines is true when the output goes to standard output, a line at a
+	// time, as the output of bash does. flushed counts the bytes of out
+	// written so far. A write that failed sets wrote, with its status
+	// and error.
+	lines   bool
+	flushed int
+	wrote   bool
+	wst     int
+	werr    error
+}
+
+// failf prints the error that ends printf, with status 1.
+func (p *printer) failf(format string, args ...any) {
+	p.errorf(format, args...)
+	p.status = 1
+}
+
+// errorf prints an error of printf. The whole lines of the output come
+// before it, as the line buffer of the output of bash gives them.
+func (p *printer) errorf(format string, args ...any) {
+	p.flushLines()
+	p.s.errorf("printf: "+format, args...)
+}
+
+// flushLines writes the whole lines of the output that are not written
+// yet.
+func (p *printer) flushLines() {
+	if !p.lines || p.wrote {
+		return
+	}
+	text := p.out.String()[p.flushed:]
+	i := strings.LastIndexByte(text, '\n')
+	if i < 0 {
+		return
+	}
+	p.flushed += i + 1
+	if st, err := p.s.writeOut("printf", text[:i+1]); st != 0 || err != nil {
+		p.wrote, p.wst, p.werr = true, st, err
+	}
 }
 
 // run formats the arguments, and reuses the format while arguments remain,
@@ -202,6 +249,7 @@ func (p *printer) once() bool {
 		switch c {
 		case '\\':
 			text, n := formatEscape(f[i:])
+			p.escapeError(f[i:], n)
 			p.out.WriteString(text)
 			i += n - 1
 		case '%':
@@ -253,7 +301,8 @@ func formatEscape(text string) (string, int) {
 	case 'x':
 		v, n := hexDigits(text[2:], 2)
 		if n == 0 {
-			return "\\x", 2
+			// bash prints the backslash, and goes on with the x.
+			return "\\", 1
 		}
 		return string([]byte{byte(v)}), 2 + n
 	case 'u', 'U':
@@ -263,11 +312,25 @@ func formatEscape(text string) (string, int) {
 		}
 		v, n := hexDigits(text[2:], max)
 		if n == 0 {
-			return text[:2], 2
+			return "\\", 1
 		}
 		return string(rune(v)), 2 + n
 	}
 	return text[:2], 2
+}
+
+// escapeError prints the error of bash for the escape at the start of
+// text, which formatEscape read as n bytes: \x, \u or \U with no digit.
+func (p *printer) escapeError(text string, n int) {
+	if n != 1 || len(text) < 2 {
+		return
+	}
+	switch text[1] {
+	case 'x':
+		p.errorf("missing hex digit for \\x")
+	case 'u', 'U':
+		p.errorf("missing unicode digit for \\%c", text[1])
+	}
 }
 
 // hexDigits reads up to max hex digits at the start of s, and returns
@@ -360,13 +423,15 @@ func (p *printer) spec(f string) (int, bool) {
 			i += k
 		}
 	}
-	// The modifiers of length of C mean nothing here.
+	// The modifiers of length of C mean nothing here, but l, which makes
+	// %c and %s count characters.
+	long := false
 	for i < len(f) && strings.IndexByte("hlLjzt", f[i]) >= 0 {
+		long = long || f[i] == 'l'
 		i++
 	}
 	if i >= len(f) {
-		p.s.errorf("printf: `%%': missing format character")
-		p.status = 1
+		p.failf("`%s': missing format character", f)
 		return i, false
 	}
 	conv := f[i]
@@ -379,13 +444,13 @@ func (p *printer) spec(f string) (int, bool) {
 			// the precision.
 			for _, big := range []string{bigWidth, bigPrec} {
 				if big != "" {
-					p.s.errorf("printf: %s: Numerical result out of range", big)
+					p.errorf("%s: Numerical result out of range", big)
 				}
 			}
 		default:
 			// bash hands the others to the printf of C, which fails with
 			// EOVERFLOW, and printf ends.
-			p.s.errorf("printf: Value too large for defined data type")
+			p.failf("Value too large for defined data type")
 			return i, false
 		}
 	}
@@ -397,19 +462,37 @@ func (p *printer) spec(f string) (int, bool) {
 		p.pad(spec, formatUint(spec, conv, uint64(p.intArg())))
 	case 'e', 'E', 'f', 'F', 'g', 'G', 'a', 'A':
 		p.pad(spec, formatFloat(spec, conv, p.floatArg()))
-	case 'c':
+	case 'c', 'C':
 		a, _ := p.arg()
-		if a == "" {
+		switch {
+		case a == "":
 			p.pad(spec, "\x00")
-		} else {
+		case (long || conv == 'C') && p.utf8:
+			_, size := utf8.DecodeRuneInString(a)
+			p.padChars(spec, a[:size])
+		default:
 			p.pad(spec, a[:1])
 		}
-	case 's':
+	case 's', 'S':
 		a, _ := p.arg()
+		if (long || conv == 'S') && p.utf8 {
+			if spec.hasPrec {
+				n := 0
+				for j := range a {
+					if n == spec.prec {
+						a = a[:j]
+						break
+					}
+					n++
+				}
+			}
+			p.padChars(spec, a)
+			break
+		}
 		p.pad(spec, precise(spec, a))
 	case 'b':
 		a, _ := p.arg()
-		text, stop := printfB(a)
+		text, stop := p.printfB(a)
 		p.pad(spec, precise(spec, text))
 		if stop {
 			p.stop = true
@@ -419,24 +502,53 @@ func (p *printer) spec(f string) (int, bool) {
 		if conv == 'Q' {
 			a = precise(spec, a)
 		}
-		q := printfQuote(a, spec.has('#'))
+		q := printfQuote(a, spec.has('#'), p.utf8)
 		if conv == 'q' {
 			q = precise(spec, q)
 		}
 		p.pad(spec, q)
-	case '(':
-		end := strings.Index(f[i:], ")T")
-		if end < 0 {
-			p.s.errorf("printf: `(': invalid format character")
-			p.status = 1
+	case 'n':
+		// %n assigns the count of bytes written so far to the variable
+		// that the argument names.
+		a, _ := p.arg()
+		if a == "" {
+			break
+		}
+		if !validName(a) {
+			p.failf("`%s': not a valid identifier", a)
 			return i, false
 		}
-		layout := f[i : i+end]
-		i += end + 2
+		if err := p.s.assignVar(a, strconv.Itoa(p.out.Len()), false); err != nil {
+			_, _ = p.s.assignFailed(err)
+			p.status = 1
+		}
+	case '(':
+		// The layout ends at the ) that closes the (, and a T must follow.
+		end, depth := i, 1
+		for ; end < len(f); end++ {
+			if f[end] == '(' {
+				depth++
+			} else if f[end] == ')' {
+				if depth--; depth == 0 {
+					break
+				}
+			}
+		}
+		if end+1 >= len(f) || f[end+1] != 'T' {
+			// bash warns, prints the %, and reads on after it.
+			bad := "\x00"
+			if end+1 < len(f) {
+				bad = f[end+1 : end+2]
+			}
+			p.errorf("warning: `%s': invalid time format specification", bad)
+			p.out.WriteByte('%')
+			return 1, true
+		}
+		layout := f[i:end]
+		i = end + 2
 		p.pad(spec, precise(spec, p.timeArg(layout)))
 	default:
-		p.s.errorf("printf: `%c': invalid format character", conv)
-		p.status = 1
+		p.failf("`%c': invalid format character", conv)
 		return i, false
 	}
 	return i, true
@@ -453,6 +565,20 @@ type convSpec struct {
 // has reports whether the spec has the flag c.
 func (c convSpec) has(flag byte) bool {
 	return strings.IndexByte(c.flags, flag) >= 0
+}
+
+// padChars writes text, padded with spaces to the width of the spec, in
+// characters, as printwidestr of bash does for %ls and %lc.
+func (p *printer) padChars(spec convSpec, text string) {
+	fill := ""
+	if n := utf8.RuneCountInString(text); spec.width > n {
+		fill = strings.Repeat(" ", spec.width-n)
+	}
+	if spec.has('-') {
+		p.out.WriteString(text + fill)
+		return
+	}
+	p.out.WriteString(fill + text)
 }
 
 // pad writes text, padded with spaces to the width of the spec. A width
@@ -485,9 +611,9 @@ func (p *printer) intArg() int64 {
 	if !ok {
 		return 0
 	}
-	n, msg := parsePrintfInt(a)
+	n, msg := p.parseInt(a)
 	if msg != "" {
-		p.s.errorf("printf: %s: %s", a, msg)
+		p.errorf("%s: %s", a, msg)
 		p.status = 1
 	}
 	return n
@@ -500,13 +626,13 @@ func (p *printer) intArgC() (int, bool) {
 	if !ok {
 		return 0, true
 	}
-	n, msg := parsePrintfInt(a)
+	n, msg := p.parseInt(a)
 	big := n < math.MinInt32 || n > math.MaxInt32
 	if big && msg == "" {
 		msg = "Numerical result out of range"
 	}
 	if msg != "" {
-		p.s.errorf("printf: %s: %s", a, msg)
+		p.errorf("%s: %s", a, msg)
 		p.status = 1
 	}
 	if big {
@@ -527,6 +653,18 @@ func printfDigits(f string) (int, int, bool) {
 		k++
 	}
 	return n, k, ok
+}
+
+// parseInt reads an integer argument of printf. In a locale of UTF-8, a
+// quote before a character gives the code of the character, as asciicode
+// of bash does with mbtowc.
+func (p *printer) parseInt(a string) (int64, string) {
+	if p.utf8 && len(a) > 1 && (a[0] == '\'' || a[0] == '"') {
+		if r, size := utf8.DecodeRuneInString(a[1:]); r != utf8.RuneError || size > 1 {
+			return int64(r), ""
+		}
+	}
+	return parsePrintfInt(a)
 }
 
 // parsePrintfInt reads an integer argument of printf. The message is not
@@ -603,26 +741,24 @@ func (p *printer) floatArg() float64 {
 		return 0
 	}
 	if len(a) > 0 && (a[0] == '\'' || a[0] == '"') {
-		if len(a) == 1 {
-			return 0
-		}
-		return float64(a[1])
+		n, _ := p.parseInt(a)
+		return float64(n)
 	}
 	t := strings.TrimLeft(a, " \t\n\v\f\r")
 	end := floatPrefix(t)
 	if end == 0 {
-		p.s.errorf("printf: %s: invalid number", a)
+		p.errorf("%s: invalid number", a)
 		p.status = 1
 		return 0
 	}
 	v, err := strconv.ParseFloat(t[:end], 64)
 	if err != nil && !errors.Is(err, strconv.ErrRange) {
-		p.s.errorf("printf: %s: invalid number", a)
+		p.errorf("%s: invalid number", a)
 		p.status = 1
 		return 0
 	}
 	if end < len(t) {
-		p.s.errorf("printf: %s: invalid number", a)
+		p.errorf("%s: invalid number", a)
 		p.status = 1
 	}
 	return v
@@ -896,7 +1032,7 @@ func formatHexFloat(a float64, spec convSpec) string {
 // printfB expands the escapes of an argument of %b, as echo -e does, with
 // an octal number after \ or \0. It returns whether the text held \c,
 // which ends the output of printf.
-func printfB(text string) (string, bool) {
+func (p *printer) printfB(text string) (string, bool) {
 	var b strings.Builder
 	for i := 0; i < len(text); i++ {
 		c := text[i]
@@ -926,6 +1062,7 @@ func printfB(text string) (string, bool) {
 			i++
 		default:
 			out, n := formatEscape(text[i:])
+			p.escapeError(text[i:], n)
 			b.WriteString(out)
 			i += n - 1
 		}
@@ -933,20 +1070,20 @@ func printfB(text string) (string, bool) {
 	return b.String(), false
 }
 
-// printfQuote quotes text as %q does: with backslashes, as $'...' when it
-// holds a control character or a byte above 127, and as two single quotes
-// when it is empty. With alt, for %#q, it quotes in single quotes.
-func printfQuote(text string, alt bool) string {
-	if alt {
-		return expand.QuoteShell(text)
-	}
+// printfQuote quotes text as %q does: as two single quotes when it is
+// empty, as $'...' when it holds a character that does not print, and
+// else with backslashes, or with alt, for %#q, in single quotes. In a
+// locale of UTF-8, a character of UTF-8 prints, and a byte that is not
+// valid UTF-8 does not. In another locale, no byte above 127 prints.
+func printfQuote(text string, alt, utf8 bool) string {
 	if text == "" {
 		return "''"
 	}
-	for i := 0; i < len(text); i++ {
-		if c := text[i]; c < 0x20 || c >= 0x7f {
-			return ansiQuote(text)
-		}
+	if printfUnprintable(text, utf8) {
+		return printfANSIQuote(text, utf8)
+	}
+	if alt {
+		return expand.QuoteShell(text)
 	}
 	var b strings.Builder
 	for i := 0; i < len(text); i++ {
@@ -969,6 +1106,79 @@ func printfQuote(text string, alt bool) string {
 	return b.String()
 }
 
+// printfUnprintable reports whether text holds a character that does not
+// print, as ansic_shouldquote of bash finds it.
+func printfUnprintable(text string, utf8Locale bool) bool {
+	for i := 0; i < len(text); {
+		r, size := rune(text[i]), 1
+		if utf8Locale {
+			r, size = utf8.DecodeRuneInString(text[i:])
+		}
+		if !printableRune(r, size, utf8Locale) {
+			return true
+		}
+		i += size
+	}
+	return false
+}
+
+// printableRune reports whether the character r, of size bytes, prints:
+// not a control character of ASCII or of Latin-1, not a byte that is not
+// valid UTF-8, and outside UTF-8 not a byte above 127.
+func printableRune(r rune, size int, utf8Locale bool) bool {
+	switch {
+	case r < 0x20 || r == 0x7f:
+		return false
+	case !utf8Locale:
+		return r < 0x7f
+	}
+	return !(r >= 0x80 && r < 0xa0) && !(r == utf8.RuneError && size == 1)
+}
+
+// printfANSIQuote quotes text as $'...', as ansic_quote of bash: each byte
+// of a character that does not print is an octal escape.
+func printfANSIQuote(text string, utf8Locale bool) string {
+	var b strings.Builder
+	b.WriteString("$'")
+	for i := 0; i < len(text); {
+		r, size := rune(text[i]), 1
+		if utf8Locale {
+			r, size = utf8.DecodeRuneInString(text[i:])
+		}
+		switch c := text[i]; {
+		case c == '\a':
+			b.WriteString(`\a`)
+		case c == '\b':
+			b.WriteString(`\b`)
+		case c == 0x1b:
+			b.WriteString(`\E`)
+		case c == '\f':
+			b.WriteString(`\f`)
+		case c == '\n':
+			b.WriteString(`\n`)
+		case c == '\r':
+			b.WriteString(`\r`)
+		case c == '\t':
+			b.WriteString(`\t`)
+		case c == '\v':
+			b.WriteString(`\v`)
+		case c == '\\':
+			b.WriteString(`\\`)
+		case c == '\'':
+			b.WriteString(`\'`)
+		case !printableRune(r, size, utf8Locale):
+			for _, c := range []byte(text[i : i+size]) {
+				b.WriteString(`\` + string('0'+c>>6) + string('0'+c>>3&7) + string('0'+c&7))
+			}
+		default:
+			b.WriteString(text[i : i+size])
+		}
+		i += size
+	}
+	b.WriteByte('\'')
+	return b.String()
+}
+
 // timeArg formats the next argument as a time with the layout of
 // strftime, for %(layout)T. The argument is seconds since the epoch, -1
 // for now, and -2 for the time when the shell started. No argument is
@@ -979,9 +1189,9 @@ func (p *printer) timeArg(layout string) string {
 	n := int64(-1)
 	if ok {
 		var msg string
-		n, msg = parsePrintfInt(a)
+		n, msg = p.parseInt(a)
 		if msg != "" {
-			p.s.errorf("printf: %s: %s", a, msg)
+			p.errorf("%s: %s", a, msg)
 			p.status = 1
 		}
 	}
@@ -996,12 +1206,13 @@ func (p *printer) timeArg(layout string) string {
 	if layout == "" {
 		layout = "%X"
 	}
-	return strftime(layout, t.In(p.s.location()))
+	return strftime(layout, t.In(p.s.location(t)))
 }
 
 // location returns the time zone that $TZ names, as a name of the zone
-// database or in the form of POSIX, or the local time zone.
-func (s *Shell) location() *time.Location {
+// database or in the form of POSIX, or the local time zone, as it stands at
+// the time t: a zone of POSIX with a time of summer has the offset of t.
+func (s *Shell) location(t time.Time) *time.Location {
 	tz, ok := s.vars.get("TZ")
 	if !ok {
 		return time.Local
@@ -1013,7 +1224,7 @@ func (s *Shell) location() *time.Location {
 	if loc, err := time.LoadLocation(strings.TrimPrefix(tz, ":")); err == nil {
 		return loc
 	}
-	if loc, ok := posixZone(tz, time.Now()); ok {
+	if loc, ok := posixZone(tz, t); ok {
 		return loc
 	}
 	return time.Local

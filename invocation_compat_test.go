@@ -1,0 +1,94 @@
+package main
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/xo/hail/vfs"
+)
+
+// runInProcess runs hail in this process with the command line args, in
+// the directory dir, and returns its output, its errors and its status.
+func runInProcess(t *testing.T, dir string, env []string, args ...string) (string, string, int) {
+	t.Helper()
+	var out, errs bytes.Buffer
+	h := &host{
+		args:   append([]string{"bash"}, args...),
+		env:    env,
+		stdin:  strings.NewReader(""),
+		stdout: &out,
+		stderr: &errs,
+		dir:    dir,
+		ns:     vfs.OS(),
+	}
+	status := run(h)
+	return out.String(), errs.String(), status
+}
+
+// TestInvocationCompat checks the command line of hail against what bash
+// 5.3 does.
+func TestInvocationCompat(t *testing.T) {
+	dir := t.TempDir()
+	script := "for i in 1 2 3\n{\n\tselect var in a b c; { echo $REPLY; } <<<a\n\techo answer was $REPLY\n}\n\n" +
+		"for (( i=1; i <= 3; i++ ))\n{\n\techo $(( 2**$i ))\n}\n"
+	for name, data := range map[string]string{
+		"pp.sh":  script,
+		"binary": "\x01\x02\x00bin\n",
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(data), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Mkdir(filepath.Join(dir, "sub"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		name   string
+		env    []string
+		args   []string
+		stdout string
+		stderr string
+		status int
+	}{
+		{
+			name: "--pretty-print prints the program",
+			args: []string{"--pretty-print", "pp.sh"},
+			stdout: "for i in 1 2 3;\ndo\n    select var in a b c;\n    do\n        echo $REPLY;\n    done <<< a; echo answer was $REPLY;\ndone\n\n" +
+				"for ((i=1; i <= 3; i++ ))\ndo\n    echo $(( 2**$i ));\ndone\n\n",
+		},
+		{
+			name:   "a script that is a directory",
+			args:   []string{"sub"},
+			stderr: "sub: sub: Is a directory\n",
+			status: 126,
+		},
+		{
+			name:   "a script that is a binary file",
+			args:   []string{"./binary"},
+			stderr: "./binary: ./binary: cannot execute binary file\n",
+			status: 126,
+		},
+		{
+			name:   "a script that does not exist",
+			args:   []string{"nosuch"},
+			stderr: "bash: nosuch: No such file or directory\n",
+			status: 127,
+		},
+		{
+			name:   "BASH_ARGV0 from the environment sets $0",
+			env:    []string{"BASH_ARGV0=this-bash"},
+			args:   []string{"-c", "echo $0 $BASH_ARGV0"},
+			stdout: "this-bash this-bash\n",
+		},
+	}
+	for _, tt := range tests {
+		out, errs, status := runInProcess(t, dir, tt.env, tt.args...)
+		if out != tt.stdout || errs != tt.stderr || status != tt.status {
+			t.Errorf("%s: got stdout %q, stderr %q, status %d\nwant stdout %q, stderr %q, status %d",
+				tt.name, out, errs, status, tt.stdout, tt.stderr, tt.status)
+		}
+	}
+}

@@ -229,11 +229,35 @@ the same day:
 | hail, built with Go | 3489 passed, 304 failed, 72 skipped | 3452 passed, 341 failed, 72 skipped |
 | bash 5.3.20 of the system | 3516 passed, 277 failed, 72 skipped | 3562 passed, 231 failed, 72 skipped |
 
-The harness opens a pseudo-terminal only on Linux, so 30 more cases are
-skipped than on the host. Each case that hail fails there and passes on
-the host also fails under the bash of that system. The golden files hold
-the answers of bash on the development host, such as its host name, its
-home directory and the numbers of the signals of Linux.
+The harness then opened a pseudo-terminal only on Linux, so 30 more cases
+were skipped than on the host. Each case that hail failed there and passed
+on the host also failed under the bash of that system. The golden files
+hold the answers of bash on the development host, such as its host name,
+its home directory and the numbers of the signals of Linux.
+
+Later on 2026-11-29, the harness opened a pseudo-terminal on FreeBSD and
+NetBSD too (W35), and put the facts of its own host in the golden answers,
+such as the paths of programs, the user, the name of the host and the
+limits of resources (W32). The harness and hail of commit c49d624 gave the
+first row, and the harness of W32 and W35 gave the others:
+
+| Shell | FreeBSD | NetBSD |
+| --- | --- | --- |
+| hail of c49d624, built with Go | 3506 passed, 287 failed, 72 skipped | 3472 passed, 321 failed, 72 skipped |
+| hail of c49d624, with the harness of W32 and W35 | 3565 passed, 258 failed, 42 skipped | 3526 passed, 297 failed, 42 skipped |
+| bash 5.3.20 of the system, with that harness | 3577 passed, 246 failed, 42 skipped | 3620 passed, 203 failed, 42 skipped |
+
+The 42 cases that are skipped are skipped on Linux too. The case
+"SIGINT a program run by command handled doesn't end the shell" fails at
+random in both VMs, with each harness.
+
+FreeBSD names the follower side of a pseudo-terminal with the request
+FIODGNAME, which `x/sys/unix` does not give, and NetBSD with TIOCPTSNAME.
+The kernel of NetBSD 11.1 copies out a `struct ptmget` of 40 bytes, with
+names of 16 bytes, where `unix.Ptmget` has names of 1024 bytes, so
+`internal/compat` reads the name with a type of its own. In both systems
+the harness waits for the end of the shell of a case with kqueue, which
+does not reap it.
 
 ## The rules
 

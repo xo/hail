@@ -55,7 +55,7 @@ func builtinShopt(s *Shell, args []string) (int, error) {
 				continue
 			}
 			if setO {
-				_ = s.SetOption(name, on)
+				_ = s.setOptionBuiltin(name, on)
 				continue
 			}
 			_ = s.Shopt(name, on)

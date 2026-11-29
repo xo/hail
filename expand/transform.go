@@ -271,6 +271,13 @@ func isControl(r rune, size int) bool {
 	return r < 0x20 || r == 0x7f || r >= 0x80 && r < 0xa0 || r == utf8.RuneError && size == 1
 }
 
+// QuoteANSI quotes v as $'...', as ansic_quote of bash does. Each byte of
+// a control character, and each byte that is not valid UTF-8, is an octal
+// escape.
+func QuoteANSI(v string) string {
+	return ansiQuote(v)
+}
+
 // ansiQuote quotes v as $'...'. Each byte of a control character, and each
 // byte that is not valid UTF-8, is an octal escape, as in bash.
 func ansiQuote(v string) string {

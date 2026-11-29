@@ -13,8 +13,11 @@
 // the differences of each case that fails, and --strict exits with status 1
 // when a case fails.
 //
-// On Linux, a case that sets pty runs on a pseudo-terminal. When the run
-// ends, no process that a case started is left (compat.KillLeftovers).
+// On Linux, FreeBSD and NetBSD, a case that sets pty runs on a
+// pseudo-terminal. On Linux, when the run ends, no process that a case
+// started is left (compat.KillLeftovers). The golden answers get the facts
+// of the host that runs the cases, such as the paths of programs
+// (compat.HostFacts).
 //
 // On Windows, the run holds itself and each case in a job object, the
 // cases that set pty are skipped, and PATH holds the programs of Git for

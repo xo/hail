@@ -17,6 +17,8 @@ env:
   CGO_ENABLED: '0'
   # CI pins TinyGo (D16)
   TINYGO_VERSION: 0.44.0
+  # TinyGo links the build for wasip2 with wasm-tools (W31)
+  WASM_TOOLS_VERSION: 1.263.0
 
 jobs:
   build:
@@ -89,7 +91,8 @@ jobs:
           if-no-files-found: error
 
   # the builds for WebAssembly by TinyGo, without debug information. The page
-  # of the browser build ships the build of TinyGo (D22)
+  # of the browser build ships the build of TinyGo (D22). Only TinyGo builds
+  # wasip2 (W31)
   build_for_wasm:
     name: Build for ${{ matrix.goos }}/wasm
     runs-on: ubuntu-24.04
@@ -98,6 +101,7 @@ jobs:
       matrix:
         include:
           - { goos: wasip1, target: wasip1 }
+          - { goos: wasip2, target: wasip2 }
           - { goos: js, target: wasm }
     steps:
       - name: Checkout
@@ -111,6 +115,13 @@ jobs:
         uses: acifani/setup-tinygo@v2
         with:
           tinygo-version: ${{ env.TINYGO_VERSION }}
+      - name: Setup wasm-tools
+        if: matrix.goos == 'wasip2'
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL "https://github.com/bytecodealliance/wasm-tools/releases/download/v${WASM_TOOLS_VERSION}/wasm-tools-${WASM_TOOLS_VERSION}-x86_64-linux.tar.gz" |
+            tar -xz -C "$RUNNER_TEMP/bin" --strip-components=1 "wasm-tools-${WASM_TOOLS_VERSION}-x86_64-linux/wasm-tools"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       # the browser build runs only with the wasm_exec.js of the TinyGo that
       # built it, so its archive holds that file
       - name: Build

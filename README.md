@@ -228,7 +228,8 @@ hail takes the command line of bash 5.3. `+` turns an option off, as in
 in `-oe nounset`, `-o` takes `nounset` and `-e` turns on `errexit`. A lone
 `-o` or `+o` lists the
 options of `set`, and a lone `-O` or `+O` lists the options of `shopt`.
-hail does not support `-r`, `-D`, `--dump-po-strings` and `--pretty-print`
+`--pretty-print` prints each command of the script as bash prints it, and
+runs none of them. hail does not support `-r`, `-D` and `--dump-po-strings`
 yet, and ends with status 2 when one of them is given.
 
 ## The interactive shell

@@ -142,7 +142,7 @@ func TestHistoryOfAScript(t *testing.T) {
 
 func TestHistoryOfAnInteractiveShell(t *testing.T) {
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, ".bash_history"), []byte("#1700000000\nold\n: dup\n"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, ".bash_history"), []byte("#1700000000\nold\n#1700000001\n: dup\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	sh, stdout, _ := histShell(t, dir, "HISTCONTROL=ignoreboth", "HISTIGNORE=ls*:&", "HISTTIMEFORMAT=%Y ", "TZ=UTC")
@@ -165,7 +165,7 @@ func TestHistoryOfAnInteractiveShell(t *testing.T) {
 	got := readTestFile(t, dir, ".bash_history")
 	// The entries of the session follow those of the file, each with its
 	// timestamp, and RunString added history 1 last.
-	if !strings.HasPrefix(got, "#1700000000\nold\n: dup\n#") || !strings.Contains(got, "\nfor x in 1; do   : in; done\n#") || !strings.HasSuffix(got, "\nhistory 1\n") {
+	if !strings.HasPrefix(got, "#1700000000\nold\n#1700000001\n: dup\n#") || !strings.Contains(got, "\nfor x in 1; do   : in; done\n#") || !strings.HasSuffix(got, "\nhistory 1\n") {
 		t.Errorf(".bash_history = %q", got)
 	}
 }
@@ -195,7 +195,7 @@ func TestHistoryExpansion(t *testing.T) {
 		{"!zz", "", "bash: !zz: event not found\n", false},
 		{"!e:9", "", "bash: :9: bad word specifier\n", false},
 		{"!e:s/zz/y/", "", "bash: :s/zz/y/: substitution failed\n", false},
-		{"!e:z", "", "bash: :z: unrecognized history modifier\n", false},
+		{"!e:z", "", "bash: z: unrecognized history modifier\n", false},
 	}
 	dir := t.TempDir()
 	sh, _, stderr := histShell(t, dir)
@@ -223,7 +223,10 @@ func TestFc(t *testing.T) {
 			script: ": a\n: b\n: c\nfc -l\nfc -l 2\nfc -lnr\nfc -l -2 -1\nfc -l 1 2 3\nfc -l 99\n",
 			stdout: "1\t : a\n2\t : b\n3\t : c\n2\t : b\n3\t : c\n4\t fc -l\n" +
 				"\t fc -l 2\n\t fc -l\n\t : c\n\t : b\n\t : a\n" +
-				"5\t fc -l 2\n6\t fc -lnr\n1\t : a\n2\t : b\n8\t fc -l 1 2 3\n",
+				"5\t fc -l 2\n6\t fc -lnr\n1\t : a\n2\t : b\n" +
+				// bash lists from the first entry for a start past the
+				// newest one.
+				"1\t : a\n2\t : b\n3\t : c\n4\t fc -l\n5\t fc -l 2\n6\t fc -lnr\n7\t fc -l -2 -1\n8\t fc -l 1 2 3\n",
 		},
 		{
 			// -0 is out of range for an edit, names no command to run

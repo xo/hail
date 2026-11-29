@@ -175,7 +175,9 @@ func (s *Shell) historyDelete(arg string) int {
 		}
 		first, ok := index(start, startText)
 		if !ok {
-			return outOfRange()
+			// bash names only the start of the range here.
+			s.errorf("history: %s: history position out of range", startText)
+			return 1
 		}
 		last, ok := index(end, endText)
 		if !ok {

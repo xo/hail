@@ -126,7 +126,7 @@ them. The rows of each table of modules add up to the count of its crate.
 | `completeness.rs` | 186 | Whether the input is complete | `repl`, through the answer of the parser (D5) |
 | `interactive_shell.rs`, `completion.rs` | 620 | The interactive loop | `repl` |
 | `term_detection.rs`, `term_integration.rs` | 712 | The terminal emulator and its marks | `repl`. Port what rline does not give |
-| `zsh_hooks.rs` | 350 | `precmd` and `preexec`, as bash-preexec gives them | Not decided |
+| `zsh_hooks.rs` | 350 | `precmd` and `preexec`, as bash-preexec gives them | Left out (D37) |
 | The rest | 175 | `input_backend.rs`, `options.rs`, `error.rs`, `refs.rs`, `lib.rs` and tracing | `repl` |
 
 ### brush-shell
@@ -135,7 +135,7 @@ them. The rows of each table of modules add up to the count of its crate.
 | --- | --- | --- | --- |
 | `entry.rs`, `args.rs`, `productinfo.rs`, `error_formatter.rs`, `lib.rs`, `main.rs` | 1,644 | The start of the program, its arguments and its errors | `main.go`, with ox |
 | `config.rs` | 441 | A TOML file of configuration, in layers | `env`, as `config.yaml` (D19) |
-| `events.rs`, `brushctl.rs` | 437 | The builtin `brushctl` and its events | Not decided |
+| `events.rs`, `brushctl.rs` | 437 | The builtin `brushctl` and its events | Left out (D37) |
 | `bundled.rs` | 289 | Commands shipped inside the binary, run as a child of brush | Not ported. D6 and D24 start a copy of hail where needed |
 
 ### Other parts
@@ -395,6 +395,64 @@ and the port names each one in the comments of its files.
     syntax error at a reserved word, as in `echo a; fi` or `for (){`, is
     found at that word, as bash finds it. brush finds it at the token
     after it, or at the end of the input.
+  - With extquote, the parser replaces each `$'...'` in a `${...}` by its
+    text, as bash does as it reads the word. The text is in single quotes
+    in the pattern of `#`, `%`, `/`, `^` and `,`, and outside double
+    quotes. It is bare elsewhere in double quotes. So `"${$'x1'%$'t'}"`
+    is `${x1%'t'}`. In the body of a here-document, only the pattern
+    changes. `extquote` and `extquoteHereDoc` in `syntax/extquote.go` do
+    this, and `syntax/extquote_test.go` tests it. brush reads `$'x1'` as
+    a bad name.
+  - After a name that takes arrays, as `declare`, the tokenizer of
+    `Reader` reads the key of an element in the value of an array blanks
+    and all, as in `declare -A w=([foo bar]=1)`. It already did where an
+    assignment can come.
+  - The key of an element of an array ends where a subscript ends, as
+    `SubscriptEnd` finds it: quotes and a backslash hide a "]", and a "["
+    inside opens one more level, as in `[\]]=x`. brush ends the key at the
+    first "]".
+  - A word that touches the ")" of the assignment of an array makes one
+    word with it, as in `a=(4*3)/2`. The value is then not in
+    parentheses, and the assignment is one of a scalar.
+    `joinedArrayWord` in `parser_simple.go` joins the tokens.
+- On 2026-11-29, the tests of bash for the printing of commands and the
+  messages of the shell added these departures. The records of
+  `syntax/brush_test.go` still match brush, because each new error gives
+  the text of brush from its method `Error`:
+  - `syntax/ast_string_bash.go` ports `print_cmd.c` of bash. `declare -f`,
+    `type`, an exported function and `--pretty-print` print with it. It
+    reads each `$(...)`, process substitution and `${ ...; }` of a word
+    again and prints it, as `parse_comsub` of bash does, and puts each
+    `$'...'` in single quotes. `ast_string.go` still prints the text of
+    brush.
+  - `ArithmeticCommand` and `ArithmeticForClauseCommand` have the field
+    `Text`, the text between `((` and `))` with its spaces, which bash
+    prints.
+  - The header of an arithmetic `for` that does not hold three
+    expressions is an `ErrArithForExpressions`, with the message of bash.
+  - A syntax error in `[[ ]]` is an `ErrCondSyntax`. `parser_cond.go`
+    reads the tokens again as `cond_term` of bash does, for its message
+    and for the token that bash names.
+  - A `for` loop and a `select` command take a brace group as the body,
+    after the separator, as bash does. So does an arithmetic `for`.
+  - With `<<-`, a tag that starts with tabs ends the body only at a line
+    with the same tabs, as bash compares a line before it removes the
+    tabs.
+- On 2026-11-29, the tests of bash for jobs and descriptors found two more
+  places where bash reads a script differently from brush-parser. The port
+  follows bash in each one. `TestDeparturesFromBrush` in
+  `syntax/brush_test.go` shows each, and `syntax/fdvar_test.go` tests each:
+  - A name in braces that touches a redirection operator, as `{fd}>file`,
+    `{fd[1]}<&0`, `{fd}<<EOF` and `{fd}<<<word`, names the variable of a
+    new descriptor. The field `FdVar` of `IoRedirectFile`,
+    `IoRedirectHereDocument` and `IoRedirectHereString` holds the name.
+    brush has no such field, and reads `{fd}` as a word.
+  - `time` and `!` come in any order and number before a pipeline, as in
+    `! time cmd` and `time time -p cmd`, and `--` after `time` or
+    `time -p` gives the format of POSIX. brush reads `time` only first,
+    and reads `time` after `!` and `--` after `time` as commands.
+- `interp/time.go` follows TIMEFORMAT, as bash does. brush prints a fixed
+  format.
 
 ### Tests
 

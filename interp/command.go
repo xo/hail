@@ -42,7 +42,9 @@ func (s *Shell) resolve(path string) (fs.FS, string, error) {
 func (s *Shell) lookPath(name string) (string, error) {
 	if !s.hasSlash(name) && s.opts.on("hashall") {
 		if e := s.hash[name]; e != nil && (vfs.IsAbs(e.path) || !strings.HasPrefix(e.path, "./")) {
-			if s.isFile(s.exeFile(e.path)) {
+			// bash runs the remembered file without a look at it, unless
+			// shopt checkhash or the POSIX mode asks for one.
+			if !s.opts.shopt["checkhash"] && !s.opts.on("posix") || s.isFile(s.exeFile(e.path)) {
 				e.hits++
 				return e.path, nil
 			}
@@ -56,7 +58,7 @@ func (s *Shell) lookPath(name string) (string, error) {
 				// again, and keeps its count.
 				hits = e.hits + 1
 			}
-			s.hash[name] = &hashEntry{path: path, hits: hits}
+			s.hashPut(name, path, hits, false)
 		}
 		return path, err
 	}
@@ -67,6 +69,8 @@ func (s *Shell) lookPath(name string) (string, error) {
 type hashEntry struct {
 	path string
 	hits int
+	// seq tells when the shell added the command, for the order of hash.
+	seq int64
 }
 
 // isFile reports whether path names a file that is not a directory.
@@ -175,6 +179,16 @@ func (s *Shell) runExternal(args []string) error {
 	name := args[0]
 	path, err := s.lookPath(name)
 	if err != nil {
+		if fn, ok := s.funcs["command_not_found_handle"]; ok && errors.Is(err, errNotFound) && s.canSubshell() == nil {
+			// bash runs the function in a subshell, with the command and
+			// its arguments, and takes its status.
+			sub := s.subshell()
+			s.status = sub.runInSubshell(func() error {
+				return sub.call(fn, append([]string{"command_not_found_handle"}, args...))
+			})
+			childEnded(s.pending)
+			return nil
+		}
 		if errors.Is(err, errNotFound) {
 			s.errorf("%s: command not found", name)
 			s.status = 127
@@ -213,10 +227,12 @@ func (s *Shell) start(path string, args []string) int {
 // env and nothing more. exec gives it the exported variables, without the
 // _ that start adds, as exec of bash does, and exec -c gives it none.
 func (s *Shell) startEnv(path string, args, env []string) int {
+	// shown is the path that an error names, before Windows changes it.
+	shown := path
 	if !proc.CanStart {
 		// No child can start, as in a WebAssembly build, so the shell
 		// makes no pipe for one.
-		return s.startFailed(path, args, proc.ErrNotSupported)
+		return s.startFailed(path, shown, args, proc.ErrNotSupported)
 	}
 	if s.fam.win {
 		// Windows runs only programs and batch files. A script runs
@@ -224,7 +240,7 @@ func (s *Shell) startEnv(path string, args, env []string) int {
 		// without .exe, as type -P shows it, names the program with .exe.
 		file, argv, err := s.winCommand(s.exeFile(path), args)
 		if err != nil {
-			return s.startFailed(path, args, err)
+			return s.startFailed(path, shown, args, err)
 		}
 		path, args = file, argv
 	}
@@ -280,7 +296,7 @@ func (s *Shell) startEnv(path string, args, env []string) int {
 	}
 	if err != nil {
 		wait()
-		return s.startFailed(path, args, err)
+		return s.startFailed(path, shown, args, err)
 	}
 	pr := &program{pid: p.Pid, changed: make(chan struct{}, 1)}
 	var fj *job
@@ -368,7 +384,7 @@ func exitStatus(st proc.Status) int {
 func (s *Shell) waitProgram(pr *program, fj *job) (int, proc.Status, bool) {
 	s.forwardSignals(pr.pid)
 	for {
-		stopped, _, ended, st := pr.state()
+		stopped, sig, ended, st := pr.state()
 		if ended {
 			// The signals that the program sent to hail reach the queue
 			// before the shell goes on, as in bash.
@@ -376,6 +392,10 @@ func (s *Shell) waitProgram(pr *program, fj *job) (int, proc.Status, bool) {
 			return exitStatus(st), st, true
 		}
 		if stopped && fj != nil && s.jobControl() {
+			// The waiter of the program records the stop in the job after
+			// it records it in the program. Record it here too, so that the
+			// status holds the signal whichever comes first.
+			fj.setStopped(sig)
 			return s.stopForeground(fj), st, false
 		}
 		select {
@@ -504,26 +524,32 @@ func (s *Shell) childIgnores() []syscall.Signal {
 
 // startFailed handles a child that did not start. A file that is not in a
 // format that the system runs is a script, and runs in a new shell, as in
-// bash.
-func (s *Shell) startFailed(path string, args []string, err error) int {
+// bash. An error names shown, the path of the file that the shell tried
+// to run, as shell_execve of bash does.
+func (s *Shell) startFailed(path, shown string, args []string, err error) int {
 	switch {
 	case errors.Is(err, syscall.ENOEXEC):
 		return s.runScriptFile(path, args)
+	}
+	s.startErr = true
+	switch {
 	case errors.Is(err, proc.ErrNotSupported):
 		// bash says "cannot execute" when the system does not run a file
 		// that it found, and returns 126.
 		s.errorf("%s: cannot execute: this build of hail cannot start a process", args[0])
 		return 126
 	case errors.Is(err, syscall.ENOENT):
-		// The file exists, so its interpreter does not.
+		// The file exists, so its interpreter does not. bash reports it
+		// with sys_error, which names no line.
 		if interp, ok := s.interpreter(path); ok {
-			s.errorf("%s: %s: bad interpreter: No such file or directory", args[0], interp)
+			// bash reports it with sys_error, which names no line.
+			s.sysErrorf("%s: %s: bad interpreter: No such file or directory", shown, interp)
 			return 126
 		}
-		s.errorf("%s: %s", args[0], errText(err))
+		s.errorf("%s: %s", shown, errText(err))
 		return 127
 	}
-	s.errorf("%s: %s", args[0], errText(err))
+	s.errorf("%s: %s", shown, errText(err))
 	return 126
 }
 
@@ -585,6 +611,16 @@ func (s *Shell) runScriptFile(path string, args []string) int {
 	child.files.releaseAll()
 	child.files = s.files.clone()
 	child.subshellDepth = s.subshellDepth + 1
+	// The new shell starts with the signals that s ignores ignored, and
+	// trap cannot change them, as in a new bash that is not interactive.
+	for n, t := range s.traps {
+		if n > 0 && n < trapDebug && t != nil && t.action == "" {
+			if child.traps == nil {
+				child.traps = make(map[int]*trap)
+			}
+			child.traps[n] = &trap{action: "", fixed: true}
+		}
+	}
 	// The new shell counts against the limits of subshells of s.
 	child.fam, child.pids, child.job, child.self, child.procUmask = s.fam, s.pids, s.job, s.self, s.procUmask
 	defer child.close()

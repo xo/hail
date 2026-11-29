@@ -8,6 +8,7 @@ package interp
 import (
 	"slices"
 	"strconv"
+	"strings"
 )
 
 // indexedArray is an indexed array. It can be sparse: keys holds the
@@ -86,9 +87,15 @@ func (a *indexedArray) keyStrings() []string {
 	return out
 }
 
-// assocBuckets is the size of the hash table of a new associative array
-// in bash.
-const assocBuckets = 1024
+// The sizes of the hash tables of bash: of a new associative array, of a
+// variable that becomes one (hash_create of 0), of the aliases and of the
+// commands that hash remembers.
+const (
+	assocBuckets   = 1024
+	defaultBuckets = 128
+	aliasBuckets   = 64
+	hashBuckets    = 256
+)
 
 // assocArray is an associative array. It keeps its keys in the buckets of
 // a hash table, as bash does: the hash of a key is FNV-1 of 32 bits, a new
@@ -98,16 +105,33 @@ const assocBuckets = 1024
 type assocArray struct {
 	buckets [][]string
 	vals    map[string]string
+	// size is the number of buckets that the table starts with.
+	size int
 }
 
-// newAssocArray returns an empty associative array.
+// newAssocArray returns an empty associative array, as a new variable of
+// declare -A gets.
 func newAssocArray() *assocArray {
-	return &assocArray{vals: make(map[string]string)}
+	return newAssocArraySize(assocBuckets)
+}
+
+// newAssocArraySize returns an empty associative array whose table starts
+// with size buckets, a power of two.
+func newAssocArraySize(size int) *assocArray {
+	return &assocArray{vals: make(map[string]string), size: size}
+}
+
+// nbuckets returns the number of buckets of the table.
+func (a *assocArray) nbuckets() int {
+	if a.buckets != nil {
+		return len(a.buckets)
+	}
+	return a.size
 }
 
 // clone returns a copy of the array.
 func (a *assocArray) clone() *assocArray {
-	c := &assocArray{vals: make(map[string]string, len(a.vals))}
+	c := &assocArray{vals: make(map[string]string, len(a.vals)), size: a.size}
 	for k, v := range a.vals {
 		c.vals[k] = v
 	}
@@ -145,7 +169,10 @@ func (a *assocArray) set(k, v string) {
 		return
 	}
 	if a.buckets == nil {
-		a.buckets = make([][]string, assocBuckets)
+		if a.size == 0 {
+			a.size = assocBuckets
+		}
+		a.buckets = make([][]string, a.size)
 	}
 	if len(a.vals) >= 2*len(a.buckets) {
 		a.grow()
@@ -196,5 +223,25 @@ func (a *assocArray) values() []string {
 	for i, k := range keys {
 		out[i] = a.vals[k]
 	}
+	return out
+}
+
+// tableOrder returns names in the order in which a hash table of bash with
+// size buckets lists them: bucket by bucket. hail does not keep the order
+// in which the names went into the table, so the names of one bucket are
+// sorted.
+func tableOrder(names []string, size int) []string {
+	out := slices.Clone(names)
+	mask := uint32(size - 1)
+	slices.SortFunc(out, func(x, y string) int {
+		bx, by := hashString(x)&mask, hashString(y)&mask
+		if bx != by {
+			if bx < by {
+				return -1
+			}
+			return 1
+		}
+		return strings.Compare(x, y)
+	})
 	return out
 }

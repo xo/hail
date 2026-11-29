@@ -32,6 +32,9 @@ type completions struct {
 	order []string
 	// shared is true while another shell holds the same map and slice.
 	shared bool
+	// made is true once the shell made a specification, as bash makes its
+	// table then.
+	made bool
 	// active is the completion that runs, while a function of complete -F
 	// runs for the line editor, or nil. compopt changes it.
 	active *activeCompletion
@@ -55,7 +58,7 @@ func newCompletions() *completions {
 // one of them changes it.
 func (c *completions) clone() *completions {
 	c.shared = true
-	return &completions{specs: c.specs, order: c.order, shared: true}
+	return &completions{specs: c.specs, order: c.order, shared: true, made: c.made}
 }
 
 // own makes the table of c its own, before a change. A specification does
@@ -77,6 +80,7 @@ func (c *completions) get(name string) *compSpec {
 // set makes cs the specification of name.
 func (c *completions) set(name string, cs *compSpec) {
 	c.own()
+	c.made = true
 	if _, ok := c.specs[name]; !ok {
 		c.order = append(c.order, name)
 	}
@@ -84,10 +88,11 @@ func (c *completions) set(name string, cs *compSpec) {
 }
 
 // remove drops the specification of name, and reports whether there was
-// one.
+// one. Before the first specification, it reports true, as bash does
+// before it makes its table.
 func (c *completions) remove(name string) bool {
 	if _, ok := c.specs[name]; !ok {
-		return false
+		return !c.made
 	}
 	c.own()
 	delete(c.specs, name)

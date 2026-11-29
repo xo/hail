@@ -1,8 +1,7 @@
-//go:build !linux
+//go:build !linux && !freebsd && !netbsd
 
 package compat
 
 // ptySupported is true where the harness can run a case on a
-// pseudo-terminal. The harness opens one through /dev/ptmx as Linux gives
-// it.
+// pseudo-terminal. The harness opens one on Linux, FreeBSD and NetBSD.
 const ptySupported = false

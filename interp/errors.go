@@ -37,6 +37,10 @@ func (e *exitError) Error() string {
 // arguments. In a subshell, it ends the subshell.
 type discardError struct {
 	status int
+	// keep is true for a discard that does not end a shell in POSIX mode
+	// although a special builtin asked for it, as the error of too many
+	// arguments of bash.
+	keep bool
 }
 
 // Error describes the discard.
@@ -92,14 +96,58 @@ func statusOf(err error) (int, bool) {
 // "bash: line 3: ", or "bash: " in an interactive shell.
 func (s *Shell) prefix() string {
 	if s.opts.interactive {
-		// An interactive bash names neither the file nor the line.
-		return s.name + ": "
+		// An interactive bash names neither the file nor the line, and
+		// names itself by the last part of the path that started it.
+		name := s.name
+		if i := strings.LastIndexByte(name, '/'); i >= 0 {
+			name = name[i+1:]
+		}
+		return name + ": "
 	}
-	name := s.name
+	return s.errorName() + ": line " + strconv.Itoa(s.line) + ": "
+}
+
+// errorName returns the name that an error message of a shell that is not
+// interactive starts with, as get_name_for_error of bash does: the file
+// of source, or else the file of the innermost frame, which is
+// ${BASH_SOURCE[0]}, or else $0.
+func (s *Shell) errorName() string {
 	if s.source != "" {
-		name = s.source
+		return s.source
 	}
-	return name + ": line " + strconv.Itoa(s.line) + ": "
+	if n := len(s.frames); n > 0 && s.frames[n-1].source != "" {
+		return s.frames[n-1].source
+	}
+	if s.commandString && s.argv0Set {
+		// The program of -c names itself by $0, which BASH_ARGV0
+		// changes, as in bash.
+		return s.argv0
+	}
+	return s.name
+}
+
+// sysErrorf prints an error message of the shell on its descriptor 2, after
+// the name of the shell or of the file of source, with no line, as
+// sys_error of bash does.
+func (s *Shell) sysErrorf(format string, args ...any) {
+	name := s.name
+	if !s.opts.interactive {
+		name = s.errorName()
+	}
+	_, _ = fmt.Fprintf(s.files.writer(2), name+": "+format+"\n", args...)
+}
+
+// prefixNoLine returns the prefix of an error that names no line, as
+// sys_error of bash prints it: the name of the shell or of the file of .,
+// and ": ".
+func (s *Shell) prefixNoLine() string {
+	if s.opts.interactive {
+		return s.prefix()
+	}
+	if s.source != "" {
+		return s.source + ": "
+	}
+	return s.name + ": "
 }
 
 // errorf prints an error message of the shell on its descriptor 2, after

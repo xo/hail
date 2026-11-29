@@ -87,7 +87,7 @@ func (s *Shell) describe(b *strings.Builder, name string, o describeOpts) bool {
 		found = true
 		switch o.mode {
 		case describeLong:
-			b.WriteString(name + " is a function\n" + fn.def.String() + "\n")
+			b.WriteString(name + " is a function\n" + s.funcText(name, fn) + "\n")
 		case describeKind:
 			b.WriteString("function\n")
 		case describeShort:
@@ -104,6 +104,11 @@ func (s *Shell) describe(b *strings.Builder, name string, o describeOpts) bool {
 		found = true
 		switch o.mode {
 		case describeLong:
+			if s.opts.on("posix") && specialBuiltins[name] {
+				// bash names the special builtins in POSIX mode.
+				b.WriteString(name + " is a special shell builtin\n")
+				break
+			}
 			b.WriteString(name + " is a shell builtin\n")
 		case describeKind:
 			b.WriteString("builtin\n")
@@ -123,7 +128,9 @@ func (s *Shell) describeFiles(b *strings.Builder, name string, o describeOpts) b
 	var paths []string
 	hashed := false
 	if e := s.hash[name]; e != nil && o.forcePath && o.path == "" && !strings.Contains(name, "/") {
-		// type -P names the path that hash remembers first.
+		// type -P names the path that hash remembers first. A look in
+		// the table counts as a hit, as in bash.
+		e.hits++
 		paths = []string{e.path}
 		if !o.all {
 			b.WriteString(e.path + "\n")
@@ -139,8 +146,14 @@ func (s *Shell) describeFiles(b *strings.Builder, name string, o describeOpts) b
 		paths = append(paths, s.allPaths(name)...)
 	default:
 		if e := s.hash[name]; e != nil && !o.forcePath && o.path == "" {
+			e.hits++
 			paths, hashed = []string{e.path}, true
 		} else if p, err := s.searchPath(name, o.path); err == nil {
+			if _, set := s.vars.get("PATH"); !set && o.path == "" && p == name && (o.mode == describePath || o.mode == describeShort) {
+				// With PATH unset, bash finds the command in the working
+				// directory, and names it by its full path.
+				p = s.joinDir(s.dir, p)
+			}
 			// bash names a file of PATH that does not run, when no file
 			// runs.
 			if o.mode == describeLong && strings.HasPrefix(p, "./") && s.pathHasDot() {
@@ -312,14 +325,27 @@ func builtinBuiltin(s *Shell, args []string) (int, error) {
 }
 
 // builtinEnable is enable. It turns builtins off with -n and on again,
-// and lists them. hail loads no builtin from a file, so -f and -d fail.
+// and lists them. hail loads no builtin from a file, so -f fails, and -d
+// finds no builtin to unload.
 func builtinEnable(s *Shell, args []string) (int, error) {
 	flags, names, bad := parseFlags(args[1:], "adnpsf")
 	if bad != "" {
 		return s.usageError("enable", bad, "enable [-a] [-dnps] [-f filename] [name ...]"), nil
 	}
-	if flags['f'] || flags['d'] {
+	if len(names) > 0 && !flags['p'] && flags['f'] {
 		s.errorf("enable: cannot open shared object: hail does not load builtins")
+		return 1, nil
+	}
+	if len(names) > 0 && !flags['p'] && flags['d'] {
+		// No builtin of hail came from a file, so none can be unloaded,
+		// as dyn_unload_builtin of bash reports.
+		for _, name := range names {
+			if _, ok := builtins[name]; !ok {
+				s.errorf("enable: %s: not a shell builtin", name)
+				continue
+			}
+			s.errorf("enable: %s: not dynamically loaded", name)
+		}
 		return 1, nil
 	}
 	if len(names) == 0 || flags['p'] {

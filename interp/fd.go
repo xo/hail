@@ -9,6 +9,7 @@ import (
 	"maps"
 	"os"
 	"slices"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"syscall"
@@ -42,9 +43,11 @@ type openFile struct {
 // read, as the goroutines of subshells, and the copies to their children,
 // can read one file at once.
 func newOpenFile(r io.Reader, w io.Writer, f *os.File, c io.Closer) *openFile {
-	if osf, ok := r.(*os.File); ok {
-		r = fileReader{f: osf}
-	} else if r != nil {
+	switch rr := r.(type) {
+	case nil, *docFile:
+	case *os.File:
+		r = fileReader{f: rr}
+	default:
 		r = &lockedReader{r: r}
 	}
 	if osf, ok := w.(*os.File); ok {
@@ -135,6 +138,85 @@ func (l *lockedReader) Len() int {
 	return -1
 }
 
+// docFile is the file of a here-document or a here-string. The shell reads
+// it from memory until a child gets it. The bytes that are left then go into
+// a pipe, and from then on the shell and each child read that pipe. So a
+// child that reads part of the text leaves the rest for the next reader, as
+// with the pipe that bash makes for a here-document.
+type docFile struct {
+	mu sync.Mutex
+	r  *strings.Reader
+	// pipe is the read end of the pipe, or nil before a child got the file.
+	pipe *os.File
+}
+
+// docPipeSync is the most bytes that file writes to the pipe itself. A pipe
+// of every system holds at least this many. A longer text goes into the pipe
+// from a goroutine.
+const docPipeSync = 4096
+
+// Read reads from memory, or from the pipe once a child got the file.
+func (d *docFile) Read(p []byte) (int, error) {
+	d.mu.Lock()
+	if d.pipe == nil {
+		defer d.mu.Unlock()
+		return d.r.Read(p)
+	}
+	pipe := d.pipe
+	d.mu.Unlock()
+	return fileReader{f: pipe}.Read(p)
+}
+
+// Len returns the number of bytes left to read, or -1 once the text is in
+// the pipe.
+func (d *docFile) Len() int {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.pipe != nil {
+		return -1
+	}
+	return d.r.Len()
+}
+
+// file returns the read end of the pipe for a child. The first call makes
+// the pipe and moves the bytes that are left into it.
+func (d *docFile) file() (*os.File, error) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.pipe != nil {
+		return d.pipe, nil
+	}
+	r, w, err := os.Pipe()
+	if err != nil {
+		return nil, err
+	}
+	rest := make([]byte, d.r.Len())
+	_, _ = io.ReadFull(d.r, rest)
+	d.pipe = r
+	if len(rest) <= docPipeSync {
+		_, _ = fileWriter{f: w}.Write(rest)
+		_ = w.Close()
+		return r, nil
+	}
+	// The write ends when the readers took the text, or fails when Close
+	// closed the read end.
+	go func() {
+		_, _ = fileWriter{f: w}.Write(rest)
+		_ = w.Close()
+	}()
+	return r, nil
+}
+
+// Close closes the pipe, if a child got the file.
+func (d *docFile) Close() error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.pipe == nil {
+		return nil
+	}
+	return d.pipe.Close()
+}
+
 // hold adds a reference to f.
 func (f *openFile) hold() *openFile {
 	f.refs.Add(1)
@@ -201,6 +283,27 @@ func (t *fdTable) free() int {
 		}
 	}
 	return -1
+}
+
+// freeBelow returns the highest descriptor below fd, and above 9, that is
+// not open, or -1.
+func (t *fdTable) freeBelow(fd int) int {
+	for fd--; fd > 9; fd-- {
+		if t.fds[fd] == nil {
+			return fd
+		}
+	}
+	return -1
+}
+
+// lowFree returns the lowest descriptor from base up that is not open, as
+// fcntl F_DUPFD gives.
+func (t *fdTable) lowFree(base int) int {
+	fd := base
+	for t.fds[fd] != nil {
+		fd++
+	}
+	return fd
 }
 
 // dup makes fd refer to the file of from, as fd>&from does. It fails when
@@ -370,9 +473,18 @@ func (t *fdTable) childFiles() (files []*os.File, done, wait func(), err error) 
 			files[fd] = p
 			continue
 		}
+		doc, isDoc := f.r.(*docFile)
 		switch {
 		case f.f != nil:
 			files[fd] = f.f
+		case isDoc:
+			p, err := doc.file()
+			if err != nil {
+				cleanup()
+				return nil, nil, nil, err
+			}
+			files[fd] = p
+			made[f] = p
 		case f.w != nil:
 			r, w, err := os.Pipe()
 			if err != nil {

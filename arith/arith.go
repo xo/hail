@@ -38,6 +38,13 @@ type IndexExpander interface {
 	ExpandIndex(index string) (string, error)
 }
 
+// KeyExpander is an [Env] that expands the key of an element of an
+// associative array before the evaluation reads it, as bash does.
+type KeyExpander interface {
+	// ExpandKey returns the key text after its expansion.
+	ExpandKey(key string) (string, error)
+}
+
 // Warner is an [Env] that reports a problem that does not stop the
 // evaluation, such as the empty index of a[]. bash prints such a message
 // and goes on.

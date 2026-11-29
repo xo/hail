@@ -63,8 +63,9 @@ func (s *Shell) runList(l *syntax.CompoundList) error {
 // runAsync starts the and-or list l as a job of &.
 func (s *Shell) runAsync(l *syntax.AndOrList) error {
 	sub := s.subshell()
-	if !s.jobControl() {
-		// Without job control, a job reads /dev/null, as in bash.
+	if !s.jobControl() && !s.stdinRedir {
+		// Without job control, a job reads /dev/null, as in bash, unless
+		// a compound command around it redirects the standard input.
 		null, err := s.open("/dev/null", vfs.O_RDONLY, false)
 		if err != nil {
 			null = stringFile("")
@@ -160,7 +161,7 @@ func (s *Shell) runAndOr(l *syntax.AndOrList) error {
 func (s *Shell) runPipeline(p *syntax.Pipeline) error {
 	if p.Timed != nil {
 		w := startStopwatch()
-		defer w.report(s, p.Timed.IsPosixOutput())
+		defer w.report(s, p.Timed.IsPosixOutput(), len(p.Seq) == 0)
 	}
 	if p.Bang {
 		s.noErrExit++
@@ -177,6 +178,11 @@ func (s *Shell) runPipeline(p *syntax.Pipeline) error {
 		var statuses []int
 		s.curPipeline = p
 		statuses, err = s.runStages(p.Seq)
+		if loc, ok := p.Seq[len(p.Seq)-1].Location(); ok {
+			// The stages ran in subshells. The line of the shell is that of
+			// the last stage, for the trap ERR, as in bash.
+			s.line = s.lineBase + loc.Start.Line
+		}
 		s.setPipeStatus(statuses...)
 	}
 	if p.Bang {
@@ -277,10 +283,17 @@ func (s *Shell) runStages(seq []syntax.Command) ([]int, error) {
 			subs[i] = &c
 			continue
 		}
+		// Each stage runs set -e and the trap ERR for its own commands,
+		// as a subshell of bash does. Only the status of the last stage
+		// counts for the shell. A stage of one simple command runs it as
+		// bash runs it in its child, without either.
 		subs[i] = s.subshell()
-		if i < len(seq)-1 {
-			// set -e and the trap ERR apply to the last stage only.
-			subs[i].noErrExit++
+		if simple, ok := seq[i].(*syntax.CommandSimple); ok {
+			// The status of a stage that is a simple command goes to the
+			// shell, which applies set -e and the trap ERR to the
+			// pipeline. The commands in a stage of any other kind apply
+			// them in the stage, as in the process of a stage of bash.
+			subs[i].stageSimple = &simple.Command
 		}
 	}
 	for i := 0; i < len(seq)-1; i++ {
@@ -303,6 +316,9 @@ func (s *Shell) runStages(seq []syntax.Command) ([]int, error) {
 		}
 		subs[i].files.set(1, w)
 		subs[i+1].files.set(0, r)
+		// A job of & in a stage with an input pipe keeps the pipe, as in
+		// bash.
+		subs[i+1].stdinRedir = true
 	}
 	// bash runs a stage that is a simple command in the process of the
 	// stage itself, so a signal to the stage goes to its program.
@@ -441,7 +457,13 @@ func (s *Shell) runInSubshell(f func() error) int {
 func (s *Shell) runCommand(c syntax.Command) error {
 	switch c := c.(type) {
 	case *syntax.CommandSimple:
-		return s.runSimple(&c.Command)
+		// As in bash, the shell goes back to the line it was at after a
+		// simple command (uw_restore_lineno). runSimple has no defer for
+		// it, so that its frame stays small for TinyGo (D28).
+		line := s.line
+		err := s.runSimple(&c.Command)
+		s.line = line
+		return err
 	case *syntax.CommandCompound:
 		defer s.openProcScope()()
 		return s.runCompound(c.Command, c.Redirects)
@@ -458,6 +480,11 @@ func (s *Shell) define(def *syntax.FunctionDefinition) error {
 	}
 	name := def.Name.Value
 	if old := s.funcs[name]; old != nil && old.readonly {
+		if loc, ok := def.Location(); ok {
+			// bash reads the whole definition before it runs it, and
+			// names the line where the definition ends.
+			s.line = s.lineBase + loc.End.Line
+		}
 		s.errorf("%s: readonly function", name)
 		s.status = 1
 		return nil
@@ -491,19 +518,25 @@ func (s *Shell) withRedirects(list *syntax.RedirectList, f func() error) error {
 	}()
 	for _, r := range list.Items {
 		if err := s.redirect(r); err != nil {
+			s.keepFdVars(saved)
 			return s.redirectFailed(err)
 		}
 	}
+	s.keepFdVars(saved)
 	before = s.files.snapshot()
 	return f()
 }
 
 // runCompound runs a compound command with its redirections.
 func (s *Shell) runCompound(c syntax.CompoundCommand, redirects *syntax.RedirectList) error {
-	if loc, ok := c.Location(); ok {
-		s.line = s.lineBase + loc.Start.Line
+	ownLine := s.compoundLine(c)
+	if saved, restore := s.noteStdinRedir(c, redirects); restore {
+		defer func() { s.stdinRedir = saved }()
 	}
 	return s.withRedirects(redirects, func() error {
+		if ownLine > 0 {
+			s.line = ownLine
+		}
 		switch c := c.(type) {
 		case *syntax.CompoundCommandBraceGroup:
 			return s.runList(&c.Command.List)
@@ -624,14 +657,19 @@ func (s *Shell) runFor(c *syntax.ForClauseCommand) error {
 	s.loopDepth++
 	defer func() { s.loopDepth-- }()
 	s.status = 0
-	header := "for " + c.VariableName
+	// The trap DEBUG runs before each turn, on the line of for, with the
+	// text of the head of the loop, as in bash. A loop with no words
+	// loops over "$@".
+	header := "for " + c.VariableName + ` in "$@"`
 	if c.Values != nil {
-		header += " in"
+		header = "for " + c.VariableName + " in"
 		for _, w := range c.Values {
 			header += " " + w.Value
 		}
 	}
+	line := s.line
 	for _, v := range values {
+		s.line = line
 		if err := s.runDebugTrap(header); err != nil {
 			if err == errSkip {
 				// shopt extdebug skips this turn of the loop.
@@ -639,13 +677,7 @@ func (s *Shell) runFor(c *syntax.ForClauseCommand) error {
 			}
 			return err
 		}
-		if s.opts.on("xtrace") {
-			quoted := make([]string, len(values))
-			for i, v := range values {
-				quoted[i] = traceQuote(v)
-			}
-			s.traceLine("for " + c.VariableName + " in " + strings.Join(quoted, " "))
-		}
+		s.traceLoopHead("for", c)
 		if err := s.setLoopVar(c.VariableName, v); err != nil {
 			return s.loopVarFailed(err)
 		}
@@ -750,12 +782,38 @@ func (s *Shell) runCondition(l *syntax.CompoundList) (bool, error) {
 
 // runCase runs a case command.
 func (s *Shell) runCase(c *syntax.CaseClauseCommand) error {
+	// The command runs at the line of its word case, and the shell goes
+	// back to the line it was at after it, as execute_case_command of bash
+	// does.
+	defer func(line int) { s.line = line }(s.line)
+	s.line = s.lineBase + c.Loc.Start.Line
+	// The trap DEBUG runs first, with the head of the command as its text,
+	// as in bash. With shopt extdebug, a trap that fails skips the command.
+	if err := s.runDebugTrap("case " + c.Value.Value + " in "); err != nil {
+		if err == errSkip {
+			s.status = 0
+			return nil
+		}
+		return err
+	}
+	if s.opts.on("xtrace") {
+		// bash prints the word as the script wrote it, after the trap.
+		s.traceLine("case " + syntax.WordText(c.Value.Value, s.parserOptions()) + " in")
+	}
 	cfg := s.expandConfig()
 	value, err := expand.Literal(cfg, c.Value.Value)
 	if err != nil {
 		return s.expandFailed(err)
 	}
-	s.status = 0
+	// The status is 0 unless the command of an item runs. $? keeps the
+	// status before the case while the patterns expand and until the
+	// command runs, as in bash.
+	ran := false
+	defer func() {
+		if !ran {
+			s.status = 0
+		}
+	}()
 	run := false
 	for i := range c.Cases {
 		item := &c.Cases[i]
@@ -774,7 +832,9 @@ func (s *Shell) runCase(c *syntax.CaseClauseCommand) error {
 		if !run {
 			continue
 		}
+		ran = false
 		if item.Cmd != nil {
+			ran = true
 			if err := s.runList(item.Cmd); err != nil {
 				return err
 			}
@@ -785,6 +845,9 @@ func (s *Shell) runCase(c *syntax.CaseClauseCommand) error {
 		case syntax.CaseItemPostActionContinueEvaluatingCases:
 			run = false
 		}
+	}
+	if !ran {
+		s.status = 0
 	}
 	return nil
 }

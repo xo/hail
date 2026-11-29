@@ -101,10 +101,11 @@ and test by Go in them sets `CGO_ENABLED=0`.
 - `tinygo` builds and tests hail with TinyGo 0.44.0 on Linux, with
   `-stack-size=8MB` (D16, D28, D30). It leaves out the tools under
   `internal`.
-- `wasm` builds the WASI build and the browser build with each compiler.
-  It sets `HAIL_WASM_TEST=1` and runs `TestWASI`, `TestBrowser` and the
-  test in `test/` that drives the page in Chrome. It installs wazero, and
-  uses the Google Chrome and the node of the runner.
+- `wasm` builds the WASI build and the browser build with each compiler,
+  and the WASI build for `wasip2` with TinyGo (W31). It sets
+  `HAIL_WASM_TEST=1` and runs `TestWASI`, `TestBrowser` and the test in
+  `test/` that drives the page in Chrome. It installs wazero, wasmtime and
+  wasm-tools, and uses the Google Chrome and the node of the runner.
 - `cross` builds and vets hail with Go for each release target that no
   runner tests: macOS on amd64, Windows on arm64, FreeBSD and NetBSD.
 - `compat` runs the YAML cases under a build of Go and a build of TinyGo,
@@ -112,11 +113,12 @@ and test by Go in them sets `CGO_ENABLED=0`.
   falls below the floor of the build. The floors are in the matrix of the
   job.
 
-The count of the YAML cases that pass on the runner is lower than on the
-host that recorded the golden files. Some golden files hold facts of that
-host, such as the paths of programs, the home directory and the time zone.
-When the count on the runner rises, the job prints a notice. Then raise the
-floor in `test.yml` to the new count.
+The count of the YAML cases that pass on the runner can differ from the
+count on the host that recorded the golden files. The harness puts the
+facts of its own host in the golden answers (W32), but some facts it cannot
+learn, such as which shell `/bin/sh` is. When the count on the runner
+rises, the job prints a notice. Then raise the floor in `test.yml` to the
+new count.
 
 On Linux, each job that starts hail first starts a systemd user manager,
 through `.github/actions/user-systemd`. `contrib/contain.sh` and the
@@ -127,8 +129,8 @@ they fall back to `ulimit -u`, and the step prints a warning.
 builds hail with Go for Linux, macOS and Windows on amd64 and arm64, and for
 FreeBSD and NetBSD on amd64. main.go has no variable for the version. Go
 takes the version from the tag, and the job makes sure that each binary
-holds it. The job also builds the WASI build and the browser build with
-TinyGo and `-no-debug`. The archive of the browser build holds the
+holds it. The job also builds the WASI builds for `wasip1` and `wasip2`
+and the browser build with TinyGo and `-no-debug`. The archive of the browser build holds the
 `wasm_exec.js` of TinyGo. The job makes a draft release with the archives,
 and a maintainer publishes it.
 
@@ -232,8 +234,8 @@ Windows (`compat.TestPath`, or `HAIL_COMPAT_PATH`). The cases that set
 `pty` are skipped there. `contrib/vm/hail-vm.sh compat win` runs the cases
 in the Windows VM and prints the report.
 
-On Linux, a case that sets `pty` runs on a pseudo-terminal, as in the harness
-of brush. The input of such a case is a script for the terminal:
+On Linux, FreeBSD and NetBSD, a case that sets `pty` runs on a
+pseudo-terminal, as in the harness of brush. The input of such a case is a script for the terminal:
 
 - A line `#expect:text` waits for the text in the output.
 - A line `#send:key` sends a key: `Ctrl+C`, `Ctrl+D`, `Tab` or `Enter`.
@@ -263,12 +265,24 @@ its form. Each run of digits counts as one digit, each run of blanks as one
 blank, and each word counts only by the case of its letters. `clockCases` in
 `internal/compat/clock.go` names these cases.
 
-Two cases in `builtins/ulimit.yaml` print the limit of processes of a user
-and the limit of pending signals. Linux sets both from the memory of the
-host, and they can change after a restart. So when the harness loads the
-golden answers, it puts in the limits of its own process, which the shell
-under test inherits, and compares the answer exactly. `hostLimitCases` in
+Some cases in `builtins/ulimit.yaml` print the limits of resources of the
+host. Linux sets the limit of processes of a user and the limit of pending
+signals from the memory of the host, and they can change after a restart.
+Each system sets others, such as the limit of locked memory. So when the
+harness loads the golden answers, it puts in the limits of its own process,
+which the shell under test inherits, and compares the answer exactly. For
+the soft limit of open files, it asks a child, because the runtime of Go
+raises that limit in its own process (D35). `hostLimitCases` in
 `internal/compat/limits.go` names these cases.
+
+Other golden answers hold other facts of the host that recorded them: the
+paths of programs that a search of PATH finds, the contents and the help
+of a program, the name of the host, the user, its ID, its home directory
+and its login shell, and the date in the time zone of the host. The harness
+puts in the facts of its own host in the same way (W32). `hostFactCases`
+in `internal/compat/hostfacts.go` names these cases. A fact that the
+harness cannot learn stays as it is, such as the name of a user that
+`/etc/passwd` does not hold.
 
 To check the harness itself, run it under the bash that wrote the golden
 files. Every case with a golden answer must pass, the cases that set `pty`
@@ -580,7 +594,7 @@ hail has two builds for WebAssembly: the WASI build, for a runtime such as
 wasmtime or wazero (W13), and the browser build, for a web page (W19). CI
 builds both and runs their tests, as the section on CI says. Test them by
 hand too after a change to them, to `proc`, to `console`, to `web`, to `main.go` or
-to a file with a build constraint on `wasip1` or `js`. Neither build can start a process. An external command
+to a file with a build constraint on `wasip1`, `wasip2` or `js`. Neither build can start a process. An external command
 fails with status 126 and the message "cannot execute: this build of hail
 cannot start a process".
 
@@ -591,9 +605,31 @@ GOOS=wasip1 GOARCH=wasm go build -o hail.wasm .
 tinygo build -stack-size=8MB -target wasip1 -o hail.wasm .
 ```
 
-Go 1.27.4 has no port for `wasip2`. TinyGo 0.44.0 builds `wasip2` as Linux
-on 32-bit ARM with the tag `wasip2`, and hail does not build there yet. The
-notes of W13 in [docs/BACKLOG.md](docs/BACKLOG.md) say why.
+Go 1.27.4 has no port for `wasip2`, so only TinyGo builds it (W31). TinyGo
+links the build with `wasm-tools`, which must be on the path. Install
+wasm-tools 1.263.0 from its release on GitHub into a folder outside the
+repository, and add that folder to the path:
+
+```bash
+tinygo build -stack-size=8MB -target wasip2 -o hail.wasm .
+```
+
+TinyGo 0.44.0 builds `wasip2` as Linux on 32-bit ARM with the tag
+`wasip2`. So each build line of hail that names `unix`, `linux` or
+`wasip1` must also say what `wasip2` does, as in `unix && !wasip2`.
+After you add or change a build line, or after a merge, run the tool that
+fixes the lines, from the root of the repository:
+
+```bash
+go run ./internal/cmd/wasip2tags
+```
+
+It prints each file that it changed. A second run changes nothing. With
+`--check`, it changes nothing and fails when a file needs a change. Its
+test, which `go test ./...` runs, fails in the same case. It cannot fix a
+file named for `wasip1` or `wasm`, such as `x_wasip1.go`, because TinyGo
+leaves that file out of `wasip2` by its name. Give such a file another
+name, and a build line such as `wasip1 || wasip2`.
 
 Build the browser build with each compiler:
 
@@ -625,7 +661,20 @@ contrib/contain.sh /var/tmp/wazero/wazero run -mount /:/ -env PWD="$PWD" \
 	-env PATH="$PATH" hail.wasm -c 'echo hi | while read l; do echo "<$l>"; done'
 ```
 
-wasmtime works too, with `--dir=/` and `--env`. node 22 runs the build of Go
+wasmtime works too, with `--dir=/` and `--env`. The build for `wasip2`
+runs only under wasmtime, because wazero 1.12.0 runs only `wasip1`.
+Install wasmtime 51.0.0 from its release on GitHub into a folder outside
+the repository:
+
+```bash
+contrib/contain.sh wasmtime run --dir=/ --env PWD="$PWD" --env PATH="$PATH" \
+	hail.wasm -c 'echo hi | while read l; do echo "<$l>"; done'
+```
+
+WASI 0.2.0 gives a program an exit that says only whether it failed, so
+wasmtime exits with 0 or 1 for the build for `wasip2`. wasmtime also
+exits with 1 when the build for `wasip1` exits with 126 or more. wazero
+gives the real status. node 22 runs the build of Go
 through `node:wasi`, but the build of TinyGo crashes node 22.23.5 in its
 garbage collector, a fault of V8. deno 2.9.8, which has a newer V8, runs
 both builds with the same script.
@@ -692,12 +741,16 @@ needs the network.
 `TestWASI` and `TestBrowser` in `wasm_test.go` build hail with Go and with
 TinyGo, and run the builds. They run only when `HAIL_WASM_TEST` is set.
 `TestWASI` needs wasmtime or wazero on the path, and `TestBrowser` needs
-node. Each part skips when its compiler or its runtime is not there. A
-build of TinyGo for WebAssembly takes the whole stack of each goroutine
-from its heap, so give the tests more memory:
+node. `TestWASI` runs the builds for `wasip1` under wazero when it is on
+the path, and under wasmtime otherwise. Its part for `wasip2` needs
+wasmtime and wasm-tools. Each part skips when its compiler or its runtime
+is not there. A build of TinyGo for WebAssembly takes the whole stack of
+each goroutine from its heap, so give the tests more memory. In this
+command, `/var/tmp/wasi/bin` is the folder that holds wasmtime and
+wasm-tools:
 
 ```bash
-HAIL_WASM_TEST=1 HAIL_MEMORY=16G PATH=/var/tmp/wazero:$PATH \
+HAIL_WASM_TEST=1 HAIL_MEMORY=16G PATH=/var/tmp/wazero:/var/tmp/wasi/bin:$PATH \
 	contrib/contain.sh go test -run 'TestWASI|TestBrowser' -v .
 ```
 

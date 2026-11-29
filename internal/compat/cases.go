@@ -8,8 +8,9 @@
 // of its own, and Run kills what the case leaves running in it. Compare
 // compares an answer with a golden answer, and compares the parts that hold
 // the time of the recording by their form (ClockParts). LoadSuite puts the
-// limits of resources that the host sets as it starts in the golden
-// answers, in place of those of the host of the recording (HostLimits).
+// facts of the host in the golden answers, such as the limits of resources
+// and the paths of programs, in place of those of the host of the
+// recording (HostFacts).
 package compat
 
 // This file ports the types of src/testcase.rs of brush-test-harness, at the

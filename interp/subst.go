@@ -61,6 +61,9 @@ func (s *Shell) substitute(text string, backquoted bool) (string, error) {
 		}
 		return "", &exitError{status: 2}
 	}
+	if !backquoted {
+		text, unit = reprintSubst(text, unit, opts)
+	}
 	prog := unit.Program
 	if word, ok := inputOnly(prog); ok {
 		return s.substFile(word)

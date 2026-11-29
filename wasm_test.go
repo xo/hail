@@ -2,8 +2,8 @@
 
 package main
 
-// These tests build hail for WebAssembly and run the builds (W13, W19). CI
-// does not test these builds (D17), so the tests run only when
+// These tests build hail for WebAssembly and run the builds (W13, W19,
+// W31). The job wasm of CI runs them (D32). They run only when
 // HAIL_WASM_TEST is set, and each one skips when the runtime that it needs
 // is not on the path. CONTRIBUTING.md says how to run them.
 
@@ -26,8 +26,9 @@ func wasmTest(t *testing.T) {
 }
 
 // buildWasm builds hail with the compiler, "go" or "tinygo", for the
-// target, "wasip1" or "js", and returns the path of the build. It skips
-// the test when the compiler is not on the path.
+// target, "wasip1", "wasip2" or "js", and returns the path of the build.
+// Only TinyGo builds "wasip2" (W31). It skips the test when the compiler is
+// not on the path.
 func buildWasm(t *testing.T, compiler, target string) string {
 	t.Helper()
 	if _, err := exec.LookPath(compiler); err != nil {
@@ -51,37 +52,79 @@ func buildWasm(t *testing.T, compiler, target string) string {
 	return out
 }
 
-// wasiRuntime returns the command line that runs a WASI module with the
-// whole file system of the host, the environment env and the arguments
-// args, or skips the test when no runtime is on the path.
-func wasiRuntime(t *testing.T, env []string) func(wasm string, args ...string) []string {
+// wasiRunner runs a WASI module.
+type wasiRunner struct {
+	// argv returns the command line that runs the module wasm with the
+	// arguments args.
+	argv func(wasm string, args ...string) []string
+	// status returns the exit status that the runtime gives when hail
+	// exits with the status st.
+	status func(st int) int
+}
+
+// wasiRuntime returns the runner of a WASI module for the target, "wasip1"
+// or "wasip2", with the whole file system of the host and the environment
+// env. A build for "wasip1" runs under wazero, or under wasmtime when
+// wazero is not on the path. wazero cannot run a build for "wasip2", so
+// that build runs under wasmtime, and its link needs wasm-tools. The test
+// skips when a program that it needs is not on the path.
+//
+// wasmtime 51.0.0 refuses a status of 126 or more from a module for
+// "wasip1", and exits with 1. The exit of WASI 0.2.0, which TinyGo uses
+// for "wasip2", says only whether the module failed, so wasmtime exits
+// with 0 or 1.
+func wasiRuntime(t *testing.T, target string, env []string) wasiRunner {
 	t.Helper()
-	if _, err := exec.LookPath("wasmtime"); err == nil {
-		return func(wasm string, args ...string) []string {
+	wasmtime := wasiRunner{
+		argv: func(wasm string, args ...string) []string {
 			argv := []string{"wasmtime", "run", "--dir=/", "-W", "max-wasm-stack=8388608"}
 			for _, kv := range env {
 				argv = append(argv, "--env", kv)
 			}
 			return append(append(argv, wasm), args...)
+		},
+		status: func(st int) int {
+			if st >= 126 || target == "wasip2" && st != 0 {
+				return 1
+			}
+			return st
+		},
+	}
+	if target == "wasip2" {
+		for _, name := range []string{"wasmtime", "wasm-tools"} {
+			if _, err := exec.LookPath(name); err != nil {
+				t.Skipf("%s is not on the path", name)
+			}
 		}
+		return wasmtime
 	}
 	if _, err := exec.LookPath("wazero"); err == nil {
-		return func(wasm string, args ...string) []string {
-			argv := []string{"wazero", "run", "-mount", "/:/"}
-			for _, kv := range env {
-				argv = append(argv, "-env", kv)
-			}
-			return append(append(argv, wasm), args...)
+		return wasiRunner{
+			argv: func(wasm string, args ...string) []string {
+				argv := []string{"wazero", "run", "-mount", "/:/"}
+				for _, kv := range env {
+					argv = append(argv, "-env", kv)
+				}
+				return append(append(argv, wasm), args...)
+			},
+			status: func(st int) int { return st },
 		}
 	}
-	t.Skip("no WASI runtime, wasmtime or wazero, is on the path")
-	return nil
+	if _, err := exec.LookPath("wasmtime"); err == nil {
+		return wasmtime
+	}
+	t.Skip("no WASI runtime, wazero or wasmtime, is on the path")
+	return wasiRunner{}
 }
 
 func TestWASI(t *testing.T) {
 	wasmTest(t)
-	for _, compiler := range []string{"go", "tinygo"} {
-		t.Run(compiler, func(t *testing.T) {
+	for _, build := range []struct{ name, compiler, target string }{
+		{"go", "go", "wasip1"},
+		{"tinygo", "tinygo", "wasip1"},
+		{"tinygo-wasip2", "tinygo", "wasip2"},
+	} {
+		t.Run(build.name, func(t *testing.T) {
 			dir := t.TempDir()
 			bin := filepath.Join(dir, "bin")
 			if err := os.Mkdir(bin, 0o755); err != nil {
@@ -90,8 +133,8 @@ func TestWASI(t *testing.T) {
 			if err := os.WriteFile(filepath.Join(bin, "prog"), []byte("\x7fELF"), 0o755); err != nil {
 				t.Fatal(err)
 			}
-			runtime := wasiRuntime(t, []string{"PATH=" + bin, "PWD=" + dir, "HOME=" + dir})
-			wasm := buildWasm(t, compiler, "wasip1")
+			runner := wasiRuntime(t, build.target, []string{"PATH=" + bin, "PWD=" + dir, "HOME=" + dir})
+			wasm := buildWasm(t, build.compiler, build.target)
 			tests := []struct {
 				name, script, stdout, stderr string
 				status                       int
@@ -102,13 +145,14 @@ func TestWASI(t *testing.T) {
 				{"command substitution", `x=$(echo sub); echo "$x"`, "sub\n", "", 0},
 				{"an external command", `prog`, "", "prog: cannot execute: this build of hail cannot start a process", 126},
 				{"a command not found", `nosuch`, "", "nosuch: command not found", 127},
+				{"the status of a command that cannot run", `prog; echo "st=$?"; nosuch; echo "st=$?"`, "st=126\nst=127\n", "", 0},
 				{"the text of an error", `cd /nonexistent`, "", "cd: /nonexistent: No such file or directory", 1},
 				{"a refused subshell", `f() { (f); }; f`, "", "fork: Resource temporarily unavailable", 1},
 				{"arithmetic recursion", `a=b; b=a; echo $((a))`, "", "expression recursion level exceeded", 1},
 			}
 			for _, tt := range tests {
 				t.Run(tt.name, func(t *testing.T) {
-					argv := runtime(wasm, "-c", tt.script)
+					argv := runner.argv(wasm, "-c", tt.script)
 					cmd := exec.Command(argv[0], argv[1:]...)
 					cmd.Dir = dir
 					var stdout, stderr strings.Builder
@@ -120,11 +164,21 @@ func TestWASI(t *testing.T) {
 					} else if err != nil {
 						t.Fatal(err)
 					}
-					if stdout.String() != tt.stdout || !strings.Contains(stderr.String(), tt.stderr) || status != tt.status {
-						t.Errorf("hail = %q, %q, %d, want %q, a stderr that holds %q, %d", stdout.String(), stderr.String(), status, tt.stdout, tt.stderr, tt.status)
+					want := runner.status(tt.status)
+					if stdout.String() != tt.stdout || !strings.Contains(stderr.String(), tt.stderr) || status != want {
+						t.Errorf("hail = %q, %q, %d, want %q, a stderr that holds %q, %d", stdout.String(), stderr.String(), status, tt.stdout, tt.stderr, want)
 					}
 				})
 			}
+			// Without $PWD, the system gives no working directory, and hail
+			// starts in "/".
+			t.Run("no working directory", func(t *testing.T) {
+				argv := wasiRuntime(t, build.target, []string{"PATH=" + bin}).argv(wasm, "-c", "pwd")
+				out, err := exec.Command(argv[0], argv[1:]...).CombinedOutput()
+				if err != nil || string(out) != "/\n" {
+					t.Errorf("hail = %q, %v, want %q", out, err, "/\n")
+				}
+			})
 		})
 	}
 }

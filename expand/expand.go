@@ -7,6 +7,7 @@ import (
 	"errors"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/xo/hail/arith"
 	"github.com/xo/hail/pattern"
@@ -127,7 +128,8 @@ type Config struct {
 	// ${x/pattern/text} stands for the match.
 	PatsubReplacement bool
 	// UTF8 is true when the locale of the shell uses UTF-8. ${#x} and
-	// ${x:offset:length} then count characters, and not bytes.
+	// ${x:offset:length} then count characters, and not bytes, and a
+	// pattern matches characters.
 	UTF8 bool
 	// Warn reports a problem that does not stop the expansion, such as
 	// "a: bad array subscript" for ${a[-9]}. A nil Warn drops it.
@@ -221,7 +223,7 @@ func fields(cfg *Config, word string, assignment bool) ([]string, error) {
 		if err != nil {
 			return nil, err
 		}
-		for _, f := range split(x.out, x.ifs()) {
+		for _, f := range split(x.out, x.ifs(), cfg.UTF8) {
 			names, err := x.glob(f)
 			if err != nil {
 				return nil, err
@@ -309,18 +311,17 @@ func Regex(cfg *Config, word string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	var b strings.Builder
+	var chars []regexChar
 	for _, c := range x.out {
-		switch {
-		case c.brk:
-			b.WriteByte(' ')
-		case c.quoted:
-			b.WriteString(QuoteRegex(c.text))
-		default:
-			b.WriteString(c.text)
+		if c.brk {
+			chars = append(chars, regexChar{c: ' '})
+			continue
+		}
+		for i := 0; i < len(c.text); i++ {
+			chars = append(chars, regexChar{c: c.text[i], quoted: c.quoted})
 		}
 	}
-	return b.String(), nil
+	return quoteRegexChars(chars), nil
 }
 
 // QuoteRegex returns s with a backslash before each byte that is special in
@@ -383,8 +384,18 @@ func Arith(cfg *Config, expr string) (int64, error) {
 }
 
 // ArithText expands the text of an arithmetic expression, as [Arith] does,
-// without evaluating it.
+// without evaluating it. A subscript of an array, as in a[$k], expands on
+// its own and is quoted, as bash 5.3 does (see arithSubscripts).
 func ArithText(cfg *Config, expr string) (string, error) {
+	if strings.IndexByte(expr, '[') >= 0 && strings.ContainsAny(expr, "$`~") {
+		return arithSubscripts(cfg, expr)
+	}
+	return arithPlain(cfg, expr)
+}
+
+// arithPlain expands the text of an arithmetic expression as in double
+// quotes, with the double quotes removed.
+func arithPlain(cfg *Config, expr string) (string, error) {
 	if !strings.ContainsAny(expr, "$`\"\\") {
 		return expr, nil
 	}
@@ -435,6 +446,8 @@ type expander struct {
 	// rhs counts the unquoted words of ${x:-word} and ${x:+word} that the
 	// expansion is in.
 	rhs int
+	// noProcSubst makes a process substitution text, as in a subscript.
+	noProcSubst bool
 	// splitSpaces is set when an unquoted $* expanded with an empty IFS.
 	// Field splitting then splits the word on spaces, whatever IFS holds
 	// by then, as in bash.
@@ -577,6 +590,10 @@ func (x *expander) subst(command, raw string, quoted, backquoted bool) error {
 // to the name of the file that ProcSubst gives. In double quotes, as in the
 // word of "${x:-<(command)}", it is text, as in bash.
 func (x *expander) procSubst(piece *syntax.WordPieceProcessSubstitution, raw string, quoted bool) error {
+	if x.noProcSubst {
+		x.add(raw, false, false)
+		return nil
+	}
 	if quoted {
 		x.add(raw, true, false)
 		return nil
@@ -653,7 +670,9 @@ type field struct {
 // white space of ifs ends a field. Each other character of ifs ends a field
 // too, with the white space around it, so two such characters in a row make
 // an empty field. White space at the start and at the end makes no field.
-func split(chunks []chunk, ifs string) []field {
+// With chars, a character is a UTF-8 sequence, as in bash in a UTF-8
+// locale, so a byte of ifs inside a longer character does not split.
+func split(chunks []chunk, ifs string, chars bool) []field {
 	var fields []field
 	var text, pat strings.Builder
 	// started is true when the field has begun, even if it is empty.
@@ -687,14 +706,16 @@ func split(chunks []chunk, ifs string) []field {
 			}
 			continue
 		}
-		for i := 0; i < len(c.text); i++ {
-			ch := c.text[i]
+		for i := 0; i < len(c.text); {
+			size := charLen(c.text, i, chars)
+			ch := c.text[i : i+size]
+			i += size
 			switch {
-			case strings.IndexByte(ifs, ch) < 0:
-				text.WriteByte(ch)
-				pat.WriteByte(ch)
+			case !hasChar(ifs, ch, chars):
+				text.WriteString(ch)
+				pat.WriteString(ch)
 				started, afterSpace = true, false
-			case isSpace(ch):
+			case size == 1 && isSpace(ch[0]):
 				if started {
 					emit()
 					afterSpace = true
@@ -710,6 +731,33 @@ func split(chunks []chunk, ifs string) []field {
 		emit()
 	}
 	return fields
+}
+
+// charLen returns the length of the character at the offset i of s: one
+// byte, or with chars one UTF-8 sequence. A byte that starts no valid
+// sequence is a character of its own.
+func charLen(s string, i int, chars bool) int {
+	if !chars || s[i] < utf8.RuneSelf {
+		return 1
+	}
+	_, size := utf8.DecodeRuneInString(s[i:])
+	return size
+}
+
+// hasChar reports whether the character ch is one of the characters of
+// set, read as charLen reads them.
+func hasChar(set, ch string, chars bool) bool {
+	if !chars || ch[0] < utf8.RuneSelf {
+		return strings.IndexByte(set, ch[0]) >= 0
+	}
+	for i := 0; i < len(set); {
+		size := charLen(set, i, chars)
+		if set[i:i+size] == ch {
+			return true
+		}
+		i += size
+	}
+	return false
 }
 
 // isSpace reports whether c is white space, which field splitting treats

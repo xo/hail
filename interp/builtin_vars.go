@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/xo/hail/expand"
+	"github.com/xo/hail/syntax"
 )
 
 // usageError prints the message of an option that a builtin does not take,
@@ -66,7 +67,7 @@ func builtinUnset(s *Shell, args []string) (int, error) {
 		return 1, nil
 	}
 	status := 0
-	for _, name := range rest {
+	for n, name := range rest {
 		if flags['f'] {
 			if fn := s.funcs[name]; fn != nil && fn.readonly {
 				s.errorf("unset: %s: cannot unset: readonly function", name)
@@ -86,8 +87,8 @@ func builtinUnset(s *Shell, args []string) (int, error) {
 			}
 			continue
 		}
-		if base, index, ok := splitSubscript(name); ok && !flags['f'] {
-			if st, err := s.unsetElement(base, index); st != 0 || err != nil {
+		if base, index, literal, ok := s.unsetSubscript(name, s.argRefs.ref(len(args)-len(rest)+n, len(args))); ok {
+			if st, err := s.unsetElementKey(base, index, literal); st != 0 || err != nil {
 				if err != nil {
 					return 1, err
 				}
@@ -136,14 +137,108 @@ func builtinUnset(s *Shell, args []string) (int, error) {
 		}
 		if err := unset(name); err != nil {
 			s.markFatal(fatalAssign)
-			s.errorf("unset: %s: cannot unset: readonly variable", name)
+			target := name
+			if !flags['n'] {
+				// The message names the variable that a name reference
+				// refers to, as in bash.
+				target = s.refTarget(name)
+			}
+			s.errorf("unset: %s: cannot unset: readonly variable", target)
 			status = 1
 		} else if name == "IGNOREEOF" {
 			// With no IGNOREEOF, ignoreeof is off, as in bash.
 			s.opts.set["ignoreeof"] = false
+		} else if name == "POSIXLY_CORRECT" || name == "POSIX_PEDANTIC" {
+			// So is the POSIX mode with no POSIXLY_CORRECT.
+			_ = s.SetOption("posix", false)
 		}
 	}
 	return status, nil
+}
+
+// arrayRefArgs records which arguments of a simple command were written as
+// references to elements, as in unset a[$k], as fix_arrayref_words of bash
+// 5.3 marks them W_ARRAYREF. unset does not expand the subscript of such
+// an argument again.
+type arrayRefArgs struct {
+	// refs holds the indices of those arguments in the words of the
+	// command, args the words, and n the number of the words.
+	refs map[int]bool
+	args []string
+	n    int
+}
+
+// has reports whether one of the arguments that were written as references
+// to elements is word, as printf -v and read find their names.
+func (r arrayRefArgs) has(word string) bool {
+	for i := range r.refs {
+		if i < len(r.args) && r.args[i] == word {
+			return true
+		}
+	}
+	return false
+}
+
+// ref reports whether the argument i of a builtin that got n arguments,
+// its name first, was written as a reference to an element. The words of
+// the command can start with others, as in command unset a[1].
+func (r arrayRefArgs) ref(i, n int) bool {
+	return r.refs[r.n-n+i]
+}
+
+// isArrayRefText reports whether the word text, as written, is a
+// reference to an element of an array, as valid_array_reference of bash
+// finds it: a name, and a subscript that is not empty and ends the word.
+func isArrayRefText(text string) bool {
+	i := strings.IndexByte(text, '[')
+	if i <= 0 || !validName(text[:i]) {
+		return false
+	}
+	end, ok := syntax.SubscriptEnd(text, i)
+	return ok && end == len(text)-1 && end > i+1
+}
+
+// unsetSubscript splits the argument name of unset, as in a[k], into the
+// name of the array and the subscript. literal is true when the key of an
+// associative array is the subscript as it is, with no expansion: for an
+// argument written as a reference to an element (ref), whose subscript is
+// all the text up to the last "]", and with shopt array_expand_once on.
+func (s *Shell) unsetSubscript(name string, ref bool) (base, index string, literal, ok bool) {
+	base, index, ok = splitSubscript(name)
+	if !ok {
+		return "", "", false, false
+	}
+	v := s.vars.lookup(base)
+	if v == nil || v.kind != expand.Associative {
+		return base, index, false, true
+	}
+	if !ref && s.expandOnce() {
+		// The subscript ends at the first "]", which must end the name.
+		if strings.IndexByte(index, ']') >= 0 {
+			return "", "", false, false
+		}
+		ref = true
+	}
+	return base, index, ref, true
+}
+
+// validTarget reports whether name can be assigned by a builtin such as
+// printf -v, read and wait -p, as validAssignTarget does. With shopt
+// array_expand_once on, the subscript of an associative array ends at the
+// first "]", or, for an argument written as a reference to an element, as
+// in printf -v A[$k], at the last "]", as SET_VFLAGS of bash makes it.
+func (s *Shell) validTarget(name string) bool {
+	base, index, ok := splitSubscript(name)
+	if !ok || !s.expandOnce() {
+		return validAssignTarget(name)
+	}
+	if v := s.vars.lookup(base); v == nil || v.kind != expand.Associative {
+		return validAssignTarget(name)
+	}
+	if s.argRefs.has(name) {
+		return index != ""
+	}
+	return index != "" && strings.IndexByte(index, ']') < 0
 }
 
 // splitSubscript splits name[index] into the name and the index.
@@ -158,7 +253,22 @@ func splitSubscript(s string) (string, string, bool) {
 // unsetElement unsets the element name[index]. The index @ or * removes
 // every element, and keeps the variable. An element of a scalar is the
 // scalar itself at the index 0.
+//
+// Through a name reference, as for declare -n r=a[1]; unset r, an element
+// of a scalar other than 0 is left with no message, as in bash.
 func (s *Shell) unsetElement(name, index string) (int, error) {
+	if v := s.vars.lookup(name); v != nil && v.kind == expand.Scalar {
+		if key, err := s.elementKey(v, name, index); err != nil || key != "0" {
+			return 0, nil
+		}
+	}
+	return s.unsetElementKey(name, index, false)
+}
+
+// unsetElementKey unsets the element name[index], as unsetElement does.
+// With literal, the key of an associative array is index as it is, with
+// no expansion.
+func (s *Shell) unsetElementKey(name, index string, literal bool) (int, error) {
 	v := s.vars.lookup(name)
 	if v == nil {
 		return 0, nil
@@ -175,7 +285,7 @@ func (s *Shell) unsetElement(name, index string) (int, error) {
 		v.clear()
 		return 0, nil
 	}
-	key, err := s.elementKey(v, name, index)
+	key, err := s.elementKeyOnce(v, name, index, literal || s.expandOnce())
 	if err != nil {
 		var bad *badSubscript
 		if errors.As(err, &bad) {
@@ -194,24 +304,23 @@ func (s *Shell) unsetElement(name, index string) (int, error) {
 		if key == "0" {
 			return 0, s.vars.unset(name)
 		}
+		// A scalar has only the element 0, as in bash.
+		s.errorf("unset: %s: not an array variable", name)
+		return 1, nil
 	}
 	return 0, nil
 }
 
 // setQuote quotes a value as set prints it, as bash does: as it is when it
-// holds no character that is special to the shell, as \' when it is one
-// single quote, in single quotes, or as an ANSI-C quote when it holds a
-// control character.
+// holds no character that is special to the shell, and otherwise as ${x@Q}
+// quotes it: in single quotes, as \' when it is one single quote, or as
+// an ANSI-C quote when it holds a control character.
 func setQuote(v string) string {
-	switch {
-	case hasControl(v):
-		return ansiQuote(v)
-	case v == "'":
-		return `\'`
-	case !hasShellMeta(v):
-		return v
+	q := expand.QuoteShell(v)
+	if strings.HasPrefix(q, "$'") || v == "'" || hasShellMeta(v) {
+		return q
 	}
-	return "'" + strings.ReplaceAll(v, "'", `'\''`) + "'"
+	return v
 }
 
 // hasShellMeta reports whether v holds a character that is special to the
@@ -233,55 +342,6 @@ func hasShellMeta(v string) bool {
 		}
 	}
 	return false
-}
-
-// hasControl reports whether v holds a control character.
-func hasControl(v string) bool {
-	for i := 0; i < len(v); i++ {
-		if v[i] < 0x20 || v[i] == 0x7f {
-			return true
-		}
-	}
-	return false
-}
-
-// ansiQuote quotes v as $'...'.
-func ansiQuote(v string) string {
-	var b strings.Builder
-	b.WriteString("$'")
-	for i := 0; i < len(v); i++ {
-		c := v[i]
-		switch c {
-		case '\a':
-			b.WriteString(`\a`)
-		case '\b':
-			b.WriteString(`\b`)
-		case 0x1b:
-			b.WriteString(`\E`)
-		case '\f':
-			b.WriteString(`\f`)
-		case '\n':
-			b.WriteString(`\n`)
-		case '\r':
-			b.WriteString(`\r`)
-		case '\t':
-			b.WriteString(`\t`)
-		case '\v':
-			b.WriteString(`\v`)
-		case '\\':
-			b.WriteString(`\\`)
-		case '\'':
-			b.WriteString(`\'`)
-		default:
-			if c < 0x20 || c == 0x7f {
-				b.WriteString(`\` + string('0'+c>>6) + string('0'+c>>3&7) + string('0'+c&7))
-				continue
-			}
-			b.WriteByte(c)
-		}
-	}
-	b.WriteByte('\'')
-	return b.String()
 }
 
 // setUsage is the usage of set.
@@ -330,7 +390,7 @@ loop:
 					continue
 				}
 				i++
-				if err := s.SetOption(args[i], on); err != nil {
+				if err := s.setOptionBuiltin(args[i], on); err != nil {
 					s.errorf("set: %s: invalid option name", args[i])
 					return 2, nil
 				}
@@ -352,6 +412,7 @@ loop:
 	}
 	if i < len(args) || assign {
 		s.params = append([]string(nil), args[i:]...)
+		s.paramsSet++
 	}
 	return 0, nil
 }

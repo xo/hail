@@ -46,6 +46,9 @@ type pval struct {
 	// scalar1 is true for ${x[@]} of a scalar x, which ${x[@]:offset}
 	// slices as a string.
 	scalar1 bool
+	// badKey holds the subscript of an element of an associative array
+	// whose key expanded to nothing, as in ${a[$unset]}.
+	badKey string
 }
 
 // indices returns the indices of the values of an indexed array. Only
@@ -149,6 +152,9 @@ func (x *expander) param(expr syntax.ParameterExpr, raw string, quoted bool) err
 	if err != nil {
 		return err
 	}
+	if _, length := expr.(*syntax.ParameterExprParameterLength); p.badKey != "" && !length {
+		x.warn(p.varName + ": bad array subscript")
+	}
 	switch e := expr.(type) {
 	case *syntax.ParameterExprParameter:
 		if err := x.checkUnset(p); err != nil {
@@ -189,6 +195,9 @@ func (x *expander) param(expr syntax.ParameterExpr, raw string, quoted bool) err
 			x.add("", true, false)
 		}
 	case *syntax.ParameterExprParameterLength:
+		if p.badKey != "" {
+			return &MessageError{Msg: p.badKey + ": bad array subscript"}
+		}
 		if err := x.checkUnset(p); err != nil {
 			return err
 		}
@@ -328,7 +337,7 @@ func (x *expander) emitList(values []string, concat, quoted bool) {
 }
 
 // joiner returns the text that joins the fields of "$*": the first
-// character of IFS, a space when IFS is not set, or nothing when IFS is
+// character of IFS, which is a UTF-8 sequence in a UTF-8 locale, a space when IFS is not set, or nothing when IFS is
 // empty.
 func (x *expander) joiner() string {
 	v, ok := x.cfg.Env.Param("IFS")
@@ -338,7 +347,7 @@ func (x *expander) joiner() string {
 	case v == "":
 		return ""
 	}
-	return v[:1]
+	return v[:charLen(v, 0, x.cfg.UTF8)]
 }
 
 // resolve returns the value of the parameter param. With indirect, the
@@ -471,17 +480,26 @@ func (x *expander) element(name, index string) (*pval, error) {
 	p := &pval{name: name + "[" + index + "]", varName: name, elem: true, assignable: true}
 	v := env.Lookup(name)
 	p.v = v
-	key, err := Literal(x.cfg, index)
-	if err != nil {
-		return nil, err
-	}
 	if v != nil && v.Kind() == Associative {
+		key, err := Subscript(x.cfg, index)
+		if err != nil {
+			return nil, err
+		}
+		if key == "" {
+			// bash reports an empty key, and the element is not set.
+			p.badKey = "[" + index + "]"
+			p.values = []string{""}
+			return p, nil
+		}
 		p.key = key
 		val, ok := v.Key(key)
 		p.values, p.set = []string{val}, ok
 		return p, nil
 	}
-	i, err := arith.Eval(env, key)
+	// The index of an indexed array expands as the text of arithmetic,
+	// as array_expand_index of bash does: with no tilde expansion, and
+	// with single quotes as text.
+	i, err := Arith(x.cfg, index)
 	if err != nil {
 		return nil, err
 	}
@@ -492,7 +510,8 @@ func (x *expander) element(name, index string) (*pval, error) {
 	}
 	val, ok, bad := v.Index(i)
 	if bad {
-		x.warn(name + ": bad array subscript")
+		// param warns, or fails ${#a[-10]}, as bash does.
+		p.badKey = "[" + index + "]"
 	}
 	p.values, p.set = []string{val}, ok
 	return p, nil
@@ -557,7 +576,7 @@ func (x *expander) message(text *string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	fields := split(sub.out, sub.ifs())
+	fields := split(sub.out, sub.ifs(), x.cfg.UTF8)
 	texts := make([]string, len(fields))
 	for i, f := range fields {
 		texts[i] = f.text
@@ -581,6 +600,15 @@ func (x *expander) patternOf(text *string) (string, error) {
 // assignDefault assigns the word of ${x:=word} to the parameter, and
 // appends the new value.
 func (x *expander) assignDefault(p *pval, text *string, quoted bool) error {
+	if p.list && p.v != nil && p.v.Kind() == Associative && !p.positional {
+		// bash 5.3 assigns the element with the key @ or * of an
+		// associative array, as in ${A[@]:=foo}.
+		key := "@"
+		if p.concat {
+			key = "*"
+		}
+		p = &pval{name: p.name, v: p.v, varName: p.name, key: key, elem: true, assignable: true}
+	}
 	if !p.assignable || p.list {
 		return &MessageError{Msg: p.assignName() + ": cannot assign in this way"}
 	}
@@ -603,6 +631,10 @@ func (x *expander) assignDefault(p *pval, text *string, quoted bool) error {
 		value = join(sub.out)
 	}
 	var err error
+	// A name reference that refers to nothing takes the value as the name
+	// that it refers to, and the expansion gives that value, as in bash.
+	pre := x.cfg.Env.Lookup(p.varName)
+	unsetRef := !p.elem && pre != nil && !pre.IsSet() && strings.IndexByte(pre.Attrs(), 'n') >= 0
 	if p.elem {
 		err = x.cfg.Env.AssignElement(p.varName, p.key, value)
 	} else {
@@ -610,6 +642,10 @@ func (x *expander) assignDefault(p *pval, text *string, quoted bool) error {
 	}
 	if err != nil {
 		return err
+	}
+	if unsetRef {
+		x.emit(&pval{name: p.name, values: []string{value}, set: true}, quoted)
+		return nil
 	}
 	// The value after the assignment can differ, as for a variable with
 	// the integer attribute.
@@ -623,10 +659,11 @@ func (x *expander) lookupKey(p *pval) *pval {
 	np := &pval{name: p.name}
 	v := x.cfg.Env.Lookup(p.varName)
 	switch {
-	case v == nil:
 	case !p.elem:
+		// A name reference to an element has no Var, and Param reads it.
 		np.values = []string{""}
 		np.values[0], np.set = x.cfg.Env.Param(p.varName)
+	case v == nil:
 	case v.Kind() == Associative:
 		val, ok := v.Key(p.key)
 		np.values, np.set = []string{val}, ok
@@ -912,8 +949,8 @@ func replaceIn(v, pat string, cp *pattern.Pattern, rep *replacement, kind syntax
 		b.WriteString(rep.expand(v[start:end]))
 		if end == start {
 			// An empty match moves on by one character, which it keeps.
-			b.WriteByte(v[start])
-			end++
+			end = cp.Next(v, start)
+			b.WriteString(v[start:end])
 		}
 		i = end
 		if kind == syntax.SubstringMatchKindFirstOccurrence {

@@ -43,6 +43,9 @@ type variable struct {
 	// dynamic is a variable whose value the shell computes each time it
 	// is read, such as RANDOM. It is 0 for any other variable.
 	dynamic dynamicVar
+	// noassign is the noassign attribute of bash, as FUNCNAME and GROUPS
+	// have: an assignment does nothing, and is no error.
+	noassign bool
 }
 
 // clone returns a deep copy of the variable.
@@ -87,7 +90,9 @@ func (v *variable) IsSet() bool {
 // one element 0. It implements [expand.Var].
 func (v *variable) Index(i int64) (string, bool, bool) {
 	if !v.set {
-		return "", false, false
+		// A negative index counts back past the start of an array that
+		// has no value, as in bash.
+		return "", false, i < 0 && v.kind == expand.Indexed
 	}
 	switch v.kind {
 	case expand.Indexed:
@@ -210,7 +215,15 @@ func (v *variable) makeAssoc() {
 	if v.kind == expand.Associative {
 		return
 	}
-	v.assoc = newAssocArray()
+	// bash converts a variable with a table of the default size, and
+	// makes a new one with a larger table. hail cannot tell a new
+	// variable from one that was declared and has no value and no
+	// attribute, as after declare x.
+	if *v == (variable{}) {
+		v.assoc = newAssocArray()
+	} else {
+		v.assoc = newAssocArraySize(defaultBuckets)
+	}
 	if v.kind == expand.Scalar && v.set {
 		v.assoc.set("0", v.value)
 	}
@@ -238,7 +251,8 @@ func (v *variable) clear() {
 	case expand.Indexed:
 		v.idx = &indexedArray{}
 	case expand.Associative:
-		v.assoc = newAssocArray()
+		// bash makes a new table of the size of the old one.
+		v.assoc = newAssocArraySize(v.assoc.nbuckets())
 	}
 	v.set = true
 }
@@ -402,8 +416,12 @@ func (vs *varStore) setIn(sc *scope, name, value string, set bool) (*variable, e
 // no value when sc does not hold it. A new variable of a function that
 // hides a readonly variable is an error, as in bash.
 func (vs *varStore) declareIn(sc *scope, name string) (*variable, error) {
-	if old := vs.lookup(name); old != nil && old.readonly {
-		return nil, &errReadonly{name: name}
+	if target, old, _ := vs.resolve(name); old != nil && old.readonly {
+		// A local can hide a readonly local of a function that called
+		// this one, as in bash, but not a readonly global.
+		if _, i := vs.lookupBelow(target, len(vs.scopes)); i == 0 || !sc.local {
+			return nil, &errReadonly{name: name}
+		}
 	}
 	v, ok := sc.vars[name]
 	if !ok {
@@ -456,13 +474,48 @@ func (vs *varStore) unsetRaw(name string) error {
 			return &errReadonly{name: name}
 		}
 		if vs.scopes[i].local && vs.scopes[i] == vs.localScope() {
-			vs.scopes[i].vars[name] = &variable{}
+			// A local that hides an assignment before the call of the
+			// function keeps the export attribute that it took from it,
+			// as in bash.
+			_, j := vs.lookupBelow(name, i)
+			vs.scopes[i].vars[name] = &variable{exported: j > 0 && !vs.scopes[j].local && v.exported}
 			return nil
 		}
 		delete(vs.scopes[i].vars, name)
 		return nil
 	}
 	return nil
+}
+
+// inTemp reports whether the variable name that a lookup finds is one of
+// the assignments before a command, in a scope that is not local and not
+// global.
+func (vs *varStore) inTemp(name string) bool {
+	_, i := vs.lookupBelow(name, len(vs.scopes))
+	return i > 0 && !vs.scopes[i].local
+}
+
+// commandTemp returns the variable name of the assignments before the
+// command that runs, as in x=1 export x, or nil.
+func (vs *varStore) commandTemp(name string) *variable {
+	n := len(vs.scopes) - 1
+	if top := vs.scopes[n]; n > 0 && !top.local {
+		return top.vars[name]
+	}
+	return nil
+}
+
+// bindBelowTemp returns the variable name that a lookup finds below the
+// scope of the assignments before the command that runs, and creates it in
+// the global scope when there is none, as bind_variable of bash does when
+// export or readonly gets the name of such an assignment.
+func (vs *varStore) bindBelowTemp(name string) *variable {
+	if v, _ := vs.lookupBelow(name, len(vs.scopes)-1); v != nil {
+		return v
+	}
+	v := &variable{}
+	vs.scopes[0].vars[name] = v
+	return v
 }
 
 // localScope returns the innermost scope of a function, or nil outside a

@@ -450,7 +450,15 @@ func (e *evaluator) key(lv *lvalue) (string, error) {
 		return lv.key, nil
 	}
 	if e.env.IsAssoc(lv.name) {
-		return lv.sub, nil
+		key := lv.sub
+		if x, ok := e.env.(KeyExpander); ok {
+			var err error
+			if key, err = x.ExpandKey(key); err != nil {
+				return "", err
+			}
+		}
+		lv.key, lv.keyed = key, true
+		return key, nil
 	}
 	sub := lv.sub
 	if x, ok := e.env.(IndexExpander); ok {

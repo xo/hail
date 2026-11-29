@@ -1,4 +1,4 @@
-//go:build unix
+//go:build unix && !wasip2
 
 package vfs
 

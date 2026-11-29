@@ -11,6 +11,9 @@ env:
   # CI pins TinyGo (D16). TinyGo needs to work only on Linux and on
   # WebAssembly (D30)
   TINYGO_VERSION: 0.44.0
+  # the link of the build for wasip2 and its runtime (W31)
+  WASM_TOOLS_VERSION: 1.263.0
+  WASMTIME_VERSION: 51.0.0
 
 jobs:
   # Go on Linux on amd64 and arm64, on macOS and on Windows (D17)
@@ -151,8 +154,10 @@ jobs:
           contrib/contain.sh tinygo test -stack-size=8MB $(go list ./... | grep -v /internal/)
 
   # Both builds for WebAssembly, by both compilers (D22), and their tests.
-  # The tests build hail again with each compiler, and skip unless
-  # HAIL_WASM_TEST is set. TestWASI and TestBrowser are in the root module.
+  # Only TinyGo builds the WASI build for wasip2 (W31). The test of
+  # internal/cmd/wasip2tags, which the job test runs, fails when a build
+  # line would give wasip2 the wrong files. The tests build hail again with
+  # each compiler, and skip unless HAIL_WASM_TEST is set. TestWASI and TestBrowser are in the root module.
   # The test that drives the page of the browser build in Chrome, with
   # chromedp, is in the module in test/, so that go.mod of hail does not
   # name chromedp. CONTRIBUTING.md says how to run them by hand
@@ -185,6 +190,18 @@ jobs:
           GOBIN=$RUNNER_TEMP/bin go install github.com/tetratelabs/wazero/cmd/wazero@v1.12.0
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
 
+      # TinyGo links the build for wasip2 with wasm-tools, and wazero cannot
+      # run that build, so TestWASI runs it under wasmtime (W31). TestWASI
+      # still runs the builds for wasip1 under wazero
+      - name: Install wasmtime and wasm-tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          base=https://github.com/bytecodealliance
+          curl -fsSL "$base/wasmtime/releases/download/v${WASMTIME_VERSION}/wasmtime-v${WASMTIME_VERSION}-x86_64-linux.tar.xz" |
+            tar -xJ -C "$RUNNER_TEMP/bin" --strip-components=1 "wasmtime-v${WASMTIME_VERSION}-x86_64-linux/wasmtime"
+          curl -fsSL "$base/wasm-tools/releases/download/v${WASM_TOOLS_VERSION}/wasm-tools-${WASM_TOOLS_VERSION}-x86_64-linux.tar.gz" |
+            tar -xz -C "$RUNNER_TEMP/bin" --strip-components=1 "wasm-tools-${WASM_TOOLS_VERSION}-x86_64-linux/wasm-tools"
+
       # the hosted Ubuntu runner ships Google Chrome as google-chrome, and
       # node. A test skips when it finds neither, so fail here instead
       - name: Versions
@@ -192,6 +209,8 @@ jobs:
           go version
           tinygo version
           wazero version
+          wasmtime --version
+          wasm-tools --version
           node --version
           google-chrome --version
 
@@ -203,6 +222,7 @@ jobs:
       - name: Build with TinyGo
         run: |
           tinygo build -stack-size=8MB -target wasip1 -o hail-wasip1-tinygo.wasm .
+          tinygo build -stack-size=8MB -target wasip2 -o hail-wasip2-tinygo.wasm .
           tinygo build -stack-size=8MB -no-debug -target wasm -o hail-js-tinygo.wasm .
 
       - name: Sizes
@@ -261,6 +281,13 @@ jobs:
         run: |
           GOOS=openbsd GOARCH=amd64 go build -o /dev/null .
           GOOS=openbsd GOARCH=amd64 go vet ./...
+
+      # The WebAssembly builds of TinyGo have an int of 32 bits. A build for
+      # 32-bit Linux finds a constant that overflows it before they do.
+      - name: Build and vet for 32 bits
+        run: |
+          GOOS=linux GOARCH=386 go build -o /dev/null .
+          GOOS=linux GOARCH=386 go vet ./...
 
   # The YAML cases of brush, under a build of hail by Go and by TinyGo
   # (W5, D25). The job fails when the count of the cases that pass falls

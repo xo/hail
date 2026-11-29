@@ -162,9 +162,15 @@ func (s *Shell) runCoproc(c *syntax.CoprocessCommand) error {
 		outR.release()
 		return err
 	}
+	// bash moves each end of the two pipes to the highest free
+	// descriptor, from 63 down, and then closes the two ends of the
+	// coprocess. So the shell keeps the first and the fourth.
 	rfd := s.files.free()
 	s.files.setPrivate(rfd, outR)
-	wfd := s.files.free()
+	wfd := s.files.freeBelow(s.files.freeBelow(s.files.freeBelow(rfd)))
+	if wfd < 0 {
+		wfd = s.files.free()
+	}
 	s.files.setPrivate(wfd, inW)
 	j.coproc = &coprocVars{name: name, rfd: rfd, wfd: wfd, rEnd: outR, wEnd: inW}
 	s.setSpecialVar(name, []string{strconv.Itoa(rfd), strconv.Itoa(wfd)})
@@ -192,6 +198,25 @@ func (s *Shell) setSpecialVar(name string, values []string) {
 	v.clear()
 	for i, val := range values {
 		v.idx.set(int64(i), val)
+	}
+}
+
+// coprocFdClosed acts on a redirection that closed or moved the descriptor
+// fd: when fd belongs to a coprocess, the array of the coprocess holds -1
+// for it from now on, as coproc_fdchk of bash does.
+func (s *Shell) coprocFdClosed(fd int) {
+	for _, j := range s.jobs.snapshot() {
+		cv := j.coproc
+		if cv == nil || j.reaped || cv.rfd != fd && cv.wfd != fd {
+			continue
+		}
+		if cv.rfd == fd {
+			cv.rfd = -1
+		}
+		if cv.wfd == fd {
+			cv.wfd = -1
+		}
+		s.setSpecialVar(cv.name, []string{strconv.Itoa(cv.rfd), strconv.Itoa(cv.wfd)})
 	}
 }
 

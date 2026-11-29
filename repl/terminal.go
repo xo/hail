@@ -128,8 +128,15 @@ func (t *terminal) read() (string, error) {
 	// trap and a notice of set -b run at once (wakeAtPrompt).
 	prompt := t.sh.Prompt("PS1")
 	t.waiting.Store(true)
+	cols, rows := t.p.Size()
 	line, err := t.p.ReadLine(prompt)
 	t.waiting.Store(false)
+	if c, r := t.p.Size(); c > 0 && r > 0 && (c != cols || r != rows) {
+		// readline sets COLUMNS and LINES when the window changes size
+		// while it reads the line, so that the command sees the new size.
+		_ = t.sh.Assign("COLUMNS", strconv.Itoa(c))
+		_ = t.sh.Assign("LINES", strconv.Itoa(r))
+	}
 	// A key can switch between emacs and vi mode while the line is read.
 	t.sh.SyncEditingMode()
 	if req := t.editReq; req != nil {

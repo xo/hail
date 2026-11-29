@@ -8,34 +8,49 @@ import (
 	"errors"
 	"io"
 	"io/fs"
+	"maps"
 	"strings"
 
 	"github.com/xo/hail/vfs"
 )
 
 // builtinSource is . and source. It runs the commands of a file in the
-// shell itself. A name without a "/" is looked up in PATH, and then in the
-// directory of the shell.
+// shell itself. A name without a "/" is looked up in the directories of -p,
+// or else in PATH, and then in the directory of the shell, as in bash.
 func builtinSource(s *Shell, args []string) (int, error) {
 	name := args[0]
-	if len(args) > 1 && args[1] == "--" {
-		args = append([]string{name}, args[2:]...)
+	usage := name + " [-p path] filename [arguments]"
+	opts, rest, oerr := parseOpts(args[1:], "p:")
+	if oerr != nil {
+		s.markFatal(fatalUsage)
+		return s.optFailed(name, oerr, usage), nil
 	}
-	if len(args) < 2 {
+	if len(rest) == 0 {
 		s.errorf("%s: filename argument required", name)
-		_, _ = s.files.writer(2).Write([]byte(name + ": usage: " + name + " [-p path] filename [arguments]\n"))
+		_, _ = s.files.writer(2).Write([]byte(name + ": usage: " + usage + "\n"))
 		return 2, nil
 	}
-	file := args[1]
-	path, err := s.findSource(file)
+	dirs, hasPath := "", false
+	for _, o := range opts {
+		dirs, hasPath = o.arg, true
+	}
+	args = append([]string{name}, rest...)
+	file := rest[0]
+	path, found := s.findSource(file, dirs, hasPath)
+	if !found {
+		s.markFatal(fatalAssign)
+		s.errorf("%s: %s: file not found", name, file)
+		return 1, nil
+	}
 	var data []byte
-	if fd, ok := devFd(path); ok && err == nil {
+	var err error
+	if fd, ok := devFd(path); ok {
 		// /dev/stdin and /dev/fd/N name the descriptors of the shell.
 		var r io.Reader
 		if r, err = s.files.reader(fd); err == nil {
 			data, err = io.ReadAll(r)
 		}
-	} else if err == nil {
+	} else {
 		if s.isDir(path) {
 			// NetBSD reads a directory as a file, and Linux fails with
 			// EISDIR, so the shell checks first, as bash does.
@@ -51,51 +66,86 @@ func builtinSource(s *Shell, args []string) (int, error) {
 		return 1, nil
 	}
 	if len(args) > 2 {
-		saved := s.params
+		// The file gets the arguments as its positional parameters. The
+		// shell gets its own back after it, unless set gave new ones
+		// outside a function, as maybe_pop_dollar_vars of bash does.
+		saved, count := s.params, s.paramsSet
 		s.params = append([]string(nil), args[2:]...)
-		defer func() { s.params = saved }()
+		defer func() {
+			if s.paramsSet == count || s.funcDepth > 0 {
+				s.params = saved
+			}
+		}()
 	}
-	savedSource := s.source
-	popFrame := s.pushFrame(frame{name: "source", source: file, line: s.line, args: args[1:], pushed: true})
+	savedSource, savedHidden, line := s.source, s.hidden, s.line
+	popFrame := s.pushFrame(frame{name: "source", source: file, line: line, args: args[1:], pushed: true})
 	s.source = file
 	s.sourceDepth++
-	defer func() {
-		s.sourceDepth--
-		s.source = savedSource
-		popFrame()
-	}()
+	if !s.functrace() {
+		// The file does not inherit the trap DEBUG without set -T, as in
+		// bash. A trap that it sets runs in it.
+		hidden := make(map[int]*trap, len(savedHidden)+1)
+		maps.Copy(hidden, savedHidden)
+		hidden[trapDebug] = s.traps[trapDebug]
+		s.hidden = hidden
+	}
 	status, err := s.runInput(bytes.NewReader(data), false)
+	s.sourceDepth--
+	s.source = savedSource
+	popFrame()
 	var ret *returnError
 	if errors.As(err, &ret) {
 		status, err = ret.status, nil
 	}
 	if err == nil {
+		// The trap RETURN runs after the file left the call stack, on the
+		// line of the command ., as in bash.
 		s.status = status
+		s.line = line
 		err = s.runReturnTrap()
 	}
+	// bash shows the trap DEBUG again only after the trap RETURN.
+	s.hidden = savedHidden
 	return status, err
 }
 
-// findSource finds the file of . and source.
-func (s *Shell) findSource(file string) (string, error) {
-	if s.hasSlash(file) || !s.opts.shopt["sourcepath"] {
-		return file, nil
+// findSource finds the file of . and source, as source_builtin of bash
+// does. A name with a "/" is the file. Another name is looked up in dirs,
+// the path of -p when hasPath is true, where "" stands for ".", or else in
+// PATH with shopt sourcepath. When the search finds nothing, the name is a
+// file in the directory of the shell, except with -p and in POSIX mode,
+// where found is false.
+func (s *Shell) findSource(file, dirs string, hasPath bool) (string, bool) {
+	if s.hasSlash(file) {
+		return file, true
 	}
-	path, _ := s.vars.get("PATH")
-	for _, dir := range strings.Split(path, ":") {
-		if dir == "" {
-			dir = "."
+	switch {
+	case hasPath:
+		if dirs == "" {
+			dirs = "."
 		}
-		candidate := s.joinDir(dir, file)
-		fsys, name, err := s.resolve(candidate)
-		if err != nil {
-			continue
-		}
-		if info, err := fs.Stat(fsys, name); err == nil && !info.IsDir() && vfs.Access(fsys, name, vfs.AccessRead) == nil {
-			return candidate, nil
+	case s.opts.shopt["sourcepath"]:
+		dirs, _ = s.vars.get("PATH")
+	}
+	if hasPath || s.opts.shopt["sourcepath"] {
+		for _, dir := range strings.Split(dirs, ":") {
+			if dir == "" {
+				dir = "."
+			}
+			candidate := s.joinDir(dir, file)
+			fsys, name, err := s.resolve(candidate)
+			if err != nil {
+				continue
+			}
+			if info, err := fs.Stat(fsys, name); err == nil && !info.IsDir() && vfs.Access(fsys, name, vfs.AccessRead) == nil {
+				return candidate, true
+			}
 		}
 	}
-	return file, nil
+	if hasPath || s.opts.on("posix") {
+		return "", false
+	}
+	return file, true
 }
 
 // builtinExec is exec with a command. exec with no command, which changes
@@ -150,6 +200,9 @@ func builtinExec(s *Shell, args []string) (int, error) {
 		default:
 			s.errorf("%s: %s", rest[0], errText(err))
 		}
+		if s.keepAfterExec() {
+			return status, nil
+		}
 		return status, &exitError{status: status}
 	}
 	argv := append([]string(nil), rest...)
@@ -163,6 +216,17 @@ func builtinExec(s *Shell, args []string) (int, error) {
 	if clearEnv {
 		env = nil
 	}
+	s.startErr = false
 	status := s.startEnv(path, argv, env)
+	if s.startErr && s.keepAfterExec() {
+		return status, nil
+	}
 	return status, &exitError{status: status}
+}
+
+// keepAfterExec reports whether the shell goes on after exec could not run
+// its command, as in bash: an interactive shell, or a shell with shopt
+// execfail, goes on, but never a subshell.
+func (s *Shell) keepAfterExec() bool {
+	return s.subshellDepth == 0 && (s.opts.interactive || s.opts.shopt["execfail"])
 }

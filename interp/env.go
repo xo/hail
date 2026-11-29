@@ -24,7 +24,8 @@ func (s *Shell) Lookup(name string) expand.Var {
 	_, v, ok := s.vars.resolve(name)
 	switch {
 	case !ok:
-		s.circularRef(name)
+		// Param warns of the circular chain. Expansion reads both, and
+		// bash warns once.
 		return nil
 	case v != nil:
 		if v.dynamic != dynRandom && v.dynamic != dynSRandom {
@@ -134,25 +135,35 @@ func (s *Shell) Var(name string) (string, error) {
 }
 
 // ExpandIndex expands the index of an element of an indexed array in
-// arithmetic, as bash 5.3 does. In the expressions of let, which were
-// words, the index is expanded as in double quotes, with the double quotes
-// removed, so that a["$i"] is a[1] when i is 1. With shopt
-// assoc_expand_once on, it is not. In the text of ((...)), $((...)) and
-// the other arithmetic, which the shell expanded already, the index only
-// loses its quotes, so that a[" "] is a[ ] and a[\$i] stays a[$i]. It
+// arithmetic, as bash 5.3 does: as in double quotes, with the double quotes
+// removed, so that a["$i"] is a[1] when i is 1. The text of ((...)),
+// $((...)) and the other arithmetic quoted its subscripts when it expanded
+// (see expand.ArithText), so that this expansion gives the value of the
+// first one, as in bash. With shopt array_expand_once on, the index of an
+// expression of let, which was a word, does not expand again. It
 // implements [arith.IndexExpander].
 func (s *Shell) ExpandIndex(index string) (string, error) {
-	if s.arithCmd != "let" {
-		if !strings.ContainsAny(index, `"'`) {
-			return index, nil
-		}
-		return strings.NewReplacer(`"`, "", "'", "").Replace(index), nil
-	}
-	if s.opts.shopt["assoc_expand_once"] || s.opts.shopt["array_expand_once"] {
-		// bash 5.3 names the option array_expand_once too.
+	if s.arithCmd == "let" && s.expandOnce() {
 		return index, nil
 	}
 	return expand.ArithText(s.expandConfig(), index)
+}
+
+// ExpandKey expands the key of an element of an associative array in
+// arithmetic, as ExpandIndex does for an index, but as a word with no
+// field splitting, as expand_subscript_string of bash does. It implements
+// [arith.KeyExpander].
+func (s *Shell) ExpandKey(key string) (string, error) {
+	if s.arithCmd == "let" && s.expandOnce() {
+		return key, nil
+	}
+	return expand.Subscript(s.expandConfig(), key)
+}
+
+// expandOnce reports whether shopt array_expand_once is on. bash 5.3 gives
+// the option the name assoc_expand_once too.
+func (s *Shell) expandOnce() bool {
+	return s.opts.shopt["array_expand_once"]
 }
 
 // Warn prints a problem of arithmetic that does not stop it, with the name

@@ -35,13 +35,20 @@ func (e *refEnv) RefName(name string) (string, bool) {
 func TestRegex(t *testing.T) {
 	cfg := newConfig(map[string]string{"re": "a.c"})
 	for word, want := range map[string]string{
-		`^a.c$`:  `^a.c$`,
-		`"a.c"`:  `a\.c`,
-		`'(x)'`:  `\(x\)`,
-		`$re`:    `a.c`,
-		`"$re"`:  `a\.c`,
-		`a\.b`:   `a\.b`,
-		`x"[*]"`: `x\[\*\]`,
+		`^a.c$`: `^a.c$`,
+		`"a.c"`: `a\.c`,
+		`'(x)'`: `\(x\)`,
+		`$re`:   `a.c`,
+		`"$re"`: `a\.c`,
+		`a\.b`:  `a\.b`,
+		// bash quotes only the bytes that ere_char names, and none in a
+		// bracket expression.
+		`x"[*]"`:        `x\[\*]`,
+		`["."]`:         `[.]`,
+		`['[=d=]']..`:   `[[=d=]]..`,
+		`[']']`:         `[]]`,
+		`[^]"."]`:       `[^].]`,
+		`"a"[[:alpha:]`: `a[[:alpha:]`,
 	} {
 		got, err := Regex(cfg, word)
 		if err != nil || got != want {

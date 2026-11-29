@@ -1,4 +1,4 @@
-//go:build !(linux || (!tinygo && unix))
+//go:build !(linux || (!tinygo && unix)) || wasip2
 
 package proc
 

@@ -637,6 +637,20 @@ func sessions() []session {
 			},
 		},
 		{
+			name:  "line-interrupt",
+			about: "Ctrl-C gives up the line at the prompt and at PS2, and $? is then 130, as in bash",
+			argv0: "bash",
+			args:  []string{"--norc"},
+			steps: []step{
+				{send: "abc", expect: "abc"},
+				{send: keyCtrlC, expect: "test$ "},
+				{send: "echo $?" + keyEnter, expect: "test$ "},
+				{send: "if true" + keyEnter, expect: "> "},
+				{send: keyCtrlC, expect: "test$ "},
+				{send: "echo $?" + keyEnter, expect: "test$ "},
+			},
+		},
+		{
 			name:  "trap-signal",
 			about: "the traps of SIGUSR1 and SIGWINCH run for a signal that another process sends, and SIGTERM and SIGQUIT do not end the shell",
 			argv0: "bash",

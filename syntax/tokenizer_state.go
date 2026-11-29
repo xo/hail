@@ -96,8 +96,11 @@ type hereTag struct {
 	tagWasEscapedOrQuoted bool
 	removeTabs            bool
 	position              Position
-	tokens                []tokenizeResult
-	pendingTokensAfter    []tokenizeResult
+	// bodyLine is the line of the new line after which the body starts,
+	// or 0 before it. brush has no such field.
+	bodyLine           int
+	tokens             []tokenizeResult
+	pendingTokensAfter []tokenizeResult
 }
 
 // crossTokenParseState is the state that the tokenizer keeps from one token
@@ -622,6 +625,11 @@ func (s *tokenParseState) delimitCurrentToken(reason tokenEndReason, cross *cros
 	case hereNextLineIsHereDoc:
 		if s.isNewline() {
 			cross.frame.hereState = hereInHereDocs{}
+			for i := range cross.frame.currentHereTags {
+				if cross.frame.currentHereTags[i].bodyLine == 0 {
+					cross.frame.currentHereTags[i].bodyLine = max(cross.cursor.Line-1, 1)
+				}
+			}
 		} else {
 			cross.frame.hereState = hereNextLineIsHereDoc{}
 		}

@@ -10,6 +10,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"syscall"
 
 	"github.com/xo/hail/expand"
 	"github.com/xo/hail/syntax"
@@ -33,7 +34,10 @@ func (e *redirectError) Error() string {
 func (s *Shell) redirect(r syntax.IoRedirect) error {
 	switch r := r.(type) {
 	case *syntax.IoRedirectFile:
-		return s.redirectFile(r)
+		if r.FdVar != "" {
+			return s.redirectFdVar(r)
+		}
+		return s.redirectFile(r, fdOfFile(r))
 	case *syntax.IoRedirectOutputAndError:
 		name, err := s.redirectTarget(r.Target.Value)
 		if err != nil {
@@ -60,15 +64,13 @@ func (s *Shell) redirect(r syntax.IoRedirect) error {
 				return &redirectError{msg: err.Error()}
 			}
 		}
-		s.files.set(fdOr(r.Fd, 0), stringFile(body))
-		return nil
+		return s.setFdOrVar(r.Fd, r.FdVar, stringFile(body))
 	case *syntax.IoRedirectHereString:
 		body, err := expand.Literal(s.expandConfig(), r.Word.Value)
 		if err != nil {
 			return err
 		}
-		s.files.set(fdOr(r.Fd, 0), stringFile(body+"\n"))
-		return nil
+		return s.setFdOrVar(r.Fd, r.FdVar, stringFile(body+"\n"))
 	}
 	return &redirectError{msg: "unknown redirection"}
 }
@@ -83,18 +85,145 @@ func fdOr(fd *syntax.IoFd, def int) int {
 
 // stringFile returns an open file that reads s.
 func stringFile(s string) *openFile {
-	return newOpenFile(strings.NewReader(s), nil, nil, nil)
+	d := &docFile{r: strings.NewReader(s)}
+	return newOpenFile(d, nil, nil, d)
 }
 
-// redirectFile applies a redirection to or from a file or a descriptor.
-func (s *Shell) redirectFile(r *syntax.IoRedirectFile) error {
-	var fd int
+// fdOfFile returns the descriptor that the redirection r changes.
+func fdOfFile(r *syntax.IoRedirectFile) int {
 	switch r.Kind {
 	case syntax.IoFileRedirectKindRead, syntax.IoFileRedirectKindReadAndWrite, syntax.IoFileRedirectKindDuplicateInput:
-		fd = fdOr(r.Fd, 0)
-	default:
-		fd = fdOr(r.Fd, 1)
+		return fdOr(r.Fd, 0)
 	}
+	return fdOr(r.Fd, 1)
+}
+
+// fdVarBase is the lowest descriptor that a redirection with {name} gets,
+// SHELL_FD_BASE of bash.
+const fdVarBase = 10
+
+// setFdOrVar makes the descriptor fd refer to f, or, with a name, a new
+// descriptor that it then sets the variable name to.
+func (s *Shell) setFdOrVar(fd *syntax.IoFd, name string, f *openFile) error {
+	if name == "" {
+		s.files.set(fdOr(fd, 0), f)
+		return nil
+	}
+	n := s.files.lowFree(fdVarBase)
+	if err := s.fdVarLimit(n, nil); err != nil {
+		f.release()
+		return err
+	}
+	s.files.set(n, f)
+	return s.bindFdVar(name, n)
+}
+
+// fdVarValue returns the value of the variable of {name}, which can be an
+// element of an array, as redir_varvalue of bash does.
+func (s *Shell) fdVarValue(name string) (string, bool) {
+	if base, index, ok := splitSubscript(name); ok {
+		return s.element(base, index)
+	}
+	return s.Param(name)
+}
+
+// fdVarLimit fails as fcntl F_DUPFD of bash fails, when the new descriptor
+// fd of a redirection with {name} is past the limit of open files that
+// ulimit -n set. bash then prints two errors: the error of the duplication,
+// with no line, and the error of the redirection, which names the target
+// of r, or nothing for a here-document.
+func (s *Shell) fdVarLimit(fd int, r *syntax.IoRedirectFile) error {
+	l, ok := s.limits['n']
+	if !ok || l.soft == infinity || uint64(fd) < l.soft {
+		return nil
+	}
+	name := s.name
+	if s.source != "" && !s.opts.interactive {
+		name = s.source
+	}
+	text := errText(syscall.EINVAL)
+	_, _ = io.WriteString(s.files.writer(2), name+": redirection error: cannot duplicate fd: "+text+"\n")
+	target := ""
+	if r != nil {
+		switch t := r.Target.(type) {
+		case *syntax.IoFileRedirectTargetFilename:
+			target = t.Word.Value
+			if fields, err := expand.Fields(s.expandConfig(), t.Word.Value); err == nil && len(fields) == 1 {
+				target = fields[0]
+			}
+		case *syntax.IoFileRedirectTargetDuplicate:
+			target = t.Word.Value
+		}
+	}
+	return &redirectError{msg: target + ": " + text}
+}
+
+// redirectFdVar applies a redirection with {name}, as do_redirection_internal
+// of bash does with REDIR_VARASSIGN. {name}>&- and {name}<&- close the
+// descriptor whose number the variable holds. Any other redirection goes to
+// the lowest descriptor from 10 up that is not open, and sets the variable
+// to its number.
+func (s *Shell) redirectFdVar(r *syntax.IoRedirectFile) error {
+	dup := r.Kind == syntax.IoFileRedirectKindDuplicateInput || r.Kind == syntax.IoFileRedirectKindDuplicateOutput
+	if t, ok := r.Target.(*syntax.IoFileRedirectTargetDuplicate); ok && dup && t.Word.Value == "-" {
+		v, ok := s.fdVarValue(r.FdVar)
+		fd, err := strconv.Atoi(strings.TrimSpace(v))
+		if !ok || err != nil || fd < 0 {
+			return &redirectError{msg: r.FdVar + ": ambiguous redirect"}
+		}
+		s.files.close(fd)
+		s.coprocFdClosed(fd)
+		return nil
+	}
+	n := s.files.lowFree(fdVarBase)
+	if err := s.fdVarLimit(n, r); err != nil {
+		return err
+	}
+	if err := s.redirectFile(r, n); err != nil {
+		return err
+	}
+	if s.files.get(n) == nil {
+		// The redirection closed the descriptor, as {name}>&- does with a
+		// word that expands to "-".
+		return nil
+	}
+	return s.bindFdVar(r.FdVar, n)
+}
+
+// bindFdVar sets the variable name to fd, the new descriptor of a
+// redirection with {name}. The descriptor stays open after the command,
+// unless shopt varredir_close is on. When the variable cannot be set, the
+// descriptor closes.
+func (s *Shell) bindFdVar(name string, fd int) error {
+	if err := s.assignVar(name, strconv.Itoa(fd), false); err != nil {
+		s.files.close(fd)
+		var ro *errReadonly
+		if errors.As(err, &ro) {
+			s.errorf("%s", err.Error())
+		}
+		return &redirectError{msg: name + ": cannot assign fd to variable"}
+	}
+	if !s.opts.shopt["varredir_close"] {
+		s.keepFds = append(s.keepFds, fd)
+	}
+	return nil
+}
+
+// keepFdVars gives the table saved, which a command goes back to when it
+// ends, each descriptor that a redirection with {name} of the command
+// opened, so that it stays open after the command, as in bash.
+func (s *Shell) keepFdVars(saved *fdTable) {
+	for _, fd := range s.keepFds {
+		if f := s.files.get(fd); f != nil && saved != s.files {
+			saved.set(fd, f.hold())
+		}
+	}
+	s.keepFds = nil
+}
+
+// redirectFile applies a redirection to or from a file or a descriptor, to
+// the descriptor fd.
+func (s *Shell) redirectFile(r *syntax.IoRedirectFile, fd int) error {
 	switch target := r.Target.(type) {
 	case *syntax.IoFileRedirectTargetFilename:
 		name, err := s.redirectTarget(target.Word.Value)
@@ -124,7 +253,7 @@ func (s *Shell) redirectFile(r *syntax.IoRedirectFile) error {
 		s.files.set(fd, f)
 		return nil
 	case *syntax.IoFileRedirectTargetFd:
-		return s.duplicate(fd, strconv.Itoa(int(target.Fd)), r)
+		return s.duplicate(fd, strconv.Itoa(int(target.Fd)), strconv.Itoa(int(target.Fd)), r)
 	case *syntax.IoFileRedirectTargetDuplicate:
 		// As for a file, the word must give one field. bash then names the
 		// word as written, such as $fd.
@@ -132,7 +261,7 @@ func (s *Shell) redirectFile(r *syntax.IoRedirectFile) error {
 		if err != nil {
 			return err
 		}
-		return s.duplicate(fd, word, r)
+		return s.duplicate(fd, word, target.Word.Value, r)
 	case *syntax.IoFileRedirectTargetProcessSubstitution:
 		// bash opens /dev/fd/N of the substitution, which is the end of its
 		// pipe.
@@ -150,15 +279,16 @@ func (s *Shell) redirectFile(r *syntax.IoRedirectFile) error {
 // closes fd, a number duplicates it, and a number and "-" moves it. A word
 // that is no number, with >& and no descriptor, sends standard output and
 // standard error to the file that it names.
-func (s *Shell) duplicate(fd int, word string, r *syntax.IoRedirectFile) error {
+func (s *Shell) duplicate(fd int, word, raw string, r *syntax.IoRedirectFile) error {
 	if word == "-" {
 		s.files.close(fd)
+		s.coprocFdClosed(fd)
 		return nil
 	}
 	num, move := strings.CutSuffix(word, "-")
 	n, err := strconv.Atoi(num)
 	if err != nil || n < 0 || num == "" || num[0] == '+' {
-		if r.Kind == syntax.IoFileRedirectKindDuplicateOutput && r.Fd == nil {
+		if r.Kind == syntax.IoFileRedirectKindDuplicateOutput && r.Fd == nil && r.FdVar == "" {
 			f, err := s.open(word, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_TRUNC, true)
 			if err != nil {
 				return err
@@ -167,21 +297,31 @@ func (s *Shell) duplicate(fd int, word string, r *syntax.IoRedirectFile) error {
 			s.files.set(2, f.hold())
 			return nil
 		}
+		if r.FdVar != "" {
+			// bash names the variable of {name}.
+			word = r.FdVar
+		}
 		return &redirectError{msg: word + ": ambiguous redirect"}
 	}
 	if err := s.files.dup(fd, n); err != nil {
-		return &redirectError{msg: num + ": Bad file descriptor"}
+		return &redirectError{msg: badDupName(fd, num, raw, r) + ": Bad file descriptor"}
 	}
 	if move && n != fd {
 		s.files.close(n)
+		s.coprocFdClosed(n)
 	}
 	return nil
 }
 
 // redirectTarget expands the word of the target of a redirection. It must
-// give one field.
+// give one field. A shell in the POSIX mode that is not interactive
+// expands no pattern in it, as bash does.
 func (s *Shell) redirectTarget(word string) (string, error) {
-	fields, err := expand.Fields(s.expandConfig(), word)
+	cfg := s.expandConfig()
+	if s.opts.on("posix") && !s.opts.interactive {
+		cfg.NoGlob = true
+	}
+	fields, err := expand.Fields(cfg, word)
 	if err != nil {
 		return "", err
 	}

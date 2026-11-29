@@ -943,7 +943,7 @@ The golden answer of the case "Date format: glibc flags and modifiers" in
 `prompt.yaml` was recorded in the morning, and the case fails in the
 afternoon. W26 makes the recorder and the harness use a fixed time.
 
-## W31. WebAssembly with WASI preview 2
+## W31. WebAssembly with WASI preview 2: Done
 
 Build hail for `wasip2` with TinyGo. Go 1.27.4 has no port for it. TinyGo
 builds `wasip2` as Linux on 32-bit ARM with the tag `wasip2`, so every file
@@ -956,7 +956,24 @@ That touches 65 files of hail and 14 of rline, so rline needs a session of
 its own (rule 7). The link needs `wasm-tools`, and a run needs wasmtime. The
 maintainer decided on 2026-11-29 that hail builds for `wasip2`.
 
-## W32. Golden answers that hold the facts of one host
+Done on 2026-11-29. rline v0.15.1 leaves `wasip2` out of its files for
+`golang.org/x/sys/unix` (rline's D95). TinyGo 0.44.0 builds hail for
+`wasip2`, wasm-tools 1.263.0 links it, and wasmtime 51.0.0 runs it.
+
+- `internal/cmd/wasip2tags` gives a build line the tag `wasip2` where
+  TinyGo and hail disagree, as in `unix && !wasip2` and `wasip1 || wasip2`.
+  A second run changes nothing. Its test fails when a line needs the tag.
+  It changed 62 files.
+- `pwd_wasip1.go` and `interp/pipe_wasm.go` became `pwd_wasi.go` and
+  `interp/pipe_memory.go`, because TinyGo left them out by their names.
+- TestWASI runs the build under wasmtime. CI builds and tests it in the
+  job `wasm`, and release.yml ships it.
+- The build is 15.6 MB, or 7.6 MB with `-no-debug`.
+- The exit of WASI 0.2.0 carries no number, so wasmtime exits with 0 or 1.
+  `$?` in the shell holds the real status.
+- Without a mounted `$PWD`, hail starts in "/".
+
+## W32. Golden answers that hold the facts of one host: Done
 
 Some golden files of the YAML cases hold facts of the host that recorded
 them: the path `/usr/sbin/ls`, the home directory, the user ID, the time
@@ -964,6 +981,24 @@ zone and `ulimit -n`. Another host passes fewer cases, as Ubuntu 24.04 did
 in W16. Make the harness substitute these facts, as it does for the limits
 of W26, or record such cases in a fixed environment, so that every host
 gives the same count.
+
+Done on 2026-11-29, in `internal/compat`. `HostFacts` puts the facts of
+the host that runs the harness in the golden answers of the cases that
+`hostFactCases` names:
+
+- The folders and the count of folders that a search of PATH finds.
+- The contents of `env`, and the help of `ls`.
+- The name of the host.
+- The user, its ID, its home directory and its login shell, from
+  `/etc/passwd`.
+- The date in the zone of `/etc/localtime`.
+
+`hostLimitCases` now names 16 cases of ulimit, for Linux, FreeBSD and
+NetBSD. The harness reads the soft limit of open files from a child,
+because the runtime raises its own (D35). In an Ubuntu 24.04 container with
+another user, host and limits, the count rose from 3,571 to 3,595. Left:
+which shell `/bin/sh` is, and the facts of a user that `/etc/passwd` does
+not name.
 
 ## W33. FreeBSD and NetBSD: Done
 
@@ -1010,13 +1045,23 @@ words of the C library of macOS, FreeBSD and NetBSD, checked against the
 bash of each VM. On macOS, strsignal adds the number, as in "Terminated:
 15", and hail prints the same.
 
-## W35. A pseudo-terminal for the harness on the BSDs
+## W35. A pseudo-terminal for the harness on the BSDs: Done
 
 internal/compat opens a pseudo-terminal only on Linux (pty_linux.go), so
 FreeBSD and NetBSD skip the 30 YAML cases that need one. Both systems have
 posix_openpt. FreeBSD names the device with the ioctl FIODGNAME, and NetBSD
 with TIOCPTSNAME. Add pty_freebsd.go and pty_netbsd.go, and run
 `hail-vm.sh compat freebsd` and `compat netbsd`.
+
+Done on 2026-11-29. `pty_freebsd.go` opens the terminal with
+`posix_openpt` and names it with FIODGNAME. `pty_netbsd.go` uses
+`/dev/ptmx`, TIOCGRANTPT and TIOCPTSNAME. The kernel of NetBSD 11.1 copies
+out a `struct ptmget` of 40 bytes, but `unix.Ptmget` of x/sys has names of
+1,024 bytes, so the harness reads it with a type of its own.
+`session_bsd.go` waits for the end of a shell with kqueue, which does not
+reap it. The 30 cases now run in both VMs. hail passes 3,565 on FreeBSD and
+3,526 on NetBSD, where it passed 3,506 and 3,472. The bash of each system
+passes 3,577 and 3,620.
 
 ## W36. The name of the terminal without /proc: Done
 
@@ -1045,7 +1090,8 @@ raw system call in a package that Go starts before `syscall`, through a
 does not raise the limit. A maintainer must choose that read or a decision
 that records the difference.
 
-Done on 2026-11-29: the maintainer chose to record the difference (D35).
+Done on 2026-11-29: the maintainer chose to record the difference (D35). TinyGo 0.44 raises the limit too,
+which the harness found on the same day, so D35 holds for both builds.
 
 ## W38. The last column of kill -l: Done
 
@@ -1245,10 +1291,214 @@ Left: the error token of the parser for a few inputs, such as `((X=([))]`
 and `case x in esac|in`, and the blank that bash reads at the end of the
 text of an alias.
 
-## W48. A here-string is copied whole into the pipe of a child
+## W48. A here-string is copied whole into the pipe of a child: Done
 
 A child that gets a here-string or a here-document on standard input
 through `childFiles` gets a pipe, and a goroutine copies the whole text
 into it, even when the child reads none of it. So in
 `{ x=$(seq 3); read q; } <<< 5`, `q` is empty, where bash gives 5. bash
 shares one file and its offset. Chain step 7 takes it.
+
+Done on 2026-11-29, in the parallel round of the chain (area E). A
+here-document or a here-string stays in memory until a child gets it. The
+text that is left then moves into a pipe, which the shell and each child
+share (`docFile` in interp/fd.go). `{ x=$(seq 3); read q; } <<< 5` gives
+5, as in bash.
+
+## W49. `$'...'` and `$"..."` in here-documents and prompts
+
+bash does not parse the body of a here-document or the text of a prompt.
+So in a `${...}` word there, `$'x'` stays a `$` and a single-quoted string,
+and `$"x"` expands as `$x`. hail decodes both. Five YAML cases show it, in
+nested_words.yaml, prompt.yaml and here.yaml. Other YAML cases of expansion
+left on 2026-11-29:
+
+- An unterminated `$(` in a prompt gives an empty prompt in bash.
+- `"$[ "1" + 2 ]"` is a bad substitution in bash.
+- The `)` of a here-document in `$(( $(cat <<EOF` ends the substitution.
+- bash 5.3 drops `"$y"y` in `"${u:-x"$y"y}"`.
+
+## W50. Patterns and globbing after the compatibility chain: Done
+
+Done on 2026-11-29, in the parallel round of the chain (area D). The bash
+tests extglob, globstar and posixpat now match bash, and the lines of
+difference in the tests of the area fell from 3,046 to 219.
+
+- `pattern.Glob` ports glob_filename and glob_vector of bash. A run of
+  `**` counts as one. Names that start with "." follow skipname and
+  FNM_PERIOD. The whole list is sorted as GLOBSORT says.
+- GLOBIGNORE splits as split_ignorespec does, and its patterns do not
+  match "/", except with a `*` at the end.
+- A "/" between "[" and "]" makes the "[" plain. Bracket expressions follow
+  BRACKMATCH, with the collating symbols of POSIX.
+- In a UTF-8 locale, a pattern matches characters, and bytes when the
+  pattern or the text is not valid UTF-8. IFS holds characters (W45).
+- The parser rewrites a `$'...'` in a `${...}` as extquote asks.
+- In POSIX mode, the target of a redirection is not expanded as a pattern.
+
+Left:
+
+- GLOBSORT by atime, ctime and blocks uses mtime and the size, because
+  pattern has no stat details of the platform.
+- nosort keeps the order of names that vfs gives, which is sorted.
+- Locale collation, such as that of en_US.UTF-8, is not done.
+- In a here-document, a pattern inside the word of `-`, as in
+  `${u-${x#$'no'}}`, is still read as ANSI-C text.
+- The W45 items on `$*` in a here-document, `~=~` and `${u:-${y/a/$@}}`
+  stay open.
+
+## W51. Permission bits of files in the TinyGo builds for WASI
+
+Under wasmtime 51.0.0, TinyGo 0.44.0 gives the builds for `wasip1` and
+`wasip2` a file mode with no permission bits. So `[[ -r file ]]` and
+`[[ -x dir ]]` are false, and `cd /tmp` fails with "Permission denied".
+`vfs/os_access_other.go` checks the bits of the owner. The build of Go
+reads the bits, but `cd /etc` fails there with "Value too large for defined
+data type", and with "Errno 61" in the TinyGo build for `wasip1`. Find what
+wazero gives, and decide how the WASI builds check access.
+
+## W52. Variables, attributes and arrays as bash 5.3 has them: Done
+
+Done on 2026-11-29, in the parallel round of the chain (area A). The lines
+of difference in the bash tests of the area fell from 1,052 to 365.
+appendop, assoc, attr and dynvar now match bash.
+
+- A subscript in arithmetic expands once and gets the quoting of
+  expand_array_subscript. array_expand_once and assoc_expand_once are one
+  option.
+- An associative array reads `(k1 v1 k2 v2)` as pairs, and its table has
+  the sizes of bash, so `hash`, BASH_ALIASES and BASH_CMDS list in the
+  order of bash.
+- declare, export, readonly and local follow bash in their messages,
+  their listings and their errors on readonly arrays.
+- Name references name their target in messages, and a bad value ends the
+  command.
+- `set -k`, localvar_inherit and the temporary environment of a function
+  call follow bash.
+- SHELLOPTS, BASHOPTS and PPID are readonly. BASH_ARGV0 sets `$0`.
+  POSIXLY_CORRECT turns POSIX mode on and off.
+- The parser reads `[k ey]=v` after `declare` as one word, ends a key where
+  skipsubscript ends it, and reads `a=(4*3)/2` as one scalar word.
+
+## W53. `{var}` redirections: Done
+
+`exec {fd}>file`, `: {x}>file` and `cmd {x}<file` do not work, because the
+parser reads `{fd}` as a word. bash assigns the new descriptor to the
+variable, and says "cannot assign fd to variable" for a reference that
+cannot take it. This cuts off the rest of nameref11.
+
+Done on 2026-11-29, in area E. The field `FdVar` of the redirections
+holds the name, a departure from brush. The new descriptor is the lowest
+free one from 10, and stays open unless varredir_close is on. The printer
+of bash prints it as `{v}>> file`.
+
+## W54. Leftovers of variables after the parallel round
+
+- Name references: chains through elements (nameref15), "removing nameref
+  attribute" when an array is assigned to a reference, `declare -p` of an
+  unset reference, mapfile and read into a reference to an element
+  (nameref18), and readonly references (nameref17).
+- In POSIX mode, assignments before a special builtin inside a function,
+  such as `a=3 readonly a`, reach the caller (varenv12, varenv23).
+- `declare -a` with no names shows DIRSTACK and BASH_ARGC as bash stores
+  them, `()`, not as hail computes them.
+- `${A[*]:-X}` (array22), and brace expansion over quotes inside
+  `"${a["{2..6}"]}"`.
+
+## W55. Print commands as bash does: Done
+
+Done on 2026-11-29, in the parallel round of the chain (area C).
+`syntax/ast_string_bash.go` ports print_cmd.c of bash. `declare -f`,
+`type`, exported functions and `--pretty-print` print with it, and it
+reprints a command substitution as parse_comsub does. The lines of
+difference in the bash tests of the area fell from 314 to 67, and
+arith-for, cond, cprint, heredoc and set-x now match bash.
+
+- The messages of `[[ ]]` and of the arithmetic `for` follow bash.
+- set -x quotes as bash does, and traces a command before its
+  redirections.
+- Here-documents with `<<-` and tabs, and the warnings of a here-document
+  that does not end, follow bash.
+- Line numbers in compound commands and in a command substitution of
+  several lines follow bash.
+- `for`, `select` and the arithmetic `for` take a brace group as the body.
+- A script that is a folder or a binary file gives the message of bash and
+  status 126.
+
+Left: SHELLOPTS and BASHOPTS from the environment, the printing of `{fd}`
+and of `=` in `[[ ]]`, the line numbers of `${ command; }` over several
+lines, and the message of comsub-eof6. Job text and BASH_COMMAND still use
+the printer of brush.
+
+## W56. Builtins of bash 5.3: Done
+
+Done on 2026-11-29, in the parallel round of the chain (area B). The lines
+of difference in the bash tests of the area fell from 1,858 to 411.
+complete, dbg-support, dirstack, histexpand, printf, read, set-e and test
+now match bash.
+
+- A script with `set -o history -H` expands each line as shell_getc of
+  bash does, and the expansion ports histexpand.c of readline.
+- The traps DEBUG and RETURN run around functions, `.`, `for`, `for ((`
+  and `case` as bash runs them. extdebug turns on `set -T` and `set -E`.
+- `test` and `[` port the parser of test.c.
+- printf has `%n`, `%lc` and `%ls`, a `%q` that follows the locale, and
+  errors with line buffering.
+- read, caller, `.` with -p, exit, return, break, eval and enable follow
+  bash 5.3.
+- `hash` and `complete -p` list in the order of the tables of bash.
+
+Left: the texts of `help`, which would copy the documentation of bash
+under the GPL, and restricted mode (`set -r`), which hail refuses on
+purpose. Interactive history over a pipe needs the line editor of rline.
+
+## W57. Jobs, descriptors and traps of bash 5.3: Done
+
+Done on 2026-11-29, in the parallel round of the chain (area E). The lines
+of difference in the bash tests of the area fell from 390 to 68. coproc,
+posixpipe and trap now match bash.
+
+- A coprocess gets the descriptors 63 and 60, as in bash.
+- `wait -n` finds a later job that ends first. fg, bg, disown and wait
+  read their operands as bash does. A job spec runs as a command, and a
+  job that stops becomes the current job.
+- BASH_TRAPSIG is set while a trap runs. return and exit in a trap take
+  `$?` from before the trap.
+- set -e and ERR apply inside a stage of a pipeline that is not a simple
+  command.
+- `time` and `!` come in any order, and TIMEFORMAT works.
+- command_not_found_handle runs in a subshell, and execfail follows bash.
+- `$?` is 130 after Ctrl-C at the prompt, and COLUMNS and LINES follow a
+  resize while a line is read.
+
+## W58. A hang of TinyGo builds when a child starts during a collection: Done
+
+Done on 2026-11-29, in area E. The spawner of TinyGo allocated while it
+blocked every signal, and the collector waited for that thread forever.
+The prompt after `{ sleep 0.3 & }` and the YAML cases "bg on a job already
+in the background" and "CHLD trap runs for each background job" failed in
+3% to 20% of the runs, and none fail now. `proc/TestStartWhileCollecting`
+holds the fix. A stop also reaches `$?` with its signal under TinyGo, which
+CI run 46241109449 showed.
+
+## W59. Leftovers of jobs and descriptors after the parallel round
+
+- `exec .` through an empty element of PATH says "Is a directory" in bash.
+- `bash -i script` names the shell after its basename in the warnings of
+  job control.
+- `. binary-file` gives status 126 in bash.
+- `%1 &` runs bg in bash.
+
+## W60. The stack of a level of a function under TinyGo
+
+Each level of a recursive shell function holds about 7.5 KB of the stack
+of a TinyGo build: `runSimple` 1,576 bytes, `call` 888, `runPipeline` 712,
+`withRedirects` 344, and more. With `-stack-size=8MB` (D28), a function
+recurses about 1,050 levels in a stage of a pipeline, and TestGoroutineStack
+asks for 1,000. On 2026-11-29 the merge of the parallel round passed that
+limit, and `simpleWords` moved the expansion of the words out of
+`runSimple` (2,120 bytes before). Shrink the frames on the path of a call,
+or give FUNCNEST a default under TinyGo, so that a change does not break
+the test again. `objdump -d` of the build shows the size of each frame in
+the `sub` of its prologue.
+

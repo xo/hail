@@ -96,7 +96,8 @@ func (s *Shell) decodePrompt(text string, vars bool) string {
 	var now time.Time
 	clock := func() time.Time {
 		if now.IsZero() {
-			now = time.Now().In(s.location())
+			now = time.Now()
+			now = now.In(s.location(now))
 		}
 		return now
 	}

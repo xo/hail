@@ -194,33 +194,37 @@ func parseNumber(arg string) (int64, bool) {
 }
 
 // tooMany reports that a builtin got too many arguments. bash abandons the
-// rest of the complete command, with status 2.
+// rest of the complete command, with status 2, even in POSIX mode.
 func (s *Shell) tooMany(name string) (int, error) {
 	s.errorf("%s: too many arguments", name)
-	return 2, &discardError{status: 2}
+	return 2, &discardError{status: 2, keep: true}
 }
 
 // builtinExit is exit. It ends the shell, or the subshell that runs it.
+// As in bash 5.3, an argument that is not a number is an error that does
+// not end the shell, and a second argument abandons the rest of the
+// complete command.
 func builtinExit(s *Shell, args []string) (int, error) {
 	args = skipDashes(args[1:])
 	status := s.status
-	if s.trapStatus != nil {
+	if st, ok := s.trapSavedStatus(); ok {
 		// exit with no number in a trap takes $? from before the trap.
-		status = *s.trapStatus
-	}
-	switch {
-	case len(args) > 1:
-		return s.tooMany("exit")
-	case len(args) == 1:
-		n, ok := parseNumber(args[0])
-		if !ok {
-			s.errorf("exit: %s: numeric argument required", args[0])
-			n = 2
-		}
-		status = int(uint8(n))
+		status = st
 	}
 	if s.opts.interactive && s.subshellDepth == 0 {
 		s.writeExit()
+	}
+	if len(args) > 0 {
+		n, ok := parseNumber(args[0])
+		if !ok {
+			s.errorf("exit: %s: numeric argument required", args[0])
+			s.markFatal(fatalUsage)
+			return 2, nil
+		}
+		if len(args) > 1 {
+			return s.tooMany("exit")
+		}
+		status = int(uint8(n))
 	}
 	return status, &exitError{status: status}
 }
@@ -237,30 +241,41 @@ func builtinLogout(s *Shell, args []string) (int, error) {
 
 // builtinReturn is return. It ends the function or the sourced file that
 // runs it.
+// bash reads the arguments before it checks that there is a function.
 func builtinReturn(s *Shell, args []string) (int, error) {
+	args = skipDashes(args[1:])
+	status := s.status
+	if st, ok := s.trapSavedStatus(); ok {
+		// return with no number in a trap takes $? from before the trap.
+		status = st
+	}
+	if len(args) > 0 {
+		n, ok := parseNumber(args[0])
+		switch {
+		case !ok:
+			s.errorf("return: %s: numeric argument required", args[0])
+			if s.opts.on("posix") && !s.opts.interactive {
+				// return is special, so this ends a shell in POSIX mode.
+				s.markFatal(fatalUsage)
+				return 2, nil
+			}
+			n = 2
+		case len(args) > 1:
+			return s.tooMany("return")
+		}
+		status = int(uint8(n))
+	}
 	if s.funcDepth == 0 && s.sourceDepth == 0 {
 		s.errorf("return: can only `return' from a function or sourced script")
 		return 2, nil
-	}
-	args = skipDashes(args[1:])
-	status := s.status
-	switch {
-	case len(args) > 1:
-		return s.tooMany("return")
-	case len(args) == 1:
-		n, ok := parseNumber(args[0])
-		if !ok {
-			s.errorf("return: %s: numeric argument required", args[0])
-			n = 2
-		}
-		status = int(uint8(n))
 	}
 	return status, &returnError{status: status}
 }
 
 // builtinBreak is break and continue. They act on the loops of the current
 // function or subshell only. A count below 1 is an error, and leaves every
-// loop. A count that is not a number ends the shell, as in bash.
+// loop. A count that is not a number ends a shell that is not interactive,
+// and abandons the command in one that is, as in bash.
 func builtinBreak(s *Shell, args []string) (int, error) {
 	name := args[0]
 	if s.loopDepth == 0 {
@@ -278,7 +293,12 @@ func builtinBreak(s *Shell, args []string) (int, error) {
 		switch {
 		case !ok:
 			s.errorf("%s: %s: numeric argument required", name, args[0])
+			if s.opts.interactive {
+				return 2, &discardError{status: 2}
+			}
 			return 2, &exitError{status: 2}
+		case len(args) > 1:
+			return s.tooMany(name)
 		case v < 1:
 			s.errorf("%s: %s: loop count out of range", name, args[0])
 			return 1, &loopError{n: s.loopDepth, status: 1}

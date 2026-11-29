@@ -40,7 +40,12 @@ func (s *Shell) evalArith(cmd, expr string, expandText bool) (int64, bool, error
 	var ae *arith.Error
 	var ie *arith.IndexError
 	var ro *errReadonly
+	var inv *errInvalidRef
 	switch {
+	case errors.As(err, &inv):
+		// bash names the command, as in "((: `0': not a valid identifier".
+		s.errorf("%s: %s", cmd, err.Error())
+		return 0, false, nil
 	case errors.As(err, &ie):
 		// bash reports an error in an index as an error of expansion.
 		return 0, false, s.expandFailed(err)
@@ -94,15 +99,34 @@ func (s *Shell) runArithFor(c *syntax.ArithmeticForClauseCommand) error {
 		}
 		return s.evalArith("((", texts[e], true)
 	}
+	// Each expression runs the trap DEBUG first, on the line of for, with
+	// its text as written, as eval_arith_for_expr of bash does. With shopt
+	// extdebug, a trap that fails skips the expression, which is then 0.
+	parts := s.arithForParts(c)
+	line := s.line
+	step := func(e *syntax.UnexpandedArithmeticExpr, part int) (int64, bool, error) {
+		s.line = line
+		text := parts[part]
+		if text == "" {
+			text = "1"
+		}
+		if err := s.runDebugTrap("((" + text + "))"); err != nil {
+			if err == errSkip {
+				return 0, true, nil
+			}
+			return 0, false, err
+		}
+		return eval(e, 1)
+	}
 	s.loopDepth++
 	defer func() { s.loopDepth-- }()
-	if _, ok, err := eval(c.Initializer, 1); err != nil || !ok {
+	if _, ok, err := step(c.Initializer, 0); err != nil || !ok {
 		s.status = 1
 		return err
 	}
 	status := 0
 	for {
-		v, ok, err := eval(c.Condition, 1)
+		v, ok, err := step(c.Condition, 1)
 		if err != nil {
 			return err
 		}
@@ -118,13 +142,54 @@ func (s *Shell) runArithFor(c *syntax.ArithmeticForClauseCommand) error {
 		if end {
 			return err
 		}
-		if _, ok, err := eval(c.Updater, 1); err != nil || !ok {
+		if _, ok, err := step(c.Updater, 2); err != nil || !ok {
 			s.status = 1
 			return err
 		}
 	}
 	s.status = status
 	return nil
+}
+
+// arithForParts returns the texts of the three expressions of for ((init;
+// cond; update)) as written, as make_arith_for_command of bash splits
+// them: at the semicolons, with the blanks at the start of each one
+// dropped. An empty expression gives "". Without the source, it gives the
+// texts of the parser.
+func (s *Shell) arithForParts(c *syntax.ArithmeticForClauseCommand) [3]string {
+	var parts [3]string
+	start, end := c.Loc.Start.Offset, c.Loc.End.Offset
+	if start < 0 || start > end || end > len(s.src) {
+		for i, e := range []*syntax.UnexpandedArithmeticExpr{c.Initializer, c.Condition, c.Updater} {
+			if e != nil {
+				parts[i] = e.Value
+			}
+		}
+		return parts
+	}
+	src := s.src[start:end]
+	i := strings.Index(src, "((")
+	if i < 0 {
+		return parts
+	}
+	i += 2
+	depth, n, from := 0, 0, i
+	for ; i < len(src) && n < 3; i++ {
+		switch ch := src[i]; {
+		case ch == '(':
+			depth++
+		case ch == ')' && depth > 0:
+			depth--
+		case ch == ')' || ch == ';':
+			parts[n] = strings.TrimLeft(src[from:i], " \t")
+			n++
+			from = i + 1
+			if ch == ')' {
+				return parts
+			}
+		}
+	}
+	return parts
 }
 
 // arithForTexts returns the text of each expression of for ((init; cond;

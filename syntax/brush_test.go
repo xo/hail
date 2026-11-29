@@ -450,6 +450,13 @@ func TestDeparturesFromBrush(t *testing.T) {
 		// An in with no words gives a loop over no words, and not over the
 		// positional parameters.
 		{"parse", "for x in; do echo $x; done", "values: None", "values: Some([])"},
+		// {fd} before a redirection names the variable of a new
+		// descriptor. brush reads it as a word.
+		{"parse", "exec {fd}>&-", "exec {fd} >& -", "exec {fd}>& -"},
+		// time can follow !, and takes -- as -p. brush reads time after !
+		// as a command, and -- after time as a command.
+		{"parse", "! time true", `value: "time"`, "time ! true"},
+		{"parse", "time -- true", `value: "--"`, "time -p true"},
 	}
 	for _, tt := range tests {
 		want := runBrushref(t, bin, tt.mode, []string{tt.input})[0]

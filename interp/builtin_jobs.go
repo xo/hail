@@ -75,7 +75,12 @@ func builtinJobs(s *Shell, args []string) (int, error) {
 		}
 		shown = append(shown, j)
 	}
-	if st, err := s.writeOut("jobs", s.jobs.formatJobs(shown, long, pids)); st != 0 || err != nil {
+	tab := s.jobs
+	if len(tab.snapshot()) == 0 && s.parentJobs != nil {
+		// A subshell lists the jobs of its parent, with their marks.
+		tab = s.parentJobs
+	}
+	if st, err := s.writeOut("jobs", tab.formatJobs(shown, long, pids)); st != 0 || err != nil {
 		return st, err
 	}
 	for _, j := range shown {
@@ -135,6 +140,12 @@ func (s *Shell) jobsExec(args []string) (int, error) {
 // noJobControl prints the error of a builtin that needs job control in a
 // shell without it, and returns its status.
 func (s *Shell) noJobControl(name string) int {
+	if (name == "fg" || name == "bg") && s.substDepth > 0 && s.opts.on("monitor") {
+		// A command substitution keeps the job control of bash, but no
+		// current job.
+		s.errorf("%s: no current jobs", name)
+		return 1
+	}
 	s.errorf("%s: no job control", name)
 	return 1
 }
@@ -157,6 +168,10 @@ func builtinFg(s *Shell, args []string) (int, error) {
 	j, st := s.findJobOrCurrent("fg", id, len(rest) == 0)
 	if j == nil {
 		return st, nil
+	}
+	if j.ignoreInt {
+		s.errorf("fg: job %d started without job control", j.num)
+		return 1, nil
 	}
 	if j.ended() {
 		s.errorf("fg: job has terminated")
@@ -195,6 +210,11 @@ func builtinBg(s *Shell, args []string) (int, error) {
 		j, st := s.findJobOrCurrent("bg", id, len(rest) == 0)
 		if j == nil {
 			status = st
+			continue
+		}
+		if j.ignoreInt {
+			s.errorf("bg: job %d started without job control", j.num)
+			status = 1
 			continue
 		}
 		if j.ended() {

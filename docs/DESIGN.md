@@ -276,6 +276,13 @@ not work, and a handle has no number that a child can see. So hail passes
 standard input, output and error, and a program of Windows does not get a
 descriptor above 2. A builtin and a function still see it.
 
+A redirection with `{var}`, as `exec {fd}>file`, gives the lowest free
+entry from 10 up, and the entry stays after the command unless shopt
+`varredir_close` is on. A here-document or a here-string is text in memory
+until a child gets it. The text that is left then goes into a pipe, and the
+shell and each child read that pipe. So a child that reads one line leaves
+the rest for the next reader, as with the pipe of bash (W48).
+
 `/dev/fd/N` is a name that hail resolves itself when a builtin opens it. An
 external command that opens it needs a real descriptor and a system that has
 `/dev/fd`.
@@ -893,14 +900,12 @@ these differences, found on 2026-11-29 on FreeBSD 14.5 and NetBSD 11.1:
   Elsewhere it looks in `/dev/pts` and `/dev` for the device whose number
   is that of descriptor 0, as ttyname(3) does.
 
-The runtime of Go raises the soft limit of open files as hail starts, and
-gives each child the old limit. So in a build of Go, `ulimit -n` shows the
+The runtimes of Go and of TinyGo raise the soft limit of open files as hail
+starts, and Go gives each child the old limit. So `ulimit -n` shows the
 raised limit, where bash shows the limit that it got (D35).
 
-What does not work yet:
-
-- The harness of the YAML cases opens a pseudo-terminal only on Linux, so
-  the cases that need one are skipped on the BSDs.
+The harness of the YAML cases opens a pseudo-terminal on FreeBSD and
+NetBSD too, so the cases that need one run there (W35).
 
 ## Expansion
 
@@ -943,6 +948,15 @@ error of `execve`. Linux uses raw system calls, as the probe does. A build
 of TinyGo needs to work only on Linux and on WebAssembly (D30), so Linux is
 the only system with a spawner. The WebAssembly builds start no process.
 
+The spawner blocks every signal across the fork, and it allocates nothing
+while they are blocked. The collector of TinyGo stops each thread with a
+signal before it marks, and waits for every thread. A thread that blocks the
+signal and then waits for the lock of the collector never stops, and the
+whole process hangs. A variable whose address goes to a system call escapes
+to the heap, so the spawner keeps such values in its `child` struct, which
+it makes before the fork. On 2026-11-29 this hang was the cause of the
+prompt that did not come back after `{ sleep 0.3 & }` under TinyGo.
+
 W12 found on 2026-11-29 that TinyGo 0.44.0 builds hail for Windows, and that
 the build cannot run there. The build of TinyGo for Windows panics with
 "todo: syscall.loadlibrary" at the first call into a DLL, so
@@ -968,9 +982,9 @@ crashed there. So every build and test of hail by TinyGo passes
 takes the size only from a flag, so each command names it.
 
 hail has two WebAssembly builds. CI builds both with each compiler, and
-runs their tests: `TestWASI` under wazero, `TestBrowser` under node, and
-the test in `test/` that drives the page in Chrome. CONTRIBUTING.md says
-how to run them by hand:
+runs their tests: `TestWASI` under wazero and wasmtime, `TestBrowser`
+under node, and the test in `test/` that drives the page in Chrome.
+CONTRIBUTING.md says how to run them by hand:
 
 - The WASI build, for `wasip1` and `wasip2`, runs in a runtime such as
   wasmtime or wazero. Standard input and output are real there, and a
@@ -998,7 +1012,7 @@ as Linux on 32-bit ARM with the tag `wasip2`. So under TinyGo's `wasip2`,
 every file for `linux` or `unix` builds, and rline imports
 `golang.org/x/sys/unix`, which does not compile there. A file that ends in
 `_wasm.go` does not build there either, because the architecture is ARM.
-hail does not build for `wasip2` yet, and BACKLOG.md says what it needs.
+W31 made hail build there, as "How W31 builds wasip2" says.
 
 WASI gives hail these, as found with wazero 1.12.0:
 
@@ -1006,7 +1020,7 @@ WASI gives hail these, as found with wazero 1.12.0:
   `vfs.OS`, and resolves a relative path against its own directory, as on
   every system (D7).
 - The working directory: Go takes it from `$PWD`, and TinyGo starts in
-  "/". hail takes `$PWD` when it names a directory (`pwd_wasip1.go`).
+  "/". hail takes `$PWD` when it names a directory (`pwd_wasi.go`).
 - The environment: what the runtime passes.
 - Signals: none. `HandleSignals` does nothing there.
 - The terminal: no terminal modes. hail reads plain lines, with no line
@@ -1040,6 +1054,55 @@ showed as a wrong syntax error at 2 MB. Each command substitution starts a
 goroutine that reads its output, so 256 of them take 256 stacks. At 8 MB,
 that is 2 GB of the heap, and the heap ran out. No size passes every case,
 so the builds keep the 8 MB of D28. The build of Go passes every case.
+
+### How W31 builds wasip2
+
+W31 built hail for `wasip2` on 2026-11-29, with TinyGo 0.44.0, and ran it
+under wasmtime 51.0.0. rline v0.15.1 leaves `wasip2` out of its files that
+import `golang.org/x/sys/unix` (rline's D95). TinyGo links the build with
+`wasm-tools`, so `wasm-tools` must be on the path. wazero 1.12.0 runs only
+`wasip1`, so the build for `wasip2` runs under wasmtime.
+
+hail reads `wasip2` as a WASI system on `wasm`, as `wasip1` is, and not as
+Unix, Linux or ARM. The tool `internal/cmd/wasip2tags` keeps the build
+lines in step with that. For each file of hail that is not a test, it
+finds whether TinyGo builds the file for `wasip2` and whether hail wants
+it there. When the two differ, it adds the tag `wasip2` to the build line.
+So `unix` becomes `unix && !wasip2`, `!unix` becomes `!unix || wasip2`,
+and `wasip1` becomes `wasip1 || wasip2`. A file named for `linux` with no
+build line gains `//go:build !wasip2`. Only the target `wasip2` sets the
+tag `wasip2`, so every other build gets the same files as before. A file
+named for `wasip1` or `wasm` cannot build for `wasip2` under any build
+line, so W31 renamed `pwd_wasip1.go` to `pwd_wasi.go` and
+`interp/pipe_wasm.go` to `interp/pipe_memory.go`. The test of the tool
+fails when a file needs a new line, and CONTRIBUTING.md says how to run
+the tool.
+
+The build for `wasip2` runs the cases of `TestWASI` as the build for
+`wasip1` does. It differs in these ways:
+
+- WASI 0.2.0 gives a program an exit that says only whether it failed. So
+  wasmtime exits with 0 or 1, and `exit 3` gives 1. Inside the shell, `$?`
+  holds the real status, such as 126 for a command that cannot start.
+  wasmtime refuses a status of 126 or more from a build for `wasip1`, and
+  exits with 1 there too. wazero gives the build for `wasip1` its status.
+- TinyGo gives a working directory under `wasip2` only when the runtime
+  mounts the directory that `$PWD` names. Otherwise hail starts in "/", as
+  TinyGo does under `wasip1` (`pwd_wasi.go`).
+- `$OSTYPE` is `wasip2`, and `$MACHTYPE` is `wasm-unknown-wasip2`.
+- A function 1,000 levels deep fails in both builds at a stack of 8 MB.
+  The build for `wasip1` ends with "out of bounds memory access". The
+  build for `wasip2` first prints a wrong syntax error from the corrupted
+  heap, and then ends with "unreachable".
+
+The build for `wasip2` is 15.6 MB, or 7.6 MB with `-no-debug`. The build
+for `wasip1` is 15.7 MB, or 7.6 MB with `-no-debug`.
+
+Under wasmtime, TinyGo gives both builds a mode with no permission bits.
+So `[[ -r file ]]` and `[[ -x dir ]]` are false, and `cd /tmp` fails with
+"Permission denied". The build of Go for `wasip1` reads the bits, and
+`cd /tmp` works there, but `cd /etc` fails with "Value too large for
+defined data type". W31 left these faults, and BACKLOG.md holds them.
 
 ## The browser build
 
@@ -1262,13 +1325,14 @@ hail has three sources of tests:
   calls the oracle, and compares the two. hail keeps the answers of the
   pinned bash as golden files instead, so that a machine with no bash runs
   every case (D25). The cases are MIT. hail copies them with the notice of
-  brush, and runs them with a harness of its own. On Linux the harness runs
-  the cases that need a terminal on a pseudo-terminal, with the protocol of
-  brush (W26). It kills each process that a case leaves in its session, and
-  compares the parts of an answer that hold the date by their form, because
-  a golden answer holds the time of the recording. The limits that the
-  kernel sets as the host starts, of processes and of pending signals, are
-  those of the host that runs the harness.
+  brush, and runs them with a harness of its own. On Linux, FreeBSD and
+  NetBSD the harness runs the cases that need a terminal on a
+  pseudo-terminal, with the protocol of brush (W26, W35). It kills each
+  process that a case leaves in its session, and compares the parts of an
+  answer that hold the date by their form, because a golden answer holds
+  the time of the recording. The facts of the host in a golden answer, such
+  as the limits of resources, the paths of programs, the user and the name
+  of the host, are those of the host that runs the harness (W32).
 - The tests of GNU bash, in `tests/*.tests` with `*.right` files that hold
   the expected output. They are under the GPLv3 (D8).
 - Differential tests, which run one script under hail and under a pinned

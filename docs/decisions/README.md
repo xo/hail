@@ -56,3 +56,4 @@ number means a decision of hail.
 | [D34](D034-hail-follows-gnu-bash-where-it-differs-from-brush.md) | hail follows GNU bash where it differs from brush | Decided. Amends D11 |
 | [D35](D035-under-go-ulimit-n-shows-the-limit-that-the-runtime-set.md) | Under Go, ulimit -n shows the limit that the runtime set | Decided |
 | [D36](D036-on-windows-the-shell-shows-a-path-as-git-bash-does-as-in-c-users.md) | On Windows, the shell shows a path as Git Bash does, as in /c/Users | Decided. Amends D12 |
+| [D37](D037-the-yaml-cases-of-features-that-only-brush-has-are-skipped.md) | The YAML cases of features that only brush has are skipped | Decided |

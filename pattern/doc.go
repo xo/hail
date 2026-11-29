@@ -13,9 +13,11 @@
 // The package ports the patterns of brush-parser and brush-core, in
 // pattern.rs and patterns.rs. brush turns a pattern into a regular
 // expression. This package does not, as docs/DESIGN.md says: it matches
-// a pattern by hand, on bytes, as bash does in the C locale. A pattern
-// never fails to compile. Text that starts no valid form, such as a "["
-// with no "]", matches itself, as in bash.
+// a pattern by hand, on bytes, as bash does in the C locale. With [UTF8],
+// it matches characters of UTF-8, as bash does in a UTF-8 locale, unless
+// the pattern or the text is not valid UTF-8. A pattern never fails to
+// compile. Text that starts no valid form, such as a "[" with no "]",
+// matches itself, as in bash.
 //
 // The matcher keeps the set of the offsets in the text that the pattern so
 // far can reach, and takes each part of the pattern in turn. So the time is
@@ -24,5 +26,8 @@
 //
 // [Glob] reads directories through a [vfs.Namespace], from a working
 // directory that the caller gives, and never through the directory of the
-// process (D7, D23).
+// process (D7, D23). It follows glob_filename of bash: it expands the
+// directory part of a pattern first, and then the last part in each
+// directory, so that "**" with globstar gives the names of bash. It sorts
+// the names as GLOBSORT says.
 package pattern

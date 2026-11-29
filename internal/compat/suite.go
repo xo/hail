@@ -20,8 +20,9 @@ type Entry struct {
 	// Dir is the folder of the YAML file, for the field source_path.
 	Dir string
 	// Want is the answer. Its parts that are named in Want.Ignored are not
-	// compared. The limits of resources that the host sets as it starts are
-	// those of the process that loads the suite (HostLimits).
+	// compared. The facts of the host in it, such as the limits of
+	// resources and the paths of programs, are those of the host of the
+	// process that loads the suite (HostFacts).
 	Want GoldenCase
 	// Skipped says why the case does not run. It is "" for a case that runs.
 	Skipped string
@@ -78,9 +79,10 @@ func LoadSuite(cases, golden string) ([]Entry, error) {
 			case answers != nil:
 				e.Want = answers.Cases[i]
 				e.Skipped = e.Want.Skipped
-				// A limit that the host sets as it starts is that of this
-				// host, and not of the host of the recording.
-				e.Want.Stdout = HostLimits(e.File, e.Case.Name, e.Want.Stdout)
+				// A fact of the host, such as a limit or the path of a
+				// program, is that of this host, and not of the host of
+				// the recording.
+				HostFacts(e.File, e.Case.Name, answers.Env["PATH"], &e.Want)
 			default:
 				e.Want, e.Skipped = expectedAnswer(e.Case)
 			}
@@ -88,8 +90,10 @@ func LoadSuite(cases, golden string) ([]Entry, error) {
 			case e.Skipped != "":
 			case e.Case.Skip:
 				e.Skipped = "the case sets skip"
+			case brushOnly(e.File, e.Case.Name):
+				e.Skipped = "the case tests a feature that only brush has"
 			case e.Case.Pty && !ptySupported:
-				e.Skipped = "the case needs a pseudo-terminal, which the harness gives only on Linux"
+				e.Skipped = "the case needs a pseudo-terminal, which the harness gives only on Linux, FreeBSD and NetBSD"
 			}
 			entries = append(entries, e)
 		}

@@ -253,7 +253,6 @@ func run(h *host) int {
 		{cl.restricted, "-r"},
 		{cl.dump != "", cl.dump},
 		{otx.Bool(ctx, "dump-po-strings"), "--dump-po-strings"},
-		{otx.Bool(ctx, "pretty-print"), "--pretty-print"},
 	} {
 		if f.on {
 			fmt.Fprintf(h.stderr, "%s: %s: hail does not support this option yet\n", name, f.flag)
@@ -283,6 +282,14 @@ func run(h *host) int {
 	program, status := chooseProgram(h, cl, &cfg, args)
 	if status != 0 {
 		return status
+	}
+	if otx.Bool(ctx, "pretty-print") && !cl.command && (program != nil || !cl.interactive && !isTerminal(h.stdin)) {
+		// bash ignores the option in an interactive shell, and runs the
+		// program of -c.
+		if program == nil {
+			program = h.stdin
+		}
+		return prettyPrint(h, cfg.Name, program)
 	}
 	st := &startup{
 		h:         h,
@@ -504,10 +511,13 @@ func chooseProgram(h *host, cl *cmdline, cfg *interp.Config, args []string) (io.
 		cfg.Args = args
 		return nil, 0
 	}
-	data, err := readScript(h.ns, cfg.Dir, args[0])
-	if err != nil {
-		fmt.Fprintf(h.stderr, "%s: %s: %s\n", cfg.Name, args[0], interp.ErrorText(err))
-		return nil, 127
+	data, status := openScript(h, cfg.Name, cfg.Dir, h.getenv("PATH"), args[0])
+	if status != 0 {
+		return nil, status
+	}
+	if binaryScript(data) {
+		fmt.Fprintf(h.stderr, "%s: %s: cannot execute binary file\n", args[0], args[0])
+		return nil, 126
 	}
 	cfg.Name, cfg.Args, cfg.Script = args[0], args[1:], true
 	return strings.NewReader(string(data)), 0
@@ -605,7 +615,7 @@ func longWord(argv []string, flag string) (string, bool) {
 // workingDir returns the working directory: $PWD when it names the same
 // directory as the one that the system gives, as in bash, and the one of
 // the system otherwise. A host that names a directory gives that one, and
-// under WASI, $PWD is the directory when it names one (pwd_wasip1.go).
+// under WASI, $PWD is the directory when it names one (pwd_wasi.go).
 func workingDir(h *host) (string, error) {
 	if h.dir != "" {
 		return h.dir, nil
@@ -617,7 +627,7 @@ func workingDir(h *host) (string, error) {
 			return pwd, nil
 		}
 	}
-	wd, err := os.Getwd()
+	wd, err := getwd()
 	if err != nil {
 		return "", err
 	}
@@ -639,6 +649,21 @@ func statPath(ns vfs.Namespace, p string) (fs.FileInfo, error) {
 		return nil, err
 	}
 	return fs.Stat(fsys, name)
+}
+
+// binaryScript reports whether a script is a binary file, as
+// check_binary_file of bash does: its first 80 bytes hold a NUL before the
+// first new line.
+func binaryScript(data []byte) bool {
+	for _, c := range data[:min(len(data), 80)] {
+		switch c {
+		case '\n':
+			return false
+		case 0:
+			return true
+		}
+	}
+	return false
 }
 
 // readScript reads the script file at path from ns. path is absolute or

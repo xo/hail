@@ -212,8 +212,9 @@ func (p *tokenParser) ioRedirect(pos int) (IoRedirect, int, bool) {
 		return nil, pos, false
 	}
 	if w, ok := p.tokens[pos].(WordToken); ok && !isAllASCIIDigits(w.Text) {
-		p.fail(pos)
-		return nil, pos, false
+		// A name in braces before the operator, as in {fd}>file, is a
+		// form of bash that brush does not read.
+		return p.ioRedirectVar(pos)
 	}
 	n, next := p.optIoNumber(pos)
 	if kind, target, end, ok := p.ioFile(next); ok {
@@ -247,6 +248,65 @@ func (p *tokenParser) ioRedirect(pos int) (IoRedirect, int, bool) {
 	}
 	p.fail(pos)
 	return nil, pos, false
+}
+
+// ioRedirectVar parses a redirection that starts with a name in braces, as
+// {fd}>file, {fd}<<EOF and {fd}<<<word do. The name must touch the
+// operator, as a number must. brush has no such rule.
+func (p *tokenParser) ioRedirectVar(pos int) (IoRedirect, int, bool) {
+	name, ok := p.fdVar(pos)
+	if !ok {
+		p.fail(pos)
+		return nil, pos, false
+	}
+	next := pos + 1
+	if kind, target, end, ok := p.ioFile(next); ok {
+		return &IoRedirectFile{FdVar: name, Kind: kind, Target: target}, end, true
+	}
+	if p.nonPosixExtensionsEnabled(pos) {
+		if _, next, ok := p.specificOperator(next, "<<<"); ok {
+			if w, end, ok := p.word(next); ok {
+				return &IoRedirectHereString{FdVar: name, Word: wordFromToken(w)}, end, true
+			}
+		}
+	}
+	if h, end, ok := p.ioHere(next); ok {
+		return &IoRedirectHereDocument{FdVar: name, Doc: h}, end, true
+	}
+	p.fail(pos)
+	return nil, pos, false
+}
+
+// fdVar returns the name of the word at pos when it is a name in braces,
+// or an element of an array in braces, such as {fd} or {fd[1]}, with a
+// "<" or ">" right after it.
+func (p *tokenParser) fdVar(pos int) (string, bool) {
+	w, ok := p.tokens[pos].(WordToken)
+	if !ok || pos+1 >= len(p.tokens) {
+		return "", false
+	}
+	o, ok := p.tokens[pos+1].(OperatorToken)
+	if !ok || !strings.HasPrefix(o.Text, "<") && !strings.HasPrefix(o.Text, ">") || !locationsAreContiguous(w.Span, o.Span) {
+		return "", false
+	}
+	name, ok := strings.CutPrefix(w.Text, "{")
+	if !ok {
+		return "", false
+	}
+	if name, ok = strings.CutSuffix(name, "}"); !ok {
+		return "", false
+	}
+	base := name
+	if i := strings.IndexByte(name, '['); i > 0 {
+		if !strings.HasSuffix(name, "]") || len(name) < i+3 {
+			return "", false
+		}
+		base = name[:i]
+	}
+	if !isVarName(base) {
+		return "", false
+	}
+	return name, true
 }
 
 // optIoNumber parses io_number()?. It returns nil and pos when there is no
@@ -529,6 +589,9 @@ func (p *tokenParser) arrayAssignmentWord(pos int) (Assignment, Word, int, bool)
 	if p.noArrays && assignShaped {
 		return Assignment{}, Word{}, pos, false
 	}
+	if a, w, wordEnd, ok := p.joinedArrayWord(pos, after); ok {
+		return a, w, wordEnd, true
+	}
 	parsed, err := parseArrayAssignment(t.Str(), elements, p.options)
 	if err != nil {
 		p.fail(next)
@@ -538,6 +601,40 @@ func (p *tokenParser) arrayAssignmentWord(pos int) (Assignment, Word, int, bool)
 	loc := spanWithin(t.Location(), end.Location())
 	parsed.Loc = loc
 	return parsed, NewWordWithLocation(allAsWord, loc), next, true
+}
+
+// joinedArrayWord reads the tokens from pos to after, an assignment of an
+// array such as a=(4*3), and the words that touch its ")", as in
+// a=(4*3)/2, as one word, as bash reads them. The value is then not in
+// parentheses, and the assignment is one of a scalar. It matches only
+// where the text of the input is known, and only when a word touches the
+// ")". brush ends the word at the ")". The port departs from it here.
+func (p *tokenParser) joinedArrayWord(pos, after int) (Assignment, Word, int, bool) {
+	if p.text == "" || after >= len(p.tokens) {
+		return Assignment{}, Word{}, pos, false
+	}
+	end := after
+	for end < len(p.tokens) && locationsAreContiguous(p.tokens[end-1].Location(), p.tokens[end].Location()) {
+		if _, isWord := p.tokens[end].(WordToken); !isWord {
+			break
+		}
+		end++
+	}
+	if end == after {
+		return Assignment{}, Word{}, pos, false
+	}
+	start, stop := p.tokens[pos].Location().Start, p.tokens[end-1].Location().End
+	if start.Offset < 0 || stop.Offset > len(p.text) || start.Offset > stop.Offset {
+		return Assignment{}, Word{}, pos, false
+	}
+	text := p.text[start.Offset:stop.Offset]
+	parsed, ok := parseScalarAssignment(text, p.options)
+	if !ok {
+		return Assignment{}, Word{}, pos, false
+	}
+	loc := Span{Start: start, End: stop}
+	parsed.Loc = loc
+	return parsed, NewWordWithLocation(text, loc), end, true
 }
 
 // compoundAssignmentValue parses the value of an assignment of an array, in

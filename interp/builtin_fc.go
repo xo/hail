@@ -84,13 +84,13 @@ func builtinFc(s *Shell, args []string) (int, error) {
 	first, end := last, last
 	var ok bool
 	if len(args) > 0 {
-		if first, ok = s.fcNumber(args[0], last, false); !ok {
+		if first, ok = s.fcNumber(args[0], last, false, true); !ok {
 			s.errorf("fc: no command found")
 			return 1, nil
 		}
 		end = first
 		if len(args) > 1 {
-			if end, ok = s.fcNumber(args[1], last, false); !ok {
+			if end, ok = s.fcNumber(args[1], last, false, false); !ok {
 				s.errorf("fc: no command found")
 				return 1, nil
 			}
@@ -135,8 +135,10 @@ const fcInvalid = -1
 // negative offset from the end, or the start of an entry, searched from
 // the newest. It returns the index of the entry. last is the index of the
 // newest entry before the line of fc. -0 names the line of fc itself when
-// fc lists, and is fcInvalid otherwise, as in fc_gethnum of bash.
-func (s *Shell) fcNumber(spec string, last int, listing bool) (int, bool) {
+// fc lists, and is fcInvalid otherwise, as in fc_gethnum of bash. A number
+// of an entry at last or past it, or before the first entry, is the first
+// entry for the start of a range, and last otherwise, as bash has it.
+func (s *Shell) fcNumber(spec string, last int, listing, start bool) (int, bool) {
 	h := s.hist
 	digits := strings.TrimPrefix(spec, "-")
 	if digits != "" && isDigit(digits[0]) && strings.Trim(digits, "0123456789") == "" {
@@ -157,10 +159,10 @@ func (s *Shell) fcNumber(spec string, last int, listing bool) (int, bool) {
 			return last, true
 		}
 		idx := n - int64(h.base)
-		if idx < 0 {
-			return 0, true
-		}
-		if idx > int64(last) {
+		if idx < 0 || idx >= int64(last) {
+			if start {
+				return 0, true
+			}
 			return last, true
 		}
 		return int(idx), true
@@ -192,28 +194,24 @@ func (s *Shell) fcList(args []string, last int, numbers, reverse bool) (int, err
 		return 0, nil
 	}
 	first, end := max(0, last-15), last
-	// top is the newest entry that fc lists. It is the line of fc itself
-	// when -0 names it.
-	top := last
 	var ok bool
 	if len(args) > 0 {
-		if first, ok = s.fcNumber(args[0], last, true); !ok {
+		if first, ok = s.fcNumber(args[0], last, true, true); !ok {
 			s.errorf("fc: no command found")
 			return 1, nil
 		}
-		end = last
-		if first > last {
-			top, end = first, first
-		}
-		if len(args) > 1 {
-			if end, ok = s.fcNumber(args[1], last, true); !ok {
+		switch {
+		case len(args) > 1:
+			if end, ok = s.fcNumber(args[1], last, true, false); !ok {
 				s.errorf("fc: no command found")
 				return 1, nil
 			}
-			top = max(top, end)
+		case first == len(h.entries)-1:
+			// -0 names the line of fc, and the range ends there.
+			end = first
 		}
 	}
-	first, end = clampFc(first, top), clampFc(end, top)
+	first, end = max(first, 0), max(end, 0)
 	if first > end {
 		first, end = end, first
 		reverse = true
@@ -262,7 +260,7 @@ func (s *Shell) fcAgain(args []string) (int, error) {
 	idx := last
 	if len(args) > 0 {
 		var ok bool
-		if idx, ok = s.fcNumber(args[0], last, false); !ok || idx == fcInvalid {
+		if idx, ok = s.fcNumber(args[0], last, false, false); !ok || idx == fcInvalid {
 			s.errorf("fc: no command found")
 			return 1, nil
 		}
@@ -273,19 +271,25 @@ func (s *Shell) fcAgain(args []string) (int, error) {
 			command = strings.ReplaceAll(command, sub[0], sub[1])
 		}
 	}
-	return s.fcRun(command, s.hist.lastAdded)
+	// fc -s prints a new line after the command, even after one that ends
+	// with a new line, as the body of a here-document does.
+	return s.fcRun(command, s.hist.lastAdded, command+"\n")
 }
 
-// fcRun prints command on standard error and runs it. With replace, the
-// commands of the text take the place of the line of fc in the history,
-// each as an entry of its own, as bash adds the lines of the file that fc
-// runs. replace is false when the history left out the line of fc.
-func (s *Shell) fcRun(command string, replace bool) (int, error) {
+// fcRun prints shown, or else command, on standard error, and runs
+// command. With replace, the commands of the text take the place of the
+// line of fc in the history, each as an entry of its own, as bash adds
+// the lines of the file that fc runs. replace is false when the history
+// left out the line of fc.
+func (s *Shell) fcRun(command string, replace bool, shown string) (int, error) {
 	text := command
 	if !strings.HasSuffix(text, "\n") {
 		text += "\n"
 	}
-	_, _ = io.WriteString(s.files.writer(2), text)
+	if shown == "" {
+		shown = text
+	}
+	_, _ = io.WriteString(s.files.writer(2), shown)
 	if replace && s.opts.on("history") {
 		if s.hist.lastAdded {
 			s.deleteLastEntry()
@@ -363,7 +367,7 @@ func (s *Shell) fcEdit(text, editor string) (int, error) {
 	if edited == "" {
 		return 0, nil
 	}
-	return s.fcRun(edited, replace)
+	return s.fcRun(edited, replace, "")
 }
 
 // tempFile makes a new file that holds text in the temporary directory, as

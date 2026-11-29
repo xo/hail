@@ -1,4 +1,4 @@
-//go:build tinygo && linux
+//go:build tinygo && linux && !wasip2
 
 package interp
 

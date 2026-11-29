@@ -108,7 +108,11 @@ func (p *tokenParser) arithmeticCommand(pos int) (ArithmeticCommand, int, bool) 
 		p.fail(next)
 		return ArithmeticCommand{}, pos, false
 	}
-	return ArithmeticCommand{Expr: expr, Loc: spanWithin(start.Location(), end.Location())}, next, true
+	return ArithmeticCommand{
+		Expr: expr,
+		Text: p.textBetween(open, closing, expr.Value),
+		Loc:  spanWithin(start.Location(), end.Location()),
+	}, next, true
 }
 
 // arithmeticExpression parses the tokens of an arithmetic expression, and
@@ -301,7 +305,7 @@ func (p *tokenParser) loopClause(pos int, keyword string) (ForClauseCommand, int
 		if !ok {
 			return ForClauseCommand{}, pos, false
 		}
-		d, next, ok := p.doGroup(next)
+		d, next, ok := p.loopBody(next)
 		if !ok {
 			return ForClauseCommand{}, pos, false
 		}
@@ -321,11 +325,24 @@ func (p *tokenParser) loopClause(pos int, keyword string) (ForClauseCommand, int
 	if end, ok := p.sequentialSep(next); ok {
 		next = end
 	}
-	d, next, ok := p.doGroup(next)
+	d, next, ok := p.loopBody(next)
 	if !ok {
 		return ForClauseCommand{}, pos, false
 	}
 	return ForClauseCommand{VariableName: n, Body: d, Loc: spanWithin(s.Location(), d.Loc)}, next, true
+}
+
+// loopBody parses the body of a for loop or of a select command: a do
+// group, or a brace group, which bash takes too. brush takes a do group
+// only, and the port departs from it here.
+func (p *tokenParser) loopBody(pos int) (DoGroupCommand, int, bool) {
+	if body, next, ok := p.doGroup(pos); ok {
+		return body, next, true
+	}
+	if body, next, ok := p.braceGroup(pos); ok {
+		return DoGroupCommand(body), next, true
+	}
+	return DoGroupCommand{}, pos, false
 }
 
 // arithmeticForClause parses an arithmetic for loop, such as
@@ -355,21 +372,26 @@ func (p *tokenParser) arithmeticForClause(pos int) (ArithmeticForClauseCommand, 
 		p.fail(next)
 		return ArithmeticForClauseCommand{}, pos, false
 	}
+	var open Token
 	for range 2 {
-		if _, next, ok = p.specificOperator(next, "("); !ok {
+		if open, next, ok = p.specificOperator(next, "("); !ok {
 			return ArithmeticForClauseCommand{}, pos, false
 		}
 	}
+	first := next
 	// arithmetic_for_expression always matches, so the option is always
 	// Some.
 	initializer, next := p.arithmeticForExpression(next)
 	condition, next, ok := p.arithmeticForCondition(next)
 	if !ok {
+		p.checkArithForHeader(s, open, first)
 		return ArithmeticForClauseCommand{}, pos, false
 	}
 	updater, next := p.arithmeticForExpression(next)
+	closing := next
 	for range 2 {
 		if _, next, ok = p.specificOperator(next, ")"); !ok {
+			p.checkArithForHeader(s, open, first)
 			return ArithmeticForClauseCommand{}, pos, false
 		}
 	}
@@ -381,9 +403,54 @@ func (p *tokenParser) arithmeticForClause(pos int) (ArithmeticForClauseCommand, 
 		Initializer: &initializer,
 		Condition:   condition,
 		Updater:     &updater,
+		Text:        p.textBetween(open, p.tokens[closing], p.slice(first, closing)),
 		Body:        body,
 		Loc:         spanWithin(s.Location(), body.Loc),
 	}, next, true
+}
+
+// checkArithForHeader keeps the error of a header of an arithmetic for loop
+// that does not hold three expressions, from the token first after "((" to
+// the "))" that closes it. bash counts the expressions between the ";" that
+// are not in parentheses. The word for is forWord, and the second "(" is
+// open. A header with no "))" stays an error of brush.
+func (p *tokenParser) checkArithForHeader(forWord, open Token, first int) {
+	if p.arithForErr != nil {
+		return
+	}
+	depth, count := 0, 1
+	for i := first; i < len(p.tokens); i++ {
+		op, ok := p.tokens[i].(OperatorToken)
+		if !ok {
+			continue
+		}
+		switch op.Text {
+		case "(":
+			depth++
+		case ")":
+			if depth > 0 {
+				depth--
+				continue
+			}
+			if i+1 >= len(p.tokens) || p.tokens[i+1].Str() != ")" || count == 3 {
+				return
+			}
+			text := p.textBetween(open, op, p.slice(first, i))
+			if text == "" {
+				text = p.slice(first, i)
+			}
+			p.arithForErr = &ErrArithForExpressions{Count: count, Text: text, Position: forWord.Location().Start}
+			return
+		case ";":
+			if depth == 0 {
+				count++
+			}
+		case ";;":
+			if depth == 0 {
+				count += 2
+			}
+		}
+	}
 }
 
 // arithmeticForCondition parses the condition of an arithmetic for loop,
@@ -409,7 +476,9 @@ func (p *tokenParser) arithmeticForCondition(pos int) (*UnexpandedArithmeticExpr
 }
 
 // arithmeticForBody parses the body of an arithmetic for loop: a do group,
-// or a brace group.
+// or a brace group. As in bash, a brace group can come after a separator
+// too. brush takes it only right after the header, and the port departs
+// from it here.
 //
 //	rule arithmetic_for_body() -> ast::DoGroupCommand =
 //	    sequential_sep()? body:do_group() { body } /
@@ -419,7 +488,7 @@ func (p *tokenParser) arithmeticForBody(pos int) (DoGroupCommand, int, bool) {
 	if end, ok := p.sequentialSep(pos); ok {
 		next = end
 	}
-	if body, next, ok := p.doGroup(next); ok {
+	if body, next, ok := p.loopBody(next); ok {
 		return body, next, true
 	}
 	if body, next, ok := p.braceGroup(pos); ok {

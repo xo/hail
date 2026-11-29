@@ -16,12 +16,15 @@ func (p *tokenParser) extendedTestCommand(pos int) (ExtendedTestExprCommand, int
 	if !ok {
 		return ExtendedTestExprCommand{}, pos, false
 	}
+	first := next
 	expr, next, ok := p.extendedTestExpression(p.linebreak(next))
 	if !ok {
+		p.checkCond(s, first)
 		return ExtendedTestExprCommand{}, pos, false
 	}
 	e, next, ok := p.specificWord(next, "]]")
 	if !ok {
+		p.checkCond(s, first)
 		return ExtendedTestExprCommand{}, pos, false
 	}
 	return ExtendedTestExprCommand{Expr: expr, Loc: spanWithin(s.Location(), e.Location())}, next, true

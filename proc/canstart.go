@@ -1,4 +1,4 @@
-//go:build !((tinygo && !linux) || wasip1 || js)
+//go:build !((tinygo && !linux) || wasip1 || js) && !wasip2
 
 package proc
 

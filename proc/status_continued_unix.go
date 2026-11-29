@@ -1,4 +1,4 @@
-//go:build unix && !darwin && !freebsd && !dragonfly
+//go:build unix && !darwin && !freebsd && !dragonfly && !wasip2
 
 package proc
 

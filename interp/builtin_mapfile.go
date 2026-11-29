@@ -77,6 +77,10 @@ func builtinMapfile(s *Shell, args []string) (int, error) {
 	if len(rest) > 0 {
 		array = rest[0]
 	}
+	if array == "" {
+		s.errorf("%s: empty array variable name", name)
+		return 2, nil
+	}
 	if !validName(array) {
 		s.errorf("%s: `%s': not a valid identifier", name, array)
 		return 1, nil

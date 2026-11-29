@@ -78,6 +78,12 @@ func (p *wordParser) nameEquals(pos int) (nameEqualsResult, int, bool) {
 func (p *wordParser) literalArrayElement(pos int) (arrayElementText, int, bool) {
 	if start, ok := p.lit(pos, "["); ok {
 		end := start
+		if close, ok := SubscriptEnd(p.input, pos); ok {
+			// bash finds the end of the key as it finds the end of a
+			// subscript, so that [\]]=x and ["]"]=x have the key "]".
+			// brush ends the key at the first "]".
+			end = close
+		}
 		for !p.peekLit(end, "]") {
 			next, ok := p.anyChar(end)
 			if !ok {

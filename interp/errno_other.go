@@ -1,4 +1,4 @@
-//go:build !wasip1 && !js && !windows
+//go:build !wasip1 && !js && !windows && !wasip2
 
 package interp
 

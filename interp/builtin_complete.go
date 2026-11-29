@@ -429,10 +429,14 @@ func builtinComplete(s *Shell, args []string) (int, error) {
 		case len(names) == 0:
 			s.comp.clear()
 		}
+		status := 0
 		for _, n := range names {
-			s.comp.remove(n)
+			if !s.comp.remove(n) {
+				s.errorf("complete: %s: no completion specification", n)
+				status = 1
+			}
 		}
-		return 0, nil
+		return status, nil
 	}
 	if f.special == "" && len(names) == 0 {
 		_, _ = s.files.writer(2).Write([]byte("complete: usage: " + completeUsage + "\n"))
@@ -461,7 +465,8 @@ func (s *Shell) printSpecs(f *compFlags, names []string) (int, error) {
 	status := 0
 	var b strings.Builder
 	if len(names) == 0 {
-		for _, n := range s.comp.names() {
+		// bash lists them in the order of its table of 512 buckets.
+		for _, n := range bashTableOrder(s.comp.names(), 512) {
 			b.WriteString(s.comp.get(n).format(n))
 		}
 		return s.writeOut("complete", b.String())
@@ -541,6 +546,10 @@ func builtinCompgen(s *Shell, args []string) (int, error) {
 	f, rest, st := s.parseCompFlags("compgen", args[1:], "abcdefgjksuv", "oAGWFCXPSV", false)
 	if st != 0 {
 		return st, nil
+	}
+	if f.varName != "" && !validName(f.varName) {
+		s.errorf("compgen: `%s': not a valid identifier", f.varName)
+		return 2, nil
 	}
 	word := ""
 	if len(rest) > 0 {

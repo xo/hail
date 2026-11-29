@@ -250,6 +250,19 @@ func (s *Shell) SetOption(name string, on bool) error {
 	return nil
 }
 
+// setOptionBuiltin is SetOption for the builtins set -o and shopt -o.
+// set -o history also reads the history file there, as bash does, and
+// not when the command line turns the history on.
+func (s *Shell) setOptionBuiltin(name string, on bool) error {
+	if err := s.SetOption(name, on); err != nil {
+		return err
+	}
+	if name == "history" && on {
+		s.enableHistory()
+	}
+	return nil
+}
+
 // posixOptions sets the options of shopt that the POSIX mode changes, as
 // posix_initialize of bash does. The mode turns on interactive_comments,
 // sourcepath, expand_aliases, inherit_errexit and shift_verbose. When it
@@ -280,10 +293,22 @@ func (s *Shell) SetLetter(c byte, on bool) error {
 // command line option -O do.
 func (s *Shell) Shopt(name string, on bool) error {
 	for _, n := range shoptNames {
-		if n == name {
-			s.opts.shopt[name] = on
-			return nil
+		if n != name {
+			continue
 		}
+		s.opts.shopt[name] = on
+		if name == "array_expand_once" || name == "assoc_expand_once" {
+			// bash 5.3 gives one option these two names.
+			s.opts.shopt["array_expand_once"] = on
+			s.opts.shopt["assoc_expand_once"] = on
+		}
+		if name == "extdebug" {
+			// bash turns set -T and set -E on or off with extdebug,
+			// and set can change them after.
+			s.opts.set["functrace"] = on
+			s.opts.set["errtrace"] = on
+		}
+		return nil
 	}
 	return fmt.Errorf("%s: invalid shell option name", name)
 }

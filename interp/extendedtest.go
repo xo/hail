@@ -72,6 +72,16 @@ func (s *Shell) condWord(w syntax.Word) (string, error) {
 	return v, nil
 }
 
+// condArithWord expands an operand of an arithmetic test of [[ ]], or of
+// -v, whose subscripts expand once and are quoted, as in bash 5.3.
+func (s *Shell) condArithWord(w syntax.Word) (string, error) {
+	v, err := expand.ArithWord(s.condConfig(), w.Value)
+	if err != nil {
+		return "", s.expandFailed(err)
+	}
+	return v, nil
+}
+
 // evalExtended evaluates an expression of [[ ]]. invert is true under a !,
 // for the trace of set -x.
 func (s *Shell) evalExtended(e syntax.ExtendedTestExpr, invert bool) (bool, error) {
@@ -94,11 +104,25 @@ func (s *Shell) evalExtended(e syntax.ExtendedTestExpr, invert bool) (bool, erro
 	case *syntax.ExtendedTestExprParenthesized:
 		return s.evalExtended(e.Expr, invert)
 	case *syntax.ExtendedTestExprUnaryTest:
-		operand, err := s.condWord(e.Operand)
+		word := s.condWord
+		if e.Predicate == syntax.UnaryPredicateShellVariableIsSetAndAssigned {
+			word = s.condArithWord
+		}
+		operand, err := word(e.Operand)
 		if err != nil {
 			return false, err
 		}
 		s.traceCond(invert, unaryWord(e.Predicate), operand, "")
+		if e.Predicate == syntax.UnaryPredicateShellVariableIsSetAndAssigned {
+			// [[ -v ]] turns shopt array_expand_once off while it tests,
+			// as bash 5.3 does.
+			return s.varIsSetOnce(operand, false), nil
+		}
+		if _, ok := parseNumber(operand); !ok && e.Predicate == syntax.UnaryPredicateFdIsOpenTerminal {
+			// bash checks that the operand of -t is a number.
+			s.errorf("[[: %s: integer expected", operand)
+			return false, &condStatus{status: 2}
+		}
 		return s.unaryTest(e.Predicate, operand), nil
 	case *syntax.ExtendedTestExprBinaryTest:
 		return s.evalExtendedBinary(e, invert)
@@ -147,7 +171,11 @@ func (s *Shell) binaryOpText(e *syntax.ExtendedTestExprBinaryTest) string {
 
 // evalExtendedBinary evaluates a test of [[ ]] with two operands.
 func (s *Shell) evalExtendedBinary(e *syntax.ExtendedTestExprBinaryTest, invert bool) (bool, error) {
-	left, err := s.condWord(e.Left)
+	word := s.condWord
+	if isArithPredicate(e.Predicate) {
+		word = s.condArithWord
+	}
+	left, err := word(e.Left)
 	if err != nil {
 		return false, err
 	}
@@ -171,7 +199,7 @@ func (s *Shell) evalExtendedBinary(e *syntax.ExtendedTestExprBinaryTest, invert 
 		return s.matchRegex(left, re)
 	}
 	if isArithPredicate(e.Predicate) {
-		right, err := s.condWord(e.Right)
+		right, err := s.condArithWord(e.Right)
 		if err != nil {
 			return false, err
 		}
@@ -520,6 +548,12 @@ func (s *Shell) binaryTest(op syntax.BinaryPredicate, left, right string) bool {
 // varIsSet reports whether the variable name is set, as test -v asks. name
 // can name an element, as in a[1], or every element, as in a[@].
 func (s *Shell) varIsSet(name string) bool {
+	return s.varIsSetOnce(name, s.expandOnce())
+}
+
+// varIsSetOnce is varIsSet. With once, the subscript of an element does
+// not expand, as with shopt array_expand_once on.
+func (s *Shell) varIsSetOnce(name string, once bool) bool {
 	base, index, sub := splitSubscript(name)
 	if !sub {
 		if n, err := strconv.Atoi(name); err == nil && n > 0 {
@@ -538,23 +572,44 @@ func (s *Shell) varIsSet(name string) bool {
 	}
 	v := s.vars.lookup(base)
 	if v == nil || !v.set {
+		if (v == nil || v.kind != expand.Associative) && index != "@" && index != "*" {
+			// bash evaluates the index even with no variable, and
+			// reports its errors.
+			if _, err := s.testIndex(index, once); err != nil {
+				s.errorf("%s", err.Error())
+			}
+		}
 		return false
 	}
-	if index == "@" || index == "*" {
-		return len(v.Keys()) > 0
-	}
 	if v.kind == expand.Associative {
-		key, err := expand.Literal(s.expandConfig(), index)
-		if err != nil {
-			return false
+		// bash 5.3 looks for the key @ or * of an associative array.
+		key := index
+		if !once {
+			var err error
+			if key, err = expand.Subscript(s.expandConfig(), index); err != nil {
+				return false
+			}
 		}
 		_, ok := v.Key(key)
 		return ok
 	}
-	i, err := arith.Eval(s, index)
+	if index == "@" || index == "*" {
+		return len(v.Keys()) > 0
+	}
+	i, err := s.testIndex(index, once)
 	if err != nil {
+		s.errorf("%s", err.Error())
 		return false
 	}
 	_, ok, _ := v.Index(i)
 	return ok
+}
+
+// testIndex evaluates the index of an element of an indexed array for -v.
+// With once, it does not expand first, as with shopt array_expand_once on.
+func (s *Shell) testIndex(index string, once bool) (int64, error) {
+	if once {
+		return arith.Eval(s, index)
+	}
+	return expand.Arith(s.expandConfig(), index)
 }

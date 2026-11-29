@@ -51,6 +51,9 @@ func (p *wordParser) parameterExpansion(pos int) (WordPiece, int, bool) {
 // parameterExpansionUncached is the body of parameterExpansion, without
 // the cache.
 func (p *wordParser) parameterExpansionUncached(pos int) (WordPiece, int, bool) {
+	if piece, end, ok := p.extquoteExpansion(pos); ok {
+		return piece, end, true
+	}
 	if next, ok := p.lit(pos, "${"); ok {
 		if expr, next, ok := p.parameterExpression(next); ok {
 			if end, ok := p.lit(next, "}"); ok {
@@ -80,6 +83,45 @@ func (p *wordParser) parameterExpansionUncached(pos int) (WordPiece, int, bool) 
 		}
 	}
 	return nil, pos, false
+}
+
+// extquoteExpansion parses a ${...} that holds a $'...', after the
+// rewrite of [extquote], as bash reads it. The body of a here-document
+// follows [extquoteHereDoc]. The word of a ${...} in it and a prompt have
+// no rewrite. It does not match when the rewrite changes nothing. It is
+// not a rule of brush.
+func (p *wordParser) extquoteExpansion(pos int) (WordPiece, int, bool) {
+	next, ok := p.lit(pos, "${")
+	if !ok || !strings.Contains(p.input[next:], "$'") {
+		return nil, pos, false
+	}
+	end, ok := p.badSubstitution(next)
+	if !ok {
+		return nil, pos, false
+	}
+	text := p.input[pos:end]
+	if !strings.HasSuffix(text, "}") {
+		return nil, pos, false
+	}
+	var rewritten string
+	switch {
+	case !p.text || p.textKind == DoubleQuotedTextWordInDoubleQuotes:
+		rewritten = extquote(text, p.dquote > 0)
+	case p.textKind == DoubleQuotedTextHereDoc:
+		rewritten = extquoteHereDoc(text)
+	default:
+		return nil, pos, false
+	}
+	if rewritten == text {
+		return nil, pos, false
+	}
+	sub := &wordParser{input: rewritten, options: p.options, dquote: p.dquote, dquoteSeq: p.dquoteSeq, sqText: p.sqText, text: p.text, textKind: p.textKind}
+	sub.errs.suppress = 1
+	piece, subEnd, ok := sub.parameterExpansionUncached(0)
+	if !ok || subEnd != len(rewritten) {
+		return nil, pos, false
+	}
+	return piece, end, true
 }
 
 // badSubstitution matches the rest of a ${...} that matches no form of

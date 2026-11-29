@@ -84,6 +84,12 @@ func (s *Shell) Interrupt() {
 	s.fam.top.wake()
 }
 
+// LineInterrupted records that the user gave up the line with Ctrl-C at
+// the prompt: $? is 130, as in bash.
+func (s *Shell) LineInterrupted() {
+	s.status = 128 + sigINT
+}
+
 // BeforePrompt runs what bash runs before it shows PS1: the commands of
 // PROMPT_COMMAND, one for each element when it is an array. $? and $_ stay
 // as they were, as in bash. It reports whether the shell must end, because

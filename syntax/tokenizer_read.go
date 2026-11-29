@@ -49,6 +49,9 @@ type tokenizer struct {
 	// hereCuts holds the here-documents in command substitutions that
 	// cutHereDocAtClose ended, for the warnings of bash.
 	hereCuts []HereDocCut
+	// hereLeft holds the command substitutions that readHereDocBodiesLeftPending
+	// completed, for the warnings of bash.
+	hereLeft []HereDocLeft
 	// paramInDoubleQuotes tells consumeNestedExpansion that the ${...}
 	// that it consumes is in double quotes.
 	paramInDoubleQuotes bool
@@ -57,6 +60,20 @@ type tokenizer struct {
 	// reads it, as bash does, and fail with an ErrSubstSyntax. Reader sets
 	// it. brush has no such step.
 	checkSubst *ParserOptions
+	// hereTabs counts the tabs that the tokenizer removed at the start of
+	// the current line of the body of a here-document with <<-.
+	hereTabs int
+}
+
+// HereDocLeft is a command substitution that ended before the bodies of
+// its here-documents, as in $(cat <<EOF). bash reads the bodies from the
+// lines after it, and warns. brush has no such type.
+type HereDocLeft struct {
+	// Count is the number of here-documents whose bodies were left.
+	Count int
+	// Line is the line where the command substitution ends. It counts
+	// from 1 at the start of the text read.
+	Line int
 }
 
 // HereDocCut is a here-document in a command substitution whose body
@@ -475,6 +492,7 @@ func trimTokenBlanks(tok Token) (Token, bool) {
 // there.
 func (t *tokenizer) readHereDocBodiesLeftPending(state *tokenParseState) error {
 	restOfLineStart := t.crossState.cursor
+	t.hereLeft = append(t.hereLeft, HereDocLeft{Count: len(t.crossState.frame.currentHereTags), Line: restOfLineStart.Line})
 	var restOfLine []rune
 	for {
 		c, ok, err := t.nextChar()
@@ -716,6 +734,16 @@ func (t *tokenizer) removeHereEndTag(state *tokenParseState, result **tokenizeRe
 	}
 	if !endsWithNewline {
 		tagStr = strings.TrimSuffix(tagStr, "\n")
+	}
+	if next.removeTabs && strings.HasPrefix(tagStr, "\t") {
+		// bash compares a line with the tag before it removes the tabs
+		// of the line, so a tag that starts with tabs matches a line with
+		// the same tabs only. brush compares after.
+		lead := len(tagStr) - len(strings.TrimLeft(tagStr, "\t"))
+		if t.hereTabs != lead {
+			return false, nil
+		}
+		tagStr = tagStr[lead:]
 	}
 
 	// At the end of the input, the line of the end tag can lack its new

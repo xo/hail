@@ -30,6 +30,9 @@ func (s *Shell) runSelect(c *syntax.ForClauseCommand) error {
 		s.status = 1
 		return nil
 	}
+	if loc, ok := c.Location(); ok {
+		s.line = s.lineBase + loc.Start.Line
+	}
 	var values []string
 	if c.Values == nil {
 		values = append(values, s.params...)

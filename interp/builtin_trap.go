@@ -18,19 +18,23 @@ func builtinTrap(s *Shell, args []string) (int, error) {
 	if oe != nil {
 		return s.optFailed("trap", oe, trapUsage), nil
 	}
-	list, print, actionOnly := false, false, false
+	list, print, actionOnly, trapCmd := false, false, false, false
 	for _, it := range items {
 		switch it.c {
 		case 'l':
 			list = true
 		case 'p':
-			print = true
+			print, trapCmd = true, true
 		case 'P':
 			print, actionOnly = true, true
 		}
 	}
 	if list {
 		return s.writeOut("trap", signalColumns())
+	}
+	if trapCmd && actionOnly {
+		s.errorf("trap: cannot specify both -p and -P")
+		return 2, nil
 	}
 	if actionOnly && len(rest) == 0 {
 		s.errorf("trap: -P requires at least one signal name")

@@ -110,6 +110,11 @@ func (s *Shell) setSpecialArray(name string, values []string, set bool) {
 		v = &variable{}
 		s.vars.scopes[0].vars[name] = v
 	}
+	switch name {
+	case "FUNCNAME", "GROUPS", "BASH_ARGC", "BASH_ARGV", "BASH_SOURCE", "BASH_LINENO":
+		// A script cannot assign these, as in bash.
+		v.noassign = true
+	}
 	v.kind, v.value = expand.Indexed, ""
 	v.idx = &indexedArray{}
 	for i, val := range values {

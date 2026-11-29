@@ -163,6 +163,11 @@ type wordParser struct {
 	// POSIX mode, in the word of ${x+word} and of the other operators that
 	// take no pattern, in double quotes (see posixQuoteIsText).
 	sqText bool
+	// text is true when the input is text of the kind textKind, read by
+	// ParseDoubleQuotedText. It sets how a $'...' in a ${...} is read
+	// (see extquoteExpansion).
+	text     bool
+	textKind DoubleQuotedTextKind
 }
 
 // runWordRule parses input with rule, as a public rule of the crate peg

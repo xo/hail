@@ -1,0 +1,67 @@
+# hail pseudo-terminal transcript
+session: line-interrupt
+about: Ctrl-C gives up the line at the prompt and at PS2, and $? is then 130, as in bash
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: abc
+screen:
+|test$ abc
+|(cursor at row 1, column 10)
+
+## step 2
+send: <Ctrl-C>
+screen:
+|test$ abc^C
+|test$
+|(cursor at row 2, column 7)
+
+## step 3
+send: echo $?<Enter>
+screen:
+|test$ abc^C
+|test$ echo $?
+|130
+|test$
+|(cursor at row 4, column 7)
+
+## step 4
+send: if true<Enter>
+screen:
+|test$ abc^C
+|test$ echo $?
+|130
+|test$ if true
+|>
+|(cursor at row 5, column 3)
+
+## step 5
+send: <Ctrl-C>
+screen:
+|test$ abc^C
+|test$ echo $?
+|130
+|test$ if true
+|> ^C
+|test$
+|(cursor at row 6, column 7)
+
+## step 6
+send: echo $?<Enter>
+screen:
+|test$ abc^C
+|test$ echo $?
+|130
+|test$ if true
+|> ^C
+|test$ echo $?
+|130
+|test$
+|(cursor at row 8, column 7)
+
+exit: signal: killed

@@ -1,4 +1,4 @@
-//go:build !linux && !darwin && !freebsd && !netbsd && !openbsd && !dragonfly && (!windows || tinygo)
+//go:build (!linux && !darwin && !freebsd && !netbsd && !openbsd && !dragonfly && (!windows || tinygo)) || wasip2
 
 package interp
 

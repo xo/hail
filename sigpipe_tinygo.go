@@ -1,4 +1,4 @@
-//go:build tinygo && unix
+//go:build tinygo && unix && !wasip2
 
 package main
 

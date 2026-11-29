@@ -7,6 +7,7 @@ package interp
 import (
 	"errors"
 	"io"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -95,9 +96,9 @@ func (s *Shell) expansionFailed(err error, posixFatal bool) error {
 
 // runSimple runs a simple command.
 func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
-	loc, hasLoc := c.Location()
+	line, hasLoc := simpleLine(c)
 	if hasLoc {
-		s.line = s.lineBase + loc.Start.Line
+		s.line = s.lineBase + line
 	}
 	s.curSimple = c
 	if s.debugDone {
@@ -112,9 +113,6 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 		return err
 	}
 	substs := s.substs
-	var assigns []*syntax.Assignment
-	var redirects []syntax.IoRedirect
-	var args []string
 	// scope holds the process substitutions of the command, which it gets
 	// with its redirections.
 	scope := &procScope{}
@@ -129,85 +127,11 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 			s.endProcTemps(scope.temps)
 		}
 	}()
-	// arrays holds, for each argument of a declaration builtin, the
-	// assignment of an array that the builtin expands itself, or nil.
-	var arrays []*syntax.Assignment
-	declaration := false
-	cfg := s.expandConfig()
-	addWord := func(w string, assignment bool) error {
-		expandFields := expand.Fields
-		if assignment && !s.opts.on("posix") {
-			// Outside the POSIX mode, bash expands a tilde after the "="
-			// of an argument such as FOO=~/bin, and after a ":" in it.
-			expandFields = expand.AssignmentFields
-		}
-		fields, err := expandFields(cfg, w)
-		if err != nil {
-			return err
-		}
-		first := len(args) == 0
-		args = append(args, fields...)
-		for range fields {
-			arrays = append(arrays, nil)
-		}
-		if first && len(args) > 0 {
-			_, declaration = declarationBuiltins[args[0]]
-		}
-		return nil
+	w, err := s.simpleWords(c, scope)
+	if err != nil {
+		return err
 	}
-	if c.Prefix != nil {
-		for _, item := range c.Prefix.Items {
-			switch item := item.(type) {
-			case *syntax.CommandPrefixOrSuffixItemIoRedirect:
-				redirects = append(redirects, item.Redirect)
-			case *syntax.CommandPrefixOrSuffixItemAssignmentWord:
-				assigns = append(assigns, &item.Assignment)
-			}
-		}
-	}
-	if c.WordOrName != nil {
-		if err := addWord(c.WordOrName.Value, false); err != nil {
-			return s.expandFailed(err)
-		}
-	}
-	if c.Suffix != nil {
-		for _, item := range c.Suffix.Items {
-			var err error
-			switch item := item.(type) {
-			case *syntax.CommandPrefixOrSuffixItemIoRedirect:
-				redirects = append(redirects, item.Redirect)
-			case *syntax.CommandPrefixOrSuffixItemWord:
-				err = addWord(item.Word.Value, false)
-			case *syntax.CommandPrefixOrSuffixItemAssignmentWord:
-				if declaration {
-					var arg string
-					arg, err = s.assignmentArg(&item.Assignment)
-					args = append(args, arg)
-					var array *syntax.Assignment
-					if _, ok := item.Assignment.Value.(*syntax.AssignmentValueArray); ok {
-						array = &item.Assignment
-					}
-					arrays = append(arrays, array)
-				} else {
-					err = addWord(item.Word.Value, true)
-				}
-			case *syntax.CommandPrefixOrSuffixItemProcessSubstitution:
-				var name string
-				if s.fam.win {
-					name, err = s.procSubstTemp(item, &scope.temps)
-				} else {
-					name, err = s.procSubstWord(item, &scope.fds)
-				}
-				if err == nil {
-					args = append(args, name)
-					arrays = append(arrays, nil)
-				}
-			}
-			if err != nil {
-				return s.expandFailed(err)
-			}
-		}
-	}
+	assigns, redirects, args, arrays, refs, declaration := w.assigns, w.redirects, w.args, w.arrays, w.refs, w.declaration
 	if len(args) == 0 {
 		return s.runAssignments(assigns, redirects, substs)
 	}
@@ -229,6 +153,13 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 		s.files.set(p.fd, p.end)
 	}
 	scope.fds, scope.live = nil, true
+	// A declaration builtin with arrays traces itself, after the arrays.
+	traceArgs := !declaration || slices.IndexFunc(arrays, func(a *syntax.Assignment) bool { return a != nil }) < 0 || s.funcs[args[0]] != nil
+	if traceArgs && len(assigns) == 0 {
+		// bash traces the words before it makes the redirections.
+		s.trace(args)
+		traceArgs = false
+	}
 	for _, r := range redirects {
 		if err := s.redirect(r); err != nil {
 			err = s.redirectFailed(err)
@@ -240,8 +171,10 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 			return err
 		}
 	}
-	// exec with no command changes the descriptors of the shell itself.
-	if args[0] == "exec" && len(args) == 1 {
+	s.keepFdVars(saved)
+	// exec with no command changes the descriptors of the shell itself, and
+	// so does command exec.
+	if args[0] == "exec" && len(args) == 1 || len(args) == 2 && args[0] == "command" && args[1] == "exec" && s.funcs["command"] == nil {
 		saved.releaseAll()
 		saved.fds, s.files.fds = s.files.fds, saved.fds
 		saved.private, s.files.private = s.files.private, saved.private
@@ -252,10 +185,13 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 	if len(assigns) > 0 && s.opts.on("posix") && specialBuiltins[args[0]] &&
 		s.builtinEnabled(args[0]) && s.funcs[args[0]] == nil {
 		// In POSIX mode, the assignments before a special builtin stay
-		// after it.
+		// after it, and keep the export attribute that bash gives them.
 		for _, a := range assigns {
 			if err := s.assign(a, false); err != nil {
 				return err
+			}
+			if v := s.vars.lookup(a.Name.BaseName()); v != nil {
+				v.exported = true
 			}
 		}
 		assigns = nil
@@ -271,15 +207,21 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 			}
 		}
 	}
-	if !declaration || slices.IndexFunc(arrays, func(a *syntax.Assignment) bool { return a != nil }) < 0 || s.funcs[args[0]] != nil {
-		// A declaration builtin with arrays traces itself, after the
-		// arrays.
+	if traceArgs {
 		s.trace(args)
 	}
-	err := s.runArgs(args, arrays)
+	savedRefs := s.argRefs
+	s.argRefs = arrayRefArgs{refs: refs, args: args, n: len(args)}
+	err = s.runArgs(args, arrays)
+	s.argRefs = savedRefs
 	s.setUnderscore(args[len(args)-1])
-	if err != nil {
+	if err != nil || s.stageSimple == c {
 		return err
+	}
+	if hasLoc {
+		// A function moved the line. The trap ERR names the line of the
+		// command.
+		s.line = s.lineBase + line
 	}
 	return s.checkErrExit()
 }
@@ -327,9 +269,11 @@ func (s *Shell) runAssignments(assigns []*syntax.Assignment, redirects []syntax.
 		}()
 		for _, r := range redirects {
 			if err := s.redirect(r); err != nil {
+				s.keepFdVars(saved)
 				return s.redirectFailed(err)
 			}
 		}
+		s.keepFdVars(saved)
 	}
 	if s.substs != substs {
 		// A command substitution that failed fails the command, and set -e
@@ -342,6 +286,12 @@ func (s *Shell) runAssignments(assigns []*syntax.Assignment, redirects []syntax.
 // assign runs an assignment. With temp, the variable goes to the scope of
 // the command that runs next, and is exported to it.
 func (s *Shell) assign(a *syntax.Assignment, temp bool) error {
+	if _, ok := a.Name.(*syntax.AssignmentNameArrayElementName); ok && temp {
+		// An element is no variable of the environment of a command. bash
+		// skips it with an error, and the command runs.
+		s.errorf("`%s': not a valid identifier", assignmentNameText(a))
+		return nil
+	}
 	err := s.assignTo(a, func(name string) (*variable, error) {
 		if !temp {
 			return s.vars.declare(name), nil
@@ -359,6 +309,9 @@ func (s *Shell) assign(a *syntax.Assignment, temp bool) error {
 		v, err := s.vars.declareIn(sc, name)
 		if err == nil && !exists && outer != nil {
 			*v = *outer.clone()
+			// A name reference that refers to nothing gets the value, as
+			// a variable of its own, as in bash.
+			v.nameref = false
 		}
 		return v, err
 	})
@@ -372,6 +325,11 @@ func (s *Shell) assign(a *syntax.Assignment, temp bool) error {
 	}
 	var ro *errReadonly
 	var circ *errCircular
+	var inv *errInvalidRef
+	if bad := (*errBadElement)(nil); errors.As(err, &bad) {
+		s.status = 1
+		return &discardError{status: 1}
+	}
 	if errors.As(err, &circ) {
 		s.errorf("%s", err.Error())
 		s.status = 1
@@ -380,11 +338,22 @@ func (s *Shell) assign(a *syntax.Assignment, temp bool) error {
 		}
 		return nil
 	}
-	if errors.As(err, &ro) {
+	if errors.As(err, &ro) || errors.As(err, &inv) {
 		// An assignment to a readonly variable abandons the complete
 		// command. Before a command, it is skipped, and the command runs.
+		// So does a value that a name reference cannot hold.
 		s.errorf("%s", err.Error())
 		s.status = 1
+		if ro != nil && !temp && s.opts.on("posix") && !s.opts.interactive {
+			// In the POSIX mode, an assignment to a readonly variable
+			// that stays, alone or before a special builtin, ends a shell
+			// that is not interactive, as in bash: with status 1, or 127
+			// in the program of -c.
+			if s.subshellDepth == 0 && s.commandString && s.sourceDepth == 0 {
+				s.status = 127
+			}
+			return &exitError{status: s.status}
+		}
 		if !temp || s.opts.on("posix") {
 			// In POSIX mode, the command after the assignment does not
 			// run.
@@ -424,7 +393,17 @@ func (s *Shell) assignmentArg(a *syntax.Assignment) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return assignmentNameText(a) + op + value, nil
+	name := assignmentNameText(a)
+	if el, ok := a.Name.(*syntax.AssignmentNameArrayElementName); ok {
+		// bash expands the subscript with the rest of the word, and the
+		// builtin reads the result, as in declare a["k"]=v.
+		index, err := expand.Literal(s.expandConfig(), el.Index)
+		if err != nil {
+			return "", err
+		}
+		name = el.Name + "[" + index + "]"
+	}
+	return name + op + value, nil
 }
 
 // redirectFailed reports a redirection that failed. The command does not
@@ -465,6 +444,9 @@ func (s *Shell) dispatch(args []string, arrays []*syntax.Assignment, look int) e
 	// holds for this command only, and not for the commands that it runs.
 	plain := s.plainBuiltin
 	s.plainBuiltin = false
+	if strings.HasPrefix(name, "%") && look == lookFuncs|lookBuiltins|lookFiles {
+		return s.runJobSpec(args)
+	}
 	posixSpecial := s.opts.on("posix") && specialBuiltins[name] && s.builtinEnabled(name)
 	if fn, ok := s.funcs[name]; ok && look&lookFuncs != 0 && !posixSpecial {
 		return s.call(fn, args)
@@ -552,6 +534,9 @@ func (s *Shell) specialFailed(name string, plain bool, err error) error {
 	case errors.As(err, &exit):
 		return err
 	case errors.As(err, &discard):
+		if discard.keep {
+			return err
+		}
 		return &exitError{status: discard.status}
 	case kind == fatalAssign:
 		return &exitError{status: s.status}
@@ -561,12 +546,13 @@ func (s *Shell) specialFailed(name string, plain bool, err error) error {
 	return err
 }
 
-// specialBuiltins are the special builtins of POSIX.
+// specialBuiltins are the special builtins of POSIX, and source, which
+// bash makes special too.
 var specialBuiltins = map[string]bool{
 	"break": true, ":": true, ".": true, "continue": true, "eval": true,
 	"exec": true, "exit": true, "export": true, "readonly": true,
-	"return": true, "set": true, "shift": true, "times": true, "trap": true,
-	"unset": true,
+	"return": true, "set": true, "shift": true, "source": true, "times": true,
+	"trap": true, "unset": true,
 }
 
 // call runs the function fn with the arguments args. args[0] is its name.
@@ -611,17 +597,39 @@ func (s *Shell) call(fn *function, args []string) error {
 		popFrame()
 		s.params, s.loopDepth, s.lineBase, s.source, s.src = savedParams, savedLoop, savedBase, savedSource, savedSrc
 		if s.savedOpts != nil {
-			s.opts.set = s.savedOpts.set
+			// The options of local - come back as set -o puts them, with
+			// what they do, as ignoreeof does to IGNOREEOF.
+			saved := s.savedOpts.set
+			for _, name := range slices.Sorted(maps.Keys(saved)) {
+				if saved[name] != s.opts.set[name] {
+					_ = s.SetOption(name, saved[name])
+				}
+			}
+			for name, on := range s.opts.set {
+				if on && !saved[name] {
+					_ = s.SetOption(name, false)
+				}
+			}
+			s.opts.set = saved
 		}
 		s.savedOpts = savedOpts
 	}()
+	// The trap DEBUG at the start and the trap RETURN at the end see the
+	// line where the body starts in LINENO, as in bash.
+	bodyLine := s.line
+	if loc, ok := fn.def.Body.Location(); ok {
+		bodyLine = fn.lineBase + loc.Start.Line
+	}
 	if _, ok := s.activeTrap(trapDebug); ok {
 		// A function that inherits the trap DEBUG runs it as it starts,
 		// as bash does.
+		s.line = bodyLine
 		if err := s.runDebugTrap(s.bashCommand()); err != nil && err != errSkip {
 			return err
 		}
 	}
+	// bash starts the function at the line of its body.
+	s.line = s.lineBase + startLine(fn.def.Body.Command, s.line-s.lineBase)
 	err := s.runCompound(fn.def.Body.Command, fn.def.Body.Redirects)
 	var ret *returnError
 	if errors.As(err, &ret) {
@@ -629,6 +637,9 @@ func (s *Shell) call(fn *function, args []string) error {
 		err = nil
 	}
 	if err == nil {
+		if _, ok := s.activeTrap(trapReturn); ok {
+			s.line = bodyLine
+		}
 		err = s.runReturnTrap()
 	}
 	return err
@@ -661,12 +672,39 @@ func (s *Shell) trace(args []string) {
 	s.traceLine(strings.Join(quoted, " "))
 }
 
-// traceAssign prints an assignment for set -x.
+// traceAssign prints an assignment for set -x, as xtrace_print_assignment
+// of bash does. An empty value stays empty.
 func (s *Shell) traceAssign(name, value string) {
 	if !s.opts.on("xtrace") {
 		return
 	}
+	if value == "" {
+		s.traceLine(name + "=")
+		return
+	}
 	s.traceLine(name + "=" + traceQuote(value))
+}
+
+// traceAssignList prints the assignment of a list to an array for set -x.
+// bash prints the elements as the script wrote them.
+func (s *Shell) traceAssignList(name string, value *syntax.AssignmentValueArray) {
+	if !s.opts.on("xtrace") {
+		return
+	}
+	opts := s.parserOptions()
+	parts := make([]string, len(value.Elements))
+	for i := range value.Elements {
+		e := &value.Elements[i]
+		parts[i] = syntax.WordText(e.Value.Value, opts)
+		if e.Key != nil {
+			op := "]="
+			if e.Append {
+				op = "]+="
+			}
+			parts[i] = "[" + syntax.WordText(e.Key.Value, opts) + op + parts[i]
+		}
+	}
+	s.traceLine(name + "=(" + strings.Join(parts, " ") + ")")
 }
 
 // traceLine prints a line of set -x, after PS4, on the descriptor that
@@ -712,34 +750,155 @@ func (s *Shell) ps4() string {
 	s.opts.set["xtrace"] = false
 	v, _ := s.expandPrompt(ps4)
 	s.opts.set["xtrace"] = xtrace
-	// The first character repeats once for each level of source, as in
-	// bash.
-	if n := s.sourceDepth + s.trapDepth + s.substDepth; v != "" && n > 0 {
+	// The first character repeats once for each level of source, eval,
+	// trap and command substitution, as indirection_level of bash counts
+	// them.
+	if n := s.sourceDepth + s.evalDepth + s.trapDepth + s.substDepth; v != "" && n > 0 {
 		v = strings.Repeat(v[:1], n) + v
 	}
 	return v
 }
 
-// traceQuote quotes s for the output of set -x, as bash does: in single
-// quotes when s holds a character that is special to the shell.
+// traceQuote quotes s for the output of set -x, as xtrace_print_word_list
+// of bash does: as $'...' when s holds a character that does not print,
+// in single quotes when it holds a character that is special to the shell
+// (sh_contains_shell_metas), and as it is otherwise.
 func traceQuote(s string) string {
-	if s == "" {
+	switch {
+	case s == "":
 		return "''"
+	case ansicShouldQuote(s):
+		return ansicQuote(s)
+	case containsShellMetas(s):
+		return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 	}
-	special := false
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		switch {
-		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9':
-		case strings.IndexByte("_./:@%+,=-", c) >= 0:
-		case (c == '#' || c == '~') && i > 0:
-			// A comment and a tilde start only at the start of a word.
-		default:
-			special = true
+	return s
+}
+
+// runJobSpec runs a command that starts with a job spec, as %1, as fg, as
+// bash does. It stays out of dispatch, so that the frame of dispatch,
+// which every call of a function holds, stays small for TinyGo (D28).
+//
+//go:noinline
+func (s *Shell) runJobSpec(args []string) error {
+	status, err := builtinFg(s, append([]string{"fg"}, args...))
+	s.status = status
+	return err
+}
+
+// simpleWords holds the parts of a simple command after the expansion of
+// its words.
+type simpleWords struct {
+	assigns     []*syntax.Assignment
+	redirects   []syntax.IoRedirect
+	args        []string
+	arrays      []*syntax.Assignment
+	refs        map[int]bool
+	declaration bool
+}
+
+// simpleWords expands the words of the simple command c, and sorts its
+// assignments and redirections. The process substitutions of its words go
+// into scope. It stays out of runSimple, so that its locals are not in the
+// frame of runSimple while the command runs. Each level of a recursive
+// function holds that frame, and TinyGo gives a goroutine a fixed stack
+// (D28).
+//
+//go:noinline
+func (s *Shell) simpleWords(c *syntax.SimpleCommand, scope *procScope) (simpleWords, error) {
+	var w simpleWords
+	var assigns []*syntax.Assignment
+	var redirects []syntax.IoRedirect
+	var args []string
+	// arrays holds, for each argument of a declaration builtin, the
+	// assignment of an array that the builtin expands itself, or nil.
+	var arrays []*syntax.Assignment
+	declaration := false
+	cfg := s.expandConfig()
+	refs := make(map[int]bool)
+	addWord := func(w string, assignment bool) error {
+		expandFields := expand.Fields
+		if assignment && !s.opts.on("posix") {
+			// Outside the POSIX mode, bash expands a tilde after the "="
+			// of an argument such as FOO=~/bin, and after a ":" in it.
+			expandFields = expand.AssignmentFields
+		}
+		fields, err := expandFields(cfg, w)
+		if err != nil {
+			return err
+		}
+		first := len(args) == 0
+		args = append(args, fields...)
+		if len(fields) == 1 && isArrayRefText(w) {
+			refs[len(args)-1] = true
+		}
+		for range fields {
+			arrays = append(arrays, nil)
+		}
+		if first && len(args) > 0 {
+			_, declaration = declarationBuiltins[args[0]]
+		}
+		return nil
+	}
+	if c.Prefix != nil {
+		for _, item := range c.Prefix.Items {
+			switch item := item.(type) {
+			case *syntax.CommandPrefixOrSuffixItemIoRedirect:
+				redirects = append(redirects, item.Redirect)
+			case *syntax.CommandPrefixOrSuffixItemAssignmentWord:
+				assigns = append(assigns, &item.Assignment)
+			}
 		}
 	}
-	if !special {
-		return s
+	if c.WordOrName != nil {
+		if err := addWord(c.WordOrName.Value, false); err != nil {
+			return w, s.expandFailed(err)
+		}
 	}
-	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
+	if c.Suffix != nil {
+		for _, item := range c.Suffix.Items {
+			var err error
+			switch item := item.(type) {
+			case *syntax.CommandPrefixOrSuffixItemIoRedirect:
+				redirects = append(redirects, item.Redirect)
+			case *syntax.CommandPrefixOrSuffixItemWord:
+				err = addWord(item.Word.Value, false)
+			case *syntax.CommandPrefixOrSuffixItemAssignmentWord:
+				if s.opts.on("keyword") {
+					// set -k makes an assignment anywhere in the command an
+					// assignment before it, as in bash.
+					assigns = append(assigns, &item.Assignment)
+					continue
+				}
+				if declaration {
+					var arg string
+					arg, err = s.assignmentArg(&item.Assignment)
+					args = append(args, arg)
+					var array *syntax.Assignment
+					if _, ok := item.Assignment.Value.(*syntax.AssignmentValueArray); ok {
+						array = &item.Assignment
+					}
+					arrays = append(arrays, array)
+				} else {
+					err = addWord(item.Word.Value, true)
+				}
+			case *syntax.CommandPrefixOrSuffixItemProcessSubstitution:
+				var name string
+				if s.fam.win {
+					name, err = s.procSubstTemp(item, &scope.temps)
+				} else {
+					name, err = s.procSubstWord(item, &scope.fds)
+				}
+				if err == nil {
+					args = append(args, name)
+					arrays = append(arrays, nil)
+				}
+			}
+			if err != nil {
+				return w, s.expandFailed(err)
+			}
+		}
+	}
+	w.assigns, w.redirects, w.args, w.arrays, w.refs, w.declaration = assigns, redirects, args, arrays, refs, declaration
+	return w, nil
 }

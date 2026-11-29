@@ -103,7 +103,8 @@ func TestMatchNoCase(t *testing.T) {
 		{"ABC", "abc", true},
 		{"a*C", "AxXc", true},
 		{"[a-c]", "B", true},
-		{"[[:upper:]]", "b", true},
+		// bash tests a class on the character as it is.
+		{"[[:upper:]]", "b", false},
 		{"[!b]", "B", false},
 	}
 	for _, tt := range tests {
