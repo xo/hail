@@ -21,6 +21,7 @@ import (
 	"syscall"
 
 	"github.com/xo/hail/proc"
+	"github.com/xo/hail/vfs"
 )
 
 // The limits on subshells. bash starts a process for each subshell, and a
@@ -59,6 +60,9 @@ type family struct {
 	// win is true when the shell follows the rules of Windows
 	// (windows.go). New sets it on Windows.
 	win bool
+	// msys holds the rules by which the shell on Windows names a path as
+	// Git Bash does (D36, msys.go). New sets it on Windows.
+	msys vfs.MSYS
 	// fifo is true when a process substitution that is a word gets a named
 	// pipe, as /dev/fd names only the standard descriptors
 	// (devFdNamesAll). New sets it on FreeBSD without fdescfs.

@@ -1190,7 +1190,7 @@ or on other areas:
 - The `\001` and `\177` leaks of bash in dollar-at-star9 and exp8 are not
   copied.
 
-## W46. Windows paths in the text of the shell
+## W46. Windows paths in the text of the shell: Done
 
 On Windows, `$PWD` and the file of a process substitution use "\". `eval`
 and `read` without -r remove those backslashes. Git Bash shows `/c/...`, or
@@ -1202,6 +1202,31 @@ The maintainer decided on 2026-11-29 that hail shows a path as Git Bash
 does, as in `/c/Users` (D36). A path with no drive, such as `/tmp/x`,
 names a path under the install root of hail. Where that root is waits for
 open question 4 of docs/PLAN.md.
+
+Done on 2026-11-29, in chain step 2c (D36). Each rule was measured against
+Git Bash 5.3.15 in `hail-win11` first:
+
+- The shell shows `/c/...` in `$PWD`, `pwd`, `dirs`, the prompt and the
+  file of a process substitution, and `pwd -W` shows `C:/...`. hail reads
+  `/c/x`, `C:/x` and `C:\x`. The os backend of vfs turns the form of the
+  shell into the path of Windows.
+- hail converts the eight variables that Git Bash converts as it starts
+  (PATH, ORIGINAL_PATH, LD_LIBRARY_PATH, HOME, SHELL, TMPDIR, TMP and
+  TEMP), and converts them back for every child.
+- A program of Windows gets its arguments and its other variables
+  converted by the rules of msys2_path_conv.cc of MSYS2. A program of
+  MSYS2 or Cygwin, found from its imports, gets them as they are.
+- `vfs.InstallRoot` is the root `/`. It is the folder of hail.exe until
+  question 4 of docs/PLAN.md is answered.
+
+- `/tmp` names the temporary folder of the user, which the starting
+  environment of the shell gives, as GetTempPath finds it. `type -P`,
+  `command -v`, `type` and `hash` hide the `.exe` that the lookup adds.
+
+The YAML cases on Windows went from 3,317 to 3,356, and the Go tests pass
+on Windows and macOS. Left: `test -x` and `test -f` of a program named
+without `.exe`, which Git Bash finds, and a path under the root shown
+under `/`, which waits for question 4 of docs/PLAN.md.
 
 ## W47. Syntax errors, aliases and select in the parser: Done
 

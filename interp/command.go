@@ -42,7 +42,7 @@ func (s *Shell) resolve(path string) (fs.FS, string, error) {
 func (s *Shell) lookPath(name string) (string, error) {
 	if !s.hasSlash(name) && s.opts.on("hashall") {
 		if e := s.hash[name]; e != nil && (vfs.IsAbs(e.path) || !strings.HasPrefix(e.path, "./")) {
-			if s.isFile(e.path) {
+			if s.isFile(s.exeFile(e.path)) {
 				e.hits++
 				return e.path, nil
 			}
@@ -80,7 +80,7 @@ func (s *Shell) isFile(path string) bool {
 // $PATH, as command -p asks.
 func (s *Shell) searchPath(name, path string) (string, error) {
 	if s.hasSlash(name) {
-		fsys, n, err := s.resolve(name)
+		fsys, n, err := s.resolve(s.exeFile(name))
 		if err != nil {
 			return "", err
 		}
@@ -121,7 +121,7 @@ func (s *Shell) searchPath(name, path string) (string, error) {
 				continue
 			}
 			if s.canExec(fsys, n) {
-				return candidate, nil
+				return s.hideExe(candidate, i), nil
 			}
 			if first == "" && i == 0 {
 				first = candidate
@@ -135,9 +135,10 @@ func (s *Shell) searchPath(name, path string) (string, error) {
 }
 
 // splitPath splits a value of PATH into its directories. An empty one is
-// the working directory. On Windows the separator is ";".
+// the working directory. On Windows the separator is ":" too, as in Git
+// Bash (D36).
 func (s *Shell) splitPath(path string) []string {
-	dirs := strings.Split(path, s.listSep())
+	dirs := strings.Split(path, ":")
 	for i, d := range dirs {
 		if d == "" {
 			dirs[i] = "."
@@ -155,14 +156,14 @@ func (s *Shell) allPaths(name string) []string {
 	}
 	var out []string
 	for _, dir := range s.splitPath(p) {
-		for _, file := range s.candidates(name) {
+		for i, file := range s.candidates(name) {
 			candidate := s.joinDir(dir, file)
 			fsys, n, err := s.resolve(candidate)
 			if err != nil {
 				continue
 			}
 			if info, err := fs.Stat(fsys, n); err == nil && !info.IsDir() && s.canExec(fsys, n) {
-				out = append(out, candidate)
+				out = append(out, s.hideExe(candidate, i))
 			}
 		}
 	}
@@ -219,12 +220,27 @@ func (s *Shell) startEnv(path string, args, env []string) int {
 	}
 	if s.fam.win {
 		// Windows runs only programs and batch files. A script runs
-		// through the interpreter of its #! line (windows.go).
-		file, argv, err := s.winCommand(path, args)
+		// through the interpreter of its #! line (windows.go). A path
+		// without .exe, as type -P shows it, names the program with .exe.
+		file, argv, err := s.winCommand(s.exeFile(path), args)
 		if err != nil {
 			return s.startFailed(path, args, err)
 		}
 		path, args = file, argv
+	}
+	if hostWindows {
+		// A program gets its paths in the form of Windows, as Git Bash
+		// gives them (D36, msys.go). A program of MSYS2 reads the form
+		// of the shell, and gets its arguments as they are.
+		native := !s.isMSYSProgram(path)
+		if native {
+			args = msysArgs(s.fam.msys, args, env)
+		}
+		env = msysEnviron(s.fam.msys, s.dir, env, native)
+		if !native {
+			args = msysMountArgs(s.fam.msys, args, env)
+		}
+		path = s.fam.msys.NativeBackslash(path)
 	}
 	files, done, wait, err := s.files.childFiles()
 	if err != nil {
@@ -437,6 +453,9 @@ func (s *Shell) commandText1() string {
 // sets them (D6).
 func (s *Shell) childAttr(env []string, files []*os.File) *proc.Attr {
 	attr := &proc.Attr{Dir: s.dir, Env: env, Files: files, Ignore: s.childIgnores()}
+	if hostWindows {
+		attr.Dir = s.fam.msys.NativeBackslash(s.dir)
+	}
 	if s.fam.hub != nil && s.opts.interactive && s.opts.on("monitor") {
 		// The shell ignores these two, and its programs do not.
 		attr.Default = []syscall.Signal{syscall.Signal(sigTTIN), syscall.Signal(sigTTOU)}

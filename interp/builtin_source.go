@@ -82,7 +82,7 @@ func (s *Shell) findSource(file string) (string, error) {
 		return file, nil
 	}
 	path, _ := s.vars.get("PATH")
-	for _, dir := range strings.Split(path, s.listSep()) {
+	for _, dir := range strings.Split(path, ":") {
 		if dir == "" {
 			dir = "."
 		}

@@ -31,28 +31,15 @@ const defaultPathExt = ".COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC"
 // /dev/null there.
 const winNull = `\\.\NUL`
 
-// listSep returns the separator of the lists of directories, such as PATH
-// and CDPATH: ";" on Windows, where ":" follows the drive, and ":"
-// elsewhere.
-func (s *Shell) listSep() string {
-	if s.fam.win {
-		return ";"
-	}
-	return ":"
-}
-
 // joinDir joins the directory dir of a list such as PATH and the name
-// file, with "/", or on Windows with "\", unless dir ends with a
-// separator. The separator is that of the system, so that a test of the
-// rules of Windows on another system joins paths that it can open.
+// file, with "/", unless dir ends with a separator. On Windows, the
+// directories of PATH are paths of the shell, as in /c/x, as in Git Bash
+// (D36).
 func (s *Shell) joinDir(dir, file string) string {
-	if hostWindows {
-		if strings.HasSuffix(dir, "/") || strings.HasSuffix(dir, `\`) {
-			return dir + file
-		}
-		return dir + `\` + file
+	if strings.HasSuffix(dir, "/") || hostWindows && strings.HasSuffix(dir, `\`) {
+		return dir + file
 	}
-	return strings.TrimSuffix(dir, "/") + "/" + file
+	return dir + "/" + file
 }
 
 // hasSlash reports whether the command name is a path, and not a name to
@@ -161,6 +148,29 @@ func (s *Shell) candidates(name string) []string {
 	return out
 }
 
+// hideExe returns the path of a program as Git Bash shows it in type -P,
+// command -v and hash: without the extension .exe that the lookup added to
+// the name, as Cygwin shows it (D36). i is the index of the candidate
+// among those of s.candidates, where 0 is the name as typed. A name typed
+// with .exe keeps it, and so does a program found as .com, .bat or .cmd,
+// which Git Bash does not find.
+func (s *Shell) hideExe(candidate string, i int) string {
+	if !s.fam.win || i == 0 || !strings.EqualFold(extOf(candidate), ".exe") {
+		return candidate
+	}
+	return candidate[:len(candidate)-len(".exe")]
+}
+
+// exeFile returns the file of the program at path. On Windows, a path that
+// names no file names the program with .exe when that file exists, as
+// Cygwin reads it, so that a path that hideExe gave still runs.
+func (s *Shell) exeFile(path string) string {
+	if !s.fam.win || path == "" || s.isFile(path) || !s.isFile(path+".exe") {
+		return path
+	}
+	return path + ".exe"
+}
+
 // shebang reads the #! line at the start of data. It returns the
 // interpreter and the one argument after it, as Linux reads the line: the
 // rest of the line, with the blanks at its ends removed. A CR at the end of
@@ -262,7 +272,7 @@ func (s *Shell) winCommand(path string, args []string) (string, []string, error)
 	}
 	if found == "" {
 		if p, err := s.searchPath(base, ""); err == nil {
-			found = p
+			found = s.exeFile(p)
 		}
 	}
 	argv0 := base

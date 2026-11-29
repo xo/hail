@@ -29,8 +29,9 @@ type Namespace interface {
 
 // IsAbs reports whether p is an absolute path, by the rules of the platform.
 // On Windows, an absolute path is a volume and then a separator, as in
-// C:\x, or a UNC path, as in \\server\share\x. On other platforms, an
-// absolute path starts with "/".
+// C:\x, a UNC path, as in \\server\share\x, or a path of the shell that
+// starts with "/", as in /c/x (D36). On other platforms, an absolute path
+// starts with "/".
 func IsAbs(p string) bool {
 	return hostRules.isAbs(p)
 }
@@ -45,8 +46,9 @@ func IsAbs(p string) bool {
 // The empty path stays empty, because the kernel does not find a file for
 // it.
 //
-// On Windows, a path with a separator and no volume, as in \x, takes the
-// volume of cwd. A path with a drive and no separator, as in C:x, is relative
+// On Windows, cwd can be a path of the shell, as in /c/x, whose volume is
+// /c (D36). A path that starts with "\" and has no volume, as in \x, takes
+// the volume of cwd. A path with a drive and no separator, as in C:x, is relative
 // to the working directory of that drive. hail keeps one working directory,
 // and not one for each drive. So if C: is the drive of cwd, C:x is relative
 // to cwd, and otherwise C:x becomes C:\x.
@@ -244,7 +246,8 @@ func (r pathRules) isAbs(p string) bool {
 	n := r.volumeLen(p)
 	switch {
 	case n == 0:
-		return false
+		// A path of the shell, as in /c/x or /tmp, is absolute (D36).
+		return p != "" && p[0] == '/'
 	case n > 2:
 		// A UNC path or a device path.
 		return true
@@ -263,12 +266,21 @@ func (r pathRules) abs(cwd, p string) string {
 	}
 	n := r.volumeLen(p)
 	cwdVol := cwd[:r.volumeLen(cwd)]
+	drive := ShellDrive(cwd)
+	if cwdVol == "" && drive != 0 {
+		// The working directory is a path of the shell, as in /c/x, whose
+		// volume is /c (D36).
+		cwdVol = cwd[:2]
+	}
 	switch {
+	case n == 0 && r.isSep(p[0]) && cwdVol == "":
+		// A working directory under "/" has no drive. \x reads as /x.
+		return "/" + p[1:]
 	case n == 0 && r.isSep(p[0]):
 		return cwdVol + p
 	case n == 0:
 		return r.join(cwd, p)
-	case strings.EqualFold(p[:n], cwdVol):
+	case strings.EqualFold(p[:n], cwdVol) || n == 2 && drive != 0 && lower(p[0]) == drive:
 		return r.join(cwd, p[n:])
 	}
 	return p[:n] + r.sep() + p[n:]
@@ -282,6 +294,9 @@ func (r pathRules) join(dir, p string) string {
 		return dir
 	case dir == "" || r.isSep(dir[len(dir)-1]):
 		return dir + p
+	case dir[0] == '/':
+		// A path of the shell takes "/", on Windows too (D36).
+		return dir + "/" + p
 	}
 	return dir + r.sep() + p
 }

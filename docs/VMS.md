@@ -295,7 +295,7 @@ The tests of Windows itself are in the files that end with
 `_windows_test.go`. Run them alone in `interp` with `RUN`:
 
 ```bash
-RUN='Win|Windows|Shebang|CRReader' contrib/vm/hail-vm.sh test win ./interp
+RUN='Win|Windows|Shebang|CRReader|MSYS' contrib/vm/hail-vm.sh test win ./interp
 ```
 
 A build of TinyGo for Windows compiles, and cannot run there, as

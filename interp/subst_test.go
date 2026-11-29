@@ -86,8 +86,9 @@ func TestProcessSubstitution(t *testing.T) {
 	names := scriptTest{name: "names", script: `echo <(:) <(:)`, stdout: "/dev/fd/63 /dev/fd/62\n"}
 	switch {
 	case runtime.GOOS == "windows":
-		// Each process substitution is a temporary file (D12).
-		names.script = `set -- <(:) <(:); [[ $1 == ?:\\*\\hail-procsubst.* && $2 == ?:\\*\\hail-procsubst.* && $1 != "$2" ]] && echo two`
+		// Each process substitution is a temporary file (D12), whose path
+		// has the form of Git Bash (D36).
+		names.script = `set -- <(:) <(:); [[ $1 == /*/hail-procsubst.* && $2 == /*/hail-procsubst.* && $1 != "$2" ]] && echo two`
 		names.stdout = "two\n"
 	case !devFdNamesAll():
 		// /dev/fd names only the standard descriptors here, so each process

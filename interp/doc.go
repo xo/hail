@@ -140,9 +140,11 @@
 //
 // # Windows
 //
-// windows.go holds the rules that the shell follows on Windows (W12). PATH
-// and CDPATH are lists split by ";", and Path in the environment becomes
-// PATH. A command is found with the extensions of PATHEXT. A file can run
+// windows.go holds the rules that the shell follows on Windows (W12). The
+// shell names a path as Git Bash does, as in /c/x, and msys.go converts
+// the arguments and the environment of a program of Windows as Git Bash
+// does (D36). PATH and CDPATH are lists split by ":", and Path in the
+// environment becomes PATH. A command is found with the extensions of PATHEXT. A file can run
 // when its extension is in PATHEXT, or when it starts with "#!" or "MZ", as
 // Cygwin decides, so test -x decides the same way. A script with a #! line
 // runs through the program that the line names, found in PATH by its last

@@ -73,8 +73,9 @@ committed (D8). The section on running the tests of bash says how.
 
 The tests of Windows itself are in the files that end with
 `_windows_test.go`. The tests of the rules of Windows in `interp`, in
-`interp/windows_test.go`, and of the command lines in `proc`, run on every
-system. Run the tests of Windows in the Windows VM, as
+`interp/windows_test.go`, of the paths in the form of Git Bash (D36), in
+`interp/msys_test.go` and `vfs/msys_test.go`, and of the command lines in
+`proc`, run on every system. Run the tests of Windows in the Windows VM, as
 [docs/VMS.md](docs/VMS.md) says:
 
 ```bash
@@ -82,7 +83,7 @@ contrib/vm/hail-vm.sh test win ./proc
 ```
 
 ```bash
-RUN='Win|Windows|Shebang|CRReader' contrib/vm/hail-vm.sh test win ./interp
+RUN='Win|Windows|Shebang|CRReader|MSYS' contrib/vm/hail-vm.sh test win ./interp
 ```
 
 ## CI

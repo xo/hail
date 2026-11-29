@@ -10,10 +10,13 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"syscall"
 	"testing"
+
+	"github.com/xo/hail/vfs"
 )
 
 // winShell returns a shell that follows the rules of Windows, in dir, with
@@ -53,11 +56,12 @@ func writeFiles(t *testing.T, dir string, files map[string]string) {
 	}
 }
 
-// TestWinEnvironment checks that Path becomes PATH, and that a variable
-// whose name no shell variable holds still reaches a child.
+// TestWinEnvironment checks that Path becomes PATH, as a list of the shell
+// joined by ":" (D36), and that a variable whose name no shell variable
+// holds still reaches a child.
 func TestWinEnvironment(t *testing.T) {
 	sh, _, _ := winShell(t, t.TempDir(), []string{"Path=/a;/b", "ProgramFiles(x86)=/pf", "PATHEXT=.EXE"})
-	if v, ok := sh.vars.get("PATH"); !ok || v != "/a;/b" {
+	if v, ok := sh.vars.get("PATH"); !ok || v != "/a:/b" {
 		t.Errorf("PATH = %q, %v", v, ok)
 	}
 	if _, ok := sh.vars.get("Path"); ok {
@@ -66,7 +70,7 @@ func TestWinEnvironment(t *testing.T) {
 	if env := sh.environ(); !slices.Contains(env, "ProgramFiles(x86)=/pf") {
 		t.Errorf("the environment of a child has no ProgramFiles(x86): %q", env)
 	}
-	if got := sh.splitPath("/a;;/b"); !slices.Equal(got, []string{"/a", ".", "/b"}) {
+	if got := sh.splitPath("/a::/b"); !slices.Equal(got, []string{"/a", ".", "/b"}) {
 		t.Errorf("splitPath = %q", got)
 	}
 }
@@ -96,12 +100,12 @@ func TestWinLookup(t *testing.T) {
 			test -x "$f" && echo "x $f" || echo "no $f"
 		done
 	`)
-	// The shell joins a directory of PATH and a name with the separator
-	// of the system.
-	sep := string(filepath.Separator)
+	// The shell joins a directory of PATH and a name with "/", and shows
+	// a path of Windows as Git Bash does, without .exe (D36).
+	a, b = sh.fam.msys.Shell(a)+"/", sh.fam.msys.Shell(b)+"/"
 	want := strings.Join([]string{
 		// type -P gives a file that cannot run when no file can, as bash.
-		a + sep + "tool.exe", b + sep + "script", b + sep + "run.bat", b + sep + "notes.txt", b + sep + "image", b + sep + "run.bat",
+		a + "tool", b + "script", b + "run.bat", b + "notes.txt", b + "image", b + "run.bat",
 		"x a/tool.exe", "no a/plain", "x b/script", "x b/run.bat", "no b/notes.txt",
 		"x b/image", "x b/upper.CMD", "x a",
 	}, "\n") + "\n"
@@ -176,7 +180,7 @@ func TestWinCommand(t *testing.T) {
 		"run.bat":         "@echo off\n",
 	})
 	sh, _, _ := winShell(t, dir, []string{"PATH=" + bin, "PATHEXT=.EXE;.BAT"})
-	python, perl := filepath.Join(bin, "python3.exe"), filepath.Join(bin, "perl.exe")
+	python, perl := sh.fam.msys.Shell(bin)+"/python3.exe", sh.fam.msys.Shell(bin)+"/perl.exe"
 	for _, tt := range []struct {
 		file string
 		path string
@@ -345,5 +349,137 @@ func TestWinPromptDir(t *testing.T) {
 		if got := sh.promptDir(true); tt.trim == "" && got != tt.base {
 			t.Errorf("\\W of %q = %q, want %q", tt.pwd, got, tt.base)
 		}
+	}
+}
+
+// TestWinShellPaths checks that cd, pwd, dirs and the prompt show a path
+// as Git Bash does on Windows (D36), and that cd reads the three forms of
+// a path. The files are in memory, so the test runs on every system. Git
+// Bash 5.3.15 in hail-win11 printed the same on 2026-11-29, with its own
+// root in place of C:/hail.
+func TestWinShellPaths(t *testing.T) {
+	mem := vfs.NewMem()
+	for _, d := range []string{"c", "c/Users", "c/Users/me", "c/Users/me/src", "c/Windows"} {
+		if err := vfs.Mkdir(mem, d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	saved := hostWindows
+	hostWindows = true
+	var stdout, stderr bytes.Buffer
+	sh := New(Config{
+		Name:      "bash",
+		Env:       []string{`HOME=C:\Users\me`, `Path=C:\Windows;C:\Users\me\src;`},
+		Dir:       `C:\Users\me`,
+		Stdin:     strings.NewReader(""),
+		Stdout:    &stdout,
+		Stderr:    &stderr,
+		Namespace: mem,
+	})
+	hostWindows = saved
+	t.Cleanup(sh.close)
+	sh.fam.msys = vfs.MSYS{Root: `C:\hail`}
+	sh.RunString(`
+		echo "$PWD $HOME $PATH"; pwd
+		cd 'C:\Windows'; pwd; echo "$OLDPWD"
+		cd - ; cd c:/Users/me/src; pwd
+		cd C:; pwd
+		cd /c/Users/me/src; cd ../..; pwd
+		cd /c; cd ..; pwd; pwd -W
+		cd /c/Windows; pwd -W; cd /c; pwd -W
+		pushd 'C:\Users'; popd
+		PS1='[\w|\W]'; echo "${PS1@P}"; cd /; echo "${PS1@P}"; cd ~/src; echo "${PS1@P}"
+		cd 'C:\Nowhere'
+	`)
+	want := strings.Join([]string{
+		"/c/Users/me /c/Users/me /c/Windows:/c/Users/me/src", "/c/Users/me",
+		"/c/Windows", "/c/Users/me",
+		"/c/Users/me", "/c/Users/me/src",
+		"/c",
+		"/c/Users",
+		"/", "C:/hail",
+		"C:/Windows", "C:/",
+		"/c/Users /c", "/c",
+		"[/c|c]", "[/|/]", "[~/src|src]",
+	}, "\n") + "\n"
+	if stdout.String() != want {
+		t.Errorf("stdout = %q\nwant %q", stdout.String(), want)
+	}
+	if want := "cd: C:\\Nowhere: No such file or directory\n"; !strings.HasSuffix(stderr.String(), want) {
+		t.Errorf("stderr = %q, want %q", stderr.String(), want)
+	}
+}
+
+// TestWinPwdW checks that pwd -W is an error where hail does not follow
+// the rules of Windows, as in bash.
+func TestWinPwdW(t *testing.T) {
+	sh, _, stderr := winShell(t, t.TempDir(), nil)
+	sh.fam.win = false
+	if status := sh.RunString("pwd -W"); status != 2 || !strings.Contains(stderr.String(), "usage: pwd [-LP]") {
+		t.Errorf("status %d, stderr %q", status, stderr.String())
+	}
+}
+
+// TestWinHideExe checks that type, command -v and hash show a program
+// without the .exe that the lookup added, as Git Bash 5.3.15 in hail-win11
+// showed it on 2026-11-29 (D36), and that the path still names the
+// program. Git Bash finds no .bat, .cmd or .com, and hail shows them with
+// their extension.
+func TestWinHideExe(t *testing.T) {
+	dir := t.TempDir()
+	writeFiles(t, dir, map[string]string{
+		"bin/p1.exe":   "MZ",
+		"bin/p3.bat":   "@echo off\n",
+		"bin/both":     "MZ",
+		"bin/both.exe": "MZ",
+	})
+	bin := filepath.Join(dir, "bin")
+	sh, stdout, stderr := winShell(t, dir, []string{"PATH=" + bin, "PATHEXT=.COM;.EXE;.BAT;.CMD"})
+	sh.RunString(`
+		type -P p1 p3 p1.exe both both.exe
+		command -v p1; type p1; type -a p1; type -t p1
+		command -v "${PATH}/p1"; type -P ./bin/p1.exe
+		hash p1 p1.exe; hash -t p1 p1.exe; hash -l
+		hash -p "$PATH/p1.exe" hp; hash -t hp
+	`)
+	b := sh.fam.msys.Shell(bin)
+	want := strings.Join([]string{
+		b + "/p1", b + "/p3.bat", b + "/p1.exe", b + "/both", b + "/both.exe",
+		b + "/p1", "p1 is " + b + "/p1", "p1 is " + b + "/p1", "file",
+		b + "/p1", "./bin/p1.exe",
+		"p1\t" + b + "/p1", "p1.exe\t" + b + "/p1.exe",
+		"builtin hash -p " + b + "/p1 p1", "builtin hash -p " + b + "/p1.exe p1.exe",
+		b + "/p1.exe",
+	}, "\n") + "\n"
+	if stdout.String() != want {
+		t.Errorf("stdout = %q\nwant %q\nstderr %q", stdout.String(), want, stderr.String())
+	}
+	if got := sh.exeFile(b + "/p1"); got != b+"/p1.exe" {
+		t.Errorf("exeFile of p1 = %q", got)
+	}
+	if got := sh.exeFile(b + "/both"); got != b+"/both" {
+		t.Errorf("exeFile of both = %q", got)
+	}
+}
+
+// TestWinTmpMount checks that the shell mounts /tmp on the temporary
+// folder of its own environment, as Git Bash 5.3.15 in hail-win11 did on
+// 2026-11-29 (D36): TMP and TEMP that name it show as /tmp, and /tmp
+// names the folder. The test reads the folder with Native, because /tmp
+// of the host is a link on macOS.
+func TestWinTmpMount(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip(`C:\T is no folder here, and TestWindowsMSYS checks /tmp on Windows`)
+	}
+	sh, stdout, stderr := winShell(t, t.TempDir(), []string{`TMP=C:\T`, `TEMP=c:\t\sub`, `TMPDIR=C:\Windows\Temp`})
+	sh.RunString(`echo "$TMP $TEMP $TMPDIR"; cd /tmp && pwd`)
+	if want := "/tmp /tmp/sub /c/Windows/Temp\n/tmp\n"; stdout.String() != want {
+		t.Errorf("stdout = %q, want %q, stderr %q", stdout.String(), want, stderr.String())
+	}
+	if got := sh.fam.msys.Native("/tmp/x"); got != "C:/T/x" {
+		t.Errorf(`Native("/tmp/x") = %q`, got)
+	}
+	if got := winDir(sh.fam.msys, "/tmp"); got != "C:/T" {
+		t.Errorf("pwd -W of /tmp = %q", got)
 	}
 }

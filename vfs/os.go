@@ -44,6 +44,11 @@ func OS() *OSNamespace {
 // Resolve returns the file system that holds the absolute path p, and the
 // name of p in that file system. See [Namespace].
 func (n *OSNamespace) Resolve(p string) (fs.FS, string, error) {
+	if hostRules.windows {
+		// A path of the shell, as in /c/x, names the path of Windows
+		// C:/x (D36, msys.go).
+		p = HostMSYS().Native(p)
+	}
 	vol, elems, err := hostRules.splitAbs(p)
 	if err != nil {
 		return nil, "", err
@@ -78,6 +83,16 @@ func (n *OSNamespace) volume(vol string) *osFS {
 	f := &osFS{root: key + string(filepath.Separator)}
 	n.vols[key] = f
 	return f
+}
+
+// executableDir returns the folder that holds the executable of hail, or
+// C:\ when the system does not give it. [InstallRoot] reads it.
+func executableDir() string {
+	exe, err := os.Executable()
+	if err != nil {
+		return `C:\`
+	}
+	return filepath.Dir(exe)
 }
 
 // osFS is one file system of [OSNamespace].

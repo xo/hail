@@ -654,9 +654,9 @@ W15 keeps them in step on 2026-11-28:
 ## Windows
 
 - hail looks up a command with `PATHEXT`, in the order that it gives.
-- hail reads both `C:\path` and `C:/path`. It does not turn `/c/path` into
-  `C:\path`. Gemini and Astra said that this translation causes more faults
-  than it fixes. DeepSeek said to accept both.
+- hail shows a path as Git Bash does, as in `/c/Users/me`, and reads
+  `/c/path`, `C:/path` and `C:\path` (D36). Before D36, hail kept the form
+  of Windows, and did not turn `/c/path` into `C:\path`.
 - The names of environment variables do not depend on case. hail keeps the
   case that the user wrote, for display.
 - hail reads a script that ends its lines with CRLF.
@@ -676,15 +676,15 @@ follows the rules of Windows when `family.win` is set, which is on Windows.
 `interp/windows.go` holds the rules without a build constraint, so that its
 tests run on Linux too.
 
-- PATH and CDPATH are lists split by ";", as `C:` holds a ":". The
-  environment names PATH as `Path`, and hail imports it as PATH, as bash on
-  Windows does. Any other name keeps its case. A variable whose name no shell
+- PATH and CDPATH are lists split by ":", of paths in the form of Git Bash,
+  as the section on D36 below says. The environment names PATH as `Path`,
+  and hail imports it as PATH, as bash on Windows does. Any other name keeps its case. A variable whose name no shell
   variable can hold, such as `ProgramFiles(x86)`, still reaches each child.
   Without HOME, `~` is `USERPROFILE`.
 - A name with "/", "\" or a drive is a path. Any other name is looked up in
   each directory of PATH as written, and then with each extension of
   PATHEXT, as Cygwin tries them. hail joins a directory and a name with
-  "\".
+  "/".
 - A file can run when its extension is in PATHEXT, or when it starts with
   "#!" or "MZ". Cygwin decides so on a file system without permissions,
   which Git for Windows and MSYS2 use. `test -x` and the lookup decide the
@@ -715,15 +715,15 @@ tests run on Linux too.
   written for it, and a script that a Windows editor saved with CRLF then
   runs.
 - A process substitution that is a word gives the path of a temporary file
-  in TMPDIR, TEMP or TMP (D12). `<(cmd)` runs `cmd` to its end first.
+  in TMPDIR, TEMP or TMP (D12), in the form of Git Bash (D36). `<(cmd)` runs `cmd` to its end first.
   `>(cmd)` runs `cmd` on the file after the command that names it, so its
   output comes after. hail removes the file when the command ends. The
   target of a redirection, as in `< <(cmd)`, keeps the pipe.
-- `cd` cleans a path of Windows as text, as it cleans a path of Unix: it
-  drops each "." and each ".." with the element before it, with "/" or
-  "\" as the separator, and keeps the volume and each separator that
-  stays. `pwd -P` and `cd -P` follow each link of Windows. `\w`, `\W`
-  and `PROMPT_DIRTRIM` read "\" as a separator too.
+- `cd` turns a path of Windows into the form of Git Bash, and cleans it as
+  text, as it cleans a path of Unix: it drops each "." and each ".." with
+  the element before it, with "/" or "\" as the separator. `pwd -P` and
+  `cd -P` follow each link of Windows. `\w`, `\W` and `PROMPT_DIRTRIM`
+  read "\" as a separator too.
 - A message gives an error of Windows in the words of Cygwin, which maps it
   to an error number of Unix, as bash on Windows prints it: "No such file
   or directory" where Windows says "The system cannot find the file
@@ -754,6 +754,76 @@ tests run on Linux too.
   `IsTerminal` reads the console mode. rline reads keys in raw mode, so
   Ctrl-C at the prompt is a key. While a command runs, rline gives back the
   console, and Ctrl-C ends the program of the foreground, as on Unix.
+
+### How D36 builds it
+
+The maintainer decided on 2026-11-29 that hail on Windows shows a path as
+Git Bash does (D36). The rules were measured against Git Bash 5.3.15 in
+`hail-win11` on 2026-11-29. `vfs/msys.go` holds the forms of a path, and
+`interp/msys.go` the conversion of the arguments and the environment.
+Both are text, with no build constraint, so that their tests run on every
+system.
+
+- `$PWD`, `pwd`, `dirs`, `\w`, `\W`, `cd -`, OLDPWD, `type -P` and the
+  file of a process substitution show `/c/Users/me`, or `/tmp/x` under the
+  temporary folder of the user. `pwd -W` shows `C:/Users/me`. `cd` reads
+  `/c/x`, `C:/x` and `C:\x`, and goes to `/c/x`.
+- The os backend of `vfs` turns the form of the shell into the path of
+  Windows (`vfs.MSYS.Native`): `/c/x` is `C:/x`, a first element of one
+  letter is a drive, `//server/share` is UNC, `/tmp` is the temporary
+  folder of the user, and any other path that starts with "/", such as
+  `/x/y`, is under the install root. `/` is the root. `vfs.InstallRoot`
+  gives it, and it is the folder of the executable of hail until open
+  question 4 of [PLAN.md](PLAN.md) is answered. A path of Windows shows in the form of the shell with its
+  drive, as in `/c/hail/x`, and never as a path under `/`, as the
+  maintainer decided on 2026-11-29.
+- `/tmp` is a mount, as in Git Bash. Its folder is the one that Windows
+  gives from TMP, TEMP or USERPROFILE as hail starts, as GetTempPath
+  finds it. A path under that folder shows under `/tmp`, with the names
+  compared without case, so TMP and TEMP show as `/tmp`, and `pwd -W` in
+  `/tmp` shows the folder. The mounts are in `vfs/msys.go`, one to a line. hail
+  mounts nothing else, because it installs no programs under `/usr/bin`
+  or `/bin`. The folder comes from the environment of the shell, so a
+  program of MSYS2 that hail starts mounts `/tmp` on the same folder. When
+  the environment of that program names another folder, as after
+  `exec -c`, it gets each argument under `/tmp` as a path of Windows.
+- `type -P`, `command -v`, `type` and `hash` show a program without the
+  `.exe` that the lookup added, as in `/c/WINDOWS/system32/cmd`. A name
+  typed with `.exe` keeps it. Git Bash finds no `.com`, `.bat` or `.cmd`
+  by its name alone, and hail finds them through PATHEXT (W12) and shows
+  them with their extension. A path without `.exe` that names no file
+  names the program with `.exe`, so the shown path runs.
+- As it starts, hail converts PATH, ORIGINAL_PATH, LD_LIBRARY_PATH, HOME,
+  SHELL, TMPDIR, TMP and TEMP into the form of the shell, and the lists
+  from ";" to ":". An empty element of a list is dropped, and a relative
+  path is made absolute.
+- Every child gets these eight variables back in the form of Windows, with
+  "\" and ";". A program of Windows also gets each other variable and
+  each argument converted by the rules of `msys2_path_conv.cc` of MSYS2:
+  `/c/x` becomes `C:/x`, `x=/c/y` becomes `x=C:/y`, `-I/c/inc` becomes
+  `-IC:/inc`, `/c/a:/c/b` becomes `C:\a;C:\b`, `//c` becomes `/c`, and
+  `/dev/null` becomes `nul`. A word with a pattern character, a quote, a
+  "~" or a blank before its first "/" stays. MSYS_NO_PATHCONV, with any
+  value, turns the conversion off. MSYS2_ARG_CONV_EXCL and
+  MSYS2_ENV_CONV_EXCL list prefixes, split by ";", of the arguments and
+  the variables that stay, and "*" keeps every argument.
+- A program of MSYS2 or Cygwin, which imports `msys-2.0.dll` or
+  `cygwin1.dll`, reads the form of the shell itself. It gets its arguments
+  and the other variables as they are, as in Git Bash. hail reads the
+  imports of the program with `debug/pe`, on Windows only.
+- So `cmd /c` gives cmd.exe `C:/`, as in Git Bash, and a script writes
+  `cmd //c`. The file of a process substitution reaches a program of
+  Windows as `C:/...`, which most programs open. The commands of cmd.exe,
+  such as `type`, and `find`, `findstr` and `more` read the "/" in it as
+  an option and fail, as they fail for the same path in Git Bash.
+
+Where hail differs from Git Bash:
+
+- Git Bash mounts `/usr/bin` and `/bin` on a folder of its install, and
+  shows a path under its install as a path under `/`. hail does neither.
+- Git Bash finds a program without `.exe` in any command, as in
+  `test -x /c/WINDOWS/system32/cmd`. hail adds `.exe` only to run a
+  program and in `type` and `hash`.
 
 What cannot work on Windows:
 

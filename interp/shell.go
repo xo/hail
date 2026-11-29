@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"maps"
 	"os"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -304,6 +305,16 @@ func New(cfg Config) *Shell {
 	if s.ns == nil {
 		s.ns = vfs.OS()
 	}
+	if s.fam.win {
+		// The shell names its directory as Git Bash does, as in /c/x,
+		// and mounts /tmp on the temporary folder of its environment
+		// (D36).
+		s.fam.msys = vfs.MSYS{Root: vfs.InstallRoot(), Mounts: vfs.MountsFor(envLookup(cfg.Env))}
+		s.dir = s.fam.msys.Shell(s.dir)
+		if cfg.Namespace == nil && runtime.GOOS == "windows" {
+			s.ns = msysNamespace{ns: s.ns, m: s.fam.msys}
+		}
+	}
 	if s.pid == 0 {
 		s.pid = os.Getpid()
 	}
@@ -375,10 +386,19 @@ func (s *Shell) initVars(cfg Config) {
 			// Windows does.
 			name = "PATH"
 		}
+		if s.fam.win {
+			// Git Bash converts PATH, HOME and a few more as it starts
+			// (D36, msys.go).
+			value = msysImport(s.fam.msys, s.dir, name, value)
+		}
 		v, _ := s.vars.set(name, value)
 		v.exported = true
 	}
-	s.setVar("BASH", cfg.Path)
+	if s.fam.win {
+		s.setVar("BASH", s.fam.msys.Shell(cfg.Path))
+	} else {
+		s.setVar("BASH", cfg.Path)
+	}
 	s.setVar("BASH_VERSION", BashVersion)
 	s.setVar("HAIL_VERSION", cfg.Version)
 	s.setVar("IFS", " \t\n")

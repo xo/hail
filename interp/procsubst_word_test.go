@@ -4,14 +4,14 @@ import "testing"
 
 // TestProcessSubstitutionInWord runs a process substitution that follows
 // the text of a word, which bash reads as part of the word. The answers
-// are those of bash 5.3. On Windows the name is a path such as
-// C:\Users\me\x (D12), so a pattern takes either form of an absolute path.
+// are those of bash 5.3. On Windows the name is a temporary file (D12),
+// with a path such as /c/Users/me/x (D36), so a pattern takes either form
+// of an absolute path.
 func TestProcessSubstitutionInWord(t *testing.T) {
 	check(t, []scriptTest{
 		{name: "argument", script: `f() { cat "${1#x}"; }; f x<(echo in-word)`, stdout: "in-word\n"},
 		{name: "text after", script: `f() { [[ $1 =~ ^x([A-Z]:)?[/\\].*y$ ]] && echo one; }; f x<(true)y`, stdout: "one\n"},
-		{name: "assignment as an argument", script: `eval f=<(echo test4) "; cat \$f"`, stdout: "test4\n",
-			windows: `the name of the file holds "\", which eval reads as a quote`},
+		{name: "assignment as an argument", script: `eval f=<(echo test4) "; cat \$f"`, stdout: "test4\n"},
 		{name: "assignment", script: `x=a<(true)b; [[ $x =~ ^a([A-Z]:)?[/\\].*b$ ]] && echo set`, stdout: "set\n"},
 		{name: "declaration", script: `declare d=<(true); [[ $d =~ ^([A-Z]:)?[/\\] ]] && echo set`, stdout: "set\n"},
 		{name: "before the name", script: `f=<(echo pre) eval 'cat $f'`, stdout: "pre\n"},

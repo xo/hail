@@ -132,7 +132,7 @@ func (s *Shell) describeFiles(b *strings.Builder, name string, o describeOpts) b
 	}
 	switch {
 	case strings.Contains(name, "/"):
-		if p, err := s.searchPath(name, ""); err == nil && s.access(p, vfs.AccessExec) {
+		if p, err := s.searchPath(name, ""); err == nil && s.access(s.exeFile(p), vfs.AccessExec) {
 			paths = []string{p}
 		}
 	case o.all:
@@ -172,7 +172,7 @@ func (s *Shell) describeFiles(b *strings.Builder, name string, o describeOpts) b
 func (s *Shell) pathHasDot() bool {
 	p, _ := s.vars.get("PATH")
 	dot, empty := false, false
-	for _, d := range strings.Split(p, s.listSep()) {
+	for _, d := range strings.Split(p, ":") {
 		switch d {
 		case ".":
 			dot = true

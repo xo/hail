@@ -26,8 +26,9 @@ func TestIsAbs(t *testing.T) {
 		unix, windows bool
 	}{
 		{"", false, false},
-		{"/", true, false},
-		{"/a/b", true, false},
+		{"/", true, true},
+		{"/a/b", true, true},
+		{"/c/x", true, true},
 		{"a/b", false, false},
 		{".", false, false},
 		{`\a`, false, false},
@@ -61,7 +62,9 @@ func TestHostRules(t *testing.T) {
 		`\\?\UNC\server\share\a`, `\??\C:\a`, `\\.`, `1:\a`,
 	}
 	for _, p := range paths {
-		if got, want := IsAbs(p), filepath.IsAbs(p); got != want {
+		if got, want := IsAbs(p), filepath.IsAbs(p); got != want && !(hostRules.windows && strings.HasPrefix(p, "/")) {
+			// On Windows, a path of the shell such as /a is absolute
+			// (D36), and filepath.IsAbs says no.
 			t.Errorf("IsAbs(%q) = %v, want %v as filepath.IsAbs", p, got, want)
 		}
 		// filepath.VolumeName of Go 1.27 on Windows gives a volume with "\"
@@ -101,6 +104,14 @@ func TestAbs(t *testing.T) {
 		{windowsRules, `C:\u`, `D:`, `D:\`, "another drive alone"},
 		{windowsRules, `C:\u`, `\\srv\sh\x`, `\\srv\sh\x`, "UNC"},
 		{windowsRules, `C:\u`, `a/b`, `C:\u\a/b`, "slashes stay"},
+		{windowsRules, `/c/u`, `x`, `/c/u/x`, "a path of the shell joins with /"},
+		{windowsRules, `/c/u`, `/tmp`, `/tmp`, "a path of the shell is absolute"},
+		{windowsRules, `/c/u`, `\x`, `/c\x`, "rooted takes the drive of the shell"},
+		{windowsRules, `/tmp`, `\x`, `/x`, "rooted under the root"},
+		{windowsRules, `/c/u`, `C:x`, `/c/u/x`, "drive of a shell cwd"},
+		{windowsRules, `/c/u`, `c:`, `/c/u`, "drive of a shell cwd alone"},
+		{windowsRules, `/c/u`, `D:x`, `D:\x`, "another drive than the shell cwd"},
+		{windowsRules, `/c/u`, `C:\x`, `C:\x`, "a path of Windows is absolute"},
 	}
 	for _, tt := range tests {
 		if got := tt.rules.abs(tt.cwd, tt.p); got != tt.want {
@@ -127,6 +138,7 @@ func TestSplitAbs(t *testing.T) {
 		{windowsRules, `\\srv\sh`, `\\srv\sh`, nil, nil},
 		{windowsRules, `\\?\UNC\srv\sh\a`, `\\?\UNC\srv\sh`, []string{"a"}, nil},
 		{windowsRules, `C:a`, "", nil, ErrNotAbs},
+		{windowsRules, `/tmp/x`, "", []string{"tmp", "x"}, nil},
 	}
 	for _, tt := range tests {
 		vol, elems, err := tt.rules.splitAbs(tt.p)

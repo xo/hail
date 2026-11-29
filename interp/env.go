@@ -84,8 +84,8 @@ func (s *Shell) Home(name string) (string, bool) {
 		}
 		if v, ok := s.vars.get("USERPROFILE"); ok && s.fam.win {
 			// Windows has no /etc/passwd. Its home of the user is
-			// USERPROFILE.
-			return v, true
+			// USERPROFILE, in the form of the shell (D36).
+			return s.fam.msys.Shell(v), true
 		}
 		return s.passwdHome("", strconv.Itoa(os.Getuid()))
 	}

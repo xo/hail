@@ -16,6 +16,7 @@ import (
 	"testing"
 
 	"github.com/xo/hail/proc"
+	"github.com/xo/hail/vfs"
 )
 
 // gitBin is the folder of the programs of Unix in Git for Windows.
@@ -28,7 +29,7 @@ func winRun(t *testing.T, dir, path, script string) result {
 	t.Helper()
 	var stdout, stderr bytes.Buffer
 	env := []string{"PATH=" + path, "TMPDIR=" + t.TempDir()}
-	for _, name := range []string{"SYSTEMROOT", "COMSPEC", "PATHEXT", "USERPROFILE"} {
+	for _, name := range []string{"SYSTEMROOT", "COMSPEC", "PATHEXT", "USERPROFILE", "TMP", "TEMP"} {
 		env = append(env, name+"="+os.Getenv(name))
 	}
 	sh := New(Config{
@@ -62,7 +63,14 @@ func systemPath(t *testing.T, git bool) string {
 // TestWindowsNative runs programs and batch files of Windows through the
 // shell: PATHEXT, a command substitution without the CR of cmd.exe, the
 // arguments of a batch file, test -x, /dev/null, and a process
-// substitution that cmd.exe reads as a file (D12).
+// substitution that a program of Windows reads as a file (D12).
+//
+// hail converts the arguments of a program of Windows as Git Bash does
+// (D36), so cmd /c gives cmd.exe C:/, and the test writes cmd //c, as a
+// script for Git Bash does. The file of a process substitution reaches a
+// program as C:/..., which sort.exe opens. The type of cmd.exe reads the
+// "/" in it as the start of an option and fails, as it does for the same
+// path in Git Bash.
 func TestWindowsNative(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "show.bat"), []byte("@echo off\r\necho [%1] [%2]\r\n"), 0o644); err != nil {
@@ -72,17 +80,17 @@ func TestWindowsNative(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := winRun(t, dir, systemPath(t, false), `
-		p=$(type -P cmd); [[ ${p,,} == *'\cmd.exe' ]] && echo found-cmd
-		x=$(cmd /c echo hi); echo "[$x]"
+		p=$(type -P cmd); [[ ${p,,} == /c/*/system32/cmd ]] && echo found-cmd
+		x=$(cmd //c echo hi); echo "[$x]"
 		./show.bat "a b" 'x&echo INJECTED'
 		show.bat 2>/dev/null || echo "not in PATH: $?"
 		test -x show.bat && echo x-bat
 		test -x notes.txt || echo no-x-txt
 		echo gone > /dev/null; read -r v < /dev/null || echo eof
-		cmd /c type <(echo from-procsubst)
-		cmd /c "exit 3"; echo "status $?"
+		sort <(echo from-procsubst)
+		cmd //c "exit 3"; echo "status $?"
 	`)
-	want := "found-cmd\n[hi]\n[\"a b\"] [\"x&echo INJECTED\"]\r\nnot in PATH: 127\nx-bat\nno-x-txt\neof\nfrom-procsubst\nstatus 3\n"
+	want := "found-cmd\n[hi]\n[\"a b\"] [\"x&echo INJECTED\"]\r\nnot in PATH: 127\nx-bat\nno-x-txt\neof\nfrom-procsubst\r\nstatus 3\n"
 	if got.stdout != want {
 		t.Errorf("stdout = %q\nwant %q\nstderr %q", got.stdout, want, got.stderr)
 	}
@@ -106,7 +114,7 @@ func TestWindowsCRLFFile(t *testing.T) {
 // the programs that it started, through the job object of the program.
 func TestWindowsKillJob(t *testing.T) {
 	got := winRun(t, t.TempDir(), systemPath(t, false), `
-		cmd /c "ping -n 30 127.0.0.1 >NUL" & pid=$!
+		cmd //c "ping -n 30 127.0.0.1 >NUL" & pid=$!
 		ping -n 2 127.0.0.1 >/dev/null
 		kill $pid; wait $pid; echo "status $?"
 	`)
@@ -160,5 +168,82 @@ func TestWindowsGit(t *testing.T) {
 	want := "sh q\nbash r\nno line s\nterm 143\nexit 4\na,b,c,\none\ntwo\nUP\n"
 	if got.stdout != want {
 		t.Errorf("stdout = %q\nwant %q\nstderr %q", got.stdout, want, got.stderr)
+	}
+}
+
+// TestWindowsMSYS checks the paths of the shell on Windows against what Git
+// Bash 5.3.15 in hail-win11 did on 2026-11-29 (D36): $PWD, pwd -W, ~,
+// PATH, cd with each form of a path, the file of a process substitution,
+// the mount of /tmp, a program without .exe, and the arguments and the
+// environment of a program of Windows.
+func TestWindowsMSYS(t *testing.T) {
+	dir := t.TempDir()
+	shellDir := vfs.HostMSYS().Shell(dir)
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	temp := strings.TrimRight(filepath.ToSlash(os.TempDir()), "/")
+	sys := vfs.HostMSYS().Shell(filepath.Join(os.Getenv("SYSTEMROOT"), "System32"))
+	got := winRun(t, dir, systemPath(t, false), `
+		echo "$PWD"; pwd -W
+		case ~ in /c/*) echo home-shell;; *) echo "home $HOME";; esac
+		case $PATH in *';'*) echo "semicolon $PATH";; /c/*:/c/*) echo colon-list;; esac
+		cd /c/Windows/System32 && pwd; cd 'C:\Windows' && pwd; cd c:/Windows/System32 && pwd
+		[ -d /c ] && echo d-c; [ -f 'C:\Windows\System32\cmd.exe' ] && echo f-bs; [ -f C:/Windows/System32/cmd.exe ] && echo f-fs
+		cd /; pwd -W
+		f=$(echo <(true)); case $f in /tmp/*/hail-procsubst.*) echo procsub-shell-form;; *) echo "procsub $f";; esac
+		case $TMPDIR in /tmp/*) echo tmpdir-mounted;; *) echo "TMPDIR $TMPDIR";; esac
+		cd /tmp && pwd && pwd -W
+		cmd //c echo /tmp/x
+		type -P cmd cmd.exe CMD; command -v cmd; hash -r; cmd //c exit 0; hash -t cmd; CMD //c echo upper
+		cmd //c echo /c/x x=/c/y //c /c/a:/c/b
+		MSYS_NO_PATHCONV=1 cmd /c echo /c/x
+		MSYS2_ARG_CONV_EXCL=/c cmd //c echo /c/x /d/y
+		FOO=/c/x cmd //c 'echo %FOO%'
+	`)
+	want := strings.Join([]string{
+		shellDir, filepath.ToSlash(dir),
+		"home-shell",
+		"colon-list",
+		"/c/Windows/System32", "/c/Windows", "/c/Windows/System32",
+		"d-c", "f-bs", "f-fs",
+		filepath.ToSlash(filepath.Dir(exe)),
+		"procsub-shell-form",
+		"tmpdir-mounted",
+		"/tmp", temp,
+		temp + "/x",
+		sys + "/cmd", sys + "/cmd.exe", sys + "/CMD", sys + "/cmd", sys + "/cmd", "upper",
+		`C:/x x=C:/y /c C:\a;C:\b`,
+		"/c/x",
+		"/c/x D:/y",
+		"C:/x",
+	}, "\n") + "\n"
+	if strings.ReplaceAll(got.stdout, "\r", "") != want {
+		t.Errorf("stdout = %q\nwant %q\nstderr %q", got.stdout, want, got.stderr)
+	}
+}
+
+// TestWindowsMSYSProgram checks that a program of Git for Windows gets the
+// paths of the shell as they are, as Git Bash gives them, and that hail
+// finds which programs link the runtime of MSYS2.
+func TestWindowsMSYSProgram(t *testing.T) {
+	got := winRun(t, t.TempDir(), systemPath(t, true), `
+		printf '%s\n' /c/x x=/c/y
+		ls -d /c/Windows
+	`)
+	if want := "/c/x\nx=/c/y\n/c/Windows\n"; got.stdout != want {
+		t.Errorf("stdout = %q, want %q, stderr %q", got.stdout, want, got.stderr)
+	}
+	sh := New(Config{Name: "bash", Dir: t.TempDir(), Stdin: strings.NewReader(""), Stdout: io.Discard, Stderr: io.Discard})
+	defer sh.close()
+	for path, want := range map[string]bool{
+		gitBin + `\ls.exe`: true,
+		filepath.Join(os.Getenv("SYSTEMROOT"), "System32", "cmd.exe"): false,
+		gitBin + `\nothing.exe`: false,
+	} {
+		if got := sh.isMSYSProgram(path); got != want {
+			t.Errorf("isMSYSProgram(%q) = %v, want %v", path, got, want)
+		}
 	}
 }

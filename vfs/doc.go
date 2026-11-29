@@ -32,6 +32,11 @@
 // these strings as they are. This package turns a path into a file system and
 // a name only when hail itself works on a file.
 //
+// On Windows, the shell keeps a path in the form of Git Bash, as in /c/x, and
+// reads C:\x and C:/x too (D36). [OS] turns the form of the shell into the
+// path of Windows, and [MSYS] holds the rules. The interpreter converts the
+// paths that a program of Windows gets.
+//
 // A name of io/fs uses "/", and has no leading "/", no drive and no element
 // "." or "..". The name of the root is ".". A path of the shell becomes a name
 // in three steps:

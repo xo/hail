@@ -103,7 +103,7 @@ func (s *Shell) cdPath(dir string, physical bool) (string, bool) {
 		strings.HasPrefix(dir, "./") || strings.HasPrefix(dir, "../") {
 		return "", false
 	}
-	for _, base := range strings.Split(cdpath, s.listSep()) {
+	for _, base := range strings.Split(cdpath, ":") {
 		if base == "" {
 			// An empty entry is the working directory, and cd prints
 			// nothing for it.
@@ -120,6 +120,10 @@ func (s *Shell) cdPath(dir string, physical bool) (string, bool) {
 // cdTarget returns the absolute path of the directory dir, logical or
 // physical, and an error when it is no directory that the user can enter.
 func (s *Shell) cdTarget(dir string, physical bool) (string, error) {
+	if s.fam.win {
+		// cd C:\x goes to /c/x, as in Git Bash (D36).
+		dir = s.fam.msys.Shell(dir)
+	}
 	abs := vfs.Abs(s.dir, dir)
 	target := logicalPath(abs)
 	if physical {
@@ -214,12 +218,17 @@ func logicalPath(p string) string {
 
 // splitRoot splits the absolute path p into its root and the rest. The
 // root is "/", or on Windows the volume and one separator, as in C:\ or
-// \\server\share\. ok is false when p is not absolute.
+// \\server\share\, for a path of Windows. ok is false when p is not
+// absolute.
 func splitRoot(p string) (root, rest string, ok bool) {
 	if !hostWindows {
 		if !strings.HasPrefix(p, "/") {
 			return "", "", false
 		}
+		return "/", p[1:], true
+	}
+	if strings.HasPrefix(p, "/") && !strings.HasPrefix(p, "//") {
+		// A path of the shell, as in /c/x (D36).
 		return "/", p[1:], true
 	}
 	n := 0
@@ -301,6 +310,11 @@ func (s *Shell) realPath(p string) (string, error) {
 		if err != nil {
 			return "", err
 		}
+		if s.fam.win {
+			// A link of Windows names a path of Windows, which the shell
+			// shows in its own form (D36).
+			target = s.fam.msys.Shell(target)
+		}
 		if troot, trest, ok := splitRoot(target); ok {
 			// An absolute link starts again at its root, in the
 			// separator of the path.
@@ -315,9 +329,15 @@ func (s *Shell) realPath(p string) (string, error) {
 }
 
 // builtinPwd is pwd. -P prints the directory with each symbolic link
-// followed.
+// followed. On Windows, -W prints it as a path of Windows, as in
+// C:/Users, as Git Bash does (D36).
 func builtinPwd(s *Shell, args []string) (int, error) {
 	physical := s.opts.on("physical")
+	windows := false
+	usage := "pwd [-LP]"
+	if s.fam.win {
+		usage = "pwd [-LPW]"
+	}
 	rest := args[1:]
 	for len(rest) > 0 && len(rest[0]) > 1 && rest[0][0] == '-' {
 		a := rest[0]
@@ -331,8 +351,13 @@ func builtinPwd(s *Shell, args []string) (int, error) {
 				physical = false
 			case 'P':
 				physical = true
+			case 'W':
+				if !s.fam.win {
+					return s.usageError("pwd", "-W", usage), nil
+				}
+				physical, windows = true, true
 			default:
-				return s.usageError("pwd", "-"+string(c), "pwd [-LP]"), nil
+				return s.usageError("pwd", "-"+string(c), usage), nil
 			}
 		}
 	}
@@ -345,7 +370,21 @@ func builtinPwd(s *Shell, args []string) (int, error) {
 		}
 		dir = real
 	}
+	if windows {
+		dir = winDir(s.fam.msys, dir)
+	}
 	return s.writeOut("pwd", dir+"\n")
+}
+
+// winDir returns the directory of the shell dir as a path of Windows with
+// "/", as pwd -W of Git Bash prints it: C:/Users, C:/ for /c, and the root
+// with no "/" at its end for /.
+func winDir(m vfs.MSYS, dir string) string {
+	p := m.Native(dir)
+	if len(p) > 1 && strings.HasSuffix(p, "/") && !(len(p) == 3 && vfs.HasDrive(p)) {
+		p = p[:len(p)-1]
+	}
+	return p
 }
 
 // StackDir returns the directory n of the directory stack, from the top,

@@ -405,7 +405,7 @@ func (s *Shell) tempDir() string {
 		}
 	}
 	if s.fam.win {
-		return os.TempDir()
+		return s.fam.msys.Shell(os.TempDir())
 	}
 	return "/tmp"
 }
