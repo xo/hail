@@ -5,14 +5,27 @@ package expand
 
 import (
 	"strings"
+	"unicode/utf8"
 
 	"github.com/xo/hail/syntax"
 )
 
 // transform expands ${x@op}.
 func (x *expander) transform(p *pval, op syntax.ParameterTransformOp, quoted bool) error {
-	if err := x.checkUnset(p); err != nil {
-		return err
+	switch op.(type) {
+	case *syntax.ParameterTransformOpToAttributeFlags, *syntax.ParameterTransformOpToAssignmentLogic:
+		// For ${a@a} and ${a@A}, bash counts an array as set when it has
+		// an element, even when it has no element 0.
+		if p.v != nil && p.v.Kind() != Scalar && len(p.v.Keys()) > 0 {
+			break
+		}
+		if err := x.checkUnset(p); err != nil {
+			return err
+		}
+	default:
+		if err := x.checkUnset(p); err != nil {
+			return err
+		}
 	}
 	switch op := op.(type) {
 	case *syntax.ParameterTransformOpQuoted:
@@ -37,20 +50,21 @@ func (x *expander) transform(p *pval, op syntax.ParameterTransformOp, quoted boo
 			return err
 		}
 	case *syntax.ParameterTransformOpToUpperCase:
-		x.mapValues(p, quoted, upperASCII)
+		x.mapValues(p, quoted, func(v string) string { return x.mapCase(v, upperCase, false, nil) })
 	case *syntax.ParameterTransformOpToLowerCase:
-		x.mapValues(p, quoted, lowerASCII)
+		x.mapValues(p, quoted, func(v string) string { return x.mapCase(v, lowerCase, false, nil) })
 	case *syntax.ParameterTransformOpCapitalizeInitial:
-		x.mapValues(p, quoted, func(v string) string {
-			if v == "" {
-				return v
-			}
-			return string(upperByte(v[0])) + v[1:]
-		})
+		x.mapValues(p, quoted, func(v string) string { return x.mapCase(v, upperCase, true, nil) })
 	case *syntax.ParameterTransformOpToAttributeFlags:
 		attrs := ""
 		if p.v != nil && (p.set || p.v.IsSet() || p.v.Attrs() != "") {
 			attrs = p.v.Attrs()
+		}
+		if p.list && attrs != "" && !p.v.IsSet() {
+			// A variable with attributes and no value has one field, as
+			// in bash.
+			x.add(attrs, quoted, !quoted)
+			return nil
 		}
 		if p.list {
 			out := make([]string, len(p.values))
@@ -72,6 +86,23 @@ func (x *expander) transform(p *pval, op syntax.ParameterTransformOp, quoted boo
 // assignmentLogic expands ${x@A}: an assignment, or a declare command, that
 // sets the parameter to its value.
 func (x *expander) assignmentLogic(p *pval, quoted bool) {
+	if p.positional {
+		// ${@@A} is the set command that sets the positional parameters.
+		if len(p.values) == 0 {
+			x.emptyAt = x.emptyAt || quoted
+			return
+		}
+		words := []string{"set", "--"}
+		for _, v := range p.values {
+			words = append(words, QuoteShell(v))
+		}
+		if p.concat || !quoted {
+			x.add(strings.Join(words, " "), quoted, !quoted)
+			return
+		}
+		x.emitList(words, false, quoted)
+		return
+	}
 	if p.v == nil || !p.set && p.v.Attrs() == "" {
 		if quoted {
 			x.add("", true, false)
@@ -83,9 +114,10 @@ func (x *expander) assignmentLogic(p *pval, quoted bool) {
 	if name == "" {
 		name = p.name
 	}
+	name = x.refTarget(name)
 	if p.list && p.v.Kind() != Scalar {
 		body := name + "=" + ArrayLiteral(p.v)
-		if !p.set {
+		if !p.v.IsSet() {
 			body = name
 		}
 		if p.concat || !quoted {
@@ -103,6 +135,24 @@ func (x *expander) assignmentLogic(p *pval, quoted bool) {
 		text = "declare -" + attrs + " " + text
 	}
 	x.add(text, quoted, !quoted)
+}
+
+// refTarget returns the variable that the name reference name refers to,
+// through each name reference on the way, or name when it is no name
+// reference. ${ref@A} names the variable that ref refers to, as in bash.
+func (x *expander) refTarget(name string) string {
+	refs, ok := x.cfg.Env.(NameRefs)
+	if !ok {
+		return name
+	}
+	for range 16 {
+		target, ok := refs.RefName(name)
+		if !ok || strings.ContainsRune(target, '[') {
+			break
+		}
+		name = target
+	}
+	return name
 }
 
 // keysAndValues expands ${a[@]@K} and ${a[@]@k}: the key and the value of
@@ -165,7 +215,7 @@ func ArrayLiteral(v Var) string {
 // it is, unless it holds a character that is special to the shell.
 func QuoteKey(k string) string {
 	if k == "" || k == "@" || strings.ContainsAny(k, " \t\n'\"\\|&;()<>!{}*[?]^$`") ||
-		k[0] == '~' || k[0] == '#' {
+		k[0] == '~' || k[0] == '#' || hasControl(k) {
 		return QuoteDouble(k)
 	}
 	return k
@@ -201,71 +251,66 @@ func QuoteShell(v string) string {
 	return "'" + strings.ReplaceAll(v, "'", `'\''`) + "'"
 }
 
-// hasControl reports whether v holds a control character.
+// hasControl reports whether v holds a byte that bash prints in $'...':
+// a control character of ASCII or of Latin-1, or a byte that is not a
+// part of a valid UTF-8 sequence.
 func hasControl(v string) bool {
-	for i := 0; i < len(v); i++ {
-		if v[i] < 0x20 || v[i] == 0x7f {
+	for i := 0; i < len(v); {
+		r, size := utf8.DecodeRuneInString(v[i:])
+		if isControl(r, size) {
 			return true
 		}
+		i += size
 	}
 	return false
 }
 
-// ansiQuote quotes v as $'...'.
+// isControl reports whether the rune r, of size bytes, is a control
+// character or a byte that is not valid UTF-8.
+func isControl(r rune, size int) bool {
+	return r < 0x20 || r == 0x7f || r >= 0x80 && r < 0xa0 || r == utf8.RuneError && size == 1
+}
+
+// ansiQuote quotes v as $'...'. Each byte of a control character, and each
+// byte that is not valid UTF-8, is an octal escape, as in bash.
 func ansiQuote(v string) string {
 	var b strings.Builder
 	b.WriteString("$'")
-	for i := 0; i < len(v); i++ {
+	for i := 0; i < len(v); {
+		r, size := utf8.DecodeRuneInString(v[i:])
 		c := v[i]
-		switch c {
-		case '\a':
+		switch {
+		case c == '\a':
 			b.WriteString(`\a`)
-		case '\b':
+		case c == '\b':
 			b.WriteString(`\b`)
-		case 0x1b:
+		case c == 0x1b:
 			b.WriteString(`\E`)
-		case '\f':
+		case c == '\f':
 			b.WriteString(`\f`)
-		case '\n':
+		case c == '\n':
 			b.WriteString(`\n`)
-		case '\r':
+		case c == '\r':
 			b.WriteString(`\r`)
-		case '\t':
+		case c == '\t':
 			b.WriteString(`\t`)
-		case '\v':
+		case c == '\v':
 			b.WriteString(`\v`)
-		case '\\':
+		case c == '\\':
 			b.WriteString(`\\`)
-		case '\'':
+		case c == '\'':
 			b.WriteString(`\'`)
-		default:
-			if c < 0x20 || c == 0x7f {
+		case isControl(r, size):
+			for _, c := range []byte(v[i : i+size]) {
 				b.WriteString(`\` + string('0'+c>>6) + string('0'+c>>3&7) + string('0'+c&7))
-				continue
 			}
-			b.WriteByte(c)
+		default:
+			b.WriteString(v[i : i+size])
 		}
+		i += size
 	}
 	b.WriteByte('\'')
 	return b.String()
-}
-
-// upperASCII returns s with its ASCII letters in uppercase.
-func upperASCII(s string) string {
-	b := []byte(s)
-	for i := range b {
-		b[i] = upperByte(b[i])
-	}
-	return string(b)
-}
-
-// lowerASCII returns s with its ASCII letters in lowercase.
-func lowerASCII(s string) string {
-	b := []byte(s)
-	for i := range b {
-		b[i] = lowerByte(b[i])
-	}
-	return string(b)
 }
 
 // promptEscapes expands the escapes of a prompt that do not depend on the

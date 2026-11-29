@@ -69,8 +69,8 @@ early:
 ## Open questions
 
 1. D11: what level of compatibility with brush is high enough to start to
-   follow GNU bash directly? The maintainer chose on 2026-11-28 to decide this
-   when the harness of W5 gives a count.
+   follow GNU bash directly? Answered on 2026-11-29 by D34: hail follows
+   GNU bash where it differs from brush, from now on.
 2. What is the name of the shared repository for the plumbing of a browser
    build (D21)?
 3. Is usql a command inside the browser build of hail, or a separate module
@@ -78,3 +78,6 @@ early:
    proposed separate modules, because hail builds with TinyGo and usql with
    standard Go. The maintainer chose on 2026-11-28 to leave this open until
    both browser builds exist and their sizes can be measured.
+4. Where is the install root of hail on Windows? D36 maps a path with no
+   drive, such as `/tmp/x`, under that root, as Git Bash maps it under the
+   folder of its own install.

@@ -19,3 +19,8 @@ func fileOwner(fs.FileInfo) (uid, gid int, ok bool) {
 func sameFile(a, b fs.FileInfo) bool {
 	return os.SameFile(a, b)
 }
+
+// deviceNumber returns false: Windows gives a file no number of a device.
+func deviceNumber(fs.FileInfo) (uint64, bool) {
+	return 0, false
+}

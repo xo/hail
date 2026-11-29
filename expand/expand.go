@@ -4,6 +4,8 @@ package expand
 // expansion of a word, in the order of bash.
 
 import (
+	"errors"
+	"slices"
 	"strings"
 
 	"github.com/xo/hail/arith"
@@ -124,6 +126,9 @@ type Config struct {
 	// PatsubReplacement is shopt patsub_replacement: a "&" in the text of
 	// ${x/pattern/text} stands for the match.
 	PatsubReplacement bool
+	// UTF8 is true when the locale of the shell uses UTF-8. ${#x} and
+	// ${x:offset:length} then count characters, and not bytes.
+	UTF8 bool
 	// Warn reports a problem that does not stop the expansion, such as
 	// "a: bad array subscript" for ${a[-9]}. A nil Warn drops it.
 	Warn func(msg string)
@@ -151,18 +156,65 @@ type Config struct {
 // then tilde, parameter and arithmetic expansion, then field splitting,
 // filename expansion and quote removal, in the order of bash.
 func Fields(cfg *Config, word string) ([]string, error) {
+	return fields(cfg, word, false)
+}
+
+// AssignmentFields expands a word as Fields does. But when the word has
+// the form of an assignment, such as FOO=~/bin, a tilde after its first
+// "=" and a tilde after a ":" expand too, as bash expands an argument or a
+// word of a for loop outside the POSIX mode. A word that brace expansion
+// changes no longer counts as an assignment, and expands as Fields
+// expands it.
+func AssignmentFields(cfg *Config, word string) ([]string, error) {
+	return fields(cfg, word, assignmentShaped(word))
+}
+
+// assignmentShaped reports whether word has the form of an assignment: a
+// name, a subscript in brackets or none, and "=" or "+=".
+func assignmentShaped(word string) bool {
+	i := 0
+	for i < len(word) && isNameByte(word[i], i == 0) {
+		i++
+	}
+	if i == 0 {
+		return false
+	}
+	if i < len(word) && word[i] == '[' {
+		end := strings.IndexByte(word[i:], ']')
+		if end < 0 {
+			return false
+		}
+		i += end + 1
+	}
+	rest := word[i:]
+	return strings.HasPrefix(rest, "=") || strings.HasPrefix(rest, "+=")
+}
+
+// isNameByte reports whether c can be in the name of a variable. A digit
+// cannot start a name.
+func isNameByte(c byte, first bool) bool {
+	return c == '_' || 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || !first && '0' <= c && c <= '9'
+}
+
+// fields expands word into fields, for Fields and AssignmentFields.
+func fields(cfg *Config, word string, assignment bool) ([]string, error) {
 	words := []string{word}
 	if !cfg.NoBrace {
 		words = Braces(cfg, word)
 	}
 	var out []string
 	for _, w := range words {
-		x, err := expandWord(&expander{cfg: cfg}, w, cfg.Options)
+		var x *expander
+		var err error
+		if assignment && w == word {
+			x, err = expandAssignmentWord(&expander{cfg: cfg}, w, cfg.Options)
+		} else {
+			x, err = expandWord(&expander{cfg: cfg}, w, cfg.Options)
+		}
 		if err != nil {
 			return nil, err
 		}
-		fields := split(x.out, x.ifs())
-		for _, f := range fields {
+		for _, f := range split(x.out, x.ifs()) {
 			names, err := x.glob(f)
 			if err != nil {
 				return nil, err
@@ -171,6 +223,39 @@ func Fields(cfg *Config, word string) ([]string, error) {
 		}
 	}
 	return out, nil
+}
+
+// expandAssignmentWord expands a word that has the form of an assignment
+// with x, with a tilde after a ":" on. The first "=" of the text of the
+// word that is not in quotes ends a part of the word, and a tilde at the
+// start of the next part expands, as at the start of a word.
+func expandAssignmentWord(x *expander, word string, opts syntax.ParserOptions) (*expander, error) {
+	opts.TildeExpansionAfterColon = true
+	pieces, err := parseWord(word, opts)
+	if err != nil {
+		return nil, &BadSubstitutionError{Text: word}
+	}
+	cut := -1
+	for _, p := range pieces {
+		if t, ok := p.Piece.(*syntax.WordPieceText); ok {
+			if i := strings.IndexByte(t.Text, '='); i >= 0 && p.StartIndex+i > 0 {
+				cut = p.StartIndex + i + 1
+				break
+			}
+		}
+	}
+	if cut < 0 || cut == len(word) || word[cut] != '~' {
+		x.opts = opts
+		if err := x.pieces(pieces, word, false, false); err != nil {
+			return nil, err
+		}
+		return x, nil
+	}
+	if _, err := expandWord(x, word[:cut], opts); err != nil {
+		return nil, err
+	}
+	opts.TildeExpansionAtWordStart = true
+	return expandWord(x, word[cut:], opts)
 }
 
 // Literal expands word to one string, with no field splitting and no
@@ -340,6 +425,13 @@ type expander struct {
 	// heredoc is true in the body of a here-document, where the word of
 	// ${x:-word} reads $'...' as text.
 	heredoc bool
+	// rhs counts the unquoted words of ${x:-word} and ${x:+word} that the
+	// expansion is in.
+	rhs int
+	// splitSpaces is set when an unquoted $* expanded with an empty IFS.
+	// Field splitting then splits the word on spaces, whatever IFS holds
+	// by then, as in bash.
+	splitSpaces bool
 }
 
 // expandWord parses word with the options opts and expands its pieces
@@ -356,16 +448,29 @@ func expandWord(x *expander, word string, opts syntax.ParserOptions) (*expander,
 	return x, nil
 }
 
-// ifs returns the value of IFS, or DefaultIFS when it is not set.
+// ifs returns the characters that split the word into fields: the value
+// of IFS, or DefaultIFS when it is not set. After an unquoted $* with an
+// empty IFS, they are a space, or DefaultIFS when IFS is not set.
 func (x *expander) ifs() string {
-	if v, ok := x.cfg.Env.Param("IFS"); ok {
-		return v
+	v, ok := x.cfg.Env.Param("IFS")
+	switch {
+	case !ok:
+		return DefaultIFS
+	case x.splitSpaces:
+		return " "
 	}
-	return DefaultIFS
+	return v
 }
 
-// add appends text to the result.
+// add appends text to the result. As in bash, text that expands while IFS
+// is empty is not split, even when the word changes IFS after it, as in
+// $x${IFS=" "}.
 func (x *expander) add(text string, quoted, split bool) {
+	if split && text != "" {
+		if v, ok := x.cfg.Env.Param("IFS"); ok && v == "" {
+			split = false
+		}
+	}
 	x.out = append(x.out, chunk{text: text, quoted: quoted, split: split})
 }
 
@@ -412,6 +517,10 @@ func (x *expander) pieces(pieces []syntax.WordPieceWithSource, word string, quot
 		case *syntax.WordPieceArithmeticExpression:
 			v, err := Arith(x.cfg, piece.Expr.Value)
 			if err != nil {
+				var ae *arith.Error
+				if errors.As(err, &ae) {
+					return &ArithExpansionError{Err: err}
+				}
 				return err
 			}
 			x.add(formatInt(v), quoted, !quoted)
@@ -468,12 +577,18 @@ func (x *expander) procSubst(piece *syntax.WordPieceProcessSubstitution, raw str
 }
 
 // doubleQuoted expands the pieces in a pair of double quotes. Empty quotes
-// make an empty field, unless they hold only a "$@" with no parameters.
+// make an empty field, unless they hold a "$@" with no parameters. As in
+// bash, the pair then makes nothing when the rest of what it holds expands
+// to nothing too, as in "$x$@" with x empty.
 func (x *expander) doubleQuoted(pieces []syntax.WordPieceWithSource, word string) error {
 	n := len(x.out)
 	x.emptyAt = false
 	if err := x.pieces(pieces, word, true, false); err != nil {
 		return err
+	}
+	if x.emptyAt && !slices.ContainsFunc(x.out[n:], func(c chunk) bool { return c.brk || c.text != "" }) {
+		x.out = x.out[:n]
+		return nil
 	}
 	if len(x.out) == n && !x.emptyAt {
 		x.add("", true, false)

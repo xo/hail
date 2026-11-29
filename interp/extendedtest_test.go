@@ -22,7 +22,9 @@ func TestTestBuiltin(t *testing.T) {
 			stdout: "0\n2\n", stderr: "bash: line 1: test: `)' expected, found b\n"},
 		{name: "not", script: `test ! a; echo $?; test ! ! a; echo $?; test ! -n ""; echo $?`, stdout: "1\n0\n0\n"},
 		{name: "and or", script: `test a -a "" -o b; echo $?`, stdout: "0\n"},
-		{name: "files", script: `: > f; mkdir d; ln -s f l; test -f f -a -d d -a -h l -a -e l; echo $?; test -s f; echo $?; test -r f; echo $?`,
+		// ln of Git for Windows copies the file, unless MSYS asks for a
+		// link of Windows.
+		{name: "files", script: `: > f; mkdir d; MSYS=winsymlinks:nativestrict ln -s f l; test -f f -a -d d -a -h l -a -e l; echo $?; test -s f; echo $?; test -r f; echo $?`,
 			stdout: "0\n1\n0\n"},
 		{name: "option", script: `set -u; test -o nounset; echo $?; test -o nosuch; echo $?`, stdout: "0\n1\n"},
 		{name: "variable", script: `x=1; a=(1 2); test -v x; echo $?; test -v 'a[1]'; echo $?; test -v 'a[5]'; echo $?; test -v y; echo $?`,

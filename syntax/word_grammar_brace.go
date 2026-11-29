@@ -5,7 +5,10 @@ package syntax
 // It holds the rules of the grammar of words that parse a word for brace
 // expansion. See word_grammar.go.
 
-import "math"
+import (
+	"math"
+	"strings"
+)
 
 // braceExpansions parses a word for brace expansion. It returns nil when no
 // piece parses, which is the None of brush. The rule always matches, but the
@@ -63,7 +66,15 @@ func (p *wordParser) braceExpansionPiece(pos int, stop stopRule) (BraceExpressio
 //	rule non_brace_expr_text<T>(stop_condition: rule<T>) -> () =
 //	    !"{" word_piece(<['{'] {} / stop_condition() {}>) {} /
 //	    !brace_expr() !stop_condition() "{" {}
+//
+// The port departs from brush here. As in bash, a ${...} is text up to the
+// "}" that matches its "{", with each "{" and "}" in it counted, so that
+// x{a,${u:-{1..2}}}y has the two members a and ${u:-{1..2}}. brush ends
+// the ${...} at the first "}".
 func (p *wordParser) nonBraceExprText(pos int, stop stopRule) (int, bool) {
+	if end, ok := dollarBraceEnd(p.input, pos); ok {
+		return end, true
+	}
 	if !p.peekLit(pos, "{") {
 		inner := func(q int) (int, bool) {
 			if _, end, ok := p.char(q, func(c rune) bool { return c == '{' }, `['{']`); ok {
@@ -355,4 +366,44 @@ func (p *wordParser) numberSign(pos int) (int64, int, bool) {
 //	rule character() -> char = ['a'..='z' | 'A'..='Z']
 func (p *wordParser) character(pos int) (rune, int, bool) {
 	return p.char(pos, isASCIIAlpha, `['a'..='z' | 'A'..='Z']`)
+}
+
+// dollarBraceEnd returns the offset after the "}" that matches the "${" at
+// pos in s, with each "{" and "}" between counted, and quotes and
+// backslashes skipped. ok is false when no "${" is at pos, or when no "}"
+// matches it.
+func dollarBraceEnd(s string, pos int) (int, bool) {
+	if !strings.HasPrefix(s[pos:], "${") {
+		return pos, false
+	}
+	depth := 1
+	for i := pos + 2; i < len(s); i++ {
+		switch s[i] {
+		case '\\':
+			i++
+		case '\'':
+			end := strings.IndexByte(s[i+1:], '\'')
+			if end < 0 {
+				return pos, false
+			}
+			i += end + 1
+		case '"':
+			for i++; i < len(s) && s[i] != '"'; i++ {
+				if s[i] == '\\' {
+					i++
+				}
+			}
+			if i >= len(s) {
+				return pos, false
+			}
+		case '{':
+			depth++
+		case '}':
+			depth--
+			if depth == 0 {
+				return i + 1, true
+			}
+		}
+	}
+	return pos, false
 }

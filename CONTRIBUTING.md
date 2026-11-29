@@ -719,6 +719,10 @@ HAIL_WASM_TEST=1 HAIL_MEMORY=8G ../contrib/contain.sh go test -run TestPage -v .
 
 The test takes about 40 seconds, most of it in the build of TinyGo.
 
+A runner of CI is slower than a desktop. To run the test as on a slow
+machine, set `HAIL_CPU_THROTTLE` to the factor by which Chrome slows down
+the page, such as 4.
+
 ## Making the recordings
 
 The README shows recordings of hail from the folder `docs/demos`. Each

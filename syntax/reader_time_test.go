@@ -78,23 +78,28 @@ func minReadTime(t *testing.T, input string) (time.Duration, int) {
 	t.Helper()
 	best, commands := time.Duration(0), 0
 	for i := range 3 {
-		start := time.Now()
-		rd := NewReader(strings.NewReader(input))
-		n := 0
-		for {
-			_, err := rd.ReadCommand(DefaultParserOptions())
-			if errors.Is(err, io.EOF) {
-				break
+		// The clock of Go on Windows moves in steps of up to 15 ms, so a
+		// short read repeats until the time is long enough to measure.
+		start, reps := time.Now(), 0
+		for reps == 0 || time.Since(start) < 20*time.Millisecond {
+			rd := NewReader(strings.NewReader(input))
+			n := 0
+			for {
+				_, err := rd.ReadCommand(DefaultParserOptions())
+				if errors.Is(err, io.EOF) {
+					break
+				}
+				if err != nil {
+					t.Fatalf("command %d: %v", n+1, err)
+				}
+				n++
 			}
-			if err != nil {
-				t.Fatalf("command %d: %v", n+1, err)
-			}
-			n++
+			commands = n
+			reps++
 		}
-		if d := time.Since(start); i == 0 || d < best {
+		if d := time.Since(start) / time.Duration(reps); i == 0 || d < best {
 			best = d
 		}
-		commands = n
 	}
 	return best, commands
 }

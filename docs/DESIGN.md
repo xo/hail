@@ -716,6 +716,15 @@ tests run on Linux too.
   `>(cmd)` runs `cmd` on the file after the command that names it, so its
   output comes after. hail removes the file when the command ends. The
   target of a redirection, as in `< <(cmd)`, keeps the pipe.
+- `cd` cleans a path of Windows as text, as it cleans a path of Unix: it
+  drops each "." and each ".." with the element before it, with "/" or
+  "\" as the separator, and keeps the volume and each separator that
+  stays. `pwd -P` and `cd -P` follow each link of Windows. `\w`, `\W`
+  and `PROMPT_DIRTRIM` read "\" as a separator too.
+- A message gives an error of Windows in the words of Cygwin, which maps it
+  to an error number of Unix, as bash on Windows prints it: "No such file
+  or directory" where Windows says "The system cannot find the file
+  specified."
 - `/dev/null` is the device NUL. `>>` opens a file to write and moves to
   its end, as `cmd.exe` does, because the programs of Git for Windows cannot
   write a file that only allows appends.
@@ -792,23 +801,33 @@ these differences, found on 2026-11-29 on FreeBSD 14.5 and NetBSD 11.1:
   does.
 - Go keeps a handler that ignores SIGUSR1 when nothing catches it. To end
   by a signal, and for the starter to give a signal its default action,
-  hail calls sigaction itself, as on Linux.
+  hail calls sigaction itself, as on Linux. On macOS the call goes
+  through syscall(2) of the C library, with the struct of the kernel.
 - `ulimit` lists the resources that bash lists on each system, gives no
   limit as `unlimited`, where both systems give the largest signed number,
   and gives a pipe size of 1, as PIPE_BUF is 512 bytes. `kill -l` lists
-  SIGPWR and the real-time signals 33 to 63 of NetBSD.
+  SIGPWR and the real-time signals 33 to 63 of NetBSD. macOS has its own
+  list, as bash lists it there, and OpenBSD has no limit of the address
+  space, so no `-v`.
 - `.` reads a directory as a file on NetBSD, so it checks for a directory
   first, as bash does.
+- hail names a signal that ends or stops a job in the words of the C
+  library of the system, as bash does, such as "Suspended (signal)" where
+  glibc says "Stopped (signal)". The words of FreeBSD and NetBSD come from
+  their bash, and those of macOS from its bash 3.2, whose strsignal adds
+  the number, as in "Terminated: 15".
+- `\l` in a prompt reads the name of the terminal from `/proc` on Linux.
+  Elsewhere it looks in `/dev/pts` and `/dev` for the device whose number
+  is that of descriptor 0, as ttyname(3) does.
+
+The runtime of Go raises the soft limit of open files as hail starts, and
+gives each child the old limit. So in a build of Go, `ulimit -n` shows the
+raised limit, where bash shows the limit that it got (D35).
 
 What does not work yet:
 
 - The harness of the YAML cases opens a pseudo-terminal only on Linux, so
   the cases that need one are skipped on the BSDs.
-- hail names the signals in the words of glibc, such as "Stopped
-  (signal)". bash on FreeBSD uses the words of its C library, such as
-  "Suspended (signal)".
-- `\l` in a prompt reads the name of the terminal from `/proc`, so it is
-  `tty` on the BSDs.
 
 ## Expansion
 

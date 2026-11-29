@@ -332,6 +332,29 @@ and the port names each one in the comments of its files.
     `c[(1)]=x`. The parse of the whole program has no expander of
     aliases, which knows where a command starts, and reads it as brush
     does.
+- On 2026-11-29, the tests of bash for expansion found more places where
+  bash reads a word differently from brush-parser. The port follows bash
+  in each one. `brushDepartures` and `TestDeparturesFromBrush` in
+  `syntax/brush_test.go` list them, and `syntax/departure_test.go` tests
+  each one:
+  - A tilde prefix ends at the next "/" or ":", or at the end of the word.
+    brush ends it at ";" and "}" too, so that `~;x` and `~}` expand.
+  - In double quotes, the backslash of `\"` in `` `...` `` is removed, as
+    in `` "`echo \"q\"`" ``. It stays in a here-document, and in the word
+    of a `${...}` in double quotes, when no double quotes of their own are
+    around the backquotes.
+  - `${!name[@]}` and `${!name[*]}` list the keys only when the "}" comes
+    next. Otherwise "!" is an indirection, as in `${!name[@]@Q}`. brush
+    makes that a bad substitution.
+  - A "/" that starts the pattern of `${x//pattern/text}` is a part of the
+    pattern. So the pattern of `${x///a/}` is `/a`. brush reads an empty
+    pattern there.
+  - A ":" that ends a "?" of the conditional operator does not end the
+    offset or the length of `${x:offset:length}`. So the offset of
+    `${x:j?1:0:j}` is `j?1:0`.
+  - For brace expansion, a `${...}` runs to the "}" that matches its "{",
+    with each "{" and "}" in it counted. So `x{a,${u:-{1..2}}}y` has the
+    two members `a` and `${u:-{1..2}}`.
 
 ### Tests
 

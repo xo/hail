@@ -1,6 +1,9 @@
 package interp
 
-import "testing"
+import (
+	"runtime"
+	"testing"
+)
 
 func TestCommandSubstitution(t *testing.T) {
 	check(t, []scriptTest{
@@ -38,7 +41,12 @@ func TestCommandSubstitution(t *testing.T) {
 
 func TestProcessSubstitution(t *testing.T) {
 	names := scriptTest{name: "names", script: `echo <(:) <(:)`, stdout: "/dev/fd/63 /dev/fd/62\n"}
-	if !devFdNamesAll() {
+	switch {
+	case runtime.GOOS == "windows":
+		// Each process substitution is a temporary file (D12).
+		names.script = `set -- <(:) <(:); [[ $1 == ?:\\*\\hail-procsubst.* && $2 == ?:\\*\\hail-procsubst.* && $1 != "$2" ]] && echo two`
+		names.stdout = "two\n"
+	case !devFdNamesAll():
 		// /dev/fd names only the standard descriptors here, so each process
 		// substitution is a named pipe in /tmp (TestProcSubstFifo).
 		names.script = `set -- <(:) <(:); [[ $1 == /tmp/sh-np.* && $2 == /tmp/sh-np.* && $1 != "$2" ]] && echo two`

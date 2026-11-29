@@ -553,8 +553,10 @@ func (s *Shell) runSubshell(c *syntax.CompoundCommandSubshell) error {
 	s.foregroundGroup(fj, sub)
 	go func() {
 		defer s.fam.doneTask()
-		fj.finishBy(sub.runInSubshell(func() error { return sub.runList(list) }), sub.pending)
+		status := sub.runInSubshell(func() error { return sub.runList(list) })
+		// SIGCHLD goes into the queue before the shell can see the end.
 		childEnded(s.pending)
+		fj.finishBy(status, sub.pending)
 		s.fam.ctl.changed(fj)
 	}()
 	s.status = s.waitForeground(fj)
@@ -602,8 +604,14 @@ func (s *Shell) runFor(c *syntax.ForClauseCommand) error {
 	if c.Values == nil {
 		values = append(values, s.params...)
 	} else {
+		expandFields := expand.Fields
+		if !s.opts.on("posix") {
+			// Outside the POSIX mode, bash expands a tilde after the "="
+			// of a word such as FOO=~/bin, and after a ":" in it.
+			expandFields = expand.AssignmentFields
+		}
 		for _, w := range c.Values {
-			fields, err := expand.Fields(s.expandConfig(), w.Value)
+			fields, err := expandFields(s.expandConfig(), w.Value)
 			if err != nil {
 				return s.expandFailed(err)
 			}

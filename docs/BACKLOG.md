@@ -19,14 +19,14 @@ after a colon, as in `## W1. Set up the repository: Done`. The statuses are
 The decisions of this project are a separate series, `D1`, `D2` and so on, in
 [decisions/](decisions/README.md). Do not mix the two series.
 
-## W1. Set up the repository
+## W1. Set up the repository: Done
 
 Set up the repository for coding agents as every `xo` repository is (D1):
 README, AGENTS, CLAUDE, CONTRIBUTING, the skills, the decisions, this file and
 the plan. Write the design in [DESIGN.md](DESIGN.md) from what three models
 said.
 
-## W2. Prove TinyGo first
+## W2. Prove TinyGo first: Done
 
 Build a small program with TinyGo 0.44.0 that does each of these, on Linux and
 on macOS, and on Windows where the step applies:
@@ -43,6 +43,10 @@ Record the size of each binary. A step that fails becomes an item for the
 repository that owns it.
 
 `internal/cmd/probe` holds the program. CONTRIBUTING.md says how to run it.
+
+On 2026-11-29, D30 made TinyGo a target only on Linux and WebAssembly, so
+the steps on macOS and Windows no longer apply. The steps on Linux were
+done on 2026-11-28, as the notes below say.
 
 ### What was found on 2026-11-28, on Linux on amd64
 
@@ -949,8 +953,8 @@ the architecture is ARM. W13 found on a scratch copy that one rewrite of the
 build lines compiles both: `unix` becomes `(unix && !wasip2)`, `linux`
 becomes `(linux && !wasip2)`, and `wasip1` becomes `(wasip1 || wasip2)`.
 That touches 65 files of hail and 14 of rline, so rline needs a session of
-its own (rule 7). The link needs `wasm-tools`, and a run needs wasmtime. A
-maintainer decides whether hail builds for `wasip2`.
+its own (rule 7). The link needs `wasm-tools`, and a run needs wasmtime. The
+maintainer decided on 2026-11-29 that hail builds for `wasip2`.
 
 ## W32. Golden answers that hold the facts of one host
 
@@ -992,7 +996,7 @@ gave 3,614 passes with a Go build and 3,615 with a TinyGo build.
   them over SSH. Neither has systemd, so the script limits processes,
   memory and time with `ulimit` and `timeout`.
 
-## W34. The words of the signals of each system
+## W34. The words of the signals of each system: Done
 
 hail prints the descriptions of signals that glibc gives, such as "Stopped
 (signal)" for SIGSTOP in jobs and in the notice of a job. bash prints the
@@ -1000,6 +1004,11 @@ words of the C library of its system: on FreeBSD, "Suspended (signal)" for
 SIGSTOP and "Suspended" for SIGTSTP. Give interp/jobctl.go a table for
 FreeBSD and NetBSD, from their sys_siglist, and test it in the VMs of
 docs/VMS.md against the bash of each system.
+
+Done on 2026-11-29. interp/sigtext_bsd.go and sigtext_other.go give the
+words of the C library of macOS, FreeBSD and NetBSD, checked against the
+bash of each VM. On macOS, strsignal adds the number, as in "Terminated:
+15", and hail prints the same.
 
 ## W35. A pseudo-terminal for the harness on the BSDs
 
@@ -1009,14 +1018,17 @@ posix_openpt. FreeBSD names the device with the ioctl FIODGNAME, and NetBSD
 with TIOCPTSNAME. Add pty_freebsd.go and pty_netbsd.go, and run
 `hail-vm.sh compat freebsd` and `compat netbsd`.
 
-## W36. The name of the terminal without /proc
+## W36. The name of the terminal without /proc: Done
 
 ttyName in interp/prompt.go reads /proc/self/fd/N for `\l`, so `\l` is tty
 on macOS and the BSDs. Find the terminal another way there, as ttyname(3)
 does: the device number of descriptor 0, looked up in /dev and /dev/pts
 through vfs.
 
-## W37. ulimit -n after the runtime raised it
+Done on 2026-11-29. devName in interp/prompt.go looks up the device number
+of the terminal in /dev/pts and /dev when /proc is missing.
+
+## W37. ulimit -n after the runtime raised it: Done
 
 The runtime of Go raises the soft limit of open files to the hard limit as
 hail starts, and gives children the old limit. So `ulimit -n` in hail shows
@@ -1025,19 +1037,36 @@ the raised limit, where bash shows the soft limit that it got: 1024 against
 this, Linux too. Find a way to report the old limit, or record the choice
 in a decision.
 
-## W38. The last column of kill -l
+On 2026-11-29: Go 1.27 raises the limit before main runs and keeps the old
+limit in a private variable, which it gives to each child. On macOS, `ulimit
+-n` shows 10240 where bash shows 256. hail can read the old limit only with a
+raw system call in a package that Go starts before `syscall`, through a
+`//go:linkname` and a call number for each system and architecture. TinyGo
+does not raise the limit. A maintainer must choose that read or a decision
+that records the difference.
+
+Done on 2026-11-29: the maintainer chose to record the difference (D35).
+
+## W38. The last column of kill -l: Done
 
 bash ends each entry of `kill -l` and `trap -l` with a tab, also the last
 one, and then writes a new line. signalColumns in interp/builtin_trap.go
 ends the last entry with the new line alone.
 
-## W39. ulimit and kill -l on macOS
+Done on 2026-11-29. kill -l and trap -l end a short last row with a tab
+and a new line.
+
+## W39. ulimit and kill -l on macOS: Done
 
 interp/ulimit_bsd.go serves macOS and the other systems of the BSD family.
 It lists fewer resources than bash on macOS (no -l, -m or -u), and gives a
 pipe size of 8 where PIPE_BUF of macOS is 512 bytes. It names
 unix.RLIMIT_AS, which OpenBSD lacks, so GOOS=openbsd does not build.
 Compare `ulimit -a` and `kill -l` with the bash of hail-macos.
+
+Done on 2026-11-29. interp/ulimit_darwin.go lists c d f l m n p s t u v
+with a pipe size of 1, as bash does in hail-macos. interp/ulimit_openbsd.go
+leaves out -v, and the cross job of CI builds and vets GOOS=openbsd.
 
 ## W40. Read scripts as the tests of GNU bash expect: Done
 
@@ -1072,7 +1101,8 @@ TinyGo build. W41 and W42 hold the choices that are left.
 hail reads `<(a)b`, `<(a)<(b)` and `a=(<(x))` as brush does: a process
 substitution that starts a word is an operator and a subshell, and the text
 after it is another word. bash keeps one word. Reading every `<(` as a word
-adds about 30 departures from brush in the tokens. A maintainer decides.
+adds about 30 departures from brush in the tokens. The maintainer decided
+on 2026-11-29 to follow bash (D34).
 
 ## W42. The command substitution ${ cmd; } of bash 5.3
 
@@ -1080,7 +1110,7 @@ bash 5.3 adds `${ cmd; }`, which runs `cmd` in the shell itself and
 expands to its output, and `${| cmd; }`, which expands to `$REPLY`. hail
 reads both as bad substitutions (W29), so the test comsub2 of bash fails
 in all of its 205 lines. It is a feature across `syntax`, `expand` and
-`interp`. A maintainer decides whether hail adds it.
+`interp`. The maintainer decided on 2026-11-29 that hail adds it (D34).
 
 ## W43. The styles of transit for the line: Done
 
@@ -1106,3 +1136,58 @@ them. CONTRIBUTING.md says how to make them again.
 - rline writes `1;37m` and then `22m` for a bright color in 8 colors, which
   drops the brightness. That is a change for rline.
 
+## W44. Expand words as the tests of GNU bash expect: Done
+
+The tests of GNU bash 5.3 in the area of expansion and arithmetic found
+places where hail expands a word differently from bash. Fix each one, with
+a test that names what bash does.
+
+Done on 2026-11-29, in `expand`, `arith`, `syntax` and `interp`, as the
+second step of the chain of compatibility:
+
+- A word shaped like an assignment in the arguments of a command expands
+  `~` after `=` and `:`, outside the POSIX mode. A tilde prefix ends only
+  at `/`, `:` or the end of the word.
+- `${!x}` of a parameter that is not set is empty. `$@` and `$*` follow
+  bash with an empty or unusual IFS, in patterns and in `${x:-word}`.
+- `${@@A}`, `${a[@]@A}` of an empty array, `${a@a}` of an attribute
+  without a value, and `${ref@A}` of a name reference follow bash.
+- `declare -p`, `@Q` and `@K` quote bytes that are not UTF-8 and C1
+  controls in octal. In a UTF-8 locale, `${#x}`, `${x:o:l}` and the case
+  changes count and change characters, not bytes.
+- An index in arithmetic is evaluated once in `a[i++]++` and its kin, and
+  is expanded as bash 5.3 does in `let` and in `((...))`.
+- Six more departures from brush in `syntax`, listed in docs/PORT.md.
+
+The files arith, tilde and tilde2 of the tests of bash now match bash, for
+31 of 86, and the lines that differ in the area went from 425 to 251. The
+YAML cases gave 3,623 passes with a Go build and 3,624 with a TinyGo build.
+
+## W45. Expansion details left after the compatibility chain
+
+Expansion still differs from bash 5.3 in places that rest on bash internals
+or on other areas:
+
+- Patterns match bytes and not UTF-8 characters, in `${x#?}` and in case
+  changes with a pattern.
+- With `assoc_expand_once`, the expansion of `((...))` does not quote
+  subscripts with a backslash (array27).
+- `$*` beside `$@` in a here-document body collapses spaces in bash.
+- `${u:-${y/a/$@}}` in double quotes joins with single spaces in bash.
+- `~=~` ends the tilde prefix at `=~`.
+- Under `bash -c`, an error in an array index in arithmetic ends the shell.
+- The `\001` and `\177` leaks of bash in dollar-at-star9 and exp8 are not
+  copied.
+
+## W46. Windows paths in the text of the shell
+
+On Windows, `$PWD` and the file of a process substitution use "\". `eval`
+and `read` without -r remove those backslashes. Git Bash shows `/c/...`, or
+`C:/...` with `pwd -W`. A file of a process substitution with "/" breaks
+`cmd /c type`, which TestWindowsNative showed. A maintainer must choose the
+form of a path in the text of the shell on Windows.
+
+The maintainer decided on 2026-11-29 that hail shows a path as Git Bash
+does, as in `/c/Users` (D36). A path with no drive, such as `/tmp/x`,
+names a path under the install root of hail. Where that root is waits for
+open question 4 of docs/PLAN.md.

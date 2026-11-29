@@ -290,3 +290,60 @@ func TestWinProcSubst(t *testing.T) {
 		t.Errorf("files left in TMPDIR: %v", left)
 	}
 }
+
+// TestWinLogicalPath checks that cd cleans a path of Windows as text, as
+// it cleans a path of Unix: "." and ".." go, with either separator, and
+// the volume and the separators that stay keep their form.
+func TestWinLogicalPath(t *testing.T) {
+	saved := hostWindows
+	hostWindows = true
+	defer func() { hostWindows = saved }()
+	for in, want := range map[string]string{
+		`C:\a\b\..`:            `C:\a`,
+		`C:\a\b\..\..\..`:      `C:\`,
+		`C:/`:                  `C:/`,
+		`C:\x\001/a\b`:         `C:\x\001/a\b`,
+		`C:\a\.\b\\c\`:         `C:\a\b\c`,
+		`c:/a/../b`:            `c:/b`,
+		`\\srv\share\a\..\b`:   `\\srv\share\b`,
+		`\\srv\share\..\..\x`:  `\\srv\share\x`,
+		`relative\a\..`:        `relative\a\..`,
+		`\\srv\share`:          `\\srv\share`,
+		`D:\dir\..\other\file`: `D:\other\file`,
+	} {
+		if got := logicalPath(in); got != want {
+			t.Errorf("logicalPath(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+// TestWinPromptDir checks \w, \W and PROMPT_DIRTRIM with the paths of
+// Windows, where "\" separates the elements as "/" does.
+func TestWinPromptDir(t *testing.T) {
+	sh, _, _ := winShell(t, t.TempDir(), nil)
+	saved := hostWindows
+	hostWindows = true
+	defer func() { hostWindows = saved }()
+	for _, tt := range []struct {
+		pwd, home, trim string
+		w, base         string
+	}{
+		{`C:\Users\me\src\hail`, `C:\Users\me`, "", `~\src\hail`, "hail"},
+		{`C:\Users\me`, `C:\Users\me`, "", "~", "~"},
+		{`C:\Users\mel`, `C:\Users\me`, "", `C:\Users\mel`, "mel"},
+		{`C:\`, `C:\Users\me`, "", `C:\`, `C:\`},
+		{`C:\Users\me\aa/bb\c\d`, `C:\Users\me`, "2", `~\...\c\d`, "d"},
+		{`C:\Users\me\a/b\c\d`, `C:\Users\me`, "2", `~\a/b\c\d`, "d"},
+		{`D:\a\b\c\d`, `C:\Users\me`, "1", `...\d`, "d"},
+	} {
+		sh.setVar("PWD", tt.pwd)
+		sh.setVar("HOME", tt.home)
+		sh.setVar("PROMPT_DIRTRIM", tt.trim)
+		if got := sh.promptDir(false); got != tt.w {
+			t.Errorf("\\w of %q = %q, want %q", tt.pwd, got, tt.w)
+		}
+		if got := sh.promptDir(true); tt.trim == "" && got != tt.base {
+			t.Errorf("\\W of %q = %q, want %q", tt.pwd, got, tt.base)
+		}
+	}
+}

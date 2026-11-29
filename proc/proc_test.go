@@ -213,9 +213,21 @@ func TestSignal(t *testing.T) {
 
 // TestArgv0 gives the child an argv[0] longer than its path, which the
 // package syscall drops on FreeBSD, and proc keeps through the starter.
+//
+// The child reads /dev/null. The sh of macOS is bash 3.2, which under a
+// name other than sh reads ~/.bashrc when it thinks that sshd started it:
+// when getpeername of its standard input gives no error that says that it
+// is no socket. A closed descriptor gives EBADF, which bash reads as a
+// socket. The ~/.bashrc of the runners of GitHub runs brew, which fails
+// without HOME.
 func TestArgv0(t *testing.T) {
 	r, w := pipe(t)
-	run(t, sh, []string{"custom-name", "-c", `printf '%s\n' "$0"`}, &Attr{Files: []*os.File{nil, w, w}, Starter: self(t)})
+	null, err := os.Open(os.DevNull)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = null.Close() })
+	run(t, sh, []string{"custom-name", "-c", `printf '%s\n' "$0"`}, &Attr{Files: []*os.File{null, w, w}, Starter: self(t)})
 	if got, want := read(t, r, w), "custom-name\n"; got != want {
 		t.Errorf("$0 = %q, want %q", got, want)
 	}

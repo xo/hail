@@ -818,9 +818,11 @@ func (s *Shell) startJob(sub *Shell, j *job, direct bool, run func() error) erro
 	go func() {
 		defer s.fam.doneTask()
 		status := sub.runInSubshell(run)
+		// SIGCHLD goes into the queue before the shell can see the end,
+		// so that a trap of SIGCHLD set after wait does not run for it.
+		childEnded(s.pending)
 		s.fam.remove(j)
 		j.finishBy(status, sub.pending)
-		childEnded(s.pending)
 		s.fam.ctl.changed(j)
 	}()
 	// The job runs before the shell goes on, as the process of a job of

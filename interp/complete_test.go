@@ -154,6 +154,11 @@ func TestCompleteDefaults(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	// On Windows a file can run when it starts with #!, as it has no mode
+	// bits.
+	if err := os.WriteFile(filepath.Join(dir, "bin/zzrun"), []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.Chmod(filepath.Join(dir, "bin/zzrun"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -248,11 +253,13 @@ func TestCompgenWordList(t *testing.T) {
 // complete.
 func TestCompleteAs(t *testing.T) {
 	dir := t.TempDir()
-	for _, f := range []string{"a1.txt", "a2.txt", "bin/zzrun"} {
+	// On Windows a file can run when it starts with #!, as it has no mode
+	// bits.
+	for f, data := range map[string]string{"a1.txt": "", "a2.txt": "", "bin/zzrun": "#!/bin/sh\n"} {
 		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, f)), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(dir, f), nil, 0o755); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, f), []byte(data), 0o755); err != nil {
 			t.Fatal(err)
 		}
 	}

@@ -16,3 +16,8 @@ func fileOwner(fs.FileInfo) (uid, gid int, ok bool) {
 func sameFile(a, b fs.FileInfo) bool {
 	return false
 }
+
+// deviceNumber returns false: the number of a device is not known here.
+func deviceNumber(fs.FileInfo) (uint64, bool) {
+	return 0, false
+}

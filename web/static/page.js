@@ -144,19 +144,34 @@ term.onData(typed);
 // an on-screen keyboard, dictation, some input methods, a drop, and
 // Input.insertText of the DevTools protocol. So the page sends the text of
 // such an insertion itself. ghostty-web cancels each keydown that it
-// sends, and a browser fires no beforeinput for a cancelled key. keyText
-// holds the text of a key that ghostty-web sent in this task, so that the
-// page never sends it a second time. A composition and a paste have input
-// types of their own, which ghostty-web handles.
-let keyText = null;
+// sends, and a browser fires no beforeinput for a cancelled key. On a slow
+// machine, Chrome can still fire it, after the keydown and before the
+// keyup. keyTexts holds the text of each key that ghostty-web sent, by its
+// code, from its keydown to its keyup, so that the page never sends that
+// text a second time. A composition and a paste have input types of their
+// own, which ghostty-web handles.
+const keyTexts = new Map();
 window.addEventListener("keydown", (e) => {
   if (e.defaultPrevented && e.key.length === 1) {
-    keyText = e.key;
-    setTimeout(() => {
-      keyText = null;
-    }, 0);
+    keyTexts.set(e.code || e.key, e.key);
   }
 });
+window.addEventListener("keyup", (e) => {
+  keyTexts.delete(e.code || e.key);
+});
+// A key that is down when the page loses the focus sends no keyup.
+window.addEventListener("blur", () => keyTexts.clear());
+// sentByKey reports whether a key that is down sent text, and forgets
+// that key.
+const sentByKey = (text) => {
+  for (const [code, t] of keyTexts) {
+    if (t === text) {
+      keyTexts.delete(code);
+      return true;
+    }
+  }
+  return false;
+};
 // insertReplacementText is left out: the terminal holds no text for an
 // autocorrect to replace, so the corrected word would follow the typed one.
 const insertions = new Set(["insertText", "insertFromDrop"]);
@@ -166,8 +181,7 @@ element.addEventListener("beforeinput", (e) => {
   }
   e.preventDefault();
   const text = e.data ?? e.dataTransfer?.getData("text/plain") ?? "";
-  if (text === "" || text === keyText) {
-    keyText = null;
+  if (text === "" || sentByKey(text)) {
     return;
   }
   typed(text);

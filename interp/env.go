@@ -133,6 +133,38 @@ func (s *Shell) Var(name string) (string, error) {
 	return v, nil
 }
 
+// ExpandIndex expands the index of an element of an indexed array in
+// arithmetic, as bash 5.3 does. In the expressions of let, which were
+// words, the index is expanded as in double quotes, with the double quotes
+// removed, so that a["$i"] is a[1] when i is 1. With shopt
+// assoc_expand_once on, it is not. In the text of ((...)), $((...)) and
+// the other arithmetic, which the shell expanded already, the index only
+// loses its quotes, so that a[" "] is a[ ] and a[\$i] stays a[$i]. It
+// implements [arith.IndexExpander].
+func (s *Shell) ExpandIndex(index string) (string, error) {
+	if s.arithCmd != "let" {
+		if !strings.ContainsAny(index, `"'`) {
+			return index, nil
+		}
+		return strings.NewReplacer(`"`, "", "'", "").Replace(index), nil
+	}
+	if s.opts.shopt["assoc_expand_once"] || s.opts.shopt["array_expand_once"] {
+		// bash 5.3 names the option array_expand_once too.
+		return index, nil
+	}
+	return expand.ArithText(s.expandConfig(), index)
+}
+
+// Warn prints a problem of arithmetic that does not stop it, with the name
+// of the command, such as "((", before it when command is true and the
+// command is (( or let. It implements [arith.Warner].
+func (s *Shell) Warn(msg string, command bool) {
+	if command && s.arithCmd != "" {
+		msg = s.arithCmd + ": " + msg
+	}
+	s.errorf("%s", msg)
+}
+
 // IsAssoc reports whether name is an associative array. It implements
 // [arith.Env].
 func (s *Shell) IsAssoc(name string) bool {
@@ -142,30 +174,26 @@ func (s *Shell) IsAssoc(name string) bool {
 
 // Element returns the element of the array name at key, for arithmetic.
 // An index that counts back past the start of the array prints an error
-// and gives "", as in bash. It implements [arith.Env].
+// and gives "", as in bash. Under set -u, as in bash, a variable that is
+// not set is an error that names the variable, and an element that is
+// missing from a variable that is set is "". It implements [arith.Env].
 func (s *Shell) Element(name, key string) (string, error) {
 	v := s.vars.lookup(name)
-	if v == nil {
+	if v == nil || !v.IsSet() {
 		if s.opts.on("nounset") {
-			return "", &expand.UnsetError{Name: name + "[" + key + "]"}
+			return "", &expand.UnsetError{Name: name}
 		}
 		return "", nil
 	}
 	if v.kind == expand.Associative {
-		val, ok := v.Key(key)
-		if !ok && s.opts.on("nounset") {
-			return "", &expand.UnsetError{Name: name + "[" + key + "]"}
-		}
+		val, _ := v.Key(key)
 		return val, nil
 	}
 	i, _ := strconv.ParseInt(key, 10, 64)
-	val, ok, bad := v.Index(i)
+	val, _, bad := v.Index(i)
 	if bad {
 		s.errorf("%s: bad array subscript", name)
 		return "", nil
-	}
-	if !ok && s.opts.on("nounset") {
-		return "", &expand.UnsetError{Name: name + "[" + key + "]"}
 	}
 	return val, nil
 }

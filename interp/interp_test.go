@@ -3,6 +3,8 @@ package interp
 import (
 	"bytes"
 	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -44,6 +46,10 @@ func run(t *testing.T, dir, script, stdin string) result {
 		Self:   self,
 	})
 	status := sh.RunString(script)
+	// The process of hail ends with the script, and the system closes the
+	// files that it left open, as exec 3>f leaves one. The test closes
+	// them, because Windows cannot remove a file that is open.
+	sh.close()
 	return result{stdout: stdout.String(), stderr: stderr.String(), status: status}
 }
 
@@ -55,6 +61,13 @@ type scriptTest struct {
 	stdout string
 	stderr string
 	status int
+	// windows, when it is set, skips the test on Windows, and says why:
+	// the script needs something of Unix that Windows does not have.
+	windows string
+	// winStdout, when it is set, is what the script prints on Windows,
+	// where a path has a volume and can hold "\". {vol} in it stands for
+	// the volume of the directory of the test, such as C:.
+	winStdout string
 }
 
 // check runs each test in a directory of its own.
@@ -62,7 +75,14 @@ func check(t *testing.T, tests []scriptTest) {
 	t.Helper()
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := run(t, t.TempDir(), tt.script, tt.stdin)
+			if tt.windows != "" && runtime.GOOS == "windows" {
+				t.Skip(tt.windows)
+			}
+			dir := t.TempDir()
+			if tt.winStdout != "" && runtime.GOOS == "windows" {
+				tt.stdout = strings.ReplaceAll(tt.winStdout, "{vol}", filepath.VolumeName(dir))
+			}
+			got := run(t, dir, tt.script, tt.stdin)
 			if got.stdout != tt.stdout {
 				t.Errorf("stdout = %q, want %q", got.stdout, tt.stdout)
 			}
@@ -107,8 +127,10 @@ func TestExternalCommands(t *testing.T) {
 		{name: "unexported variable", script: "X=1; sh -c 'echo \"[$X]\"'", stdout: "[]\n"},
 		{name: "standard input", script: "cat", stdin: "in\n", stdout: "in\n"},
 		{name: "standard error", script: "sh -c 'echo err >&2' 2>&1", stdout: "err\n"},
-		{name: "working directory", script: "mkdir d; cd d; sh -c 'basename \"$PWD\"'; pwd | sh -c 'read p; basename $p'", stdout: "d\nd\n"},
-		{name: "not executable", script: "echo 'echo x' >f; ./f; echo $?", stdout: "126\n", stderr: "bash: line 1: ./f: Permission denied\n"},
+		// read -r keeps each "\\" of a path of Windows.
+		{name: "working directory", script: "mkdir d; cd d; sh -c 'basename \"$PWD\"'; pwd | sh -c 'read -r p; basename \"$p\"'", stdout: "d\nd\n"},
+		{name: "not executable", script: "echo 'echo x' >f; ./f; echo $?", stdout: "126\n", stderr: "bash: line 1: ./f: Permission denied\n",
+			windows: "a file of Windows has no mode bits, and Git Bash runs a file without #! as a script, as hail does there"},
 		{name: "script without #!", script: "echo 'echo in script \"$0\" $1' >s; chmod +x s; ./s arg", stdout: "in script ./s arg\n"},
 	})
 }
@@ -172,7 +194,8 @@ func TestCompoundCommands(t *testing.T) {
 func TestPipelines(t *testing.T) {
 	check(t, []scriptTest{
 		{name: "builtin to external", script: "echo a b | tr a-z A-Z", stdout: "A B\n"},
-		{name: "external to external", script: "printf 'b\\na\\n' | sort | head -1", stdout: "a\n"},
+		// tr, as Windows has a sort of its own that PATH can find first.
+		{name: "external to external", script: "printf 'b\\na\\n' | tr ab ba | head -1", stdout: "a\n"},
 		{name: "function stage", script: "f() { echo f$1; }; f 1 | cat", stdout: "f1\n"},
 		{name: "stages are subshells", script: "x=1; echo | x=2; echo $x | cat", stdout: "1\n"},
 		{name: "status of the last stage", script: "false | true; echo $?; true | false; echo $?", stdout: "0\n1\n"},
@@ -195,7 +218,8 @@ func TestRedirections(t *testing.T) {
 		{name: "close", script: "echo x >&-; echo $?", stdout: "1\n", stderr: "bash: line 1: echo: write error: Bad file descriptor\n"},
 		{name: "bad descriptor", script: "echo x >&5; echo $?", stdout: "1\n", stderr: "bash: line 1: 5: Bad file descriptor\n"},
 		{name: "missing file", script: "cat <nosuch; echo $?", stdout: "1\n", stderr: "bash: line 1: nosuch: No such file or directory\n"},
-		{name: "exec descriptors", script: "exec 3>f; echo one >&3; sh -c 'echo two >&3'; exec 3>&-; cat f", stdout: "one\ntwo\n"},
+		{name: "exec descriptors", script: "exec 3>f; echo one >&3; sh -c 'echo two >&3'; exec 3>&-; cat f", stdout: "one\ntwo\n",
+			windows: "a program of Windows gets no descriptor above 2"},
 		{name: "exec moves standard output", script: "exec >f; echo hidden; exec >/dev/stderr; cat f >&2", stderr: "hidden\n"},
 		{name: "here document", script: "x=v; cat <<EOF\na $x\n'$x'\nEOF", stdout: "a v\n'v'\n"},
 		{name: "quoted here document", script: "cat <<'EOF'\n$x\nEOF", stdout: "$x\n"},
@@ -216,8 +240,9 @@ func TestRedirections(t *testing.T) {
 
 func TestBuiltins(t *testing.T) {
 	check(t, []scriptTest{
-		{name: "cd and pwd", script: "mkdir -p a/b; cd a/b; pwd | sed 's|.*/||'; cd ..; echo ${PWD##*/}; cd - >/dev/null; echo ${PWD##*/}; cd /nonexistent", stdout: "b\na\nb\n", stderr: "bash: line 1: cd: /nonexistent: No such file or directory\n", status: 1},
-		{name: "cd keeps the process directory", script: "cd /; pwd", stdout: "/\n"},
+		// On Windows, "\\" separates directories too.
+		{name: "cd and pwd", script: "mkdir -p a/b; cd a/b; pwd | sed 's|.*[/\\\\]||'; cd ..; echo ${PWD##*[/\\\\]}; cd - >/dev/null; echo ${PWD##*[/\\\\]}; cd /nonexistent", stdout: "b\na\nb\n", stderr: "bash: line 1: cd: /nonexistent: No such file or directory\n", status: 1},
+		{name: "cd keeps the process directory", script: "cd /; pwd", stdout: "/\n", winStdout: "{vol}/\n"},
 		{name: "cd errors", script: "cd /nonexistent; echo $?", stdout: "1\n", stderr: "bash: line 1: cd: /nonexistent: No such file or directory\n"},
 		{name: "export -p", script: "unset PATH HOME SHLVL PWD; export A='x\"y'; export -p", stdout: "declare -x A=\"x\\\"y\"\n"},
 		{name: "readonly", script: "readonly r=1; r=2; echo same\necho next $?", stdout: "next 1\n", stderr: "bash: line 1: r: readonly variable\n"},

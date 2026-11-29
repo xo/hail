@@ -285,6 +285,13 @@ func (s *Shell) startEnv(path string, args, env []string) int {
 			if err != nil {
 				st = proc.Status{Code: 127}
 			}
+			if err == nil && !st.Stopped && !st.Continued {
+				// SIGCHLD goes into the queue before the shell can see
+				// the end, so that a trap of SIGCHLD that the shell sets
+				// after the program ends does not run for it.
+				q.removeChild(p.Pid)
+				childEnded(q)
+			}
 			pr.set(st)
 			if j != nil {
 				j.programChanged(pr)
@@ -298,12 +305,10 @@ func (s *Shell) startEnv(path string, args, env []string) int {
 				}
 				continue
 			}
-			q.removeChild(p.Pid)
 			if fj != nil {
 				fj.finish(exitStatus(st))
 				s.fam.ctl.changed(fj)
 			}
-			childEnded(q)
 			break
 		}
 	}()

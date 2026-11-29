@@ -1,6 +1,6 @@
 # D12. Process substitution on Windows uses a temporary file
 
-Status: Decided.
+Status: Decided. Amended by D36.
 
 The maintainer decided on 2026-11-28 that, on Windows, `<(cmd)` runs `cmd` to
 its end into a temporary file and passes the Windows path of the file.

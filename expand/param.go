@@ -7,6 +7,8 @@ import (
 	"errors"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/xo/hail/arith"
 	"github.com/xo/hail/pattern"
@@ -169,7 +171,10 @@ func (x *expander) param(expr syntax.ParameterExpr, raw string, quoted bool) err
 			if err != nil {
 				return err
 			}
-			return &ParameterError{Name: p.name, Message: msg, Null: e.TestType == syntax.ParameterTestTypeUnsetOrNull}
+			return &ParameterError{
+				Name: p.name, Message: msg, HasMessage: e.ErrorMessage != nil && *e.ErrorMessage != "",
+				Null: e.TestType == syntax.ParameterTestTypeUnsetOrNull,
+			}
 		}
 		x.emit(p, quoted)
 	case *syntax.ParameterExprUseAlternativeValue:
@@ -177,7 +182,7 @@ func (x *expander) param(expr syntax.ParameterExpr, raw string, quoted bool) err
 			return x.word(e.AlternativeValue, quoted)
 		}
 		switch {
-		case quoted && p.list && !p.concat:
+		case quoted && p.list && !p.concat && len(p.values) == 0:
 			// As "${a[@]}" with no element, the expansion is no field.
 			x.emptyAt = true
 		case quoted:
@@ -189,7 +194,7 @@ func (x *expander) param(expr syntax.ParameterExpr, raw string, quoted bool) err
 		}
 		n := len(p.values)
 		if !p.list {
-			n = len(p.scalar())
+			n = x.charCount(p.scalar())
 		}
 		x.add(strconv.Itoa(n), quoted, !quoted)
 	case *syntax.ParameterExprRemoveSmallestSuffixPattern:
@@ -205,17 +210,17 @@ func (x *expander) param(expr syntax.ParameterExpr, raw string, quoted bool) err
 	case *syntax.ParameterExprTransform:
 		return x.transform(p, e.Op, quoted)
 	case *syntax.ParameterExprUppercaseFirstChar:
-		return x.changeCase(p, e.Pattern, upperByte, true, quoted)
+		return x.changeCase(p, e.Pattern, upperCase, true, quoted)
 	case *syntax.ParameterExprUppercasePattern:
-		return x.changeCase(p, e.Pattern, upperByte, false, quoted)
+		return x.changeCase(p, e.Pattern, upperCase, false, quoted)
 	case *syntax.ParameterExprLowercaseFirstChar:
-		return x.changeCase(p, e.Pattern, lowerByte, true, quoted)
+		return x.changeCase(p, e.Pattern, lowerCase, true, quoted)
 	case *syntax.ParameterExprLowercasePattern:
-		return x.changeCase(p, e.Pattern, lowerByte, false, quoted)
+		return x.changeCase(p, e.Pattern, lowerCase, false, quoted)
 	case *syntax.ParameterExprToggleCaseFirstChar:
-		return x.changeCase(p, e.Pattern, toggleByte, true, quoted)
+		return x.changeCase(p, e.Pattern, toggleCase, true, quoted)
 	case *syntax.ParameterExprToggleCasePattern:
-		return x.changeCase(p, e.Pattern, toggleByte, false, quoted)
+		return x.changeCase(p, e.Pattern, toggleCase, false, quoted)
 	case *syntax.ParameterExprReplaceSubstring:
 		return x.replace(p, e, quoted)
 	}
@@ -277,11 +282,26 @@ func (x *expander) emit(p *pval, quoted bool) {
 // of each value.
 func (x *expander) emitList(values []string, concat, quoted bool) {
 	if concat && (quoted || x.literal) {
-		x.add(strings.Join(values, x.joiner()), true, false)
+		// Outside double quotes, as in the pattern of ${x#$*}, the text
+		// keeps its pattern characters, and so does the joiner.
+		x.add(strings.Join(values, x.joiner()), quoted, false)
 		return
 	}
 	if len(values) == 0 && quoted {
 		x.emptyAt = true
+	}
+	if v, ok := x.cfg.Env.Param("IFS"); ok && v != "" && v[0] != ' ' && x.rhs > 0 && !quoted && !concat && !x.literal {
+		// In the unquoted word of ${x:-word} or ${x:+word}, with an IFS
+		// that does not start with a space, bash does not split the
+		// values of $@, and joins them with spaces. Field splitting then
+		// splits the word on the spaces only when IFS holds a space.
+		for i, v := range values {
+			if i > 0 {
+				x.add(" ", false, true)
+			}
+			x.add(v, true, false)
+		}
+		return
 	}
 	// Unquoted, the fields are joined with the first character of IFS
 	// and split again, so an empty field between two others stays when
@@ -289,6 +309,11 @@ func (x *expander) emitList(values []string, concat, quoted bool) {
 	sep := ""
 	if !quoted && !x.literal {
 		sep = x.joiner()
+		if v, ok := x.cfg.Env.Param("IFS"); concat && ok && v == "" {
+			// As in bash, an unquoted $* with an empty IFS makes the
+			// whole word split on spaces.
+			x.splitSpaces = true
+		}
 	}
 	for i, v := range values {
 		if i > 0 {
@@ -331,15 +356,40 @@ func (x *expander) resolve(param syntax.Parameter, indirect bool, raw string) (*
 			}
 		}
 	}
+	// text is the parameter as the word writes it after the "!".
+	text, base := p.name, ""
+	switch q := param.(type) {
+	case *syntax.ParameterNamed:
+		base = q.Name
+	case *syntax.ParameterNamedWithIndex:
+		base = q.Name
+	case *syntax.ParameterNamedWithAllIndices:
+		base, text = q.Name, q.Name+"[@]"
+		if q.Concatenate {
+			text = q.Name + "[*]"
+		}
+	}
 	if !p.set {
-		return nil, &MessageError{Msg: p.name + ": invalid indirect expansion"}
+		// As in bash, the name of a variable that does not exist is an
+		// error, and so is an element of an array that does not exist. A
+		// variable that is not set, and a positional or special parameter,
+		// make a parameter that is not set.
+		if base != "" && x.cfg.Env.Lookup(base) == nil {
+			return nil, &MessageError{Msg: text + ": invalid indirect expansion"}
+		}
+		return &pval{name: "!" + text}, nil
 	}
 	name := p.scalar()
 	target, err := syntax.ParseParameter(name, x.cfg.Options)
 	if err != nil {
 		return nil, &MessageError{Msg: name + ": invalid variable name"}
 	}
-	return x.lookup(target, "${"+name+"}")
+	q, err := x.lookup(target, "${"+name+"}")
+	if err == nil && !q.set {
+		// set -u names the parameter that the word wrote, as !x.
+		q.name = "!" + text
+	}
+	return q, err
 }
 
 // lookup returns the value of the parameter param. raw is its text in the
@@ -481,6 +531,10 @@ func (x *expander) word(text *string, quoted bool) error {
 		return &BadSubstitutionError{Text: *text}
 	}
 	n := len(x.out)
+	if !quoted {
+		x.rhs++
+		defer func() { x.rhs-- }()
+	}
 	if err := x.pieces(pieces, *text, quoted, !quoted); err != nil {
 		return err
 	}
@@ -629,7 +683,7 @@ func (x *expander) remove(p *pval, text *string, suffix, longest, quoted bool) e
 // ${x,,pattern}, ${x~pattern} and ${x~~pattern}. conv changes the case of
 // each character that the pattern matches, or of the first character only
 // with first. A nil or empty pattern matches any character.
-func (x *expander) changeCase(p *pval, text *string, conv func(byte) byte, first, quoted bool) error {
+func (x *expander) changeCase(p *pval, text *string, op caseOp, first, quoted bool) error {
 	if err := x.checkUnset(p); err != nil {
 		return err
 	}
@@ -637,24 +691,71 @@ func (x *expander) changeCase(p *pval, text *string, conv func(byte) byte, first
 	if err != nil {
 		return err
 	}
-	if pat == "" {
-		pat = "?"
+	var cp *pattern.Pattern
+	if pat != "" {
+		cp = pattern.Compile(pat, x.cfg.patternMode())
 	}
-	cp := pattern.Compile(pat, x.cfg.patternMode())
 	x.mapValues(p, quoted, func(v string) string {
-		b := []byte(v)
-		for i := range b {
-			if first && i > 0 {
-				break
-			}
-			if !cp.Match(string(b[i : i+1])) {
-				continue
-			}
-			b[i] = conv(b[i])
-		}
-		return string(b)
+		return x.mapCase(v, op, first, cp)
 	})
 	return nil
+}
+
+// caseOp is a change of case.
+type caseOp int
+
+// The changes of case.
+const (
+	upperCase caseOp = iota
+	lowerCase
+	toggleCase
+)
+
+// mapCase changes the case of the characters of v that match cp, or of
+// each character with a nil cp. With first, it changes the first
+// character only. In a UTF-8 locale, a character is a UTF-8 sequence, and
+// its case changes as Unicode says, as in bash. Otherwise, a character is
+// a byte, and only ASCII letters change.
+func (x *expander) mapCase(v string, op caseOp, first bool, cp *pattern.Pattern) string {
+	var b strings.Builder
+	for i := 0; i < len(v); {
+		size := 1
+		if x.cfg.UTF8 {
+			_, size = utf8.DecodeRuneInString(v[i:])
+		}
+		c := v[i : i+size]
+		if (!first || i == 0) && (cp == nil || cp.Match(c)) {
+			c = changeCharCase(c, op)
+		}
+		b.WriteString(c)
+		i += size
+	}
+	return b.String()
+}
+
+// changeCharCase changes the case of the character c: one byte, or one
+// UTF-8 sequence.
+func changeCharCase(c string, op caseOp) string {
+	if len(c) == 1 {
+		conv := toggleByte
+		switch op {
+		case upperCase:
+			conv = upperByte
+		case lowerCase:
+			conv = lowerByte
+		}
+		return string([]byte{conv(c[0])})
+	}
+	r, _ := utf8.DecodeRuneInString(c)
+	switch {
+	case r == utf8.RuneError:
+		return c
+	case op == upperCase || op == toggleCase && unicode.IsLower(r):
+		return string(unicode.ToUpper(r))
+	case op == lowerCase || op == toggleCase && unicode.IsUpper(r):
+		return string(unicode.ToLower(r))
+	}
+	return c
 }
 
 // upperByte returns the uppercase of an ASCII letter.
@@ -793,6 +894,13 @@ func replaceIn(v, pat string, cp *pattern.Pattern, rep *replacement, kind syntax
 	if pat == "" {
 		return v
 	}
+	if v == "" {
+		// A pattern that matches the empty value replaces it, as in bash.
+		if cp.Match("") {
+			return rep.expand("")
+		}
+		return v
+	}
 	var b strings.Builder
 	i := 0
 	for i < len(v) {
@@ -873,7 +981,18 @@ func (x *expander) substring(p *pval, e *syntax.ParameterExprSubstring, quoted b
 	}
 	if !p.list || p.scalar1 {
 		s := p.scalar()
+		// at holds the offset in bytes of each character, and of the end.
+		var at []int
+		if x.cfg.UTF8 && !isASCII(s) {
+			for i := range s {
+				at = append(at, i)
+			}
+			at = append(at, len(s))
+		}
 		n := int64(len(s))
+		if at != nil {
+			n = int64(len(at) - 1)
+		}
 		if off < 0 {
 			off += n
 		}
@@ -886,11 +1005,14 @@ func (x *expander) substring(p *pval, e *syntax.ParameterExprSubstring, quoted b
 			if length < 0 {
 				end = n + length
 				if end < off {
-					return &MessageError{Msg: formatInt(length) + ": substring expression < 0"}
+					return &MessageError{Msg: e.Length.Value + ": substring expression < 0"}
 				}
 			} else if off+length < n {
 				end = off + length
 			}
+		}
+		if at != nil {
+			off, end = int64(at[off]), int64(at[end])
 		}
 		x.add(s[off:end], quoted, !quoted)
 		return nil
@@ -935,7 +1057,7 @@ func (x *expander) substring(p *pval, e *syntax.ParameterExprSubstring, quoted b
 	var values []string
 	if start >= 0 {
 		if hasLen && length < 0 {
-			return &MessageError{Msg: formatInt(length) + ": substring expression < 0"}
+			return &MessageError{Msg: e.Length.Value + ": substring expression < 0"}
 		}
 		values = all[start:]
 		if hasLen && int64(len(values)) > length {
@@ -944,6 +1066,26 @@ func (x *expander) substring(p *pval, e *syntax.ParameterExprSubstring, quoted b
 	}
 	x.emitList(values, p.concat, quoted)
 	return nil
+}
+
+// charCount returns the number of characters of s: of bytes, or of UTF-8
+// sequences in a UTF-8 locale, where each byte that is not valid UTF-8
+// counts as one, as in bash.
+func (x *expander) charCount(s string) int {
+	if !x.cfg.UTF8 {
+		return len(s)
+	}
+	return utf8.RuneCountInString(s)
+}
+
+// isASCII reports whether s holds only ASCII characters.
+func isASCII(s string) bool {
+	for i := 0; i < len(s); i++ {
+		if s[i] >= utf8.RuneSelf {
+			return false
+		}
+	}
+	return true
 }
 
 // dollarZero returns $0.

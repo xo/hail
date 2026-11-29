@@ -299,8 +299,9 @@ func (s *Shell) promptDir(base bool) string {
 	}
 	home, homeSet := s.getVar("HOME")
 	if base && (!homeSet || home != dir) {
-		if dir != "/" && dir != "//" {
-			if i := strings.LastIndexByte(dir, '/'); i >= 0 {
+		// A root, such as / or C:\ on Windows, stays.
+		if _, rest, ok := splitRoot(dir); dir != "//" && (!ok || rest != "") {
+			if i := lastSep(dir); i >= 0 {
 				dir = dir[i+1:]
 			}
 		}
@@ -310,10 +311,21 @@ func (s *Shell) promptDir(base bool) string {
 	return s.trimDir(dir)
 }
 
+// lastSep returns the index of the last separator of the path p, or -1.
+func lastSep(p string) int {
+	for i := len(p) - 1; i >= 0; i-- {
+		if isPathSep(p[i]) {
+			return i
+		}
+	}
+	return -1
+}
+
 // politeDir returns dir with home at its start as ~, as
-// polite_directory_format of bash does. A home of "/" stays.
+// polite_directory_format of bash does. A home of "/" stays. On Windows,
+// "\" separates the elements too.
 func politeDir(dir, home string) string {
-	if len(home) > 1 && strings.HasPrefix(dir, home) && (len(dir) == len(home) || dir[len(home)] == '/') {
+	if len(home) > 1 && strings.HasPrefix(dir, home) && (len(dir) == len(home) || isPathSep(dir[len(home)])) {
 		return "~" + dir[len(home):]
 	}
 	return dir
@@ -321,6 +333,7 @@ func politeDir(dir, home string) string {
 
 // trimDir keeps the last directories of dir that PROMPT_DIRTRIM names, and
 // puts "..." for the ones before them, as trim_pathname of bash does.
+// On Windows, "\" separates the elements too.
 func (s *Shell) trimDir(dir string) string {
 	v, ok := s.getVar("PROMPT_DIRTRIM")
 	if !ok || v == "" {
@@ -332,7 +345,7 @@ func (s *Shell) trimDir(dir string) string {
 	}
 	start := 0
 	if strings.HasPrefix(dir, "~") {
-		i := strings.IndexByte(dir, '/')
+		i := strings.IndexFunc(dir, func(c rune) bool { return c < 0x80 && isPathSep(byte(c)) })
 		if i < 0 {
 			return dir
 		}
@@ -341,12 +354,18 @@ func (s *Shell) trimDir(dir string) string {
 	if start >= len(dir) {
 		return dir
 	}
-	if int64(strings.Count(dir[start:], "/")) < keep {
+	seps := 0
+	for i := start; i < len(dir); i++ {
+		if isPathSep(dir[i]) {
+			seps++
+		}
+	}
+	if int64(seps) < keep {
 		return dir
 	}
 	tail := len(dir) - 1
 	for ; tail > start; tail-- {
-		if dir[tail] == '/' {
+		if isPathSep(dir[tail]) {
 			keep--
 		}
 		if keep == 0 {
@@ -385,8 +404,9 @@ func (s *Shell) jobCount() int {
 }
 
 // ttyName returns the base name of the terminal of the standard input, for
-// \l, or "tty" when it is not a terminal. The name comes from the link of
-// the descriptor in /proc, which only Linux has.
+// \l, or "tty" when it is not a terminal. On Linux the name comes from the
+// link of the descriptor in /proc. Elsewhere it comes from devName, as
+// ttyname(3) finds it.
 func (s *Shell) ttyName() string {
 	in := s.files.get(0)
 	if in == nil || in.f == nil || !isTerminal(in.f) {
@@ -398,13 +418,53 @@ func (s *Shell) ttyName() string {
 	}
 	fd := -1
 	_ = rc.Control(func(d uintptr) { fd = int(d) })
-	fsys, name, err := s.ns.Resolve("/proc/self/fd/" + strconv.Itoa(fd))
-	if err != nil {
-		return "tty"
+	if fsys, name, err := s.ns.Resolve("/proc/self/fd/" + strconv.Itoa(fd)); err == nil {
+		if target, err := fs.ReadLink(fsys, name); err == nil {
+			return baseName(target)
+		}
 	}
-	target, err := fs.ReadLink(fsys, name)
-	if err != nil {
-		return "tty"
+	if name := s.devName(in.f, "/dev/pts", "/dev"); name != "" {
+		return baseName(name)
 	}
-	return baseName(target)
+	return "tty"
+}
+
+// devName returns the path of the device in the directories dirs that is
+// the device of the file f, as ttyname(3) finds a terminal: by the number of
+// the device, which the entry of a device file in a directory holds. It
+// returns "" when it finds none, or when the system gives no number.
+func (s *Shell) devName(f *os.File, dirs ...string) string {
+	info, err := f.Stat()
+	if err != nil {
+		return ""
+	}
+	want, ok := deviceNumber(info)
+	if !ok {
+		return ""
+	}
+	for _, dir := range dirs {
+		fsys, name, err := s.ns.Resolve(dir)
+		if err != nil {
+			continue
+		}
+		entries, err := fs.ReadDir(fsys, name)
+		if err != nil {
+			continue
+		}
+		for _, e := range entries {
+			// A link, such as /dev/stdin, names the device of another
+			// file.
+			if e.Type()&fs.ModeCharDevice == 0 {
+				continue
+			}
+			info, err := e.Info()
+			if err != nil {
+				continue
+			}
+			if n, ok := deviceNumber(info); ok && n == want {
+				return dir + "/" + e.Name()
+			}
+		}
+	}
+	return ""
 }

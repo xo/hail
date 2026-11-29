@@ -35,6 +35,7 @@ func (s *Shell) expandConfig() *expand.Config {
 		NoCaseMatch:       sh["nocasematch"],
 		GlobSkipDots:      sh["globskipdots"],
 		PatsubReplacement: sh["patsub_replacement"],
+		UTF8:              s.utf8Locale(),
 		Warn:              func(msg string) { s.errorf("%s", msg) },
 		Subst:             s.substitute,
 		ProcSubst:         s.procSubstText,
@@ -44,11 +45,19 @@ func (s *Shell) expandConfig() *expand.Config {
 
 // expandFailed reports an error of expansion. An unset variable under set
 // -u, and ${x:?}, end a shell that is not interactive, with status 1, or
-// 127 in the program of -c, as in bash. So does an expansion that hail
-// does not give yet, so that no wrong text runs. Any other error, such as
-// a bad substitution or a division by zero, abandons the complete command
-// with status 1, and the shell goes on with the next one.
+// 127 in the program of -c, as in bash. In the POSIX mode, so do a bad
+// substitution and an error of $((expression)). So does an expansion that
+// hail does not give yet, so that no wrong text runs. Any other error, such
+// as a division by zero in a subscript, abandons the complete command with
+// status 1, and the shell goes on with the next one.
 func (s *Shell) expandFailed(err error) error {
+	return s.expansionFailed(err, true)
+}
+
+// expansionFailed is expandFailed. With posixFatal false, as for the word
+// of a redirection, a bad substitution and an error of $((expression)) do
+// not end the shell in the POSIX mode, as in bash.
+func (s *Shell) expansionFailed(err error, posixFatal bool) error {
 	if _, ok := statusOf(err); ok {
 		// A command substitution ended the shell, or abandoned the
 		// command, and printed its message.
@@ -58,8 +67,12 @@ func (s *Shell) expandFailed(err error) error {
 	var unset *expand.UnsetError
 	var param *expand.ParameterError
 	var unsupported *expand.UnsupportedError
+	var bad *expand.BadSubstitutionError
+	var arith *expand.ArithExpansionError
+	fatal := errors.As(err, &unset) || errors.As(err, &param) ||
+		posixFatal && s.opts.on("posix") && (errors.As(err, &bad) || errors.As(err, &arith))
 	switch {
-	case (errors.As(err, &unset) || errors.As(err, &param)) && !s.opts.interactive:
+	case fatal && !s.opts.interactive:
 		status := 1
 		if s.subshellDepth == 0 && s.commandString && s.sourceDepth == 0 {
 			status = 127
@@ -115,8 +128,14 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 	var arrays []*syntax.Assignment
 	declaration := false
 	cfg := s.expandConfig()
-	addWord := func(w string) error {
-		fields, err := expand.Fields(cfg, w)
+	addWord := func(w string, assignment bool) error {
+		expandFields := expand.Fields
+		if assignment && !s.opts.on("posix") {
+			// Outside the POSIX mode, bash expands a tilde after the "="
+			// of an argument such as FOO=~/bin, and after a ":" in it.
+			expandFields = expand.AssignmentFields
+		}
+		fields, err := expandFields(cfg, w)
 		if err != nil {
 			return err
 		}
@@ -141,7 +160,7 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 		}
 	}
 	if c.WordOrName != nil {
-		if err := addWord(c.WordOrName.Value); err != nil {
+		if err := addWord(c.WordOrName.Value, false); err != nil {
 			return s.expandFailed(err)
 		}
 	}
@@ -152,7 +171,7 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 			case *syntax.CommandPrefixOrSuffixItemIoRedirect:
 				redirects = append(redirects, item.Redirect)
 			case *syntax.CommandPrefixOrSuffixItemWord:
-				err = addWord(item.Word.Value)
+				err = addWord(item.Word.Value, false)
 			case *syntax.CommandPrefixOrSuffixItemAssignmentWord:
 				if declaration {
 					var arg string
@@ -164,7 +183,7 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 					}
 					arrays = append(arrays, array)
 				} else {
-					err = addWord(item.Word.Value)
+					err = addWord(item.Word.Value, true)
 				}
 			case *syntax.CommandPrefixOrSuffixItemProcessSubstitution:
 				var name string
@@ -408,7 +427,7 @@ func (s *Shell) assignmentArg(a *syntax.Assignment) (string, error) {
 func (s *Shell) redirectFailed(err error) error {
 	var re *redirectError
 	if !errors.As(err, &re) {
-		return s.expandFailed(err)
+		return s.expansionFailed(err, false)
 	}
 	s.errorf("%s", re.msg)
 	s.status = 1

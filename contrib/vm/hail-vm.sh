@@ -13,11 +13,12 @@
 #   hail-vm.sh compat win|freebsd|netbsd [FLAG...]
 #
 # `test` builds the test binary of each package for the VM on this host, with
-# Go, or with TinyGo and -stack-size=8MB when TINYGO=1 (D28). It copies each
-# binary into the VM with the testdata folder of its package, runs it there in
-# the folder of the package, and prints its output. The default packages are
-# ./syntax ./vfs ./proc ./internal/compat. RUN=regexp passes -test.run to each
-# binary. No Go toolchain is needed in the VM.
+# Go, or with TinyGo and -stack-size=8MB when TINYGO=1 (D28). It copies the
+# binaries into the VM with the files of the repository that git does not
+# ignore, runs each binary there in the folder of its package, and prints
+# its output. In Windows and macOS the default packages are ./syntax ./vfs
+# ./proc ./internal/compat. RUN=regexp passes -test.run to each binary. No
+# Go toolchain is needed in the VM.
 #
 # `compat` builds hail and internal/cmd/compat for Windows with Go, copies
 # them into the VM with the YAML cases and the golden files, runs the cases
@@ -346,7 +347,27 @@ test_bsd() {
 	[ "$failed" = 0 ]
 }
 
+# repo_tar writes to standard output a tar archive, compressed with gzip, of
+# the files of the repository that git does not ignore, and of the files in
+# the folder $1, which go to the same paths. Some tests read files outside
+# their package, such as the documents, bundled.go of repl and the YAML
+# cases of brush.
+repo_tar() {
+	local list
+	list=$(mktemp)
+	(cd "$REPO" && git ls-files -co --exclude-standard -z |
+		while IFS= read -r -d '' f; do [ -e "$f" ] && printf '%s\0' "$f"; done) > "$list"
+	(cd "$REPO" && tar --null -cf - -T "$list") > "$1.tar"
+	rm -f "$list"
+	tar -rf "$1.tar" -C "$1" .
+	gzip -c "$1.tar"
+	rm -f "$1.tar"
+}
+
 # test builds, copies and runs the test binaries of the packages in the VM.
+# In Windows and macOS, the files of the repository and the binaries go
+# into C:\hail or /Users/user/hail, in place of what was there, and each
+# binary runs in the folder of its package, as in test_bsd.
 test_vm() {
 	local which=$1 name goos dir sep exe build tmp
 	shift
@@ -371,17 +392,37 @@ test_vm() {
 	start "$which"
 	tmp=$(mktemp -d)
 	trap 'rm -rf "$tmp"' RETURN
-	local failed=0 pkg rel bin vmdir
+	local pkg rel bin vmdir built=()
+	mkdir -p "$tmp/bin"
 	for pkg in "${pkgs[@]}"; do
 		rel=${pkg#./}
-		bin=$(basename "$rel").test$exe
-		mkdir -p "$tmp/$rel"
-		echo "== $build test $pkg on $name"
-		(cd "$REPO" && GOOS=$goos GOARCH=amd64 CGO_ENABLED=0 $build test "${flags[@]}" -c -o "$tmp/$rel/$bin" "$pkg")
-		if [ -d "$REPO/$rel/testdata" ]; then
-			cp -r "$REPO/$rel/testdata" "$tmp/$rel/"
+		[ "$rel" = . ] && rel=
+		bin=$(basename "${rel:-hail}").test$exe
+		mkdir -p "$tmp/bin/$rel"
+		if (cd "$REPO" && GOOS=$goos GOARCH=amd64 CGO_ENABLED=0 $build test "${flags[@]}" -c -o "$tmp/bin/$rel/$bin" "$pkg"); then
+			[ -f "$tmp/bin/$rel/$bin" ] && built+=("$pkg")
 		fi
-		vmdir="$dir$sep${rel//\//$sep}"
+	done
+	repo_tar "$tmp/bin" > "$tmp/hail.tgz"
+	case "$which" in
+		win)
+			win_ps "Remove-Item -Recurse -Force -ErrorAction SilentlyContinue '$dir'; New-Item -ItemType Directory -Force '$dir' | Out-Null"
+			win_copy "$tmp/hail.tgz" C:/hail/
+			win_ps "tar -xzf C:\hail\hail.tgz -C C:\hail; exit \$LASTEXITCODE"
+			;;
+		mac)
+			run mac sh -c "rm -rf '$dir' && mkdir -p '$dir'"
+			incus file push "$tmp/hail.tgz" "$name$dir/hail.tgz" --project "$PROJECT" < /dev/null > /dev/null
+			run mac tar -xzf "$dir/hail.tgz" -C "$dir"
+			;;
+	esac
+	local failed=0
+	for pkg in "${built[@]}"; do
+		rel=${pkg#./}
+		[ "$rel" = . ] && rel=
+		bin=$(basename "${rel:-hail}").test$exe
+		vmdir="$dir${rel:+$sep${rel//\//$sep}}"
+		echo "== $build test $pkg on $name"
 		# A test binary of TinyGo has no -test.timeout. The limit of time
 		# of run holds for it.
 		local args=(-test.v)
@@ -389,21 +430,18 @@ test_vm() {
 		[ -n "${RUN:-}" ] && args+=(-test.run="$RUN")
 		case "$which" in
 			win)
-				win_ps "Remove-Item -Recurse -Force -ErrorAction SilentlyContinue '$vmdir'; New-Item -ItemType Directory -Force '$vmdir' | Out-Null"
-				win_copy "$tmp/$rel/." "C:/hail/$rel/"
 				if ! HAIL_VM_DIR=$vmdir run win "$vmdir$sep$bin" "${args[@]}"; then
 					failed=$((failed + 1))
 				fi
 				;;
 			mac)
-				run mac sh -c "rm -rf '$vmdir' && mkdir -p '$vmdir'"
-				incus file push -r "$tmp/$rel/." "$name$vmdir/" --project "$PROJECT" < /dev/null > /dev/null
 				if ! incus exec "$name" --project "$PROJECT" --cwd "$vmdir" -- "$vmdir$sep$bin" "${args[@]}" < /dev/null; then
 					failed=$((failed + 1))
 				fi
 				;;
 		esac
 	done
+	failed=$((failed + ${#pkgs[@]} - ${#built[@]}))
 	echo "== $failed of ${#pkgs[@]} packages failed on $name"
 	[ "$failed" = 0 ]
 }

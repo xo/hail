@@ -9,6 +9,8 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	"golang.org/x/sys/unix"
 )
 
 // TestWaitChange stops a child, makes it go on, and expects WaitChange to
@@ -83,13 +85,16 @@ func TestIgnore(t *testing.T) {
 	}
 }
 
-// TestSetsid expects the child to lead a new session.
+// TestSetsid expects the child to lead a new session. getsid reads the
+// session, as ps of macOS names no session ID and macOS has no /proc.
 func TestSetsid(t *testing.T) {
-	r, w := pipe(t)
-	run(t, sh, []string{"sh", "-c", `[ "$(ps -o sid= -p $$ 2>/dev/null || cut -d' ' -f6 /proc/$$/stat)" -eq $$ ] && echo leader`},
-		&Attr{Files: []*os.File{nil, w, w}, Setsid: true})
-	if got := strings.TrimSpace(read(t, r, w)); got != "leader" {
-		t.Errorf("the child says %q, want leader", got)
+	c := sleeper(t, &Attr{Setsid: true})
+	sid, err := unix.Getsid(c.p.Pid)
+	if err != nil {
+		t.Fatalf("reading the session of the child: %v", err)
+	}
+	if sid != c.p.Pid {
+		t.Errorf("session of the child = %d, want its own, %d", sid, c.p.Pid)
 	}
 }
 

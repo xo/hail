@@ -280,16 +280,19 @@ TINYGO=1 contrib/vm/hail-vm.sh test mac ./vfs ./proc
 
 It builds the test binary of each package with `GOOS=windows` or
 `GOOS=darwin` and `GOARCH=amd64`. Under TinyGo it adds `-stack-size=8MB`
-(D28). It copies each binary into the VM with the `testdata` folder of its
-package, runs it there in the folder of the package with `-test.v`, and
-under Go with `-test.timeout`, and stops with a status that says whether
-every package passed. `RUN` passes `-test.run`. The default packages are
-`./syntax ./vfs ./proc ./internal/compat`. The VM starts first if it is not
-running. Stop it after with `hail-vm.sh stop`.
+(D28). It copies the files of the repository that git does not ignore
+into `C:\hail` or `/Users/user/hail`, in place of what was there, because
+some tests read files outside their package, such as the documents and
+`repl/bundled.go`. It puts each binary in the folder of its package, runs
+it there with `-test.v`, and under Go with `-test.timeout`, and stops with
+a status that says whether every package passed. `RUN` passes
+`-test.run`. The default packages are `./syntax ./vfs ./proc
+./internal/compat`. Name the packages to run more, such as `.` and
+`./interp`. The VM starts first if it is not running. Stop it after with
+`hail-vm.sh stop`.
 
 The tests of Windows itself are in the files that end with
-`_windows_test.go`. Most tests of `interp` and of the root package expect
-Unix, so run the tests of Windows in `interp` with `RUN`:
+`_windows_test.go`. Run them alone in `interp` with `RUN`:
 
 ```bash
 RUN='Win|Windows|Shebang|CRReader' contrib/vm/hail-vm.sh test win ./interp

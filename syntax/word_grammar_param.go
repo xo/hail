@@ -333,9 +333,14 @@ func (p *wordParser) parameterTestType(pos int) (ParameterTestType, int) {
 // The port adds two forms after these, which bash has and brush does not
 // (W29): ${x~~pattern} and ${x~pattern} change the case of each character
 // that the pattern matches, or of the first character.
+//
+// The port also departs from brush in ${!name[@]} and ${!name[*]}: they
+// list the keys only when the "}" follows. Otherwise, as in bash, "!" is an
+// indirection, so that ${!name[@]@Q} and ${!name[@]:1} parse. brush makes
+// them bad substitutions.
 func (p *wordParser) nonPosixParameterExpression(pos int) (ParameterExpr, int, bool) {
 	for _, keys := range []string{"[*]", "[@]"} {
-		if name, end, ok := p.bangVariableName(pos, keys); ok {
+		if name, end, ok := p.bangVariableName(pos, keys); ok && p.peekLit(end, "}") {
 			return &ParameterExprMemberKeys{VariableName: name, Concatenate: keys == "[*]"}, end, true
 		}
 	}
@@ -380,7 +385,17 @@ func (p *wordParser) nonPosixParameterExpression(pos int) (ParameterExpr, int, b
 		if !ok {
 			continue
 		}
-		pattern, end := p.parameterSearchPattern(next)
+		start := next
+		if r.op == "//" || r.op == "/" {
+			// As in bash, a "/" that starts the pattern is a part of it,
+			// as in ${x///a/}, whose pattern is /a. brush reads an empty
+			// pattern there.
+			if after, ok := p.lit(next, "/"); ok {
+				next = after
+			}
+		}
+		_, end := p.parameterSearchPattern(next)
+		pattern := p.input[start:end]
 		var replacement *string
 		if s, next, ok := p.parameterReplacementStr(end); ok {
 			replacement, end = &s, next
@@ -678,9 +693,56 @@ func (p *wordParser) variableName(pos int) (string, int, bool) {
 //
 //	rule substring_offset() -> ast::UnexpandedArithmeticExpr =
 //	    s:$(arithmetic_word(<[':' | '}']>)) { ast::UnexpandedArithmeticExpr { value: s.to_owned() } }
+//
+// The port departs from brush here, and in substringLength. As in bash, a
+// ":" that ends a "?" of the conditional operator does not end the
+// offset, so that ${x:j?1:0:j} has the offset j?1:0. brush ends it at the
+// first ":".
 func (p *wordParser) substringOffset(pos int) (UnexpandedArithmeticExpr, int) {
-	end := p.arithmeticWord(pos, p.stopAt(":}", `[':' | '}']`))
+	end := p.substringArith(pos)
 	return UnexpandedArithmeticExpr{Value: p.input[pos:end]}, end
+}
+
+// substringArith matches an arithmetic word up to a ":" or a "}", and on
+// past each ":" that ends a "?" before it.
+func (p *wordParser) substringArith(pos int) int {
+	stop := p.stopAt(":}", `[':' | '}']`)
+	end := p.arithmeticWord(pos, stop)
+	for end < len(p.input) && p.input[end] == ':' && openTernaries(p.input[pos:end]) > 0 {
+		end = p.arithmeticWord(end+1, stop)
+	}
+	return end
+}
+
+// openTernaries returns the number of "?" in the arithmetic text s that no
+// ":" ends, outside parentheses, brackets, braces and quotes.
+func openTernaries(s string) int {
+	depth, open := 0, 0
+	var quote byte
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch {
+		case quote != 0:
+			if c == quote {
+				quote = 0
+			} else if c == '\\' && quote == '"' {
+				i++
+			}
+		case c == '\\':
+			i++
+		case c == '\'' || c == '"':
+			quote = c
+		case c == '(' || c == '[' || c == '{':
+			depth++
+		case c == ')' || c == ']' || c == '}':
+			depth--
+		case depth == 0 && c == '?':
+			open++
+		case depth == 0 && c == ':' && open > 0:
+			open--
+		}
+	}
+	return open
 }
 
 // substringLength parses the length of ${x:offset:length}. It always
@@ -689,7 +751,7 @@ func (p *wordParser) substringOffset(pos int) (UnexpandedArithmeticExpr, int) {
 //	rule substring_length() -> ast::UnexpandedArithmeticExpr =
 //	    s:$(arithmetic_word(<[':' | '}']>)) { ast::UnexpandedArithmeticExpr { value: s.to_owned() } }
 func (p *wordParser) substringLength(pos int) (UnexpandedArithmeticExpr, int) {
-	end := p.arithmeticWord(pos, p.stopAt(":}", `[':' | '}']`))
+	end := p.substringArith(pos)
 	return UnexpandedArithmeticExpr{Value: p.input[pos:end]}, end
 }
 

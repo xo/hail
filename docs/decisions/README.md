@@ -30,8 +30,8 @@ number means a decision of hail.
 | [D8](D008-the-tests-of-gnu-bash-are-fetched-and-never-committed.md) | The tests of GNU bash are fetched and never committed | Decided. Amended by D25 |
 | [D9](D009-bash-version-reports-the-release-of-bash-that-hail-follows.md) | BASH_VERSION reports the release of bash that hail follows | Decided |
 | [D10](D010-config-yaml-applies-to-an-interactive-shell-only.md) | config.yaml applies to an interactive shell only | Decided. Amends D3. Superseded by D19 |
-| [D11](D011-hail-follows-brush-until-it-is-compatible.md) | hail follows brush until it is compatible | Decided |
-| [D12](D012-process-substitution-on-windows-uses-a-temporary-file.md) | Process substitution on Windows uses a temporary file | Decided |
+| [D11](D011-hail-follows-brush-until-it-is-compatible.md) | hail follows brush until it is compatible | Decided. Amended by D34 |
+| [D12](D012-process-substitution-on-windows-uses-a-temporary-file.md) | Process substitution on Windows uses a temporary file | Decided. Amended by D36 |
 | [D13](D013-started-as-bash-hail-reads-the-startup-files-of-bash.md) | Started as bash, hail reads the startup files of bash | Decided. Amends D3. Superseded by D19 |
 | [D14](D014-key-bindings-come-from-inputrc-and-then-config-yaml.md) | Key bindings come from inputrc and then config.yaml | Decided |
 | [D15](D015-rline-measures-a-prompt-without-the-bytes-in-brackets.md) | rline measures a prompt without the bytes in brackets | Decided |
@@ -53,3 +53,6 @@ number means a decision of hail.
 | [D31](D031-the-browser-page-is-built-in-hail-until-the-shared-repository-has-a-name.md) | The browser page is built in hail until the shared repository has a name | Decided. Amends D21 |
 | [D32](D032-ci-tests-the-webassembly-builds.md) | CI tests the WebAssembly builds | Decided. Amends D17 |
 | [D33](D033-the-line-takes-the-colors-of-a-style-of-transit-and-onedark-is-the-default.md) | The line takes the colors of a style of transit, and onedark is the default | Proposed |
+| [D34](D034-hail-follows-gnu-bash-where-it-differs-from-brush.md) | hail follows GNU bash where it differs from brush | Decided. Amends D11 |
+| [D35](D035-under-go-ulimit-n-shows-the-limit-that-the-runtime-set.md) | Under Go, ulimit -n shows the limit that the runtime set | Decided |
+| [D36](D036-on-windows-the-shell-shows-a-path-as-git-bash-does-as-in-c-users.md) | On Windows, the shell shows a path as Git Bash does, as in /c/Users | Decided. Amends D12 |

@@ -137,6 +137,10 @@ var brushDepartures = map[string]map[string]string{
 		"a ${USER b\n":     "W29: a ${ that no } closes is a bad substitution to the end",
 		"\"$(case x in x) echo matched;; esac)\"": "the ) of a pattern of case does not end $(",
 		"$(case x in x) echo matched;; esac)\n":   "the ) of a pattern of case does not end $(",
+		"\"[${arr[@]///Z}]\"":                     "a / that starts the pattern of ${x//...} is a part of it",
+		"\"[${var///Z}] [${var//''/Z}] [${var/''/Z}] [${var//$empty/Z}] [${var/$empty/Z}]\"": "a / that starts the pattern of ${x//...} is a part of it",
+		"\"`echo 'a\\\"b'`\"":  "a backslash before a \" in `...` in double quotes is removed",
+		"\"`echo \\\"q\\\"`\"": "a backslash before a \" in `...` in double quotes is removed",
 	},
 }
 
@@ -402,6 +406,19 @@ func TestDeparturesFromBrush(t *testing.T) {
 		{"parse", "x=$(cat <<EOF\nbody\nEOF)\n", "ERROR: unterminated here document", `x=$(cat <<EOF\nbody\nEOF\n)`},
 		// The ")" of a pattern of case does not end $(...).
 		{"word", "$(case x in x) echo a;; esac)", `CommandSubstitution("case x in x")`, `CommandSubstitution("case x in x) echo a;; esac")`},
+		// ${!name[@]} lists the keys only before the "}". Otherwise "!" is
+		// an indirection.
+		{"word", "${!a[@]@Q}", `piece: Text("$")`, "Transform(\n        parameter: NamedWithAllIndices("},
+		// A ":" that ends a "?" does not end the offset of ${x:offset}.
+		{"word", "${s:j?1:0:j}", `piece: Text("$")`, `value: "j?1:0",`},
+		// A "/" that starts the pattern of ${x//pattern} is a part of it.
+		{"word", "${a///a/}", `pattern: "",`, `pattern: "/a",`},
+		// In double quotes, a backslash before a '"' in `...` is removed.
+		{"word", "\"`echo \\\"q\\\"`\"", `BackquotedCommandSubstitution("echo \\\"q`, `BackquotedCommandSubstitution("echo \"q\"")`},
+		// A tilde prefix ends at "/", ":" or the end of the word. brush
+		// ends it at ";" and "}" too.
+		{"word", "~;x", "TildeExpansion(Home)", `piece: Text("~;x")`},
+		{"word", "~}", "TildeExpansion(Home)", `piece: Text("~}")`},
 	}
 	for _, tt := range tests {
 		want := runBrushref(t, bin, tt.mode, []string{tt.input})[0]

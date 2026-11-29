@@ -5,6 +5,7 @@ package arith
 // comma, the lowest, to an operand, the highest.
 
 import (
+	"errors"
 	"math"
 	"strconv"
 	"strings"
@@ -46,7 +47,7 @@ func (e *evaluator) assign() (int64, error) {
 		return 0, err
 	}
 	if kind == tokOpAssign {
-		old, err := e.value(lv)
+		old, err := e.value(&lv)
 		if err != nil {
 			return 0, err
 		}
@@ -54,7 +55,7 @@ func (e *evaluator) assign() (int64, error) {
 			return 0, err
 		}
 	}
-	if err := e.set(lv, rhs); err != nil {
+	if err := e.set(&lv, rhs); err != nil {
 		return 0, err
 	}
 	e.lval = nil
@@ -224,16 +225,27 @@ func (e *evaluator) operand() (int64, error) {
 			return 0, e.fail("arithmetic syntax error: operand expected")
 		}
 		lv := e.name
-		v, err := e.value(lv)
+		v, err := e.value(&lv)
 		if err != nil {
 			return 0, err
 		}
 		v += delta
-		if err := e.set(lv, v); err != nil {
+		if err := e.set(&lv, v); err != nil {
 			return 0, err
 		}
 		e.lval = nil
-		return v, e.next()
+		if err := e.next(); err != nil {
+			return 0, err
+		}
+		if e.tok == tokPostInc || e.tok == tokPostDec {
+			// As in bash, ++x++ is an error at the second operator.
+			op := "++"
+			if e.tok == tokPostDec {
+				op = "--"
+			}
+			return 0, e.fail(op + ": assignment requires lvalue")
+		}
+		return v, nil
 	case tokLParen:
 		if err := e.next(); err != nil {
 			return 0, err
@@ -258,7 +270,7 @@ func (e *evaluator) operand() (int64, error) {
 		}
 		switch e.tok {
 		case tokPostInc, tokPostDec:
-			v, err := e.value(lv)
+			v, err := e.value(&lv)
 			if err != nil {
 				return 0, err
 			}
@@ -266,7 +278,7 @@ func (e *evaluator) operand() (int64, error) {
 			if e.tok == tokPostDec {
 				nv = v - 1
 			}
-			if err := e.set(lv, nv); err != nil {
+			if err := e.set(&lv, nv); err != nil {
 				return 0, err
 			}
 			e.lval = nil
@@ -277,7 +289,7 @@ func (e *evaluator) operand() (int64, error) {
 			e.lval = &lv
 			return 0, nil
 		}
-		v, err := e.value(lv)
+		v, err := e.value(&lv)
 		if err != nil {
 			return 0, err
 		}
@@ -376,8 +388,8 @@ func boolInt(b bool) int64 {
 
 // value returns the value of the variable or the element lv, evaluated as
 // an expression. It is 0 in a part that is not evaluated.
-func (e *evaluator) value(lv lvalue) (int64, error) {
-	if e.noeval > 0 {
+func (e *evaluator) value(lv *lvalue) (int64, error) {
+	if e.noeval > 0 || e.emptyIndex(lv, false) {
 		return 0, nil
 	}
 	var s string
@@ -430,25 +442,59 @@ func decimal(s string) (int64, bool) {
 }
 
 // key returns the key of the element lv: the value of its index for an
-// indexed array, or the text of its index for an associative array.
-func (e *evaluator) key(lv lvalue) (string, error) {
+// indexed array, or the text of its index for an associative array. It
+// evaluates the index once, so that x[i++]++ and x[i++] += 1 add 1 to i
+// once, as in bash.
+func (e *evaluator) key(lv *lvalue) (string, error) {
+	if lv.keyed {
+		return lv.key, nil
+	}
 	if e.env.IsAssoc(lv.name) {
 		return lv.sub, nil
 	}
-	if strings.TrimSpace(lv.sub) == "" && lv.sub == "" {
-		return "", &Error{Expr: lv.name + "[]", Msg: "bad array subscript", NoToken: true}
+	sub := lv.sub
+	if x, ok := e.env.(IndexExpander); ok {
+		var err error
+		if sub, err = x.ExpandIndex(sub); err != nil {
+			return "", err
+		}
 	}
-	i, err := eval(e.env, lv.sub, e.depth)
+	i, err := eval(e.env, sub, e.depth)
 	if err != nil {
+		var ae *Error
+		var ie *IndexError
+		if errors.As(err, &ae) && !errors.As(err, &ie) {
+			err = &IndexError{Err: err}
+		}
 		return "", err
 	}
-	return strconv.FormatInt(i, 10), nil
+	lv.key, lv.keyed = strconv.FormatInt(i, 10), true
+	return lv.key, nil
+}
+
+// emptyIndex reports whether lv is an element with an empty index, as in
+// a[], which bash reads as an element with a warning. With assigning, the
+// element is the target of an assignment.
+func (e *evaluator) emptyIndex(lv *lvalue, assigning bool) bool {
+	if !lv.hasSub || lv.sub != "" {
+		return false
+	}
+	if w, ok := e.env.(Warner); ok {
+		if assigning {
+			w.Warn("`"+lv.name+"[]': not a valid identifier", true)
+		} else {
+			// bash prints this message twice.
+			w.Warn(lv.name+"[]: bad array subscript", false)
+			w.Warn(lv.name+"[]: bad array subscript", false)
+		}
+	}
+	return true
 }
 
 // set assigns v to the variable or the element lv. A part that is not
 // evaluated assigns nothing.
-func (e *evaluator) set(lv lvalue, v int64) error {
-	if e.noeval > 0 {
+func (e *evaluator) set(lv *lvalue, v int64) error {
+	if e.noeval > 0 || e.emptyIndex(lv, true) {
 		return nil
 	}
 	if !lv.hasSub {

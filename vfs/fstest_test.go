@@ -2,6 +2,9 @@ package vfs
 
 import (
 	"io/fs"
+	"os"
+	"path/filepath"
+	"runtime"
 	"testing"
 	"testing/fstest"
 )
@@ -26,6 +29,9 @@ func TestFSTest(t *testing.T) {
 		if err := Symlink(e.fsys, "d.txt", e.name("lnk")); err == nil {
 			want = append(want, "lnk")
 		}
+		if _, onOS := e.ns.(*OSNamespace); onOS && runtime.GOOS == "windows" {
+			syncTimes(t, e.dir, want)
+		}
 		sub, err := fs.Sub(e.fsys, e.base)
 		if err != nil {
 			t.Fatal(err)
@@ -38,5 +44,27 @@ func TestFSTest(t *testing.T) {
 	writeFile(t, m, "x", "x", O_CREATE)
 	if err := fstest.TestFS(m, "x"); err != nil {
 		t.Error(err)
+	}
+}
+
+// syncTimes sets the time of each file of names under dir to the time that
+// it has. Windows keeps a copy of the times of a file in the entry of its
+// directory, and does not always update the copy when a file is made in a
+// directory, so a listing and a stat can give two times. Setting the times
+// updates both, as TestDirFS of the os package does (golang.org/issue/42637).
+func syncTimes(t *testing.T, dir string, names []string) {
+	t.Helper()
+	for _, name := range names {
+		p := filepath.Join(dir, filepath.FromSlash(name))
+		info, err := os.Lstat(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if info.Mode()&fs.ModeSymlink != 0 {
+			continue
+		}
+		if err := os.Chtimes(p, info.ModTime(), info.ModTime()); err != nil {
+			t.Fatal(err)
+		}
 	}
 }

@@ -3,12 +3,17 @@ package pattern
 import (
 	"io/fs"
 	"os"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/xo/hail/vfs"
 )
+
+// root is the root of the namespaces of the tests: "/", or C:\ on Windows,
+// where a path is absolute only with a volume.
+var root = map[bool]string{false: "/", true: `C:\`}[runtime.GOOS == "windows"]
 
 // newTree returns a namespace in memory that holds the files of paths. A
 // path that ends with "/" is a directory.
@@ -70,7 +75,7 @@ func TestGlob(t *testing.T) {
 	for _, tt := range tests {
 		cfg := tt.cfg
 		cfg.Namespace = ns
-		cfg.Dir = "/"
+		cfg.Dir = root
 		got := Glob(tt.pat, &cfg)
 		if !slices.Equal(got, tt.want) {
 			t.Errorf("Glob(%q) = %q, want %q", tt.pat, got, tt.want)
@@ -80,7 +85,7 @@ func TestGlob(t *testing.T) {
 
 func TestGlobRelative(t *testing.T) {
 	ns := newTree(t, "home/u/x.go", "home/u/y.go", "home/v/")
-	cfg := &GlobConfig{Namespace: ns, Dir: "/home/u"}
+	cfg := &GlobConfig{Namespace: ns, Dir: root + `home/u`}
 	if got, want := Glob("*.go", cfg), []string{"x.go", "y.go"}; !slices.Equal(got, want) {
 		t.Errorf("Glob = %q, want %q", got, want)
 	}
@@ -95,7 +100,7 @@ func TestGlobRelative(t *testing.T) {
 // fsOf returns the file system of the root of ns.
 func fsOf(t *testing.T, ns vfs.Namespace) fs.FS {
 	t.Helper()
-	fsys, _, err := ns.Resolve("/")
+	fsys, _, err := ns.Resolve(root)
 	if err != nil {
 		t.Fatal(err)
 	}

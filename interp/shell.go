@@ -190,6 +190,9 @@ type Shell struct {
 	// pipeline, for the text of a job.
 	curSimple   *syntax.SimpleCommand
 	curPipeline *syntax.Pipeline
+	// arithCmd is "((" or "let" while that command evaluates its
+	// expression, for the messages of Warn.
+	arithCmd string
 	// procScope holds the process substitutions in the words of the
 	// command that runs, which close when it ends (procsubst_word.go).
 	procScope *procScope

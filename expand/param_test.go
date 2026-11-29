@@ -2,6 +2,7 @@ package expand
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -180,6 +181,8 @@ func TestBraces(t *testing.T) {
 		{`"{a,b}"`, []string{"{a,b}"}},
 		{"x{,y}", []string{"x", "xy"}},
 		{"${x}{1,2}", []string{"abcabc1", "abcabc2"}},
+		// A "`" from a sequence is text, and a "\" is an empty word.
+		{"{Z..a}", []string{"Z", "[", "", "]", "^", "_", "`", "a"}},
 	}
 	for _, tt := range tests {
 		got, err := Fields(paramEnv(), tt.word)
@@ -205,6 +208,10 @@ func TestTilde(t *testing.T) {
 		{"x~", "x~"},
 		{"'~'", "~"},
 		{"a:~", "a:~"},
+		{"~:x", "/home/u:x"},
+		{"~;x", "~;x"},
+		{"~}", "~}"},
+		{"y=~", "y=~"},
 	}
 	for _, tt := range tests {
 		got, err := Fields(cfg, tt.word)
@@ -214,5 +221,105 @@ func TestTilde(t *testing.T) {
 	}
 	if got, _ := Assignment(cfg, "a:~:~/b"); got != "a:/home/u:/home/u/b" {
 		t.Errorf("Assignment = %q", got)
+	}
+}
+
+// TestAssignmentFields expands words that have the form of an assignment,
+// as bash 5.3 expands the arguments of echo outside the POSIX mode.
+func TestAssignmentFields(t *testing.T) {
+	cfg := newConfig(map[string]string{"v": "a b"})
+	tests := []struct {
+		word string
+		want []string
+	}{
+		{"y=~", []string{"y=/home/u"}},
+		{"y=~/z", []string{"y=/home/u/z"}},
+		{"foo=bar:~", []string{"foo=bar:/home/u"}},
+		{"a[1]=~", []string{"a[1]=/home/u"}},
+		{"a+=~", []string{"a+=/home/u"}},
+		{"y=~root", []string{"y=/root"}},
+		{"y=~x/", []string{"y=~x/"}},
+		{"a=a=~", []string{"a=a=~"}},
+		{`a=\~`, []string{"a=~"}},
+		{`"a"=~`, []string{"a=~"}},
+		{"a:~", []string{"a:~"}},
+		{"y=$v:~", []string{"y=a", "b:/home/u"}},
+		// Brace expansion takes the form of an assignment away.
+		{"a={~,b:~}", []string{"a=~", "a=b:~"}},
+	}
+	for _, tt := range tests {
+		got, err := AssignmentFields(cfg, tt.word)
+		if err != nil || !slices.Equal(got, tt.want) {
+			t.Errorf("AssignmentFields(%q) = %q, %v, want %q", tt.word, got, err, tt.want)
+		}
+	}
+}
+
+// TestQuoteNonASCII quotes values as bash 5.3 prints them in a UTF-8
+// locale: a control character of ASCII or Latin-1, and a byte that is not
+// valid UTF-8, is an octal escape in $'...'. Other characters stay.
+func TestQuoteNonASCII(t *testing.T) {
+	tests := []struct {
+		v, shell, double, key string
+	}{
+		{"\xa2x", `$'\242x'`, `$'\242x'`, `$'\242x'`},
+		{"é", `'é'`, `"é"`, "é"},
+		{" ", "' '", "\" \"", " "},
+		{"\u0085", `$'\302\205'`, `$'\302\205'`, `$'\302\205'`},
+		{"x\x01y\x7fz", `$'x\001y\177z'`, `$'x\001y\177z'`, `$'x\001y\177z'`},
+		{"a\a\x1b\\", `$'a\a\E\\'`, `$'a\a\E\\'`, `$'a\a\E\\'`},
+	}
+	for _, tt := range tests {
+		if got := QuoteShell(tt.v); got != tt.shell {
+			t.Errorf("QuoteShell(%q) = %q, want %q", tt.v, got, tt.shell)
+		}
+		if got := QuoteDouble(tt.v); got != tt.double {
+			t.Errorf("QuoteDouble(%q) = %q, want %q", tt.v, got, tt.double)
+		}
+		if got := QuoteKey(tt.v); got != tt.key {
+			t.Errorf("QuoteKey(%q) = %q, want %q", tt.v, got, tt.key)
+		}
+	}
+}
+
+// TestUTF8 expands words in a UTF-8 locale, and in the C locale, as bash
+// 5.3 does with LC_ALL=C.UTF-8 and LC_ALL=C: ${#x} and ${x:offset:length}
+// count characters, and the case of a character outside ASCII changes in
+// the UTF-8 locale only.
+func TestUTF8(t *testing.T) {
+	vars := map[string]string{"x": "héllo", "k": "테스트", "c": "éLaN", "bad": "\xc3x", "z": "ß", "dz": "ǆ"}
+	tests := []struct {
+		word        string
+		utf8, cWant []string
+	}{
+		{"${#x} ${#k} ${#bad}", []string{"5", "3", "2"}, []string{"6", "9", "2"}},
+		{"${x:1:2}", []string{"él"}, []string{"\xc3\xa9"}},
+		{"${x:(-3):2}", []string{"ll"}, []string{"ll"}},
+		{"${k:1:1}", []string{"스"}, []string{"\x85"}},
+		{"${c^} ${c^^} ${c,,} ${c~~} ${c@U} ${c@L} ${c@u}", []string{"ÉLaN", "ÉLAN", "élan", "ÉlAn", "ÉLAN", "élan", "ÉLaN"},
+			[]string{"éLaN", "éLAN", "élan", "élAn", "éLAN", "élan", "éLaN"}},
+		{"${bad^^}", []string{"\xc3X"}, []string{"\xc3X"}},
+		{"${z^^} ${dz^}", []string{"ß", "Ǆ"}, []string{"ß", "ǆ"}},
+	}
+	for _, tt := range tests {
+		for _, utf := range []bool{true, false} {
+			cfg := newConfig(vars)
+			cfg.UTF8 = utf
+			want := tt.cWant
+			if utf {
+				want = tt.utf8
+			}
+			var got []string
+			for _, w := range strings.Fields(tt.word) {
+				fields, err := Fields(cfg, w)
+				if err != nil {
+					t.Errorf("UTF8 %t: Fields(%q): %v", utf, w, err)
+				}
+				got = append(got, fields...)
+			}
+			if !slices.Equal(got, want) {
+				t.Errorf("UTF8 %t: Fields of %q = %q, want %q", utf, tt.word, got, want)
+			}
+		}
 	}
 }

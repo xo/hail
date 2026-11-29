@@ -197,6 +197,8 @@ func TestEvalErrors(t *testing.T) {
 		{"-x=1", `-x=1: attempted assignment to non-variable (error token is "=1")`},
 		{"x ? 1 : 2 = 3", `x ? 1 : 2 = 3: attempted assignment to non-variable (error token is "= 3")`},
 		{"x++ ++", `x++ ++: arithmetic syntax error: operand expected (error token is "+")`},
+		{"--x++ ", `--x++ : ++: assignment requires lvalue (error token is "++ ")`},
+		{"++x--", `++x--: --: assignment requires lvalue (error token is "--")`},
 		{"2**-1", `2**-1: exponent less than 0 (error token is "1")`},
 		{"x**=3", `x**=3: arithmetic syntax error: operand expected (error token is "=3")`},
 		{"$", `$: arithmetic syntax error: operand expected (error token is "$")`},
@@ -215,6 +217,36 @@ func TestEvalErrors(t *testing.T) {
 		_, err := Eval(env, tt.expr)
 		if err == nil || err.Error() != tt.want {
 			t.Errorf("Eval(%q) error = %v, want %s", tt.expr, err, tt.want)
+		}
+	}
+}
+
+// TestSubscriptOnce evaluates the index of an element once for x[i]++,
+// ++x[i] and x[i] op= v, as bash 5.3 does: i=0; ((a[i++]++)) leaves i at 1.
+func TestSubscriptOnce(t *testing.T) {
+	tests := []struct {
+		expr string
+		i    string
+		elem string
+	}{
+		{"a[i++]++", "1", "1"},
+		{"++a[i++]", "1", "1"},
+		{"a[i++] += 5", "1", "5"},
+		{"a[i++] = 3", "1", "3"},
+		{"a[i++]--", "1", "-1"},
+	}
+	for _, tt := range tests {
+		env := newEnv()
+		env.vars["i"] = "0"
+		if _, err := Eval(env, tt.expr); err != nil {
+			t.Errorf("%q: %v", tt.expr, err)
+			continue
+		}
+		if got := env.vars["i"]; got != tt.i {
+			t.Errorf("%q: i = %s, want %s", tt.expr, got, tt.i)
+		}
+		if got := env.arrays["a"]["0"]; got != tt.elem {
+			t.Errorf("%q: a[0] = %q, want %q", tt.expr, got, tt.elem)
 		}
 	}
 }

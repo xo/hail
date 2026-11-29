@@ -104,6 +104,53 @@ var expansionTests = []scriptTest{
 	// In the POSIX mode, a "'" in ${x+word} in double quotes is text.
 	{name: "quote in POSIX mode", script: "set -o posix\necho \"${IFS+'}'z}\" \"foo ${IFS+'bar} baz\"; x=ab; echo \"${x#'a'}\"",
 		stdout: "''z} foo 'bar baz\nb\n"},
+	// An indirect expansion of a parameter that is not set is not set. Of
+	// a variable that does not exist, it is an error.
+	{name: "indirect of unset", script: "set --; echo \"[${!*}][${!@}][${!9:-n}]\"; declare d; a=(); echo \"[${!d}][${!a[1]-z}][${!a[@]-DEF}][${!a[*]+ALT}]\"\necho ${!nosuch[@]-x}\necho ${!nosuch}\nset -u; x=nosuch; echo ${!x#a}",
+		stdout: "[][][n]\n[][z][DEF][]\n", status: 1,
+		stderr: "bash: line 2: nosuch[@]: invalid indirect expansion\nbash: line 3: nosuch: invalid indirect expansion\nbash: line 4: !x: unbound variable\n"},
+	// An unquoted $* in a pattern keeps its pattern characters, and so
+	// does the first character of IFS that joins its fields.
+	{name: "unquoted $* in a pattern", script: `set a c; IFS=?; foo=abcd; echo "${foo#$*}" ${foo#$*} ${foo#"$*"}`,
+		stdout: "d d abcd\n"},
+	// Double quotes that hold a "$@" with no parameters make no field when
+	// the rest of what they hold expands to nothing too.
+	{name: "empty $@ in quotes", script: `n() { echo -n "$# "; }; set --; e=; n "$e$@"; n "$(true)$@"; n "$*$@"; n "$e""$@"; n "$((0))$@"; set -- ""; n "${@:+x}"; echo`,
+		stdout: "0 0 0 1 1 1 \n"},
+	// An unquoted $* with an empty IFS makes the word split on spaces, and
+	// text that expands while IFS is empty is not split.
+	{name: "unquoted $* with an empty IFS", script: `set -f -- a b c; unset IFS; printf "<%s> " ${*}${IFS=}${*}${IFS:=-}"${*}"; echo; x="p q"; IFS=; printf "<%s>" $x${IFS=" "}; echo`,
+		stdout: "<a> <b> <ca> <b> <c-a-b-c> \n<p q>\n"},
+	// A message that expands to nothing is still the message of ${x:?}.
+	{name: "empty message", script: `e=; (: ${u:?$e}); (: ${u:?})`,
+		stderr: "bash: line 1: u: \nbash: line 1: u: parameter null or not set\n", status: 1},
+	// In the unquoted word of ${x:-word}, with an IFS that does not start
+	// with a space, the values of $@ are not split, and spaces join them.
+	{name: "unquoted $@ in a word with IFS", script: `set -- "p  q" r "" c; IFS=:; f() { printf "<%s>" "$@"; echo; }; f ${u:-$@} ${1:+x$@y}; IFS=": "; f ${u:-$@}`,
+		stdout: "<p  q r  c><xp  q r  cy>\n<p  q><r><><c>\n"},
+	// The transformations @A and @a of the positional parameters, of
+	// arrays with no element, and of an indirection through an array.
+	{name: "transform @A and @a", script: `f() { printf "<%s>" "$@"; echo; }; set --; f "${@@A}"; set -- a "b c"; f "${@@A}" "${*@A}"; B=(); f "${B[@]@A}"; declare -lr V; f "${V[@]@a}"; a=(); f "${a[@]@a}"; V4=(aaa bbb); n=V4; f ${!n[@]@Q}; set -u; declare -a foo=([1]=one); f ${foo@a} "${foo@A}"`,
+		stdout: "<>\n<set><--><'a'><'b c'><set -- 'a' 'b c'>\n<declare><-a><B=()>\n<rl>\n<>\n<'aaa'>\n<a><declare -a foo>\n"},
+	// A pattern that matches an empty value replaces it. A "/" that starts
+	// the pattern of ${x//pattern} is a part of it. A ":" that ends a "?"
+	// does not end the offset of ${x:offset}. The message of a negative
+	// length names the length as the word writes it.
+	{name: "replacement and substring", script: `var=; a=/a; s=abcdefgh; j=4; echo "${var/*/x}" "${var//*/x}" "[${var/x*/y}]" "/${a///a/}" ${s:j?1:0:j}; y=-9; echo ${s:0:y}`,
+		stdout: "x x [] / bcde\n", stderr: "bash: line 1: y: substring expression < 0\n", status: 1},
+	// In the POSIX mode, a bad substitution and an error of $((...)) end
+	// the shell, but not in a redirection. An error in a subscript does
+	// not.
+	{name: "fatal errors in POSIX mode", script: "set -o posix\na=(1); echo ${a[1/0]}; echo same\ncat < $((1/0))\necho next\necho $((1/0))\necho not",
+		stdout: "next\n", status: 1,
+		stderr: "bash: line 2: 1/0: division by 0 (error token is \"0\")\nbash: line 3: 1/0: division by 0 (error token is \"0\")\nbash: line 5: 1/0: division by 0 (error token is \"0\")\n"},
+	// ${ref@A} of a name reference names the variable that it refers to.
+	{name: "transform @A of a name reference", script: `target=hello; declare -n ref=target rr=ref; arr=(1 2); declare -n r2=arr; echo "${ref@A}" "${rr@A}" "${r2[@]@A}"`,
+		stdout: "target='hello' target='hello' declare -a arr=([0]=\"1\" [1]=\"2\")\n"},
+	// Outside the POSIX mode, bash expands a tilde after the "=" of a word
+	// that has the form of an assignment, and after a ":" in it.
+	{name: "tilde after =", script: "HOME=/h; echo y=~ a=b:~ a={~,b}; for x in y=~; do echo $x; done; builtin export z=~/z; echo $z; set -o posix; echo y=~; for x in y=~; do echo $x; done",
+		stdout: "y=/h a=b:/h a=~ a=b\ny=/h\n/h/z\ny=~\ny=~\n"},
 }
 
 func TestExpansions(t *testing.T) {
@@ -125,6 +172,20 @@ var arithTests = []scriptTest{
 		stdout: "1\n", stderr: "bash: line 1: let: 1/0: division by 0 (error token is \"0\")\n"},
 	{name: "arrays", script: `a=(1 2 3); i=1; (( a[i] += 10, a[-1]++ )); echo "${a[@]}" $((a[1] + a[2]))`, stdout: "1 12 4 16\n"},
 	{name: "recursive values", script: `x='y + 1'; y=2; echo $((x * 2))`, stdout: "6\n"},
+	// An index is evaluated once. Under set -u, a missing element of an
+	// array that is set is 0, and an array that is not set is an error.
+	{name: "subscripts", script: "i=0; (( a[i++]++, b[i++] += 2 )); echo $i ${a[0]} ${b[1]}; set -u; c=(1); echo $(( c[3] )); echo $(( d[0] ))",
+		stdout: "2 1 2\n0\n", stderr: "bash: line 1: d: unbound variable\n", status: 1},
+	// The index of an element of an indexed array is expanded as in double
+	// quotes. An empty index is a warning. An error in an index is an
+	// error of expansion, without the name of the command.
+	{name: "index expansion", script: "a=(0); (( a[\\\" \\\"]=16 )); let 'a[\"\"]=2' 'a[\"1\"]=3'; declare -p a; (( a[]=1 )); echo st $?; echo $(( a[] + 1 ))\nlet \"a[1+]=2\"; echo same\necho next",
+		stdout: "declare -a a=([0]=\"2\" [1]=\"3\")\nst 0\n1\nnext\n",
+		stderr: "bash: line 1: ((: `a[]': not a valid identifier\nbash: line 1: a[]: bad array subscript\nbash: line 1: a[]: bad array subscript\nbash: line 2: 1+: arithmetic syntax error: operand expected (error token is \"+\")\n"},
+	// The blanks after an expression of the arithmetic for loop stay in
+	// the messages and the trace, and those before it do not.
+	{name: "for with blanks", script: "for (( i=1; i < 4; 7++ )); do echo ok$i ; done; set -x; for (( j=0 ; j<1 ; j++ )); do :; done",
+		stdout: "ok1\n", stderr: "bash: line 1: ((: 7++ : arithmetic syntax error: operand expected (error token is \"+ \")\n+ (( j=0  ))\n+ (( j<1  ))\n+ :\n+ (( j++  ))\n+ (( j<1  ))\n"},
 	{name: "set -x", script: "set -x; (( x = 1 + 2 )); for ((i=0; i<1; i++)); do :; done",
 		stderr: "+ ((  x = 1 + 2  ))\n+ (( i=0 ))\n+ (( i<1 ))\n+ :\n+ (( i++ ))\n+ (( i<1 ))\n"},
 }

@@ -2,6 +2,7 @@ package interp
 
 import (
 	"bytes"
+	"os"
 	"testing"
 	"time"
 )
@@ -9,23 +10,31 @@ import (
 // TestPromptExpansion expands prompts through ${x@P}, as bash does in a
 // shell that is not interactive.
 func TestPromptExpansion(t *testing.T) {
+	// \$ is # for root, as when the tests run as root in a VM. With
+	// promptvars, the $ of another user comes with a backslash, which the
+	// second pass drops.
+	dollar, quoted := "$", "\\$"
+	if os.Geteuid() == 0 {
+		dollar, quoted = "#", "#"
+	}
 	check(t, []scriptTest{
-		{name: "escapes", script: `p='a\$\101\\b\e\a\r'; printf '%q\n' "${p@P}"`, stdout: "$'a$A\\\\b\\E\\a\\r'\n"},
+		{name: "escapes", script: `p='a\$\101\\b\e\a\r'; printf '%q\n' "${p@P}"`, stdout: "$'a" + dollar + "A\\\\b\\E\\a\\r'\n"},
 		{name: "new line", script: `p='a\nb'; printf '%q\n' "${p@P}"`, stdout: "$'a\\nb'\n"},
 		{name: "brackets dropped", script: `p='\[x\]y'; echo "${p@P}"`, stdout: "xy\n"},
-		{name: "working directory", script: `HOME=/usr; cd /usr/bin; p='\w \W'; echo "${p@P}"; cd /; echo "${p@P}"`, stdout: "~/bin bin\n/ /\n"},
+		{name: "working directory", script: `HOME=/usr; cd /usr/bin; p='\w \W'; echo "${p@P}"; cd /; echo "${p@P}"`, stdout: "~/bin bin\n/ /\n",
+			windows: "/usr/bin is a directory of Unix, and TestWinPromptDir checks Windows"},
 		{name: "dirtrim", script: `mkdir -p a/b/c/d; HOME=$PWD; cd a/b/c/d; p='\w'; PROMPT_DIRTRIM=2; echo "${p@P}"; PROMPT_DIRTRIM=1; echo "${p@P}"`,
-			stdout: "~/a/b/c/d\n~/.../d\n"},
-		{name: "second pass", script: `x=XVAL; p='$x $(echo sub) $((1+2)) \$x'; echo "${p@P}"`, stdout: "XVAL sub 3 $x\n"},
-		{name: "no promptvars", script: `x=XVAL; shopt -u promptvars; p='$x \$'; echo "${p@P}"`, stdout: "$x $\n"},
-		{name: "directory not expanded again", script: `HOME=$PWD; mkdir '$x'; cd '$x'; x=XVAL; p='\w$x'; echo "${p@P}"`, stdout: "~/$xXVAL\n"},
+			stdout: "~/a/b/c/d\n~/.../d\n", winStdout: "~\\a/b/c/d\n~\\.../d\n"},
+		{name: "second pass", script: `x=XVAL; p='$x $(echo sub) $((1+2)) \$x'; echo "${p@P}"`, stdout: "XVAL sub 3 " + dollar + "x\n"},
+		{name: "no promptvars", script: `x=XVAL; shopt -u promptvars; p='$x \$'; echo "${p@P}"`, stdout: "$x " + dollar + "\n"},
+		{name: "directory not expanded again", script: `HOME=$PWD; mkdir '$x'; cd '$x'; x=XVAL; p='\w$x'; echo "${p@P}"`, stdout: "~/$xXVAL\n", winStdout: "~\\$xXVAL\n"},
 		{name: "failure shows the text", script: `p='[$((1 +))] \$'; echo "${p@P}"; echo after`,
-			stdout: "[$((1 +))] \\$\nafter\n", stderr: "bash: line 1: 1 +: arithmetic syntax error: operand expected (error token is \"+\")\n"},
+			stdout: "[$((1 +))] " + quoted + "\nafter\n", stderr: "bash: line 1: 1 +: arithmetic syntax error: operand expected (error token is \"+\")\n"},
 		{name: "shell name", script: `p='\s'; echo "${p@P}"`, stdout: "bash\n"},
 		{name: "version", script: `p='\v \V'; echo "${p@P}"`, stdout: "5.3 5.3.0\n"},
 		{name: "date", script: `TZ=UTC; p='\D{%Y}'; [[ ${p@P} == $(date -u +%Y) ]] && echo same`, stdout: "same\n"},
 		{name: "posix zone", script: `TZ='<+0545>-5:45'; p='\D{%z %Z}'; echo "${p@P}"`, stdout: "+0545 +0545\n"},
-		{name: "ps4", script: `x=X; PS4='+$x\$ '; set -x; : a; set +x`, stderr: "+X$ : a\n+X$ set +x\n"},
+		{name: "ps4", script: `x=X; PS4='+$x\$ '; set -x; : a; set +x`, stderr: "+X" + dollar + " : a\n+X" + dollar + " set +x\n"},
 		{name: "ps4 substitution", script: `PS4='+$(echo s)> '; set -x; : a; set +x`, stderr: "+s> : a\n+s> set +x\n"},
 	})
 }

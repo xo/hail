@@ -1,4 +1,4 @@
-//go:build unix && !linux && !freebsd && !netbsd
+//go:build unix && !linux && !darwin && !freebsd && !netbsd
 
 package interp
 

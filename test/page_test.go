@@ -10,7 +10,9 @@ package test
 //
 // The builds take minutes, so the test runs only when HAIL_WASM_TEST is
 // set. It skips when no Chrome is found, and each subtest skips when its
-// compiler is not on the path. CONTRIBUTING.md says how to run it.
+// compiler is not on the path. HAIL_CPU_THROTTLE slows down the page by
+// its factor, as a slow runner of CI does. CONTRIBUTING.md says how to run
+// it.
 
 import (
 	"context"
@@ -21,11 +23,13 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/chromedp/cdproto/cdp"
+	"github.com/chromedp/cdproto/emulation"
 	"github.com/chromedp/cdproto/input"
 	"github.com/chromedp/chromedp"
 	"github.com/chromedp/chromedp/kb"
@@ -56,7 +60,7 @@ func TestPage(t *testing.T) {
 	for _, compiler := range []string{"tinygo", "go"} {
 		t.Run(compiler, func(t *testing.T) {
 			url := servePage(t, compiler)
-			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Minute)
+			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Minute)
 			defer cancel()
 			opts := append(chromedp.DefaultExecAllocatorOptions[:],
 				chromedp.ExecPath(chrome),
@@ -66,6 +70,19 @@ func TestPage(t *testing.T) {
 			defer cancel()
 			ctx, cancel = chromedp.NewContext(ctx)
 			defer cancel()
+			if rate := os.Getenv("HAIL_CPU_THROTTLE"); rate != "" {
+				r, err := strconv.ParseFloat(rate, 64)
+				if err != nil {
+					t.Fatalf("HAIL_CPU_THROTTLE: %v", err)
+				}
+				err = chromedp.Do(ctx, chromedp.Func(func(ctx context.Context, tg *chromedp.Target) error {
+					_, err := cdp.Call(ctx, tg, emulation.SetCPUThrottlingRate, emulation.SetCPUThrottlingRateParams{Rate: r})
+					return err
+				}))
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
 			if err := chromedp.Do(ctx, chromedp.Navigate(url)); err != nil {
 				t.Fatal(err)
 			}
@@ -96,7 +113,7 @@ func insert(t *testing.T, p *page) {
 		before := p.count(want)
 		enter()
 		p.keys(kb.Enter)
-		p.check(name, p.waitMore(want, before, 20*time.Second))
+		p.check(name, p.waitMore(want, before, wait))
 		time.Sleep(300 * time.Millisecond)
 		if n := p.count(want); n != before+1 {
 			t.Errorf("%s: the screen shows %s %d times, want %d:\n%s", name, want, n, before+1, p.screen())
@@ -130,6 +147,25 @@ func insert(t *testing.T, p *page) {
 		if err != nil {
 			t.Fatalf("composing: %v", err)
 		}
+	})
+	// On a slow machine, Chrome can fire beforeinput for a key whose
+	// keydown ghostty-web cancelled, in a later task. The shell gets the
+	// key once.
+	once("a key whose beforeinput comes late", "echo late", regexp.MustCompile(`(?m)^late$`), func() {
+		p.keys("echo lat")
+		err := chromedp.Do(p.ctx, chromedp.Evaluate[chromedp.Void](`(() => {
+			const t = document.activeElement;
+			const key = {key: "e", code: "KeyE", bubbles: true, cancelable: true};
+			t.dispatchEvent(new KeyboardEvent("keydown", key));
+			setTimeout(() => {
+				t.dispatchEvent(new InputEvent("beforeinput", {inputType: "insertText", data: "e", bubbles: true, cancelable: true}));
+				t.dispatchEvent(new KeyboardEvent("keyup", key));
+			}, 50);
+		})()`))
+		if err != nil {
+			t.Fatalf("typing a late key: %v", err)
+		}
+		time.Sleep(300 * time.Millisecond)
 	})
 	once("a paste", "echo pasted", regexp.MustCompile(`(?m)^pasted$`), func() {
 		err := chromedp.Do(p.ctx, chromedp.Evaluate[chromedp.Void](`(() => {
@@ -172,6 +208,10 @@ func servePage(t *testing.T, compiler string) string {
 	t.Cleanup(srv.Close)
 	return srv.URL + "/"
 }
+
+// wait is how long a check waits for the screen to show what it wants. A
+// runner of CI is several times slower than a desktop.
+const wait = 30 * time.Second
 
 // page is the page in a tab of Chrome.
 type page struct {
@@ -247,14 +287,15 @@ func (p *page) run(name, line string, want *regexp.Regexp) {
 	p.t.Helper()
 	before := p.count(want)
 	p.keys(line + kb.Enter)
-	p.check(name, p.waitMore(want, before, 20*time.Second))
+	p.check(name, p.waitMore(want, before, wait))
 }
 
 // drive types into the shell, and checks what the terminal shows.
 func drive(t *testing.T, p *page) {
 	// translateToString trims the space after the prompt.
 	prompt := regexp.MustCompile(`(?m)\$ ?$`)
-	if !p.waitMore(prompt, 0, time.Minute) {
+	// A runner of CI loads and compiles the module of TinyGo slowly.
+	if !p.waitMore(prompt, 0, 3*time.Minute) {
 		t.Fatalf("the shell shows no prompt:\n%s", p.screen())
 	}
 	if err := chromedp.Do(p.ctx, chromedp.Evaluate[chromedp.Void]("hail.term.focus()")); err != nil {
@@ -279,25 +320,25 @@ func drive(t *testing.T, p *page) {
 	time.Sleep(300 * time.Millisecond)
 	p.keys("typed text" + kb.Enter)
 	p.keys(`echo "got <$x>"` + kb.Enter)
-	p.check("read", p.waitMore(got, before, 20*time.Second))
+	p.check("read", p.waitMore(got, before, wait))
 
 	world := regexp.MustCompile(`(?m)^world$`)
 	before = p.count(world)
 	p.keys("echo wrld" + strings.Repeat(kb.ArrowLeft, 3) + "o" + kb.Enter)
-	p.check("line editing with the arrows", p.waitMore(world, before, 20*time.Second))
+	p.check("line editing with the arrows", p.waitMore(world, before, wait))
 
 	before = p.count(world)
 	p.keys(kb.ArrowUp)
 	time.Sleep(200 * time.Millisecond)
 	p.keys(kb.Enter)
-	p.check("history", p.waitMore(world, before, 20*time.Second))
+	p.check("history", p.waitMore(world, before, wait))
 
 	tabbed := regexp.MustCompile(`(?m)^tabbed$`)
 	before = p.count(tabbed)
 	p.keys("ech" + kb.Tab)
 	time.Sleep(300 * time.Millisecond)
 	p.keys("tabbed" + kb.Enter)
-	p.check("Tab completes a builtin", p.waitMore(tabbed, before, 20*time.Second))
+	p.check("Tab completes a builtin", p.waitMore(tabbed, before, wait))
 
 	cols := p.cols()
 	if err := chromedp.Do(p.ctx, chromedp.EmulateViewport(640, 480)); err != nil {
@@ -319,10 +360,15 @@ func drive(t *testing.T, p *page) {
 
 	ctrlC := regexp.MustCompile(`\^C`)
 	before = p.count(ctrlC)
+	loop := regexp.MustCompile(`while :; do :; done; echo after`)
+	lines := p.count(loop)
 	p.keys("while :; do :; done; echo after" + kb.Enter)
+	// Ctrl-C goes to the worker apart from the keys, so the shell must
+	// run the loop before it comes.
+	p.check("the loop is typed", p.waitMore(loop, lines, wait))
 	time.Sleep(1500 * time.Millisecond)
 	p.keys("c", chromedp.KeyModifiers(chromedp.ModifierCtrl))
-	p.check("Ctrl-C reaches the loop", p.waitMore(ctrlC, before, 10*time.Second))
+	p.check("Ctrl-C reaches the loop", p.waitMore(ctrlC, before, wait))
 	p.run("Ctrl-C stops the loop with status 130", `echo "st=$?"`, regexp.MustCompile(`(?m)^st=130$`))
 	p.check("the list stops after Ctrl-C", p.count(regexp.MustCompile(`(?m)^after$`)) == 0)
 	p.check("the prompt starts a line after Ctrl-C", p.count(regexp.MustCompile(`(?m)^\^C$`)) > 0)
@@ -332,7 +378,7 @@ func drive(t *testing.T, p *page) {
 
 	before = p.count(prompt)
 	p.keys("x")
-	p.check("a key starts a new shell", p.waitMore(prompt, before, 20*time.Second))
+	p.check("a key starts a new shell", p.waitMore(prompt, before, wait))
 	p.run("the new shell runs", "echo again", regexp.MustCompile(`(?m)^again$`))
 	t.Logf("the screen:\n%s", p.screen())
 }

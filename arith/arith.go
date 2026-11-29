@@ -30,6 +30,23 @@ type Env interface {
 	SetElement(name, key string, value int64) error
 }
 
+// IndexExpander is an [Env] that expands the index of an element of an
+// indexed array before the evaluation reads it, as bash expands a["1"] to
+// a[1] when shopt assoc_expand_once is off.
+type IndexExpander interface {
+	// ExpandIndex returns the index text after its expansion.
+	ExpandIndex(index string) (string, error)
+}
+
+// Warner is an [Env] that reports a problem that does not stop the
+// evaluation, such as the empty index of a[]. bash prints such a message
+// and goes on.
+type Warner interface {
+	// Warn reports msg. With command, the shell prints the name of the
+	// command that evaluates the expression before msg, as in "((: ".
+	Warn(msg string, command bool)
+}
+
 // Error is an error of an expression, as bash prints it after the name of
 // the command, such as "1/0: division by 0 (error token is "0")".
 type Error struct {
@@ -49,6 +66,24 @@ func (e *Error) Error() string {
 		return e.Expr + ": " + e.Msg
 	}
 	return e.Expr + ": " + e.Msg + ` (error token is "` + e.Token + `")`
+}
+
+// IndexError is an error in the index of an element of an indexed array,
+// as in a[1+]. bash reports it as an error of expansion, without the name
+// of the command that evaluates the expression.
+type IndexError struct {
+	// Err is the error of the index.
+	Err error
+}
+
+// Error returns the message of the error of the index.
+func (e *IndexError) Error() string {
+	return e.Err.Error()
+}
+
+// Unwrap returns the error of the index.
+func (e *IndexError) Unwrap() error {
+	return e.Err
 }
 
 // Eval evaluates the expression expr. An expression with only blanks is
@@ -130,6 +165,10 @@ type lvalue struct {
 	// sub is the text of the index, when hasSub is true.
 	sub    string
 	hasSub bool
+	// key is the value of the index of an indexed array, when keyed is
+	// true.
+	key   string
+	keyed bool
 }
 
 // evaluator reads and evaluates one expression.

@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"io/fs"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -39,9 +40,21 @@ type hosted struct {
 	status chan int
 }
 
+// skipHostedOnWindows skips a test of the hosted shell on Windows. A host
+// page runs the browser build, whose files have the paths of Unix, such as
+// /tmp. A build for Windows reads a path by the rules of Windows, where /tmp
+// has no volume and is not absolute, and no host page runs it.
+func skipHostedOnWindows(t *testing.T) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("a hosted shell runs in the browser build, with the paths of Unix")
+	}
+}
+
 // startHosted starts a hosted shell with the command line args.
 func startHosted(t *testing.T, args ...string) *hosted {
 	t.Helper()
+	skipHostedOnWindows(t)
 	h := &hosted{t: t, scr: new(hostedScreen), files: vfs.NewMem(), status: make(chan int, 1)}
 	h.c = console.New(h.scr, 80, 24)
 	cfg := hostConfig{
@@ -138,6 +151,7 @@ func TestHostedCommand(t *testing.T) {
 }
 
 func TestWriteFile(t *testing.T) {
+	skipHostedOnWindows(t)
 	m := vfs.NewMem()
 	if err := writeFile(m, "/a/b/c.sh", []byte("echo hi\n")); err != nil {
 		t.Fatal(err)

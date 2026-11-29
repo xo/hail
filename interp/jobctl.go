@@ -505,11 +505,22 @@ func (s *Shell) continueJob(j *job) {
 
 // signalText returns the text of the signal n that ends or stops a
 // process, as strsignal of the C library gives it, such as "Terminated".
+// The systems of the BSD family give some signals other texts
+// (sysSignalTexts), and the strsignal of macOS ends each text with the
+// number of the signal, as in "Terminated: 15".
 func signalText(n int) string {
-	if t, ok := signalTexts[trapName(n)]; ok {
-		return t
+	name := trapName(n)
+	t, ok := sysSignalTexts[name]
+	if !ok {
+		t, ok = signalTexts[name]
 	}
-	return "Signal " + strconv.Itoa(n)
+	if !ok {
+		return "Signal " + strconv.Itoa(n)
+	}
+	if signalTextNumber {
+		t += ": " + strconv.Itoa(n)
+	}
+	return t
 }
 
 // signalTexts holds the texts of the signals, by name, as the C library of

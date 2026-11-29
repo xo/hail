@@ -30,13 +30,20 @@ func (s *Shell) evalArith(cmd, expr string, expandText bool) (int64, bool, error
 			s.traceLine("(( " + text + " ))")
 		}
 	}
+	saved := s.arithCmd
+	s.arithCmd = cmd
 	v, err := arith.Eval(s, text)
+	s.arithCmd = saved
 	if err == nil {
 		return v, true, nil
 	}
 	var ae *arith.Error
+	var ie *arith.IndexError
 	var ro *errReadonly
 	switch {
+	case errors.As(err, &ie):
+		// bash reports an error in an index as an error of expansion.
+		return 0, false, s.expandFailed(err)
 	case errors.As(err, &ae):
 		s.errorf("%s: %s", cmd, err.Error())
 		return 0, false, nil
@@ -77,6 +84,7 @@ func (s *Shell) arithText(c *syntax.ArithmeticCommand) string {
 // runArithFor runs for ((init; cond; update)). A missing condition is
 // true.
 func (s *Shell) runArithFor(c *syntax.ArithmeticForClauseCommand) error {
+	texts := s.arithForTexts(c)
 	eval := func(e *syntax.UnexpandedArithmeticExpr, missing int64) (int64, bool, error) {
 		if e == nil || strings.TrimSpace(e.Value) == "" {
 			if s.opts.on("xtrace") {
@@ -84,7 +92,7 @@ func (s *Shell) runArithFor(c *syntax.ArithmeticForClauseCommand) error {
 			}
 			return missing, true, nil
 		}
-		return s.evalArith("((", strings.TrimSpace(e.Value), true)
+		return s.evalArith("((", texts[e], true)
 	}
 	s.loopDepth++
 	defer func() { s.loopDepth-- }()
@@ -117,6 +125,41 @@ func (s *Shell) runArithFor(c *syntax.ArithmeticForClauseCommand) error {
 	}
 	s.status = status
 	return nil
+}
+
+// arithForTexts returns the text of each expression of for ((init; cond;
+// update)) as it was written, with the blanks after it, which bash keeps in
+// its messages and in the trace of set -x. The parser drops them. An
+// expression that is not found in the source keeps the text of the parser.
+func (s *Shell) arithForTexts(c *syntax.ArithmeticForClauseCommand) map[*syntax.UnexpandedArithmeticExpr]string {
+	texts := map[*syntax.UnexpandedArithmeticExpr]string{}
+	src, cur := "", -1
+	if start, end := c.Loc.Start.Offset, c.Loc.End.Offset; start >= 0 && start <= end && end <= len(s.src) {
+		src = s.src[:end]
+		if i := strings.Index(s.src[start:end], "(("); i >= 0 {
+			cur = start + i + 2
+		}
+	}
+	for _, e := range []*syntax.UnexpandedArithmeticExpr{c.Initializer, c.Condition, c.Updater} {
+		if e == nil {
+			continue
+		}
+		texts[e] = e.Value
+		if cur < 0 || e.Value == "" {
+			continue
+		}
+		i := strings.Index(src[cur:], e.Value)
+		if i < 0 {
+			continue
+		}
+		end := cur + i + len(e.Value)
+		for end < len(src) && strings.IndexByte(" \t\n", src[end]) >= 0 {
+			end++
+		}
+		texts[e] = src[cur+i : end]
+		cur = end
+	}
+	return texts
 }
 
 // builtinLet is let. Each argument is an expression. The status is 0 when

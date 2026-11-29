@@ -703,3 +703,174 @@ func TestReaderSubscript(t *testing.T) {
 		t.Errorf("a[1 + 1: got %v, want an unterminated subscript", err)
 	}
 }
+
+// TestTildePrefixEnd parses tilde prefixes. As in bash, a tilde prefix runs
+// to the next "/" or ":", or to the end of the word. brush ends it at ";"
+// and "}" too, so that ~;x and ~} expand.
+func TestTildePrefixEnd(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		input string
+		tilde bool
+	}{
+		{"~", true},
+		{"~/x", true},
+		{"~:x", true},
+		{"~user/x", true},
+		{"~;x", false},
+		{"~}", false},
+		{"~;", false},
+	}
+	for _, tt := range tests {
+		pieces, err := ParseWord(tt.input, DefaultParserOptions())
+		if err != nil {
+			t.Errorf("%q: %v", tt.input, err)
+			continue
+		}
+		_, got := pieces[0].Piece.(*WordPieceTildeExpansion)
+		if got != tt.tilde {
+			t.Errorf("%q: got a tilde expansion %t, want %t", tt.input, got, tt.tilde)
+		}
+	}
+}
+
+// TestBackquoteInDoubleQuotes parses `...` in double quotes. As in bash,
+// a backslash before a '"' in it is removed. brush keeps it. Outside double
+// quotes, the backslash stays.
+func TestBackquoteInDoubleQuotes(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		input, want string
+	}{
+		{"\"`echo \\\"q\\\"`\"", `echo "q"`},
+		{"\"`echo 'a\\\"b'`\"", `echo 'a"b'`},
+		{"\"`echo \\$x`\"", `echo $x`},
+		{"`echo \\\"q\\\"`", `echo \"q\"`},
+	}
+	for _, tt := range tests {
+		pieces, err := ParseWord(tt.input, DefaultParserOptions())
+		if err != nil {
+			t.Errorf("%q: %v", tt.input, err)
+			continue
+		}
+		piece := pieces[0].Piece
+		if dq, ok := piece.(*WordPieceDoubleQuotedSequence); ok {
+			piece = dq.Pieces[0].Piece
+		}
+		got, ok := piece.(*WordPieceBackquotedCommandSubstitution)
+		if !ok || got.Command != tt.want {
+			t.Errorf("%q: got %#v, want the command %q", tt.input, piece, tt.want)
+		}
+	}
+}
+
+// TestIndirectArrayTransform parses ${!name[@]...}. It lists the keys only
+// when the "}" follows. Otherwise, as in bash, "!" is an indirection. brush
+// makes ${!a[@]@Q} a bad substitution.
+func TestIndirectArrayTransform(t *testing.T) {
+	t.Parallel()
+	expr := func(input string) ParameterExpr {
+		pieces, err := ParseWord(input, DefaultParserOptions())
+		if err != nil {
+			t.Fatalf("%q: %v", input, err)
+		}
+		p, ok := pieces[0].Piece.(*WordPieceParameterExpansion)
+		if !ok {
+			t.Fatalf("%q: got %#v, want a parameter expansion", input, pieces[0].Piece)
+		}
+		return p.Expr
+	}
+	if e, ok := expr("${!a[@]}").(*ParameterExprMemberKeys); !ok || e.VariableName != "a" {
+		t.Errorf("${!a[@]}: got %#v, want the keys of a", e)
+	}
+	if e, ok := expr("${!a[*]@Q}").(*ParameterExprTransform); !ok || !e.Indirect {
+		t.Errorf("${!a[*]@Q}: got %#v, want an indirect transform", e)
+	}
+	if e, ok := expr("${!a[@]:1}").(*ParameterExprSubstring); !ok || !e.Indirect {
+		t.Errorf("${!a[@]:1}: got %#v, want an indirect substring", e)
+	}
+}
+
+// TestSlashStartsPattern parses ${x//pattern/text}. As in bash, a "/" that
+// starts the pattern is a part of it. brush reads an empty pattern.
+func TestSlashStartsPattern(t *testing.T) {
+	t.Parallel()
+	text := func(s string) *string { return &s }
+	tests := []struct {
+		input, pattern string
+		replacement    *string
+	}{
+		{"${a///a/}", "/a", text("")},
+		{"${a///}", "/", nil},
+		{"${a/#/x/y}", "", text("x/y")},
+	}
+	for _, tt := range tests {
+		pieces, err := ParseWord(tt.input, DefaultParserOptions())
+		if err != nil {
+			t.Errorf("%q: %v", tt.input, err)
+			continue
+		}
+		p, _ := pieces[0].Piece.(*WordPieceParameterExpansion)
+		e, ok := p.Expr.(*ParameterExprReplaceSubstring)
+		if !ok {
+			t.Errorf("%q: got %#v, want a replacement", tt.input, pieces[0].Piece)
+			continue
+		}
+		if e.Pattern != tt.pattern || (e.Replacement == nil) != (tt.replacement == nil) || e.Replacement != nil && *e.Replacement != *tt.replacement {
+			t.Errorf("%q: got the pattern %q and the replacement %v, want %q and %v", tt.input, e.Pattern, e.Replacement, tt.pattern, tt.replacement)
+		}
+	}
+}
+
+// TestSubstringTernary parses ${x:offset:length} whose offset or length
+// holds the conditional operator. As in bash, a ":" that ends a "?" does
+// not end the offset. brush ends it at the first ":".
+func TestSubstringTernary(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		input, offset, length string
+	}{
+		{"${s:j?1:0:j}", "j?1:0", "j"},
+		{"${s:j?(x?1:0):0:j}", "j?(x?1:0):0", "j"},
+		{"${s:0:j?2:3}", "0", "j?2:3"},
+		{"${s:(j?1:0):j}", "(j?1:0)", "j"},
+		{"${s:1:2}", "1", "2"},
+	}
+	for _, tt := range tests {
+		pieces, err := ParseWord(tt.input, DefaultParserOptions())
+		if err != nil {
+			t.Errorf("%q: %v", tt.input, err)
+			continue
+		}
+		p, _ := pieces[0].Piece.(*WordPieceParameterExpansion)
+		e, ok := p.Expr.(*ParameterExprSubstring)
+		if !ok || e.Offset.Value != tt.offset || e.Length == nil || e.Length.Value != tt.length {
+			t.Errorf("%q: got %#v, want the offset %q and the length %q", tt.input, pieces[0].Piece, tt.offset, tt.length)
+		}
+	}
+}
+
+// TestBraceAroundParameter parses a word for brace expansion with a ${...}
+// that holds braces. As in bash, the ${...} runs to the "}" that matches
+// its "{". brush ends it at the first "}".
+func TestBraceAroundParameter(t *testing.T) {
+	t.Parallel()
+	pieces, err := ParseBraceExpansions("x{a,${u:-{1..2}}}y", DefaultParserOptions())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pieces) != 3 {
+		t.Fatalf("got %d pieces, want 3: %#v", len(pieces), pieces)
+	}
+	e, ok := pieces[1].(*BraceExpressionOrTextExpr)
+	if !ok || len(e.Expr) != 2 {
+		t.Fatalf("got %#v, want a brace expression of two members", pieces[1])
+	}
+	m, ok := e.Expr[1].(*BraceExpressionMemberChild)
+	if !ok || len(m.Children) != 1 {
+		t.Fatalf("got %#v, want one child", e.Expr[1])
+	}
+	if text, ok := m.Children[0].(*BraceExpressionOrTextText); !ok || text.Text != "${u:-{1..2}}" {
+		t.Errorf("got %#v, want the text ${u:-{1..2}}", m.Children[0])
+	}
+}

@@ -154,8 +154,11 @@ type wordParser struct {
 
 	// The fields below are additions of hail. brush has none of them.
 
-	// dquote counts the double quotes around the position.
-	dquote int
+	// dquote counts the double quotes around the position. dquoteSeq
+	// counts only those that the text holds, and not the quotes that the
+	// body of a here-document or the word of a ${...} in double quotes is
+	// read as if in.
+	dquote, dquoteSeq int
 	// sqText is true where a "'" is text and starts no quote: in the
 	// POSIX mode, in the word of ${x+word} and of the other operators that
 	// take no pattern, in double quotes (see posixQuoteIsText).
@@ -340,7 +343,7 @@ func isDoubleQuoteEscapable(c rune) bool {
 }
 
 func isTildeTerminatorChar(c rune) bool {
-	return c == '/' || c == ':' || c == ';' || c == '}'
+	return c == '/' || c == ':'
 }
 
 // The patterns as the grammar of brush writes them, for the errors.
@@ -352,7 +355,7 @@ const (
 	reprNotSingleQuote         = `[^'\'']`
 	reprNotDoubleQuote         = `[^'\"']`
 	reprNotBackquote           = "[^'`']"
-	reprTildeTerminatorChar    = `['/' | ':' | ';' | '}']`
+	reprTildeTerminatorChar    = `['/' | ':']`
 	reprPortableFilenameChar   = `['A'..='Z' | 'a'..='z' | '0'..='9' | '.' | '_' | '-']`
 	reprExpansionOpenerBracket = `['(' | '[']`
 )
@@ -655,7 +658,8 @@ func (p *wordParser) gettextDoubleQuotedSequence(pos int) ([]WordPieceWithSource
 // from cur, and the closing quote. The sequence starts at pos.
 func (p *wordParser) doubleQuotedSequenceRest(pos, cur int) ([]WordPieceWithSource, int, bool) {
 	p.dquote++
-	defer func() { p.dquote-- }()
+	p.dquoteSeq++
+	defer func() { p.dquote--; p.dquoteSeq-- }()
 	var pieces []WordPieceWithSource
 	for {
 		piece, end, ok := p.doubleQuotedSequenceInner(cur)
@@ -1257,6 +1261,9 @@ func (p *wordParser) atTildeTerminator(pos int) bool {
 // tildeTerminator matches what ends a tilde expression.
 //
 //	rule tilde_terminator() = ['/' | ':' | ';' | '}'] / ![_]
+//
+// The port departs from brush here. As in bash, a tilde prefix runs to the
+// next "/" or ":", or to the end of the word, so that ~; and ~} are text.
 func (p *wordParser) tildeTerminator(pos int) (int, bool) {
 	if _, end, ok := p.char(pos, isTildeTerminatorChar, reprTildeTerminatorChar); ok {
 		return end, true
@@ -1361,7 +1368,10 @@ func (p *wordParser) backquotedCommand(pos int) (string, int) {
 }
 
 // backquotedChar parses one character of a command in backquotes. As in
-// bash, a backslash is removed before "$", "`" and "\" only.
+// bash, a backslash is removed before "$", "`" and "\" only, and in double
+// quotes before a '"' too. It stays in a here-document, and in the word of a
+// ${...} in double quotes, when no double quotes of their own are around the
+// backquotes. brush keeps the backslash before a '"'.
 //
 //	rule backquoted_char() -> &'input str =
 //	    "\\" s:$(['$' | '`' | '\\']) { s } /
@@ -1370,6 +1380,9 @@ func (p *wordParser) backquotedChar(pos int) (string, int, bool) {
 	if next, ok := p.lit(pos, `\`); ok {
 		if _, end, ok := p.char(next, isBackquoteEscapable, reprBackquoteEscapable); ok {
 			return p.input[next:end], end, true
+		}
+		if end, ok := p.lit(next, `"`); ok && p.dquoteSeq > 0 {
+			return `"`, end, true
 		}
 	}
 	if _, end, ok := p.char(pos, notBackquote, reprNotBackquote); ok {

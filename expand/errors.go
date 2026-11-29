@@ -4,8 +4,10 @@ package expand
 // prints after its prefix, such as "bash: line 1: ".
 //
 // An [*UnsetError] and a [*ParameterError] end a shell that is not
-// interactive, as in bash. Each other error abandons the command that
-// runs, and the shell goes on with the next one.
+// interactive, as in bash. In the POSIX mode, a [*BadSubstitutionError]
+// and an [*ArithExpansionError] do too, outside a redirection. Each other
+// error abandons the command that runs, and the shell goes on with the
+// next one.
 
 // UnsetError is the error of a parameter that is not set, when set -u is on.
 type UnsetError struct {
@@ -22,8 +24,12 @@ func (e *UnsetError) Error() string {
 type ParameterError struct {
 	// Name is the name of the parameter.
 	Name string
-	// Message is the expanded message, or "" for the message of bash.
+	// Message is the expanded message.
 	Message string
+	// HasMessage is true when the expression has a message, as in
+	// ${x:?message}, even when it expands to "". Without one, the error
+	// has the message of bash.
+	HasMessage bool
 	// Null is true for ${x:?}, which also fails on an empty value.
 	Null bool
 }
@@ -32,7 +38,7 @@ type ParameterError struct {
 // not set".
 func (e *ParameterError) Error() string {
 	switch {
-	case e.Message != "":
+	case e.HasMessage:
 		return e.Name + ": " + e.Message
 	case e.Null:
 		return e.Name + ": parameter null or not set"
@@ -84,6 +90,24 @@ func (e *ArithNameError) Error() string {
 
 // Unwrap returns the error of the arithmetic.
 func (e *ArithNameError) Unwrap() error {
+	return e.Err
+}
+
+// ArithExpansionError is an error of the arithmetic of $((expression)) or
+// $[expression]. In the POSIX mode, it ends a shell that is not
+// interactive, as a [*BadSubstitutionError] does.
+type ArithExpansionError struct {
+	// Err is the error of the arithmetic.
+	Err error
+}
+
+// Error returns the message of the arithmetic.
+func (e *ArithExpansionError) Error() string {
+	return e.Err.Error()
+}
+
+// Unwrap returns the error of the arithmetic.
+func (e *ArithExpansionError) Unwrap() error {
 	return e.Err
 }
 

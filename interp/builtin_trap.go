@@ -143,11 +143,15 @@ func signalColumns() string {
 			n = " " + n
 		}
 		b.WriteString(n + ") " + e.name)
-		if i%5 == 4 || i == len(table)-1 {
+		if i%5 == 4 {
 			b.WriteByte('\n')
 		} else {
 			b.WriteByte('\t')
 		}
+	}
+	// bash ends a short last row with its tab and then a new line.
+	if len(table)%5 != 0 {
+		b.WriteByte('\n')
 	}
 	return b.String()
 }

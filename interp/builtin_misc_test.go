@@ -92,7 +92,8 @@ func TestAlias(t *testing.T) {
 		{name: "not found", script: `alias nosuch; echo $?; unalias nosuch; echo $?`,
 			stdout: "1\n1\n", stderr: "bash: line 1: alias: nosuch: not found\nbash: line 1: unalias: nosuch: not found\n"},
 		{name: "expand", script: "shopt -s expand_aliases\nalias say='echo said'\nsay it", stdout: "said it\n"},
-		{name: "no expansion by default", script: "alias say='echo said'\nsay it 2>/dev/null; echo $?", stdout: "127\n"},
+		// The name is no program of any system: macOS has a say.
+		{name: "no expansion by default", script: "alias zzsay='echo said'\nzzsay it 2>/dev/null; echo $?", stdout: "127\n"},
 	})
 }
 
@@ -100,8 +101,8 @@ func TestAlias(t *testing.T) {
 func TestDirStack(t *testing.T) {
 	check(t, []scriptTest{
 		{name: "pushd and popd", script: `cd /; pushd /usr >/dev/null; dirs; echo ~1; popd >/dev/null; pwd`,
-			stdout: "/usr /\n/\n/\n"},
-		{name: "dirs -v", script: `cd /; pushd -n /usr >/dev/null; dirs -v`, stdout: " 0  /\n 1  /usr\n"},
+			stdout: "/usr /\n/\n/\n", windows: "/usr is a directory of Unix, which Windows does not have"},
+		{name: "dirs -v", script: `cd /; pushd -n /usr >/dev/null; dirs -v`, stdout: " 0  /\n 1  /usr\n", windows: "/usr is a directory of Unix, which Windows does not have"},
 		{name: "empty stack", script: `popd; echo $?`, stdout: "1\n", stderr: "bash: line 1: popd: directory stack empty\n"},
 		// A word that starts with + or - and is no option must be a
 		// number, as dstack.tests of the tests of bash checks.
@@ -111,10 +112,12 @@ func TestDirStack(t *testing.T) {
 				"bash: line 1: popd: +x: invalid number\npopd: usage: popd [-n] [+N | -N]\n" +
 				"bash: line 1: dirs: -lv: invalid number\ndirs: usage: dirs [-clpv] [+N] [-N]\n" +
 				"bash: line 1: dirs: x: invalid option\ndirs: usage: dirs [-clpv] [+N] [-N]\n"},
-		{name: "DIRSTACK", script: `cd /; pushd /usr >/dev/null; echo "${DIRSTACK[@]}"`, stdout: "/usr /\n"},
-		{name: "cd -P", script: `mkdir real; ln -s real link; cd link; pwd | sed 's|.*/||'; pwd -P | sed 's|.*/||'; cd -P ../link; pwd | sed 's|.*/||'`,
+		{name: "DIRSTACK", script: `cd /; pushd /usr >/dev/null; echo "${DIRSTACK[@]}"`, stdout: "/usr /\n", windows: "/usr is a directory of Unix, which Windows does not have"},
+		// ln of Git for Windows copies the directory, unless MSYS asks for
+		// a link of Windows. On Windows, "\\" separates directories too.
+		{name: "cd -P", script: `mkdir real; MSYS=winsymlinks:nativestrict ln -s real link; cd link; p=$(pwd); echo "${p##*[/\\]}"; p=$(pwd -P); echo "${p##*[/\\]}"; cd -P ../link; echo "${PWD##*[/\\]}"`,
 			stdout: "link\nreal\nreal\n"},
-		{name: "CDPATH", script: `mkdir -p a/b; CDPATH=$PWD/a; cd b | sed 's|.*/a/|/a/|'`, stdout: "/a/b\n"},
+		{name: "CDPATH", script: `mkdir -p a/b; CDPATH=$PWD/a; cd b | sed 's|.*/a[/\\]|/a/|'`, stdout: "/a/b\n"},
 	})
 }
 
@@ -127,9 +130,12 @@ func TestUmaskUlimit(t *testing.T) {
 		{name: "X", script: `umask 077; umask g+X; umask`, stdout: "0067\n"},
 		{name: "invalid", script: `umask 999; echo $?; umask q=r; echo $?`, stdout: "1\n1\n",
 			stderr: "bash: line 1: umask: 999: octal number out of range\nbash: line 1: umask: `q': invalid symbolic mode operator\n"},
-		{name: "file mode", script: `umask 077; : > f; ls -l f | cut -c1-10`, stdout: "-rw-------\n"},
-		{name: "ulimit set", script: `ulimit -n 100; ulimit -n; ulimit -Sn 99; ulimit -Sn; ulimit -Hn`, stdout: "100\n99\n100\n"},
-		{name: "ulimit invalid", script: `ulimit -n abc; echo $?`, stdout: "1\n", stderr: "bash: line 1: ulimit: abc: invalid number\n"},
+		{name: "file mode", script: `umask 077; : > f; ls -l f | cut -c1-10`, stdout: "-rw-------\n",
+			windows: "a file of Windows has no mode bits for the umask to clear"},
+		{name: "ulimit set", script: `ulimit -n 100; ulimit -n; ulimit -Sn 99; ulimit -Sn; ulimit -Hn`, stdout: "100\n99\n100\n",
+			windows: "Windows has no limit of open files that ulimit can set"},
+		{name: "ulimit invalid", script: `ulimit -n abc; echo $?`, stdout: "1\n", stderr: "bash: line 1: ulimit: abc: invalid number\n",
+			windows: "Windows has no limit of open files that ulimit can set"},
 	})
 }
 
@@ -162,7 +168,8 @@ func TestEval(t *testing.T) {
 // command takes the export away from _.
 func TestUnderscoreEnvironment(t *testing.T) {
 	check(t, []scriptTest{
-		{name: "program", script: `printenv _ | sed 's|.*/||'`, stdout: "printenv\n"},
+		// On Windows, the path is that of printenv.exe, with "\\".
+		{name: "program", script: `printenv _ | sed 's|.*[/\\]||; s|\.exe$||'`, stdout: "printenv\n"},
 		{name: "exec", script: `exec printenv _`, status: 1},
 		{name: "exec after export", script: `export _=x; exec printenv _`, status: 1},
 		{name: "exec -c", script: `exec -c printenv _`, status: 1},

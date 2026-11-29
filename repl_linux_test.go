@@ -22,6 +22,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"golang.org/x/sys/unix"
 )
@@ -717,6 +718,10 @@ func TestInteractive(t *testing.T) {
 	if err != nil {
 		t.Skipf("finding the test binary: %v", err)
 	}
+	// The transcripts were recorded on x86_64. On another machine, the
+	// type of the machine in the version of bash is that of the machine,
+	// and the test reads it back as the type of the transcripts.
+	mach, _, _ := runHail(t, 10*time.Second, "-c", `printf %s "$MACHTYPE"`)
 	for _, s := range sessions() {
 		t.Run(s.name, func(t *testing.T) {
 			rec, err := record(self, t.TempDir(), s)
@@ -724,6 +729,9 @@ func TestInteractive(t *testing.T) {
 				t.Fatalf("recording: %v\nraw output: %q", err, rawOf(rec))
 			}
 			got := rec.encode(s)
+			if mach != "" {
+				got = strings.ReplaceAll(got, "("+mach+")", "(x86_64-pc-linux-gnu)")
+			}
 			if os.Getenv("HAIL_PTY_RAW") != "" {
 				t.Logf("raw output: %q", rec.raw)
 			}

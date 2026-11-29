@@ -256,15 +256,23 @@ jobs:
             GOOS=${pair%/*} GOARCH=${pair#*/} go vet ./...
           done
 
+      # OpenBSD has no release, and hail keeps building there (W39)
+      - name: Build and vet for OpenBSD
+        run: |
+          GOOS=openbsd GOARCH=amd64 go build -o /dev/null .
+          GOOS=openbsd GOARCH=amd64 go vet ./...
+
   # The YAML cases of brush, under a build of hail by Go and by TinyGo
   # (W5, D25). The job fails when the count of the cases that pass falls
   # below the floor of the build.
   #
   # The floor is lower than the count on the host that recorded the golden
-  # files, 3,606 for each build on 2026-11-29. Some golden files hold facts
-  # of that host: the paths of programs in /usr/sbin, the home directory,
-  # the user ID, the time zone and the limit of open files. On Ubuntu 24.04
-  # in a container, the count was 3,577 with Go and 3,578 with TinyGo. When
+  # files, 3,623 with Go and 3,624 with TinyGo on 2026-11-29. Some golden
+  # files hold facts of that host: the paths of programs in /usr/sbin, the
+  # home directory, the user ID, the time zone and the limit of open files.
+  # On Ubuntu 24.04 in a container (catthehacker/ubuntu:act-latest, as a
+  # user that is not root, with hexdump), the count was 3,594 with Go and
+  # 3,595 with TinyGo on 2026-11-29, and the floors are those counts. When
   # the count rises, raise the floor to it
   compat:
     name: YAML cases (${{ matrix.build }})
@@ -275,9 +283,9 @@ jobs:
       matrix:
         include:
           - build: go
-            floor: 3570
+            floor: 3594
           - build: tinygo
-            floor: 3570
+            floor: 3595
     steps:
       - name: Checkout code
         uses: actions/checkout@v7

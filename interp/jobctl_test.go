@@ -81,6 +81,10 @@ func TestSubshellSignals(t *testing.T) {
 			stdout: "got\n7\n"},
 		{name: "a job of a pipeline gets kill %n in each stage", script: `sleep 3 | sleep 3 & kill %1; wait %1; echo $?`,
 			stdout: "143\n"},
+		// A child that ended before the trap of SIGCHLD was set does not
+		// run it, and one that ends after does, at once.
+		{name: "a trap of SIGCHLD runs only for a child that ends after it", script: `for i in {1..50}; do sh -c :; trap 'echo c' CHLD; trap - CHLD; done; echo end; trap 'echo c' CHLD; sh -c :; trap - CHLD; echo after`,
+			stdout: "end\nc\nafter\n"},
 		{name: "a trap on SIGPIPE runs for a failed write", script: `{ trap 'echo t >&2' PIPE; sleep 0.1; echo x; echo "w=$?" >&2; } | true`,
 			stderr: "t\nbash: line 1: echo: write error: Broken pipe\nw=1\n"},
 	})

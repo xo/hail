@@ -118,18 +118,31 @@ func charSequence(m *syntax.BraceExpressionMemberCharSequence) []string {
 	var out []string
 	if m.Start <= m.End {
 		for c := int64(m.Start); ; c += step {
-			out = append(out, string(rune(c)))
+			out = append(out, seqChar(rune(c)))
 			if int64(m.End)-c < step {
 				return out
 			}
 		}
 	}
 	for c := int64(m.Start); ; c -= step {
-		out = append(out, string(rune(c)))
+		out = append(out, seqChar(rune(c)))
 		if c-int64(m.End) < step {
 			return out
 		}
 	}
+}
+
+// seqChar returns the text of the character c of a sequence such as
+// {A..z}, as the rest of the expansion reads it. A "`" is text, and a "\"
+// is an empty word, as in bash, where the backslash quotes nothing.
+func seqChar(c rune) string {
+	switch c {
+	case '`':
+		return "\\`"
+	case '\\':
+		return "''"
+	}
+	return string(c)
 }
 
 // abs64 returns the absolute value of n. The smallest int64 stays as it

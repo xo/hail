@@ -149,7 +149,15 @@ func (s *Shell) initArrays(script bool) {
 // machType returns the type of the machine, as $MACHTYPE and
 // ${BASH_VERSINFO[5]} give it, such as x86_64-pc-linux-gnu.
 func machType() string {
-	arch := runtime.GOARCH
+	return machTypeOf(runtime.GOOS, runtime.GOARCH)
+}
+
+// machTypeOf returns the type of the machine for the system goos and the
+// architecture goarch, as config.guess names it when bash is built there.
+// On Linux, the vendor is pc for the processors of Intel, and unknown for
+// any other, as in aarch64-unknown-linux-gnu.
+func machTypeOf(goos, goarch string) string {
+	arch := goarch
 	switch arch {
 	case "amd64":
 		arch = "x86_64"
@@ -158,13 +166,16 @@ func machType() string {
 	case "386":
 		arch = "i686"
 	}
-	switch runtime.GOOS {
+	switch goos {
 	case "linux":
-		return arch + "-pc-linux-gnu"
+		if arch == "x86_64" || arch == "i686" {
+			return arch + "-pc-linux-gnu"
+		}
+		return arch + "-unknown-linux-gnu"
 	case "darwin":
 		return arch + "-apple-darwin"
 	case "windows":
 		return arch + "-pc-msys"
 	}
-	return arch + "-unknown-" + runtime.GOOS
+	return arch + "-unknown-" + goos
 }

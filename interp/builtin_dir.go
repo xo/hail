@@ -169,40 +169,111 @@ func (s *Shell) chdir(target string) error {
 }
 
 // logicalPath cleans the absolute path p as text: it drops each "." and
-// empty element, and each ".." with the element before it.
+// empty element, and each ".." with the element before it. On Windows, "\"
+// is a separator too, and the path keeps its volume and the separator
+// before each element that stays.
 func logicalPath(p string) string {
-	if !strings.HasPrefix(p, "/") {
+	root, rest, ok := splitRoot(p)
+	if !ok {
 		return p
 	}
-	var out []string
-	for _, e := range strings.Split(p, "/") {
-		switch e {
+	type elem struct {
+		sep  byte
+		name string
+	}
+	var out []elem
+	sep, start := root[len(root)-1], 0
+	for i := 0; i <= len(rest); i++ {
+		if i < len(rest) && !isPathSep(rest[i]) {
+			continue
+		}
+		switch name := rest[start:i]; name {
 		case "", ".":
 		case "..":
 			if len(out) > 0 {
 				out = out[:len(out)-1]
 			}
 		default:
-			out = append(out, e)
+			out = append(out, elem{sep, name})
+		}
+		if i < len(rest) {
+			sep = rest[i]
+		}
+		start = i + 1
+	}
+	var b strings.Builder
+	b.WriteString(root)
+	for i, e := range out {
+		if i > 0 {
+			b.WriteByte(e.sep)
+		}
+		b.WriteString(e.name)
+	}
+	return b.String()
+}
+
+// splitRoot splits the absolute path p into its root and the rest. The
+// root is "/", or on Windows the volume and one separator, as in C:\ or
+// \\server\share\. ok is false when p is not absolute.
+func splitRoot(p string) (root, rest string, ok bool) {
+	if !hostWindows {
+		if !strings.HasPrefix(p, "/") {
+			return "", "", false
+		}
+		return "/", p[1:], true
+	}
+	n := 0
+	switch {
+	case len(p) >= 2 && p[1] == ':':
+		n = 2
+	case len(p) >= 2 && isPathSep(p[0]) && isPathSep(p[1]):
+		// A UNC path: the server and the share are the volume.
+		n = 2
+		for elems := 0; elems < 2 && n < len(p); n++ {
+			if isPathSep(p[n]) {
+				elems++
+				if elems == 2 {
+					break
+				}
+			}
 		}
 	}
-	return "/" + strings.Join(out, "/")
+	if n == 0 || n >= len(p) || !isPathSep(p[n]) {
+		return "", "", false
+	}
+	return p[:n+1], p[n+1:], true
+}
+
+// isPathSep reports whether c separates the elements of a path: "/", or on
+// Windows "/" or "\".
+func isPathSep(c byte) bool {
+	return c == '/' || hostWindows && c == '\\'
+}
+
+// splitPath returns the elements of the path p, with no empty element.
+func splitPath(p string) []string {
+	return strings.FieldsFunc(p, func(c rune) bool {
+		return c < 0x80 && isPathSep(byte(c))
+	})
 }
 
 // realPath returns the absolute path p with every symbolic link followed,
-// as the kernel reads it.
+// as the kernel reads it. On Windows, the path keeps the separator of its
+// root, and a link to another volume moves the root there.
 func (s *Shell) realPath(p string) (string, error) {
-	if !strings.HasPrefix(p, "/") {
+	root, rest, ok := splitRoot(p)
+	if !ok {
 		return logicalPath(p), nil
 	}
-	rest := strings.Split(p, "/")
+	sep := root[len(root)-1:]
+	elems := splitPath(rest)
 	var out []string
 	links := 0
-	for len(rest) > 0 {
-		e := rest[0]
-		rest = rest[1:]
+	for len(elems) > 0 {
+		e := elems[0]
+		elems = elems[1:]
 		switch e {
-		case "", ".":
+		case ".":
 			continue
 		case "..":
 			if len(out) > 0 {
@@ -210,7 +281,7 @@ func (s *Shell) realPath(p string) (string, error) {
 			}
 			continue
 		}
-		cur := "/" + strings.Join(append(out, e), "/")
+		cur := root + strings.Join(append(out, e), sep)
 		fsys, name, err := s.ns.Resolve(cur)
 		if err != nil {
 			return "", err
@@ -230,12 +301,17 @@ func (s *Shell) realPath(p string) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		if strings.HasPrefix(target, "/") {
+		if troot, trest, ok := splitRoot(target); ok {
+			// An absolute link starts again at its root, in the
+			// separator of the path.
+			out, target = nil, trest
+			root = troot[:len(troot)-1] + sep
+		} else if target != "" && isPathSep(target[0]) {
 			out = nil
 		}
-		rest = append(strings.Split(target, "/"), rest...)
+		elems = append(splitPath(target), elems...)
 	}
-	return "/" + strings.Join(out, "/"), nil
+	return root + strings.Join(out, sep), nil
 }
 
 // builtinPwd is pwd. -P prints the directory with each symbolic link

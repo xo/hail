@@ -136,13 +136,31 @@ func TestTrapList(t *testing.T) {
 	}
 }
 
+// TestTrapListEnd checks the end of trap -l: bash ends each entry with a
+// tab but the fifth of a row, and ends a short last row with its tab and a
+// new line.
+func TestTrapListEnd(t *testing.T) {
+	got := run(t, t.TempDir(), "trap -l", "").stdout
+	table := signalTable()
+	last := table[len(table)-1].name
+	want := last + "\t\n"
+	if len(table)%5 == 0 {
+		want = last + "\n"
+	}
+	if !strings.HasSuffix(got, want) || strings.HasSuffix(got, "\t\t\n") {
+		t.Errorf("trap -l ends with %q, want %q", got[max(0, len(got)-20):], want)
+	}
+}
+
 // TestAtPrompt checks that the shell acts at the prompt on a signal that
 // bash acts on while readline waits, such as SIGWINCH, and leaves a signal
 // such as SIGUSR1 in the queue for the next command, as bash 5.3 does.
 func TestAtPrompt(t *testing.T) {
 	var out strings.Builder
 	sh := New(Config{Name: "bash", Stdout: &out, Stderr: io.Discard, Dir: "/", Path: "/bin/hail"})
-	winch, _ := signalNumber("WINCH", false)
+	// Windows names no SIGWINCH for trap, and the shell still acts on
+	// its number.
+	winch := sigWINCH
 	usr1, _ := signalNumber("USR1", false)
 	sh.traps[winch] = &trap{action: "echo winch"}
 	sh.traps[usr1] = &trap{action: "echo usr1"}
