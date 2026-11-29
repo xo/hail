@@ -129,7 +129,11 @@ func (ErrUnterminatedSubscript) tokenizerError()    {}
 
 // ErrUnterminatedVariable is the error for a parameter expansion (${...})
 // that the input does not close.
-type ErrUnterminatedVariable struct{}
+type ErrUnterminatedVariable struct {
+	// Pos is where the contents of the expansion start, after "${". bash
+	// names its line. brush does not keep it.
+	Pos Position
+}
 
 // Error returns the message of the error.
 func (ErrUnterminatedVariable) Error() string { return "unterminated variable expression" }
@@ -137,6 +141,43 @@ func (ErrUnterminatedVariable) Error() string { return "unterminated variable ex
 // IsIncomplete returns true.
 func (ErrUnterminatedVariable) IsIncomplete() bool { return true }
 func (ErrUnterminatedVariable) tokenizerError()    {}
+
+// ErrUnterminatedFunctionSubstitution is the error for a ${ command; } that
+// the input does not close. brush does not have it (W42).
+type ErrUnterminatedFunctionSubstitution struct{}
+
+// Error returns the message of the error.
+func (ErrUnterminatedFunctionSubstitution) Error() string {
+	return "unterminated function substitution"
+}
+
+// IsIncomplete returns true.
+func (ErrUnterminatedFunctionSubstitution) IsIncomplete() bool { return true }
+func (ErrUnterminatedFunctionSubstitution) tokenizerError()    {}
+
+// ErrSubstSyntax is a syntax error in the command of a command
+// substitution, which bash finds when it reads the script, and not when the
+// command runs. The Reader finds it as bash does. brush does not have it.
+type ErrSubstSyntax struct {
+	// Near is where the token that bash names starts. It is nil when the
+	// command ends too soon, and bash then names the closing character.
+	Near *Position
+	// Closer is the character that closes the command substitution: ")"
+	// for $(command), or "}" for ${ command; }.
+	Closer rune
+}
+
+// Error returns the message of the error.
+func (e ErrSubstSyntax) Error() string {
+	if e.Near == nil {
+		return "syntax error in command substitution at its end"
+	}
+	return "syntax error in command substitution near " + e.Near.String()
+}
+
+// IsIncomplete returns false.
+func (ErrSubstSyntax) IsIncomplete() bool { return false }
+func (ErrSubstSyntax) tokenizerError()    {}
 
 // ErrUnterminatedCommandSubstitution is the error for a command substitution
 // that the input does not close. The tokenizer of brush does not return it.

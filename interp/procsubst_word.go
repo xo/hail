@@ -54,9 +54,9 @@ func (s *Shell) openProcScope() func() {
 // expand.Config.ProcSubst asks: the command is the text between "<(" or
 // ">(" and ")". It returns the name of the file, such as /dev/fd/63.
 //
-// bash parses the command when it reads the script. hail parses it when
-// the word expands, and a syntax error then ends the shell, as for a
-// command substitution (substitute).
+// bash parses the command when it reads the script, and so does
+// syntax.Reader. hail parses it again when the word expands, and a syntax
+// error then ends the shell, as for a command substitution (substitute).
 func (s *Shell) procSubstText(kind syntax.ProcessSubstitutionKind, command string) (string, error) {
 	saved := s.lineBase
 	s.lineBase = s.line - 1
@@ -65,7 +65,7 @@ func (s *Shell) procSubstText(kind syntax.ProcessSubstitutionKind, command strin
 		unit, err = &syntax.InputUnit{Program: &syntax.Program{}, Line: 1}, nil
 	}
 	if err != nil {
-		s.syntaxError(err, unit.Expanded)
+		s.syntaxError(err, unit)
 	}
 	s.lineBase = saved
 	if err != nil {

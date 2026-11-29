@@ -168,6 +168,13 @@ func (c *CompoundCommandForClause) String() string { return toString(c.format) }
 func (c *CompoundCommandForClause) format(b *strings.Builder) { c.Command.format(b) }
 
 // String returns the command as shell text.
+func (c *CompoundCommandSelectClause) String() string { return toString(c.format) }
+
+func (c *CompoundCommandSelectClause) format(b *strings.Builder) {
+	c.Command.formatLoop(b, "select ")
+}
+
+// String returns the command as shell text.
 func (c *CompoundCommandCaseClause) String() string { return toString(c.format) }
 
 func (c *CompoundCommandCaseClause) format(b *strings.Builder) { c.Command.format(b) }
@@ -229,8 +236,12 @@ func (c *SubshellCommand) format(b *strings.Builder) {
 // has no values.
 func (c *ForClauseCommand) String() string { return toString(c.format) }
 
-func (c *ForClauseCommand) format(b *strings.Builder) {
-	b.WriteString("for ")
+func (c *ForClauseCommand) format(b *strings.Builder) { c.formatLoop(b, "for ") }
+
+// formatLoop writes the loop, after the keyword, which is "for " or
+// "select ".
+func (c *ForClauseCommand) formatLoop(b *strings.Builder, keyword string) {
+	b.WriteString(keyword)
 	b.WriteString(c.VariableName)
 	b.WriteString(" in ")
 	for i := range c.Values {

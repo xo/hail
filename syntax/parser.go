@@ -19,6 +19,8 @@ import (
 type Parser struct {
 	reader  io.Reader
 	options ParserOptions
+	// text is the input that tokenize read.
+	text string
 }
 
 // NewParser returns a parser that reads the program from r, with the
@@ -34,7 +36,7 @@ func (p *Parser) ParseProgram() (*Program, error) {
 	if err != nil {
 		return nil, err
 	}
-	return ParseTokens(tokens, p.options)
+	return parseTokensText(tokens, p.options, p.text)
 }
 
 // ParseFunctionParensAndBody reads the whole input, and parses it as the
@@ -57,6 +59,8 @@ func (p *Parser) ParseFunctionParensAndBody() (*FunctionBody, error) {
 // ErrTokenizing.
 func (p *Parser) tokenize() ([]Token, error) {
 	t := newTokenizer(p.reader, p.options.TokenizerOptions())
+	t.recording = true
+	defer func() { p.text = string(t.recorded) }()
 	if p.options.Aliases != nil {
 		t.alias = newAliasExpander(p.options.Aliases, p.options.PosixMode)
 	}
@@ -85,7 +89,16 @@ func (p *Parser) tokenize() ([]Token, error) {
 // ParseTokens parses a sequence of tokens into the tree of a shell program.
 // The error is a ParseError.
 func ParseTokens(tokens []Token, options ParserOptions) (*Program, error) {
+	return parseTokensText(tokens, options, "")
+}
+
+// parseTokensText is ParseTokens, with text, the input that the offsets of
+// the tokens count, or "" when it is not known. With the text, a process
+// substitution that starts a word with more text after it is one word, as
+// in bash (see procSubstWord).
+func parseTokensText(tokens []Token, options ParserOptions, text string) (*Program, error) {
 	tp := newTokenParser(tokens, options)
+	tp.text = text
 	program, end, ok := tp.program(0)
 	if err := tp.result(end, ok); err != nil {
 		if len(tp.arrayRejects) > 0 {

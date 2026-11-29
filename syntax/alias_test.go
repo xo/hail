@@ -42,6 +42,12 @@ func TestAliasExpansion(t *testing.T) {
 		"sp":         "echo ",
 		"cd2":        "c d",
 		"c":          "CEE",
+		"a1":         "echo ",
+		"a2":         "a1",
+		"foo":        "bar",
+		"fb":         "bar ",
+		"lt":         "< ",
+		"file":       "/dev/null ;",
 	}
 	tests := []struct {
 		name  string
@@ -60,6 +66,11 @@ func TestAliasExpansion(t *testing.T) {
 		{"trailing blank", "cmd other otherother\n", []string{"echo  replaced  also-replaced\n"}},
 		{"trailing blank reaches into the next text", "sp cd2\n", []string{"echo  CEE d\n"}},
 		{"trailing blank again and again", "sp sp sp\n", []string{"echo  echo  echo \n"}},
+		// bash: the blank at the end of the text of a1 counts after the
+		// text of a2, which names it, ends too.
+		{"trailing blank through another alias", "a2 foo\n", []string{"echo  bar\n"}},
+		// bash: after the blank, the target of a redirection is an alias.
+		{"trailing blank before a target", "a2 fb lt file e x\n", []string{"echo  bar  <  /dev/null ; echo x\n"}},
 		{"operator ends a trailing blank", "sp >ll ll\n", []string{"echo  >ll ll\n"}},
 		{"quoting stops expansion", "\\e a; \"e\" b; e'' c; e d\n", []string{"\\e a; \"e\" b; e'' c; echo d\n"}},
 		{"several commands", "two\n", []string{"echo one; echo two\n"}},

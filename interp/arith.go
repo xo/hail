@@ -165,6 +165,10 @@ func (s *Shell) arithForTexts(c *syntax.ArithmeticForClauseCommand) map[*syntax.
 // builtinLet is let. Each argument is an expression. The status is 0 when
 // the value of the last one is not 0.
 func builtinLet(s *Shell, args []string) (int, error) {
+	// As in bash, a first "--" ends the options, and let has none.
+	if len(args) > 1 && args[1] == "--" {
+		args = args[1:]
+	}
 	if len(args) < 2 {
 		s.errorf("let: expression expected")
 		return 1, nil

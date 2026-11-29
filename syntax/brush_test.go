@@ -119,7 +119,18 @@ var brushDepartures = map[string]map[string]string{
 		"echo a=(1 2)\necho \"after: $?\"\n":         "a=( after a name that takes no array is a syntax error",
 		// The parse of the whole program expands no alias, so the name is
 		// mydecl and not declare. Reader expands it, as bash does.
-		"shopt -s expand_aliases\nalias mydecl='declare -a'\nv=\"a b\"\nmydecl arr=($v)\ndeclare -p arr\n": "a=( after a name that takes no array is a syntax error",
+		"shopt -s expand_aliases\nalias mydecl='declare -a'\nv=\"a b\"\nmydecl arr=($v)\ndeclare -p arr\n":                                                              "a=( after a name that takes no array is a syntax error",
+		"echo \"1\" | select opt in a b c; do\n  echo \"selected: $opt\"\n  break\ndone\necho \"after select\"\n":                                                       "select is a command",
+		"target=\"\"\ndeclare -n ref=target\necho \"2\" | {\n  select ref in apple banana cherry; do\n      echo \"target=$target ref=$ref\"\n      break\n  done\n}\n": "select is a command",
+		"for f in; do echo $f; done\n": "an in with no words gives a loop over no words",
+		// A reserved word starts no array, so the error is found earlier,
+		// where bash finds it.
+		"for (){ :; }\necho \"exit: $?\"\n":                                                 "a reserved word starts no array",
+		"[[ ( a\n) ]] && echo should-not-print\n":                                           "a reserved word starts no array",
+		"[[ ( ! a\n) ]] && echo should-not-print\n":                                         "a reserved word starts no array",
+		"[[ ( -z ) ]] && echo should-not-print\n":                                           "a reserved word starts no array",
+		"set -e\necho \"before\"\nif false; then echo hi; done\necho \"after\"\n":           "a reserved word is no assignment",
+		"shopt -s expand_aliases\nalias myalias=if\nmyalias true; then echo \"true\"; fi\n": "a reserved word is no assignment",
 	},
 	"word": {
 		`"${!}"`:           "W29: ${!} is $!",
@@ -128,12 +139,12 @@ var brushDepartures = map[string]map[string]string{
 		`"last bg: ${!}"`:  "W29: ${!} is $!",
 		`"${x~}"`:          "W29: ${x~} changes the case of the first character",
 		`"${x~~}"`:         "W29: ${x~~} changes the case of each character",
-		"${ false; }":      "W29: a ${...} that matches no form is a bad substitution",
+		"${ false; }":      "W42: ${ command; } runs the command in the shell",
 		"${bad name} $x\n": "W29: a ${...} that matches no form is a bad substitution",
 		"${x!}":            "W29: a ${...} that matches no form is a bad substitution",
 		"${x!} $x\n":       "W29: a ${...} that matches no form is a bad substitution",
 		`x="a ${y!} b"`:    "W29: a ${...} that matches no form is a bad substitution",
-		"x=${ echo hi; }":  "W29: a ${...} that matches no form is a bad substitution",
+		"x=${ echo hi; }":  "W42: ${ command; } runs the command in the shell",
 		"a ${USER b\n":     "W29: a ${ that no } closes is a bad substitution to the end",
 		"\"$(case x in x) echo matched;; esac)\"": "the ) of a pattern of case does not end $(",
 		"$(case x in x) echo matched;; esac)\n":   "the ) of a pattern of case does not end $(",
@@ -333,9 +344,11 @@ func TestReaderMatchesBrush(t *testing.T) {
 // differently from the parse of the whole program on purpose. Reader has
 // the expander of aliases, which knows where a command can start, and so
 // reads some words as bash does where the parse of the whole program
-// follows brush-parser.
+// follows brush-parser. Reader also parses the command of each command
+// substitution as it reads it, as bash does.
 var readerDepartures = map[string]string{
 	"c[(1)]=x\ndeclare -p c\ni=1\nd[(i+1)*2]=y\ndeclare -p d\n": "the subscript of an assignment is one piece of the word",
+	"x=\"[$(if)]\"\necho \"rc=$? x=$x\"\n":                      "a syntax error in $(...) is found as the script is read",
 }
 
 // TestDeparturesFromBrush shows each place where the port reads an input
@@ -419,6 +432,24 @@ func TestDeparturesFromBrush(t *testing.T) {
 		// ends it at ";" and "}" too.
 		{"word", "~;x", "TildeExpansion(Home)", `piece: Text("~;x")`},
 		{"word", "~}", "TildeExpansion(Home)", `piece: Text("~}")`},
+		// ${ command; } and ${| command; } run the command in the shell.
+		// brush reads a parameter expansion, and fails.
+		{"word", "a${ echo b; }c", `piece: Text("$")`, `FunctionSubstitution(" echo b; ", false)`},
+		{"word", "${|REPLY=1;}", `piece: Text("$")`, `FunctionSubstitution("REPLY=1;", true)`},
+		// A process substitution that starts a word is one word with the
+		// text that touches it (W41). brush ends the word after the ")".
+		{"parse", "echo <(true)x", "<(( true )) x", "echo <(true)x"},
+		{"parse", "echo <(a)<(b)", "<(( a )) <(( b ))", "echo <(a)<(b)"},
+		{"parse", "a=(<(true))", "ERROR: syntax error", "AssignmentWord("},
+		// A reserved word where a command starts is a syntax error at that
+		// word, and not at the token after it.
+		{"parse", "echo a; fi", "ERROR: syntax error at end of input", "ERROR: syntax error at line 1 col 9"},
+		{"parse", "for (){ :; }", "ERROR: syntax error at line 1 col 7", "ERROR: syntax error at line 1 col 5"},
+		// select is a command.
+		{"parse", "select x in a b; do echo $x; done", "ERROR: syntax error", "SelectClause("},
+		// An in with no words gives a loop over no words, and not over the
+		// positional parameters.
+		{"parse", "for x in; do echo $x; done", "values: None", "values: Some([])"},
 	}
 	for _, tt := range tests {
 		want := runBrushref(t, bin, tt.mode, []string{tt.input})[0]

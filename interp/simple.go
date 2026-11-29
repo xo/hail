@@ -38,6 +38,7 @@ func (s *Shell) expandConfig() *expand.Config {
 		UTF8:              s.utf8Locale(),
 		Warn:              func(msg string) { s.errorf("%s", msg) },
 		Subst:             s.substitute,
+		FuncSubst:         s.funcSubstitute,
 		ProcSubst:         s.procSubstText,
 		Prompt:            s.expandPrompt,
 	}
@@ -61,6 +62,11 @@ func (s *Shell) expansionFailed(err error, posixFatal bool) error {
 	if _, ok := statusOf(err); ok {
 		// A command substitution ended the shell, or abandoned the
 		// command, and printed its message.
+		return err
+	}
+	if loop := (*loopError)(nil); errors.As(err, &loop) {
+		// A break or a continue in a ${ command; } ends the loop around
+		// the command, as in bash.
 		return err
 	}
 	s.errorf("%s", err.Error())

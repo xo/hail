@@ -126,8 +126,10 @@ type lexState struct {
 	// starts the body. A "}" closes a body that starts with "{", so such a
 	// "{" opens nothing more.
 	forHeader bool
-	// condCmd is true inside [[ ]].
-	condCmd bool
+	// condCmd is true inside [[ ]]. condPattern is true after its ==, =
+	// or !=, for the word of the pattern, which bash reads with extended
+	// globs on, as PST_EXTPAT asks.
+	condCmd, condPattern bool
 	// redirPure is true when the last redirection came where the name of a
 	// command can come, with no assignment before it.
 	redirPure bool
@@ -185,9 +187,13 @@ func (a *aliasExpander) next() (rune, bool) {
 			return c, true
 		}
 		// bash drops the text of an alias when it reads past it. The word
-		// after it can be an alias if the text ended with a blank.
+		// after it can be an alias if the text ended with a blank, even
+		// when the text of an alias around it did not, as for the a2 of
+		// "alias a1='echo ' a2=a1".
 		a.frames = a.frames[:len(a.frames)-1]
-		a.expandNext = f.expandNext
+		if f.expandNext {
+			a.expandNext = true
+		}
 	}
 	return 0, false
 }
@@ -253,7 +259,14 @@ func (a *aliasExpander) word(text string, beforeRedir bool, end int) (string, bo
 		// A descriptor, such as the 2 of "2>", is no word for bash.
 		return "", false
 	case a.last == symRedir:
-		// The target of a redirection, or the tag of a here-document.
+		// The target of a redirection, or the tag of a here-document. It
+		// is an alias only after the blank at the end of an alias, as the
+		// file of "alias c='< '; c file" is.
+		if a.expandNext && !quoted && a.lookup != nil && len(a.frames) < maxAliasDepth && !a.inUse(text) {
+			if value, ok := a.lookup(text); ok {
+				return value, true
+			}
+		}
 		a.expandNext = false
 		if a.redirPure {
 			a.note(symRedirTarget, end)
@@ -267,6 +280,7 @@ func (a *aliasExpander) word(text string, beforeRedir bool, end int) (string, bo
 			a.condCmd = false
 			a.note(symCondEnd, end)
 		}
+		a.condPattern = !quoted && (text == "==" || text == "=" || text == "!=")
 		return "", false
 	}
 	if !quoted {
@@ -276,6 +290,9 @@ func (a *aliasExpander) word(text string, beforeRedir bool, end int) (string, bo
 		}
 		if a.posix {
 			if sym, ok := a.reservedWord(text); ok {
+				// The word after it is not an alias for the blank at the
+				// end of an alias before it.
+				a.expandNext = false
 				a.note(sym, end)
 				return "", false
 			}
@@ -620,13 +637,21 @@ func isVarName(s string) bool {
 func (t *tokenizer) delimit(state *tokenParseState, reason tokenEndReason) (*tokenizeResult, error) {
 	t.aliasPushed = false
 	frame := &t.crossState.frame
-	if t.alias == nil || frame.hasExpansion || !state.startedToken() || isInHereDocs(frame.hereState) {
+	if t.alias == nil || frame.hasExpansion && !frame.aliases || !state.startedToken() || isInHereDocs(frame.hereState) {
 		// Only the tokens of the commands count. A nested expansion is a
 		// part of a word, and the body of a here-document is no command.
 		return state.delimitCurrentToken(reason, &t.crossState)
 	}
 	start, end := state.startPosition.Offset, t.crossState.cursor.Offset
 	text := state.currentToken()
+	// The tokens of a nested expansion keep the blanks before them, which
+	// the text of an alias does not replace.
+	blanks := text[:len(text)-len(strings.TrimLeft(text, " \t"))]
+	if blanks == text {
+		return state.delimitCurrentToken(reason, &t.crossState)
+	}
+	text = text[len(blanks):]
+	start += len(blanks)
 	if state.tokenIsOperator {
 		t.alias.operator(text, start, end, frame.arithmeticCommandParens)
 		return state.delimitCurrentToken(reason, &t.crossState)
@@ -646,12 +671,17 @@ func (t *tokenizer) delimit(state *tokenParseState, reason tokenEndReason) (*tok
 
 	// Drop the word, from the recorded text too, and read the text of the
 	// alias from where the word started.
+	startPosition := state.startPosition
 	state.pop(t.crossState.cursor)
 	t.crossState.cursor.Offset = start
 	if t.recording && start <= len(t.recorded) {
 		t.recorded = t.recorded[:start]
 	}
 	state.startPosition = t.crossState.cursor
+	if blanks != "" {
+		state.startPosition = startPosition
+		state.appendStr(blanks)
+	}
 	t.alias.push(text, value)
 	t.aliasPushed = true
 	return nil, nil

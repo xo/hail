@@ -38,6 +38,10 @@ func TestExtendedTest(t *testing.T) {
 		{name: "pattern", script: `[[ abc == a* ]]; echo $?; [[ abc == "a*" ]]; echo $?; [[ abc != a?c ]]; echo $?`,
 			stdout: "0\n1\n1\n"},
 		{name: "extglob always", script: `p='@(abc|x)'; [[ abc == $p ]]; echo $?`, stdout: "0\n"},
+		// bash reads the pattern after ==, = and != with extended globs
+		// on, and leaves the option off.
+		{name: "extglob pattern read", script: `[[ ab == @(a|x)b && $(shopt extglob) == *off ]] && echo yes; [[ ab != !(c) ]]; echo $?; shopt -q extglob; echo $?`,
+			stdout: "yes\n1\n1\n"},
 		{name: "nocasematch", script: `shopt -s nocasematch; [[ ABC == abc ]]; echo $?`, stdout: "0\n"},
 		{name: "regex", script: `[[ abc =~ ^a(b)(c)$ ]]; echo $? "${BASH_REMATCH[@]}"`, stdout: "0 abc b c\n"},
 		{name: "regex no match", script: `[[ abc =~ z ]]; echo $? ${#BASH_REMATCH[@]}`, stdout: "1 0\n"},

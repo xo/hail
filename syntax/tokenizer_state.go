@@ -128,6 +128,10 @@ const (
 	expLegacyArithmeticExpansion
 	// expParameterExpansion is ${...}.
 	expParameterExpansion
+	// expFunctionSubstitution is the ${ command; } or ${| command; } of
+	// bash 5.3, which runs the command in the shell itself. brush does not
+	// have it.
+	expFunctionSubstitution
 )
 
 // String returns the name of the expansion in brush.
@@ -141,6 +145,8 @@ func (e nestedExpansion) String() string {
 		return "LegacyArithmeticExpansion"
 	case expParameterExpansion:
 		return "ParameterExpansion"
+	case expFunctionSubstitution:
+		return "FunctionSubstitution"
 	}
 	return "nestedExpansion(?)"
 }
@@ -150,7 +156,7 @@ func (e nestedExpansion) closingChar() rune {
 	switch e {
 	case expLegacyArithmeticExpansion:
 		return ']'
-	case expParameterExpansion:
+	case expParameterExpansion, expFunctionSubstitution:
 		return '}'
 	}
 	return ')'
@@ -165,7 +171,8 @@ func (e nestedExpansion) isArithmetic() bool {
 // openingChar returns the character that pairs with the closing character
 // in the contents of the expansion: the "(" of "$( (a) )", or the "[" of
 // "$[ a[1] ]". ok is false for ${...}, because bash does not pair braces
-// there.
+// there. It is false for ${ command; } too, where the "{" and the "}" that
+// pair are reserved words (see expansionFrame.noteToken).
 func (e nestedExpansion) openingChar() (c rune, ok bool) {
 	switch e {
 	case expCommandSubstitution, expArithmeticExpansion:
@@ -187,10 +194,13 @@ func (e nestedExpansion) closersAfterOpening() int {
 }
 
 // unterminatedError returns the error for input that ends before the
-// expansion closes.
-func (e nestedExpansion) unterminatedError() error {
-	if e == expParameterExpansion {
-		return ErrUnterminatedVariable{}
+// expansion closes. start is where its contents start.
+func (e nestedExpansion) unterminatedError(start Position) error {
+	switch e {
+	case expParameterExpansion:
+		return ErrUnterminatedVariable{Pos: start}
+	case expFunctionSubstitution:
+		return ErrUnterminatedFunctionSubstitution{}
 	}
 	return ErrUnterminatedExpansion{}
 }
@@ -210,6 +220,8 @@ type expansionFrame struct {
 	// depth is the number of frames that enclose this one. See
 	// maxExpansionNesting.
 	depth int
+	// start is where the contents of the expansion start.
+	start Position
 	// hereState is the state of the work on here-documents.
 	hereState hereState
 	// currentHereTags is the queue of the tags whose bodies the tokenizer
@@ -240,6 +252,9 @@ type expansionFrame struct {
 	// commandWord is true when the next word of the contents can be a
 	// reserved word, such as case or esac.
 	commandWord bool
+	// aliases is true for the contents of a command substitution whose
+	// aliases the tokenizer expands, in the POSIX mode.
+	aliases bool
 	// inDoubleQuotes is true for the contents of a ${...} in double
 	// quotes. In the POSIX mode, a "'" there is text, unless it follows an
 	// operator that takes a pattern (see posixQuoteIsText).
@@ -310,16 +325,20 @@ func (f *expansionFrame) noteToken(tok Token) {
 	}
 	if _, op := tok.(OperatorToken); op {
 		switch {
-		case n > 0 && (top == caseWord || top == caseIn || top == casePatternStart) && (text == "\n" || text == "("):
-			// New lines can come before in and before a pattern. The "("
-			// that can start a pattern opens nothing.
+		case n > 0 && top == casePatternStart && text == "(":
+			// The "(" that can start a pattern opens nothing. The word
+			// after it is a pattern, even esac, as in bash.
+			f.cases[n-1] = casePattern
+			return
+		case n > 0 && (top == caseWord || top == caseIn || top == casePatternStart) && text == "\n":
+			// New lines can come before in and before a pattern.
 			return
 		case n > 0 && (top == casePatternStart || top == casePattern) && text == ")":
 			f.cases[n-1] = caseBody
 			f.commandWord = true
 			return
 		case n > 0 && top == casePattern && text == "|":
-			f.cases[n-1] = casePatternStart
+			// The word after "|" is a pattern, even esac, as in bash.
 			return
 		case n > 0 && top == caseBody && (text == ";;" || text == ";&" || text == ";;&"):
 			f.cases[n-1] = casePatternStart
@@ -363,7 +382,18 @@ func (f *expansionFrame) noteToken(tok Token) {
 				f.cases = f.cases[:n-1]
 			}
 			return
-		case "if", "then", "else", "elif", "fi", "while", "until", "do", "done", "{", "}", "!", "time":
+		case "{", "}":
+			// In ${ command; }, a group command needs its own "}" before
+			// the one that ends the expansion.
+			if f.hasExpansion && f.expansion == expFunctionSubstitution {
+				if text == "{" {
+					f.closersNeeded++
+				} else {
+					f.closersNeeded--
+				}
+			}
+			return
+		case "if", "then", "else", "elif", "fi", "while", "until", "do", "done", "!", "time":
 			return
 		}
 	}
@@ -381,7 +411,7 @@ func newExpansionFrame() expansionFrame {
 // characters that the expansion needs: an opening character adds one, and a
 // closing character that does not end the expansion takes one away.
 func (f *expansionFrame) noteUnquotedChar(c rune) {
-	if !f.hasExpansion {
+	if !f.hasExpansion || f.expansion == expFunctionSubstitution {
 		return
 	}
 	if c == '(' && f.inCasePattern() || c == ')' && f.inCasePattern() {

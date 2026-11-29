@@ -102,6 +102,9 @@ func (r *Reader) read(options ParserOptions, all bool) (*InputUnit, error) {
 	}
 	t := r.t
 	t.options = options.TokenizerOptions()
+	checkOptions := options
+	checkOptions.Aliases = nil
+	t.checkSubst = &checkOptions
 	r.setAliases(options)
 	// The positions in the tree count from the start of the command. The
 	// text of an alias with a new line in it can end a command in the
@@ -137,6 +140,10 @@ func (r *Reader) read(options ParserOptions, all bool) (*InputUnit, error) {
 			pos := t.currentLocation()
 			err = ErrTokenizing{Inner: inner, Position: &pos}
 			r.eof = true
+			if _, subst := inner.(ErrSubstSyntax); subst {
+				// bash prints the whole line of the error.
+				r.readRestOfLine()
+			}
 			break
 		}
 		if result.token != nil {
@@ -163,7 +170,7 @@ func (r *Reader) read(options ParserOptions, all bool) (*InputUnit, error) {
 			}
 			// The tokens of a here-document come before the new line that
 			// ends its line, so the command is whole here when it parses.
-			prog, err = ParseTokens(tokens, options)
+			prog, err = parseTokensText(tokens, options, string(t.recorded))
 			if !errors.As(err, new(ErrParsingAtEndOfInput)) {
 				parsed = true
 				break
@@ -187,7 +194,7 @@ func (r *Reader) read(options ParserOptions, all bool) (*InputUnit, error) {
 		if r.eof && len(tokens) == 0 && cmd.Text == "" {
 			return nil, io.EOF
 		}
-		prog, err = ParseTokens(tokens, options)
+		prog, err = parseTokensText(tokens, options, string(t.recorded))
 	}
 	if err != nil {
 		var arr ErrParsingInArray
@@ -200,6 +207,17 @@ func (r *Reader) read(options ParserOptions, all bool) (*InputUnit, error) {
 	}
 	cmd.Program = prog
 	return cmd, nil
+}
+
+// readRestOfLine reads the input up to the end of the line, so that the
+// text of the command holds the whole line.
+func (r *Reader) readRestOfLine() {
+	for {
+		c, ok, err := r.t.nextChar()
+		if err != nil || !ok || c == '\n' {
+			return
+		}
+	}
 }
 
 // resumeAfter makes the Reader go on after a syntax error in the value of

@@ -21,8 +21,8 @@ for Windows, which runs on MSYS2.
   as `PATH` and `HOME`, are converted the same way. They are converted back
   for a program of Windows, as Git Bash does.
 - The arguments of a program of Windows are converted as the runtime of
-  MSYS2 converts them in Git Bash. So `<(cmd)` gives that program a path
-  that it can open, which D12 needs.
+  MSYS2 converts them in Git Bash. So `<(cmd)` gives that program the path
+  of the file in the form `C:/...`, which most programs can open.
 - A path with no drive, such as `/tmp/x`, names a path under the install
   root of hail, as Git Bash maps such a path under the folder of its own
   install. `/` is that root. Where the root is will be decided later. It is
@@ -30,3 +30,21 @@ for Windows, which runs on MSYS2.
 
 The work that builds this measures each rule against Git Bash in
 `hail-win11` before it copies the rule.
+
+## What the maintainer added on 2026-11-29
+
+The work of chain step 2c found four places where Git Bash depends on its
+own install. The maintainer decided these on the same day:
+
+- `/tmp` names the temporary folder of the user, as in Git Bash. A
+  variable such as `TMP` that names that folder shows as `/tmp`. hail
+  mounts nothing else, because it installs no programs under `/usr/bin` or
+  `/bin`.
+- A path under the install root keeps its drive, as in `/c/...`, and does
+  not show under `/`. This waits for the answer to question 4 of PLAN.md.
+- `type -P`, `command -v` and `hash` show the path of a program without
+  `.exe`, as Git Bash does.
+- A program of Windows gets the file of a process substitution in the form
+  `C:/...`, as Git Bash would convert it. `type` of `cmd.exe`, `find`,
+  `findstr` and `more` read the `/` as an option and cannot open it. They
+  cannot open the file in Git Bash either.

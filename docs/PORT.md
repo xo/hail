@@ -304,7 +304,8 @@ and the port names each one in the comments of its files.
     word, as in `f=<(cmd)` and `a<(cmd)b`. brush ends the word before
     the "<". The tokenizer reads it as it reads `$(...)`, and the word
     gets a `WordPieceProcessSubstitution`. A process substitution that
-    starts a word is still an operator and a subshell, as in brush.
+    starts a word is still an operator and a subshell, as in brush,
+    unless text touches it (see W41 below).
   - A syntax error in the value of an array, such as the "&" of
     `a=(x & y)`, is an `ErrParsingInArray`. bash reports it, drops the
     rest of the line, and goes on with the next line, with the status 1.
@@ -355,6 +356,45 @@ and the port names each one in the comments of its files.
   - For brace expansion, a `${...}` runs to the "}" that matches its "{",
     with each "{" and "}" in it counted. So `x{a,${u:-{1..2}}}y` has the
     two members `a` and `${u:-{1..2}}`.
+- On 2026-11-29, D34 had hail follow bash where it differs from brush,
+  and the port added these departures. `brushDepartures`,
+  `readerDepartures` and `TestDeparturesFromBrush` in
+  `syntax/brush_test.go` list them, and `syntax/departure_test.go` tests
+  each one:
+  - W42: `${ command; }` and `${| command; }` of bash 5.3 are a
+    `WordPieceFunctionSubstitution`, a piece that brush does not have.
+    brush reads a parameter expansion, and fails. The tokenizer reads the
+    command in a frame of the kind `expFunctionSubstitution`. A "}" ends
+    it only where a reserved word can be, at the start of a word, and a
+    group command `{ ...; }` in it needs its own "}". An unclosed one is
+    an `ErrUnterminatedFunctionSubstitution`.
+  - W41: a process substitution that starts a word, with text that
+    touches it, is one word with that text, as in `<(a)b`, `<(a)<(b)` and
+    `<(a)"q"`, and an element in the value of an array, as in
+    `a=(<(a))`. `procSubstWord` in `parser_simple.go` joins the tokens
+    of brush into one word, from the text of the input. A process
+    substitution that is a whole word stays as brush reads it.
+  - `select` is a `CompoundCommandSelectClause`, which holds a
+    `ForClauseCommand`. brush has no select.
+  - An `in` with no words, as in `for x in; do ...; done`, is a list of
+    no words. brush reads no list, and the loop runs over the positional
+    parameters.
+  - `Reader` parses the command of `$(...)` and `${ ...; }` when it reads
+    it, as bash does, and a syntax error in it is an `ErrSubstSyntax`.
+    The field `checkSubst` of the tokenizer turns this on. brush finds
+    the error when the command runs.
+  - In the POSIX mode, the tokenizer expands the aliases of the command of
+    `$(...)` and `${ ...; }` as it reads it, as bash does. The text of
+    the word holds the texts of the aliases. brush expands no alias.
+  - The pattern after the `==`, `=` or `!=` of `[[ ]]` is read with
+    extended globs, even when shopt extglob is off.
+  - In `$(...)`, the word after the "|" or the "(" of a pattern of `case`
+    is a pattern, even `esac`.
+  - The two "(" of an arithmetic `for` must touch, as `((` does in bash.
+    A reserved word is no assignment and starts no array, so that a
+    syntax error at a reserved word, as in `echo a; fi` or `for (){`, is
+    found at that word, as bash finds it. brush finds it at the token
+    after it, or at the end of the input.
 
 ### Tests
 

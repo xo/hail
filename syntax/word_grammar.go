@@ -1303,7 +1303,13 @@ func (p *wordParser) nonPosixExtensionsEnabled(pos int) bool {
 //	pub(crate) rule command_substitution() -> WordPiece =
 //	    "$(" c:command_substitution_body() ")" { WordPiece::CommandSubstitution(c.to_owned()) } /
 //	    "`" c:backquoted_command() "`" { WordPiece::BackquotedCommandSubstitution(c) }
+//
+// The port also reads the ${ command; } and ${| command; } of bash 5.3
+// here (WordPieceFunctionSubstitution).
 func (p *wordParser) commandSubstitution(pos int) (WordPiece, int, bool) {
+	if piece, end, ok := p.functionSubstitution(pos); ok {
+		return piece, end, true
+	}
 	if next, ok := p.lit(pos, "$("); ok {
 		if body, next, ok := p.commandSubstitutionBody(next); ok {
 			if end, ok := p.lit(next, ")"); ok {
@@ -1318,6 +1324,33 @@ func (p *wordParser) commandSubstitution(pos int) (WordPiece, int, bool) {
 		}
 	}
 	return nil, pos, false
+}
+
+// functionSubstitution parses a ${ command; } or a ${| command; }. The
+// tokenizer finds where the command ends, at a "}" where a reserved word
+// can be. It records no failure. It is not a rule of brush (W42).
+func (p *wordParser) functionSubstitution(pos int) (WordPiece, int, bool) {
+	if !strings.HasPrefix(p.input[pos:], "${") || len(p.input) < pos+3 {
+		return nil, pos, false
+	}
+	start := pos + 2
+	c := rune(p.input[start])
+	if !isFunctionSubstitutionChar(c) {
+		return nil, pos, false
+	}
+	value := c == '|'
+	if value {
+		start++
+	}
+	body, err := expansionBody(p.input[start:], p.options.TokenizerOptions(), expFunctionSubstitution)
+	if err != nil {
+		return nil, pos, false
+	}
+	end := start + len(body) + 1
+	if end > len(p.input) {
+		return nil, pos, false
+	}
+	return &WordPieceFunctionSubstitution{Command: body, Value: value}, end, true
 }
 
 // commandSubstitutionBody matches the command of a command substitution, up

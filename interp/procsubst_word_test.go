@@ -20,6 +20,11 @@ func TestProcessSubstitutionInWord(t *testing.T) {
 		{name: "case", script: "shopt -s extglob\ncase x<(:) in x@(/|?:[/\\\\])*) echo match;; esac", stdout: "match\n"},
 		{name: "in quotes", script: `echo "a<(true)" "${u:-<(true)}"`, stdout: "a<(true) <(true)\n"},
 		{name: "in a default", script: `f() { cat "$1"; }; f ${u:-<(echo dflt)}`, stdout: "dflt\n"},
+		// A process substitution that starts a word is one word with the
+		// text that touches it (W41).
+		{name: "text after one that starts a word", script: `f() { [[ $1 =~ ^([A-Z]:)?[/\\].*x$ ]] && echo one; }; f <(true)x`, stdout: "one\n"},
+		{name: "two in one word", script: `set -- <(true)<(true); echo $#`, stdout: "1\n"},
+		{name: "element of an array", script: `a=(<(true) b); [[ ${a[0]} =~ ^([A-Z]:)?[/\\] ]] && echo set; echo ${#a[@]}`, stdout: "set\n2\n"},
 		{name: "descriptor closes after the command", script: `true x<(:); echo x >&63`,
 			stderr: "bash: line 1: 63: Bad file descriptor\n", status: 1},
 	})

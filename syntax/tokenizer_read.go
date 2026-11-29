@@ -3,6 +3,7 @@ package syntax
 // This file ports src/tokenizer.rs of brush-parser.
 
 import (
+	"errors"
 	"io"
 	"strings"
 	"unicode/utf8"
@@ -51,6 +52,11 @@ type tokenizer struct {
 	// paramInDoubleQuotes tells consumeNestedExpansion that the ${...}
 	// that it consumes is in double quotes.
 	paramInDoubleQuotes bool
+	// checkSubst, when it is not nil, makes the tokenizer parse the
+	// command of each command substitution with these options when it
+	// reads it, as bash does, and fail with an ErrSubstSyntax. Reader sets
+	// it. brush has no such step.
+	checkSubst *ParserOptions
 }
 
 // HereDocCut is a here-document in a command substitution whose body
@@ -314,6 +320,7 @@ func (t *tokenizer) consumeNestedExpansion(state *tokenParseState, expansion nes
 	frame.expansion = expansion
 	frame.hasExpansion = true
 	frame.depth = depth
+	frame.start = t.crossState.cursor
 	frame.closersNeeded = expansion.closersAfterOpening()
 	frame.commandWord = true
 	frame.inDoubleQuotes = expansion == expParameterExpansion && t.paramInDoubleQuotes
@@ -323,6 +330,20 @@ func (t *tokenizer) consumeNestedExpansion(state *tokenParseState, expansion nes
 	// push or a pop. The tokenizer reads tokens from the input, and so
 	// consumes expansions, only when the queue is empty, and the consumption
 	// of one leaves it empty.
+	//
+	// In the POSIX mode, bash expands the aliases of the command of a
+	// command substitution when it reads it, and the text of the word
+	// holds their texts (W42). The command starts as a command does.
+	// brush expands no alias there.
+	a := t.alias
+	if a != nil && a.posix && a.lookup != nil && (expansion == expCommandSubstitution || expansion == expFunctionSubstitution) {
+		frame.aliases = true
+		saved, savedDepth, savedProcSubst := a.lexState, a.depth, len(a.procSubst)
+		a.lexState = lexState{}
+		defer func() {
+			a.lexState, a.depth, a.procSubst = saved, savedDepth, a.procSubst[:savedProcSubst]
+		}()
+	}
 	enclosing := t.crossState.frame
 	t.crossState.frame = frame
 	err := t.consumeExpansionContents(state, expansion)
@@ -335,6 +356,9 @@ func (t *tokenizer) consumeNestedExpansion(state *tokenParseState, expansion nes
 // token of state.
 func (t *tokenizer) consumeExpansionContents(state *tokenParseState, expansion nestedExpansion) error {
 	var bodies strings.Builder
+	// The tokens of the command, when the tokenizer checks its syntax.
+	check := t.checkSubst != nil && (expansion == expCommandSubstitution || expansion == expFunctionSubstitution)
+	var tokens []Token
 
 	for {
 		result, err := t.nextToken()
@@ -356,7 +380,7 @@ func (t *tokenizer) consumeExpansionContents(state *tokenParseState, expansion n
 				return err
 			}
 			if !ok {
-				return expansion.unterminatedError()
+				return expansion.unterminatedError(t.crossState.frame.start)
 			}
 
 			here := t.crossState.frame.hereState
@@ -368,22 +392,73 @@ func (t *tokenizer) consumeExpansionContents(state *tokenParseState, expansion n
 				if err := t.readHereDocBodiesLeftPending(state); err != nil {
 					return err
 				}
+				// The bodies come after the rest of the line. The command
+				// runs with them, and its syntax is checked then.
+				check = false
+			}
+			if check {
+				if err := t.checkSubstSyntax(tokens, closingChar); err != nil {
+					return err
+				}
 			}
 
 			state.appendChar(closingChar)
 			return nil
 
 		case reasonEndOfInput:
-			return expansion.unterminatedError()
+			return expansion.unterminatedError(t.crossState.frame.start)
 		}
 
-		if expansion == expCommandSubstitution && result.token != nil &&
+		if check && result.token != nil {
+			if tok, ok := trimTokenBlanks(result.token); ok {
+				tokens = append(tokens, tok)
+			}
+		}
+		if (expansion == expCommandSubstitution || expansion == expFunctionSubstitution) && result.token != nil &&
 			result.reason != reasonHereDocumentBodyStart && result.reason != reasonHereDocumentBodyEnd &&
 			result.reason != reasonHereDocumentEndTag {
 			t.crossState.frame.noteToken(result.token)
 		}
 		appendExpansionToken(state, &bodies, result)
 	}
+}
+
+// checkSubstSyntax parses tokens, the command of a command substitution
+// that ends at the character closer, as bash parses it when it reads the
+// script. A syntax error in it is an ErrSubstSyntax.
+func (t *tokenizer) checkSubstSyntax(tokens []Token, closer rune) error {
+	_, err := ParseTokens(tokens, *t.checkSubst)
+	if err == nil {
+		return nil
+	}
+	var near ErrParsingNear
+	if errors.As(err, &near) {
+		return ErrSubstSyntax{Near: &near.Position, Closer: closer}
+	}
+	return ErrSubstSyntax{Closer: closer}
+}
+
+// trimTokenBlanks returns tok without the blanks that the tokens of a
+// nested expansion keep before them, as the token would be at the top
+// level. ok is false for a token of blanks only. An empty token, such as
+// the body of an empty here-document, stays.
+func trimTokenBlanks(tok Token) (Token, bool) {
+	text := tok.Str()
+	trimmed := strings.TrimLeft(text, " \t")
+	if trimmed == "" && text != "" {
+		return nil, false
+	}
+	n := len(text) - len(trimmed)
+	if n == 0 {
+		return tok, true
+	}
+	span := tok.Location()
+	span.Start.Offset += n
+	span.Start.Column += n
+	if _, op := tok.(OperatorToken); op {
+		return OperatorToken{Text: trimmed, Span: span}, true
+	}
+	return WordToken{Text: trimmed, Span: span}, true
 }
 
 // readHereDocBodiesLeftPending reads the bodies of the here-documents that
@@ -502,6 +577,21 @@ func (t *tokenizer) consumeDollarOrBackquote(state *tokenParseState, c rune, inD
 		if err := t.appendNextChar(state); err != nil {
 			return err
 		}
+		// bash 5.3 reads "${" and a blank, a new line or "|" as the start
+		// of ${ command; } or ${| command; }. brush reads a parameter
+		// expansion.
+		next, ok, err := t.peekChar()
+		if err != nil {
+			return err
+		}
+		if ok && isFunctionSubstitutionChar(next) {
+			if next == '|' {
+				if err := t.appendNextChar(state); err != nil {
+					return err
+				}
+			}
+			return t.consumeNestedExpansion(state, expFunctionSubstitution)
+		}
 		t.paramInDoubleQuotes = inDoubleQuotes
 		return t.consumeNestedExpansion(state, expParameterExpansion)
 
@@ -526,6 +616,12 @@ func (t *tokenizer) consumeDollarOrBackquote(state *tokenParseState, c rune, inD
 		state.appendChar('$')
 	}
 	return nil
+}
+
+// isFunctionSubstitutionChar returns true if c, after "${", starts the
+// ${ command; } or ${| command; } of bash 5.3.
+func isFunctionSubstitutionChar(c rune) bool {
+	return c == ' ' || c == '\t' || c == '\n' || c == '|'
 }
 
 // consumeProcessSubstitution consumes a process substitution in a word,

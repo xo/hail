@@ -244,8 +244,26 @@ func (s *Shell) SetOption(name string, on bool) error {
 		_ = s.vars.unset("IGNOREEOF")
 	case name == "monitor" || name == "notify":
 		s.jobOptionsChanged()
+	case name == "posix":
+		s.posixOptions(on)
 	}
 	return nil
+}
+
+// posixOptions sets the options of shopt that the POSIX mode changes, as
+// posix_initialize of bash does. The mode turns on interactive_comments,
+// sourcepath, expand_aliases, inherit_errexit and shift_verbose. When it
+// ends, expand_aliases is on only in an interactive shell, and
+// shift_verbose is off. The others stay as they are.
+func (s *Shell) posixOptions(on bool) {
+	if on {
+		for _, name := range []string{"interactive_comments", "sourcepath", "expand_aliases", "inherit_errexit", "shift_verbose"} {
+			s.opts.shopt[name] = true
+		}
+		return
+	}
+	s.opts.shopt["expand_aliases"] = s.opts.interactive
+	s.opts.shopt["shift_verbose"] = false
 }
 
 // SetLetter turns the option of set with the letter c on or off, as set -e

@@ -128,7 +128,7 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 			// bash drops the rest of the line after an error in the value
 			// of an array, and goes on with the next line, with status 1.
 			// A shell in POSIX mode that is not interactive ends.
-			s.syntaxError(err, unit.Expanded)
+			s.syntaxError(err, unit)
 			s.status = 1
 			if s.opts.on("posix") && !s.opts.interactive {
 				if top {
@@ -139,8 +139,12 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 			continue
 		}
 		if err != nil {
-			s.syntaxError(err, unit.Expanded)
+			s.syntaxError(err, unit)
 			s.status = 2
+			if status, ok := s.substSyntaxExit(err); ok {
+				s.status = status
+				return status, &exitError{status: status}
+			}
 			if top {
 				return 2, &exitError{status: 2}
 			}
@@ -235,7 +239,9 @@ func (s *Shell) parseAtEnd(unit *syntax.InputUnit, err error) (*syntax.InputUnit
 	rd := syntax.NewReader(strings.NewReader(src))
 	rd.SetLine(unit.Line)
 	again, err := rd.ReadAll(s.readOptions())
-	if again == nil {
+	if again == nil || errors.As(err, &tok) {
+		// The input ended inside the command, after the bodies too. The
+		// lines of the tags added above are not lines of the input.
 		return unit, err
 	}
 	return again, err
@@ -296,8 +302,21 @@ func (s *Shell) runProgram(prog *syntax.Program) error {
 }
 
 // syntaxError prints the error of a program that does not parse, as bash
-// prints it.
-func (s *Shell) syntaxError(err error, src string) {
+// prints it. The offsets of err count the text of unit with its aliases
+// expanded. bash repeats the line as it was written.
+func (s *Shell) syntaxError(err error, unit *syntax.InputUnit) {
+	src := unit.Expanded
+	lineAt := func(src string, off int) string {
+		if unit.Text == unit.Expanded {
+			return lineAt(src, off)
+		}
+		n := strings.Count(src[:min(off, len(src))], "\n")
+		lines := strings.Split(unit.Text, "\n")
+		if n < len(lines) {
+			return lines[n]
+		}
+		return lineAt(src, off)
+	}
 	where := s.name + ": "
 	if s.source != "" && s.evalDepth == 0 {
 		// An error in a file that . runs names that file, as in bash.
@@ -312,6 +331,11 @@ func (s *Shell) syntaxError(err error, src string) {
 	w := s.files.writer(2)
 	var near syntax.ErrParsingNear
 	var tok syntax.ErrTokenizing
+	var subst syntax.ErrSubstSyntax
+	if errors.As(err, &subst) {
+		s.substSyntaxError(w, where, subst, src, lineAt)
+		return
+	}
 	if s.opts.interactive && s.source == "" {
 		// An interactive bash names no line and does not repeat the
 		// line, except in a file that . runs.
@@ -352,9 +376,17 @@ func (s *Shell) syntaxError(err error, src string) {
 			msg = "unexpected EOF while looking for matching ``'"
 			line = s.lineBase + inner.Pos.Line
 		case syntax.ErrUnterminatedCommandSubstitution, syntax.ErrUnterminatedExpansion:
+			// bash parses the command as it reads it, and names the line
+			// after the last one, as at the end of a compound command.
 			msg = "unexpected EOF while looking for matching `)'"
-		case syntax.ErrUnterminatedVariable:
+			line = s.lineAfterEnd(src)
+		case syntax.ErrUnterminatedFunctionSubstitution:
 			msg = "unexpected EOF while looking for matching `}'"
+			line = s.lineAfterEnd(src)
+		case syntax.ErrUnterminatedVariable:
+			// bash names the line where the expansion starts.
+			msg = "unexpected EOF while looking for matching `}'"
+			line = s.lineBase + inner.Pos.Line
 		case syntax.ErrUnterminatedSubscript:
 			msg = "unexpected EOF while looking for matching `]'"
 		}
@@ -363,18 +395,68 @@ func (s *Shell) syntaxError(err error, src string) {
 		}
 		_, _ = io.WriteString(w, where+msg+"\n")
 	default:
-		// bash counts a new line after the text, even when the text ends
-		// with none.
-		line := s.lineBase + strings.Count(src, "\n") + 1
-		if !strings.HasSuffix(src, "\n") {
-			line++
-		}
+		line := s.lineAfterEnd(src)
 		msg := "syntax error: unexpected end of file"
 		if word, at, ok := openingWord(src); ok {
 			msg += " from `" + word + "' command on line " + strconv.Itoa(s.lineBase+at)
 		}
 		_, _ = io.WriteString(w, where+"line "+strconv.Itoa(line)+": "+msg+"\n")
 	}
+}
+
+// substSyntaxExit returns the status with which a shell that is not
+// interactive ends after err, when err is a syntax error in a command
+// substitution, found as the shell read it. bash then ends the whole shell,
+// even in eval or in a file that . runs, as parse_comsub does: with status
+// 127 in the program of -c, 1 in eval or . in a script, and 2 otherwise.
+func (s *Shell) substSyntaxExit(err error) (int, bool) {
+	var subst syntax.ErrSubstSyntax
+	if s.opts.interactive || !errors.As(err, &subst) {
+		return 0, false
+	}
+	switch {
+	case s.commandString:
+		return 127, true
+	case s.evalDepth > 0 || s.sourceDepth > 0:
+		return 1, true
+	}
+	return 2, true
+}
+
+// substSyntaxError prints a syntax error in the command of a command
+// substitution, which bash finds when it reads the script. bash names the
+// token where its parser stops, and the closing character that it looked
+// for, unless it stops at that character. lineAt returns the line of the
+// input at an offset of src.
+func (s *Shell) substSyntaxError(w io.Writer, where string, err syntax.ErrSubstSyntax, src string, lineAt func(string, int) string) {
+	closer := string(err.Closer)
+	var off, line int
+	msg := "syntax error near unexpected token `" + closer + "'"
+	if err.Near != nil {
+		off, line = err.Near.Offset, err.Near.Line
+		msg = "syntax error near unexpected token `" + tokenAt(src, off) + "' while looking for matching `" + closer + "'"
+	} else {
+		off = strings.LastIndex(src, closer)
+		line = strings.Count(src[:max(off, 0)], "\n") + 1
+	}
+	if s.opts.interactive && s.source == "" {
+		_, _ = io.WriteString(w, s.name+": "+msg+"\n")
+		return
+	}
+	where += "line " + strconv.Itoa(s.lineBase+line) + ": "
+	_, _ = io.WriteString(w, where+msg+"\n")
+	_, _ = io.WriteString(w, where+"`"+strings.TrimSuffix(lineAt(src, max(off, 0)), "\n")+"'\n")
+}
+
+// lineAfterEnd returns the line after the last line of src, where bash
+// finds the end of the input. bash counts a new line after the text, even
+// when the text ends with none.
+func (s *Shell) lineAfterEnd(src string) int {
+	line := s.lineBase + strings.Count(src, "\n") + 1
+	if !strings.HasSuffix(src, "\n") {
+		line++
+	}
+	return line
 }
 
 // openingWord returns the first word of src when it opens a compound

@@ -95,6 +95,19 @@ type WordPieceBackquotedCommandSubstitution struct {
 	Command string
 }
 
+// WordPieceFunctionSubstitution is the command substitution of bash 5.3
+// that runs its command in the shell itself: ${ command; }, which expands
+// to the output of the command, or ${| command; }, which expands to the
+// value of REPLY after it. brush-parser has no such piece, and the port
+// departs from it here (W42).
+type WordPieceFunctionSubstitution struct {
+	// Command is the text of the command, without "${", the "|" of
+	// ${| command; } and the "}" that ends it.
+	Command string
+	// Value is true for ${| command; }.
+	Value bool
+}
+
 // WordPieceEscapeSequence is a backslash and the character that it escapes.
 type WordPieceEscapeSequence struct {
 	// Text is the backslash and the character.
@@ -142,6 +155,7 @@ func (*WordPieceTildeExpansion) wordPiece()                {}
 func (*WordPieceParameterExpansion) wordPiece()            {}
 func (*WordPieceCommandSubstitution) wordPiece()           {}
 func (*WordPieceBackquotedCommandSubstitution) wordPiece() {}
+func (*WordPieceFunctionSubstitution) wordPiece()          {}
 func (*WordPieceEscapeSequence) wordPiece()                {}
 func (*WordPieceArithmeticExpression) wordPiece()          {}
 func (*WordPieceBadSubstitution) wordPiece()               {}

@@ -125,7 +125,7 @@ func (t *tokenizer) readToken(state *tokenParseState) (tokenizeResult, error) {
 			err = t.hereDocChar(state, &result, c)
 
 		case state.unquoted() && !state.inOperator() && inExpansion && closingChar == c && frame.closersNeeded == 1 &&
-			!frame.inCasePattern():
+			!frame.inCasePattern() && (expansion != expFunctionSubstitution || t.closesFunctionSubstitution(state)):
 			// Look for the closing character that ends the nested expansion.
 			// A closing character that closes an opening character in the
 			// contents is read like all other characters, below. An operator
@@ -188,11 +188,14 @@ func (t *tokenizer) readToken(state *tokenParseState) (tokenizeResult, error) {
 		case (state.unquoted() || (isDoubleQuote(state.quoteMode) && !state.inEscape)) && (c == '$' || c == '`'):
 			err = t.consumeDollarOrBackquote(state, c, isDoubleQuote(state.quoteMode))
 
-		case c == '(' && t.options.EnableExtendedGlobbing && !inParameterExpansion &&
+		case c == '(' && (t.options.EnableExtendedGlobbing || !inExpansion && t.alias != nil && t.alias.condPattern) && !inParameterExpansion &&
 			state.unquoted() && !state.inOperator() && endsWithExtglobStart(state.tokenSoFar):
 			// An extension of bash: with extended globs on, an open
 			// parenthesis after a character that can start an extended glob,
-			// without quotes, starts an extended glob pattern.
+			// without quotes, starts an extended glob pattern. bash reads
+			// the pattern after the ==, = or != of [[ ]] so even with
+			// extended globs off. brush does not, and the port departs
+			// from it there.
 			err = t.consumeExtglob(state, c)
 
 		case state.unquoted() && canStartOperator(c):
@@ -274,6 +277,14 @@ func (t *tokenizer) readToken(state *tokenParseState) (tokenizeResult, error) {
 		}
 	}
 	return *result, nil
+}
+
+// closesFunctionSubstitution returns true if a "}" that comes next ends
+// the ${ command; } whose contents the tokenizer reads. As in bash, it ends
+// it only where a reserved word can be, at the start of a word. It can
+// still be joined to the text after it, as in "${ echo a; }b".
+func (t *tokenizer) closesFunctionSubstitution(state *tokenParseState) bool {
+	return t.crossState.frame.commandWord && (!state.startedToken() || state.onlyBlanksSoFar())
 }
 
 // endOfInput handles the end of the input in nextToken. It leaves result

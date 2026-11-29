@@ -5,6 +5,7 @@ package interp
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"strconv"
 	"strings"
@@ -510,6 +511,8 @@ func (s *Shell) runCompound(c syntax.CompoundCommand, redirects *syntax.Redirect
 			return s.runSubshell(c)
 		case *syntax.CompoundCommandForClause:
 			return s.runFor(&c.Command)
+		case *syntax.CompoundCommandSelectClause:
+			return s.runSelect(&c.Command)
 		case *syntax.CompoundCommandWhileClause:
 			return s.runWhile(&c.Command, false)
 		case *syntax.CompoundCommandUntilClause:
@@ -644,14 +647,24 @@ func (s *Shell) runFor(c *syntax.ForClauseCommand) error {
 			s.traceLine("for " + c.VariableName + " in " + strings.Join(quoted, " "))
 		}
 		if err := s.setLoopVar(c.VariableName, v); err != nil {
-			s.errorf("%s", err.Error())
-			s.status = 1
-			return nil
+			return s.loopVarFailed(err)
 		}
 		end, err := s.loopControl(s.runList(&c.Body.List))
 		if end {
 			return err
 		}
+	}
+	return nil
+}
+
+// loopVarFailed reports err, the error of the assignment of the variable
+// of a for loop or of a select command, and ends the loop with status 1.
+// A shell in POSIX mode that is not interactive ends, as in bash.
+func (s *Shell) loopVarFailed(err error) error {
+	s.errorf("%s", err.Error())
+	s.status = 1
+	if s.opts.on("posix") && !s.opts.interactive {
+		return &exitError{status: 1}
 	}
 	return nil
 }
@@ -662,6 +675,11 @@ func (s *Shell) setLoopVar(name, value string) error {
 	if v := s.vars.lookupRaw(name); v != nil && v.nameref {
 		if v.readonly {
 			return &errReadonly{name: name}
+		}
+		if !validRefName(value) {
+			// bash takes the value as the name of a variable, and it must
+			// be one.
+			return fmt.Errorf("`%s': not a valid identifier", value)
 		}
 		v.value, v.set = value, true
 		return nil

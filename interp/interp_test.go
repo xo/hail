@@ -273,6 +273,14 @@ func TestOptions(t *testing.T) {
 func TestSyntaxErrors(t *testing.T) {
 	check(t, []scriptTest{
 		{name: "runs until the error", script: "echo a\nfi\necho b", stdout: "a\n", stderr: "bash: line 2: syntax error near unexpected token `fi'\nbash: line 2: `fi'\n", status: 2},
+		{name: "reserved word after a command", script: "echo a; fi", status: 2,
+			stderr: "bash: line 1: syntax error near unexpected token `fi'\nbash: line 1: `echo a; fi'\n"},
+		{name: "reserved word in a body", script: "if true; then fi", status: 2,
+			stderr: "bash: line 1: syntax error near unexpected token `fi'\nbash: line 1: `if true; then fi'\n"},
+		{name: "reserved word after a case item", script: "case x in x) ;; x) done esac", status: 2,
+			stderr: "bash: line 1: syntax error near unexpected token `done'\nbash: line 1: `case x in x) ;; x) done esac'\n"},
+		{name: "parenthesis after for", script: "for (){ :; }", status: 2,
+			stderr: "bash: line 1: syntax error near unexpected token `('\nbash: line 1: `for (){ :; }'\n"},
 		{name: "end of file", script: "if true; then", stderr: "bash: line 2: syntax error: unexpected end of file from `if' command on line 1\n", status: 2},
 		{name: "quote", script: "echo \"abc", stderr: "bash: line 1: unexpected EOF while looking for matching `\"'\n", status: 2},
 		{name: "multiline command", script: "for i in 1 2\ndo\n  echo $i\ndone", stdout: "1\n2\n"},

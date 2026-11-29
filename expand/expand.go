@@ -138,6 +138,13 @@ type Config struct {
 	// the expansion, and the expansion returns it as it is. With a nil
 	// Subst, a command substitution fails with an [*UnsupportedError].
 	Subst func(command string, backquoted bool) (string, error)
+	// FuncSubst runs the command of the ${ command; } of bash 5.3 in the
+	// shell itself, and returns its output without the new lines at its
+	// end. With value true, for ${| command; }, it returns the value of
+	// REPLY after the command instead. An error of FuncSubst stops the
+	// expansion. Without FuncSubst, the expansion fails with an
+	// [*UnsupportedError].
+	FuncSubst func(command string, value bool) (string, error)
 	// ProcSubst starts the command of a process substitution in a word, as
 	// in x=<(command) or a<(command)b, and returns the name of the file
 	// that the word gets, such as /dev/fd/63. An error of ProcSubst stops
@@ -532,6 +539,15 @@ func (x *expander) pieces(pieces []syntax.WordPieceWithSource, word string, quot
 			if err := x.subst(piece.Command, raw, quoted, true); err != nil {
 				return err
 			}
+		case *syntax.WordPieceFunctionSubstitution:
+			if x.cfg.FuncSubst == nil {
+				return &UnsupportedError{Text: raw, What: "command substitution"}
+			}
+			out, err := x.cfg.FuncSubst(piece.Command, piece.Value)
+			if err != nil {
+				return err
+			}
+			x.add(out, quoted, !quoted)
 		case *syntax.WordPieceProcessSubstitution:
 			if err := x.procSubst(piece, raw, quoted); err != nil {
 				return err

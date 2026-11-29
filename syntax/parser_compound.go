@@ -42,6 +42,9 @@ func (p *tokenParser) compoundCommand(pos int) (CompoundCommand, int, bool) {
 	if f, next, ok := p.forClause(pos); ok {
 		return &CompoundCommandForClause{Command: f}, next, true
 	}
+	if f, next, ok := p.loopClause(pos, "select"); ok {
+		return &CompoundCommandSelectClause{Command: f}, next, true
+	}
 	if c, next, ok := p.caseClause(pos); ok {
 		return &CompoundCommandCaseClause{Command: c}, next, true
 	}
@@ -265,8 +268,15 @@ func (p *tokenParser) subshell(pos int) (SubshellCommand, int, bool) {
 //	        ast::ForClauseCommand { variable_name: n.to_owned(), values: None, body: d, loc }
 //	    }
 func (p *tokenParser) forClause(pos int) (ForClauseCommand, int, bool) {
+	return p.loopClause(pos, "for")
+}
+
+// loopClause parses a loop over words that starts with the reserved word
+// keyword: the for loop of forClause, or a select command, whose syntax is
+// the same. brush-parser has no select, and the port departs from it here.
+func (p *tokenParser) loopClause(pos int, keyword string) (ForClauseCommand, int, bool) {
 	withIn := func() (ForClauseCommand, int, bool) {
-		s, next, ok := p.specificWord(pos, "for")
+		s, next, ok := p.specificWord(pos, keyword)
 		if !ok {
 			return ForClauseCommand{}, pos, false
 		}
@@ -281,6 +291,11 @@ func (p *tokenParser) forClause(pos int) (ForClauseCommand, int, bool) {
 		w, end, ok := p.wordlist(next)
 		if ok {
 			next = end
+		} else {
+			// bash runs the loop over no words after an "in" with none.
+			// brush reads no list, and runs it over the positional
+			// parameters. The port departs from it here.
+			w = []Word{}
 		}
 		next, ok = p.sequentialSep(next)
 		if !ok {
@@ -295,7 +310,7 @@ func (p *tokenParser) forClause(pos int) (ForClauseCommand, int, bool) {
 	if c, next, ok := withIn(); ok {
 		return c, next, true
 	}
-	s, next, ok := p.specificWord(pos, "for")
+	s, next, ok := p.specificWord(pos, keyword)
 	if !ok {
 		return ForClauseCommand{}, pos, false
 	}
@@ -329,6 +344,15 @@ func (p *tokenParser) forClause(pos int) (ForClauseCommand, int, bool) {
 func (p *tokenParser) arithmeticForClause(pos int) (ArithmeticForClauseCommand, int, bool) {
 	s, next, ok := p.specificWord(pos, "for")
 	if !ok {
+		return ArithmeticForClauseCommand{}, pos, false
+	}
+	// bash reads the two "(" as one token "((" only when they touch, and
+	// reports a syntax error at the first "(" otherwise, as in "for()".
+	// brush reads them as two tokens, and fails later. The port departs
+	// from it here.
+	if next+1 >= len(p.tokens) || p.tokens[next].Str() != "(" || p.tokens[next+1].Str() != "(" ||
+		!locationsAreContiguous(p.tokens[next].Location(), p.tokens[next+1].Location()) {
+		p.fail(next)
 		return ArithmeticForClauseCommand{}, pos, false
 	}
 	for range 2 {

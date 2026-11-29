@@ -225,7 +225,7 @@ func expansionBody(input string, options TokenizerOptions, expansion nestedExpan
 	// with input gives an error and not a panic.
 	bodyLen := max(t.crossState.cursor.Offset-1, 0)
 	if bodyLen > len(input) || (bodyLen < len(input) && !utf8.RuneStart(input[bodyLen])) {
-		return "", expansion.unterminatedError()
+		return "", expansion.unterminatedError(t.crossState.cursor)
 	}
 	return input[:bodyLen], nil
 }

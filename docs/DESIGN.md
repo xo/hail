@@ -99,9 +99,12 @@ does, through `syntax.Reader`:
   square of its lines.
 - `interp` reads a script, `hail -c`, standard input, `.`, `eval`, the
   action of a trap, `PROMPT_COMMAND` and each command of the REPL through
-  the reader. A command substitution is read as a whole when it runs, for
-  its syntax errors, and with aliases on, its lines are read again one at a
-  time.
+  the reader. `Reader` parses the command of each command substitution as
+  it reads the script, as bash does, and a syntax error in it ends the
+  shell. In the POSIX mode, it expands the aliases of that command too.
+  When the command substitution runs, its command is read again as a
+  whole. Outside the POSIX mode, with aliases on, its lines are then read
+  one at a time, with the aliases of that moment.
 
 ### Aliases
 

@@ -1096,7 +1096,7 @@ bash now match bash, and the lines that differ in the area went from 1,373
 to 523. The YAML cases gave 3,614 passes with a Go build and 3,615 with a
 TinyGo build. W41 and W42 hold the choices that are left.
 
-## W41. A process substitution that starts a word
+## W41. A process substitution that starts a word: Done
 
 hail reads `<(a)b`, `<(a)<(b)` and `a=(<(x))` as brush does: a process
 substitution that starts a word is an operator and a subshell, and the text
@@ -1104,13 +1104,24 @@ after it is another word. bash keeps one word. Reading every `<(` as a word
 adds about 30 departures from brush in the tokens. The maintainer decided
 on 2026-11-29 to follow bash (D34).
 
-## W42. The command substitution ${ cmd; } of bash 5.3
+Done on 2026-11-29, in chain step 1b. hail reads `<(a)b`, `<(a)<(b)` and
+the element `<(a)` of `a=(<(a))` as one word. The parser joins the tokens of
+brush from the text of the input. A process substitution that is a whole
+word stays as brush reads it, so no YAML token changed.
+
+## W42. The command substitution ${ cmd; } of bash 5.3: Done
 
 bash 5.3 adds `${ cmd; }`, which runs `cmd` in the shell itself and
 expands to its output, and `${| cmd; }`, which expands to `$REPLY`. hail
 reads both as bad substitutions (W29), so the test comsub2 of bash fails
 in all of its 205 lines. It is a feature across `syntax`, `expand` and
 `interp`. The maintainer decided on 2026-11-29 that hail adds it (D34).
+
+Done on 2026-11-29, in chain step 1b. hail runs `${ cmd; }` and
+`${| cmd; }` in the shell itself, as a function with no name, as bash 5.3
+does. comsub2 went from 205 lines of difference to 4. The rest are the line
+numbers inside a substitution of several lines, which bash counts in a
+reprinted copy of the text.
 
 ## W43. The styles of transit for the line: Done
 
@@ -1191,3 +1202,28 @@ The maintainer decided on 2026-11-29 that hail shows a path as Git Bash
 does, as in `/c/Users` (D36). A path with no drive, such as `/tmp/x`,
 names a path under the install root of hail. Where that root is waits for
 open question 4 of docs/PLAN.md.
+
+## W47. Syntax errors, aliases and select in the parser: Done
+
+Done on 2026-11-29, in chain step 1b:
+
+- The Reader parses the command of each `$(...)` and `${ }` as it reads
+  the script. A syntax error in it ends the shell with the message and the
+  status of bash.
+- In POSIX mode, the aliases inside them expand as the script is read.
+  `set -o posix` turns on the options that bash turns on.
+- `select` runs as in bash, and `for x in;` loops over no words.
+- The pattern after `==` in `[[ ]]` is read with extglob on.
+- A reserved word where a command starts is a syntax error at that word.
+
+Left: the error token of the parser for a few inputs, such as `((X=([))]`
+and `case x in esac|in`, and the blank that bash reads at the end of the
+text of an alias.
+
+## W48. A here-string is copied whole into the pipe of a child
+
+A child that gets a here-string or a here-document on standard input
+through `childFiles` gets a pipe, and a goroutine copies the whole text
+into it, even when the child reads none of it. So in
+`{ x=$(seq 3); read q; } <<< 5`, `q` is empty, where bash gives 5. bash
+shares one file and its offset. Chain step 7 takes it.

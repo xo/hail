@@ -330,6 +330,15 @@ type CompoundCommandForClause struct {
 	Command ForClauseCommand
 }
 
+// CompoundCommandSelectClause is a select command, which reads the choice
+// of a word of a menu and runs its body for it, until a break. Its syntax
+// is that of a for loop. brush-parser has no select, and the port departs
+// from it here.
+type CompoundCommandSelectClause struct {
+	// Command is the select command, in the form of a for loop.
+	Command ForClauseCommand
+}
+
 // CompoundCommandCaseClause is a case command. It selects commands by
 // patterns that match a value.
 type CompoundCommandCaseClause struct {
@@ -376,6 +385,7 @@ func (*CompoundCommandArithmeticForClause) compoundCommand() {}
 func (*CompoundCommandBraceGroup) compoundCommand()          {}
 func (*CompoundCommandSubshell) compoundCommand()            {}
 func (*CompoundCommandForClause) compoundCommand()           {}
+func (*CompoundCommandSelectClause) compoundCommand()        {}
 func (*CompoundCommandCaseClause) compoundCommand()          {}
 func (*CompoundCommandIfClause) compoundCommand()            {}
 func (*CompoundCommandWhileClause) compoundCommand()         {}
@@ -397,6 +407,9 @@ func (c *CompoundCommandSubshell) Location() (Span, bool) { return c.Command.Loc
 
 // Location returns the location of the command.
 func (c *CompoundCommandForClause) Location() (Span, bool) { return c.Command.Location() }
+
+// Location returns the location of the command.
+func (c *CompoundCommandSelectClause) Location() (Span, bool) { return c.Command.Location() }
 
 // Location returns the location of the command.
 func (c *CompoundCommandCaseClause) Location() (Span, bool) { return c.Command.Location() }
@@ -1682,6 +1695,7 @@ var (
 	_ CompoundCommand = (*CompoundCommandBraceGroup)(nil)
 	_ CompoundCommand = (*CompoundCommandSubshell)(nil)
 	_ CompoundCommand = (*CompoundCommandForClause)(nil)
+	_ CompoundCommand = (*CompoundCommandSelectClause)(nil)
 	_ CompoundCommand = (*CompoundCommandCaseClause)(nil)
 	_ CompoundCommand = (*CompoundCommandIfClause)(nil)
 	_ CompoundCommand = (*CompoundCommandWhileClause)(nil)

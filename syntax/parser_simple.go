@@ -135,6 +135,11 @@ func (p *tokenParser) cmdSuffix(pos int, name Token) (CommandSuffix, int, bool) 
 	defer func() { p.noArrays = saved }()
 	var items []CommandPrefixOrSuffixItem
 	for {
+		if w, next, ok := p.procSubstWord(pos); ok {
+			items = append(items, &CommandPrefixOrSuffixItemWord{Word: wordFromToken(w)})
+			pos = next
+			continue
+		}
 		if p.nonPosixExtensionsEnabled(pos) {
 			if kind, sub, next, ok := p.processSubstitution(pos); ok {
 				items = append(items, &CommandPrefixOrSuffixItemProcessSubstitution{Kind: kind, Command: sub})
@@ -318,6 +323,9 @@ func (p *tokenParser) ioFdDuplicationSource(pos int) (IoFileRedirectTarget, int,
 //	    } /
 //	    f:filename() { ast::IoFileRedirectTarget::Filename(ast::Word::from(f)) }
 func (p *tokenParser) ioFilename(pos int) (IoFileRedirectTarget, int, bool) {
+	if w, next, ok := p.procSubstWord(pos); ok {
+		return &IoFileRedirectTargetFilename{Word: wordFromToken(w)}, next, true
+	}
 	if p.nonPosixExtensionsEnabled(pos) {
 		if kind, sub, next, ok := p.processSubstitution(pos); ok {
 			return &IoFileRedirectTargetProcessSubstitution{Kind: kind, Command: sub}, next, true
@@ -447,6 +455,12 @@ func (p *tokenParser) assignmentWord(pos int) (Assignment, Word, int, bool) {
 	// name and "=" fails as the grammar of words would fail it, without
 	// a parse.
 	text := t.Str()
+	if _, reserved := reservedWords[text]; reserved {
+		// A reserved word is no assignment, and bash finds a syntax error
+		// at it, as at the done of "echo a; done". brush records the
+		// failure at the token after it. The port departs from it here.
+		return Assignment{}, Word{}, pos, false
+	}
 	if !mayBeAssignment(text) {
 		p.fail(next)
 		return Assignment{}, Word{}, pos, false
@@ -481,6 +495,12 @@ func mayBeAssignment(text string) bool {
 func (p *tokenParser) arrayAssignmentWord(pos int) (Assignment, Word, int, bool) {
 	t, next, ok := p.word(pos)
 	if !ok {
+		return Assignment{}, Word{}, pos, false
+	}
+	if _, reserved := reservedWords[t.Str()]; reserved {
+		// A reserved word starts no array. bash finds a syntax error at the
+		// token after it, as in "for()". brush looks for a "(" after it,
+		// and records a failure further on. The port departs from it here.
 		return Assignment{}, Word{}, pos, false
 	}
 	paren := next
@@ -549,6 +569,9 @@ func (p *tokenParser) compoundAssignmentValue(pos int) ([]string, int, bool) {
 //	rule array_elements() -> Vec<&'input String> =
 //	     linebreak() e:array_element()* { e }
 func (p *tokenParser) arrayElements(pos int) ([]string, int) {
+	saved := p.inArray
+	p.inArray = true
+	defer func() { p.inArray = saved }()
 	pos = p.linebreak(pos)
 	var elements []string
 	for {
@@ -567,11 +590,56 @@ func (p *tokenParser) arrayElements(pos int) ([]string, int) {
 //	rule array_element() -> &'input String =
 //	    linebreak() [Token::Word(e, _)] linebreak() { e }
 func (p *tokenParser) arrayElement(pos int) (string, int, bool) {
-	w, next, ok := p.word(p.linebreak(pos))
+	pos = p.linebreak(pos)
+	if w, next, ok := p.procSubstWord(pos); ok {
+		return w.Str(), p.linebreak(next), true
+	}
+	w, next, ok := p.word(pos)
 	if !ok {
 		return "", pos, false
 	}
 	return w.Str(), p.linebreak(next), true
+}
+
+// procSubstWord parses a word that starts with a process substitution, as
+// bash reads it: the process substitution and the text that touches it,
+// as in <(a)b, <(a)<(b) or the element <(a) of an array, are one word. It
+// matches only where the text of the input is known, and only when more
+// text follows the process substitution, or in an array. Otherwise the
+// process substitution is a CommandPrefixOrSuffixItemProcessSubstitution,
+// as in brush. brush ends the word after the ")", and reads no process
+// substitution in an array. The port departs from it here (W41).
+func (p *tokenParser) procSubstWord(pos int) (Token, int, bool) {
+	if p.text == "" || !p.nonPosixExtensionsEnabled(pos) {
+		return nil, pos, false
+	}
+	inArray := p.inArray
+	p.suppressFail++
+	defer func() { p.suppressFail-- }()
+	_, _, end, ok := p.processSubstitution(pos)
+	if !ok {
+		return nil, pos, false
+	}
+	joined := inArray
+	for end < len(p.tokens) && locationsAreContiguous(p.tokens[end-1].Location(), p.tokens[end].Location()) {
+		if _, _, next, ok := p.processSubstitution(end); ok {
+			end, joined = next, true
+			continue
+		}
+		if _, isWord := p.tokens[end].(WordToken); isWord {
+			end, joined = end+1, true
+			continue
+		}
+		break
+	}
+	if !joined {
+		return nil, pos, false
+	}
+	start, stop := p.tokens[pos].Location().Start, p.tokens[end-1].Location().End
+	if start.Offset < 0 || stop.Offset > len(p.text) || start.Offset > stop.Offset {
+		return nil, pos, false
+	}
+	return WordToken{Text: p.text[start.Offset:stop.Offset], Span: Span{Start: start, End: stop}}, end, true
 }
 
 // ioNumber parses the number of a file descriptor before a redirection, such

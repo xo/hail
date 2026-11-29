@@ -126,6 +126,12 @@ func (c *CompoundCommandForClause) ron(r *ron) {
 	r.tuple("ForClause", func() { c.Command.ron(r) })
 }
 
+// ron writes the command as SelectClause(...). brush has no select, so no
+// snapshot holds one.
+func (c *CompoundCommandSelectClause) ron(r *ron) {
+	r.tuple("SelectClause", func() { c.Command.ron(r) })
+}
+
 func (c *CompoundCommandCaseClause) ron(r *ron) {
 	r.tuple("CaseClause", func() { c.Command.ron(r) })
 }

@@ -9,6 +9,7 @@ import (
 	"io"
 	"io/fs"
 	"strings"
+	"sync"
 
 	"github.com/xo/hail/syntax"
 )
@@ -20,21 +21,23 @@ import (
 // The status of the substitution becomes $?.
 //
 // bash parses the command of $(command) when it reads the script, and a
-// syntax error in it ends the script. hail parses the command when it
-// runs. A syntax error then ends the shell, as in bash, after the commands
-// before it ran. bash parses `command` when it runs, and a syntax error in
-// it fails the substitution with status 2, and the shell goes on.
+// syntax error in it ends the shell. syntax.Reader does so too, so a
+// syntax error found here is in a command that the shell did not read
+// with a Reader, such as the word of a here-document. It ends the shell,
+// as in bash. bash parses `command` when it runs, and a syntax error in it
+// fails the substitution with status 2, and the shell goes on.
 //
 // bash parses the command again when it runs, one complete command at a
 // time, with the aliases of that moment. hail parses the whole command
-// first, for its syntax errors. With shopt expand_aliases on, it then
+// first. With shopt expand_aliases on, outside the POSIX mode, it then
 // reads the commands of more than one line again, one at a time, so that
 // an alias that one of them defines takes effect in the next one.
 func (s *Shell) substitute(text string, backquoted bool) (string, error) {
 	saved := s.lineBase
 	s.lineBase = s.line - 1
+	opts := s.substOptions(backquoted)
 	rd := syntax.NewReader(strings.NewReader(text))
-	unit, err := rd.ReadAll(s.readOptions())
+	unit, err := rd.ReadAll(opts)
 	if errors.Is(err, io.EOF) {
 		unit, err = &syntax.InputUnit{Program: &syntax.Program{}, Line: 1}, nil
 	}
@@ -44,7 +47,7 @@ func (s *Shell) substitute(text string, backquoted bool) (string, error) {
 		unit, err = s.parseAtEnd(unit, err)
 	}
 	if err != nil {
-		s.syntaxError(err, unit.Expanded)
+		s.syntaxError(err, unit)
 	}
 	s.lineBase = saved
 	if err != nil {
@@ -90,7 +93,7 @@ func (s *Shell) substitute(text string, backquoted bool) (string, error) {
 		defer close(read)
 		_, _ = io.Copy(&out, r.r)
 	}()
-	again := s.opts.shopt["expand_aliases"] && len(prog.CompleteCommands) > 1
+	again := opts.Aliases != nil && len(prog.CompleteCommands) > 1
 	status := sub.runInSubshell(func() error {
 		if again {
 			sub.quietRead = true
@@ -107,6 +110,19 @@ func (s *Shell) substitute(text string, backquoted bool) (string, error) {
 	s.status = status
 	s.substs++
 	return s.substOutput(out.Bytes()), nil
+}
+
+// substOptions returns the options to read the command of a command
+// substitution with, when it runs. In the POSIX mode, bash expanded the
+// aliases of $(command) and ${ command; } when it read the script, and
+// expands none when the command runs. It expands those of `command` when
+// it runs, as in the other mode.
+func (s *Shell) substOptions(backquoted bool) syntax.ParserOptions {
+	opts := s.readOptions()
+	if s.opts.on("posix") && !backquoted {
+		opts.Aliases = nil
+	}
+	return opts
 }
 
 // substOutput returns the output of a command substitution without the
@@ -196,4 +212,144 @@ func (s *Shell) readFd(fd int) ([]byte, error) {
 		return nil, err
 	}
 	return io.ReadAll(r)
+}
+
+// funcSubstitute runs the command of the ${ command; } of bash 5.3 in the
+// shell itself, as expand.Config.FuncSubst asks, and returns its output
+// without the new lines at its end. With value true, for ${| command; },
+// the output goes where it went, and funcSubstitute returns the value of
+// REPLY after the command, as it is.
+//
+// As in function_substitute of bash, the command runs as the body of a
+// function with no name: local makes variables of its own, and return
+// ends it. The positional parameters are those of the caller. REPLY is a
+// local variable of ${| command; }, unset at first. set -e and set -v are
+// off in it, unless shopt inherit_errexit is on. Its status becomes $?.
+func (s *Shell) funcSubstitute(text string, value bool) (string, error) {
+	if strings.TrimLeft(text, " \t\n") == "" {
+		return "", nil
+	}
+	saved := s.lineBase
+	s.lineBase = s.line - 1
+	opts := s.substOptions(false)
+	rd := syntax.NewReader(strings.NewReader(text))
+	unit, err := rd.ReadAll(opts)
+	if errors.Is(err, io.EOF) {
+		unit, err = &syntax.InputUnit{Program: &syntax.Program{}, Line: 1}, nil
+	}
+	if err != nil {
+		unit, err = s.parseAtEnd(unit, err)
+	}
+	if err != nil {
+		s.syntaxError(err, unit)
+	}
+	s.lineBase = saved
+	if err != nil {
+		s.status = 2
+		if s.opts.interactive {
+			return "", &discardError{status: 2}
+		}
+		return "", &exitError{status: 2}
+	}
+
+	var out *substBuffer
+	if !value {
+		out = &substBuffer{}
+		savedOut := s.files.get(1)
+		if savedOut != nil {
+			savedOut.hold()
+		}
+		s.files.set(1, newOpenFile(nil, out, nil, nil))
+		defer func() {
+			if savedOut != nil {
+				s.files.set(1, savedOut)
+			} else {
+				s.files.close(1)
+			}
+		}()
+	}
+	savedErrexit, savedVerbose := s.opts.set["errexit"], s.opts.set["verbose"]
+	inherit := s.opts.shopt["inherit_errexit"] || s.opts.on("posix")
+	if !inherit {
+		s.opts.set["errexit"] = false
+	}
+	s.opts.set["verbose"] = false
+	savedBase, savedSrc, savedGetopt := s.lineBase, s.src, s.getopt
+	s.lineBase, s.src = s.line-1, unit.Expanded
+	s.funcDepth++
+	s.vars.push(true)
+	if value {
+		if _, err := s.vars.declareIn(s.vars.localScope(), "REPLY"); err != nil {
+			s.errorf("%s", err)
+		}
+	}
+	defer func() {
+		if !inherit {
+			s.opts.set["errexit"] = savedErrexit
+		}
+		s.opts.set["verbose"] = savedVerbose
+		s.lineBase, s.src = savedBase, savedSrc
+	}()
+
+	var result string
+	err = s.runFuncSubst(text, unit.Program, opts.Aliases != nil)
+	var ret *returnError
+	if errors.As(err, &ret) {
+		s.status = ret.status
+		err = nil
+	}
+	if value {
+		if v, ok := s.vars.get("REPLY"); ok {
+			result = v
+		}
+	} else {
+		result = s.substOutput(out.bytes())
+	}
+	if sc := s.vars.localScope(); sc != nil && sc.vars["OPTIND"] != nil {
+		s.getopt = savedGetopt
+	}
+	s.vars.pop()
+	s.funcDepth--
+	if err != nil {
+		return "", err
+	}
+	s.substs++
+	return result, nil
+}
+
+// runFuncSubst runs prog, the command of a ${ command; } whose text is
+// text. As for $(command), with aliases, it reads the commands of more
+// than one line again, one at a time, so that an alias that one of them
+// defines takes effect in the next one.
+func (s *Shell) runFuncSubst(text string, prog *syntax.Program, aliases bool) error {
+	if !aliases || len(prog.CompleteCommands) < 2 {
+		return s.runProgram(prog)
+	}
+	saved := s.quietRead
+	s.quietRead = true
+	defer func() { s.quietRead = saved }()
+	_, err := s.runInputAt(strings.NewReader(text), false, s.line-1)
+	return err
+}
+
+// substBuffer holds the output of a ${ command; }, as the file that bash
+// gives it does. The goroutines that copy the output of children can write
+// to it at once, so it takes a lock.
+type substBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+// Write adds p to the output.
+func (b *substBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+// bytes returns the output so far.
+func (b *substBuffer) bytes() []byte {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Bytes()
 }

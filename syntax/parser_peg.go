@@ -66,6 +66,11 @@ type tokenParser struct {
 	// index of the "(" of each such assignment. brush has neither field.
 	noArrays     bool
 	arrayRejects []int
+	// text is the input that the offsets of the tokens count, or "" when
+	// it is not known, and inArray is true in the value of an assignment
+	// of an array (see procSubstWord). brush has neither field.
+	text    string
+	inArray bool
 }
 
 // cachedPiece is the result of arithmeticExpressionPiece at one index of a
