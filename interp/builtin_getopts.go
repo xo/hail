@@ -89,7 +89,7 @@ func builtinGetopts(s *Shell, args []string) (int, error) {
 	end := func() (int, error) {
 		st.charIndex = 0
 		i = min(i, len(words))
-		_ = s.vars.unset("OPTARG")
+		s.vars.unbindForce("OPTARG")
 		if err := setInd(); err != nil {
 			return s.assignFailed(err)
 		}
@@ -177,7 +177,7 @@ func builtinGetopts(s *Shell, args []string) (int, error) {
 			}
 		}
 	} else {
-		_ = s.vars.unset("OPTARG")
+		s.vars.unbindForce("OPTARG")
 	}
 	return s.getoptsAssign(name, result)
 }

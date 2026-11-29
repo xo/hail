@@ -1429,7 +1429,8 @@ package in its own folder. The names are proposals:
 | `syntax` | The tokenizer, the parser and the AST, ported from brush-parser |
 | `expand` | Word expansion: tilde, parameter, command substitution, field splitting, quote removal |
 | `arith` | Arithmetic expansion and `(( ))` |
-| `pattern` | Globbing, extglob and the matching of `case` and `[[ == ]]` |
+| `pattern` | Patterns, extglob and the matching of `case`, `[[ == ]]` and HISTIGNORE. A module of its own, with no dependency (D40) |
+| `glob` | The expansion of a pattern into the names of files, through `vfs` |
 | `interp` | The shell state, the interpreter, subshells and the table of file descriptors |
 | `vfs` | The file interface of hail, built on `io/fs`, with its implementations (D23) |
 | `builtins` | The builtins, ported from brush-builtins |

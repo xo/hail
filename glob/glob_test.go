@@ -1,4 +1,4 @@
-package pattern
+package glob
 
 import (
 	"io/fs"
@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/xo/hail/pattern"
 	"github.com/xo/hail/vfs"
 )
 
@@ -48,48 +49,48 @@ func TestGlob(t *testing.T) {
 	ns := newTree(t, "a/b/c/", "a/f", "a/b/g", "a-b/c", ".hid/x/y", "z", "e.txt", "a/d.txt", "a/b/c.txt")
 	tests := []struct {
 		pat  string
-		cfg  GlobConfig
+		cfg  Config
 		want []string
 	}{
-		{"*", GlobConfig{}, []string{"a", "a-b", "e.txt", "z"}},
-		{"*/*", GlobConfig{}, []string{"a-b/c", "a/b", "a/d.txt", "a/f"}},
-		{"*/", GlobConfig{}, []string{"a-b/", "a/"}},
-		{"a/*/", GlobConfig{}, []string{"a/b/"}},
-		{".*", GlobConfig{}, []string{".hid"}},
-		{".*", GlobConfig{MatchDots: true}, []string{".", "..", ".hid"}},
-		{"*", GlobConfig{DotGlob: true}, []string{".hid", "a", "a-b", "e.txt", "z"}},
-		{"[!a]*", GlobConfig{}, []string{"e.txt", "z"}},
-		{"A*", GlobConfig{Mode: NoCase}, []string{"a", "a-b"}},
-		{"q*", GlobConfig{}, nil},
-		{"z/*", GlobConfig{}, nil},
-		{"*/f", GlobConfig{}, []string{"a/f"}},
-		{"*/nope", GlobConfig{}, nil},
-		{"**/*.txt", GlobConfig{GlobStar: true}, []string{"a/b/c.txt", "a/d.txt", "e.txt"}},
-		{"a/**", GlobConfig{GlobStar: true}, []string{"a/", "a/b", "a/b/c", "a/b/c.txt", "a/b/g", "a/d.txt", "a/f"}},
-		{"**/*.txt", GlobConfig{}, []string{"a/d.txt"}},
-		{"@(a|z)", GlobConfig{Mode: ExtGlob}, []string{"a", "z"}},
-		{"!(a*)", GlobConfig{Mode: ExtGlob}, []string{"e.txt", "z"}},
-		{"*", GlobConfig{Ignore: []string{"a*"}, DotGlob: true}, []string{".hid", "e.txt", "z"}},
-		{"/a/*.txt", GlobConfig{}, []string{"/a/d.txt"}},
+		{"*", Config{}, []string{"a", "a-b", "e.txt", "z"}},
+		{"*/*", Config{}, []string{"a-b/c", "a/b", "a/d.txt", "a/f"}},
+		{"*/", Config{}, []string{"a-b/", "a/"}},
+		{"a/*/", Config{}, []string{"a/b/"}},
+		{".*", Config{}, []string{".hid"}},
+		{".*", Config{MatchDots: true}, []string{".", "..", ".hid"}},
+		{"*", Config{DotGlob: true}, []string{".hid", "a", "a-b", "e.txt", "z"}},
+		{"[!a]*", Config{}, []string{"e.txt", "z"}},
+		{"A*", Config{Mode: pattern.NoCase}, []string{"a", "a-b"}},
+		{"q*", Config{}, nil},
+		{"z/*", Config{}, nil},
+		{"*/f", Config{}, []string{"a/f"}},
+		{"*/nope", Config{}, nil},
+		{"**/*.txt", Config{GlobStar: true}, []string{"a/b/c.txt", "a/d.txt", "e.txt"}},
+		{"a/**", Config{GlobStar: true}, []string{"a/", "a/b", "a/b/c", "a/b/c.txt", "a/b/g", "a/d.txt", "a/f"}},
+		{"**/*.txt", Config{}, []string{"a/d.txt"}},
+		{"@(a|z)", Config{Mode: pattern.ExtGlob}, []string{"a", "z"}},
+		{"!(a*)", Config{Mode: pattern.ExtGlob}, []string{"e.txt", "z"}},
+		{"*", Config{Ignore: []string{"a*"}, DotGlob: true}, []string{".hid", "e.txt", "z"}},
+		{"/a/*.txt", Config{}, []string{"/a/d.txt"}},
 	}
 	for _, tt := range tests {
 		cfg := tt.cfg
 		cfg.Namespace = ns
 		cfg.Dir = root
-		got := Glob(tt.pat, &cfg)
+		got := Expand(tt.pat, &cfg)
 		if !slices.Equal(got, tt.want) {
-			t.Errorf("Glob(%q) = %q, want %q", tt.pat, got, tt.want)
+			t.Errorf("Expand(%q) = %q, want %q", tt.pat, got, tt.want)
 		}
 	}
 }
 
 func TestGlobRelative(t *testing.T) {
 	ns := newTree(t, "home/u/x.go", "home/u/y.go", "home/v/")
-	cfg := &GlobConfig{Namespace: ns, Dir: root + `home/u`}
-	if got, want := Glob("*.go", cfg), []string{"x.go", "y.go"}; !slices.Equal(got, want) {
+	cfg := &Config{Namespace: ns, Dir: root + `home/u`}
+	if got, want := Expand("*.go", cfg), []string{"x.go", "y.go"}; !slices.Equal(got, want) {
 		t.Errorf("Glob = %q, want %q", got, want)
 	}
-	if got, want := Glob("../*/", cfg), []string{"../u/", "../v/"}; !slices.Equal(got, want) {
+	if got, want := Expand("../*/", cfg), []string{"../u/", "../v/"}; !slices.Equal(got, want) {
 		t.Errorf("Glob = %q, want %q", got, want)
 	}
 	if _, err := fs.Stat(fsOf(t, ns), "home/v"); err != nil {

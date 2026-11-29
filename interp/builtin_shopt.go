@@ -81,7 +81,7 @@ func builtinShopt(s *Shell, args []string) (int, error) {
 			status = 1
 		}
 		if !flags['q'] {
-			b.WriteString(shoptLine(name, on, setO, flags['p']))
+			b.WriteString(shoptLine(name, on, setO, flags['p'], 20))
 		}
 	}
 	if st, err := s.writeOut("shopt", b.String()); st != 0 || err != nil {
@@ -98,22 +98,24 @@ func (s *Shell) listShopt(setO, commands bool, keep func(bool) bool) (int, error
 	if setO {
 		for _, opt := range setOptions {
 			if on := s.opts.on(opt.name); keep(on) {
-				b.WriteString(shoptLine(opt.name, on, true, commands))
+				b.WriteString(shoptLine(opt.name, on, true, commands, 15))
 			}
 		}
 	} else {
 		for _, name := range shoptNames {
 			if on := s.opts.shopt[name]; keep(on) {
-				b.WriteString(shoptLine(name, on, false, commands))
+				b.WriteString(shoptLine(name, on, false, commands, 20))
 			}
 		}
 	}
 	return s.writeOut("shopt", b.String())
 }
 
-// shoptLine returns the line that shopt prints for an option: its name and
-// its state in columns, or with commands the command that sets it again.
-func shoptLine(name string, on, setO, commands bool) string {
+// shoptLine returns the line that shopt prints for an option: its name,
+// padded to width, and its state, or with commands the command that sets
+// it again. bash pads the names to 15 only in a list of every option of
+// set -o.
+func shoptLine(name string, on, setO, commands bool, width int) string {
 	if commands {
 		switch {
 		case setO && on:
@@ -128,10 +130,6 @@ func shoptLine(name string, on, setO, commands bool) string {
 	state := "off"
 	if on {
 		state = "on"
-	}
-	width := 20
-	if setO {
-		width = 15
 	}
 	if len(name) < width {
 		name += strings.Repeat(" ", width-len(name))

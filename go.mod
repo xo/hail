@@ -4,6 +4,7 @@ go 1.27.4
 
 require (
 	github.com/goccy/go-yaml v1.19.2
+	github.com/xo/hail/pattern v0.0.0
 	github.com/xo/inputrc v0.9.0
 	github.com/xo/ox v0.7.1
 	github.com/xo/ox/yaml v0.2.0
@@ -19,3 +20,7 @@ require (
 	github.com/mattn/go-runewidth v0.0.31 // indirect
 	github.com/xo/terminfo v1.3.0 // indirect
 )
+
+// pattern is a module of its own in this repository (D40). Until it has a
+// tag, hail builds it from its directory.
+replace github.com/xo/hail/pattern => ./pattern

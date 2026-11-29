@@ -226,6 +226,23 @@ type Shell struct {
 	// parentJobs is the table of jobs of the shell that started a
 	// subshell, which jobs lists.
 	parentJobs *jobTable
+	// startArgs are the positional parameters that the shell started
+	// with, the bottom of BASH_ARGV.
+	startArgs []string
+	// argvInit is true once BASH_ARGV holds the arguments of the shell
+	// (markRead).
+	argvInit bool
+	// readLazy holds the names of lazyArrays that a script read.
+	readLazy map[string]bool
+	// cmdTemp is the scope of the assignments before the simple command
+	// that runs, or nil.
+	cmdTemp *scope
+	// cmdName is the first word of the simple command that runs, as
+	// this_command_name of bash. Some errors start with it.
+	cmdName string
+	// prevCmdName is cmdName as it was before the simple command that
+	// runs took its name (prevCmdPrefix).
+	prevCmdName string
 	// curSimple is the simple command that runs, and curPipeline the
 	// pipeline, for the text of a job.
 	curSimple   *syntax.SimpleCommand

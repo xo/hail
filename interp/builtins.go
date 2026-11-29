@@ -227,6 +227,11 @@ func builtinExit(s *Shell, args []string) (int, error) {
 		status = int(uint8(n))
 	}
 	s.logout()
+	if s.funcDepth > 0 {
+		// bash runs the trap EXIT as exit runs, so that the trap sees the
+		// functions that run, as in $FUNCNAME.
+		status = s.runExitTrap(status)
+	}
 	return status, &exitError{status: status}
 }
 

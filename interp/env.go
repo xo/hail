@@ -21,6 +21,7 @@ var _ expand.Env = (*Shell)(nil)
 
 // Lookup returns the variable name, or nil. It implements [expand.Env].
 func (s *Shell) Lookup(name string) expand.Var {
+	s.markRead(name)
 	_, v, ok := s.vars.resolve(name)
 	switch {
 	case !ok:

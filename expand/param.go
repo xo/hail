@@ -68,6 +68,16 @@ func (p *pval) null() bool {
 	return !p.set || strings.Join(p.values, " ") == ""
 }
 
+// isNull reports whether the value of p is null for a test such as
+// ${x:-y}. "$*" and "${a[*]}" in double quotes are null when the elements
+// joined by the first character of IFS are empty, as in bash.
+func (x *expander) isNull(p *pval, quoted bool) bool {
+	if quoted && p.list && p.concat {
+		return !p.set || strings.Join(p.values, x.joiner()) == ""
+	}
+	return p.null()
+}
+
 // scalar returns the value as one string.
 func (p *pval) scalar() string {
 	if len(p.values) == 0 {
@@ -157,22 +167,31 @@ func (x *expander) param(expr syntax.ParameterExpr, raw string, quoted bool) err
 	}
 	switch e := expr.(type) {
 	case *syntax.ParameterExprParameter:
+		if !indirect {
+			q, err := x.refTargetValue(param, raw, quoted)
+			if err != nil {
+				return err
+			}
+			if q != nil {
+				p = q
+			}
+		}
 		if err := x.checkUnset(p); err != nil {
 			return err
 		}
 		x.emit(p, quoted)
 	case *syntax.ParameterExprUseDefaultValues:
-		if p.null() && (e.TestType == syntax.ParameterTestTypeUnsetOrNull || !p.set) {
+		if x.isNull(p, quoted) && (e.TestType == syntax.ParameterTestTypeUnsetOrNull || !p.set) {
 			return x.word(e.DefaultValue, quoted)
 		}
 		x.emit(p, quoted)
 	case *syntax.ParameterExprAssignDefaultValues:
-		if p.null() && (e.TestType == syntax.ParameterTestTypeUnsetOrNull || !p.set) {
+		if x.isNull(p, quoted) && (e.TestType == syntax.ParameterTestTypeUnsetOrNull || !p.set) {
 			return x.assignDefault(p, e.DefaultValue, quoted)
 		}
 		x.emit(p, quoted)
 	case *syntax.ParameterExprIndicateErrorIfNullOrUnset:
-		if p.null() && (e.TestType == syntax.ParameterTestTypeUnsetOrNull || !p.set) {
+		if x.isNull(p, quoted) && (e.TestType == syntax.ParameterTestTypeUnsetOrNull || !p.set) {
 			msg, err := x.message(e.ErrorMessage)
 			if err != nil {
 				return err
@@ -184,7 +203,7 @@ func (x *expander) param(expr syntax.ParameterExpr, raw string, quoted bool) err
 		}
 		x.emit(p, quoted)
 	case *syntax.ParameterExprUseAlternativeValue:
-		if !p.null() || e.TestType == syntax.ParameterTestTypeUnset && p.set {
+		if !x.isNull(p, quoted) || e.TestType == syntax.ParameterTestTypeUnset && p.set {
 			return x.word(e.AlternativeValue, quoted)
 		}
 		switch {
@@ -350,6 +369,40 @@ func (x *expander) joiner() string {
 	return v[:charLen(v, 0, x.cfg.UTF8)]
 }
 
+// refTargetValue returns the value of a name reference param that refers
+// to an element, or to all the elements, of an array, when it differs from
+// the value that the variable gives. bash expands $r with no braces, for
+// declare -n r='a[@]', as "${a[@]}", and "${r}" in double quotes as one
+// word. With set -u, an unset variable in the subscript of the element is
+// an error that names that variable.
+func (x *expander) refTargetValue(param syntax.Parameter, raw string, quoted bool) (*pval, error) {
+	named, ok := param.(*syntax.ParameterNamed)
+	if !ok {
+		return nil, nil
+	}
+	refs, ok := x.cfg.Env.(NameRefs)
+	if !ok {
+		return nil, nil
+	}
+	target, ok := refs.RefName(named.Name)
+	if !ok || !strings.HasSuffix(target, "]") {
+		return nil, nil
+	}
+	all := strings.HasSuffix(target, "[@]") || strings.HasSuffix(target, "[*]")
+	if !all && !x.cfg.NoUnset || all && quoted && strings.HasPrefix(raw, "${") {
+		return nil, nil
+	}
+	tp, err := syntax.ParseParameter(target, x.cfg.Options)
+	if err != nil {
+		return nil, nil
+	}
+	q, err := x.lookup(tp, raw)
+	if err != nil || !all {
+		return nil, err
+	}
+	return q, nil
+}
+
 // resolve returns the value of the parameter param. With indirect, the
 // value of param names the parameter to expand, as in ${!x}.
 func (x *expander) resolve(param syntax.Parameter, indirect bool, raw string) (*pval, error) {
@@ -443,6 +496,14 @@ func (x *expander) lookup(param syntax.Parameter, raw string) (*pval, error) {
 		p := &pval{list: true, concat: q.Concatenate, name: q.Name}
 		v := env.Lookup(q.Name)
 		p.v = v
+		if refs, ok := env.(NameRefs); ok && v == nil {
+			// A name reference to an element is no array, and ${r[@]}
+			// gives nothing, as in bash.
+			if target, ok := refs.RefName(q.Name); ok && strings.Contains(target, "[") {
+				p.scalar1 = true
+				return p, nil
+			}
+		}
 		if v == nil || v.Kind() == Scalar {
 			// A scalar, or a parameter of the shell such as LINENO, is an
 			// array of one element.
@@ -997,7 +1058,8 @@ func (x *expander) substring(p *pval, e *syntax.ParameterExprSubstring, quoted b
 	if err := x.checkUnset(p); err != nil {
 		return err
 	}
-	if !p.set {
+	// $@ with no positional parameters still holds $0 at the offset 0.
+	if !p.set && !p.positional {
 		if quoted && !p.list {
 			x.add("", true, false)
 		}

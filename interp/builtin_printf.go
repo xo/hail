@@ -154,7 +154,11 @@ func (s *Shell) assignFailed(err error) (int, error) {
 	var msg *expand.MessageError
 	var circ *errCircular
 	var inv *errInvalidRef
-	if errors.As(err, &ro) || errors.As(err, &bad) || errors.As(err, &msg) || errors.As(err, &circ) || errors.As(err, &inv) {
+	if errors.As(err, &inv) {
+		s.errorf("%s%s", s.cmdPrefix(), err.Error())
+		return 1, nil
+	}
+	if errors.As(err, &ro) || errors.As(err, &bad) || errors.As(err, &msg) || errors.As(err, &circ) {
 		s.errorf("%s", err.Error())
 		return 1, nil
 	}

@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/xo/hail/expand"
+	"github.com/xo/hail/glob"
 	"github.com/xo/hail/pattern"
 	"github.com/xo/hail/vfs"
 )
@@ -123,7 +124,7 @@ func (s *Shell) genActions(acts compActions, word string) []string {
 		case cactExport:
 			add(s.variablesWhere(func(v *variable) bool { return v.exported && v.set }))
 		case cactFile:
-			out = append(out, s.fileCompletions(word, false)...)
+			out = append(out, s.fileCompletions(s.filenameWord(word), false)...)
 		case cactFunction:
 			add(sortedKeys(s.funcs))
 		case cactGroup:
@@ -399,6 +400,19 @@ func (s *Shell) commandFiles(word string) []string {
 	return out
 }
 
+// filenameWord returns the word that compgen -f completes. In an
+// interactive shell with line editing, bash removes its quotes and its
+// backslashes first, as bash_dequote_filename and the directory hook of
+// bash do, so that the word '\~/Dow' that bash-completion quotes with %q
+// completes as ~/Dow. A shell with no line editor completes the word as it
+// is, as bash does, and so does compgen -d in every shell.
+func (s *Shell) filenameWord(word string) string {
+	if !s.opts.interactive || !s.opts.on("emacs") && !s.opts.on("vi") {
+		return word
+	}
+	return dequoteWord(word)
+}
+
 // fileCompletions returns the files whose paths start with word, as
 // rl_filename_completion_function of readline finds them, or only the
 // directories with dirsOnly. The part of word up to its last "/" is kept
@@ -467,7 +481,7 @@ func (s *Shell) expandDirname(dir string) string {
 // globMatches returns the files that the pattern of complete -G matches.
 func (s *Shell) globMatches(pat string) []string {
 	cfg := s.expandConfig()
-	gc := &pattern.GlobConfig{
+	gc := &glob.Config{
 		Namespace: s.ns,
 		Dir:       s.dir,
 		DotGlob:   cfg.DotGlob,
@@ -480,7 +494,7 @@ func (s *Shell) globMatches(pat string) []string {
 	if cfg.NoCaseGlob {
 		gc.Mode |= pattern.NoCase
 	}
-	return pattern.Glob(pat, gc)
+	return glob.Expand(pat, gc)
 }
 
 // filterMatches drops the matches that the pattern of complete -X matches.

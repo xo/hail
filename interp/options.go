@@ -214,12 +214,12 @@ func ListOptions(shopt, commands bool, on func(name string) bool) string {
 	var b strings.Builder
 	if shopt {
 		for _, name := range shoptNames {
-			b.WriteString(shoptLine(name, on(name), false, commands))
+			b.WriteString(shoptLine(name, on(name), false, commands, 20))
 		}
 		return b.String()
 	}
 	for _, opt := range setOptions {
-		b.WriteString(shoptLine(opt.name, on(opt.name), true, commands))
+		b.WriteString(shoptLine(opt.name, on(opt.name), true, commands, 15))
 	}
 	return b.String()
 }
@@ -315,6 +315,12 @@ func (s *Shell) Shopt(name string, on bool) error {
 			// and set can change them after.
 			s.opts.set["functrace"] = on
 			s.opts.set["errtrace"] = on
+			if on && !s.argvInit {
+				// It adds the arguments of the shell to BASH_ARGV, as
+				// init_bash_argv of bash does.
+				s.argvInit = true
+				s.updateArgv()
+			}
 		}
 		return nil
 	}

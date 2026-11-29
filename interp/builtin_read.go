@@ -430,6 +430,9 @@ func (s *Shell) readAssign(o readOpts, names []string, text []byte, escaped []bo
 	}
 	if o.array != "" {
 		fields := splitRead(text, escaped, ifs)
+		if !s.arrayRef(o.array) {
+			return 1, nil
+		}
 		v := s.vars.declare(o.array)
 		if v.readonly {
 			s.errorf("%s: readonly variable", o.array)

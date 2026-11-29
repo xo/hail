@@ -497,42 +497,13 @@ func (s *Shell) histIgnored(line string) bool {
 	if s.opts.shopt["extglob"] {
 		mode |= pattern.ExtGlob
 	}
-	for _, p := range splitColons(ignore) {
-		if p == "" {
-			continue
-		}
-		if p == "&" {
-			if n := len(s.hist.entries); n > 0 && s.hist.entries[n-1].line == line {
-				return true
-			}
-			continue
-		}
-		if pattern.Match(p, line, mode) {
-			return true
-		}
+	// With no entry before it, "&" matches only an empty line, which the
+	// history never takes.
+	previous := ""
+	if n := len(s.hist.entries); n > 0 {
+		previous = s.hist.entries[n-1].line
 	}
-	return false
-}
-
-// splitColons splits a list of patterns at the colons that a backslash
-// does not escape, as HISTIGNORE is read.
-func splitColons(s string) []string {
-	var out []string
-	var b strings.Builder
-	for i := 0; i < len(s); i++ {
-		switch {
-		case s[i] == '\\' && i+1 < len(s):
-			b.WriteByte(s[i])
-			i++
-			b.WriteByte(s[i])
-		case s[i] == ':':
-			out = append(out, b.String())
-			b.Reset()
-		default:
-			b.WriteByte(s[i])
-		}
-	}
-	return append(out, b.String())
+	return pattern.MatchHistIgnore(ignore, line, previous, mode)
 }
 
 // addEntry adds line at the end of the history, as really_add_history of

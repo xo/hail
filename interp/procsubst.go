@@ -173,11 +173,34 @@ func (s *Shell) runCoproc(c *syntax.CoprocessCommand) error {
 	}
 	s.files.setPrivate(wfd, inW)
 	j.coproc = &coprocVars{name: name, rfd: rfd, wfd: wfd, rEnd: outR, wEnd: inW}
-	s.setSpecialVar(name, []string{strconv.Itoa(rfd), strconv.Itoa(wfd)})
-	s.setSpecialVar(name+"_PID", []string{strconv.Itoa(j.pid)})
+	s.coprocSetVars(j)
 	s.bgPid = j.pid
 	s.status = 0
 	return nil
+}
+
+// coprocSetVars sets the array of the coprocess of the job j to its two
+// descriptors, and NAME_PID to its process ID, as coproc_setvars of bash
+// does. A name reference with no value loses its attribute, and one with
+// a value gives the name of the array. When the array is readonly, the
+// shell reports it, and sets neither variable.
+func (s *Shell) coprocSetVars(j *job) {
+	cv := j.coproc
+	if !s.arrayRef(cv.name) {
+		return
+	}
+	cv.name = s.refTarget(cv.name)
+	v := s.vars.declare(cv.name)
+	if v.readonly || v.noassign {
+		if v.readonly {
+			s.errorf("%s: readonly variable", cv.name)
+		}
+		return
+	}
+	s.setSpecialVar(cv.name, []string{strconv.Itoa(cv.rfd), strconv.Itoa(cv.wfd)})
+	if err := s.assignVar(cv.name+"_PID", strconv.Itoa(j.pid), false); err != nil {
+		s.errorf("%s", err.Error())
+	}
 }
 
 // setSpecialVar sets a variable that the shell sets itself: an indexed
@@ -233,9 +256,11 @@ func (s *Shell) reapCoproc(j *job) {
 	if s.files.get(cv.wfd) == cv.wEnd {
 		s.files.close(cv.wfd)
 	}
-	if v, ok := s.vars.get(cv.name + "_PID"); ok && v == strconv.Itoa(j.pid) {
-		_ = s.vars.unset(cv.name)
-		_ = s.vars.unset(cv.name + "_PID")
+	// bash removes NAME_PID even when it is readonly, and then unsets the
+	// array, which fails when it is readonly.
+	s.vars.unbindForce(cv.name + "_PID")
+	if err := s.vars.unset(cv.name); err != nil {
+		s.errorf("%s: cannot unset: readonly variable", cv.name)
 	}
 }
 

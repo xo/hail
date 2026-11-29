@@ -22,7 +22,10 @@ func (s *Shell) assignVar(name, value string, appendTo bool) error {
 	if base, index, ok := splitSubscript(name); ok {
 		return s.assignElementText(base, index, value, appendTo)
 	}
-	if base, index, ok := s.refElement(name); ok {
+	if base, index, ok, err := s.refElementTarget(name); ok {
+		if err != nil {
+			return err
+		}
 		return s.assignElementText(base, index, value, appendTo)
 	}
 	if _, ok := s.vars.ref(name); !ok {
@@ -48,13 +51,20 @@ func (s *Shell) refTarget(name string) string {
 // assigns the variable of that name in a scope around it. bash follows the
 // reference until its limit.
 func (s *Shell) warnSelfRef(name string) {
-	sc := s.vars.localScope()
-	if sc == nil {
-		return
-	}
-	if v := sc.vars[name]; v != nil && v.nameref && v.set && v.value == name {
+	if s.localSelfRef(name) {
 		s.errorf("warning: %s: maximum nameref depth (%d) exceeded", name, maxNameRefs)
 	}
+}
+
+// localSelfRef reports whether name is a name reference of the function
+// that runs that refers to its own name, as local -n v=v makes.
+func (s *Shell) localSelfRef(name string) bool {
+	sc := s.vars.localScope()
+	if sc == nil {
+		return false
+	}
+	v := sc.vars[name]
+	return v != nil && v.nameref && v.set && v.value == name
 }
 
 // assignElementText sets the element of the array base at the index text
@@ -64,6 +74,11 @@ func (s *Shell) warnSelfRef(name string) {
 // shopt array_expand_once on, it is index as it is, with no expansion, as
 // for the builtins that assign a name that they get, such as read.
 func (s *Shell) assignElementText(base, index, value string, appendTo bool) error {
+	if raw := s.vars.lookupRaw(base); raw != nil && raw.nameref && !raw.set {
+		// An element of a name reference with no value is the element of
+		// a variable with no name, as in bash.
+		return &errInvalidRef{value: ""}
+	}
 	v := s.vars.lookup(base)
 	assoc := v != nil && v.kind == expand.Associative
 	if (index == "@" || index == "*") && !assoc {
@@ -250,7 +265,9 @@ func (s *Shell) elementKeyOnce(v *variable, name, index string, once bool) (stri
 	var i int64
 	var err error
 	if once {
-		i, err = arith.Eval(s, index)
+		// The subscript does not expand again, but its double quotes go,
+		// as in bash, so a[" "] is a[0].
+		i, err = arith.Eval(s, strings.ReplaceAll(index, `"`, ""))
 	} else {
 		i, err = expand.Arith(cfg, index)
 	}
@@ -511,7 +528,10 @@ func (s *Shell) assignTo(a *syntax.Assignment, target func(name string) (*variab
 	switch value := a.Value.(type) {
 	case *syntax.AssignmentValueArray:
 		if _, _, ok := s.refElement(name); ok {
-			return &expand.MessageError{Msg: name + ": cannot assign list to array member"}
+			// A list cannot go to the element that a name reference
+			// refers to, and bash names the element.
+			target, _ := s.vars.ref(name)
+			return &errInvalidRef{value: target}
 		}
 		if _, ok := a.Name.(*syntax.AssignmentNameArrayElementName); ok {
 			return &expand.MessageError{Msg: assignmentNameText(a) + ": cannot assign list to array member"}
@@ -548,6 +568,15 @@ func (s *Shell) assignTo(a *syntax.Assignment, target func(name string) (*variab
 			return err
 		}
 		if el, ok := a.Name.(*syntax.AssignmentNameArrayElementName); ok {
+			// An element of a name reference with no value, or of one
+			// that refers to an element, is an element of no variable.
+			if raw := s.vars.lookupRaw(name); raw != nil && raw.nameref && !raw.set {
+				return &errInvalidRef{value: ""}
+			}
+			if _, _, ok := s.refElement(name); ok {
+				target, _ := s.vars.ref(name)
+				return &errInvalidRef{value: target}
+			}
 			key, err := s.elementKey(s.vars.lookup(name), name, el.Index)
 			if err != nil {
 				return err
@@ -559,8 +588,11 @@ func (s *Shell) assignTo(a *syntax.Assignment, target func(name string) (*variab
 			s.traceAssign(name+"["+key+"]"+appendOp(a.Append), text)
 			return s.setKey(v, name, key, text, a.Append)
 		}
-		if base, index, ok := s.refElement(name); ok {
+		if base, index, ok, err := s.refElementTarget(name); ok {
 			s.traceAssign(name+appendOp(a.Append), text)
+			if err != nil {
+				return err
+			}
 			return s.assignElementText(base, index, text, a.Append)
 		}
 		v, err := target(name)

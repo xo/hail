@@ -343,11 +343,11 @@ func isStart(s string, i int) bool {
 	return i == len(s) || utf8.RuneStart(s[i])
 }
 
-// matchName reports whether the name of a file matches the pattern, as
+// MatchName reports whether the name of a file matches the pattern, as
 // bash matches a name that it reads from a directory. With period, a "."
 // at the start of the name matches only a "." of the pattern. Without it,
 // the names "." and ".." match only a "." of the pattern.
-func (p *Pattern) matchName(name string, period bool) bool {
+func (p *Pattern) MatchName(name string, period bool) bool {
 	if p.literal {
 		return p.equal(name)
 	}
@@ -360,11 +360,16 @@ func (p *Pattern) matchName(name string, period bool) bool {
 	return p.reachWith(m, 0)[len(name)]
 }
 
-// matchPath reports whether path matches the pattern, where "*", "?" and a
+// isDotName reports whether name is "." or "..".
+func isDotName(name string) bool {
+	return name == "." || name == ".."
+}
+
+// MatchPath reports whether path matches the pattern, where "*", "?" and a
 // bracket expression do not match a "/", as a pattern of GLOBIGNORE
 // matches. A "*" at the end of the pattern still matches any text, as in
 // bash.
-func (p *Pattern) matchPath(path string) bool {
+func (p *Pattern) MatchPath(path string) bool {
 	if p.literal {
 		return p.equal(path)
 	}

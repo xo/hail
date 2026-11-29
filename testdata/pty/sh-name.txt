@@ -14,7 +14,7 @@ send: shopt -o posix<Enter>
 screen:
 |env ran
 |test$ shopt -o posix
-|posix           on
+|posix                   on
 |test$
 |(cursor at row 4, column 7)
 

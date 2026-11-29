@@ -25,6 +25,7 @@ it is.
 | `history.control`, `history.ignore` | `HISTCONTROL` and `HISTIGNORE`, as lists that hail joins with `:` |
 | `editor.vi` | vi mode, as `set -o vi` sets it |
 | `editor.color` | Whether hail colors the line as the user types it |
+| `editor.style` | The style of the colors: a bundled style by its name, or a style file by its path (D33) |
 | `editor.styles` | The style of each kind of word in the colors |
 | `editor.bindings` | Key bindings, as the lines of an inputrc file |
 | `source` | Bash scripts to run after the settings, relative to the directory of the file |
@@ -32,8 +33,8 @@ it is.
 These are the keys of the first draft of W10, with `editor.bindings` added.
 
 hail applies the keys in this order: `env`, the prompts and the history,
-`set`, `shopt`, `aliases`, `editor.vi`, `editor.bindings`, and then the
-scripts of `source`. So a binding goes to the keymap of vi mode when
+`set`, `shopt`, `aliases`, `editor.vi`, `editor.style`, `editor.bindings`,
+and then the scripts of `source`. So a binding goes to the keymap of vi mode when
 `editor.vi` is true, and a script can change what the keys set.
 
 ## The key bindings

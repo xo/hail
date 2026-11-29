@@ -178,6 +178,10 @@ func TestCompleteDefaults(t *testing.T) {
 		{"variable", CompletionRequest{Line: "echo $zzv", Point: 9, Start: 6, Kind: CompleteVariable}, []string{"zzvar| "}},
 		{"braced", CompletionRequest{Line: "echo ${zzv", Point: 10, Start: 7, Kind: CompleteVariable}, []string{"zzvar|}"}},
 		{"dollar word", request("cat $zzv", CompleteArgument), []string{"$zzvar| "}},
+		{"after an equals sign", request("export X=$HOME/subf", CompleteArgument), []string{"$HOME/subfile| "}},
+		{"after a colon", request("echo a:subw", CompleteArgument), []string{"subway|/"}},
+		{"value of an assignment", request("X=subf", CompleteCommand), []string{"subfile| "}},
+		{"quoted equals sign", request("echo 'a=subw", CompleteArgument), nil},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -303,5 +307,31 @@ func TestCompleteAs(t *testing.T) {
 	}
 	if users := texts(sh.CompleteAs(request("echo roo", CompleteUser)), false); !slices.Contains(users, "root| ") {
 		t.Errorf("the users of roo are %q, want root", users)
+	}
+}
+
+// TestCompgenDequotes checks that compgen -f takes the quotes and the
+// backslashes off its word in an interactive shell with line editing, as
+// bash does, and not in any other shell. compgen -d never does. bash-completion quotes the word
+// with printf %q, so ~/Dow reaches compgen as \~/Dow.
+func TestCompgenDequotes(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "subway"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	script := `compgen -f -- '\~/subw'; compgen -d -- "'sub"; echo end`
+	sh, out := newCompShell(t, dir, "")
+	sh.RunString(script)
+	if got, want := out.String(), "end\n"; got != want {
+		t.Errorf("not interactive: got %q, want %q", got, want)
+	}
+	out.Reset()
+	sh.SetInteractive(true)
+	if err := sh.SetOption("emacs", true); err != nil {
+		t.Fatal(err)
+	}
+	sh.RunString(script)
+	if got, want := out.String(), "~/subway\nend\n"; got != want {
+		t.Errorf("interactive: got %q, want %q", got, want)
 	}
 }

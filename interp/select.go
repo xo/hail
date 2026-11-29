@@ -75,7 +75,9 @@ func (s *Shell) runSelect(c *syntax.ForClauseCommand) error {
 			s.status = 1
 			return nil
 		}
-		if err := s.setLoopVar(c.VariableName, choice); err != nil {
+		// Unlike for, select assigns the variable that a name reference
+		// refers to, as bind_variable of bash does.
+		if err := s.assignVar(c.VariableName, choice, false); err != nil {
 			return s.loopVarFailed(err)
 		}
 		end, err := s.loopControl(s.runList(&c.Body.List))

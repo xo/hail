@@ -105,7 +105,7 @@ them. The rows of each table of modules add up to the count of its crate.
 | `expansion.rs`, `expansion/` | 2,979 | Word expansion and field splitting | `expand` |
 | `braceexpansion.rs`, `escape.rs` | 722 | Braces and escapes | `expand`, and the escapes of `$'...'` in `syntax` (W29) |
 | `arithmetic.rs`, `int_utils.rs` | 490 | Arithmetic | `arith` |
-| `patterns.rs`, `regex.rs` | 1,373 | Matching and `=~` | `pattern` |
+| `patterns.rs`, `regex.rs` | 1,373 | Matching and `=~` | `pattern`, `glob` |
 | `extendedtests.rs` | 625 | Running `[[ ]]` | `interp` |
 | `jobs.rs`, `processes.rs`, `terminal.rs`, `timing.rs` | 973 | Jobs, processes, the terminal, `time` | `proc` |
 | `pathsearch.rs`, `pathcache.rs` | 294 | `PATH` and `hash` | `proc` |

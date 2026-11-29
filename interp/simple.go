@@ -132,9 +132,16 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 		return err
 	}
 	assigns, redirects, args, arrays, refs, declaration := w.assigns, w.redirects, w.args, w.arrays, w.refs, w.declaration
+	// bash forgets the name of a command when it ends.
+	prevName, prevPrev, prevTemp := s.cmdName, s.prevCmdName, s.cmdTemp
+	defer func() { s.cmdName, s.prevCmdName, s.cmdTemp = "", prevPrev, prevTemp }()
+	s.cmdTemp = nil
+	s.prevCmdName = prevName
 	if len(args) == 0 {
+		s.cmdName = ""
 		return s.runAssignments(assigns, redirects, substs)
 	}
+	s.cmdName = args[0]
 	saved := s.files
 	s.files = saved.clone()
 	// before is the table after the redirections of the command. The
@@ -192,6 +199,9 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 			}
 			if v := s.vars.lookup(a.Name.BaseName()); v != nil {
 				v.exported = true
+				// A variable of the assignments before a function that
+				// runs this builtin outlives the function (popTemp).
+				v.propagate = s.vars.inTemp(a.Name.BaseName())
 			}
 		}
 		assigns = nil
@@ -200,7 +210,8 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 		// The assignments before a command go to a scope of their own,
 		// which ends with the command.
 		s.vars.push(false)
-		defer s.vars.pop()
+		defer s.popTemp()
+		s.cmdTemp = s.vars.scopes[len(s.vars.scopes)-1]
 		for _, a := range assigns {
 			if err := s.assign(a, true); err != nil {
 				return err
@@ -224,6 +235,32 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 		s.line = s.lineBase + line
 	}
 	return s.checkErrExit()
+}
+
+// popTemp drops the scope of the assignments before a command. In the
+// POSIX mode, a variable of the scope that an assignment before a special
+// builtin set, as in f() { a=3 readonly a; }; a=7 f, goes to the scope
+// around it, as propagate_temp_var of bash does.
+func (s *Shell) popTemp() {
+	sc := s.vars.scopes[len(s.vars.scopes)-1]
+	s.vars.pop()
+	if !s.opts.on("posix") {
+		return
+	}
+	for name, v := range sc.vars {
+		if !v.propagate {
+			continue
+		}
+		t := s.vars.lookupRaw(name)
+		if t == nil {
+			t = &variable{}
+			s.vars.scopes[0].vars[name] = t
+		} else if t.readonly {
+			continue
+		}
+		*t = *v.clone()
+		t.propagate = false
+	}
 }
 
 // setUnderscore sets $_, unless a readonly variable _ holds it.

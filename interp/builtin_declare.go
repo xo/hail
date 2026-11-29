@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/xo/hail/arith"
 	"github.com/xo/hail/expand"
 	"github.com/xo/hail/syntax"
 )
@@ -174,6 +175,11 @@ func (s *Shell) declare(spec declSpec, args []string, arrays []*syntax.Assignmen
 		if st != 0 {
 			status = st
 		}
+		if st != 0 && spec.implied != 0 && s.opts.on("posix") && !strings.Contains(arg, "=") && !validName(arg) {
+			// In the POSIX mode, export and readonly stop at the first name
+			// that is not valid, as in bash.
+			break
+		}
 	}
 	return status, nil
 }
@@ -182,6 +188,7 @@ func (s *Shell) declare(spec declSpec, args []string, arrays []*syntax.Assignmen
 func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []arrayValue, hasPre bool) (int, error) {
 	var array *syntax.Assignment
 	name, index, value, appendTo, hasValue, ok := parseDeclArg(arg)
+	s.markRead(name)
 	if s.expandOnce() {
 		// With shopt array_expand_once on, the subscript of an associative
 		// array ends at the first "]", as in declare a[x[y]=z.
@@ -189,6 +196,11 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 		if v := s.vars.lookup(n); found && i != "" && v != nil && v.kind == expand.Associative {
 			name, index, value, appendTo, hasValue, ok = n, i, val, app, has, found
 		}
+	}
+	if i := strings.Index(arg, "[]"); i > 0 && validName(arg[:i]) && (len(arg) == i+2 || arg[i+2] == '=' || arg[i+2] == '+') {
+		// An empty subscript is a bad one, as in bash.
+		s.errorf("%s[]: bad array subscript", arg[:i])
+		return 1, nil
 	}
 	if !ok || !validName(name) {
 		s.markFatal(fatalAssign)
@@ -208,14 +220,25 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 		s.errorf("%s: %s[%s]: reference variable cannot be an array", spec.name, name, index)
 		return 1, nil
 	}
+	// refArray is a value in parentheses for a name reference, which bash
+	// assigns as an array, and reports.
+	refArray := false
 	if opts.on['n'] {
 		switch {
 		case opts.on['a'] || opts.on['A']:
 			// bash keeps the array, and makes no name reference.
 			opts = opts.without('n')
-		case opts.on['i']:
-			s.errorf("%s: %s: nameref and integer attributes are not compatible", spec.name, name)
-			opts = opts.without('n').without('i')
+		case hasPre:
+			s.errorf("%s: %s: reference variable cannot be an array", spec.name, name)
+			opts, refArray = opts.without('n'), true
+		case hasValue && !appendTo && value != "" && !validRefName(value):
+			// bash checks the value before it makes the variable.
+			s.errorf("%s: `%s': invalid variable name for name reference", spec.name, value)
+			return 1, nil
+		case hasValue && !appendTo && opts.on['i']:
+			// declare -i evaluates the value, and a number is no name, so
+			// the assignment fails, with no message, as in bash.
+			return 1, nil
 		case hasValue && selfRef(name, value) && s.funcDepth == 0:
 			s.errorf("%s: %s: nameref variable self references not allowed", spec.name, name)
 			return 1, nil
@@ -226,16 +249,47 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 			s.errorf("warning: %s: circular name reference", name)
 		}
 	}
+	if opts.off['n'] && !opts.on['n'] {
+		// A readonly name reference with a value keeps its attribute, as
+		// in ksh93 and bash.
+		if raw := s.vars.lookupRaw(name); raw != nil && raw.nameref && raw.readonly && raw.set && raw.value != "" {
+			s.errorf("%s: %s: readonly variable", spec.name, name)
+			return 1, nil
+		}
+	}
 	if opts.off['n'] && hasValue && index == "" && !opts.on['n'] {
 		// declare +n ref=value assigns the value to the variable that ref
 		// refers to, and then takes the attribute from ref, as in bash.
 		if raw := s.vars.lookupRaw(name); raw != nil && raw.nameref && raw.set {
 			if target, ok := s.vars.ref(name); ok && target != name {
+				// The other attributes go to the variable that ref refers
+				// to, before the value.
+				if tv := s.vars.declare(target); !tv.readonly && validName(target) {
+					applyAttrs(tv, opts.without('n'))
+				}
 				if err := s.assignVar(target, value, appendTo); err != nil {
 					return s.declFailed(err)
 				}
 				raw.nameref = false
 				return 0, nil
+			}
+		}
+	}
+	if hasValue && !opts.on['n'] && !opts.off['n'] {
+		switch raw := s.vars.lookupRaw(name); {
+		case raw == nil || !raw.nameref:
+		case index != "":
+			// An element of a name reference makes it an array, which
+			// is no name reference, as in bash.
+			s.dropRef(name)
+		case raw.set && spec.implied == 0:
+			// A name reference to an element assigns the element, as
+			// declare_build_newname of bash does.
+			if target, ok := s.vars.ref(name); ok {
+				if base, idx, sub := splitSubscript(target); sub && validName(base) {
+					s.dropRef(base)
+					name, index = base, idx
+				}
 			}
 		}
 	}
@@ -253,6 +307,11 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 			v.exported = v.exported || tv.exported
 		}
 	}
+	if v == nil && opts.on['g'] && index != "" && hasValue {
+		// declare -g name[i]=value assigns the element of the variable
+		// that a lookup finds, even a local one, as in bash.
+		v = s.vars.lookup(name)
+	}
 	existed := v != nil || s.vars.lookup(name) != nil
 	if v == nil {
 		var err error
@@ -260,19 +319,35 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 			if hasPre && s.funcDepth > 0 && len(s.frames) > 0 {
 				// bash finds the error first as it expands an array in
 				// parentheses (readonlyArray).
-				s.errorf("%s: %s", s.frames[len(s.frames)-1].name, err.Error())
+				s.errorf("%s%s", s.prevCmdPrefix(), err.Error())
 			}
 			s.errorf("%s: %s", spec.name, err.Error())
+			if inv := (*errInvalidRef)(nil); errors.As(err, &inv) {
+				// export and readonly of a reference to an element fail
+				// with status 0, as in bash.
+				return 0, nil
+			}
 			return 1, nil
 		}
 	}
 	if opts.on['n'] {
-		if st, ok := s.checkNameRef(spec, v, name, value, hasValue); !ok {
+		// bash checks the value of += only after it joins it to the old
+		// value.
+		if st, ok := s.checkNameRef(spec, v, name, value, hasValue && !appendTo); !ok {
 			return st, nil
 		}
 		// As in ksh93, the attribute of a name reference turns off -i,
 		// -l, -u and -c.
 		v.integer, v.lower, v.upper, v.capcase = false, false, false, false
+	}
+	if v.readonly && v.nameref && !v.set && opts.off['r'] && !hasValue && spec.implied == 0 && v.reached {
+		// +r follows a name reference with no value to nothing, and
+		// changes nothing, once a declaration with a value reached it, as
+		// in bash.
+		return 0, nil
+	}
+	if v.readonly && v.nameref && !v.set && hasValue && spec.implied == 0 {
+		v.reached = true
 	}
 	if v.readonly && (hasValue || opts.off['r'] || spec.implied == 0 && (opts.on['a'] || opts.on['A'] || opts.off['a'] || opts.off['A']) ||
 		spec.name == "export" && opts.off['x']) {
@@ -280,14 +355,21 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 			return s.readonlyArray(spec, opts, name)
 		}
 		if spec.implied == 0 {
-			s.errorf("%s: %s: readonly variable", spec.name, name)
+			// A change of an attribute names the variable at the end of
+			// a chain of name references, and an assignment names the
+			// name as written, as in bash.
+			msgName := name
+			if !hasValue {
+				msgName = s.refTarget(name)
+			}
+			s.errorf("%s: %s: readonly variable", spec.name, msgName)
 			return 1, nil
 		}
 		// export and readonly report the variable as an assignment does,
 		// and export still exports it. With -a and a quoted array, they
 		// name themselves.
 		s.markFatal(fatalAssign)
-		if (opts.on['a'] || opts.on['A']) && isCompound(value) {
+		if opts.on['a'] || opts.on['A'] {
 			s.errorf("%s: %s: readonly variable", spec.name, name)
 		} else {
 			s.errorf("%s: readonly variable", name)
@@ -326,16 +408,38 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 		// export -a and readonly -a with no value change no kind.
 	case opts.on['A']:
 		if v.kind == expand.Indexed {
+			if spec.implied == 'x' && opts.on['x'] {
+				v.exported = true
+			}
 			return s.convertFailed(spec, name, "indexed to associative", hasPre || array != nil)
 		}
+		// An array is never a name reference.
 		v.makeAssoc()
+		v.nameref = false
 	case opts.on['a'] || (hasPre || array != nil || index != "") && v.kind == expand.Scalar:
 		if v.kind == expand.Associative {
+			// export still exports the variable, as in bash.
+			if spec.implied == 'x' && opts.on['x'] {
+				v.exported = true
+			}
 			return s.convertFailed(spec, name, "associative to indexed", opts.on['a'] && (hasPre || array != nil))
 		}
 		v.makeIndexed()
+		v.nameref = false
 	}
+	// emptyRef is a name reference with no value, which bash treats as a
+	// new variable, and removes when the value does not fit it.
+	emptyRef := v.nameref && !v.set
 	applyAttrs(v, opts)
+	if hasValue && appendTo && index == "" && array == nil && !hasPre && v.nameref {
+		if old, _ := v.scalar(); selfRef(name, old+value) {
+			if s.funcDepth == 0 {
+				s.errorf("%s: nameref variable self references not allowed", name)
+				return 1, nil
+			}
+			s.errorf("warning: %s: circular name reference", name)
+		}
+	}
 	if hasValue {
 		if err := s.declValue(spec, v, name, index, value, appendTo, array, pre, hasPre); err != nil {
 			if inv := (*errInvalidRef)(nil); errors.As(err, &inv) {
@@ -346,6 +450,11 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 				} else {
 					s.errorf("%s: %s", spec.name, err.Error())
 				}
+				// A local of a function stays, as bash finds it and does
+				// not create it.
+				if emptyRef && !opts.on['n'] && (s.funcDepth == 0 || spec.implied != 0 || opts.on['g']) {
+					s.vars.remove(name)
+				}
 				return 1, nil
 			}
 			return s.declFailed(err)
@@ -354,13 +463,17 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 	if opts.on['r'] {
 		v.readonly = true
 	}
-	if hasValue && s.opts.on("allexport") && !opts.off['x'] {
+	// set -a outranks declare +x, but not export -n, as in bash.
+	if hasValue && s.opts.on("allexport") && !(opts.off['x'] && spec.name == "export") {
 		v.exported = true
 	}
 	if name == "OPTIND" && spec.implied == 0 {
 		// declare, local and typeset of OPTIND tell getopts, with a value
 		// or without one, as in bash.
 		s.optindSet()
+	}
+	if refArray {
+		return 1, nil
 	}
 	return 0, nil
 }
@@ -375,21 +488,45 @@ func (s *Shell) declTarget(spec declSpec, opts declOpts, name string) (*variable
 		// refers to, when the reference is in the scope that the
 		// declaration changes.
 		var raw *variable
+		local := false
 		switch sc := s.vars.localScope(); {
 		case spec.implied == 0 && !opts.on['g'] && sc != nil && s.funcDepth > 0:
-			raw = sc.vars[name]
+			raw, local = sc.vars[name], true
 		case opts.on['g']:
 			raw = s.vars.scopes[0].vars[name]
 		default:
 			raw = s.vars.lookupRaw(name)
 		}
 		if raw != nil && raw.nameref && raw.set {
-			if target, ok := s.vars.ref(name); ok && target != name {
+			target, ok := s.vars.ref(name)
+			if opts.on['g'] {
+				// -g follows the global name reference, not a local one
+				// of the same name.
+				target, ok = raw.value, true
+			}
+			if ok && target != name {
 				if base, _, sub := splitSubscript(target); sub {
-					// A reference to an element declares its array.
-					target = base
+					// export and readonly refuse a reference to an element.
+					// declare makes its array an array, as for declare
+					// a[0], as in bash.
+					if spec.implied != 0 {
+						return nil, &errInvalidRef{value: target}
+					}
+					v := s.vars.declare(base)
+					if v.kind == expand.Scalar && !v.readonly && !opts.on['A'] {
+						v.makeIndexed()
+					}
+					return v, nil
 				}
-				if validName(target) {
+				switch {
+				case !validName(target):
+				case local || opts.on['g']:
+					// In a function, declare makes the variable that the
+					// reference refers to a local one, as
+					// declare_transform_name of bash does. -g makes it a
+					// global one.
+					name = target
+				default:
 					return s.vars.declare(target), nil
 				}
 			}
@@ -443,14 +580,22 @@ func (s *Shell) checkNameRef(spec declSpec, v *variable, name, value string, has
 		s.errorf("%s: %s: reference variable cannot be an array", spec.name, name)
 		return 1, false
 	}
-	if !hasValue {
-		if !v.set || v.nameref {
-			return 0, true
-		}
-		value = v.value
+	if hasValue && value == "" {
+		// bash finds an empty value as it assigns it.
+		s.errorf("%s: `': not a valid identifier", spec.name)
+		return 1, false
 	}
-	if !validRefName(value) {
-		s.errorf("%s: `%s': invalid variable name for name reference", spec.name, value)
+	check := value
+	if !hasValue && v.set && !v.nameref {
+		check = v.value
+	}
+	if (hasValue || v.set && !v.nameref) && !validRefName(check) {
+		s.errorf("%s: `%s': invalid variable name for name reference", spec.name, check)
+		return 1, false
+	}
+	if v.readonly {
+		// An existing readonly variable cannot become a name reference.
+		s.errorf("%s: %s: readonly variable", spec.name, name)
 		return 1, false
 	}
 	return 0, true
@@ -459,17 +604,18 @@ func (s *Shell) checkNameRef(spec declSpec, v *variable, name, value string, has
 // readonlyArray reports the assignment of an array in parentheses, as in
 // declare r=(1), to the readonly variable name. bash makes the assignment
 // as it expands the words, before the builtin runs. The error abandons the
-// complete command, and in a function it names the function, as in bash.
+// complete command. In a function, it names the command that ran before,
+// as in bash (prevCmdPrefix).
 // declare in a function reports it a second time, and goes on.
 func (s *Shell) readonlyArray(spec declSpec, opts declOpts, name string) (int, error) {
 	inFunc := s.funcDepth > 0 && len(s.frames) > 0
 	switch {
 	case inFunc && spec.implied == 0:
-		s.errorf("%s: %s: readonly variable", s.frames[len(s.frames)-1].name, name)
+		s.errorf("%s%s: readonly variable", s.prevCmdPrefix(), name)
 		s.errorf("%s: %s: readonly variable", spec.name, name)
 		return 1, nil
 	case inFunc && (opts.on['a'] || opts.on['A']):
-		s.errorf("%s: %s: readonly variable", s.frames[len(s.frames)-1].name, name)
+		s.errorf("%s%s: readonly variable", s.prevCmdPrefix(), name)
 	default:
 		s.errorf("%s: readonly variable", name)
 	}
@@ -484,7 +630,7 @@ func (s *Shell) readonlyArray(spec declSpec, opts declOpts, name string) (int, e
 // parentheses after -a or -A, bash finds the error as it expands the
 // words, before declare runs: at the top level, it abandons the complete
 // command, and in a function, it reports the error a second time, after
-// the name of the function.
+// the name of the command that ran before (prevCmdPrefix).
 func (s *Shell) convertFailed(spec declSpec, name, how string, compound bool) (int, error) {
 	msg := name + ": cannot convert " + how + " array"
 	if !compound {
@@ -496,7 +642,7 @@ func (s *Shell) convertFailed(spec declSpec, name, how string, compound bool) (i
 		s.status = 1
 		return 1, &discardError{status: 1}
 	}
-	s.errorf("%s: %s", s.frames[len(s.frames)-1].name, msg)
+	s.errorf("%s%s", s.prevCmdPrefix(), msg)
 	s.errorf("%s: %s", spec.name, msg)
 	return 1, nil
 }
@@ -593,6 +739,10 @@ func (s *Shell) declValue(spec declSpec, v *variable, name, index, value string,
 			}
 			return err
 		}
+		if ae := (*arith.Error)(nil); errors.As(err, &ae) && !appendTo {
+			// bash empties the array before an element fails.
+			_ = s.setArray(v, name, nil, false)
+		}
 		if err != nil {
 			return err
 		}
@@ -607,7 +757,7 @@ func (s *Shell) declValue(spec declSpec, v *variable, name, index, value string,
 	if index != "" {
 		// The subscript expanded with the argument, and expands again,
 		// as in bash, unless shopt array_expand_once is on.
-		key, err := s.elementKeyOnce(v, name, index, s.expandOnce() && v.kind == expand.Associative)
+		key, err := s.elementKeyOnce(v, name, index, s.expandOnce())
 		if err != nil {
 			return err
 		}
@@ -628,6 +778,13 @@ func (s *Shell) expandDeclArrays(spec declSpec, opts declOpts, args []string, fi
 		// The command traced itself already, as it has no array.
 		return pre, nil
 	}
+	if n := len(s.vars.scopes) - 1; n > 0 && s.vars.scopes[n] == s.cmdTemp {
+		// bash expands the words of an array before the assignments
+		// before the command take effect, as in IFS=: declare -a a=($x).
+		top := s.vars.scopes[n]
+		s.vars.scopes = s.vars.scopes[:n]
+		defer func() { s.vars.scopes = append(s.vars.scopes, top) }()
+	}
 	traced := slices.Clone(args)
 	for n := first; n < len(args); n++ {
 		a := arrays[n]
@@ -640,8 +797,18 @@ func (s *Shell) expandDeclArrays(spec declSpec, opts declOpts, args []string, fi
 		}
 		name := a.Name.BaseName()
 		probe := s.vars.lookup(name)
-		if opts.on['A'] {
+		inherit := opts.on['I'] || s.opts.shopt["localvar_inherit"]
+		if sc := s.vars.localScope(); sc != nil && s.funcDepth > 0 && spec.implied == 0 && !opts.on['g'] && (sc.vars[name] != nil || !inherit) {
+			// In a function, the declaration makes a local, which is not
+			// the variable of a caller that a lookup finds, unless it
+			// inherits the attributes of that variable.
+			probe = sc.vars[name]
+		}
+		switch {
+		case opts.on['A']:
 			probe = &variable{kind: expand.Associative}
+		case opts.on['a']:
+			probe = &variable{kind: expand.Indexed}
 		}
 		values, err := s.expandArray(probe, name, av.Elements, true)
 		if err != nil {
@@ -808,6 +975,7 @@ func (s *Shell) printLocals() (int, error) {
 func (s *Shell) printDeclared(spec declSpec, names []string) (int, error) {
 	status := 0
 	for _, name := range names {
+		s.markRead(name)
 		v := s.vars.lookupRaw(name)
 		if sc := s.vars.localScope(); spec.local && sc != nil {
 			// local -p shows only the locals of the function.
@@ -868,7 +1036,7 @@ func (s *Shell) printVarsAs(cmd string, posix bool, keep func(*variable) bool) (
 	for _, name := range names {
 		// A list shows the arrays that the shell computes, such as
 		// DIRSTACK, as they stand, as in bash.
-		line := declareLine(name, vars[name])
+		line := declareLine(name, s.listed(name, vars[name]))
 		if vars[name].kind == expand.Scalar {
 			line = s.declareLine(name, vars[name])
 		}
@@ -917,10 +1085,28 @@ func (s *Shell) declareFuncs(spec declSpec, opts declOpts, names []string) (int,
 		}
 		return s.writeOut(spec.name, b.String())
 	}
+	// A function takes no attribute of a variable such as -a, as
+	// declare_invalid_opts of bash finds.
+	for _, c := range []byte("niAa") {
+		if opts.on[c] && spec.implied == 0 {
+			s.errorf("%s: -%c: invalid option", spec.name, c)
+			return 1, nil
+		}
+	}
 	status := 0
 	var b strings.Builder
 	for _, name := range names {
+		if spec.implied == 0 && strings.Contains(name, "=") {
+			s.errorf("%s: cannot use `-f' to make functions", spec.name)
+			status = 1
+			continue
+		}
 		fn := s.funcs[name]
+		if fn != nil && fn.readonly && opts.off['r'] {
+			s.errorf("%s: %s: readonly function", spec.name, name)
+			status = 1
+			continue
+		}
 		if fn == nil {
 			if spec.implied != 0 {
 				s.errorf("%s: %s: not a function", spec.name, name)
@@ -981,6 +1167,13 @@ func (s *Shell) declareFuncs(spec declSpec, opts declOpts, names []string) (int,
 // of declare -f asks for, such as -x.
 func (fn *function) matches(opts declOpts, spec declSpec) bool {
 	attrs := fn.attrs()
+	// A function has no attribute of a variable, such as -a or -i, so a
+	// listing that asks for one lists no function, as in bash.
+	for _, c := range []byte("aAcilnu") {
+		if opts.on[c] {
+			return false
+		}
+	}
 	for _, c := range []byte("rtx") {
 		if opts.on[c] && strings.IndexByte(attrs, c) < 0 {
 			return false

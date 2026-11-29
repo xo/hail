@@ -187,6 +187,7 @@ func (s *Shell) Complete(req CompletionRequest) (list []Completion, keepOrder bo
 	if req.Start < 0 || req.Start > req.Point {
 		req.Start = req.Point
 	}
+	req = s.BreakWord(req)
 	word := req.Line[req.Start:req.Point]
 	savedStatus := s.status
 	defer func() { s.status = savedStatus }()
@@ -648,6 +649,66 @@ func firstWord(line string) string {
 		}
 	}
 	return line
+}
+
+// BreakWord moves the start of the word of req past the last character
+// of COMP_WORDBREAKS in it that no quote holds, as readline does with
+// rl_completer_word_break_characters, so that the text after the = of
+// KUBECONFIG=$HOME/Down or of --file=Down completes. The text after the =
+// of an assignment in the place of a command completes as the name of a
+// file, as in bash. The line editor calls it before it takes the start of
+// the word that a completion replaces, and Complete calls it again, which
+// changes nothing.
+func (s *Shell) BreakWord(req CompletionRequest) CompletionRequest {
+	if req.Kind != CompleteArgument && req.Kind != CompleteCommand && req.Kind != CompleteFile {
+		return req
+	}
+	at := breakAt(req.Line[req.Start:req.Point], s.wordBreaks())
+	if at == 0 {
+		return req
+	}
+	if prefix := req.Line[req.Start : req.Start+at]; req.Kind == CompleteCommand && strings.HasSuffix(prefix, "=") {
+		name := strings.TrimSuffix(strings.TrimSuffix(prefix, "="), "+")
+		if base, _, ok := splitSubscript(name); ok {
+			name = base
+		}
+		if validName(name) {
+			req.Kind = CompleteFile
+		}
+	}
+	req.Start += at
+	return req
+}
+
+// breakAt returns the index in word just past its last character of breaks
+// that is neither a blank nor a quote, and that no quote or backslash
+// holds, or 0 when there is none.
+func breakAt(word, breaks string) int {
+	last := 0
+	var quote byte
+	for i := 0; i < len(word); i++ {
+		c := word[i]
+		switch {
+		case quote == '\'':
+			if c == '\'' {
+				quote = 0
+			}
+		case quote == '"':
+			if c == '\\' {
+				i++
+			} else if c == '"' {
+				quote = 0
+			}
+		case c == '\\':
+			i++
+		case c == '\'' || c == '"':
+			quote = c
+		case c == ' ' || c == '\t' || c == '\n':
+		case strings.IndexByte(breaks, c) >= 0:
+			last = i + 1
+		}
+	}
+	return last
 }
 
 // wordBreaks returns the characters that split COMP_WORDS: the value of

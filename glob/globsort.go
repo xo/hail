@@ -1,4 +1,4 @@
-package pattern
+package glob
 
 // This file ports the sort of the matches of a pattern by the value of
 // GLOBSORT, from sh_sortglob of pathexp.c of bash 5.3.

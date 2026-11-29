@@ -201,8 +201,12 @@ func (s *Shell) bindFdVar(name string, fd int) error {
 	if err := s.assignVar(name, strconv.Itoa(fd), false); err != nil {
 		s.files.close(fd)
 		var ro *errReadonly
-		if errors.As(err, &ro) {
+		var inv *errInvalidRef
+		switch {
+		case errors.As(err, &ro):
 			s.errorf("%s", err.Error())
+		case errors.As(err, &inv):
+			s.errorf("%s%s", s.cmdPrefix(), err.Error())
 		}
 		return &redirectError{msg: name + ": cannot assign fd to variable"}
 	}

@@ -6,6 +6,7 @@ package interp
 
 import (
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -69,28 +70,28 @@ func (s *Shell) updateStack() {
 
 // updateArgv sets BASH_ARGV and BASH_ARGC from the call stack, innermost
 // frame first: the arguments of each frame in reverse, and their number.
-// The frame of the shell itself has no argument. A function that ran
-// without shopt extdebug records none, and in it both arrays are empty,
-// as in bash.
+// The bottom holds the arguments that the shell started with. A function
+// that ran without shopt extdebug records nothing, and leaves both arrays
+// as they were, as in bash.
 func (s *Shell) updateArgv() {
 	var argv, argc []string
-	complete := true
 	for i := len(s.frames) - 1; i >= 0; i-- {
 		f := s.frames[i]
-		if f.name == "main" && i == 0 && !f.function {
+		if f.name == "main" && i == 0 && !f.function || !f.pushed {
 			continue
-		}
-		if !f.pushed {
-			complete = false
-			break
 		}
 		argc = append(argc, strconv.Itoa(len(f.args)))
 		for j := len(f.args) - 1; j >= 0; j-- {
 			argv = append(argv, f.args[j])
 		}
 	}
-	if complete {
-		argc = append(argc, "0")
+	// The bottom holds the arguments of the shell itself, once a script
+	// read one of the arrays outside a function (markRead).
+	if s.argvInit {
+		argc = append(argc, strconv.Itoa(len(s.startArgs)))
+		for j := len(s.startArgs) - 1; j >= 0; j-- {
+			argv = append(argv, s.startArgs[j])
+		}
 	}
 	for _, name := range []string{"BASH_ARGV", "BASH_ARGC"} {
 		if v := s.vars.scopes[0].vars[name]; v != nil && v.readonly {
@@ -135,6 +136,7 @@ func (s *Shell) setPipeStatus(statuses ...int) {
 
 // initArrays sets the arrays that bash sets when it starts.
 func (s *Shell) initArrays(script bool) {
+	s.startArgs = slices.Clone(s.params)
 	if script {
 		s.frames = []frame{{name: "main", source: s.name}}
 	}
@@ -189,4 +191,36 @@ func machTypeOf(goos, goarch string) string {
 		return arch + "-pc-msys"
 	}
 	return arch + "-unknown-" + goos
+}
+
+// lazyArrays are the arrays that bash fills only when a script reads them.
+// A list of the variables shows each of them empty until then.
+var lazyArrays = map[string]bool{"DIRSTACK": true}
+
+// listed returns the variable v of the name name as a list of the
+// variables shows it: empty for an array of lazyArrays that no script read
+// yet.
+func (s *Shell) listed(name string, v *variable) *variable {
+	if !lazyArrays[name] || s.readLazy[name] || v.kind != expand.Indexed {
+		return v
+	}
+	c := *v
+	c.idx = &indexedArray{}
+	return &c
+}
+
+// markRead records that a script read the variable name, for listed. A
+// read of BASH_ARGV or BASH_ARGC outside a function adds the arguments of
+// the shell to them, as init_bash_argv of bash does on the first read.
+func (s *Shell) markRead(name string) {
+	if (name == "BASH_ARGV" || name == "BASH_ARGC") && !s.argvInit && s.funcDepth == 0 {
+		s.argvInit = true
+		s.updateArgv()
+	}
+	if lazyArrays[name] {
+		if s.readLazy == nil {
+			s.readLazy = make(map[string]bool)
+		}
+		s.readLazy[name] = true
+	}
 }

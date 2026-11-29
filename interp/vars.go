@@ -43,6 +43,14 @@ type variable struct {
 	// dynamic is a variable whose value the shell computes each time it
 	// is read, such as RANDOM. It is 0 for any other variable.
 	dynamic dynamicVar
+	// reached marks a readonly name reference with no value that a
+	// declaration with a value reached, which takes att_invisible from it
+	// in bash. declare +r then changes nothing.
+	reached bool
+	// propagate marks a variable of the assignments before a command that
+	// an assignment before a special builtin changed, which outlives the
+	// command in the POSIX mode (popTemp).
+	propagate bool
 	// noassign is the noassign attribute of bash, as FUNCNAME and GROUPS
 	// have: an assignment does nothing, and is no error.
 	noassign bool
@@ -465,15 +473,38 @@ func (vs *varStore) unset(name string) error {
 // unsetRaw removes the variable name as unset does, without following a
 // name reference, as unset -n does.
 func (vs *varStore) unsetRaw(name string) error {
+	return vs.unbind(name, false, false)
+}
+
+// unsetLocal removes the variable name as unset does with shopt
+// localvar_unset on: a local of any function that runs, not only of the
+// innermost one, stays declared with no value, as in bash.
+func (vs *varStore) unsetLocal(name string) error {
+	if target, ok := vs.ref(name); ok && strings.IndexByte(target, '[') < 0 {
+		name = target
+	}
+	return vs.unbind(name, false, true)
+}
+
+// unbindForce removes the variable name as unsetRaw does, even when it is
+// readonly, as unbind_variable_noref of bash does for getopts.
+func (vs *varStore) unbindForce(name string) {
+	_ = vs.unbind(name, true, false)
+}
+
+// unbind removes the variable name as unsetRaw does. With force, a
+// readonly variable goes too. With anyLocal, a local of any function stays
+// declared with no value, as one of the innermost function does.
+func (vs *varStore) unbind(name string, force, anyLocal bool) error {
 	for i := len(vs.scopes) - 1; i >= 0; i-- {
 		v, ok := vs.scopes[i].vars[name]
 		if !ok {
 			continue
 		}
-		if v.readonly {
+		if v.readonly && !force {
 			return &errReadonly{name: name}
 		}
-		if vs.scopes[i].local && vs.scopes[i] == vs.localScope() {
+		if vs.scopes[i].local && (anyLocal || vs.scopes[i] == vs.localScope()) {
 			// A local that hides an assignment before the call of the
 			// function keeps the export attribute that it took from it,
 			// as in bash.
@@ -485,6 +516,14 @@ func (vs *varStore) unsetRaw(name string) error {
 		return nil
 	}
 	return nil
+}
+
+// remove removes the variable name from the innermost scope that holds it,
+// even when it is readonly, as unbind_variable_noref of bash does.
+func (vs *varStore) remove(name string) {
+	if _, i := vs.lookupBelow(name, len(vs.scopes)); i >= 0 {
+		delete(vs.scopes[i].vars, name)
+	}
 }
 
 // inTemp reports whether the variable name that a lookup finds is one of
@@ -546,9 +585,19 @@ func (vs *varStore) visible() map[string]*variable {
 // exported, as in bash.
 func (vs *varStore) environ() []string {
 	var env []string
-	for k, v := range vs.visible() {
-		if v.exported && v.set && v.kind == expand.Scalar {
-			env = append(env, k+"="+v.value)
+	seen := make(map[string]bool)
+	for i := len(vs.scopes) - 1; i >= 0; i-- {
+		for k, v := range vs.scopes[i].vars {
+			// A variable with no value, such as a local that was declared
+			// or unset, does not hide the variable of an outer scope from
+			// the environment, as in bash.
+			if seen[k] || !v.set {
+				continue
+			}
+			seen[k] = true
+			if v.exported && v.kind == expand.Scalar {
+				env = append(env, k+"="+v.value)
+			}
 		}
 	}
 	slices.Sort(env)

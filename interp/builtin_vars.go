@@ -90,8 +90,10 @@ func builtinUnset(s *Shell, args []string) (int, error) {
 			continue
 		}
 		if name == "BASH_SOURCE" || name == "BASH_LINENO" || name == "BASH_ARGV" || name == "BASH_ARGC" {
-			// The shell keeps these arrays, and unset leaves them, as in
+			// The shell keeps these arrays, and unset refuses them, as in
 			// bash.
+			s.errorf("unset: %s: cannot unset", name)
+			status = 1
 			continue
 		}
 		if !validName(name) {
@@ -121,6 +123,9 @@ func builtinUnset(s *Shell, args []string) (int, error) {
 			continue
 		}
 		unset := s.vars.unset
+		if s.opts.shopt["localvar_unset"] {
+			unset = s.vars.unsetLocal
+		}
 		if flags['n'] {
 			if v := s.vars.lookupRaw(name); v != nil && !v.nameref {
 				// unset -n leaves a variable that is no name reference.
@@ -272,7 +277,9 @@ func (s *Shell) unsetElementKey(name, index string, literal bool) (int, error) {
 		return 1, nil
 	}
 	if (index == "@" || index == "*") && v.kind != expand.Associative {
-		if v.kind == expand.Scalar {
+		// Up to the level 51 of compatibility, it unsets the whole array,
+		// as in bash.
+		if v.kind == expand.Scalar || s.compatLevel() <= 51 {
 			return 0, s.vars.unset(name)
 		}
 		v.clear()
@@ -455,7 +462,7 @@ func (s *Shell) printSet() (int, error) {
 	slices.Sort(names)
 	var b strings.Builder
 	for _, name := range names {
-		v := vars[name]
+		v := s.listed(name, vars[name])
 		s.refresh(v)
 		if v.kind != expand.Scalar {
 			b.WriteString(name + "=" + expand.ArrayLiteral(v) + "\n")
@@ -491,4 +498,22 @@ func (s *Shell) printOptions(table bool) (int, error) {
 		b.WriteString("set " + sign + "o " + opt.name + "\n")
 	}
 	return s.writeOut("set", b.String())
+}
+
+// compatLevel returns the level of compatibility of the shell, as
+// shell_compatibility_level of bash: 53 by default, the level that
+// BASH_COMPAT names, as 5.1 or 51, or the level of a shopt option such as
+// compat44.
+func (s *Shell) compatLevel() int {
+	for _, l := range []int{31, 32, 40, 41, 42, 43, 44} {
+		if s.opts.shopt["compat"+strconv.Itoa(l)] {
+			return l
+		}
+	}
+	v, _ := s.vars.get("BASH_COMPAT")
+	v = strings.Replace(v, ".", "", 1)
+	if n, err := strconv.Atoi(v); err == nil && n >= 31 && n <= 53 {
+		return n
+	}
+	return 53
 }

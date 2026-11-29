@@ -1,4 +1,4 @@
-package pattern
+package glob
 
 // This file ports the filename expansion of src/patterns.rs of brush-core,
 // with the rules of bash: glob_filename and glob_vector of
@@ -11,18 +11,19 @@ import (
 	"io/fs"
 	"strings"
 
+	"github.com/xo/hail/pattern"
 	"github.com/xo/hail/vfs"
 )
 
-// GlobConfig holds what [Glob] needs from the shell.
-type GlobConfig struct {
+// Config holds what [Expand] needs from the shell.
+type Config struct {
 	// Namespace gives the files.
 	Namespace vfs.Namespace
 	// Dir is the working directory of the shell. It is absolute. A
 	// relative pattern is read from it, and its matches stay relative.
 	Dir string
-	// Mode is the mode of the patterns. NoCase gives nocaseglob.
-	Mode Mode
+	// Mode is the mode of the patterns. pattern.NoCase gives nocaseglob.
+	Mode pattern.Mode
 	// DotGlob lets a pattern match a name that starts with ".", as shopt
 	// -s dotglob does. The names "." and ".." still need a "." in the
 	// pattern.
@@ -41,11 +42,11 @@ type GlobConfig struct {
 	Sort string
 }
 
-// Glob returns the names of the files that the pattern pat matches,
+// Expand returns the names of the files that the pattern pat matches,
 // sorted as GLOBSORT says, by name in the C locale by default. It returns
 // nil when no file matches. A directory that cannot be read matches
 // nothing, as in bash.
-func Glob(pat string, cfg *GlobConfig) []string {
+func Expand(pat string, cfg *Config) []string {
 	g := &globber{cfg: cfg}
 	var flags globFlags
 	if cfg.GlobStar {
@@ -85,7 +86,7 @@ const (
 
 // globber expands one pattern.
 type globber struct {
-	cfg *GlobConfig
+	cfg *Config
 }
 
 // filename returns the paths that pathname matches, as glob_filename of
@@ -94,7 +95,7 @@ type globber struct {
 // cannot be read, which bash tells apart from no match.
 func (g *globber) filename(pathname string, flags globFlags) ([]string, bool) {
 	slash := strings.LastIndexByte(pathname, '/')
-	if slash >= 0 && g.cfg.Mode&ExtGlob != 0 {
+	if slash >= 0 && g.cfg.Mode&pattern.ExtGlob != 0 {
 		slash = dirScan(pathname)
 	}
 	dirName, file := "", pathname
@@ -206,7 +207,7 @@ func (g *globber) onlyFile(dirName, file string, flags globFlags) ([]string, boo
 	if file == "" {
 		return []string{dirName}, true
 	}
-	dirName = Unescape(dirName)
+	dirName = pattern.Unescape(dirName)
 	df := flags
 	if dirName == "" {
 		df |= gxNullDir
@@ -247,7 +248,7 @@ func (g *globber) vector(pat, dir string, flags globFlags) ([]string, bool) {
 		if g.testDir(dir, false) != dirOK {
 			return nil, false
 		}
-		name := Unescape(pat)
+		name := pattern.Unescape(pat)
 		// The system needs to search dir to find "." or ".." in it,
 		// though the path of vfs drops them.
 		if g.exists(makePath(dir, name, false)) && (!isDotName(name) || g.searchable(dir)) {
@@ -258,7 +259,7 @@ func (g *globber) vector(pat, dir string, flags globFlags) ([]string, bool) {
 		if !ok {
 			return nil, false
 		}
-		p := Compile(pat, g.cfg.Mode)
+		p := pattern.Compile(pat, g.cfg.Mode)
 		for _, name := range names {
 			if g.skipName(pat, name) {
 				continue
@@ -272,7 +273,7 @@ func (g *globber) vector(pat, dir string, flags globFlags) ([]string, bool) {
 				out = append(out, sub)
 				continue
 			}
-			if p.matchName(name, !g.cfg.DotGlob) {
+			if p.MatchName(name, !g.cfg.DotGlob) {
 				out = append(out, name)
 			}
 		}
@@ -590,10 +591,10 @@ func (g *globber) searchable(dir string) bool {
 // names "." and "..", as bash does when GLOBIGNORE is set. A "*" of
 // GLOBIGNORE does not match a "/".
 func (g *globber) ignore(paths []string) []string {
-	pats := make([]*Pattern, 0, len(g.cfg.Ignore))
+	pats := make([]*pattern.Pattern, 0, len(g.cfg.Ignore))
 	for _, s := range g.cfg.Ignore {
 		if s != "" {
-			pats = append(pats, Compile(s, g.cfg.Mode))
+			pats = append(pats, pattern.Compile(s, g.cfg.Mode))
 		}
 	}
 	out := paths[:0]
@@ -607,11 +608,36 @@ next:
 			continue
 		}
 		for _, p := range pats {
-			if p.matchPath(path) {
+			if p.MatchPath(path) {
 				continue next
 			}
 		}
 		out = append(out, path)
 	}
 	return out
+}
+
+// isExtOp reports whether c starts a form of extglob before "(". It is the
+// function of the same name in package pattern, which keeps it
+// unexported.
+func isExtOp(c byte) bool {
+	return c == '?' || c == '*' || c == '+' || c == '@' || c == '!'
+}
+
+// subBracket returns the offset of the ".]", "=]" or ":]" that closes the
+// collating symbol, the equivalence class or the character class whose
+// delimiter is at the offset j of p, and whether one closes it. It is the
+// function of the same name in package pattern, which keeps it
+// unexported.
+func subBracket(p string, j int) (int, bool) {
+	delim := p[j]
+	for k := j + 1; k < len(p); k++ {
+		if p[k] == delim && k+1 < len(p) && p[k+1] == ']' {
+			return k, true
+		}
+		if delim != '.' && p[k] == ']' {
+			return 0, false
+		}
+	}
+	return 0, false
 }

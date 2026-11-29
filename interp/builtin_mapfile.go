@@ -90,6 +90,9 @@ func builtinMapfile(s *Shell, args []string) (int, error) {
 		s.errorf("%s: %d: invalid file descriptor: Bad file descriptor", name, fd)
 		return 1, nil
 	}
+	if !s.arrayRef(array) {
+		return 1, nil
+	}
 	v := s.vars.declare(array)
 	if v.readonly {
 		s.errorf("%s: readonly variable", array)

@@ -241,8 +241,9 @@ func validName(name string) bool {
 // offers what the shell completes it with.
 func (t *terminal) complete(c *rline.Completion, _ string) {
 	src, point := c.Text(), c.Cursor()
-	req := request(src, point)
-	// The word that a completion replaces starts at Start of the command.
+	// The word that a completion replaces starts at Start of the command,
+	// after the last character of COMP_WORDBREAKS in it.
+	req := t.sh.BreakWord(request(src, point))
 	del := req.Point - req.Start
 	list, keepOrder := t.sh.Complete(req)
 	if keepOrder {

@@ -15,11 +15,21 @@ import (
 // follows name references, and computes the value of a variable such as
 // RANDOM.
 func (s *Shell) getVar(name string) (string, bool) {
+	s.markRead(name)
+	if s.localSelfRef(name) {
+		// bash warns, and reads the variable of the name in a scope
+		// around the function.
+		s.circularRef(name)
+	}
 	target, v, ok := s.vars.resolve(name)
 	switch {
 	case !ok:
 		s.circularRef(name)
 		return "", false
+	case target != name && isSpecialVar(target):
+		// A reference to $_ or LINENO reads the parameter of the shell,
+		// even when a variable of that name exists.
+		return s.Param(target)
 	case v != nil:
 		s.refresh(v)
 		return v.scalar()
@@ -123,6 +133,78 @@ type errInvalidRef struct {
 // Error returns the text that bash prints after its prefix.
 func (e *errInvalidRef) Error() string {
 	return "`" + e.value + "': not a valid identifier"
+}
+
+// arrayRef prepares the name reference name, if it is one, for a builtin
+// that makes an array of name, such as mapfile and read -a, as
+// find_or_make_array_variable of bash does. A reference with no value
+// loses its attribute, with a warning. A reference whose value is not the
+// name of a variable is an error, and arrayRef returns false.
+func (s *Shell) arrayRef(name string) bool {
+	v := s.vars.lookupRaw(name)
+	switch {
+	case v == nil || !v.nameref:
+	case !v.set:
+		s.errorf("warning: %s: removing nameref attribute", name)
+		v.nameref = false
+	case s.vars.lookup(name) != nil:
+	case !validName(v.value):
+		s.errorf("%s`%s': not a valid identifier", s.cmdPrefix(), v.value)
+		return false
+	}
+	return true
+}
+
+// dropRef takes the attribute and the value from the name reference name,
+// with a warning, as bash does when an array is assigned to a name that a
+// name reference holds, as in declare -n r; r[1]=x. A name reference
+// cannot be an array.
+func (s *Shell) dropRef(name string) {
+	v := s.vars.lookupRaw(name)
+	if v == nil || !v.nameref {
+		return
+	}
+	s.errorf("warning: %s: removing nameref attribute", name)
+	v.nameref, v.value, v.set = false, "", false
+}
+
+// refElementTarget returns the array and the index of the element that
+// the name reference name ends at, for an assignment through it. A
+// reference of a function to an element of its own name, as local -n
+// a=a[0] makes, refers to nothing, and is an error. When the array is
+// itself a name reference, it loses that attribute (dropRef).
+func (s *Shell) refElementTarget(name string) (base, index string, ok bool, err error) {
+	base, index, ok = s.refElement(name)
+	if !ok {
+		return "", "", false, nil
+	}
+	if raw := s.vars.lookupRaw(name); base == name && raw != nil && raw.value == base+"["+index+"]" {
+		return "", "", true, &errInvalidRef{value: raw.value}
+	}
+	s.dropRef(base)
+	return base, index, true, nil
+}
+
+// cmdPrefix returns the name of the simple command that runs and ": ", as
+// builtin_error of bash prints it before an error such as "`/': not a
+// valid identifier", or "" when no command with a name runs.
+func (s *Shell) cmdPrefix() string {
+	if s.cmdName == "" {
+		return ""
+	}
+	return s.cmdName + ": "
+}
+
+// prevCmdPrefix returns the name of the command that was current before the
+// simple command that runs and ": ", or "". bash prints it before an error
+// that it finds as it expands the words of a command, before the command
+// takes the name. It is the name of the function at the start of the body
+// of a function, and nothing after a builtin or a function ran.
+func (s *Shell) prevCmdPrefix() string {
+	if s.prevCmdName == "" {
+		return ""
+	}
+	return s.prevCmdName + ": "
 }
 
 // errCircular is the error of an assignment through a chain of name

@@ -84,12 +84,14 @@ jobs:
             exit 1
           fi
 
-      # test/ is a module of its own, which ./... leaves out. Vet builds it,
-      # so that it keeps building where its test does not run
+      # test/ and pattern/ are modules of their own, which ./... leaves out
+      # (D40). Vet builds them, so that test/ keeps building where its test
+      # does not run
       - name: Vet
         run: |
           go vet ./...
           (cd test && go vet ./...)
+          (cd pattern && go vet ./...)
 
       - name: Start a systemd user manager
         if: runner.os == 'Linux'
@@ -108,6 +110,7 @@ jobs:
           else
             contrib/contain.sh go test -timeout 20m ./...
           fi
+          (cd pattern && go test ./...)
 
   # TinyGo on Linux (D16, D17, D28, D30). The tools under internal are not
   # part of hail (AGENTS.md rule 13), and run under Go only. TestBashSuiteRun
@@ -152,6 +155,7 @@ jobs:
           HAIL_MEMORY: 8G
         run: |
           contrib/contain.sh tinygo test -stack-size=8MB $(go list ./... | grep -v /internal/)
+          (cd pattern && ../contrib/contain.sh tinygo test -stack-size=8MB ./...)
 
   # The build with the tag gnubash, which holds the texts of the help of
   # GNU bash (D38). git does not keep the texts. The job builds the pinned

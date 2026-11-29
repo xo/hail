@@ -24,10 +24,11 @@
 // bounded by the length of the pattern times the square of the length of
 // the text, and no pattern takes exponential time.
 //
-// [Glob] reads directories through a [vfs.Namespace], from a working
-// directory that the caller gives, and never through the directory of the
-// process (D7, D23). It follows glob_filename of bash: it expands the
-// directory part of a pattern first, and then the last part in each
-// directory, so that "**" with globstar gives the names of bash. It sorts
-// the names as GLOBSORT says.
+// [MatchHistIgnore] matches a line against the patterns of HISTIGNORE, as
+// bash does before it adds a line to the history.
+//
+// The package is a module of its own, which needs only the standard
+// library, so that a program other than hail, such as the line editor
+// rline, can match the patterns of bash with it (D40). Package glob of hail
+// expands a pattern into the names of files.
 package pattern

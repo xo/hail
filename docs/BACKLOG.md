@@ -1392,7 +1392,10 @@ holds the name, a departure from brush. The new descriptor is the lowest
 free one from 10, and stays open unless varredir_close is on. The printer
 of bash prints it as `{v}>> file`.
 
-## W54. Leftovers of variables after the parallel round
+## W54. Leftovers of variables after the parallel round: Done
+
+Done on 2026-11-30 by W66, except the brace expansion in
+`"${a["{2..6}"]}"`, which moved to W67.
 
 - Name references: chains through elements (nameref15), "removing nameref
   attribute" when an array is assigned to a reference, `declare -p` of an
@@ -1545,3 +1548,84 @@ runs. After `kill -s CONT %2`, `jobs` listed the job as stopped until the
 shell saw it go on. `kill_pid` of bash marks the job running in the
 background at once, as `bg` does, and `signalJob` of `interp` now does the
 same while job control is on. A case of TestJobBuiltins covers it.
+
+## W66. Name references and declarations against the tests of bash: Done
+
+Done on 2026-11-30. The tests `nameref`, `varenv`, `getopts`,
+`quotearray` and `errors` of bash now match bash 5.3, and `array` differs
+only in the two cases of W67. The changes:
+
+- An error "not a valid identifier" for the value of a name reference
+  names the command that runs, as `builtin_error` of bash does. A
+  coprocess, mapfile and `read -a` drop the attribute of a name reference
+  with no value, with a warning, and a coprocess reports a readonly array.
+- `declare -n` checks the value before it makes the variable, refuses a
+  readonly variable, and allows `-i`. `+n` and `+r` keep a readonly name
+  reference. An array assignment through a reference drops the attribute
+  of a reference that it reaches. `+=` checks the joined value.
+- In a function, `declare` through a local name reference makes the target
+  local, and `-g` follows the global reference. `select` assigns through a
+  reference.
+- `$r` with no braces, for `declare -n r='a[@]'`, expands as `"${a[@]}"`.
+  `${@:0}` holds `$0` with no positional parameters. A quoted `"$*"` is
+  null when IFS joins its elements to nothing.
+- `BASH_ARGV` and `BASH_ARGC` hold the arguments of the shell after the
+  first read outside a function. A list of the variables shows `DIRSTACK`
+  empty until a read.
+- `shopt localvar_unset`, `BASH_COMPAT` for `unset a[@]`, the width of
+  `shopt -o name`, the trap EXIT of `exit` in a function, the environment
+  past a local with no value, and the assignments before a special builtin
+  in a function in the POSIX mode follow bash.
+
+TestNamerefCompat in `interp` holds a case for each.
+
+## W67. Leftovers of declarations and arrays
+
+- Brace expansion over quotes inside `"${a["{2..6}"]}"` (array.tests).
+- The syntax error of `declare -a ''=(a b)` names the token `(` in bash,
+  and `newline` in hail (array2.sub).
+- A word is a declaration utility by the command name as it is written,
+  and not after a word that expands to nothing (declare.yaml). A function
+  that hides `declare` gets the name of a compound assignment.
+- `export -a v=new` on a local of a function leaves an exported, empty
+  global array after the function returns (export.yaml).
+- An invalid identifier of `export` in a stage of a pipeline ends the
+  stage with status 4 (export.yaml).
+- `+=` and `declare -a` on a variable that the shell computes, such as
+  `BASH_SUBSHELL+=2` and `declare -a RANDOM`, start from its value
+  (declare.yaml, export.yaml).
+
+## W68. Complete the text after = and : as bash does: Done
+
+Done on 2026-11-30. Tab after `export KUBECONFIG=$HOME/Downloads/` or
+`echo --file=Dow` rang the bell. bash completes the text after the last
+character of `COMP_WORDBREAKS` in the word, as readline does with
+`rl_completer_word_break_characters`, and hail completed the whole word.
+`Shell.BreakWord` in `interp` now moves the start of the word, and the
+line editor replaces from there. The text after the `=` of an assignment
+in the place of a command completes as the name of a file. Cases of
+TestCompleteDefaults cover it.
+
+## W69. compgen -f takes the quotes off its word in an interactive shell: Done
+
+Done on 2026-11-30. After `source /etc/bash.bashrc`, which loads
+bash-completion, Tab after `ls ~/Down` rang the bell. bash-completion
+quotes the word with `printf %q`, so `compgen -f` gets `\~/Down`. In an
+interactive shell with line editing, bash takes the quotes and the
+backslashes off the word of `compgen -f` before it reads the directory,
+in `pcomp_filename_completion_function` and the directory hook of
+bashline.c. A shell with no line editor completes the word as it is, and
+`compgen -d` never takes them off. `filenameWord` in `interp` now does the
+same. TestCompgenDequotes covers it.
+
+## W70. Make pattern a module of its own, with MatchHistIgnore: Done
+
+Done on 2026-11-30, as D40 says. `pattern/` has its own `go.mod` and
+needs only the standard library, `glob` holds the expansion into the
+names of files, and `pattern.MatchHistIgnore` matches HISTIGNORE for
+`interp` and for `rline/config`. HISTIGNORE now keeps a colon inside a
+bracket expression, quotes or a form of extglob in its pattern, as
+`split_ignorespec` of bash does, so `[[:space:]]*` works. The tag
+`pattern/v0.1.0` waits for a maintainer, and then the `replace` in the
+`go.mod` of hail goes.
+

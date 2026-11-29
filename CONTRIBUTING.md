@@ -32,6 +32,13 @@ under Go only, so leave them out:
 tinygo test -stack-size=8MB $(go list ./... | grep -v /internal/)
 ```
 
+The package `pattern` is a Go module of its own (D40), and `./...` at the
+root does not enter it. Run its tests in its folder, with each compiler:
+
+```bash
+cd pattern && go test ./... && tinygo test -stack-size=8MB ./...
+```
+
 Every build of hail by TinyGo, and every test, needs `-stack-size=8MB`. Under
 TinyGo each goroutine has a stack of fixed size, 64 KB without the flag, and
 a deep recursion in a pipeline stage crashes hail. `TestGoroutineStack` fails

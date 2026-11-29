@@ -7,6 +7,7 @@ package expand
 import (
 	"strings"
 
+	"github.com/xo/hail/glob"
 	"github.com/xo/hail/pattern"
 )
 
@@ -64,7 +65,7 @@ func (x *expander) glob(f field) ([]string, error) {
 	if cfg.NoGlob || cfg.Namespace == nil || !pattern.HasMeta(f.pattern, cfg.globMode()) {
 		return []string{f.text}, nil
 	}
-	gc := &pattern.GlobConfig{
+	gc := &glob.Config{
 		Namespace: cfg.Namespace,
 		Dir:       cfg.Dir,
 		Mode:      cfg.globMode(),
@@ -79,7 +80,7 @@ func (x *expander) glob(f field) ([]string, error) {
 		gc.Ignore = splitIgnore(ignore, cfg.ExtGlob)
 		gc.DotGlob = true
 	}
-	names := pattern.Glob(f.pattern, gc)
+	names := glob.Expand(f.pattern, gc)
 	switch {
 	case len(names) > 0:
 		return names, nil
