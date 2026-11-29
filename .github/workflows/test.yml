@@ -344,13 +344,13 @@ jobs:
   # below the floor of the build.
   #
   # The floor is lower than the count on the host that recorded the golden
-  # files, 3,623 with Go and 3,624 with TinyGo on 2026-11-29. Some golden
+  # files, 3,642 with Go and 3,643 with TinyGo on 2026-11-30. Some golden
   # files hold facts of that host: the paths of programs in /usr/sbin, the
   # home directory, the user ID, the time zone and the limit of open files.
-  # On the runner, run 46240022738 on 2026-11-29 gave 3,592 with each
-  # build. Two cases in ulimit.yaml fail there and pass in a container.
-  # The floors are 2 below that count, for a case that fails at random.
-  # When the count rises, raise the floor to 2 below it.
+  # On the runner, run 46305624338 on 2026-11-30 gave 3,641 with Go and
+  # 3,642 with TinyGo. Two cases in ulimit.yaml fail there and pass in a
+  # container. The floors are 2 below those counts, for a case that fails
+  # at random. When a count rises, raise its floor to 2 below it.
   compat:
     name: YAML cases (${{ matrix.build }})
     runs-on: ubuntu-24.04
@@ -360,9 +360,9 @@ jobs:
       matrix:
         include:
           - build: go
-            floor: 3590
+            floor: 3639
           - build: tinygo
-            floor: 3590
+            floor: 3640
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
