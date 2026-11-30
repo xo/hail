@@ -428,7 +428,10 @@ func (s *Shell) runStages(seq []syntax.Command) ([]int, error) {
 func (s *Shell) runStage(c syntax.Command) error {
 	cc, ok := c.(*syntax.CommandCompound)
 	if !ok {
-		return s.runCommand(c)
+		_, s.stageCommand = c.(*syntax.CommandSimple)
+		err := s.runCommand(c)
+		s.stageCommand = false
+		return err
 	}
 	sub, ok := cc.Command.(*syntax.CompoundCommandSubshell)
 	if !ok {

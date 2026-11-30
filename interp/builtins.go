@@ -112,6 +112,12 @@ func builtinFalse(*Shell, []string) (int, error) {
 // has no reader ends the shell or the subshell with status 141, as the
 // signal SIGPIPE ends bash.
 func (s *Shell) writeOut(name, text string) (int, error) {
+	return s.writeStdout(name, text, false)
+}
+
+// writeStdout is writeOut. With quiet, an error other than a broken pipe
+// is not reported.
+func (s *Shell) writeStdout(name, text string, quiet bool) (int, error) {
 	if _, err := io.WriteString(s.files.writer(1), text); err != nil {
 		if brokenPipe(err) {
 			// The write raises SIGPIPE in the process of the shell. It
@@ -127,7 +133,9 @@ func (s *Shell) writeOut(name, text string) (int, error) {
 			}
 			err = syscall.EPIPE
 		}
-		s.errorf("%s: write error: %s", name, errText(err))
+		if !quiet {
+			s.errorf("%s: write error: %s", name, errText(err))
+		}
 		return 1, nil
 	}
 	return 0, nil
@@ -139,7 +147,8 @@ func builtinEcho(s *Shell, args []string) (int, error) {
 	args = args[1:]
 	// shopt xpg_echo makes echo expand escapes by default.
 	newline, escapes := true, s.opts.shopt["xpg_echo"]
-	for len(args) > 0 {
+	// In the POSIX mode with xpg_echo, echo takes no option, as in bash.
+	for len(args) > 0 && !(escapes && s.opts.on("posix")) {
 		a := args[0]
 		if len(a) < 2 || a[0] != '-' || strings.Trim(a[1:], "neE") != "" {
 			break

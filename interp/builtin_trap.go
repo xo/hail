@@ -130,9 +130,13 @@ func (s *Shell) printTraps(specs []string, actionOnly bool) (int, error) {
 	return status, nil
 }
 
-// singleQuote quotes s in single quotes, as bash prints the action of a
-// trap.
+// singleQuote quotes s in single quotes, as sh_single_quote of bash does
+// for the action of a trap and the value of an alias. A lone "'" becomes
+// \', as in bash.
 func singleQuote(s string) string {
+	if s == "'" {
+		return `\'`
+	}
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
 

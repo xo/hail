@@ -34,7 +34,7 @@ func builtinUmask(s *Shell, args []string) (int, error) {
 		return s.writeOut("umask", text+"\n")
 	}
 	mode := rest[0]
-	if mode[0] >= '0' && mode[0] <= '9' {
+	if mode != "" && mode[0] >= '0' && mode[0] <= '9' {
 		n, err := strconv.ParseUint(mode, 8, 32)
 		if err != nil || n > 0o7777 {
 			s.errorf("umask: %s: octal number out of range", mode)
@@ -76,15 +76,28 @@ func symbolicMode(perm fs.FileMode) string {
 }
 
 // applySymbolic applies the symbolic mode of chmod, such as u=rwx,go-w, to
-// the permissions perm. The message is not empty when the mode is not
-// valid.
+// the permissions perm, as parse_symbolic_mode of bash does. The message
+// is not empty when the mode is not valid.
 func applySymbolic(perm fs.FileMode, mode string) (fs.FileMode, string) {
-	orig := perm
-	for _, clause := range strings.Split(mode, ",") {
-		i := 0
+	initial := perm
+	// at returns the byte at i, or 0 at the end, as the string of C ends.
+	at := func(i int) byte {
+		if i < len(mode) {
+			return mode[i]
+		}
+		return 0
+	}
+	// copyOf copies the permissions of one class, at shift, of the initial
+	// permissions to every class, as copyuser of bash does.
+	copyOf := func(shift uint) fs.FileMode {
+		b := initial >> shift & 7
+		return b<<6 | b<<3 | b
+	}
+	i := 0
+	for {
 		var who fs.FileMode
-		for i < len(clause) && strings.IndexByte("ugoa", clause[i]) >= 0 {
-			switch clause[i] {
+		for ; strings.IndexByte("agou", at(i)) >= 0 && at(i) != 0; i++ {
+			switch at(i) {
 			case 'u':
 				who |= 0o700
 			case 'g':
@@ -94,44 +107,40 @@ func applySymbolic(perm fs.FileMode, mode string) (fs.FileMode, string) {
 			case 'a':
 				who |= 0o777
 			}
-			i++
 		}
 		if who == 0 {
 			who = 0o777
 		}
-		if i >= len(clause) {
-			return 0, "`" + clause[len(clause)-1:] + "': invalid symbolic mode operator"
-		}
-		for i < len(clause) {
-			op := clause[i]
-			if op != '+' && op != '-' && op != '=' {
-				return 0, "`" + string(op) + "': invalid symbolic mode operator"
-			}
+		for {
+			op := at(i)
 			i++
+			if op != '+' && op != '-' && op != '=' {
+				// A missing operator is the NUL that ends the string of
+				// C, and bash prints it.
+				return 0, "`" + string([]byte{op}) + "': invalid symbolic mode operator"
+			}
 			var bits fs.FileMode
-			for i < len(clause) && strings.IndexByte("+-=", clause[i]) < 0 {
-				switch c := clause[i]; c {
+			for ; strings.IndexByte("rwxXstugo", at(i)) >= 0 && at(i) != 0; i++ {
+				switch at(i) {
+				case 'u':
+					bits = copyOf(6)
+				case 'g':
+					bits = copyOf(3)
+				case 'o':
+					bits = copyOf(0)
 				case 'r':
 					bits |= 0o444
 				case 'w':
 					bits |= 0o222
-				case 'x':
-					bits |= 0o111
 				case 'X':
-					// X adds execute when some execute bit was on before
-					// the mode.
-					if orig&0o111 != 0 {
+					// X adds execute only when the initial permissions
+					// have an execute bit.
+					if initial&0o111 != 0 {
 						bits |= 0o111
 					}
-				case 's', 't':
-				case 'u', 'g', 'o':
-					shift := map[byte]uint{'u': 6, 'g': 3, 'o': 0}[c]
-					b := perm >> shift & 7
-					bits |= b<<6 | b<<3 | b
-				default:
-					return 0, "`" + string(c) + "': invalid symbolic mode character"
+				case 'x':
+					bits |= 0o111
 				}
-				i++
 			}
 			bits &= who
 			switch op {
@@ -142,7 +151,18 @@ func applySymbolic(perm fs.FileMode, mode string) (fs.FileMode, string) {
 			case '=':
 				perm = perm&^who | bits
 			}
+			c := at(i)
+			if c == '+' || c == '-' || c == '=' {
+				continue
+			}
+			if c == 0 {
+				return perm & 0o777, ""
+			}
+			if c != ',' {
+				return 0, "`" + string([]byte{c}) + "': invalid symbolic mode character"
+			}
+			i++
+			break
 		}
 	}
-	return perm, ""
 }

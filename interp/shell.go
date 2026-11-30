@@ -210,6 +210,14 @@ type Shell struct {
 	// plainBuiltin is true while command or builtin runs a builtin, which
 	// then has none of the properties of a special builtin.
 	plainBuiltin bool
+	// stageCommand is true when the next simple command is the command of
+	// a stage of a pipeline or of a job, which bash runs in a process of
+	// its own (runStage).
+	stageCommand bool
+	// declStatus is the special status of bash that the declaration
+	// builtin that runs returns, such as 260 for EX_BADASSIGN, or 0. A
+	// process of its own ends with it, modulo 256.
+	declStatus int
 	// fatal is the kind of error of the builtin that runs that ends a shell
 	// in POSIX mode, as markFatal records it.
 	fatal int
@@ -497,6 +505,12 @@ func (s *Shell) initVars(cfg Config) {
 	}
 	pwd := s.vars.declare("PWD")
 	pwd.value, pwd.set, pwd.exported = s.dir, true, true
+	if v := s.vars.lookup("OLDPWD"); v == nil || !v.set || !s.isDir(v.value) {
+		// When the environment gives OLDPWD no directory, bash makes it
+		// an exported variable with no value, as set_pwd does.
+		old := s.vars.declare("OLDPWD")
+		old.value, old.set, old.exported = "", false, true
+	}
 	level := 0
 	if v, ok := s.vars.get("SHLVL"); ok {
 		level, _ = strconv.Atoi(v)
@@ -589,6 +603,7 @@ func (s *Shell) subshell() *Shell {
 		c.hash[k] = &e
 	}
 	c.dirStack = slices.Clone(s.dirStack)
+	c.stageCommand = false
 	c.limits = maps.Clone(s.limits)
 	c.funcs = make(map[string]*function, len(s.funcs))
 	for k, v := range s.funcs {

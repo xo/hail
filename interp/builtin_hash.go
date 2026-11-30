@@ -41,18 +41,25 @@ func builtinHash(s *Shell, args []string) (int, error) {
 			show = true
 		}
 	}
-	if reset {
-		clear(s.hash)
-	}
 	if len(names) == 0 {
+		// bash checks -d and -t first, before -r clears the table.
 		if del || show {
 			s.errorf("hash: -%s: option requires an argument", map[bool]string{true: "d", false: "t"}[del])
 			return 1, nil
 		}
-		if reset {
+		if hasPath {
+			_, _ = s.files.writer(2).Write([]byte("hash: usage: " + hashUsage + "\n"))
+			return 2, nil
+		}
+		if !reset {
+			return s.listHash(list)
+		}
+	}
+	if reset {
+		clear(s.hash)
+		if len(names) == 0 {
 			return 0, nil
 		}
-		return s.listHash(list)
 	}
 	if hasPath && !show {
 		if err := s.restrictedHash(path); err != nil {
@@ -64,29 +71,23 @@ func builtinHash(s *Shell, args []string) (int, error) {
 	var b strings.Builder
 	for _, name := range names {
 		switch {
-		case del:
-			if s.hash[name] == nil {
-				s.errorf("hash: %s: not found", name)
-				status = 1
-			}
-			delete(s.hash, name)
 		case show:
-			e := s.hash[name]
-			if e == nil {
+			p, ok := s.hashSearch(name)
+			if !ok {
 				s.errorf("hash: %s: not found", name)
 				status = 1
 				continue
 			}
-			// A look in the table counts as a hit, as in bash.
-			e.hits++
 			switch {
 			case list:
-				b.WriteString("builtin hash -p " + e.path + " " + name + "\n")
+				b.WriteString("builtin hash -p " + p + " " + name + "\n")
 				continue
 			case len(names) > 1:
 				b.WriteString(name + "\t")
 			}
-			b.WriteString(e.path + "\n")
+			b.WriteString(p + "\n")
+		case strings.Contains(name, "/"):
+			// bash skips a name with a "/", which is never looked up.
 		case hasPath:
 			if info, err := s.stat(path, false); err == nil && info.IsDir() {
 				s.errorf("hash: %s: Is a directory", path)
@@ -94,23 +95,43 @@ func builtinHash(s *Shell, args []string) (int, error) {
 				continue
 			}
 			s.hashPut(name, path, 0, true)
-		case strings.Contains(name, "/") || s.builtinEnabled(name) || s.funcs[name] != nil:
+		case del:
+			if s.hash[name] == nil {
+				s.errorf("hash: %s: not found", name)
+				status = 1
+			}
+			delete(s.hash, name)
+		case s.builtinEnabled(name) || s.funcs[name] != nil:
 		default:
-			p, err := s.searchPath(name, "")
-			if err != nil {
+			// bash removes the command first, so it moves in the table,
+			// and it stays out when no file runs.
+			delete(s.hash, name)
+			p, dot, ok := s.findUserCommand(name)
+			if !ok || !s.executableFile(p) {
 				s.errorf("hash: %s: not found", name)
 				status = 1
 				continue
 			}
-			// bash removes the command first, so it moves in the table.
-			delete(s.hash, name)
 			s.hashPut(name, p, 0, false)
+			s.hash[name].chkDot = dot
 		}
 	}
 	if st, err := s.writeOut("hash", b.String()); st != 0 || err != nil {
 		return st, err
 	}
 	return status, nil
+}
+
+// findUserCommand finds the file of the command name in PATH, as
+// find_user_command of bash does for hash. With PATH unset or empty, the
+// file is name itself, which may not exist. dot is as searchPathDot gives
+// it.
+func (s *Shell) findUserCommand(name string) (path string, dot, ok bool) {
+	if p, set := s.vars.get("PATH"); !set || p == "" {
+		return name, false, true
+	}
+	path, dot, err := s.searchPathDot(name, "")
+	return path, dot, err == nil
 }
 
 // listHash prints the commands that the shell remembers, in the order of
@@ -152,7 +173,7 @@ var hashSeq atomic.Int64
 // keeps it.
 func (s *Shell) hashPut(name, path string, hits int, keep bool) {
 	if e := s.hash[name]; e != nil && keep {
-		e.path, e.hits = path, hits
+		e.path, e.hits, e.chkDot = path, hits, false
 		return
 	}
 	s.hash[name] = &hashEntry{path: path, hits: hits, seq: hashSeq.Add(1)}

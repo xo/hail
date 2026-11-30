@@ -41,28 +41,99 @@ func (s *Shell) resolve(path string) (fs.FS, string, error) {
 // bash. A directory never wins.
 func (s *Shell) lookPath(name string) (string, error) {
 	if !s.hasSlash(name) && s.opts.on("hashall") {
-		if e := s.hash[name]; e != nil && (vfs.IsAbs(e.path) || !strings.HasPrefix(e.path, "./")) {
+		if p, ok := s.hashSearch(name); ok {
 			// bash runs the remembered file without a look at it, unless
 			// shopt checkhash or the POSIX mode asks for one.
-			if !s.opts.shopt["checkhash"] && !s.opts.on("posix") || s.isFile(s.exeFile(e.path)) {
-				e.hits++
-				return e.path, nil
+			if !s.opts.shopt["checkhash"] && !s.opts.on("posix") || s.executableFile(p) {
+				return p, nil
 			}
 			delete(s.hash, name)
 		}
-		path, err := s.searchPath(name, "")
+		path, dot, err := s.searchPathDot(name, "")
 		if err == nil {
-			hits := 1
-			if e := s.hash[name]; e != nil {
-				// A path relative to the working directory is searched for
-				// again, and keeps its count.
-				hits = e.hits + 1
-			}
-			s.hashPut(name, path, hits, false)
+			s.hashFound(name, path, dot)
 		}
 		return path, err
 	}
 	return s.searchPath(name, "")
+}
+
+// hashFound remembers the file path, which the search of PATH found for
+// the command name, as search_for_command of bash does. dot tells if a
+// directory of PATH that is the working directory came before the file.
+func (s *Shell) hashFound(name, path string, dot bool) {
+	if path == name {
+		// With PATH unset, the command is the file of its name in the
+		// working directory. bash remembers it only if it runs.
+		if _, set := s.vars.get("PATH"); !set {
+			dot = true
+		}
+		if !s.executableFile(path) {
+			return
+		}
+	} else if (s.opts.shopt["checkhash"] || s.opts.on("posix")) && !s.executableFile(path) {
+		return
+	}
+	s.hashPut(name, path, 1, true)
+	s.hash[name].chkDot = dot
+}
+
+// hashSearch returns the file that the shell remembers for the command
+// name, as phash_search of bash does. The look counts as a hit. A file
+// remembered by a relative path, or after a directory of PATH that is the
+// working directory, is looked for in the working directory first. ok is
+// false when name is not remembered, or when the file was found in the
+// working directory and is no longer there, so that PATH is searched again.
+func (s *Shell) hashSearch(name string) (path string, ok bool) {
+	e := s.hash[name]
+	if e == nil {
+		return "", false
+	}
+	e.hits++
+	path = e.path
+	rel := !strings.HasPrefix(path, "/") && !vfs.IsAbs(path)
+	if !e.chkDot && !rel {
+		return path, true
+	}
+	tail := name
+	if rel {
+		tail = path
+	}
+	dotted := tail
+	if !strings.HasPrefix(tail, "./") {
+		dotted = "./" + tail
+	}
+	if s.executableFile(dotted) {
+		return dotted, true
+	}
+	if strings.HasPrefix(path, ".") {
+		if i := strings.LastIndexByte(path, '/'); i >= 0 && s.sameAsDot(path[:i]) {
+			return "", false
+		}
+	}
+	return path, true
+}
+
+// executableFile reports whether path names a file that the user can run,
+// and not a directory, as executable_file of bash does.
+func (s *Shell) executableFile(path string) bool {
+	fsys, n, err := s.resolve(s.exeFile(path))
+	if err != nil {
+		return false
+	}
+	info, err := fs.Stat(fsys, n)
+	return err == nil && !info.IsDir() && s.canExec(fsys, n)
+}
+
+// sameAsDot reports whether dir is the working directory, as same_file of
+// bash compares it with ".": the same device and inode.
+func (s *Shell) sameAsDot(dir string) bool {
+	a, err := s.stat(".", false)
+	if err != nil {
+		return false
+	}
+	b, err := s.stat(dir, false)
+	return err == nil && sameFile(a, b)
 }
 
 // hashEntry is a command that the shell remembers, as hash shows it.
@@ -71,6 +142,10 @@ type hashEntry struct {
 	hits int
 	// seq tells when the shell added the command, for the order of hash.
 	seq int64
+	// chkDot is HASH_CHKDOT of bash: a directory of PATH that is the
+	// working directory came before the file. hashSearch then looks for
+	// the command in the working directory first.
+	chkDot bool
 }
 
 // isFile reports whether path names a file that is not a directory.
@@ -83,19 +158,28 @@ func (s *Shell) isFile(path string) bool {
 // the table of hash. A path that is not empty is searched in place of
 // $PATH, as command -p asks.
 func (s *Shell) searchPath(name, path string) (string, error) {
+	p, _, err := s.searchPathDot(name, path)
+	return p, err
+}
+
+// searchPathDot is searchPath. dot tells if a directory of PATH that is the
+// working directory came before the file, as dot_found_in_search of bash
+// tells. bash checks only the directories that start with ".", such as
+// "./" or "../b".
+func (s *Shell) searchPathDot(name, path string) (found string, dot bool, err error) {
 	if s.hasSlash(name) {
 		fsys, n, err := s.resolve(s.exeFile(name))
 		if err != nil {
-			return "", err
+			return "", false, err
 		}
 		info, err := fs.Stat(fsys, n)
 		switch {
 		case err != nil:
-			return "", err
+			return "", false, err
 		case info.IsDir():
-			return "", errIsDir
+			return "", false, errIsDir
 		}
-		return name, nil
+		return name, false, nil
 	}
 	// With PATH unset, bash looks in the working directory only, and runs
 	// the command by its name.
@@ -107,6 +191,9 @@ func (s *Shell) searchPath(name, path string) (string, error) {
 	}
 	first := ""
 	for _, dir := range dirs {
+		if !dot && strings.HasPrefix(dir, ".") {
+			dot = s.sameAsDot(dir)
+		}
 		for i, file := range s.candidates(name) {
 			candidate := file
 			switch dir {
@@ -125,7 +212,7 @@ func (s *Shell) searchPath(name, path string) (string, error) {
 				continue
 			}
 			if s.canExec(fsys, n) {
-				return s.hideExe(candidate, i), nil
+				return s.hideExe(candidate, i), dot, nil
 			}
 			if first == "" && i == 0 {
 				first = candidate
@@ -133,9 +220,9 @@ func (s *Shell) searchPath(name, path string) (string, error) {
 		}
 	}
 	if first != "" {
-		return first, nil
+		return first, dot, nil
 	}
-	return "", errNotFound
+	return "", dot, errNotFound
 }
 
 // splitPath splits a value of PATH into its directories. An empty one is

@@ -481,6 +481,8 @@ func (s *Shell) dispatch(args []string, arrays []*syntax.Assignment, look int) e
 	// holds for this command only, and not for the commands that it runs.
 	plain := s.plainBuiltin
 	s.plainBuiltin = false
+	stage := s.stageCommand
+	s.stageCommand = false
 	if strings.HasPrefix(name, "%") && look == lookFuncs|lookBuiltins|lookFiles {
 		return s.runJobSpec(args)
 	}
@@ -494,15 +496,29 @@ func (s *Shell) dispatch(args []string, arrays []*syntax.Assignment, look int) e
 			// A builtin prints its help on --help, and fails with status
 			// 2, as in bash.
 			s.status = 2
+			text := ""
 			if g := s.gnuTexts(); g != nil {
-				s.gnuBuiltinHelp(g, name)
+				text = g.builtinHelp(name)
 			} else if t, ok := helpTopics[name]; ok {
-				_, _ = s.writeOut(name, name+": "+t.synopsis+"\n    "+t.short+"\n")
+				text = name + ": " + t.synopsis + "\n    " + t.short + "\n"
+			}
+			// bash does not check the write of the help, and reports no
+			// error of it.
+			if _, err := s.writeStdout(name, text, true); err != nil {
+				return err
 			}
 			return s.specialFailed(name, plain, nil)
 		}
 		if d, ok := declarationBuiltins[name]; ok {
+			s.declStatus = 0
 			status, err := d(s, args, arrays)
+			if stage && s.declStatus != 0 {
+				// bash runs the command of a stage in a process of its
+				// own, which ends with the special status of the
+				// builtin, such as 260, modulo 256. In the shell itself,
+				// builtin_status makes it 1.
+				status = s.declStatus & 0xff
+			}
 			s.status = status
 			return s.specialFailed(name, plain, err)
 		}
@@ -918,6 +934,15 @@ func (s *Shell) simpleWords(c *syntax.SimpleCommand, scope *procScope) (simpleWo
 						array = &item.Assignment
 					}
 					arrays = append(arrays, array)
+				} else if _, ok := item.Assignment.Value.(*syntax.AssignmentValueArray); ok && len(args) > 0 && args[0] == "alias" {
+					// bash reads a=(1 2) after alias as an array, as after
+					// declare. It assigns the array before alias runs, and
+					// alias gets only the name, as expand_declaration_argument
+					// does.
+					if err = s.assign(&item.Assignment, false); err == nil {
+						args = append(args, assignmentNameText(&item.Assignment))
+						arrays = append(arrays, nil)
+					}
 				} else {
 					err = addWord(item.Word.Value, true)
 				}

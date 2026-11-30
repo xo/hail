@@ -11,7 +11,11 @@ import (
 // builtinTimes is times. The first line is the time of hail in user and
 // system mode, and the second line that of its children that ended. A
 // subshell runs in the process of hail, so its time is in the first line.
-func builtinTimes(s *Shell, _ []string) (int, error) {
+func builtinTimes(s *Shell, args []string) (int, error) {
+	// times takes no option, as no_options of bash checks.
+	if _, _, bad := parseFlags(args[1:], ""); bad != "" {
+		return s.usageError("times", bad, "times"), nil
+	}
 	user, sys, cuser, csys := processTimes()
 	f := func(d time.Duration) string {
 		ms := d.Milliseconds()

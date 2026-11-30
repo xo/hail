@@ -62,14 +62,14 @@ func (g *gnuHelpSet) topic(name string) *gnuTopic {
 	return nil
 }
 
-// gnuBuiltinHelp writes what --help of the builtin name writes, as
+// builtinHelp returns what --help of the builtin name writes, as
 // builtin_help of bash does: the synopsis, then the long text.
-func (s *Shell) gnuBuiltinHelp(g *gnuHelpSet, name string) {
+func (g *gnuHelpSet) builtinHelp(name string) string {
 	t := g.topic(name)
 	if t == nil {
-		return
+		return ""
 	}
-	_, _ = s.writeOut(name, name+": "+t.synopsis+"\n"+longDoc(t))
+	return name + ": " + t.synopsis + "\n" + longDoc(t)
 }
 
 // longDoc returns the long text of t, as show_longdoc of bash prints it.

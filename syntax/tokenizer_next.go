@@ -49,6 +49,21 @@ func (t *tokenizer) readToken(state *tokenParseState) (tokenizeResult, error) {
 			return r, nil
 		}
 
+		// At the end of the text of an alias, outside quotes, comments and
+		// here-documents, bash can add a blank (endText).
+		if t.alias != nil && !inExpansion && state.unquoted() && !isInHereDocs(frame.hereState) {
+			if f := t.alias.endingText(); f != nil {
+				next, ok, err := t.peekChar()
+				if err != nil {
+					return tokenizeResult{}, err
+				}
+				if !ok {
+					next = 0
+				}
+				f.endText(next)
+			}
+		}
+
 		// As bash does when it reads input, drop the line continuations
 		// before the next character, unless the backslash is literal. A
 		// token that has not started starts after them.

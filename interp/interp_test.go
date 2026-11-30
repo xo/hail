@@ -244,7 +244,7 @@ func TestBuiltins(t *testing.T) {
 		{name: "cd and pwd", script: "mkdir -p a/b; cd a/b; pwd | sed 's|.*[/\\\\]||'; cd ..; echo ${PWD##*[/\\\\]}; cd - >/dev/null; echo ${PWD##*[/\\\\]}; cd /nonexistent", stdout: "b\na\nb\n", stderr: "bash: line 1: cd: /nonexistent: No such file or directory\n", status: 1},
 		{name: "cd keeps the process directory", script: "cd /; pwd", stdout: "/\n"},
 		{name: "cd errors", script: "cd /nonexistent; echo $?", stdout: "1\n", stderr: "bash: line 1: cd: /nonexistent: No such file or directory\n"},
-		{name: "export -p", script: "unset PATH HOME SHLVL PWD; export A='x\"y'; export -p", stdout: "declare -x A=\"x\\\"y\"\n"},
+		{name: "export -p", script: "unset PATH HOME SHLVL PWD; export A='x\"y'; export -p", stdout: "declare -x A=\"x\\\"y\"\ndeclare -x OLDPWD\n"},
 		{name: "readonly", script: "readonly r=1; r=2; echo same\necho next $?", stdout: "next 1\n", stderr: "bash: line 1: r: readonly variable\n"},
 		{name: "unset", script: "x=1; unset x; echo \"[$x]\"; f() { :; }; unset f; f", stdout: "[]\n", stderr: "bash: line 1: f: command not found\n", status: 127},
 		{name: "shift", script: "set -- a b c; shift; echo $*; shift 2; echo $#; shift; echo $?", stdout: "b c\n0\n1\n"},

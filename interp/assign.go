@@ -190,6 +190,22 @@ func (s *Shell) setKey(v *variable, name, key, value string, appendTo bool) erro
 			return nil
 		}
 	}
+	if v.dynamic == dynDirStack && v.kind == expand.Indexed {
+		// An element of DIRSTACK is an entry of the directory stack, as
+		// set_dirstack_element of bash sets it. Element 0, the working
+		// directory, and an element past the stack stay as they are.
+		if i, err := strconv.ParseInt(key, 10, 64); err == nil && i >= 1 && i <= int64(len(s.dirStack)) {
+			s.dirStack[i-1] = value
+		}
+		s.updateDirStack()
+		return nil
+	}
+	if v.dynamic == dynAliases && !validAliasName(key) {
+		// bash reports a key that cannot be an alias, and the assignment
+		// does not fail.
+		s.errorf("`%s': invalid alias name", key)
+		return nil
+	}
 	if v.kind == expand.Scalar {
 		v.makeIndexed()
 	}

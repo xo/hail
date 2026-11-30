@@ -6,6 +6,7 @@ package interp
 import (
 	"math"
 	"strconv"
+	"strings"
 
 	"github.com/xo/hail/expand"
 )
@@ -25,7 +26,7 @@ func builtinMapfile(s *Shell, args []string) (int, error) {
 	trim, hasOrigin, fd, callback := false, false, 0, ""
 	number := func(arg, what string) (int64, bool) {
 		n, ok := parseNumber(arg)
-		if !ok || n < 0 || n > math.MaxInt32 {
+		if !ok || n < 0 || n > math.MaxUint32 {
 			s.errorf("%s: %s: %s", name, arg, what)
 			return 0, false
 		}
@@ -64,7 +65,7 @@ func builtinMapfile(s *Shell, args []string) (int, error) {
 			callback, ok = it.arg, true
 		case 'c':
 			quantum, ok = parseNumber(it.arg)
-			if !ok || quantum <= 0 {
+			if !ok || quantum <= 0 || quantum > math.MaxUint32 {
 				s.errorf("%s: %s: invalid callback quantum", name, it.arg)
 				return 1, nil
 			}
@@ -109,7 +110,9 @@ func builtinMapfile(s *Shell, args []string) (int, error) {
 	v.set = true
 	r := &byteReader{r: in, f: s.files.get(fd).f}
 	defer r.watchSignals(s)()
-	index, lines := origin, int64(0)
+	// bash keeps the index in an unsigned int of 32 bits, so an index past
+	// 4294967295 wraps to 0.
+	index, lines := uint32(origin), int64(0)
 	for count == 0 || lines < count {
 		line, ok := readLine(r, delim)
 		if !ok {
@@ -122,13 +125,18 @@ func builtinMapfile(s *Shell, args []string) (int, error) {
 		if trim && len(line) > 0 && line[len(line)-1] == delim {
 			line = line[:len(line)-1]
 		}
+		// bash keeps the line as a string of C, which ends at the first
+		// NUL, as the one of mapfile -d ''.
+		if i := strings.IndexByte(line, 0); i >= 0 {
+			line = line[:i]
+		}
 		if callback != "" && (lines+1)%quantum == 0 {
-			cmd := callback + " " + strconv.FormatInt(index, 10) + " " + singleQuote(line)
+			cmd := callback + " " + strconv.FormatUint(uint64(index), 10) + " " + singleQuote(line)
 			if _, err := s.evalString(cmd); err != nil {
 				return 1, err
 			}
 		}
-		v.idx.set(index, line)
+		v.idx.set(int64(index), line)
 		index++
 		lines++
 	}

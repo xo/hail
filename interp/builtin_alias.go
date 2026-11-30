@@ -20,22 +20,29 @@ func builtinAlias(s *Shell, args []string) (int, error) {
 	if bad != "" {
 		return s.usageError("alias", bad, "alias [-p] [name[=value] ... ]"), nil
 	}
+	// In the POSIX mode, alias without -p lists a definition as name=value,
+	// with no "alias" before it, as in bash.
+	reusable := flags['p'] || !s.opts.on("posix")
 	var b strings.Builder
 	if len(rest) == 0 || flags['p'] {
+		// With no name, or with -p, alias lists every definition and does
+		// nothing more. It ignores the names, as bash does.
 		names := make([]string, 0, len(s.aliases))
 		for name := range s.aliases {
 			names = append(names, name)
 		}
 		slices.Sort(names)
 		for _, name := range names {
-			b.WriteString("alias " + name + "=" + singleQuote(s.aliases[name]) + "\n")
+			b.WriteString(aliasDefinition(name, s.aliases[name], reusable))
 		}
+		return s.writeOut("alias", b.String())
 	}
 	status := 0
 	for _, a := range rest {
+		// A word that starts with "=" is a name to print, as in bash.
 		name, value, ok := strings.Cut(a, "=")
-		if ok {
-			if name == "" || strings.ContainsAny(name, " \t\n/$`=\\'\"|&;()<>") {
+		if ok && name != "" {
+			if !validAliasName(name) {
 				s.errorf("alias: `%s': invalid alias name", name)
 				status = 1
 				continue
@@ -43,22 +50,43 @@ func builtinAlias(s *Shell, args []string) (int, error) {
 			s.aliases[name] = value
 			continue
 		}
-		v, found := s.aliases[name]
+		v, found := s.aliases[a]
 		if !found {
 			if st, err := s.writeOut("alias", b.String()); st != 0 || err != nil {
 				return st, err
 			}
 			b.Reset()
-			s.errorf("alias: %s: not found", name)
+			s.errorf("alias: %s: not found", a)
 			status = 1
 			continue
 		}
-		b.WriteString("alias " + name + "=" + singleQuote(v) + "\n")
+		b.WriteString(aliasDefinition(a, v, reusable))
 	}
 	if st, err := s.writeOut("alias", b.String()); st != 0 || err != nil {
 		return st, err
 	}
 	return status, nil
+}
+
+// aliasDefinition returns the line that alias prints for the alias name
+// with the value, as print_alias of bash does. A reusable line starts with
+// "alias ", or with "alias -- " when the name starts with "-".
+func aliasDefinition(name, value string, reusable bool) string {
+	prefix := ""
+	if reusable {
+		prefix = "alias "
+		if strings.HasPrefix(name, "-") {
+			prefix = "alias -- "
+		}
+	}
+	return prefix + name + "=" + singleQuote(value) + "\n"
+}
+
+// validAliasName returns true if name can be an alias, as valid_alias_name
+// of bash decides. The name holds no character that ends a word, no quote,
+// no "\", no "$" and no "/".
+func validAliasName(name string) bool {
+	return !strings.ContainsAny(name, " \t\n()<>;&|\"'`\\$/")
 }
 
 // builtinUnalias is unalias.

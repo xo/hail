@@ -38,6 +38,7 @@ const (
 	dynHistCmd
 	dynShellOpts
 	dynBashOpts
+	dynDirStack
 )
 
 // randState holds the generator of $RANDOM, as bash makes it: the minimal
@@ -141,6 +142,7 @@ func (s *Shell) initDynamicVars() {
 	}
 	s.setVar("COMP_WORDBREAKS", " \t\n\"'><=;|&(:")
 	s.setSpecialArray("DIRSTACK", []string{s.dir}, true)
+	s.vars.scopes[0].vars["DIRSTACK"].dynamic = dynDirStack
 	host := hostName()
 	for name, value := range map[string]string{
 		"HOSTTYPE": hostType(),

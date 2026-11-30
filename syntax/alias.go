@@ -100,6 +100,8 @@ type aliasFrame struct {
 	// expandNext is true when the text ends with a blank. The word after
 	// the text can then be an alias too.
 	expandNext bool
+	// ended is true when endText looked at the end of the text.
+	ended bool
 }
 
 // lexState is the part of aliasExpander that a process substitution saves
@@ -202,6 +204,38 @@ func (a *aliasExpander) next() (rune, bool) {
 		}
 	}
 	return 0, false
+}
+
+// endingText returns the text of an alias that the tokenizer read to its
+// end, and that endText has not ended. It returns nil when there is none.
+func (a *aliasExpander) endingText() *aliasFrame {
+	for i := len(a.frames) - 1; i >= 0; i-- {
+		f := a.frames[i]
+		if f.pos < len(f.text) {
+			return nil
+		}
+		if !f.ended {
+			return f
+		}
+		// The tokenizer reads past the text, and then the text under it.
+	}
+	return nil
+}
+
+// endText ends the text f of an alias, which the tokenizer read to its
+// end. next is the character after it. bash adds a blank after the text,
+// as shell_getc does at the end of an alias, to end its last word. So the
+// "0" of "alias a='echo 0'" stays a word in "a>&2", and names no
+// descriptor. bash adds no blank when the text ends with a blank, a new
+// line, a "\" or an operator. The parser reads the blank only where a "<"
+// or ">" comes next, and endText adds it only then, so that the text of
+// the command keeps the blanks that it had.
+func (f *aliasFrame) endText(next rune) {
+	f.ended = true
+	if n := len(f.text); n > 0 && (next == '<' || next == '>') &&
+		!strings.ContainsRune(" \t\n\\()<>;&|", f.text[n-1]) {
+		f.text = append(f.text, ' ')
+	}
 }
 
 // peek returns the character n places after the next one in the texts of

@@ -8,6 +8,7 @@ package interp
 import (
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"strconv"
 	"strings"
@@ -75,7 +76,7 @@ func builtinCd(s *Shell, args []string) (int, error) {
 		}
 	default:
 		s.errorf("cd: too many arguments")
-		return 1, nil
+		return 2, nil
 	}
 	if dir == "" {
 		return 0, nil
@@ -387,7 +388,9 @@ func builtinPwd(s *Shell, args []string) (int, error) {
 	if physical {
 		real, err := s.realPath(s.dir)
 		if err != nil {
-			s.errorf("pwd: error retrieving current directory: %s", errText(err))
+			// bash tries getcwd, which fails too, and prints the message
+			// of get_working_directory, with no line number.
+			_, _ = io.WriteString(s.files.writer(2), "pwd: error retrieving current directory: getcwd: cannot access parent directories: "+errText(err)+"\n")
 			return 1, nil
 		}
 		dir = real
@@ -527,7 +530,9 @@ func builtinDirs(s *Shell, args []string) (int, error) {
 				if len(s.dirStack) == 0 {
 					s.errorf("dirs: directory stack empty")
 				} else {
-					s.errorf("dirs: %s: directory stack index out of range", a)
+					// dirs names the index without its sign, as bash
+					// does. pushd and popd keep the sign.
+					s.errorf("dirs: %s: directory stack index out of range", a[1:])
 				}
 				return 1, nil
 			}
@@ -606,15 +611,18 @@ func builtinPushd(s *Shell, args []string) (int, error) {
 			operand = a
 		}
 	}
+	if operand == "" && len(args) > 1 && !(len(args) == 2 && args[1] == "--") {
+		// Options with no operand, as in pushd -n, do nothing, as in
+		// bash. A lone -- is no option, and pushd swaps the top two
+		// directories.
+		return 0, nil
+	}
 	if operand == "" {
 		if len(s.dirStack) == 0 {
 			s.errorf("pushd: no other directory")
 			return 1, nil
 		}
 		top := s.dirStack[0]
-		if noCd {
-			return s.printStack()
-		}
 		if err := s.chdirStack(top); err != nil {
 			return s.cdFailed("pushd", top, err)
 		}
@@ -636,6 +644,16 @@ func builtinPushd(s *Shell, args []string) (int, error) {
 		}
 		stack := s.fullStack()
 		rotated := append(stack[n:], stack[:n]...)
+		if noCd {
+			// With -n, bash rotates the stack and keeps the working
+			// directory. The directory that would come to the top is
+			// dropped, and pushd prints nothing.
+			if n > 0 {
+				s.dirStack = rotated[1:]
+				s.updateDirStack()
+			}
+			return 0, nil
+		}
 		if err := s.chdirStack(rotated[0]); err != nil {
 			return s.cdFailed("pushd", rotated[0], err)
 		}

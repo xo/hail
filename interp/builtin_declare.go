@@ -204,13 +204,29 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 	}
 	if !ok || !validName(name) {
 		s.markFatal(fatalAssign)
+		switch {
+		case spec.implied == 0 || hasValue:
+			s.badAssign()
+		case s.opts.on("posix") && s.declStatus == 0:
+			// EX_UTILERROR of bash. EX_BADASSIGN wins over it.
+			s.declStatus = 263
+		}
 		s.errorf("%s: `%s': not a valid identifier", spec.name, arg)
 		return 1, nil
 	}
 	if spec.implied != 0 && index != "" {
 		s.markFatal(fatalAssign)
+		s.badAssign()
 		s.errorf("%s: `%s[%s]': not a valid identifier", spec.name, name, index)
 		return 1, nil
+	}
+	if (name == "BASH_SUBSHELL" || name == "LINENO") && !spec.local && s.vars.lookup(name) == nil {
+		// bash computes the value of such a variable when declare finds
+		// it, so that export -a BASH_SUBSHELL+=2 appends to its value.
+		// hail gives it through Param, and declare needs it in the store.
+		if value, ok := s.Param(name); ok {
+			s.setVar(name, value)
+		}
 	}
 	if spec.name == "export" && opts.off['x'] && !hasValue && s.vars.lookup(name) == nil {
 		// export -n creates no variable.
@@ -233,6 +249,7 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 			opts, refArray = opts.without('n'), true
 		case hasValue && !appendTo && value != "" && !validRefName(value):
 			// bash checks the value before it makes the variable.
+			s.badAssign()
 			s.errorf("%s: `%s': invalid variable name for name reference", spec.name, value)
 			return 1, nil
 		case hasValue && !appendTo && opts.on['i']:
@@ -240,6 +257,7 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 			// the assignment fails, with no message, as in bash.
 			return 1, nil
 		case hasValue && selfRef(name, value) && s.funcDepth == 0:
+			s.badAssign()
 			s.errorf("%s: %s: nameref variable self references not allowed", spec.name, name)
 			return 1, nil
 		case hasValue && selfRef(name, value):
@@ -291,6 +309,11 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 					name, index = base, idx
 				}
 			}
+		}
+	}
+	if spec.implied != 0 && opts.on['a'] && !opts.on['A'] && hasValue && !hasPre && !isCompound(value) && index == "" && s.funcDepth > 0 {
+		if done, st, err := s.exportArrayPastLocal(spec, name, value, appendTo); done {
+			return st, err
 		}
 	}
 	var v *variable
@@ -362,6 +385,7 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 			if !hasValue {
 				msgName = s.refTarget(name)
 			}
+			s.badAssign()
 			s.errorf("%s: %s: readonly variable", spec.name, msgName)
 			return 1, nil
 		}
@@ -369,6 +393,7 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 		// and export still exports it. With -a and a quoted array, they
 		// name themselves.
 		s.markFatal(fatalAssign)
+		s.badAssign()
 		if opts.on['a'] || opts.on['A'] {
 			s.errorf("%s: %s: readonly variable", spec.name, name)
 		} else {
@@ -398,6 +423,7 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 		// when the builtin runs.
 		if array = s.parseCompound(name, value, appendTo); array == nil {
 			s.markFatal(fatalAssign)
+			s.badAssign()
 			s.errorf("%s: `%s': not a valid identifier", spec.name, arg)
 			return 1, nil
 		}
@@ -424,6 +450,9 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 			}
 			return s.convertFailed(spec, name, "associative to indexed", opts.on['a'] && (hasPre || array != nil))
 		}
+		// A variable that the shell computes, such as RANDOM, keeps its
+		// value as element 0, as in bash.
+		s.refresh(v)
 		v.makeIndexed()
 		v.nameref = false
 	}
@@ -476,6 +505,53 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 		return 1, nil
 	}
 	return 0, nil
+}
+
+// exportArrayPastLocal runs export -a or readonly -a with the value value
+// in a function, when a local variable hides the global name. bash runs it
+// as declare -g -a with the attribute. That makes the global variable an
+// array with the attribute, with no element when it is new. The value goes
+// to element 0 of the local variable, which a lookup finds, and the local
+// variable takes the attribute too. done is false when no local variable
+// hides the global one.
+func (s *Shell) exportArrayPastLocal(spec declSpec, name, value string, appendTo bool) (done bool, status int, err error) {
+	local := s.vars.lookup(name)
+	if local == nil || local == s.vars.scopes[0].vars[name] || local.nameref {
+		return false, 0, nil
+	}
+	g := s.vars.scopes[0].vars[name]
+	if g == nil {
+		if g, err = s.vars.declareIn(s.vars.scopes[0], name); err != nil {
+			status, err = s.declFailed(err)
+			return true, status, err
+		}
+	}
+	if g.readonly {
+		return false, 0, nil
+	}
+	g.makeIndexed()
+	g.set = true
+	setAttr := func(v *variable) {
+		switch spec.implied {
+		case 'x':
+			v.exported = true
+		case 'r':
+			v.readonly = true
+		}
+	}
+	setAttr(g)
+	if err := s.assignElementText(name, "0", value, appendTo); err != nil {
+		status, err = s.declFailed(err)
+		return true, status, err
+	}
+	setAttr(local)
+	return true, 0, nil
+}
+
+// badAssign records an error of an assignment in a declaration builtin,
+// for which bash returns EX_BADASSIGN, 260 (declStatus).
+func (s *Shell) badAssign() {
+	s.declStatus = 260
 }
 
 // declTarget returns the variable that a declaration of name changes: a
@@ -620,6 +696,7 @@ func (s *Shell) readonlyArray(spec declSpec, opts declOpts, name string) (int, e
 		s.errorf("%s: readonly variable", name)
 	}
 	s.markFatal(fatalAssign)
+	s.badAssign()
 	s.status = 1
 	return 1, &discardError{status: 1}
 }
@@ -831,6 +908,7 @@ func (s *Shell) expandDeclArrays(spec declSpec, opts declOpts, args []string, fi
 // declFailed reports an error of the value of a declaration. An error of
 // expansion or of arithmetic abandons the command, as in bash.
 func (s *Shell) declFailed(err error) (int, error) {
+	s.badAssign()
 	if be := (*errBadElement)(nil); errors.As(err, &be) {
 		// The message is printed, and the command is abandoned.
 		s.status = 1
@@ -1108,8 +1186,13 @@ func (s *Shell) declareFuncs(spec declSpec, opts declOpts, names []string) (int,
 			continue
 		}
 		if fn == nil {
-			if spec.implied != 0 {
+			switch {
+			case spec.implied != 0:
 				s.errorf("%s: %s: not a function", spec.name, name)
+			case opts.on['p']:
+				// declare -f -p reports a name that is no function, as
+				// sh_notfound of bash does. declare -f alone does not.
+				s.errorf("%s: %s: not found", spec.name, name)
 			}
 			status = 1
 			continue

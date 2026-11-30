@@ -6,6 +6,7 @@ package interp
 // enable, which turns builtins off and on.
 
 import (
+	"runtime"
 	"slices"
 	"strings"
 
@@ -44,6 +45,9 @@ type describeOpts struct {
 	forcePath bool
 	// path is the PATH to search, or "" for $PATH. command -p sets it.
 	path string
+	// absPath names a file that the search of PATH found by its absolute
+	// path, as command -V does with CDESC_ABSPATH of bash.
+	absPath bool
 }
 
 // describe writes what name means to b, as type and command -v print it,
@@ -127,14 +131,15 @@ func (s *Shell) describe(b *strings.Builder, name string, o describeOpts) bool {
 func (s *Shell) describeFiles(b *strings.Builder, name string, o describeOpts) bool {
 	var paths []string
 	hashed := false
-	if e := s.hash[name]; e != nil && o.forcePath && o.path == "" && !strings.Contains(name, "/") {
+	if o.forcePath && o.path == "" && !strings.Contains(name, "/") {
 		// type -P names the path that hash remembers first. A look in
 		// the table counts as a hit, as in bash.
-		e.hits++
-		paths = []string{e.path}
-		if !o.all {
-			b.WriteString(e.path + "\n")
-			return true
+		if p, ok := s.hashSearch(name); ok {
+			paths = []string{p}
+			if !o.all {
+				b.WriteString(p + "\n")
+				return true
+			}
 		}
 	}
 	switch {
@@ -145,21 +150,23 @@ func (s *Shell) describeFiles(b *strings.Builder, name string, o describeOpts) b
 	case o.all:
 		paths = append(paths, s.allPaths(name)...)
 	default:
-		if e := s.hash[name]; e != nil && !o.forcePath && o.path == "" {
-			e.hits++
-			paths, hashed = []string{e.path}, true
-		} else if p, err := s.searchPath(name, o.path); err == nil {
+		var p string
+		var err error
+		if !o.forcePath {
+			// command -p looks in the table of hash too, as bash does.
+			p, hashed = s.hashSearch(name)
+		}
+		if hashed {
+			paths = []string{p}
+		} else if p, err = s.searchPath(name, o.path); err == nil {
+			// bash names a file of PATH that does not run, when no file
+			// runs.
 			if _, set := s.vars.get("PATH"); !set && o.path == "" && p == name && (o.mode == describePath || o.mode == describeShort) {
 				// With PATH unset, bash finds the command in the working
 				// directory, and names it by its full path.
 				p = s.joinDir(s.dir, p)
-			}
-			// bash names a file of PATH that does not run, when no file
-			// runs.
-			if o.mode == describeLong && strings.HasPrefix(p, "./") && s.pathHasDot() {
-				// type names a file of the entry "." of PATH by its
-				// absolute path, as bash does.
-				p = logicalPath(vfs.Abs(s.dir, p))
+			} else if o.absPath && !vfs.IsAbs(p) {
+				p = s.cwdPath(p)
 			}
 			paths = []string{p}
 		}
@@ -181,19 +188,12 @@ func (s *Shell) describeFiles(b *strings.Builder, name string, o describeOpts) b
 	return len(paths) > 0
 }
 
-// pathHasDot reports whether PATH has the entry "." and no empty entry.
-func (s *Shell) pathHasDot() bool {
-	p, _ := s.vars.get("PATH")
-	dot, empty := false, false
-	for _, d := range strings.Split(p, ":") {
-		switch d {
-		case ".":
-			dot = true
-		case "":
-			empty = true
-		}
-	}
-	return dot && !empty
+// cwdPath returns the relative path p after the working directory, as
+// sh_makepath of bash does with MP_DOCWD and MP_RMDOT. A "./" at the start
+// of p is dropped. The two parts are joined with a "/", unless the
+// directory ends with one.
+func (s *Shell) cwdPath(p string) string {
+	return s.joinDir(s.dir, strings.TrimPrefix(p, "./"))
 }
 
 // builtinType is type.
@@ -232,8 +232,14 @@ func builtinType(s *Shell, args []string) (int, error) {
 }
 
 // defaultPath is the value of PATH that command -p searches, which finds
-// the standard utilities.
-const defaultPath = "/usr/bin:/bin:/usr/sbin:/sbin"
+// the standard utilities. bash takes it from confstr(_CS_PATH), and the C
+// library of Linux gives /bin:/usr/bin.
+var defaultPath = func() string {
+	if runtime.GOOS == "linux" {
+		return "/bin:/usr/bin"
+	}
+	return "/usr/bin:/bin:/usr/sbin:/sbin"
+}()
 
 // builtinCommand is command. With -v or -V, it describes the names.
 // Otherwise it runs the command, as a builtin or a file and never as a
@@ -252,7 +258,7 @@ func builtinCommand(s *Shell, args []string) (int, error) {
 	if flags['v'] || flags['V'] {
 		o := describeOpts{mode: describeShort}
 		if lastFlag(args[1:], "vV") == 'V' {
-			o.mode = describeLong
+			o.mode, o.absPath = describeLong, true
 		}
 		if flags['p'] {
 			o.path = defaultPath
@@ -262,7 +268,8 @@ func builtinCommand(s *Shell, args []string) (int, error) {
 		for _, name := range rest {
 			if s.describe(&b, name, o) {
 				found = true
-			} else if flags['V'] {
+			} else if o.mode == describeLong {
+				// The last of -v and -V wins, and -v reports nothing.
 				if st, err := s.writeOut("command", b.String()); st != 0 || err != nil {
 					return st, err
 				}
@@ -276,8 +283,12 @@ func builtinCommand(s *Shell, args []string) (int, error) {
 		return boolStatus(found), nil
 	}
 	if flags['p'] && !strings.Contains(rest[0], "/") && !s.builtinEnabled(rest[0]) {
-		path, err := s.searchPath(rest[0], defaultPath)
+		path, dot, err := s.searchPathDot(rest[0], defaultPath)
 		if err == nil {
+			// bash remembers the file that it found, as for any search.
+			if s.opts.on("hashall") {
+				s.hashFound(rest[0], path, dot)
+			}
 			return s.status, s.runFile(path, rest)
 		}
 	}

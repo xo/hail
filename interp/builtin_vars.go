@@ -149,6 +149,10 @@ func builtinUnset(s *Shell, args []string) (int, error) {
 		} else if name == "POSIXLY_CORRECT" || name == "POSIX_PEDANTIC" {
 			// So is the POSIX mode with no POSIXLY_CORRECT.
 			_ = s.SetOption("posix", false)
+		} else if name == "PATH" {
+			// With no PATH, hash forgets the commands it remembers, as
+			// when PATH is set.
+			clear(s.hash)
 		}
 	}
 	return status, nil
@@ -437,7 +441,9 @@ func checkSetFlags(args []string) string {
 			c := a[j]
 			switch {
 			case c == 'o':
-				if j == len(a)-1 && i+1 < len(args) {
+				// The name of -o is the next word, unless that word looks
+				// like an option, as NOTOPT of bash finds.
+				if j == len(a)-1 && i+1 < len(args) && notOption(args[i+1]) {
 					i++
 				}
 				j = len(a)
@@ -448,6 +454,12 @@ func checkSetFlags(args []string) string {
 		}
 	}
 	return ""
+}
+
+// notOption reports whether the word w is no option of set: it does not
+// start with "-" or "+", or it is one of them alone.
+func notOption(w string) bool {
+	return w == "" || w[0] != '-' && w[0] != '+' || len(w) == 1
 }
 
 // printSet prints every variable as set does with no argument.
