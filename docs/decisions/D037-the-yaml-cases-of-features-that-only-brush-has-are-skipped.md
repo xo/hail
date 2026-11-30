@@ -23,3 +23,17 @@ test these features:
 fails when one of them no longer exists. On 2026-11-29 the change took the
 count of the cases that pass from 3,628 to 3,627 with Go, the count of
 failures from 195 to 146, and the count of skipped cases from 42 to 92.
+
+## What the maintainer added on 2026-11-30
+
+The maintainer asked that the harness skip 33 more cases of the same kind:
+
+- 32 cases of cli.yaml, which test the command line of brush: the text of
+  `--version`, the completion callback of brush, its configuration file,
+  and the options `--input-backend`, `--debug`, `--log-enable`,
+  `--disable-event`, `--log-disable`, `--noenv`, `--sh` and
+  `--inherit-fd`. The other 13 cases of cli.yaml test options that bash
+  has, and still run.
+- 1 case of external_commands.yaml, "_ is the path the command was run
+  by". bash 5.3 sets `$_` in a new shell to the full path of the program,
+  as hail does, and fails the case as hail does.
