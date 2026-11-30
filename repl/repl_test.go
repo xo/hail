@@ -39,7 +39,7 @@ func runPlainEditing(t *testing.T, editing bool, input string, env ...string) (s
 		t.Fatal(err)
 	}
 	sh.LoadHistory()
-	status := Run(sh, Config{Editing: editing})
+	status := Run(sh, Config{})
 	return stdout.String(), stderr.String(), status
 }
 

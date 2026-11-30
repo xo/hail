@@ -411,6 +411,13 @@ func (s *Shell) ReadCommandLine() (string, error) {
 	}
 }
 
+// LineEditing reports whether the shell edits its lines now: set -o emacs
+// or set -o vi is on. --noediting and set +o emacs turn it off, and bash
+// then reads its lines without readline.
+func (s *Shell) LineEditing() bool {
+	return s.lineEditing()
+}
+
 // EchoesInput reports whether the shell writes each line that it reads at
 // its prompt to its standard error, as bash does through readline when
 // readline reads a file that is not a terminal. On a terminal, the

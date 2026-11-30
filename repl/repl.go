@@ -18,16 +18,15 @@ import (
 type Config struct {
 	// Stdin is the terminal that the user types on, and Stderr the
 	// terminal that the prompts go to, as bash writes them to standard
-	// error. When either is not a terminal, or Editing is false, the shell
-	// reads plain lines from its descriptor 0.
+	// error. When either is not a terminal, or set -o emacs and set -o vi
+	// are off, as after --noediting, the shell reads plain lines from its
+	// descriptor 0.
 	Stdin, Stderr *os.File
 	// Terminal is a terminal that the host gives, such as xterm.js in a
 	// web page, where there is no file to read keys from. When it is set,
 	// the line editor reads keys from it and draws on it, and Stdin and
 	// Stderr are not used (rline's D79).
 	Terminal rline.Terminal
-	// Editing turns on the line editor. --noediting turns it off.
-	Editing bool
 	// Color colors the line as the user types it.
 	Color bool
 	// Vi starts the editor in vi mode, as set -o vi does.
@@ -60,37 +59,22 @@ type reader interface {
 // Run runs the interactive shell sh until it ends, and returns the status
 // that hail exits with. The caller sets sh up first: SetInteractive, the
 // startup files and LoadHistory.
+//
+// As in bash, the shell reads each line with the line editor while set -o
+// emacs or set -o vi is on, and reads plain lines while both are off, as
+// after --noediting or set +o emacs. It starts the editor at the first
+// line that it edits.
 func Run(sh *interp.Shell, cfg Config) int {
-	var r reader = newPlain(sh)
-	if cfg.Editing && (cfg.Terminal != nil || interp.IsTerminal(cfg.Stdin) && interp.IsTerminal(cfg.Stderr)) {
-		t, err := newTerminal(sh, cfg)
-		switch {
-		case err != nil:
-			name, _ := sh.Param("0")
-			fmt.Fprintf(sh.Stderr(), "%s: starting the line editor: %v\n", name, err)
-		case !t.p.Interactive():
-			// rline cannot edit, such as with TERM=dumb. Its plain reader
-			// reads ahead, so the shell reads plain lines itself.
-			t.close()
-		default:
-			r = t
-			sh.SetLineEditor(t.edit)
-			defer sh.SetLineEditor(nil)
-			// bind, set -o vi and the key bindings of config.yaml change
-			// the keys of rline from here on, after the changes that the
-			// startup files made.
-			sh.SetKeyBinder(t)
-			defer sh.SetKeyBinder(nil)
-			// A trap and a notice of set -b run while rline waits for a
-			// key.
-			sh.SetPromptWaker(t.wakeAtPrompt)
-			defer sh.SetPromptWaker(nil)
-		}
-	}
-	defer r.close()
+	plainReader := newPlain(sh)
+	ed := &editor{sh: sh, cfg: cfg}
+	defer ed.stop()
 	for {
 		if sh.BeforePrompt() {
 			return sh.Finish()
+		}
+		var r reader = plainReader
+		if t := ed.terminal(); t != nil {
+			r = t
 		}
 		text, err := r.read()
 		var edit *editRequest
@@ -121,5 +105,72 @@ func Run(sh *interp.Shell, cfg Config) int {
 		if sh.RunInteractive(text) {
 			return sh.Finish()
 		}
+	}
+}
+
+// editor starts the line editor of an interactive shell when the shell
+// first edits a line, and keeps it for the lines after.
+type editor struct {
+	sh  *interp.Shell
+	cfg Config
+	// t is the editor, and tried is true once the shell tried to start
+	// it. undo gives the shell back as it was before the editor started.
+	t     *terminal
+	tried bool
+	undo  []func()
+}
+
+// terminal returns the editor of the terminal of the shell, which it starts
+// the first time, or nil when the shell does not edit its lines now. It
+// is nil too when no terminal can be edited on, such as a pipe, or with
+// TERM=dumb, where rline does not edit.
+func (e *editor) terminal() *terminal {
+	if !e.sh.LineEditing() {
+		return nil
+	}
+	if !e.tried {
+		e.tried = true
+		e.start()
+	}
+	return e.t
+}
+
+// start starts the editor on the terminal of the configuration.
+func (e *editor) start() {
+	sh, cfg := e.sh, e.cfg
+	if cfg.Terminal == nil && (!interp.IsTerminal(cfg.Stdin) || !interp.IsTerminal(cfg.Stderr)) {
+		return
+	}
+	t, err := newTerminal(sh, cfg)
+	switch {
+	case err != nil:
+		name, _ := sh.Param("0")
+		fmt.Fprintf(sh.Stderr(), "%s: starting the line editor: %v\n", name, err)
+		return
+	case !t.p.Interactive():
+		// rline cannot edit, such as with TERM=dumb. Its plain reader
+		// reads ahead, so the shell reads plain lines itself.
+		t.close()
+		return
+	}
+	e.t = t
+	sh.SetLineEditor(t.edit)
+	// bind, set -o vi and the key bindings of config.yaml change the keys
+	// of rline from here on, after the changes that came before it.
+	sh.SetKeyBinder(t)
+	// A trap and a notice of set -b run while rline waits for a key.
+	sh.SetPromptWaker(t.wakeAtPrompt)
+	e.undo = append(e.undo, func() {
+		sh.SetPromptWaker(nil)
+		sh.SetKeyBinder(nil)
+		sh.SetLineEditor(nil)
+		t.close()
+	})
+}
+
+// stop gives the shell and the terminal back as they were.
+func (e *editor) stop() {
+	for _, f := range e.undo {
+		f()
 	}
 }

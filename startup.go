@@ -64,8 +64,6 @@ type startup struct {
 	// name is $0, for the messages. shell is the result of shellName.
 	name, shell        string
 	login, interactive bool
-	// noediting is --noediting.
-	noediting bool
 	// conf is config.yaml, once it is read.
 	conf *env.Config
 	// style is the style that editor.style names, or nil for the default.
@@ -264,7 +262,6 @@ func (st *startup) config() bool {
 func (st *startup) replConfig() repl.Config {
 	cfg := repl.Config{
 		Terminal: st.h.term,
-		Editing:  !st.noediting,
 		Color:    st.h.getenv("NO_COLOR") == "",
 	}
 	cfg.Stdin, _ = st.h.stdin.(*os.File)

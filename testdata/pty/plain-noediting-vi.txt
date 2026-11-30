@@ -1,0 +1,74 @@
+# hail pseudo-terminal transcript
+session: plain-noediting-vi
+about: with --noediting, set -o vi starts the line editor in vi mode, and set +o vi turns it off again, as in bash
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: echo hi<Enter>
+screen:
+|test$ echo hi
+|hi
+|test$
+|(cursor at row 3, column 7)
+
+## step 2
+send: set -o vi<Enter>
+screen:
+|test$ echo hi
+|hi
+|test$ set -o vi
+|test$
+|(cursor at row 4, column 7)
+
+## step 3
+send: echo yo<Esc>0
+screen:
+|test$ echo hi
+|hi
+|test$ set -o vi
+|test$ echo yo
+|(cursor at row 4, column 7)
+
+## step 4
+send: iX<Enter>
+screen:
+|test$ echo hi
+|hi
+|test$ set -o vi
+|test$ Xecho yo
+|bash: Xecho: command not found
+|test$
+|(cursor at row 6, column 7)
+
+## step 5
+send: set +o vi<Enter>
+screen:
+|test$ echo hi
+|hi
+|test$ set -o vi
+|test$ Xecho yo
+|bash: Xecho: command not found
+|test$ set +o vi
+|test$
+|(cursor at row 7, column 7)
+
+## step 6
+send: echo zz<Enter>
+screen:
+|test$ echo hi
+|hi
+|test$ set -o vi
+|test$ Xecho yo
+|bash: Xecho: command not found
+|test$ set +o vi
+|test$ echo zz
+|zz
+|test$
+|(cursor at row 9, column 7)
+
+exit: signal: killed

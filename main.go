@@ -253,12 +253,11 @@ func run(h *host) int {
 		return prettyPrint(h, cfg.Name, program)
 	}
 	st := &startup{
-		h:         h,
-		ctx:       ctx,
-		name:      name,
-		shell:     shellName(name),
-		login:     strings.HasPrefix(name, "-") || cl.login,
-		noediting: cl.noediting,
+		h:     h,
+		ctx:   ctx,
+		name:  name,
+		shell: shellName(name),
+		login: strings.HasPrefix(name, "-") || cl.login,
 		// bash is interactive with -i, or when it reads commands from
 		// standard input and both standard input and standard error are
 		// terminals. A terminal that the host gives is one too.

@@ -689,6 +689,33 @@ func sessions() []session {
 			},
 		},
 		{
+			name:  "plain-set-editing",
+			about: "set +o emacs turns the line editor off, so that the shell reads plain lines, and set -o emacs turns it on again, as in bash",
+			argv0: "bash",
+			args:  []string{"--norc"},
+			steps: []step{
+				{send: "set +o emacs" + keyEnter, expect: "test$ "},
+				{send: "echo hi" + keyEnter, expect: "test$ "},
+				{send: "set -o emacs" + keyEnter, expect: "test$ "},
+				{send: "echo yo" + keyUp, expect: "set -o emacs"},
+				{send: keyEnter, expect: "test$ "},
+			},
+		},
+		{
+			name:  "plain-noediting-vi",
+			about: "with --noediting, set -o vi starts the line editor in vi mode, and set +o vi turns it off again, as in bash",
+			argv0: "bash",
+			args:  []string{"--norc", "--noediting"},
+			steps: []step{
+				{send: "echo hi" + keyEnter, expect: "test$ "},
+				{send: "set -o vi" + keyEnter, expect: "test$ "},
+				{send: "echo yo" + keyEsc + "0", expect: ""},
+				{send: "iX" + keyEnter, expect: "test$ "},
+				{send: "set +o vi" + keyEnter, expect: "test$ "},
+				{send: "echo zz" + keyEnter, expect: "test$ "},
+			},
+		},
+		{
 			name:  "plain-dumb",
 			about: "with TERM=dumb, the terminal shows each line as the user types it, and the shell writes it no second time",
 			argv0: "bash",
