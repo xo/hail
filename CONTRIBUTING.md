@@ -427,6 +427,66 @@ from bash, with up to 20 lines of a diff. For a test that ran out of time,
 it prints the last lines of its output. `--strict` exits with status 1 when
 a test under the shell differs from bash.
 
+## Running the Oils spec tests
+
+The spec tests of Oils are the files `spec/*.test.sh` in the repository
+oils-for-unix/oils. Each file holds cases. A line `#### name` starts a case,
+the code follows, and lines such as `## stdout:` and `## status:` give what
+Oils expects. The repository of hail never holds a file of Oils.
+`contrib/fetch-oils.sh` fetches them into a folder outside the repository,
+`/var/tmp/hail-suites/oils` by default. It fetches the commit that
+`OilsCommit` in `internal/compat/oilsspec.go` pins, the head of the branch
+`release/0.38.0`, because Oils marks a release with a branch, not a tag:
+
+```bash
+contrib/fetch-oils.sh
+```
+
+You need the pinned bash in `/var/tmp/hail-bash/bash-5.3`, as the section
+on the tests of bash says. Build hail with the tag `gnubash`, because a case
+compares the text of `help`. Then run, from the root of the repository:
+
+```bash
+go run ./internal/cmd/compat --oils-specs /var/tmp/hail-suites/oils --shell ./hail
+```
+
+The tool contains itself, as for the YAML cases. It compares hail with the
+pinned bash, and not with what Oils expects (D34). It runs each case twice
+under the bash and once under hail, as `test/sh_spec.py` of Oils runs it:
+
+- The shell reads the code of the case from its input, in a new folder that
+  is its working folder and `$TMP`.
+- `$SH` is the path of the shell, through a link named `bash`.
+- PATH starts with `spec/bin` of the copy of Oils, `$REPO_ROOT` is the copy,
+  and `LC_ALL` is `C.UTF-8`.
+- `$HOME` is a new empty folder, so that a case that starts a shell with
+  `-i` reads no file of the user. `sh_spec.py` does not set it.
+- The helper programs of Oils, such as `argv.py`, need python2. Where there
+  is none, the tool runs them under python3.
+
+The folders of the three runs of a case differ by one letter. The tool
+writes `$RUN` in place of the folder in what the shells print, so that
+`$SH`, `$TMP` and `$PWD` count as the same. The cases of one file run one
+after the other, because some of them write a fixed path in `/tmp`. Each run
+has a time limit of 10 seconds, or the time that `--oils-timeout` gives.
+
+A case matches when hail prints the same output and exits with the same
+status as the first run of bash. With `--oils-stderr`, the errors must also
+be the same. A case that bash answers in two ways in its two runs, such as
+one that prints `$RANDOM`, is unstable and does not count.
+
+The tool prints a line for each file and the totals. The column `N-I SAME`
+counts the cases that Oils marks N-I for bash, a feature that bash does not
+implement, and how many of them hail answers as bash does. The tool runs the
+files whose line `compare_shells` names bash. It leaves out the files of
+YSH, the new language of Oils (`ysh-*` and `hay*`), and the files that Oils
+marks disabled, and prints their names. `--run alias` keeps the cases whose
+file and name hold that text. `--verbose` prints why each case differs, and
+`--strict` exits with status 1 when a case differs.
+
+To check the harness itself, give the pinned bash as `--shell`. Every case
+must match, apart from the unstable ones.
+
 ## Building with the texts of the help of bash
 
 A build with the tag `gnubash`, run under the name `bash` or `sh`, gives

@@ -30,6 +30,14 @@
 // files, and for the shell how many match what the pinned bash printed:
 //
 //	go run ./internal/cmd/compat --bash-tests /var/tmp/hail-bash/bash-5.3/tests --shell /path/to/hail
+//
+// With --oils-specs, it runs the spec tests of Oils instead, the files
+// spec/*.test.sh of a copy of Oils outside the repository that
+// contrib/fetch-oils.sh fetches. It runs each case twice under the pinned
+// bash and once under the shell of --shell, and prints for each file how
+// many cases the shell answers as bash does:
+//
+//	go run ./internal/cmd/compat --oils-specs /var/tmp/hail-suites/oils --shell /path/to/hail
 package main
 
 import (
@@ -70,8 +78,11 @@ func main() {
 			Bool("strict", "exit with status 1 when a case fails").
 			Int("jobs", "how many cases run at once", ox.Default(runtime.NumCPU())).
 			String("bash-tests", "run the tests of GNU bash in this folder tests of a build of bash 5.3, instead of the YAML cases").
-			String("bash", "the pinned bash that runs the tests of bash, by default bash in the folder above --bash-tests").
-			Duration("timeout", "how long one test of bash can run", ox.Default(2*time.Minute)),
+			String("bash", "the pinned bash, by default bash in the folder above --bash-tests, or "+defaultBash+" for --oils-specs").
+			Duration("timeout", "how long one test of bash can run", ox.Default(2*time.Minute)).
+			String("oils-specs", "run the spec tests of Oils in this copy of Oils, instead of the YAML cases").
+			Duration("oils-timeout", "how long one case of Oils can run under one shell", ox.Default(10*time.Second)).
+			Bool("oils-stderr", "compare the errors too, for --oils-specs"),
 		ox.Exec(run),
 	)
 }
@@ -86,6 +97,9 @@ type result struct {
 func run(ctx context.Context) error {
 	if otx.String(ctx, "bash-tests") != "" {
 		return runBashTests(ctx)
+	}
+	if otx.String(ctx, "oils-specs") != "" {
+		return runOils(ctx)
 	}
 	if otx.String(ctx, "shell") == "" {
 		return errors.New("reading the flags: --shell names no shell")
