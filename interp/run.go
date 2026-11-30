@@ -149,6 +149,8 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 				if top {
 					return 1, &exitError{status: 1}
 				}
+				// eval or . then fails as a special builtin.
+				s.markFatal(fatalUsage)
 				return 1, nil
 			}
 			continue
@@ -163,6 +165,9 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 			if top {
 				return 2, &exitError{status: 2}
 			}
+			// eval or . then fails as a special builtin, which ends a
+			// shell in POSIX mode that is not interactive.
+			s.markFatal(fatalUsage)
 			return 2, nil
 		}
 		for _, left := range unit.HereDocsLeft {

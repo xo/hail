@@ -217,6 +217,16 @@ func TestBuiltinsAsBash(t *testing.T) {
 				"./t.sh: line 4: return: too many arguments\n./t.sh: line 5: break: too many arguments\nend\n",
 		},
 		{
+			// A status of 2 from return, or from the commands that . and
+			// eval run, is no error of the special builtin in POSIX mode,
+			// as in func3.sub of the tests of bash. A syntax error in eval
+			// is, and ends the shell.
+			name: "special builtins with status 2 in POSIX mode",
+			script: "set -o posix\necho '(exit 2)' > rf.sh\n. ./rf.sh; echo \"a $?\"\nf() { var=3 return 2; }; f; echo \"b $? $var\"\n" +
+				"g() { eval 'return 2'; }; g; echo \"c $?\"\neval '(exit 2)'; echo \"d $?\"\neval 'if'; echo no\n",
+			want: "a 2\nb 2 3\nc 2\nd 2\n./t.sh: eval: line 8: syntax error: unexpected end of file from `if' command on line 7\n",
+		},
+		{
 			name:   "eval takes no option",
 			script: "eval -i 'echo x'; echo $?\n",
 			want:   "./t.sh: line 1: eval: -i: invalid option\neval: usage: eval [arg ...]\n2\n",
