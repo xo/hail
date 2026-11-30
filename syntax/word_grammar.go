@@ -1470,6 +1470,18 @@ func (p *wordParser) legacyArithmeticExpansion(pos int) (WordPiece, int, bool) {
 	if !ok {
 		return nil, pos, false
 	}
+	if p.dquoteSeq > 0 && hasUnescapedQuote(body) {
+		// When bash expands double quotes, it ends them at a '"' in a
+		// $[...], as string_extract_double_quoted passes only $(...) and
+		// ${...} through. The $[ then has no "]", a bad substitution.
+		// brush reads the expression. The port departs from it here.
+		return &WordPieceBadSubstitution{Text: p.input[pos:end]}, end, true
+	}
+	if p.dquoteSeq > 0 {
+		// The backslash of a \" goes with the double quotes, and the '"'
+		// is a quote of the expression, which its expansion removes.
+		body = strings.ReplaceAll(body, `\"`, `"`)
+	}
 	return &WordPieceArithmeticExpression{Expr: UnexpandedArithmeticExpr{Value: body}}, end, true
 }
 
@@ -1484,4 +1496,18 @@ func (p *wordParser) legacyArithmeticExpansionBody(pos int) (string, int, bool) 
 		return "", pos, false
 	}
 	return body, pos + len(body), true
+}
+
+// hasUnescapedQuote reports whether text holds a '"' that no backslash
+// escapes.
+func hasUnescapedQuote(text string) bool {
+	for i := 0; i < len(text); i++ {
+		switch text[i] {
+		case '\\':
+			i++
+		case '"':
+			return true
+		}
+	}
+	return false
 }

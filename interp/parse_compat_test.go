@@ -149,6 +149,11 @@ func TestParseCompat(t *testing.T) {
 			stderr: "bash: command substitution: line 5: unexpected EOF while looking for matching `)'\n",
 		},
 		{
+			name:   "a double quote in $[...] in double quotes",
+			script: "{ echo \"[$[ \"1\" + 2 ]]\"; } 2>/dev/null\necho \"rc=$?\"\necho \"[$(( \"1\" + 2 ))]\" [$[ \"1\" + 2 ]] \"[$[ \\\"1\\\" ]]\"\necho \"rc=$?\"",
+			stdout: "rc=1\n[3] [3] [1]\nrc=0\n",
+		},
+		{
 			name:   "more than 16 here-documents on a line",
 			script: "cat <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A\necho not reached",
 			stderr: "bash: line 1: maximum here-document count exceeded\n",
