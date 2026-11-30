@@ -154,6 +154,20 @@ func TestParseCompat(t *testing.T) {
 			stdout: "rc=1\n[3] [3] [1]\nrc=0\n",
 		},
 		{
+			name:   "a syntax error in eval in a file that . runs names the file",
+			script: "printf 'eval \"fi\"\\necho b\\n' > f2.sh; . ./f2.sh; echo st $?",
+			stdout: "b\nst 0\n",
+			stderr: "./f2.sh: eval: line 1: syntax error near unexpected token `fi'\n./f2.sh: eval: line 1: `fi'\n",
+		},
+		{
+			// The status, from a script that bash runs, is 127 in the
+			// program of -c.
+			name:   "an error in an array in eval ends a shell in POSIX mode",
+			script: "set -o posix; eval \"X=(a &)\"; echo no",
+			stderr: "bash: eval: line 1: syntax error near unexpected token `&'\nbash: eval: line 1: `X=(a &)'\n",
+			status: 1,
+		},
+		{
 			name:   "more than 16 here-documents on a line",
 			script: "cat <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A\necho not reached",
 			stderr: "bash: line 1: maximum here-document count exceeded\n",

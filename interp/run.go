@@ -151,12 +151,14 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 			s.syntaxError(err, unit)
 			s.status = 1
 			if s.opts.on("posix") && !s.opts.interactive {
-				if top {
-					return 1, &exitError{status: 1}
+				// bash ends the whole shell, even from eval or a file
+				// that . runs, with status 127 in the program of -c.
+				status := 1
+				if s.commandString {
+					status = 127
 				}
-				// eval or . then fails as a special builtin.
-				s.markFatal(fatalUsage)
-				return 1, nil
+				s.status = status
+				return status, &exitError{status: status}
 			}
 			continue
 		}
@@ -384,8 +386,9 @@ func (s *Shell) syntaxError(err error, unit *syntax.InputUnit) {
 		return lineAt(src, off)
 	}
 	where := s.name + ": "
-	if s.source != "" && s.evalDepth == 0 {
-		// An error in a file that . runs names that file, as in bash.
+	if s.source != "" {
+		// An error in a file that . runs names that file, as in bash,
+		// also in eval there.
 		where = s.source + ": "
 	}
 	switch {
@@ -393,7 +396,7 @@ func (s *Shell) syntaxError(err error, unit *syntax.InputUnit) {
 		where += "command substitution: "
 	case s.evalDepth > 0:
 		where += "eval: "
-	case s.commandString:
+	case s.commandString && s.source == "":
 		where += "-c: "
 	}
 	w := s.files.writer(2)
