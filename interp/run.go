@@ -167,6 +167,16 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 				s.status = status
 				return status, &exitError{status: status}
 			}
+			if count := (syntax.ErrHereDocumentCount{}); errors.As(err, &count) {
+				// bash ends the shell, even in eval or in a file that .
+				// runs. In eval, the status is 1.
+				status := 2
+				if s.evalDepth > 0 {
+					status = 1
+				}
+				s.status = status
+				return status, &exitError{status: status}
+			}
 			if top {
 				return 2, &exitError{status: 2}
 			}
@@ -466,6 +476,9 @@ func (s *Shell) syntaxError(err error, unit *syntax.InputUnit) {
 			line = s.lineBase + inner.Pos.Line
 		case syntax.ErrUnterminatedSubscript:
 			msg = "unexpected EOF while looking for matching `]'"
+		case syntax.ErrHereDocumentCount:
+			msg = "maximum here-document count exceeded"
+			line = s.lineBase + inner.Pos.Line
 		case syntax.ErrUnterminatedArithmeticCommand:
 			msg = "unexpected EOF while looking for matching `)'"
 			line = s.lineBase + inner.Pos.Line
@@ -487,7 +500,10 @@ func (s *Shell) syntaxError(err error, unit *syntax.InputUnit) {
 		}
 		line := s.lineAfterEnd(src)
 		msg := "syntax error: unexpected end of file"
-		if word, at, ok := openingWord(src); ok {
+		if atEnd.Opener != nil {
+			// bash names the innermost compound command that is open.
+			msg += " from `" + atEnd.Opener.Word + "' command on line " + strconv.Itoa(s.lineBase+atEnd.Opener.Line)
+		} else if word, at, ok := openingWord(src); ok {
 			msg += " from `" + word + "' command on line " + strconv.Itoa(s.lineBase+at)
 		}
 		_, _ = io.WriteString(w, where+"line "+strconv.Itoa(line)+": "+msg+"\n")
@@ -572,6 +588,10 @@ func (s *Shell) substSyntaxError(w io.Writer, where string, err syntax.ErrSubstS
 func (s *Shell) lineAfterEnd(src string) int {
 	line := s.lineBase + strings.Count(src, "\n") + 1
 	if !strings.HasSuffix(src, "\n") {
+		line++
+	}
+	if n := len(src) - len(strings.TrimRight(src, `\`)); n%2 == 1 {
+		// A backslash at the end escapes the new line that bash adds.
 		line++
 	}
 	return line

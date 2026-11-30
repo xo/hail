@@ -145,6 +145,27 @@ func (e ErrUnterminatedArithmeticCommand) Error() string {
 func (ErrUnterminatedArithmeticCommand) IsIncomplete() bool { return true }
 func (ErrUnterminatedArithmeticCommand) tokenizerError()    {}
 
+// maxHereDocs is the most here-documents whose bodies can wait at the end
+// of a line, HEREDOC_MAX of bash.
+const maxHereDocs = 16
+
+// ErrHereDocumentCount is the error for a here-document past the
+// maxHereDocs that wait for their bodies. bash then ends the shell. brush
+// has no such error.
+type ErrHereDocumentCount struct {
+	// Pos is the position after the tag of the here-document.
+	Pos Position
+}
+
+// Error returns the message of the error.
+func (e ErrHereDocumentCount) Error() string {
+	return "maximum here-document count exceeded near " + e.Pos.String()
+}
+
+// IsIncomplete returns false.
+func (ErrHereDocumentCount) IsIncomplete() bool { return false }
+func (ErrHereDocumentCount) tokenizerError()    {}
+
 // ErrUnterminatedVariable is the error for a parameter expansion (${...})
 // that the input does not close.
 type ErrUnterminatedVariable struct {

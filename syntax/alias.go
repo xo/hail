@@ -164,6 +164,11 @@ type aliasExpander struct {
 	// depth counts the constructs that are open, such as if, a loop or a
 	// "(". A command cannot end while one is open.
 	depth int
+	// openers holds the compound commands that are open, the innermost
+	// last. line is the line of the token that the tokenizer gives to the
+	// expander, for them.
+	openers []Opener
+	line    int
 	lexState
 	// procSubst holds the states that the process substitutions being read
 	// saved, with the parentheses open in each.
@@ -462,8 +467,10 @@ func (a *aliasExpander) operator(text string, start, end, arithParens int) {
 		a.casePat = false
 	case sym == symLParen && !a.casePat:
 		a.depth++
+		a.pushOpener(sym)
 	case sym == symRParen:
 		a.depth--
+		a.popOpener()
 	}
 	a.lastOp = text
 	a.note(sym, end)
@@ -497,6 +504,7 @@ func (a *aliasExpander) note(sym lexSym, end int) {
 	case symFor, symSelect:
 		a.depth++
 		a.forHeader = true
+		a.pushOpener(sym)
 	case symDo:
 		a.forHeader = false
 	case symLBrace:
@@ -506,11 +514,33 @@ func (a *aliasExpander) note(sym lexSym, end int) {
 			a.forHeader = false
 		} else {
 			a.depth++
+			a.pushOpener(sym)
 		}
 	case symIf, symCase, symWhile, symUntil, symCondStart:
 		a.depth++
+		a.pushOpener(sym)
 	case symFi, symEsac, symDone, symRBrace, symCondEnd:
 		a.depth--
+		a.popOpener()
+	}
+}
+
+// openerWords holds the word of each token that opens a compound command.
+var openerWords = map[lexSym]string{
+	symFor: "for", symSelect: "select", symLBrace: "{", symIf: "if", symCase: "case",
+	symWhile: "while", symUntil: "until", symCondStart: "[[", symLParen: "(",
+}
+
+// pushOpener records that the token sym, on the line a.line, opens a
+// compound command.
+func (a *aliasExpander) pushOpener(sym lexSym) {
+	a.openers = append(a.openers, Opener{Word: openerWords[sym], Line: a.line})
+}
+
+// popOpener records that the innermost compound command that is open ends.
+func (a *aliasExpander) popOpener() {
+	if n := len(a.openers); n > 0 {
+		a.openers = a.openers[:n-1]
 	}
 }
 
@@ -705,6 +735,7 @@ func (t *tokenizer) delimit(state *tokenParseState, reason tokenEndReason) (*tok
 	}
 	text = text[len(blanks):]
 	start += len(blanks)
+	t.alias.line = state.startPosition.Line
 	if state.tokenIsOperator {
 		t.alias.operator(text, start, end, frame.arithmeticCommandParens)
 		return state.delimitCurrentToken(reason, &t.crossState)

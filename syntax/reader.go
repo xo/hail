@@ -202,6 +202,11 @@ func (r *Reader) read(options ParserOptions, all bool) (*InputUnit, error) {
 		}
 		prog, err = parseTokensText(tokens, options, string(t.recorded))
 	}
+	if atEnd, ok := err.(ErrParsingAtEndOfInput); ok && r.alias != nil && len(r.alias.openers) > 0 {
+		opener := r.alias.openers[len(r.alias.openers)-1]
+		atEnd.Opener = &opener
+		err = atEnd
+	}
 	if err != nil {
 		var arr ErrParsingInArray
 		if !all && errors.As(err, &arr) {
@@ -274,6 +279,7 @@ func (r *Reader) setAliases(options ParserOptions) {
 	r.alias.lexState = lexState{}
 	r.alias.procSubst = nil
 	r.alias.depth = 0
+	r.alias.openers = r.alias.openers[:0]
 	r.t.alias = r.alias
 }
 

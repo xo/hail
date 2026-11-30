@@ -73,5 +73,29 @@ func TestParseCompat(t *testing.T) {
 				"echo \"${x:-\"{a,b}\"}\" \"${x:-'{a,b}'}\"\necho \"$(echo \"{1,2}\")\" \"`echo \"{1,2}\"`\"",
 			stdout: "2 3 4 5 6\na b '{a,b}'\n{1,2} 1 2\n",
 		},
+		{
+			name:   "the end of the input names the innermost compound command",
+			script: "echo a; { (echo b)",
+			stderr: "bash: line 2: syntax error: unexpected end of file from `{' command on line 1\n",
+			status: 2,
+		},
+		{
+			name:   "the end of the input in a pattern of case",
+			script: "case x in x) {",
+			stderr: "bash: line 2: syntax error: unexpected end of file from `{' command on line 1\n",
+			status: 2,
+		},
+		{
+			name:   "a backslash at the end of the input counts a line",
+			script: "eval 'X() { (a)>\\'; echo $?",
+			stdout: "2\n",
+			stderr: "bash: eval: line 3: syntax error: unexpected end of file from `{' command on line 1\n",
+		},
+		{
+			name:   "more than 16 here-documents on a line",
+			script: "cat <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A\necho not reached",
+			stderr: "bash: line 1: maximum here-document count exceeded\n",
+			status: 2,
+		},
 	})
 }

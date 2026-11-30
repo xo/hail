@@ -613,6 +613,9 @@ func (s *tokenParseState) delimitCurrentToken(reason tokenEndReason, cross *cros
 			token:  s.pop(cross.cursor),
 		}
 
+		if len(cross.frame.currentHereTags) >= maxHereDocs {
+			return nil, ErrHereDocumentCount{Pos: cross.cursor}
+		}
 		cross.frame.currentHereTags = append(cross.frame.currentHereTags, hereTag{
 			tag:                   tag,
 			tagWasEscapedOrQuoted: tagWasEscapedOrQuoted,

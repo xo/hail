@@ -228,6 +228,17 @@ type ErrParsingAtEndOfInput struct {
 	// the value as it reads the word, and reports the ")" that it looks
 	// for. brush has no such field.
 	Array *Position
+	// Opener is the innermost compound command that the input does not
+	// close, such as an if or a "{", when the shell knows it, or nil. bash
+	// names it. brush has no such field.
+	Opener *Opener
+}
+
+// Opener is the word that opens a compound command, such as if or "{", and
+// its line.
+type Opener struct {
+	Word string
+	Line int
 }
 
 // Error returns the text of the error.
