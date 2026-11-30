@@ -1,11 +1,11 @@
-//go:build !wasip1 && !js && !windows && !wasip2
+//go:build linux && !wasip2
 
 package interp
 
 import "syscall"
 
-// errnoText returns the text of the error number e. Go gives the text of
-// the C library of the system.
+// errnoText returns the text of the error number e. On Linux, Go gives the
+// text of glibc, as bash prints it.
 func errnoText(e syscall.Errno) string {
 	return e.Error()
 }

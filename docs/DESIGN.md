@@ -922,11 +922,11 @@ these differences, found on 2026-11-29 on FreeBSD 14.5 and NetBSD 11.1:
   space, so no `-v`.
 - `.` reads a directory as a file on NetBSD, so it checks for a directory
   first, as bash does.
-- hail names a signal that ends or stops a job in the words of the C
-  library of the system, as bash does, such as "Suspended (signal)" where
-  glibc says "Stopped (signal)". The words of FreeBSD and NetBSD come from
-  their bash, and those of macOS from its bash 3.2, whose strsignal adds
-  the number, as in "Terminated: 15".
+- hail names a signal that ends or stops a job in the words of glibc on
+  every system, such as "Stopped (signal)", and gives the texts of glibc
+  for error numbers, because bash on Linux is the reference (D43). bash on
+  FreeBSD says "Suspended (signal)", and bash 3.2 on macOS adds the number
+  of the signal, and hail copies neither.
 - `\l` in a prompt reads the name of the terminal from `/proc` on Linux.
   Elsewhere it looks in `/dev/pts` and `/dev` for the device whose number
   is that of descriptor 0, as ttyname(3) does.

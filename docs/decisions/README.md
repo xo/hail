@@ -53,7 +53,7 @@ number means a decision of hail.
 | [D31](D031-the-browser-page-is-built-in-hail-until-the-shared-repository-has-a-name.md) | The browser page is built in hail until the shared repository has a name | Decided. Amends D21 |
 | [D32](D032-ci-tests-the-webassembly-builds.md) | CI tests the WebAssembly builds | Decided. Amends D17 |
 | [D33](D033-the-line-takes-the-colors-of-a-style-of-transit-and-onedark-is-the-default.md) | The line takes the colors of a style of transit, and onedark is the default | Proposed |
-| [D34](D034-hail-follows-gnu-bash-where-it-differs-from-brush.md) | hail follows GNU bash where it differs from brush | Decided. Amends D11 |
+| [D34](D034-hail-follows-gnu-bash-where-it-differs-from-brush.md) | hail follows GNU bash where it differs from brush | Decided. Amends D11. Amended by D43 |
 | [D35](D035-under-go-ulimit-n-shows-the-limit-that-the-runtime-set.md) | Under Go, ulimit -n shows the limit that the runtime set | Decided |
 | [D36](D036-on-windows-the-shell-shows-a-path-as-git-bash-does-as-in-c-users.md) | On Windows, the shell shows a path as Git Bash does, as in /c/Users | Decided. Amends D12 |
 | [D37](D037-the-yaml-cases-of-features-that-only-brush-has-are-skipped.md) | The YAML cases of features that only brush has are skipped | Decided |
@@ -62,3 +62,4 @@ number means a decision of hail.
 | [D40](D040-the-package-pattern-is-a-module-of-its-own.md) | The package pattern is a module of its own | Decided |
 | [D41](D041-hail-gives-the-loadable-builtin-strmatch-and-follows-a-big5-locale.md) | hail gives the loadable builtin strmatch, and follows a Big5 locale | Decided |
 | [D42](D042-external-test-suites-are-fetched-at-test-time-and-compared-with-bash.md) | External test suites are fetched at test time, and compared with bash | Decided |
+| [D43](D043-bash-on-linux-amd64-is-the-reference-on-every-unix-system.md) | bash on Linux amd64 is the reference on every Unix system | Decided. Amends D34 |

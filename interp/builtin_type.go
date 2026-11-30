@@ -6,7 +6,6 @@ package interp
 // enable, which turns builtins off and on.
 
 import (
-	"runtime"
 	"slices"
 	"strings"
 
@@ -243,14 +242,10 @@ func builtinType(s *Shell, args []string) (int, error) {
 }
 
 // defaultPath is the value of PATH that command -p searches, which finds
-// the standard utilities. bash takes it from confstr(_CS_PATH), and the C
-// library of Linux gives /bin:/usr/bin.
-var defaultPath = func() string {
-	if runtime.GOOS == "linux" {
-		return "/bin:/usr/bin"
-	}
-	return "/usr/bin:/bin:/usr/sbin:/sbin"
-}()
+// the standard utilities. bash takes it from confstr(_CS_PATH), and glibc
+// gives /bin:/usr/bin. bash on Linux is the reference on every system
+// (D43).
+const defaultPath = "/bin:/usr/bin"
 
 // builtinCommand is command. With -v or -V, it describes the names.
 // Otherwise it runs the command, as a builtin or a file and never as a

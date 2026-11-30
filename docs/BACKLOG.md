@@ -1031,7 +1031,7 @@ gave 3,614 passes with a Go build and 3,615 with a TinyGo build.
   them over SSH. Neither has systemd, so the script limits processes,
   memory and time with `ulimit` and `timeout`.
 
-## W34. The words of the signals of each system: Done
+## W34. The words of the signals of each system: Superseded by W75
 
 hail prints the descriptions of signals that glibc gives, such as "Stopped
 (signal)" for SIGSTOP in jobs and in the notice of a job. bash prints the
@@ -1735,4 +1735,12 @@ suites found.
 - Smaller differences of yash: CDPATH with empty or dot entries, `cd ''`,
   a function named as a special builtin, and `line 0:` in the warnings of
   job control.
+
+## W75. Give the texts and values of glibc on every Unix system: Done
+
+Done on 2026-11-30, as D43 says. interp/sigtext_bsd.go and
+sigtext_other.go are gone, so the text of a signal is that of glibc on
+every system. errno_table.go now gives the texts of glibc on macOS and the
+BSD systems too, and `command -p` searches `/bin:/usr/bin` everywhere. This
+reverses W34.
 

@@ -1,6 +1,6 @@
 # D34. hail follows GNU bash where it differs from brush
 
-Status: Decided. Amends D11.
+Status: Decided. Amends D11. Amended by D43.
 
 The maintainer decided on 2026-11-29 that hail follows GNU bash 5.3 where
 bash and brush differ, and that the work goes on until hail passes the tests

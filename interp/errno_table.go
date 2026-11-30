@@ -1,12 +1,14 @@
-//go:build wasip1 || js || wasip2
+//go:build (!linux || wasip2) && !windows
 
 package interp
 
-// This file stands in for errno_other.go in the WebAssembly builds. Go
-// gives some error numbers there a text that differs from the C library of
-// Linux, such as "Try again" for EAGAIN, and TinyGo gives only "errno" and
-// the number. bash prints the text of glibc, so the shell keeps that text
-// for each error number that it can print.
+// This file stands in for errno_other.go on every system but Linux and
+// Windows. bash on Linux is the reference (D43), and it prints the text of
+// glibc. Go gives some error numbers another text in the WebAssembly
+// builds, such as "Try again" for EAGAIN, and TinyGo gives only "errno" and
+// the number. On macOS and the BSD systems Go gives the text of their own C
+// library. So the shell keeps the text of glibc for each error number that
+// it can print.
 
 import "syscall"
 
