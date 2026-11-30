@@ -112,6 +112,19 @@ func TestGNUHelp(t *testing.T) {
 			status: 2,
 		},
 		{
+			// bash does not look for a write error after help with no
+			// pattern, as in redir6.sub of the tests of bash.
+			name:   "no write error with no pattern",
+			script: "help >&-; echo $?",
+			want:   "0\n",
+		},
+		{
+			name:   "a write error with a pattern",
+			script: "help -s cd >&-; echo $?",
+			want:   "1\n",
+			stderr: "bash: line 1: help: write error: Bad file descriptor\n",
+		},
+		{
 			name:   "no topic matches",
 			script: "help zz",
 			stderr: "bash: line 1: help: no help topics match `zz'.  Try `help help' or `man -k zz' or `info zz'.\n",

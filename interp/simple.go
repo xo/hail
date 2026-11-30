@@ -101,6 +101,7 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 		s.line = s.lineBase + line
 	}
 	s.curSimple = c
+	_, errTrap := s.activeTrap(trapErr)
 	if s.debugDone {
 		// The shell ran the trap DEBUG of this stage of a pipeline.
 		s.debugDone = false
@@ -234,7 +235,7 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 		// command.
 		s.line = s.lineBase + line
 	}
-	return s.checkErrExit()
+	return s.checkErrExitTrap(errTrap)
 }
 
 // popTemp drops the scope of the assignments before a command. In the
@@ -688,7 +689,8 @@ func (s *Shell) call(fn *function, args []string) error {
 	err := s.runCompound(fn.def.Body.Command, fn.def.Body.Redirects)
 	var ret *returnError
 	if errors.As(err, &ret) {
-		s.status = ret.status
+		// The trap RETURN sees $? from before return, as in bash.
+		s.status = ret.prev
 		err = nil
 	}
 	if err == nil {
@@ -696,6 +698,9 @@ func (s *Shell) call(fn *function, args []string) error {
 			s.line = bodyLine
 		}
 		err = s.runReturnTrap()
+		if err == nil && ret != nil {
+			s.status = ret.status
+		}
 	}
 	return err
 }

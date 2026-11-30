@@ -115,6 +115,18 @@ func (s *Shell) writeOut(name, text string) (int, error) {
 	return s.writeStdout(name, text, false)
 }
 
+// writeOutUnchecked writes text to the standard output of a builtin, as
+// writeOut does, but any write error other than a broken pipe gives no
+// message and status 0. bash does not look for an error after help with
+// no pattern.
+func (s *Shell) writeOutUnchecked(name, text string) (int, error) {
+	st, err := s.writeStdout(name, text, true)
+	if err == nil {
+		st = 0
+	}
+	return st, err
+}
+
 // writeStdout is writeOut. With quiet, an error other than a broken pipe
 // is not reported.
 func (s *Shell) writeStdout(name, text string, quiet bool) (int, error) {
@@ -283,6 +295,7 @@ func builtinLogout(s *Shell, args []string) (int, error) {
 func builtinReturn(s *Shell, args []string) (int, error) {
 	args = skipDashes(args[1:])
 	status := s.status
+	prev := s.status
 	if st, ok := s.trapSavedStatus(); ok {
 		// return with no number in a trap takes $? from before the trap.
 		status = st
@@ -307,7 +320,7 @@ func builtinReturn(s *Shell, args []string) (int, error) {
 		s.errorf("return: can only `return' from a function or sourced script")
 		return 2, nil
 	}
-	return status, &returnError{status: status}
+	return status, &returnError{status: status, prev: prev}
 }
 
 // builtinBreak is break and continue. They act on the loops of the current

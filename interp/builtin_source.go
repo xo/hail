@@ -102,10 +102,15 @@ func builtinSource(s *Shell, args []string) (int, error) {
 	}
 	if err == nil {
 		// The trap RETURN runs after the file left the call stack, on the
-		// line of the command ., as in bash.
+		// line of the command ., as in bash. It sees $? from before
+		// return.
 		s.status = status
+		if ret != nil {
+			s.status = ret.prev
+		}
 		s.line = line
 		err = s.runReturnTrap()
+		s.status = status
 	}
 	// bash shows the trap DEBUG again only after the trap RETURN.
 	s.hidden = savedHidden

@@ -184,6 +184,14 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 		// that names no line of its own, such as a select with a bad
 		// name, names the line where the reading stopped.
 		s.line = unit.Line + strings.Count(strings.TrimSuffix(unit.Expanded, "\n"), "\n")
+		if top && !s.commandString {
+			// bash clears stdin_redir before each command that it reads
+			// from a script or from its standard input, in reader_loop.
+			// A redirection of the input of a loop then reaches only the
+			// jobs of & in that loop. The text of -c, of . and of eval
+			// keeps it.
+			s.stdinRedir = false
+		}
 		err = s.runProgram(prog)
 		s.src = savedSrc
 		if err != nil {

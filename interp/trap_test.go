@@ -104,6 +104,37 @@ func TestTraps(t *testing.T) {
 			stdout: "r\n",
 		},
 		{
+			// bash forks the subshell at the end of the pipeline from the
+			// shell and checks its status, and then checks the status of
+			// the pipeline.
+			name:   "err trap twice for a subshell that ends a pipeline",
+			script: "trap 'echo \"err $?\"' ERR\n: | ( exit 3 ); echo \"a $?\"\n( exit 3 ) | :; echo \"b $?\"\n: | { (exit 3); }; echo \"c $?\"\n! : | ( exit 3 ); echo \"d $?\"\n",
+			stdout: "err 3\nerr 3\na 3\nb 0\nerr 3\nc 3\nd 0\n",
+		},
+		{
+			name:   "set -e and a subshell that ends a pipeline",
+			script: "trap 'echo \"exit $?\"' EXIT\nset -e\n: | ( exit 3 )\necho no\n",
+			stdout: "exit 3\n",
+			status: 3,
+		},
+		{
+			// bash runs the trap ERR after a simple command only when it
+			// was set as the command started.
+			name:   "err trap not for the call that set it",
+			script: "f() { trap 'echo err' ERR; return 3; }\nf\necho \"first $?\"\nf\necho \"second $?\"\n",
+			stdout: "first 3\nerr\nsecond 3\n",
+		},
+		{
+			name:   "return trap sees the status before return",
+			script: "set -T\ntrap 'echo \"[$? ${FUNCNAME:-main}]\"' RETURN\nf() { false; return 4; }\ng() { echo; f; return 2; }\ng; echo \"g $?\"\n",
+			stdout: "\n[1 f]\n[4 g]\ng 2\n",
+		},
+		{
+			name:   "return trap of a file of . sees the status before return",
+			script: "echo 'false; return 5' > f.sh\ntrap 'echo \"[$?]\"' RETURN\n. ./f.sh; echo \"s $?\"\n",
+			stdout: "[1]\ns 5\n",
+		},
+		{
 			name:   "trap -p",
 			script: "trap 'echo \"a b\"' INT\ntrap -- '' TERM\ntrap -p\ntrap - INT\ntrap -p INT\n",
 			stdout: "trap -- 'echo \"a b\"' SIGINT\ntrap -- '' SIGTERM\n",

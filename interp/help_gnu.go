@@ -89,7 +89,7 @@ func (s *Shell) gnuHelpBuiltin(g *gnuHelpSet, flags map[byte]bool, patterns []st
 		b.WriteString(ShellVersion())
 		b.WriteString(g.header)
 		s.gnuList(&b, g)
-		return s.writeOut("help", b.String())
+		return s.writeOutUnchecked("help", b.String())
 	}
 	if gnuGlob(patterns[0]) {
 		lead := g.matching[0]

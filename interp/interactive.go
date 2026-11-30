@@ -189,6 +189,9 @@ func (s *Shell) RunInteractive(text string) bool {
 	if err := s.runPending(); err != nil {
 		return s.interactiveEnd(err)
 	}
+	// bash clears stdin_redir before each command that the user typed,
+	// in reader_loop.
+	s.stdinRedir = false
 	_, err := s.runInputAt(strings.NewReader(expanded), false, base)
 	return s.interactiveEnd(err)
 }

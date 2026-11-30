@@ -183,6 +183,9 @@ func (s *Shell) runPipeline(p *syntax.Pipeline) error {
 			// the last stage, for the trap ERR, as in bash.
 			s.line = s.lineBase + loc.Start.Line
 		}
+		if err == nil && len(statuses) == len(p.Seq) {
+			err = s.lastSubshellErr(p.Seq[len(p.Seq)-1], statuses[len(statuses)-1])
+		}
 		s.setPipeStatus(statuses...)
 	}
 	if p.Bang {
@@ -198,6 +201,32 @@ func (s *Shell) runPipeline(p *syntax.Pipeline) error {
 	return err
 }
 
+// lastSubshellErr runs the trap ERR and set -e for the last stage of a
+// pipeline, last, when it is a subshell that ended with status. bash forks
+// that subshell from the shell, and checks its status as it checks the
+// status of a subshell that is not in a pipeline. The pipeline then checks
+// its own status, so the trap ERR runs twice. With lastpipe, the shell
+// runs the last stage itself, and runSubshell already checked it.
+func (s *Shell) lastSubshellErr(last syntax.Command, status int) error {
+	if s.opts.shopt["lastpipe"] && !s.opts.on("monitor") {
+		return nil
+	}
+	cc, ok := last.(*syntax.CommandCompound)
+	if !ok {
+		return nil
+	}
+	if _, ok := cc.Command.(*syntax.CompoundCommandSubshell); !ok {
+		return nil
+	}
+	saved := s.status
+	s.status = status
+	if err := s.checkErrExit(); err != nil {
+		return err
+	}
+	s.status = saved
+	return nil
+}
+
 // boolStatus returns 0 for true and 1 for false.
 func boolStatus(ok bool) int {
 	if ok {
@@ -211,10 +240,20 @@ func boolStatus(ok bool) int {
 //
 // It runs the trap ERR first, where set -e applies, as bash does.
 func (s *Shell) checkErrExit() error {
+	return s.checkErrExitTrap(true)
+}
+
+// checkErrExitTrap is checkErrExit, and trap is false when the trap ERR
+// does not run. bash runs it after a simple command only when it was set
+// as the command started, so a function that sets it does not run it as
+// it returns.
+func (s *Shell) checkErrExitTrap(trap bool) error {
 	if s.status == 0 || s.noErrExit != 0 {
 		return nil
 	}
-	if err := s.runErrTrap(); err != nil {
+	if !trap {
+		// No trap ran.
+	} else if err := s.runErrTrap(); err != nil {
 		return err
 	}
 	if s.opts.on("errexit") {

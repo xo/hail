@@ -51,6 +51,9 @@ func (e *discardError) Error() string {
 // returnError ends the function or the sourced file that runs it.
 type returnError struct {
 	status int
+	// prev is $? as return started. The trap RETURN of a function or a
+	// file of . sees it, as in bash.
+	prev int
 }
 
 // Error describes the return.

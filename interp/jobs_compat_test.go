@@ -64,6 +64,10 @@ func TestAsyncStdin(t *testing.T) {
 		{name: "in a group with an input pipe", script: "echo y | { " + job + "; }", stdin: "hi\n", stdout: "a=y\n"},
 		{name: "in a function with a here-string", script: "f() { " + job + "; }; f <<<z", stdin: "hi\n", stdout: "a=\n"},
 		{name: "in a subshell after a group", script: "{ :; } <<<x; ( " + job + " )", stdin: "hi\n", stdout: "a=\n"},
+		// bash clears stdin_redir before each command that it reads from
+		// a script, and the redir test of bash hangs on a terminal without
+		// that.
+		{name: "after a loop with a here-string on an earlier line", script: "while :; do break; done <<<x\n" + job, stdin: "hi\n", stdout: "a=\n"},
 	})
 }
 

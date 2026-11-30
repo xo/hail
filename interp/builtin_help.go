@@ -105,7 +105,7 @@ func builtinHelp(s *Shell, args []string) (int, error) {
 		for _, name := range names {
 			b.WriteString(" " + helpTopics[name].synopsis + "\n")
 		}
-		return s.writeOut("help", b.String())
+		return s.writeOutUnchecked("help", b.String())
 	}
 	found := false
 	for _, pat := range patterns {

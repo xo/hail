@@ -267,7 +267,7 @@ func (s *Shell) runDebugTrap(cmd string) error {
 	}
 	switch {
 	case s.trapResult == 2 && s.funcDepth > 0:
-		return &returnError{status: s.status}
+		return &returnError{status: s.status, prev: s.status}
 	case s.trapResult != 0:
 		return errSkip
 	}
