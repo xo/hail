@@ -63,3 +63,4 @@ number means a decision of hail.
 | [D41](D041-hail-gives-the-loadable-builtin-strmatch-and-follows-a-big5-locale.md) | hail gives the loadable builtin strmatch, and follows a Big5 locale | Decided |
 | [D42](D042-external-test-suites-are-fetched-at-test-time-and-compared-with-bash.md) | External test suites are fetched at test time, and compared with bash | Decided |
 | [D43](D043-bash-on-linux-amd64-is-the-reference-on-every-unix-system.md) | bash on Linux amd64 is the reference on every Unix system | Decided. Amends D34 |
+| [D44](D044-tests-that-need-a-subshell-to-be-a-process-are-skipped.md) | Tests that need a subshell to be a process are skipped | Decided |

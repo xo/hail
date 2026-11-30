@@ -26,6 +26,24 @@ brush has (D37). A build of TinyGo passes 3,731 cases. The cases and the
 tests that hail still fails are in W72 of BACKLOG.md: the bash tests
 comsub2 and history, and 10 YAML cases.
 
+The suites of other projects (D42) compare hail with the same bash. A
+test that passes only when a subshell is a process of its own is skipped
+(D44):
+
+| Suite | Cases that give the answers of bash | Skipped by D44 |
+| --- | --- | --- |
+| Oils spec tests 0.38.0 | 2,727 of 2,735 | 1 |
+| yash 2.61, POSIX tests | 7,531 of 9,068 | 1,873 |
+| smoosh | 175 of 183 | 3 |
+| modernish 0.16.5 | 528 of 528 | 4 |
+| bats-core 1.14.0 | 476 of 479 | 1 |
+| git 2.56.1 | 33,184 of 33,185 | 8 |
+| bash-completion 2.18.0 | 538 of 1,745 | 0 |
+
+Most of the cases of yash that differ are signals and job control. Most
+of those of bash-completion need rline to edit on a terminal with
+`TERM=dumb` (W78).
+
 The design is in [DESIGN.md](DESIGN.md). CONTRIBUTING.md says how to run
 each measure, and BACKLOG.md holds what is left.
 

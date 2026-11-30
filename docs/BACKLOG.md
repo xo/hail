@@ -1706,35 +1706,12 @@ Of the tests that pass under bash, hail passes 467 of 480 of bats-core
 33,134. bash-completion 2.18.0 does not run under hail. W74 lists what the
 suites found.
 
-## W74. The differences from bash that the external suites found
+## W74. The differences from bash that the external suites found: Done
 
-- modernish: `modernish --test` dies under hail at `harden -pP cat` in its
-  `run.sh`, so none of its 363 regression tests runs.
-- bash-completion: on a terminal with no line editor, hail writes each line
-  that it reads a second time, after the terminal echoed it
-  (`repl/plain.go`), and writes `\e[m` before the prompt with `TERM=dumb`.
-  Every test fails at its setup.
-- Under `set -e`, the trap EXIT runs after the stack of functions is gone,
-  so `FUNCNAME` is empty in it. A trap EXIT that the trap EXIT sets runs
-  again when a function that the trap calls runs `exit`. In two Ctrl-C
-  tests, bats names the command that it interrupts one step too early.
-  (bats)
-- `exec` does not replace the process, so `$$` changes. A job of `&` does
-  not outlive the script, and `$!` names a copy of hail. `$BASHPID` is a
-  number that hail makes up. (git, bats, yash)
-- The descriptors of hail itself show in `/proc/$$/fd`, and descriptors 3
-  to 7 are open to a script. (bats, Oils)
-- A command cannot start in a working directory that was removed. (git, W72)
-- A signal sent to `$PPID` from a subshell, and signals of job control, as
-  the signal tests of yash send them. (yash, smoosh)
-- Smaller differences of the Oils specs: the parser accepts some words that
-  bash refuses, and refuses some that bash takes, as in `${###}` and
-  `a= (1 '2 3')`, NUL bytes in `read` and `mapfile`, `$LINENO` in a trap,
-  `printf` with an integer that overflows, `kill -l 0`, and the order of
-  `compgen -A user`.
-- Smaller differences of yash: CDPATH with empty or dot entries, `cd ''`,
-  a function named as a special builtin, and `line 0:` in the warnings of
-  job control.
+Done on 2026-11-30 by W77, apart from what W78 lists. The first list of
+this item named the harness of modernish, the double echo of the reader
+with no line editor, the trap EXIT under set -e, the differences of the
+Oils specs, and the tests that need a real process, which D44 now skips.
 
 ## W75. Give the texts and values of glibc on every Unix system: Done
 
@@ -1743,4 +1720,78 @@ sigtext_other.go are gone, so the text of a signal is that of glibc on
 every system. errno_table.go now gives the texts of glibc on macOS and the
 BSD systems too, and `command -p` searches `/bin:/usr/bin` everywhere. This
 reverses W34.
+
+## W76. Run a subshell as a process of its own, if a need comes
+
+hail runs each subshell, command substitution, stage of a pipeline and job
+of `&` in a goroutine (D6). On 2026-11-30 the maintainer chose to keep that,
+and to skip the tests that need a real process (D44). If a need comes, this
+item holds what a process would fix:
+
+- The signal tests of yash, which send a signal to `$PPID` from a subshell,
+  and the tests of job control. Most of the 2,366 cases of yash that
+  differ.
+- `$BASHPID`, `exec` that replaces the process, `$!` that names the
+  program, a job of `&` that outlives its script, and the descriptors that
+  `/proc/$$/fd` lists. Tests of bats-core, git and smoosh.
+
+A process would cost the start of a copy of hail for each subshell, and
+TinyGo cannot fork (D24).
+
+## W77. Fix the differences that the external suites found, in five chains: Done
+
+Done on 2026-11-30. The first measures after the merge, with hail built
+with Go:
+
+| Suite | Before | After | Skipped by D44 |
+| --- | --- | --- | --- |
+| Oils spec tests | 2,650 of 2,732 | 2,727 of 2,735 | 1 |
+| modernish | 166 of 532 | 528 of 528 | 4 |
+| bats-core | 467 of 480 | 476 of 479 | 1 |
+| smoosh | 174 of 186 | 175 of 183 | 3 |
+| bash-completion | 13 of 1,745 | 538 of 1,745 | 0 |
+| YAML cases | 3,730 of 3,740 | 3,730 of 3,739 | 1 |
+| git | 33,184 of 33,193 | 33,184 of 33,185 | 8 |
+| yash | 8,573 of 10,939 | 7,531 of 9,068 | 1,873 |
+
+The bash tests stay at 84 of 86. The changes:
+
+- modernish: a `continue` in the condition of `while` skips the body, as
+  in bash. Its harness died at `harden` because of that. SIGPIPE of a
+  write goes to the shell that wrote, `=~` matches characters of UTF-8,
+  and a descriptor that a redirection closed stays closed.
+- The reader with no line editor writes no second echo, as bash writes
+  none. `set -o emacs` and `vi` turn the line editor on and off at once.
+  The errors of a trap name the trap, and a variable that the shell
+  computes, such as RANDOM, gets its value when a script reads it.
+- The parser and arrays, as the Oils specs found: a reserved word after an
+  assignment is a command name, `${###}`, subscripts that nest, `=~` as one
+  word, the order in which an array literal evaluates, slices, and
+  `readonly -p name`.
+- Builtins and traps: umask, `$LINENO` in traps, PIPESTATUS, `kill -l 0`,
+  NUL bytes in `read`, printf, `cd`, `pushd`, `type -p`, `command -p`,
+  compgen, `declare -F`, `wait -n`, `ulimit -n`, and the status of an exec
+  error. Under set -e the trap EXIT sees the stack of functions, and the
+  trap of SIGINT runs as soon as SIGINT ends a program.
+- After an error of an expansion or an assignment, the text of eval or .
+  goes on with its next command, and set -e ends the shell where bash ends
+  it.
+- The D44 lists in every harness.
+
+## W78. What the external suites still find
+
+- bash-completion: about 1,150 tests send Tab to a terminal with
+  `TERM=dumb`. readline edits there with CR, BS and spaces, and rline does
+  not edit at all. rline also writes `\e[m` when it does not edit, and
+  moves to a new line before the trap of SIGINT. These need changes in
+  rline.
+- The order of a glob under LC_COLLATE needs the collation of glibc.
+- A command in a working directory that was removed (git t2501, W72).
+- bats: "referencing unset parameter in teardown" names the command one
+  step early.
+- The Oils specs: 4 cases, among them the warning of an invalid LC_CTYPE.
+- Smaller: `bad substitution` names only the parameter, `LINENO` and
+  `BASH_SUBSHELL` are missing from `declare -p`, `(jobs)` lists the jobs of
+  the parent, and a foreground job that Ctrl-C ends runs the trap of
+  SIGINT outside a loop.
 
