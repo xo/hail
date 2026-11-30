@@ -480,7 +480,10 @@ func unparsedText(text string, opts syntax.ParserOptions, parse func(string) err
 func Prompt(cfg *Config, text string) (string, error) {
 	pieces, err := parseDoubleQuotedText(text, syntax.DoubleQuotedTextPrompt, cfg.Options)
 	if err != nil {
-		return "", &BadSubstitutionError{Text: text}
+		return "", unparsedText(text, cfg.Options, func(text string) error {
+			_, err := parseDoubleQuotedText(text, syntax.DoubleQuotedTextPrompt, cfg.Options)
+			return err
+		})
 	}
 	cfg = unparsedConfig(cfg)
 	x := &expander{cfg: cfg, literal: true, opts: cfg.Options, heredoc: true}

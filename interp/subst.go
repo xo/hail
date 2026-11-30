@@ -55,6 +55,9 @@ func (s *Shell) substitute(text string, backquoted bool) (string, error) {
 		if !backquoted {
 			s.substSyntax(text + ")")
 			s.status = 1
+			if s.inPrompt {
+				return "", nil
+			}
 			return "", &discardError{status: 1}
 		}
 		s.status = 2

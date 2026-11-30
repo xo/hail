@@ -16,6 +16,7 @@ package interp
 // (expand.Prompt). With promptvars off, there is no second pass.
 
 import (
+	"errors"
 	"io/fs"
 	"os"
 	"strconv"
@@ -62,12 +63,25 @@ func (s *Shell) expandPrompt(text string) (string, error) {
 	// The second pass is not fatal, as bash runs it with no long jump on
 	// a fatal error: set -u and ${x:?} print their error, and the shell
 	// goes on.
+	saved := s.inPrompt
+	s.inPrompt = true
 	out, err := expand.Prompt(cfg, decoded)
+	s.inPrompt = saved
 	if err == nil {
 		return out, nil
 	}
 	if _, ok := statusOf(err); ok {
 		return decoded, err
+	}
+	var unclosed *expand.UnclosedSubstError
+	if errors.As(err, &unclosed) && s.substSyntax(unclosed.Command) {
+		// bash expands the text before the $( that does not close.
+		before := unclosed.Text[:len(unclosed.Text)-len(unclosed.Command)-len("$(")]
+		out, err := expand.Prompt(cfg, before)
+		if err != nil {
+			return "", nil
+		}
+		return out, nil
 	}
 	s.errorf("%s", err.Error())
 	return decoded, nil

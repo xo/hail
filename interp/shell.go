@@ -249,6 +249,10 @@ type Shell struct {
 	// substitution that it expands, and that it did not read with the
 	// script. Its syntax errors name "command substitution".
 	substParse bool
+	// inPrompt is true while the shell expands a prompt, where bash makes
+	// no long jump: a syntax error in a command substitution leaves it
+	// empty, and the expansion goes on.
+	inPrompt bool
 
 	// fam is shared by every copy of the shell (job.go). jobs holds the
 	// jobs that this shell started, and job is the job that this shell

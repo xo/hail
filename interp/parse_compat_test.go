@@ -143,6 +143,12 @@ func TestParseCompat(t *testing.T) {
 			stdout: "1 [p  q r  b] [p q r  b] [m n o  b]\n2 [p  q r  b] [p  q r  b] [a  b  b] [xp q rx  b]\n3 [p q r  b] [p  q r  b]\n",
 		},
 		{
+			name:   "a $( that does not close in a prompt",
+			script: "x=XVAL\nprompt='$(echo #x) $x'\necho \"1 [${prompt@P}] $?\"",
+			stdout: "1 [] 0\n",
+			stderr: "bash: command substitution: line 5: unexpected EOF while looking for matching `)'\n",
+		},
+		{
 			name:   "more than 16 here-documents on a line",
 			script: "cat <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A\necho not reached",
 			stderr: "bash: line 1: maximum here-document count exceeded\n",
