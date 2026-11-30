@@ -322,7 +322,9 @@ func (s *Shell) runReturnTrap() error {
 func (s *Shell) setBashCommand(cmd string) {
 	v := s.vars.scopes[0].vars["BASH_COMMAND"]
 	if v == nil {
-		v = &variable{}
+		// bash gives BASH_COMMAND its value when a script reads it, so
+		// set lists it only from then on.
+		v = &variable{unseen: true}
 		s.vars.scopes[0].vars["BASH_COMMAND"] = v
 	}
 	if v.kind == expand.Scalar {

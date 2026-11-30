@@ -29,6 +29,7 @@ func (s *Shell) Lookup(name string) expand.Var {
 		// bash warns once.
 		return nil
 	case v != nil:
+		v.unseen = false
 		if v.dynamic != dynRandom && v.dynamic != dynSRandom {
 			// Param computed the value of RANDOM for this expansion
 			// already. Another refresh takes the next number.

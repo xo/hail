@@ -31,6 +31,7 @@ func (s *Shell) getVar(name string) (string, bool) {
 		// even when a variable of that name exists.
 		return s.Param(target)
 	case v != nil:
+		v.unseen = false
 		s.refresh(v)
 		return v.scalar()
 	case target != name:

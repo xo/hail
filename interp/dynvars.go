@@ -104,16 +104,19 @@ func (s *Shell) initDynamicVars() {
 		integer bool
 	}{
 		{"RANDOM", dynRandom, true},
-		{"SRANDOM", dynSRandom, false},
-		{"SECONDS", dynSeconds, true},
+		{"SRANDOM", dynSRandom, true},
+		// SECONDS becomes an integer when the shell first computes it
+		// or a script assigns it, as in bash.
+		{"SECONDS", dynSeconds, false},
 		{"EPOCHSECONDS", dynEpochSeconds, false},
 		{"EPOCHREALTIME", dynEpochRealtime, false},
 		{"BASHPID", dynBashPid, true},
 		{"BASH_ARGV0", dynArgv0, false},
 		{"BASH_MONOSECONDS", dynMonoSeconds, false},
-		{"HISTCMD", dynHistCmd, false},
+		{"HISTCMD", dynHistCmd, true},
 	} {
-		v := &variable{dynamic: d.kind, integer: d.integer, set: true}
+		old := s.vars.scopes[0].vars[d.name]
+		v := &variable{dynamic: d.kind, integer: d.integer, set: true, unseen: old == nil}
 		s.vars.scopes[0].vars[d.name] = v
 	}
 	for name, kind := range map[string]dynamicVar{"SHELLOPTS": dynShellOpts, "BASHOPTS": dynBashOpts} {
@@ -141,7 +144,11 @@ func (s *Shell) initDynamicVars() {
 		}
 	}
 	// With hostcomplete on, as it starts, bash breaks words at "@" too.
+	_, inherited := s.vars.scopes[0].vars["COMP_WORDBREAKS"]
 	s.setVar("COMP_WORDBREAKS", " \t\n\"'@><=;|&(:")
+	if v := s.vars.scopes[0].vars["COMP_WORDBREAKS"]; v != nil && !inherited {
+		v.unseen = true
+	}
 	s.setSpecialArray("DIRSTACK", []string{s.dir}, true)
 	s.vars.scopes[0].vars["DIRSTACK"].dynamic = dynDirStack
 	host := hostName()
@@ -211,7 +218,9 @@ func (s *Shell) refresh(v *variable) {
 	case dynSRandom:
 		v.value = strconv.FormatUint(uint64(rand.Uint32()), 10)
 	case dynSeconds:
+		// bash makes SECONDS an integer when it first computes it.
 		v.value = strconv.FormatInt(s.secondsBase+int64(time.Since(s.started)/time.Second), 10)
+		v.integer = true
 	case dynEpochSeconds:
 		v.value = strconv.FormatInt(time.Now().Unix(), 10)
 	case dynEpochRealtime:
@@ -236,6 +245,7 @@ func (s *Shell) assigned(v *variable) {
 	case dynSeconds:
 		n, _ := strconv.ParseInt(strings.TrimSpace(v.value), 10, 64)
 		s.secondsBase, s.started = n, time.Now()
+		v.integer = true
 	case dynArgv0:
 		// An assignment to BASH_ARGV0 sets $0, as in bash.
 		s.argv0, s.argv0Set = v.value, true

@@ -468,7 +468,9 @@ func (s *Shell) printSet() (int, error) {
 	vars := s.vars.visible()
 	names := make([]string, 0, len(vars))
 	for name, v := range vars {
-		if v.set {
+		// A variable that the shell computes, which no script read yet,
+		// has no value in bash.
+		if v.set && !v.unseen {
 			names = append(names, name)
 		}
 	}

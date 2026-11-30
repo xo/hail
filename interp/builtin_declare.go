@@ -1124,8 +1124,15 @@ func (s *Shell) printVarsAs(cmd string, posix bool, keep func(*variable) bool) (
 		// A list shows the arrays that the shell computes, such as
 		// DIRSTACK, as they stand, as in bash.
 		line := declareLine(name, s.listed(name, vars[name]))
-		if vars[name].kind == expand.Scalar {
-			line = s.declareLine(name, vars[name])
+		switch v := vars[name]; {
+		case v.unseen:
+			// A variable that the shell computes, which no script read
+			// yet, has no value in bash.
+			c := *v
+			c.set, c.value, c.dynamic = false, "", dynNone
+			line = declareLine(name, &c)
+		case v.kind == expand.Scalar:
+			line = s.declareLine(name, v)
 		}
 		if posix {
 			// Swap "declare -attrs" for the command and -a or -A.

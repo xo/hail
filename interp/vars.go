@@ -62,6 +62,11 @@ type variable struct {
 	// fromEnv marks a local that was a variable of the assignments
 	// before the call of its function (see varStore.tempLocal).
 	fromEnv bool
+	// unseen marks a variable that the shell computes, such as RANDOM,
+	// that no expansion read and no assignment set yet. bash gives such a
+	// variable its first value when a script reads it, so set does not
+	// list it before, and declare -p lists it with no value.
+	unseen bool
 }
 
 // clone returns a deep copy of the variable.

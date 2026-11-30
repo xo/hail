@@ -100,6 +100,7 @@ func (s *Shell) setValue(v *variable, name, value string, appendTo bool) error {
 	if v.noassign {
 		return nil
 	}
+	v.unseen = false
 	// A name reference checks the value before declare -i evaluates it,
 	// as in bash.
 	if v.nameref && !appendTo && !validRefName(value) {

@@ -7,6 +7,16 @@ import "testing"
 
 // varsCompatTests are scripts of variables, attributes and arrays.
 var varsCompatTests = []scriptTest{
+	{name: "set lists a variable that the shell computes once a script reads or assigns it",
+		script: "show() { local l; while IFS= read -r l; do l=${l%%=*}; case ${l##* } in BASHPID|BASH_ARGV0|BASH_COMMAND|BASH_MONOSECONDS|COMP_WORDBREAKS|EPOCHREALTIME|EPOCHSECONDS|HISTCMD|RANDOM|SECONDS|SRANDOM) echo \"$l\";; esac; done; }\n" +
+			"set | show; echo -\ndeclare -p | show; echo -\n" +
+			": $RANDOM $SECONDS $BASH_COMMAND; SRANDOM=1; COMP_WORDBREAKS=x\nset | show\n",
+		stdout: "-\ndeclare -i BASHPID\ndeclare -- BASH_ARGV0\ndeclare -- BASH_COMMAND\ndeclare -- BASH_MONOSECONDS\ndeclare -- COMP_WORDBREAKS\n" +
+			"declare -- EPOCHREALTIME\ndeclare -- EPOCHSECONDS\ndeclare -i HISTCMD\ndeclare -i RANDOM\ndeclare -- SECONDS\ndeclare -i SRANDOM\n-\n" +
+			"BASH_COMMAND\nCOMP_WORDBREAKS\nRANDOM\nSECONDS\nSRANDOM\n"},
+	{name: "SECONDS is an integer once the shell computes it or a script assigns it",
+		script: "SECONDS=10+1; echo \"s=$SECONDS\"; declare -p SECONDS | { IFS= read -r l; echo \"${l%%=*}\"; }; x=$SECONDS; SECONDS=20+1; echo \"s=$SECONDS\"",
+		stdout: "s=0\ndeclare -i SECONDS\ns=21\n"},
 	{name: "declare takes an array whose key has blanks",
 		script: "declare -A w=([six]=6 [foo bar]=\"qux qix\"); declare -p w; f() { local -A x=([a b]=1); declare -p x; }; f",
 		stdout: "declare -A w=([six]=\"6\" [\"foo bar\"]=\"qux qix\" )\ndeclare -A x=([\"a b\"]=\"1\" )\n"},
