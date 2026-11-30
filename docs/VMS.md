@@ -273,6 +273,13 @@ does not reap it.
   `shutdown -h now`, and FreeBSD and NetBSD with `sudo /sbin/shutdown -p now`
   over SSH. It waits until incus says STOPPED, and then stops the VM
   through ACPI.
+- Stop macOS through the incus agent, as `hail-vm.sh stop` does:
+  `incus exec hail-macos --project hail -- shutdown -h now`. On 2026-11-30,
+  `sudo shutdown -h now` over SSH as `user` asked for a password there, and
+  `incus stop --timeout 120`, which stops it through ACPI, timed out with
+  the VM still running.
+- The macOS VM has no Homebrew and no bash of its own past the bash 3.2 of
+  the system, as checked on 2026-11-30.
 - Give each run in a VM a limit of time. A runaway there can only take the
   VM, and the VM still holds a share of the memory of the host.
   `hail-vm.sh exec` and `test` end a command in Windows, FreeBSD and
