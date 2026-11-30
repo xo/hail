@@ -99,12 +99,6 @@ func (s *Shell) expansionFailed(err error, posixFatal bool) error {
 	case errors.As(err, &unsupported):
 		s.status = 1
 		return &exitError{status: 1}
-	case s.opts.on("errexit") && reportsError(err):
-		// bash reports these errors with report_error, which ends the
-		// shell with set -e, even where set -e ignores a status that is
-		// not 0, as in "echo ${x!} || :".
-		s.status = 1
-		return &exitError{status: 1}
 	}
 	if status, ok := s.errexitReport(err); ok {
 		s.status = status
@@ -161,26 +155,6 @@ func (s *Shell) reportedExit(prev int) (int, bool) {
 		prev = 1
 	}
 	return prev, true
-}
-
-// reportsError reports whether bash prints the error of expansion err with
-// report_error: a bad substitution, a glob that matches nothing with shopt
-// failglob, a bad subscript, and a bad indirection.
-func reportsError(err error) bool {
-	var bad *expand.BadSubstitutionError
-	var nomatch *expand.NoMatchError
-	var sub *badSubscript
-	var msg *expand.MessageError
-	switch {
-	case errors.As(err, &bad), errors.As(err, &nomatch), errors.As(err, &sub):
-		return true
-	case errors.As(err, &msg):
-		return strings.HasPrefix(msg.Msg, "bad substitution") ||
-			strings.HasSuffix(msg.Msg, ": bad array subscript") ||
-			strings.HasSuffix(msg.Msg, ": invalid indirect expansion") ||
-			strings.HasSuffix(msg.Msg, ": invalid variable name")
-	}
-	return false
 }
 
 // runSimple runs a simple command.
