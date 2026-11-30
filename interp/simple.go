@@ -112,6 +112,11 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 	s.adjustLine()
 	s.curSimple = c
 	errTrap := s.errTrapSet()
+	// The commands of the trap DEBUG and of the words are not the command
+	// of the stage or of the job (stageCommand). It is again as the
+	// command runs.
+	stage := s.stageCommand
+	s.stageCommand = false
 	if s.debugDone {
 		// The shell ran the trap DEBUG of this stage of a pipeline.
 		s.debugDone = false
@@ -251,6 +256,7 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 	}
 	savedRefs := s.argRefs
 	s.argRefs = arrayRefArgs{refs: refs, args: args, n: len(args)}
+	s.stageCommand = stage
 	err = s.runArgs(args, arrays)
 	s.argRefs = savedRefs
 	s.setUnderscore(args[len(args)-1])
@@ -667,7 +673,12 @@ func (s *Shell) dispatch(args []string, arrays []*syntax.Assignment, look int) e
 	}
 	posixSpecial := s.opts.on("posix") && specialBuiltins[name] && s.builtinEnabled(name)
 	if fn, ok := s.funcs[name]; ok && look&lookFuncs != 0 && !posixSpecial {
-		s.pending.direct.Store(false)
+		if stage {
+			// bash runs the function in the process of the stage or of
+			// the job, so a signal to that process ends it, and not only
+			// the programs of the function.
+			s.pending.direct.Store(false)
+		}
 		return s.call(fn, args)
 	}
 	if look&lookBuiltins != 0 && s.builtinEnabled(name) {
@@ -691,15 +702,20 @@ func (s *Shell) dispatch(args []string, arrays []*syntax.Assignment, look int) e
 // runBuiltin runs the builtin name, which is on, for dispatch. It reports
 // false when no builtin has the name. It is a function of its own, so that
 // the frame of dispatch, which a call of a function goes through, stays
-// small for the stack of a goroutine under TinyGo (D28).
+// small for the stack of a goroutine under TinyGo (D28). stage is true when
+// the builtin is the command of a stage of a pipeline or of a job
+// (stageCommand).
 //
 //go:noinline
-func (s *Shell) runBuiltin(name string, args []string, arrays []*syntax.Assignment, plain, declStage bool) (bool, error) {
-	if name != "exec" && name != "command" {
-		// bash runs a function or a builtin in the process of the
-		// subshell, so a signal to the subshell or to its group ends
-		// the subshell, and not only the programs that it runs. exec
-		// and command run a program in its place.
+func (s *Shell) runBuiltin(name string, args []string, arrays []*syntax.Assignment, plain, stage bool) (bool, error) {
+	if stage && name != "exec" && name != "command" {
+		// bash runs a builtin of a stage or of a job in the process of
+		// the stage or of the job, so a signal to that process ends it,
+		// and not only the programs that the builtin runs. exec and
+		// command run a program in its place. A builtin that a trap or
+		// a function runs leaves the stage as it is: the trap DEBUG
+		// runs before the program of a job of bats, which is then still
+		// the process of the job.
 		s.pending.direct.Store(false)
 	}
 	s.fatal = fatalNone
@@ -720,11 +736,11 @@ func (s *Shell) runBuiltin(name string, args []string, arrays []*syntax.Assignme
 		}
 		return true, s.specialFailed(name, plain, nil)
 	}
-	stage := s.stageSimple != nil && s.curSimple == s.stageSimple
+	simple := s.stageSimple != nil && s.curSimple == s.stageSimple
 	if d, ok := declarationBuiltins[name]; ok {
 		s.declStatus = 0
 		status, err := d(s, args, arrays)
-		if declStage && s.declStatus != 0 {
+		if stage && s.declStatus != 0 {
 			// bash runs the command of a stage in a process of its
 			// own, which ends with the special status of the builtin,
 			// such as 260, modulo 256. In the shell itself,
@@ -732,12 +748,12 @@ func (s *Shell) runBuiltin(name string, args []string, arrays []*syntax.Assignme
 			status = s.declStatus & 0xff
 		}
 		s.status = status
-		return true, s.stageDiscard(stage, s.specialFailed(name, plain, err))
+		return true, s.stageDiscard(simple, s.specialFailed(name, plain, err))
 	}
 	if b, ok := builtins[name]; ok {
 		status, err := b(s, args)
 		s.status = status
-		return true, s.stageDiscard(stage, s.specialFailed(name, plain, err))
+		return true, s.stageDiscard(simple, s.specialFailed(name, plain, err))
 	}
 	return false, nil
 }
