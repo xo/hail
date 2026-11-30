@@ -230,7 +230,9 @@ func builtinExit(s *Shell, args []string) (int, error) {
 		// exit with no number in a trap takes $? from before the trap.
 		status = st
 	}
-	if s.opts.interactive && s.subshellDepth == 0 {
+	if s.opts.interactive && s.subshellDepth == 0 && s.trapDepth == 0 {
+		// bash runs a trap as a shell that is not interactive, so exit
+		// in a trap writes nothing.
 		s.writeExit()
 	}
 	if len(args) > 0 {

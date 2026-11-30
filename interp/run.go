@@ -387,6 +387,10 @@ func (s *Shell) syntaxError(err error, unit *syntax.InputUnit) {
 		return lineAt(src, off)
 	}
 	where := s.name + ": "
+	if s.opts.interactive {
+		// An interactive bash names itself by the last part of its path.
+		where = s.prefix()
+	}
 	if s.source != "" {
 		// An error in a file that . runs names that file, as in bash,
 		// also in eval there.
@@ -397,6 +401,8 @@ func (s *Shell) syntaxError(err error, unit *syntax.InputUnit) {
 		where += "command substitution: "
 	case s.evalDepth > 0:
 		where += "eval: "
+	case s.trapTag != "":
+		where += s.trapTag + ": "
 	case s.commandString && s.source == "":
 		where += "-c: "
 	}
@@ -427,15 +433,15 @@ func (s *Shell) syntaxError(err error, unit *syntax.InputUnit) {
 		// An interactive bash names no line and does not repeat the
 		// line, except in a file that . runs.
 		if errors.As(err, &near) {
-			_, _ = io.WriteString(w, s.name+": syntax error near unexpected token `"+tokenAt(src, near.Position.Offset)+"'\n")
+			_, _ = io.WriteString(w, s.prefix()+"syntax error near unexpected token `"+tokenAt(src, near.Position.Offset)+"'\n")
 			return
 		}
 		if errors.As(err, &atEnd) && atEnd.Array != nil {
-			_, _ = io.WriteString(w, s.name+": unexpected EOF while looking for matching `)'\n")
+			_, _ = io.WriteString(w, s.prefix()+"unexpected EOF while looking for matching `)'\n")
 			return
 		}
 		if !errors.As(err, &tok) {
-			_, _ = io.WriteString(w, s.name+": syntax error: unexpected end of file\n")
+			_, _ = io.WriteString(w, s.prefix()+s.endOfFileMessage(src, atEnd)+"\n")
 			return
 		}
 	}
@@ -503,15 +509,21 @@ func (s *Shell) syntaxError(err error, unit *syntax.InputUnit) {
 			_, _ = io.WriteString(w, where+"line "+strconv.Itoa(s.lineBase+cond.MessageLine)+": "+cond.Message+"\n")
 		}
 		line := s.lineAfterEnd(src)
-		msg := "syntax error: unexpected end of file"
-		if atEnd.Opener != nil {
-			// bash names the innermost compound command that is open.
-			msg += " from `" + atEnd.Opener.Word + "' command on line " + strconv.Itoa(s.lineBase+atEnd.Opener.Line)
-		} else if word, at, ok := openingWord(src); ok {
-			msg += " from `" + word + "' command on line " + strconv.Itoa(s.lineBase+at)
-		}
-		_, _ = io.WriteString(w, where+"line "+strconv.Itoa(line)+": "+msg+"\n")
+		_, _ = io.WriteString(w, where+"line "+strconv.Itoa(line)+": "+s.endOfFileMessage(src, atEnd)+"\n")
 	}
+}
+
+// endOfFileMessage returns the message of a syntax error at the end of
+// src. bash names the innermost compound command that is open, and its
+// line.
+func (s *Shell) endOfFileMessage(src string, atEnd syntax.ErrParsingAtEndOfInput) string {
+	msg := "syntax error: unexpected end of file"
+	if atEnd.Opener != nil {
+		msg += " from `" + atEnd.Opener.Word + "' command on line " + strconv.Itoa(s.lineBase+atEnd.Opener.Line)
+	} else if word, at, ok := openingWord(src); ok {
+		msg += " from `" + word + "' command on line " + strconv.Itoa(s.lineBase+at)
+	}
+	return msg
 }
 
 // condSyntaxError prints a syntax error in [[ ]]: the message of the
@@ -521,9 +533,9 @@ func (s *Shell) condSyntaxError(w io.Writer, where string, err syntax.ErrCondSyn
 	near := "syntax error near `" + err.Near + "'"
 	if s.terseSyntax() {
 		if err.Message != "" {
-			_, _ = io.WriteString(w, s.name+": "+err.Message+"\n")
+			_, _ = io.WriteString(w, s.prefix()+err.Message+"\n")
 		}
-		_, _ = io.WriteString(w, s.name+": "+near+"\n")
+		_, _ = io.WriteString(w, s.prefix()+near+"\n")
 		return
 	}
 	if err.Message != "" {
@@ -536,10 +548,11 @@ func (s *Shell) condSyntaxError(w io.Writer, where string, err syntax.ErrCondSyn
 
 // terseSyntax reports whether a syntax error names no line and does not
 // repeat the line, as in an interactive bash, outside a file that . runs.
-// bash parses the command of a command substitution that it expands as a
-// shell that is not interactive, and names the line.
+// bash parses the command of a command substitution that it expands, and
+// the command of a trap, as a shell that is not interactive, and names the
+// line.
 func (s *Shell) terseSyntax() bool {
-	return s.opts.interactive && s.source == "" && !s.substParse
+	return s.opts.interactive && s.source == "" && !s.substParse && s.trapDepth == 0
 }
 
 // substSyntaxExit returns the status with which a shell that is not
@@ -578,7 +591,12 @@ func (s *Shell) substSyntaxError(w io.Writer, where string, err syntax.ErrSubstS
 		line = strings.Count(src[:max(off, 0)], "\n") + 1
 	}
 	if s.terseSyntax() {
-		_, _ = io.WriteString(w, s.name+": "+msg+"\n")
+		_, _ = io.WriteString(w, s.prefix()+msg+"\n")
+		if s.evalDepth == 0 {
+			// The parser of the line that holds the substitution fails
+			// after it, with a message of its own, but not in eval.
+			_, _ = io.WriteString(w, s.prefix()+"syntax error\n")
+		}
 		return
 	}
 	where += "line " + strconv.Itoa(s.lineBase+line) + ": "

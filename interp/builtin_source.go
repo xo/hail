@@ -86,9 +86,10 @@ func builtinSource(s *Shell, args []string) (int, error) {
 			}
 		}()
 	}
-	savedSource, savedHidden, line := s.source, s.hidden, s.line
+	savedSource, savedHidden, savedTag, line := s.source, s.hidden, s.trapTag, s.line
 	popFrame := s.pushFrame(frame{name: "source", source: file, line: line, args: args[1:], pushed: true})
-	s.source = file
+	// A syntax error in the file names the file, also in a trap.
+	s.source, s.trapTag = file, ""
 	s.sourceDepth++
 	if !s.functrace() {
 		// The file does not inherit the trap DEBUG without set -T, as in
@@ -105,7 +106,7 @@ func builtinSource(s *Shell, args []string) (int, error) {
 		status, err = discard.status, nil
 	}
 	s.sourceDepth--
-	s.source = savedSource
+	s.source, s.trapTag = savedSource, savedTag
 	popFrame()
 	var ret *returnError
 	if errors.As(err, &ret) {

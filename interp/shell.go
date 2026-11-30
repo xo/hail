@@ -193,12 +193,14 @@ type Shell struct {
 	// traps holds the traps by number (trap.go). running holds the traps
 	// that run now, and hidden the traps that the function that runs does
 	// not inherit. trapStatus is $? before the trap that runs, which exit
-	// with no number takes. trapDepth counts the traps that run.
+	// with no number takes. trapDepth counts the traps that run, and
+	// trapTag names the innermost one in a syntax error (trapTag).
 	traps      map[int]*trap
 	running    map[int]bool
 	hidden     map[int]*trap
 	trapStatus *int
 	trapDepth  int
+	trapTag    string
 	// trapNest is the depth of functions and sourced files at the start of
 	// the trap that runs, and trapDebug is true while it is the trap DEBUG
 	// (trapSavedStatus).

@@ -101,6 +101,28 @@ func TestTrapCompat(t *testing.T) {
 		// The number of SIGUSR1 is 10 on Linux and 30 on macOS.
 		{name: "BASH_TRAPSIG", script: `trap '[ "$BASH_TRAPSIG" = "$(kill -l USR1)" ] && echo sig=USR1' USR1; kill -USR1 $$; trap 'echo "exit=$BASH_TRAPSIG"' EXIT; echo "out=${BASH_TRAPSIG-unset}"`,
 			stdout: "sig=USR1\nout=unset\nexit=0\n"},
+		{
+			name: "a syntax error in a trap names the trap, and the trap of a signal counts its lines from 1",
+			script: "trap 'echo \"usr1 $LINENO\"; echo )' USR1\nkill -USR1 $$\n" +
+				"trap 'echo \"int $LINENO\"; echo )' INT\nkill -INT $$\ntrap - INT\n" +
+				"trap 'echo \"err $LINENO\"; echo )' ERR\nfalse\ntrap - ERR\n" +
+				"trap 'echo \"debug $LINENO\"; echo )' DEBUG\n:\ntrap - DEBUG\n" +
+				"trap 'echo \"usr2 $LINENO\"' USR2\n\n\nkill -USR2 $$\n" +
+				"trap 'echo \"exit $LINENO\"; echo )' EXIT\n",
+			stdout: "usr2 1\n",
+			stderr: "bash: trap: line 1: syntax error near unexpected token `)'\n" +
+				"bash: trap: line 1: `echo \"usr1 $LINENO\"; echo )'\n" +
+				"bash: interrupt trap: line 1: syntax error near unexpected token `)'\n" +
+				"bash: interrupt trap: line 1: `echo \"int $LINENO\"; echo )'\n" +
+				"bash: error trap: line 7: syntax error near unexpected token `)'\n" +
+				"bash: error trap: line 7: `echo \"err $LINENO\"; echo )'\n" +
+				"bash: debug trap: line 10: syntax error near unexpected token `)'\n" +
+				"bash: debug trap: line 10: `echo \"debug $LINENO\"; echo )'\n" +
+				"bash: debug trap: line 11: syntax error near unexpected token `)'\n" +
+				"bash: debug trap: line 11: `echo \"debug $LINENO\"; echo )'\n" +
+				"bash: exit trap: line 1: syntax error near unexpected token `)'\n" +
+				"bash: exit trap: line 1: `echo \"exit $LINENO\"; echo )'\n",
+		},
 		{name: "trap -p -P", script: `trap -p -P; echo "st=$?"`, stdout: "st=2\n",
 			stderr: "bash: line 1: trap: cannot specify both -p and -P\n"},
 		{name: "return in a trap takes $? from before the trap", script: `f() { kill -USR1 $$; return 222; }; trap 'false; return' USR1; f; echo "f=$?"; g() { false; return; }; trap 'g; echo "g=$?"; return' USR1; f; echo "f=$?"`,

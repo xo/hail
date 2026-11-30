@@ -44,6 +44,24 @@ type trap struct {
 	fixed bool
 }
 
+// trapTag returns the name that a syntax error in the trap number n gives
+// its input, as bash names it, such as "trap: line 1: ...".
+func trapTag(n int) string {
+	switch n {
+	case trapExit:
+		return "exit trap"
+	case trapDebug:
+		return "debug trap"
+	case trapErr:
+		return "error trap"
+	case trapReturn:
+		return "return trap"
+	case sigINT:
+		return "interrupt trap"
+	}
+	return "trap"
+}
+
 // trapName returns the name of the trap number n, as trap -p prints it.
 func trapName(n int) string {
 	switch n {
@@ -146,11 +164,16 @@ func (s *Shell) activeTrap(n int) (string, bool) {
 // runs. The error is a change of the flow that the action asks for, such
 // as exit.
 func (s *Shell) runTrap(n int, action string) error {
-	base := s.line - 1
-	if n == trapExit {
-		// The trap EXIT counts its lines from 1, as in bash.
-		base = 0
+	base := 0
+	switch n {
+	case trapDebug, trapErr, trapReturn:
+		// These count their lines from the line of the command that runs
+		// them. The others count from 1, as in bash.
+		base = s.line - 1
 	}
+	savedTag := s.trapTag
+	s.trapTag = trapTag(n)
+	defer func() { s.trapTag = savedTag }()
 	if s.running == nil {
 		s.running = make(map[int]bool)
 	}
