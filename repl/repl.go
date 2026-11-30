@@ -94,7 +94,9 @@ func Run(sh *interp.Shell, cfg Config) int {
 			}
 			continue
 		case errors.Is(err, rline.ErrInterrupted):
-			sh.LineInterrupted()
+			if sh.LineInterrupted() {
+				return sh.Finish()
+			}
 			continue
 		case errors.Is(err, errExitAtPrompt):
 			return sh.Finish()

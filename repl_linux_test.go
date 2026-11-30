@@ -731,6 +731,20 @@ func sessions() []session {
 			},
 		},
 		{
+			name:  "trap-interrupt-line",
+			about: "Ctrl-C gives up the line in the line editor and runs the trap of SIGINT with $? 130. exit in the trap ends the shell and writes nothing, as in bash. bash writes the output of the trap over the start of the line, and hail below it",
+			argv0: "bash",
+			args:  []string{"--norc"},
+			steps: []step{
+				{send: "trap 'echo got INT $?' INT" + keyEnter, expect: "test$ "},
+				{send: "abc", expect: "abc"},
+				{send: keyCtrlC, expect: "got INT 130"},
+				{send: "echo $?" + keyEnter, expect: "130"},
+				{send: "trap 'exit 7' INT" + keyEnter, expect: "test$ "},
+				{send: keyCtrlC, expect: ended},
+			},
+		},
+		{
 			name:  "trap-signal",
 			about: "the traps of SIGUSR1 and SIGWINCH run for a signal that another process sends, and SIGTERM and SIGQUIT do not end the shell",
 			argv0: "bash",

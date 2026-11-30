@@ -1,0 +1,70 @@
+# hail pseudo-terminal transcript
+session: trap-interrupt-line
+about: Ctrl-C gives up the line in the line editor and runs the trap of SIGINT with $? 130. exit in the trap ends the shell and writes nothing, as in bash. bash writes the output of the trap over the start of the line, and hail below it
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: trap 'echo got INT $?' INT<Enter>
+screen:
+|test$ trap 'echo got INT $?' INT
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: abc
+screen:
+|test$ trap 'echo got INT $?' INT
+|test$ abc
+|(cursor at row 2, column 10)
+
+## step 3
+send: <Ctrl-C>
+screen:
+|test$ trap 'echo got INT $?' INT
+|test$ abc^C
+|got INT 130
+|test$
+|(cursor at row 4, column 7)
+
+## step 4
+send: echo $?<Enter>
+screen:
+|test$ trap 'echo got INT $?' INT
+|test$ abc^C
+|got INT 130
+|test$ echo $?
+|130
+|test$
+|(cursor at row 6, column 7)
+
+## step 5
+send: trap 'exit 7' INT<Enter>
+screen:
+|test$ trap 'echo got INT $?' INT
+|test$ abc^C
+|got INT 130
+|test$ echo $?
+|130
+|test$ trap 'exit 7' INT
+|test$
+|(cursor at row 7, column 7)
+
+## step 6
+send: <Ctrl-C>
+screen:
+|test$ trap 'echo got INT $?' INT
+|test$ abc^C
+|got INT 130
+|test$ echo $?
+|130
+|test$ trap 'exit 7' INT
+|test$ ^C
+|
+|(cursor at row 8, column 1)
+
+exit: exit status 7

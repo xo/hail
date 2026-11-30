@@ -85,9 +85,20 @@ func (s *Shell) Interrupt() {
 }
 
 // LineInterrupted records that the user gave up the line with Ctrl-C at
-// the prompt: $? is 130, as in bash.
-func (s *Shell) LineInterrupted() {
+// the prompt of the line editor: $? is 130, as in bash. The trap of SIGINT
+// then runs, as bash runs it when readline gives up the line. It reports
+// whether the shell must end, because the trap ran exit. Finish then gives
+// the status.
+func (s *Shell) LineInterrupted() bool {
 	s.status = 128 + sigINT
+	t := s.traps[sigINT]
+	if t == nil || t.action == "" || t.inherited {
+		return false
+	}
+	if err := s.runTrap(sigINT, t.action); err != nil {
+		return s.interactiveEnd(err)
+	}
+	return false
 }
 
 // BeforePrompt runs what bash runs before it shows PS1: the commands of
