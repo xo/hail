@@ -410,7 +410,6 @@ func Heredoc(cfg *Config, body string) (string, error) {
 			return err
 		})
 	}
-	cfg = unparsedConfig(cfg)
 	x := &expander{cfg: cfg, literal: true, opts: cfg.Options, heredoc: true, body: true}
 	if err := x.pieces(pieces, body, true, false); err != nil {
 		return "", err
@@ -444,10 +443,12 @@ func (x *expander) splitStars() string {
 	return strings.Join(texts, " ")
 }
 
-// unparsedConfig returns a copy of cfg for the expansion of the body of a
-// here-document or of a prompt. bash parses neither, and reads the words
-// in them only when it expands them, so the words of their ${...} read
-// $'...' and $"..." as a "$" and a quoted string (W49).
+// unparsedConfig returns a copy of cfg for the expansion of a prompt. bash
+// does not parse a prompt, and reads the words in it only when it expands
+// them, so the words of its ${...}, such as a pattern, read $'...' and
+// $"..." as a "$" and a quoted string (W49). In the body of a
+// here-document, bash 5.2 and later decode them in a pattern and in a
+// replacement, and only the word of ${x:-word} reads them so.
 func unparsedConfig(cfg *Config) *Config {
 	c := *cfg
 	c.Options.NoDollarQuotes = true

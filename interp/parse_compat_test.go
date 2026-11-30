@@ -123,6 +123,13 @@ func TestParseCompat(t *testing.T) {
 			stdout: "[LOCV] [aLOCB] [L o] [$'loc'] [x$'a\\x41b']\n[z  b] [  b] [$'a\\x41b'  b]\n[LOCV] [$z  b]\n",
 		},
 		{
+			name: "$\"...\" in a pattern and a replacement of a prompt and a here-document",
+			script: "y='a  b' x=$'no\\tOK' a=AV\n" +
+				"p='1 [${y#$\"a\"}] [${y/a/$\"z\"}] [${y/a/\"${u:-$\"a\"}\"}] [${x#$\"no\t\"}]'; echo \"${p@P}\"\n" +
+				"cat <<EOF\n2 [${y#$\"a\"}] [${y/a/$\"z\"}] [${y/a/\"${u:-$\"a\"}\"}] [${x#$\"no\t\"}] [${y/a/\"$\"z\"\"}]\nEOF",
+			stdout: "1 [a  b] [$z  b] [AV  b] [no\tOK]\n2 [  b] [z  b] [AV  b] [OK] [$z  b]\n",
+		},
+		{
 			name: "$* beside $@ in a here-document",
 			script: "set -- 'p  q' r\ncat <<EOF\n[$*] [$@] [${*}] [${*:1}]\nEOF\ncat <<EOF\n[$*] [${*}]\nEOF\n" +
 				"IFS=:\ncat <<EOF\n[$*] [$@]\nEOF\nIFS=\ncat <<EOF\n[$*] [$@]\nEOF",
