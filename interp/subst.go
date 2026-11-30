@@ -23,9 +23,10 @@ import (
 // bash parses the command of $(command) when it reads the script, and a
 // syntax error in it ends the shell. syntax.Reader does so too, so a
 // syntax error found here is in a command that the shell did not read
-// with a Reader, such as the word of a here-document. It ends the shell,
-// as in bash. bash parses `command` when it runs, and a syntax error in it
-// fails the substitution with status 2, and the shell goes on.
+// with a Reader, such as one in the body of a here-document. As in bash,
+// substSyntax reports it, and the complete command that runs is abandoned
+// with status 1. bash parses `command` when it runs, and a syntax error in
+// it fails the substitution with status 2, and the shell goes on.
 //
 // bash parses the command again when it runs, one complete command at a
 // time, with the aliases of that moment. hail parses the whole command
@@ -46,20 +47,19 @@ func (s *Shell) substitute(text string, backquoted bool) (string, error) {
 		// warning, as in bash.
 		unit, err = s.parseAtEnd(unit, err)
 	}
-	if err != nil {
+	if err != nil && backquoted {
 		s.syntaxError(err, unit)
 	}
 	s.lineBase = saved
 	if err != nil {
-		s.status = 2
-		switch {
-		case backquoted:
-			s.substs++
-			return "", nil
-		case s.opts.interactive:
-			return "", &discardError{status: 2}
+		if !backquoted {
+			s.substSyntax(text + ")")
+			s.status = 1
+			return "", &discardError{status: 1}
 		}
-		return "", &exitError{status: 2}
+		s.status = 2
+		s.substs++
+		return "", nil
 	}
 	if !backquoted {
 		text, unit = reprintSubst(text, unit, opts)
@@ -113,6 +113,28 @@ func (s *Shell) substitute(text string, backquoted bool) (string, error) {
 	s.status = status
 	s.substs++
 	return s.substOutput(out.Bytes()), nil
+}
+
+// substSyntax reports the syntax error in "$(" and command, the text of a
+// command substitution that the shell expands and did not read with the
+// script, such as one in the body of a here-document. bash parses the
+// command when it expands the text, from the "$(" to the end of the text,
+// as if the "$(" were on the line after the line of the command that runs.
+// Its errors name "command substitution", and show the lines of the text
+// without the "$(". substSyntax returns false when the parser finds no
+// error.
+func (s *Shell) substSyntax(command string) bool {
+	rd := syntax.NewReader(strings.NewReader("$(" + command))
+	unit, err := rd.ReadAll(s.substOptions(false))
+	if err == nil || errors.Is(err, io.EOF) {
+		return false
+	}
+	unit.Text = strings.TrimPrefix(unit.Text, "$(")
+	saved, savedParse := s.lineBase, s.substParse
+	s.lineBase, s.substParse = s.line, true
+	s.syntaxError(err, unit)
+	s.lineBase, s.substParse = saved, savedParse
+	return true
 }
 
 // substOptions returns the options to read the command of a command

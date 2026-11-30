@@ -291,6 +291,15 @@ func ParseHeredoc(word string, options ParserOptions) ([]WordPieceWithSource, er
 	return ParseDoubleQuotedText(word, DoubleQuotedTextHereDoc, options)
 }
 
+// CommandSubstitutionCloses reports whether text, the text after the "$("
+// of a command substitution, holds the ")" that closes it. It finds the
+// ")" as the parser of a word finds it, and does not check the syntax of
+// the command.
+func CommandSubstitutionCloses(text string, options ParserOptions) bool {
+	_, err := commandSubstitutionBody(text, options.TokenizerOptions())
+	return err == nil
+}
+
 // DoubleQuotedTextKind is a kind of text that is read as if it were in
 // double quotes, but that has no quotes around it. See
 // ParseDoubleQuotedText.
@@ -489,10 +498,7 @@ func parseCompoundAssignmentElements(value string, options ParserOptions) ([]Ass
 // the words of the elements of an array, as an assignment of an array. The
 // location of the assignment is the zero Span.
 func parseArrayAssignment(word string, elements []string, options ParserOptions) (Assignment, error) {
-	ne, ok := plainNameEquals(word)
-	if !ok {
-		ne, ok = matchWordRule(word, options, (*wordParser).nameEquals)
-	}
+	ne, ok := arrayNameEquals(word, options)
 	if !ok {
 		return Assignment{}, errNotArrayAssignmentWord
 	}
@@ -505,6 +511,25 @@ func parseArrayAssignment(word string, elements []string, options ParserOptions)
 		Value:  &AssignmentValueArray{Elements: parsed},
 		Append: ne.appended,
 	}, nil
+}
+
+// arrayNameEquals parses word, the word before the "(" of the value of an
+// assignment of an array, as a name and "=" or "+=", such as a= or a[1]+=.
+func arrayNameEquals(word string, options ParserOptions) (nameEqualsResult, bool) {
+	if ne, ok := plainNameEquals(word); ok {
+		return ne, true
+	}
+	return matchWordRule(word, options, (*wordParser).nameEquals)
+}
+
+// isArrayNameEquals reports whether word ends with "=" and is a name and
+// "=" or "+=" (arrayNameEquals).
+func isArrayNameEquals(word string, options ParserOptions) bool {
+	if !strings.HasSuffix(word, "=") {
+		return false
+	}
+	_, ok := arrayNameEquals(word, options)
+	return ok
 }
 
 // parseSequenceBound parses one end of a sequence of numbers in braces, such

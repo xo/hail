@@ -75,6 +75,9 @@ func (p *wordParser) nonBraceExprText(pos int, stop stopRule) (int, bool) {
 	if end, ok := dollarBraceEnd(p.input, pos); ok {
 		return end, true
 	}
+	if end, ok := p.shortDoubleQuotes(pos); ok {
+		return end, true
+	}
 	if !p.peekLit(pos, "{") {
 		inner := func(q int) (int, bool) {
 			if _, end, ok := p.char(q, func(c rune) bool { return c == '{' }, `['{']`); ok {
@@ -96,6 +99,50 @@ func (p *wordParser) nonBraceExprText(pos int, stop stopRule) (int, bool) {
 		return pos, false
 	}
 	return p.lit(pos, "{")
+}
+
+// shortDoubleQuotes matches double quotes at pos that end before the
+// quotes that the grammar of words finds. bash looks for a brace expression
+// before it parses the word, as brace_gobbler does, and ends double quotes
+// at the next '"' that no backslash escapes. A "{" right after a "$" in
+// them is text, and so is a $(...) in them. So the '"' in the ${...} of
+// "${a["{1..2}"]}" ends the first quotes, and the brace expression after
+// it is not in quotes. brush has no such rule.
+func (p *wordParser) shortDoubleQuotes(pos int) (int, bool) {
+	s := p.input
+	if pos >= len(s) || s[pos] != '"' {
+		return pos, false
+	}
+	end := -1
+	for i := pos + 1; i < len(s); i++ {
+		switch {
+		case s[i] == '\\':
+			i++
+		case strings.HasPrefix(s[i:], "${"):
+			i++
+		case strings.HasPrefix(s[i:], "$("):
+			body, err := commandSubstitutionBody(s[i+2:], p.options.TokenizerOptions())
+			if err != nil {
+				return pos, false
+			}
+			i += 2 + len(body)
+		case s[i] == '"':
+			end = i + 1
+		}
+		if end >= 0 {
+			break
+		}
+	}
+	if end < 0 {
+		return pos, false
+	}
+	p.quiet()
+	_, full, ok := p.wordPiece(pos, p.atEOF)
+	p.loud()
+	if ok && full <= end {
+		return pos, false
+	}
+	return end, true
 }
 
 // braceExpr parses a whole brace expression, with no prefix and no suffix.

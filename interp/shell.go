@@ -245,6 +245,10 @@ type Shell struct {
 	// evalDepth counts the calls of eval that run, for the messages of
 	// syntax errors.
 	evalDepth int
+	// substParse is true while the shell parses the command of a command
+	// substitution that it expands, and that it did not read with the
+	// script. Its syntax errors name "command substitution".
+	substParse bool
 
 	// fam is shared by every copy of the shell (job.go). jobs holds the
 	// jobs that this shell started, and job is the job that this shell

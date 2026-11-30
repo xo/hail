@@ -142,10 +142,12 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 		if err != nil {
 			unit, err = s.parseAtEnd(unit, err)
 		}
-		if arr := (syntax.ErrParsingInArray{}); errors.As(err, &arr) {
+		atEnd, _ := err.(syntax.ErrParsingAtEndOfInput)
+		if arr := (syntax.ErrParsingInArray{}); errors.As(err, &arr) || atEnd.Array != nil {
 			// bash drops the rest of the line after an error in the value
 			// of an array, and goes on with the next line, with status 1.
-			// A shell in POSIX mode that is not interactive ends.
+			// The end of the input in the value is such an error. A shell
+			// in POSIX mode that is not interactive ends.
 			s.syntaxError(err, unit)
 			s.status = 1
 			if s.opts.on("posix") && !s.opts.interactive {
@@ -377,6 +379,8 @@ func (s *Shell) syntaxError(err error, unit *syntax.InputUnit) {
 		where = s.source + ": "
 	}
 	switch {
+	case s.substParse:
+		where += "command substitution: "
 	case s.evalDepth > 0:
 		where += "eval: "
 	case s.commandString:
@@ -385,6 +389,7 @@ func (s *Shell) syntaxError(err error, unit *syntax.InputUnit) {
 	w := s.files.writer(2)
 	var near syntax.ErrParsingNear
 	var tok syntax.ErrTokenizing
+	var atEnd syntax.ErrParsingAtEndOfInput
 	var subst syntax.ErrSubstSyntax
 	if errors.As(err, &subst) {
 		s.substSyntaxError(w, where, subst, src, lineAt)
@@ -397,18 +402,22 @@ func (s *Shell) syntaxError(err error, unit *syntax.InputUnit) {
 	}
 	var arithFor syntax.ErrArithForExpressions
 	if errors.As(err, &arithFor) {
-		if !s.opts.interactive || s.source != "" {
+		if !s.terseSyntax() {
 			where += "line " + strconv.Itoa(s.lineBase+arithFor.Position.Line) + ": "
 		}
 		_, _ = io.WriteString(w, where+arithFor.Message()+"\n")
 		_, _ = io.WriteString(w, where+"syntax error: `(("+arithFor.Text+"))'\n")
 		return
 	}
-	if s.opts.interactive && s.source == "" {
+	if s.terseSyntax() {
 		// An interactive bash names no line and does not repeat the
 		// line, except in a file that . runs.
 		if errors.As(err, &near) {
 			_, _ = io.WriteString(w, s.name+": syntax error near unexpected token `"+tokenAt(src, near.Position.Offset)+"'\n")
+			return
+		}
+		if errors.As(err, &atEnd) && atEnd.Array != nil {
+			_, _ = io.WriteString(w, s.name+": unexpected EOF while looking for matching `)'\n")
 			return
 		}
 		if !errors.As(err, &tok) {
@@ -457,11 +466,20 @@ func (s *Shell) syntaxError(err error, unit *syntax.InputUnit) {
 			line = s.lineBase + inner.Pos.Line
 		case syntax.ErrUnterminatedSubscript:
 			msg = "unexpected EOF while looking for matching `]'"
+		case syntax.ErrUnterminatedArithmeticCommand:
+			msg = "unexpected EOF while looking for matching `)'"
+			line = s.lineBase + inner.Pos.Line
 		}
-		if !s.opts.interactive || s.source != "" {
+		if !s.terseSyntax() {
 			where += "line " + strconv.Itoa(line) + ": "
 		}
 		_, _ = io.WriteString(w, where+msg+"\n")
+	case errors.As(err, &atEnd) && atEnd.Array != nil:
+		// bash names the line of the "(" of the array.
+		if !s.terseSyntax() {
+			where += "line " + strconv.Itoa(s.lineBase+atEnd.Array.Line) + ": "
+		}
+		_, _ = io.WriteString(w, where+"unexpected EOF while looking for matching `)'\n")
 	default:
 		if cond, ok := syntax.CondErrorAtEnd(src, s.parserOptions()); ok && cond.Message != "" {
 			// bash reports the error in [[ ]] first.
@@ -481,7 +499,7 @@ func (s *Shell) syntaxError(err error, unit *syntax.InputUnit) {
 // lineAt returns the line of the input at an offset of src.
 func (s *Shell) condSyntaxError(w io.Writer, where string, err syntax.ErrCondSyntax, src string, lineAt func(string, int) string) {
 	near := "syntax error near `" + err.Near + "'"
-	if s.opts.interactive && s.source == "" {
+	if s.terseSyntax() {
 		if err.Message != "" {
 			_, _ = io.WriteString(w, s.name+": "+err.Message+"\n")
 		}
@@ -494,6 +512,14 @@ func (s *Shell) condSyntaxError(w io.Writer, where string, err syntax.ErrCondSyn
 	where += "line " + strconv.Itoa(s.lineBase+err.NearPosition.Line) + ": "
 	_, _ = io.WriteString(w, where+near+"\n")
 	_, _ = io.WriteString(w, where+"`"+strings.TrimSuffix(lineAt(src, err.NearPosition.Offset), "\n")+"'\n")
+}
+
+// terseSyntax reports whether a syntax error names no line and does not
+// repeat the line, as in an interactive bash, outside a file that . runs.
+// bash parses the command of a command substitution that it expands as a
+// shell that is not interactive, and names the line.
+func (s *Shell) terseSyntax() bool {
+	return s.opts.interactive && s.source == "" && !s.substParse
 }
 
 // substSyntaxExit returns the status with which a shell that is not
@@ -531,7 +557,7 @@ func (s *Shell) substSyntaxError(w io.Writer, where string, err syntax.ErrSubstS
 		off = strings.LastIndex(src, closer)
 		line = strings.Count(src[:max(off, 0)], "\n") + 1
 	}
-	if s.opts.interactive && s.source == "" {
+	if s.terseSyntax() {
 		_, _ = io.WriteString(w, s.name+": "+msg+"\n")
 		return
 	}

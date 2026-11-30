@@ -597,8 +597,20 @@ func (t *tokenizer) endOperator(state *tokenParseState, c rune, inArithmeticExpa
 	case state.isSpecificOperator("<<-"):
 		frame.hereState = hereNextTokenIsHereTag{removeTabs: true}
 	case state.isSpecificOperator("(") && c == '(':
-		// A ((...)) command starts with this "(".
-		frame.arithmeticCommandParens = 1
+		// A ((...)) command starts with this "(", unless the text after it
+		// is two nested subshells.
+		arith, ended, err := t.dparenIsArithmetic()
+		if err != nil {
+			return nil, err
+		}
+		if ended && t.alias != nil && (t.alias.last == symFor || reservedWordAcceptable(t.alias.last, t.alias.beforeLast)) {
+			// bash reads the text to its ")" only where a reserved word
+			// can be, and after for.
+			return nil, ErrUnterminatedArithmeticCommand{Pos: state.startPosition}
+		}
+		if arith {
+			frame.arithmeticCommandParens = 1
+		}
 	}
 
 	reason := reasonOperatorEnd
@@ -606,6 +618,100 @@ func (t *tokenizer) endOperator(state *tokenParseState, c rune, inArithmeticExpa
 		reason = reasonUnescapedNewLine
 	}
 	return t.delimit(state, reason)
+}
+
+// dparenIsArithmetic reports whether the "((" that the next character
+// completes starts an arithmetic command, as parse_arith_cmd of bash finds
+// it. bash reads the text after the "((" to the ")" that balances the
+// second "(". When the next character is not a ")", the text is a subshell
+// in a subshell, as in ((cmd) ). The function reads ahead and consumes
+// nothing. Parentheses in quotes and in ${...} do not count. ended is
+// true when the input ends before the ")", outside a quote. A quote that
+// does not end is arithmetic, and the tokenizer finds its error later.
+// brush reads a ((...)) command as the parser of tokens matches it, and has
+// no such function.
+func (t *tokenizer) dparenIsArithmetic() (arith, ended bool, err error) {
+	depth := 1
+	afterDollar := false
+	for i := 1; ; {
+		c, ok, err := t.peekAt(i)
+		if err != nil || !ok {
+			return true, err == nil, err
+		}
+		i++
+		wasDollar := afterDollar
+		afterDollar = c == '$'
+		switch {
+		case c == '\\':
+			i++
+		case c == '\'' || c == '"' || c == '`':
+			escapes := c != '\'' || wasDollar
+			if i, ok, err = t.skipQuotedAhead(i, c, escapes); err != nil || !ok {
+				return true, false, err
+			}
+		case c == '{' && wasDollar:
+			if i, ok, err = t.skipBracesAhead(i); err != nil || !ok {
+				return true, false, err
+			}
+		case c == '(':
+			depth++
+		case c == ')':
+			depth--
+			if depth == 0 {
+				next, ok, err := t.peekAt(i)
+				return ok && next == ')', false, err
+			}
+		}
+	}
+}
+
+// skipQuotedAhead returns the index, for peekAt, after the quote closer
+// that closes the quote that opens before the index i. With escapes, a
+// backslash escapes the next character. ok is false when the input ends
+// first.
+func (t *tokenizer) skipQuotedAhead(i int, closer rune, escapes bool) (int, bool, error) {
+	for {
+		c, ok, err := t.peekAt(i)
+		if err != nil || !ok {
+			return i, false, err
+		}
+		i++
+		switch {
+		case escapes && c == '\\':
+			i++
+		case c == closer:
+			return i, true, nil
+		}
+	}
+}
+
+// skipBracesAhead returns the index, for peekAt, after the "}" that closes
+// the "${" that opens before the index i. It skips quotes and nested
+// braces. ok is false when the input ends first.
+func (t *tokenizer) skipBracesAhead(i int) (int, bool, error) {
+	depth := 1
+	for {
+		c, ok, err := t.peekAt(i)
+		if err != nil || !ok {
+			return i, false, err
+		}
+		i++
+		switch c {
+		case '\\':
+			i++
+		case '\'', '"', '`':
+			if i, ok, err = t.skipQuotedAhead(i, c, c != '\''); err != nil || !ok {
+				return i, false, err
+			}
+		case '{':
+			depth++
+		case '}':
+			depth--
+			if depth == 0 {
+				return i, true, nil
+			}
+		}
+	}
 }
 
 // consumeExtglob consumes an extended glob pattern, from its "(" (c, the

@@ -45,6 +45,11 @@ type charReader struct {
 	// for a short time, to peek past it.
 	taken    charResult
 	hasTaken bool
+
+	// ahead holds the items that peekAt read from rd past the peeked item,
+	// in order. read gives them before it reads rd again. brush has no
+	// such field.
+	ahead []charOption
 }
 
 // newCharReader returns a charReader that reads r. It reads r through a
@@ -57,9 +62,20 @@ func newCharReader(r io.Reader) *charReader {
 	return &charReader{rd: rr}
 }
 
-// read reads one item from rd. A byte that does not start a valid UTF-8
-// character gives an item with an error, as the reader of brush does.
+// read reads one item: the first item that ahead holds, or one from rd. A
+// byte that does not start a valid UTF-8 character gives an item with an
+// error, as the reader of brush does.
 func (cr *charReader) read() charOption {
+	if len(cr.ahead) > 0 {
+		item := cr.ahead[0]
+		cr.ahead = cr.ahead[1:]
+		return item
+	}
+	return cr.readRune()
+}
+
+// readRune reads one item from rd, past the items that ahead holds.
+func (cr *charReader) readRune() charOption {
 	c, size, err := cr.rd.ReadRune()
 	switch {
 	case errors.Is(err, io.EOF):
@@ -117,4 +133,27 @@ func (cr *charReader) next() charOption {
 		return charOption{res: cr.taken, ok: true}
 	}
 	return cr.iterNext()
+}
+
+// peekAt returns the item i places after the next one, and consumes
+// nothing. peekAt(0) is peek. brush has no such method.
+func (cr *charReader) peekAt(i int) charOption {
+	if cr.hasTaken {
+		if i == 0 {
+			return charOption{res: cr.taken, ok: true}
+		}
+		i--
+	}
+	first := cr.iterPeek()
+	if i == 0 || !first.ok {
+		return first
+	}
+	i--
+	for len(cr.ahead) <= i {
+		if n := len(cr.ahead); n > 0 && !cr.ahead[n-1].ok {
+			return charOption{}
+		}
+		cr.ahead = append(cr.ahead, cr.readRune())
+	}
+	return cr.ahead[i]
 }

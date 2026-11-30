@@ -387,7 +387,7 @@ func (s *Shell) expandArray(v *variable, name string, elems []syntax.AssignmentA
 			if s.expandOnce() {
 				i, err = arith.Eval(s, key)
 			} else {
-				i, err = expand.Arith(cfg, key)
+				i, err = expand.Arith(cfg, dropCtlesc(key))
 			}
 			if err != nil {
 				return nil, err
@@ -450,6 +450,25 @@ func (s *Shell) expandKeyValues(name string, elems []syntax.AssignmentArrayEleme
 		out = append(out, arrayValue{key: key, hasKey: true, value: value})
 	}
 	return out, nil
+}
+
+// dropCtlesc returns the key of an element of an indexed array, after its
+// first expansion, as its arithmetic expands it again. bash marks a quoted
+// character inside a word with the byte \001 before it, CTLESC, and its
+// second expansion reads a \001 in the key in the same way: it drops the
+// \001 and keeps the character after it.
+func dropCtlesc(key string) string {
+	if strings.IndexByte(key, '\001') < 0 {
+		return key
+	}
+	var b strings.Builder
+	for i := 0; i < len(key); i++ {
+		if key[i] == '\001' && i+1 < len(key) {
+			i++
+		}
+		b.WriteByte(key[i])
+	}
+	return b.String()
 }
 
 // isAssignmentText reports whether text has the form of an assignment, a

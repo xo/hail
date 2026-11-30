@@ -152,6 +152,10 @@ func (p *tokenParser) result(end int, ok bool) error {
 		p.fail(end)
 	}
 	err := convertPegParseError(p.maxErrPos, p.tokens)
+	if atEnd, ok := err.(ErrParsingAtEndOfInput); ok && p.arrayOpen != nil {
+		atEnd.Array = p.arrayOpen
+		return atEnd
+	}
 	if _, near := err.(ErrParsingNear); near && p.arithForErr != nil {
 		arithFor := *p.arithForErr
 		arithFor.Brush = err

@@ -58,6 +58,24 @@ func (e *BadSubstitutionError) Error() string {
 	return e.Text + ": bad substitution"
 }
 
+// UnclosedSubstError is the error of a text with a $( that no ")" closes,
+// in a text that bash reads only when it expands it: the body of a
+// here-document, or the word of ${x+word} in double quotes, where a single
+// quote is text. bash then parses the command after the $(, and reports
+// the syntax error that its parser finds there. The shell does so too, and
+// reports a bad substitution of Text when the parser finds none.
+type UnclosedSubstError struct {
+	// Text is the text that holds the $(.
+	Text string
+	// Command is the rest of Text after the $(.
+	Command string
+}
+
+// Error returns the text of the bad substitution.
+func (e *UnclosedSubstError) Error() string {
+	return e.Text + ": bad substitution"
+}
+
 // UnsupportedError is the error of an expansion that hail does not give
 // yet, or that the [Config] of the expansion does not give, such as a
 // command substitution without [Config.Subst].

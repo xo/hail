@@ -405,13 +405,34 @@ func QuoteRegex(s string) string {
 func Heredoc(cfg *Config, body string) (string, error) {
 	pieces, err := syntax.ParseHeredoc(body, cfg.Options)
 	if err != nil {
-		return "", &BadSubstitutionError{Text: body}
+		return "", unparsedText(body, cfg.Options, func(text string) error {
+			_, err := syntax.ParseHeredoc(text, cfg.Options)
+			return err
+		})
 	}
 	x := &expander{cfg: cfg, literal: true, opts: cfg.Options, heredoc: true}
 	if err := x.pieces(pieces, body, true, false); err != nil {
 		return "", err
 	}
 	return join(x.out), nil
+}
+
+// unparsedText returns the error of text, which parse cannot read. When a
+// $( in text starts a command that nothing closes, and parse reads the
+// text before it, the error is an *UnclosedSubstError. bash parses that
+// command when it expands the text. Any other text is a bad substitution.
+func unparsedText(text string, opts syntax.ParserOptions, parse func(string) error) error {
+	for i := strings.LastIndex(text, "$("); i >= 0; i = strings.LastIndex(text[:i], "$(") {
+		prefix, rest := text[:i], text[i+2:]
+		escaped := (len(prefix)-len(strings.TrimRight(prefix, `\`)))%2 == 1
+		if escaped || strings.HasPrefix(rest, "(") || syntax.CommandSubstitutionCloses(rest, opts) {
+			continue
+		}
+		if parse(prefix) == nil {
+			return &UnclosedSubstError{Text: text, Command: rest}
+		}
+	}
+	return &BadSubstitutionError{Text: text}
 }
 
 // Prompt expands text as bash expands a prompt string after it decodes

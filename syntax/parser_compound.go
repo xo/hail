@@ -1067,13 +1067,16 @@ func (p *tokenParser) functionBody(pos int) (FunctionBody, int, bool) {
 
 // fname parses the name of a function. The name cannot end with "=", so
 // that some assignments of declarations are not read as function
-// definitions.
+// definitions. A word that ends with "=" and is no name and "=", such as
+// a pair of quotes and "=", is a name, as in bash, which reports it when it
+// defines the function. brush rejects every such word, and the port departs
+// from it.
 //
 //	rule fname() -> ast::Word =
 //	    w:[Token::Word(word, l) if !word.ends_with('=')] { ast::Word::with_location(word, l) }
 func (p *tokenParser) fname(pos int) (Word, int, bool) {
 	if pos < len(p.tokens) {
-		if w, ok := p.tokens[pos].(WordToken); ok && (w.Text == "" || w.Text[len(w.Text)-1] != '=') {
+		if w, ok := p.tokens[pos].(WordToken); ok && !isArrayNameEquals(w.Text, p.options) {
 			return NewWordWithLocation(w.Text, w.Span), pos + 1, true
 		}
 	}

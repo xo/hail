@@ -604,6 +604,12 @@ func (x *expander) word(text *string, quoted bool) error {
 			kind = syntax.DoubleQuotedTextWordInHereDocOrPrompt
 		}
 		pieces, err = parseDoubleQuotedText(*text, kind, x.opts)
+		if err != nil {
+			return unparsedText(*text, x.opts, func(text string) error {
+				_, err := parseDoubleQuotedText(text, kind, x.opts)
+				return err
+			})
+		}
 	} else {
 		pieces, err = parseWord(*text, x.opts)
 	}
@@ -680,6 +686,12 @@ func (x *expander) assignDefault(p *pval, text *string, quoted bool) error {
 		var err error
 		if quoted {
 			pieces, err = parseDoubleQuotedText(*text, syntax.DoubleQuotedTextWordInDoubleQuotes, x.cfg.Options)
+			if err != nil {
+				return unparsedText(*text, x.cfg.Options, func(text string) error {
+					_, err := parseDoubleQuotedText(text, syntax.DoubleQuotedTextWordInDoubleQuotes, x.cfg.Options)
+					return err
+				})
+			}
 		} else {
 			pieces, err = parseWord(*text, x.cfg.Options)
 		}

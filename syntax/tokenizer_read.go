@@ -234,6 +234,26 @@ func (t *tokenizer) peekSecondChar() (c rune, ok bool, err error) {
 	return unread[len(unread)-2], true, nil
 }
 
+// peekAt returns the character i places after the next one, and consumes
+// nothing. peekAt(0) is peekChar. ok is false past the end of the input.
+func (t *tokenizer) peekAt(i int) (c rune, ok bool, err error) {
+	if t.alias != nil {
+		c, ok, held := t.alias.peek(i)
+		if ok {
+			return c, true, nil
+		}
+		i -= held
+	}
+	if t.unread != nil {
+		n := len(t.unread.chars)
+		if i < n {
+			return t.unread.chars[n-1-i], true, nil
+		}
+		i -= n
+	}
+	return peekedChar(t.charReader.peekAt(i))
+}
+
 // peekedChar returns the character of a peeked item. A peeked item that is
 // an error gives ErrFailedDecoding.
 func peekedChar(item charOption) (rune, bool, error) {

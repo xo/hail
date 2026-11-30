@@ -567,6 +567,14 @@ func (p *tokenParser) arrayAssignmentWord(pos int) (Assignment, Word, int, bool)
 	if _, next, ok = p.specificOperator(next, "("); !ok {
 		return Assignment{}, Word{}, pos, false
 	}
+	if _, ok := arrayNameEquals(t.Str(), p.options); !ok {
+		// A word that is no name and "=" opens no array, as in ''=(a).
+		// bash finds the syntax error at the "(", or after it where a
+		// function can be defined. brush parses the elements, and records
+		// the failure further on. The port departs from it here.
+		p.fail(paren)
+		return Assignment{}, Word{}, pos, false
+	}
 	assignShaped := strings.HasSuffix(t.Str(), "=") && mayBeAssignment(t.Str())
 	if p.noArrays && assignShaped {
 		// After a name that takes no array (see cmdSuffix), the "(" is a
@@ -578,6 +586,11 @@ func (p *tokenParser) arrayAssignmentWord(pos int) (Assignment, Word, int, bool)
 	elements, next := p.arrayElements(next)
 	end, after, ok := p.specificOperator(next, ")")
 	if !ok {
+		if next >= len(p.tokens) && assignShaped && p.arrayOpen == nil &&
+			locationsAreContiguous(t.Location(), p.tokens[paren].Location()) {
+			start := p.tokens[paren].Location().Start
+			p.arrayOpen = &start
+		}
 		if next < len(p.tokens) && assignShaped {
 			if _, op := p.tokens[next].(OperatorToken); op {
 				p.arrayBreaks = append(p.arrayBreaks, next)

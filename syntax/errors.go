@@ -222,7 +222,13 @@ func (ErrArithForExpressions) parseError() {}
 
 // ErrParsingAtEndOfInput is a syntax error at the end of the input. The
 // input stops before the end of a command, so more input can complete it.
-type ErrParsingAtEndOfInput struct{}
+type ErrParsingAtEndOfInput struct {
+	// Array is the position of the "(" of the value of an assignment of an
+	// array that the input does not close, as in a=(1 2, or nil. bash reads
+	// the value as it reads the word, and reports the ")" that it looks
+	// for. brush has no such field.
+	Array *Position
+}
 
 // Error returns the text of the error.
 func (ErrParsingAtEndOfInput) Error() string { return "syntax error at end of input" }

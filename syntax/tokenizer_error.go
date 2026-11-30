@@ -127,6 +127,24 @@ func (e ErrUnterminatedSubscript) Error() string {
 func (ErrUnterminatedSubscript) IsIncomplete() bool { return true }
 func (ErrUnterminatedSubscript) tokenizerError()    {}
 
+// ErrUnterminatedArithmeticCommand is the error for a "((" whose text the
+// input ends in, before the ")" that balances its second "(", as in "((x".
+// bash reports the ")" that it looks for, on the line of the "((". brush
+// has no such error.
+type ErrUnterminatedArithmeticCommand struct {
+	// Pos is the position of the first "(".
+	Pos Position
+}
+
+// Error returns the message of the error.
+func (e ErrUnterminatedArithmeticCommand) Error() string {
+	return "unterminated arithmetic command near " + e.Pos.String()
+}
+
+// IsIncomplete returns true.
+func (ErrUnterminatedArithmeticCommand) IsIncomplete() bool { return true }
+func (ErrUnterminatedArithmeticCommand) tokenizerError()    {}
+
 // ErrUnterminatedVariable is the error for a parameter expansion (${...})
 // that the input does not close.
 type ErrUnterminatedVariable struct {

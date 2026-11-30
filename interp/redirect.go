@@ -21,6 +21,9 @@ import (
 // that the shell prints after its prefix.
 type redirectError struct {
 	msg string
+	// discard, when it is not nil, abandons the complete command, and the
+	// shell prints nothing more.
+	discard *discardError
 }
 
 // Error returns the text of the error.
@@ -62,9 +65,7 @@ func (s *Shell) redirect(r syntax.IoRedirect) error {
 		if r.Doc.RequiresExpansion {
 			var err error
 			if body, err = expand.Heredoc(s.expandConfig(), body); err != nil {
-				// An error in the body of a here-document fails the command,
-				// and does not end the shell, as in bash.
-				return &redirectError{msg: err.Error()}
+				return s.heredocFailed(err)
 			}
 		}
 		return s.setFdOrVar(r.Fd, r.FdVar, stringFile(body))
@@ -76,6 +77,26 @@ func (s *Shell) redirect(r syntax.IoRedirect) error {
 		return s.setFdOrVar(r.Fd, r.FdVar, stringFile(body+"\n"))
 	}
 	return &redirectError{msg: "unknown redirection"}
+}
+
+// heredocFailed returns the error of the expansion of the body of a
+// here-document. An error in it fails the command, and does not end the
+// shell, as in bash. A syntax error in a command substitution in it
+// abandons the complete command, as bash does when it parses that command.
+func (s *Shell) heredocFailed(err error) error {
+	var unclosed *expand.UnclosedSubstError
+	if errors.As(err, &unclosed) {
+		if !s.substSyntax(unclosed.Command) {
+			return &redirectError{msg: err.Error()}
+		}
+		s.status = 1
+		err = &discardError{status: 1}
+	}
+	var discard *discardError
+	if errors.As(err, &discard) {
+		return &redirectError{discard: discard}
+	}
+	return &redirectError{msg: err.Error()}
 }
 
 // fdOr returns the descriptor fd, or def when fd is nil.

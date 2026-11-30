@@ -71,6 +71,10 @@ type tokenParser struct {
 	// of an array (see procSubstWord). brush has neither field.
 	text    string
 	inArray bool
+	// arrayOpen is the position of the "(" of the first value of an array
+	// that the tokens end in, before its ")" (ErrParsingAtEndOfInput). brush
+	// has no such field.
+	arrayOpen *Position
 	// arithForErr is the error of the first header of an arithmetic for
 	// loop that does not hold three expressions. brush has no such field.
 	arithForErr *ErrArithForExpressions

@@ -70,6 +70,14 @@ func (s *Shell) expansionFailed(err error, posixFatal bool) error {
 		// the command, as in bash.
 		return err
 	}
+	var unclosed *expand.UnclosedSubstError
+	if errors.As(err, &unclosed) {
+		if s.substSyntax(unclosed.Command) {
+			s.status = 1
+			return &discardError{status: 1}
+		}
+		err = &expand.BadSubstitutionError{Text: unclosed.Text}
+	}
 	s.errorf("%s", err.Error())
 	var unset *expand.UnsetError
 	var param *expand.ParameterError
@@ -171,6 +179,13 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 	}
 	for _, r := range redirects {
 		if err := s.redirect(r); err != nil {
+			if re := (*redirectError)(nil); errors.As(err, &re) && re.discard != nil &&
+				s.funcs[args[0]] == nil && !s.builtinEnabled(args[0]) {
+				// bash makes the redirections of an external command after
+				// it forks, and the discard ends the child only.
+				s.status = 1
+				return s.checkErrExit()
+			}
 			err = s.redirectFailed(err)
 			if err == nil && s.opts.on("posix") && specialBuiltins[args[0]] && !s.opts.interactive {
 				// A redirection error of a special builtin ends a shell in
@@ -531,6 +546,9 @@ func (s *Shell) redirectFailed(err error) error {
 	var re *redirectError
 	if !errors.As(err, &re) {
 		return s.expansionFailed(err, false)
+	}
+	if re.discard != nil {
+		return re.discard
 	}
 	s.errorf("%s", re.msg)
 	s.status = 1

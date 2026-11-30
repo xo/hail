@@ -598,6 +598,20 @@ func (s *Shell) define(def *syntax.FunctionDefinition) error {
 		s.line = s.lineBase + loc.Start.Line
 	}
 	name := def.Name.Value
+	if strings.ContainsAny(name, `'"\$`) {
+		// bash takes no name with quotes or a "$", as in ''=() { :; }.
+		// In POSIX mode, the error ends a shell that is not interactive.
+		s.errorf("`%s': not a valid identifier", name)
+		if s.opts.on("posix") {
+			s.status = 2
+			if s.opts.interactive {
+				return &discardError{status: 2}
+			}
+			return &exitError{status: 2}
+		}
+		s.status = 1
+		return nil
+	}
 	if old := s.funcs[name]; old != nil && old.readonly {
 		if loc, ok := def.Location(); ok {
 			// bash reads the whole definition before it runs it, and
