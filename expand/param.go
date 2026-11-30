@@ -179,7 +179,13 @@ func (x *expander) param(expr syntax.ParameterExpr, raw string, quoted bool) err
 		if err := x.checkUnset(p); err != nil {
 			return err
 		}
+		n := len(x.out)
 		x.emit(p, quoted)
+		if x.body && p.positional && p.concat {
+			for i := n; i < len(x.out); i++ {
+				x.out[i].star = true
+			}
+		}
 	case *syntax.ParameterExprUseDefaultValues:
 		if x.isNull(p, quoted) && (e.TestType == syntax.ParameterTestTypeUnsetOrNull || !p.set) {
 			return x.word(e.DefaultValue, quoted)
@@ -309,6 +315,12 @@ func (x *expander) emit(p *pval, quoted bool) {
 // fields with the first character of IFS. Each other form makes one field
 // of each value.
 func (x *expander) emitList(values []string, concat, quoted bool) {
+	if !concat {
+		x.sawAt = true
+		if x.splitList && !quoted {
+			values = x.splitValues(values)
+		}
+	}
 	if concat && (quoted || x.literal) {
 		// Outside double quotes, as in the pattern of ${x#$*}, the text
 		// keeps its pattern characters, and so does the joiner.
@@ -353,6 +365,22 @@ func (x *expander) emitList(values []string, concat, quoted bool) {
 		}
 		x.add(v, quoted, !quoted)
 	}
+}
+
+// splitValues returns values, each split into fields on IFS, with the
+// fields joined with spaces, as bash expands $@ in the replacement of
+// ${x/pattern/text} in a word of ${x:-word} in double quotes.
+func (x *expander) splitValues(values []string) []string {
+	out := make([]string, len(values))
+	for i, v := range values {
+		fields := split([]chunk{{text: v, split: true}}, x.ifs(), x.cfg.UTF8)
+		texts := make([]string, len(fields))
+		for j, f := range fields {
+			texts[j] = f.text
+		}
+		out[i] = strings.Join(texts, " ")
+	}
+	return out
 }
 
 // joiner returns the text that joins the fields of "$*": the first
@@ -603,6 +631,8 @@ func (x *expander) word(text *string, quoted bool) error {
 		if x.heredoc {
 			kind = syntax.DoubleQuotedTextWordInHereDocOrPrompt
 		}
+		stripped := stripDoubleQuotes(*text, !x.heredoc)
+		text = &stripped
 		pieces, err = parseDoubleQuotedText(*text, kind, x.opts)
 		if err != nil {
 			return unparsedText(*text, x.opts, func(text string) error {
@@ -620,6 +650,9 @@ func (x *expander) word(text *string, quoted bool) error {
 	if !quoted {
 		x.rhs++
 		defer func() { x.rhs-- }()
+	} else {
+		x.inWord++
+		defer func() { x.inWord-- }()
 	}
 	if err := x.pieces(pieces, *text, quoted, !quoted); err != nil {
 		return err
@@ -657,11 +690,77 @@ func (x *expander) patternOf(text *string) (string, error) {
 	if text == nil || *text == "" {
 		return "", nil
 	}
-	sub, err := expandWord(&expander{cfg: x.cfg, literal: true}, *text, x.cfg.Options)
+	sub, err := expandWord(&expander{cfg: x.cfg, literal: true, heredoc: x.heredoc}, x.nestedText(*text), x.nestedOptions())
 	if err != nil {
 		return "", err
 	}
 	return patternText(sub.out), nil
+}
+
+// nestedText returns text, a pattern or a replacement of a ${...}, to parse
+// with nestedOptions. In the body of a here-document, bash decodes a $"..."
+// there that no quotes hide, as it does a $'...', and nestedText drops its
+// "$".
+func (x *expander) nestedText(text string) string {
+	if !x.heredoc || x.cfg.Options.NoDollarQuotes || !strings.Contains(text, `$"`) {
+		return text
+	}
+	var b strings.Builder
+	for i := 0; i < len(text); i++ {
+		switch c := text[i]; {
+		case c == '\\' && i+1 < len(text):
+			b.WriteString(text[i : i+2])
+			i++
+		case c == '$' && i+1 < len(text) && text[i+1] == '"':
+			// The '"' comes next, as a quote.
+		case c == '$' && i+1 < len(text) && (text[i+1] == '{' || text[i+1] == '('):
+			end := expansionEnd(text, i)
+			b.WriteString(text[i:end])
+			i = end - 1
+		case c == '\'' || c == '"' || c == '`':
+			end := strings.IndexByte(text[i+1:], c)
+			if c != '\'' {
+				end = quoteEnd(text, i+1, c)
+			}
+			if end < 0 {
+				b.WriteString(text[i:])
+				return b.String()
+			}
+			b.WriteString(text[i : i+end+2])
+			i += end + 1
+		default:
+			b.WriteByte(c)
+		}
+	}
+	return b.String()
+}
+
+// quoteEnd returns the offset, from the index i of text, of the quote c
+// that ends the quote that opens before i, where a backslash escapes the
+// next character, or -1.
+func quoteEnd(text string, i int, c byte) int {
+	for j := i; j < len(text); j++ {
+		switch text[j] {
+		case '\\':
+			j++
+		case c:
+			return j - i
+		}
+	}
+	return -1
+}
+
+// nestedOptions returns the options to parse a pattern or a replacement of
+// a ${...} with. In the body of a here-document, the parser rewrote each
+// $'...' of the word that no quotes hide, as extquote asks. bash leaves
+// the others as a "$" and a quoted string, as it reads the word only when
+// it expands it.
+func (x *expander) nestedOptions() syntax.ParserOptions {
+	opts := x.cfg.Options
+	if x.heredoc {
+		opts.NoDollarQuotes = true
+	}
+	return opts
 }
 
 // assignDefault assigns the word of ${x:=word} to the parameter, and
@@ -681,14 +780,21 @@ func (x *expander) assignDefault(p *pval, text *string, quoted bool) error {
 	}
 	value := ""
 	if text != nil && *text != "" {
-		sub := &expander{cfg: x.cfg, literal: true, opts: x.cfg.Options, assignRHS: !quoted}
+		sub := &expander{cfg: x.cfg, literal: true, opts: x.cfg.Options, assignRHS: !quoted, heredoc: x.heredoc}
 		var pieces []syntax.WordPieceWithSource
 		var err error
 		if quoted {
-			pieces, err = parseDoubleQuotedText(*text, syntax.DoubleQuotedTextWordInDoubleQuotes, x.cfg.Options)
+			// As for the word of ${x:-word} (word).
+			kind := syntax.DoubleQuotedTextWordInDoubleQuotes
+			if x.heredoc {
+				kind = syntax.DoubleQuotedTextWordInHereDocOrPrompt
+			}
+			stripped := stripDoubleQuotes(*text, !x.heredoc)
+			text = &stripped
+			pieces, err = parseDoubleQuotedText(*text, kind, x.cfg.Options)
 			if err != nil {
 				return unparsedText(*text, x.cfg.Options, func(text string) error {
-					_, err := parseDoubleQuotedText(text, syntax.DoubleQuotedTextWordInDoubleQuotes, x.cfg.Options)
+					_, err := parseDoubleQuotedText(text, kind, x.cfg.Options)
 					return err
 				})
 			}
@@ -925,7 +1031,7 @@ func (x *expander) replacementOf(text *string) (*replacement, error) {
 	if text == nil || *text == "" {
 		return r, nil
 	}
-	sub, err := expandWord(&expander{cfg: x.cfg, literal: true}, *text, x.cfg.Options)
+	sub, err := expandWord(&expander{cfg: x.cfg, literal: true, splitList: x.inWord > 0, heredoc: x.heredoc}, x.nestedText(*text), x.nestedOptions())
 	if err != nil {
 		return nil, err
 	}
@@ -1254,4 +1360,68 @@ func (p *pval) assignName() string {
 		return "$" + p.name
 	}
 	return p.name
+}
+
+// stripDoubleQuotes returns text, the word of ${x:-word} in double quotes,
+// in the body of a here-document or in a prompt, without its double
+// quotes, as string_extract_double_quoted of bash does with SX_STRIPDQ
+// before it expands the word. So "${u:-x"$y"y}" expands $yy. A backslash
+// stays, except between a pair of the quotes before a character that it
+// does not escape in double quotes. The text of a $(...), a ${...} and a
+// `...` stays as it is.
+//
+// bash parses a word in double quotes when it reads the script (dquote).
+// It then decodes a $'...', which stays here for the parser, and drops the
+// "$" of a $"...". bash reads the word in a here-document or a prompt only
+// when it expands it, so a $"x" there becomes $x, which expands as a
+// parameter.
+func stripDoubleQuotes(text string, dquote bool) string {
+	if strings.IndexByte(text, '"') < 0 {
+		return text
+	}
+	var b strings.Builder
+	b.Grow(len(text))
+	inQuotes := false
+	for i := 0; i < len(text); i++ {
+		c := text[i]
+		switch {
+		case dquote && !inQuotes && strings.HasPrefix(text[i:], "$'"):
+			end := ansiCEnd(text, i+2)
+			b.WriteString(text[i:end])
+			i = end - 1
+		case dquote && !inQuotes && strings.HasPrefix(text[i:], `$"`):
+			inQuotes = true
+			i++
+		case c == '\\' && i+1 < len(text):
+			next := text[i+1]
+			if !inQuotes || strings.IndexByte("$`\"\\\n", next) >= 0 {
+				b.WriteByte('\\')
+			}
+			b.WriteByte(next)
+			i++
+		case c == '`' || c == '$' && i+1 < len(text) && (text[i+1] == '(' || text[i+1] == '{'):
+			end := expansionEnd(text, i)
+			b.WriteString(text[i:end])
+			i = end - 1
+		case c == '"':
+			inQuotes = !inQuotes
+		default:
+			b.WriteByte(c)
+		}
+	}
+	return b.String()
+}
+
+// ansiCEnd returns the index after the quote that closes the $'...' whose
+// text starts at the index i of text, or the length of text.
+func ansiCEnd(text string, i int) int {
+	for ; i < len(text); i++ {
+		switch text[i] {
+		case '\\':
+			i++
+		case '\'':
+			return i + 1
+		}
+	}
+	return len(text)
 }

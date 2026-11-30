@@ -115,6 +115,34 @@ func TestParseCompat(t *testing.T) {
 			stderr: "bash: line 4: declare: b: not found\n",
 		},
 		{
+			name: "quotes in the words of a here-document and a prompt",
+			script: "loc=LOCV locb=LOCB l=L y='a  b'\ncat <<EOF\n" +
+				"[${u:-$\"loc\"}] [${u:-a$\"loc\"b}] [${u:-$\"l o\"}] [${u:-$'loc'}] [${u:=\"x\"$'a\\x41b'}]\n" +
+				"[${y/a/$'z'}] [${y#$'a'}] [${y/a/\"${v:-$'a\\x41b'}\"}]\nEOF\n" +
+				"p='[${t:-$\"loc\"}] [${y/a/${w:-$'\"'\"'z'\"'\"'}}]'; echo \"${p@P}\"",
+			stdout: "[LOCV] [aLOCB] [L o] [$'loc'] [x$'a\\x41b']\n[z  b] [  b] [$'a\\x41b'  b]\n[LOCV] [$z  b]\n",
+		},
+		{
+			name: "$* beside $@ in a here-document",
+			script: "set -- 'p  q' r\ncat <<EOF\n[$*] [$@] [${*}] [${*:1}]\nEOF\ncat <<EOF\n[$*] [${*}]\nEOF\n" +
+				"IFS=:\ncat <<EOF\n[$*] [$@]\nEOF\nIFS=\ncat <<EOF\n[$*] [$@]\nEOF",
+			stdout: "[p q r] [p  q r] [p q r] [p  q r]\n[p  q r] [p  q r]\n[p  q r] [p  q r]\n[p qr] [p  q r]\n",
+		},
+		{
+			name: "the double quotes of a word in double quotes go before it expands",
+			script: "y='a  b' yy=YY loc=L\necho 1 \"${u:-x\"$y\"y}\" \"${u:-x\"${y}\"y}\" \"${u:-'a\"b'}\" \"${u:-$\"lo\"c}\" \"${u:-\"$\"y}\"\n" +
+				"echo 2 \"${u:=\"x\"$y\"y\"}\" \"$u\" \"${y:+x\"$y\"y}\" \"${v-\"*\"}\"",
+			stdout: "1 xYY xa  by 'ab' loc a  b\n2 xYY xYY xYY *\n",
+		},
+		{
+			name: "$@ in a replacement in a word in double quotes",
+			script: "y='a  b'; arr=('m  n' o); set -- 'p  q' r\n" +
+				"echo 1 \"[${y/a/$@}]\" \"[${u:-${y/a/$@}}]\" \"[${u:-${y/a/${arr[@]}}}]\"\n" +
+				"echo 2 \"[${u:-${y/a/$*}}]\" \"[${u:-${y/a/\"$@\"}}]\" \"[${u:-${y/a/$y}}]\" \"[${u:-${y/a/x$@x}}]\"\n" +
+				"cat <<EOF\n3 [${u:-${y/a/$@}}] [${y/a/$@}]\nEOF",
+			stdout: "1 [p  q r  b] [p q r  b] [m n o  b]\n2 [p  q r  b] [p  q r  b] [a  b  b] [xp q rx  b]\n3 [p q r  b] [p  q r  b]\n",
+		},
+		{
 			name:   "more than 16 here-documents on a line",
 			script: "cat <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A\necho not reached",
 			stderr: "bash: line 1: maximum here-document count exceeded\n",

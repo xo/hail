@@ -77,7 +77,7 @@ func (p *wordParser) parameterExpansionUncached(pos int) (WordPiece, int, bool) 
 			p.quiet()
 			_, _, quote := p.char(end, func(c rune) bool { return c == '\'' }, `['\'']`)
 			p.loud()
-			if !quote {
+			if !quote || p.options.NoDollarQuotes {
 				return &WordPieceText{Text: "$"}, end, true
 			}
 		}
@@ -92,7 +92,9 @@ func (p *wordParser) parameterExpansionUncached(pos int) (WordPiece, int, bool) 
 // not a rule of brush.
 func (p *wordParser) extquoteExpansion(pos int) (WordPiece, int, bool) {
 	next, ok := p.lit(pos, "${")
-	if !ok || !strings.Contains(p.input[next:], "$'") {
+	if !ok || p.options.NoDollarQuotes || !strings.Contains(p.input[next:], "$'") {
+		// With NoDollarQuotes, a $'...' is no quote that extquote can
+		// rewrite.
 		return nil, pos, false
 	}
 	end, ok := p.badSubstitution(next)

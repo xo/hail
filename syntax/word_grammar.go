@@ -652,6 +652,9 @@ func (p *wordParser) doubleQuotedSequence(pos int) ([]WordPieceWithSource, int, 
 //	rule gettext_double_quoted_sequence() -> Vec<WordPieceWithSource> =
 //	    "$\"" i:double_quoted_sequence_inner()* "\"" { i }
 func (p *wordParser) gettextDoubleQuotedSequence(pos int) ([]WordPieceWithSource, int, bool) {
+	if p.options.NoDollarQuotes {
+		return nil, pos, false
+	}
 	end, ok := p.lit(pos, `$"`)
 	if !ok {
 		return nil, pos, false
@@ -718,6 +721,9 @@ func (p *wordParser) singleQuotedLiteralText(pos int) (string, int, bool) {
 //	rule ansi_c_quoted_text() -> &'input str =
 //	    r"$'" inner:$((r"\\" / r"\'" / [^'\''])*) r"'" { inner }
 func (p *wordParser) ansiCQuotedText(pos int) (string, int, bool) {
+	if p.options.NoDollarQuotes {
+		return "", pos, false
+	}
 	start, ok := p.litRepr(pos, "$'", `r"$'"`)
 	if !ok {
 		return "", pos, false

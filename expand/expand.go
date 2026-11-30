@@ -410,11 +410,48 @@ func Heredoc(cfg *Config, body string) (string, error) {
 			return err
 		})
 	}
-	x := &expander{cfg: cfg, literal: true, opts: cfg.Options, heredoc: true}
+	cfg = unparsedConfig(cfg)
+	x := &expander{cfg: cfg, literal: true, opts: cfg.Options, heredoc: true, body: true}
 	if err := x.pieces(pieces, body, true, false); err != nil {
 		return "", err
 	}
+	if x.sawAt && slices.ContainsFunc(x.out, func(c chunk) bool { return c.star }) {
+		return x.splitStars(), nil
+	}
 	return join(x.out), nil
+}
+
+// splitStars returns the result of the expansion of the body of a
+// here-document that holds a $* and a list such as $@. bash does not quote
+// the text of $* there, and with such a list, it splits the result into
+// fields, where only that text can split, and joins the fields with
+// spaces. So the spaces in each parameter of $* become one. With an empty
+// IFS, the text splits on spaces, as an unquoted $* does.
+func (x *expander) splitStars() string {
+	ifs := x.ifs()
+	if ifs == "" {
+		ifs = " "
+	}
+	chunks := make([]chunk, len(x.out))
+	for i, c := range x.out {
+		chunks[i] = chunk{text: c.text, quoted: !c.star && !c.brk, split: c.star, brk: c.brk}
+	}
+	fields := split(chunks, ifs, x.cfg.UTF8)
+	texts := make([]string, len(fields))
+	for i, f := range fields {
+		texts[i] = f.text
+	}
+	return strings.Join(texts, " ")
+}
+
+// unparsedConfig returns a copy of cfg for the expansion of the body of a
+// here-document or of a prompt. bash parses neither, and reads the words
+// in them only when it expands them, so the words of their ${...} read
+// $'...' and $"..." as a "$" and a quoted string (W49).
+func unparsedConfig(cfg *Config) *Config {
+	c := *cfg
+	c.Options.NoDollarQuotes = true
+	return &c
 }
 
 // unparsedText returns the error of text, which parse cannot read. When a
@@ -445,6 +482,7 @@ func Prompt(cfg *Config, text string) (string, error) {
 	if err != nil {
 		return "", &BadSubstitutionError{Text: text}
 	}
+	cfg = unparsedConfig(cfg)
 	x := &expander{cfg: cfg, literal: true, opts: cfg.Options, heredoc: true}
 	if err := x.pieces(pieces, text, true, false); err != nil {
 		return "", err
@@ -503,6 +541,9 @@ type chunk struct {
 	// brk is true for a break between two fields, such as between two
 	// parameters of "$@". A break has no text.
 	brk bool
+	// star is true for the text of a $* in the body of a here-document
+	// (expander.body).
+	star bool
 }
 
 // expander expands one word into chunks.
@@ -535,6 +576,15 @@ type expander struct {
 	// Field splitting then splits the word on spaces, whatever IFS holds
 	// by then, as in bash.
 	splitSpaces bool
+	// body is true in the body of a here-document, and sawAt is set when
+	// a list such as $@ or ${a[@]} expanded there (Heredoc).
+	body, sawAt bool
+	// inWord counts the words of ${x:-word} in double quotes, in a
+	// here-document or in a prompt that the expansion is in. splitList is
+	// true for the replacement of ${x/pattern/text} in such a word, where
+	// bash splits each value of $@ and joins the fields with spaces.
+	inWord    int
+	splitList bool
 }
 
 // expandWord parses word with the options opts and expands its pieces

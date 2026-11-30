@@ -27,6 +27,11 @@ type ParserOptions struct {
 	// no such option. It expands an alias when it runs a simple command.
 	// The parsers of words, of parts of words and of tokens ignore it.
 	Aliases func(name string) (string, bool)
+	// NoDollarQuotes reads $'...' and $"..." as a "$" and a quoted string,
+	// as bash reads the words in the body of a here-document and in a
+	// prompt, which it parses only when it expands them. brush has no such
+	// option.
+	NoDollarQuotes bool
 }
 
 // DefaultParserOptions returns the options that brush uses when the caller

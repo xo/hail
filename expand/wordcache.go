@@ -20,6 +20,7 @@ type wordKey struct {
 	kind                          int
 	extglob, posix, sh            bool
 	tildeAtStart, tildeAfterColon bool
+	noDollarQuotes                bool
 }
 
 // The limits of the cache. When it holds wordCacheSize words, it starts
@@ -68,6 +69,7 @@ func cachedPieces(text string, kind int, opts syntax.ParserOptions) ([]syntax.Wo
 		sh:              opts.ShMode,
 		tildeAtStart:    opts.TildeExpansionAtWordStart,
 		tildeAfterColon: opts.TildeExpansionAfterColon,
+		noDollarQuotes:  opts.NoDollarQuotes,
 	}
 	wordCache.Lock()
 	pieces, ok := wordCache.m[k]
