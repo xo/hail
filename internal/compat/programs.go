@@ -298,6 +298,9 @@ type TestPair struct {
 	// Bash and Shell are the outcomes under each. A test that one shell
 	// did not report failed under that shell.
 	Bash, Shell TestResult
+	// ProcessOnly says why the test passes only when a subshell is a
+	// process (D44). It is "" for a test that counts.
+	ProcessOnly string
 }
 
 // SuiteCounts counts the tests of a suite.
@@ -314,6 +317,9 @@ type SuiteCounts struct {
 	// BashFailed counts the tests that failed under bash. Most depend on
 	// the host, such as a program that it lacks.
 	BashFailed int
+	// ProcessOnly counts the tests that pass only when a subshell is a
+	// process (D44). They do not count in the other counts.
+	ProcessOnly int
 }
 
 // Add adds the counts of o to c.
@@ -324,12 +330,15 @@ func (c *SuiteCounts) Add(o SuiteCounts) {
 	c.Both += o.Both
 	c.ShellOnly += o.ShellOnly
 	c.BashFailed += o.BashFailed
+	c.ProcessOnly += o.ProcessOnly
 }
 
-// PairTests pairs the tests of a suite under bash, ref, with the tests of
-// the same suite under the shell, got. The tests that bash skipped are left
-// out. It returns the pairs, in the order of bash, and their counts.
-func PairTests(ref, got SuiteResult) ([]TestPair, SuiteCounts) {
+// PairTests pairs the tests of a suite of p under bash, ref, with the tests
+// of the same suite under the shell, got. The tests that bash skipped are
+// left out. A test that passes only when a subshell is a process (D44)
+// counts only in ProcessOnly. It returns the pairs, in the order of bash,
+// and their counts.
+func (p *Program) PairTests(ref, got SuiteResult) ([]TestPair, SuiteCounts) {
 	byName := make(map[string]TestResult, len(got.Tests))
 	for _, t := range got.Tests {
 		byName[t.Name] = t
@@ -344,7 +353,12 @@ func PairTests(ref, got SuiteResult) ([]TestPair, SuiteCounts) {
 		if !ok {
 			s = TestResult{Name: b.Name, Status: TestFailed, Output: "the test did not report under the shell\n"}
 		}
-		pairs = append(pairs, TestPair{Name: b.Name, Bash: b, Shell: s})
+		pair := TestPair{Name: b.Name, Bash: b, Shell: s, ProcessOnly: processOnly(programProcessOnly[p.Name], ref.Suite, b.Name)}
+		pairs = append(pairs, pair)
+		if pair.ProcessOnly != "" {
+			c.ProcessOnly++
+			continue
+		}
 		c.Tests++
 		bashOK, shellOK := b.Status == TestPassed, s.Status == TestPassed
 		switch {

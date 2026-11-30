@@ -177,13 +177,15 @@ func run(ctx context.Context) error {
 	return nil
 }
 
-// count is the outcome of the cases of one file.
+// count is the outcome of the cases of one file. processOnly counts the
+// cases that pass only when a subshell is a process (D44), apart from the
+// other skipped cases.
 type count struct {
-	passed, failed, skipped int
+	passed, failed, skipped, processOnly int
 }
 
-// report prints the counts by file, and the failures with -v. It returns the
-// count of the cases that failed.
+// report prints the counts by file, and the failures and the skips of D44
+// with -v. It returns the count of the cases that failed.
 func report(entries []compat.Entry, results []result, verbose bool) int {
 	var files []string
 	counts := make(map[string]*count)
@@ -197,6 +199,12 @@ func report(entries []compat.Entry, results []result, verbose bool) int {
 		}
 		r := results[i]
 		switch {
+		case e.ProcessOnly:
+			c.processOnly++
+			total.processOnly++
+			if verbose {
+				fmt.Printf("SKIPPED (D44) %s: %s\n  %s\n", e.File, e.Case.Name, e.Skipped)
+			}
 		case e.Skipped != "":
 			c.skipped++
 			total.skipped++
@@ -221,11 +229,13 @@ func report(entries []compat.Entry, results []result, verbose bool) int {
 	for _, f := range files {
 		width = max(width, len(f))
 	}
-	fmt.Printf("%-*s %7s %7s %7s\n", width, "FILE", "PASSED", "FAILED", "SKIPPED")
+	fmt.Printf("%-*s %7s %7s %7s %7s\n", width, "FILE", "PASSED", "FAILED", "SKIPPED", "D44")
 	for _, f := range files {
 		c := counts[f]
-		fmt.Printf("%-*s %7d %7d %7d\n", width, f, c.passed, c.failed, c.skipped)
+		fmt.Printf("%-*s %7d %7d %7d %7d\n", width, f, c.passed, c.failed, c.skipped, c.processOnly)
 	}
-	fmt.Printf("%-*s %7d %7d %7d\n", width, "TOTAL", total.passed, total.failed, total.skipped)
+	fmt.Printf("%-*s %7d %7d %7d %7d\n", width, "TOTAL", total.passed, total.failed, total.skipped, total.processOnly)
+	fmt.Println()
+	fmt.Println("D44 counts the cases that pass only when a subshell is a process. hail skips them (D44).")
 	return total.failed
 }

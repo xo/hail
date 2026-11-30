@@ -92,7 +92,7 @@ func runProgram(ctx context.Context) error {
 			return err
 		}
 	}
-	differ := reportProgram(ref, got, shellName, otx.Get[bool](ctx, "verbose"))
+	differ := reportProgram(p, ref, got, shellName, otx.Get[bool](ctx, "verbose"))
 	if differ != 0 && shell != "" && otx.Get[bool](ctx, "strict") {
 		compat.KillLeftovers()
 		os.Exit(1)
@@ -100,12 +100,13 @@ func runProgram(ctx context.Context) error {
 	return nil
 }
 
-// reportProgram prints the counts of each suite and the total, and with
+// reportProgram prints the counts of each suite of p and the total, and with
 // verbose, each test that failed under bash and each test that passed
 // under bash and failed under the shell, with what the suite printed about
-// it. It returns the count of the tests that passed under bash and failed
-// under the shell.
-func reportProgram(ref, got []compat.SuiteResult, name string, verbose bool) int {
+// it, and why each test of D44 is skipped. A test that passes only when a
+// subshell is a process counts only in the column D44. It returns the count
+// of the tests that passed under bash and failed under the shell.
+func reportProgram(p *compat.Program, ref, got []compat.SuiteResult, name string, verbose bool) int {
 	width := len("SUITE")
 	for _, r := range ref {
 		width = max(width, len(r.Suite))
@@ -117,7 +118,7 @@ func reportProgram(ref, got []compat.SuiteResult, name string, verbose bool) int
 	var rows []row
 	var total compat.SuiteCounts
 	for i, r := range ref {
-		pairs, c := compat.PairTests(r, got[i])
+		pairs, c := p.PairTests(r, got[i])
 		rows = append(rows, row{r.Suite, c})
 		total.Add(c)
 		if !verbose {
@@ -125,24 +126,28 @@ func reportProgram(ref, got []compat.SuiteResult, name string, verbose bool) int
 		}
 		printSuiteTrouble("bash 5.3", r)
 		printSuiteTrouble(name, got[i])
-		for _, p := range pairs {
+		for _, pair := range pairs {
 			switch {
-			case p.Bash.Status != compat.TestPassed:
-				printTestFailure("bash 5.3", r.Suite, p.Name, p.Bash.Output)
-			case p.Shell.Status != compat.TestPassed:
-				printTestFailure(name, r.Suite, p.Name, p.Shell.Output)
+			case pair.ProcessOnly != "":
+				fmt.Printf("SKIPPED (D44) %s: %s\n  %s\n\n", r.Suite, pair.Name, pair.ProcessOnly)
+			case pair.Bash.Status != compat.TestPassed:
+				printTestFailure("bash 5.3", r.Suite, pair.Name, pair.Bash.Output)
+			case pair.Shell.Status != compat.TestPassed:
+				printTestFailure(name, r.Suite, pair.Name, pair.Shell.Output)
 			}
 		}
 	}
 	upper := strings.ToUpper(name)
-	fmt.Printf("%-*s %6s %8s %8s %8s %10s %11s\n", width, "SUITE", "TESTS", "BASH 5.3", upper, "BOTH", upper+" ONLY", "BASH FAILS")
+	fmt.Printf("%-*s %6s %8s %8s %8s %10s %11s %5s\n", width, "SUITE", "TESTS", "BASH 5.3", upper, "BOTH", upper+" ONLY", "BASH FAILS", "D44")
 	printRow := func(suite string, c compat.SuiteCounts) {
-		fmt.Printf("%-*s %6d %8d %8d %8d %10d %11d\n", width, suite, c.Tests, c.Bash, c.Shell, c.Both, c.ShellOnly, c.BashFailed)
+		fmt.Printf("%-*s %6d %8d %8d %8d %10d %11d %5d\n", width, suite, c.Tests, c.Bash, c.Shell, c.Both, c.ShellOnly, c.BashFailed, c.ProcessOnly)
 	}
 	for _, r := range rows {
 		printRow(r.suite, r.c)
 	}
 	printRow("TOTAL", total)
+	fmt.Println()
+	fmt.Println("D44 counts the tests that pass only when a subshell is a process. hail skips them (D44), and they are not in TESTS.")
 	return total.ShellOnly
 }
 

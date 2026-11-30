@@ -299,6 +299,16 @@ among them:
 HAIL_COMPAT_BASH=/path/to/bash-5.3/install/bin/bash go test -run Harness -v ./internal/compat
 ```
 
+A subshell of hail is not a process (D44). So each harness skips the tests
+that pass only when a subshell is a process, such as a test that sends a
+signal to `$PPID` from a subshell or lists `/proc/$$/fd`.
+`internal/compat/processonly.go` holds the list of each harness, with the
+reason of each test. Each report counts these tests in the
+column `D44`, apart from the other skips, and `--verbose` prints the
+reasons. Add a test to a list only when the process model is the only
+reason that it fails. `go test ./internal/compat` makes sure that each
+test of a list still exists, in the suites that are fetched.
+
 ## Recording the answers of bash
 
 The harness compares hail with golden files that hold the answers of bash

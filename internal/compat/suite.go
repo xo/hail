@@ -26,6 +26,9 @@ type Entry struct {
 	Want GoldenCase
 	// Skipped says why the case does not run. It is "" for a case that runs.
 	Skipped string
+	// ProcessOnly is true when the case is skipped because it passes only
+	// when a subshell is a process (D44). Skipped then says why.
+	ProcessOnly bool
 }
 
 // The folders of the cases and of the golden files, relative to the package.
@@ -92,6 +95,9 @@ func LoadSuite(cases, golden string) ([]Entry, error) {
 				e.Skipped = "the case sets skip"
 			case brushOnly(e.File, e.Case.Name):
 				e.Skipped = "the case tests a feature that only brush has"
+			case processOnly(processOnlyCases, e.File, e.Case.Name) != "":
+				e.Skipped = processOnlyReason + processOnly(processOnlyCases, e.File, e.Case.Name)
+				e.ProcessOnly = true
 			case e.Case.Pty && !ptySupported:
 				e.Skipped = "the case needs a pseudo-terminal, which the harness gives only on Linux, FreeBSD and NetBSD"
 			}

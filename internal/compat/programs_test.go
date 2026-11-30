@@ -68,33 +68,41 @@ func TestParseJUnit(t *testing.T) {
 
 func TestPairTests(t *testing.T) {
 	t.Parallel()
-	ref := SuiteResult{Tests: []TestResult{
+	// process is a test of bats that passes only when a subshell is a
+	// process (D44).
+	const process = "Don't wait for disowned background jobs to finish because of open FDs (#205)"
+	ref := SuiteResult{Suite: "test/bats.bats", Tests: []TestResult{
 		{Name: "both", Status: TestPassed},
 		{Name: "shell fails", Status: TestPassed},
 		{Name: "bash fails", Status: TestFailed},
 		{Name: "skipped", Status: TestSkipped},
 		{Name: "missing", Status: TestPassed},
+		{Name: process, Status: TestPassed},
 	}}
 	got := SuiteResult{Tests: []TestResult{
 		{Name: "both", Status: TestPassed},
 		{Name: "shell fails", Status: TestFailed},
 		{Name: "bash fails", Status: TestPassed},
 		{Name: "skipped", Status: TestFailed},
+		{Name: process, Status: TestFailed},
 	}}
-	pairs, c := PairTests(ref, got)
-	want := SuiteCounts{Tests: 4, Bash: 3, Shell: 2, Both: 1, ShellOnly: 2, BashFailed: 1}
+	pairs, c := Programs["bats"].PairTests(ref, got)
+	want := SuiteCounts{Tests: 4, Bash: 3, Shell: 2, Both: 1, ShellOnly: 2, BashFailed: 1, ProcessOnly: 1}
 	if c != want {
 		t.Errorf("PairTests() counts = %+v, want %+v", c, want)
 	}
 	var names []string
-	for _, p := range pairs {
-		names = append(names, p.Name)
+	for _, pair := range pairs {
+		names = append(names, pair.Name)
 	}
-	if want := []string{"both", "shell fails", "bash fails", "missing"}; !slices.Equal(names, want) {
+	if want := []string{"both", "shell fails", "bash fails", "missing", process}; !slices.Equal(names, want) {
 		t.Errorf("PairTests() pairs = %q, want %q", names, want)
 	}
 	if pairs[3].Shell.Status != TestFailed {
 		t.Errorf("a test that the shell did not report is %v, want TestFailed", pairs[3].Shell.Status)
+	}
+	if pairs[4].ProcessOnly != whyProcFD {
+		t.Errorf("the test of D44 has ProcessOnly %q, want %q", pairs[4].ProcessOnly, whyProcFD)
 	}
 }
 

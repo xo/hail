@@ -93,7 +93,7 @@ func parseModernishTests(set string, out []byte) []SuiteCase {
 			File:    set,
 			Name:    m[1] + ": " + strings.TrimRight(m[2], " "),
 			Verdict: v,
-			Parts:   []SuitePart{{Name: "result", Got: []byte(m[3] + "\n")}},
+			Parts:   []SuitePart{{Name: "result", Got: []byte(modernishResult(set, m[1], m[3]) + "\n")}},
 		}
 		if v != SuitePassed {
 			c.Why = m[3]
@@ -101,6 +101,30 @@ func parseModernishTests(set string, out []byte) []SuiteCase {
 		cases = append(cases, c)
 	}
 	return cases
+}
+
+// modernishPIDTests are the tests of modernish, by set and number, whose
+// result holds the process of the shell or of a job, as in "ok: 12345". The
+// process differs on every run, under bash too, so modernishResult writes
+// "PID" in its place.
+var modernishPIDTests = map[string][]string{
+	"process": {
+		"006", // get shell PID (main shell)
+		"008", // get shell PID (background subshell)
+	},
+}
+
+// modernishPID matches a process ID in the result of a test.
+var modernishPID = regexp.MustCompile(`[0-9]+`)
+
+// modernishResult returns the result of the test number n of the set,
+// with "PID" in place of each process ID, for the tests of
+// modernishPIDTests.
+func modernishResult(set, n, result string) string {
+	if slices.Contains(modernishPIDTests[set], n) {
+		return modernishPID.ReplaceAllLiteralString(result, "PID")
+	}
+	return result
 }
 
 // parseModernishCaps returns a case for each name in caps, and for each

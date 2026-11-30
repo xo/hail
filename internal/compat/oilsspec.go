@@ -52,6 +52,9 @@ type OilsFile struct {
 	// Excluded says why the harness does not run the file. It is "" for a
 	// file that it runs (excludeOils).
 	Excluded string
+	// ProcessOnly are the cases that pass only when a subshell is a process
+	// (D44). LoadOilsFiles takes them out of Cases, and they do not run.
+	ProcessOnly []ProcessSkip
 }
 
 // OilsCase is one case of a spec file.
@@ -373,8 +376,9 @@ func (l *oilsLexer) unexpected(want string) error {
 
 // LoadOilsFiles reads every file spec/*.test.sh in root, the folder of a
 // copy of Oils, in order of their names, and marks the files that the
-// harness leaves out (excludeOils). It refuses a copy whose file HAIL-COMMIT
-// does not hold OilsCommit.
+// harness leaves out (excludeOils). It takes the cases that pass only when
+// a subshell is a process out of the cases of their file (D44). It refuses
+// a copy whose file HAIL-COMMIT does not hold OilsCommit.
 func LoadOilsFiles(root string) ([]OilsFile, error) {
 	stamp, err := os.ReadFile(filepath.Join(root, OilsStamp))
 	if err != nil {
@@ -398,6 +402,13 @@ func LoadOilsFiles(root string) ([]OilsFile, error) {
 			return nil, err
 		}
 		f.Excluded = excludeOils(f)
+		f.Cases = slices.DeleteFunc(f.Cases, func(c OilsCase) bool {
+			why := processOnly(oilsProcessOnly, f.Name, c.Name)
+			if why != "" {
+				f.ProcessOnly = append(f.ProcessOnly, ProcessSkip{File: f.Name, Name: c.Name, Why: why})
+			}
+			return why != ""
+		})
 		files = append(files, *f)
 	}
 	return files, nil

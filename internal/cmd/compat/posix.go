@@ -69,6 +69,9 @@ func runPosixSuite(ctx context.Context, flag string) error {
 	timeout := otx.Get[time.Duration](ctx, "timeout")
 	jobs := max(1, otx.Get[int](ctx, "jobs"))
 	var runSuite func(shell string) (*compat.SuiteRun, error)
+	// processOnly says why a case passes only when a subshell is a process
+	// (D44).
+	var processOnly func(file, name string) string
 	switch flag {
 	case "yash-tests":
 		if err := compat.CheckSuitePin(dir, compat.YashPin); err != nil {
@@ -81,6 +84,7 @@ func runPosixSuite(ctx context.Context, flag string) error {
 		tests = slices.DeleteFunc(tests, func(t compat.YashTest) bool { return !strings.Contains(t.Name, filter) })
 		suite := compat.YashSuite{Dir: dir, Bash: bash, Timeout: timeout, Jobs: jobs}
 		runSuite = func(shell string) (*compat.SuiteRun, error) { return suite.Run(shell, tests) }
+		processOnly = compat.YashProcessOnly
 	case "smoosh-tests":
 		if err := compat.CheckSuitePin(dir, compat.SmooshPin); err != nil {
 			return err
@@ -92,6 +96,7 @@ func runPosixSuite(ctx context.Context, flag string) error {
 		tests = slices.DeleteFunc(tests, func(t compat.SmooshTest) bool { return !strings.Contains(t.Name, filter) })
 		suite := compat.SmooshSuite{Dir: dir, Timeout: timeout, Jobs: jobs}
 		runSuite = func(shell string) (*compat.SuiteRun, error) { return suite.Run(shell, tests) }
+		processOnly = compat.SmooshProcessOnly
 	case "modernish":
 		if err := compat.CheckSuitePin(dir, compat.ModernishPin); err != nil {
 			return err
@@ -106,6 +111,7 @@ func runPosixSuite(ctx context.Context, flag string) error {
 		}
 		suite := compat.ModernishSuite{Dir: dir, Timeout: timeout, Jobs: jobs}
 		runSuite = func(shell string) (*compat.SuiteRun, error) { return suite.Run(shell, tests) }
+		processOnly = compat.ModernishProcessOnly
 	default:
 		return errors.New("running a POSIX test suite: no suite is named " + flag)
 	}
@@ -126,7 +132,9 @@ func runPosixSuite(ctx context.Context, flag string) error {
 		printSuiteErrors("bash 5.3", ref)
 		printSuiteErrors(filepath.Base(shell), got)
 	}
-	differ := reportPosixSuite(compat.CompareSuiteRuns(ref, got), filepath.Base(shell), verbose)
+	cmps := compat.CompareSuiteRuns(ref, got)
+	compat.MarkProcessOnly(cmps, processOnly)
+	differ := reportPosixSuite(cmps, filepath.Base(shell), verbose)
 	if differ != 0 && otx.Get[bool](ctx, "strict") {
 		compat.KillLeftovers()
 		os.Exit(1)
@@ -146,16 +154,20 @@ func printSuiteErrors(name string, run *compat.SuiteRun) {
 	}
 }
 
-// posixCounts counts the cases of one file of a suite.
+// posixCounts counts the cases of one file of a suite. processOnly counts
+// the cases that pass only when a subshell is a process (D44), which do not
+// count in the other counts.
 type posixCounts struct {
-	cases, refPassed, gotPassed, same int
+	cases, refPassed, gotPassed, same, processOnly int
 }
 
 // reportPosixSuite prints, for each file of the suite, how many cases pass
 // against the suite under bash and under the shell, and how many cases
-// under the shell are the same as under bash, and then the totals. With
-// verbose, it first prints how each case that is not the same differs. It
-// returns the count of the cases that are not the same.
+// under the shell are the same as under bash, and then the totals. A case
+// that passes only when a subshell is a process counts only in the column
+// D44. With verbose, it first prints how each case that is not the same
+// differs, and why each case of D44 is skipped. It returns the count of the
+// cases that count and are not the same.
 func reportPosixSuite(cmps []compat.SuiteComparison, name string, verbose bool) int {
 	var files []string
 	counts := make(map[string]*posixCounts)
@@ -166,6 +178,14 @@ func reportPosixSuite(cmps []compat.SuiteComparison, name string, verbose bool) 
 			n = new(posixCounts)
 			counts[c.File] = n
 			files = append(files, c.File)
+		}
+		if c.ProcessOnly != "" {
+			n.processOnly++
+			total.processOnly++
+			if verbose {
+				fmt.Printf("SKIPPED (D44) %s: %s\n  %s\n", c.File, c.Name, c.ProcessOnly)
+			}
+			continue
 		}
 		for _, p := range []*posixCounts{n, &total} {
 			p.cases++
@@ -191,11 +211,13 @@ func reportPosixSuite(cmps []compat.SuiteComparison, name string, verbose bool) 
 		width = max(width, len(f))
 	}
 	shellCol := strings.ToUpper(name) + " OK"
-	fmt.Printf("%-*s %7s %11s %*s %7s\n", width, "FILE", "CASES", "BASH 5.3 OK", len(shellCol), shellCol, "SAME")
+	fmt.Printf("%-*s %7s %11s %*s %7s %7s\n", width, "FILE", "CASES", "BASH 5.3 OK", len(shellCol), shellCol, "SAME", "D44")
 	for _, f := range files {
 		n := counts[f]
-		fmt.Printf("%-*s %7d %11d %*d %7d\n", width, f, n.cases, n.refPassed, len(shellCol), n.gotPassed, n.same)
+		fmt.Printf("%-*s %7d %11d %*d %7d %7d\n", width, f, n.cases, n.refPassed, len(shellCol), n.gotPassed, n.same, n.processOnly)
 	}
-	fmt.Printf("%-*s %7d %11d %*d %7d\n", width, "TOTAL", total.cases, total.refPassed, len(shellCol), total.gotPassed, total.same)
+	fmt.Printf("%-*s %7d %11d %*d %7d %7d\n", width, "TOTAL", total.cases, total.refPassed, len(shellCol), total.gotPassed, total.same, total.processOnly)
+	fmt.Println()
+	fmt.Println("D44 counts the cases that pass only when a subshell is a process. hail skips them (D44), and they are not in CASES.")
 	return total.cases - total.same
 }

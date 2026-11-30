@@ -63,6 +63,24 @@ func TestParseModernishTests(t *testing.T) {
 	}
 }
 
+// TestModernishPIDTests checks that the result of a test that prints a
+// process ID holds "PID" in its place, and that another result keeps its
+// numbers.
+func TestModernishPIDTests(t *testing.T) {
+	t.Parallel()
+	out := fmt.Sprintf("  006: %-40s - %s\n", "get shell PID (main shell)", "ok: 12345") +
+		fmt.Sprintf("  010: %-40s - %s\n", "insubshell -u (regular subshell)", "ok: 12345")
+	cases := parseModernishTests("process", []byte(out))
+	if len(cases) != 2 {
+		t.Fatalf("parseModernishTests gave %d cases, want 2", len(cases))
+	}
+	for i, want := range []string{"ok: PID\n", "ok: 12345\n"} {
+		if got := string(cases[i].Parts[0].Got); got != want {
+			t.Errorf("%s: result %q, want %q", cases[i].Name, got, want)
+		}
+	}
+}
+
 func TestParseModernishCaps(t *testing.T) {
 	t.Parallel()
 	cases := parseModernishCaps([]string{"BUG_X", "FEAT"}, []byte("FEAT\nOTHER\n"))

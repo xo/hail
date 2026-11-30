@@ -129,7 +129,8 @@ func TestLoadSuite(t *testing.T) {
 	var compat, brush, skipped int
 	for _, e := range entries {
 		switch {
-		case e.Skipped != "":
+		// A case of D44 is skipped, and it has a golden answer.
+		case e.Skipped != "" && !e.ProcessOnly:
 			skipped++
 		case len(e.File) > 7 && e.File[:7] == "compat/":
 			compat++

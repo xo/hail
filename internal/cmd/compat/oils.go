@@ -56,6 +56,9 @@ func runOils(ctx context.Context) error {
 			files[i].Cases = slices.DeleteFunc(files[i].Cases, func(c compat.OilsCase) bool {
 				return !strings.Contains(files[i].Name+": "+c.Name, filter)
 			})
+			files[i].ProcessOnly = slices.DeleteFunc(files[i].ProcessOnly, func(s compat.ProcessSkip) bool {
+				return !strings.Contains(s.File+": "+s.Name, filter)
+			})
 		}
 	}
 	suite := compat.OilsSuite{
@@ -89,11 +92,13 @@ const defaultBash = "/var/tmp/hail-bash/bash-5.3/bash"
 
 // oilsCounts counts the verdicts of the cases of one file. ni counts the
 // cases that Oils marks N-I for bash, and niSame those of them that the
-// shell answers as bash does.
+// shell answers as bash does. processOnly counts the cases that pass only
+// when a subshell is a process, which do not run (D44).
 type oilsCounts struct {
-	verdicts   [compat.OilsUnstable + 1]int
-	ni, niSame int
-	cases      int
+	verdicts    [compat.OilsUnstable + 1]int
+	ni, niSame  int
+	cases       int
+	processOnly int
 }
 
 // reportOils prints the counts by file, the files that the harness leaves
@@ -104,7 +109,7 @@ func reportOils(files []compat.OilsFile, results [][]compat.OilsResult, stderr, 
 	var rows []string
 	width := len("FILE")
 	for _, f := range files {
-		if f.Excluded == "" && len(f.Cases) != 0 {
+		if f.Excluded == "" && len(f.Cases)+len(f.ProcessOnly) != 0 {
 			width = max(width, len(f.Name))
 		}
 	}
@@ -112,7 +117,12 @@ func reportOils(files []compat.OilsFile, results [][]compat.OilsResult, stderr, 
 		if f.Excluded != "" {
 			continue
 		}
-		var c oilsCounts
+		c := oilsCounts{processOnly: len(f.ProcessOnly)}
+		if verbose {
+			for _, s := range f.ProcessOnly {
+				fmt.Printf("SKIPPED (D44) %s: %s\n  %s\n\n", s.File, s.Name, s.Why)
+			}
+		}
 		for j, k := range f.Cases {
 			v, why := results[i][j].Verdict(stderr)
 			c.cases++
@@ -142,12 +152,13 @@ func reportOils(files []compat.OilsFile, results [][]compat.OilsResult, stderr, 
 		total.cases += c.cases
 		total.ni += c.ni
 		total.niSame += c.niSame
+		total.processOnly += c.processOnly
 		// A file whose cases --run left out gets no line.
-		if c.cases != 0 {
+		if c.cases+c.processOnly != 0 {
 			rows = append(rows, oilsRow(width, f.Name, c))
 		}
 	}
-	fmt.Printf("%-*s %6s %6s %8s %10s %9s %9s\n", width, "FILE", "CASES", "SAME", "DIFFERS", "TIMED OUT", "UNSTABLE", "N-I SAME")
+	fmt.Printf("%-*s %6s %6s %8s %10s %9s %9s %5s\n", width, "FILE", "CASES", "SAME", "DIFFERS", "TIMED OUT", "UNSTABLE", "N-I SAME", "D44")
 	for _, r := range rows {
 		fmt.Println(r)
 	}
@@ -155,6 +166,7 @@ func reportOils(files []compat.OilsFile, results [][]compat.OilsResult, stderr, 
 	fmt.Println()
 	fmt.Println("N-I SAME counts the cases that Oils marks N-I for bash, and how many of them the shell answers as bash does.")
 	fmt.Println("UNSTABLE counts the cases that bash answers in two ways in two runs. They do not count.")
+	fmt.Println("D44 counts the cases that pass only when a subshell is a process. hail skips them (D44), and they are not in CASES.")
 	fmt.Println()
 	// The files left out, by reason.
 	var reasons []string
@@ -177,7 +189,7 @@ func reportOils(files []compat.OilsFile, results [][]compat.OilsResult, stderr, 
 // oilsRow formats the counts of one file, or of every file.
 func oilsRow(width int, name string, c oilsCounts) string {
 	v := c.verdicts
-	return fmt.Sprintf("%-*s %6d %6d %8d %10d %9d %9s", width, name, c.cases,
+	return fmt.Sprintf("%-*s %6d %6d %8d %10d %9d %9s %5d", width, name, c.cases,
 		v[compat.OilsSame], v[compat.OilsDiffers], v[compat.OilsTimedOut], v[compat.OilsUnstable],
-		fmt.Sprintf("%d/%d", c.niSame, c.ni))
+		fmt.Sprintf("%d/%d", c.niSame, c.ni), c.processOnly)
 }

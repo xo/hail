@@ -135,6 +135,10 @@ type SuiteComparison struct {
 	// Why says how the shell differs from bash, with a short diff of each
 	// part that differs.
 	Why string
+	// ProcessOnly says why the case passes only when a subshell is a
+	// process (D44). It is "" for a case that counts. MarkProcessOnly sets
+	// it.
+	ProcessOnly string
 }
 
 // CompareSuiteRuns compares the run got of the shell under test with the
