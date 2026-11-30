@@ -209,6 +209,9 @@ type byteReader struct {
 	// borrowed is true while the read holds the terminal that a job of
 	// the foreground holds otherwise.
 	borrowed bool
+	// atPrompt is true for the read of a command at the prompt
+	// (Shell.ReadCommandLine), which a trap never stops.
+	atPrompt bool
 }
 
 // watchSignals makes a signal that reaches the shell s stop or interrupt
@@ -263,6 +266,11 @@ func (b *byteReader) signaled() bool {
 		b.status = st
 		return false
 	}
+	if t := s.traps[sigINT]; b.atPrompt && t != nil && !t.inherited {
+		// At the prompt, Ctrl-C runs its trap, or does nothing when the
+		// shell ignores it, and the read goes on, as in bash.
+		s.fam.interrupted.Store(false)
+	}
 	if s.fam.interrupted.Load() && (s.job == nil || s.job.kind == jobForeground) {
 		if s.opts.interactive && IsTerminal(b.f) {
 			// Ctrl-C ends the line on the screen, as in bash.
@@ -272,7 +280,7 @@ func (b *byteReader) signaled() bool {
 		return false
 	}
 	for _, n := range s.pending.peek() {
-		if s.opts.on("posix") && s.interrupts(n) {
+		if !b.atPrompt && s.opts.on("posix") && s.interrupts(n) {
 			b.status = 128 + n
 			return false
 		}

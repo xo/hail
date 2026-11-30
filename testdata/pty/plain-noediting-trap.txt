@@ -1,0 +1,132 @@
+# hail pseudo-terminal transcript
+session: plain-noediting-trap
+about: with --noediting, the trap of Ctrl-C runs at the prompt and the shell reads on, an ignored Ctrl-C does nothing, the trap of SIGUSR1 runs at once, and exit in a trap ends the shell and writes nothing, as in bash
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: trap 'echo got INT' INT<Enter>
+screen:
+|test$ trap 'echo got INT' INT
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: abc<Ctrl-C>
+screen:
+|test$ trap 'echo got INT' INT
+|test$ ^Cgot INT
+|
+|(cursor at row 3, column 1)
+
+## step 3
+send: echo $?<Enter>
+screen:
+|test$ trap 'echo got INT' INT
+|test$ ^Cgot INT
+|echo $?
+|0
+|test$
+|(cursor at row 5, column 7)
+
+## step 4
+send: trap '' INT<Enter>
+screen:
+|test$ trap 'echo got INT' INT
+|test$ ^Cgot INT
+|echo $?
+|0
+|test$ trap '' INT
+|test$
+|(cursor at row 6, column 7)
+
+## step 5
+send: abc<Ctrl-C>
+screen:
+|test$ trap 'echo got INT' INT
+|test$ ^Cgot INT
+|echo $?
+|0
+|test$ trap '' INT
+|test$ ^C
+|(cursor at row 6, column 9)
+
+## step 6
+send: echo $?<Enter>
+screen:
+|test$ trap 'echo got INT' INT
+|test$ ^Cgot INT
+|echo $?
+|0
+|test$ trap '' INT
+|test$ ^Cecho $?
+|0
+|test$
+|(cursor at row 8, column 7)
+
+## step 7
+send: trap 'echo got USR1' USR1<Enter>
+screen:
+|test$ trap 'echo got INT' INT
+|test$ ^Cgot INT
+|echo $?
+|0
+|test$ trap '' INT
+|test$ ^Cecho $?
+|0
+|test$ trap 'echo got USR1' USR1
+|test$
+|(cursor at row 9, column 7)
+
+## step 8
+send: <SIGUSR1>
+screen:
+|test$ trap 'echo got INT' INT
+|test$ ^Cgot INT
+|echo $?
+|0
+|test$ trap '' INT
+|test$ ^Cecho $?
+|0
+|test$ trap 'echo got USR1' USR1
+|test$ got USR1
+|
+|(cursor at row 10, column 1)
+
+## step 9
+send: trap 'exit 7' USR2<Enter>
+screen:
+|test$ trap 'echo got INT' INT
+|test$ ^Cgot INT
+|echo $?
+|0
+|test$ trap '' INT
+|test$ ^Cecho $?
+|0
+|test$ trap 'echo got USR1' USR1
+|test$ got USR1
+|trap 'exit 7' USR2
+|test$
+|(cursor at row 11, column 7)
+
+## step 10
+send: <SIGUSR2>
+screen:
+|test$ trap 'echo got INT' INT
+|test$ ^Cgot INT
+|echo $?
+|0
+|test$ trap '' INT
+|test$ ^Cecho $?
+|0
+|test$ trap 'echo got USR1' USR1
+|test$ got USR1
+|trap 'exit 7' USR2
+|test$
+|(cursor at row 11, column 7)
+
+exit: exit status 7

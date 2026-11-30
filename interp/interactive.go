@@ -351,6 +351,79 @@ func (s *Shell) SetLineEditor(edit func(prompt, text string) (string, error)) {
 	s.lineEditor = edit
 }
 
+// The errors of ReadCommandLine.
+var (
+	// ErrLineInterrupted is the error of ReadCommandLine when the user
+	// gave the line up with Ctrl-C.
+	ErrLineInterrupted = errors.New("the line was interrupted")
+	// ErrEndAtPrompt is the error of ReadCommandLine when a trap that ran
+	// while the shell waited for the line ran exit. Finish then gives the
+	// status.
+	ErrEndAtPrompt = errors.New("the shell ended at the prompt")
+)
+
+// ReadCommandLine reads one line of a command from descriptor 0, for an
+// interactive shell that reads its commands with no line editor. It reads
+// one byte at a time, so that a command that reads descriptor 0 finds the
+// rest of the input. It returns the line with its new line, or io.EOF with
+// the text that came before the end of the input.
+//
+// While it waits, it acts on signals as bash does when it reads a line
+// without readline. Ctrl-C ends the line on the screen and gives up the
+// line, with ErrLineInterrupted. The trap of any other signal runs at once,
+// and the read goes on.
+func (s *Shell) ReadCommandLine() (string, error) {
+	in, err := s.files.reader(0)
+	if err != nil {
+		return "", io.EOF
+	}
+	var f *os.File
+	if of := s.files.get(0); of != nil {
+		f = of.f
+	}
+	r := &byteReader{r: in, f: f, atPrompt: true}
+	stop := r.watchSignals(s)
+	defer stop()
+	var line strings.Builder
+	for {
+		c, ok := r.readByte()
+		if ok {
+			line.WriteByte(c)
+			if c == '\n' {
+				return line.String(), nil
+			}
+			continue
+		}
+		switch {
+		case r.err != nil:
+			// A trap failed. Only exit ends the wait.
+			if s.interactiveEnd(r.err) {
+				return "", ErrEndAtPrompt
+			}
+			r.err, r.status = nil, 0
+		case r.status == 128+sigINT:
+			return "", ErrLineInterrupted
+		case r.status != 0:
+			r.status = 0
+		default:
+			return line.String(), io.EOF
+		}
+	}
+}
+
+// EchoesInput reports whether the shell writes each line that it reads at
+// its prompt to its standard error, as bash does through readline when
+// readline reads a file that is not a terminal. On a terminal, the
+// terminal shows what the user types, and with --noediting or set +o
+// emacs bash reads its lines without readline and writes nothing.
+func (s *Shell) EchoesInput() bool {
+	if !s.lineEditing() {
+		return false
+	}
+	in := s.files.get(0)
+	return in == nil || in.f == nil || !isTerminal(in.f)
+}
+
 // ShoptOn reports whether the option of shopt name is on.
 func (s *Shell) ShoptOn(name string) bool {
 	return s.opts.shopt[name]

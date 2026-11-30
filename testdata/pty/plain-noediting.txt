@@ -1,0 +1,165 @@
+# hail pseudo-terminal transcript
+session: plain-noediting
+about: with --noediting, the terminal shows each line as the user types it, and the shell writes it no second time. Ctrl-C gives up the line at the prompt and at PS2. A line that Ctrl-D ends with no new line runs at the next Ctrl-D, and Ctrl-D on an empty line ends the shell, as in bash
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: echo hi<Enter>
+screen:
+|test$ echo hi
+|hi
+|test$
+|(cursor at row 3, column 7)
+
+## step 2
+send: if true<Enter>
+screen:
+|test$ echo hi
+|hi
+|test$ if true
+|>
+|(cursor at row 4, column 3)
+
+## step 3
+send: then echo yes<Enter>
+screen:
+|test$ echo hi
+|hi
+|test$ if true
+|> then echo yes
+|>
+|(cursor at row 5, column 3)
+
+## step 4
+send: fi<Enter>
+screen:
+|test$ echo hi
+|hi
+|test$ if true
+|> then echo yes
+|> fi
+|yes
+|test$
+|(cursor at row 7, column 7)
+
+## step 5
+send: abc<Ctrl-C>
+screen:
+|test$ echo hi
+|hi
+|test$ if true
+|> then echo yes
+|> fi
+|yes
+|test$ ^C
+|test$
+|(cursor at row 8, column 7)
+
+## step 6
+send: echo $?<Enter>
+screen:
+|test$ echo hi
+|hi
+|test$ if true
+|> then echo yes
+|> fi
+|yes
+|test$ ^C
+|test$ echo $?
+|130
+|test$
+|(cursor at row 10, column 7)
+
+## step 7
+send: echo "a<Enter>
+screen:
+|test$ echo hi
+|hi
+|test$ if true
+|> then echo yes
+|> fi
+|yes
+|test$ ^C
+|test$ echo $?
+|130
+|test$ echo "a
+|>
+|(cursor at row 11, column 3)
+
+## step 8
+send: <Ctrl-C>
+screen:
+|test$ echo hi
+|hi
+|test$ if true
+|> then echo yes
+|> fi
+|yes
+|test$ ^C
+|test$ echo $?
+|130
+|test$ echo "a
+|> ^C
+|test$
+|(cursor at row 12, column 7)
+
+## step 9
+send: echo zz<Ctrl-D>
+screen:
+|test$ echo hi
+|hi
+|test$ if true
+|> then echo yes
+|> fi
+|yes
+|test$ ^C
+|test$ echo $?
+|130
+|test$ echo "a
+|> ^C
+|test$ echo zz
+|(cursor at row 12, column 14)
+
+## step 10
+send: <Ctrl-D>
+screen:
+|test$ echo hi
+|hi
+|test$ if true
+|> then echo yes
+|> fi
+|yes
+|test$ ^C
+|test$ echo $?
+|130
+|test$ echo "a
+|> ^C
+|test$ echo zzzz
+|test$
+|(cursor at row 13, column 7)
+
+## step 11
+send: <Ctrl-D>
+screen:
+|test$ echo hi
+|hi
+|test$ if true
+|> then echo yes
+|> fi
+|yes
+|test$ ^C
+|test$ echo $?
+|130
+|test$ echo "a
+|> ^C
+|test$ echo zzzz
+|test$ exit
+|
+|(cursor at row 14, column 1)
+
+exit: exit status 0
