@@ -33,6 +33,7 @@ every other agent read the same rules. Edit this file, not that one.
 | Recording the answers of bash to the YAML cases | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Measuring hail against bash and brush | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Running the tests of GNU bash under hail | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Running the Oils spec tests, the POSIX suites and the suites of real programs | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Building with the texts of the help of bash, the tag gnubash | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Building and testing the WebAssembly builds | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Making the recordings in docs/demos | [CONTRIBUTING.md](CONTRIBUTING.md) |
@@ -77,7 +78,10 @@ of `docs/PLAN.md`. Ask the maintainers.
    (D25). A YAML case from brush keeps the notice of brush beside it. The
    texts of the help of bash are also under the GPL. `internal/cmd/gnutexts`
    writes them into two files that git ignores, for a build with the tag
-   `gnubash` (D38).
+   `gnubash` (D38). The same holds for the external suites of D42: the spec
+   tests of Oils, the suites of yash, smoosh and modernish, and the programs
+   bats-core, bash-completion and git. The scripts under `contrib/` fetch
+   them outside the repository, and no file of them is committed.
 7. A change that hail needs in ox, rline or transit goes to that repository,
    and not into a copy or a workaround here. Ask a maintainer to start a
    session in that repository.

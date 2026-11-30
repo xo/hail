@@ -1689,3 +1689,47 @@ These remain after W71:
   twice in prompts, and line numbers after a command abandoned in a
   function.
 
+## W73. Measure hail with the suites of Oils, of POSIX shells and of real programs: Done
+
+Done on 2026-11-30, as D42 says, in three chains. The first runs after
+W71, with hail built with Go:
+
+| Suite | Cases that give the answers of bash |
+| --- | --- |
+| Oils spec tests 0.38.0 | 2,650 of 2,732 |
+| yash 2.61, POSIX tests | 8,573 of 10,939 |
+| smoosh | 174 of 186 |
+| modernish 0.16.5 | 166 of 532 |
+
+Before W71, bats-core 1.14.0 passed 466 of the 480 tests that pass under
+bash, and git 2.56.1 passed 33,134 of 33,193. bash-completion 2.18.0 did not
+run under hail. W74 lists what the suites found.
+
+## W74. The differences from bash that the external suites found
+
+- modernish: `modernish --test` dies under hail at `harden -pP cat` in its
+  `run.sh`, so none of its 363 regression tests runs.
+- bash-completion: on a terminal with no line editor, hail writes each line
+  that it reads a second time, after the terminal echoed it
+  (`repl/plain.go`), and writes `\e[m` before the prompt with `TERM=dumb`.
+  Every test fails at its setup.
+- Under `set -e`, the trap EXIT runs after the stack of functions is gone,
+  so `FUNCNAME` is empty in it. A trap EXIT that the trap EXIT sets runs
+  again when a function that the trap calls runs `exit`. (bats)
+- `exec` does not replace the process, so `$$` changes. A job of `&` does
+  not outlive the script, and `$!` names a copy of hail. `$BASHPID` is a
+  number that hail makes up. (git, bats, yash)
+- The descriptors of hail itself show in `/proc/$$/fd`, and descriptors 3
+  to 7 are open to a script. (bats, Oils)
+- A command cannot start in a working directory that was removed. (git, W72)
+- A signal sent to `$PPID` from a subshell, and signals of job control, as
+  the signal tests of yash send them. (yash, smoosh)
+- Smaller differences of the Oils specs: the parser accepts some words that
+  bash refuses, and refuses some that bash takes, as in `${###}` and
+  `a= (1 '2 3')`, NUL bytes in `read` and `mapfile`, `$LINENO` in a trap,
+  `printf` with an integer that overflows, `kill -l 0`, and the order of
+  `compgen -A user`.
+- Smaller differences of yash: CDPATH with empty or dot entries, `cd ''`,
+  a function named as a special builtin, and `line 0:` in the warnings of
+  job control.
+
