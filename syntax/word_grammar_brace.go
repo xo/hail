@@ -250,13 +250,46 @@ func (p *wordParser) braceTextListMember(pos int) (BraceExpressionMember, int, b
 	stop := p.stopAt(",}", `[',' | '}']`)
 	var children []BraceExpressionOrText
 	cur := pos
+	// depth counts the "{" of the member that start no brace expression.
+	// As brace_gobbler of bash does, the "}" that matches such a "{" is
+	// text, and so is a "," before it, so that {a,{b}} has the members a
+	// and {b}. brush ends the member at the first "}".
+	depth := 0
+	text := -1
 	for {
-		piece, end, ok := p.braceExpansionPiece(cur, stop)
+		if depth > 0 && cur < len(p.input) && (p.input[cur] == '}' || p.input[cur] == ',') {
+			if p.input[cur] == '}' {
+				depth--
+			}
+			if text < 0 {
+				text = cur
+			}
+			cur++
+			continue
+		}
+		if expr, end, ok := p.braceExpr(cur); ok {
+			if text >= 0 {
+				children = append(children, &BraceExpressionOrTextText{Text: p.input[text:cur]})
+				text = -1
+			}
+			children = append(children, &BraceExpressionOrTextExpr{Expr: expr})
+			cur = end
+			continue
+		}
+		end, ok := p.nonBraceExprText(cur, stop)
 		if !ok {
 			break
 		}
-		children = append(children, piece)
+		if end == cur+1 && p.input[cur] == '{' {
+			depth++
+		}
+		if text < 0 {
+			text = cur
+		}
 		cur = end
+	}
+	if text >= 0 {
+		children = append(children, &BraceExpressionOrTextText{Text: p.input[text:cur]})
 	}
 	if len(children) == 0 {
 		return nil, pos, false

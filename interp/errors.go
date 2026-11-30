@@ -41,6 +41,10 @@ type discardError struct {
 	// although a special builtin asked for it, as the error of too many
 	// arguments of bash.
 	keep bool
+	// assign is true for the error of an assignment, such as one to a
+	// readonly variable. As in bash, it abandons only the text of the
+	// innermost eval or . that runs, which then returns status 1.
+	assign bool
 }
 
 // Error describes the discard.

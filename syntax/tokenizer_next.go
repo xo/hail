@@ -39,6 +39,10 @@ func (t *tokenizer) readToken(state *tokenParseState) (tokenizeResult, error) {
 	// here-documents, comments or extended globs there.
 	inParameterExpansion := inExpansion && expansion == expParameterExpansion
 	inArithmeticExpansion := inExpansion && expansion.isArithmetic()
+	// As in bash, a "#" in $((...)), in $[...] or in a ((...)) command is
+	// a character of the expression, and starts no comment. The expression
+	// is then wrong, as in "(( 1 # c ))". brush reads a comment.
+	inArithmetic := inArithmeticExpansion || frame.arithmeticCommandParens > 0
 
 	for result == nil {
 		// First give the tokens in the queue. When the queue is empty, read
@@ -256,7 +260,7 @@ func (t *tokenizer) readToken(state *tokenParseState) (tokenizeResult, error) {
 			err = t.consumeChar()
 
 		case !state.tokenIsOperator &&
-			(inParameterExpansion || (state.startedToken() && !(c == '#' && state.onlyBlanksSoFar()))):
+			(inParameterExpansion || (state.startedToken() && !(c == '#' && state.onlyBlanksSoFar() && !inArithmetic))):
 			// Inside a parameter expansion, all that is left belongs to the
 			// word, even where no token started. A "#" there never starts a
 			// comment, as in "${#x}".
@@ -266,13 +270,14 @@ func (t *tokenizer) readToken(state *tokenParseState) (tokenizeResult, error) {
 			// "#" after blanks follows a token in progress. That token holds
 			// only blanks and is not a word, so the "#" still starts a
 			// comment, as in "$( #'" with a new line and ")" after it.
+			// In arithmetic, a "#" starts no comment.
 			err = t.consumeChar()
 			state.appendChar(c)
 			if state.unquoted() {
 				frame.noteUnquotedChar(c)
 			}
 
-		case c == '#':
+		case c == '#' && !inArithmetic:
 			// Consume the comment, up to the new line or the end of the
 			// input, and start the loop again as if it was not there.
 			err = t.consumeComment()

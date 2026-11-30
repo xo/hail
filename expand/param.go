@@ -49,6 +49,10 @@ type pval struct {
 	// badKey holds the subscript of an element of an associative array
 	// whose key expanded to nothing, as in ${a[$unset]}.
 	badKey string
+	// nullIfEmpty is true for ${!ref} where ref holds a[@] or a[*]. As
+	// in bash, ${!ref:-word} then tests only that the array has an
+	// element, and an element that is empty is not null.
+	nullIfEmpty bool
 }
 
 // indices returns the indices of the values of an indexed array. Only
@@ -72,6 +76,9 @@ func (p *pval) null() bool {
 // ${x:-y}. "$*" and "${a[*]}" in double quotes are null when the elements
 // joined by the first character of IFS are empty, as in bash.
 func (x *expander) isNull(p *pval, quoted bool) bool {
+	if p.nullIfEmpty {
+		return !p.set
+	}
 	if quoted && p.list && p.concat {
 		return !p.set || strings.Join(p.values, x.joiner()) == ""
 	}
@@ -140,12 +147,19 @@ func exprParts(expr syntax.ParameterExpr) (syntax.Parameter, bool) {
 func (x *expander) param(expr syntax.ParameterExpr, raw string, quoted bool) error {
 	switch e := expr.(type) {
 	case *syntax.ParameterExprVariableNames:
-		x.emitList(x.cfg.Env.Names(e.Prefix), e.Concatenate, quoted)
+		names := x.cfg.Env.Names(e.Prefix)
+		if e.Concatenate && x.emptyIFSJoin(names, "", quoted) {
+			return nil
+		}
+		x.emitList(names, e.Concatenate, quoted)
 		return nil
 	case *syntax.ParameterExprMemberKeys:
 		var keys []string
 		if v := x.cfg.Env.Lookup(e.VariableName); v != nil && v.IsSet() {
 			keys = v.Keys()
+		}
+		if e.Concatenate && x.emptyIFSJoin(keys, " ", quoted) {
+			return nil
 		}
 		x.emitList(keys, e.Concatenate, quoted)
 		return nil
@@ -163,6 +177,9 @@ func (x *expander) param(expr syntax.ParameterExpr, raw string, quoted bool) err
 		return err
 	}
 	if _, length := expr.(*syntax.ParameterExprParameterLength); p.badKey != "" && !length {
+		if x.cfg.ErrExit {
+			return &MessageError{Msg: p.varName + ": bad array subscript"}
+		}
 		x.warn(p.varName + ": bad array subscript")
 	}
 	switch e := expr.(type) {
@@ -296,6 +313,19 @@ func (x *expander) checkUnset(p *pval) error {
 		return &UnsetError{Name: p.name}
 	}
 	return nil
+}
+
+// emptyIFSJoin appends the values of ${!prefix*} or ${!a[*]} outside
+// double quotes, joined with sep, as one field, when IFS is set and empty.
+// bash makes one field of them there, where it makes a field of each value
+// of $* and ${a[*]}. It joins the names with nothing, and the keys with a
+// space. It returns false, and appends nothing, in every other case.
+func (x *expander) emptyIFSJoin(values []string, sep string, quoted bool) bool {
+	if v, ok := x.cfg.Env.Param("IFS"); !ok || v != "" || quoted || x.literal || len(values) == 0 {
+		return false
+	}
+	x.add(strings.Join(values, sep), false, true)
+	return true
 }
 
 // emit appends the value of a parameter.
@@ -478,6 +508,9 @@ func (x *expander) resolve(param syntax.Parameter, indirect bool, raw string) (*
 	if err == nil && !q.set {
 		// set -u names the parameter that the word wrote, as !x.
 		q.name = "!" + text
+	}
+	if _, all := target.(*syntax.ParameterNamedWithAllIndices); all && err == nil {
+		q.nullIfEmpty = true
 	}
 	return q, err
 }
@@ -1086,10 +1119,39 @@ func (x *expander) replace(p *pval, e *syntax.ParameterExprReplaceSubstring, quo
 		return err
 	}
 	cp := pattern.Compile(pat, x.cfg.MatchMode())
+	if fixedLengthTooLong(pat) {
+		// The pattern matches nothing, as in bash (see fixedLengthTooLong).
+		x.mapValues(p, quoted, func(v string) string { return v })
+		return nil
+	}
 	x.mapValues(p, quoted, func(v string) string {
 		return replaceIn(v, pat, cp, rep, e.MatchKind)
 	})
 	return nil
+}
+
+// fixedLengthTooLong reports whether the pattern pat of ${x/pattern/text}
+// holds a bracket expression that starts with "!" or "^" and then "]", as
+// [^]] does, and no "*" and no extended glob. umatchlen of bash finds the
+// length of the text that such a pattern matches. It ends the bracket
+// expression at that "]", and so counts one character too many. bash then
+// tries only texts of that length, and the pattern never matches. ${x#[^]]}
+// and ${x%[^]]} do not count the length, and match.
+func fixedLengthTooLong(pat string) bool {
+	broken := false
+	for i := 0; i < len(pat); i++ {
+		switch c := pat[i]; {
+		case c == '\\':
+			i++
+		case c == '*':
+			return false
+		case strings.IndexByte("?+@!", c) >= 0 && i+1 < len(pat) && pat[i+1] == '(':
+			return false
+		case c == '[' && i+2 < len(pat) && (pat[i+1] == '!' || pat[i+1] == '^') && pat[i+2] == ']':
+			broken = true
+		}
+	}
+	return broken
 }
 
 // replaceIn replaces the matches of the pattern cp, whose text is pat, in
@@ -1251,10 +1313,15 @@ func (x *expander) substring(p *pval, e *syntax.ParameterExprSubstring, quoted b
 			start = off
 		}
 	case p.indexed && len(p.values) > 0:
+		// As in bash, n wraps around to the lowest integer when the
+		// highest index is the highest integer. A negative offset then
+		// gives no field.
 		keys := p.indices()
 		last := keys[len(keys)-1]
 		if off < 0 {
-			off += last + 1
+			if off += last + 1; off > last+1 {
+				off = -1
+			}
 		}
 		if off >= 0 && off <= last {
 			start = int64(len(keys))
@@ -1264,6 +1331,21 @@ func (x *expander) substring(p *pval, e *syntax.ParameterExprSubstring, quoted b
 					break
 				}
 			}
+		}
+	case p.v != nil && p.v.Kind() == Associative:
+		// As in bash, assoc_subrange starts one element before the
+		// offset, so that the offsets 0 and 1 both start at the first
+		// element. A negative offset counts back from one past the
+		// count of the elements. It takes one element for the length 0.
+		n := int64(len(all))
+		if off < 0 {
+			off += n + 1
+		}
+		if off >= 0 && off <= n {
+			start = max(off-1, 0)
+		}
+		if hasLen && length == 0 {
+			length = 1
 		}
 	default:
 		if off < 0 {

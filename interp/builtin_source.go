@@ -99,6 +99,11 @@ func builtinSource(s *Shell, args []string) (int, error) {
 		s.hidden = hidden
 	}
 	status, err := s.runInput(bytes.NewReader(data), false)
+	if discard := (*discardError)(nil); errors.As(err, &discard) && discard.assign && s.subshellDepth == 0 {
+		// An error of an assignment ends only the file, as
+		// parse_and_execute of bash ends it.
+		status, err = discard.status, nil
+	}
 	s.sourceDepth--
 	s.source = savedSource
 	popFrame()

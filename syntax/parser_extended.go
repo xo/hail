@@ -5,6 +5,8 @@ package syntax
 // It holds the rules of the extended test command, [[ ]], a bash extension.
 // parser_peg.go says how the rules are ported.
 
+import "strings"
+
 // extendedTestCommand parses an extended test command.
 //
 //	rule extended_test_command() -> ast::ExtendedTestExprCommand =
@@ -322,19 +324,29 @@ func (p *tokenParser) extendedUnaryPredicate(pos int) (UnaryPredicate, int, bool
 	return 0, pos, false
 }
 
-// regexWord parses the regular expression after =~. It takes tokens up to
-// "]]", and can hold "|" and parentheses, which are operators outside a
-// regular expression. Its text puts one space where the script has space
-// between two tokens. The word has no location.
+// regexWord parses the regular expression after =~. It can hold "|" and
+// parentheses, which are operators outside a regular expression. The word
+// has no location.
 //
 //	rule regex_word() -> ast::Word =
 //	    value:$((!specific_word("]]") regex_word_piece())+) {
 //	        ast::Word::from(value)
 //	    }
+//
+// The port departs from brush. bash reads the regular expression as one
+// word, as read_token_word does under PST_REGEXP: a blank outside
+// parentheses ends it, and the text in parentheses keeps its blanks. In
+// [[ a =~ c a ]] and in [[ a =~ [a b] ]], the word after the regular
+// expression is a syntax error, and (a  b) matches "a  b" and not "a b".
+// brush takes every token up to "]]", and puts one space between two
+// tokens.
 func (p *tokenParser) regexWord(pos int) (Word, int, bool) {
 	next := pos
-	for {
+	for next < len(p.tokens) {
 		at := next
+		if next > pos && !locationsAreContiguous(p.tokens[next-1].Location(), p.tokens[next].Location()) {
+			break
+		}
 		if p.lookahead(func() bool { _, _, ok := p.specificWord(at, "]]"); return ok }) {
 			break
 		}
@@ -347,7 +359,30 @@ func (p *tokenParser) regexWord(pos int) (Word, int, bool) {
 	if next == pos {
 		return Word{}, pos, false
 	}
-	return NewWord(p.slice(pos, next)), next, true
+	return NewWord(p.regexText(pos, next)), next, true
+}
+
+// regexText returns the text of the tokens from start to end, a regular
+// expression. Between two tokens, it puts the blanks of the input that
+// separate them, or one space when the parser does not know the input.
+// brush has no such function.
+func (p *tokenParser) regexText(start, end int) string {
+	var b strings.Builder
+	for i, t := range p.tokens[start:end] {
+		loc := t.Location()
+		if i > 0 {
+			from, to := p.tokens[start+i-1].Location().End.Offset, loc.Start.Offset
+			switch {
+			case from >= to:
+			case p.text != "" && from >= 0 && to <= len(p.text) && strings.Trim(p.text[from:to], " \t\n") == "":
+				b.WriteString(p.text[from:to])
+			default:
+				b.WriteByte(' ')
+			}
+		}
+		b.WriteString(t.Str())
+	}
+	return b.String()
 }
 
 // regexWordPiece parses a word, "|", or a group in parentheses of a regular
@@ -362,6 +397,11 @@ func (p *tokenParser) regexWordPiece(pos int) (int, bool) {
 		return next, true
 	}
 	if _, next, ok := p.specificOperator(pos, "|"); ok {
+		return next, true
+	}
+	if _, next, ok := p.specificOperator(pos, "||"); ok {
+		// As in bash, where a "|" is a character of the word, as in
+		// [[ a =~ || ]]. brush does not take it.
 		return next, true
 	}
 	if _, next, ok := p.specificOperator(pos, "("); ok {

@@ -313,15 +313,22 @@ type arrayValue struct {
 	value  string
 	// appendTo is true for [key]+=value, which adds to the element.
 	appendTo bool
+	// arith is true when key is the expanded text of the index of an
+	// element of an indexed array. The index evaluates as arithmetic
+	// when setArray assigns the element.
+	arith bool
 	// text is the element as it was written, for a message.
 	text string
 }
 
 // expandArray expands the elements of the value of an array assignment,
 // such as (a "$b" [3]=c), for the variable v. An element with no key is
-// split into fields, as a word of a command is. The key of an indexed
-// array is arithmetic. Every element expands before the variable changes,
-// so a=(${a[@]} x) reads the old elements.
+// split into fields, as a word of a command is. The key expands before
+// the value. Every element expands before the variable changes, so
+// a=(${a[@]} x) reads the old elements. The key of an indexed array is
+// arithmetic, which setArray evaluates as it assigns each element, as
+// assign_compound_array_list of bash does: in a=([0]=1+2 [a[0]]=x), the
+// second index is 3.
 //
 // A bad element prints its error, and expandArray returns the elements
 // before it with an *errBadElement. In a declaration builtin (decl), the
@@ -363,11 +370,11 @@ func (s *Shell) expandArray(v *variable, name string, elems []syntax.AssignmentA
 			op = "+="
 		}
 		text := "[" + el.Key.Value + "]" + op + el.Value.Value
-		value, err := expand.Assignment(cfg, el.Value.Value)
+		key, err := expand.Literal(cfg, el.Key.Value)
 		if err != nil {
 			return nil, err
 		}
-		key, err := expand.Literal(cfg, el.Key.Value)
+		value, err := expand.Assignment(cfg, el.Value.Value)
 		if err != nil {
 			return nil, err
 		}
@@ -380,24 +387,11 @@ func (s *Shell) expandArray(v *variable, name string, elems []syntax.AssignmentA
 				s.errorf("%s: cannot assign to non-numeric index", text)
 				return out, &errBadElement{}
 			}
-			// The key expanded with the element, and expands again as
-			// arithmetic, as in bash, unless shopt array_expand_once is
-			// on.
-			var i int64
-			if s.expandOnce() {
-				i, err = arith.Eval(s, key)
-			} else {
-				i, err = expand.Arith(cfg, dropCtlesc(key))
-			}
-			if err != nil {
-				return nil, err
-			}
-			key = strconv.FormatInt(i, 10)
 		} else if key == "" {
 			s.errorf("%s: bad array subscript", text)
 			return out, &errBadElement{}
 		}
-		out = append(out, arrayValue{key: key, hasKey: true, value: value, appendTo: el.Append, text: text})
+		out = append(out, arrayValue{key: key, hasKey: true, value: value, appendTo: el.Append, text: text, arith: !assoc})
 	}
 	return out, bad
 }
@@ -502,7 +496,16 @@ func (s *Shell) setArray(v *variable, name string, values []arrayValue, appendTo
 		}
 		v.makeIndexed()
 	}
+	// old is the table of an associative array before name=(...) empties
+	// it. As in bash 5.1 and later, [key]+=value there adds to the value
+	// of the key in that table, and not to the value that an element
+	// before it gave, so that a=([k]=1 [k]+=2) gives the old value of k
+	// and 2.
+	var old *assocArray
 	if !appendTo {
+		if v.kind == expand.Associative {
+			old = v.assoc
+		}
 		v.clear()
 	}
 	v.set = true
@@ -517,6 +520,10 @@ func (s *Shell) setArray(v *variable, name string, values []arrayValue, appendTo
 					value = values[i].value
 				}
 			}
+			if el.appendTo && old != nil {
+				prev, _ := old.get(key)
+				v.assoc.set(key, prev)
+			}
 			if err := s.setKey(v, name, key, value, el.appendTo); err != nil {
 				return err
 			}
@@ -530,7 +537,10 @@ func (s *Shell) setArray(v *variable, name string, values []arrayValue, appendTo
 			return &badSubscript{text: name + "[" + strconv.FormatInt(math.MinInt64, 10) + "]"}
 		}
 		if el.hasKey {
-			i, _ = strconv.ParseInt(el.key, 10, 64)
+			var err error
+			if i, err = s.arrayIndex(el); err != nil {
+				return err
+			}
 			if i < 0 {
 				r, ok := v.idx.resolve(i)
 				if !ok && el.text != "" {
@@ -549,6 +559,20 @@ func (s *Shell) setArray(v *variable, name string, values []arrayValue, appendTo
 		next, overflow = i+1, i == math.MaxInt64
 	}
 	return nil
+}
+
+// arrayIndex returns the index of the element el of an indexed array.
+// The text of an index that expanded with the element expands again as
+// arithmetic, as in bash, unless shopt array_expand_once is on.
+func (s *Shell) arrayIndex(el arrayValue) (int64, error) {
+	if !el.arith {
+		i, _ := strconv.ParseInt(el.key, 10, 64)
+		return i, nil
+	}
+	if s.expandOnce() {
+		return arith.Eval(s, el.key)
+	}
+	return expand.Arith(s.expandConfig(), dropCtlesc(el.key))
 }
 
 // assignTo runs the assignment a on the variable that target returns. A
@@ -596,7 +620,13 @@ func (s *Shell) assignTo(a *syntax.Assignment, target func(name string) (*variab
 			return err
 		}
 		s.traceAssignList(name+appendOp(a.Append), value)
-		return s.setArray(v, s.refTarget(name), values, a.Append)
+		err = s.setArray(v, s.refTarget(name), values, a.Append)
+		if ro := (*errReadonly)(nil); errors.As(err, &ro) {
+			// bash names the name reference, as in r=(1) where r refers
+			// to a readonly array.
+			ro.name = name
+		}
+		return err
 	case *syntax.AssignmentValueScalar:
 		text, err := expand.AssignmentStatement(s.expandConfig(), value.Word.Value)
 		if err != nil {

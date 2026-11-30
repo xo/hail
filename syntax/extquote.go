@@ -197,6 +197,56 @@ func closeOf(t string, i, end int, open, close byte) int {
 	return end - 1
 }
 
+// ArithQuotes returns the text t of an arithmetic expression that the
+// parser read, as in ((...)), $((...)) and for ((...)), with each $'...'
+// outside double quotes replaced by its value in single quotes, as
+// parse_matched_pair of bash replaces it when it reads the text. The
+// expression then holds the single quotes, and is wrong, as in bash, where
+// (( i = $'3' )) is an error. brush has no such step.
+func ArithQuotes(t string) string {
+	if !strings.Contains(t, "$'") {
+		return t
+	}
+	var b strings.Builder
+	inDouble := false
+	for i := 0; i < len(t); {
+		c := t[i]
+		switch {
+		case c == '\\':
+			end := min(i+2, len(t))
+			b.WriteString(t[i:end])
+			i = end
+			continue
+		case c == '\'' && !inDouble, c == '`':
+			j := i + 1
+			for j < len(t) && t[j] != c {
+				if t[j] == '\\' && c == '`' {
+					j++
+				}
+				j++
+			}
+			j = min(j+1, len(t))
+			b.WriteString(t[i:j])
+			i = j
+			continue
+		case c == '$' && i+1 < len(t) && t[i+1] == '\'' && !inDouble:
+			j := ansiCEnd(t, i+2, len(t))
+			if j == len(t) {
+				b.WriteString(t[i:])
+				return b.String()
+			}
+			b.WriteString(singleQuote(ANSIC(t[i+2 : j])))
+			i = j + 1
+			continue
+		case c == '"':
+			inDouble = !inDouble
+		}
+		b.WriteByte(c)
+		i++
+	}
+	return b.String()
+}
+
 // singleQuote returns s in single quotes, as sh_single_quote of bash does.
 // Each "'" in s ends the quotes, comes after a backslash, and starts them
 // again.

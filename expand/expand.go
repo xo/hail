@@ -138,6 +138,10 @@ type Config struct {
 	// Warn reports a problem that does not stop the expansion, such as
 	// "a: bad array subscript" for ${a[-9]}. A nil Warn drops it.
 	Warn func(msg string)
+	// ErrExit is true with set -e. A problem that Warn reports is then an
+	// error that stops the expansion, as report_error of bash ends the
+	// shell with set -e.
+	ErrExit bool
 	// Subst runs the command of a command substitution, $(command) or
 	// `command`, and returns its output with the new lines at its end
 	// removed. backquoted is true for `command`. An error of Subst stops
@@ -212,8 +216,9 @@ func isNameByte(c byte, first bool) bool {
 // fields expands word into fields, for Fields and AssignmentFields.
 func fields(cfg *Config, word string, assignment bool) ([]string, error) {
 	words := []string{word}
+	var braceErr error
 	if !cfg.NoBrace {
-		words = Braces(cfg, word)
+		words, braceErr = Braces(cfg, word)
 	}
 	var out []string
 	for _, w := range words {
@@ -234,6 +239,9 @@ func fields(cfg *Config, word string, assignment bool) ([]string, error) {
 			}
 			out = append(out, names...)
 		}
+	}
+	if braceErr != nil {
+		return nil, braceErr
 	}
 	return out, nil
 }
@@ -676,7 +684,7 @@ func (x *expander) pieces(pieces []syntax.WordPieceWithSource, word string, quot
 				return err
 			}
 		case *syntax.WordPieceArithmeticExpression:
-			v, err := Arith(x.cfg, piece.Expr.Value)
+			v, err := Arith(x.cfg, syntax.ArithQuotes(piece.Expr.Value))
 			if err != nil {
 				var ae *arith.Error
 				if errors.As(err, &ae) {

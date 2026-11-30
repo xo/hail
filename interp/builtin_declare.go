@@ -143,9 +143,11 @@ func (s *Shell) declare(spec declSpec, args []string, arrays []*syntax.Assignmen
 	if len(names) == 0 {
 		return s.listDeclared(spec, opts)
 	}
-	if opts.on['p'] || opts.off['p'] {
+	if (opts.on['p'] || opts.off['p']) && spec.implied == 0 {
 		return s.printDeclared(spec, names)
 	}
+	// export -p and readonly -p with names give the names the attribute,
+	// as without -p, as in bash.
 	status := 0
 	if opts.on['a'] && opts.on['A'] {
 		// bash reports -a, and goes on with -A.
@@ -614,6 +616,9 @@ func (s *Shell) declTarget(spec declSpec, opts declOpts, name string) (*variable
 	}
 	if spec.implied == 0 && !opts.on['g'] {
 		if sc := s.vars.localScope(); sc != nil && s.funcDepth > 0 {
+			if v := s.vars.tempLocal(name); v != nil {
+				return v, nil
+			}
 			outer := s.vars.lookup(name)
 			_, exists := sc.vars[name]
 			temp := s.vars.inTemp(name)

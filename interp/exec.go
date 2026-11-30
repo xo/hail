@@ -886,6 +886,10 @@ func (s *Shell) loopVarFailed(err error) error {
 	if s.opts.on("posix") && !s.opts.interactive {
 		return &exitError{status: 1}
 	}
+	if ro := (*errReadonly)(nil); errors.As(err, &ro) && s.opts.on("errexit") {
+		// As report_error of bash, set -e ends the shell.
+		return &exitError{status: 1}
+	}
 	return nil
 }
 

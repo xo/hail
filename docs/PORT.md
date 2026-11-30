@@ -451,6 +451,27 @@ and the port names each one in the comments of its files.
     `! time cmd` and `time time -p cmd`, and `--` after `time` or
     `time -p` gives the format of POSIX. brush reads `time` only first,
     and reads `time` after `!` and `--` after `time` as commands.
+- On 2026-11-30, the spec tests of Oils found more places where bash reads
+  a script differently from brush-parser. The port follows bash in each
+  one, and `interp/oils_compat_test.go` tests each:
+  - A reserved word after an assignment or a redirection is the name of a
+    command, as in `FOO=bar for` and `a=1 }`. brush reports a syntax
+    error.
+  - The "(" of the value of an array must touch the "=". In `a= (1)`, the
+    "(" is a syntax error. brush reads an array.
+  - `${###}` and `${##2}` remove a pattern from `$#`. The length form
+    `${#x}` needs the "}" right after the parameter. brush reads the
+    length of `$#`, and fails.
+  - A "[" in the subscript of an assignment needs a "]" of its own, as in
+    `a[ i[1] ]=1`.
+  - The regular expression after `=~` is one word. A blank outside
+    parentheses ends it, and the text in parentheses keeps its blanks. So
+    `[[ a =~ c a ]]` is a syntax error, and `(a  b)` keeps two blanks.
+    brush takes every token up to `]]`, with one space between two.
+  - `${x:}` is a bad substitution. brush reads the offset 0.
+  - A "#" in `((...))`, `$((...))` or `$[...]` starts no comment.
+  - In a member of a brace expression, the "}" that matches a "{" that
+    starts no brace expression is text, as in `{a,{b}}`.
 - `interp/time.go` follows TIMEFORMAT, as bash does. brush prints a fixed
   format.
 

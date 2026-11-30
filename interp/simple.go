@@ -39,6 +39,7 @@ func (s *Shell) expandConfig() *expand.Config {
 		UTF8:              s.utf8Locale(),
 		Big5:              s.big5Locale(),
 		Warn:              func(msg string) { s.errorf("%s", msg) },
+		ErrExit:           s.opts.on("errexit"),
 		Subst:             s.substitute,
 		FuncSubst:         s.funcSubstitute,
 		ProcSubst:         s.procSubstText,
@@ -98,9 +99,35 @@ func (s *Shell) expansionFailed(err error, posixFatal bool) error {
 	case errors.As(err, &unsupported):
 		s.status = 1
 		return &exitError{status: 1}
+	case s.opts.on("errexit") && reportsError(err):
+		// bash reports these errors with report_error, which ends the
+		// shell with set -e, even where set -e ignores a status that is
+		// not 0, as in "echo ${x!} || :".
+		s.status = 1
+		return &exitError{status: 1}
 	}
 	s.status = 1
 	return &discardError{status: 1}
+}
+
+// reportsError reports whether bash prints the error of expansion err with
+// report_error: a bad substitution, a glob that matches nothing with shopt
+// failglob, a bad subscript, and a bad indirection.
+func reportsError(err error) bool {
+	var bad *expand.BadSubstitutionError
+	var nomatch *expand.NoMatchError
+	var sub *badSubscript
+	var msg *expand.MessageError
+	switch {
+	case errors.As(err, &bad), errors.As(err, &nomatch), errors.As(err, &sub):
+		return true
+	case errors.As(err, &msg):
+		return strings.HasPrefix(msg.Msg, "bad substitution") ||
+			strings.HasSuffix(msg.Msg, ": bad array subscript") ||
+			strings.HasSuffix(msg.Msg, ": invalid indirect expansion") ||
+			strings.HasSuffix(msg.Msg, ": invalid variable name")
+	}
+	return false
 }
 
 // runSimple runs a simple command.
@@ -240,6 +267,9 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 		s.vars.push(false)
 		defer s.popTemp()
 		s.cmdTemp = s.vars.scopes[len(s.vars.scopes)-1]
+		if (args[0] == "eval" || args[0] == "source" || args[0] == ".") && s.funcs[args[0]] == nil {
+			s.cmdTemp.env = envBuiltin
+		}
 		for _, a := range assigns {
 			if a.Name.BaseName() == "POSIXLY_CORRECT" {
 				// bash saves the options that the POSIX mode changes, and
@@ -259,7 +289,13 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 	s.stageCommand = stage
 	err = s.runArgs(args, arrays)
 	s.argRefs = savedRefs
-	s.setUnderscore(args[len(args)-1])
+	last := args[len(args)-1]
+	if n := len(args) - 1; n < len(arrays) && arrays[n] != nil {
+		// As in bash, the last argument of declare a=(1 2) is the name
+		// of the array, as set -x prints it.
+		last = arrays[n].Name.BaseName()
+	}
+	s.setUnderscore(last)
 	if err != nil || s.stageSimple == c {
 		return err
 	}
@@ -450,7 +486,12 @@ func (s *Shell) assign(a *syntax.Assignment, temp bool) error {
 	var inv *errInvalidRef
 	if bad := (*errBadElement)(nil); errors.As(err, &bad) {
 		s.status = 1
-		return &discardError{status: 1}
+		if s.opts.on("errexit") {
+			// As in bash, set -e ends the shell after a bad element,
+			// even where it ignores a status that is not 0.
+			return &exitError{status: 1}
+		}
+		return &discardError{status: 1, assign: true}
 	}
 	if errors.As(err, &circ) {
 		s.errorf("%s", err.Error())
@@ -476,10 +517,16 @@ func (s *Shell) assign(a *syntax.Assignment, temp bool) error {
 			}
 			return &exitError{status: s.status}
 		}
+		if ro != nil && s.opts.on("errexit") {
+			// As in bash, set -e ends the shell after an assignment to a
+			// readonly variable, even before a command, and even where
+			// it ignores a status that is not 0, as in "x=1 || :".
+			return &exitError{status: 1}
+		}
 		if !temp || s.opts.on("posix") {
 			// In POSIX mode, the command after the assignment does not
 			// run.
-			return &discardError{status: 1}
+			return &discardError{status: 1, assign: true}
 		}
 		return nil
 	}
@@ -878,6 +925,10 @@ func (s *Shell) call(fn *function, args []string) error {
 	s.funcDepth++
 	popFrame := s.pushFrame(frame{name: args[0], source: source, line: s.line,
 		args: args[1:], pushed: s.opts.shopt["extdebug"], function: true})
+	if n := len(s.vars.scopes) - 1; n > 0 && s.vars.scopes[n] == s.cmdTemp {
+		// The assignments before the call (see scopeEnv).
+		s.cmdTemp.env = envFunc
+	}
 	s.vars.push(true)
 	showTraps := s.hideTraps(fn.trace)
 	savedGetopt := s.getopt

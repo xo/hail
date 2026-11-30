@@ -54,6 +54,14 @@ type variable struct {
 	// noassign is the noassign attribute of bash, as FUNCNAME and GROUPS
 	// have: an assignment does nothing, and is no error.
 	noassign bool
+	// localTo is the index of the scope of a function, plus 1, for a
+	// variable of the assignments before eval or source that local made
+	// a local of that function (see varStore.tempLocal). It is 0 for any
+	// other variable.
+	localTo int
+	// fromEnv marks a local that was a variable of the assignments
+	// before the call of its function (see varStore.tempLocal).
+	fromEnv bool
 }
 
 // clone returns a deep copy of the variable.
@@ -273,7 +281,24 @@ type scope struct {
 	// variables. The scope of the assignments before a command is not
 	// local.
 	local bool
+	// env tells what the assignments of a scope that is not local come
+	// before: a function, eval or source, or another command.
+	env scopeEnv
 }
+
+// scopeEnv is the kind of command that the assignments of a scope come
+// before. bash merges the assignments before a function into the scope of
+// the function (VC_FUNCENV), and makes those before eval and source a scope
+// of their own (VC_BLTNENV). The assignments before any other command stay
+// in temporary_env.
+type scopeEnv int
+
+// The kinds of scopeEnv.
+const (
+	envCommand scopeEnv = iota
+	envFunc
+	envBuiltin
+)
 
 // varStore holds the scopes of the variables. scopes[0] is the global
 // scope. Lookup starts at the last scope, which gives the dynamic scope of
@@ -295,7 +320,7 @@ func (vs *varStore) clone() *varStore {
 		for k, v := range sc.vars {
 			m[k] = v.clone()
 		}
-		c.scopes[i] = &scope{vars: m, local: sc.local}
+		c.scopes[i] = &scope{vars: m, local: sc.local, env: sc.env}
 	}
 	return c
 }
@@ -504,12 +529,20 @@ func (vs *varStore) unbind(name string, force, anyLocal bool) error {
 		if v.readonly && !force {
 			return &errReadonly{name: name}
 		}
-		if vs.scopes[i].local && (anyLocal || vs.scopes[i] == vs.localScope()) {
+		owner := -1
+		switch {
+		case vs.scopes[i].local:
+			owner = i
+		case v.localTo > 0:
+			owner = v.localTo - 1
+		}
+		if owner >= 0 && (anyLocal || owner == vs.localIndex()) {
 			// A local that hides an assignment before the call of the
 			// function keeps the export attribute that it took from it,
 			// as in bash.
 			_, j := vs.lookupBelow(name, i)
-			vs.scopes[i].vars[name] = &variable{exported: j > 0 && !vs.scopes[j].local && v.exported}
+			exported := v.exported && (v.fromEnv || j > 0 && !vs.scopes[j].local)
+			vs.scopes[i].vars[name] = &variable{exported: exported, localTo: v.localTo, fromEnv: v.fromEnv}
 			return nil
 		}
 		delete(vs.scopes[i].vars, name)
@@ -555,6 +588,46 @@ func (vs *varStore) bindBelowTemp(name string) *variable {
 	v := &variable{}
 	vs.scopes[0].vars[name] = v
 	return v
+}
+
+// localIndex returns the index of the innermost scope of a function, or
+// -1 outside a function.
+func (vs *varStore) localIndex() int {
+	for i := len(vs.scopes) - 1; i > 0; i-- {
+		if vs.scopes[i].local {
+			return i
+		}
+	}
+	return -1
+}
+
+// tempLocal returns the variable name of the assignments before a
+// command that local makes a local of the function that runs, as
+// make_local_variable of bash does, or nil. A variable of the assignments
+// before the call of the function moves to the scope of the function. A
+// variable of the assignments before eval or source in the function stays
+// in its scope, and becomes a local of the function there: after the
+// eval, the local of the function before it is back. Any other variable
+// gives nil, and local makes a new one.
+func (vs *varStore) tempLocal(name string) *variable {
+	l := vs.localIndex()
+	if l < 0 {
+		return nil
+	}
+	v, i := vs.lookupBelow(name, len(vs.scopes))
+	switch {
+	case v == nil:
+		return nil
+	case i > l && vs.scopes[i].env == envBuiltin:
+		v.localTo = l + 1
+		return v
+	case i == l-1 && vs.scopes[i].env == envFunc:
+		delete(vs.scopes[i].vars, name)
+		vs.scopes[l].vars[name] = v
+		v.fromEnv = true
+		return v
+	}
+	return nil
 }
 
 // localScope returns the innermost scope of a function, or nil outside a

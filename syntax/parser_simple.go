@@ -66,11 +66,17 @@ func (p *tokenParser) cmdName(pos int) (Token, int, bool) {
 //
 //	rule cmd_word() -> &'input Token =
 //	    !assignment_word() w:non_reserved_word() { w }
+//
+// The port departs from brush. bash reads a reserved word only where a
+// command can start, and not after an assignment or a redirection, as
+// reserved_word_acceptable of bash says. "FOO=bar for" runs a command
+// named for, and "a=1 }" runs a command named }. brush reads a syntax
+// error.
 func (p *tokenParser) cmdWord(pos int) (Token, int, bool) {
 	if p.lookahead(func() bool { _, _, _, ok := p.assignmentWord(pos); return ok }) {
 		return nil, pos, false
 	}
-	return p.nonReservedWord(pos)
+	return p.word(pos)
 }
 
 // cmdPrefix parses the redirections and assignments before the name of a
@@ -576,6 +582,14 @@ func (p *tokenParser) arrayAssignmentWord(pos int) (Assignment, Word, int, bool)
 		return Assignment{}, Word{}, pos, false
 	}
 	assignShaped := strings.HasSuffix(t.Str(), "=") && mayBeAssignment(t.Str())
+	if assignShaped && !locationsAreContiguous(t.Location(), p.tokens[paren].Location()) {
+		// bash reads the value of an array only when the "(" touches the
+		// "=". In "a= (1)", the word a= assigns the empty string, and the
+		// "(" is a syntax error. brush reads the array. The port departs
+		// from it here.
+		p.fail(paren)
+		return Assignment{}, Word{}, pos, false
+	}
 	if p.noArrays && assignShaped {
 		// After a name that takes no array (see cmdSuffix), the "(" is a
 		// syntax error. The parse goes on as in brush, so that it records

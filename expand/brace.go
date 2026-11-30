@@ -13,27 +13,76 @@ import (
 // Braces returns the words that brace expansion makes of word, such as
 // a1b a2b for a{1,2}b. A word with no brace expression gives itself. The
 // words keep their quotes and expansions, which the next steps expand.
-func Braces(cfg *Config, word string) []string {
+//
+// A "`" of a sequence such as {Z..a} starts a command substitution in its
+// word, as in bash, where brace expansion makes text. When the "`" ends
+// its word, it is text. Otherwise no "`" closes the command substitution,
+// and the error is bad, a *MessageError. words then holds the words before
+// that word, which expand before the error, as in bash.
+func Braces(cfg *Config, word string) (words []string, bad error) {
 	if !strings.Contains(word, "{") {
-		return []string{word}
+		return []string{word}, nil
 	}
 	parts, err := syntax.ParseBraceExpansions(word, cfg.Options)
 	if err != nil || parts == nil {
-		return []string{word}
+		return []string{word}, nil
 	}
-	return combine(parts)
+	all := combine(parts)
+	words = make([]string, 0, len(all))
+	for _, w := range all {
+		text, err := w.resolve()
+		if err != nil {
+			return words, err
+		}
+		words = append(words, text)
+	}
+	return words, nil
+}
+
+// braceWord is a word that brace expansion makes. ticks holds the offset
+// in text of each "`" that a sequence of characters made.
+type braceWord struct {
+	text  string
+	ticks []int
+}
+
+// join returns the word w followed by the word a.
+func (w braceWord) join(a braceWord) braceWord {
+	out := braceWord{text: w.text + a.text}
+	if len(w.ticks)+len(a.ticks) == 0 {
+		return out
+	}
+	out.ticks = append(out.ticks, w.ticks...)
+	for _, t := range a.ticks {
+		out.ticks = append(out.ticks, len(w.text)+t)
+	}
+	return out
+}
+
+// resolve returns the text of the word. A "`" of a sequence that ends the
+// word is text. A "`" that more text follows is the error of bash, which
+// names the text from the "`" on.
+func (w braceWord) resolve() (string, error) {
+	if len(w.ticks) == 0 {
+		return w.text, nil
+	}
+	t := w.ticks[0]
+	if t+1 < len(w.text) {
+		return "", &MessageError{Msg: "bad substitution: no closing \"`\" in " + w.text[t:]}
+	}
+	return w.text[:t] + "\\`", nil
 }
 
 // combine returns every word that the parts make, in order: each word of
 // the first part, followed by each word of the rest.
-func combine(parts []syntax.BraceExpressionOrText) []string {
-	out := []string{""}
+func combine(parts []syntax.BraceExpressionOrText) []braceWord {
+	out := []braceWord{{}}
 	for _, p := range parts {
 		alts := expandPart(p)
-		next := make([]string, 0, len(out)*len(alts))
+		next := make([]braceWord, 0, len(out)*len(alts))
 		for _, prefix := range out {
 			for _, a := range alts {
-				next = append(next, prefix+a)
+				next = append(next, prefix.join(a))
 			}
 		}
 		out = next
@@ -43,12 +92,12 @@ func combine(parts []syntax.BraceExpressionOrText) []string {
 
 // expandPart returns the words of one part: its text, or the words of each
 // member of its brace expression.
-func expandPart(p syntax.BraceExpressionOrText) []string {
+func expandPart(p syntax.BraceExpressionOrText) []braceWord {
 	switch p := p.(type) {
 	case *syntax.BraceExpressionOrTextText:
-		return []string{p.Text}
+		return []braceWord{{text: p.Text}}
 	case *syntax.BraceExpressionOrTextExpr:
-		var out []string
+		var out []braceWord
 		for _, m := range p.Expr {
 			out = append(out, expandMember(m)...)
 		}
@@ -58,16 +107,25 @@ func expandPart(p syntax.BraceExpressionOrText) []string {
 }
 
 // expandMember returns the words of a member of a brace expression.
-func expandMember(m syntax.BraceExpressionMember) []string {
+func expandMember(m syntax.BraceExpressionMember) []braceWord {
 	switch m := m.(type) {
 	case *syntax.BraceExpressionMemberNumberSequence:
-		return numberSequence(m)
+		return textWords(numberSequence(m))
 	case *syntax.BraceExpressionMemberCharSequence:
 		return charSequence(m)
 	case *syntax.BraceExpressionMemberChild:
 		return combine(m.Children)
 	}
 	return nil
+}
+
+// textWords returns the words of texts, with no "`" of a sequence.
+func textWords(texts []string) []braceWord {
+	out := make([]braceWord, len(texts))
+	for i, t := range texts {
+		out[i] = braceWord{text: t}
+	}
+	return out
 }
 
 // numberSequence returns the numbers of a sequence such as {1..10..2},
@@ -110,12 +168,12 @@ func numberSequence(m *syntax.BraceExpressionMemberNumberSequence) []string {
 }
 
 // charSequence returns the characters of a sequence such as {a..e}.
-func charSequence(m *syntax.BraceExpressionMemberCharSequence) []string {
+func charSequence(m *syntax.BraceExpressionMemberCharSequence) []braceWord {
 	step := abs64(m.Increment)
 	if step == 0 {
 		step = 1
 	}
-	var out []string
+	var out []braceWord
 	if m.Start <= m.End {
 		for c := int64(m.Start); ; c += step {
 			out = append(out, seqChar(rune(c)))
@@ -132,17 +190,18 @@ func charSequence(m *syntax.BraceExpressionMemberCharSequence) []string {
 	}
 }
 
-// seqChar returns the text of the character c of a sequence such as
-// {A..z}, as the rest of the expansion reads it. A "`" is text, and a "\"
-// is an empty word, as in bash, where the backslash quotes nothing.
-func seqChar(c rune) string {
+// seqChar returns the word of the character c of a sequence such as
+// {A..z}, as the rest of the expansion reads it. A "\" is an empty word,
+// as in bash, where the backslash quotes nothing. A "`" is one of the
+// ticks of its word (see Braces).
+func seqChar(c rune) braceWord {
 	switch c {
 	case '`':
-		return "\\`"
+		return braceWord{text: "`", ticks: []int{0}}
 	case '\\':
-		return "''"
+		return braceWord{text: "''"}
 	}
-	return string(c)
+	return braceWord{text: string(c)}
 }
 
 // abs64 returns the absolute value of n. The smallest int64 stays as it

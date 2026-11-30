@@ -320,6 +320,15 @@ func (e *evaluator) next() error {
 		}
 	default:
 		e.tok = single(c)
+		if e.tok == tokOther {
+			// As readtok of bash, fail at once, before the evaluation
+			// goes on: in a = 5 $, the assignment does not happen.
+			switch prev {
+			case tokNum, tokName, tokPostInc, tokPostDec:
+				return e.fail("arithmetic syntax error: invalid arithmetic operator")
+			}
+			return e.fail("arithmetic syntax error: operand expected")
+		}
 	}
 	return nil
 }

@@ -687,12 +687,21 @@ func TestParseRunsOfUnterminatedBracesQuickly(t *testing.T) {
 		t.Errorf("for a run and an expression:\n got: %s\nwant: %s", got, w)
 	}
 
-	// So is one that holds the run.
-	word = "{a," + run + "b}"
+	// So is one that holds the run, with a "}" for each "{" of the run, as
+	// bash pairs them. bash answers "a" and the run with "b" and its "}".
+	closing := strings.Repeat("}", 30)
+	word = "{a," + run + "b" + closing + "}"
 	if got, w := brace(word), want(
-		&BraceExpressionOrTextExpr{Expr: BraceExpression{child("a"), child(run + "b")}},
+		&BraceExpressionOrTextExpr{Expr: BraceExpression{child("a"), child(run + "b" + closing)}},
 	); got != w {
 		t.Errorf("for an expression that holds a run:\n got: %s\nwant: %s", got, w)
+	}
+
+	// Without those, no "}" closes the first "{", and the word is text, as
+	// in bash.
+	word = "{a," + run + "b}"
+	if got, w := brace(word), want(&BraceExpressionOrTextText{Text: word}); got != w {
+		t.Errorf("for a run that is not closed:\n got: %s\nwant: %s", got, w)
 	}
 }
 

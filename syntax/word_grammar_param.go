@@ -233,6 +233,11 @@ func (p *wordParser) indirectParameter(pos int) (bool, Parameter, int, bool) {
 // $# with an empty default or error. bash reads ${#%}, ${#:}, ${#=},
 // ${#+}, ${#/} and a ${#...} that changes case as a bad substitution,
 // where brush reads $# with an empty operand.
+//
+// The length is the form only when the "}" follows the parameter. bash
+// reads ${###} as $# with the pattern # removed, and ${##2} as $# with
+// the pattern 2 removed. brush reads the length of $#, and then fails at
+// the text after it.
 func (p *wordParser) parameterExpression(pos int) (ParameterExpr, int, bool) {
 	// A "'" is a quote again in a nested ${...}, until operandWord says
 	// otherwise.
@@ -273,7 +278,7 @@ func (p *wordParser) parameterExpression(pos int) (ParameterExpr, int, bool) {
 		}
 	}
 	if next, ok := p.lit(pos, "#"); ok {
-		if param, end, ok := p.parameter(next); ok {
+		if param, end, ok := p.parameter(next); ok && strings.HasPrefix(p.input[end:], "}") {
 			return &ParameterExprParameterLength{Parameter: param}, end, true
 		}
 	}
@@ -382,6 +387,10 @@ func (p *wordParser) parameterTestType(pos int) (ParameterTestType, int) {
 // list the keys only when the "}" follows. Otherwise, as in bash, "!" is an
 // indirection, so that ${!name[@]@Q} and ${!name[@]:1} parse. brush makes
 // them bad substitutions.
+//
+// A substring needs text between its ":" and the "}". As in bash, ${x:}
+// is a bad substitution, and ${x: } and ${x::} are not. brush reads ${x:}
+// as the offset 0.
 func (p *wordParser) nonPosixParameterExpression(pos int) (ParameterExpr, int, bool) {
 	for _, keys := range []string{"[*]", "[@]"} {
 		if name, end, ok := p.bangVariableName(pos, keys); ok && p.peekLit(end, "}") {
@@ -389,7 +398,7 @@ func (p *wordParser) nonPosixParameterExpression(pos int) (ParameterExpr, int, b
 		}
 	}
 	if indirect, param, next, ok := p.indirectParameter(pos); ok {
-		if next, ok := p.lit(next, ":"); ok {
+		if next, ok := p.lit(next, ":"); ok && !p.peekLit(next, "}") {
 			offset, end := p.substringOffset(next)
 			var length *UnexpandedArithmeticExpr
 			if next, ok := p.lit(end, ":"); ok {

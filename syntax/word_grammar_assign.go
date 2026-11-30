@@ -159,8 +159,26 @@ func (p *wordParser) arrayElementName(pos int) (string, string, int, bool) {
 //
 //	rule array_index() -> &'input str =
 //	    $(arithmetic_word(<"]">))
+//
+// The port departs from brush. As in bash, a "[" in the index needs a "]"
+// of its own, so that the index of a[ i[1] ]=1 is " i[1] ". brush ends the
+// index at the first "]" that does not close the name of an element right
+// after it.
 func (p *wordParser) arrayIndex(pos int) (string, int) {
-	end := p.arithmeticWord(pos, p.stopAtLit("]"))
+	end := pos
+	for {
+		end = p.arithmeticWord(end, p.stopAt("[]", `['[' | ']']`))
+		next, ok := p.lit(end, "[")
+		if !ok {
+			break
+		}
+		_, inner := p.arrayIndex(next)
+		closed, ok := p.lit(inner, "]")
+		if !ok {
+			break
+		}
+		end = closed
+	}
 	return p.input[pos:end], end
 }
 

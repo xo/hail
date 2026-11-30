@@ -244,6 +244,18 @@ func (c *condChecker) term() {
 		}
 		tok = c.read()
 		if _, ok := c.word(tok); !ok {
+			switch o := c.op(tok); {
+			case op == "=~" && strings.HasPrefix(o, "|"):
+				// A "|" is a character of the word of a regular
+				// expression, as in [[ a =~ || b ]].
+				c.skipNewlines()
+				return
+			case op == "=~" && o != "" && o != "\n":
+				// bash reads the regular expression as an empty word,
+				// and stops at the operator after it, as in
+				// [[ a =~ ; ]].
+				return
+			}
 			c.fail("unexpected argument `"+c.text(tok)+"' to conditional binary operator", c.line(tok))
 			return
 		}

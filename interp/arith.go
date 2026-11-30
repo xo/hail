@@ -23,7 +23,7 @@ func (s *Shell) evalArith(cmd, expr string, expandText bool) (int64, bool, error
 	text := expr
 	if expandText {
 		var err error
-		if text, err = expand.ArithText(s.expandConfig(), expr); err != nil {
+		if text, err = expand.ArithText(s.expandConfig(), syntax.ArithQuotes(expr)); err != nil {
 			return 0, false, s.expandFailed(err)
 		}
 		if s.opts.on("xtrace") {
@@ -54,6 +54,11 @@ func (s *Shell) evalArith(cmd, expr string, expandText bool) (int64, bool, error
 		return 0, false, nil
 	case errors.As(err, &ro):
 		s.errorf("%s", err.Error())
+		if s.opts.on("errexit") {
+			// As report_error of bash, set -e ends the shell.
+			s.status = 1
+			return 0, false, &exitError{status: 1}
+		}
 		return 0, false, nil
 	}
 	return 0, false, s.expandFailed(err)
@@ -61,6 +66,11 @@ func (s *Shell) evalArith(cmd, expr string, expandText bool) (int64, bool, error
 
 // runArith runs ((expr)). Its status is 0 when the value is not 0.
 func (s *Shell) runArith(c *syntax.ArithmeticCommand) error {
+	if c.Loc.End.Line > 0 {
+		// bash reads the whole command before it runs it, and names the
+		// line of its "))".
+		s.line = s.lineBase + c.Loc.End.Line
+	}
 	s.adjustLine()
 	if err := s.runDebugTrap("(( " + strings.TrimSpace(s.arithText(c)) + " ))"); err != nil {
 		if err == errSkip {

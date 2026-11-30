@@ -202,6 +202,9 @@ func (r *Reader) read(options ParserOptions, all bool) (*InputUnit, error) {
 			return nil, io.EOF
 		}
 		prog, err = parseTokensText(tokens, options, string(t.recorded))
+		if _, atEnd := err.(ErrParsingAtEndOfInput); atEnd {
+			err = newlineAtEnd(tokens, options, string(t.recorded), err)
+		}
 	}
 	if atEnd, ok := err.(ErrParsingAtEndOfInput); ok && r.alias != nil && len(r.alias.openers) > 0 {
 		opener := r.alias.openers[len(r.alias.openers)-1]
@@ -219,6 +222,28 @@ func (r *Reader) read(options ParserOptions, all bool) (*InputUnit, error) {
 	}
 	cmd.Program = prog
 	return cmd, nil
+}
+
+// newlineAtEnd returns the error of tokens, the last command of the input,
+// which does not end with a new line, as bash finds it. bash reads a new
+// line at the end of the input. When the grammar takes no new line there,
+// as after the ">" of "echo >", the error is at that new line, and bash
+// names the token "newline". Otherwise, as after "|", it returns err, the
+// error of the end of the input.
+func newlineAtEnd(tokens []Token, options ParserOptions, text string, err error) error {
+	if len(tokens) == 0 {
+		return err
+	}
+	if op, ok := tokens[len(tokens)-1].(OperatorToken); ok && op.Text == "\n" {
+		return err
+	}
+	end := tokens[len(tokens)-1].Location().End
+	withNewline := append(slices.Clip(tokens), OperatorToken{Text: "\n", Span: Span{Start: end, End: end}})
+	_, nlErr := parseTokensText(withNewline, options, text)
+	if near, ok := nlErr.(ErrParsingNear); ok && near.Position == end {
+		return nlErr
+	}
+	return err
 }
 
 // readRestOfLine reads the input up to the end of the line, so that the
