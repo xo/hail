@@ -190,7 +190,7 @@ func (c *jobControl) changed(j *job) {
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	text := c.table.notices(true)
+	text := c.table.notices(true, true)
 	if text != "" && c.out != nil {
 		_, _ = io.WriteString(c.out, text)
 	}
@@ -205,7 +205,7 @@ func (c *jobControl) asyncNotices() string {
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.table.notices(true)
+	return c.table.notices(true, true)
 }
 
 // notifyJobs prints the jobs of the shell at the top that changed since
@@ -217,15 +217,15 @@ func (s *Shell) notifyJobs() {
 	}
 	s.fam.ctl.mu.Lock()
 	defer s.fam.ctl.mu.Unlock()
-	if text := s.jobs.notices(false); text != "" {
+	if text := s.jobs.notices(false, s.jobCR()); text != "" {
 		_, _ = io.WriteString(s.files.writer(2), text)
 	}
 }
 
 // notices returns the notices of the jobs that changed and that the user
 // did not see yet, and forgets the jobs that ended. async is true for the
-// notices that print at once with set -b.
-func (t *jobTable) notices(async bool) string {
+// notices that print at once with set -b. cr is as for line.
+func (t *jobTable) notices(async, cr bool) string {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	var b strings.Builder
@@ -243,7 +243,7 @@ func (t *jobTable) notices(async bool) string {
 		if !show {
 			continue
 		}
-		b.WriteString(t.line(j, false, false))
+		b.WriteString(t.line(j, false, false, cr))
 		if j.ended() {
 			ended = append(ended, j)
 		}
@@ -271,8 +271,9 @@ func (t *jobTable) marker(j *job) byte {
 
 // line returns the line of the job j, as jobs prints it: its number, its
 // mark, with long its process ID, its state, and its command. A job that
-// runs in the background ends with " &". The caller holds mu.
-func (t *jobTable) line(j *job, long, pidOnly bool) string {
+// runs in the background ends with " &". cr puts a carriage return before
+// the new line (Shell.jobCR). The caller holds mu.
+func (t *jobTable) line(j *job, long, pidOnly, cr bool) string {
 	if pidOnly {
 		return strconv.Itoa(j.leader()) + "\n"
 	}
@@ -290,7 +291,18 @@ func (t *jobTable) line(j *job, long, pidOnly bool) string {
 	if amp {
 		text += " &"
 	}
+	if cr {
+		text += "\r"
+	}
 	return head + pad(state) + text + "\n"
+}
+
+// jobCR reports whether a line of a job that s prints ends with a carriage
+// return before its new line. bash adds it with set -b in an interactive
+// shell, where a notice can come while the terminal is in raw mode. A
+// subshell adds none.
+func (s *Shell) jobCR() bool {
+	return s.opts.interactive && s.opts.on("notify") && s.subshellDepth == 0 && s.substDepth == 0
 }
 
 // pad returns state followed by spaces to statusWidth.
@@ -371,7 +383,7 @@ func (s *Shell) stopForeground(j *job) int {
 	s.jobs.touch(j)
 	if s.opts.interactive {
 		s.jobs.mu.Lock()
-		line := s.jobs.line(j, false, false)
+		line := s.jobs.line(j, false, false, s.jobCR())
 		s.jobs.mu.Unlock()
 		_, _ = io.WriteString(s.files.writer(2), "\n"+line)
 	}
@@ -568,13 +580,13 @@ func (s *Shell) reportKilled(pid, n int, core bool, text string) {
 }
 
 // formatJobs is a helper of the builtin jobs: it returns the lines of the
-// jobs js.
-func (t *jobTable) formatJobs(js []*job, long, pidOnly bool) string {
+// jobs js. cr is as for line.
+func (t *jobTable) formatJobs(js []*job, long, pidOnly, cr bool) string {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	var b strings.Builder
 	for _, j := range js {
-		b.WriteString(t.line(j, long, pidOnly))
+		b.WriteString(t.line(j, long, pidOnly, cr))
 	}
 	return b.String()
 }

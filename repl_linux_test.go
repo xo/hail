@@ -960,6 +960,46 @@ func TestInteractiveTypeAhead(t *testing.T) {
 	}
 }
 
+// TestInteractiveJobCR checks the bytes of the lines of jobs, which the
+// screen of a transcript does not show. With set -b, an interactive bash
+// writes a carriage return before the new line of each line of a job, and
+// the terminal adds another, as bash 5.3 writes "sleep 9 &\r\r\n". A
+// command substitution and a shell without set -b write none.
+func TestInteractiveJobCR(t *testing.T) {
+	self, err := os.Executable()
+	if err != nil {
+		t.Skipf("finding the test binary: %v", err)
+	}
+	s := session{
+		name:  "job-cr",
+		argv0: "bash",
+		args:  []string{"--norc", "--noediting"},
+		steps: []step{
+			{send: "set -b; sleep 9 &" + keyEnter, expect: "test$ "},
+			{send: `jobs; case "$(jobs)" in *$'\r'*) echo has-cr;; *) echo no-cr;; esac` + keyEnter, expect: "test$ "},
+			{send: "sleep 8" + keyEnter, expect: ""},
+			{send: keyCtrlZ, expect: "test$ "},
+			{send: "set +b; jobs %1" + keyEnter, expect: "test$ "},
+			{send: "kill %1 %2" + keyEnter, expect: "test$ "},
+		},
+	}
+	rec, err := record(self, t.TempDir(), s)
+	if err != nil {
+		t.Fatalf("recording: %v\nraw output: %q", err, rawOf(rec))
+	}
+	raw := string(rec.raw)
+	for _, want := range []string{
+		"[1]+  Running                    sleep 9 &\r\r\n",
+		"\r\nno-cr\r\n",
+		"[2]+  Stopped                    sleep 8\r\r\n",
+		"[1]-  Running                    sleep 9 &\r\ntest$ ",
+	} {
+		if !strings.Contains(raw, want) {
+			t.Errorf("the output lacks %q:\n%q", want, raw)
+		}
+	}
+}
+
 // colored and coloredString find the keyword "if" and the string "s",
 // each after a color.
 var (

@@ -80,7 +80,7 @@ func builtinJobs(s *Shell, args []string) (int, error) {
 		// A subshell lists the jobs of its parent, with their marks.
 		tab = s.parentJobs
 	}
-	if st, err := s.writeOut("jobs", tab.formatJobs(shown, long, pids)); st != 0 || err != nil {
+	if st, err := s.writeOut("jobs", tab.formatJobs(shown, long, pids, s.jobCR())); st != 0 || err != nil {
 		return st, err
 	}
 	for _, j := range shown {

@@ -94,7 +94,7 @@ loop:
 				// bash prints the job, which stopped, as it makes it go
 				// on to act on the signal.
 				s.jobs.mu.Lock()
-				line := s.jobs.line(j, false, false)
+				line := s.jobs.line(j, false, false, s.jobCR())
 				s.jobs.mu.Unlock()
 				_, _ = io.WriteString(s.files.writer(2), "\n"+line)
 			}
