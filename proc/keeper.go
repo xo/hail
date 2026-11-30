@@ -11,6 +11,7 @@ package proc
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"syscall"
 )
@@ -24,7 +25,7 @@ type Keeper struct {
 	// Process is the keeper. Wait for it with WaitChange until it ends.
 	*Process
 	// Signals gives each signal that the keeper got, in order. It closes
-	// when the keeper ends.
+	// when the keeper ends. A 0 answers a call of Flush.
 	Signals <-chan syscall.Signal
 
 	// ctl is the end of the pipe that the keeper reads. When it closes,
@@ -46,3 +47,15 @@ func StartKeeper(attr *Attr) (*Keeper, error) {
 func (k *Keeper) Release() {
 	_ = k.ctl.Close()
 }
+
+// Flush asks the keeper to send each signal that it got before the call,
+// and then a 0, on Signals. A stopped keeper answers when it goes on.
+func (k *Keeper) Flush() error {
+	if _, err := k.ctl.Write([]byte{keeperFlush}); err != nil {
+		return fmt.Errorf("flushing a keeper: %w", err)
+	}
+	return nil
+}
+
+// keeperFlush is the byte that asks a keeper to flush its signals.
+const keeperFlush = 'f'

@@ -479,6 +479,10 @@ func (s *Shell) waitProgram(pr *program, fj *job) (int, proc.Status, bool) {
 			// The signals that the program sent to hail reach the queue
 			// before the shell goes on, as in bash.
 			s.flushSignals()
+			if st.Signal != nil && s.job != nil && !s.isTop() {
+				// So do the signals that it sent to the group of the job.
+				s.job.flushKeeper()
+			}
 			return exitStatus(st), st, true
 		}
 		if stopped && fj != nil && s.jobControl() {

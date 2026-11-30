@@ -489,9 +489,17 @@ func (s *Shell) dispatch(args []string, arrays []*syntax.Assignment, look int) e
 	}
 	posixSpecial := s.opts.on("posix") && specialBuiltins[name] && s.builtinEnabled(name)
 	if fn, ok := s.funcs[name]; ok && look&lookFuncs != 0 && !posixSpecial {
+		s.pending.direct.Store(false)
 		return s.call(fn, args)
 	}
 	if look&lookBuiltins != 0 && s.builtinEnabled(name) {
+		if name != "exec" && name != "command" {
+			// bash runs a function or a builtin in the process of the
+			// subshell, so a signal to the subshell or to its group ends
+			// the subshell, and not only the programs that it runs. exec
+			// and command run a program in its place.
+			s.pending.direct.Store(false)
+		}
 		s.fatal = fatalNone
 		if len(args) > 1 && args[1] == "--help" && !noHelpOption[name] {
 			// A builtin prints its help on --help, and fails with status

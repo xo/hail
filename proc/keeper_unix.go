@@ -89,12 +89,35 @@ func runKeeper([]string) {
 			if _, err := in.Read(b[:]); err != nil {
 				os.Exit(0)
 			}
+			if b[0] != keeperFlush {
+				continue
+			}
+			// signal.Stop returns after os/signal sent each signal that
+			// the runtime took to its channels, ch too. The mark then
+			// goes on ch after them.
+			idle := make(chan os.Signal, 1)
+			signal.Notify(idle, keptSignals...)
+			signal.Stop(idle)
+			ch <- keeperMark{}
 		}
 	}()
 	for sig := range ch {
 		n, _ := sig.(syscall.Signal)
+		if _, ok := sig.(keeperMark); ok {
+			n = 0
+		}
 		if _, err := out.Write([]byte{byte(n)}); err != nil {
 			os.Exit(0)
 		}
 	}
 }
+
+// keeperMark goes on the channel of the signals of a keeper after the
+// signals that wait there, for a flush. The keeper sends a 0 for it.
+type keeperMark struct{}
+
+// String implements [os.Signal].
+func (keeperMark) String() string { return "mark" }
+
+// Signal implements [os.Signal].
+func (keeperMark) Signal() {}

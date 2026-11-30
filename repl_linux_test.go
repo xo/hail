@@ -979,3 +979,32 @@ func TestInteractiveBash(t *testing.T) {
 		})
 	}
 }
+
+// TestGroupSignalReachesStage checks that a program's signal to the process
+// group of a pipeline in the foreground ends a stage that runs a function,
+// as it ends the subshell of that stage in bash. The keeper of the job gets
+// the signal and gives it to the stage, and the stage waits for it after
+// the program ends. bash 5.3 prints status=143 143.
+func TestGroupSignalReachesStage(t *testing.T) {
+	self, err := os.Executable()
+	if err != nil {
+		t.Skipf("finding the test binary: %v", err)
+	}
+	s := session{
+		name:  "group-signal",
+		argv0: "bash",
+		args:  []string{"--norc"},
+		steps: []step{
+			{send: "f() { sh -c 'kill 0'; echo not-reached; }" + keyEnter, expect: "test$ "},
+			{send: "f | cat; echo \"status=${PIPESTATUS[*]}\"" + keyEnter, expect: "test$ "},
+		},
+	}
+	rec, err := record(self, t.TempDir(), s)
+	if err != nil {
+		t.Fatalf("recording: %v\nraw output: %q", err, rawOf(rec))
+	}
+	out := plainText(rec.raw)
+	if !strings.Contains(out, "status=143 143") || strings.Contains(out, "not-reached\r\n") {
+		t.Errorf("the stage did not end by the signal:\n%s", out)
+	}
+}

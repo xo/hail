@@ -19,6 +19,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"syscall"
+	"time"
 
 	"github.com/xo/hail/proc"
 	"github.com/xo/hail/vfs"
@@ -190,6 +191,8 @@ type job struct {
 	pgid int
 	// keeper is the copy of hail that stands for the job, or nil.
 	keeper *proc.Keeper
+	// flushMu orders the flushes of the keeper (flushKeeper).
+	flushMu sync.Mutex
 	// files is the table of descriptors of the subshell of the job.
 	files *fdTable
 	// reaped is true once wait found that the job ended. Only the shell
@@ -222,6 +225,9 @@ type job struct {
 	background bool
 	// keeperStopped is true while the keeper is stopped.
 	keeperStopped bool
+	// flushes holds a channel for each flush of the keeper that waits for
+	// its answer, in the order of the requests.
+	flushes []chan struct{}
 	// expect counts the signals that the shell sent to the group of the job
 	// and already gave to its subshells, so that the copy that the keeper
 	// sends back is dropped.
@@ -490,6 +496,55 @@ func (j *job) relayed(sig int) {
 	j.signalPid(sig)
 }
 
+// keeperFlushWait is how long flushKeeper waits for the keeper, which does
+// not answer while it is stopped.
+const keeperFlushWait = 500 * time.Millisecond
+
+// flushKeeper waits until each signal that the keeper of the job got
+// before the call reached the job. A subshell of the job calls it after a
+// program ended by a signal. A program can send a signal to the group of
+// the job, which holds the program and the keeper, as sh -c 'kill 0' does.
+// In bash, the signal ends the subshell with the program. hail gets it
+// from the keeper, and can see the end of the program first.
+func (j *job) flushKeeper() {
+	k := j.keeper
+	if k == nil {
+		return
+	}
+	done := make(chan struct{})
+	j.flushMu.Lock()
+	j.mu.Lock()
+	j.flushes = append(j.flushes, done)
+	j.mu.Unlock()
+	if err := k.Flush(); err != nil {
+		j.mu.Lock()
+		if n := len(j.flushes); n > 0 && j.flushes[n-1] == done {
+			j.flushes = j.flushes[:n-1]
+		}
+		j.mu.Unlock()
+		j.flushMu.Unlock()
+		return
+	}
+	j.flushMu.Unlock()
+	t := time.NewTimer(keeperFlushWait)
+	defer t.Stop()
+	select {
+	case <-done:
+	case <-t.C:
+	}
+}
+
+// flushed takes the answer of the keeper to the oldest flush.
+func (j *job) flushed() {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if len(j.flushes) == 0 {
+		return
+	}
+	close(j.flushes[0])
+	j.flushes = j.flushes[1:]
+}
+
 // expectRelay records that the shell sends the signal sig to the group of
 // the job, which holds its keeper.
 func (j *job) expectRelay(sig int) {
@@ -511,8 +566,18 @@ func (s *Shell) watchKeeper(j *job) {
 	k := j.keeper
 	go func() {
 		for sig := range k.Signals {
+			if sig == 0 {
+				j.flushed()
+				continue
+			}
 			j.relayed(int(sig))
 		}
+		j.mu.Lock()
+		for _, ch := range j.flushes {
+			close(ch)
+		}
+		j.flushes = nil
+		j.mu.Unlock()
 	}()
 	go func() {
 		defer s.fam.keepers.Add(-1)
