@@ -69,11 +69,13 @@ var expandCompatTests = []scriptTest{
 		stdout: "0\ndeclare -r x=\"1\"\ndeclare -r BASHOPTS=\n1\n",
 		stderr: "bash: line 1: x: readonly variable\n"},
 	{name: "\\u and \\U give the old forms of UTF-8 past U+10FFFF",
-		script: "export LC_ALL=en_US.UTF-8; printf '\\ud800\\U00110000\\U7fffffff\\U80000000|' | od -An -to1; " +
-			"x=$'\\U0010ffff\\U00200000\\U04000000'; printf %s \"$x\" | od -An -to1; echo -e '\\U001fffff' | od -An -to1",
-		stdout: " 355 240 200 364 220 200 200 375 277 277 277 277 277 174\n" +
-			" 364 217 277 277 370 210 200 200 200 374 204 200 200 200 200\n" +
-			" 367 277 277 277 012\n"},
+		// The od of macOS pads its columns, so tr makes one form of both.
+		script: "export LC_ALL=en_US.UTF-8; o() { od -An -to1 | tr -s ' \\n' ' '; echo; }; " +
+			"printf '\\ud800\\U00110000\\U7fffffff\\U80000000|' | o; " +
+			"x=$'\\U0010ffff\\U00200000\\U04000000'; printf %s \"$x\" | o; echo -e '\\U001fffff' | o",
+		stdout: " 355 240 200 364 220 200 200 375 277 277 277 277 277 174 \n" +
+			" 364 217 277 277 370 210 200 200 200 374 204 200 200 200 200 \n" +
+			" 367 277 277 277 012 \n"},
 	{name: "exec of a directory says that it cannot execute it",
 		script: "mkdir -p sub; PATH=; exec sub; echo after",
 		stderr: "bash: line 1: exec: sub: cannot execute: Is a directory\n",
