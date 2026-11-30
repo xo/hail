@@ -1701,9 +1701,10 @@ W71, with hail built with Go:
 | smoosh | 174 of 186 |
 | modernish 0.16.5 | 166 of 532 |
 
-Before W71, bats-core 1.14.0 passed 466 of the 480 tests that pass under
-bash, and git 2.56.1 passed 33,134 of 33,193. bash-completion 2.18.0 did not
-run under hail. W74 lists what the suites found.
+Of the tests that pass under bash, hail passes 467 of 480 of bats-core
+1.14.0, and 33,184 of 33,193 of git 2.56.1. Before W71 it passed 466 and
+33,134. bash-completion 2.18.0 does not run under hail. W74 lists what the
+suites found.
 
 ## W74. The differences from bash that the external suites found
 
@@ -1715,7 +1716,9 @@ run under hail. W74 lists what the suites found.
   Every test fails at its setup.
 - Under `set -e`, the trap EXIT runs after the stack of functions is gone,
   so `FUNCNAME` is empty in it. A trap EXIT that the trap EXIT sets runs
-  again when a function that the trap calls runs `exit`. (bats)
+  again when a function that the trap calls runs `exit`. In two Ctrl-C
+  tests, bats names the command that it interrupts one step too early.
+  (bats)
 - `exec` does not replace the process, so `$$` changes. A job of `&` does
   not outlive the script, and `$!` names a copy of hail. `$BASHPID` is a
   number that hail makes up. (git, bats, yash)
