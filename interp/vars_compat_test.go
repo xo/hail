@@ -14,6 +14,10 @@ var varsCompatTests = []scriptTest{
 		stdout: "-\ndeclare -i BASHPID\ndeclare -- BASH_ARGV0\ndeclare -- BASH_COMMAND\ndeclare -- BASH_MONOSECONDS\ndeclare -- COMP_WORDBREAKS\n" +
 			"declare -- EPOCHREALTIME\ndeclare -- EPOCHSECONDS\ndeclare -i HISTCMD\ndeclare -i RANDOM\ndeclare -- SECONDS\ndeclare -i SRANDOM\n-\n" +
 			"BASH_COMMAND\nCOMP_WORDBREAKS\nRANDOM\nSECONDS\nSRANDOM\n"},
+	{name: "declare, export and local give a variable that the shell computes its value, and set lists it",
+		script: "show() { local l; while IFS= read -r l; do l=${l%%=*}; case $l in BASHPID|EPOCHSECONDS|HISTCMD|RANDOM|SECONDS|SRANDOM) echo \"$l\";; esac; done; }\n" +
+			"export SECONDS; f() { local HISTCMD; }; f; readonly EPOCHSECONDS; declare -i BASHPID\nset | show\n",
+		stdout: "BASHPID\nEPOCHSECONDS\nHISTCMD\nSECONDS\n"},
 	{name: "under set -u, the length of an element of an array that is set is never an error",
 		script: "set -u\ns=x; declare -a d; declare -A h=([k]=v); a=(x)\n" +
 			"for w in '${#s[@]}' '${#nosuch[@]}' '${#d[@]}' '${#d[0]}' '${#h[z]}' '${#a[3]}' '${#a[0]}'; do ( eval \"echo \\\"$w\\\"\" ); done\n" +

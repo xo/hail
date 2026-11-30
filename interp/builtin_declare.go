@@ -230,6 +230,13 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 			s.setVar(name, value)
 		}
 	}
+	if v := s.vars.lookup(name); v != nil && v.unseen {
+		// bash computes the value of a variable such as SECONDS when
+		// declare, export or local finds it, and set lists it from then
+		// on.
+		s.refresh(v)
+		v.unseen = false
+	}
 	if spec.name == "export" && opts.off['x'] && !hasValue && s.vars.lookup(name) == nil {
 		// export -n creates no variable.
 		return 0, nil
