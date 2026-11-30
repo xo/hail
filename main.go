@@ -534,11 +534,29 @@ func chooseProgram(h *host, cl *cmdline, cfg *interp.Config, args []string) (io.
 	return strings.NewReader(string(data)), 0
 }
 
+// underEmacs reports whether an interactive bash in the environment of sh
+// does not edit its lines, because it runs in a buffer of Emacs that edits
+// them: with TERM=emacs, or with TERM=dumb and INSIDE_EMACS set, or EMACS
+// set to t or to a text that names term.
+func underEmacs(sh *interp.Shell) bool {
+	term, _ := sh.Param("TERM")
+	if term == "emacs" {
+		return true
+	}
+	inEmacs := false
+	if _, ok := sh.Param("INSIDE_EMACS"); ok {
+		inEmacs = true
+	} else if emacs, ok := sh.Param("EMACS"); ok {
+		inEmacs = emacs == "t" || strings.Contains(emacs, " (term:")
+	}
+	return inEmacs && term == "dumb"
+}
+
 // setOptions applies the options of set and shopt that the command line
 // gives, in its order. parseArgs and run checked each name.
 func setOptions(sh *interp.Shell, cl *cmdline, interactive bool) {
 	sh.SetInteractive(interactive)
-	if interactive && !cl.noediting {
+	if interactive && !cl.noediting && !underEmacs(sh) {
 		// An interactive bash edits its lines in emacs mode, unless the
 		// command line or a startup file says otherwise.
 		_ = sh.SetOption("emacs", true)

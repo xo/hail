@@ -119,6 +119,30 @@ func TestInvocationCompat(t *testing.T) {
 			stderr: "bash: line 0: nosuch: invalid option name\n",
 		},
 		{
+			name:   "an interactive shell does not edit its lines with TERM=emacs",
+			env:    []string{"TERM=emacs"},
+			args:   []string{"-i", "-c", "[[ -o emacs ]] && echo on || echo off"},
+			stdout: "off\n",
+		},
+		{
+			name:   "an interactive shell does not edit its lines with TERM=dumb in Emacs",
+			env:    []string{"TERM=dumb", "INSIDE_EMACS=25.1,comint"},
+			args:   []string{"-i", "-c", "[[ -o emacs ]] && echo on || echo off"},
+			stdout: "off\n",
+		},
+		{
+			name:   "an interactive shell does not edit its lines with TERM=dumb and EMACS=t",
+			env:    []string{"TERM=dumb", "EMACS=t"},
+			args:   []string{"-i", "-c", "[[ -o emacs ]] && echo on || echo off"},
+			stdout: "off\n",
+		},
+		{
+			name:   "an interactive shell edits its lines with TERM=dumb outside Emacs",
+			env:    []string{"TERM=dumb", "EMACS=x"},
+			args:   []string{"-i", "-c", "[[ -o emacs ]] && echo on || echo off"},
+			stdout: "on\n",
+		},
+		{
 			name:   "a restricted shell takes no options from SHELLOPTS",
 			env:    []string{"SHELLOPTS=noglob"},
 			args:   []string{"-r", "-c", "echo $SHELLOPTS"},
