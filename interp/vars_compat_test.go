@@ -14,6 +14,14 @@ var varsCompatTests = []scriptTest{
 		stdout: "-\ndeclare -i BASHPID\ndeclare -- BASH_ARGV0\ndeclare -- BASH_COMMAND\ndeclare -- BASH_MONOSECONDS\ndeclare -- COMP_WORDBREAKS\n" +
 			"declare -- EPOCHREALTIME\ndeclare -- EPOCHSECONDS\ndeclare -i HISTCMD\ndeclare -i RANDOM\ndeclare -- SECONDS\ndeclare -i SRANDOM\n-\n" +
 			"BASH_COMMAND\nCOMP_WORDBREAKS\nRANDOM\nSECONDS\nSRANDOM\n"},
+	{name: "under set -u, the length of an element of an array that is set is never an error",
+		script: "set -u\ns=x; declare -a d; declare -A h=([k]=v); a=(x)\n" +
+			"for w in '${#s[@]}' '${#nosuch[@]}' '${#d[@]}' '${#d[0]}' '${#h[z]}' '${#a[3]}' '${#a[0]}'; do ( eval \"echo \\\"$w\\\"\" ); done\n" +
+			"echo \"${#nosuch[@]}\"; echo \"after $?\"\necho \"${#s[0]}\"; echo \"after2 $?\"\n",
+		stdout: "0\n0\n1\n",
+		stderr: "bash: line 3: s: unbound variable\nbash: line 3: nosuch: unbound variable\nbash: line 3: d: unbound variable\n" +
+			"bash: line 3: d[0]: unbound variable\nbash: line 4: nosuch: unbound variable\nbash: line 5: s[0]: unbound variable\n",
+		status: 1},
 	{name: "SECONDS is an integer once the shell computes it or a script assigns it",
 		script: "SECONDS=10+1; echo \"s=$SECONDS\"; declare -p SECONDS | { IFS= read -r l; echo \"${l%%=*}\"; }; x=$SECONDS; SECONDS=20+1; echo \"s=$SECONDS\"",
 		stdout: "s=0\ndeclare -i SECONDS\ns=21\n"},

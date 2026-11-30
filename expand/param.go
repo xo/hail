@@ -240,7 +240,7 @@ func (x *expander) param(expr syntax.ParameterExpr, raw string, quoted bool) err
 		if p.badKey != "" {
 			return &MessageError{Msg: p.badKey + ": bad array subscript"}
 		}
-		if err := x.checkUnset(p); err != nil {
+		if err := x.checkLenUnset(p); err != nil {
 			return err
 		}
 		n := len(p.values)
@@ -300,7 +300,8 @@ func (x *expander) arrayLen(expr syntax.ParameterExpr) (int, bool) {
 		return 0, false
 	}
 	if !v.IsSet() {
-		return 0, true
+		// Under set -u, param reports the array that is not set.
+		return 0, !x.cfg.NoUnset
 	}
 	return c.Len(), true
 }
@@ -326,6 +327,25 @@ func (x *expander) emptyIFSJoin(values []string, sep string, quoted bool) bool {
 	}
 	x.add(strings.Join(values, sep), false, true)
 	return true
+}
+
+// checkLenUnset returns the error of ${#x[i]} and ${#x[@]} under set -u,
+// as array_length_reference of bash gives it. The length of an element of
+// an array that is set is never an error, even when the element is not
+// set. With any other variable, or with none, ${#x[i]} is an
+// [*UnsetError], and ${#x[@]} an error that abandons only the command.
+// Any other length is an error as checkUnset says.
+func (x *expander) checkLenUnset(p *pval) error {
+	if !x.cfg.NoUnset || !p.elem && (!p.list || p.positional) {
+		return x.checkUnset(p)
+	}
+	if p.v != nil && p.v.Kind() != Scalar && p.v.IsSet() {
+		return nil
+	}
+	if p.elem {
+		return &UnsetError{Name: p.name}
+	}
+	return &MessageError{Msg: p.name + ": unbound variable"}
 }
 
 // emit appends the value of a parameter.
