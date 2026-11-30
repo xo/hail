@@ -32,6 +32,22 @@ runs in a web browser, so that a person can try it without installing it
 An interactive hail reads `config.yaml` in its configuration directory, as
 [usql][usql] does, and never `~/.bashrc` (D19).
 
+### Goals
+
+These goals were in the README until 2026-11-30:
+
+- Run bash scripts, and give the output, the errors and the exit status that
+  bash gives. The tests of brush and of GNU bash measure this. hail follows
+  GNU bash where bash and brush differ (D34).
+- Run natively on Linux, macOS, the BSDs and Windows, without MSYS or Cygwin.
+- Build with Go and with TinyGo, including WebAssembly with WASI.
+- Run in a web browser, so that a person can try hail from its documentation
+  without installing it.
+- Give an interactive shell with editing, history, completion and colors,
+  that reads the user's inputrc file.
+- Keep the binary small, start fast, and use little memory. hail measures
+  these from the start, and works on them after the behavior is right.
+
 ## How the design was made
 
 On 2026-11-28 the same questions went to three models: Gemini 3.1 Pro,

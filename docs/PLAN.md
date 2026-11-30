@@ -9,10 +9,29 @@ for the maintainers. The design is in [DESIGN.md](DESIGN.md). The work items
 are in [BACKLOG.md](BACKLOG.md), each with a `W` number. The decisions are in
 [decisions/](decisions/README.md), each with a `D` number.
 
+## Where hail stands
+
+On 2026-11-30, hail runs scripts and gives an interactive shell with job
+control on Unix. It follows GNU bash where bash and brush differ (D34).
+
+| Measure | hail | brush 0.5.0 |
+| --- | --- | --- |
+| Test files of GNU bash 5.3 that give the answers of bash | 63 of 86 | 12 of 86 |
+| YAML cases of brush that give the answers of bash 5.3 | 3,658 of 3,773 | 2,881 of 3,773 |
+
+hail was built with Go from commit 908e67b, with the tag `gnubash` for the
+tests of bash. bash itself matches its own expected output on 80 of the 86
+files on this host. The YAML count leaves out the 92 cases of features that
+only brush has (D37). hail does not pass every case yet. The test `redir`
+of bash runs past its time limit.
+
+The design is in [DESIGN.md](DESIGN.md). CONTRIBUTING.md says how to run
+each measure, and BACKLOG.md holds what is left.
+
 ## Direction
 
-- hail follows brush, and the release of bash that brush follows, until hail
-  is compatible with brush (D11).
+- hail follows GNU bash 5.3, and follows bash where bash and brush differ
+  (D34, which amends D11).
 - The parser that runs a script is a port of brush-parser. transit colors
   text and finds the context for completion, and runs nothing (D5).
 - A subshell runs in a goroutine on a copy of the shell state. hail starts a
