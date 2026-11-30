@@ -917,11 +917,20 @@ func (s *Shell) runWhile(c *syntax.WhileOrUntilClauseCommand, until bool) error 
 		s.noErrExit++
 		err := s.runList(&c.Condition)
 		s.noErrExit--
+		var le *loopError
+		again := errors.As(err, &le) && le.again && le.n == 1
 		if end, err := s.loopControl(err); end {
 			return err
 		}
 		if (s.status == 0) == until {
 			break
+		}
+		if again {
+			// A continue in the condition skips the body, and the loop
+			// runs the condition again, as in bash. The status of the
+			// loop is then the status of the continue.
+			status = s.status
+			continue
 		}
 		end, err := s.loopControl(s.runList(&c.Body.List))
 		status = s.status

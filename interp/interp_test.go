@@ -178,6 +178,15 @@ func TestCompoundCommands(t *testing.T) {
 		{name: "while", script: "x=; while [ \"$x\" != aaa ]; do x=a$x; echo $x; done", stdout: "a\naa\naaa\n"},
 		{name: "until", script: "until true; do echo no; done; echo $?", stdout: "0\n"},
 		{name: "break and continue", script: "for i in 1 2 3 4; do [ $i = 2 ] && continue; [ $i = 4 ] && break; echo $i; done", stdout: "1\n3\n"},
+		// A continue in the condition of a while loop skips the body, as
+		// the parser of options of harden in modernish needs. In an until
+		// loop, its status 0 ends the loop. Answers of bash 5.3.
+		{name: "continue in the condition of while", script: "set -- -ab x; while case $1 in -ab) shift; set -- -a -b \"$@\"; continue;; " +
+			"-a) echo A;; -b) echo B;; *) break;; esac; do echo \"s $1\"; shift; done; echo \"r $* $?\"", stdout: "A\ns -a\nB\ns -b\nr x 0\n"},
+		{name: "continue in the condition of until", script: "i=0; until i=$((i+1)); [ $i = 2 ] && continue; [ $i -gt 3 ]; do echo \"u $i\"; done; echo \"u $? $i\"",
+			stdout: "u 1\nu 0 2\n"},
+		{name: "continue 2 in the condition of while", script: "for j in 1 2; do i=0; while i=$((i+1)); [ $i = 2 ] && continue 2; [ $i -lt 4 ]; " +
+			"do echo \"w $j $i\"; done; done; echo \"f $?\"", stdout: "w 1 1\nw 2 1\nf 0\n"},
 		{name: "nested break", script: "for i in 1 2; do for j in a b; do echo $i$j; break 2; done; done", stdout: "1a\n"},
 		{name: "break outside loop", script: "break; echo $?", stdout: "0\n", stderr: "bash: line 1: break: only meaningful in a `for', `while', or `until' loop\n"},
 		{name: "case", script: "for w in apple b.txt x; do case $w in a*) echo A;; *.txt|*.md) echo T;; *) echo other;; esac; done", stdout: "A\nT\nother\n"},
