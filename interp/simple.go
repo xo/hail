@@ -206,6 +206,11 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 		return nil
 	}
 	before = s.files.snapshot()
+	if declaration && s.funcs[args[0]] != nil && !(s.opts.on("posix") && specialBuiltins[args[0]]) {
+		if err := s.declareArrays(args, arrays); err != nil {
+			return err
+		}
+	}
 	if len(assigns) > 0 && s.opts.on("posix") && specialBuiltins[args[0]] &&
 		s.builtinEnabled(args[0]) && s.funcs[args[0]] == nil {
 		// In POSIX mode, the assignments before a special builtin stay
@@ -537,6 +542,80 @@ func (s *Shell) assignmentArg(a *syntax.Assignment) (string, error) {
 		name = el.Name + "[" + index + "]"
 	}
 	return name + op + value, nil
+}
+
+// declareArrays assigns the arrays among the arguments args of a
+// declaration builtin whose name a function shadows, as in declare a=(1 2).
+// bash assigns such an array when it expands the words of the command,
+// with the declare builtin, as expand_declaration_argument does. The word
+// becomes the name of the array, which the function gets. arrays holds
+// the assignment of each argument that is an array, or nil.
+//
+// The option words before the array give their attributes: -A or -a and
+// -g, as fix_assignment_words of bash finds them, and the attributes that
+// change a value, such as -i or +u. export and readonly assign a global
+// array.
+func (s *Shell) declareArrays(args []string, arrays []*syntax.Assignment) error {
+	local := args[0] == "declare" || args[0] == "typeset" || args[0] == "local"
+	assoc, array, global := false, false, !local
+	for i := 1; i < len(args) && i < len(arrays); i++ {
+		a := arrays[i]
+		if a == nil {
+			if w := args[i]; len(w) > 1 && w[0] == '-' {
+				switch {
+				case strings.IndexByte(w[1:], 'A') >= 0:
+					assoc = true
+				case strings.IndexByte(w[1:], 'a') >= 0:
+					array = true
+				}
+				global = global || strings.IndexByte(w[1:], 'g') >= 0
+			}
+			continue
+		}
+		on, off := "", ""
+		switch {
+		case assoc:
+			on += "A"
+		case array:
+			on += "a"
+		}
+		if global {
+			on += "g"
+		}
+		for _, w := range args[1:i] {
+			if len(w) < 2 || (w[0] != '-' && w[0] != '+') || w == "--" {
+				break
+			}
+			for _, c := range w[1:] {
+				if strings.ContainsRune("Iilcu", c) {
+					if w[0] == '-' {
+						on += string(c)
+					} else {
+						off += string(c)
+					}
+				}
+			}
+		}
+		decl := []string{"declare"}
+		if off != "" {
+			decl = append(decl, "+"+off)
+		}
+		if on != "" {
+			decl = append(decl, "-"+on)
+		}
+		declArrays := make([]*syntax.Assignment, len(decl), len(decl)+1)
+		decl = append(decl, args[i])
+		declArrays = append(declArrays, a)
+		if err := s.dispatch(decl, declArrays, lookBuiltins); err != nil {
+			return err
+		}
+		if s.status != 0 {
+			return &discardError{status: s.status}
+		}
+		args[i] = assignmentNameText(a)
+		arrays[i] = nil
+	}
+	return nil
 }
 
 // redirectFailed reports a redirection that failed. The command does not
@@ -1004,6 +1083,39 @@ func (s *Shell) runJobSpec(args []string) error {
 	return err
 }
 
+// declarationWord returns the word of the simple command c that names the
+// command, as written, for the decision whether it is a declaration
+// builtin, or "". bash decides from the text of the word before its
+// expansion, as fix_assignment_words does, so "declare", \declare and
+// $cmd name none. In the POSIX mode, it skips the words command before it,
+// as POSIX asks.
+func declarationWord(c *syntax.SimpleCommand, posix bool) string {
+	if c.WordOrName == nil {
+		return ""
+	}
+	name := c.WordOrName.Value
+	if !posix || name != "command" || c.Suffix == nil {
+		return name
+	}
+	for _, item := range c.Suffix.Items {
+		var text string
+		switch item := item.(type) {
+		case *syntax.CommandPrefixOrSuffixItemWord:
+			text = item.Word.Value
+		case *syntax.CommandPrefixOrSuffixItemAssignmentWord:
+			text = item.Word.Value
+		case *syntax.CommandPrefixOrSuffixItemIoRedirect:
+			continue
+		default:
+			return ""
+		}
+		if text != "command" {
+			return text
+		}
+	}
+	return ""
+}
+
 // simpleWords holds the parts of a simple command after the expansion of
 // its words.
 type simpleWords struct {
@@ -1045,7 +1157,6 @@ func (s *Shell) simpleWords(c *syntax.SimpleCommand, scope *procScope) (simpleWo
 		if err != nil {
 			return err
 		}
-		first := len(args) == 0
 		args = append(args, fields...)
 		if len(fields) == 1 && isArrayRefText(w) {
 			refs[len(args)-1] = true
@@ -1053,10 +1164,11 @@ func (s *Shell) simpleWords(c *syntax.SimpleCommand, scope *procScope) (simpleWo
 		for range fields {
 			arrays = append(arrays, nil)
 		}
-		if first && len(args) > 0 {
-			_, declaration = declarationBuiltins[args[0]]
-		}
 		return nil
+	}
+	if name := declarationWord(c, s.opts.on("posix")); name != "" {
+		_, declaration = declarationBuiltins[name]
+		declaration = declaration && s.builtinEnabled(name)
 	}
 	if c.Prefix != nil {
 		for _, item := range c.Prefix.Items {

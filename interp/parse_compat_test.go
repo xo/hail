@@ -98,6 +98,23 @@ func TestParseCompat(t *testing.T) {
 			status: 2,
 		},
 		{
+			name: "a declaration builtin is the name of the command as written",
+			script: "v=\"a b\"\ndeclare x=$v; declare -p x\n\"declare\" y=$v; declare -p y\n\\declare z=$v; declare -p z\n" +
+				"cmd=declare\n$cmd w=$v; declare -p w\ne=\n$e declare u=$v; declare -p u\nset -o posix\n" +
+				"command declare b=$v\ncommand command declare c=$v\ncommand -- declare d=$v\ndeclare -p b c d",
+			stdout: "declare -- x=\"a b\"\ndeclare -- y=\"a\"\ndeclare -- z=\"a\"\ndeclare -- w=\"a\"\ndeclare -- u=\"a\"\n" +
+				"declare -- b=\"a b\"\ndeclare -- c=\"a b\"\ndeclare -- d=\"a\"\n",
+		},
+		{
+			name: "a function that shadows a declaration builtin gets the name of an array",
+			script: "declare() { echo \"shadow: [$*]\"; }\ndeclare a=(1 2) b=3 -A c=([k]=v) d+=(x)\nunset -f declare\n" +
+				"declare -p a b c d\nlocal() { echo \"local: [$*]\"; }\nf() { local e=(1 2); declare -p e; }\nf\nunset -f local\n" +
+				"export() { echo \"export: [$*]\"; }\ng() { export h=(1 2); }\ng\ndeclare -p h",
+			stdout: "shadow: [a b=3 -A c d]\ndeclare -a a=([0]=\"1\" [1]=\"2\")\ndeclare -A c=([k]=\"v\" )\ndeclare -A d=([x]=\"\" )\n" +
+				"local: [e]\ndeclare -a e=([0]=\"1\" [1]=\"2\")\nexport: [h]\ndeclare -a h=([0]=\"1\" [1]=\"2\")\n",
+			stderr: "bash: line 4: declare: b: not found\n",
+		},
+		{
 			name:   "more than 16 here-documents on a line",
 			script: "cat <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A\necho not reached",
 			stderr: "bash: line 1: maximum here-document count exceeded\n",
