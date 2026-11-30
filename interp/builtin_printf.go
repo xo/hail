@@ -15,6 +15,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/xo/hail/expand"
+	"github.com/xo/hail/syntax"
 )
 
 // printfUsage is the usage of printf.
@@ -318,7 +319,7 @@ func formatEscape(text string) (string, int) {
 		if n == 0 {
 			return "\\", 1
 		}
-		return string(rune(v)), 2 + n
+		return syntax.UnicodeText(uint32(v)), 2 + n
 	}
 	return text[:2], 2
 }

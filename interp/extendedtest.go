@@ -184,11 +184,11 @@ func (s *Shell) evalExtendedBinary(e *syntax.ExtendedTestExprBinaryTest, invert 
 	switch e.Predicate {
 	case syntax.BinaryPredicateStringExactlyMatchesPattern, syntax.BinaryPredicateStringDoesNotExactlyMatchPattern:
 		cfg := s.condConfig()
-		pat, err := expand.Pattern(cfg, e.Right.Value)
+		pat, trace, err := expand.PatternTrace(cfg, e.Right.Value)
 		if err != nil {
 			return false, s.expandFailed(err)
 		}
-		s.traceCond(invert, op, left, pat)
+		s.traceCond(invert, op, left, trace)
 		ok := pattern.Match(pat, left, cfg.MatchMode()|pattern.ExtGlob)
 		return ok == (e.Predicate == syntax.BinaryPredicateStringExactlyMatchesPattern), nil
 	case syntax.BinaryPredicateStringMatchesRegex, syntax.BinaryPredicateStringContainsSubstring:

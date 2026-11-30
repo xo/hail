@@ -112,7 +112,7 @@ func unescape(text string, echo bool) (string, bool) {
 				b.WriteByte(c)
 				continue
 			}
-			b.WriteString(string(rune(v)))
+			b.WriteString(UnicodeText(uint32(v)))
 			i += n
 		case '0', '1', '2', '3', '4', '5', '6', '7':
 			if echo {
@@ -142,6 +142,32 @@ func unescape(text string, echo bool) (string, bool) {
 		}
 	}
 	return s, false
+}
+
+// UnicodeText returns the text that bash gives for the escape \u or \U
+// with the value v, in a UTF-8 locale. bash encodes each value below
+// 0x80000000 in the old form of UTF-8 (u32toutf8), which has sequences of
+// up to six bytes. So a surrogate, such as 0xd800, and a value past
+// 0x10ffff get bytes too, where Go gives U+FFFD. A larger value gives no
+// text.
+func UnicodeText(v uint32) string {
+	switch {
+	case v < 0x80:
+		return string([]byte{byte(v)})
+	case v < 0x800:
+		return string([]byte{byte(v>>6) | 0xc0, byte(v&0x3f) | 0x80})
+	case v < 0x10000:
+		return string([]byte{byte(v>>12) | 0xe0, byte(v>>6&0x3f) | 0x80, byte(v&0x3f) | 0x80})
+	case v < 0x200000:
+		return string([]byte{byte(v>>18) | 0xf0, byte(v>>12&0x3f) | 0x80, byte(v>>6&0x3f) | 0x80, byte(v&0x3f) | 0x80})
+	case v < 0x4000000:
+		return string([]byte{byte(v>>24) | 0xf8, byte(v>>18&0x3f) | 0x80, byte(v>>12&0x3f) | 0x80,
+			byte(v>>6&0x3f) | 0x80, byte(v&0x3f) | 0x80})
+	case v < 0x80000000:
+		return string([]byte{byte(v>>30) | 0xfc, byte(v>>24&0x3f) | 0x80, byte(v>>18&0x3f) | 0x80,
+			byte(v>>12&0x3f) | 0x80, byte(v>>6&0x3f) | 0x80, byte(v&0x3f) | 0x80})
+	}
+	return ""
 }
 
 // control returns the control character of c, as \c gives it.

@@ -208,4 +208,20 @@ func TestQuote(t *testing.T) {
 	if Match(Quote("a*"), "ab", 0) {
 		t.Errorf("Quote(%q) matches %q", "a*", "ab")
 	}
+	// In a bracket expression, a quoted "-" makes no range and a quoted
+	// "^" does not negate, as in bash.
+	for _, tt := range []struct {
+		pat, s string
+		want   bool
+	}{
+		{"[a" + Quote("-") + "f]", "-", true},
+		{"[a" + Quote("-") + "f]", "b", false},
+		{"[a" + Quote("-") + "f]", "f", true},
+		{"[" + Quote("^") + "a]", "^", true},
+		{"[" + Quote("^") + "a]", "b", false},
+	} {
+		if got := Match(tt.pat, tt.s, 0); got != tt.want {
+			t.Errorf("Match(%q, %q) = %v, want %v", tt.pat, tt.s, got, tt.want)
+		}
+	}
 }

@@ -146,9 +146,10 @@ func builtinUnset(s *Shell, args []string) (int, error) {
 		} else if name == "IGNOREEOF" {
 			// With no IGNOREEOF, ignoreeof is off, as in bash.
 			s.opts.set["ignoreeof"] = false
-		} else if name == "POSIXLY_CORRECT" || name == "POSIX_PEDANTIC" {
-			// So is the POSIX mode with no POSIXLY_CORRECT.
-			_ = s.SetOption("posix", false)
+		} else if name == "POSIXLY_CORRECT" {
+			// So is the POSIX mode with no POSIXLY_CORRECT, unless a
+			// variable of a scope around it is still set.
+			s.posixVarChanged()
 		} else if name == "PATH" {
 			// With no PATH, hash forgets the commands it remembers, as
 			// when PATH is set.

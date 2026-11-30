@@ -16,10 +16,10 @@ import (
 
 // openScript reads the script that the command line names, as bash opens
 // it. A name with no slash that names no file is looked up in path, which
-// is $PATH. It
-// prints the error of bash on h.stderr and returns its exit status when
-// the script cannot run: 127 when it does not exist, and 126 when it is a
-// directory, a binary file or cannot be read. name is the name of the
+// is $PATH. It prints the error of bash on h.stderr and returns its exit
+// status when the script cannot run: 127 when it does not exist, and 126
+// when it is a directory, a binary file or cannot be read. Only a binary
+// file comes back with its data then. name is the name of the
 // shell, which errors before the script opens begin with. The errors after
 // it opens begin with the name of the script.
 func openScript(h *host, name, dir, path, script string) ([]byte, int) {
@@ -44,8 +44,10 @@ func openScript(h *host, name, dir, path, script string) ([]byte, int) {
 		return nil, 126
 	}
 	if checkBinaryFile(data[:min(len(data), 80)]) {
+		// The data of the file comes back with the status, so that the
+		// caller can tell a binary file from a file that cannot open.
 		fmt.Fprintf(h.stderr, "%s: %s: cannot execute binary file\n", script, file)
-		return nil, 126
+		return data, 126
 	}
 	return data, 0
 }

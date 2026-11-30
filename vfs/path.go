@@ -20,11 +20,35 @@ var ErrNotAbs = errors.New("path is not absolute")
 type Namespace interface {
 	// Resolve returns the file system that holds the absolute path p, and
 	// the name of p in that file system. The name is valid for
-	// [fs.ValidPath]. Resolve resolves each element ".." as [Clean] does.
+	// [ValidPath]. Resolve resolves each element ".." as [Clean] does.
 	//
 	// Resolve fails with an [*fs.PathError] that wraps [ErrNotAbs] for a
 	// relative path, and one that wraps [fs.ErrNotExist] for the empty path.
 	Resolve(p string) (fs.FS, string, error)
+}
+
+// ValidPath reports whether name is a valid name for the file systems of
+// this package, as [fs.ValidPath] does, but it allows bytes that are not
+// UTF-8. A file name of Unix is any bytes but NUL and "/", and bash can
+// reach each one, so the file systems of hail take such names too.
+func ValidPath(name string) bool {
+	if name == "." {
+		return true
+	}
+	for {
+		i := strings.IndexByte(name, '/')
+		elem := name
+		if i >= 0 {
+			elem = name[:i]
+		}
+		if elem == "" || elem == "." || elem == ".." {
+			return false
+		}
+		if i < 0 {
+			return true
+		}
+		name = name[i+1:]
+	}
 }
 
 // IsAbs reports whether p is an absolute path, by the rules of the platform.
@@ -57,7 +81,7 @@ func Abs(cwd, p string) string {
 }
 
 // Clean returns the name in fsys of the path made of the elements elems,
-// which start at the root of fsys. The result is valid for [fs.ValidPath].
+// which start at the root of fsys. The result is valid for [ValidPath].
 //
 // Clean drops each empty element and each element ".". It appends each other
 // element as it is, with no system call. An element ".." removes the last

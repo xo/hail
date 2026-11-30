@@ -26,6 +26,7 @@ func builtinSource(s *Shell, args []string) (int, error) {
 		return s.optFailed(name, oerr, usage), nil
 	}
 	if len(rest) == 0 {
+		s.markFatal(fatalUsage)
 		s.errorf("%s: filename argument required", name)
 		_, _ = s.files.writer(2).Write([]byte(name + ": usage: " + usage + "\n"))
 		return 2, nil
@@ -42,7 +43,7 @@ func builtinSource(s *Shell, args []string) (int, error) {
 	path, found := s.findSource(file, dirs, hasPath)
 	if !found {
 		s.markFatal(fatalAssign)
-		s.errorf("%s: %s: file not found", name, file)
+		s.errorf("%s: %s: file not found", name, printableName(file))
 		return 1, nil
 	}
 	var data []byte
@@ -67,6 +68,11 @@ func builtinSource(s *Shell, args []string) (int, error) {
 		s.markFatal(fatalAssign)
 		s.errorf("%s: %s", file, errText(err))
 		return 1, nil
+	}
+	data, ok := dropNULs(data)
+	if !ok {
+		s.errorf("%s: %s: cannot execute binary file", name, path)
+		return 126, nil
 	}
 	if len(args) > 2 {
 		// The file gets the arguments as its positional parameters. The
@@ -203,6 +209,11 @@ func builtinExec(s *Shell, args []string) (int, error) {
 	if err != nil {
 		status := 127
 		switch {
+		case errors.Is(err, errNotFound) && s.isDir(rest[0]):
+			// bash looks for the name in the working directory after the
+			// search fails (file_isdir).
+			s.errorf("exec: %s: cannot execute: Is a directory", rest[0])
+			status = 126
 		case errors.Is(err, errNotFound):
 			s.errorf("exec: %s: not found", rest[0])
 		case errors.Is(err, errIsDir):
@@ -233,6 +244,41 @@ func builtinExec(s *Shell, args []string) (int, error) {
 		return status, nil
 	}
 	return status, &exitError{status: status}
+}
+
+// dropNULs drops the NUL bytes of the text of a file that . runs, as
+// evalfile_internal of bash does. bash removes a NUL and then steps over
+// the byte that takes its place, so the second NUL of two in a row stays.
+// The text then ends at the first NUL that stays, as a string of C does.
+// ok is false for a file with more than 256 NULs that bash removes, which
+// bash takes for a binary file.
+func dropNULs(data []byte) (out []byte, ok bool) {
+	i := bytes.IndexByte(data, 0)
+	if i < 0 {
+		return data, true
+	}
+	out = append([]byte(nil), data[:i]...)
+	removed := 0
+	for i < len(data) {
+		if data[i] != 0 {
+			out = append(out, data[i])
+			i++
+			continue
+		}
+		removed++
+		if removed > 256 {
+			return nil, false
+		}
+		// The byte after the NUL stays, whatever it is.
+		if i+1 < len(data) {
+			out = append(out, data[i+1])
+		}
+		i += 2
+	}
+	if j := bytes.IndexByte(out, 0); j >= 0 {
+		out = out[:j]
+	}
+	return out, true
 }
 
 // keepAfterExec reports whether the shell goes on after exec could not run

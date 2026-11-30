@@ -291,6 +291,22 @@ func Assignment(cfg *Config, word string) (string, error) {
 	return join(x.out), nil
 }
 
+// AssignmentStatement expands the value of an assignment statement, such as
+// x=value, as Assignment does. There, as in bash, a substring of the
+// parameters or of an array with "*", as in ${*:1} or ${a[*]:0}, keeps its
+// internal quote marks, and the removal of quotes then takes them away
+// (parameter_brace_substring of bash, with PF_ASSIGNRHS). The value of a
+// declaration builtin, such as declare x=value, does not do this.
+func AssignmentStatement(cfg *Config, word string) (string, error) {
+	opts := cfg.Options
+	opts.TildeExpansionAfterColon = true
+	x, err := expandWord(&expander{cfg: cfg, literal: true, assignRHS: true}, word, opts)
+	if err != nil {
+		return "", err
+	}
+	return join(x.out), nil
+}
+
 // Pattern expands word to a pattern of package pattern. A character that
 // came from a quote or an escape gets a backslash before it when it is
 // special in a pattern, so that it matches only itself.
@@ -300,6 +316,49 @@ func Pattern(cfg *Config, word string) (string, error) {
 		return "", err
 	}
 	return patternText(x.out), nil
+}
+
+// PatternTrace expands word as Pattern does, and also returns the pattern
+// as set -x shows it, as quote_string_for_globbing of bash writes it: a
+// backslash goes before a character that came from a quote or an escape
+// only when it is special in a pattern of bash, or is "%" or "#".
+func PatternTrace(cfg *Config, word string) (pat, trace string, err error) {
+	x, err := expandWord(&expander{cfg: cfg, literal: true}, word, cfg.Options)
+	if err != nil {
+		return "", "", err
+	}
+	var b strings.Builder
+	for n, c := range x.out {
+		switch {
+		case c.brk:
+			b.WriteByte(' ')
+		case c.quoted:
+			for i := 0; i < len(c.text); i++ {
+				q := globQuoteChar(c.text[i])
+				if c.text[i] == '+' || c.text[i] == '@' {
+					// They are special before a "(" that no quote holds.
+					q = i == len(c.text)-1 && n+1 < len(x.out) && !x.out[n+1].quoted && strings.HasPrefix(x.out[n+1].text, "(")
+				}
+				if q {
+					b.WriteByte('\\')
+				}
+				b.WriteByte(c.text[i])
+			}
+		default:
+			b.WriteString(c.text)
+		}
+	}
+	return patternText(x.out), b.String(), nil
+}
+
+// globQuoteChar reports whether the byte c needs a backslash in a pattern
+// that bash shows, as glob_quote_char of bash does.
+func globQuoteChar(c byte) bool {
+	switch c {
+	case '(', '|', ')', '!', '^', '-', '.', ':', '=', '*', '[', ']', '?', '\\', '%', '#':
+		return true
+	}
+	return false
 }
 
 // Regex expands word to a regular expression, as the right side of =~ in
@@ -448,6 +507,9 @@ type expander struct {
 	rhs int
 	// noProcSubst makes a process substitution text, as in a subscript.
 	noProcSubst bool
+	// assignRHS is true in the value of an assignment statement, and in the
+	// unquoted word of ${x=word}. See AssignmentStatement.
+	assignRHS bool
 	// splitSpaces is set when an unquoted $* expanded with an empty IFS.
 	// Field splitting then splits the word on spaces, whatever IFS holds
 	// by then, as in bash.

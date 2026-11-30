@@ -309,3 +309,21 @@ func TestCleanLinkLimit(t *testing.T) {
 		t.Errorf("clean through %d links: error = %v, want ELOOP", MaxLinks+1, err)
 	}
 }
+
+// TestValidPath checks that ValidPath follows fs.ValidPath, but takes a
+// name that is not UTF-8.
+func TestValidPath(t *testing.T) {
+	for _, name := range []string{".", "a", "a/b", "a/.b", "5\xa7@", "d/\xff"} {
+		if !ValidPath(name) {
+			t.Errorf("ValidPath(%q) = false, want true", name)
+		}
+	}
+	for _, name := range []string{"", "/", "/a", "a/", "a//b", "..", "a/../b", "./a", "a/."} {
+		if ValidPath(name) {
+			t.Errorf("ValidPath(%q) = true, want false", name)
+		}
+		if fs.ValidPath(name) {
+			t.Errorf("fs.ValidPath(%q) = true, which the test does not expect", name)
+		}
+	}
+}

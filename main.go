@@ -207,23 +207,9 @@ func run(h *host) int {
 			return 2
 		}
 	}
-	// hail does not support these options of bash yet. Each one ends hail
-	// with status 2, so that hail never runs a program in a way that differs
-	// from bash without a word.
-	for _, f := range []struct {
-		on   bool
-		flag string
-	}{
-		{cl.dump != "", cl.dump},
-		{otx.Bool(ctx, "dump-po-strings"), "--dump-po-strings"},
-	} {
-		if f.on {
-			fmt.Fprintf(h.stderr, "%s: %s: hail does not support this option yet\n", name, f.flag)
-			return 2
-		}
-	}
 	cfg := interp.Config{
 		Name:      name,
+		ShellName: name,
 		Env:       h.env,
 		Stdin:     h.stdin,
 		Stdout:    h.stdout,
@@ -289,6 +275,19 @@ func run(h *host) int {
 		_ = sh.SetOption("posix", true)
 	}
 	setOptions(sh, cl, st.interactive)
+	if po := otx.Bool(ctx, "dump-po-strings"); po || cl.dump != "" {
+		// -D, +D and --dump-po-strings print the strings of $"..." and
+		// run nothing, as in bash.
+		input := name
+		switch {
+		case cl.command:
+			input = "-c"
+		case program != nil:
+			input = cfg.Name
+		}
+		_ = sh.SetOption("noexec", true)
+		sh.DumpStrings(po, input)
+	}
 	if st.login {
 		_ = sh.Shopt("login_shell", true)
 	}
@@ -298,8 +297,10 @@ func run(h *host) int {
 	if h.signals {
 		sh.HandleSignals()
 	}
-	if f, ok := h.stderr.(*os.File); ok && (st.interactive && cl.monitor != "off" || cl.monitor == "on") {
-		sh.SetTerminal(f)
+	if st.interactive && cl.monitor != "off" || cl.monitor == "on" {
+		if f, ok := jobTerminal(h, cl); ok {
+			sh.SetTerminal(f)
+		}
 	}
 	if program == nil {
 		sh.SetStdinMode(true)
@@ -321,6 +322,26 @@ func run(h *host) int {
 		return repl.Run(sh, st.replConfig())
 	}
 	return sh.Run(program)
+}
+
+// jobTerminal returns the terminal that the shell takes for job control:
+// its standard error, as in bash. With -i and a standard error that is no
+// terminal, bash opens /dev/tty instead, its controlling terminal, and so
+// does hail. The shell keeps that file open while it runs.
+func jobTerminal(h *host, cl *cmdline) (*os.File, bool) {
+	f, ok := h.stderr.(*os.File)
+	if !cl.interactive || ok && interp.IsTerminal(f) {
+		return f, ok
+	}
+	if fsys, name, err := h.ns.Resolve("/dev/tty"); err == nil {
+		if tty, err := vfs.OpenFile(fsys, name, os.O_RDWR, 0); err == nil {
+			if t, isFile := tty.(*os.File); isFile && interp.IsTerminal(t) {
+				return t, true
+			}
+			_ = tty.Close()
+		}
+	}
+	return f, ok
 }
 
 // parseArgs reads the command line argv with ox. The options end at the
@@ -487,7 +508,7 @@ func chooseProgram(h *host, cl *cmdline, cfg *interp.Config, args []string) (io.
 			}
 			return nil, 2
 		}
-		cfg.CommandString = true
+		cfg.CommandString, cfg.ExecutionString = true, args[0]
 		if len(args) > 1 {
 			cfg.Name, cfg.Args = args[1], args[2:]
 		}
@@ -498,6 +519,12 @@ func chooseProgram(h *host, cl *cmdline, cfg *interp.Config, args []string) (io.
 	}
 	data, status := openScript(h, cfg.Name, cfg.Dir, h.getenv("PATH"), args[0])
 	if status != 0 {
+		if cl.errexit && data == nil {
+			// bash reports a script that it cannot open with
+			// report_error, which ends a shell with -e with status 1.
+			// A binary file is not such an error.
+			return nil, 1
+		}
 		return nil, status
 	}
 	if binaryScript(data) {
@@ -533,6 +560,9 @@ func setOptions(sh *interp.Shell, cl *cmdline, interactive bool) {
 			_ = sh.SetOption(o.name, o.on)
 		}
 	}
+	// bash applies the options of its command line first, and then the
+	// options that SHELLOPTS and BASHOPTS of the environment name.
+	sh.ImportOptions()
 }
 
 // badOption prints the error of a command line argv that ox did not take on

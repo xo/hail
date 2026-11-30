@@ -280,7 +280,7 @@ func (s *Shell) runExternal(args []string) error {
 			return nil
 		}
 		if errors.Is(err, errNotFound) {
-			s.errorf("%s: command not found", name)
+			s.errorf("%s: command not found", printableName(name))
 			s.status = 127
 			return nil
 		}

@@ -103,7 +103,7 @@ func (n *memNode) info(name string) *memInfo {
 // does. The directory is nil for the root, and for a file that a link reaches
 // through "..". walk fails with an error number, and the caller wraps it.
 func (m *Mem) walk(name string, follow bool) (*memNode, string, *memNode, error) {
-	if !fs.ValidPath(name) {
+	if !ValidPath(name) {
 		return nil, "", nil, fs.ErrInvalid
 	}
 	if name == "." {

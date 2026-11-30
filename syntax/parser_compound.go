@@ -1012,6 +1012,11 @@ func (p *tokenParser) functionDefinition(pos int) (FunctionDefinition, int, bool
 			return FunctionDefinition{Name: fname, Body: body}, next, true
 		}
 	}
+	if fname, next, ok := p.procSubstFname(pos); ok {
+		if body, next, ok := p.functionParensAndBody(next); ok {
+			return FunctionDefinition{Name: fname, Body: body}, next, true
+		}
+	}
 	if _, next, ok := p.specificWord(pos, "function"); ok {
 		if fname, next, ok := p.fname(next); ok {
 			if body, next, ok := p.functionBody(p.linebreak(next)); ok {
@@ -1086,6 +1091,28 @@ func (p *tokenParser) nonReservedFname(pos int) (Word, int, bool) {
 		return Word{}, pos, false
 	}
 	return p.fname(pos)
+}
+
+// procSubstFname parses a process substitution as the name of a function,
+// as in "<(:) () { :; }". bash reads <(:) as a word there, and the shell
+// rejects the name when it runs the definition. The name is the text of the
+// input, so the rule matches only where that text is known. brush has no
+// such rule.
+func (p *tokenParser) procSubstFname(pos int) (Word, int, bool) {
+	if p.text == "" {
+		return Word{}, pos, false
+	}
+	p.suppressFail++
+	_, _, end, ok := p.processSubstitution(pos)
+	p.suppressFail--
+	if !ok {
+		return Word{}, pos, false
+	}
+	start, stop := p.tokens[pos].Location().Start, p.tokens[end-1].Location().End
+	if start.Offset < 0 || stop.Offset > len(p.text) || start.Offset > stop.Offset {
+		return Word{}, pos, false
+	}
+	return NewWordWithLocation(p.text[start.Offset:stop.Offset], Span{Start: start, End: stop}), end, true
 }
 
 // braceGroup parses a list in braces.

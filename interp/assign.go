@@ -133,10 +133,10 @@ func (s *Shell) setValue(v *variable, name, value string, appendTo bool) error {
 	if name == "OPTIND" {
 		s.optindSet()
 	}
-	if name == "POSIXLY_CORRECT" || name == "POSIX_PEDANTIC" {
+	if name == "POSIXLY_CORRECT" {
 		// A value turns the POSIX mode on, as sv_strict_posix of bash
 		// does.
-		_ = s.SetOption("posix", true)
+		s.posixVarChanged()
 	}
 	return nil
 }
@@ -579,7 +579,7 @@ func (s *Shell) assignTo(a *syntax.Assignment, target func(name string) (*variab
 		s.traceAssignList(name+appendOp(a.Append), value)
 		return s.setArray(v, s.refTarget(name), values, a.Append)
 	case *syntax.AssignmentValueScalar:
-		text, err := expand.Assignment(s.expandConfig(), value.Word.Value)
+		text, err := expand.AssignmentStatement(s.expandConfig(), value.Word.Value)
 		if err != nil {
 			return err
 		}

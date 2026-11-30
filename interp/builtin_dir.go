@@ -190,7 +190,7 @@ func (s *Shell) chdir(target string) error {
 // and returns status 1. chdir printed errBound already.
 func (s *Shell) cdFailed(name, dir string, err error) (int, error) {
 	if !errors.Is(err, errBound) {
-		s.errorf("%s: %s: %s", name, dir, errText(err))
+		s.errorf("%s: %s: %s", name, printableName(dir), errText(err))
 	}
 	return 1, nil
 }

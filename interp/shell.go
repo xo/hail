@@ -4,6 +4,7 @@ package interp
 // a shell.
 
 import (
+	"cmp"
 	"io"
 	"io/fs"
 	"maps"
@@ -28,6 +29,11 @@ type Config struct {
 	// Name is $0. It is also the name at the start of each error message,
 	// as "bash" is in "bash: line 1: x: command not found".
 	Name string
+	// ShellName is the name that the shell started under, the first word
+	// of its command line, which \s of a prompt gives. It stays the same
+	// when Name is a script or the name that -c gives. An empty ShellName
+	// is Name.
+	ShellName string
 	// Args are the positional parameters, from $1 on.
 	Args []string
 	// Env is the environment, as "name=value" strings. Each one becomes an
@@ -66,6 +72,9 @@ type Config struct {
 	// CommandString is true when the program comes from -c. It puts "-c"
 	// in the messages of syntax errors, as bash does.
 	CommandString bool
+	// ExecutionString is the program of -c, which BASH_EXECUTION_STRING
+	// holds when CommandString is true.
+	ExecutionString string
 	// Script is true when the program is a script file, named by Name.
 	// The script is then the frame "main" at the bottom of the call stack,
 	// as in FUNCNAME and BASH_SOURCE.
@@ -92,11 +101,13 @@ type Config struct {
 // holds the variables, the functions, the options, the positional
 // parameters, the directory and the table of file descriptors.
 type Shell struct {
-	name   string
-	params []string
-	vars   *varStore
-	funcs  map[string]*function
-	opts   options
+	name string
+	// shellName is Config.ShellName.
+	shellName string
+	params    []string
+	vars      *varStore
+	funcs     map[string]*function
+	opts      options
 	// paramsSet counts the times that set gave new positional parameters,
 	// for a file of . with arguments, which keeps them, as in bash.
 	paramsSet int
@@ -250,6 +261,15 @@ type Shell struct {
 	// argvInit is true once BASH_ARGV holds the arguments of the shell
 	// (markRead).
 	argvInit bool
+	// dump is set when the shell prints the strings of $"..." of its
+	// program, and runs nothing (DumpStrings).
+	dump *dumpMode
+	// savedPosix holds the options of shopt that savePosixOptions saved,
+	// or nil.
+	savedPosix map[string]bool
+	// envOpts holds the values of SHELLOPTS and BASHOPTS that the
+	// environment gave, by name, for ImportOptions.
+	envOpts map[string]string
 	// readLazy holds the names of lazyArrays that a script read.
 	readLazy map[string]bool
 	// cmdTemp is the scope of the assignments before the simple command
@@ -365,6 +385,7 @@ func (fn *function) attrs() string {
 func New(cfg Config) *Shell {
 	s := &Shell{
 		name:          cfg.Name,
+		shellName:     cfg.ShellName,
 		params:        append([]string(nil), cfg.Args...),
 		vars:          newVarStore(),
 		funcs:         make(map[string]*function),
@@ -483,6 +504,14 @@ func (s *Shell) initVars(cfg Config) {
 			// (D36, msys.go).
 			value = msysImport(s.fam.msys, s.dir, name, value)
 		}
+		if (name == "SHELLOPTS" || name == "BASHOPTS") && !cfg.Restricted {
+			// bash takes the options that they name as it starts. A
+			// restricted shell takes none.
+			if s.envOpts == nil {
+				s.envOpts = make(map[string]string)
+			}
+			s.envOpts[name] = value
+		}
 		v, _ := s.vars.set(name, value)
 		v.exported = true
 	}
@@ -491,12 +520,23 @@ func (s *Shell) initVars(cfg Config) {
 	} else {
 		s.setVar("BASH", cfg.Path)
 	}
-	for _, name := range []string{"POSIXLY_CORRECT", "POSIX_PEDANTIC"} {
-		if _, ok := s.vars.get(name); ok {
-			// bash starts in the POSIX mode with either in its
-			// environment.
-			_ = s.SetOption("posix", true)
-		}
+	// bash starts in the POSIX mode with either in its environment. With
+	// POSIX_PEDANTIC only, it sets POSIXLY_CORRECT to y.
+	if _, ok := s.vars.get("POSIXLY_CORRECT"); ok {
+		s.posixVarChanged()
+	} else if _, ok := s.vars.get("POSIX_PEDANTIC"); ok {
+		_ = s.SetOption("posix", true)
+	}
+	// $_ starts as the name that the shell started under, unless the
+	// environment gives _, as in bash.
+	if v, ok := s.vars.get("_"); ok {
+		s.underscore = v
+	} else {
+		s.underscore = cmp.Or(cfg.ShellName, cfg.Name)
+		s.vars.set("_", s.underscore)
+	}
+	if cfg.CommandString {
+		s.setVar("BASH_EXECUTION_STRING", cfg.ExecutionString)
 	}
 	s.setVar("BASH_VERSION", BashVersion)
 	s.setVar("HAIL_VERSION", cfg.Version)

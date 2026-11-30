@@ -105,11 +105,19 @@ type osFS struct {
 // path returns the path in the operating system of the name of the file
 // system. It fails for a name that is not valid.
 func (f *osFS) path(op, name string) (string, error) {
-	if !fs.ValidPath(name) {
+	if !ValidPath(name) {
 		return "", &fs.PathError{Op: op, Path: name, Err: fs.ErrInvalid}
 	}
 	if name == "." {
 		return f.root, nil
+	}
+	if !hostRules.windows {
+		// filepath.Localize rejects a name that is not UTF-8. Elsewhere
+		// than on Windows, only a NUL byte makes a name bad.
+		if strings.IndexByte(name, 0) >= 0 {
+			return "", &fs.PathError{Op: op, Path: name, Err: fs.ErrInvalid}
+		}
+		return f.root + name, nil
 	}
 	// Localize rejects a name that Windows reads in another way, such as
 	// one with ":" or "\".

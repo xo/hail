@@ -372,8 +372,7 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 	if v.readonly && v.nameref && !v.set && hasValue && spec.implied == 0 {
 		v.reached = true
 	}
-	if v.readonly && (hasValue || opts.off['r'] || spec.implied == 0 && (opts.on['a'] || opts.on['A'] || opts.off['a'] || opts.off['A']) ||
-		spec.name == "export" && opts.off['x']) {
+	if v.readonly && (hasValue || opts.off['r'] || spec.implied == 0 && (opts.on['a'] || opts.on['A'] || opts.off['a'] || opts.off['A'])) {
 		if hasPre {
 			return s.readonlyArray(spec, opts, name)
 		}
@@ -492,8 +491,13 @@ func (s *Shell) declareOne(spec declSpec, opts declOpts, arg string, pre []array
 	if opts.on['r'] {
 		v.readonly = true
 	}
-	// set -a outranks declare +x, but not export -n, as in bash.
-	if hasValue && s.opts.on("allexport") && !(opts.off['x'] && spec.name == "export") {
+	// set -a outranks declare +x, but not export -n, as in bash. A value
+	// in parentheses exports the array only without -a and -A, and only
+	// for a variable that is not local, as bash does.
+	local := spec.implied == 0 && s.funcDepth > 0 && !opts.on['g']
+	compound := hasPre || array != nil
+	if hasValue && s.opts.on("allexport") && !(opts.off['x'] && spec.name == "export") &&
+		(!compound || !opts.on['a'] && !opts.on['A'] && !local) {
 		v.exported = true
 	}
 	if name == "OPTIND" && spec.implied == 0 {

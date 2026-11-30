@@ -87,6 +87,14 @@ func (s *Shell) describe(b *strings.Builder, name string, o describeOpts) bool {
 			return true
 		}
 	}
+	// In POSIX mode, bash finds a special builtin before a function.
+	posixSpecial := s.opts.on("posix") && specialBuiltins[name] && s.builtinEnabled(name)
+	if posixSpecial {
+		if s.describeBuiltin(b, name, o) {
+			return true
+		}
+		found = true
+	}
 	if fn, ok := s.funcs[name]; ok && !o.noFuncs && o.mode != describePath {
 		found = true
 		switch o.mode {
@@ -101,29 +109,32 @@ func (s *Shell) describe(b *strings.Builder, name string, o describeOpts) bool {
 			return true
 		}
 	}
-	if s.builtinEnabled(name) {
-		if o.mode == describePath && !o.all {
+	if !posixSpecial && s.builtinEnabled(name) {
+		if s.describeBuiltin(b, name, o) {
 			return true
 		}
 		found = true
-		switch o.mode {
-		case describeLong:
-			if s.opts.on("posix") && specialBuiltins[name] {
-				// bash names the special builtins in POSIX mode.
-				b.WriteString(name + " is a special shell builtin\n")
-				break
-			}
-			b.WriteString(name + " is a shell builtin\n")
-		case describeKind:
-			b.WriteString("builtin\n")
-		case describeShort:
-			b.WriteString(name + "\n")
-		}
-		if !o.all {
-			return true
-		}
 	}
 	return s.describeFiles(b, name, o) || found
+}
+
+// describeBuiltin writes the builtin name to b for describe. It reports
+// whether describe stops there, because o does not ask for every meaning.
+func (s *Shell) describeBuiltin(b *strings.Builder, name string, o describeOpts) bool {
+	switch o.mode {
+	case describeLong:
+		if s.opts.on("posix") && specialBuiltins[name] {
+			// bash names the special builtins in POSIX mode.
+			b.WriteString(name + " is a special shell builtin\n")
+			break
+		}
+		b.WriteString(name + " is a shell builtin\n")
+	case describeKind:
+		b.WriteString("builtin\n")
+	case describeShort:
+		b.WriteString(name + "\n")
+	}
+	return !o.all
 }
 
 // describeFiles writes the files that name runs, from the table of hash

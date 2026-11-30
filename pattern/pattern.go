@@ -614,9 +614,11 @@ func asciiEqualFold(a, b string) bool {
 }
 
 // specials are the bytes that Quote escapes: the bytes that are special in
-// a pattern, with or without extglob, and "/". A quoted "/" does not end a
-// bracket expression of a word that names files, as in bash.
-const specials = `*?[]\()|!+@/`
+// a pattern, with or without extglob, and "/", "-" and "^". A quoted "/"
+// does not end a bracket expression of a word that names files, as in bash.
+// In a bracket expression, a quoted "-" makes no range, and a quoted "^"
+// does not negate, as in bash, where [a\-z] and ["a-z"] match a, - and z.
+const specials = `*?[]\()|!+@/-^`
 
 // Quote returns s with a backslash before each byte that is special in a
 // pattern, so that the pattern matches s and nothing else.

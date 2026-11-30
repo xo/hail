@@ -675,7 +675,7 @@ func (x *expander) assignDefault(p *pval, text *string, quoted bool) error {
 	}
 	value := ""
 	if text != nil && *text != "" {
-		sub := &expander{cfg: x.cfg, literal: true, opts: x.cfg.Options}
+		sub := &expander{cfg: x.cfg, literal: true, opts: x.cfg.Options, assignRHS: !quoted}
 		var pieces []syntax.WordPieceWithSource
 		var err error
 		if quoted {
@@ -1163,8 +1163,45 @@ func (x *expander) substring(p *pval, e *syntax.ParameterExprSubstring, quoted b
 			values = values[:length]
 		}
 	}
+	if x.assignRHS && p.concat && !quoted {
+		stripped := make([]string, len(values))
+		for i, v := range values {
+			stripped[i] = removeQuoteMarks(v)
+		}
+		values = stripped
+	}
 	x.emitList(values, p.concat, quoted)
 	return nil
+}
+
+// The bytes that bash uses inside a word to mark quoted text: CTLESC
+// before a quoted byte, and CTLNUL for a quoted empty string.
+const (
+	ctlEsc = '\x01'
+	ctlNul = '\x7f'
+)
+
+// removeQuoteMarks removes the quote marks of bash from s, as the removal of
+// quotes of bash removes them from a word: a CTLESC keeps the byte after it
+// and goes, and a CTLNUL goes.
+func removeQuoteMarks(s string) string {
+	if strings.IndexByte(s, ctlEsc) < 0 && strings.IndexByte(s, ctlNul) < 0 {
+		return s
+	}
+	var b strings.Builder
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case ctlEsc:
+			if i+1 < len(s) {
+				i++
+				b.WriteByte(s[i])
+			}
+		case ctlNul:
+		default:
+			b.WriteByte(s[i])
+		}
+	}
+	return b.String()
 }
 
 // charCount returns the number of characters of s: of bytes, or of UTF-8

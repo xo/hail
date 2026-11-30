@@ -591,6 +591,9 @@ func (s *Shell) runCommand(c syntax.Command) error {
 
 // define defines a function.
 func (s *Shell) define(def *syntax.FunctionDefinition) error {
+	if ok, err := s.checkFuncName(def); !ok {
+		return err
+	}
 	if loc, ok := def.Location(); ok {
 		s.line = s.lineBase + loc.Start.Line
 	}
@@ -612,6 +615,55 @@ func (s *Shell) define(def *syntax.FunctionDefinition) error {
 	s.funcs[name] = fn
 	s.status = 0
 	return nil
+}
+
+// checkFuncName applies the rules of bash for the name of a function that a
+// definition gives (valid_function_word). ok is false when the name is not
+// allowed. bash then prints the error at the line where the definition
+// ends. The status is 1, or in POSIX mode 2, and err ends a shell that is
+// not interactive.
+//
+// The name cannot hold quotes, a backslash or an expansion. bash marks such
+// a word as quoted or with a dollar sign when it reads it. In POSIX mode, the
+// name cannot be a special builtin. bash allows every other name, such as
+// a=2 or 11111.
+func (s *Shell) checkFuncName(def *syntax.FunctionDefinition) (ok bool, err error) {
+	name := def.Name.Value
+	posix := s.opts.on("posix")
+	switch {
+	case quotedOrExpanded(name):
+		s.errorf("`%s': not a valid identifier", name)
+	case posix && specialBuiltins[name]:
+		s.errorf("`%s': is a special builtin", name)
+	default:
+		return true, nil
+	}
+	if !posix {
+		s.status = 1
+		return false, nil
+	}
+	s.status = 2
+	if s.opts.interactive {
+		return false, &discardError{status: 2}
+	}
+	return false, &exitError{status: 2}
+}
+
+// quotedOrExpanded reports whether the text of a word holds a quote, a
+// backslash, a dollar sign or a process substitution. These are the words
+// that bash flags W_QUOTED or W_HASDOLLAR when it reads them.
+func quotedOrExpanded(text string) bool {
+	for i := 0; i < len(text); i++ {
+		switch text[i] {
+		case '\'', '"', '\\', '$':
+			return true
+		case '<', '>':
+			if i+1 < len(text) && text[i+1] == '(' {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // withRedirects runs f with the redirections of list applied to a copy of

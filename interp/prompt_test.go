@@ -39,8 +39,9 @@ func TestPromptExpansion(t *testing.T) {
 	})
 }
 
-// TestPromptInteractive expands PS1 in an interactive shell, where \[ and
-// \] become the bytes 1 and 2, and \n gives a carriage return too.
+// TestPromptInteractive expands PS1 in an interactive shell that edits its
+// lines, where \[ and \] become the bytes 1 and 2, and \n gives a carriage
+// return too. hail turns the option emacs on for such a shell, as bash does.
 func TestPromptInteractive(t *testing.T) {
 	var stderr bytes.Buffer
 	sh := New(Config{
@@ -51,6 +52,9 @@ func TestPromptInteractive(t *testing.T) {
 		Stderr: &stderr,
 	})
 	sh.SetInteractive(true)
+	if err := sh.SetOption("emacs", true); err != nil {
+		t.Fatal(err)
+	}
 	// The command that sets the prompts is the first command, so the next
 	// prompt shows 2 for \#.
 	sh.RunString(`PS1='\[\e[1m\]\w\n\#> '; PS2='more> '`)

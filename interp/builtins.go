@@ -318,6 +318,7 @@ func builtinReturn(s *Shell, args []string) (int, error) {
 	}
 	if s.funcDepth == 0 && s.sourceDepth == 0 {
 		s.errorf("return: can only `return' from a function or sourced script")
+		s.markFatal(fatalUsage)
 		return 2, nil
 	}
 	return status, &returnError{status: status, prev: prev}
@@ -330,7 +331,10 @@ func builtinReturn(s *Shell, args []string) (int, error) {
 func builtinBreak(s *Shell, args []string) (int, error) {
 	name := args[0]
 	if s.loopDepth == 0 {
-		s.errorf("%s: only meaningful in a `for', `while', or `until' loop", name)
+		// bash says nothing in POSIX mode (check_loop_level).
+		if !s.opts.on("posix") {
+			s.errorf("%s: only meaningful in a `for', `while', or `until' loop", name)
+		}
 		return 0, nil
 	}
 	args = args[1:]

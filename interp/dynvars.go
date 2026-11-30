@@ -140,7 +140,8 @@ func (s *Shell) initDynamicVars() {
 			s.setVar("SHELL", sh)
 		}
 	}
-	s.setVar("COMP_WORDBREAKS", " \t\n\"'><=;|&(:")
+	// With hostcomplete on, as it starts, bash breaks words at "@" too.
+	s.setVar("COMP_WORDBREAKS", " \t\n\"'@><=;|&(:")
 	s.setSpecialArray("DIRSTACK", []string{s.dir}, true)
 	s.vars.scopes[0].vars["DIRSTACK"].dynamic = dynDirStack
 	host := hostName()

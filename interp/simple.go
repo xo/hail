@@ -215,6 +215,11 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 		defer s.popTemp()
 		s.cmdTemp = s.vars.scopes[len(s.vars.scopes)-1]
 		for _, a := range assigns {
+			if a.Name.BaseName() == "POSIXLY_CORRECT" {
+				// bash saves the options that the POSIX mode changes, and
+				// they come back when the command ends (assign_in_env).
+				s.savePosixOptions()
+			}
 			if err := s.assign(a, true); err != nil {
 				return err
 			}
@@ -271,6 +276,11 @@ func (s *Shell) adjustLine() {
 func (s *Shell) popTemp() {
 	sc := s.vars.scopes[len(s.vars.scopes)-1]
 	s.vars.pop()
+	if sc.vars["POSIXLY_CORRECT"] != nil {
+		// The POSIX mode follows POSIXLY_CORRECT again, as
+		// dispose_temporary_env of bash makes it.
+		defer s.posixVarChanged()
+	}
 	if !s.opts.on("posix") {
 		return
 	}
@@ -290,13 +300,23 @@ func (s *Shell) popTemp() {
 	}
 }
 
-// setUnderscore sets $_, unless a readonly variable _ holds it.
+// setUnderscore sets $_, unless a readonly variable _ holds it. As
+// bind_lastarg of bash does, it gives the variable _ the value too, so that
+// declare -p _ shows it, and takes the export attribute away from it.
 func (s *Shell) setUnderscore(v string) {
-	if lv := s.vars.lookup("_"); lv != nil && lv.readonly {
+	lv := s.vars.lookup("_")
+	switch {
+	case lv == nil:
+		lv, _ = s.vars.set("_", v)
+	case lv.readonly:
 		return
+	case lv.kind == expand.Scalar:
+		lv.value, lv.set = v, true
 	}
 	s.underscore = v
-	s.unexportUnderscore()
+	if lv != nil {
+		lv.exported = false
+	}
 }
 
 // unexportUnderscore takes the export attribute away from the variable _,
@@ -356,6 +376,12 @@ func (s *Shell) assign(a *syntax.Assignment, temp bool) error {
 		s.errorf("`%s': not a valid identifier", assignmentNameText(a))
 		return nil
 	}
+	if arr, ok := a.Value.(*syntax.AssignmentValueArray); ok && temp {
+		// Before a command, bash takes the words in parentheses as one
+		// string, "(" and the words joined with a space and ")", which it
+		// expands as the value of a scalar, as in d=(1 2) env.
+		a = &syntax.Assignment{Name: a.Name, Append: a.Append, Value: &syntax.AssignmentValueScalar{Word: arrayText(arr)}}
+	}
 	err := s.assignTo(a, func(name string) (*variable, error) {
 		if !temp {
 			return s.vars.declare(name), nil
@@ -380,7 +406,12 @@ func (s *Shell) assign(a *syntax.Assignment, temp bool) error {
 		return v, err
 	})
 	if err == nil {
-		if temp || s.opts.on("allexport") {
+		// set -a exports the variable of an assignment of a word, as
+		// name=word, even to an array, as bash does. It does not export
+		// for an element, as name[i]=word, or for words in parentheses.
+		_, elem := a.Name.(*syntax.AssignmentNameArrayElementName)
+		_, scalar := a.Value.(*syntax.AssignmentValueScalar)
+		if temp || s.opts.on("allexport") && scalar && !elem {
 			if v := s.vars.lookup(a.Name.BaseName()); v != nil {
 				v.exported = true
 			}
@@ -439,6 +470,29 @@ func assignmentText(a *syntax.Assignment) string {
 		return assignmentNameText(a) + op + v.Word.Value
 	}
 	return assignmentNameText(a) + op + "(...)"
+}
+
+// arrayText returns the words of the value of an array as bash writes them
+// in an assignment word: in parentheses, joined with a space.
+func arrayText(arr *syntax.AssignmentValueArray) syntax.Word {
+	var b strings.Builder
+	b.WriteByte('(')
+	for i, el := range arr.Elements {
+		if i > 0 {
+			b.WriteByte(' ')
+		}
+		if el.Key != nil {
+			b.WriteString("[" + el.Key.Value + "]")
+			if el.Append {
+				b.WriteString("+=")
+			} else {
+				b.WriteByte('=')
+			}
+		}
+		b.WriteString(el.Value.Value)
+	}
+	b.WriteByte(')')
+	return syntax.Word{Value: b.String()}
 }
 
 // assignmentArg expands an argument of a declaration builtin, such as the
@@ -659,15 +713,16 @@ func (s *Shell) specialFailed(name string, plain bool, err error) error {
 		return &exitError{status: discard.status}
 	case kind == fatalAssign:
 		return &exitError{status: s.status}
-	case (kind == fatalUsage || s.status == 2 && !runsCode[name]) && s.noErrExit == 0:
+	case (kind == fatalUsage || s.status == 2 && !passStatus[name]) && s.noErrExit == 0:
 		return &exitError{status: s.status}
 	}
 	return err
 }
 
-// runsCode holds the special builtins whose status is that of the commands
-// that they run, so that a status of 2 is no error of the builtin.
-var runsCode = map[string]bool{".": true, "source": true, "eval": true}
+// passStatus are the special builtins whose status can come from another
+// command: the last command that eval or . ran, or the argument of return.
+// A status of 2 from them is not an error of the builtin.
+var passStatus = map[string]bool{".": true, "eval": true, "return": true, "source": true}
 
 // specialBuiltins are the special builtins of POSIX, and source, which
 // bash makes special too.
@@ -712,10 +767,16 @@ func (s *Shell) call(fn *function, args []string) error {
 		// A function with a local OPTIND gives back where getopts stood in
 		// a word of bundled options, as execute_function of bash does, so
 		// that a getopts loop that calls the function goes on after it.
-		if sc := s.vars.localScope(); sc != nil && sc.vars["OPTIND"] != nil {
+		sc := s.vars.localScope()
+		if sc != nil && sc.vars["OPTIND"] != nil {
 			s.getopt = savedGetopt
 		}
 		s.vars.pop()
+		if sc != nil && sc.vars["POSIXLY_CORRECT"] != nil {
+			// A local POSIXLY_CORRECT ends with the function, and the POSIX
+			// mode follows the variable around it.
+			s.posixVarChanged()
+		}
 		s.funcDepth--
 		popFrame()
 		s.params, s.loopDepth, s.lineBase, s.source, s.src = savedParams, savedLoop, savedBase, savedSource, savedSrc
@@ -900,6 +961,16 @@ func traceQuote(s string) string {
 		return ansicQuote(s)
 	case containsShellMetas(s):
 		return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
+	}
+	return s
+}
+
+// printableName returns the name of a file or a command as bash prints it
+// in an error (printable_filename): as $'...' when it holds a character
+// that does not print, and as it is otherwise.
+func printableName(s string) string {
+	if ansicShouldQuote(s) {
+		return ansicQuote(s)
 	}
 	return s
 }

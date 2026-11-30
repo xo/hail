@@ -128,6 +128,9 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 		if top && s.recordsHistory() {
 			s.recordLines(splitLines(unit.Text))
 		}
+		if s.dump != nil && top {
+			s.dumpUnit(unit.Text, unit.Line)
+		}
 		if s.opts.on("verbose") && !s.quietRead {
 			v := unit.Text
 			if !strings.HasSuffix(v, "\n") {

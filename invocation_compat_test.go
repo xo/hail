@@ -78,10 +78,51 @@ func TestInvocationCompat(t *testing.T) {
 			status: 127,
 		},
 		{
+			name:   "-e makes the status of a script that does not open 1",
+			args:   []string{"-e", "--", "-c", "echo hi"},
+			stderr: "bash: -c: No such file or directory\n",
+			status: 1,
+		},
+		{
+			name:   "-D prints the strings of $\"...\" and runs nothing",
+			args:   []string{"-D", "-c", "echo $\"a\\\"b\" \"$(echo $\"in\")\" '$\"no\"' ${x:-$\"def\"}; exit 3\ncat <<E\n$\"here\"\nE\necho $\"two\nlines\""},
+			stdout: "\"a\\\"b\"\n\"in\"\n\"def\"\n\"two\nlines\"\n",
+		},
+		{
+			name:   "--dump-po-strings prints the strings of $\"...\" as a .po file",
+			args:   []string{"--dump-po-strings", "-c", "echo $\"a\\\"b\"\necho $\"two\nlines\""},
+			stdout: "#: -c:1\nmsgid \"a\\\\\\\"b\"\nmsgstr \"\"\n#: -c:2\nmsgid \"\"\n\"two\\n\"\n\"lines\"\nmsgstr \"\"\n",
+		},
+		{
+			name:   "BASH_EXECUTION_STRING holds the program of -c",
+			args:   []string{"-c", "declare -p BASH_EXECUTION_STRING"},
+			stdout: "declare -- BASH_EXECUTION_STRING=\"declare -p BASH_EXECUTION_STRING\"\n",
+		},
+		{
+			name:   "-e does not change the status of a binary script",
+			args:   []string{"-e", "./binary"},
+			stderr: "./binary: ./binary: cannot execute binary file\n",
+			status: 126,
+		},
+		{
 			name:   "BASH_ARGV0 from the environment sets $0",
 			env:    []string{"BASH_ARGV0=this-bash"},
 			args:   []string{"-c", "echo $0 $BASH_ARGV0"},
 			stdout: "this-bash this-bash\n",
+		},
+		{
+			name: "SHELLOPTS and BASHOPTS from the environment turn options on",
+			env:  []string{"SHELLOPTS=noglob:nosuch", "BASHOPTS=checkhash:nosuch"},
+			args: []string{"+O", "checkhash", "-c", "echo $SHELLOPTS; echo $BASHOPTS"},
+			stdout: "braceexpand:hashall:interactive-comments:noglob\n" +
+				"checkhash:checkwinsize:cmdhist:complete_fullquote:extquote:force_fignore:globasciiranges:globskipdots:hostcomplete:interactive_comments:patsub_replacement:progcomp:promptvars:sourcepath\n",
+			stderr: "bash: line 0: nosuch: invalid option name\n",
+		},
+		{
+			name:   "a restricted shell takes no options from SHELLOPTS",
+			env:    []string{"SHELLOPTS=noglob"},
+			args:   []string{"-r", "-c", "echo $SHELLOPTS"},
+			stdout: "braceexpand:hashall:interactive-comments\n",
 		},
 	}
 	for _, tt := range tests {

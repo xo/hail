@@ -74,10 +74,12 @@ func (s *Shell) expandPrompt(text string) (string, error) {
 }
 
 // lineEditing reports whether the shell edits its lines, which decides
-// what \n and \[ give in a prompt. bash edits the lines of an interactive
-// shell.
+// what \n and \[ give in a prompt. This is no_line_editing of bash turned
+// over. An interactive shell edits its lines unless --noediting turned the
+// option emacs off. set -o emacs and set -o vi turn line editing on, even
+// in a shell that is not interactive, and set +o turns it off again.
 func (s *Shell) lineEditing() bool {
-	return s.opts.interactive
+	return s.opts.on("emacs") || s.opts.on("vi")
 }
 
 // decodePrompt is the first pass of the expansion of a prompt: it replaces
@@ -166,7 +168,12 @@ func (s *Shell) decodePrompt(text string, vars bool) string {
 				b.WriteByte('\n')
 			}
 		case 's':
-			name := baseName(s.name)
+			// bash gives the name that it started under, and not $0.
+			name := s.shellName
+			if name == "" {
+				name = s.name
+			}
+			name = baseName(name)
 			if s.fam.win {
 				// On Windows, $0 can be a path such as C:\hail\hail.exe.
 				name = lastElem(name)

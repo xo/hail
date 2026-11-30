@@ -5,9 +5,12 @@ package interp
 
 import (
 	"fmt"
+	"io"
 	"maps"
 	"slices"
 	"strings"
+
+	"github.com/xo/hail/expand"
 )
 
 // setOption is an option of set -o, with its letter for set and $-. A
@@ -232,6 +235,10 @@ func (s *Shell) SetOption(name string, on bool) error {
 	if !isSetOption(name) {
 		return fmt.Errorf("%s: invalid option name", name)
 	}
+	if name == "posix" {
+		s.setPosixMode(on)
+		return nil
+	}
 	s.opts.set[name] = on
 	switch {
 	case name == "vi" && on:
@@ -247,10 +254,78 @@ func (s *Shell) SetOption(name string, on bool) error {
 		_ = s.vars.unset("IGNOREEOF")
 	case name == "monitor" || name == "notify":
 		s.jobOptionsChanged()
-	case name == "posix":
-		s.posixOptions(on)
 	}
 	return nil
+}
+
+// setPosixMode turns the POSIX mode on or off, as set_posix_mode of bash
+// does: the mode on sets POSIXLY_CORRECT to y, and the mode off unsets it.
+// A change to nothing does nothing.
+func (s *Shell) setPosixMode(on bool) {
+	if s.opts.on("posix") == on {
+		return
+	}
+	if on {
+		s.setVar("POSIXLY_CORRECT", "y")
+	} else {
+		_ = s.vars.unset("POSIXLY_CORRECT")
+	}
+	s.posixVarChanged()
+}
+
+// posixVarChanged makes the POSIX mode follow the variable POSIXLY_CORRECT
+// after a change to it, as sv_strict_posix of bash does: the mode is on
+// while the variable is set.
+func (s *Shell) posixVarChanged() {
+	_, on := s.vars.get("POSIXLY_CORRECT")
+	s.opts.set["posix"] = on
+	s.posixOptions(on)
+}
+
+// posixShopts are the options of shopt that the POSIX mode changes, which
+// save_posix_options of bash saves.
+var posixShopts = []string{"interactive_comments", "sourcepath", "expand_aliases", "inherit_errexit", "shift_verbose"}
+
+// savePosixOptions saves the options of shopt that the POSIX mode changes,
+// as bash does before an assignment to POSIXLY_CORRECT before a command.
+// posixOptions gives them back when the mode ends.
+func (s *Shell) savePosixOptions() {
+	s.savedPosix = make(map[string]bool, len(posixShopts))
+	for _, name := range posixShopts {
+		s.savedPosix[name] = s.opts.shopt[name]
+	}
+}
+
+// ImportOptions turns on the options of set -o that SHELLOPTS names, and
+// the options of shopt that BASHOPTS names, when the environment of the
+// shell gave them, as bash does as it starts (initialize_shell_options and
+// initialize_bashopts). bash does this after it applies the options of its
+// command line, -O and +O too, so the environment can only turn options
+// on. A name that set does not know is an error, which ImportOptions prints
+// on stderr. A name that shopt does not know is left out without an error,
+// as in bash.
+func (s *Shell) ImportOptions() {
+	if v, ok := s.envOpts["SHELLOPTS"]; ok {
+		for _, name := range strings.Split(v, ":") {
+			if name == "" {
+				continue
+			}
+			if err := s.SetOption(name, true); err != nil {
+				shell := s.shellName
+				if shell == "" {
+					shell = s.name
+				}
+				_, _ = io.WriteString(s.files.writer(2), shell+": line 0: "+err.Error()+"\n")
+			}
+		}
+	}
+	if v, ok := s.envOpts["BASHOPTS"]; ok {
+		for _, name := range strings.Split(v, ":") {
+			if name != "" && slices.Contains(shoptNames, name) {
+				_ = s.Shopt(name, true)
+			}
+		}
+	}
 }
 
 // setOptionBuiltin is SetOption for the builtins set -o and shopt -o.
@@ -273,9 +348,17 @@ func (s *Shell) setOptionBuiltin(name string, on bool) error {
 // shift_verbose is off. The others stay as they are.
 func (s *Shell) posixOptions(on bool) {
 	if on {
-		for _, name := range []string{"interactive_comments", "sourcepath", "expand_aliases", "inherit_errexit", "shift_verbose"} {
+		for _, name := range posixShopts {
 			s.opts.shopt[name] = true
 		}
+		return
+	}
+	if s.savedPosix != nil {
+		// The options that savePosixOptions saved come back.
+		for name, v := range s.savedPosix {
+			s.opts.shopt[name] = v
+		}
+		s.savedPosix = nil
 		return
 	}
 	s.opts.shopt["expand_aliases"] = s.opts.interactive
@@ -310,6 +393,9 @@ func (s *Shell) Shopt(name string, on bool) error {
 			s.opts.shopt["array_expand_once"] = on
 			s.opts.shopt["assoc_expand_once"] = on
 		}
+		if name == "hostcomplete" {
+			s.hostcompleteChanged(on)
+		}
 		if name == "extdebug" {
 			// bash turns set -T and set -E on or off with extdebug,
 			// and set can change them after.
@@ -325,6 +411,24 @@ func (s *Shell) Shopt(name string, on bool) error {
 		return nil
 	}
 	return fmt.Errorf("%s: invalid shell option name", name)
+}
+
+// hostcompleteChanged puts "@" in COMP_WORDBREAKS or takes it out, as
+// enable_hostname_completion of bash does when shopt changes hostcomplete.
+// With hostcomplete on, "@" goes before the characters when they hold none.
+// With it off, each "@" goes. An unset COMP_WORDBREAKS stays unset.
+func (s *Shell) hostcompleteChanged(on bool) {
+	v := s.vars.lookup("COMP_WORDBREAKS")
+	if v == nil || !v.set || v.kind != expand.Scalar {
+		return
+	}
+	has := strings.IndexByte(v.value, '@') >= 0
+	switch {
+	case on && !has:
+		v.value = "@" + v.value
+	case !on && has:
+		v.value = strings.ReplaceAll(v.value, "@", "")
+	}
 }
 
 // SetStdinMode records that the shell reads its program from standard
