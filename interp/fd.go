@@ -243,6 +243,9 @@ type fdTable struct {
 	// flag close-on-exec gives in bash. The descriptors of a coprocess are
 	// private. A descriptor that a duplication makes is not.
 	private map[int]bool
+	// closed holds the descriptors that close closed in this table, open
+	// or not, for snapshot.
+	closed map[int]bool
 }
 
 // newFdTable returns an empty table.
@@ -327,6 +330,10 @@ func (t *fdTable) close(fd int) {
 		delete(t.fds, fd)
 	}
 	delete(t.private, fd)
+	if t.closed == nil {
+		t.closed = make(map[int]bool)
+	}
+	t.closed[fd] = true
 }
 
 // clone returns a copy of the table, whose entries share the open files of
@@ -342,9 +349,17 @@ func (t *fdTable) clone() *fdTable {
 	return c
 }
 
-// snapshot returns the entries of the table, for keepChanges.
+// snapshot returns the entries of the table, for keepChanges. A
+// descriptor that a redirection closed has the entry nil, as it was not
+// open before or as the redirection closed it.
 func (t *fdTable) snapshot() map[int]*openFile {
-	return maps.Clone(t.fds)
+	m := maps.Clone(t.fds)
+	for fd := range t.closed {
+		if _, ok := m[fd]; !ok {
+			m[fd] = nil
+		}
+	}
+	return m
 }
 
 // keepChanges gives t the changes that the body of a command made to c, the
@@ -352,10 +367,13 @@ func (t *fdTable) snapshot() map[int]*openFile {
 // the redirections of the command. A descriptor that the redirections
 // changed goes back to its entry in t, as bash undoes a redirection. Any
 // other change stays, as from exec 3>file or a coprocess in a function.
+// A descriptor that a redirection closed is closed again after the
+// command, as in bash, even when it was not open before: exec 8<file in
+// { exec 8<file; } 8<&- does not stay.
 func (t *fdTable) keepChanges(c *fdTable, before map[int]*openFile) {
 	redirected := make(map[int]bool)
 	for fd, f := range before {
-		if t.fds[fd] != f {
+		if f == nil || t.fds[fd] != f {
 			redirected[fd] = true
 		}
 	}

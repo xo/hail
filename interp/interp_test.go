@@ -245,6 +245,11 @@ func TestRedirections(t *testing.T) {
 		{name: "missing file", script: "cat <nosuch; echo $?", stdout: "1\n", stderr: "bash: line 1: nosuch: No such file or directory\n"},
 		{name: "exec descriptors", script: "exec 3>f; echo one >&3; sh -c 'echo two >&3'; exec 3>&-; cat f", stdout: "one\ntwo\n",
 			windows: "a program of Windows gets no descriptor above 2"},
+		// A redirection that closes a descriptor that is not open still
+		// closes it again after the command, as in bash 5.3. modernish
+		// calls the opposite BUG_SCLOSEDFD.
+		{name: "closed descriptor stays closed", script: "{ exec 8</dev/null; } 8<&-\n: <&8; echo \"a $?\"\nf() { exec 7</dev/null; }\nf 7<&-; : <&7; echo \"b $?\"",
+			stdout: "a 1\nb 1\n", stderr: "bash: line 2: 8: Bad file descriptor\nbash: line 4: 7: Bad file descriptor\n"},
 		{name: "exec moves standard output", script: "exec >f; echo hidden; exec >/dev/stderr; cat f >&2", stderr: "hidden\n"},
 		{name: "here document", script: "x=v; cat <<EOF\na $x\n'$x'\nEOF", stdout: "a v\n'v'\n"},
 		{name: "quoted here document", script: "cat <<'EOF'\n$x\nEOF", stdout: "$x\n"},
