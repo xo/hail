@@ -278,8 +278,12 @@ does not reap it.
   `sudo shutdown -h now` over SSH as `user` asked for a password there, and
   `incus stop --timeout 120`, which stops it through ACPI, timed out with
   the VM still running.
-- The macOS VM has no Homebrew and no bash of its own past the bash 3.2 of
-  the system, as checked on 2026-11-30.
+- The macOS VM has MacPorts at `/opt/local/bin/port`, with the Command
+  Line Tools, and bash 5.3.20 of MacPorts at `/opt/local/bin/bash`, which
+  was installed on 2026-10-14 with about 30 other ports. It has no Homebrew.
+  `port install` runs `rev-upgrade`, which can rebuild other ports: on
+  2026-11-30 it rebuilt neovim. The snapshot `before-bash-5.3` holds the VM
+  from before that run.
 - Give each run in a VM a limit of time. A runaway there can only take the
   VM, and the VM still holds a share of the memory of the host.
   `hail-vm.sh exec` and `test` end a command in Windows, FreeBSD and
