@@ -132,6 +132,12 @@ func TestUmaskUlimit(t *testing.T) {
 			stderr: "bash: line 1: umask: 999: octal number out of range\nbash: line 1: umask: `q': invalid symbolic mode operator\n"},
 		{name: "file mode", script: `umask 077; : > f; ls -l f | cut -c1-10`, stdout: "-rw-------\n",
 			windows: "a file of Windows has no mode bits for the umask to clear"},
+		// The umask of the shell keeps the write bit of the group, which the
+		// umask of the process, 022, clears. A new file gets the bit, and a
+		// file that exists keeps its mode.
+		{name: "file mode looser than the process", script: `umask 002; : > f; echo x >> h; ls -l f h | cut -c1-10; umask 022; : > k; ls -l k | cut -c1-10`,
+			stdout:  "-rw-rw-r--\n-rw-rw-r--\n-rw-r--r--\n",
+			windows: "a file of Windows has no mode bits for the umask to clear"},
 		{name: "ulimit set", script: `ulimit -n 100; ulimit -n; ulimit -Sn 99; ulimit -Sn; ulimit -Hn`, stdout: "100\n99\n100\n",
 			windows: "Windows has no limit of open files that ulimit can set"},
 		{name: "ulimit invalid", script: `ulimit -n abc; echo $?`, stdout: "1\n", stderr: "bash: line 1: ulimit: abc: invalid number\n",

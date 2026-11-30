@@ -861,7 +861,7 @@ func (s *Shell) openHistFile(name string, flag int) (vfs.File, error) {
 	if err != nil {
 		return nil, err
 	}
-	return vfs.OpenFile(fsys, n, flag, 0o600&^s.umask)
+	return s.createFile(fsys, n, flag, 0o600&^s.umask)
 }
 
 // writeHistData writes text to the history file name, opened with flag.

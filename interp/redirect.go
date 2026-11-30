@@ -384,6 +384,32 @@ func (s *Shell) redirectTarget(word string) (string, error) {
 	return fields[0], nil
 }
 
+// createFile opens the named file in fsys with flag, as vfs.OpenFile does,
+// and gives a file that it creates the mode perm. The kernel also clears the
+// bits of the umask of the process of hail in a new file. The umask of the
+// shell can keep a bit that the umask of the process clears, as after umask
+// 0002 in a process with the umask 0022. Then createFile opens the file with
+// O_EXCL first, to learn whether it creates the file, and sets the mode of a
+// new file to perm.
+func (s *Shell) createFile(fsys fs.FS, name string, flag int, perm fs.FileMode) (vfs.File, error) {
+	if flag&vfs.O_CREATE == 0 || perm&s.procUmask == 0 {
+		return vfs.OpenFile(fsys, name, flag, perm)
+	}
+	f, err := vfs.OpenFile(fsys, name, flag|vfs.O_EXCL, perm)
+	if err == nil {
+		if c, ok := f.(interface{ Chmod(fs.FileMode) error }); ok {
+			// A file system that keeps no mode, such as vfat, refuses the
+			// change, and the file keeps the mode that the kernel gave it.
+			_ = c.Chmod(perm)
+		}
+		return f, nil
+	}
+	if flag&vfs.O_EXCL != 0 || !errors.Is(err, fs.ErrExist) {
+		return nil, err
+	}
+	return vfs.OpenFile(fsys, name, flag, perm)
+}
+
 // open opens the file name for a redirection, with the flags of vfs. A new
 // file gets the mode 0666 without the bits of the umask of the shell (D7).
 // With clobber and noclobber on, open fails on a regular file that exists.
@@ -407,7 +433,7 @@ func (s *Shell) open(name string, flag int, clobber bool) (*openFile, error) {
 			return nil, &redirectError{msg: name + ": cannot overwrite existing file"}
 		}
 	}
-	f, err := vfs.OpenFile(fsys, n, flag, 0o666&^s.umask)
+	f, err := s.createFile(fsys, n, flag, 0o666&^s.umask)
 	if err != nil {
 		return nil, &redirectError{msg: name + ": " + errText(openError(err))}
 	}
