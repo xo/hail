@@ -40,9 +40,9 @@ WebAssembly.
 
 - hail gives the output, the errors and the exit status of GNU bash 5.3.
   On the tests of GNU bash 5.3, hail gives the answers of
-  bash on 63 of 86 test files, and brush 0.5.0 on 12. On the 3,773 cases of
-  brush, checked against the answers of bash, hail passes 3,658 and brush
-  2,881.
+  bash on 84 of 86 test files, and brush 0.5.0 on 12. On the 3,740 cases of
+  brush that test what bash does, checked against the answers of bash, hail
+  passes 3,730 and brush 2,862.
 - hail uses no cgo and links no C library. It runs natively on Windows,
   without MSYS or Cygwin, and it builds with [TinyGo][tinygo] and for
   WebAssembly.

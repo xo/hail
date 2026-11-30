@@ -60,3 +60,4 @@ number means a decision of hail.
 | [D38](D038-the-texts-of-the-help-of-gnu-bash-are-only-in-a-build-with-the-tag-gnubash.md) | The texts of the help of GNU bash are only in a build with the tag gnubash | Decided |
 | [D39](D039-hail-has-the-restricted-shell-of-bash-and-the-name-rbash.md) | hail has the restricted shell of bash, and the name rbash | Decided |
 | [D40](D040-the-package-pattern-is-a-module-of-its-own.md) | The package pattern is a module of its own | Decided |
+| [D41](D041-hail-gives-the-loadable-builtin-strmatch-and-follows-a-big5-locale.md) | hail gives the loadable builtin strmatch, and follows a Big5 locale | Decided |

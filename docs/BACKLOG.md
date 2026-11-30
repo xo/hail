@@ -1579,7 +1579,7 @@ only in the two cases of W67. The changes:
 
 TestNamerefCompat in `interp` holds a case for each.
 
-## W67. Leftovers of declarations and arrays
+## W67. Leftovers of declarations and arrays: Done
 
 - Brace expansion over quotes inside `"${a["{2..6}"]}"` (array.tests).
 - The syntax error of `declare -a ''=(a b)` names the token `(` in bash,
@@ -1630,4 +1630,62 @@ works. rline found that the first version kept the colon of a form of
 extglob with extglob off, where bash splits it. The tag
 `pattern/v0.1.0` waits for a maintainer, and then the `replace` in the
 `go.mod` of hail goes.
+
+## W71. Fix the differences from bash left after W66, in five chains: Done
+
+Done on 2026-11-30, in five chains whose branches were merged together:
+
+- Parser errors and quoting: the bash tests array, braces, comsub-eof,
+  comsub-posix, exp-tests, exportfunc and parser. A `$(` that does not
+  close is parsed when it expands, `((` that is two subshells is found by
+  reading ahead, and a declaration builtin is known by the command word as
+  it is written. `$'…'` and `$"…"` in prompts and here-documents follow
+  bash (W49).
+- Builtins and the search of PATH: the bash tests alias, builtins,
+  dirstack and mapfile, and the YAML cases of command, hash, path_search,
+  cd, umask, times, set, echo, export and declare. hash follows
+  phash_search and search_for_command of bash.
+- Expansion and start-up: the bash tests func, dollars, new-exp,
+  invocation and execscript. SHELLOPTS and BASHOPTS come from the
+  environment, `\U` past U+10FFFF writes the old forms of UTF-8, file
+  names that are not UTF-8 work, and `-D` and `--dump-po-strings` work.
+- Traps, signals and pipelines: the bash test redir, which ran past its
+  time limit, and the YAML cases of trap, functrace, pipeline,
+  redirection and callstack. A shell that ends waits for its jobs to start
+  their programs (DESIGN.md).
+- The loadable builtin strmatch and Big5: the bash tests glob-bracket and
+  glob-test (D41).
+
+W67 is done by this work. W71 also fixed two items of W59, `exec .`
+and `. binary-file`.
+
+## W72. The differences from bash that need a decision or another repository
+
+These remain after W71:
+
+- A working directory that was moved or removed. `pwd`, and a command that
+  runs in such a directory, need an open handle on the directory in the
+  state of the shell, with support in `vfs` and in the spawners of Go and
+  TinyGo. Three YAML cases.
+- `bind -q`, `-P` and `-p` with no HOME. bash reads the inputrc file of the
+  real user, and hail reads none on purpose. One YAML case.
+- "Basic variables" lists every variable, and `HAIL_VERSION` is always in
+  the list. Some computed variables differ in their attributes.
+- "Basic -s usage" needs `$BASH` and `$0` to name the same file, which
+  holds only when hail is installed as bash.
+- Signals under Go: the runtime takes the handlers of the signals before
+  hail starts, so hail cannot see that a signal was ignored at its start,
+  and every signal shows as caught. A signal to the group of a shell with
+  no terminal reaches its subshells only with job control. Three YAML
+  cases.
+- The bash test history pipes Ctrl-R and Ctrl-O into an interactive bash,
+  which edits even on a pipe. rline cannot edit without a terminal. This
+  needs a change in rline.
+- The bash test comsub2: the line numbers of commands in `"${ …; }"`
+  follow no regular rule of bash.
+- A here-document whose body holds the `)` of a command substitution
+  inside arithmetic, which bash ends at that `)`. One YAML case.
+- Messages: some forms of "bad substitution", errors that bash prints
+  twice in prompts, and line numbers after a command abandoned in a
+  function.
 

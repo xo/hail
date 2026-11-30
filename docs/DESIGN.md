@@ -238,6 +238,15 @@ W9 built this model on 2026-11-28, in `interp` and `proc`:
   A second goroutine reads its output from a pipe.
 - A list that ends with `&`, a process substitution and a coprocess each run
   as a job: a subshell on a goroutine of its own. `wait` waits for the jobs.
+- A shell that is not interactive and reaches its end closes its
+  descriptors, and then waits up to 2 seconds until each job of `&` and
+  each process substitution runs a program or ends. In bash each of these
+  is a process of its own that outlives the shell. In hail it is a
+  goroutine that ends with the process, so `cp <(echo hi) >(cat)` and
+  `{ echo a; } &` at the end of a script lost their output. The wait does
+  not cover shell code that runs after such a program, as in
+  `(sleep 0.3; echo late) &`, which hail still loses. This came in on
+  2026-11-30.
 - A made-up process ID is above every process ID that a system gives: Linux
   stays below 2^22, and macOS and the BSDs below 100,000. So `kill` with a
   made-up ID never reaches a real process. `kill` sends a signal to a job

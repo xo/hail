@@ -16,14 +16,15 @@ control on Unix. It follows GNU bash where bash and brush differ (D34).
 
 | Measure | hail | brush 0.5.0 |
 | --- | --- | --- |
-| Test files of GNU bash 5.3 that give the answers of bash | 63 of 86 | 12 of 86 |
-| YAML cases of brush that give the answers of bash 5.3 | 3,658 of 3,773 | 2,881 of 3,773 |
+| Test files of GNU bash 5.3 that give the answers of bash | 84 of 86 | 12 of 86 |
+| YAML cases of brush that give the answers of bash 5.3 | 3,730 of 3,740 | 2,862 of 3,740 |
 
-hail was built with Go from commit 908e67b, with the tag `gnubash` for the
-tests of bash. bash itself matches its own expected output on 80 of the 86
-files on this host. The YAML count leaves out the 92 cases of features that
-only brush has (D37). hail does not pass every case yet. The test `redir`
-of bash runs past its time limit.
+hail was built with Go after W71, with the tag `gnubash` for the tests of
+bash. bash itself matches its own expected output on 81 of the 86 files on
+this host. The YAML count leaves out the 125 cases of features that only
+brush has (D37). A build of TinyGo passes 3,731 cases. The cases and the
+tests that hail still fails are in W72 of BACKLOG.md: the bash tests
+comsub2 and history, and 10 YAML cases.
 
 The design is in [DESIGN.md](DESIGN.md). CONTRIBUTING.md says how to run
 each measure, and BACKLOG.md holds what is left.
