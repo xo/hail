@@ -1624,8 +1624,10 @@ Done on 2026-11-30, as D40 says. `pattern/` has its own `go.mod` and
 needs only the standard library, `glob` holds the expansion into the
 names of files, and `pattern.MatchHistIgnore` matches HISTIGNORE for
 `interp` and for `rline/config`. HISTIGNORE now keeps a colon inside a
-bracket expression, quotes or a form of extglob in its pattern, as
-`split_ignorespec` of bash does, so `[[:space:]]*` works. The tag
+bracket expression or quotes in its pattern, and inside a form of extglob
+when extglob is on, as `split_ignorespec` of bash does, so `[[:space:]]*`
+works. rline found that the first version kept the colon of a form of
+extglob with extglob off, where bash splits it. The tag
 `pattern/v0.1.0` waits for a maintainer, and then the `replace` in the
 `go.mod` of hail goes.
 

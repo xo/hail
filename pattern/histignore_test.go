@@ -22,6 +22,10 @@ func TestMatchHistIgnore(t *testing.T) {
 		{"", "anything", "", 0, false},
 		{"[[:space:]]*:ls", "ls", "", 0, true},
 		{"@(a|b:c)", "b:c", "", ExtGlob, true},
+		// Without extglob, bash splits @(a:b|c) into @(a and b|c).
+		{"@(a:b|c)", "@(a", "", 0, true},
+		{"@(a:b|c)", "b|c)", "", 0, true},
+		{"@(a:b|c)", "@(a", "", ExtGlob, false},
 		{"x:'a:b'", "'a:b'", "", 0, true},
 	}
 	for _, tt := range tests {
