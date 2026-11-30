@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // waitUsage is the usage of wait.
@@ -273,12 +274,14 @@ func (s *Shell) waitAny(js []*job, untilEnd bool) (*job, int, error) {
 			return nil, sigINT, nil
 		}
 		found := slices.IndexFunc(js, func(j *job) bool { return j.ended() || !untilEnd && stoppedJob(j) })
-		if found > 0 && yields < 3 {
+		if found > 0 && yields < 20 {
 			// A job that started before it may end at the same moment on
-			// another thread. Let it, so that wait -n finds the jobs in the
-			// order that they started, as bash almost always does.
+			// another thread. Give it up to a millisecond, so that wait -n
+			// finds the jobs in the order that they started, as bash almost
+			// always does. A yield alone was too short under load.
 			yields++
 			runtime.Gosched()
+			time.Sleep(50 * time.Microsecond)
 			continue
 		}
 		if found >= 0 {

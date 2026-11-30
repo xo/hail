@@ -19,6 +19,7 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"os/user"
 	"strconv"
 	"strings"
 	"time"
@@ -404,7 +405,15 @@ func (s *Shell) trimDir(dir string) string {
 // database, as get_current_user_info of bash reads it the first time that
 // a prompt needs it.
 func (s *Shell) promptUser() string {
-	name, _ := s.passwdField("", strconv.Itoa(os.Getuid()), 0)
+	uid := strconv.Itoa(os.Getuid())
+	name, _ := s.passwdField("", uid, 0)
+	if name == "" {
+		// macOS keeps most users outside /etc/passwd. os/user asks the C
+		// library of macOS for them, as getpwuid of bash does, with no cgo.
+		if u, err := user.LookupId(uid); err == nil {
+			name = u.Username
+		}
+	}
 	if name == "" {
 		name, _ = s.getVar("USER")
 	}
