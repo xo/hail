@@ -7,6 +7,7 @@ package interp
 // has no os/signal.
 
 import (
+	"io"
 	"os"
 	"syscall"
 )
@@ -33,3 +34,10 @@ func (h *sigHub) expectSelf(int) {}
 
 // resync does nothing.
 func (h *sigHub) resync(syscall.Signal) {}
+
+// writeBuiltin writes text to w for a builtin. No signal comes from a
+// write here.
+func (h *sigHub) writeBuiltin(w io.Writer, text string) error {
+	_, err := io.WriteString(w, text)
+	return err
+}

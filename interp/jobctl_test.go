@@ -88,8 +88,10 @@ func TestSubshellSignals(t *testing.T) {
 		// run it, and one that ends after does, at once.
 		{name: "a trap of SIGCHLD runs only for a child that ends after it", script: `for i in {1..50}; do sh -c :; trap 'echo c' CHLD; trap - CHLD; done; echo end; trap 'echo c' CHLD; sh -c :; trap - CHLD; echo after`,
 			stdout: "end\nc\nafter\n"},
+		// The trap runs after the builtin that wrote, which prints its
+		// error first, as in bash 5.3.
 		{name: "a trap on SIGPIPE runs for a failed write", script: `{ trap 'echo t >&2' PIPE; sleep 0.1; echo x; echo "w=$?" >&2; } | true`,
-			stderr: "t\nbash: line 1: echo: write error: Broken pipe\nw=1\n"},
+			stderr: "bash: line 1: echo: write error: Broken pipe\nt\nw=1\n"},
 	})
 }
 

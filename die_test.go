@@ -49,3 +49,26 @@ func TestDieOfSignal(t *testing.T) {
 		})
 	}
 }
+
+// TestSIGPIPEOfWrite checks where the signal SIGPIPE of a write to a pipe
+// with no reader goes. It reaches only the process that wrote, as in bash
+// 5.3. A trap of the shell at the top runs once, after the error of the
+// builtin. A subshell that ignores SIGPIPE does not run the trap of the
+// shell at the top, although its write raises the signal in the process of
+// hail. modernish traps SIGPIPE so, and its test io:13 died before.
+func TestSIGPIPEOfWrite(t *testing.T) {
+	script := `trap 'echo trap PIPE >&2' PIPE
+exec 3> >(exec true)
+wait $!
+echo a >&3
+echo "a $?"
+( trap '' PIPE; while echo x; do :; done; echo "b $?" >&2 ) | true
+echo end
+`
+	stdout, stderr, st := runHail(t, 30*time.Second, "-c", script)
+	wantErr := "hail: line 4: echo: write error: Broken pipe\ntrap PIPE\n" +
+		"hail: line 6: echo: write error: Broken pipe\nb 0\n"
+	if stdout != "a 1\nend\n" || stderr != wantErr || st.Code != 0 {
+		t.Errorf("hail = %q, %q, %+v, want \"a 1\\nend\\n\", %q", stdout, stderr, st, wantErr)
+	}
+}

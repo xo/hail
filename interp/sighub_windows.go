@@ -14,6 +14,7 @@ package interp
 // one does, as for a signal on Unix.
 
 import (
+	"io"
 	"os"
 	"os/signal"
 	"syscall"
@@ -81,3 +82,10 @@ func (h *sigHub) expectSelf(int) {}
 
 // resync does nothing, as no call takes away a handler on Windows.
 func (h *sigHub) resync(syscall.Signal) {}
+
+// writeBuiltin writes text to w for a builtin. No signal comes from a
+// write here.
+func (h *sigHub) writeBuiltin(w io.Writer, text string) error {
+	_, err := io.WriteString(w, text)
+	return err
+}

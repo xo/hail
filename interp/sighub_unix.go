@@ -7,10 +7,14 @@ package interp
 // process as the traps of the shell at the top and its mode ask.
 
 import (
+	"errors"
+	"io"
 	"os"
 	"os/signal"
 	"sync"
+	"sync/atomic"
 	"syscall"
+	"time"
 )
 
 // sigHub is the receiver of signals of a process of hail. Only the shell at
@@ -29,6 +33,8 @@ type sigHub struct {
 	// process group and already gave to the shell, so that the copy that
 	// arrives is dropped.
 	expect map[int]int
+	// writes counts the writes of builtins that run now, for ownPipe.
+	writes atomic.Int32
 }
 
 // HandleSignals makes the shell at the top receive the signals that other
@@ -177,13 +183,9 @@ func (h *sigHub) receive(n int, ch chan os.Signal) {
 			close(m)
 			continue
 		}
-		h.mu.Lock()
-		if h.expect[n] > 0 {
-			h.expect[n]--
-			h.mu.Unlock()
+		if h.expected(n) || n == sigPIPE && h.ownPipe() {
 			continue
 		}
-		h.mu.Unlock()
 		if n == sigINT {
 			// Ctrl-C stops the loops of an interactive shell at once, and
 			// a command that waits for input.
@@ -191,6 +193,59 @@ func (h *sigHub) receive(n int, ch chan os.Signal) {
 		}
 		h.fam.top.push(n)
 	}
+}
+
+// expected reports whether hail sent the signal n to itself and gave it to
+// the shell already, and then forgets that copy.
+func (h *sigHub) expected(n int) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.expect[n] > 0 {
+		h.expect[n]--
+		return true
+	}
+	return false
+}
+
+// ownPipe reports whether the signal SIGPIPE that arrived came from a write
+// of a builtin to a pipe with no reader. The kernel raises it in the
+// process of hail, but in bash it reaches only the process that wrote,
+// which can be a subshell. writeBuiltin gives it to the shell that wrote.
+// The signal reaches receive before the write returns, so ownPipe waits
+// while a write runs, for at most 100 milliseconds. A write that blocks for
+// longer delays a SIGPIPE that another process sent.
+func (h *sigHub) ownPipe() bool {
+	deadline := time.Now().Add(100 * time.Millisecond)
+	for {
+		// writeBuiltin records the signal before its write counts as
+		// done, so the count comes first.
+		writes := h.writes.Load()
+		if h.expected(sigPIPE) {
+			return true
+		}
+		if writes == 0 || time.Now().After(deadline) {
+			return false
+		}
+		time.Sleep(50 * time.Microsecond)
+	}
+}
+
+// writeBuiltin writes text to w for a builtin. A write to a pipe with no
+// reader raises SIGPIPE in the process of hail. When hail catches SIGPIPE,
+// writeBuiltin records the signal, so that receive drops it, and the
+// caller gives it to the shell that wrote.
+func (h *sigHub) writeBuiltin(w io.Writer, text string) error {
+	if h == nil {
+		_, err := io.WriteString(w, text)
+		return err
+	}
+	h.writes.Add(1)
+	defer h.writes.Add(-1)
+	_, err := io.WriteString(w, text)
+	if errors.Is(err, syscall.EPIPE) {
+		h.expectSelf(sigPIPE)
+	}
+	return err
 }
 
 // sigMark is a value that flushSignals sends on the channel of a signal,

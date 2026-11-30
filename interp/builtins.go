@@ -7,7 +7,6 @@ package interp
 // this package.
 
 import (
-	"io"
 	"strconv"
 	"strings"
 	"syscall"
@@ -130,18 +129,17 @@ func (s *Shell) writeOutUnchecked(name, text string) (int, error) {
 // writeStdout is writeOut. With quiet, an error other than a broken pipe
 // is not reported.
 func (s *Shell) writeStdout(name, text string, quiet bool) (int, error) {
-	if _, err := io.WriteString(s.files.writer(1), text); err != nil {
+	if err := s.fam.hub.writeBuiltin(s.files.writer(1), text); err != nil {
 		if brokenPipe(err) {
 			// The write raises SIGPIPE in the process of the shell. It
-			// ends the process, unless the shell traps or ignores it.
+			// ends the process, unless the shell traps or ignores it. A
+			// trap runs after the builtin, as in bash.
 			t := s.traps[sigPIPE]
 			switch {
 			case t == nil || t.action != "" && t.inherited:
 				return 141, &exitError{status: 141}
 			case t.action != "":
-				if err := s.runTrap(sigPIPE, t.action); err != nil {
-					return 1, err
-				}
+				s.pending.push(sigPIPE)
 			}
 			err = syscall.EPIPE
 		}
