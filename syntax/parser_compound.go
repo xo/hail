@@ -604,18 +604,21 @@ func (p *tokenParser) casePatterns(pos int) ([]Word, *Span, int, bool) {
 		start = &loc
 		next = end
 	}
+	if start == nil && next < len(p.tokens) {
+		// The port departs from brush here. Without a "(" before it, bash
+		// reads esac as the end of the case, and not as a pattern, so
+		// "case x in esac) ;; esac" is a syntax error at the ")". The
+		// words after it are not read as patterns, and "esac|in)" is a
+		// syntax error at the in. brush reads esac as a pattern.
+		if w, ok := p.tokens[next].(WordToken); ok && w.Text == "esac" {
+			return nil, nil, pos, false
+		}
+	}
 	patterns, next, ok := p.pattern(next)
 	if !ok {
 		return nil, nil, pos, false
 	}
 	if start == nil {
-		// The port departs from brush here. Without a "(" before it, bash
-		// reads esac as the end of the case, and not as a pattern, so
-		// "case x in esac) ;; esac" is a syntax error at the ")". brush
-		// reads esac as a pattern.
-		if patterns[0].Value == "esac" {
-			return nil, nil, pos, false
-		}
 		start = patterns[0].Loc
 	}
 	_, next, ok = p.specificOperator(next, ")")

@@ -92,6 +92,12 @@ func TestParseCompat(t *testing.T) {
 			stderr: "bash: eval: line 3: syntax error: unexpected end of file from `{' command on line 1\n",
 		},
 		{
+			name:   "esac where a pattern can start ends the case",
+			script: ": $(case x in esac|in) foo;; esac)",
+			stderr: "bash: line 1: syntax error near unexpected token `in' while looking for matching `)'\nbash: line 1: `: $(case x in esac|in) foo;; esac)'\n",
+			status: 2,
+		},
+		{
 			name:   "more than 16 here-documents on a line",
 			script: "cat <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A <<A\necho not reached",
 			stderr: "bash: line 1: maximum here-document count exceeded\n",
