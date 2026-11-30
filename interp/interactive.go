@@ -113,6 +113,12 @@ func (s *Shell) BeforePrompt() bool {
 		return false
 	}
 	restore := s.keepStatus()
+	// Each command starts at the last line that the shell read, as in
+	// bash, which runs it at the line where its count of lines stands.
+	base := 0
+	if s.inter != nil && s.inter.lines > 0 {
+		base = s.inter.lines - 1
+	}
 	for _, c := range commands {
 		if c == "" {
 			continue
@@ -120,7 +126,7 @@ func (s *Shell) BeforePrompt() bool {
 		// Each command sees the status of the last command that the user
 		// typed.
 		restore()
-		_, err := s.runInputAt(strings.NewReader(c), false, 0)
+		_, err := s.runInputAt(strings.NewReader(c), false, base)
 		var exit *exitError
 		if errors.As(err, &exit) {
 			s.status = exit.status

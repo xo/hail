@@ -473,6 +473,12 @@ func exitStatus(st proc.Status) int {
 // s also stops the wait, with false.
 func (s *Shell) waitProgram(pr *program, fj *job) (int, proc.Status, bool) {
 	s.forwardSignals(pr.pid)
+	if s.busyRoot {
+		// The program goes on after hail ends, as the process of the job
+		// does in bash (jobBusy).
+		s.fam.busy.add(-1)
+		defer s.fam.busy.add(1)
+	}
 	for {
 		stopped, sig, ended, st := pr.state()
 		if ended {

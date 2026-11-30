@@ -206,6 +206,56 @@ func TestEvalInteractive(t *testing.T) {
 	}
 }
 
+// TestInteractiveFunctionLines checks that the lines of the commands in a
+// function count from the start of the function in an interactive shell,
+// outside ., as ADJUST_LINE_NUMBER of bash does, for LINENO, BASH_LINENO
+// and caller, and under PROMPT_COMMAND too. The output is that of bash 5.3
+// with the same lines on its standard input.
+func TestInteractiveFunctionLines(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	sh := New(Config{
+		Name:   "bash",
+		Env:    []string{"HOME=" + t.TempDir()},
+		Dir:    "/",
+		Stdout: &stdout,
+		Stderr: &stderr,
+	})
+	sh.SetInteractive(true)
+	lines := []string{
+		"echo start",
+		"",
+		"",
+		"f() {\n" +
+			"  echo \"a $LINENO\"\n" +
+			"  (( x = LINENO )); echo \"b $x\"\n" +
+			"  [[ $LINENO -gt 0 ]] && echo \"c $LINENO\"\n" +
+			"  for ((i = LINENO; i < LINENO + 1; i++)); do echo \"d $i\"; done\n" +
+			"  for j in $LINENO; do echo \"e $j\"; done\n" +
+			"  g\n" +
+			"  echo \"h ${BASH_LINENO[*]}\"\n" +
+			"}",
+		"g() { echo \"g $LINENO ${BASH_LINENO[*]}\"; caller; }",
+		"f",
+		"trap 'echo \"err $LINENO\"' ERR",
+		"k() {\n  :\n  false\n}",
+		"k",
+		"trap - ERR",
+		"PROMPT_COMMAND=g",
+	}
+	for _, line := range lines {
+		if sh.RunInteractive(line + "\n") {
+			t.Fatalf("the shell ended at %q", line)
+		}
+	}
+	if sh.BeforePrompt() {
+		t.Fatal("the shell ended in PROMPT_COMMAND")
+	}
+	want := "start\na 2\nb 3\nc 4\nd 5\nd 6\nd 7\nd 8\ne 9\ng 1 7 14\n7 main\nh 14\nerr 20\ng 1 22\n22 NULL\n"
+	if got := stdout.String(); got != want {
+		t.Errorf("stdout = %q, want %q", got, want)
+	}
+}
+
 // TestNameRefs runs name references.
 func TestNameRefs(t *testing.T) {
 	check(t, []scriptTest{

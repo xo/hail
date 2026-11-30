@@ -158,12 +158,20 @@ func startLine(n interface{ Location() (syntax.Span, bool) }, line int) int {
 // badDupName returns the name that bash gives in the error of a
 // duplication of a descriptor that is not open, as redirection_error of
 // bash guesses which descriptor is bad. For a number as the script wrote
-// it, it is that number, num. For a word such as $fd, it is the word as
+// it, it is that number, num. The parser of bash reads digits as a number
+// only when they fit in an int. For a word such as $fd, it is the word as
 // the script wrote it, raw, when the redirection names the descriptor that
-// the operator takes by default, and the descriptor fd otherwise.
+// the operator takes by default, and the descriptor fd otherwise. A move
+// with a word, such as $fd-, names fd.
 func badDupName(fd int, num, raw string, r *syntax.IoRedirectFile) string {
-	if digits := strings.TrimSuffix(raw, "-"); digits != "" && strings.Trim(digits, "0123456789") == "" {
-		return num
+	digits, move := strings.CutSuffix(raw, "-")
+	if allDigits(digits) {
+		if _, err := strconv.ParseInt(digits, 10, 32); err == nil {
+			return num
+		}
+	}
+	if move {
+		return strconv.Itoa(fd)
 	}
 	def := 1
 	if r.Kind == syntax.IoFileRedirectKindDuplicateInput {

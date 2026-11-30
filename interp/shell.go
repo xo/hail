@@ -110,6 +110,9 @@ type Shell struct {
 	// keepFds holds the descriptors that redirections with {name} opened
 	// for the command that runs, which stay open after it (keepFdVars).
 	keepFds []int
+	// busyRoot is true in the subshell of a job of & or of a process
+	// substitution, which jobBusy counts while it runs shell code.
+	busyRoot bool
 	// startErr is true after a program failed to start, for exec with
 	// shopt execfail.
 	startErr bool
@@ -135,6 +138,9 @@ type Shell struct {
 	// loopDepth counts the loops around the command that runs, for break
 	// and continue. funcDepth counts the functions, for return.
 	loopDepth, funcDepth, sourceDepth int
+	// funcLine is the line where the body of the function that runs
+	// starts, function_line_number of bash (adjustLine).
+	funcLine int
 	// subshellDepth is $BASH_SUBSHELL.
 	subshellDepth int
 	// logoutFile is Config.LogoutFile. loggedOut is true once the shell
@@ -150,6 +156,10 @@ type Shell struct {
 	// or nil. Its status goes to the shell of the pipeline, which checks
 	// it for set -e.
 	stageSimple *syntax.SimpleCommand
+	// timeSubshell is set while time runs a pipeline that is one subshell,
+	// which then reports its own times (runSubshell). posix is true for
+	// time -p.
+	timeSubshell *subshellTime
 	// savedOpts holds the options that local - saved in the function that
 	// runs, or nil.
 	savedOpts *options
@@ -640,6 +650,8 @@ func (s *Shell) subshell() *Shell {
 	// A subshell starts outside any loop, as in bash.
 	c.loopDepth = 0
 	c.keepFds = nil
+	c.timeSubshell = nil
+	c.busyRoot = false
 	return &c
 }
 

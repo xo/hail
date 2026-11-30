@@ -34,6 +34,7 @@ func (s *Shell) runExtendedTest(c *syntax.ExtendedTestExprCommand) error {
 	if ok {
 		s.line = s.lineBase + loc.Start.Line
 	}
+	s.adjustLine()
 	if err := s.runDebugTrap(s.commandText(loc, ok)); err != nil {
 		if err == errSkip {
 			return nil

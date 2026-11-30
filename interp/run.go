@@ -35,6 +35,13 @@ func (s *Shell) Run(r io.Reader) int {
 // shell ends with.
 func (s *Shell) end(status int) int {
 	status = s.runExitTrap(status)
+	if s.isTop() && !s.opts.interactive && s.fam.busy.running() {
+		// The shell closes its descriptors first, as its process does
+		// when it ends in bash, so that a job that reads a pipe from the
+		// shell, such as a coprocess, sees the end of it.
+		s.files.releaseAll()
+		s.fam.busy.wait()
+	}
 	s.saveHistory()
 	if s.isTop() && s.opts.interactive && s.opts.shopt["login_shell"] && s.opts.shopt["huponexit"] {
 		// An interactive login shell with huponexit sends SIGHUP to its

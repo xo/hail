@@ -51,6 +51,8 @@ type family struct {
 	// tasks counts the subshells that run on goroutines of their own, and
 	// keepers the keepers that run.
 	tasks, keepers atomic.Int32
+	// busy counts the jobs that run shell code in hail (jobBusy).
+	busy jobBusy
 
 	// interrupted is true after the user pressed Ctrl-C while a command of
 	// an interactive shell ran (Shell.Interrupt).
@@ -904,8 +906,11 @@ func (s *Shell) startJob(sub *Shell, j *job, direct bool, run func() error) erro
 	if j.keeper != nil {
 		s.watchKeeper(j)
 	}
+	sub.busyRoot = true
+	s.fam.busy.add(1)
 	go func() {
 		defer s.fam.doneTask()
+		defer s.fam.busy.add(-1)
 		status := sub.runInSubshell(run)
 		// SIGCHLD goes into the queue before the shell can see the end,
 		// so that a trap of SIGCHLD set after wait does not run for it.
@@ -920,6 +925,62 @@ func (s *Shell) startJob(sub *Shell, j *job, direct bool, run func() error) erro
 	// in the wrong order for wait -n.
 	runtime.Gosched()
 	return nil
+}
+
+// jobBusy counts the jobs of & and the process substitutions whose
+// subshell runs shell code in hail, and not a program that it waits for.
+// In bash, each of them is a process of its own, which goes on after the
+// shell ends. In hail, a job ends with the process of hail. So a shell
+// that ends waits until each job runs a program or ends: the program goes
+// on after hail, as the process of the job does in bash. Without that,
+// cp <(echo hi) >(cat) lost the output of cat now and then, when hail
+// ended before the job started cat. The wait ends after busyWait, so that
+// a job that loops in hail does not keep hail from its end.
+type jobBusy struct {
+	mu   sync.Mutex
+	n    int
+	idle chan struct{}
+}
+
+// add adds delta to the count.
+func (b *jobBusy) add(delta int) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.n += delta
+	if b.n == 0 && b.idle != nil {
+		close(b.idle)
+		b.idle = nil
+	}
+}
+
+// running reports whether a job runs shell code.
+func (b *jobBusy) running() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.n > 0
+}
+
+// busyWait is the longest that a shell that ends waits for its jobs.
+const busyWait = 2 * time.Second
+
+// wait waits until no job runs shell code, or for busyWait.
+func (b *jobBusy) wait() {
+	b.mu.Lock()
+	if b.n <= 0 {
+		b.mu.Unlock()
+		return
+	}
+	if b.idle == nil {
+		b.idle = make(chan struct{})
+	}
+	idle := b.idle
+	b.mu.Unlock()
+	t := time.NewTimer(busyWait)
+	defer t.Stop()
+	select {
+	case <-idle:
+	case <-t.C:
+	}
 }
 
 // finishBy records the status of the job, which its subshell, with the

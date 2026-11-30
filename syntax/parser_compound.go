@@ -525,7 +525,10 @@ func (p *tokenParser) in(pos int) (int, bool) {
 func (p *tokenParser) wordlist(pos int) ([]Word, int, bool) {
 	var words []Word
 	for {
-		w, next, ok := p.word(pos)
+		w, next, ok := p.procSubstWordAlone(pos)
+		if !ok {
+			w, next, ok = p.word(pos)
+		}
 		if !ok {
 			break
 		}
@@ -546,7 +549,10 @@ func (p *tokenParser) caseClause(pos int) (CaseClauseCommand, int, bool) {
 	if !ok {
 		return CaseClauseCommand{}, pos, false
 	}
-	w, next, ok := p.word(next)
+	w, next, ok := p.procSubstWordAlone(next)
+	if !ok {
+		w, next, ok = p.word(next)
+	}
 	if !ok {
 		return CaseClauseCommand{}, pos, false
 	}

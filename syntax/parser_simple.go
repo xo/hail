@@ -707,17 +707,29 @@ func (p *tokenParser) arrayElement(pos int) (string, int, bool) {
 // as in brush. brush ends the word after the ")", and reads no process
 // substitution in an array. The port departs from it here (W41).
 func (p *tokenParser) procSubstWord(pos int) (Token, int, bool) {
+	return p.procSubstText(pos, p.inArray)
+}
+
+// procSubstWordAlone parses a word that starts with a process substitution,
+// as procSubstWord does, and also a process substitution alone, as the word
+// of a for loop or of case, where bash reads it as a word.
+func (p *tokenParser) procSubstWordAlone(pos int) (Token, int, bool) {
+	return p.procSubstText(pos, true)
+}
+
+// procSubstText is procSubstWord. alone is true when a process
+// substitution with no text that touches it is a word too.
+func (p *tokenParser) procSubstText(pos int, alone bool) (Token, int, bool) {
 	if p.text == "" || !p.nonPosixExtensionsEnabled(pos) {
 		return nil, pos, false
 	}
-	inArray := p.inArray
 	p.suppressFail++
 	defer func() { p.suppressFail-- }()
 	_, _, end, ok := p.processSubstitution(pos)
 	if !ok {
 		return nil, pos, false
 	}
-	joined := inArray
+	joined := alone
 	for end < len(p.tokens) && locationsAreContiguous(p.tokens[end-1].Location(), p.tokens[end].Location()) {
 		if _, _, next, ok := p.processSubstitution(end); ok {
 			end, joined = next, true

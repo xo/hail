@@ -7,6 +7,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/xo/hail/proc"
 )
@@ -204,6 +205,21 @@ func TestPipelines(t *testing.T) {
 		{name: "and or", script: "true && echo a || echo b; false && echo c || echo d", stdout: "a\nd\n"},
 		{name: "endless producer", script: "while true; do echo y; done | head -2", stdout: "y\ny\n"},
 		{name: "compound stage", script: "{ echo a; echo b; } | while read l 2>/dev/null || [ -n \"$l\" ]; do :; done; for i in 1 2; do echo $i; done | wc -l | tr -d ' '", stdout: "2\n"},
+		// bash runs a builtin of a stage in the child without the start
+		// of a subshell, so break there sees the loops. A compound stage
+		// and a function start outside any loop.
+		{name: "break in a stage of one builtin", script: "for i in 1 2; do echo | break; echo \"a $i\"; done\nfor i in 1; do echo | break 0; echo \"b $?\"; done\nfor i in 1; do break & wait; echo \"c $?\"; done\nfor i in 1; do echo | { break; }; echo \"d $?\"; done\n",
+			stdout: "a 1\na 2\nb 1\nc 0\nd 0\n",
+			stderr: "bash: line 2: break: 0: loop count out of range\nbash: line 4: break: only meaningful in a `for', `while', or `until' loop\n"},
+		// The child of a stage of one builtin ends with status 1 when the
+		// builtin abandons the command. A compound stage keeps the status.
+		{name: "a builtin that abandons the command in a stage", script: "true | exit 1 2; echo \"a $?\"; true | { exit 1 2; }; echo \"b $?\"; f() { exit 1 2; }; true | f; echo \"c $?\"\n",
+			stdout: "a 1\nb 2\nc 2\n",
+			stderr: "bash: line 1: exit: too many arguments\nbash: line 1: exit: too many arguments\nbash: line 1: exit: too many arguments\n"},
+		// time of a pipeline that is one subshell times it in the child,
+		// which reports with its own TIMEFORMAT on its own standard error.
+		{name: "time of a subshell", script: "TIMEFORMAT=T\ntime (exit 3) 2>/dev/null; echo \"a $?\"\ntime (exec 2>/dev/null; true)\ntime (TIMEFORMAT=inner; true)\ntime (true) 2>/dev/null | cat\ntime (trap 'echo trap' EXIT; exit 2); echo \"b $?\"\ntime (true) 2>&1\n",
+			stdout: "a 3\ntrap\nb 2\nT\n", stderr: "inner\nT\n"},
 	})
 }
 
@@ -235,7 +251,42 @@ func TestRedirections(t *testing.T) {
 		{name: "ambiguous duplication", script: "unset fd; exec 3<&$fd; x='a b'; echo >&$x; echo $?",
 			stdout: "1\n", stderr: "bash: line 1: $fd: ambiguous redirect\nbash: line 1: $x: ambiguous redirect\n"},
 		{name: "umask", script: "echo >f; ls -l f | cut -c1-10", stdout: "-rw-r--r--\n"},
+		// bash takes a word of digits after >& or <& as a descriptor, one
+		// too large for an int too, and names it as redirection_error
+		// guesses.
+		{name: "a descriptor too large", script: "echo hi 2999999999999999999999>&20000000000000000000000; echo \"a $?\"; echo hi 2>&2147483648; echo \"b $?\"; echo hi <&99999999999999999999; echo \"c $?\"; ls\n",
+			stdout: "a 1\nb 1\nc 1\n",
+			stderr: "bash: line 1: 20000000000000000000000: Bad file descriptor\nbash: line 1: 2: Bad file descriptor\nbash: line 1: 99999999999999999999: Bad file descriptor\n"},
+		// A move from a descriptor that is not open prints the error of
+		// the duplication first.
+		{name: "a move from a bad descriptor", script: "echo hi >&9-; echo \"a $?\"; fd=9; echo hi >&$fd-; echo \"b $?\"\n",
+			stdout: "a 1\nb 1\n",
+			stderr: "bash: redirection error: cannot duplicate fd: Bad file descriptor\nbash: line 1: 9: Bad file descriptor\nbash: redirection error: cannot duplicate fd: Bad file descriptor\nbash: line 1: 1: Bad file descriptor\n"},
+		{name: "a process substitution as the word of for and case", script: "for f in <(echo hi) x; do case $f in x) echo x;; *) read l <$f; echo \"$l\";; esac; done; case <(:) in /dev/fd/*) echo fd;; esac\n",
+			stdout: "hi\nx\nfd\n", windows: "a process substitution is a temporary file on Windows"},
+		// A shell that ends waits until each job runs a program or ends,
+		// as the job of bash goes on after the shell.
+		{name: "a process substitution that runs in hail ends before the shell", script: "echo hi > >(read l; echo \"got $l\")\n",
+			stdout: "got hi\n"},
+		{name: "a job that runs in hail ends before the shell", script: "{ echo a; echo b; } &\n",
+			stdout: "a\nb\n"},
 	})
+}
+
+// TestJobReadsShellPipeAtEnd checks that a shell that ends closes its
+// descriptors before it waits for a job that runs in hail, so that a
+// process substitution that reads a descriptor of the shell sees its end,
+// as when the process of bash ends. The wait would last busyWait without
+// that.
+func TestJobReadsShellPipeAtEnd(t *testing.T) {
+	start := time.Now()
+	got := run(t, t.TempDir(), "exec 3> >(read l; echo \"ps $l\"; read l; echo end)\necho hi >&3\n", "")
+	if got.stdout != "ps hi\nend\n" || got.stderr != "" || got.status != 0 {
+		t.Errorf("got %q, %q, %d", got.stdout, got.stderr, got.status)
+	}
+	if d := time.Since(start); d >= busyWait {
+		t.Errorf("the shell ended after %v", d)
+	}
 }
 
 func TestBuiltins(t *testing.T) {

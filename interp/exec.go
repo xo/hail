@@ -76,6 +76,11 @@ func (s *Shell) runAsync(l *syntax.AndOrList) error {
 	if len(l.Additional) == 0 && !l.First.Bang && len(l.First.Seq) == 1 {
 		_, direct = l.First.Seq[0].(*syntax.CommandSimple)
 	}
+	if direct {
+		// As a stage of a pipeline, a job of one simple command keeps the
+		// loops around it (runStages).
+		sub.loopDepth = s.loopDepth
+	}
 	j := newJob(jobAsync, andOrText(l))
 	if len(l.Additional) == 0 && len(l.First.Seq) > 1 {
 		// The stages of a job that is one pipeline are its processes.
@@ -160,9 +165,31 @@ func (s *Shell) runAndOr(l *syntax.AndOrList) error {
 // with lastpipe off. With time, the pipeline reports how long it took.
 func (s *Shell) runPipeline(p *syntax.Pipeline) error {
 	if p.Timed != nil {
-		w := startStopwatch()
-		defer w.report(s, p.Timed.IsPosixOutput(), len(p.Seq) == 0)
+		return s.runTimed(p)
 	}
+	return s.runUntimed(p)
+}
+
+// runTimed runs the pipeline p of time, and reports how long it took. It
+// holds the defer of the report, so that the frame of a pipeline without
+// time stays small for the stack of a goroutine under TinyGo (D28).
+//
+//go:noinline
+func (s *Shell) runTimed(p *syntax.Pipeline) error {
+	if timedSubshell(p) {
+		// bash forks the subshell first, and times its list in the
+		// child, after its redirections. The child reports, with its own
+		// TIMEFORMAT, on its own standard error.
+		s.timeSubshell = &subshellTime{posix: p.Timed.IsPosixOutput()}
+		return s.runUntimed(p)
+	}
+	w := startStopwatch()
+	defer w.report(s, p.Timed.IsPosixOutput(), len(p.Seq) == 0)
+	return s.runUntimed(p)
+}
+
+// runUntimed runs the pipeline p, as runPipeline does, without time.
+func (s *Shell) runUntimed(p *syntax.Pipeline) error {
 	if p.Bang {
 		s.noErrExit++
 	}
@@ -173,6 +200,9 @@ func (s *Shell) runPipeline(p *syntax.Pipeline) error {
 		s.status = 0
 	case 1:
 		err = s.runCommand(p.Seq[0])
+		// A subshell took the timing of time, unless a redirection
+		// failed before it started.
+		s.timeSubshell = nil
 		s.setPipeStatus(s.status)
 	default:
 		var statuses []int
@@ -201,12 +231,51 @@ func (s *Shell) runPipeline(p *syntax.Pipeline) error {
 	return err
 }
 
+// subshellTime is how a subshell that time runs reports its times.
+type subshellTime struct {
+	posix bool
+}
+
+// timedSubshell reports whether the pipeline p of time is one subshell.
+//
+//go:noinline
+func timedSubshell(p *syntax.Pipeline) bool {
+	if len(p.Seq) != 1 {
+		return false
+	}
+	cc, ok := p.Seq[0].(*syntax.CommandCompound)
+	if !ok {
+		return false
+	}
+	_, ok = cc.Command.(*syntax.CompoundCommandSubshell)
+	return ok
+}
+
+// timeList runs list in s, the subshell that time runs, and reports the
+// times on the standard error of s, as bash does in the child. A subshell
+// that exit or set -e ends with a trap EXIT set, even an empty one, and a
+// subshell that a signal ends, report nothing, as in bash.
+func (s *Shell) timeList(t *subshellTime, list *syntax.CompoundList) error {
+	w := startStopwatch()
+	err := s.runList(list)
+	var exit *exitError
+	if errors.As(err, &exit) && s.traps[trapExit] != nil || s.pending.killedBy.Load() != 0 {
+		return err
+	}
+	w.report(s, t.posix, false)
+	return err
+}
+
 // lastSubshellErr runs the trap ERR and set -e for the last stage of a
 // pipeline, last, when it is a subshell that ended with status. bash forks
 // that subshell from the shell, and checks its status as it checks the
 // status of a subshell that is not in a pipeline. The pipeline then checks
 // its own status, so the trap ERR runs twice. With lastpipe, the shell
-// runs the last stage itself, and runSubshell already checked it.
+// runs the last stage itself, and runSubshell already checked it. It is
+// not inlined, to keep the frame of runPipeline small for the stack of a
+// goroutine under TinyGo (D28).
+//
+//go:noinline
 func (s *Shell) lastSubshellErr(last syntax.Command, status int) error {
 	if s.opts.shopt["lastpipe"] && !s.opts.on("monitor") {
 		return nil
@@ -333,6 +402,11 @@ func (s *Shell) runStages(seq []syntax.Command) ([]int, error) {
 			// pipeline. The commands in a stage of any other kind apply
 			// them in the stage, as in the process of a stage of bash.
 			subs[i].stageSimple = &simple.Command
+			// bash runs a builtin of a stage in the child of the stage
+			// without the start of a subshell, which leaves the loops.
+			// So break and continue there act on the loops around the
+			// pipeline, in the child, and do nothing more.
+			subs[i].loopDepth = s.loopDepth
 		}
 	}
 	for i := 0; i < len(seq)-1; i++ {
@@ -619,9 +693,15 @@ func (s *Shell) runSubshell(c *syntax.CompoundCommandSubshell) error {
 		return err
 	}
 	list := &c.Command.List
+	t := s.timeSubshell
+	s.timeSubshell = nil
 	sub := s.subshell()
+	run := func() error { return sub.runList(list) }
+	if t != nil {
+		run = func() error { return sub.timeList(t, list) }
+	}
 	if !s.foregroundProgram() || !s.fam.takeTask() {
-		s.status = sub.runInSubshell(func() error { return sub.runList(list) })
+		s.status = sub.runInSubshell(run)
 		childEnded(s.pending)
 		return s.checkErrExit()
 	}
@@ -631,7 +711,7 @@ func (s *Shell) runSubshell(c *syntax.CompoundCommandSubshell) error {
 	s.foregroundGroup(fj, sub)
 	go func() {
 		defer s.fam.doneTask()
-		status := sub.runInSubshell(func() error { return sub.runList(list) })
+		status := sub.runInSubshell(run)
 		// SIGCHLD goes into the queue before the shell can see the end.
 		childEnded(s.pending)
 		fj.finishBy(status, sub.pending)

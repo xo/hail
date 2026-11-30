@@ -61,6 +61,7 @@ func (s *Shell) evalArith(cmd, expr string, expandText bool) (int64, bool, error
 
 // runArith runs ((expr)). Its status is 0 when the value is not 0.
 func (s *Shell) runArith(c *syntax.ArithmeticCommand) error {
+	s.adjustLine()
 	if err := s.runDebugTrap("(( " + strings.TrimSpace(s.arithText(c)) + " ))"); err != nil {
 		if err == errSkip {
 			return nil
@@ -106,6 +107,12 @@ func (s *Shell) runArithFor(c *syntax.ArithmeticForClauseCommand) error {
 	line := s.line
 	step := func(e *syntax.UnexpandedArithmeticExpr, part int) (int64, bool, error) {
 		s.line = line
+		if part == 0 {
+			// Only the first expression counts the line from the start
+			// of the function, as in bash, which sets the line of for
+			// again before the others.
+			s.adjustLine()
+		}
 		text := parts[part]
 		if text == "" {
 			text = "1"

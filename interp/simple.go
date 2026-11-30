@@ -100,8 +100,9 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 	if hasLoc {
 		s.line = s.lineBase + line
 	}
+	s.adjustLine()
 	s.curSimple = c
-	_, errTrap := s.activeTrap(trapErr)
+	errTrap := s.errTrapSet()
 	if s.debugDone {
 		// The shell ran the trap DEBUG of this stage of a pipeline.
 		s.debugDone = false
@@ -236,6 +237,31 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 		s.line = s.lineBase + line
 	}
 	return s.checkErrExitTrap(errTrap)
+}
+
+// errTrapSet reports whether the trap ERR runs here. It is not inlined,
+// to keep the frame of runSimple small for the stack of a goroutine under
+// TinyGo (D28).
+//
+//go:noinline
+func (s *Shell) errTrapSet() bool {
+	_, ok := s.activeTrap(trapErr)
+	return ok
+}
+
+// adjustLine makes the line of a command in a function count from the
+// start of the function, in an interactive shell outside ., as
+// ADJUST_LINE_NUMBER of bash does for a simple command, ((, for (( and
+// [[. LINENO, BASH_LINENO and caller then give that line. The first line
+// of the function is 1.
+func (s *Shell) adjustLine() {
+	if s.funcDepth == 0 || s.funcLine == 0 || !s.opts.interactive || s.sourceDepth != 0 {
+		return
+	}
+	s.line -= s.funcLine - 1
+	if s.line <= 0 {
+		s.line = 1
+	}
 }
 
 // popTemp drops the scope of the assignments before a command. In the
@@ -493,48 +519,8 @@ func (s *Shell) dispatch(args []string, arrays []*syntax.Assignment, look int) e
 		return s.call(fn, args)
 	}
 	if look&lookBuiltins != 0 && s.builtinEnabled(name) {
-		if name != "exec" && name != "command" {
-			// bash runs a function or a builtin in the process of the
-			// subshell, so a signal to the subshell or to its group ends
-			// the subshell, and not only the programs that it runs. exec
-			// and command run a program in its place.
-			s.pending.direct.Store(false)
-		}
-		s.fatal = fatalNone
-		if len(args) > 1 && args[1] == "--help" && !noHelpOption[name] {
-			// A builtin prints its help on --help, and fails with status
-			// 2, as in bash.
-			s.status = 2
-			text := ""
-			if g := s.gnuTexts(); g != nil {
-				text = g.builtinHelp(name)
-			} else if t, ok := helpTopics[name]; ok {
-				text = name + ": " + t.synopsis + "\n    " + t.short + "\n"
-			}
-			// bash does not check the write of the help, and reports no
-			// error of it.
-			if _, err := s.writeStdout(name, text, true); err != nil {
-				return err
-			}
-			return s.specialFailed(name, plain, nil)
-		}
-		if d, ok := declarationBuiltins[name]; ok {
-			s.declStatus = 0
-			status, err := d(s, args, arrays)
-			if stage && s.declStatus != 0 {
-				// bash runs the command of a stage in a process of its
-				// own, which ends with the special status of the
-				// builtin, such as 260, modulo 256. In the shell itself,
-				// builtin_status makes it 1.
-				status = s.declStatus & 0xff
-			}
-			s.status = status
-			return s.specialFailed(name, plain, err)
-		}
-		if b, ok := builtins[name]; ok {
-			status, err := b(s, args)
-			s.status = status
-			return s.specialFailed(name, plain, err)
+		if ran, err := s.runBuiltin(name, args, arrays, plain, stage); ran {
+			return err
 		}
 	}
 	if look&lookFiles == 0 {
@@ -543,6 +529,73 @@ func (s *Shell) dispatch(args []string, arrays []*syntax.Assignment, look int) e
 		return nil
 	}
 	return s.runExternal(args)
+}
+
+// runBuiltin runs the builtin name, which is on, for dispatch. It reports
+// false when no builtin has the name. It is a function of its own, so that
+// the frame of dispatch, which a call of a function goes through, stays
+// small for the stack of a goroutine under TinyGo (D28).
+//
+//go:noinline
+func (s *Shell) runBuiltin(name string, args []string, arrays []*syntax.Assignment, plain, declStage bool) (bool, error) {
+	if name != "exec" && name != "command" {
+		// bash runs a function or a builtin in the process of the
+		// subshell, so a signal to the subshell or to its group ends
+		// the subshell, and not only the programs that it runs. exec
+		// and command run a program in its place.
+		s.pending.direct.Store(false)
+	}
+	s.fatal = fatalNone
+	if len(args) > 1 && args[1] == "--help" && !noHelpOption[name] {
+		// A builtin prints its help on --help, and fails with status
+		// 2, as in bash.
+		s.status = 2
+		text := ""
+		if g := s.gnuTexts(); g != nil {
+			text = g.builtinHelp(name)
+		} else if t, ok := helpTopics[name]; ok {
+			text = name + ": " + t.synopsis + "\n    " + t.short + "\n"
+		}
+		// bash does not check the write of the help, and reports no
+		// error of it.
+		if _, err := s.writeStdout(name, text, true); err != nil {
+			return true, err
+		}
+		return true, s.specialFailed(name, plain, nil)
+	}
+	stage := s.stageSimple != nil && s.curSimple == s.stageSimple
+	if d, ok := declarationBuiltins[name]; ok {
+		s.declStatus = 0
+		status, err := d(s, args, arrays)
+		if declStage && s.declStatus != 0 {
+			// bash runs the command of a stage in a process of its
+			// own, which ends with the special status of the builtin,
+			// such as 260, modulo 256. In the shell itself,
+			// builtin_status makes it 1.
+			status = s.declStatus & 0xff
+		}
+		s.status = status
+		return true, s.stageDiscard(stage, s.specialFailed(name, plain, err))
+	}
+	if b, ok := builtins[name]; ok {
+		status, err := b(s, args)
+		s.status = status
+		return true, s.stageDiscard(stage, s.specialFailed(name, plain, err))
+	}
+	return false, nil
+}
+
+// stageDiscard returns the error of a builtin that a stage of a pipeline
+// runs as its command, when stage is true. bash runs that builtin in the
+// child of the stage, which ends with status 1 when the builtin abandons
+// the command, as exit 1 2 does. Any other error stays as it is.
+func (s *Shell) stageDiscard(stage bool, err error) error {
+	var discard *discardError
+	if !stage || !errors.As(err, &discard) {
+		return err
+	}
+	s.status = 1
+	return &exitError{status: 1}
 }
 
 // noHelpOption holds the builtins that take --help as an operand.
@@ -594,8 +647,10 @@ func (s *Shell) specialFailed(name string, plain bool, err error) error {
 	}
 	var discard *discardError
 	var exit *exitError
+	var ret *returnError
 	switch {
-	case errors.As(err, &exit):
+	case errors.As(err, &exit), errors.As(err, &ret):
+		// return 2 is no error of return.
 		return err
 	case errors.As(err, &discard):
 		if discard.keep {
@@ -604,11 +659,15 @@ func (s *Shell) specialFailed(name string, plain bool, err error) error {
 		return &exitError{status: discard.status}
 	case kind == fatalAssign:
 		return &exitError{status: s.status}
-	case (kind == fatalUsage || s.status == 2) && s.noErrExit == 0:
+	case (kind == fatalUsage || s.status == 2 && !runsCode[name]) && s.noErrExit == 0:
 		return &exitError{status: s.status}
 	}
 	return err
 }
+
+// runsCode holds the special builtins whose status is that of the commands
+// that they run, so that a status of 2 is no error of the builtin.
+var runsCode = map[string]bool{".": true, "source": true, "eval": true}
 
 // specialBuiltins are the special builtins of POSIX, and source, which
 // bash makes special too.
@@ -629,7 +688,7 @@ func (s *Shell) call(fn *function, args []string) error {
 		return &discardError{status: 1}
 	}
 	savedParams, savedLoop, savedBase, savedSource, savedSrc := s.params, s.loopDepth, s.lineBase, s.source, s.src
-	savedOpts := s.savedOpts
+	savedOpts, savedFuncLine := s.savedOpts, s.funcLine
 	s.savedOpts = nil
 	s.params = append([]string(nil), args[1:]...)
 	s.loopDepth = 0
@@ -660,6 +719,7 @@ func (s *Shell) call(fn *function, args []string) error {
 		s.funcDepth--
 		popFrame()
 		s.params, s.loopDepth, s.lineBase, s.source, s.src = savedParams, savedLoop, savedBase, savedSource, savedSrc
+		s.funcLine = savedFuncLine
 		if s.savedOpts != nil {
 			// The options of local - come back as set -o puts them, with
 			// what they do, as ignoreeof does to IGNOREEOF.
@@ -692,6 +752,7 @@ func (s *Shell) call(fn *function, args []string) error {
 			return err
 		}
 	}
+	s.funcLine = bodyLine
 	// bash starts the function at the line of its body.
 	s.line = s.lineBase + startLine(fn.def.Body.Command, s.line-s.lineBase)
 	err := s.runCompound(fn.def.Body.Command, fn.def.Body.Redirects)

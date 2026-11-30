@@ -130,6 +130,16 @@ func (s *Shell) fdVarValue(name string) (string, bool) {
 	return s.Param(name)
 }
 
+// dupFdError prints the error of a duplication of a descriptor that
+// failed with err, as bash prints it, with no line.
+func (s *Shell) dupFdError(err error) {
+	name := s.name
+	if s.source != "" && !s.opts.interactive {
+		name = s.source
+	}
+	_, _ = io.WriteString(s.files.writer(2), name+": redirection error: cannot duplicate fd: "+errText(err)+"\n")
+}
+
 // fdVarLimit fails as fcntl F_DUPFD of bash fails, when the new descriptor
 // fd of a redirection with {name} is past the limit of open files that
 // ulimit -n set. bash then prints two errors: the error of the duplication,
@@ -140,12 +150,7 @@ func (s *Shell) fdVarLimit(fd int, r *syntax.IoRedirectFile) error {
 	if !ok || l.soft == infinity || uint64(fd) < l.soft {
 		return nil
 	}
-	name := s.name
-	if s.source != "" && !s.opts.interactive {
-		name = s.source
-	}
-	text := errText(syscall.EINVAL)
-	_, _ = io.WriteString(s.files.writer(2), name+": redirection error: cannot duplicate fd: "+text+"\n")
+	s.dupFdError(syscall.EINVAL)
 	target := ""
 	if r != nil {
 		switch t := r.Target.(type) {
@@ -158,7 +163,7 @@ func (s *Shell) fdVarLimit(fd int, r *syntax.IoRedirectFile) error {
 			target = t.Word.Value
 		}
 	}
-	return &redirectError{msg: target + ": " + text}
+	return &redirectError{msg: target + ": " + errText(syscall.EINVAL)}
 }
 
 // redirectFdVar applies a redirection with {name}, as do_redirection_internal
@@ -297,6 +302,11 @@ func (s *Shell) duplicate(fd int, word, raw string, r *syntax.IoRedirectFile) er
 	}
 	num, move := strings.CutSuffix(word, "-")
 	n, err := strconv.Atoi(num)
+	if err != nil && allDigits(num) {
+		// bash takes a word of digits as a descriptor, one too large for
+		// an int too, which then is not valid.
+		return s.badDup(fd, num, raw, r, move)
+	}
 	if err != nil || n < 0 || num == "" || num[0] == '+' {
 		if r.Kind == syntax.IoFileRedirectKindDuplicateOutput && r.Fd == nil && r.FdVar == "" {
 			if err := s.restrictedRedirect(word, vfs.O_WRONLY); err != nil {
@@ -317,13 +327,22 @@ func (s *Shell) duplicate(fd int, word, raw string, r *syntax.IoRedirectFile) er
 		return &redirectError{msg: word + ": ambiguous redirect"}
 	}
 	if err := s.files.dup(fd, n); err != nil {
-		return &redirectError{msg: badDupName(fd, num, raw, r) + ": Bad file descriptor"}
+		return s.badDup(fd, num, raw, r, move)
 	}
 	if move && n != fd {
 		s.files.close(n)
 		s.coprocFdClosed(n)
 	}
 	return nil
+}
+
+// badDup returns the error of a duplication of a descriptor that is not
+// open. A move first prints the error of the duplication, as in bash.
+func (s *Shell) badDup(fd int, num, raw string, r *syntax.IoRedirectFile, move bool) error {
+	if move {
+		s.dupFdError(syscall.EBADF)
+	}
+	return &redirectError{msg: badDupName(fd, num, raw, r) + ": Bad file descriptor"}
 }
 
 // redirectTarget expands the word of the target of a redirection. It must
@@ -413,4 +432,18 @@ func devFd(name string) (int, bool) {
 		}
 	}
 	return 0, false
+}
+
+// allDigits reports whether s is one or more digits, as all_digits of bash
+// decides.
+func allDigits(s string) bool {
+	if s == "" {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		if s[i] < '0' || s[i] > '9' {
+			return false
+		}
+	}
+	return true
 }
