@@ -242,7 +242,7 @@ func (s *Shell) condArith(text string) (int64, error) {
 // does not compile prints the message of bash, and ends the test with
 // status 2.
 func (s *Shell) matchRegex(text, re string) (bool, error) {
-	r, err := compileRegex(re, s.opts.shopt["nocasematch"])
+	r, err := compileRegex(re, s.opts.shopt["nocasematch"], s.utf8Locale())
 	if err != nil {
 		s.errorf("[[: invalid regular expression `%s': %s", re, err.Error())
 		return false, &condStatus{status: 2}

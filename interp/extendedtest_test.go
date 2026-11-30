@@ -48,6 +48,13 @@ func TestExtendedTest(t *testing.T) {
 		{name: "regex quoted", script: `[[ abc =~ 'a.c' ]]; echo $?; [[ a.c =~ 'a.c' ]]; echo $?`, stdout: "1\n0\n"},
 		{name: "regex newline", script: `[[ $'\n' =~ . ]]; echo $?; s=$'a\nb'; [[ $s =~ ^b ]]; echo $?`, stdout: "0\n1\n"},
 		{name: "regex longest", script: `[[ xabcabc =~ (abc)+ ]]; echo "${BASH_REMATCH[0]}"`, stdout: "abcabc\n"},
+		// A character that is not ASCII matches itself, and a class holds
+		// the letters that are not ASCII in a UTF-8 locale only, as in bash
+		// 5.3 with glibc. modernish calls this DBLBRACKETERE.
+		{name: "regex in UTF-8", script: "LC_ALL=C.UTF-8\n[[ ONÉ =~ ^ONÉ$ ]]; echo $?\n[[ é =~ ^[[:alpha:]]$ ]]; echo $?\n" +
+			"[[ 'ñ,' =~ ^[[:punct:][:lower:]]{2}$ ]]; echo $?\n[[ Ö =~ ^[[:upper:]]$ ]]; echo $?\n[[ é =~ ^[é]$ ]]; echo $?\n" +
+			"[[ ü =~ ^\\ü$ ]]; echo $?\n[[ ü =~ ^[[.ü.]]$ ]]; echo $?\n[[ ü =~ ^[^[:alpha:]]$ ]]; echo $?\nLC_ALL=C\n[[ é =~ ^[[:alpha:]]$ ]]; echo $?\n",
+			stdout: "0\n0\n0\n0\n0\n0\n2\n1\n1\n", stderr: "bash: line 8: [[: invalid regular expression `^[[.ü.]]$': Invalid collation character\n"},
 		{name: "invalid regex", script: `re='(b'; [[ abc =~ $re ]]; echo $?`,
 			stdout: "2\n", stderr: "bash: line 1: [[: invalid regular expression `(b': Unmatched ( or \\(\n"},
 		{name: "arithmetic", script: `[[ 1+2 -eq 3 ]]; echo $?; x=4; [[ x -gt 3 ]]; echo $?`, stdout: "0\n0\n"},
@@ -75,7 +82,7 @@ func TestTranslateRegex(t *testing.T) {
 		`\<a\>`:       `\ba\b`,
 		"[[:digit:]]": `[[:digit:]]`,
 	} {
-		got, err := translateRegex(re)
+		got, err := translateRegex(re, false)
 		if err != nil || got != want {
 			t.Errorf("translateRegex(%q) = %q, %v, want %q", re, got, err, want)
 		}
@@ -90,13 +97,13 @@ func TestTranslateRegex(t *testing.T) {
 		"[a":        "Unmatched [, [^, [:, [., or [=",
 		`a\`:        "Trailing backslash",
 	} {
-		if _, err := translateRegex(re); err == nil || err.Error() != msg {
+		if _, err := translateRegex(re, false); err == nil || err.Error() != msg {
 			t.Errorf("translateRegex(%q) error = %v, want %q", re, err, msg)
 		}
 	}
 	// The package regexp of Go has no back references (docs/DESIGN.md). This records
 	// where they fail.
-	if _, err := translateRegex(`(a)\1`); err != errBackReference {
+	if _, err := translateRegex(`(a)\1`, false); err != errBackReference {
 		t.Errorf("a back reference gives %v, want errBackReference", err)
 	}
 }

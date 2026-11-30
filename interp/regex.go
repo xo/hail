@@ -13,6 +13,7 @@ package interp
 import (
 	"regexp"
 	"strings"
+	"unicode/utf8"
 )
 
 // regexError is the error of an expression that does not compile. msg is
@@ -36,12 +37,30 @@ var posixClasses = map[string]bool{
 	"upper": true, "xdigit": true,
 }
 
+// utf8Classes holds, for each class of POSIX, the classes of Unicode that
+// it adds in a UTF-8 locale, as inRuneClass of the package pattern decides
+// for the characters that are not ASCII. A digit and a hex digit are ASCII
+// only, as in glibc.
+var utf8Classes = map[string]string{
+	"alnum": `\p{L}\p{Nl}\p{Nd}`,
+	"alpha": `\p{L}\p{Nl}`,
+	"blank": `\x{1680}\x{2000}-\x{2006}\x{2008}-\x{200a}\x{205f}\x{3000}`,
+	"cntrl": `\p{Cc}\x{2028}\x{2029}`,
+	"graph": `\p{L}\p{M}\p{N}\p{P}\p{S}`,
+	"lower": `\p{Ll}`,
+	"print": `\p{L}\p{M}\p{N}\p{P}\p{S}\p{Zs}`,
+	"punct": `\p{M}\p{Nl}\p{No}\p{P}\p{S}`,
+	"space": `\x{85}\x{1680}\x{2000}-\x{2006}\x{2008}-\x{200a}\x{2028}\x{2029}\x{205f}\x{3000}`,
+	"upper": `\p{Lu}`,
+}
+
 // compileRegex compiles the extended regular expression re. With nocase,
 // a letter matches in either case, as shopt nocasematch asks. A "." matches
 // a new line, and "^" and "$" match only at the ends of the text, as in
-// regcomp without REG_NEWLINE.
-func compileRegex(re string, nocase bool) (*regexp.Regexp, error) {
-	text, err := translateRegex(re)
+// regcomp without REG_NEWLINE. With utf8, a class such as [:alpha:] also
+// holds the letters that are not ASCII, as in a UTF-8 locale.
+func compileRegex(re string, nocase, utf8 bool) (*regexp.Regexp, error) {
+	text, err := translateRegex(re, utf8)
 	if err != nil {
 		return nil, err
 	}
@@ -72,11 +91,14 @@ type regexTranslator struct {
 	repeated bool
 	// groups holds the offset in out of each "(" that is open.
 	groups []int
+	// utf8 is true in a UTF-8 locale.
+	utf8 bool
 }
 
-// translateRegex returns the ERE re in the syntax of Go.
-func translateRegex(re string) (string, error) {
-	t := &regexTranslator{src: re, atom: -1}
+// translateRegex returns the ERE re in the syntax of Go. utf8 is true in a
+// UTF-8 locale.
+func translateRegex(re string, utf8 bool) (string, error) {
+	t := &regexTranslator{src: re, atom: -1, utf8: utf8}
 	for t.i < len(re) {
 		if err := t.next(); err != nil {
 			return "", err
@@ -172,8 +194,11 @@ func (t *regexTranslator) next() error {
 			t.out.WriteByte(e)
 			t.atom = -1
 		default:
+			// The escaped character can take more than one byte.
+			r, n := runeAt(t.src, t.i-1)
+			t.i += n - 1
 			t.startAtom()
-			t.out.WriteString(regexp.QuoteMeta(string(e)))
+			t.out.WriteString(literalChar(r))
 		}
 	case '^', '$':
 		t.i++
@@ -184,11 +209,28 @@ func (t *regexTranslator) next() error {
 		t.startAtom()
 		t.out.WriteByte('.')
 	default:
-		t.i++
+		r, n := runeAt(t.src, t.i)
+		t.i += n
 		t.startAtom()
-		t.out.WriteString(regexp.QuoteMeta(string(c)))
+		t.out.WriteString(literalChar(r))
 	}
 	return nil
+}
+
+// runeAt returns the character at the offset i of s and its length in
+// bytes. A byte that does not start a character of UTF-8 is
+// utf8.RuneError, one byte long.
+func runeAt(s string, i int) (rune, int) {
+	return utf8.DecodeRuneInString(s[i:])
+}
+
+// literalChar returns the character r as an atom of Go that matches only
+// r. The package regexp reads a byte that is not UTF-8 as U+FFFD.
+func literalChar(r rune) string {
+	if r == utf8.RuneError {
+		return `\x{fffd}`
+	}
+	return regexp.QuoteMeta(string(r))
 }
 
 // repeat writes the repetition operator op after the last atom.
@@ -256,12 +298,12 @@ func (t *regexTranslator) bracket() error {
 		i++
 	}
 	first := true
-	prev := -1
+	prev := rune(-1)
 	for {
 		if i >= len(t.src) {
 			return unmatched
 		}
-		c := t.src[i]
+		c, size := runeAt(t.src, i)
 		if c == ']' && !first {
 			t.out.WriteByte(']')
 			t.i = i + 1
@@ -281,39 +323,45 @@ func (t *regexTranslator) bracket() error {
 					return &regexError{msg: "Invalid character class name"}
 				}
 				t.out.WriteString("[:" + name + ":]")
+				if t.utf8 {
+					t.out.WriteString(utf8Classes[name])
+				}
 				prev = -1
 				continue
 			}
+			// The C library takes one byte here, even in a UTF-8 locale.
 			if len(name) != 1 {
 				return &regexError{msg: "Invalid collation character"}
 			}
-			c = name[0]
-			t.out.WriteString(regexp.QuoteMeta(string(c)))
-			prev = int(c)
+			c, _ = runeAt(name, 0)
+			t.out.WriteString(bracketChar(c))
+			prev = c
 			continue
 		}
 		if c == '-' && prev >= 0 && i+1 < len(t.src) && t.src[i+1] != ']' {
-			hi := t.src[i+1]
-			if int(hi) < prev {
+			hi, n := runeAt(t.src, i+1)
+			if hi < prev {
 				return &regexError{msg: "Invalid range end"}
 			}
 			t.out.WriteByte('-')
 			t.out.WriteString(bracketChar(hi))
-			i += 2
+			i += 1 + n
 			prev = -1
 			continue
 		}
 		t.out.WriteString(bracketChar(c))
-		prev = int(c)
-		i++
+		prev = c
+		i += size
 	}
 }
 
-// bracketChar returns the byte c as a member of a class of Go.
-func bracketChar(c byte) string {
+// bracketChar returns the character c as a member of a class of Go.
+func bracketChar(c rune) string {
 	switch c {
 	case '\\', '[', ']', '^', '-':
 		return `\` + string(c)
+	case utf8.RuneError:
+		return `\x{fffd}`
 	}
 	return string(c)
 }
