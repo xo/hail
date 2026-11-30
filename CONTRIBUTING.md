@@ -487,6 +487,62 @@ file and name hold that text. `--verbose` prints why each case differs, and
 To check the harness itself, give the pinned bash as `--shell`. Every case
 must match, apart from the unstable ones.
 
+## Running the POSIX test suites
+
+Three other projects test POSIX shells: yash (GPLv2), smoosh (MIT) and
+modernish (ISC). The repository never holds a file of them. Fetch each at
+its pinned commit into `/var/tmp/hail-suites`:
+
+```bash
+contrib/fetch-posix-suites.sh
+```
+
+The script refuses an archive whose SHA-256 is not the pinned one. Where
+`cc` is on the path, it builds the small helper programs of the tests.
+
+The pinned bash is the reference (D34). The tool uses
+`/var/tmp/hail-bash/bash-5.3/bash`, from the section on the tests of bash,
+or the bash that `--bash` names. It runs a suite under that bash and then
+under hail, and compares the two shells case by case. Run one suite at a
+time, from the root of the repository:
+
+```bash
+go run ./internal/cmd/compat --yash-tests /var/tmp/hail-suites/yash --shell ./hail
+go run ./internal/cmd/compat --smoosh-tests /var/tmp/hail-suites/smoosh --shell ./hail
+go run ./internal/cmd/compat --modernish /var/tmp/hail-suites/modernish --shell ./hail
+```
+
+Each suite runs in a temporary copy. Each file of yash, test of smoosh and
+set of modernish runs in a session of its own, with the time limit of
+`--timeout`:
+
+- yash: the POSIX tests, `tests/*-p.tst`, through the harness of yash,
+  `run-test.sh`, which the pinned bash runs in its POSIX mode. The tests
+  start the shell under the name `sh`, so both shells run in the POSIX mode.
+  The tests of yash itself, `*-y.tst`, are left out. On Linux, each file
+  gets a pseudo-terminal, for the tests of job control.
+- smoosh: each script `tests/shell/*.test`, run as `sh NAME.test` in an
+  empty folder, as `shell_tests.sh` of smoosh runs it.
+- modernish: its regression tests, `modernish --test -t SET` for each set,
+  under the name `bash`, and the features, quirks and bugs of the shell that
+  `thisshellhas --show` prints.
+
+A case is the same under both shells when each part that the suite checks
+is the same: the exit status, the output and the errors. The tool replaces
+these texts before it compares, because they differ from run to run:
+
+- The paths of the temporary folders and of the shell.
+- The folder `tmp.$$` of `run-test.sh`, and the process in the error of
+  `wait` for a process that is not a child of the shell.
+- The folder `/tmp/msh-test.XXXXXX` of modernish.
+- The process in the warning `cannot set terminal process group`.
+
+The tool prints a line for each file: the count of cases, how many pass
+against what the suite expects under bash and under hail, and how many are
+the same under both, in the column `SAME`. `--run` keeps the files or the
+tests whose name holds a text, `--verbose` prints how each case differs, and
+`--strict` exits with status 1 when a case differs.
+
 ## Building with the texts of the help of bash
 
 A build with the tag `gnubash`, run under the name `bash` or `sh`, gives

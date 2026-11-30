@@ -38,6 +38,14 @@
 // many cases the shell answers as bash does:
 //
 //	go run ./internal/cmd/compat --oils-specs /var/tmp/hail-suites/oils --shell /path/to/hail
+//
+// With --yash-tests, --smoosh-tests or --modernish, it runs a POSIX test
+// suite of another shell from the folder that contrib/fetch-posix-suites.sh
+// made, under the pinned bash and under the shell of --shell, and prints
+// for each file how many cases are the same under both (posix.go). The
+// bash is /var/tmp/hail-bash/bash-5.3/bash, or the one that --bash names:
+//
+//	go run ./internal/cmd/compat --yash-tests /var/tmp/hail-suites/yash --shell /path/to/hail
 package main
 
 import (
@@ -82,7 +90,10 @@ func main() {
 			Duration("timeout", "how long one test of bash can run", ox.Default(2*time.Minute)).
 			String("oils-specs", "run the spec tests of Oils in this copy of Oils, instead of the YAML cases").
 			Duration("oils-timeout", "how long one case of Oils can run under one shell", ox.Default(10*time.Second)).
-			Bool("oils-stderr", "compare the errors too, for --oils-specs"),
+			Bool("oils-stderr", "compare the errors too, for --oils-specs").
+			String("yash-tests", "run the POSIX tests of yash in this folder, instead of the YAML cases").
+			String("smoosh-tests", "run the shell tests of smoosh in this folder, instead of the YAML cases").
+			String("modernish", "run the tests of modernish in this folder, instead of the YAML cases"),
 		ox.Exec(run),
 	)
 }
@@ -100,6 +111,9 @@ func run(ctx context.Context) error {
 	}
 	if otx.String(ctx, "oils-specs") != "" {
 		return runOils(ctx)
+	}
+	if flag := posixSuiteFlag(ctx); flag != "" {
+		return runPosixSuite(ctx, flag)
 	}
 	if otx.String(ctx, "shell") == "" {
 		return errors.New("reading the flags: --shell names no shell")
