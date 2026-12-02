@@ -3,8 +3,10 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -26,13 +28,17 @@ func TestChildOfSubshellTrap(t *testing.T) {
 		t.Skipf("finding the test binary: %v", err)
 	}
 	bash := findBash53(t)
+	// The number of SIGUSR1 differs between systems, as on Linux and on
+	// macOS.
+	term := fmt.Sprintf("status %d\n", 128+int(syscall.SIGTERM))
+	usr1 := fmt.Sprintf("status %d\n", 128+int(syscall.SIGUSR1))
 	tests := []struct {
 		sig, inner, opt, want string
 	}{
-		{"TERM", "trap - TERM", "+i", "status 143\n"},
-		{"TERM", "trap 'echo trapped' TERM", "+i", "status 143\n"},
-		{"USR1", "trap - USR1", "-i", "status 138\n"},
-		{"USR1", "trap 'echo trapped' USR1", "-i", "status 138\n"},
+		{"TERM", "trap - TERM", "+i", term},
+		{"TERM", "trap 'echo trapped' TERM", "+i", term},
+		{"USR1", "trap - USR1", "-i", usr1},
+		{"USR1", "trap 'echo trapped' USR1", "-i", usr1},
 	}
 	for _, test := range tests {
 		t.Run(test.opt+" "+test.inner, func(t *testing.T) {
