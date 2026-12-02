@@ -30,10 +30,12 @@ import (
 // jobControl is the job control of the shell at the top.
 type jobControl struct {
 	// tty is the descriptor of the terminal of hail when hasTTY is set, and
-	// pgrp the process group of hail.
-	tty    int
-	hasTTY bool
-	pgrp   int
+	// pgrp the process group of hail. origPgrp is the group that held the
+	// terminal before hail took it.
+	tty      int
+	hasTTY   bool
+	pgrp     int
+	origPgrp int
 	// notices is true in an interactive shell with job control, which
 	// prints the jobs that changed. notify is set -b, which prints them at
 	// once.
@@ -70,6 +72,7 @@ func (s *Shell) SetTerminal(f *os.File) bool {
 	}
 	fd, ok := descriptorOf(f)
 	pgrp := proc.Getpgrp()
+	orig := pgrp
 	fail := func(err error) bool {
 		s.errorf("cannot set terminal process group (%d): %s", pgrp, errText(err))
 		s.errorf("no job control in this shell")
@@ -97,9 +100,21 @@ func (s *Shell) SetTerminal(f *os.File) bool {
 		}
 		s.resyncTTOU()
 	}
-	s.fam.ctl.tty, s.fam.ctl.hasTTY, s.fam.ctl.pgrp = fd, true, pgrp
+	s.fam.ctl.tty, s.fam.ctl.hasTTY, s.fam.ctl.pgrp, s.fam.ctl.origPgrp = fd, true, pgrp, orig
 	_ = s.SetOption("monitor", true)
 	return true
+}
+
+// releaseTerminal gives the terminal back to the process group that held it
+// before SetTerminal, as end_job_control of bash does when the shell ends.
+// The program that started hail without job control of its own then gets
+// its terminal back.
+func (s *Shell) releaseTerminal() {
+	c := &s.fam.ctl
+	if !s.isTop() || !c.hasTTY || c.origPgrp == 0 || c.origPgrp == c.pgrp {
+		return
+	}
+	_ = proc.SetForeground(c.tty, c.origPgrp)
 }
 
 // descriptorOf returns the descriptor of f, without the change to blocking
@@ -402,8 +417,15 @@ func (s *Shell) waitForeground(j *job) int {
 			s.takeTerminal()
 			s.forgetForeground(j)
 			status := j.result()
-			if t := s.traps[sigINT]; status == 128+sigINT && t == nil && s.opts.interactive {
-				s.interruptedByChild()
+			if status == 128+sigINT && s.opts.interactive {
+				switch t := s.traps[sigINT]; {
+				case t == nil:
+					s.interruptedByChild()
+				case s.loopDepth == 0:
+					// With a trap, bash only ends the line (wait_for of
+					// jobs.c).
+					_, _ = io.WriteString(s.files.writer(1), "\n")
+				}
 			}
 			return status
 		}
@@ -423,9 +445,10 @@ func (s *Shell) waitForeground(j *job) int {
 
 // interruptedByChild acts on a job of the foreground that SIGINT ended, as
 // an interactive bash does: it ends the line on the screen, and abandons
-// the rest of the command, as if it got SIGINT itself.
+// the rest of the command, as if it got SIGINT itself. bash writes the new
+// line on its standard output.
 func (s *Shell) interruptedByChild() {
-	_, _ = io.WriteString(s.files.writer(2), "\n")
+	_, _ = io.WriteString(s.files.writer(1), "\n")
 	s.Interrupt()
 }
 

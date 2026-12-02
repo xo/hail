@@ -41,3 +41,14 @@ func (h *sigHub) writeBuiltin(w io.Writer, text string) error {
 	_, err := io.WriteString(w, text)
 	return err
 }
+
+// softIgnored reports false: no signal that hail ignored as it started
+// reaches the traps here.
+func (h *sigHub) softIgnored(int) bool { return false }
+
+// procIgnores reports false: hail ignores no signal here.
+func (h *sigHub) procIgnores(int) bool { return false }
+
+// receivedSignal reports true: the shell cannot tell here whether a signal
+// that ended a program reached hail too.
+func (s *Shell) receivedSignal(int) bool { return true }

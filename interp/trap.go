@@ -375,3 +375,75 @@ func (s *Shell) hideTraps(traced bool) func() {
 	s.hidden = hidden
 	return func() { s.hidden = saved }
 }
+
+// softEntrySignal reports whether an interactive shell that started with
+// the signal n ignored lets trap change it, as bash does. bash puts a
+// handler of its own on these signals as it starts, before it looks at
+// their action, so it does not see them as ignored. It sees every other
+// signal as ignored, and trap does not change it. These are the signals
+// that end bash (terminating_signals of sig.c) but SIGINT and SIGTERM,
+// the signals of job control, and SIGWINCH.
+func softEntrySignal(n int) bool {
+	switch trapName(n) {
+	case "SIGHUP", "SIGILL", "SIGTRAP", "SIGABRT", "SIGFPE", "SIGBUS",
+		"SIGSEGV", "SIGSYS", "SIGPIPE", "SIGALRM", "SIGXCPU", "SIGXFSZ",
+		"SIGVTALRM", "SIGUSR1", "SIGUSR2", "SIGTSTP", "SIGTTIN", "SIGTTOU",
+		"SIGWINCH":
+		return true
+	}
+	return false
+}
+
+// sigBit returns the bit of the signal n in Shell.sigFreed, or 0 for a
+// number out of its range.
+func sigBit(n int) uint64 {
+	if n < 1 || n > 64 {
+		return 0
+	}
+	return 1 << (n - 1)
+}
+
+// subshellFreed returns sigFreed of a new subshell of s. A signal that s
+// traps with a command gets the action that it had before the trap, as
+// reset_signal_handlers of bash gives it, and that action does not ignore
+// it. A signal that s does not trap keeps its bit, but not in the shell at
+// the top or in a command substitution of it. There a subshell gives each
+// signal that ends bash back the action that bash started with, as
+// reset_terminating_signals does.
+func (s *Shell) subshellFreed() uint64 {
+	var freed uint64
+	for n := 1; n <= 64; n++ {
+		t := s.traps[n]
+		switch {
+		case t != nil && t.action != "" && !t.inherited:
+			freed |= sigBit(n)
+		case s.termsReset && (t == nil || t.action != ""):
+			freed |= s.sigFreed & sigBit(n)
+		}
+	}
+	return freed
+}
+
+// freeSignal records in sigFreed what trap does to the signal n, before it
+// does it: it sets the action action, or with reset, it resets the trap. A
+// command puts a handler on n in bash, and a program that a subshell
+// starts after it does not ignore n (subshellFreed). In a job of & without
+// job control, a reset gives SIGINT and SIGQUIT their default action, as
+// POSIX interpretation 751 asks, unless the job ignores them through a
+// trap with an empty action. For another signal, a reset of a trap that
+// the shell has gives n the action that bash had before the trap.
+func (s *Shell) freeSignal(n int, reset bool, action string) {
+	t := s.traps[n]
+	switch {
+	case !reset:
+		if action != "" {
+			s.sigFreed |= sigBit(n)
+		}
+	case s.ignoresInt(n):
+		if t == nil || t.action != "" {
+			s.sigFreed |= sigBit(n)
+		}
+	case t != nil && (t.action == "" || !t.inherited):
+		s.sigFreed |= sigBit(n)
+	}
+}

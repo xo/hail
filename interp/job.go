@@ -899,6 +899,11 @@ func (s *Shell) startJob(sub *Shell, j *job, direct bool, run func() error) erro
 	j.pid, j.root, j.changed, j.files = sub.bashPid, sub.pending, s.jobs.changed, sub.files
 	j.background = true
 	j.ignoreInt = !s.opts.on("monitor")
+	if j.ignoreInt {
+		// The job ignores SIGINT and SIGQUIT again, whatever trap did
+		// before (childIgnores).
+		sub.sigFreed &^= sigBit(sigINT) | sigBit(sigQUIT)
+	}
 	sub.pending.direct.Store(direct)
 	sub.job = j
 	s.jobs.add(j)

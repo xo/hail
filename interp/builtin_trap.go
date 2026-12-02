@@ -65,10 +65,16 @@ func builtinTrap(s *Shell, args []string) (int, error) {
 			status = 1
 			continue
 		}
-		if t := s.traps[n]; t != nil && t.fixed && !s.opts.interactive {
-			// A signal that the shell started with ignored stays so.
+		if t := s.traps[n]; t != nil && t.fixed {
+			// A signal that the shell started with ignored stays so. A
+			// reset of SIGINT gives the shell at the top the handler of
+			// bash, which ends it, though the trap stays.
+			if reset && n == sigINT && !s.opts.interactive && s.isTop() && s.fam.hub != nil {
+				s.intReset = true
+			}
 			continue
 		}
+		s.freeSignal(n, reset, action)
 		if reset {
 			delete(s.traps, n)
 			continue

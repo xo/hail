@@ -13,6 +13,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"syscall"
+	"time"
 )
 
 // errBadFd is the error of a descriptor that is not open, or not open for
@@ -97,8 +98,27 @@ type fileWriter struct {
 	f *os.File
 }
 
+// pipeWrites counts the writes of fileWriter that run now, and brokenPipeAt
+// holds the time of the last one that failed with EPIPE, in nanoseconds
+// from the start of hail, or 0. Such a write raises SIGPIPE in the process
+// of hail, which then is no signal from another process (sigHub.ownPipe).
+var (
+	pipeWrites   atomic.Int32
+	brokenPipeAt atomic.Int64
+	procStart    = time.Now()
+)
+
+// recentBrokenPipe reports whether a write of fileWriter failed with EPIPE
+// in the last second.
+func recentBrokenPipe() bool {
+	t := brokenPipeAt.Load()
+	return t != 0 && time.Duration(int64(time.Since(procStart))-t) < time.Second
+}
+
 // Write writes p to the file.
 func (w fileWriter) Write(p []byte) (int, error) {
+	pipeWrites.Add(1)
+	defer pipeWrites.Add(-1)
 	n := 0
 	for n < len(p) {
 		m, err := w.f.Write(p[n:])
@@ -106,6 +126,9 @@ func (w fileWriter) Write(p []byte) (int, error) {
 		switch {
 		case err != nil && errors.Is(err, syscall.EINTR):
 		case err != nil:
+			if errors.Is(err, syscall.EPIPE) {
+				brokenPipeAt.Store(max(1, int64(time.Since(procStart))))
+			}
 			return n, err
 		case m == 0:
 			return n, io.ErrShortWrite

@@ -16,10 +16,19 @@ import (
 // hail (proc.RunStarter), or "" when the system does not give it.
 var self, _ = os.Executable()
 
+// shellHook runs the binary as a shell, and does not return, when its
+// environment asks for one. A test that needs a shell in a process of its
+// own sets it (sigchild_linux_test.go).
+var shellHook func()
+
 // TestMain runs the binary as a starter when its arguments ask for one, as
-// the main function of hail does, and runs the tests otherwise.
+// the main function of hail does, as a shell when shellHook asks, and runs
+// the tests otherwise.
 func TestMain(m *testing.M) {
 	proc.RunStarter(os.Args)
+	if shellHook != nil {
+		shellHook()
+	}
 	os.Exit(m.Run())
 }
 

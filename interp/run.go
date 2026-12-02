@@ -48,6 +48,7 @@ func (s *Shell) end(status int) int {
 		// jobs as it ends.
 		s.hangUpJobs()
 	}
+	s.releaseTerminal()
 	return status
 }
 

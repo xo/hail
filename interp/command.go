@@ -7,6 +7,7 @@ package interp
 import (
 	"bytes"
 	"errors"
+	"io"
 	"io/fs"
 	"maps"
 	"os"
@@ -474,7 +475,7 @@ func (s *Shell) startEnv(path string, args, env []string) int {
 	}
 	if sig, ok := st.Signal.(syscall.Signal); ok {
 		s.programKilled(p.Pid, int(sig), st.CoreDumped)
-	} else if t := s.traps[sigINT]; s.isTop() && s.fam.hub != nil && t == nil && !s.opts.interactive {
+	} else if t := s.traps[sigINT]; s.isTop() && s.fam.hub != nil && (t == nil || s.intReset) && !s.opts.interactive {
 		// A shell that is not interactive ignores a SIGINT that came while
 		// it waited for a program that did not die of it, as bash does.
 		s.pending.drop(sigINT)
@@ -591,12 +592,26 @@ func (s *Shell) intAfterProgram() error {
 // killedAs is programKilled for the program or the job with the text
 // text, as jobs prints it.
 func (s *Shell) killedAs(pid, n int, core bool, text string) {
-	if !s.isTop() || s.fam.hub == nil || s.substDepth != 0 {
+	if !s.isTop() || s.fam.hub == nil || s.substDepth != 0 || s.execing {
+		// The program of exec takes the place of the shell, which then
+		// says nothing of it.
 		return
 	}
 	if n == sigINT {
+		jc := s.jobControl()
+		if !jc && !s.receivedSignal(sigINT) {
+			// SIGINT reached the program alone, as kill sends it. bash
+			// acts on it only when it got SIGINT too, as from the
+			// keyboard (wait_sigint_received of jobs.c).
+			return
+		}
 		t := s.traps[sigINT]
 		switch {
+		case jc && s.opts.interactive && t != nil && s.loopDepth == 0:
+			// The program had the terminal, so the shell did not get
+			// SIGINT. An interactive bash ends the line, and runs the
+			// trap only in a loop (wait_for of jobs.c).
+			_, _ = io.WriteString(s.files.writer(1), "\n")
 		case t != nil && t.action != "":
 			s.pending.push(sigINT)
 			s.intTrapNow = true
@@ -622,17 +637,14 @@ func (s *Shell) commandText1() string {
 }
 
 // childAttr returns what a child of the shell gets: the directory of the
-// shell, the environment env and the descriptors files. A child whose umask
-// or limits differ from those of hail starts through a copy of hail, which
-// sets them (D6).
+// shell, the environment env, the descriptors files and the action of each
+// signal (childSignals). A child whose umask or limits differ from those of
+// hail starts through a copy of hail, which sets them (D6).
 func (s *Shell) childAttr(env []string, files []*os.File) *proc.Attr {
-	attr := &proc.Attr{Dir: s.dir, Env: env, Files: files, Ignore: s.childIgnores()}
+	ignore, dfl := s.childSignals()
+	attr := &proc.Attr{Dir: s.dir, Env: env, Files: files, Ignore: ignore, Default: dfl}
 	if hostWindows {
 		attr.Dir = s.fam.msys.NativeBackslash(s.dir)
-	}
-	if s.fam.hub != nil && s.opts.interactive && s.opts.on("monitor") {
-		// The shell ignores these two, and its programs do not.
-		attr.Default = []syscall.Signal{syscall.Signal(sigTTIN), syscall.Signal(sigTTOU)}
 	}
 	if s.self == "" {
 		return attr
@@ -655,25 +667,53 @@ func (s *Shell) childAttr(env []string, files []*os.File) *proc.Attr {
 	return attr
 }
 
-// childIgnores returns the signals that a program of s starts with ignored,
-// as bash starts it: each signal that trap ” ignores, SIGINT and SIGQUIT
-// in a job of & without job control, and the signals that stop a process
-// in a substitution with job control.
-func (s *Shell) childIgnores() []syscall.Signal {
-	var sigs []syscall.Signal
-	for n, t := range s.traps {
-		if t.action == "" && n > trapExit && n < trapDebug && n != sigKILL && n != sigSTOP {
-			sigs = append(sigs, syscall.Signal(n))
+// childSignals returns the signals that a program of s starts with
+// ignored (childIgnores), and those that it starts with their default
+// action though the process of hail can ignore them, such as SIGTTIN and
+// SIGTTOU in an interactive shell with job control.
+func (s *Shell) childSignals() (ignore, dfl []syscall.Signal) {
+	for _, e := range signalTable() {
+		n := e.num
+		if n == sigKILL || n == sigSTOP {
+			continue
+		}
+		switch {
+		case s.childIgnores(n):
+			ignore = append(ignore, syscall.Signal(n))
+		case s.fam.hub.procIgnores(n):
+			dfl = append(dfl, syscall.Signal(n))
 		}
 	}
-	if s.job != nil && s.job.ignoreInt {
-		sigs = append(sigs, syscall.Signal(sigINT), syscall.Signal(sigQUIT))
+	return ignore, dfl
+}
+
+// childIgnores reports whether a program of s starts with the signal n
+// ignored, as bash starts it. It ignores each signal that trap ignores,
+// and the signals that stop a process in a substitution with job control.
+// A command of trap gives n its default action in the program. In a job
+// of & without job control, the program ignores SIGINT and SIGQUIT, until
+// trap resets them (freeSignal). An interactive shell that started with n
+// ignored, where trap can change n (softEntrySignal), starts the program
+// with n ignored, as reset_terminating_signals of bash does, but for the
+// signals of job control and for exec, and for a subshell where trap
+// changed n (sigFreed).
+func (s *Shell) childIgnores(n int) bool {
+	t := s.traps[n]
+	switch {
+	case stopSignal(n) && s.opts.on("monitor") && (s.substDepth > 0 || s.job != nil && s.job.kind == jobProcSubst):
+		return true
+	case t != nil && t.action == "":
+		return true
+	case t != nil && !t.inherited:
+		return false
+	case s.ignoresInt(n):
+		return s.sigFreed&sigBit(n) == 0
+	case !s.fam.hub.softIgnored(n), stopSignal(n):
+		return false
+	case !s.termsReset:
+		return !s.execing
 	}
-	if s.opts.on("monitor") && (s.substDepth > 0 || s.job != nil && s.job.kind == jobProcSubst) {
-		sigs = append(sigs, syscall.Signal(sigTSTP), syscall.Signal(sigTTIN), syscall.Signal(sigTTOU))
-	}
-	slices.Sort(sigs)
-	return slices.Compact(sigs)
+	return s.sigFreed&sigBit(n) == 0
 }
 
 // startFailed handles a child that did not start. A file that is not in a

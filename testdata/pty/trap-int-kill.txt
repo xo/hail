@@ -1,0 +1,41 @@
+# hail pseudo-terminal transcript
+session: trap-int-kill
+about: the trap of SIGINT runs for a SIGINT that another process sends, and the command goes on, as in bash 5.3. SIGINT that only a program of the foreground gets ends the line, and the trap does not run
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: trap 'echo got INT' INT<Enter>
+screen:
+|test$ trap 'echo got INT' INT
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: sh -c 'kill -INT $PPID'; echo same line<Enter>
+screen:
+|test$ trap 'echo got INT' INT
+|test$ sh -c 'kill -INT $PPID'; echo same line
+|got INT
+|same line
+|test$
+|(cursor at row 5, column 7)
+
+## step 3
+send: sh -c 'kill -INT $$'; echo status $?<Enter>
+screen:
+|test$ trap 'echo got INT' INT
+|test$ sh -c 'kill -INT $PPID'; echo same line
+|got INT
+|same line
+|test$ sh -c 'kill -INT $$'; echo status $?
+|
+|status 130
+|test$
+|(cursor at row 8, column 7)
+
+exit: signal: killed

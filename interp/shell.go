@@ -224,9 +224,23 @@ type Shell struct {
 	// not inherit. trapStatus is $? before the trap that runs, which exit
 	// with no number takes. trapDepth counts the traps that run, and
 	// trapTag names the innermost one in a syntax error (trapTag).
-	traps      map[int]*trap
-	running    map[int]bool
-	hidden     map[int]*trap
+	traps   map[int]*trap
+	running map[int]bool
+	hidden  map[int]*trap
+	// sigFreed and termsReset give the action of a signal in a program
+	// that s starts, where the trap of s does not decide it (childIgnores).
+	// sigFreed holds a bit for each signal that such a program starts with
+	// its default action, though bash would start it ignored: bit n-1 is
+	// the signal n. termsReset is true in a subshell, but not in a command
+	// substitution, as reset_terminating_signals of bash runs there.
+	sigFreed   uint64
+	termsReset bool
+	// execing is true while exec starts its program.
+	execing bool
+	// intReset is true in a shell that is not interactive, which started
+	// with SIGINT ignored, after trap - INT. The trap still ignores SIGINT,
+	// but SIGINT ends the shell, as bash then puts its handler on it.
+	intReset   bool
 	trapStatus *int
 	trapDepth  int
 	trapTag    string
@@ -707,6 +721,10 @@ func (s *Shell) subshell() *Shell {
 	c.procScope = nil
 	c.random.reseed = true
 	c.traps, c.hidden = s.cloneTraps()
+	c.sigFreed = s.subshellFreed()
+	c.termsReset = true
+	c.execing = false
+	c.intReset = false
 	// A trap does not run while it runs, in the subshells of its action
 	// too, as in bash.
 	c.running = maps.Clone(s.running)

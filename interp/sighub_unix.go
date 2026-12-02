@@ -11,6 +11,7 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"syscall"
@@ -27,14 +28,20 @@ type sigHub struct {
 	caught map[syscall.Signal]chan os.Signal
 	// ignored holds the signals that hail ignores, for trap ''.
 	ignored map[syscall.Signal]bool
-	// entry holds the signals that hail ignored when it started.
+	// entry holds the signals that hail ignored when it started. soft holds
+	// those of them that the trap of an interactive shell can change
+	// (softEntrySignal).
 	entry map[syscall.Signal]bool
+	soft  map[syscall.Signal]bool
 	// expect counts, for each signal, the copies that hail sent to its own
 	// process group and already gave to the shell, so that the copy that
 	// arrives is dropped.
 	expect map[int]int
 	// writes counts the writes of builtins that run now, for ownPipe.
 	writes atomic.Int32
+	// intTrap is true while the shell at the top traps SIGINT with a
+	// command.
+	intTrap atomic.Bool
 }
 
 // HandleSignals makes the shell at the top receive the signals that other
@@ -42,8 +49,10 @@ type sigHub struct {
 // the next safe point, an interactive shell ignores SIGTERM and SIGQUIT,
 // and a signal that ends the process runs the trap EXIT first. It also
 // records the signals that hail ignored when it started: a shell that is
-// not interactive keeps them ignored, as trap cannot change them. Call it
-// once, after the options of the command line and before the program. A
+// not interactive keeps them ignored, as trap cannot change them. An
+// interactive shell keeps ignored those that bash does not handle itself
+// as it starts (softEntrySignal). Call it once, after the options of the
+// command line and before the program. A
 // shell that runs inside another program, such as a test, does without it,
 // and then a signal to $$ goes to the process.
 func (s *Shell) HandleSignals() {
@@ -55,15 +64,18 @@ func (s *Shell) HandleSignals() {
 		caught:  make(map[syscall.Signal]chan os.Signal),
 		ignored: make(map[syscall.Signal]bool),
 		entry:   make(map[syscall.Signal]bool),
+		soft:    make(map[syscall.Signal]bool),
 		expect:  make(map[int]int),
 	}
 	for _, e := range signalTable() {
 		sig := syscall.Signal(e.num)
 		if handledSignal(sig) && entryIgnored(sig) {
 			h.entry[sig] = true
-			if !s.opts.interactive {
-				s.traps[e.num] = &trap{action: "", fixed: true}
+			if s.opts.interactive && softEntrySignal(e.num) {
+				h.soft[sig] = true
+				continue
 			}
+			s.traps[e.num] = &trap{action: "", fixed: true}
 		}
 	}
 	s.fam.hub = h
@@ -72,13 +84,17 @@ func (s *Shell) HandleSignals() {
 
 // handledSignal reports whether hail can catch the signal sig. hail leaves
 // alone the signals that the runtime needs, those that no process can
-// catch, and under TinyGo those from 32 up.
+// catch, and under TinyGo those from 32 up. The runtime of Go sends
+// SIGURG to its own threads, and a trap would run for each one, so only a
+// build by TinyGo catches SIGURG.
 func handledSignal(sig syscall.Signal) bool {
 	switch sig {
 	case syscall.SIGKILL, syscall.SIGSTOP, syscall.SIGSEGV, syscall.SIGBUS,
 		syscall.SIGFPE, syscall.SIGILL, syscall.SIGTRAP, syscall.SIGABRT,
-		syscall.SIGSYS, syscall.SIGPROF, syscall.SIGURG:
+		syscall.SIGSYS, syscall.SIGPROF:
 		return false
+	case syscall.SIGURG:
+		return tinygoBuild
 	}
 	return sig < 32 || !tinygoBuild
 }
@@ -93,6 +109,8 @@ func (s *Shell) syncSignals() {
 	}
 	interactive := s.opts.interactive
 	monitor := s.opts.on("monitor")
+	t := s.traps[sigINT]
+	h.intTrap.Store(t != nil && t.action != "" && !t.inherited)
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	for _, e := range signalTable() {
@@ -112,14 +130,24 @@ func (s *Shell) syncSignals() {
 			// The shell queues SIGCHLD itself as each of its children
 			// ends, as many of its children run in hail and not as
 			// processes of their own.
+		case sig == syscall.SIGINT && s.intReset:
+			// trap - INT ends the shell on SIGINT (Shell.intReset).
+			want = catch
 		case h.entry[sig] && !interactive:
 			// It stays ignored, whatever the traps say.
 		case t != nil && t.action != "" && !t.inherited:
 			want = catch
 		case t != nil && t.action == "":
 			want = ignore
-		case sig == syscall.SIGPIPE, sig == syscall.SIGWINCH, sig == syscall.SIGCONT:
+		case sig == syscall.SIGWINCH, sig == syscall.SIGCONT:
 			// The runtime and the line editor handle these.
+		case sig == syscall.SIGPIPE && !tinygoBuild:
+			// The runtime of Go ignores a SIGPIPE from another process.
+			// It also hides whether hail started with SIGPIPE ignored,
+			// as a shell that is not interactive then keeps it, so hail
+			// leaves it to the runtime. Under TinyGo, SIGPIPE ends the
+			// shell as it ends bash, but for the writes of hail itself
+			// (ownPipe).
 		case sig == syscall.SIGTSTP:
 			// A shell with job control does not stop. It catches
 			// SIGTSTP, and does not ignore it, so that a child starts
@@ -150,6 +178,7 @@ func (s *Shell) syncSignals() {
 // the start of hail. The caller holds mu.
 func (h *sigHub) set(sig syscall.Signal, catch, ignore bool) {
 	ch, caught := h.caught[sig]
+	wasIgnored := h.ignored[sig]
 	switch {
 	case catch && !caught:
 		if h.ignored[sig] {
@@ -173,6 +202,34 @@ func (h *sigHub) set(sig syscall.Signal, catch, ignore bool) {
 		signal.Reset(sig)
 		delete(h.ignored, sig)
 	}
+	if !catch && !ignore && (caught || wasIgnored) {
+		leaveSignal(sig, wasIgnored)
+	}
+}
+
+// softIgnored reports whether hail started with the signal n ignored, and
+// the interactive shell at the top lets trap change it (softEntrySignal).
+func (h *sigHub) softIgnored(n int) bool {
+	if h == nil {
+		return false
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.soft[syscall.Signal(n)]
+}
+
+// procIgnores reports whether the process of hail can ignore the signal n
+// now: for a trap of the shell at the top with an empty action, for the
+// mode of the shell, or because hail started with n ignored. A program that is not to ignore n then
+// starts with its default action (proc.Attr.Default).
+func (h *sigHub) procIgnores(n int) bool {
+	if h == nil {
+		return false
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	sig := syscall.Signal(n)
+	return h.ignored[sig] || h.entry[sig]
 }
 
 // receive gives each signal n that arrives on ch to the shell at the top.
@@ -186,9 +243,10 @@ func (h *sigHub) receive(n int, ch chan os.Signal) {
 		if h.expected(n) || n == sigPIPE && h.ownPipe() {
 			continue
 		}
-		if n == sigINT {
+		if n == sigINT && !h.intTrap.Load() {
 			// Ctrl-C stops the loops of an interactive shell at once, and
-			// a command that waits for input.
+			// a command that waits for input. With a trap, bash runs the
+			// trap instead, and goes on with the command.
 			h.fam.interruptIfInteractive()
 		}
 		h.fam.top.push(n)
@@ -208,19 +266,21 @@ func (h *sigHub) expected(n int) bool {
 }
 
 // ownPipe reports whether the signal SIGPIPE that arrived came from a write
-// of a builtin to a pipe with no reader. The kernel raises it in the
-// process of hail, but in bash it reaches only the process that wrote,
-// which can be a subshell. writeBuiltin gives it to the shell that wrote.
-// The signal reaches receive before the write returns, so ownPipe waits
-// while a write runs, for at most 100 milliseconds. A write that blocks for
-// longer delays a SIGPIPE that another process sent.
+// of hail to a pipe with no reader, such as a write of a builtin. The
+// kernel raises it in the process of hail, but in bash it reaches only the
+// process that wrote, which can be a subshell. writeBuiltin gives it to
+// the shell that wrote. The signal reaches receive before the write
+// returns, so ownPipe waits while a write runs, for at most 100
+// milliseconds. A write that blocks for longer delays a SIGPIPE that
+// another process sent. A SIGPIPE from another process that arrives less
+// than a second after a write of hail failed with EPIPE is lost.
 func (h *sigHub) ownPipe() bool {
 	deadline := time.Now().Add(100 * time.Millisecond)
 	for {
-		// writeBuiltin records the signal before its write counts as
-		// done, so the count comes first.
-		writes := h.writes.Load()
-		if h.expected(sigPIPE) {
+		// writeBuiltin and fileWriter record the signal before their
+		// write counts as done, so the count comes first.
+		writes := h.writes.Load() + pipeWrites.Load()
+		if h.expected(sigPIPE) || recentBrokenPipe() {
 			return true
 		}
 		if writes == 0 || time.Now().After(deadline) {
@@ -305,6 +365,30 @@ func (s *Shell) flushSignals() {
 		ch <- m
 		<-m
 	}
+}
+
+// receivedSignal reports whether the signal n reached the process of hail
+// from another process and waits in the queue of the shell at the top. It
+// first waits until each copy of n that reached hail is in the queue, as
+// flushSignals does.
+func (s *Shell) receivedSignal(n int) bool {
+	h := s.fam.hub
+	if h == nil {
+		return true
+	}
+	sig := syscall.Signal(n)
+	h.mu.Lock()
+	ch := h.caught[sig]
+	h.mu.Unlock()
+	if ch != nil {
+		idle := make(chan os.Signal, 1)
+		signal.Notify(idle, sig)
+		signal.Stop(idle)
+		m := make(sigMark)
+		ch <- m
+		<-m
+	}
+	return slices.Contains(s.fam.top.peek(), n)
 }
 
 // expectSelf records that hail sent the signal n to its own process group,

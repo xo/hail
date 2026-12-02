@@ -251,6 +251,9 @@ func (s *Shell) runPending() error {
 // trap of n, ignores n, or takes the default action of n.
 func (s *Shell) actOn(n int) error {
 	switch t := s.traps[n]; {
+	case n == sigINT && s.intReset:
+		// trap - INT gave SIGINT the default action, though the trap
+		// still ignores it (Shell.intReset).
 	case t != nil && t.action == "":
 		// A subshell keeps the signals that its parent ignores.
 		return nil

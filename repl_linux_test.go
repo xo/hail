@@ -756,6 +756,17 @@ func sessions() []session {
 			},
 		},
 		{
+			name:  "trap-int-kill",
+			about: "the trap of SIGINT runs for a SIGINT that another process sends, and the command goes on, as in bash 5.3. SIGINT that only a program of the foreground gets ends the line, and the trap does not run",
+			argv0: "bash",
+			args:  []string{"--norc"},
+			steps: []step{
+				{send: "trap 'echo got INT' INT" + keyEnter, expect: "test$ "},
+				{send: "sh -c 'kill -INT $PPID'; echo same line" + keyEnter, expect: "test$ "},
+				{send: "sh -c 'kill -INT $$'; echo status $?" + keyEnter, expect: "test$ "},
+			},
+		},
+		{
 			name:  "trap-prompt",
 			about: "while the shell waits for a key, the trap of SIGUSR1 from another process runs only after Enter, before the command, and the trap of SIGWINCH runs at once, as in bash 5.3. bash writes the output of the trap after the line, and hail draws the prompt and the line again below it",
 			argv0: "bash",

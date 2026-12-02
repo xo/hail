@@ -290,7 +290,11 @@ func builtinExec(s *Shell, args []string) (int, error) {
 		env = nil
 	}
 	s.startErr = false
+	// The program of exec keeps the handlers that bash put on the signals
+	// that end it (childIgnores).
+	s.execing = true
 	status := s.startEnv(path, argv, env)
+	s.execing = false
 	if s.startErr && s.keepAfterExec() {
 		return status, nil
 	}

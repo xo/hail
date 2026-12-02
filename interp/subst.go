@@ -93,6 +93,9 @@ func (s *Shell) substitute(text string, backquoted bool) (string, error) {
 	// set -x marks each level of command substitution with one more
 	// character of PS4, as bash does.
 	sub.substDepth++
+	// bash does not run reset_terminating_signals in a command
+	// substitution (childIgnores).
+	sub.termsReset = s.termsReset
 	var out bytes.Buffer
 	read := make(chan struct{})
 	go func() {

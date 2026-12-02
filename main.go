@@ -292,11 +292,13 @@ func run(h *host) int {
 	}
 	// The shell receives the signals of other processes, and an
 	// interactive one takes its terminal for job control, before the
-	// startup files run, as in bash.
+	// startup files run, as in bash. bash turns job control on in an
+	// interactive shell even with +m on its command line
+	// (initialize_job_control of jobs.c).
 	if h.signals {
 		sh.HandleSignals()
 	}
-	if st.interactive && cl.monitor != "off" || cl.monitor == "on" {
+	if st.interactive || cl.monitor == "on" {
 		if f, ok := jobTerminal(h, cl); ok {
 			sh.SetTerminal(f)
 		}
