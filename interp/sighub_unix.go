@@ -326,14 +326,14 @@ func (sigMark) Signal() {}
 // gets the signal from os/signal, on goroutines of its own, and can see the
 // end of the program first.
 //
-// Under TinyGo, a shell that is not interactive also waits for each signal
-// with no trap, as such a signal ends it. Without the wait, a copy of hail
-// that a program sent SIGTERM to ran its next command in about 1 run in 13
-// on a busy host, and the yash tests saw it. A build by Go has the same
-// race. It does not wait yet: its runtime does not tell which signals hail
-// started with ignored, other than SIGHUP and SIGINT. So such a copy of hail
-// ends by a signal that bash ignores, and the race hides this in the yash
-// tests of a signal ignored at the start.
+// A shell that is not interactive also waits for each signal with no trap,
+// as such a signal ends it. Without the wait, a copy of hail that a program
+// sent SIGTERM to ran its next command in about 1 run in 13 on a busy host,
+// and the yash tests saw it. Under Go, the runtime does not tell which
+// signals hail started with ignored, other than SIGHUP and SIGINT. So a
+// copy of hail that started with SIGTERM ignored ends by it, where bash
+// goes on. The race hid some of these cases. The wait makes them fail each
+// time, and makes more cases of yash pass under Go in all.
 //
 // flushSignals cannot see a signal that the kernel took from its queue for
 // a thread of hail whose handler did not run yet. Such a signal still
@@ -351,7 +351,7 @@ func (s *Shell) flushSignals() {
 		// A shell that is not interactive catches a signal with no trap
 		// only to run the trap EXIT and end.
 		t := s.traps[int(sig)]
-		if t != nil && t.action != "" && !t.inherited || tinygoBuild && t == nil && !s.opts.interactive {
+		if t != nil && t.action != "" && !t.inherited || t == nil && !s.opts.interactive {
 			sigs = append(sigs, sig)
 			chans = append(chans, ch)
 		}
