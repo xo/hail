@@ -115,6 +115,20 @@ func recentBrokenPipe() bool {
 	return t != 0 && time.Duration(int64(time.Since(procStart))-t) < time.Second
 }
 
+// ownWrite runs write, a write of hail to a pipe that is not a builtin's,
+// such as the pipe of a keeper. It records a failure with EPIPE as
+// fileWriter does, so that the SIGPIPE that the write raised does not count
+// as a signal from another process (sigHub.ownPipe).
+func ownWrite(write func() error) error {
+	pipeWrites.Add(1)
+	defer pipeWrites.Add(-1)
+	err := write()
+	if errors.Is(err, syscall.EPIPE) {
+		brokenPipeAt.Store(max(1, int64(time.Since(procStart))))
+	}
+	return err
+}
+
 // Write writes p to the file.
 func (w fileWriter) Write(p []byte) (int, error) {
 	pipeWrites.Add(1)

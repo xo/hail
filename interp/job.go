@@ -518,7 +518,9 @@ func (j *job) flushKeeper() {
 	j.mu.Lock()
 	j.flushes = append(j.flushes, done)
 	j.mu.Unlock()
-	if err := k.Flush(); err != nil {
+	// The test of a terminal session, or a user, can kill the keeper. The
+	// write then raises SIGPIPE, which must not end the shell.
+	if err := ownWrite(k.Flush); err != nil {
 		j.mu.Lock()
 		if n := len(j.flushes); n > 0 && j.flushes[n-1] == done {
 			j.flushes = j.flushes[:n-1]
