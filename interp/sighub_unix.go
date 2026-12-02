@@ -326,6 +326,15 @@ func (sigMark) Signal() {}
 // gets the signal from os/signal, on goroutines of its own, and can see the
 // end of the program first.
 //
+// Under TinyGo, a shell that is not interactive also waits for each signal
+// with no trap, as such a signal ends it. Without the wait, a copy of hail
+// that a program sent SIGTERM to ran its next command in about 1 run in 13
+// on a busy host, and the yash tests saw it. A build by Go has the same
+// race. It does not wait yet: its runtime does not tell which signals hail
+// started with ignored, other than SIGHUP and SIGINT. So such a copy of hail
+// ends by a signal that bash ignores, and the race hides this in the yash
+// tests of a signal ignored at the start.
+//
 // flushSignals cannot see a signal that the kernel took from its queue for
 // a thread of hail whose handler did not run yet. Such a signal still
 // reaches the shell late. On a host under a heavy load, this happened in
@@ -339,7 +348,10 @@ func (s *Shell) flushSignals() {
 	var chans []chan os.Signal
 	h.mu.Lock()
 	for sig, ch := range h.caught {
-		if t := s.traps[int(sig)]; t != nil && t.action != "" && !t.inherited {
+		// A shell that is not interactive catches a signal with no trap
+		// only to run the trap EXIT and end.
+		t := s.traps[int(sig)]
+		if t != nil && t.action != "" && !t.inherited || tinygoBuild && t == nil && !s.opts.interactive {
 			sigs = append(sigs, sig)
 			chans = append(chans, ch)
 		}
@@ -359,10 +371,14 @@ func (s *Shell) flushSignals() {
 	// A mark goes on the channel after the signals that wait there, and
 	// receive closes it after it gave them to the shell. Only the shell at
 	// the top closes a channel of h.caught, in syncSignals, so each channel
-	// is still open here.
-	for _, ch := range chans {
-		m := make(sigMark)
-		ch <- m
+	// is still open here. The marks go out first, so that the goroutines
+	// of receive close them at once.
+	marks := make([]sigMark, len(chans))
+	for i, ch := range chans {
+		marks[i] = make(sigMark)
+		ch <- marks[i]
+	}
+	for _, m := range marks {
 		<-m
 	}
 }
