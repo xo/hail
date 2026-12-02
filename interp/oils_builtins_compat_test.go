@@ -340,15 +340,19 @@ func TestExecStatusAsBash(t *testing.T) {
 // TestJobPromptAsBash checks \j and \u of a prompt, and a job that kill
 // ends before its program starts, as prompt.test.sh of Oils does. \j counts
 // the jobs that run or stopped, in a subshell too, and fg reports a job
-// that a signal ended.
+// that a signal ended while fg waited for it. That job ends itself a second
+// after it starts. With kill %% before fg, the job can end before fg looks
+// at it, and then bash and hail say that the job has terminated. Under
+// TinyGo on one CPU, hail did not report the signal: the subshell of the job
+// finished the job before the watcher of the program recorded the signal.
 func TestJobPromptAsBash(t *testing.T) {
 	checkScripts(t, []scriptFileTest{
 		{
 			name: "\\j, \\u and fg",
-			script: "set -m\nPS1=\"\\j\"\necho \"${PS1@P}\"\nsleep 3 & kill %%; wait %1; echo w=$?\nsleep 3 &\n" +
-				"echo \"${PS1@P}\" | cat\nkill %%; fg; echo fg=$?\necho \"${PS1@P}\"\n" +
+			script: "set -m\nPS1=\"\\j\"\necho \"${PS1@P}\"\nsleep 3 & kill %%; wait %1; echo w=$?\nsh -c 'sleep 1; kill $$' &\n" +
+				"echo \"${PS1@P}\" | cat\nfg; echo fg=$?\necho \"${PS1@P}\"\n" +
 				"p=\"\\u\"; [ \"${p@P}\" = \"$(id -un)\" ] && echo user\n",
-			want:    "0\nw=143\n1\nsleep 3\nTerminated                 sleep 3\nfg=143\n0\nuser\n",
+			want:    "0\nw=143\n1\nsh -c 'sleep 1; kill $$'\nTerminated                 sh -c 'sleep 1; kill $$'\nfg=143\n0\nuser\n",
 			windows: "Windows has no job control",
 		},
 	})

@@ -442,12 +442,24 @@ func (s *Shell) startEnv(path string, args, env []string) int {
 				q.removeChild(p.Pid)
 				childEnded(q)
 			}
-			pr.set(st)
-			if j != nil {
-				j.programChanged(pr)
-			}
-			if fj != nil {
-				fj.programChanged(pr)
+			if !st.Stopped && !st.Continued {
+				// The jobs learn how the program ended before the
+				// program shows its end to the shell that waits for it.
+				if j != nil {
+					j.programEnded(pr.pid, st)
+				}
+				if fj != nil {
+					fj.programEnded(pr.pid, st)
+				}
+				pr.set(st)
+			} else {
+				pr.set(st)
+				if j != nil {
+					j.programChanged(pr)
+				}
+				if fj != nil {
+					fj.programChanged(pr)
+				}
 			}
 			if err != nil || st.Stopped || st.Continued {
 				if err != nil {

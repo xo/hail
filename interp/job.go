@@ -399,16 +399,25 @@ func (j *job) programChanged(p *program) {
 	stopped, sig, ended, st := p.state()
 	switch {
 	case ended:
-		j.mu.Lock()
-		delete(j.programs, p.pid)
-		if sig, ok := st.Signal.(syscall.Signal); ok {
-			j.termSig, j.core = int(sig), st.CoreDumped
-		} else {
-			j.termSig = 0
-		}
-		j.mu.Unlock()
+		j.programEnded(p.pid, st)
 	case stopped:
 		j.setStopped(sig)
+	}
+}
+
+// programEnded forgets the program pid of the job, which ended with st, and
+// records the signal that ended it. The watcher of a program calls it
+// before the program shows its end. Otherwise the subshell that waits for
+// the program can finish the job first, and fg then finds no signal to
+// report.
+func (j *job) programEnded(pid int, st proc.Status) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	delete(j.programs, pid)
+	if sig, ok := st.Signal.(syscall.Signal); ok {
+		j.termSig, j.core = int(sig), st.CoreDumped
+	} else {
+		j.termSig = 0
 	}
 }
 
