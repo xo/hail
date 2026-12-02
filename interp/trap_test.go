@@ -226,3 +226,48 @@ func TestAtPrompt(t *testing.T) {
 		t.Errorf("the shell woke the editor after SetPromptWaker(nil)")
 	}
 }
+
+// TestExitTrapAsBash checks the trap EXIT as the tests of bats need it. set
+// -e and set -u in a function run the trap before the functions return, as
+// exit does, so that the trap sees them in FUNCNAME. A trap EXIT that the
+// trap EXIT sets does not run, and a subshell of the trap runs its own.
+func TestExitTrapAsBash(t *testing.T) {
+	checkScripts(t, []scriptFileTest{
+		{
+			name: "set -e in a function",
+			script: "set -e\ntrap 'echo \"exit trap: FUNCNAME=(${FUNCNAME[*]-}) ${BASH_LINENO[*]}\"' EXIT\n" +
+				"g() { false; }\nf() { g; }\nf\n",
+			want: "exit trap: FUNCNAME=(g f main) 4 5 0\n",
+		},
+		{
+			name:   "set -u in a function",
+			script: "set -eu\ntrap 'echo \"exit trap: FUNCNAME=(${FUNCNAME[*]-})\"' EXIT\nf() { echo $nosuch; }\nf\n",
+			want:   "./t.sh: line 3: nosuch: unbound variable\nexit trap: FUNCNAME=(f main)\n",
+		},
+		{
+			// The trap sees the functions outside the innermost call with
+			// redirections, which bash undoes, and no local variable.
+			name: "set -e in a function that a redirected call runs",
+			script: "set -e\ntrap 'echo \"trap (${FUNCNAME[*]-}) ${BASH_LINENO[*]} [${x-}]\"' EXIT\n" +
+				"f() { local x=loc; g >/dev/null; }\ng() { h; }\nh() { false; }\nk() { f; }\nk\n",
+			want: "trap (f k main) 6 7 0 []\n",
+		},
+		{
+			// exec12.sub of the tests of bash.
+			name: "set -e in a subshell with redirections",
+			script: "set -e\nmain() { ( trap 'echo \"exit code: $(( $? != 0 ))\"' 0; \"$@\" >> /dev/null 2>&1 ); }\n" +
+				"f() { ! :; }\nmain f\necho no\n",
+			want: "exit code: 1\n",
+		},
+		{
+			name:   "a trap set by the trap",
+			script: "g() { echo \"g runs\"; exit 2; }; trap \"trap g EXIT; g\" EXIT; exit 1\n",
+			want:   "g runs\n",
+		},
+		{
+			name:   "a subshell of the trap",
+			script: "trap \"(trap \\\"echo inner\\\" EXIT; :); echo out\" EXIT; exit 1\n",
+			want:   "inner\nout\n",
+		},
+	})
+}

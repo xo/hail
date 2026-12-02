@@ -74,6 +74,8 @@ func (s *Shell) importFunc(name, value string) bool {
 	if !ok || def.Definition.Name.Value != fname {
 		return true
 	}
-	s.funcs[fname] = &function{def: &def.Definition, src: src, exported: true}
+	// bash reads the function before the shell is set up, on line 0, and
+	// names its file "environment".
+	s.funcs[fname] = &function{def: &def.Definition, src: src, exported: true, lineBase: -1, file: "environment"}
 	return true
 }

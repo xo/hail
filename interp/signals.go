@@ -157,6 +157,13 @@ func (q *sigQueue) removeChild(pid int) {
 	delete(q.children, pid)
 }
 
+// runsProgram reports whether the shell of the queue runs a program now.
+func (q *sigQueue) runsProgram() bool {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	return len(q.children) > 0
+}
+
 // deliver sends the signal n to the process of the queue, as kill sends it
 // to a process. A subshell that runs one program gives the signal to the
 // program, as the program is the process of the subshell in bash. Any

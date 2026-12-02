@@ -35,6 +35,12 @@ func builtinSource(s *Shell, args []string) (int, error) {
 	for _, o := range opts {
 		dirs, hasPath = o.arg, true
 	}
+	if s.noErrExit > 0 {
+		// As for eval, bash turns set -e off while . runs where it does
+		// not apply (errexitReport).
+		s.errexitOff++
+		defer func() { s.errexitOff-- }()
+	}
 	args = append([]string{name}, rest...)
 	file := rest[0]
 	if (hasPath || s.hasSlash(file)) && s.refused(name, file) {
@@ -100,11 +106,6 @@ func builtinSource(s *Shell, args []string) (int, error) {
 		s.hidden = hidden
 	}
 	status, err := s.runInput(bytes.NewReader(data), false)
-	if discard := (*discardError)(nil); errors.As(err, &discard) && discard.assign && s.subshellDepth == 0 {
-		// An error of an assignment ends only the file, as
-		// parse_and_execute of bash ends it.
-		status, err = discard.status, nil
-	}
 	s.sourceDepth--
 	s.source, s.trapTag = savedSource, savedTag
 	popFrame()
@@ -168,6 +169,62 @@ func (s *Shell) findSource(file, dirs string, hasPath bool) (string, bool) {
 	return file, true
 }
 
+// execOpts are the options and the operands of exec.
+type execOpts struct {
+	clearEnv, login bool
+	argv0           string
+	// rest holds the command and its arguments.
+	rest []string
+	// bad is an option that exec does not take, and missingName is true
+	// for -a with no name.
+	bad         byte
+	missingName bool
+}
+
+// parseExecOpts reads the options of exec, the words args after it.
+func parseExecOpts(args []string) execOpts {
+	var o execOpts
+	o.rest = args[1:]
+	for len(o.rest) > 0 && len(o.rest[0]) > 1 && o.rest[0][0] == '-' {
+		a := o.rest[0]
+		o.rest = o.rest[1:]
+		if a == "--" {
+			break
+		}
+		for i := 1; i < len(a); i++ {
+			switch a[i] {
+			case 'c':
+				o.clearEnv = true
+			case 'l':
+				o.login = true
+			case 'a':
+				// The name is the rest of the word, or the next word.
+				if i+1 < len(a) {
+					o.argv0 = a[i+1:]
+				} else if len(o.rest) > 0 {
+					o.argv0, o.rest = o.rest[0], o.rest[1:]
+				} else {
+					o.missingName = true
+					return o
+				}
+				i = len(a)
+			default:
+				o.bad = a[i]
+				return o
+			}
+		}
+	}
+	return o
+}
+
+// execKeeps reports whether exec with the words args keeps its
+// redirections in the shell: it has valid options and no command, as in
+// exec -- 3>&1.
+func execKeeps(args []string) bool {
+	o := parseExecOpts(args)
+	return len(o.rest) == 0 && o.bad == 0 && !o.missingName
+}
+
 // builtinExec is exec with a command. exec with no command, which changes
 // the descriptors of the shell, runs in runSimple. exec runs the command
 // and then ends the shell, or the subshell, with its status, as if the
@@ -175,36 +232,18 @@ func (s *Shell) findSource(file, dirs string, hasPath bool) (string, bool) {
 // process to replace (D6), and the jobs of the shell go on while the
 // command runs, as they go on in bash.
 func builtinExec(s *Shell, args []string) (int, error) {
-	clearEnv, login, argv0 := false, false, ""
-	rest := args[1:]
-	for len(rest) > 0 && len(rest[0]) > 1 && rest[0][0] == '-' {
-		a := rest[0]
-		rest = rest[1:]
-		if a == "--" {
-			break
-		}
-		for i := 1; i < len(a); i++ {
-			switch a[i] {
-			case 'c':
-				clearEnv = true
-			case 'l':
-				login = true
-			case 'a':
-				// The name is the rest of the word, or the next word.
-				if i+1 < len(a) {
-					argv0 = a[i+1:]
-				} else if len(rest) > 0 {
-					argv0, rest = rest[0], rest[1:]
-				} else {
-					s.errorf("exec: -a: option requires an argument")
-					return 2, nil
-				}
-				i = len(a)
-			default:
-				return s.usageError("exec", "-"+string(a[i]), "exec [-cl] [-a name] [command [argument ...]] [redirection ...]"), nil
-			}
-		}
+	const usage = "exec [-cl] [-a name] [command [argument ...]] [redirection ...]"
+	o := parseExecOpts(args)
+	switch {
+	case o.missingName:
+		s.markFatal(fatalUsage)
+		s.errorf("exec: -a: option requires an argument")
+		_, _ = s.files.writer(2).Write([]byte("exec: usage: " + usage + "\n"))
+		return 2, nil
+	case o.bad != 0:
+		return s.usageError("exec", "-"+string(o.bad), usage), nil
 	}
+	clearEnv, login, argv0, rest := o.clearEnv, o.login, o.argv0, o.rest
 	if len(rest) == 0 {
 		return 0, nil
 	}
@@ -212,8 +251,14 @@ func builtinExec(s *Shell, args []string) (int, error) {
 		return 1, nil
 	}
 	path, err := s.lookPath(rest[0])
+	// bash runs a command with a "/" by its full path (full_pathname), and
+	// names that path in an error.
+	full := rest[0]
+	if s.hasSlash(full) && !vfs.IsAbs(full) {
+		full = s.cwdPath(full)
+	}
 	if err != nil {
-		status := 127
+		status := execStatus(err)
 		switch {
 		case errors.Is(err, errNotFound) && s.isDir(rest[0]):
 			// bash looks for the name in the working directory after the
@@ -222,16 +267,16 @@ func builtinExec(s *Shell, args []string) (int, error) {
 			status = 126
 		case errors.Is(err, errNotFound):
 			s.errorf("exec: %s: not found", rest[0])
-		case errors.Is(err, errIsDir):
-			s.errorf("%s: %s", rest[0], errText(err))
-			status = 126
 		default:
-			s.errorf("%s: %s", rest[0], errText(err))
+			s.errorf("%s: %s", full, errText(err))
 		}
 		if s.keepAfterExec() {
 			return status, nil
 		}
 		return status, &exitError{status: status}
+	}
+	if s.hasSlash(rest[0]) {
+		path = full
 	}
 	argv := append([]string(nil), rest...)
 	if argv0 != "" {

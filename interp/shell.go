@@ -128,6 +128,10 @@ type Shell struct {
 	// shopt execfail.
 	startErr bool
 
+	// errLine is the line of the trap ERR after a redirection of a
+	// compound command fails (noteErrLine).
+	errLine int
+
 	dir   string
 	umask fs.FileMode
 	// procUmask is the umask of the process of hail, and self the path of
@@ -167,6 +171,31 @@ type Shell struct {
 	// or nil. Its status goes to the shell of the pipeline, which checks
 	// it for set -e.
 	stageSimple *syntax.SimpleCommand
+	// exitFrames is the call stack for the trap EXIT after set -e or set
+	// -u ended the shell in a function, or nil (errorExit). exitStack is
+	// true while the trap runs with it, and it holds a function.
+	exitFrames []frame
+	exitStack  bool
+	// callRedirected is true while a command with redirections runs, for
+	// the function that it calls.
+	callRedirected bool
+	// intTrapNow is true when SIGINT ended the program that the shell
+	// waited for, and the trap of SIGINT is to run at once
+	// (intAfterProgram).
+	intTrapNow bool
+	// exitTrapDepth is the depth of subshells plus 1 of the shell whose
+	// trap EXIT runs, or 0.
+	exitTrapDepth int
+	// errexitOff counts the runs of eval and . where set -e does not apply,
+	// as in if eval ..., where bash turns exit_immediately_on_error off.
+	errexitOff int
+	// stdPath is true while command -p runs a command, which then comes
+	// from the default PATH (lookPathIn).
+	stdPath bool
+	// jobPipeline is the pipeline of more commands that a job of & runs,
+	// or nil. Its status goes to the job, which does not check it for set
+	// -e.
+	jobPipeline *syntax.Pipeline
 	// timeSubshell is set while time runs a pipeline that is one subshell,
 	// which then reports its own times (runSubshell). posix is true for
 	// time -p.
@@ -356,6 +385,9 @@ type function struct {
 	lineBase int
 	source   string
 	src      string
+	// file is the file of the function, as source_file of bash names it,
+	// for BASH_SOURCE and declare -F with shopt extdebug.
+	file string
 	// exported, readonly and trace are the attributes of declare -fx,
 	// -fr and -ft.
 	exported, readonly, trace bool
@@ -367,14 +399,6 @@ func (fn *function) line() int {
 		return fn.lineBase + loc.Start.Line
 	}
 	return fn.lineBase
-}
-
-// file returns the file where the function was defined, or "main".
-func (fn *function) file() string {
-	if fn.source != "" {
-		return fn.source
-	}
-	return "main"
 }
 
 // attrs returns the letters of the attributes of the function, after the

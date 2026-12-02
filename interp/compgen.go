@@ -87,6 +87,16 @@ func (s *Shell) genSpec(cs *compSpec, ctx *compContext, word string) (out []stri
 	return out, false, nil
 }
 
+// genOrder lists the actions in the order that gen_action_completions of
+// bash generates them: the lists of names first, then the commands, the
+// files, the users, the groups and the services, and the directories last.
+var genOrder = []compActions{
+	cactAlias, cactArrayVar, cactBinding, cactBuiltin, cactDisabled, cactEnabled, cactExport,
+	cactFunction, cactHelpTopic, cactHostname, cactJob, cactKeyword, cactRunning, cactSetopt,
+	cactShopt, cactSignal, cactStopped, cactVariable, cactCommand, cactFile, cactUser, cactGroup,
+	cactService, cactDirectory,
+}
+
 // genActions generates the words of the actions acts that start with
 // word, each action once, in the order of bash.
 func (s *Shell) genActions(acts compActions, word string) []string {
@@ -98,11 +108,11 @@ func (s *Shell) genActions(acts compActions, word string) []string {
 			}
 		}
 	}
-	for _, a := range compActionTable {
-		if acts&a.act == 0 {
+	for _, act := range genOrder {
+		if acts&act == 0 {
 			continue
 		}
-		switch a.act {
+		switch act {
 		case cactAlias:
 			add(sortedKeys(s.aliases))
 		case cactArrayVar:
@@ -136,7 +146,7 @@ func (s *Shell) genActions(acts compActions, word string) []string {
 		case cactKeyword:
 			add(keywordOrder)
 		case cactService:
-			add(s.serviceNames())
+			out = append(out, s.serviceNames(word)...)
 		case cactSetopt:
 			for _, o := range setOptions {
 				add([]string{o.name})
@@ -146,7 +156,7 @@ func (s *Shell) genActions(acts compActions, word string) []string {
 		case cactSignal:
 			add(signalNames())
 		case cactUser:
-			add(s.userNames(""))
+			add(s.fileField("/etc/passwd", 0))
 		case cactVariable:
 			add(s.variableNames(""))
 		case cactJob:
@@ -254,7 +264,8 @@ func signalNames() []string {
 }
 
 // fileField returns the field n of each line of a file of the form of
-// /etc/passwd, sorted.
+// /etc/passwd, in the order of the file, as getpwent and getgrent of C
+// read it.
 func (s *Shell) fileField(path string, n int) []string {
 	data, err := s.readFile(path)
 	if err != nil {
@@ -272,43 +283,71 @@ func (s *Shell) fileField(path string, n int) []string {
 			out = append(out, f[n])
 		}
 	}
-	slices.Sort(out)
-	return slices.Compact(out)
+	return out
 }
 
 // userNames returns the names of the users that start with prefix, from
-// /etc/passwd.
+// /etc/passwd, sorted, for the completion of a line.
 func (s *Shell) userNames(prefix string) []string {
-	return slices.DeleteFunc(s.fileField("/etc/passwd", 0), func(n string) bool {
+	out := slices.DeleteFunc(s.fileField("/etc/passwd", 0), func(n string) bool {
 		return !strings.HasPrefix(n, prefix)
 	})
-}
-
-// hostNames returns the names of the hosts, from the file that HOSTFILE
-// names, or else from /etc/hosts.
-func (s *Shell) hostNames() []string {
-	path := "/etc/hosts"
-	if v, ok := s.vars.get("HOSTFILE"); ok && v != "" {
-		path = vfs.Abs(s.dir, v)
-	}
-	data, err := s.readFile(path)
-	if err != nil {
-		return nil
-	}
-	var out []string
-	for _, line := range strings.Split(string(data), "\n") {
-		line, _, _ = strings.Cut(line, "#")
-		f := strings.Fields(line)
-		if len(f) > 1 {
-			out = append(out, f[1:]...)
-		}
-	}
 	slices.Sort(out)
 	return slices.Compact(out)
 }
 
-// serviceNames returns the names of the services of /etc/services.
-func (s *Shell) serviceNames() []string {
+// hostNames returns the names of the hosts in the file that HOSTFILE
+// names, or else in /etc/hosts, in the order of the file, as
+// snarf_hosts_from_file of bash reads it: a line skips its first word when
+// it starts with a digit, a word that starts with # ends the line, and
+// "$include file" reads another file.
+func (s *Shell) hostNames() []string {
+	path, ok := s.vars.get("HOSTFILE")
+	if !ok {
+		path, ok = s.vars.get("hostname_completion_file")
+	}
+	if !ok {
+		path = "/etc/hosts"
+	}
+	var out []string
+	s.readHosts(vfs.Abs(s.dir, path), &out, 0)
+	return out
+}
+
+// readHosts adds the names of the hosts in the file path to out. depth
+// counts the files of $include, so that a file that includes itself ends.
+func (s *Shell) readHosts(path string, out *[]string, depth int) {
+	data, err := s.readFile(path)
+	if err != nil || depth > 16 {
+		return
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		f := strings.Fields(line)
+		if len(f) == 0 || f[0][0] == '#' {
+			continue
+		}
+		if f[0] == "$include" && strings.HasPrefix(strings.TrimLeft(line, " \t\r"), "$include ") {
+			if len(f) > 1 {
+				s.readHosts(vfs.Abs(s.dir, f[1]), out, depth+1)
+			}
+			continue
+		}
+		if f[0][0] >= '0' && f[0][0] <= '9' {
+			f = f[1:]
+		}
+		for _, name := range f {
+			if name[0] == '#' {
+				break
+			}
+			*out = append(*out, name)
+		}
+	}
+}
+
+// serviceNames returns the names of the services of /etc/services that
+// start with word, in the order of the file, as getservent of C reads it.
+// A line gives its name, or else its first alias that starts with word.
+func (s *Shell) serviceNames(word string) []string {
 	data, err := s.readFile("/etc/services")
 	if err != nil {
 		return nil
@@ -317,13 +356,21 @@ func (s *Shell) serviceNames() []string {
 	for _, line := range strings.Split(string(data), "\n") {
 		line, _, _ = strings.Cut(line, "#")
 		f := strings.Fields(line)
-		if len(f) > 1 {
+		if len(f) < 2 {
+			continue
+		}
+		if strings.HasPrefix(f[0], word) {
 			out = append(out, f[0])
-			out = append(out, f[2:]...)
+			continue
+		}
+		for _, alias := range f[2:] {
+			if strings.HasPrefix(alias, word) {
+				out = append(out, alias)
+				break
+			}
 		}
 	}
-	slices.Sort(out)
-	return slices.Compact(out)
+	return out
 }
 
 // commandNames returns the commands whose names start with word, as the

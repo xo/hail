@@ -201,6 +201,25 @@ func TestCompoundCommands(t *testing.T) {
 	})
 }
 
+// TestPipelineStageOrder runs a pipeline whose first stage writes and
+// whose last stage ends at once, many times. bash forks the first stage
+// before the last, which then writes before the reader ends, and the
+// stage ends with its own status, 55, and not 141 of SIGPIPE, as
+// background.test.sh of Oils expects. A goroutine of hail can lose that
+// race now and then, as a process of bash can.
+func TestPipelineStageOrder(t *testing.T) {
+	wrong := 0
+	for range 40 {
+		got := run(t, t.TempDir(), `{ echo hi; exit 55; } | false; echo "${PIPESTATUS[*]}"`, "")
+		if got.stdout != "55 1\n" {
+			wrong++
+		}
+	}
+	if wrong > 20 {
+		t.Errorf("the first stage lost the race in %d of 40 runs", wrong)
+	}
+}
+
 func TestPipelines(t *testing.T) {
 	check(t, []scriptTest{
 		{name: "builtin to external", script: "echo a b | tr a-z A-Z", stdout: "A B\n"},

@@ -1255,7 +1255,7 @@ func (s *Shell) declareFuncs(spec declSpec, opts declOpts, names []string) (int,
 			}
 			if s.opts.shopt["extdebug"] {
 				// shopt extdebug adds where the function was defined.
-				b.WriteString(name + " " + strconv.Itoa(fn.line()) + " " + fn.file() + "\n")
+				b.WriteString(name + " " + strconv.Itoa(fn.line()) + " " + fn.file + "\n")
 				continue
 			}
 			b.WriteString(name + "\n")

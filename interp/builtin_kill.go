@@ -219,41 +219,37 @@ func (s *Shell) listSignals(specs []string) (int, error) {
 	if len(specs) == 0 {
 		return s.writeOut("kill", signalColumns())
 	}
+	// Each answer goes out before the error of the next operand, as in
+	// bash.
 	status := 0
-	var b strings.Builder
 	for _, spec := range specs {
+		text := ""
 		if n, err := strconv.Atoi(spec); err == nil {
 			if n > 128 {
 				n -= 128
 			}
-			name := ""
+			if n == 0 {
+				// bash names the trap EXIT with 0.
+				text = "EXIT"
+			}
 			for _, e := range signalTable() {
 				if e.num == n {
-					name = e.name[3:]
+					text = e.name[3:]
 				}
 			}
-			if name == "" {
-				s.errorf("kill: %s: invalid signal specification", spec)
-				status = 1
-				continue
-			}
-			b.WriteString(name + "\n")
-			continue
+		} else if n, ok := signalNumber(spec, false); ok {
+			text = strconv.Itoa(n)
+		} else if strings.EqualFold(spec, "EXIT") {
+			text = "0"
 		}
-		n, ok := signalNumber(spec, false)
-		if !ok && strings.EqualFold(spec, "EXIT") {
-			// bash names the trap EXIT with 0.
-			n, ok = 0, true
-		}
-		if !ok {
+		if text == "" {
 			s.errorf("kill: %s: invalid signal specification", spec)
 			status = 1
 			continue
 		}
-		b.WriteString(strconv.Itoa(n) + "\n")
-	}
-	if st, err := s.writeOut("kill", b.String()); st != 0 || err != nil {
-		return st, err
+		if st, err := s.writeOut("kill", text+"\n"); st != 0 || err != nil {
+			return st, err
+		}
 	}
 	return status, nil
 }

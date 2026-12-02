@@ -80,6 +80,7 @@ func (s *Shell) compoundLine(c syntax.CompoundCommand) int {
 	switch c.(type) {
 	case *syntax.CompoundCommandSubshell:
 		s.line = s.lineBase + loc.End.Line
+		s.noteErrLine()
 	case *syntax.CompoundCommandForClause, *syntax.CompoundCommandArithmetic,
 		*syntax.CompoundCommandArithmeticForClause, *syntax.CompoundCommandCoprocess:
 		return s.lineBase + loc.Start.Line

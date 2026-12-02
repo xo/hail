@@ -370,7 +370,9 @@ func (s *Shell) readInput(r *byteReader, o readOpts) ([]byte, []bool, int) {
 		}
 		if pass {
 			pass = false
-			if c == '\n' {
+			if c == '\n' || c == 0 {
+				// A backslash before a NUL byte drops both, as before a
+				// new line.
 				continue
 			}
 			text, escaped = append(text, c), append(escaped, true)
@@ -381,6 +383,11 @@ func (s *Shell) readInput(r *byteReader, o readOpts) ([]byte, []bool, int) {
 			}
 			if !o.exact && int(c) == o.delim {
 				return text, escaped, 0
+			}
+			if c == 0 {
+				// bash drops a NUL byte that is not the delimiter, and
+				// does not count it as a character.
+				continue
 			}
 			text, escaped = append(text, c), append(escaped, false)
 		}

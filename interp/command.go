@@ -40,6 +40,20 @@ func (s *Shell) resolve(path string) (fs.FS, string, error) {
 // that exists wins, so that the start fails with "Permission denied", as in
 // bash. A directory never wins.
 func (s *Shell) lookPath(name string) (string, error) {
+	return s.lookPathIn(name, false)
+}
+
+// lookPathIn is lookPath, and std searches the default PATH of command -p
+// without the table of remembered files, as CMDSRCH_STDPATH of bash does.
+func (s *Shell) lookPathIn(name string, std bool) (string, error) {
+	if std && !s.hasSlash(name) {
+		path, dot, err := s.searchPathDot(name, defaultPath)
+		if err == nil && s.opts.on("hashall") {
+			// bash remembers the file that it found, as for any search.
+			s.hashFound(name, path, dot)
+		}
+		return path, err
+	}
 	if !s.hasSlash(name) && s.opts.on("hashall") {
 		if p, ok := s.hashSearch(name); ok {
 			// bash runs the remembered file without a look at it, unless
@@ -264,10 +278,14 @@ func (s *Shell) allPaths(name string) []string {
 // runExternal runs an external command, and sets $? to its status.
 func (s *Shell) runExternal(args []string) error {
 	name := args[0]
+	// command -p asks for the default PATH for this command only, and not
+	// for the commands of command_not_found_handle.
+	std := s.stdPath
+	s.stdPath = false
 	if s.restrictedCommand(name) {
 		return nil
 	}
-	path, err := s.lookPath(name)
+	path, err := s.lookPathIn(name, std)
 	if err != nil {
 		if fn, ok := s.funcs["command_not_found_handle"]; ok && errors.Is(err, errNotFound) && s.canSubshell() == nil {
 			// bash runs the function in a subshell, with the command and
@@ -285,21 +303,30 @@ func (s *Shell) runExternal(args []string) error {
 			return nil
 		}
 		s.errorf("%s: %s", name, errText(err))
-		s.status = 127
-		if errors.Is(err, errIsDir) {
-			s.status = 126
-		}
+		s.status = execStatus(err)
 		return nil
 	}
 	s.status = s.start(path, args)
-	return nil
+	return s.intAfterProgram()
+}
+
+// execStatus returns the status of a command that could not run with the
+// error err, as shell_execve of bash gives it: 127 for a command that the
+// search did not find or a file that does not exist, and 126 for any other
+// error, as for a name too long or a file on the path that is not a
+// directory.
+func execStatus(err error) int {
+	if errors.Is(err, errNotFound) || errors.Is(err, fs.ErrNotExist) && !errors.Is(err, errIsDir) {
+		return 127
+	}
+	return 126
 }
 
 // runFile runs the file at path with the arguments args, and sets $? to
 // its status.
 func (s *Shell) runFile(path string, args []string) error {
 	s.status = s.start(path, args)
-	return nil
+	return s.intAfterProgram()
 }
 
 // start starts the file at path with the arguments args, waits for it, and
@@ -538,6 +565,32 @@ func (s *Shell) foregroundProgram() bool {
 // top reports it, as bash reports a command of the foreground, and acts on
 // SIGINT as if it got the signal itself.
 func (s *Shell) programKilled(pid, n int, core bool) {
+	s.killedAs(pid, n, core, s.commandText1())
+}
+
+// intAfterProgram runs the trap of SIGINT at once when SIGINT ended the
+// program that the shell waited for, as wait_for of bash does with
+// maybe_call_trap_handler, before the trap ERR and set -e. $? stays the
+// status of the program.
+func (s *Shell) intAfterProgram() error {
+	if !s.intTrapNow {
+		return nil
+	}
+	s.intTrapNow = false
+	t := s.traps[sigINT]
+	if t == nil || t.action == "" {
+		return nil
+	}
+	s.pending.drop(sigINT)
+	status := s.status
+	err := s.runTrap(sigINT, t.action)
+	s.status = status
+	return err
+}
+
+// killedAs is programKilled for the program or the job with the text
+// text, as jobs prints it.
+func (s *Shell) killedAs(pid, n int, core bool, text string) {
 	if !s.isTop() || s.fam.hub == nil || s.substDepth != 0 {
 		return
 	}
@@ -546,6 +599,7 @@ func (s *Shell) programKilled(pid, n int, core bool) {
 		switch {
 		case t != nil && t.action != "":
 			s.pending.push(sigINT)
+			s.intTrapNow = true
 		case t != nil:
 		case s.opts.interactive:
 			s.interruptedByChild()
@@ -555,7 +609,7 @@ func (s *Shell) programKilled(pid, n int, core bool) {
 		}
 		return
 	}
-	s.reportKilled(pid, n, core, s.commandText1())
+	s.reportKilled(pid, n, core, text)
 }
 
 // commandText1 returns the text of the simple command that runs, as jobs

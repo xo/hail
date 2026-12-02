@@ -400,13 +400,10 @@ func (s *Shell) trimDir(dir string) string {
 	return dir[:start] + "..." + dir[tail:]
 }
 
-// promptUser returns the name of the user for \u. bash reads the name when
-// an interactive shell starts, and a shell that is not interactive gives
-// "" until something else reads it.
+// promptUser returns the name of the user for \u, from the password
+// database, as get_current_user_info of bash reads it the first time that
+// a prompt needs it.
 func (s *Shell) promptUser() string {
-	if !s.opts.interactive {
-		return ""
-	}
 	name, _ := s.passwdField("", strconv.Itoa(os.Getuid()), 0)
 	if name == "" {
 		name, _ = s.getVar("USER")
@@ -414,11 +411,14 @@ func (s *Shell) promptUser() string {
 	return name
 }
 
-// jobCount returns the number of jobs of the shell, for \j.
+// jobCount returns the number of jobs of the shell that run or stopped,
+// for \j, as count_all_jobs of bash counts them. A job that ended does
+// not count, even before the shell reports it. A subshell counts the jobs
+// of its parent, as jobs lists them.
 func (s *Shell) jobCount() int {
 	n := 0
-	for _, j := range s.jobs.list {
-		if j.num != 0 && !(j.ended() && j.reaped) {
+	for _, j := range s.visibleJobs() {
+		if !j.ended() {
 			n++
 		}
 	}

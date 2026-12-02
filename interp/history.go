@@ -172,9 +172,8 @@ func (s *Shell) histAssigned(name string) {
 	switch name {
 	case "HISTSIZE", "HISTCONTROL", "HISTIGNORE", "HISTTIMEFORMAT":
 	case "HISTFILESIZE":
-		if s.hist.started || s.opts.interactive {
-			s.truncateHistFile(s.histFileName())
-		}
+		// sv_histsize of bash cuts the file in any shell.
+		s.truncateHistFile(s.histFileName())
 		return
 	default:
 		return
@@ -918,39 +917,56 @@ func (s *Shell) truncateHistFile(name string) {
 	if err != nil {
 		return
 	}
-	text := string(data)
-	lines := strings.SplitAfter(text, "\n")
-	if len(lines) > 0 && lines[len(lines)-1] == "" {
-		lines = lines[:len(lines)-1]
+	_, stamps := s.vars.get("HISTTIMEFORMAT")
+	if kept, ok := truncateLines(string(data), limit, stamps); ok {
+		_ = s.writeHistData(name, vfs.O_WRONLY|vfs.O_TRUNC, kept)
 	}
-	// Count the entries from the end. A timestamp stays with the entry
-	// after it.
-	count := 0
-	cut := 0
-	for i := len(lines) - 1; i >= 0; i-- {
-		if isTimestampLine(strings.TrimSuffix(lines[i], "\n")) {
-			continue
-		}
-		if int64(count) == limit {
-			cut = i + 1
-			break
-		}
-		count++
-	}
-	if cut == 0 {
-		return
-	}
-	// The timestamp of the first entry that stays is before the cut.
-	for cut > 0 && cut < len(lines) && isTimestampLine(strings.TrimSuffix(lines[cut-1], "\n")) {
-		cut--
-	}
-	if cut <= 0 {
-		return
-	}
-	_ = s.writeHistData(name, vfs.O_WRONLY|vfs.O_TRUNC, strings.Join(lines[cut:], ""))
 	if int(limit) < s.hist.inFile {
 		s.hist.inFile = int(limit)
 	}
+}
+
+// truncateLines returns the end of the text of a history file that
+// history_truncate_file of readline keeps for limit lines, and false when
+// it keeps the whole file. It counts the new lines from the end, but not
+// one before a timestamp, and starts the text at the line where the count
+// ends. With stamps, as when HISTTIMEFORMAT is set, it counts one line
+// more, and starts the text at a timestamp.
+func truncateLines(text string, limit int64, stamps bool) (string, bool) {
+	if limit == 0 {
+		return "", true
+	}
+	if text == "" {
+		return "", false
+	}
+	// stampAt reports whether a timestamp starts at i, as
+	// HIST_TIMESTAMP_START of readline, which reads past the end as NUL.
+	stampAt := func(i int) bool {
+		return i+1 < len(text) && text[i] == '#' && text[i+1] >= '0' && text[i+1] <= '9'
+	}
+	n := limit
+	if stamps {
+		n++
+	}
+	bp := len(text) - 1
+	bp1 := bp
+	for ; n > 0 && bp > 0; bp-- {
+		if text[bp] == '\n' && !stampAt(bp1) {
+			n--
+		}
+		bp1 = bp
+	}
+	for ; bp > 0; bp-- {
+		if text[bp] == '\n' && (!stamps || stampAt(bp1)) {
+			bp++
+			break
+		}
+		bp1 = bp
+	}
+	if bp <= 0 {
+		return "", false
+	}
+	return text[bp:], true
 }
 
 // clearHistory empties the history, as history -c does.

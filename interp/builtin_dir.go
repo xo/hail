@@ -131,6 +131,18 @@ func (s *Shell) cdTarget(dir string, physical bool) (string, error) {
 	}
 	abs := vfs.Abs(s.dir, dir)
 	target := logicalPath(abs)
+	if !physical && !s.dotDotDirs(abs) {
+		// bash goes to the path as the kernel reads it when the path
+		// before a ".." is no directory, as in BAD/.., which then fails.
+		real, err := s.realPath(abs)
+		if err != nil {
+			if gone, ok := s.fromGoneDir(dir); ok {
+				return gone, nil
+			}
+			return "", err
+		}
+		return real, s.checkDir(real)
+	}
 	if physical {
 		real, err := s.realPath(abs)
 		if err != nil {
@@ -147,6 +159,65 @@ func (s *Shell) cdTarget(dir string, physical bool) (string, error) {
 		}
 	}
 	return target, err
+}
+
+// fromGoneDir returns the directory dir, relative to a working directory
+// that was removed, as chdir of the kernel finds it from there, and true.
+// bash tries dir so after the other ways fail. Each ".." at the start of dir
+// goes to the parent, which the kernel still knows. It reports false when
+// the working directory exists, or dir does not start with "..".
+func (s *Shell) fromGoneDir(dir string) (string, bool) {
+	if vfs.IsAbs(dir) || s.checkDir(s.dir) == nil {
+		return "", false
+	}
+	base := s.dir
+	elems := splitPath(dir)
+	i := 0
+	for ; i < len(elems) && (elems[i] == ".." || elems[i] == "."); i++ {
+		if elems[i] == ".." {
+			base = logicalPath(s.joinDir(base, ".."))
+		}
+	}
+	if base == s.dir {
+		return "", false
+	}
+	real, err := s.realPath(s.joinDir(base, strings.Join(elems[i:], "/")))
+	if err != nil || s.checkDir(real) != nil {
+		return "", false
+	}
+	return real, true
+}
+
+// dotDotDirs reports whether the path before each ".." of the absolute
+// path p is a directory, as sh_canonpath of bash checks for cd
+// (PATH_CHECKDOTDOT). A ".." at the root needs no check.
+func (s *Shell) dotDotDirs(p string) bool {
+	root, rest, ok := splitRoot(p)
+	if !ok || !strings.Contains(rest, "..") {
+		return true
+	}
+	sep := root[len(root)-1:]
+	var out []string
+	for _, e := range splitPath(rest) {
+		switch e {
+		case ".":
+		case "..":
+			if len(out) == 0 {
+				continue
+			}
+			fsys, name, err := s.ns.Resolve(root + strings.Join(out, sep))
+			if err != nil {
+				return false
+			}
+			if info, err := fs.Stat(fsys, name); err != nil || !info.IsDir() {
+				return false
+			}
+			out = out[:len(out)-1]
+		default:
+			out = append(out, e)
+		}
+	}
+	return true
 }
 
 // checkDir returns an error when path is no directory that the user can
@@ -323,6 +394,10 @@ func (s *Shell) realPath(p string) (string, error) {
 			return "", err
 		}
 		if info.Mode()&fs.ModeSymlink == 0 {
+			if !info.IsDir() && len(elems) > 0 {
+				// The kernel goes on only through a directory.
+				return "", errNotDir
+			}
 			out = append(out, e)
 			continue
 		}
@@ -594,21 +669,44 @@ func (s *Shell) printStack() (int, error) {
 // builtinPushd is pushd. As in bash, a word that starts with + or -, other
 // than -n, --, and - for the previous directory, must be an index.
 func builtinPushd(s *Shell, args []string) (int, error) {
+	rest := args[1:]
+	// A first -- ends the options, as in bash. Any later word that starts
+	// with + or - is an index, until a directory, - or --.
+	skipOpts := len(rest) > 0 && rest[0] == "--"
+	if skipOpts {
+		rest = rest[1:]
+	}
 	noCd := false
 	var operand string
-	for _, a := range args[1:] {
-		switch {
-		case a == "-n":
-			noCd = true
-		case a == "--":
-		case operand != "":
-		case a != "-" && isStackSign(a):
-			if _, isIndex, _ := s.stackIndex(a); !isIndex {
-				return s.invalidStackNumber("pushd", a), nil
+	if !skipOpts {
+	opts:
+		for len(rest) > 0 {
+			switch a := rest[0]; {
+			case a == "-n":
+				noCd = true
+			case a == "--":
+				rest = rest[1:]
+				break opts
+			case a != "-" && isStackSign(a):
+				if _, isIndex, _ := s.stackIndex(a); !isIndex {
+					return s.invalidStackNumber("pushd", a), nil
+				}
+				operand = a
+			default:
+				break opts
 			}
-			operand = a
-		default:
-			operand = a
+			rest = rest[1:]
+		}
+	}
+	dir := operand == "" && len(rest) > 0
+	if dir {
+		// bash hands the directory and the words after it to cd, which
+		// takes one. With -n, it puts the directory on the stack as it
+		// is.
+		operand = rest[0]
+		if len(rest) > 1 && !noCd {
+			s.errorf("pushd: too many arguments")
+			return 1, nil
 		}
 	}
 	if operand == "" && len(args) > 1 && !(len(args) == 2 && args[1] == "--") {
@@ -624,13 +722,17 @@ func builtinPushd(s *Shell, args []string) (int, error) {
 		}
 		top := s.dirStack[0]
 		if err := s.chdirStack(top); err != nil {
+			// bash puts the working directory in place of the top before
+			// it changes to the top, and keeps it there when that fails.
+			s.dirStack[0] = s.dir
+			s.updateDirStack()
 			return s.cdFailed("pushd", top, err)
 		}
 		s.dirStack[0] = s.oldDir()
 		s.updateDirStack()
 		return s.printStack()
 	}
-	if n, isIndex, ok := s.stackIndex(operand); isIndex {
+	if n, isIndex, ok := s.stackIndex(operand); isIndex && !dir {
 		if !ok {
 			if len(s.dirStack) == 0 {
 				s.errorf("pushd: directory stack empty")
@@ -654,20 +756,18 @@ func builtinPushd(s *Shell, args []string) (int, error) {
 			}
 			return 0, nil
 		}
-		if err := s.chdirStack(rotated[0]); err != nil {
-			return s.cdFailed("pushd", rotated[0], err)
-		}
+		// bash rotates the stack before it changes to the new top, and
+		// keeps it rotated when that fails.
+		err := s.chdirStack(rotated[0])
 		s.dirStack = rotated[1:]
 		s.updateDirStack()
+		if err != nil {
+			return s.cdFailed("pushd", rotated[0], err)
+		}
 		return s.printStack()
 	}
 	if noCd {
-		target, err := s.cdTarget(operand, s.opts.on("physical"))
-		if err != nil {
-			s.errorf("pushd: %s: %s", operand, errText(err))
-			return 1, nil
-		}
-		s.dirStack = append([]string{target}, s.dirStack...)
+		s.dirStack = append([]string{operand}, s.dirStack...)
 		s.updateDirStack()
 		return s.printStack()
 	}
@@ -692,12 +792,14 @@ func (s *Shell) oldDir() string {
 	return v
 }
 
-// chdirStack changes to the directory dir of the stack.
+// chdirStack changes to the directory dir of the stack, as cd does, since
+// pushd -n can put a relative directory there.
 func (s *Shell) chdirStack(dir string) error {
-	if err := s.checkDir(dir); err != nil {
+	target, err := s.cdTarget(dir, s.opts.on("physical"))
+	if err != nil {
 		return err
 	}
-	return s.chdir(dir)
+	return s.chdir(target)
 }
 
 // builtinPopd is popd.

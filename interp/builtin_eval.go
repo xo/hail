@@ -4,7 +4,6 @@ package interp
 // arguments with spaces and runs the text as commands of the shell.
 
 import (
-	"errors"
 	"strings"
 )
 
@@ -20,6 +19,13 @@ func builtinEval(s *Shell, args []string) (int, error) {
 	if len(args) == 0 {
 		return 0, nil
 	}
+	if s.noErrExit > 0 {
+		// bash turns set -e off while eval runs in a context where it
+		// does not apply, so that an error of an expansion does not end
+		// the shell (errexitReport).
+		s.errexitOff++
+		defer func() { s.errexitOff-- }()
+	}
 	return s.evalString(strings.Join(args, " "))
 }
 
@@ -31,11 +37,5 @@ func (s *Shell) evalString(text string) (int, error) {
 	line := s.line
 	status, err := s.runInputAt(strings.NewReader(text), false, s.line-1)
 	s.line = line
-	if discard := (*discardError)(nil); errors.As(err, &discard) && discard.assign && s.subshellDepth == 0 {
-		// An error of an assignment ends only the text, as
-		// parse_and_execute of bash ends it.
-		s.status = discard.status
-		return discard.status, nil
-	}
 	return status, err
 }

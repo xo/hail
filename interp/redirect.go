@@ -53,6 +53,9 @@ func (s *Shell) redirect(r syntax.IoRedirect) error {
 		if err := s.restrictedRedirect(name, flag); err != nil {
 			return err
 		}
+		if err := s.openLimit(name, 2); err != nil {
+			return err
+		}
 		f, err := s.open(name, flag, !r.Append)
 		if err != nil {
 			return err
@@ -282,6 +285,9 @@ func (s *Shell) redirectFile(r *syntax.IoRedirectFile, fd int) error {
 		if err := s.restrictedRedirect(name, flag); err != nil {
 			return err
 		}
+		if err := s.openLimit(name, fd); err != nil {
+			return err
+		}
 		f, err := s.open(name, flag, clobber)
 		if err != nil {
 			return err
@@ -311,10 +317,31 @@ func (s *Shell) redirectFile(r *syntax.IoRedirectFile, fd int) error {
 	return &redirectError{msg: "unknown redirection"}
 }
 
+// openLimit returns the error of a redirection of fd that opens the file
+// name, when ulimit -n of the shell leaves no descriptor for it, and nil
+// otherwise. The shell keeps the limit as a field, and not in its process
+// (D6), so it checks what the kernel checks for bash: open gives the
+// lowest descriptor that is free, which must be below the limit, and the
+// duplication to fd needs fd below it too.
+func (s *Shell) openLimit(name string, fd int) error {
+	l, ok := s.limits['n']
+	if !ok || l.soft == infinity {
+		return nil
+	}
+	if uint64(s.files.lowFree(0)) >= l.soft {
+		return &redirectError{msg: name + ": Too many open files"}
+	}
+	if uint64(fd) >= l.soft {
+		return &redirectError{msg: strconv.Itoa(fd) + ": Bad file descriptor"}
+	}
+	return nil
+}
+
 // duplicate applies fd>&word or fd<&word, after the expansion of word: "-"
 // closes fd, a number duplicates it, and a number and "-" moves it. A word
-// that is no number, with >& and no descriptor, sends standard output and
-// standard error to the file that it names.
+// that is no number, with >& and no descriptor or descriptor 1, sends
+// standard output and standard error to the file that it names, as in
+// bash.
 func (s *Shell) duplicate(fd int, word, raw string, r *syntax.IoRedirectFile) error {
 	if word == "-" {
 		s.files.close(fd)
@@ -329,7 +356,7 @@ func (s *Shell) duplicate(fd int, word, raw string, r *syntax.IoRedirectFile) er
 		return s.badDup(fd, num, raw, r, move)
 	}
 	if err != nil || n < 0 || num == "" || num[0] == '+' {
-		if r.Kind == syntax.IoFileRedirectKindDuplicateOutput && r.Fd == nil && r.FdVar == "" {
+		if r.Kind == syntax.IoFileRedirectKindDuplicateOutput && (r.Fd == nil || int(*r.Fd) == 1) && r.FdVar == "" {
 			if err := s.restrictedRedirect(word, vfs.O_WRONLY); err != nil {
 				return err
 			}

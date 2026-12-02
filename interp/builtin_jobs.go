@@ -188,7 +188,23 @@ func builtinFg(s *Shell, args []string) (int, error) {
 	if stopped, _ := j.stopped(); stopped {
 		s.continueJob(j)
 	}
-	return s.waitForeground(j), nil
+	status := s.waitForeground(j)
+	if j.ended() {
+		// The shell reports a job that a signal ended in the foreground,
+		// and acts on SIGINT, as for a command of the foreground.
+		j.mu.Lock()
+		sig, core, st := j.termSig, j.core, j.status
+		j.mu.Unlock()
+		switch {
+		case sig == 0 || st != 128+sig:
+		case sig != sigINT:
+			s.reportKilled(j.pid, sig, core, j.text)
+		case !s.opts.interactive:
+			// waitForeground acted on SIGINT in an interactive shell.
+			s.killedAs(j.pid, sig, core, j.text)
+		}
+	}
+	return status, nil
 }
 
 // builtinBg is bg. It makes each job, the current job by default, go on in

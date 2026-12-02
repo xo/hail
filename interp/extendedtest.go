@@ -51,7 +51,7 @@ func (s *Shell) runExtendedTest(c *syntax.ExtendedTestExprCommand) error {
 	default:
 		s.status = boolStatus(ok)
 	}
-	return s.checkErrExit()
+	return s.errExit(true, false)
 }
 
 // condConfig returns the configuration of an expansion in [[ ]]. Patterns

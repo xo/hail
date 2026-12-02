@@ -12,6 +12,7 @@ package interp
 
 import (
 	"errors"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -164,12 +165,12 @@ func (s *Shell) activeTrap(n int) (string, bool) {
 // runs. The error is a change of the flow that the action asks for, such
 // as exit.
 func (s *Shell) runTrap(n int, action string) error {
-	base := 0
-	switch n {
-	case trapDebug, trapErr, trapReturn:
-		// These count their lines from the line of the command that runs
-		// them. The others count from 1, as in bash.
-		base = s.line - 1
+	base := s.line - 1
+	if n != trapDebug && n != trapErr && n != trapReturn {
+		// The trap EXIT and the trap of a signal count their lines from 1,
+		// as in bash. The traps DEBUG, ERR and RETURN go on from the line
+		// of the command that runs them (_run_trap_internal of bash).
+		base = 0
 	}
 	savedTag := s.trapTag
 	s.trapTag = trapTag(n)
@@ -244,12 +245,29 @@ func (s *Shell) trapSavedStatus() (int, bool) {
 // an exit in the trap, or status.
 func (s *Shell) runExitTrap(status int) int {
 	t := s.traps[trapExit]
-	if t == nil || t.inherited || t.action == "" {
+	if t == nil || t.inherited || t.action == "" || s.exitTrapDepth == s.subshellDepth+1 {
+		// A trap EXIT that the trap EXIT sets does not run, as the trap
+		// is in progress in bash. A subshell of the trap runs its own.
 		return status
 	}
 	delete(s.traps, trapExit)
 	s.status = status
+	saved := s.exitTrapDepth
+	s.exitTrapDepth = s.subshellDepth + 1
+	if frames := s.exitFrames; frames != nil {
+		// set -e or set -u ended the shell in a function (errorExit).
+		s.exitFrames = nil
+		savedFrames := s.frames
+		s.frames = frames
+		s.exitStack = slices.ContainsFunc(frames, func(f frame) bool { return f.function })
+		s.updateStack()
+		defer func() {
+			s.frames, s.exitStack = savedFrames, false
+			s.updateStack()
+		}()
+	}
 	err := s.runTrap(trapExit, t.action)
+	s.exitTrapDepth = saved
 	var exit *exitError
 	if errors.As(err, &exit) {
 		return exit.status

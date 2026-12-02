@@ -469,7 +469,7 @@ func (p *printer) spec(f string) (int, bool) {
 	case 'd', 'i':
 		p.pad(spec, formatInt(spec, p.intArg()))
 	case 'o', 'u', 'x', 'X':
-		p.pad(spec, formatUint(spec, conv, uint64(p.intArg())))
+		p.pad(spec, formatUint(spec, conv, p.uintArg()))
 	case 'e', 'E', 'f', 'F', 'g', 'G', 'a', 'A':
 		p.pad(spec, formatFloat(spec, conv, p.floatArg()))
 	case 'c', 'C':
@@ -629,6 +629,27 @@ func (p *printer) intArg() int64 {
 	return n
 }
 
+// uintArg reads the next argument as an unsigned integer, as intArg does,
+// for %o, %u, %x and %X.
+func (p *printer) uintArg() uint64 {
+	a, ok := p.arg()
+	if !ok {
+		return 0
+	}
+	var n uint64
+	var msg string
+	if r, ok := p.quotedRune(a); ok {
+		n = uint64(r)
+	} else {
+		n, msg = parsePrintfUint(a)
+	}
+	if msg != "" {
+		p.errorf("%s: %s", a, msg)
+		p.status = 1
+	}
+	return n
+}
+
 // intArgC reads the next argument as a width or a precision. A number past
 // the range of an int of C prints an error, and gives false.
 func (p *printer) intArgC() (int, bool) {
@@ -669,16 +690,27 @@ func printfDigits(f string) (int, int, bool) {
 // quote before a character gives the code of the character, as asciicode
 // of bash does with mbtowc.
 func (p *printer) parseInt(a string) (int64, string) {
-	if p.utf8 && len(a) > 1 && (a[0] == '\'' || a[0] == '"') {
-		if r, size := utf8.DecodeRuneInString(a[1:]); r != utf8.RuneError || size > 1 {
-			return int64(r), ""
-		}
+	if r, ok := p.quotedRune(a); ok {
+		return int64(r), ""
 	}
 	return parsePrintfInt(a)
 }
 
-// parsePrintfInt reads an integer argument of printf. The message is not
-// empty when the argument is not a whole number.
+// quotedRune returns the character after the quote that starts a, in a
+// locale of UTF-8, and false when there is none.
+func (p *printer) quotedRune(a string) (rune, bool) {
+	if p.utf8 && len(a) > 1 && (a[0] == '\'' || a[0] == '"') {
+		if r, size := utf8.DecodeRuneInString(a[1:]); r != utf8.RuneError || size > 1 {
+			return r, true
+		}
+	}
+	return 0, false
+}
+
+// parsePrintfInt reads an integer argument of printf, as strtoimax of C
+// reads it. The message is not empty when the argument is not a whole
+// number, or is past the range of 64 bits, which gives the nearest end of
+// the range.
 func parsePrintfInt(a string) (int64, string) {
 	if len(a) > 0 && (a[0] == '\'' || a[0] == '"') {
 		if len(a) == 1 {
@@ -686,8 +718,58 @@ func parsePrintfInt(a string) (int64, string) {
 		}
 		return int64(a[1]), ""
 	}
+	neg, u, big, msg := scanPrintfInt(a)
+	switch {
+	case big || !neg && u > math.MaxInt64:
+		if neg {
+			return math.MinInt64, rangeOr(msg)
+		}
+		return math.MaxInt64, rangeOr(msg)
+	case neg && u > 1<<63:
+		return math.MinInt64, rangeOr(msg)
+	case neg:
+		return -int64(u), msg
+	}
+	return int64(u), msg
+}
+
+// parsePrintfUint reads an argument of %o, %u, %x and %X, as strtoumax of
+// C reads it: a negative number wraps around, and a number past the range
+// of 64 bits gives the largest one, with a message.
+func parsePrintfUint(a string) (uint64, string) {
+	if len(a) > 0 && (a[0] == '\'' || a[0] == '"') {
+		if len(a) == 1 {
+			return 0, ""
+		}
+		return uint64(a[1]), ""
+	}
+	neg, u, big, msg := scanPrintfInt(a)
+	switch {
+	case big:
+		return math.MaxUint64, rangeOr(msg)
+	case neg:
+		return -u, msg
+	}
+	return u, msg
+}
+
+// rangeOr returns msg, the message of a number that is not whole, or else
+// the message of a number past the range of 64 bits, as chk_converror of
+// bash chooses.
+func rangeOr(msg string) string {
+	if msg != "" {
+		return msg
+	}
+	return "Numerical result out of range"
+}
+
+// scanPrintfInt reads the sign and the digits of an integer argument of
+// printf: decimal, octal after a 0, or hex after 0x. It returns the sign,
+// the value of the digits, true when they are past the range of 64 bits,
+// and a message when the argument is not a whole number. The value is the
+// part that it read.
+func scanPrintfInt(a string) (neg bool, u uint64, big bool, msg string) {
 	t := strings.TrimLeft(a, " \t\n\v\f\r")
-	neg := false
 	if t != "" && (t[0] == '-' || t[0] == '+') {
 		neg = t[0] == '-'
 		t = t[1:]
@@ -698,7 +780,7 @@ func parsePrintfInt(a string) (int64, string) {
 		base = 16
 		t = t[2:]
 		if t == "" || !isDigitOf(t[0], 16) {
-			return 0, "invalid hex number"
+			return neg, 0, false, invalidNumber(a)
 		}
 	case len(t) > 1 && t[0] == '0':
 		base = 8
@@ -708,28 +790,26 @@ func parsePrintfInt(a string) (int64, string) {
 		end++
 	}
 	if end == 0 {
-		return 0, "invalid number"
+		return neg, 0, false, invalidNumber(a)
 	}
 	u, err := strconv.ParseUint(t[:end], base, 64)
-	var n int64
-	switch {
-	case err != nil || !neg && u > math.MaxInt64:
-		n = math.MaxInt64
-		if neg {
-			n = math.MinInt64
-		}
-		return n, "Numerical result out of range"
-	case neg && u > 1<<63:
-		return math.MinInt64, "Numerical result out of range"
-	case neg:
-		n = -int64(u)
-	default:
-		n = int64(u)
-	}
+	big = err != nil
 	if end < len(t) {
-		return n, "invalid number"
+		return neg, u, big, invalidNumber(a)
 	}
-	return n, ""
+	return neg, u, big, ""
+}
+
+// invalidNumber returns the message of the argument a that is not a whole
+// number, as sh_invalidnum of bash words it from the start of a.
+func invalidNumber(a string) string {
+	switch {
+	case len(a) > 1 && a[0] == '0' && a[1] >= '0' && a[1] <= '9':
+		return "invalid octal number"
+	case len(a) > 1 && a[0] == '0' && a[1] == 'x':
+		return "invalid hex number"
+	}
+	return "invalid number"
 }
 
 // isDigitOf reports whether c is a digit in base.
@@ -1216,14 +1296,26 @@ func (p *printer) timeArg(layout string) string {
 	if layout == "" {
 		layout = "%X"
 	}
-	return strftime(layout, t.In(p.s.location(t)))
+	text := strftime(layout, t.In(p.s.location(t)))
+	if len(text) >= 128 {
+		// bash formats the time into a buffer of 128 bytes, and strftime
+		// of C gives nothing when the text and its NUL do not fit.
+		return ""
+	}
+	return text
 }
 
 // location returns the time zone that $TZ names, as a name of the zone
 // database or in the form of POSIX, or the local time zone, as it stands at
 // the time t: a zone of POSIX with a time of summer has the offset of t.
+// Only an exported TZ counts, as in bash, where the C library reads TZ from
+// the environment.
 func (s *Shell) location(t time.Time) *time.Location {
-	tz, ok := s.vars.get("TZ")
+	v := s.vars.lookup("TZ")
+	if v == nil || !v.exported || v.kind != expand.Scalar {
+		return time.Local
+	}
+	tz, ok := v.scalar()
 	if !ok {
 		return time.Local
 	}

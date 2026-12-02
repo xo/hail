@@ -35,8 +35,9 @@ func TestInvocationCompat(t *testing.T) {
 	script := "for i in 1 2 3\n{\n\tselect var in a b c; { echo $REPLY; } <<<a\n\techo answer was $REPLY\n}\n\n" +
 		"for (( i=1; i <= 3; i++ ))\n{\n\techo $(( 2**$i ))\n}\n"
 	for name, data := range map[string]string{
-		"pp.sh":  script,
-		"binary": "\x01\x02\x00bin\n",
+		"pp.sh":      script,
+		"binary":     "\x01\x02\x00bin\n",
+		"shift12.sh": "shift 1 2\necho hi $?\n",
 	} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(data), 0o644); err != nil {
 			t.Fatal(err)
@@ -141,6 +142,20 @@ func TestInvocationCompat(t *testing.T) {
 			env:    []string{"TERM=dumb", "EMACS=x"},
 			args:   []string{"-i", "-c", "[[ -o emacs ]] && echo on || echo off"},
 			stdout: "on\n",
+		},
+		{
+			// no_args of bash cleans up the top level, which ends the
+			// program of -c. A script goes on.
+			name:   "too many arguments ends the program of -c",
+			args:   []string{"-c", "for i in foo; do continue 1 extra; done\necho status=$?"},
+			stderr: "bash: line 1: continue: too many arguments\n",
+			status: 1,
+		},
+		{
+			name:   "too many arguments in a script",
+			args:   []string{"shift12.sh"},
+			stdout: "hi 2\n",
+			stderr: "shift12.sh: line 1: shift: too many arguments\n",
 		},
 		{
 			name:   "a restricted shell takes no options from SHELLOPTS",

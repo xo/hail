@@ -477,6 +477,12 @@ func (s *Shell) signalJob(j *job, sig int) {
 		for _, q := range j.goroutines() {
 			q.push(sig)
 		}
+		for _, q := range j.unstarted() {
+			// The program is not in the group yet. In bash, the process
+			// of the job is in the group before it runs the program, and
+			// takes the signal.
+			q.push(sig)
+		}
 		_ = sendSignal(-j.pgid, sig)
 	} else {
 		j.signalMembers(sig)
@@ -508,6 +514,22 @@ func (j *job) goroutines() []*sigQueue {
 	var out []*sigQueue
 	for _, q := range qs {
 		if !q.direct.Load() {
+			out = append(out, q)
+		}
+	}
+	return out
+}
+
+// unstarted returns the processes of the job that run one program and
+// have not started it yet.
+func (j *job) unstarted() []*sigQueue {
+	qs := j.processes()
+	if len(qs) == 0 && j.root != nil {
+		qs = []*sigQueue{j.root}
+	}
+	var out []*sigQueue
+	for _, q := range qs {
+		if q.direct.Load() && !q.runsProgram() {
 			out = append(out, q)
 		}
 	}

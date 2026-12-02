@@ -293,7 +293,9 @@ func (s *Shell) CompleteAs(req CompletionRequest) []Completion {
 			prefix, name = "@", word[1:]
 		}
 		var out []Completion
-		for _, h := range s.hostNames() {
+		hosts := s.hostNames()
+		slices.Sort(hosts)
+		for _, h := range slices.Compact(hosts) {
 			if strings.HasPrefix(h, name) {
 				out = append(out, Completion{Text: prefix + h, Suffix: " "})
 			}

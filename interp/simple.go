@@ -95,7 +95,7 @@ func (s *Shell) expansionFailed(err error, posixFatal bool) error {
 			status = 127
 		}
 		s.status = status
-		return &exitError{status: status}
+		return s.errorExit(status)
 	case errors.As(err, &unsupported):
 		s.status = 1
 		return &exitError{status: 1}
@@ -106,8 +106,61 @@ func (s *Shell) expansionFailed(err error, posixFatal bool) error {
 		s.status = 1
 		return &exitError{status: 1}
 	}
+	if status, ok := s.errexitReport(err); ok {
+		s.status = status
+		return s.errorExit(status)
+	}
 	s.status = 1
-	return &discardError{status: 1}
+	return &discardError{status: 1, goOn: true}
+}
+
+// errexitReport returns the status that ends the shell after the error
+// err of an expansion, and true, when set -e is on and bash reports err
+// with report_error, which then ends the shell: no match of failglob, a
+// bad substitution, and the errors of indirection and of assignment in an
+// expansion. The status is 1 for the errors where bash sets it first, and
+// otherwise $?, or 1 when $? is 0. eval and . in a context where set -e
+// does not apply turn this off (errexitOff).
+func (s *Shell) errexitReport(err error) (int, bool) {
+	if !s.opts.on("errexit") || s.errexitOff > 0 {
+		return 0, false
+	}
+	var ro *errReadonly
+	if errors.As(err, &ro) {
+		return s.reportedExit(s.status)
+	}
+	var noMatch *expand.NoMatchError
+	var bad *expand.BadSubstitutionError
+	var msg *expand.MessageError
+	switch {
+	case errors.As(err, &noMatch), errors.As(err, &bad):
+		return 1, true
+	case errors.As(err, &msg):
+		switch {
+		case strings.HasSuffix(msg.Msg, "substring expression < 0"):
+			// bash reports this with internal_error, which does not end
+			// the shell.
+			return 0, false
+		case strings.HasSuffix(msg.Msg, ": cannot assign in this way") || s.status == 0:
+			return 1, true
+		}
+		return s.status, true
+	}
+	return 0, false
+}
+
+// reportedExit returns the status that ends the shell after an error that
+// bash reports with report_error, and true, when set -e is on there
+// (errexitReport). The status is prev, the status before the error, or 1
+// when prev is 0.
+func (s *Shell) reportedExit(prev int) (int, bool) {
+	if !s.opts.on("errexit") || s.errexitOff > 0 {
+		return 0, false
+	}
+	if prev == 0 {
+		prev = 1
+	}
+	return prev, true
 }
 
 // reportsError reports whether bash prints the error of expansion err with
@@ -231,7 +284,7 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 	s.keepFdVars(saved)
 	// exec with no command changes the descriptors of the shell itself, and
 	// so does command exec.
-	if args[0] == "exec" && len(args) == 1 || len(args) == 2 && args[0] == "command" && args[1] == "exec" && s.funcs["command"] == nil {
+	if args[0] == "exec" && execKeeps(args) || len(args) == 2 && args[0] == "command" && args[1] == "exec" && s.funcs["command"] == nil {
 		saved.releaseAll()
 		saved.fds, s.files.fds = s.files.fds, saved.fds
 		saved.private, s.files.private = s.files.private, saved.private
@@ -239,6 +292,9 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 		return nil
 	}
 	before = s.files.snapshot()
+	// A function that the command calls records that its call has
+	// redirections (errorExit).
+	s.callRedirected = len(redirects) > 0
 	if declaration && s.funcs[args[0]] != nil && !(s.opts.on("posix") && specialBuiltins[args[0]]) {
 		if err := s.declareArrays(args, arrays); err != nil {
 			return err
@@ -321,14 +377,25 @@ func (s *Shell) errTrapSet() bool {
 // start of the function, in an interactive shell outside ., as
 // ADJUST_LINE_NUMBER of bash does for a simple command, ((, for (( and
 // [[. LINENO, BASH_LINENO and caller then give that line. The first line
-// of the function is 1.
+// of the function is 1. It also keeps the line for the trap ERR after a
+// redirection fails (noteErrLine).
 func (s *Shell) adjustLine() {
-	if s.funcDepth == 0 || s.funcLine == 0 || !s.opts.interactive || s.sourceDepth != 0 {
-		return
+	if s.funcDepth != 0 && s.funcLine != 0 && s.opts.interactive && s.sourceDepth == 0 {
+		s.line -= s.funcLine - 1
+		if s.line <= 0 {
+			s.line = 1
+		}
 	}
-	s.line -= s.funcLine - 1
-	if s.line <= 0 {
-		s.line = 1
+	s.noteErrLine()
+}
+
+// noteErrLine keeps the line of the shell as the line of the trap ERR
+// after a redirection of a compound command fails, as SET_LINE_NUMBER of
+// bash keeps line_number_for_err_trap. A simple command, a subshell, ((
+// and [[ set it, and the commands of the trap ERR do not.
+func (s *Shell) noteErrLine() {
+	if !s.running[trapErr] {
+		s.errLine = s.line
 	}
 }
 
@@ -491,7 +558,7 @@ func (s *Shell) assign(a *syntax.Assignment, temp bool) error {
 			// even where it ignores a status that is not 0.
 			return &exitError{status: 1}
 		}
-		return &discardError{status: 1, assign: true}
+		return &discardError{status: 1, goOn: true}
 	}
 	if errors.As(err, &circ) {
 		s.errorf("%s", err.Error())
@@ -506,7 +573,16 @@ func (s *Shell) assign(a *syntax.Assignment, temp bool) error {
 		// command. Before a command, it is skipped, and the command runs.
 		// So does a value that a name reference cannot hold.
 		s.errorf("%s", err.Error())
+		prev := s.status
 		s.status = 1
+		if ro != nil {
+			if status, ok := s.reportedExit(prev); ok {
+				// bash reports it with report_error, which ends the shell
+				// with set -e.
+				s.status = status
+				return s.errorExit(status)
+			}
+		}
 		if ro != nil && !temp && s.opts.on("posix") && !s.opts.interactive {
 			// In the POSIX mode, an assignment to a readonly variable
 			// that stays, alone or before a special builtin, ends a shell
@@ -525,8 +601,9 @@ func (s *Shell) assign(a *syntax.Assignment, temp bool) error {
 		}
 		if !temp || s.opts.on("posix") {
 			// In POSIX mode, the command after the assignment does not
-			// run.
-			return &discardError{status: 1, assign: true}
+			// run. The text of eval or . goes on, as after an error of an
+			// expansion.
+			return &discardError{status: 1, goOn: ro != nil}
 		}
 		return nil
 	}
@@ -676,6 +753,14 @@ func (s *Shell) declareArrays(args []string, arrays []*syntax.Assignment) error 
 // run, and its status is 1. An error of expansion ends the shell, as for a
 // word of the command.
 func (s *Shell) redirectFailed(err error) error {
+	return s.redirectFailedAt(err, 0)
+}
+
+// redirectFailedAt is redirectFailed, and the trap ERR runs on errLine when
+// it is not 0. bash names the line that it read in the error of a
+// redirection of a compound command, and runs the trap ERR on the line of
+// the last command that set it (noteErrLine).
+func (s *Shell) redirectFailedAt(err error, errLine int) error {
 	var re *redirectError
 	if !errors.As(err, &re) {
 		return s.expansionFailed(err, false)
@@ -685,7 +770,14 @@ func (s *Shell) redirectFailed(err error) error {
 	}
 	s.errorf("%s", re.msg)
 	s.status = 1
-	return s.checkErrExit()
+	if errLine == 0 {
+		return s.checkErrExit()
+	}
+	line := s.line
+	s.line = errLine
+	err = s.checkErrExit()
+	s.line = line
+	return err
 }
 
 // runArgs runs the command that args name, after its expansion: a
@@ -914,17 +1006,11 @@ func (s *Shell) call(fn *function, args []string) error {
 	s.params = append([]string(nil), args[1:]...)
 	s.loopDepth = 0
 	s.lineBase, s.source, s.src = fn.lineBase, fn.source, fn.src
-	source := fn.source
-	switch {
-	case source != "":
-	case s.opts.interactive:
-		source = "main"
-	default:
-		source = s.name
-	}
 	s.funcDepth++
-	popFrame := s.pushFrame(frame{name: args[0], source: source, line: s.line,
-		args: args[1:], pushed: s.opts.shopt["extdebug"], function: true})
+	redirected := s.callRedirected
+	s.callRedirected = false
+	popFrame := s.pushFrame(frame{name: args[0], source: fn.file, line: s.line,
+		args: args[1:], pushed: s.opts.shopt["extdebug"], function: true, redirected: redirected})
 	if n := len(s.vars.scopes) - 1; n > 0 && s.vars.scopes[n] == s.cmdTemp {
 		// The assignments before the call (see scopeEnv).
 		s.cmdTemp.env = envFunc

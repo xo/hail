@@ -58,7 +58,9 @@ func (s *Shell) describe(b *strings.Builder, name string, o describeOpts) bool {
 	}
 	// bash finds an alias only with shopt expand_aliases on, as when it
 	// reads a command.
-	if v, ok := s.aliases[name]; ok && o.mode != describePath && s.opts.shopt["expand_aliases"] {
+	// type -p finds an alias, a keyword and a function, and prints
+	// nothing for them, as in bash.
+	if v, ok := s.aliases[name]; ok && s.opts.shopt["expand_aliases"] {
 		found = true
 		switch o.mode {
 		case describeLong:
@@ -72,7 +74,7 @@ func (s *Shell) describe(b *strings.Builder, name string, o describeOpts) bool {
 			return true
 		}
 	}
-	if keywords[name] && o.mode != describePath {
+	if keywords[name] {
 		found = true
 		switch o.mode {
 		case describeLong:
@@ -94,7 +96,7 @@ func (s *Shell) describe(b *strings.Builder, name string, o describeOpts) bool {
 		}
 		found = true
 	}
-	if fn, ok := s.funcs[name]; ok && !o.noFuncs && o.mode != describePath {
+	if fn, ok := s.funcs[name]; ok && !o.noFuncs {
 		found = true
 		switch o.mode {
 		case describeLong:
@@ -212,13 +214,13 @@ func builtinType(s *Shell, args []string) (int, error) {
 	if bad != "" {
 		return s.usageError("type", bad, "type [-afptP] name [name ...]"), nil
 	}
-	o := describeOpts{all: flags['a'], noFuncs: flags['f']}
-	switch {
-	case flags['t']:
+	// The last of -t, -p and -P chooses what type prints, and -P anywhere
+	// searches PATH only, as in bash.
+	o := describeOpts{all: flags['a'], noFuncs: flags['f'], forcePath: flags['P']}
+	switch lastFlag(args[1:], "tpP") {
+	case 't':
 		o.mode = describeKind
-	case flags['P']:
-		o.mode, o.forcePath = describePath, true
-	case flags['p']:
+	case 'p', 'P':
 		o.mode = describePath
 	}
 	status := 0
@@ -288,21 +290,12 @@ func builtinCommand(s *Shell, args []string) (int, error) {
 		}
 		return boolStatus(found), nil
 	}
-	if flags['p'] && !strings.Contains(rest[0], "/") && !s.builtinEnabled(rest[0]) {
-		path, dot, err := s.searchPathDot(rest[0], defaultPath)
-		if err == nil {
-			// bash remembers the file that it found, as for any search.
-			if s.opts.on("hashall") {
-				s.hashFound(rest[0], path, dot)
-			}
-			return s.status, s.runFile(path, rest)
-		}
-	}
 	// command runs a special builtin without its special properties.
-	saved := s.plainBuiltin
-	s.plainBuiltin = true
+	// With -p, a program comes from the default PATH only.
+	saved, savedStd := s.plainBuiltin, s.stdPath
+	s.plainBuiltin, s.stdPath = true, flags['p']
 	err := s.dispatch(rest, nil, lookBuiltins|lookFiles)
-	s.plainBuiltin = saved
+	s.plainBuiltin, s.stdPath = saved, savedStd
 	return s.status, err
 }
 

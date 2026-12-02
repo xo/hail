@@ -72,3 +72,16 @@ echo end
 		t.Errorf("hail = %q, %q, %+v, want \"a 1\\nend\\n\", %q", stdout, stderr, st, wantErr)
 	}
 }
+
+// TestIntTrapAfterProgram checks that the trap of SIGINT runs as soon as
+// SIGINT ends the program that the shell waits for, before the trap ERR and
+// set -e, as in bash 5.3, which prints "int 130" and "err" and ends with
+// status 130. bats reads the command that SIGINT stopped from its trap
+// DEBUG so.
+func TestIntTrapAfterProgram(t *testing.T) {
+	script := `set -e; trap 'echo int $?' INT; trap 'echo err' ERR; sh -c 'kill -INT $PPID $$; sleep 1'; echo not reached`
+	stdout, stderr, st := runHail(t, 30*time.Second, "-c", script)
+	if stdout != "int 130\nerr\n" || st.Code != 130 {
+		t.Errorf("hail = %q, %q, %+v, want \"int 130\\nerr\\n\" and status 130", stdout, stderr, st)
+	}
+}

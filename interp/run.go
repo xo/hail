@@ -225,7 +225,14 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 		s.src = savedSrc
 		if err != nil {
 			var discard *discardError
-			if !errors.As(err, &discard) || !s.discardsOne(top) {
+			if errors.As(err, &discard) && discard.keep && top && s.commandString && !s.opts.interactive {
+				// The error of too many arguments cleans up the top level
+				// in bash (no_args), which ends the program of -c with
+				// status 1. A script goes on with its next command.
+				s.status = 1
+				return 1, &exitError{status: 1}
+			}
+			if !errors.As(err, &discard) || !s.discardsOne(top, discard) {
 				return s.status, err
 			}
 			s.status = discard.status
@@ -237,17 +244,18 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 	}
 }
 
-// discardsOne reports whether a discard abandons only one complete command
-// of the input that runs, so that the input goes on with the next one. It
-// does in the program of the shell. bash runs the text of ., eval, fc and
-// bind -x through parse_and_execute, which goes on after a discard in an
-// interactive shell, outside a subshell. Elsewhere a discard abandons the
-// whole input.
-func (s *Shell) discardsOne(top bool) bool {
+// discardsOne reports whether the discard d abandons only one complete
+// command of the input that runs, so that the input goes on with the next
+// one. It does in the program of the shell. bash runs the text of ., eval,
+// fc and bind -x through parse_and_execute, which goes on after a discard
+// outside a subshell, in an interactive shell or after an error of an
+// expansion (discardError.goOn). Elsewhere a discard abandons the whole
+// input.
+func (s *Shell) discardsOne(top bool, d *discardError) bool {
 	if top {
 		return true
 	}
-	return s.opts.interactive && s.subshellDepth == 0 && (s.sourceDepth > 0 || s.evalDepth > 0)
+	return (s.opts.interactive || d.goOn) && s.subshellDepth == 0 && (s.sourceDepth > 0 || s.evalDepth > 0)
 }
 
 // parseAtEnd reads again a command that the end of the input cut short,

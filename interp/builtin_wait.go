@@ -69,8 +69,19 @@ func builtinWait(s *Shell, args []string) (int, error) {
 				}
 			}
 		}
+		// A process ID of a job that ended and that the shell reaped
+		// before gives its status at once, as check_nonjobs of bash 5.3
+		// does.
 		for _, id := range rest {
-			if j, _ := s.findJob("wait", id); j != nil && !j.reaped {
+			if pid, err := strconv.Atoi(id); err == nil && pid >= 0 {
+				if j := s.jobs.byPid(pid); j != nil && j.reaped {
+					setPid(j)
+					return j.result(), nil
+				}
+			}
+		}
+		for _, id := range rest {
+			if j := s.findNextJob(id); j != nil && !j.reaped {
 				set = append(set, j)
 			}
 		}
@@ -116,6 +127,25 @@ func builtinWait(s *Shell, args []string) (int, error) {
 		status = s.waitResult(j)
 	}
 	return status, nil
+}
+
+// findNextJob returns the job that id names for wait -n, or nil after it
+// printed the error, as set_waitlist of bash does. A process ID that names
+// no job is not valid there, as any operand that is not a number and does
+// not start with %.
+func (s *Shell) findNextJob(id string) *job {
+	if strings.HasPrefix(id, "%") {
+		j, _ := s.findJob("wait", id)
+		return j
+	}
+	pid, err := strconv.Atoi(id)
+	if err != nil {
+		s.errorf("wait: warning: %s: job specification requires leading `%%'", id)
+	} else if j := s.jobs.byPid(pid); j != nil {
+		return j
+	}
+	s.errorf("wait: `%s': not a pid or valid job spec", id)
+	return nil
 }
 
 // waitResult returns the status of the job j that wait found ended or

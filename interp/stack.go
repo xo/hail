@@ -30,8 +30,9 @@ type frame struct {
 	// whose arguments bash does not record.
 	args   []string
 	pushed bool
-	// function is true for the frame of a function.
-	function bool
+	// function is true for the frame of a function, and redirected for
+	// a function that a command with redirections called.
+	function, redirected bool
 }
 
 // pushFrame adds a frame to the call stack, and returns the function that
@@ -59,7 +60,7 @@ func (s *Shell) updateStack() {
 		sources = append(sources, f.source)
 		lines = append(lines, strconv.Itoa(f.line))
 	}
-	if s.funcDepth == 0 {
+	if s.funcDepth == 0 && !s.exitStack {
 		names = nil
 	}
 	s.setSpecialArray("FUNCNAME", names, false)
@@ -122,6 +123,19 @@ func (s *Shell) setSpecialArray(name string, values []string, set bool) {
 		v.idx.set(int64(i), val)
 	}
 	v.set = set || len(values) > 0
+}
+
+// funcFile returns the file of a function that the shell defines now, as
+// make_function_def of bash names it: the file that . reads, or else main
+// in an interactive shell, or else $0.
+func (s *Shell) funcFile() string {
+	switch {
+	case s.source != "":
+		return s.source
+	case s.opts.interactive:
+		return "main"
+	}
+	return s.name
 }
 
 // setPipeStatus sets PIPESTATUS to the statuses of the commands of the

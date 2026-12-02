@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -78,13 +80,19 @@ func (s *Shell) runAsync(l *syntax.AndOrList) error {
 	}
 	if direct {
 		// As a stage of a pipeline, a job of one simple command keeps the
-		// loops around it (runStages).
+		// loops around it (runStages). bash runs the command in the child
+		// of the job, which ends with its status, so the job runs neither
+		// set -e nor the trap ERR for it.
 		sub.loopDepth = s.loopDepth
+		sub.stageSimple = &l.First.Seq[0].(*syntax.CommandSimple).Command
 	}
 	j := newJob(jobAsync, andOrText(l))
 	if len(l.Additional) == 0 && len(l.First.Seq) > 1 {
 		// The stages of a job that is one pipeline are its processes.
+		// bash runs the pipeline of & without a subshell around it, and
+		// checks its status for neither set -e nor the trap ERR.
 		j.pipeline = true
+		sub.jobPipeline = &l.First
 	}
 	run := func() error { return sub.runAndOr(l) }
 	if len(l.Additional) == 0 && !l.First.Bang && l.First.Timed == nil && len(l.First.Seq) == 1 {
@@ -203,7 +211,9 @@ func (s *Shell) runUntimed(p *syntax.Pipeline) error {
 		// A subshell took the timing of time, unless a redirection
 		// failed before it started.
 		s.timeSubshell = nil
-		s.setPipeStatus(s.status)
+		if setsPipeStatus(p.Seq[0]) {
+			s.setPipeStatus(s.status)
+		}
 	default:
 		var statuses []int
 		s.curPipeline = p
@@ -213,10 +223,10 @@ func (s *Shell) runUntimed(p *syntax.Pipeline) error {
 			// the last stage, for the trap ERR, as in bash.
 			s.line = s.lineBase + loc.Start.Line
 		}
+		s.setPipeStatus(statuses...)
 		if err == nil && len(statuses) == len(p.Seq) {
 			err = s.lastSubshellErr(p.Seq[len(p.Seq)-1], statuses[len(statuses)-1])
 		}
-		s.setPipeStatus(statuses...)
 	}
 	if p.Bang {
 		s.noErrExit--
@@ -225,10 +235,27 @@ func (s *Shell) runUntimed(p *syntax.Pipeline) error {
 		}
 		return err
 	}
-	if err == nil && len(p.Seq) > 1 {
-		err = s.checkErrExit()
+	if err == nil && len(p.Seq) > 1 && p != s.jobPipeline {
+		err = s.errExit(true, false)
 	}
 	return err
+}
+
+// setsPipeStatus reports whether the command c sets PIPESTATUS to its
+// status as a pipeline of its own: a simple command, a subshell, (( )) and
+// [[ ]]. Any other compound command leaves PIPESTATUS as the last command
+// in it set it, as in bash.
+func setsPipeStatus(c syntax.Command) bool {
+	cc, ok := c.(*syntax.CommandCompound)
+	if !ok {
+		_, simple := c.(*syntax.CommandSimple)
+		return simple
+	}
+	switch cc.Command.(type) {
+	case *syntax.CompoundCommandSubshell, *syntax.CompoundCommandArithmetic, *syntax.CompoundCommandExtendedTest:
+		return true
+	}
+	return false
 }
 
 // subshellTime is how a subshell that time runs reports its times.
@@ -289,7 +316,7 @@ func (s *Shell) lastSubshellErr(last syntax.Command, status int) error {
 	}
 	saved := s.status
 	s.status = status
-	if err := s.checkErrExit(); err != nil {
+	if err := s.errExit(true, false); err != nil {
 		return err
 	}
 	s.status = saved
@@ -317,18 +344,56 @@ func (s *Shell) checkErrExit() error {
 // as the command started, so a function that sets it does not run it as
 // it returns.
 func (s *Shell) checkErrExitTrap(trap bool) error {
+	return s.errExit(trap, true)
+}
+
+// errExit is checkErrExitTrap. With own, PIPESTATUS takes $? before the
+// trap ERR runs, as bash sets it after a simple command, a subshell or
+// ((. A pipeline of more commands sets PIPESTATUS itself, and [[ ]]
+// leaves it as it was.
+func (s *Shell) errExit(trap, own bool) error {
 	if s.status == 0 || s.noErrExit != 0 {
 		return nil
 	}
-	if !trap {
-		// No trap ran.
-	} else if err := s.runErrTrap(); err != nil {
-		return err
+	if trap {
+		if action, ok := s.activeTrap(trapErr); ok {
+			if own {
+				s.setPipeStatus(s.status)
+			}
+			if err := s.runTrap(trapErr, action); err != nil {
+				return err
+			}
+		}
 	}
 	if s.opts.on("errexit") {
-		return &exitError{status: s.status}
+		// bash runs the traps of the signals that came first, as a
+		// SIGINT that ended the command.
+		if err := s.runPending(); err != nil {
+			return err
+		}
+		return s.errorExit(s.status)
 	}
 	return nil
+}
+
+// errorExit returns the exitError of an error that ends the shell with
+// status, as set -e and set -u do. In a function, bash leaves FUNCNAME,
+// BASH_SOURCE and BASH_LINENO as they are for the trap EXIT, but for the
+// functions from the innermost call with redirections on, whose
+// redirections it undoes. The other variables of the functions are gone.
+// So the shell keeps the call stack for the trap (exitFrames).
+func (s *Shell) errorExit(status int) error {
+	if s.funcDepth > 0 && s.exitFrames == nil {
+		frames := s.frames
+		for i := len(frames) - 1; i >= 0; i-- {
+			if frames[i].redirected {
+				frames = frames[:i]
+				break
+			}
+		}
+		s.exitFrames = slices.Clone(frames)
+	}
+	return &exitError{status: status}
 }
 
 // commandString returns the text of a command that the syntax tree
@@ -477,7 +542,14 @@ func (s *Shell) runStages(seq []syntax.Command) ([]int, error) {
 	var debugErr error
 	for i, c := range seq {
 		if simple, ok := c.(*syntax.CommandSimple); ok && debug && debugErr == nil {
+			// The trap of a stage sees the line of the stage, as in bash,
+			// where each stage sets the line as it starts.
+			saved := s.line
+			if line, ok := simpleLine(&simple.Command); ok {
+				s.line = s.lineBase + line
+			}
 			debugErr = s.runDebugTrap(commandString(simple.Command.String()))
+			s.line = saved
 			if lastpipe && i == len(seq)-1 {
 				s.debugDone = true
 			} else {
@@ -494,6 +566,13 @@ func (s *Shell) runStages(seq []syntax.Command) ([]int, error) {
 			statuses[i] = subs[i].runInSubshell(func() error { return subs[i].runStage(c) })
 			childEnded(s.pending)
 		}()
+		if i < len(seq)-1 {
+			// The stage runs before the shell starts the next one, as the
+			// process of a stage of bash runs while the shell forks the
+			// next. In { echo hi; exit 55; } | false, echo then writes
+			// before false ends, and the stage ends with 55, not 141.
+			runtime.Gosched()
+		}
 	}
 	var lastErr error
 	if lastpipe {
@@ -622,7 +701,7 @@ func (s *Shell) define(def *syntax.FunctionDefinition) error {
 		s.status = 1
 		return nil
 	}
-	fn := &function{def: def, lineBase: s.lineBase, source: s.source, src: s.src}
+	fn := &function{def: def, lineBase: s.lineBase, source: s.source, src: s.src, file: s.funcFile()}
 	if old := s.funcs[name]; old != nil {
 		fn.exported, fn.trace = old.exported, old.trace
 	}
@@ -701,7 +780,7 @@ func (s *Shell) withRedirects(list *syntax.RedirectList, f func() error) error {
 	for _, r := range list.Items {
 		if err := s.redirect(r); err != nil {
 			s.keepFdVars(saved)
-			return s.redirectFailed(err)
+			return s.redirectFailedAt(err, s.errLine)
 		}
 	}
 	s.keepFdVars(saved)
@@ -882,13 +961,18 @@ func (s *Shell) runFor(c *syntax.ForClauseCommand) error {
 // A shell in POSIX mode that is not interactive ends, as in bash.
 func (s *Shell) loopVarFailed(err error) error {
 	s.errorf("%s", err.Error())
+	prev := s.status
 	s.status = 1
 	if s.opts.on("posix") && !s.opts.interactive {
 		return &exitError{status: 1}
 	}
-	if ro := (*errReadonly)(nil); errors.As(err, &ro) && s.opts.on("errexit") {
-		// As report_error of bash, set -e ends the shell.
-		return &exitError{status: 1}
+	if ro := (*errReadonly)(nil); errors.As(err, &ro) {
+		if status, ok := s.reportedExit(prev); ok {
+			// bash reports it with report_error, which ends the shell
+			// with set -e.
+			s.status = status
+			return s.errorExit(status)
+		}
 	}
 	return nil
 }
