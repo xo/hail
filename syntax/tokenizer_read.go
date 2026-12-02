@@ -6,7 +6,6 @@ import (
 	"errors"
 	"io"
 	"strings"
-	"unicode/utf8"
 )
 
 // tokenizer breaks a shell script into tokens.
@@ -109,9 +108,11 @@ type unreadChars struct {
 
 // newTokenizer returns a tokenizer that reads r.
 func newTokenizer(r io.Reader, options TokenizerOptions) *tokenizer {
+	cr := newCharReader(r)
+	cr.big5 = options.Big5
 	return &tokenizer{
 		options:               options,
-		charReader:            newCharReader(r),
+		charReader:            cr,
 		readBodiesLeftPending: true,
 		crossState: crossTokenParseState{
 			cursor: Position{Offset: 0, Line: 1, Column: 1},
@@ -133,7 +134,7 @@ func (t *tokenizer) nextChar() (c rune, ok bool, err error) {
 		// offset, so that it counts the text that the tokenizer read, but
 		// not the line and the column, which count the input.
 		if c, ok := t.alias.next(); ok {
-			t.crossState.cursor.Offset += utf8.RuneLen(c)
+			t.crossState.cursor.Offset += charLen(c)
 			t.record(c)
 			return c, true, nil
 		}
@@ -159,7 +160,7 @@ func (t *tokenizer) nextChar() (c rune, ok bool, err error) {
 		} else {
 			t.crossState.cursor.Column++
 		}
-		t.crossState.cursor.Offset += utf8.RuneLen(c)
+		t.crossState.cursor.Offset += charLen(c)
 		if !fromUnread {
 			// A character that was put back was recorded when it was
 			// first read.
@@ -177,7 +178,7 @@ func (t *tokenizer) nextChar() (c rune, ok bool, err error) {
 // record keeps c in recorded, when the tokenizer records what it reads.
 func (t *tokenizer) record(c rune) {
 	if t.recording {
-		t.recorded = utf8.AppendRune(t.recorded, c)
+		t.recorded = appendChar(t.recorded, c)
 	}
 }
 

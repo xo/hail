@@ -4,7 +4,6 @@ package syntax
 
 import (
 	"strings"
-	"unicode/utf8"
 )
 
 // quoteMode is the kind of quote that the token in progress is in.
@@ -513,7 +512,7 @@ func (s *tokenParseState) onlyBlanksSoFar() bool {
 
 // appendChar adds c to the token in progress.
 func (s *tokenParseState) appendChar(c rune) {
-	s.tokenSoFar = utf8.AppendRune(s.tokenSoFar, c)
+	s.tokenSoFar = appendChar(s.tokenSoFar, c)
 }
 
 // appendStr adds str to the token in progress.

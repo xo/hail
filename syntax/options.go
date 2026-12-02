@@ -20,6 +20,9 @@ type ParserOptions struct {
 	TildeExpansionAtWordStart bool
 	// TildeExpansionAfterColon expands a tilde that comes after a colon.
 	TildeExpansionAfterColon bool
+	// Big5 reads the characters of Big5, as bash does in a Big5 locale,
+	// and not of UTF-8. brush has no such option.
+	Big5 bool
 
 	// Aliases returns the text of the alias name, and whether name is an
 	// alias. When it is not nil, the parser of a program expands aliases
@@ -54,5 +57,6 @@ func (o ParserOptions) TokenizerOptions() TokenizerOptions {
 		EnableExtendedGlobbing: o.EnableExtendedGlobbing,
 		PosixMode:              o.PosixMode,
 		ShMode:                 o.ShMode,
+		Big5:                   o.Big5,
 	}
 }

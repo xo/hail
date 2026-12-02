@@ -8,6 +8,7 @@ package interp
 // gives the short texts of hail, in builtin_help.go.
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -46,10 +47,30 @@ const gnuIndent = "    "
 // gnuTexts returns the texts of GNU bash when the shell gives them, and
 // nil otherwise.
 func (s *Shell) gnuTexts() *gnuHelpSet {
-	if !s.bashHelp {
+	if !s.bashHelp || gnuHelp == nil {
 		return nil
 	}
+	if names := s.loadedNames(); len(names) > 0 {
+		return gnuHelp.withLoaded(names)
+	}
 	return gnuHelp
+}
+
+// withLoaded returns a copy of g that holds the topics of the loadable
+// builtins names too, in the order of the names, as bash sorts the table
+// of the builtins when it loads one.
+func (g *gnuHelpSet) withLoaded(names []string) *gnuHelpSet {
+	c := *g
+	c.topics = slices.Clone(g.topics)
+	for _, name := range names {
+		l := loadables[name]
+		t := gnuTopic{name: name, synopsis: l.synopsis, doc: l.doc}
+		i, _ := slices.BinarySearchFunc(c.topics, name, func(t gnuTopic, name string) int {
+			return strings.Compare(t.name, name)
+		})
+		c.topics = slices.Insert(c.topics, i, t)
+	}
+	return &c
 }
 
 // topic returns the topic of the builtin name, or nil.

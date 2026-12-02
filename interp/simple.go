@@ -37,6 +37,7 @@ func (s *Shell) expandConfig() *expand.Config {
 		GlobSkipDots:      sh["globskipdots"],
 		PatsubReplacement: sh["patsub_replacement"],
 		UTF8:              s.utf8Locale(),
+		Big5:              s.big5Locale(),
 		Warn:              func(msg string) { s.errorf("%s", msg) },
 		Subst:             s.substitute,
 		FuncSubst:         s.funcSubstitute,
@@ -673,6 +674,11 @@ func (s *Shell) dispatch(args []string, arrays []*syntax.Assignment, look int) e
 		if ran, err := s.runBuiltin(name, args, arrays, plain, stage); ran {
 			return err
 		}
+		if b, ok := s.loadedBuiltin(name); ok {
+			status, err := b(s, args)
+			s.status = status
+			return s.specialFailed(name, plain, err)
+		}
 	}
 	if look&lookFiles == 0 {
 		s.errorf("%s: not a shell builtin", name)
@@ -697,14 +703,14 @@ func (s *Shell) runBuiltin(name string, args []string, arrays []*syntax.Assignme
 		s.pending.direct.Store(false)
 	}
 	s.fatal = fatalNone
-	if len(args) > 1 && args[1] == "--help" && !noHelpOption[name] {
+	if len(args) > 1 && args[1] == "--help" && !noHelpOption[name] && !s.loaded[name] {
 		// A builtin prints its help on --help, and fails with status
-		// 2, as in bash.
+		// 2, as in bash. A loadable builtin reads its own arguments.
 		s.status = 2
 		text := ""
 		if g := s.gnuTexts(); g != nil {
 			text = g.builtinHelp(name)
-		} else if t, ok := helpTopics[name]; ok {
+		} else if t, ok := s.helpTopics()[name]; ok {
 			text = name + ": " + t.synopsis + "\n    " + t.short + "\n"
 		}
 		// bash does not check the write of the help, and reports no
@@ -764,7 +770,7 @@ func (s *Shell) builtinEnabled(name string) bool {
 	if !ok {
 		_, ok = declarationBuiltins[name]
 	}
-	return ok
+	return ok || s.loaded[name]
 }
 
 // The kinds of error of a special builtin that end a shell in POSIX mode.

@@ -336,6 +336,7 @@ func (s *Shell) parserOptions() syntax.ParserOptions {
 	opts := syntax.DefaultParserOptions()
 	opts.EnableExtendedGlobbing = s.opts.shopt["extglob"]
 	opts.PosixMode = s.opts.on("posix")
+	opts.Big5 = s.big5Locale()
 	return opts
 }
 

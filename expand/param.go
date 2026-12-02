@@ -373,7 +373,7 @@ func (x *expander) emitList(values []string, concat, quoted bool) {
 func (x *expander) splitValues(values []string) []string {
 	out := make([]string, len(values))
 	for i, v := range values {
-		fields := split([]chunk{{text: v, split: true}}, x.ifs(), x.cfg.UTF8)
+		fields := split([]chunk{{text: v, split: true}}, x.ifs(), x.cfg.charMode())
 		texts := make([]string, len(fields))
 		for j, f := range fields {
 			texts[j] = f.text
@@ -394,7 +394,7 @@ func (x *expander) joiner() string {
 	case v == "":
 		return ""
 	}
-	return v[:charLen(v, 0, x.cfg.UTF8)]
+	return v[:charLen(v, 0, x.cfg.charMode())]
 }
 
 // refTargetValue returns the value of a name reference param that refers
@@ -676,7 +676,7 @@ func (x *expander) message(text *string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	fields := split(sub.out, sub.ifs(), x.cfg.UTF8)
+	fields := split(sub.out, sub.ifs(), x.cfg.charMode())
 	texts := make([]string, len(fields))
 	for i, f := range fields {
 		texts[i] = f.text
@@ -694,7 +694,7 @@ func (x *expander) patternOf(text *string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return patternText(sub.out), nil
+	return patternText(sub.out, x.cfg.charMode()), nil
 }
 
 // nestedText returns text, a pattern or a replacement of a ${...}, to parse
@@ -935,13 +935,10 @@ const (
 func (x *expander) mapCase(v string, op caseOp, first bool, cp *pattern.Pattern) string {
 	var b strings.Builder
 	for i := 0; i < len(v); {
-		size := 1
-		if x.cfg.UTF8 {
-			_, size = utf8.DecodeRuneInString(v[i:])
-		}
+		size := charLen(v, i, x.cfg.charMode())
 		c := v[i : i+size]
 		if (!first || i == 0) && (cp == nil || cp.Match(c)) {
-			c = changeCharCase(c, op)
+			c = changeCharCase(c, op, x.cfg.charMode())
 		}
 		b.WriteString(c)
 		i += size
@@ -950,8 +947,8 @@ func (x *expander) mapCase(v string, op caseOp, first bool, cp *pattern.Pattern)
 }
 
 // changeCharCase changes the case of the character c: one byte, or one
-// UTF-8 sequence.
-func changeCharCase(c string, op caseOp) string {
+// character of the mode chars.
+func changeCharCase(c string, op caseOp, chars pattern.Mode) string {
 	if len(c) == 1 {
 		conv := toggleByte
 		switch op {
@@ -962,14 +959,19 @@ func changeCharCase(c string, op caseOp) string {
 		}
 		return string([]byte{conv(c[0])})
 	}
-	r, _ := utf8.DecodeRuneInString(c)
+	r, _ := pattern.DecodeRune(c, chars)
 	switch {
 	case r == utf8.RuneError:
 		return c
 	case op == upperCase || op == toggleCase && unicode.IsLower(r):
-		return string(unicode.ToUpper(r))
+		r = unicode.ToUpper(r)
 	case op == lowerCase || op == toggleCase && unicode.IsUpper(r):
-		return string(unicode.ToLower(r))
+		r = unicode.ToLower(r)
+	default:
+		return c
+	}
+	if b, ok := pattern.AppendRune(nil, r, chars); ok {
+		return string(b)
 	}
 	return c
 }
@@ -1200,8 +1202,8 @@ func (x *expander) substring(p *pval, e *syntax.ParameterExprSubstring, quoted b
 		s := p.scalar()
 		// at holds the offset in bytes of each character, and of the end.
 		var at []int
-		if x.cfg.UTF8 && !isASCII(s) {
-			for i := range s {
+		if chars := x.cfg.charMode(); chars != 0 && !isASCII(s) {
+			for i := 0; i < len(s); i += charLen(s, i, chars) {
 				at = append(at, i)
 			}
 			at = append(at, len(s))
@@ -1322,14 +1324,11 @@ func removeQuoteMarks(s string) string {
 	return b.String()
 }
 
-// charCount returns the number of characters of s: of bytes, or of UTF-8
-// sequences in a UTF-8 locale, where each byte that is not valid UTF-8
-// counts as one, as in bash.
+// charCount returns the number of characters of s: of bytes, or of the
+// characters of a UTF-8 or a Big5 locale, where each byte that starts no
+// valid character counts as one, as in bash.
 func (x *expander) charCount(s string) int {
-	if !x.cfg.UTF8 {
-		return len(s)
-	}
-	return utf8.RuneCountInString(s)
+	return pattern.RuneCount(s, x.cfg.charMode())
 }
 
 // isASCII reports whether s holds only ASCII characters.

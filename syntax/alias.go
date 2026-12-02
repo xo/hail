@@ -160,6 +160,8 @@ type lexState struct {
 type aliasExpander struct {
 	lookup func(name string) (string, bool)
 	posix  bool
+	// big5 reads the text of an alias as characters of Big5.
+	big5   bool
 	frames []*aliasFrame
 	// depth counts the constructs that are open, such as if, a loop or a
 	// "(". A command cannot end while one is open.
@@ -284,7 +286,7 @@ func (a *aliasExpander) inUse(name string) bool {
 func (a *aliasExpander) push(name, text string) {
 	a.frames = append(a.frames, &aliasFrame{
 		name:       name,
-		text:       []rune(text),
+		text:       decodeChars(text, a.big5),
 		expandNext: strings.HasSuffix(text, " ") || strings.HasSuffix(text, "\t"),
 	})
 }

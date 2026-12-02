@@ -58,6 +58,10 @@ type TokenizerOptions struct {
 	PosixMode bool
 	// ShMode enables the emulation of sh.
 	ShMode bool
+	// Big5 reads the characters of Big5, as bash does in a Big5 locale,
+	// and not of UTF-8. The trail byte of a character of Big5 is never
+	// special. brush has no such option.
+	Big5 bool
 }
 
 // DefaultTokenizerOptions returns the options that brush uses when the caller

@@ -9,9 +9,43 @@ import (
 
 	"github.com/xo/hail/glob"
 	"github.com/xo/hail/pattern"
+	"github.com/xo/hail/syntax"
 )
 
-// mode returns the mode of the patterns of filename expansion.
+// charMode returns the mode of package pattern for the characters of the
+// locale: UTF8, Big5, or 0 for bytes.
+func (cfg *Config) charMode() pattern.Mode {
+	switch {
+	case cfg.UTF8:
+		return pattern.UTF8
+	case cfg.Big5:
+		return pattern.Big5
+	}
+	return 0
+}
+
+// codeset returns the codeset of the locale for the escapes of ANSI-C
+// quotes: Big5 in a Big5 locale, and nil, for UTF-8, otherwise.
+func (cfg *Config) codeset() *syntax.Codeset {
+	if cfg.charMode() != pattern.Big5 {
+		return nil
+	}
+	return Big5Codeset
+}
+
+// Big5Codeset is the codeset of a Big5 locale.
+var Big5Codeset = &syntax.Codeset{
+	CharLen: func(s string) int {
+		_, size := pattern.DecodeRune(s, pattern.Big5)
+		return size
+	},
+	Encode: func(r rune) (string, bool) {
+		b, ok := pattern.AppendRune(nil, r, pattern.Big5)
+		return string(b), ok
+	},
+}
+
+// globMode returns the mode of the patterns of filename expansion.
 func (cfg *Config) globMode() pattern.Mode {
 	var m pattern.Mode
 	if cfg.ExtGlob {
@@ -20,14 +54,11 @@ func (cfg *Config) globMode() pattern.Mode {
 	if cfg.NoCaseGlob {
 		m |= pattern.NoCase
 	}
-	if cfg.UTF8 {
-		m |= pattern.UTF8
-	}
-	return m
+	return m | cfg.charMode()
 }
 
 // MatchMode returns the mode of the patterns of case, [[ == ]] and
-// ${x/pattern/text}: extglob, nocasematch, and the characters of a UTF-8
+// ${x/pattern/text}: extglob, nocasematch, and the characters of the
 // locale.
 func (cfg *Config) MatchMode() pattern.Mode {
 	var m pattern.Mode
@@ -37,10 +68,7 @@ func (cfg *Config) MatchMode() pattern.Mode {
 	if cfg.NoCaseMatch {
 		m |= pattern.NoCase
 	}
-	if cfg.UTF8 {
-		m |= pattern.UTF8
-	}
-	return m
+	return m | cfg.charMode()
 }
 
 // patternMode returns the mode of the patterns of ${x#pattern} and its
@@ -50,10 +78,7 @@ func (cfg *Config) patternMode() pattern.Mode {
 	if cfg.ExtGlob {
 		m |= pattern.ExtGlob
 	}
-	if cfg.UTF8 {
-		m |= pattern.UTF8
-	}
-	return m
+	return m | cfg.charMode()
 }
 
 // glob returns the fields that the field f gives after filename expansion:

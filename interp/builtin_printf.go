@@ -56,7 +56,7 @@ func builtinPrintf(s *Shell, args []string) (int, error) {
 		_, _ = s.files.writer(2).Write([]byte("printf: usage: " + printfUsage + "\n"))
 		return 2, nil
 	}
-	p := &printer{s: s, format: args[0], args: args[1:], utf8: s.utf8Locale(), lines: target == ""}
+	p := &printer{s: s, format: args[0], args: args[1:], utf8: s.utf8Locale(), enc: s.codeset(), lines: target == ""}
 	p.run()
 	if target != "" {
 		if err := s.assignVar(target, p.out.String(), false); err != nil {
@@ -168,7 +168,10 @@ func (s *Shell) assignFailed(err error) (int, error) {
 
 // printer formats the arguments of printf.
 type printer struct {
-	s      *Shell
+	s *Shell
+	// enc writes the characters of \u and \U in the codeset of the
+	// locale.
+	enc    *syntax.Codeset
 	format string
 	args   []string
 	// next is the index of the next argument.
@@ -253,7 +256,7 @@ func (p *printer) once() bool {
 		c := f[i]
 		switch c {
 		case '\\':
-			text, n := formatEscape(f[i:])
+			text, n := formatEscape(f[i:], p.enc)
 			p.escapeError(f[i:], n)
 			p.out.WriteString(text)
 			i += n - 1
@@ -272,7 +275,7 @@ func (p *printer) once() bool {
 
 // formatEscape expands the escape at the start of text, in the format of
 // printf. It returns the text and the length of the escape.
-func formatEscape(text string) (string, int) {
+func formatEscape(text string, enc *syntax.Codeset) (string, int) {
 	if len(text) < 2 {
 		return "\\", 1
 	}
@@ -319,7 +322,9 @@ func formatEscape(text string) (string, int) {
 		if n == 0 {
 			return "\\", 1
 		}
-		return syntax.UnicodeText(uint32(v)), 2 + n
+		var b strings.Builder
+		syntax.WriteChar(&b, rune(v), enc)
+		return b.String(), 2 + n
 	}
 	return text[:2], 2
 }
@@ -1058,7 +1063,7 @@ func (p *printer) printfB(text string) (string, bool) {
 			b.WriteByte(byte(v))
 			i += n - 1
 		case e >= '1' && e <= '7':
-			out, n := formatEscape(text[i:])
+			out, n := formatEscape(text[i:], p.enc)
 			b.WriteString(out)
 			i += n - 1
 		case e == '\'' || e == '"' || e == '?':
@@ -1066,7 +1071,7 @@ func (p *printer) printfB(text string) (string, bool) {
 			b.WriteByte(e)
 			i++
 		default:
-			out, n := formatEscape(text[i:])
+			out, n := formatEscape(text[i:], p.enc)
 			p.escapeError(text[i:], n)
 			b.WriteString(out)
 			i += n - 1

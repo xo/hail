@@ -238,6 +238,11 @@ func (p *wordParser) peekLit(pos int, s string) bool {
 func (p *wordParser) char(pos int, match func(rune) bool, repr string) (rune, int, bool) {
 	if pos < len(p.input) {
 		c, size := utf8.DecodeRuneInString(p.input[pos:])
+		if p.options.Big5 && p.input[pos] >= utf8.RuneSelf {
+			// A character of Big5 is one character, whose trail byte is
+			// not special.
+			c, size = decodeChar(p.input[pos:], true)
+		}
 		if match(c) {
 			return c, pos + size, true
 		}

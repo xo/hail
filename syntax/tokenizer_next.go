@@ -251,7 +251,7 @@ func (t *tokenizer) readToken(state *tokenParseState) (tokenizeResult, error) {
 				if t.alias == nil || !t.alias.reading() {
 					state.startPosition.Column++
 				}
-				state.startPosition.Offset += utf8.RuneLen(c)
+				state.startPosition.Offset += charLen(c)
 			}
 			err = t.consumeChar()
 
@@ -518,7 +518,7 @@ func (t *tokenizer) cutHereDocAtClose(state *tokenParseState, result **tokenizeR
 	}
 	// Give back the rest of the line, with its new line, in the reverse
 	// order that unreadChars keeps.
-	rest := []rune(string(state.tokenSoFar[start+len(tag):]))
+	rest := decodeChars(string(state.tokenSoFar[start+len(tag):]), t.options.Big5)
 	slices.Reverse(rest)
 	resumeAt := t.crossState.cursor
 	t.crossState.cursor.Line--

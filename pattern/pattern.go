@@ -26,6 +26,23 @@ const (
 	// characters. When the pattern or the text is not valid UTF-8, the
 	// match is on bytes, as in bash.
 	UTF8
+	// PathName matches as strmatch of bash does with FNM_PATHNAME: "*",
+	// "?" and a bracket expression do not match a "/", and a bracket
+	// expression that holds a "/" is not one, so that its "[" matches
+	// only a "[". The rules follow the order in which bash tries the
+	// parts of a pattern, as in lib/glob/sm_loop.c. So "*" at the end
+	// of a pattern matches a "/", and "*@(/)" never matches one. It
+	// changes Match only.
+	PathName
+	// Period matches as strmatch of bash does with FNM_PERIOD: a "." at
+	// the start of the text, or after a "/" with PathName, matches only
+	// a "." of the pattern. It changes Match only.
+	Period
+	// Big5 matches characters of Big5, as bash does in a Big5 locale such
+	// as zh_TW.big5, as UTF8 does for UTF-8. A character of Big5 is
+	// matched as its Unicode code point, as the C library of bash sees
+	// it. UTF8 wins when both are set.
+	Big5
 )
 
 // kind is the kind of a part of a pattern.
@@ -44,6 +61,8 @@ const (
 	partSet
 	// partExt is a form of extglob.
 	partExt
+	// partNone matches nothing.
+	partNone
 )
 
 // part is a part of a compiled pattern.
@@ -64,8 +83,8 @@ type part struct {
 type Pattern struct {
 	// parts match bytes.
 	parts []part
-	// chars is true when the pattern can match characters of UTF-8. Then
-	// cparts match them.
+	// chars is true when the pattern can match characters of the locale,
+	// UTF-8 or Big5. Then cparts match them.
 	chars  bool
 	cparts []part
 	mode   Mode
@@ -73,16 +92,22 @@ type Pattern struct {
 	// Then text holds them.
 	literal bool
 	text    string
+	// src is the pattern as it was written.
+	src string
 }
 
 // Compile reads the pattern pat. It never fails: text that starts no valid
 // form matches itself, as in bash.
 func Compile(pat string, mode Mode) *Pattern {
-	p := &Pattern{mode: mode, literal: true}
-	p.parts = (&compiler{pat: pat, mode: mode}).seq(0, len(pat))
-	if mode&UTF8 != 0 && utf8.ValidString(pat) {
+	p := &Pattern{mode: mode, literal: true, src: pat}
+	p.parts = endBackslash(pat, (&compiler{pat: pat, mode: mode}).seq(0, len(pat)))
+	if cm := mode.charMode(); cm != 0 && ValidString(pat, cm) {
 		p.chars = true
-		p.cparts = (&compiler{pat: pat, mode: mode, chars: true}).seq(0, len(pat))
+		c := &compiler{pat: pat, mode: mode, chars: true}
+		if cm == Big5 {
+			c.text = big5Text(pat, true)
+		}
+		p.cparts = endBackslash(pat, c.seq(0, len(pat)))
 	}
 	var b strings.Builder
 	for _, pt := range p.parts {
@@ -92,27 +117,80 @@ func Compile(pat string, mode Mode) *Pattern {
 		}
 		b.WriteByte(byte(pt.c))
 	}
+	if p.literal && p.chars && mode.charMode() == Big5 && !isASCII(pat) {
+		// A trail byte of Big5 can be a special byte, so the bytes and
+		// the characters of the pattern can read different parts.
+		p.literal = false
+	}
 	if p.literal {
 		p.text = b.String()
 	}
 	return p
 }
 
+// endBackslash returns the parts of the pattern pat. When pat ends with a
+// "\" that escapes nothing after a run of "*" and "?" that holds a "*",
+// the pattern matches nothing, as in bash: after a "*", bash compares the
+// text with the character that the "\" escapes, which is the NUL at the
+// end of the pattern.
+func endBackslash(pat string, parts []part) []part {
+	n := len(parts)
+	if n < 2 || !strings.HasSuffix(pat, `\`) || parts[n-1].kind != partLiteral || parts[n-1].c != '\\' {
+		return parts
+	}
+	// An odd number of "\" at the end leaves the last one alone.
+	k := len(pat) - len(strings.TrimRight(pat, `\`))
+	if k%2 == 0 {
+		return parts
+	}
+	star := false
+	for i := n - 2; i >= 0 && (parts[i].kind == partStar || parts[i].kind == partAny); i-- {
+		star = star || parts[i].kind == partStar
+	}
+	if !star {
+		return parts
+	}
+	return append(parts[:n-1:n-1], part{kind: partNone})
+}
+
 // compiler reads a pattern into parts.
 type compiler struct {
 	pat  string
 	mode Mode
-	// chars reads characters of UTF-8, and not bytes.
+	// chars reads characters of the locale, and not bytes. text holds
+	// the characters of a pattern of Big5.
 	chars bool
+	text  *charText
 }
 
 // char returns the character at the offset i of the pattern, and its
 // length.
 func (c *compiler) char(i int) (rune, int) {
+	if c.text != nil {
+		return c.text.runes[i], int(c.text.sizes[i])
+	}
 	if c.chars {
-		return utf8.DecodeRuneInString(c.pat[i:])
+		return DecodeRune(c.pat[i:], c.mode)
 	}
 	return rune(c.pat[i]), 1
+}
+
+// charMode returns the mode of the characters that the compiler reads, or
+// 0 for bytes.
+func (c *compiler) charMode() Mode {
+	if c.chars {
+		return c.mode.charMode()
+	}
+	return 0
+}
+
+// decoder returns the function that reads the character at an offset of
+// the pattern, or nil when the compiler reads bytes.
+func (c *compiler) decoder() func(int) (rune, int) {
+	if !c.chars {
+		return nil
+	}
+	return c.char
 }
 
 // seq reads the parts of pat[start:end].
@@ -161,7 +239,7 @@ func (c *compiler) seq(start, end int) []part {
 		case '?':
 			parts = append(parts, part{kind: partAny})
 		case '[':
-			if set, next, ok := parseBracket(p[:end], i, c.chars, c.mode&NoCase != 0); ok {
+			if set, next, ok := parseBracket(p[:end], i, c.charMode(), c.decoder(), c.mode&NoCase != 0); ok {
 				parts = append(parts, part{kind: partSet, set: set})
 				i = next
 				continue
@@ -194,10 +272,19 @@ func (c *compiler) extScan(open, end int) ([]int, int) {
 	var bars []int
 	pnest, bnest := 0, 0
 	bfirst := -1
+	big5 := c.text != nil
 	for s := open + 1; s < end; s++ {
+		if big5 && p[s] >= utf8.RuneSelf {
+			// The trail byte of a character of Big5 is not special.
+			s += int(c.text.sizes[s]) - 1
+			continue
+		}
 		switch p[s] {
 		case '\\':
 			s++
+			if big5 && s < end && p[s] >= utf8.RuneSelf {
+				s += int(c.text.sizes[s]) - 1
+			}
 		case '[':
 			if bnest == 0 {
 				bfirst = s + 1
@@ -242,6 +329,9 @@ func Match(pat, s string, mode Mode) bool {
 
 // Match reports whether the whole of s matches the pattern.
 func (p *Pattern) Match(s string) bool {
+	if p.mode&(PathName|Period) != 0 {
+		return p.strmatch(s, p.mode)
+	}
 	if p.literal {
 		return p.equal(s)
 	}
@@ -254,22 +344,50 @@ func (p *Pattern) equal(s string) bool {
 	case p.mode&NoCase == 0:
 		return p.text == s
 	case p.charsFor(s):
-		return runeEqualFold(p.text, s)
+		return runeEqualFold(p.text, s, p.mode)
 	}
 	return asciiEqualFold(p.text, s)
 }
 
-// charsFor reports whether the pattern matches s by characters of UTF-8,
-// and not by bytes.
+// charsFor reports whether the pattern matches s by characters of the
+// locale, and not by bytes.
 func (p *Pattern) charsFor(s string) bool {
-	return p.chars && utf8.ValidString(s)
+	return p.chars && ValidString(s, p.mode)
+}
+
+// textFor returns the matcher for the text s: by bytes, or by the
+// characters of the locale when the pattern and s allow it. With split, a
+// text of Big5 is read as bash reads the text of a match, as big5Text
+// says.
+func (p *Pattern) textFor(s string, split bool) matcher {
+	m := matcher{s: s, fold: p.mode&NoCase != 0}
+	if !p.charsFor(s) {
+		return m
+	}
+	m.chars = true
+	if p.mode.charMode() == Big5 {
+		m.text = big5Text(s, split)
+	}
+	return m
+}
+
+// isStart reports whether a character starts at the offset i of the text
+// of m, or i is its end.
+func (m *matcher) isStart(i int) bool {
+	switch {
+	case !m.chars:
+		return true
+	case m.text != nil:
+		return m.text.start(i)
+	}
+	return i == len(m.s) || utf8.RuneStart(m.s[i])
 }
 
 // Next returns the offset after the character at the offset i of s, as
 // the pattern counts characters in s: one byte, or one UTF-8 sequence.
 func (p *Pattern) Next(s string, i int) int {
 	if p.charsFor(s) {
-		_, size := utf8.DecodeRuneInString(s[i:])
+		_, size := DecodeRune(s[i:], p.mode)
 		return i + size
 	}
 	return i + 1
@@ -300,17 +418,17 @@ func (p *Pattern) MatchPrefix(s string, longest bool) (int, bool) {
 // pattern matches, or of the longest one when longest is true. The bool is
 // false when no suffix matches. A suffix starts at a character.
 func (p *Pattern) MatchSuffix(s string, longest bool) (int, bool) {
-	chars := p.charsFor(s)
+	m := p.textFor(s, true)
 	if longest {
 		for i := 0; i <= len(s); i++ {
-			if (!chars || isStart(s, i)) && p.reach(s, i)[len(s)] {
+			if m.isStart(i) && p.reachWith(m, i)[len(s)] {
 				return i, true
 			}
 		}
 		return 0, false
 	}
 	for i := len(s); i >= 0; i-- {
-		if (!chars || isStart(s, i)) && p.reach(s, i)[len(s)] {
+		if m.isStart(i) && p.reachWith(m, i)[len(s)] {
 			return i, true
 		}
 	}
@@ -322,12 +440,14 @@ func (p *Pattern) MatchSuffix(s string, longest bool) (int, bool) {
 // finds the text that ${x/pattern/text} replaces. The bool is false when
 // the pattern matches nowhere.
 func (p *Pattern) Find(s string, start int) (int, int, bool) {
-	chars := p.charsFor(s)
+	// bash reads the text of ${x/pattern/text} whole, and does not split
+	// it as big5Text says.
+	m := p.textFor(s, false)
 	for i := start; i <= len(s); i++ {
-		if chars && !isStart(s, i) {
+		if !m.isStart(i) {
 			continue
 		}
-		ends := p.reach(s, i)
+		ends := p.reachWith(m, i)
 		for j := len(s); j >= i; j-- {
 			if ends[j] {
 				return i, j, true
@@ -335,12 +455,6 @@ func (p *Pattern) Find(s string, start int) (int, int, bool) {
 		}
 	}
 	return 0, 0, false
-}
-
-// isStart reports whether the offset i of s starts a character of UTF-8,
-// or is the end of s.
-func isStart(s string, i int) bool {
-	return i == len(s) || utf8.RuneStart(s[i])
 }
 
 // MatchName reports whether the name of a file matches the pattern, as
@@ -351,7 +465,7 @@ func (p *Pattern) MatchName(name string, period bool) bool {
 	if p.literal {
 		return p.equal(name)
 	}
-	m := matcher{s: name}
+	m := p.textFor(name, true)
 	if period {
 		m.lead = name != "" && name[0] == '.'
 	} else {
@@ -365,35 +479,27 @@ func isDotName(name string) bool {
 	return name == "." || name == ".."
 }
 
-// MatchPath reports whether path matches the pattern, where "*", "?" and a
-// bracket expression do not match a "/", as a pattern of GLOBIGNORE
-// matches. A "*" at the end of the pattern still matches any text, as in
-// bash.
+// MatchPath reports whether path matches the pattern as a pattern of
+// GLOBIGNORE matches, which is Match with [PathName]: "*", "?" and a
+// bracket expression do not match a "/". A "*" at the end of the pattern
+// still matches any text, as in bash.
 func (p *Pattern) MatchPath(path string) bool {
-	if p.literal {
-		return p.equal(path)
-	}
-	return p.reachWith(matcher{s: path, slash: true}, 0)[len(path)]
+	return p.strmatch(path, p.mode|PathName)
 }
 
 // reach returns the set of offsets in s where a match of the pattern that
 // starts at start can end.
 func (p *Pattern) reach(s string, start int) []bool {
-	return p.reachWith(matcher{s: s}, start)
+	return p.reachWith(p.textFor(s, true), start)
 }
 
-// reachWith is reach with the matcher m, which holds the text.
+// reachWith is reach with the matcher m, which textFor made for the text.
 func (p *Pattern) reachWith(m matcher, start int) []bool {
 	from := make([]bool, len(m.s)+1)
 	from[start] = true
-	m.fold = p.mode&NoCase != 0
 	parts := p.parts
-	if p.charsFor(m.s) {
-		m.chars = true
+	if m.chars {
 		parts = p.cparts
-	}
-	if m.slash && len(parts) > 0 && parts[len(parts)-1].kind == partStar {
-		m.lastStar = &parts[len(parts)-1]
 	}
 	return m.seq(parts, from)
 }
@@ -402,16 +508,14 @@ func (p *Pattern) reachWith(m matcher, start int) []bool {
 type matcher struct {
 	s    string
 	fold bool
-	// chars matches characters of UTF-8, and not bytes.
+	// chars matches characters of the locale, and not bytes: of UTF-8,
+	// or of Big5 when text holds them.
 	chars bool
+	text  *charText
 	// lead is true when "*", "?", a bracket expression and !(...) cannot
 	// match at the start of the text, as for a name that starts with "."
 	// in bash.
 	lead bool
-	// slash is true when "*", "?" and a bracket expression cannot match a
-	// "/". lastStar is the "*" that ends the pattern, which can.
-	slash    bool
-	lastStar *part
 }
 
 // seq returns the offsets that the parts reach from the offsets in from.
@@ -435,10 +539,7 @@ func (m *matcher) step(pt *part, from []bool) []bool {
 		on := false
 		for i := range from {
 			on = on || from[i] && (i > 0 || !m.lead)
-			to[i] = on && (!m.chars || isStart(s, i))
-			if m.slash && pt != m.lastStar && i < len(s) && s[i] == '/' {
-				on = false
-			}
+			to[i] = on && m.isStart(i)
 		}
 		return to
 	}
@@ -450,11 +551,13 @@ func (m *matcher) step(pt *part, from []bool) []bool {
 		if !from[i] {
 			continue
 		}
-		if pt.kind != partLiteral && (i == 0 && m.lead || m.slash && s[i] == '/') {
+		if pt.kind != partLiteral && i == 0 && m.lead {
 			continue
 		}
 		c, size := rune(s[i]), 1
-		if m.chars && c >= utf8.RuneSelf {
+		if m.text != nil {
+			c, size = m.text.runes[i], int(m.text.sizes[i])
+		} else if m.chars && c >= utf8.RuneSelf {
 			c, size = utf8.DecodeRuneInString(s[i:])
 		}
 		var ok bool
@@ -500,7 +603,7 @@ func (m *matcher) ext(pt *part, from, to []bool) {
 			ends := m.alts(pt.alts, one)
 			one[i] = false
 			for j := i; j < len(from); j++ {
-				if !ends[j] && (!m.chars || isStart(m.s, j)) {
+				if !ends[j] && m.isStart(j) {
 					to[j] = true
 				}
 			}
@@ -557,12 +660,12 @@ func (m *matcher) eq(a, b rune) bool {
 	return a < utf8.RuneSelf && b < utf8.RuneSelf && lower(byte(a)) == lower(byte(b))
 }
 
-// runeEqualFold reports whether a and b, which are valid UTF-8, are equal
-// when each character is folded to lowercase.
-func runeEqualFold(a, b string) bool {
+// runeEqualFold reports whether a and b, which are valid characters of
+// mode, are equal when each character is folded to lowercase.
+func runeEqualFold(a, b string, mode Mode) bool {
 	for a != "" && b != "" {
-		ra, na := utf8.DecodeRuneInString(a)
-		rb, nb := utf8.DecodeRuneInString(b)
+		ra, na := DecodeRune(a, mode)
+		rb, nb := DecodeRune(b, mode)
 		if ra != rb && unicode.ToLower(ra) != unicode.ToLower(rb) {
 			return false
 		}
@@ -658,11 +761,22 @@ func Unescape(pat string) string {
 // ExtGlob a form of extglob. A word that holds none names itself, and
 // needs no filename expansion.
 func HasMeta(pat string, mode Mode) bool {
+	big5 := mode.charMode() == Big5 && !isASCII(pat) && ValidString(pat, Big5)
 	open := false
 	for i := 0; i < len(pat); i++ {
+		if big5 && pat[i] >= utf8.RuneSelf {
+			// The trail byte of a character of Big5 is not special.
+			_, size := decodeBig5(pat[i:])
+			i += size - 1
+			continue
+		}
 		switch c := pat[i]; c {
 		case '\\':
 			i++
+			if big5 && i < len(pat) && pat[i] >= utf8.RuneSelf {
+				_, size := decodeBig5(pat[i:])
+				i += size - 1
+			}
 		case '*', '?':
 			return true
 		case '[':

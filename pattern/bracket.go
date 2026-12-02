@@ -63,7 +63,7 @@ func (s *charSet) hasByte(c byte) bool {
 
 // hasRune reports whether the character r is in the set, with chars.
 func (s *charSet) hasRune(r rune) bool {
-	if r < utf8.RuneSelf {
+	if r >= 0 && r < utf8.RuneSelf {
 		return s.bytes.has(byte(r))
 	}
 	return s.member(r) != s.negate
@@ -112,6 +112,11 @@ func (s *charSet) lower(r rune) rune {
 // is in no class, as in the C locale. A character of a UTF-8 locale is
 // classed by Unicode.
 func (s *charSet) inClass(name string, r rune) bool {
+	if r < 0 {
+		// The lead byte of a character of Big5 that bash reads alone is
+		// in no class.
+		return false
+	}
 	if r < utf8.RuneSelf || !s.chars {
 		return r < 0x100 && inClass(name, byte(r))
 	}
@@ -136,9 +141,11 @@ const invalidChar = -1
 // whose end comes before its start matches nothing, and the rest of the
 // expression still counts.
 //
-// With chars, a character is a UTF-8 sequence of p, which must be valid.
+// With cmode UTF8 or Big5, a character is a character of that mode in p,
+// which must be valid, and dec reads the character at an offset of p.
 // With fold, letters match in either case, as nocasematch asks.
-func parseBracket(p string, i int, chars, fold bool) (*charSet, int, bool) {
+func parseBracket(p string, i int, cmode Mode, dec func(int) (rune, int), fold bool) (*charSet, int, bool) {
+	chars := cmode != 0
 	set := &charSet{chars: chars, fold: fold}
 	j := i + 1
 	if j < len(p) && (p[j] == '!' || p[j] == '^') {
@@ -150,7 +157,7 @@ func parseBracket(p string, i int, chars, fold bool) (*charSet, int, bool) {
 	}
 	read := func() rune {
 		if chars {
-			r, size := utf8.DecodeRuneInString(p[j:])
+			r, size := dec(j)
 			j += size
 			return r
 		}
@@ -166,7 +173,7 @@ func parseBracket(p string, i int, chars, fold bool) (*charSet, int, bool) {
 				if p[j] == '=' {
 					// In the C locale, a character is equal only to
 					// itself.
-					set.addChar(set.collate(name, chars))
+					set.addChar(set.collate(name, cmode))
 				} else if validClass(Unescape(name)) {
 					set.items = append(set.items, bracketItem{kind: itemClass, class: Unescape(name)})
 				}
@@ -182,7 +189,7 @@ func parseBracket(p string, i int, chars, fold bool) (*charSet, int, bool) {
 		}
 		if c == '[' && j < len(p) && p[j] == '.' {
 			if end, ok := subBracket(p, j); ok {
-				cstart = set.collate(p[j+1:end], chars)
+				cstart = set.collate(p[j+1:end], cmode)
 				j = end + 2
 			}
 		}
@@ -206,7 +213,7 @@ func parseBracket(p string, i int, chars, fold bool) (*charSet, int, bool) {
 			}
 			if cend == '[' && j < len(p) && p[j] == '.' {
 				if end, ok := subBracket(p, j); ok {
-					cend = set.collate(p[j+1:end], chars)
+					cend = set.collate(p[j+1:end], cmode)
 					j = end + 2
 				}
 			}
@@ -251,12 +258,12 @@ func (s *charSet) foldChar(c rune) rune {
 // an equivalence class names: one character, or a name of the portable
 // character set of POSIX, such as space or hyphen. Another name gives
 // [invalidChar].
-func (s *charSet) collate(name string, chars bool) rune {
+func (s *charSet) collate(name string, cmode Mode) rune {
 	if c, ok := collatingNames[name]; ok {
 		return rune(c)
 	}
-	if chars {
-		if r, size := utf8.DecodeRuneInString(name); size == len(name) && size > 0 {
+	if cmode != 0 {
+		if r, size := DecodeRune(name, cmode); size == len(name) && size > 0 {
 			return r
 		}
 	} else if len(name) == 1 {
@@ -299,7 +306,7 @@ func subBracket(p string, j int) (int, bool) {
 // bracketEnd returns the offset after the "]" that ends the bracket
 // expression at the offset i of p, and whether one ends it.
 func bracketEnd(p string, i int) (int, bool) {
-	_, end, ok := parseBracket(p, i, false, false)
+	_, end, ok := parseBracket(p, i, 0, nil, false)
 	return end, ok
 }
 

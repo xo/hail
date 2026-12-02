@@ -350,38 +350,45 @@ func builtinBuiltin(s *Shell, args []string) (int, error) {
 }
 
 // builtinEnable is enable. It turns builtins off with -n and on again,
-// and lists them. hail loads no builtin from a file, so -f fails, and -d
-// finds no builtin to unload.
+// and lists them. hail loads no code from a file. enable -f turns on a
+// loadable builtin that hail holds, in builtin_loadable.go, and -d turns
+// it off again. Every other -f fails.
 func builtinEnable(s *Shell, args []string) (int, error) {
-	flags, names, bad := parseFlags(args[1:], "adnpsf")
-	if bad != "" {
-		return s.usageError("enable", bad, "enable [-a] [-dnps] [-f filename] [name ...]"), nil
+	const usage = "enable [-a] [-dnps] [-f filename] [name ...]"
+	items, names, perr := parseOpts(args[1:], "adnpsf:")
+	if perr != nil {
+		return s.optFailed("enable", perr, usage), nil
+	}
+	flags := make(map[byte]bool)
+	file := ""
+	for _, it := range items {
+		flags[it.c] = true
+		if it.c == 'f' {
+			file = it.arg
+		}
 	}
 	if (flags['f'] || flags['d']) && s.refused("enable", "") {
 		// A restricted shell loads and unloads no builtin, as in bash.
 		return 1, nil
 	}
 	if len(names) > 0 && !flags['p'] && flags['f'] {
-		s.errorf("enable: cannot open shared object: hail does not load builtins")
-		return 1, nil
+		return s.enableLoad(file, names, flags['n'], false), nil
 	}
 	if len(names) > 0 && !flags['p'] && flags['d'] {
-		// No builtin of hail came from a file, so none can be unloaded,
-		// as dyn_unload_builtin of bash reports.
+		status := 0
 		for _, name := range names {
-			if _, ok := builtins[name]; !ok {
-				s.errorf("enable: %s: not a shell builtin", name)
-				continue
+			if s.enableUnload(name) != 0 {
+				status = 1
 			}
-			s.errorf("enable: %s: not dynamically loaded", name)
 		}
-		return 1, nil
+		return status, nil
 	}
 	if len(names) == 0 || flags['p'] {
 		all := make([]string, 0, len(builtins))
 		for name := range builtins {
 			all = append(all, name)
 		}
+		all = append(all, s.loadedNames()...)
 		slices.Sort(all)
 		var b strings.Builder
 		for _, name := range all {
@@ -405,7 +412,12 @@ func builtinEnable(s *Shell, args []string) (int, error) {
 	status := 0
 	for _, name := range names {
 		_, ok := builtins[name]
-		if !ok {
+		if !ok && !s.loaded[name] && !flags['n'] && !s.opts.restricted {
+			// bash tries enable -f name name for a name that is not a
+			// builtin.
+			ok = s.enableLoad(name, []string{name}, false, true) == 0
+		}
+		if !ok && !s.loaded[name] {
 			s.errorf("enable: %s: not a shell builtin", name)
 			status = 1
 			continue

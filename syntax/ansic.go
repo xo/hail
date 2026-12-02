@@ -5,7 +5,23 @@ package syntax
 // expand, because the tokenizer reads the tag of a here-document written
 // as $'...', as bash does (W29). expand and the builtin echo use it too.
 
-import "strings"
+import (
+	"fmt"
+	"strings"
+)
+
+// Codeset is how the locale reads and writes its characters, for the
+// escapes of ANSI-C quotes and of echo -e. A nil *Codeset is UTF-8, whose
+// characters of more than one byte hold no ASCII byte.
+type Codeset struct {
+	// CharLen returns the length of the character at the start of s,
+	// whose first byte is 0x80 or more, or 1 when no valid character
+	// starts there.
+	CharLen func(s string) int
+	// Encode writes the character r, and reports whether the codeset has
+	// it.
+	Encode func(r rune) (string, bool)
+}
 
 // ANSIC returns the text of an ANSI-C quote, $'...', with its escapes
 // expanded. text is the text between the quotes.
@@ -16,7 +32,18 @@ import "strings"
 // character for a control character. A backslash before another character
 // stays, with the character. A NUL character ends the text, as in bash.
 func ANSIC(text string) string {
-	s, _ := unescape(text, false)
+	s, _ := unescape(text, false, nil)
+	return s
+}
+
+// ANSICWith is ANSIC in the codeset cs, as ansicstr of bash does in the
+// locale: a character of more than one byte is copied whole, so that its
+// trail byte escapes nothing, and \u and \U write their character in cs,
+// as u32cconv of bash does. A character that cs lacks is written as the
+// escape of ISO C, such as \u00E9, as in bash. A nil cs is UTF-8, as for
+// ANSIC.
+func ANSICWith(text string, cs *Codeset) string {
+	s, _ := unescape(text, false, cs)
 	return s
 }
 
@@ -25,18 +52,53 @@ func ANSIC(text string) string {
 // those of [ANSIC], except that an octal number starts with \0 and has up
 // to three more digits, and \c ends the text.
 func EchoEscapes(text string) (string, bool) {
-	return unescape(text, true)
+	return unescape(text, true, nil)
 }
 
-// unescape expands the escapes of text. echo selects the rules of echo -e.
-// The bool is true when the text held \c for echo.
-func unescape(text string, echo bool) (string, bool) {
+// EchoEscapesWith is EchoEscapes in the codeset cs, as ANSICWith is
+// ANSIC.
+func EchoEscapesWith(text string, cs *Codeset) (string, bool) {
+	return unescape(text, true, cs)
+}
+
+// WriteChar writes the character v of an escape \u or \U to b, as
+// u32cconv of bash does: an ASCII character as it is, and any other in the
+// codeset cs, or as UTF-8 with a nil cs. A character that cs lacks is
+// written as the escape of ISO C.
+func WriteChar(b *strings.Builder, v rune, cs *Codeset) {
+	if cs == nil || v < 0x80 {
+		// Past U+10FFFF, bash writes the old forms of UTF-8 of five and
+		// six bytes (UnicodeText).
+		b.WriteString(UnicodeText(uint32(v)))
+		return
+	}
+	if s, ok := cs.Encode(v); ok {
+		b.WriteString(s)
+		return
+	}
+	if v < 0x10000 {
+		fmt.Fprintf(b, "\\u%04X", v)
+	} else {
+		fmt.Fprintf(b, "\\U%08X", v)
+	}
+}
+
+// unescape expands the escapes of text in the codeset cs. echo selects
+// the rules of echo -e. The bool is true when the text held \c for echo.
+func unescape(text string, echo bool, cs *Codeset) (string, bool) {
 	if !strings.Contains(text, `\`) {
 		return text, false
 	}
 	var b strings.Builder
 	for i := 0; i < len(text); i++ {
 		c := text[i]
+		if c >= 0x80 && cs != nil {
+			// A character of more than one byte is copied whole.
+			n := cs.CharLen(text[i:])
+			b.WriteString(text[i : i+n])
+			i += n - 1
+			continue
+		}
 		if c != '\\' || i+1 >= len(text) {
 			b.WriteByte(c)
 			continue
@@ -112,7 +174,7 @@ func unescape(text string, echo bool) (string, bool) {
 				b.WriteByte(c)
 				continue
 			}
-			b.WriteString(UnicodeText(uint32(v)))
+			WriteChar(&b, rune(v), cs)
 			i += n
 		case '0', '1', '2', '3', '4', '5', '6', '7':
 			if echo {

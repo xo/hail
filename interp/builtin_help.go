@@ -7,6 +7,7 @@ package interp
 // bash and sh, in help_gnu.go (D38).
 
 import (
+	"maps"
 	"slices"
 	"strings"
 
@@ -93,8 +94,9 @@ func builtinHelp(s *Shell, args []string) (int, error) {
 	if g := s.gnuTexts(); g != nil {
 		return s.gnuHelpBuiltin(g, flags, patterns)
 	}
-	names := make([]string, 0, len(helpTopics))
-	for name := range helpTopics {
+	topics := s.helpTopics()
+	names := make([]string, 0, len(topics))
+	for name := range topics {
 		names = append(names, name)
 	}
 	slices.Sort(names)
@@ -103,7 +105,7 @@ func builtinHelp(s *Shell, args []string) (int, error) {
 		b.WriteString("hail, version " + s.version() + ", compatible with GNU bash, version " + BashVersion + "\n")
 		b.WriteString("These shell commands are defined internally. Type `help name' to find out more\nabout the function `name'.\n\n")
 		for _, name := range names {
-			b.WriteString(" " + helpTopics[name].synopsis + "\n")
+			b.WriteString(" " + topics[name].synopsis + "\n")
 		}
 		return s.writeOutUnchecked("help", b.String())
 	}
@@ -114,7 +116,7 @@ func builtinHelp(s *Shell, args []string) (int, error) {
 				continue
 			}
 			found = true
-			t := helpTopics[name]
+			t := topics[name]
 			switch {
 			case flags['d']:
 				b.WriteString(name + " - " + t.short + "\n")
@@ -134,6 +136,21 @@ func builtinHelp(s *Shell, args []string) (int, error) {
 		return 1, nil
 	}
 	return 0, nil
+}
+
+// helpTopics returns the topics of help: helpTopics, and the loadable
+// builtins that enable -f turned on.
+func (s *Shell) helpTopics() map[string]helpTopic {
+	names := s.loadedNames()
+	if len(names) == 0 {
+		return helpTopics
+	}
+	topics := maps.Clone(helpTopics)
+	for _, name := range names {
+		l := loadables[name]
+		topics[name] = helpTopic{synopsis: l.synopsis, short: strings.Join(l.doc, " ")}
+	}
+	return topics
 }
 
 // version returns $HAIL_VERSION.

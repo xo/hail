@@ -63,6 +63,7 @@ func (p *Parser) tokenize() ([]Token, error) {
 	defer func() { p.text = string(t.recorded) }()
 	if p.options.Aliases != nil {
 		t.alias = newAliasExpander(p.options.Aliases, p.options.PosixMode)
+		t.alias.big5 = p.options.Big5
 	}
 	var tokens []Token
 	for {

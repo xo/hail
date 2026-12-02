@@ -106,6 +106,7 @@ func (r *Reader) read(options ParserOptions, all bool) (*InputUnit, error) {
 	}
 	t := r.t
 	t.options = options.TokenizerOptions()
+	t.charReader.big5 = t.options.Big5
 	checkOptions := options
 	checkOptions.Aliases = nil
 	t.checkSubst = &checkOptions
@@ -276,6 +277,7 @@ func (r *Reader) setAliases(options ParserOptions) {
 	}
 	r.alias.lookup = options.Aliases
 	r.alias.posix = options.PosixMode
+	r.alias.big5 = options.Big5
 	r.alias.lexState = lexState{}
 	r.alias.procSubst = nil
 	r.alias.depth = 0
@@ -296,6 +298,8 @@ type inputReader struct {
 	// again holds bytes that the Reader gave back after a syntax error
 	// (resumeAfter). They come before more input, and go into text again.
 	again []byte
+	// last is the last byte that ReadByte read.
+	last byte
 }
 
 // readByte reads one byte. An error of the reader ends the input, as the
@@ -337,8 +341,25 @@ func (in *inputReader) Read(p []byte) (int, error) {
 	return 1, nil
 }
 
+// ReadByte reads one byte, for the tokenizer in a locale of Big5.
+func (in *inputReader) ReadByte() (byte, error) {
+	b, ok := in.readByte()
+	if !ok {
+		return 0, io.EOF
+	}
+	in.last = b
+	return b, nil
+}
+
+// UnreadByte gives back the last byte that ReadByte read. The byte is
+// already in text.
+func (in *inputReader) UnreadByte() error {
+	in.pending = append([]byte{in.last}, in.pending...)
+	return nil
+}
+
 // ReadRune reads one rune. A byte that does not start a valid UTF-8
-// sequence gives utf8.RuneError with size 1, as bufio.Reader gives it.
+// sequence gives the rune of rawChar, with size 1.
 func (in *inputReader) ReadRune() (rune, int, error) {
 	b, ok := in.readByte()
 	if !ok {
@@ -356,7 +377,7 @@ func (in *inputReader) ReadRune() (rune, int, error) {
 	case b&0xF8 == 0xF0:
 		n = 4
 	default:
-		return utf8.RuneError, 1, nil
+		return rawChar(b), 1, nil
 	}
 	buf := []byte{b}
 	for len(buf) < n {
@@ -373,6 +394,9 @@ func (in *inputReader) ReadRune() (rune, int, error) {
 	c, size := utf8.DecodeRune(buf)
 	if size < len(buf) {
 		in.pending = append(append([]byte(nil), buf[size:]...), in.pending...)
+	}
+	if c == utf8.RuneError && size == 1 {
+		return rawChar(b), 1, nil
 	}
 	return c, size, nil
 }

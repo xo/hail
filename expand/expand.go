@@ -131,6 +131,10 @@ type Config struct {
 	// ${x:offset:length} then count characters, and not bytes, and a
 	// pattern matches characters.
 	UTF8 bool
+	// Big5 is true when the locale of the shell uses Big5, as zh_TW.big5
+	// does. A character is then a character of Big5, as UTF8 makes it a
+	// character of UTF-8.
+	Big5 bool
 	// Warn reports a problem that does not stop the expansion, such as
 	// "a: bad array subscript" for ${a[-9]}. A nil Warn drops it.
 	Warn func(msg string)
@@ -223,7 +227,7 @@ func fields(cfg *Config, word string, assignment bool) ([]string, error) {
 		if err != nil {
 			return nil, err
 		}
-		for _, f := range split(x.out, x.ifs(), cfg.UTF8) {
+		for _, f := range split(x.out, x.ifs(), cfg.charMode()) {
 			names, err := x.glob(f)
 			if err != nil {
 				return nil, err
@@ -315,7 +319,7 @@ func Pattern(cfg *Config, word string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return patternText(x.out), nil
+	return patternText(x.out, cfg.charMode()), nil
 }
 
 // PatternTrace expands word as Pattern does, and also returns the pattern
@@ -348,7 +352,7 @@ func PatternTrace(cfg *Config, word string) (pat, trace string, err error) {
 			b.WriteString(c.text)
 		}
 	}
-	return patternText(x.out), b.String(), nil
+	return patternText(x.out, x.cfg.charMode()), b.String(), nil
 }
 
 // globQuoteChar reports whether the byte c needs a backslash in a pattern
@@ -435,7 +439,7 @@ func (x *expander) splitStars() string {
 	for i, c := range x.out {
 		chunks[i] = chunk{text: c.text, quoted: !c.star && !c.brk, split: c.star, brk: c.brk}
 	}
-	fields := split(chunks, ifs, x.cfg.UTF8)
+	fields := split(chunks, ifs, x.cfg.charMode())
 	texts := make([]string, len(fields))
 	for i, f := range fields {
 		texts[i] = f.text
@@ -651,7 +655,7 @@ func (x *expander) pieces(pieces []syntax.WordPieceWithSource, word string, quot
 		case *syntax.WordPieceSingleQuotedText:
 			x.add(piece.Text, true, false)
 		case *syntax.WordPieceAnsiCQuotedText:
-			x.add(syntax.ANSIC(piece.Text), true, false)
+			x.add(syntax.ANSICWith(piece.Text, x.cfg.codeset()), true, false)
 		case *syntax.WordPieceDoubleQuotedSequence:
 			if err := x.doubleQuoted(piece.Pieces, word); err != nil {
 				return err
@@ -780,15 +784,16 @@ func join(chunks []chunk) string {
 }
 
 // patternText returns the chunks as a pattern: quoted text is quoted for
-// package pattern, and other text keeps its pattern characters.
-func patternText(chunks []chunk) string {
+// package pattern, with the characters of mode, and other text keeps its
+// pattern characters.
+func patternText(chunks []chunk, mode pattern.Mode) string {
 	var b strings.Builder
 	for _, c := range chunks {
 		switch {
 		case c.brk:
 			b.WriteByte(' ')
 		case c.quoted:
-			b.WriteString(pattern.Quote(c.text))
+			b.WriteString(pattern.QuoteChars(c.text, mode))
 		default:
 			b.WriteString(c.text)
 		}
@@ -809,7 +814,7 @@ type field struct {
 // an empty field. White space at the start and at the end makes no field.
 // With chars, a character is a UTF-8 sequence, as in bash in a UTF-8
 // locale, so a byte of ifs inside a longer character does not split.
-func split(chunks []chunk, ifs string, chars bool) []field {
+func split(chunks []chunk, ifs string, chars pattern.Mode) []field {
 	var fields []field
 	var text, pat strings.Builder
 	// started is true when the field has begun, even if it is empty.
@@ -834,7 +839,7 @@ func split(chunks []chunk, ifs string, chars bool) []field {
 		case !c.split:
 			text.WriteString(c.text)
 			if c.quoted {
-				pat.WriteString(pattern.Quote(c.text))
+				pat.WriteString(pattern.QuoteChars(c.text, chars))
 			} else {
 				pat.WriteString(c.text)
 			}
@@ -871,20 +876,20 @@ func split(chunks []chunk, ifs string, chars bool) []field {
 }
 
 // charLen returns the length of the character at the offset i of s: one
-// byte, or with chars one UTF-8 sequence. A byte that starts no valid
-// sequence is a character of its own.
-func charLen(s string, i int, chars bool) int {
-	if !chars || s[i] < utf8.RuneSelf {
+// byte, or one character of the mode chars, UTF-8 or Big5. A byte that
+// starts no valid character is a character of its own.
+func charLen(s string, i int, chars pattern.Mode) int {
+	if chars == 0 || s[i] < utf8.RuneSelf {
 		return 1
 	}
-	_, size := utf8.DecodeRuneInString(s[i:])
+	_, size := pattern.DecodeRune(s[i:], chars)
 	return size
 }
 
 // hasChar reports whether the character ch is one of the characters of
 // set, read as charLen reads them.
-func hasChar(set, ch string, chars bool) bool {
-	if !chars || ch[0] < utf8.RuneSelf {
+func hasChar(set, ch string, chars pattern.Mode) bool {
+	if chars == 0 || ch[0] < utf8.RuneSelf {
 		return strings.IndexByte(set, ch[0]) >= 0
 	}
 	for i := 0; i < len(set); {

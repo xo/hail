@@ -207,7 +207,7 @@ func (g *globber) onlyFile(dirName, file string, flags globFlags) ([]string, boo
 	if file == "" {
 		return []string{dirName}, true
 	}
-	dirName = pattern.Unescape(dirName)
+	dirName = pattern.UnescapeChars(dirName, g.cfg.Mode)
 	df := flags
 	if dirName == "" {
 		df |= gxNullDir
@@ -248,7 +248,7 @@ func (g *globber) vector(pat, dir string, flags globFlags) ([]string, bool) {
 		if g.testDir(dir, false) != dirOK {
 			return nil, false
 		}
-		name := pattern.Unescape(pat)
+		name := pattern.UnescapeChars(pat, g.cfg.Mode)
 		// The system needs to search dir to find "." or ".." in it,
 		// though the path of vfs drops them.
 		if g.exists(makePath(dir, name, false)) && (!isDotName(name) || g.searchable(dir)) {

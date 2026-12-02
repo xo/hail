@@ -15,14 +15,22 @@
 // expression. This package does not, as docs/DESIGN.md says: it matches
 // a pattern by hand, on bytes, as bash does in the C locale. With [UTF8],
 // it matches characters of UTF-8, as bash does in a UTF-8 locale, unless
-// the pattern or the text is not valid UTF-8. A pattern never fails to
-// compile. Text that starts no valid form, such as a "[" with no "]",
+// the pattern or the text is not valid UTF-8. With [Big5], it matches
+// characters of Big5, as bash does in a locale such as zh_TW.big5, and
+// [DecodeRune], [AppendRune] and their kin read and write them. A pattern
+// never fails to compile. Text that starts no valid form, such as a "[" with no "]",
 // matches itself, as in bash.
 //
 // The matcher keeps the set of the offsets in the text that the pattern so
 // far can reach, and takes each part of the pattern in turn. So the time is
 // bounded by the length of the pattern times the square of the length of
 // the text, and no pattern takes exponential time.
+//
+// With [PathName] or [Period], Match follows strmatch of bash with
+// FNM_PATHNAME or FNM_PERIOD. Those rules depend on the order in which
+// bash tries the parts of a pattern, so a port of the steps of bash
+// matches such a pattern. It keeps the result of each step once a match
+// takes many steps, and so its time is bounded too.
 //
 // [MatchHistIgnore] matches a line against the patterns of HISTIGNORE, as
 // bash does before it adds a line to the history.

@@ -54,6 +54,12 @@ var matchTests = []struct {
 	{`a\?c`, "a?c", false, true},
 	{`[\]]`, "]", false, true},
 	{`\`, `\`, false, true},
+	// A "\" at the end after a "*" matches nothing, as in bash. These
+	// were checked on 2026-11-30.
+	{`*\`, `a\`, false, false},
+	{`*?\`, `ab\`, false, false},
+	{`?\`, `a\`, false, true},
+	{`*a\`, `a\`, false, true},
 	{"*a*b*c*", "xaxbxcx", false, true},
 	{"*a*b*c*", "xaxcxbx", false, false},
 	{"@(a|b)", "a", true, true},

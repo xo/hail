@@ -31,7 +31,8 @@ func (x *expander) transform(p *pval, op syntax.ParameterTransformOp, quoted boo
 	case *syntax.ParameterTransformOpQuoted:
 		x.mapValues(p, quoted, QuoteShell)
 	case *syntax.ParameterTransformOpExpandEscapeSequences:
-		x.mapValues(p, quoted, syntax.ANSIC)
+		enc := x.cfg.codeset()
+		x.mapValues(p, quoted, func(v string) string { return syntax.ANSICWith(v, enc) })
 	case *syntax.ParameterTransformOpPromptExpand:
 		if x.cfg.Prompt == nil {
 			x.mapValues(p, quoted, promptEscapes)

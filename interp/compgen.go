@@ -214,6 +214,11 @@ func (s *Shell) builtinNames(keep func(string) bool) []string {
 			names = append(names, name)
 		}
 	}
+	for _, name := range s.loadedNames() {
+		if keep(name) {
+			names = append(names, name)
+		}
+	}
 	slices.Sort(names)
 	return names
 }

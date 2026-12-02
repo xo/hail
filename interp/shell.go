@@ -216,6 +216,8 @@ type Shell struct {
 	getopt getoptState
 	// disabled holds the builtins that enable -n turned off.
 	disabled map[string]bool
+	// loaded holds the loadable builtins that enable -f turned on.
+	loaded map[string]bool
 	// aliases holds the aliases, and hash the paths of commands that the
 	// shell remembers, with the number of times each one ran.
 	aliases map[string]string
@@ -654,6 +656,7 @@ func (s *Shell) subshell() *Shell {
 	c.params = append([]string(nil), s.params...)
 	c.vars = s.vars.clone()
 	c.disabled = maps.Clone(s.disabled)
+	c.loaded = maps.Clone(s.loaded)
 	c.aliases = maps.Clone(s.aliases)
 	c.hash = make(map[string]*hashEntry, len(s.hash))
 	for k, v := range s.hash {

@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/expand"
+	"github.com/xo/hail/pattern"
 )
 
 // readUsage is the usage of read.
@@ -345,6 +346,7 @@ func (s *Shell) readInput(r *byteReader, o readOpts) ([]byte, []bool, int) {
 	var text []byte
 	var escaped []bool
 	utf8Chars := s.utf8Locale()
+	big5Chars := !utf8Chars && s.big5Locale()
 	count := 0
 	pass := false
 	for {
@@ -396,6 +398,17 @@ func (s *Shell) readInput(r *byteReader, o readOpts) ([]byte, []bool, int) {
 				text, escaped = append(text, d), append(escaped, escaped[len(escaped)-1])
 			}
 		}
+		if big5Chars && c >= 0xa1 && c <= 0xf9 {
+			// A character of Big5 counts once, with its trail byte, which
+			// can be a backslash that escapes nothing.
+			if d, ok := r.readByte(); ok {
+				if _, size := pattern.DecodeRune(string([]byte{c, d}), pattern.Big5); size == 2 {
+					text, escaped = append(text, d), append(escaped, escaped[len(escaped)-1])
+				} else {
+					r.unread(d)
+				}
+			}
+		}
 		count++
 		if o.nchars > 0 && count >= o.nchars {
 			return text, escaped, 0
@@ -429,7 +442,7 @@ func (s *Shell) readAssign(o readOpts, names []string, text []byte, escaped []bo
 		ifs = ""
 	}
 	if o.array != "" {
-		fields := splitRead(text, escaped, ifs)
+		fields := splitRead(text, escaped, ifs, s.charMode())
 		if !s.arrayRef(o.array) {
 			return 1, nil
 		}
@@ -458,7 +471,7 @@ func (s *Shell) readAssign(o readOpts, names []string, text []byte, escaped []bo
 		}
 		return 0, nil
 	}
-	rest := readText{text: text, escaped: escaped}
+	rest := readText{text: text, escaped: escaped, chars: s.charMode()}
 	for i, name := range names {
 		if !s.validTarget(name) {
 			s.errorf("read: `%s': not a valid identifier", name)
@@ -494,11 +507,42 @@ func readFailed(status int, err error) (int, error) {
 type readText struct {
 	text    []byte
 	escaped []bool
+	// chars is the mode of the characters of the locale, or 0 for bytes.
+	chars pattern.Mode
 }
 
-// isIFS reports whether the byte at i is a character of ifs that splits.
+// size returns the length of the character at i: one byte, or a
+// character of the locale.
+func (t *readText) size(i int) int {
+	if t.chars == 0 || t.text[i] < 0x80 {
+		return 1
+	}
+	_, size := pattern.DecodeRune(string(t.text[i:min(i+4, len(t.text))]), t.chars)
+	return size
+}
+
+// isIFS reports whether the character at i is a character of ifs that
+// splits.
 func (t *readText) isIFS(i int, ifs string) bool {
-	return !t.escaped[i] && strings.IndexByte(ifs, t.text[i]) >= 0
+	if t.escaped[i] {
+		return false
+	}
+	size := t.size(i)
+	if size == 1 {
+		return strings.IndexByte(ifs, t.text[i]) >= 0
+	}
+	ch := string(t.text[i : i+size])
+	for j := 0; j < len(ifs); {
+		n := 1
+		if ifs[j] >= 0x80 {
+			_, n = pattern.DecodeRune(ifs[j:], t.chars)
+		}
+		if ifs[j:j+n] == ch {
+			return true
+		}
+		j += n
+	}
+	return false
 }
 
 // isIFSSpace reports whether the byte at i is white space of ifs.
@@ -531,7 +575,7 @@ func ifsWhite(ifs string) func(byte) bool {
 func (t *readText) skipSpace(ifs string) {
 	i := 0
 	for i < len(t.text) && t.isIFSSpace(i, ifs) {
-		i++
+		i += t.size(i)
 	}
 	t.text, t.escaped = t.text[i:], t.escaped[i:]
 }
@@ -543,25 +587,25 @@ func (t *readText) word(ifs string) string {
 	white := ifsWhite(ifs)
 	i := 0
 	for i < len(t.text) && t.isIFS(i, ifs) && white(t.text[i]) {
-		i++
+		i += t.size(i)
 	}
 	t.text, t.escaped = t.text[i:], t.escaped[i:]
 	i = 0
 	for i < len(t.text) && !t.isIFS(i, ifs) {
-		i++
+		i += t.size(i)
 	}
 	w := string(t.text[:i])
 	whiteSep := i < len(t.text) && white(t.text[i])
 	if i < len(t.text) {
-		i++
+		i += t.size(i)
 	}
 	for i < len(t.text) && t.isIFSSpace(i, ifs) {
-		i++
+		i += t.size(i)
 	}
 	if i < len(t.text) && whiteSep && t.isIFS(i, ifs) && !white(t.text[i]) {
-		i++
+		i += t.size(i)
 		for i < len(t.text) && t.isIFS(i, ifs) && white(t.text[i]) {
-			i++
+			i += t.size(i)
 		}
 	}
 	t.text, t.escaped = t.text[i:], t.escaped[i:]
@@ -594,8 +638,8 @@ func (t *readText) last(ifs string) string {
 // splitRead splits the text of read -a into fields on the characters of
 // ifs, as field splitting does. A byte that an escape protects never
 // splits.
-func splitRead(text []byte, escaped []bool, ifs string) []string {
-	t := readText{text: text, escaped: escaped}
+func splitRead(text []byte, escaped []bool, ifs string, chars pattern.Mode) []string {
+	t := readText{text: text, escaped: escaped, chars: chars}
 	var fields []string
 	t.skipSpace(ifs)
 	for len(t.text) > 0 {

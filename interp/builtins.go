@@ -183,7 +183,7 @@ func builtinEcho(s *Shell, args []string) (int, error) {
 			b.WriteByte(' ')
 		}
 		if escapes {
-			text, stop := syntax.EchoEscapes(a)
+			text, stop := syntax.EchoEscapesWith(a, s.codeset())
 			b.WriteString(text)
 			if stop {
 				return s.writeOut("echo", b.String())
