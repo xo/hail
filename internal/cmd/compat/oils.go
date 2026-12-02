@@ -83,7 +83,8 @@ func runOils(ctx context.Context) error {
 	return nil
 }
 
-// defaultBash is the pinned bash that CONTRIBUTING.md builds.
+// defaultBash is the pinned bash that CONTRIBUTING.md builds, which the
+// external suites use when --bash names none.
 const defaultBash = "/var/tmp/hail-bash/bash-5.3/bash"
 
 // oilsCounts counts the verdicts of the cases of one file. ni counts the

@@ -46,6 +46,14 @@
 // bash is /var/tmp/hail-bash/bash-5.3/bash, or the one that --bash names:
 //
 //	go run ./internal/cmd/compat --yash-tests /var/tmp/hail-suites/yash --shell /path/to/hail
+//
+// With --program, it runs the test suite of a real program written in bash
+// instead, such as bats-core, from a copy of its pinned release that
+// contrib/fetch-programs.sh fetches outside the repository. It runs each
+// suite under the pinned bash and under the shell of --shell, and prints for
+// each suite how many tests pass under each:
+//
+//	go run ./internal/cmd/compat --program bats --shell /path/to/hail
 package main
 
 import (
@@ -93,7 +101,9 @@ func main() {
 			Bool("oils-stderr", "compare the errors too, for --oils-specs").
 			String("yash-tests", "run the POSIX tests of yash in this folder, instead of the YAML cases").
 			String("smoosh-tests", "run the shell tests of smoosh in this folder, instead of the YAML cases").
-			String("modernish", "run the tests of modernish in this folder, instead of the YAML cases"),
+			String("modernish", "run the tests of modernish in this folder, instead of the YAML cases").
+			String("program", "run the test suite of this program, bats, bash-completion or git, instead of the YAML cases").
+			String("program-dir", "the folder of the program of --program, by default /var/tmp/hail-suites/NAME"),
 		ox.Exec(run),
 	)
 }
@@ -114,6 +124,9 @@ func run(ctx context.Context) error {
 	}
 	if flag := posixSuiteFlag(ctx); flag != "" {
 		return runPosixSuite(ctx, flag)
+	}
+	if otx.String(ctx, "program") != "" {
+		return runProgram(ctx)
 	}
 	if otx.String(ctx, "shell") == "" {
 		return errors.New("reading the flags: --shell names no shell")

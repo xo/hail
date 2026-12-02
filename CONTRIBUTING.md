@@ -543,6 +543,54 @@ the same under both, in the column `SAME`. `--run` keeps the files or the
 tests whose name holds a text, `--verbose` prints how each case differs, and
 `--strict` exits with status 1 when a case differs.
 
+## Running the test suites of real programs
+
+Some programs written in bash have test suites of their own. hail runs three
+of them: bats-core, bash-completion and git. The repository never holds a
+file of these programs, so that the license of hail stays clean, as for the
+tests of bash (D8). `contrib/fetch-programs.sh` fetches the archive of the
+pinned release of each, checks its SHA-256, and unpacks it in
+`/var/tmp/hail-suites`. It also builds git there, which needs a C compiler
+and the pinned bash:
+
+```bash
+contrib/fetch-programs.sh
+```
+
+The suite of bash-completion also needs Python 3 with pytest and pexpect.
+Then run the suite of one program, from the root of the repository:
+
+```bash
+go run ./internal/cmd/compat --program bats --shell ./hail
+```
+
+The program is `bats`, `bash-completion` or `git`. The tool contains itself,
+and runs each suite under the pinned bash, `/var/tmp/hail-bash/bash-5.3/bash`
+or the one that `--bash` names, and then under the shell. A suite is a file
+of tests: a `.bats` file, a `test_*.py` file or a `t*.sh` script of git.
+
+- A link named `bash` to the shell comes first in PATH. bats starts its
+  scripts with `#!/usr/bin/env bash`, and bash-completion starts the shell
+  that `$BASH_COMPLETION_TEST_BASH` names, which is that link, on a
+  pseudo-terminal.
+- The build of git runs the shell of its scripts and of its tests through
+  the link `/var/tmp/hail-suites/git/hail-shell`. The tool points that link
+  at the shell for the run, and at the pinned bash afterwards.
+- Each suite runs in a new temporary folder, with its own home folder and
+  `TMPDIR`, in a session of its own, with the time limit of `--timeout`. A
+  script of git can take more than the 2 minutes of the default. Use
+  `--timeout 15m` for git.
+
+The tool prints a line for each suite: the tests that ran under bash, the
+tests that passed under bash, under the shell and under both, the tests that
+passed under bash and failed under the shell, and the tests that failed under
+bash. Then it prints the totals. The tests that pass under bash and fail
+under the shell are the differences of the shell, because bash is the
+reference (D34). A test that fails under bash too depends on the host, such
+as a program that is not installed. `--run` keeps the suites whose file holds
+a text. `--verbose` prints each test that failed, with what the suite printed
+about it.
+
 ## Building with the texts of the help of bash
 
 A build with the tag `gnubash`, run under the name `bash` or `sh`, gives
