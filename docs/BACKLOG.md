@@ -1795,3 +1795,64 @@ The bash tests stay at 84 of 86. The changes:
   the parent, and a foreground job that Ctrl-C ends runs the trap of
   SIGINT outside a loop.
 
+
+## W79. The signal tests of yash
+
+On 2026-12-02, 1,521 cases of yash differed from bash under a build of hail
+with Go. 1,503 of them are in the signal tests, `sig*-p.tst`. A second run
+under a build with TinyGo sorted them into three groups:
+
+| Group | Cases | Cause |
+| --- | --- | --- |
+| Differ only under Go | 970 | The runtime of Go hides which signals hail started with ignored |
+| Differ under both builds | 533 | The logic of traps in hail |
+| Differ only under TinyGo | 112 | A child that should die from a signal survives |
+
+The runtime of Go puts its own handler on every signal before hail starts.
+It keeps a record of an ignored signal only for SIGHUP and SIGINT
+(interp/sigentry_gc.go). So a build with Go that starts with SIGTERM,
+SIGUSR1, SIGPIPE or SIGQUIT ignored cannot know it. This happens when bash
+runs `trap '' TERM` and then starts hail, and when hail starts hail. About
+910 of the 970 cases have this cause. Pure Go has no way around it. The
+linker refuses a `go:linkname` into the runtime since Go 1.23, and an entry
+point of its own needs flags that `go install` does not pass. The rest of
+the 970 come from `signal.Reset` after `signal.Ignore`. That pair leaves a
+signal other than SIGHUP and SIGINT ignored, so `trap '' TERM; trap - TERM`
+does not give SIGTERM its default action back.
+
+Most of the 533 cases are interactive shells and their children. A child
+does not get the default action after `trap -` or a trap command changes a
+signal that the shell started with ignored. A `trap -` in a subshell does
+not reach the programs that the subshell starts. hail also always handles
+SIGPIPE, so `trap - PIPE` does not let SIGPIPE end the shell.
+
+The 112 cases name a child that should die from SIGTERM, SIGUSR1, SIGUSR2,
+SIGHUP or SIGINT, and that survives under TinyGo only.
+
+Two chains worked on the second and the third groups on 2026-12-02:
+
+- A program now starts with the signal actions that bash gives it. This
+  holds for a program that a subshell starts after a trap of its own.
+- `trap -` after `trap ''` gives back the default action under Go too.
+  hail calls `signal.Notify` and then `signal.Stop` in place of
+  `signal.Reset`.
+- Under TinyGo, a SIGPIPE that another process sends ends the shell. A
+  write of hail to a closed pipe, or to the pipe of a keeper, does not.
+- After a program ends, a shell that is not interactive waits for a signal
+  that has no trap, under both builds.
+
+After these changes, 7,686 of 9,067 cases give the answers of bash under
+Go, and 9,003 under TinyGo. These cases are left:
+
+- About 190 cases under Go, where hail started with a signal ignored. This
+  is the cause in the runtime of Go above.
+- About 190 cases under Go, where another process sends SIGPIPE. A build
+  with Go leaves SIGPIPE to the runtime, which ignores a SIGPIPE that does
+  not come from a write of hail. If hail catches it, about 50 cases more
+  pass, but about 35 fail where hail started with SIGPIPE ignored. Question
+  5 of PLAN.md asks the maintainers.
+- 16 cases under Go of SIGURG. The runtime of Go uses SIGURG to stop a
+  goroutine, so a trap of SIGURG does not run reliably.
+- About 8 cases under TinyGo, where a child must die from a signal. They
+  fail in some runs only.
+- 1 case of SIGTSTP.

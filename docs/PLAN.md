@@ -33,15 +33,16 @@ test that passes only when a subshell is a process of its own is skipped
 | Suite | Cases that give the answers of bash | Skipped by D44 |
 | --- | --- | --- |
 | Oils spec tests 0.38.0 | 2,727 of 2,735 | 1 |
-| yash 2.61, POSIX tests | 7,531 of 9,068 | 1,873 |
+| yash 2.61, POSIX tests | 7,686 of 9,067 | 1,873 |
 | smoosh | 175 of 183 | 3 |
 | modernish 0.16.5 | 528 of 528 | 4 |
 | bats-core 1.14.0 | 476 of 479 | 1 |
 | git 2.56.1 | 33,184 of 33,185 | 8 |
 | bash-completion 2.18.0 | 538 of 1,745 | 0 |
 
-Most of the cases of yash that differ are signals and job control. Most
-of those of bash-completion need rline to edit on a terminal with
+Most of the cases of yash that differ are signals. W79 sorts them by
+cause, and a build of TinyGo passes 9,003. Most of those of
+bash-completion need rline to edit on a terminal with
 `TERM=dumb` (W78).
 
 The design is in [DESIGN.md](DESIGN.md). CONTRIBUTING.md says how to run
@@ -119,3 +120,7 @@ early:
 4. Where is the install root of hail on Windows? D36 maps a path with no
    drive, such as `/tmp/x`, under that root, as Git Bash maps it under the
    folder of its own install.
+5. Does a build of hail with Go catch a SIGPIPE that another process
+   sends? Then the shell ends as bash does, and about 50 more cases of
+   yash pass. But a build with Go cannot see that hail started with
+   SIGPIPE ignored, and about 35 cases then fail. W79 holds the counts.

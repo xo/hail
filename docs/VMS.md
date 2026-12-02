@@ -284,6 +284,13 @@ does not reap it.
   `port install` runs `rev-upgrade`, which can rebuild other ports: on
   2026-11-30 it rebuilt neovim. The snapshot `before-bash-5.3` holds the VM
   from before that run.
+- Over SSH, `command -v bash` in the macOS VM prints `/opt/local/bin/bash`,
+  which is bash 5.3. The login shell of `user` is that bash, and
+  `~/.bashrc` puts the folders of MacPorts first in PATH. Through
+  `incus exec`, PATH has no folder of MacPorts, and `command -v bash`
+  prints `/bin/bash`, which is bash 3.2. `hail-vm.sh test` runs the tests
+  of macOS through `incus exec`, so a test that looks for bash 5.3 on PATH
+  finds none there and skips.
 - Give each run in a VM a limit of time. A runaway there can only take the
   VM, and the VM still holds a share of the memory of the host.
   `hail-vm.sh exec` and `test` end a command in Windows, FreeBSD and
