@@ -692,6 +692,13 @@ W15 keeps them in step on 2026-11-28:
   symbolic link, and puts no "/" after a directory. rline adds the "/" as
   mark-directories and mark-symlinked-directories say, in a list and in
   the line.
+- rline v0.18.0 keeps a backslash at the end of the line in the text that
+  it gives to the function of hail that says whether the line goes on
+  (rline's D146). rline adds the newline only when hail says that the
+  line goes on. So `echo a\`, Enter, `b` runs `echo ab`, and `x=a\\` runs
+  at once, as in bash. On a dumb terminal, rline also echoes the keys that
+  arrive with a later key before it runs that key, as readline does
+  (rline's D147).
 - After Ctrl-C gives up a line, rline writes `^C` and leaves the newline
   to hail (rline's D121). hail runs the trap of SIGINT and then writes the
   newline, so the output of the trap goes after `^C` or over the start of

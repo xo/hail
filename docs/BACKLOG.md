@@ -1780,20 +1780,21 @@ The bash tests stay at 84 of 86. The changes:
 
 ## W78. What the external suites still find
 
-- bash-completion: on 2026-12-03, hail moved to rline v0.16.0 and then
-  v0.17.0, which edit on a terminal with `TERM=dumb` as readline does.
+- bash-completion: on 2026-12-03, hail moved to rline v0.16.0, v0.17.0
+  and v0.18.0, which edit on a terminal with `TERM=dumb` as readline does.
   hail also follows bash in the quotes of a word to complete: the text of
   readline as $2, the dequoting of `compgen -f` and `compgen -d` in a
   function, the directory hook that does not expand a directory that
   exists, the quotes of a completed file name, and the name that a list
   shows. A subscript also skips quotes inside `${...}` inside quotes, as
-  the completion of tmux has them. 1,643 of the 1,746 tests that pass
-  under bash now pass under hail, up from 538. The 103 that are left are
-  spread over 92 files. test_umount.py holds 7 of them.
-- With `TERM=dumb`, rline does not echo the keys that arrive with a later
-  key, such as a word and Tab in one write. readline echoes each key, and
-  a completion then moves back over it. The session of rline has the
-  report. test_25 of test_unit_compgen_filedir.py fails until it is fixed.
+  the completion of tmux has them, and `compgen -W` matches its word
+  dequoted. rline v0.18.0 keeps a backslash at the end of the line until
+  hail says whether the line goes on, so `echo a\`, Enter, `b` runs
+  `echo ab` (rline's D146). With `TERM=dumb`, it also echoes the keys that
+  arrive with a later key, such as a word and Tab in one write (rline's
+  D147). 1,652 of the 1,745 tests that pass under bash now pass under
+  hail, up from 538. The 93 that are left are spread over 90 files, with
+  one or two in each.
 - A word that starts with `#`, such as `ls #<Tab>`, completes as a
   comment: hail keeps the `#` and puts the name after it.
 - Ctrl-C in `read -e` gives up the whole command line in bash, and runs

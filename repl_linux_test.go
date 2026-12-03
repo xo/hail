@@ -54,7 +54,7 @@ func sessions() []session {
 		},
 		{
 			name:  "continuation",
-			about: "a command that is not complete shows PS2 on its next line, and runs once it is complete",
+			about: "a command that is not complete shows PS2 on its next line, and runs once it is complete. A backslash at the end of the line joins the next line, and a backslash that another backslash quotes ends the line, as in bash",
 			env:   []string{"PS2=more> "},
 			steps: []step{
 				{send: "if true" + keyEnter, expect: "more> "},
@@ -62,6 +62,10 @@ func sessions() []session {
 				{send: "fi" + keyEnter, expect: "test$ "},
 				{send: "echo 'a" + keyEnter, expect: "more> "},
 				{send: "b'" + keyEnter, expect: "test$ "},
+				{send: `echo c\` + keyEnter, expect: "more> "},
+				{send: "d" + keyEnter, expect: "cd"},
+				{send: `x=e\\` + keyEnter, expect: "test$ "},
+				{send: `echo "[$x]"` + keyEnter, expect: `[e\]`},
 			},
 		},
 		{
@@ -731,6 +735,9 @@ func sessions() []session {
 				{send: "echo hi" + keyEnter, expect: "test$ "},
 				{send: "if true" + keyEnter, expect: "> "},
 				{send: "then echo yes; fi" + keyEnter, expect: "test$ "},
+				{send: `echo c\` + keyEnter, expect: "> "},
+				{send: "d" + keyEnter, expect: "cd"},
+				{send: `x=e\\` + keyEnter, expect: "test$ "},
 				{send: "abc" + keyCtrlC, expect: "test$ "},
 				{send: "echo $?" + keyEnter, expect: "test$ "},
 				{send: keyCtrlD, expect: ended},

@@ -37,6 +37,47 @@ screen:
 |(cursor at row 6, column 7)
 
 ## step 4
+send: echo c\<Enter>
+screen:
+|test$ echo hi
+|hi
+|test$ if true
+|> then echo yes; fi
+|yes
+|test$ echo c\
+|>
+|(cursor at row 7, column 3)
+
+## step 5
+send: d<Enter>
+screen:
+|test$ echo hi
+|hi
+|test$ if true
+|> then echo yes; fi
+|yes
+|test$ echo c\
+|> d
+|cd
+|test$
+|(cursor at row 9, column 7)
+
+## step 6
+send: x=e\\<Enter>
+screen:
+|test$ echo hi
+|hi
+|test$ if true
+|> then echo yes; fi
+|yes
+|test$ echo c\
+|> d
+|cd
+|test$ x=e\\
+|test$
+|(cursor at row 10, column 7)
+
+## step 7
 send: abc<Ctrl-C>
 screen:
 |test$ echo hi
@@ -44,11 +85,15 @@ screen:
 |test$ if true
 |> then echo yes; fi
 |yes
+|test$ echo c\
+|> d
+|cd
+|test$ x=e\\
 |test$ ^C
 |test$
-|(cursor at row 7, column 7)
+|(cursor at row 11, column 7)
 
-## step 5
+## step 8
 send: echo $?<Enter>
 screen:
 |test$ echo hi
@@ -56,13 +101,17 @@ screen:
 |test$ if true
 |> then echo yes; fi
 |yes
+|test$ echo c\
+|> d
+|cd
+|test$ x=e\\
 |test$ ^C
 |test$ echo $?
 |130
 |test$
-|(cursor at row 9, column 7)
+|(cursor at row 13, column 7)
 
-## step 6
+## step 9
 send: <Ctrl-D>
 screen:
 |test$ echo hi
@@ -70,11 +119,15 @@ screen:
 |test$ if true
 |> then echo yes; fi
 |yes
+|test$ echo c\
+|> d
+|cd
+|test$ x=e\\
 |test$ ^C
 |test$ echo $?
 |130
 |test$ exit
 |
-|(cursor at row 10, column 1)
+|(cursor at row 14, column 1)
 
 exit: exit status 0

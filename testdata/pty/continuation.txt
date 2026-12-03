@@ -1,6 +1,6 @@
 # hail pseudo-terminal transcript
 session: continuation
-about: a command that is not complete shows PS2 on its next line, and runs once it is complete
+about: a command that is not complete shows PS2 on its next line, and runs once it is complete. A backslash at the end of the line joins the next line, and a backslash that another backslash quotes ends the line, as in bash
 
 ## step 0
 send: 
@@ -57,5 +57,75 @@ screen:
 |b
 |test$
 |(cursor at row 9, column 7)
+
+## step 6
+send: echo c\<Enter>
+screen:
+|test$ if true
+|more> then echo yes
+|more> fi
+|yes
+|test$ echo 'a
+|more> b'
+|a
+|b
+|test$ echo c\
+|more>
+|(cursor at row 10, column 7)
+
+## step 7
+send: d<Enter>
+screen:
+|test$ if true
+|more> then echo yes
+|more> fi
+|yes
+|test$ echo 'a
+|more> b'
+|a
+|b
+|test$ echo c\
+|more> d
+|cd
+|test$
+|(cursor at row 12, column 7)
+
+## step 8
+send: x=e\\<Enter>
+screen:
+|test$ if true
+|more> then echo yes
+|more> fi
+|yes
+|test$ echo 'a
+|more> b'
+|a
+|b
+|test$ echo c\
+|more> d
+|cd
+|test$ x=e\\
+|test$
+|(cursor at row 13, column 7)
+
+## step 9
+send: echo "[$x]"<Enter>
+screen:
+|test$ if true
+|more> then echo yes
+|more> fi
+|yes
+|test$ echo 'a
+|more> b'
+|a
+|b
+|test$ echo c\
+|more> d
+|cd
+|test$ x=e\\
+|test$ echo "[$x]"
+|[e\]
+|test$
+|(cursor at row 15, column 7)
 
 exit: signal: killed

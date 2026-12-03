@@ -8,7 +8,7 @@ require (
 	github.com/xo/inputrc v0.11.3
 	github.com/xo/ox v0.7.1
 	github.com/xo/ox/yaml v0.2.0
-	github.com/xo/rline v0.17.0
+	github.com/xo/rline v0.18.0
 	github.com/xo/transit v0.7.8
 	github.com/xo/transit/grammars/bash v0.7.8
 	github.com/xo/transit/styles v0.7.9
