@@ -648,6 +648,17 @@ func dequoteWord(word string) string {
 	return dequoteIn(word, 0)
 }
 
+// dequoteText removes the quotes and the backslashes of text, as
+// bash_dequote_text does: a text that starts with a quote is read as if
+// that quote were open before it.
+func dequoteText(text string) string {
+	var quote byte
+	if text != "" && (text[0] == '"' || text[0] == '\'') {
+		quote = text[0]
+	}
+	return dequoteIn(text, quote)
+}
+
 // dequoteIn removes the quotes and the backslashes of word, which starts
 // inside quote when quote is not 0, as bash_dequote_filename does.
 func dequoteIn(word string, quote byte) string {

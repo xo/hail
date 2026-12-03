@@ -51,7 +51,14 @@ func (s *Shell) genSpec(cs *compSpec, ctx *compContext, word string) (out []stri
 		out = append(out, s.globMatches(cs.globPat)...)
 	}
 	if cs.has&cargWords != 0 {
-		words, err := s.wordList(cs.words, word)
+		// compgen matches the words with its word dequoted, as
+		// gen_wordlist_matches of bash does. A specification of the line
+		// editor has its word dequoted already.
+		match := word
+		if s.comp.compgen {
+			match = dequoteText(word)
+		}
+		words, err := s.wordList(cs.words, match)
 		if err != nil {
 			return nil, false, err
 		}

@@ -9,6 +9,15 @@ import "testing"
 func TestBuiltinsAndPathAsBash(t *testing.T) {
 	check(t, []scriptTest{
 		{
+			name: "compgen -W matches its word dequoted, as bash-completion's umount needs",
+			script: `compgen -W 'ab "a b" a\ c' -- 'a\ '
+compgen -W 'ab "a b"' -- '"a '
+compgen -W 'ab "a b"' -- "'a "
+compgen -W "'x\\ y' x" -- 'x\\ '
+`,
+			stdout: "a b\na c\na b\na b\nx\\ y\n",
+		},
+		{
 			name: "set prints values with no $'...' in POSIX mode",
 			script: `x=$'a\tb\nc' y="it's" z=$'\001' q="'" p=plain
 (set -o posix; set | grep -a -A1 '^[xyzqp]=')
