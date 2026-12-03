@@ -13,6 +13,7 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"syscall"
 
 	"github.com/xo/hail/proc"
@@ -429,6 +430,10 @@ func (s *Shell) startEnv(path string, args, env []string) int {
 	}
 	s.pending.addChild(p.Pid)
 	q := s.pending
+	// copied closes when the copies of the descriptors end, after the
+	// program stopped and its copies went on without the shell.
+	copied := make(chan struct{})
+	var detached atomic.Bool
 	go func() {
 		for {
 			st, err := p.WaitChange()
@@ -468,6 +473,12 @@ func (s *Shell) startEnv(path string, args, env []string) int {
 				continue
 			}
 			if fj != nil {
+				// The job of a program that stopped ends after the copies
+				// of its output, so that fg returns after the output, as
+				// for a program that never stopped.
+				if detached.Load() {
+					<-copied
+				}
 				fj.finish(exitStatus(st))
 				s.fam.ctl.changed(fj)
 			}
@@ -478,7 +489,11 @@ func (s *Shell) startEnv(path string, args, env []string) int {
 	if !ok {
 		// The program stopped, or a signal ends the shell: the copies of
 		// its descriptors go on until it ends.
-		go wait()
+		detached.Store(true)
+		go func() {
+			wait()
+			close(copied)
+		}()
 		return status
 	}
 	wait()
