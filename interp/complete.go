@@ -541,6 +541,11 @@ func (s *Shell) finish(word string, matches []string, opts compOptions) []Comple
 				if quote != 0 && c.Suffix == " " {
 					c.Text += string(quote)
 				}
+				// A list shows the name as it is, not as it is quoted, as
+				// readline shows a match.
+				if c.Display == "" && c.Text != m {
+					c.Display = m
+				}
 			}
 		}
 		if opts&coptNoSpace != 0 && c.Suffix == " " {

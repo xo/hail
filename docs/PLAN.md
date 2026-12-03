@@ -38,7 +38,7 @@ test that passes only when a subshell is a process of its own is skipped
 | modernish 0.16.5 | 528 of 528 | 4 |
 | bats-core 1.14.0 | 476 of 479 | 1 |
 | git 2.56.1 | 33,184 of 33,185 | 8 |
-| bash-completion 2.18.0 | 1,618 of 1,746 | 0 |
+| bash-completion 2.18.0 | 1,643 of 1,746 | 0 |
 
 Most of the cases of yash that differ are signals. W79 sorts them by
 cause, and a build of TinyGo passes 9,003. The count of bash-completion

@@ -7,6 +7,11 @@ import "testing"
 
 // varsCompatTests are scripts of variables, attributes and arrays.
 var varsCompatTests = []scriptTest{
+	{name: "a subscript holds quotes inside ${...} inside quotes, as bash-completion's tmux has them",
+		script: "declare -A o q; w='[-T'; v='features]'\n" +
+			"o+=([\"${w#\"[\"}\"]=\"${v%\"]\"}\"); declare -p o\n" +
+			"q=([\"${w#\"[\"}\"]=x); declare -p q\n",
+		stdout: "declare -A o=([-T]=\"features\" )\ndeclare -A q=([-T]=\"x\" )\n"},
 	{name: "set lists a variable that the shell computes once a script reads or assigns it",
 		script: "show() { local l; while IFS= read -r l; do l=${l%%=*}; case ${l##* } in BASHPID|BASH_ARGV0|BASH_COMMAND|BASH_MONOSECONDS|COMP_WORDBREAKS|EPOCHREALTIME|EPOCHSECONDS|HISTCMD|RANDOM|SECONDS|SRANDOM) echo \"$l\";; esac; done; }\n" +
 			"set | show; echo -\ndeclare -p | show; echo -\n" +

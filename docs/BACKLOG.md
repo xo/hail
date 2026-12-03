@@ -1785,9 +1785,11 @@ The bash tests stay at 84 of 86. The changes:
   hail also follows bash in the quotes of a word to complete: the text of
   readline as $2, the dequoting of `compgen -f` and `compgen -d` in a
   function, the directory hook that does not expand a directory that
-  exists, and the quotes of a completed file name. 1,618 of the 1,746
-  tests that pass under bash now pass under hail, up from 538. The 128
-  that are left are spread over 98 files. test_tmux.py holds 16 of them.
+  exists, the quotes of a completed file name, and the name that a list
+  shows. A subscript also skips quotes inside `${...}` inside quotes, as
+  the completion of tmux has them. 1,643 of the 1,746 tests that pass
+  under bash now pass under hail, up from 538. The 103 that are left are
+  spread over 92 files. test_umount.py holds 7 of them.
 - With `TERM=dumb`, rline does not echo the keys that arrive with a later
   key, such as a word and Tab in one write. readline echoes each key, and
   a completion then moves back over it. The session of rline has the

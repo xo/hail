@@ -401,6 +401,10 @@ complete -o filenames -F _d d
 		{`f e`, []string{`e@f| `}},
 		{`f g`, []string{`g\=h| `}},
 	}
+	// A list shows the name as it is, and the line gets it quoted.
+	if got, _ := sh.Complete(word(`d a`)); len(got) == 0 || got[0].Text != `a\ b` || got[0].Display != "a b" {
+		t.Errorf("the completion of d a is %+v, want the text a\\ b and the display a b", got)
+	}
 	for _, tt := range tests {
 		t.Run(tt.line, func(t *testing.T) {
 			got := texts(sh.Complete(word(tt.line)))

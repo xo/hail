@@ -1166,6 +1166,10 @@ func TestArrayElementKeyEnd(t *testing.T) {
 		{"a[b[1]]", 6, true},
 		{"a[$(echo ])]", 11, true},
 		{"a[']']", 5, true},
+		// Quotes inside ${...} inside quotes hide their brackets.
+		{`a["${w#"["}"]="${v%"]"}"`, 12, true},
+		{`a[${v%"]"}]`, 10, true},
+		{"a[$(echo ')')]", 13, true},
 		{"a[1", 0, false},
 	} {
 		got, ok := SubscriptEnd(tt.s, 1)
