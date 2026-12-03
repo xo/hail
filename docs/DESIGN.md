@@ -1008,6 +1008,14 @@ to the heap, so the spawner keeps such values in its `child` struct, which
 it makes before the fork. On 2026-11-29 this hang was the cause of the
 prompt that did not come back after `{ sleep 0.3 & }` under TinyGo.
 
+The runtime of Go opens `/dev/null` on each of the descriptors 0, 1 and 2
+that is closed when the process starts. The runtime of TinyGo does not, so
+an init function of `proc` does it in a build of TinyGo on Linux. Without
+it, the error pipe of the spawner took the numbers 0 and 2, and a child got
+the two ends of its own error pipe as its standard input and its standard
+error. bash leaves such a descriptor closed for its children, and both
+builds of hail give them `/dev/null`.
+
 W12 found on 2026-11-29 that TinyGo 0.44.0 builds hail for Windows, and that
 the build cannot run there. The build of TinyGo for Windows panics with
 "todo: syscall.loadlibrary" at the first call into a DLL, so

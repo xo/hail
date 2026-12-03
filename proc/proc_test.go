@@ -43,6 +43,7 @@ func TestMain(m *testing.M) {
 //	write FD TEXT   writes TEXT to descriptor FD
 //	env FD          writes each "KEY=value" of its environment to FD, one a line
 //	probe FD OUT    writes "FD:open" or "FD:closed" to OUT
+//	null FD OUT     writes "FD:null" when FD is /dev/null, and "FD:other" when not
 //
 // It returns 0, or 2 for a bad command, or 3 when a write fails.
 func helper(args []string) int {
@@ -73,6 +74,18 @@ func helper(args []string) int {
 			var st syscall.Stat_t
 			if err := syscall.Fstat(fd, &st); err != nil {
 				state = "closed"
+			}
+			if !write(out, fmt.Sprintf("%d:%s\n", fd, state)) {
+				return 3
+			}
+			args = args[3:]
+		case args[0] == "null" && len(args) >= 3:
+			fd, _ := strconv.Atoi(args[1])
+			out, _ := strconv.Atoi(args[2])
+			state := "other"
+			var st, null syscall.Stat_t
+			if syscall.Fstat(fd, &st) == nil && syscall.Stat(os.DevNull, &null) == nil && st.Rdev == null.Rdev && st.Mode&syscall.S_IFMT == syscall.S_IFCHR {
+				state = "null"
 			}
 			if !write(out, fmt.Sprintf("%d:%s\n", fd, state)) {
 				return 3
@@ -406,6 +419,17 @@ func TestNilCloses(t *testing.T) {
 				t.Errorf("descriptors = %q, want %q", got, test.want)
 			}
 		})
+	}
+}
+
+// TestClosedStdFiles starts the test binary with the descriptors 0 and 2
+// closed. Both are /dev/null in it, under Go and under TinyGo. The
+// runtime of Go opens them, and openStdFiles opens them under TinyGo.
+func TestClosedStdFiles(t *testing.T) {
+	r, w := pipe(t)
+	run(t, self(t), []string{"helper", helperArg, "null", "0", "1", "null", "2", "1"}, &Attr{Files: []*os.File{nil, w, nil}})
+	if got, want := read(t, r, w), "0:null\n2:null\n"; got != want {
+		t.Errorf("descriptors = %q, want %q", got, want)
 	}
 }
 
