@@ -5,10 +5,10 @@ go 1.27.4
 require (
 	github.com/goccy/go-yaml v1.19.2
 	github.com/xo/hail/pattern v0.0.0
-	github.com/xo/inputrc v0.9.0
+	github.com/xo/inputrc v0.11.3
 	github.com/xo/ox v0.7.1
 	github.com/xo/ox/yaml v0.2.0
-	github.com/xo/rline v0.15.1
+	github.com/xo/rline v0.17.0
 	github.com/xo/transit v0.7.8
 	github.com/xo/transit/grammars/bash v0.7.8
 	github.com/xo/transit/styles v0.7.9

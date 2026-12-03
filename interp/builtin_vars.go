@@ -328,6 +328,21 @@ func setQuote(v string) string {
 	return v
 }
 
+// posixSetQuote quotes a value as set prints it in POSIX mode, as
+// print_var_value of bash does there: in single quotes when it holds a
+// character that is special to the shell, as \' when it is one single
+// quote, and as it is otherwise. A control character stays as it is, with
+// no $'...'.
+func posixSetQuote(v string) string {
+	switch {
+	case v == "'":
+		return `\'`
+	case hasShellMeta(v):
+		return "'" + strings.ReplaceAll(v, "'", `'\''`) + "'"
+	}
+	return v
+}
+
 // hasShellMeta reports whether v holds a character that is special to the
 // shell, as sh_contains_shell_metas of bash does. A tilde is special at the
 // start and after "=" or ":", and "#" at the start.
@@ -481,6 +496,10 @@ func (s *Shell) printSet() (int, error) {
 		s.refresh(v)
 		if v.kind != expand.Scalar {
 			b.WriteString(name + "=" + expand.ArrayLiteral(v) + "\n")
+			continue
+		}
+		if s.opts.on("posix") {
+			b.WriteString(name + "=" + posixSetQuote(v.value) + "\n")
 			continue
 		}
 		b.WriteString(name + "=" + setQuote(v.value) + "\n")

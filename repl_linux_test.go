@@ -276,6 +276,10 @@ func sessions() []session {
 			about: "editor.vi of config.yaml starts the editor in vi mode, and the key bindings of config.yaml go to the keymap of vi insert mode",
 			files: map[string]string{
 				".config/hail/config.yaml": "editor:\n  vi: true\n  bindings:\n    - '\"\\C-o\": \"echo vi-config\"'\n",
+				// After Esc, rline waits keyseq-timeout for the rest of a
+				// key sequence, as readline does. The test waits less
+				// than the 500 ms of the default.
+				".inputrc": "set keyseq-timeout 50\n",
 			},
 			steps: []step{
 				{send: keyCtrlO, expect: "vi-config"},
@@ -314,6 +318,8 @@ func sessions() []session {
 		{
 			name:  "set-vi",
 			about: "set -o vi at the prompt puts the next line in vi mode, where Esc and x delete a character, and set -o emacs puts it back",
+			// The wait after Esc, as in config-vi.
+			files: map[string]string{".inputrc": "set keyseq-timeout 50\n"},
 			steps: []step{
 				{send: "set -o vi" + keyEnter, expect: "test$ "},
 				{send: "echo abcd", expect: "abcd"},
@@ -732,7 +738,7 @@ func sessions() []session {
 		},
 		{
 			name:  "trap-interrupt-line",
-			about: "Ctrl-C gives up the line in the line editor and runs the trap of SIGINT with $? 130. exit in the trap ends the shell and writes nothing, as in bash. bash writes the output of the trap over the start of the line, and hail below it",
+			about: "Ctrl-C gives up the line in the line editor and runs the trap of SIGINT with $? 130. exit in the trap ends the shell and writes nothing, as in bash. The output of the trap goes over the start of the line, as in bash",
 			argv0: "bash",
 			args:  []string{"--norc"},
 			steps: []step{

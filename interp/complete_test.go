@@ -31,12 +31,15 @@ func newCompShell(t *testing.T, dir, setup string) (*Shell, *bytes.Buffer) {
 }
 
 // texts returns the Text and the Suffix of each completion, as
-// "text|suffix". It takes both results of Shell.Complete, and drops the
-// second.
+// "text|suffix", with "dir" after the suffix of a directory. It takes both
+// results of Shell.Complete, and drops the second.
 func texts(list []Completion, _ bool) []string {
 	out := make([]string, len(list))
 	for i, c := range list {
 		out[i] = c.Text + "|" + c.Suffix
+		if c.Mode.IsDir() {
+			out[i] += "dir"
+		}
 	}
 	return out
 }
@@ -168,18 +171,18 @@ func TestCompleteDefaults(t *testing.T) {
 		req  CompletionRequest
 		want []string
 	}{
-		{"files", request("cat sub", CompleteArgument), []string{`sub\ dir|/`, "subfile| ", "subway|/"}},
-		{"quoted", request(`cat 'sub`, CompleteArgument), []string{`'sub dir|/`, "'subfile'| ", "'subway|/"}},
+		{"files", request("cat sub", CompleteArgument), []string{`sub\ dir|dir`, "subfile| ", "subway|dir"}},
+		{"quoted", request(`cat 'sub`, CompleteArgument), []string{`'sub dir|dir`, "'subfile'| ", "'subway|dir"}},
 		{"variable directory", request("cat $HOME/subf", CompleteArgument), []string{"$HOME/subfile| "}},
 		{"quoted directory", CompletionRequest{Line: `cat "sub dir/../subf`, Point: 20, Start: 4}, []string{`"sub dir/../subfile"| `}},
 		{"redirection", CompletionRequest{Line: "echo >subf", Point: 10, Start: 6, Kind: CompleteFile}, []string{"subfile| "}},
 		{"commands", request("zz", CompleteCommand), []string{"zzalias| ", "zzfunc| ", "zzrun| "}},
-		{"path", request("./b", CompleteCommand), []string{"./bin|/"}},
+		{"path", request("./b", CompleteCommand), []string{"./bin|dir"}},
 		{"variable", CompletionRequest{Line: "echo $zzv", Point: 9, Start: 6, Kind: CompleteVariable}, []string{"zzvar| "}},
 		{"braced", CompletionRequest{Line: "echo ${zzv", Point: 10, Start: 7, Kind: CompleteVariable}, []string{"zzvar|}"}},
 		{"dollar word", request("cat $zzv", CompleteArgument), []string{"$zzvar| "}},
 		{"after an equals sign", request("export X=$HOME/subf", CompleteArgument), []string{"$HOME/subfile| "}},
-		{"after a colon", request("echo a:subw", CompleteArgument), []string{"subway|/"}},
+		{"after a colon", request("echo a:subw", CompleteArgument), []string{"subway|dir"}},
 		{"value of an assignment", request("X=subf", CompleteCommand), []string{"subfile| "}},
 		{"quoted equals sign", request("echo 'a=subw", CompleteArgument), nil},
 	}
@@ -298,11 +301,12 @@ func TestCompleteAs(t *testing.T) {
 	if len(list) != 1 || list[0].Display != "$zzvar" {
 		t.Errorf("the completion of $zzv shows %+v, want $zzvar", list)
 	}
-	// A user after ~ gets a "/". /etc/passwd names root where it exists.
+	// A user after ~ gets the mode of the home directory. /etc/passwd names
+	// root where it exists.
 	if _, err := os.Stat("/etc/passwd"); err != nil {
 		return
 	}
-	if users := texts(sh.CompleteAs(request("echo ~roo", CompleteUser)), false); !slices.Contains(users, "~root|/") {
+	if users := texts(sh.CompleteAs(request("echo ~roo", CompleteUser)), false); !slices.Contains(users, "~root|dir") {
 		t.Errorf("the users of ~roo are %q, want ~root", users)
 	}
 	if users := texts(sh.CompleteAs(request("echo roo", CompleteUser)), false); !slices.Contains(users, "root| ") {
@@ -333,5 +337,76 @@ func TestCompgenDequotes(t *testing.T) {
 	sh.RunString(script)
 	if got, want := out.String(), "~/subway\nend\n"; got != want {
 		t.Errorf("interactive: got %q, want %q", got, want)
+	}
+}
+
+// TestCompleteQuotedWords checks the words with quotes and backslashes of
+// the tests of _comp_compgen_filedir of bash-completion, against what bash
+// 5.3 does on a terminal. A function gets the text of readline as $2,
+// with its backslashes and after a quote that is not closed. compgen
+// dequotes a word that bash-completion quoted again, and readline dequotes
+// the directory and the name when the line holds a quote. The directory
+// a$b exists, so its $ is not expanded. A name with a character of
+// rl_filename_quote_characters is quoted as bash quotes it, and a name
+// with none, such as x]y, is not quoted. Each word starts after the first
+// space of its line.
+func TestCompleteQuotedWords(t *testing.T) {
+	word := func(line string) CompletionRequest {
+		return CompletionRequest{Line: line, Point: len(line), Start: strings.IndexByte(line, ' ') + 1, Kind: CompleteArgument}
+	}
+	dir := t.TempDir()
+	for _, d := range []string{"a b", "a$b", "ab", "brackets"} {
+		if err := os.Mkdir(filepath.Join(dir, d), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, f := range []string{"a b/i", "a$b/h", "ab/e", "brackets/[x]", "x]y", "e@f", "g=h"} {
+		if err := os.WriteFile(filepath.Join(dir, f), nil, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// bash-completion takes the @ out of COMP_WORDBREAKS, so that bash
+	// does not quote it.
+	sh, out := newCompShell(t, dir, `COMP_WORDBREAKS=${COMP_WORDBREAKS//@/}
+_two() { printf '[%s]\n' "$2"; }
+complete -F _two two
+_q() { local q; printf -v q %q "$2"; local IFS=$'\n'; COMPREPLY=($(compgen -f -- "$q")); }
+complete -o filenames -F _q q
+_f() { local IFS=$'\n'; COMPREPLY=($(compgen -f -- "$2")); }
+complete -o filenames -F _f f
+_d() { local IFS=$'\n'; COMPREPLY=($(compgen -d -- "$2")); }
+complete -o filenames -F _d d
+`)
+	for _, tt := range []struct{ line, want string }{
+		{`two a\ b/`, "[a\\ b/]\n"},
+		{`two 'a b/`, "[a b/]\n"},
+		{`two "a b/`, "[a b/]\n"},
+	} {
+		out.Reset()
+		sh.Complete(word(tt.line))
+		if got := out.String(); got != tt.want {
+			t.Errorf("$2 of %q = %q, want %q", tt.line, got, tt.want)
+		}
+	}
+	tests := []struct {
+		line string
+		want []string
+	}{
+		{`q a\ b/`, []string{`a\ b/i| `}},
+		{`f 'a$b/`, []string{`'a$b/h'| `}},
+		{`f "ab/`, []string{`"ab/e"| `}},
+		{`d a\ `, []string{`a\ b|dir`}},
+		{`f brackets/\[`, []string{`brackets/\[x\]| `}},
+		{`f x`, []string{`x]y| `}},
+		{`f e`, []string{`e@f| `}},
+		{`f g`, []string{`g\=h| `}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.line, func(t *testing.T) {
+			got := texts(sh.Complete(word(tt.line)))
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("completions = %q, want %q", got, tt.want)
+			}
+		})
 	}
 }

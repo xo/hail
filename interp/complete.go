@@ -11,6 +11,7 @@ package interp
 // to the completion of bash: commands, variables and file names.
 
 import (
+	"io/fs"
 	"maps"
 	"slices"
 	"strings"
@@ -38,6 +39,55 @@ type completions struct {
 	// active is the completion that runs, while a function of complete -F
 	// runs for the line editor, or nil. compopt changes it.
 	active *activeCompletion
+	// line is what readline found on the line, while a specification runs
+	// for the line editor, or nil. A subshell keeps it, as a child of bash
+	// keeps the state of readline.
+	line *compLine
+	// compgen is true while compgen generates its words.
+	compgen bool
+}
+
+// compLine is what readline finds on the line before it runs a
+// specification, as _rl_find_completion_word finds it.
+type compLine struct {
+	// text is the word to complete, as bash gives it to a function of
+	// complete -F as $2 (pcomp_curtxt). It starts after a quote that is
+	// not closed, and keeps its backslashes and closed quotes.
+	text string
+	// quote is the quote that is not closed before the cursor, or 0, as
+	// rl_completion_quote_character.
+	quote byte
+	// foundQuote is true when a quote or a backslash comes before the
+	// cursor anywhere on the line, as rl_completion_found_quote.
+	foundQuote bool
+}
+
+// readlineWord returns what readline finds on line before point, for the
+// word that starts at start. It scans the line from its start, as
+// _rl_find_completion_word does with the quotes of bash.
+func readlineWord(line string, point, start int) compLine {
+	var l compLine
+	quoteAt := -1
+	for i := 0; i < point; i++ {
+		c := line[i]
+		switch {
+		case l.quote != '\'' && c == '\\':
+			l.foundQuote = true
+			i++
+		case l.quote != 0:
+			if c == l.quote {
+				l.quote, quoteAt = 0, -1
+			}
+		case c == '\'' || c == '"':
+			l.quote, quoteAt = c, i
+			l.foundQuote = true
+		}
+	}
+	if l.quote != 0 {
+		start = quoteAt + 1
+	}
+	l.text = line[start:point]
+	return l
 }
 
 // activeCompletion is a completion that runs for the line editor.
@@ -58,7 +108,7 @@ func newCompletions() *completions {
 // one of them changes it.
 func (c *completions) clone() *completions {
 	c.shared = true
-	return &completions{specs: c.specs, order: c.order, shared: true, made: c.made}
+	return &completions{specs: c.specs, order: c.order, shared: true, made: c.made, line: c.line}
 }
 
 // own makes the table of c its own, before a change. A specification does
@@ -162,8 +212,14 @@ type Completion struct {
 	// shows Text.
 	Display string
 	// Suffix goes after Text when it is the only completion, such as a
-	// space after a word or "/" after a directory.
+	// space after a word. A directory has no Suffix.
 	Suffix string
+	// Mode is the mode of the file that Text names, with fs.ModeSymlink
+	// also set when the name is a symbolic link. The line editor puts "/"
+	// after a directory, as mark-directories and
+	// mark-symlinked-directories of readline say. The zero Mode gives no
+	// mark.
+	Mode fs.FileMode
 }
 
 // maxRestarts is the most times that Complete runs a specification again
@@ -276,15 +332,14 @@ func (s *Shell) CompleteAs(req CompletionRequest) []Completion {
 		}
 		return out
 	case CompleteUser:
-		// bash adds a "/" after a name that starts with ~, which names
-		// a directory.
-		prefix, suffix, name := "", " ", word
+		// A name that starts with ~ names the home directory of the user,
+		// which the line editor marks with "/", as in bash.
 		if strings.HasPrefix(word, "~") {
-			prefix, suffix, name = "~", "/", word[1:]
+			return s.tildeUsers(word[1:])
 		}
 		var out []Completion
-		for _, u := range s.userNames(name) {
-			out = append(out, Completion{Text: prefix + u, Suffix: suffix})
+		for _, u := range s.userNames(word) {
+			out = append(out, Completion{Text: u, Suffix: " "})
 		}
 		return out
 	case CompleteHost:
@@ -329,14 +384,15 @@ func (s *Shell) runSpecs(req CompletionRequest, words []string, cword int, cmd, 
 			return nil, 0, false
 		}
 		active := &activeCompletion{name: name, options: cs.options}
-		saved := s.comp.active
-		s.comp.active = active
+		rl := readlineWord(req.Line, req.Point, req.Start)
+		saved, savedLine := s.comp.active, s.comp.line
+		s.comp.active, s.comp.line = active, &rl
 		ctx := &compContext{
 			line: req.Line, point: req.Point, words: words, cword: cword,
-			key: 9, typ: 9, cmd: cmd, interactive: true,
+			key: 9, typ: 9, cmd: cmd, interactive: true, text: rl.text,
 		}
 		out, restart, err := s.genSpec(cs, ctx, dequoteWord(word))
-		s.comp.active = saved
+		s.comp.active, s.comp.line = saved, savedLine
 		if err != nil {
 			return nil, 0, false
 		}
@@ -401,11 +457,7 @@ func (s *Shell) bashDefault(req CompletionRequest, word string) []Completion {
 		}
 		return out
 	case strings.HasPrefix(word, "~") && !strings.Contains(word, "/"):
-		var out []Completion
-		for _, u := range s.userNames(word[1:]) {
-			out = append(out, Completion{Text: "~" + u, Suffix: "/"})
-		}
-		return out
+		return s.tildeUsers(word[1:])
 	case req.Kind == CompleteCommand:
 		if word == "" && s.opts.shopt["no_empty_cmd_completion"] {
 			return nil
@@ -419,17 +471,35 @@ func (s *Shell) bashDefault(req CompletionRequest, word string) []Completion {
 	return s.finish(word, s.fileCompletions(dequoteWord(word), false), coptFilenames)
 }
 
+// tildeUsers completes ~name with the users whose names start with name.
+// Each one gets the mode of the home directory of the user, so that the
+// line editor marks it with "/", and no suffix. A user with no home
+// directory gets a space.
+func (s *Shell) tildeUsers(name string) []Completion {
+	var out []Completion
+	for _, u := range s.userNames(name) {
+		c := Completion{Text: "~" + u, Suffix: " "}
+		c.Mode = s.fileMode(expandTildePath(s, c.Text))
+		if c.Mode.IsDir() {
+			c.Suffix = ""
+		}
+		out = append(out, c)
+	}
+	return out
+}
+
 // finishSpec turns the words that a specification generated into
 // completions, by the options of the specification.
 func (s *Shell) finishSpec(req CompletionRequest, word string, out []string, opts compOptions) []Completion {
 	return s.finish(word, out, opts)
 }
 
-// finish turns matches into completions. With coptFilenames, a match that
-// names a directory gets "/" after it, and the others a space, and each one
-// is quoted as readline quotes a file name, unless coptNoQuote. The
-// directories that the user typed in word stay as typed, and a quote that
-// word leaves open closes after a match that is not a directory.
+// finish turns matches into completions. With coptFilenames, each match
+// gets the mode of the file it names, so that the line editor marks a
+// directory. A directory gets no suffix, and the others a space. Each one is quoted as
+// readline quotes a file name, unless coptNoQuote. The directories that
+// the user typed in word stay as typed, and a quote that word leaves open
+// closes after a match that is not a directory.
 func (s *Shell) finish(word string, matches []string, opts compOptions) []Completion {
 	if opts&coptNoSort == 0 {
 		matches = slices.Clone(matches)
@@ -450,17 +520,14 @@ func (s *Shell) finish(word string, matches []string, opts compOptions) []Comple
 			if i := strings.LastIndexByte(name, '/'); i >= 0 {
 				c.Display = m[i+1:]
 			}
-			if s.isDir(s.matchPath(m)) {
-				c.Suffix = "/"
-				if c.Display == "" {
-					c.Display = m
-				}
-				if !strings.HasSuffix(c.Display, "/") {
-					c.Display += "/"
-				}
-				if strings.HasSuffix(m, "/") {
-					c.Suffix = ""
-				}
+			mode := s.fileMode(s.matchPath(m))
+			if mode.IsDir() {
+				c.Suffix = ""
+			}
+			// A match that ends in "/" already has its mark, and readline
+			// adds none after it.
+			if !strings.HasSuffix(m, "/") {
+				c.Mode = mode
 			}
 			if opts&coptNoQuote == 0 {
 				prefix, rest := "", m
@@ -470,7 +537,7 @@ func (s *Shell) finish(word string, matches []string, opts compOptions) []Comple
 				case quote != 0:
 					prefix = string(quote)
 				}
-				c.Text = prefix + quoteFilename(rest, quote, opts&coptFullQuote != 0)
+				c.Text = prefix + s.quoteFilename(m, rest, prefix == "", quote, opts&coptFullQuote != 0)
 				if quote != 0 && c.Suffix == " " {
 					c.Text += string(quote)
 				}
@@ -512,6 +579,21 @@ func dedupe(list []string) []string {
 func (s *Shell) isDir(path string) bool {
 	info, err := s.stat(path, false)
 	return err == nil && info.IsDir()
+}
+
+// fileMode returns the mode of the file at path after a symbolic link is
+// followed, with fs.ModeSymlink also set when path is a symbolic link. It
+// is zero when there is no such file.
+func (s *Shell) fileMode(path string) fs.FileMode {
+	info, err := s.stat(path, false)
+	if err != nil {
+		return 0
+	}
+	mode := info.Mode()
+	if l, err := s.stat(path, true); err == nil && l.Mode()&fs.ModeSymlink != 0 {
+		mode |= fs.ModeSymlink
+	}
+	return mode
 }
 
 // expandTildePath expands a ~ or ~user at the start of path, for a look
@@ -558,11 +640,16 @@ func openQuote(word string) byte {
 // user is typing, as readline does before it completes a file name. A
 // quote that is not closed ends with the word.
 func dequoteWord(word string) string {
+	return dequoteIn(word, 0)
+}
+
+// dequoteIn removes the quotes and the backslashes of word, which starts
+// inside quote when quote is not 0, as bash_dequote_filename does.
+func dequoteIn(word string, quote byte) string {
 	if !strings.ContainsAny(word, `'"\`) {
 		return word
 	}
 	var b strings.Builder
-	var quote byte
 	for i := 0; i < len(word); i++ {
 		c := word[i]
 		switch {
@@ -588,12 +675,16 @@ func dequoteWord(word string) string {
 	return b.String()
 }
 
-// quoteFilename quotes a file name as readline quotes a completion, with a
-// backslash before each character that the shell reads as special. Inside
-// the quote quote, it quotes only what that quote needs, and leaves the
-// quote open, so that the caller can close it. fullquote quotes the whole
-// name, as compopt -o fullquote asks.
-func quoteFilename(name string, quote byte, fullquote bool) string {
+// quoteFilename quotes name, the end of the match m that the line editor
+// puts in, as bash quotes a file name: inside the quote that the word
+// leaves open, or in single quotes with fullquote. Otherwise readline
+// quotes m only when it holds one of filenameQuoteChars. bash then puts a
+// backslash before each character of backslashQuoteChars, before a # that
+// starts the word, and before each character of COMP_WORDBREAKS, as
+// bash_quote_filename does with complete_fullquote. start is true when
+// name starts the word. A ~ that starts the word gets a backslash only
+// when a file of that name exists, so that ~/x still expands.
+func (s *Shell) quoteFilename(m, name string, start bool, quote byte, fullquote bool) string {
 	switch quote {
 	case '\'':
 		return strings.ReplaceAll(name, "'", `'\''`)
@@ -610,22 +701,35 @@ func quoteFilename(name string, quote byte, fullquote bool) string {
 	if fullquote && name != "" {
 		return singleQuote(name)
 	}
+	if !strings.ContainsAny(m, filenameQuoteChars) {
+		return name
+	}
+	breaks := s.wordBreaks()
 	var b strings.Builder
 	for i := 0; i < len(name); i++ {
 		c := name[i]
-		// A ~ stays as it is, so that a path that starts with ~ still
-		// expands.
-		if strings.IndexByte(filenameQuoteChars, c) >= 0 {
+		switch {
+		case strings.IndexByte(backslashQuoteChars, c) >= 0,
+			c == '#' && start && i == 0,
+			strings.IndexByte(breaks, c) >= 0:
 			b.WriteByte('\\')
+		case c == '~' && start && i == 0:
+			if _, err := s.stat(name, true); err == nil {
+				b.WriteByte('\\')
+			}
 		}
 		b.WriteByte(c)
 	}
 	return b.String()
 }
 
-// filenameQuoteChars are the characters that readline quotes in a file
-// name under bash, but for the ~.
-const filenameQuoteChars = " \t\n\\\"'@<>=;|&()#$`?*[!:{"
+// filenameQuoteChars are the characters that make readline quote a file
+// name under bash, rl_filename_quote_characters.
+const filenameQuoteChars = " \t\n\\\"'@<>=;|&()#$`?*[!:{~"
+
+// backslashQuoteChars are the characters that bash quotes with a backslash
+// in a file name, the default table of sh_backslash_quote.
+const backslashQuoteChars = "\t\n !\"$&'()*,;<>?[\\]^`{|}"
 
 // firstWord returns the first word of a command, the name of the command,
 // as bash finds it for completion: up to the first blank that no quote

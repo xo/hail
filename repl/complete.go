@@ -170,7 +170,8 @@ func keyword(kind string) bool {
 }
 
 // isVariable reports whether the word from start to point is the name of a
-// variable after $ or ${, outside single quotes.
+// variable after $ or ${, outside single quotes. A $ that a backslash
+// quotes starts no name.
 func isVariable(src string, toks []leaf, start, point int) bool {
 	at := varStart(src, start, point)
 	if at == start && (at == 0 || src[at-1] != '$' && src[at-1] != '{') {
@@ -181,7 +182,24 @@ func isVariable(src string, toks []leaf, start, point int) bool {
 			return false
 		}
 	}
-	return at > 0 && (src[at-1] == '$' || src[at-1] == '{' && at > 1 && src[at-2] == '$')
+	if at == 0 {
+		return false
+	}
+	dollar := at - 1
+	if src[dollar] == '{' {
+		dollar--
+	}
+	return dollar >= 0 && src[dollar] == '$' && !escaped(src, dollar)
+}
+
+// escaped reports whether a backslash quotes the byte at i of src: an odd
+// count of backslashes comes before it.
+func escaped(src string, i int) bool {
+	n := 0
+	for i-n > 0 && src[i-n-1] == '\\' {
+		n++
+	}
+	return n%2 == 1
 }
 
 // varStart returns where the name of a variable that ends at point starts:
@@ -257,6 +275,7 @@ func (t *terminal) complete(c *rline.Completion, _ string) {
 			Display:      comp.Display,
 			DeleteBefore: del,
 			Suffix:       comp.Suffix,
+			Mode:         comp.Mode,
 		}
 		if !c.AddCandidate(cand) {
 			return

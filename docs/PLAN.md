@@ -38,12 +38,13 @@ test that passes only when a subshell is a process of its own is skipped
 | modernish 0.16.5 | 528 of 528 | 4 |
 | bats-core 1.14.0 | 476 of 479 | 1 |
 | git 2.56.1 | 33,184 of 33,185 | 8 |
-| bash-completion 2.18.0 | 538 of 1,745 | 0 |
+| bash-completion 2.18.0 | 1,618 of 1,746 | 0 |
 
 Most of the cases of yash that differ are signals. W79 sorts them by
-cause, and a build of TinyGo passes 9,003. Most of those of
-bash-completion need rline to edit on a terminal with
-`TERM=dumb` (W78).
+cause, and a build of TinyGo passes 9,003. The count of bash-completion
+is from 2026-12-03, after hail moved to rline v0.17.0, which edits on a
+terminal with `TERM=dumb`, and followed bash in the quotes of a word to
+complete. W78 holds what is left of it.
 
 The design is in [DESIGN.md](DESIGN.md). CONTRIBUTING.md says how to run
 each measure, and BACKLOG.md holds what is left.

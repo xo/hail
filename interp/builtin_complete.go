@@ -566,10 +566,10 @@ func builtinCompgen(s *Shell, args []string) (int, error) {
 		s.errorf("compgen: warning: -C option may not work as you expect")
 	}
 	ctx := &compContext{cmd: "compgen", cword: -1}
-	saved := s.comp.active
-	s.comp.active = nil
+	saved, savedCompgen := s.comp.active, s.comp.compgen
+	s.comp.active, s.comp.compgen = nil, true
 	out, _, err := s.genSpec(cs, ctx, word)
-	s.comp.active = saved
+	s.comp.active, s.comp.compgen = saved, savedCompgen
 	if err != nil {
 		return s.status, err
 	}

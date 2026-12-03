@@ -23,6 +23,11 @@ func TestRequest(t *testing.T) {
 		{"echo ${HO", "echo ${HO", "HO", interp.CompleteVariable},
 		{`echo "$HO`, `echo "$HO`, "HO", interp.CompleteVariable},
 		{"echo '$HO", "echo '$HO", "'$HO", interp.CompleteArgument},
+		// A $ that a backslash quotes starts no name, and an escaped
+		// backslash before it does not quote it.
+		{`f a\$`, `f a\$`, `a\$`, interp.CompleteArgument},
+		{`f a\$b`, `f a\$b`, `a\$b`, interp.CompleteArgument},
+		{`f a\\$b`, `f a\\$b`, "b", interp.CompleteVariable},
 		{"cat < fi", "cat < fi", "fi", interp.CompleteFile},
 		{"cat >fi", "cat >fi", "fi", interp.CompleteFile},
 		{"ls | gr", "gr", "gr", interp.CompleteCommand},

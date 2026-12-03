@@ -70,7 +70,9 @@ func newTerminal(sh *interp.Shell, cfg Config) (*terminal, error) {
 		rline.WithCompleter(rline.CompleterFunc(t.complete)),
 		rline.WithColor(cfg.Color),
 		rline.WithViMode(cfg.Vi),
-		rline.WithKeepInterrupted(true),
+		// After Ctrl-C gives a line up, the shell runs the trap of SIGINT
+		// and then writes the newline, as bash does (rline's D121).
+		rline.WithManualInterruptNewline(true),
 		// bash pairs no brace and no quote as the user types.
 		rline.WithBraceInsertion(false),
 		rline.WithAutoPairs(""),
@@ -186,7 +188,18 @@ func (t *terminal) edit(prompt, text string) (string, error) {
 	t.p.SetPrompt("", "")
 	t.plainLine = true
 	defer func() { t.plainLine, t.editReq = false, nil }()
-	return t.p.ReadLineWith(prompt, text)
+	line, err := t.p.ReadLineWith(prompt, text)
+	if errors.Is(err, rline.ErrInterrupted) {
+		t.endInterrupted()
+	}
+	return line, err
+}
+
+// endInterrupted writes the newline after a line that Ctrl-C gave up.
+// rline leaves it to the shell, so that the output of the trap of SIGINT
+// goes before it, as in bash.
+func (t *terminal) endInterrupted() {
+	_, _ = t.p.WriteString("\n")
 }
 
 // syncHistory makes the history of the editor hold what the history of the

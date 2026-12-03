@@ -94,8 +94,13 @@ func Run(sh *interp.Shell, cfg Config) int {
 			}
 			continue
 		case errors.Is(err, rline.ErrInterrupted):
+			// A trap that ends the shell leaves the cursor after its
+			// output, as in bash.
 			if sh.LineInterrupted() {
 				return sh.Finish()
+			}
+			if t, ok := r.(*terminal); ok {
+				t.endInterrupted()
 			}
 			continue
 		case errors.Is(err, errExitAtPrompt):
@@ -125,7 +130,7 @@ type editor struct {
 // terminal returns the editor of the terminal of the shell, which it starts
 // the first time, or nil when the shell does not edit its lines now. It
 // is nil too when no terminal can be edited on, such as a pipe, or with
-// TERM=dumb, where rline does not edit.
+// TERM=emacs, where rline does not edit.
 func (e *editor) terminal() *terminal {
 	if !e.sh.LineEditing() {
 		return nil
@@ -150,7 +155,7 @@ func (e *editor) start() {
 		fmt.Fprintf(sh.Stderr(), "%s: starting the line editor: %v\n", name, err)
 		return
 	case !t.p.Interactive():
-		// rline cannot edit, such as with TERM=dumb. Its plain reader
+		// rline cannot edit, such as with TERM=emacs. Its plain reader
 		// reads ahead, so the shell reads plain lines itself.
 		t.close()
 		return

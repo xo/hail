@@ -32,6 +32,10 @@ type compContext struct {
 	cmd string
 	// interactive is true for the completion of the line editor.
 	interactive bool
+	// text is the word that a function or a command of the specification
+	// gets as $2, for the line editor. bash gives the text that readline
+	// found, with its backslashes.
+	text string
 }
 
 // genSpec generates the words of the specification cs for word, as
@@ -126,7 +130,7 @@ func (s *Shell) genActions(acts compActions, word string) []string {
 		case cactCommand:
 			out = append(out, s.commandNames(word)...)
 		case cactDirectory:
-			out = append(out, s.fileCompletions(word, true)...)
+			out = append(out, s.compgenDirs(word)...)
 		case cactDisabled:
 			add(s.builtinNames(func(name string) bool { return s.disabled[name] }))
 		case cactEnabled:
@@ -134,7 +138,7 @@ func (s *Shell) genActions(acts compActions, word string) []string {
 		case cactExport:
 			add(s.variablesWhere(func(v *variable) bool { return v.exported && v.set }))
 		case cactFile:
-			out = append(out, s.fileCompletions(s.filenameWord(word), false)...)
+			out = append(out, s.compgenFiles(word)...)
 		case cactFunction:
 			add(sortedKeys(s.funcs))
 		case cactGroup:
@@ -452,17 +456,74 @@ func (s *Shell) commandFiles(word string) []string {
 	return out
 }
 
-// filenameWord returns the word that compgen -f completes. In an
-// interactive shell with line editing, bash removes its quotes and its
-// backslashes first, as bash_dequote_filename and the directory hook of
-// bash do, so that the word '\~/Dow' that bash-completion quotes with %q
-// completes as ~/Dow. A shell with no line editor completes the word as it
-// is, as bash does, and so does compgen -d in every shell.
-func (s *Shell) filenameWord(word string) string {
-	if !s.opts.interactive || !s.opts.on("emacs") && !s.opts.on("vi") {
-		return word
+// compgenFiles returns the files for the action -f, as
+// pcomp_filename_completion_function of bash and then
+// rl_filename_completion_function of readline find them.
+//
+// A specification of the line editor gets word dequoted already. compgen
+// in an interactive shell with line editing removes the quotes and the
+// backslashes of word, as bash_dequote_filename does, so that the word
+// '\~/Dow' that bash-completion quotes with %q completes as ~/Dow. A shell
+// with no line editor completes the word as it is, as bash does.
+//
+// While a specification runs for the line editor, compgen dequotes word
+// only when it is a quoted empty string for an empty text, or when a
+// function gives it with quotes in place of the text, as bash-completion
+// does. Then readline dequotes the directory and the name again, when a
+// quote or a backslash came before the cursor.
+func (s *Shell) compgenFiles(word string) []string {
+	l := s.comp.line
+	switch {
+	case !s.comp.compgen:
+		return s.fileCompletions(word, false)
+	case l == nil:
+		if s.opts.interactive && (s.opts.on("emacs") || s.opts.on("vi")) {
+			word = dequoteWord(word)
+		}
+		return s.fileCompletions(word, false)
+	case l.text == "" && (word == "''" || word == `""`),
+		word != l.text && s.funcDepth > 0 && strings.ContainsAny(word, `'"\`):
+		word = dequoteIn(word, l.quote)
 	}
-	return dequoteWord(word)
+	if !l.foundQuote {
+		return s.fileCompletions(word, false)
+	}
+	return s.readlineFiles(word, l.quote, false)
+}
+
+// compgenDirs returns the directories for the action -d, as
+// bash_directory_completion_matches of bash finds them. While a
+// specification runs for the line editor, compgen removes the quotes and
+// the backslashes of word when the line holds none before the cursor.
+// Otherwise readline removes them from the directory and the name.
+// Elsewhere compgen completes the word as it is.
+func (s *Shell) compgenDirs(word string) []string {
+	l := s.comp.line
+	switch {
+	case !s.comp.compgen || l == nil:
+		return s.fileCompletions(word, true)
+	case !l.foundQuote:
+		return s.fileCompletions(dequoteIn(word, l.quote), true)
+	}
+	return s.readlineFiles(word, l.quote, true)
+}
+
+// readlineFiles returns the files whose paths start with word, or only the
+// directories with dirsOnly, as fileCompletions does, after readline
+// removes the quotes and the backslashes of the directory and the name in
+// word, with quote open at their start. The directory is read as word
+// names it.
+func (s *Shell) readlineFiles(word string, quote byte, dirsOnly bool) []string {
+	dirPart, base := "", word
+	if i := strings.LastIndexByte(word, '/'); i >= 0 {
+		dirPart, base = word[:i+1], word[i+1:]
+	}
+	shown := dequoteIn(dirPart, quote)
+	var out []string
+	for _, m := range s.fileCompletions(dirPart+dequoteIn(base, quote), dirsOnly) {
+		out = append(out, shown+m[len(dirPart):])
+	}
+	return out
 }
 
 // fileCompletions returns the files whose paths start with word, as
@@ -510,14 +571,25 @@ func (s *Shell) fileCompletions(word string, dirsOnly bool) []string {
 	return out
 }
 
-// expandDirname expands a ~ and the variables of the directory part of a
-// word to complete, as the directory hook of bash does, to read the
-// directory. A command substitution in it does not run.
+// expandDirname gives the directory part of a word to complete, as the
+// directory hook of bash gives it, to read the directory. A ~ at its start,
+// a variable, or a ${...} with its closing brace makes the hook expand
+// the directory, unless the directory exists as it is written. A command
+// substitution in it does not run. Otherwise the hook only removes the
+// quotes and the backslashes, with the quote that the line leaves open.
 func (s *Shell) expandDirname(dir string) string {
-	if strings.Contains(dir, "$(") || strings.Contains(dir, "`") {
-		return dir
+	var quote byte
+	if l := s.comp.line; l != nil {
+		quote = l.quote
 	}
-	if !strings.ContainsAny(dir, "~$\\'\"") {
+	plain := dequoteIn(dir, quote)
+	if !dirExpands(dir) {
+		return plain
+	}
+	if _, err := s.stat(strings.TrimSuffix(plain, "/"), true); err == nil {
+		return plain
+	}
+	if strings.Contains(dir, "$(") || strings.Contains(dir, "`") {
 		return dir
 	}
 	cfg := s.expandConfig()
@@ -528,6 +600,25 @@ func (s *Shell) expandDirname(dir string) string {
 		return dir
 	}
 	return v
+}
+
+// dirExpands reports whether the directory hook of bash expands dir, as
+// bash_check_expchar finds it: a $ that does not start a ${ or a $( with
+// no closer, a ~ at the start, or a backquote.
+func dirExpands(dir string) bool {
+	if i := strings.IndexByte(dir, '$'); i >= 0 {
+		closer := byte(0)
+		if i+1 < len(dir) {
+			switch dir[i+1] {
+			case '{':
+				closer = '}'
+			case '(':
+				closer = ')'
+			}
+		}
+		return closer == 0 || strings.IndexByte(dir[i+2:], closer) >= 0
+	}
+	return strings.HasPrefix(dir, "~") || strings.Contains(dir, "`")
 }
 
 // globMatches returns the files that the pattern of complete -G matches.
@@ -832,6 +923,9 @@ func (s *Shell) compFunction(name string, ctx *compContext, word string) (replie
 		prev = ctx.words[ctx.cword-1]
 	}
 	s.bindCompVars(ctx, false)
+	if ctx.interactive {
+		word = ctx.text
+	}
 	err = s.call(fn, []string{name, ctx.cmd, word, prev})
 	s.unbindCompVars()
 	defer func() { _ = s.vars.unset("COMPREPLY") }()
@@ -860,6 +954,9 @@ func (s *Shell) compCommand(command string, ctx *compContext, word string) ([]st
 	prev := ""
 	if ctx.cword > 0 && ctx.cword-1 < len(ctx.words) {
 		prev = ctx.words[ctx.cword-1]
+	}
+	if ctx.interactive {
+		word = ctx.text
 	}
 	text := command + " " + singleQuote(ctx.cmd) + " " + singleQuote(word) + " " + singleQuote(prev)
 	s.bindCompVars(ctx, true)

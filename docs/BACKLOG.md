@@ -1780,11 +1780,23 @@ The bash tests stay at 84 of 86. The changes:
 
 ## W78. What the external suites still find
 
-- bash-completion: about 1,150 tests send Tab to a terminal with
-  `TERM=dumb`. readline edits there with CR, BS and spaces, and rline does
-  not edit at all. rline also writes `\e[m` when it does not edit, and
-  moves to a new line before the trap of SIGINT. These need changes in
-  rline.
+- bash-completion: on 2026-12-03, hail moved to rline v0.16.0 and then
+  v0.17.0, which edit on a terminal with `TERM=dumb` as readline does.
+  hail also follows bash in the quotes of a word to complete: the text of
+  readline as $2, the dequoting of `compgen -f` and `compgen -d` in a
+  function, the directory hook that does not expand a directory that
+  exists, and the quotes of a completed file name. 1,618 of the 1,746
+  tests that pass under bash now pass under hail, up from 538. The 128
+  that are left are spread over 98 files. test_tmux.py holds 16 of them.
+- With `TERM=dumb`, rline does not echo the keys that arrive with a later
+  key, such as a word and Tab in one write. readline echoes each key, and
+  a completion then moves back over it. The session of rline has the
+  report. test_25 of test_unit_compgen_filedir.py fails until it is fixed.
+- A word that starts with `#`, such as `ls #<Tab>`, completes as a
+  comment: hail keeps the `#` and puts the name after it.
+- Ctrl-C in `read -e` gives up the whole command line in bash, and runs
+  the trap of SIGINT. hail ends only the read, with status 1, and runs the
+  rest of the line.
 - The order of a glob under LC_COLLATE needs the collation of glibc.
 - A command in a working directory that was removed (git t2501, W72).
 - bats: "referencing unset parameter in teardown" names the command one

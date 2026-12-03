@@ -233,6 +233,7 @@ func addCompletions(c *rline.Completion, del int, list []interp.Completion) {
 			Display:      comp.Display,
 			DeleteBefore: del,
 			Suffix:       comp.Suffix,
+			Mode:         comp.Mode,
 		}
 		if !c.AddCandidate(cand) {
 			return

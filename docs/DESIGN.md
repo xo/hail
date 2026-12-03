@@ -587,8 +587,8 @@ its colors from the same module.
   ANSI color or color of 256 by its number, as `ansi-color=N`. rline finds
   the colors of the terminal from `COLORTERM` and `TERM`, or asks the
   terminal of a page, and draws the nearest color that the terminal has.
-  rline draws no color with `NO_COLOR`, and does not edit with `TERM=dumb`.
-  So hail does not find the colors of the terminal itself.
+  rline draws no color with `NO_COLOR` or with `TERM=dumb`. So hail does
+  not find the colors of the terminal itself.
 - hail keeps the background of the terminal, and draws text that no
   capture names in the color of the terminal, as transit advises for a
   line editor.
@@ -683,6 +683,19 @@ W15 keeps them in step on 2026-11-28:
   puts in the next word. bash binds no key to it. One gap stays in rline:
   the command sees any completion before it as the same command, so Tab
   after an Esc / that completed nothing lists at once, and bash does not.
+- rline v0.16.0 edits on a dumb terminal, such as `TERM=dumb`, in one row
+  that scrolls sideways, as readline edits there (rline's D119). In
+  v0.17.0, a line that goes on gets PS2 and a row of its own there, as in
+  bash (rline's D139). It also
+  marks a directory in completion itself (rline's D127). hail gives each
+  completion of a file the mode of the file, with `fs.ModeSymlink` for a
+  symbolic link, and puts no "/" after a directory. rline adds the "/" as
+  mark-directories and mark-symlinked-directories say, in a list and in
+  the line.
+- After Ctrl-C gives up a line, rline writes `^C` and leaves the newline
+  to hail (rline's D121). hail runs the trap of SIGINT and then writes the
+  newline, so the output of the trap goes after `^C` or over the start of
+  the line, as in bash. A trap that ends the shell gets no newline.
 - display-shell-version, on Ctrl-X Ctrl-V, writes the line of bash, such as
   "GNU bash, version 5.3.0(1)-release (x86_64-pc-linux-gnu)", below the
   line through `Line.Print` (rline's D85). rline keeps the line above it

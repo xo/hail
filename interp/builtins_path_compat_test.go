@@ -9,6 +9,14 @@ import "testing"
 func TestBuiltinsAndPathAsBash(t *testing.T) {
 	check(t, []scriptTest{
 		{
+			name: "set prints values with no $'...' in POSIX mode",
+			script: `x=$'a\tb\nc' y="it's" z=$'\001' q="'" p=plain
+(set -o posix; set | grep -a -A1 '^[xyzqp]=')
+set | grep -a '^[zq]='
+`,
+			stdout: "p=plain\nq=\\'\nx='a\tb\nc'\ny='it'\\''s'\nz=\x01\nq=\\'\nz=$'\\001'\n",
+		},
+		{
 			name: "alias quotes, takes -- and a compound value as bash does",
 			script: `shopt -s expand_aliases
 alias q1=\' q2="a'b" -- -a=b
