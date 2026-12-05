@@ -244,12 +244,14 @@ func (s *Shell) coprocFdClosed(fd int) {
 }
 
 // reapCoproc closes the descriptors of the coprocess of the job j, and
-// unsets its variables, when wait finds that it ended, as bash does.
+// unsets its variables, when wait finds that it ended, as bash does. It
+// acts once for each job.
 func (s *Shell) reapCoproc(j *job) {
 	cv := j.coproc
 	if cv == nil {
 		return
 	}
+	j.coproc = nil
 	if s.files.get(cv.rfd) == cv.rEnd {
 		s.files.close(cv.rfd)
 	}

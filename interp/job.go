@@ -774,6 +774,29 @@ func (t *jobTable) forgetLocked(j *job) {
 	}
 }
 
+// dropEnded takes each job that ended out of the table, and marks it as
+// reaped, as wait with no operand does. The job of the process ID keep
+// stays when the user did not see its end yet.
+func (t *jobTable) dropEnded(keep int) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.list = slices.DeleteFunc(t.list, func(j *job) bool {
+		if !j.ended() {
+			return false
+		}
+		j.mu.Lock()
+		if keep != 0 && j.pid == keep && !j.reaped && !j.notified {
+			j.mu.Unlock()
+			return false
+		}
+		j.notified = true
+		j.mu.Unlock()
+		j.reaped = true
+		t.forgetLocked(j)
+		return true
+	})
+}
+
 // byPid returns the job of the process ID pid, or nil.
 func (t *jobTable) byPid(pid int) *job {
 	t.mu.Lock()

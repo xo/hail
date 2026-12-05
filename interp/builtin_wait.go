@@ -21,8 +21,8 @@ const waitUsage = "wait [-fn] [-p var] [id ...]"
 // one. -n waits for the next job to end, and returns its status. -p var
 // sets var to the process ID of the job whose status wait returns. With job
 // control, a job that stops ends the wait too, with the status of the stop,
-// unless -f asks to wait for the end, and wait with no operand leaves out
-// the jobs that stopped.
+// unless -f asks to wait for the end. wait with no operand warns about each
+// job that stopped, and leaves it out (waitAll).
 //
 // A signal with a trap that reaches the shell stops wait at once, with the
 // status 128 and the number of the signal, as in bash. The shell then runs
@@ -97,22 +97,7 @@ func builtinWait(s *Shell, args []string) (int, error) {
 		return s.waitResult(j), nil
 	}
 	if len(rest) == 0 {
-		for _, j := range s.jobs.snapshot() {
-			if j.reaped || j.kind == jobProcSubst && j.pid != s.bgPid {
-				continue
-			}
-			if stopped, _ := j.stopped(); stopped && !untilEnd {
-				continue
-			}
-			got, sig, err := s.waitAny([]*job{j}, untilEnd)
-			if got == nil {
-				return 128 + sig, err
-			}
-			if got.ended() {
-				s.reapJob(got)
-			}
-		}
-		return 0, nil
+		return s.waitAll()
 	}
 	status := 0
 	for _, id := range rest {
@@ -128,6 +113,63 @@ func builtinWait(s *Shell, args []string) (int, error) {
 		status = s.waitResult(j)
 	}
 	return status, nil
+}
+
+// waitAll is wait with no operand, as wait_for_background_pids of bash 5.3
+// does it. On each pass it warns about each job that stopped before the
+// first job that runs, and waits for that job. It ignores -f, as bash does.
+// When no job runs, it waits for the last process substitution when it is
+// $!. It reports only a job that it waited for, so a job that a signal
+// killed before wait started gives no report.
+//
+// The table then forgets each job that ended: %n and wait for its process
+// ID find it no more. A shell that is not interactive keeps the job of $!
+// when the user did not see its end yet, as POSIX asks. jobs, %n and wait
+// $! still find that job.
+func (s *Shell) waitAll() (int, error) {
+	stops := s.jobControl()
+	for {
+		var next *job
+		for _, j := range s.jobs.snapshot() {
+			if j.num == 0 || j.kind == jobProcSubst || j.ended() {
+				continue
+			}
+			if stops && stoppedJob(j) {
+				s.errorf("wait: warning: job %d[%d] stopped", j.num, j.pid)
+				continue
+			}
+			next = j
+			break
+		}
+		if next == nil {
+			break
+		}
+		got, sig, err := s.waitAny([]*job{next}, !stops)
+		if got == nil {
+			return 128 + sig, err
+		}
+		if got.ended() {
+			s.reapJob(got)
+		}
+	}
+	if j := s.jobs.byPid(s.bgPid); j != nil && j.kind == jobProcSubst && !j.reaped {
+		got, sig, err := s.waitAny([]*job{j}, true)
+		if got == nil {
+			return 128 + sig, err
+		}
+		s.reapJob(got)
+	}
+	keep := 0
+	if !s.opts.interactive {
+		keep = s.bgPid
+	}
+	for _, j := range s.jobs.snapshot() {
+		if j.ended() {
+			s.reapCoproc(j)
+		}
+	}
+	s.jobs.dropEnded(keep)
+	return 0, nil
 }
 
 // findNextJob returns the job that id names for wait -n, or nil after it
@@ -314,9 +356,12 @@ func (s *Shell) reapJob(j *job) {
 	s.jobs.forget(j)
 	s.reapCoproc(j)
 	j.mu.Lock()
-	sig, status, core := j.termSig, j.status, j.core
+	sig, status, core, seen := j.termSig, j.status, j.core, j.notified
+	j.notified = true
 	j.mu.Unlock()
-	if !s.opts.interactive && j.kind == jobAsync && sig != 0 && status == 128+sig &&
+	// bash reports a job once: a job that a notice, jobs or an earlier
+	// wait showed gives no report.
+	if !seen && !s.opts.interactive && j.kind == jobAsync && sig != 0 && status == 128+sig &&
 		sig != sigINT && sig != sigPIPE && sig != sigTERM {
 		// bash reports a job that a signal ended when wait finds it.
 		s.reportKilled(j.pid, sig, core, j.text)

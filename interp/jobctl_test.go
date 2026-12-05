@@ -46,12 +46,38 @@ func TestJobBuiltins(t *testing.T) {
 		{name: "kill -l EXIT", script: `kill -l EXIT`, stdout: "0\n"},
 		{name: "a stopped job with set -m", script: `set -m; sh -c 'kill -STOP $$; echo resumed'; echo "st=$(kill -l $?)"; jobs; fg >/dev/null; echo "fg=$?"`,
 			stdout: "st=STOP\n[1]+  Stopped                    sh -c 'kill -STOP $$; echo resumed'\nresumed\nfg=0\n"},
-		{name: "wait returns when a job stops", script: `set -m; sh -c 'kill -STOP $$; echo resumed' & wait %1; echo "w=$(kill -l $?)"; jobs -s | wc -l | tr -d ' '; kill -9 %1; wait`,
+		// The last wait warns that the job stopped, or says nothing when
+		// the shell saw it die first, in bash too.
+		{name: "wait returns when a job stops", script: `set -m; sh -c 'kill -STOP $$; echo resumed' & wait %1; echo "w=$(kill -l $?)"; jobs -s | wc -l | tr -d ' '; { kill -9 %1; wait; } 2>/dev/null`,
 			stdout: "w=STOP\n1\n"},
 		// jobs.tests of bash lists the job at once, as bg would.
 		{name: "kill -s CONT makes a stopped job run in the background", script: `set -m; sh -c 'kill -STOP $$; sleep 2' & wait %1; kill -s CONT %1; jobs; { kill -9 %1; wait; } 2>/dev/null; echo end`,
 			stdout: "[1]+  Running                    sh -c 'kill -STOP $$; sleep 2' &\nend\n"},
 		{name: "a subshell lists the jobs of its parent", script: `sleep 1 & jobs | wc -l | tr -d ' '; kill %1; wait`, stdout: "1\n"},
+	})
+}
+
+// TestWaitAll checks wait with no operand, as wait_for_background_pids of
+// bash 5.3 does it.
+func TestWaitAll(t *testing.T) {
+	check(t, []scriptTest{
+		{name: "a job that a signal kills while wait waits is reported", script: `sleep 5 & p=$!; (sleep 0.2; kill -9 $p) & wait; echo end`,
+			stdout: "end\n", stderr: "bash: line 1: 4194305 Killed                     sleep 5\n"},
+		{name: "a job that a signal killed before wait is not reported", script: `sleep 5 & p=$!; kill -9 $p; sleep 0.2; sleep 0.1 & wait; echo end`,
+			stdout: "end\n"},
+		{name: "a killed job is reported once", script: `sleep 5 & kill -9 $!; wait $!; echo $?; wait $!; echo $?; sleep 5 & kill -9 $!; sleep 0.2; jobs; wait $!; echo $?`,
+			stdout: "137\n137\n[1]+  Killed                     sleep 5\n137\n",
+			stderr: "bash: line 1: 4194305 Killed                     sleep 5\n"},
+		{name: "the jobs that ended are forgotten", script: `(exit 3) & p=$!; (exit 4) & wait $!; sleep 0.1; wait; wait $p; echo $?; wait $!; echo $?`,
+			stdout: "127\n127\n",
+			stderr: "bash: line 1: wait: pid 4194305 is not a child of this shell\nbash: line 1: wait: pid 4194306 is not a child of this shell\n"},
+		{name: "the job of $! that ended before is kept", script: `(exit 4) & sleep 0.2; wait; jobs; wait $!; echo $?`,
+			stdout: "[1]+  Exit 4                     ( exit 4 )\n4\n"},
+		{name: "a stopped job is warned about on each pass", script: `set -m; sh -c 'kill -STOP $$' & sleep 0.2; sleep 0.2 & sleep 0.4 & wait -f; echo $?; kill -9 %1`,
+			stdout: "0\n",
+			stderr: "bash: line 1: wait: warning: job 1[4194305] stopped\nbash: line 1: wait: warning: job 1[4194305] stopped\nbash: line 1: wait: warning: job 1[4194305] stopped\n"},
+		{name: "a coprocess that ended loses its variables", script: `coproc C { sleep 0.1; }; sleep 0.3; wait; echo "${C_PID-unset} ${C[@]-unset}"`,
+			stdout: "unset unset\n"},
 	})
 }
 
