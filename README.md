@@ -201,7 +201,7 @@ hail colors the line as you type it, with a style of [transit][transit]. It
 bundles the 168 styles of transit, and the default style is `onedark`.
 
 <p align="center">
-  <img src="docs/demos/colors.png" alt="A for loop on the line of hail, in the colors of onedark: the keywords in purple, the commands in bold blue, the strings in green and the variable in red" width="80%"/>
+  <img src="docs/demos/colors.png" alt="A for loop on the line of hail, in the colors of onedark: the comment in gray italics, the keywords in purple, the commands in blue and the strings in green" width="80%"/>
 </p>
 
 To list the styles, and to see one before you choose it, run:
