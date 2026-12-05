@@ -1629,7 +1629,8 @@ when extglob is on, as `split_ignorespec` of bash does, so `[[:space:]]*`
 works. rline found that the first version kept the colon of a form of
 extglob with extglob off, where bash splits it. The tag
 `pattern/v0.1.0` waits for a maintainer, and then the `replace` in the
-`go.mod` of hail goes.
+`go.mod` of hail goes. The maintainer tagged it on 2026-12-02, and the
+`replace` went on 2026-12-05.
 
 ## W71. Fix the differences from bash left after W66, in five chains: Done
 

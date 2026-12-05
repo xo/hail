@@ -7,7 +7,7 @@ package repl
 var bundledCaptures = []string{"comment", "constant", "embedded", "function", "keyword", "number", "operator", "property", "string"}
 
 // bundledStyles holds a line for each style of github.com/xo/transit/styles
-// v0.7.9, sorted by name. The fields of a line are separated by tabs: the
+// v0.8.0, sorted by name. The fields of a line are separated by tabs: the
 // name, the source, the default entry, and the entry of each name of
 // bundledCaptures. Each entry is a style string of transit.
 const bundledStyles = "" +
@@ -113,7 +113,7 @@ const bundledStyles = "" +
 	"nordic\tchroma v2.27.0 styles/nordic.xml (MIT)\t#bbc3d4 bg:#242933\titalic #4c566a\t#8fbcbb\t#bbc3d4\t#88c0d0\tbold #d08770\t#b48ead\t#5e81ac\t#8fbcbb\t#a3be8c\n" +
 	"oceanic-next\tgithub.com/mhartington/oceanic-next 09833f72d5ba23de2e8bcae18f479f326f5f677a colors/OceanicNext.vim, Apache-2.0\t#d8dee9 bg:#1b2b34\t#65737e\t#f99157\t#d8dee9\t#6699cc\t#c594c5\t#f99157\t#f99157\t#d8dee9\t#99c794\n" +
 	"oceanic-next-light\tgithub.com/mhartington/oceanic-next 09833f72d5ba23de2e8bcae18f479f326f5f677a colors/OceanicNextLight.vim, Apache-2.0\t#1b2b34 bg:#f5f7fa\t#a7adba\t#db804d\t#1b2b34\t#5a87b4\t#ad82ad\t#db804d\t#db804d\t#1b2b34\t#87af82\n" +
-	"onedark\tchroma v2.27.0 styles/onedark.xml (MIT)\t#abb2bf bg:#282c34\t#7f848e\t#e06c75\t#abb2bf\tbold #61afef\t#c678dd\t#d19a66\t#56b6c2\t#e06c75\t#98c379\n" +
+	"onedark\tgithub.com/joshdick/onedark.vim 47bec7a colors/onedark.vim (MIT), as Neovim 0.12.6 shows the samples of transit with vim-polyglot and g:onedark_terminal_italics (D150)\t#abb2bf bg:#282c34\titalic #5c6370\t#56b6c2\t#abb2bf\t#61afef\t#c678dd\t#d19a66\t#c678dd\t#abb2bf\t#98c379\n" +
 	"onesenterprise\tchroma v2.27.0 styles/onesenterprise.xml (MIT)\t#000000\t#008000\t#0000ff\t#000000\t#0000ff\t#ff0000\t#000000\t#ff0000\t#0000ff\t#000000\n" +
 	"palenight\tgithub.com/drewtempelmeyer/palenight.vim 9e9b102c54b830b72f51917b6b86c3b3b02dcea2 colors/palenight.vim, MIT\t#bfc7d5 bg:#292d3e\t#697098\t#89ddff\t#bfc7d5\t#82b1ff\t#ff5370\t#f78c6c\t#bfc7d5\t#89ddff\t#c3e88d\n" +
 	"panda\tgithub.com/markvincze/panda-vim 375f7753e9a037f66261438cc883602cc898a8a8 colors/panda.vim, MIT\t#e6e6e6 bg:#292a2b\titalic #676b79\t#e6e6e6\t#e6e6e6\t#65bdff\t#ff75b5\t#ffb86c\t#ff75b5\t#ffb86c\t#19f9d8\n" +

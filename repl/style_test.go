@@ -53,14 +53,14 @@ func TestDefineStyles(t *testing.T) {
 		t.Fatal(err)
 	}
 	onedark := map[string]string{
-		"hail-comment":  "color=#7f848e",
-		"hail-constant": "color=#e06c75",
+		"hail-comment":  "italic color=#5c6370",
+		"hail-constant": "color=#56b6c2",
 		"hail-embedded": "color=#abb2bf",
-		"hail-function": "bold color=#61afef",
+		"hail-function": "color=#61afef",
 		"hail-keyword":  "color=#c678dd",
 		"hail-number":   "color=#d19a66",
-		"hail-operator": "color=#56b6c2",
-		"hail-property": "color=#e06c75",
+		"hail-operator": "color=#c678dd",
+		"hail-property": "color=#abb2bf",
 		"hail-string":   "color=#98c379",
 	}
 	got := specs{}

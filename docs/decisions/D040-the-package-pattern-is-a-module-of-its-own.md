@@ -27,6 +27,10 @@ the module `github.com/xo/hail`.
   to `./pattern`, until the module has a tag. While the `replace` is there,
   `go install github.com/xo/hail@VERSION` does not work. The first tag,
   `pattern/v0.1.0`, waits for a maintainer.
+- The maintainer tagged `pattern/v0.1.0` on 2026-12-02. On 2026-12-05,
+  hail moved to it, and the `replace` went. hail now builds `pattern` from
+  its tag, so a change in `pattern/` reaches hail only through a new tag of
+  the module and a move of the `go.mod` of hail to it.
 - `go test ./...` at the root does not enter `pattern/`. CI vets and tests
   it with Go and TinyGo in a step of its own, as it does for `test/`.
 
