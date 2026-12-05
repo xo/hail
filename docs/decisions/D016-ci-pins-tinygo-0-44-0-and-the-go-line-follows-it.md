@@ -1,6 +1,6 @@
 # D16. CI pins TinyGo 0.44.0, and the go line follows it
 
-Status: Decided.
+Status: Decided. Superseded by D45.
 
 The maintainer decided on 2026-11-28 that CI pins TinyGo 0.44.0. The go line
 of `go.mod` stays at 1.27.4. It moves only when a release of TinyGo that CI

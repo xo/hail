@@ -35,7 +35,7 @@ number means a decision of hail.
 | [D13](D013-started-as-bash-hail-reads-the-startup-files-of-bash.md) | Started as bash, hail reads the startup files of bash | Decided. Amends D3. Superseded by D19 |
 | [D14](D014-key-bindings-come-from-inputrc-and-then-config-yaml.md) | Key bindings come from inputrc and then config.yaml | Decided |
 | [D15](D015-rline-measures-a-prompt-without-the-bytes-in-brackets.md) | rline measures a prompt without the bytes in brackets | Decided |
-| [D16](D016-ci-pins-tinygo-0-44-0-and-the-go-line-follows-it.md) | CI pins TinyGo 0.44.0, and the go line follows it | Decided |
+| [D16](D016-ci-pins-tinygo-0-44-0-and-the-go-line-follows-it.md) | CI pins TinyGo 0.44.0, and the go line follows it | Decided. Superseded by D45 |
 | [D17](D017-ci-tests-linux-macos-windows-and-tinygo-on-linux.md) | CI tests Linux, macOS, Windows and TinyGo on Linux | Decided. Amended by D32 |
 | [D18](D018-started-as-sh-hail-acts-as-bash-does-under-that-name.md) | Started as sh, hail acts as bash does under that name | Decided. Amends D3. Superseded by D19 |
 | [D19](D019-the-name-and-the-mode-of-hail-decide-which-startup-files-it-reads.md) | The name and the mode of hail decide which startup files it reads | Decided. Supersedes D3, D10, D13 and D18 |
@@ -64,3 +64,4 @@ number means a decision of hail.
 | [D42](D042-external-test-suites-are-fetched-at-test-time-and-compared-with-bash.md) | External test suites are fetched at test time, and compared with bash | Decided |
 | [D43](D043-bash-on-linux-amd64-is-the-reference-on-every-unix-system.md) | bash on Linux amd64 is the reference on every Unix system | Decided. Amends D34 |
 | [D44](D044-tests-that-need-a-subshell-to-be-a-process-are-skipped.md) | Tests that need a subshell to be a process are skipped | Decided |
+| [D45](D045-ci-pins-tinygo-0-45-0-and-the-go-line-follows-it.md) | CI pins TinyGo 0.45.0, and the go line follows it | Decided. Supersedes D16 |

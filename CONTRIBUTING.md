@@ -105,8 +105,8 @@ and test by Go in them sets `CGO_ENABLED=0`.
   sure that no build links `runtime/cgo`. It runs `go vet` in the root
   module and in the module in `test/`, and then `go test`. On Linux and
   macOS, the tests run through `contrib/contain.sh`.
-- `tinygo` builds and tests hail with TinyGo 0.44.0 on Linux, with
-  `-stack-size=8MB` (D16, D28, D30). It leaves out the tools under
+- `tinygo` builds and tests hail with TinyGo 0.45.0 on Linux, with
+  `-stack-size=8MB` (D45, D28, D30). It leaves out the tools under
   `internal`.
 - `wasm` builds the WASI build and the browser build with each compiler,
   and the WASI build for `wasip2` with TinyGo (W31). It sets
@@ -172,7 +172,9 @@ the prompt `probe-2$`:
 ```
 
 Under TinyGo 0.44.0 the step `pipe` fails, because `os/exec` cannot start a
-child there. That is the finding of W2, and not a fault of the probe.
+child there. That is the finding of W2, and not a fault of the probe. Under
+TinyGo 0.45.0 the step passes, because `os/exec` starts a child with its
+files there. hail still starts a child with its own spawner (D24).
 
 ## Comparing the parser with brush-parser
 
@@ -833,7 +835,7 @@ repository, and add that folder to the path:
 tinygo build -stack-size=8MB -target wasip2 -o hail.wasm .
 ```
 
-TinyGo 0.44.0 builds `wasip2` as Linux on 32-bit ARM with the tag
+TinyGo 0.45.0 builds `wasip2` as Linux on 32-bit ARM with the tag
 `wasip2`. So each build line of hail that names `unix`, `linux` or
 `wasip1` must also say what `wasip2` does, as in `unix && !wasip2`.
 After you add or change a build line, or after a merge, run the tool that

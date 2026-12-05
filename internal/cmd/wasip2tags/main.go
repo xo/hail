@@ -1,7 +1,7 @@
 // Command wasip2tags rewrites the build lines of hail so that TinyGo builds
 // hail for WASI preview 2, the target wasip2 (W31). It is not part of hail.
 //
-// TinyGo 0.44.0 builds wasip2 as GOOS=linux and GOARCH=arm, with the tag
+// TinyGo 0.45.0 builds wasip2 as GOOS=linux and GOARCH=arm, with the tag
 // wasip2. So a file for unix or linux builds there, and a file for wasip1
 // does not. hail reads wasip2 as a WASI system on wasm, as wasip1 is, and
 // not as Unix, Linux or ARM.
@@ -136,11 +136,12 @@ func scan(root string) ([]change, error) {
 	return changes, errors.Join(errs...)
 }
 
-// targetTags are the tags that TinyGo 0.44.0 sets for -target wasip2, as
+// targetTags are the tags that TinyGo 0.45.0 sets for -target wasip2, as
 // "tinygo info -target wasip2" prints them, with those of GOOS=linux and
-// GOARCH=arm. A tag go1.N is set as well.
+// GOARCH=arm. A tag go1.N is set as well. TinyGo 0.44.0 set the same tags
+// but tinygo.wasi.
 var targetTags = []string{
-	"tinygo.wasm", "wasip2", "tinygo", "purego", "osusergo", "math_big_pure_go",
+	"tinygo.wasm", "tinygo.wasi", "wasip2", "tinygo", "purego", "osusergo", "math_big_pure_go",
 	"gc.precise", "scheduler.asyncify", "tinygo.unwind.asyncify", "serial.none",
 	"tinygo.unicore", "linux", "unix", "arm",
 }

@@ -8,9 +8,9 @@ env:
   # hail is pure Go (AGENTS.md rule 2). ox, inputrc and rline import os/user,
   # which links cgo when cgo is on, so every build and test by Go turns it off
   CGO_ENABLED: '0'
-  # CI pins TinyGo (D16). TinyGo needs to work only on Linux and on
+  # CI pins TinyGo (D45). TinyGo needs to work only on Linux and on
   # WebAssembly (D30)
-  TINYGO_VERSION: 0.44.0
+  TINYGO_VERSION: 0.45.0
   # the link of the build for wasip2 and its runtime (W31)
   WASM_TOOLS_VERSION: 1.263.0
   WASMTIME_VERSION: 51.0.0

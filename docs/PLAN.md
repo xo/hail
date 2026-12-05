@@ -70,7 +70,7 @@ each measure, and BACKLOG.md holds what is left.
   and `\]` (D15).
 - On Windows, `<(...)` uses a temporary file (D12).
 - hail builds with TinyGo on Linux and WebAssembly (D4, D30). CI pins TinyGo
-  0.44.0 and tests Go on Linux, macOS and Windows (D16, D17).
+  0.45.0 and tests Go on Linux, macOS and Windows (D45, D17).
 - Under TinyGo, hail starts a child with a spawner of its own. Under Go, it
   uses `os/exec` (D24).
 - hail has a build that runs in a web browser, so that a person can try it

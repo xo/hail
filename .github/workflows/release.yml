@@ -15,8 +15,8 @@ env:
   # hail is pure Go (AGENTS.md rule 2), so one Linux runner builds every
   # target, and no build links the C library
   CGO_ENABLED: '0'
-  # CI pins TinyGo (D16)
-  TINYGO_VERSION: 0.44.0
+  # CI pins TinyGo (D45)
+  TINYGO_VERSION: 0.45.0
   # TinyGo links the build for wasip2 with wasm-tools (W31)
   WASM_TOOLS_VERSION: 1.263.0
 
