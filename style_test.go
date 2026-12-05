@@ -26,7 +26,7 @@ func TestListStyles(t *testing.T) {
 // that a name that no style has is an error.
 func TestPreviewStyle(t *testing.T) {
 	stdout, stderr, st := runHail(t, 10*time.Second, "--preview-style", "onedark")
-	if st.Code != 0 || stderr != "" || !strings.HasPrefix(stdout, "onedark: chroma") || !strings.Contains(stdout, "greet() {") || strings.Contains(stdout, "\x1b") {
+	if st.Code != 0 || stderr != "" || !strings.HasPrefix(stdout, "onedark: github.com/joshdick/onedark.vim ") || !strings.Contains(stdout, "greet() {") || strings.Contains(stdout, "\x1b") {
 		t.Errorf("--preview-style onedark: status %v, stderr %q, stdout %q", st, stderr, stdout)
 	}
 	file := filepath.Join(t.TempDir(), "mine.json")

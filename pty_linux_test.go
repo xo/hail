@@ -77,6 +77,13 @@ type session struct {
 	// files are files to write in the home directory before hail starts,
 	// by their path in it.
 	files map[string]string
+	// ready, when it is not empty, is the text of the first prompt. The
+	// test waits for it before the first screen. Without it, the test
+	// takes the first screen when the first output stops. A session whose
+	// first output comes before its prompt, such as that of PROMPT_COMMAND,
+	// sets it, so that a slow machine does not take the screen between the
+	// two.
+	ready string
 	// steps are the keys to send, in order.
 	steps []step
 	// check, when it is not nil, looks at the home directory after the
@@ -220,7 +227,7 @@ func record(self, home string, s session) (*recording, error) {
 	scr := newScreen()
 	end := time.Now().Add(sessionLimit)
 	t := &term{fd: leader, pid: p.Pid, scr: scr, rec: rec, end: end}
-	runErr := t.run(s.steps)
+	runErr := t.run(s.ready, s.steps)
 	// The child is done or stuck. Kill every process of its session, the
 	// jobs in groups of their own among them, and then hail, and wait.
 	killSession(p.Pid)
@@ -280,10 +287,10 @@ type term struct {
 	closed bool
 }
 
-// run waits for the first prompt, then sends each step and waits for its
-// text.
-func (t *term) run(steps []step) error {
-	if err := t.wait("", true, false); err != nil {
+// run waits for the first prompt, with the text ready when it is not empty,
+// then sends each step and waits for its text.
+func (t *term) run(ready string, steps []step) error {
+	if err := t.wait(ready, true, false); err != nil {
 		return fmt.Errorf("waiting for the first prompt: %w", err)
 	}
 	t.rec.frames = append(t.rec.frames, frame{screen: t.scr.String()})

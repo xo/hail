@@ -82,6 +82,7 @@ func sessions() []session {
 			name:  "prompt-command",
 			about: "PROMPT_COMMAND runs before each prompt and PS0 after each command is read, and $? stays",
 			env:   []string{"PROMPT_COMMAND=echo before", `PS0=after\n`},
+			ready: "test$ ",
 			steps: []step{
 				{send: "false" + keyEnter, expect: "test$ "},
 				{send: "echo $?" + keyEnter, expect: "test$ "},
