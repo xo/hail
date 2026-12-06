@@ -835,8 +835,7 @@ system.
   letter is a drive, `//server/share` is UNC, `/tmp` is the temporary
   folder of the user, and any other path that starts with "/", such as
   `/x/y`, is under the install root. `/` is the root. `vfs.InstallRoot`
-  gives it, and it is the folder of the executable of hail until open
-  question 4 of [PLAN.md](PLAN.md) is answered. A path of Windows shows in the form of the shell with its
+  gives it. It is `C:\hail`, as the maintainer decided on 2026-12-06. A path of Windows shows in the form of the shell with its
   drive, as in `/c/hail/x`, and never as a path under `/`, as the
   maintainer decided on 2026-11-29.
 - `/tmp` is a mount, as in Git Bash. Its folder is the one that Windows
@@ -1368,9 +1367,11 @@ adapters for files and a tool that packs the build go in a new `xo`
 repository, which hail and usql share (D21). It holds only the plumbing. Its
 name is open question 2 in [PLAN.md](PLAN.md).
 
-Whether usql runs as a command inside the browser build of hail, or as a
-separate module that the page loads, stays open until both builds exist. It is
-open question 3 in [PLAN.md](PLAN.md).
+The maintainer decided on 2026-12-06 that usql is an applet of hail. In
+the browser build it is a command inside hail, and not a separate module
+that the page loads. The page ships the build of TinyGo (D22), so usql has
+to build with TinyGo there. W119 finds out whether it does, and what it
+adds to the size.
 
 ### What the browser build is not
 

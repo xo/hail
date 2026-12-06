@@ -82,12 +82,23 @@ each measure, and BACKLOG.md holds what is left.
   (D8). The answers of bash 5.3 to the YAML cases of brush are golden files
   in the repository, so every machine runs every case (D25).
 - A build for embedded Linux runs simple standard commands, such as `cp`
-  and `ls`, as applets in the process of the shell, behind build tags.
+  and `ls`, as applets behind build tags. A script runs them in the
+  process of the shell.
   [APPLETS.md](APPLETS.md) holds the plan, which proposes D47 to D52. The
   maintainer decided on 2026-12-06 how an applet gives its help and its
   version (D53), and the parts of D47, D48, D51 and D52 that carry that
-  date. `patch` is an applet with the scope of toybox and BusyBox, and
-  `more` and `less` stay out (D47).
+  date. On that day the maintainer also decided that a guest always runs
+  as a copy of hail (D52), that an interactive shell, a shell of root and
+  a confined shell run each applet as a copy of hail (D48), that
+  `--version` keeps the first line of its reference (D53), and that hail
+  as root removes the variables of the Go runtime (D56). TinyGo builds the
+  release for embedded use, and hail and every applet still build with Go
+  (rule 1 of AGENTS.md). `patch` is an
+  applet with the scope of toybox and BusyBox, and
+  `more` and `less` stay out (D47). D54 proposes a standalone binary for
+  each applet, D55 the fuzzing of the applets, and D56 the rules of
+  security that keep an applet from giving a user more than GNU and bash
+  give.
 - Performance, the size of the binary and the use of memory come after the
   behavior is right. They are measured from the start, so that a change that
   costs much is seen when it lands.
@@ -120,24 +131,3 @@ early:
    GNU bash where it differs from brush, from now on.
 2. What is the name of the shared repository for the plumbing of a browser
    build (D21)?
-3. Is usql a command inside the browser build of hail, or a separate module
-   that the host page loads? Astra proposed one binary. Gemini and DeepSeek
-   proposed separate modules, because hail builds with TinyGo and usql with
-   standard Go. The maintainer chose on 2026-11-28 to leave this open until
-   both browser builds exist and their sizes can be measured.
-4. Where is the install root of hail on Windows? D36 maps a path with no
-   drive, such as `/tmp/x`, under that root, as Git Bash maps it under the
-   folder of its own install.
-5. Does a build of hail with Go catch a SIGPIPE that another process
-   sends? Then the shell ends as bash does, and about 50 more cases of
-   yash pass. But a build with Go cannot see that hail started with
-   SIGPIPE ignored, and about 35 cases then fail. W79 holds the counts.
-6. Which guests go in: `usql`, `iv`, `kubectl`, `podman-remote`, others?
-   D52 runs each guest as a copy of hail. Is a guest in the process of the
-   shell wanted at all, after an audit? The maintainer said on 2026-12-06
-   that `iv` is the sister project `github.com/kenshaw/iv`, a command line
-   image viewer with terminal graphics, which its own repository
-   maintains.
-7. Which compiler builds the release for embedded use? W88 measures the
-   size of each build for Go and for TinyGo. The maintainer decided on
-   2026-12-06 that no build has a limit of size for now.

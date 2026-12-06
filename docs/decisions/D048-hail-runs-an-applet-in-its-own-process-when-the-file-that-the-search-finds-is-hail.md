@@ -20,7 +20,13 @@ two models added. A maintainer accepts or changes it.
   chain of symbolic links and a hard link both match. The text of a link
   does not decide. hail records its own identity at start-up.
 - The file must be hail, and the last element of its name must be an
-  applet of this build. Then the applet runs in the process of the shell.
+  applet of this build. The kernel must also run the file with no change of
+  rights or rules: it is executable for the effective IDs, its file system
+  is not mounted `noexec`, it has no set-ID bit and no file capabilities,
+  and no security module confines hail (D56). Then the applet runs in the
+  process of the shell. Otherwise the file runs as a program.
+- hail holds its own binary open from start-up. On Linux without `/proc`,
+  every file runs as a program.
 - Any other file starts as a program: a real GNU `cp` that replaced the
   link, and a link to another copy of hail.
 - A hashed path gets one `stat` before each run, so that a replaced link
@@ -32,20 +38,41 @@ two models added. A maintainer accepts or changes it.
   is on, an applet of this build runs when no file has its name. A build
   that cannot start a process, such as a WebAssembly build, starts with
   the option on.
-- The shell option `applet_process` of `shopt` is off by default. When it
-  is on, each applet runs as a copy of hail with the name of the applet,
-  and never in the process of the shell.
+- When the shell option `applet_process` of `shopt` is on, each applet
+  runs as a copy of hail with the name of the applet, and never in the
+  process of the shell. The maintainer decided on 2026-12-06 that it is on
+  by default in an interactive shell, and off in a script. A shell whose
+  effective user ID is 0, and a shell that a security module such as
+  SELinux or AppArmor confines, run every applet as a copy of hail,
+  whatever the option says. A build that cannot start a process, such as a
+  WebAssembly build, has the option off.
 - These two options exist only in a build that holds an applet, so that
   `shopt` in any other build lists what bash lists. `config.yaml` can set
   them for an interactive shell, as it sets any option of `shopt`.
 - `exec` replaces the shell with a copy of hail named for the applet.
-- A wrapper, such as `env`, `timeout`, `xargs` or `find -exec`, runs its
-  program through the same rules. A wrapper that sets an attribute of a
-  process, such as `nice`, `nohup`, `chroot` or `setsid`, starts its program
-  as a real process.
+- A wrapper, such as `env`, `timeout`, `xargs` or `find -exec`, finds its
+  program as a file on `PATH`, as GNU does, and never as a function, an
+  alias or a builtin of the shell (D56). If that file is hail, the rules
+  above run the applet. A wrapper that sets an attribute of a process,
+  such as `nice`, `nohup`, `chroot` or `setsid`, starts its program as a
+  real process.
+- `hail`, `sh`, `bash` and `rbash` are never names of applets.
 - Started under the name of an applet, hail runs the applet as a whole
   process, before the start-up of the shell. An applet that a signal ended
   ends hail with the same signal.
+- The main function checks the name first. A binary that runs under the
+  name of a known applet never reads `--hail-starter`, `--applet` or any
+  other option of hail. It gives every argument to the applet, as the GNU
+  program does. hail starts its own starter and keeper with `argv[0]` set
+  to `hail`, whatever the name of the file is.
+- On Linux, a starter or a keeper also checks that its parent process is
+  the same binary as itself, by device and inode of `/proc/<ppid>/exe`, and
+  runs with the same user and group IDs as that parent. Otherwise it fails
+  with status 127. A user can type any argument after `sudo`, but cannot
+  make `sudo` the copy of hail that started the process.
+- hail, its links and its standalone binaries (D54) are never installed
+  setuid or setgid. `sudo`, `doas`, `su` and other programs that change the
+  user stay out (D47).
 - `hail --applet=cp a b` runs the applet `cp` with the operands `a b`,
   with no link. The maintainer accepted this form on 2026-12-06. bash has
   no option of that name.
@@ -62,6 +89,12 @@ rejected a rule that lets an applet win over any program of its name.
 Gemini proposed a shell option that puts applets before `PATH`, as BusyBox
 does. The maintainer chose an option that runs an applet only when `PATH`
 holds no file of its name, and left it off by default.
+
+Today `RunStarter` in `proc/starter.go` runs when the second argument is
+`--hail-starter`, whatever the name of the binary is. With links, `sudo ls
+--hail-starter -- /bin/sh` then runs a shell as root, under a sudoers rule
+such as `user ALL=(root) /usr/bin/ls *`, which is safe with GNU `ls`. The
+check of the name and the check of the parent close that hole.
 
 A link that another program runs starts a copy of hail. On 2026-12-06 a
 copy of hail took 1.9 ms to start, and a C program 0.3 ms. The start of an

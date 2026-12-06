@@ -35,6 +35,7 @@ every other agent read the same rules. Edit this file, not that one.
 | Measuring hail against bash and brush | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Running the tests of GNU bash under hail | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Running the Oils spec tests, the POSIX suites and the suites of real programs | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Checking the list of applets against coreutils and BusyBox | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Building with the texts of the help of bash, the tag gnubash | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Building and testing the WebAssembly builds | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Making the recordings in docs/demos | [CONTRIBUTING.md](CONTRIBUTING.md) |

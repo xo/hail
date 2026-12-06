@@ -603,6 +603,30 @@ as a program that is not installed. `--run` keeps the suites whose file holds
 a text. `--verbose` prints each test that failed, with what the suite printed
 about it.
 
+## Checking the list of applets
+
+`applets/manifest.yaml` lists every program of GNU coreutils and every
+applet of BusyBox, at the releases that docs/APPLETS.md pins (W80).
+`go test ./applets` checks its rows on every machine. To check that it
+holds every name of the pinned releases, fetch them outside the
+repository, into `/var/tmp/hail-suites` by default:
+
+```bash
+contrib/fetch-applet-sources.sh
+```
+
+Then run the test with the folders of the sources:
+
+```bash
+HAIL_COREUTILS_SRC=/var/tmp/hail-suites/coreutils-9.12 HAIL_BUSYBOX_SRC=/var/tmp/hail-suites/busybox-1.38.0 HAIL_TOYBOX_SRC=/var/tmp/hail-suites/toybox-0.8.15 go test ./applets
+```
+
+The test reads the names from the sources as text, and runs no script of
+them. It fails on a name with no row, on a row that names a release that
+has no such name, and on a row that names the suite of toybox when toybox
+has no test of it. A new row takes a tier and a reason from the rules of
+D47, and its reference from D51.
+
 ## Building with the texts of the help of bash
 
 A build with the tag `gnubash`, run under the name `bash` or `sh`, gives

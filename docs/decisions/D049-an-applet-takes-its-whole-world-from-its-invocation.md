@@ -24,11 +24,21 @@ maintainer accepts or changes it.
 - An applet never calls `os.Exit`, `log.Fatal`, the standard files of the
   package `os`, `os.Getenv`, `os.Getwd`, `os.Chdir`, `os.Setenv`, `flag`,
   `signal.Notify`, `syscall.Umask`, or a call that changes the identity, the
-  root, the limits or the priority of the process. A test finds these
-  calls in the packages of the applets.
-- A goroutine that an applet starts ends before the applet returns.
-- A panic in an applet ends the applet with status 134, and hail prints the
-  panic and its stack. A fault of the runtime still ends hail.
+  root, the limits or the priority of the process. An analyzer of
+  `go/analysis` finds these calls in the packages of the applets and in
+  what they import. It also refuses `unsafe`, `go:linkname`, mutable state
+  of a package, an `init` with side effects, and an import that is not on
+  the allowed list (D56).
+- An applet starts a goroutine only through `applet.Go`, which recovers a
+  panic in that goroutine and waits for it. Every goroutine ends before
+  the applet returns. A panic in a bare goroutine ends the whole process,
+  so the analyzer refuses a `go` statement in an applet.
+- Each run gets its own copy of the environment and of the table of
+  descriptors. An applet closes only the files that it opened.
+- A panic in an applet ends the applet with status 134. hail prints one
+  line that names the applet and the panic. The stack goes to the standard
+  error only in a build with the tag `appletdebug` (D56). A fault of the
+  runtime, such as an end of memory, still ends hail.
 - `EPIPE` on a write ends the applet as SIGPIPE ends a program, with status
   141, unless the shell ignores SIGPIPE.
 - A signal to the job of an applet cancels its context with the signal as
@@ -45,6 +55,10 @@ D7 already keeps the directory, the environment, the umask and the
 descriptors out of the process, so that two subshells on two goroutines
 can each have their own. An applet is the same case. Both models said on
 2026-12-06 that this is a rule of the code and not a sandbox, so a test
-holds it. A goroutine cannot be stopped or killed from outside. Every read,
+holds it. In the review of the same day, both said that a scan of the
+source misses what an imported package does, and proposed an analyzer and
+a list of allowed imports. Gemini added that a panic in a goroutine that
+the applet started ends the process, which `recover` in the goroutine of
+the applet does not catch. A goroutine cannot be stopped or killed from outside. Every read,
 write and sleep of an applet passes through hail, so hail can hold or end
 the applet there.

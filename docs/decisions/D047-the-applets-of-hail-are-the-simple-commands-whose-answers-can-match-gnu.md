@@ -26,12 +26,18 @@ accepts or changes it.
   2026-12-06, and APPLETS.md lists what is in and what is out.
 - A command that needs cgo, a plugin of the C library such as NSS, or a
   preload library such as `libstdbuf.so` stays out (rule 2 of AGENTS.md).
+- `sudo`, `doas`, `su` and every other program that changes the user stay
+  out. hail is never installed setuid or setgid (D48).
 - Daemons, login programs, supervisors of services and tools that write
   disks stay out. They run once and for long, so the shell saves nothing,
   and a fault in them costs much.
 - A builtin of bash with the name of a command stays the builtin in the
   shell. Its applet follows GNU, and runs for a link that another program
   runs.
+- The row of each applet in the manifest of D50 lists the flags of its
+  reference that it does not take, so that each applet has a written
+  profile of what it covers. The review of 2026-12-06 asked for it, for
+  `patch` and for the applets that ox parses.
 - Each candidate has a tier: Builtin, 1, 2, 3, Wrapper, Later or Out.
   APPLETS.md gives the tier and the reason of each command. W80 keeps the
   list complete for the pinned releases of coreutils and BusyBox.

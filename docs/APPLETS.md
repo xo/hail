@@ -6,6 +6,11 @@ and `cat`, inside the shell, without a process for each. BusyBox does the
 same in C. Nothing in this document is built yet. The decisions it proposes
 are D47 to D52, and its work items are W80 to W105.
 
+The maintainer decided on 2026-12-06 that TinyGo builds the release for
+embedded use. hail and every applet also build with Go, by rule 1 of
+AGENTS.md, and every build and test by TinyGo passes `-stack-size=8MB`
+(D28).
+
 An applet is a command that hail holds in its own code and runs in the
 process of the shell. A link is a file on the disk, such as `/usr/bin/cp`,
 that is a symbolic link or a hard link to the `hail` binary. A guest is a
@@ -107,6 +112,33 @@ The tiers below set the order of the work:
 | Later | Possible, and not now. The reason says what blocks it. |
 | Out | It stays out. Its real binary goes into the image when the image needs it. |
 
+### The pinned releases
+
+W80 made the list of candidates on 2026-12-06 from these releases.
+`contrib/fetch-applet-sources.sh` fetches them outside the repository, and
+checks the SHA-256 sum of each archive:
+
+| Release | Names | Use |
+| --- | --- | --- |
+| GNU coreutils 9.12 | 109 | The programs of `build-aux/gen-lists-of-programs.sh`, without `libstdbuf.so`, and with `install` for `ginstall`. The reference of most applets, and its tests. |
+| BusyBox 1.38.0 | 440 | The first argument of each `APPLET` macro in the lines `//applet:` of the sources. Its tests. |
+| toybox 0.8.15 | | Its tests, under the 0BSD license, and the code to read for `patch` (W106). |
+
+The two lists share 93 names, so 456 names are candidates.
+[applets/manifest.yaml](../applets/manifest.yaml) gives each one its tier,
+its reason, its reference and its suites. On 2026-12-06 it held 43 names of
+tier 1, 77 of tier 2, 35 of tier 3, 15 wrappers, 7 builtins, 55 for later,
+and 224 out. Where two programs of a command are common, the reference is
+the program that Arch Linux installs (D51). So four programs of coreutils
+follow another reference, because Arch installs another program under
+their names: `groups` follows shadow, `hostname` GNU inetutils, `kill`
+util-linux, and `uptime` procps-ng. `applets/manifest_test.go`
+fails on a name of either release with no row, when the variables
+`HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched sources.
+
+The tables below group the names. Where a table and the manifest differ,
+the manifest holds the current state.
+
 ### GNU coreutils
 
 The reference is upstream GNU coreutils, built from source at a pinned
@@ -159,10 +191,10 @@ and `cut -c`, and the patch is not the reference.
 
 ### BusyBox
 
-The list comes from the page of BusyBox on 2026-12-06, which is older than
-BusyBox 1.38.0. W80 makes the list again from the source of the pinned
-release, and gives each new applet a tier. The commands of the table above
-are not repeated.
+The first table came from the page of BusyBox, which is older than
+BusyBox 1.38.0. The second table holds the names that W80 found in the
+source of 1.38.0 and that the first table lacked. The commands of the table
+of coreutils are not repeated.
 
 | Commands | Tier | Reason |
 | --- | --- | --- |
@@ -194,8 +226,53 @@ are not repeated.
 | `fdisk`, `mkfs.minix`, `mkfs.vfat`, `mkdosfs`, `mkswap`, `fsck`, `fsck.minix`, `swapon`, `swapoff`, `hdparm`, `pivot_root`, `switch_root`, `freeramdisk`, `fdflush`, `fdformat`, `raidautorun`, `rdev`, `volname`, `eject`, `mt`, `flash_lock`, `flash_unlock` | Out | They write disks or change the root of the system. |
 | `insmod`, `rmmod`, `modprobe`, `depmod`, `mdev`, `devmem`, `hwclock`, `adjtimex`, `rtcwake`, `readprofile` | Out | Kernel modules, devices and clocks, as root. |
 | `chvt`, `deallocvt`, `openvt`, `kbd_mode`, `loadfont`, `setfont`, `loadkmap`, `dumpkmap`, `setkeycodes`, `showkey`, `setconsole`, `setlogcons`, `fbset`, `fbsplash`, `beep`, `resize` | Out | The hardware of the console. |
-| `script`, `scriptreplay`, `last`, `nmeter`, `killall5` | Later | A pseudo-terminal of their own, wtmp, or a format of BusyBox only. |
-| `catv`, `length`, `usleep`, `fsync`, `pipe_progress`, `ttysize` | Out | Commands of BusyBox only. A script for a host does not use them. |
+| `script`, `scriptreplay`, `last` | Later | A pseudo-terminal of their own, or wtmp. |
+| `nmeter`, `killall5` | Out | `nmeter` is a command of BusyBox only. `killall5` is a program of sysvinit, which Arch Linux does not install. |
+| `usleep`, `fsync`, `pipe_progress`, `ttysize` | Out | Commands of BusyBox only. A script for a host does not use them. |
+
+The names that BusyBox 1.38.0 has and the first table lacked:
+
+| Commands | Tier | Reason |
+| --- | --- | --- |
+| `nologin` | 1 | It prints one line and ends with status 1, as util-linux does. |
+| `dnsdomainname` | 2 | Part of the family of `hostname`, which follows GNU inetutils (D51). |
+| `fallocate` | 2 | One system call, with the options and messages of util-linux. |
+| `pmap`, `pwdx` | 2 | Each reads `/proc` and has one format of procps-ng. |
+| `uuidgen` | 2 | Random UUIDs with the options and the format of util-linux. |
+| `ipneigh` | 3 | Part of the family of `ip`. |
+| `nsenter`, `unshare`, `setpriv` | Wrapper | Each sets namespaces or privileges of a process for the program that it runs. |
+| `add-shell`, `remove-shell` | Later | They edit `/etc/shells`, a file of the system, as debianutils does. |
+| `getfattr`, `setfattr` | Later | Extended attributes, which W84 adds to vfs. The format of the attr package. |
+| `iostat`, `mpstat` | Later | The formats of sysstat, and the statistics of the kernel over time. |
+| `lsof` | Later | Many formats, and every kind of open file in `/proc`. |
+| `lspci`, `lsscsi`, `lsusb` | Later | The names of devices come from databases of IDs that the image does not hold. |
+| `lzopcat`, `unlzop`, `xzcat` | Later | Each needs a format that Go does not have, as for `lzop` and `xz`. |
+| `netcat` | Later | The same program as `nc`, which follows openbsd-netcat (D51). |
+| `pstree` | Later | The tree of processes, drawn with the characters of the terminal, as psmisc does. |
+| `rfkill` | Later | Radio devices, with the format of util-linux. |
+| `tc` | Later | Traffic control of iproute2, a large language of options. |
+| `ts` | Later | The `ts` of moreutils, with formats of time. |
+| `w` | Later | utmp and `/proc`, with the format of procps-ng. |
+| `wall` | Later | It writes to the terminals of other users. |
+| `whois` | Later | A network client with its own format, as the whois package gives it. |
+| `[[` | Out | A keyword of bash, which the parser of hail reads. It is not a command. |
+| `ascii`, `crc32`, `fatattr`, `makedevs`, `minips`, `smemcap`, `ssl_client`, `ssl_server`, `unit`, `nuke`, `mim` | Out | Commands of BusyBox only, or its helpers. A script for a host does not use them. |
+| `bash` | Out | hail is the shell. A link named `bash` starts hail as `bash` (D19). |
+| `bc` | Out | An interpreter of a language, by rule 3 of the request. |
+| `blkdiscard`, `blockdev`, `fsfreeze`, `fstrim`, `partprobe`, `mke2fs`, `mkfs.ext2`, `mkfs.reiser`, `tune2fs`, `flash_eraseall`, `flashcp`, `nanddump`, `nandwrite`, `ubiattach`, `ubidetach`, `ubimkvol`, `ubirename`, `ubirmvol`, `ubirsvol`, `ubiupdatevol` | Out | They write disks or change devices of storage. |
+| `bootchartd`, `halt`, `poweroff`, `reboot`, `run-init`, `resume`, `seedrng`, `uevent`, `cttyhack`, `devfsd` | Out | The start and the end of the system, and its first process. |
+| `busybox`, `bbconfig` | Out | The multi-call binary of BusyBox and its configuration. hail is the multi-call binary. |
+| `conspy`, `fgconsole`, `vlock`, `setserial` | Out | The hardware of the console and of serial lines. |
+| `coreutils` | Out | The multi-call binary of coreutils. hail is the multi-call binary. |
+| `ether-wake`, `traceroute6`, `tunctl`, `nbd-client`, `udhcpc6`, `ntpd` | Out | Network clients, daemons and setup tools that are rare or run for long. |
+| `getenforce`, `getsebool`, `load_policy`, `matchpathcon`, `restorecon`, `selinuxenabled`, `sestatus`, `setenforce`, `setfiles`, `setsebool` | Out | SELinux, which needs libselinux and a policy. `chcon` and `runcon` have their own row. |
+| `hexedit` | Out | An interactive editor. |
+| `i2cdetect`, `i2cdump`, `i2cget`, `i2cset`, `i2ctransfer` | Out | Devices of the I2C bus, as root. |
+| `modinfo` | Out | Kernel modules, as for `insmod`. |
+| `powertop` | Out | An interactive program of the hardware. |
+| `readahead` | Out | A tool of the start of the system. |
+| `sha3sum` | Out | A command of BusyBox only. GNU gives SHA-3 through `cksum -a sha3`. |
+| `svc`, `svok` | Out | Supervisors of services. |
 
 ### patch
 
@@ -277,7 +354,15 @@ details that the models and the code added.
    `/proc/self/exe` on Linux and `os.Executable` elsewhere.
 3. If the file is hail and the last element of its name is an applet of
    this build, hail runs the applet in its own process. A link to hail with
-   any other name runs as a program.
+   any other name runs as a program. The identity of a file names the file,
+   but does not prove that the kernel runs it. So hail also checks that the
+   file is executable for the effective IDs, that its file system is not
+   mounted `noexec`, that it has no set-ID bit and no file capabilities,
+   and that no security module such as SELinux or AppArmor confines hail.
+   If one check fails, or hail cannot make it, the file runs as a program
+   (D56). hail holds its own binary open from start-up, so that no other
+   file takes its inode. On Linux without `/proc`, every file runs as a
+   program.
 4. If the file is another program, hail starts it as today. This holds for
    a real GNU `cp` installed over the link, and for a link to another copy
    of hail, such as an older release.
@@ -299,8 +384,11 @@ details that the models and the code added.
 8. `exec cp` replaces the shell with a copy of hail named `cp`, as it
    replaces the shell with any program.
 
-A wrapper runs its program through the same dispatch. `env cp`, `timeout 5
-cp`, `xargs rm` and `find -exec rm {} +` run the applet in hail. `nice cp`,
+A wrapper finds its program as GNU does: a file on `PATH`, and never a
+function, an alias or a builtin of the shell (D56). GNU `env` executes a
+file, so `env cp` never runs a function named `cp`. If the file is hail,
+the rules above run the applet: `env cp`, `timeout 5 cp`, `xargs rm` and
+`find -exec rm {} +` run the applet in hail. `nice cp`,
 `nohup cp`, `chroot / cp` and `setsid cp` start a real process, because the
 attribute belongs to a process. Their program is then a copy of hail named
 `cp`.
@@ -311,16 +399,47 @@ attribute belongs to a process. Their program is then a copy of hail named
 `argv[0]` set to `cp`. The main function of hail does three things in this
 order:
 
-1. It runs the starter if the arguments ask for one, as today.
-2. If the name of the binary is an applet, it runs that applet as a whole
-   process, with the real directory, environment and descriptors, and none
-   of the start-up of the shell. If the applet ends by a signal, such as
-   SIGPIPE, hail ends itself with that signal, so that its parent sees what
-   it sees from GNU `cp`.
+1. If the last element of `argv[0]` is a known applet name, it runs that
+   applet as a whole process, with the real directory, environment and
+   descriptors, and none of the start-up of the shell. It gives every
+   argument to the applet, and reads no option of hail. If the applet ends
+   by a signal, such as SIGPIPE, hail ends itself with that signal, so that
+   its parent sees what it sees from GNU `cp`. A known name that this build
+   lacks fails with status 127.
+2. Otherwise, it runs the starter or the keeper if the arguments ask for
+   one, as today, after the check of the parent below.
 3. Otherwise it starts the shell, as today.
 
+The order matters for security. Today `RunStarter` in `proc/starter.go`
+runs when the second argument is `--hail-starter`, whatever `argv[0]` is.
+With the starter first, a link `/usr/bin/ls` to hail turns the sudoers
+rule `user ALL=(root) /usr/bin/ls *`, which is safe with GNU `ls`, into a
+shell as root: `sudo ls --hail-starter -- /bin/sh`. So D48 and D56 add
+these rules:
+
+- A binary that runs under the name of an applet never reads
+  `--hail-starter`. hail starts its starter and its keeper with `argv[0]`
+  set to `hail`, whatever the name of the file is.
+- On Linux, a starter or a keeper checks that its parent process is the
+  same binary, by device and inode of `/proc/<ppid>/exe`, with the same
+  user and group IDs. A user can pass any argument through `sudo`, but
+  cannot make `sudo` a copy of hail. Today hail starts the starter by the
+  path that `os.Executable` gives. W82 starts it through `/proc/self/exe`
+  on Linux, so that the check holds after a package replaces the binary on
+  the disk. After it reads `/proc/<ppid>/exe`, the starter reads the
+  parent ID again and fails if it changed. On the other systems the check
+  of the name holds alone.
+- The check of the parent is not proof of who asked. So the request of the
+  starter moves from its arguments to a pipe that hail opens for it, and
+  the arguments hold only `--hail-starter` (D56).
+- hail and its links are never installed setuid or setgid. `sudo`,
+  `doas`, `su` and the other programs that change the user stay out of the
+  applets (D47). W82 tests `sudo cp` and `sudo ls --hail-starter` through a
+  link.
+
 The build holds the list of every applet that the project knows, not only
-those of the build. A name of that list that this build lacks fails with a
+those of the build. `hail`, `sh`, `bash` and `rbash` are never in it, so
+that the list never takes the start of a shell. A name of that list that this build lacks fails with a
 message and status 127. Without that list, a link named `cp` to a build
 without `cp` starts a shell, which reads the file `a` of `cp a b` as a
 script.
@@ -363,11 +482,21 @@ An applet takes its whole world from its invocation. It does not call:
 - `runtime.LockOSThread`, except in a package of hail that a review
   accepted.
 
-A test in the style of `agents_test.go` finds these calls in the packages of
-the applets. A goroutine that an applet starts ends before the applet
-returns. A panic in an applet is caught where hail called it. hail prints
-the panic and its stack on the standard error and sets the status to 134, as
-for a program that ended by SIGABRT. A fault of the runtime, such as an end
+An analyzer of `go/analysis` finds these calls in the packages of the
+applets and in the packages that they import. A scan of the source misses
+what an imported package or an `init` function does, so the analyzer also
+refuses `unsafe`, `go:linkname`, mutable state of a package, an `init`
+with side effects, and an import that is not on an allowed list (D56).
+
+An applet starts a goroutine only through `applet.Go`, which recovers a
+panic in that goroutine and waits for it, because a panic in a bare
+goroutine ends the whole process. Every goroutine ends before the applet
+returns. Each run gets its own copy of the environment and of the table of
+descriptors. A panic in an applet is caught where hail called it. hail
+prints one line that names the applet and the panic, and sets the status to
+134, as for a program that ended by SIGABRT. The stack goes to the standard
+error only in a build with the tag `appletdebug`, because a stack can show
+data of a privileged run. A fault of the runtime, such as an end
 of memory, still ends hail. So does any fault that corrupts memory that
 other goroutines use.
 
@@ -400,7 +529,8 @@ memory of the shell, and on an embedded system the kernel then ends the
 shell. Applets bound their buffers. `sort` writes temporary files past its
 buffer, as GNU `sort` does. The option `applet_process` of `shopt` turns
 off the run in the process, so that each applet runs as a copy of hail. It
-is off by default. Under TinyGo each goroutine has a stack of 8 MB (D28), and W88
+is on by default in an interactive shell and off in a script, and a shell
+of root runs every applet as a copy of hail (D48). Under TinyGo each goroutine has a stack of 8 MB (D28), and W88
 measures what a pipeline of many applets costs.
 
 ## The common interface
@@ -540,6 +670,13 @@ D50 holds the layout:
 | `applets/internal/...` | Code that applets share: modes, quoting, the walk of a tree, dates. |
 | `applets/all` | One generated file for each applet. Each holds one blank import behind its tags. |
 | `applets/manifest.yaml` | The tier, the tag, the reference, the license notes and the size of each applet. The generator writes `applets/all` and the known names from it. |
+| `applets/cmd/<name>` | The `main.go` of the standalone binary of each applet, which the generator writes (D54). |
+
+The folders `cmd`, `all` and `internal` under `applets/` are not applets. A
+test or a generator that takes each folder under `applets/` as an applet
+skips those three. No applet and no family of applets has one of those
+names. The entry point of the standalone binaries stays in the package
+`applet`, as in `applet.Main(cp.Command)`.
 
 Each file of `applets/all` has a line such as `//go:build applet_cp ||
 applets`. So `-tags applet_cp,applet_ls` builds two applets, and `-tags
@@ -557,6 +694,33 @@ the `go.mod` and `go.sum` of hail. So the guests live in a module of their own,
 full binary. It needs the shell as a package that it can import, so the
 main function of hail moves into a package, and `main.go` at the root calls
 it (W86). D40 made `pattern` a module for a similar reason.
+
+### Standalone binaries
+
+The maintainer asked on 2026-12-06 that each applet also builds as a
+standalone binary, from its own equivalent of `main.go` at
+`applets/cmd/<name>`. D54 proposes the rules:
+
+- Each `main.go` is a few lines that call one shared entry point, such as
+  `applet.Main(cp.Command)`. Step 1 of "When another program runs a link"
+  calls the same function, so the standalone binary and a link to hail
+  give the same answers.
+- `internal/cmd/appletgen` writes the files from the manifest. A test fails
+  when a file differs from what the generator writes.
+- Each name has its own directory. `applets/cmd/ls`, `applets/cmd/dir` and
+  `applets/cmd/vdir` each call the family `ls` under their own name. `[`
+  cannot be a directory of a Go import path, so the binary `test` answers
+  as `[` when its `argv[0]` is `[`.
+- A standalone binary imports its applet package directly and needs no
+  build tag. The tags of D50 stay for the binary of hail.
+- A standalone binary is part of hail, so rules 1, 2, 4, 12 and 14 of
+  AGENTS.md apply to it, and it builds and is tested with Go and TinyGo.
+  It holds no shell and no starter, and reads no option of hail.
+- It does not change D48. A standalone `cp` on `PATH` is not hail, so hail
+  starts it as an external program.
+
+A standalone binary also gives the size of each applet alone for W88. W107
+holds the work.
 
 ## Guests: usql, iv, kubectl and podman
 
@@ -579,17 +743,14 @@ reads the process and not the shell.
   `containers_image_openpgp`, has no cgo. It is a client, and needs a podman
   service on the same or another host.
 
-So a guest runs as a copy of hail with the name of the guest, by default.
+So a guest always runs as a copy of hail with the name of the guest, and
+never in the process of the shell. The maintainer decided this on
+2026-12-06 (D52).
 That process gets the real environment and directory from the starter, so
 the code of the guest sees what it expects. The image saves the disk of a
 second Go runtime and of the modules that hail and the guest share. It does
 not save the start of a process. The front end of ox is still worth it for
 completion and for help in the style of hail.
-
-A guest runs in the process of the shell only after an audit (W104) shows
-that its whole path takes the environment, the directory and the files from
-its invocation, has no global state, and ends when its context ends. `usql`
-is an `xo` program, so its own repository can make it such a guest.
 
 `iv` is the sister project `github.com/kenshaw/iv`, a command line image
 viewer that draws in the terminal with the Kitty, iTerm or Sixel graphics
@@ -598,8 +759,8 @@ command line with ox already, so it needs no new front end. By default `iv`
 is cgo code, because its `blitz` decoder is. With the tag `noblitz`, or with
 cgo off, it builds in pure Go, without the decoder that draws Markdown, HTML
 and web pages. So the module `full` builds `iv` with the tag `noblitz`.
-Its command package calls `os/signal` for animated playback, so `iv` runs
-as a copy of hail until an audit in its own repository says otherwise.
+Its command package calls `os/signal` for animated playback, which works
+in a copy of hail as it works in the binary of `iv`.
 
 W88 measures the size that each guest adds: the size of the stripped build
 with the guest, less the size without it, for Go and for TinyGo. Modules that
@@ -646,7 +807,7 @@ D51 holds the rules.
 - Each run of a binary of hail goes through `contrib/contain.sh`, by rule 15
   of AGENTS.md. That includes the runs of the fetched suites and of the
   fuzz tests.
-- An incus container with an image built for embedded use runs real
+- An incus container with an image built by TinyGo for embedded use runs real
   programs over the links: `make`, `git`, a GNU `xargs` and the external
   suites of D42 (W89). The image holds hail, its links, and the real `sed`
   and `awk`.
@@ -654,6 +815,212 @@ D51 holds the rules.
   Windows. A case that needs a part that a system lacks, such as `chown` on
   Windows, says so in the case, and is skipped there. No OpenBSD VM exists
   yet, and W105 adds one.
+
+## Fuzzing
+
+The maintainer asked on 2026-12-06 for a plan to fuzz the applets, so that
+bad options, bad arguments and bad input cannot easily be used to abuse an
+applet. D55 proposes the rules. Two facts set the stakes. An applet runs in
+the process of the shell, so its fault is a fault of the shell. A link to
+hail can run under `sudo` with a rule such as `/usr/bin/ls *`, so an
+applet takes arguments from a user with fewer rights.
+
+### The fuzz targets
+
+Each applet has a fuzz target of native Go fuzzing in its package. A shared
+harness in the package `applet` turns the bytes of the fuzzer into four
+inputs:
+
+- The arguments: words from a dictionary of the flags of the applet, which
+  the harness reads from its ox command, and words that are not flags.
+  These are unknown options, abbreviations of long options, `=` forms,
+  `--`, empty strings, huge and negative numbers such as `head -n
+  99999999999999999999`, invalid UTF-8, names with a newline or a leading
+  `-`, and the options of hail, such as `--hail-starter`, `--applet=sh`
+  and `-c`.
+- The standard input: NUL bytes, very long lines, no final newline, and
+  invalid UTF-8.
+- A tree of files in memory: loops of symbolic links, deep trees, `..`,
+  links that point out of the tree, FIFOs and devices, directories that
+  cannot be read, and names with a newline.
+- The environment: `POSIXLY_CORRECT`, `LC_ALL`, `TZ`, `COLUMNS`, and
+  values that are not valid for them.
+
+### The properties of every run
+
+D55 lists nine properties: no panic, a limit of time and of memory from
+the cost model of the applet, a status that the reference can give, no
+goroutine left behind, every file operation inside the tree unless an
+operand names a path outside it, no change after a usage error, no file
+read or changed by `--help` and `--version`, no symbolic link followed out
+of the tree where GNU does not follow it, and no option of hail taken by an
+applet. The backend in memory records every operation, so the harness can
+check the paths and compare the tree before and after a run.
+
+The review of 2026-12-06 corrected three of these properties:
+
+- The limit of time and memory is not linear for every applet. `sort`
+  costs n log n. Each applet states its cost model in its fuzz target.
+- A usage error is an error that the applet finds while it reads its
+  options and operands, before it acts. GNU reads all of them first, so
+  such an error changes nothing. An error later, such as the third of four
+  operands of `rm`, can follow changes, as in GNU.
+- An applet can reach a path outside the tree when an operand names it, as
+  GNU does. The property covers the paths that no operand names.
+
+A hang inside the process of the fuzzer defeats a gate that waits for a
+read. So each input runs with a deadline, in the worker processes that `go
+test -fuzz` starts, under `contrib/contain.sh` with limits of time and
+memory. The harness also builds arguments that do not come from the ox
+command, so that a flag that ox does not describe still gets tested.
+
+Some inputs get seeds and dictionary words of their own:
+
+- Numbers and sizes: `dd bs=`, `count=`, `skip=` and `seek=`, `head -c`
+  and `-n`, `tail -n +N`, `split -b` and `-l`, `seq`, `numfmt`, `od -N`,
+  `shuf -n`, `truncate -s`, `fold -w`, `pr -w` and `sleep`. A number that
+  overflows gives the error of GNU, such as `invalid number`. It never
+  wraps, and the applet never allocates that size before the input comes.
+- Formats: the formats of `printf`, `date +FORMAT`, `stat --format` and
+  `find -printf`, with widths such as `%999999999d`. An applet writes a
+  wide field in pieces, and gives what GNU gives.
+- Names: `patch` refuses an absolute name and a name with `..`, as GNU
+  patch refuses it. `tar`, `cpio` and `unzip` follow their reference for
+  such names when they come.
+
+### Fuzzing against GNU
+
+A tool beside `internal/cmd/golden` runs the same arguments, input and tree
+under the GNU program in a temporary directory and under hail through a
+link. It compares the standard output, the standard error, the status and
+the tree after the run. It runs real programs that change files, so it runs
+on Linux, as a user without rights, through `contrib/contain.sh` or in the
+image of W89, and not in each run of CI. Its seeds are the golden cases.
+The fetched suites of GNU serve as seeds only outside the repository (D8).
+A case that differs becomes a YAML case with a golden answer, after a
+review. The backend in memory does not show hard links, mount points,
+case-insensitive names or the quirks of overlayfs, so this fuzzing runs on
+real file systems: ext4, tmpfs, btrfs and xfs, on loop devices in a VM.
+
+### When an applet goes wrong in the shell
+
+W83 catches a panic. A goroutine cannot be stopped from outside, so an
+endless loop or an allocation without end still hits the shell. The plan
+does four things about that:
+
+- The properties of time and memory find such inputs before a release.
+- Every loop of an applet over its input reads input, which passes through
+  the gate of W83 and sees a context that a signal cancelled, or checks
+  its context. A review checks this, and the time property tests it.
+- An applet bounds what it holds. `sort` writes temporary files past its
+  buffer, as GNU `sort` does. An applet that must hold a whole line holds
+  it as GNU does, and the memory property measures it against the input.
+- The option `applet_process` of `shopt` runs every applet as a copy of
+  hail, so that a fault ends only that copy. A system that runs untrusted
+  input through applets turns it on. The maintainer decided on 2026-12-06
+  that an interactive shell starts with it on, and that a shell of root or
+  a confined shell runs every applet as a copy of hail, whatever the
+  option says (D48).
+
+A loop that only computes, with no read, no write and no check of its
+context, never reaches the gate, so Ctrl-C does not end it. SIGKILL to the
+keeper of a job ends the keeper, and not the goroutines of its applets.
+Both models of the review said that an interactive shell needs real
+processes for this reason, and that a shell of root or a confined shell
+always needs them. The maintainer accepted both on 2026-12-06. A script
+still runs its applets in its own process, unless it turns the option on.
+
+### How often
+
+- A job of CI on a schedule runs each fuzz target for a short time. A
+  person runs long sessions on a host.
+- Each input that broke a property goes into `testdata/fuzz` of its
+  package, and runs as a normal test after that.
+- TinyGo cannot run `go test -fuzz`. Under TinyGo the seeds run as normal
+  tests, as `go test` runs them without `-fuzz`.
+- The parser of ox gets fuzz targets of its own in the ox repository, by
+  rule 7 of AGENTS.md. W85 asks for them.
+
+W108 holds the harness and the targets, and W109 the fuzzing against GNU.
+
+## Security
+
+The maintainer asked on 2026-12-06 for a plan for the security of the
+applets, and for tests of nested `sudo`, `su` and the like in VMs. GPT-6
+Astra and Gemini 3.1 Pro reviewed the plan and proposed parts of this one.
+DeepSeek Pro had no credit, and Kimi K3 timed out twice. D56 holds the
+rules.
+
+The oracle is the same system with GNU coreutils and GNU bash in place of
+hail. A run that gives a user more than that system gives is a hole. A
+danger that GNU and bash share, such as `sudo find . -exec /bin/sh \;`
+under a rule that allows `find`, is not a hole of hail. GTFOBins lists such
+dangers, and the tests use it as a list of what GNU allows.
+
+### The ways in
+
+These are the paths by which a user with fewer rights can reach more
+through hail:
+
+| Path | Example | What prevents it |
+| --- | --- | --- |
+| The starter | `sudo ls --hail-starter -- /bin/sh` under a rule for `ls` | The name of the applet comes first, the request comes on a pipe, and the starter checks its parent (D48, D56). |
+| hail as `/bin/sh` | A set-user-ID program calls `system(3)`, and the user exported a function `BASH_FUNC_cp%%` | The privileged mode of bash (W110). hail lacks it on 2026-12-06. |
+| The Go runtime | `sudo -E` with `GOTRACEBACK=crash`, or a weak `env_reset` | A new start without those variables in privileged mode and as root, and `env_reset` under sudo (W117). |
+| Configuration | `HOME` or `XDG_CONFIG_HOME` that the user chose, under `sudo -E` | An applet under its own name reads no `config.yaml`, no `HAIL_*` and no option of `shopt`. |
+| Dispatch | A link on a file system mounted `noexec`, a file with capabilities, or a file that SELinux or AppArmor treats in another way | The applet runs only when the kernel runs the file with no change of rights or rules. |
+| Wrappers | `sudo env cp` when the environment holds a function `cp` | A wrapper finds a file on `PATH`, never a function, an alias or a builtin. |
+| Trees | A directory that becomes a symbolic link during `sudo rm -r` | Operations relative to an open directory, and no fallback to paths. |
+| The shell of root | A loop or an allocation without end in an applet of an interactive shell of root | The fuzz properties, and a copy of hail for each applet of a shell of root (D48). |
+| Guests | The `init` of a package of `kubectl` runs when the full binary runs as `cp` | An audit of `init`, or a binary of its own (D52). |
+| The supply chain | A fetched suite or a module that changed | Pinned checksums, `govulncheck`, and fetched code run in containers. |
+
+### The tests
+
+W111 writes a probe and canaries. The probe is a small Go program that
+records its arguments, directory, environment, IDs, groups, capabilities,
+umask, limits, descriptors, session and process group. Each canary writes
+to a place that only root can write, when it runs. Each case runs on hail
+and on the reference system, and compares what they saw.
+
+The launchers, by system:
+
+| Launcher | Linux, in an ephemeral incus container | FreeBSD and NetBSD | OpenBSD | macOS |
+| --- | --- | --- | --- | --- |
+| `sudo`, `-E`, `-s`, `-i` | yes | from packages | | yes |
+| `sudo -u a sudo -u b` | yes | from packages | | yes |
+| `sudoedit` with a hostile `EDITOR` | yes | from packages | | yes |
+| `su`, `su -`, `su -c`, `su -s` | yes | yes | yes | yes |
+| `sudo su -c`, `su -c sudo` | yes | from packages | | yes |
+| doas | opendoas | from packages | yes | |
+| `runuser`, `setpriv` | yes | | | |
+| `pkexec` | in a Linux VM | | | |
+| cron and a systemd unit | cron in a container, systemd in a VM | cron | cron | launchd, by hand |
+| An SSH forced command | yes | yes | yes | yes |
+| A set-user-ID fixture that runs `/bin/sh -c` | yes | yes | yes | yes |
+
+Each launcher runs with hail as `/bin/sh`, as the login shell of root, as
+the target of `SHELL`, and through the links of the applets. Each runs
+under a strict rule that allows one applet, and under a wide rule. W112
+runs the cases on Linux, and W113 on the other systems. W114 attacks
+dispatch and the starter, W115 compares the wrappers with GNU, W116 races
+the applets that change trees, and W117 tests the environment of the Go
+runtime.
+
+The rules of the VMs of [VMS.md](VMS.md) hold. One VM runs at a time. No
+test touches the incus projects `ivy`, `topi` or `default`. A maintainer
+agrees before a test changes a setting of the system in the macOS or the
+Windows VM. A container is ephemeral, and a VM goes back to a snapshot
+after each run, because the cases change users, sudoers and doas.
+
+When the tests run:
+
+- Each pull request runs what needs no root: dispatch, wrappers, start-up,
+  the analyzer, the race detector, and the fuzz seeds.
+- A job on a schedule runs the matrix in containers, the races on trees,
+  and the long fuzzing.
+- A person runs the VMs, the security modules, `pkexec`, systemd and the
+  forced commands of SSH before each release.
 
 ## Licenses
 
@@ -709,6 +1076,8 @@ Linux (rules 1 and 8 of AGENTS.md).
    `find` and `xargs` (W99), the archivers (W100), the processes (W101),
    `ip` (W102), the wrappers and the other applets of tier 3 (W103), and
    `patch` (W106).
-7. Guests: `usql` first, then the others that question 6 of PLAN.md names
-   (W104).
+7. Guests: `usql` first, then the others that a maintainer chooses, such
+   as `iv`, `kubectl` and `podman-remote`, each as a copy of hail (W104). The standalone binaries (W107) and the fuzz targets (W108) come
+   with each applet from milestone 4 on, and the fuzzing against GNU (W109)
+   starts with tier 1.
 8. The VM for OpenBSD (W105), and a run of every case on every VM.

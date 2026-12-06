@@ -1865,8 +1865,15 @@ Go, and 9,003 under TinyGo. These cases are left:
 - About 190 cases under Go, where another process sends SIGPIPE. A build
   with Go leaves SIGPIPE to the runtime, which ignores a SIGPIPE that does
   not come from a write of hail. If hail catches it, about 50 cases more
-  pass, but about 35 fail where hail started with SIGPIPE ignored. Question
-  5 of PLAN.md asks the maintainers.
+  pass, but about 35 fail where hail started with SIGPIPE ignored. The
+  maintainer decided on 2026-12-06 that a build with Go does not catch it.
+  A shell that ends from a SIGPIPE that it should ignore is a worse fault
+  than a shell that ignores a SIGPIPE that should end it. A shell often
+  starts with SIGPIPE ignored: systemd starts each service so by default,
+  and a program of Python passes it to `os.system`. Another process rarely
+  sends SIGPIPE. The build with TinyGo, which is the build for embedded
+  use, already does what bash does. These cases stay as a limit of a
+  build with Go.
 - 16 cases under Go of SIGURG. The runtime of Go uses SIGURG to stop a
   goroutine, so a trap of SIGURG does not run reliably.
 - About 8 cases under TinyGo, where a child must die from a signal. They
@@ -1883,44 +1890,76 @@ new applets such as `sha384sum`, `vmstat` and `lsblk` need a tier. Write
 `applets/manifest.yaml` with the tier, the reason, the reference program
 and its release, and the test suite to fetch for each name. Where two
 programs of a command are common, the reference is the one that Arch Linux
-installs (D51). A name of either list with no row fails a
-test.
+installs (D51). A name of either list with no row fails a test.
+
+Done on 2026-12-06, in `applets/manifest.yaml`, `applets/manifest_test.go`
+and `contrib/fetch-applet-sources.sh`. The pins are GNU coreutils 9.12,
+BusyBox 1.38.0 and toybox 0.8.15, and "The pinned releases" in
+[APPLETS.md](APPLETS.md) lists them. coreutils gives 109 names and BusyBox
+440. They share 93, so the manifest has 456 rows. The test reads the names
+from the sources as text, and runs no script of them. The tags and the
+sizes of D50 wait for the generator (W81) and for W88.
 
 ## W81. The package applet and its generator
 
 Write the package `applet` of D49: `Command`, `Invocation`, `Result`, the
 files, the parts of `Host`, the runner and the registry. Write the shared
-messages of GNU, such as `Try 'cp --help' for more information.`. Write
-`internal/cmd/appletgen`, which writes `applets/all` and the list of known
-names from the manifest (D50), and add it to rule 13 of AGENTS.md. Write a
-test that finds the calls that D49 forbids in `applet` and `applets`. Move
-the parts of `interp` that applets reuse, such as `printf`, `test` and
-`strftime`, into packages that both can import.
+messages of GNU, such as `Try 'cp --help' for more information.`. Write the
+shared entry point, such as `applet.Main`, that runs one applet as a whole
+process, for a link to hail and for a standalone binary (D54). Add to the
+manifest the flags of the reference that each applet does not take (D47).
+Write `internal/cmd/appletgen`, which writes `applets/all` and the list of
+known names from the manifest (D50), and add it to rule 13 of AGENTS.md.
+Write the analyzer of D49 and D56 in `go/analysis`: the calls that D49
+forbids, `unsafe`, `go:linkname`, mutable state of a package, `init` with
+side effects, a `go` statement outside `applet.Go`, and imports that are not
+on the allowed list. Run it on `applet` and `applets` in CI. Move the parts
+of `interp` that applets reuse, such as `printf`, `test` and `strftime`,
+into packages that both can import.
 
 ## W82. Dispatch by the identity of the file
 
 Do D48 in `runExternal` and `lookPathIn` of `interp/command.go`: record the
 identity of the binary at start-up, compare each file that the search finds
 with it through `vfs`, and run the applet in place of `start`. Revalidate a
-hashed path with one `stat`. In `main.go`, after the starter, run an applet
-by the name of the binary as a whole process, without the start-up of the
-shell, and end by the signal that ended the applet. Fail a known name that
-the build lacks with status 127. Add the form `hail --applet=cp`, and the
-options `applet_fallback` and `applet_process` of `shopt`, both off by
-default and only in a build that holds an applet (D48). Test `type`, `command -v`, `hash`, `exec`, `command -p` and
-a GNU `cp` installed over a link, against bash.
+hashed path with one `stat`. Run the applet only when the kernel runs the
+file with no change of rights or rules, and hold the binary of hail open
+from start-up (D56). Keep `hail`, `sh`, `bash` and `rbash` out of the known
+names. Make the wrappers find a file on `PATH`, never a function, an alias
+or a builtin. In `main.go`, before the starter, run an applet by the name of
+the binary as a whole process, without the start-up of the shell, and end by
+the signal that ended the applet. Fail a known name that the build lacks
+with status 127. Check the name before the starter: a binary under the name
+of an applet never reads `--hail-starter` or another option of hail. Start
+the starter and the keeper with `argv[0]` set to `hail`, through
+`/proc/self/exe` on Linux, and make them check that their parent is the same
+binary with the same user and group IDs (D48). Move the request of the
+starter from its arguments to a pipe that hail opens for it, and read the
+parent ID again after the check (D56). Test, in a container as root with a
+sudoers rule such as `user ALL=(root) /usr/bin/ls *`, that `sudo ls
+--hail-starter -- /bin/sh` through a link runs `ls` with those operands and
+starts no shell, and that `sudo cp` through a link gives what GNU `cp` gives
+under `sudo`. Add the form `hail --applet=cp`, and the options
+`applet_fallback` and `applet_process` of `shopt`, only in a build that
+holds an applet. `applet_fallback` is off by default. `applet_process` is
+on by default in an interactive shell and off in a script, and a shell of
+root or a confined shell runs every applet as a copy of hail, whatever the
+option says (D48). Test each default, and a script run as root. Test `type`, `command -v`,
+`hash`, `exec`, `command -p` and a GNU `cp` installed over a link, against
+bash.
 
 ## W83. Applets as jobs: signals, stops, statuses and panics
 
 Give an applet a context that a signal to its job cancels, with the signal
-as the cause. Make the descriptors that only the applet holds unblock a
-read when the context ends. Turn `EPIPE` into the end by SIGPIPE, as D49
-says, and follow the action of SIGPIPE in the shell. Add the gate that
-stops an applet at a read, a write or a sleep on SIGTSTP and SIGSTOP, and
-releases it on SIGCONT, `fg` and `bg`. Give a job of an applet a keeper
-where D29 gives one. Catch a panic with status 134. Test `yes | head -1`,
-Ctrl-C on `cat`, Ctrl-Z on `sleep` and `kill %1`, against bash with GNU
-coreutils.
+as the cause. Make the descriptors that only the applet holds unblock a read
+when the context ends. Turn `EPIPE` into the end by SIGPIPE, as D49 says,
+and follow the action of SIGPIPE in the shell. Add the gate that stops an
+applet at a read, a write or a sleep on SIGTSTP and SIGSTOP, and releases it
+on SIGCONT, `fg` and `bg`. Give a job of an applet a keeper where D29 gives
+one. Catch a panic with status 134, print one line, and print the stack only
+in a build with the tag `appletdebug` (D56). Add `applet.Go`. Test `yes |
+head -1`, Ctrl-C on `cat`, Ctrl-Z on `sleep` and `kill %1`, against bash
+with GNU coreutils.
 
 ## W84. The parts of vfs that applets need
 
@@ -1938,7 +1977,8 @@ A maintainer starts a session in the ox repository for each change (rule 7
 of AGENTS.md). The list is in "Flags and help" of APPLETS.md: flags with a
 short name only, the old numeric options, errors that carry their kind, the
 texts of getopt, permutation with `POSIXLY_CORRECT`, and `--help` and
-`--version` that a command turns off or takes only alone. Draft the ox
+`--version` that a command turns off or takes only alone, and fuzz
+targets for the parser of ox (D55). Draft the ox
 command of each applet of tier 1 with `ox/_tools/oximport`, and keep only
 the names and kinds of the flags. Write the help of each applet in the
 words of hail, and the tool that writes the texts of the reference programs
@@ -1976,12 +2016,15 @@ a link that another program runs; the time to run an applet in the shell;
 and the memory of a pipeline of ten applets. On 2026-12-06 a copy of hail
 took 1.9 ms to start and a C program 0.3 ms. The maintainer decided on
 2026-12-06 that no build has a limit of size for now, so CI records the
-measures and fails on none.
+measures and fails on none. The maintainer also decided on 2026-12-06 that
+TinyGo builds the release for embedded use. The measures of TinyGo are the
+measures of that release, and the measures of Go show what the other
+builds cost.
 
 ## W89. An image for embedded use in incus
 
 Write a script under `contrib/` that builds an incus container image with
-hail, a link for each applet, and the real `sed` and `awk`, and no BusyBox.
+hail built by TinyGo with `-stack-size=8MB`, a link for each applet, and the real `sed` and `awk`, and no BusyBox.
 Run in it `make`, `git`, a GNU `xargs` and the external suites of D42 over
 the links. Record the size of the image beside one of the same tools on
 BusyBox and on GNU coreutils with bash.
@@ -2084,12 +2127,12 @@ and `tail -F`, `dd`, `stty`, `df`, `fmt`, `pr` and `ptx`.
 ## W104. Guests
 
 Link `usql` as a guest of the module `full` (D50), and make it take its
-invocation (D49) in its own repository. Then the other guests that question
-6 of PLAN.md names, such as `iv`, `kubectl` and `podman-remote`, each as a
+invocation (D49) in its own repository. Then the other guests that a
+maintainer chooses, such as `iv`, `kubectl` and `podman-remote`, each as a
 copy of hail (D52). `iv` comes from `github.com/kenshaw/iv`, built with the
 tag `noblitz` so that it has no cgo, and it parses with ox already. Draft
-each other front end with oximport. Audit a guest before it runs in the
-process of the shell. Record the size that each adds (W88).
+each other front end with oximport. Audit the `init` functions of a guest
+before it goes into the full binary (D56). Record the size that each adds (W88).
 
 ## W105. A VM for OpenBSD
 
@@ -2109,3 +2152,156 @@ offset, fuzz, a failed hunk, a reversed patch with and without `-N`, `-R`,
 `-p`, `-d`, `-E`, `--dry-run`, a new and a removed file, and lines that end
 in CR and LF. Fetch the tests of GNU patch outside the repository, as D42
 holds, and record how many pass in the scope.
+
+## W107. The standalone binaries of the applets
+
+Make `internal/cmd/appletgen` write `applets/cmd/<name>/main.go` for each
+applet of tier 1, 2, 3 or Wrapper whose milestone finished, each a call to
+the entry point of W81 in the package `applet` (D54). Make every tool and
+test that takes each folder under `applets/` as an applet skip `cmd`, `all`
+and `internal`. Make the binary `test` answer as `[` when its
+`argv[0]` is `[`. Add a test that fails when a file differs from what the
+generator writes. Build every binary with Go and with TinyGo in CI, and run
+the golden cases of D51 through each, inside `contrib/contain.sh`. Give
+W88 the size of each binary.
+
+## W108. The fuzz harness and a fuzz target for each applet
+
+Write the harness of D55 in the package `applet`: it turns the bytes of the
+fuzzer into the arguments, from the flags of the ox command of the applet
+and from words that are not flags, the standard input, the environment and
+a tree of files in memory. Make the backend in memory record each
+operation. Check the nine properties of D55 on each run. Give each applet
+a fuzz target when it lands, with seeds for numbers, formats and names.
+Add a job of CI on a schedule that runs each target for a short time, and
+keep each input that broke a property under `testdata/fuzz`. Make sure
+that TinyGo runs the seeds as normal tests.
+
+## W109. Fuzzing the applets against GNU
+
+Write a tool beside `internal/cmd/golden` that runs the same arguments,
+input and tree under the GNU program in a temporary directory and under
+hail through a link, and compares the standard output, the standard error,
+the status and the tree after the run (D55). Run it on Linux as a user
+without rights, through `contrib/contain.sh` or in the image of W89, with
+the golden cases as seeds. Turn each answer that differs into a YAML case
+with a golden answer, after a review.
+
+## W110. The privileged mode of bash
+
+Follow bash in the start-up of hail (D56). When the real and effective user
+IDs or group IDs differ and `-p` is not given, set the effective IDs to the
+real IDs before anything is read, and ignore `ENV`, `BASH_ENV`,
+`SHELLOPTS`, `BASHOPTS`, `CDPATH`, `GLOBIGNORE` and the functions of the
+environment. Turn the option `privileged` on and off as bash does. Test it
+against bash with a fixture in Go that is installed set-user-ID root in a
+container and runs `/bin/sh -c` with the environment of its user, as
+`system(3)` does, for `sh`, `bash` and `hail`. A function, a file of `ENV`
+or `BASH_ENV`, or an option that the user set and that runs or applies is
+a failure. The start-up is code of the shell, so a maintainer chooses the
+session that does this.
+
+## W111. The probes and canaries of the security tests
+
+Write the probe of D56: a small program in Go that records its arguments,
+working directory, environment, user and group IDs, supplementary groups,
+capabilities, umask, limits, open descriptors, session and process group.
+Write the canaries: a function, an `ENV` file, a `BASH_ENV` file, a
+variable `HAIL_*` and an option of `SHELLOPTS`, each of which writes to a
+place that only root can write when it runs. Write the harness that runs a
+case on hail and on the reference system, with GNU coreutils and bash, and
+compares what the probe and the canaries saw. Every fixture is in Go, so
+the tests need no C compiler.
+
+## W112. The matrix of launchers on Linux
+
+Run the probes and canaries through each launcher in an ephemeral incus
+container, with users `a`, `b` and root, and a fresh sudoers and doas
+configuration for each case: `sudo`, `sudo -E`, `sudo -s`, `sudo -i`,
+`sudo -u a sudo -u b`, `sudoedit` with a hostile `EDITOR`, `su`, `su -`,
+`su -c`, `su -s`, `sudo su -c`, `su -c sudo`, `runuser`, `setpriv`, doas,
+cron, a systemd unit, an SSH forced command with a hostile
+`SSH_ORIGINAL_COMMAND`, and the set-user-ID fixture of W110. Run each with
+hail as `/bin/sh`, as the login shell of root, as the target of `SHELL`,
+and through the links of the applets, with a strict rule that allows only
+one applet and with a wide rule. Run `pkexec` and the systemd cases in a
+Linux VM, because a container changes their behavior. Run the matrix on a
+schedule, not on each pull request.
+
+## W113. The matrix on FreeBSD, NetBSD, OpenBSD and macOS
+
+Run the cases of W112 that each system supports in its VM: `su` and `sudo`
+on FreeBSD and NetBSD, with doas from their packages, doas and `su` on
+OpenBSD (W105), and `sudo` and `su` on macOS. These systems have no
+`/proc`, so the identity of hail and the check of the parent of the starter
+work differently there, and the matrix tests both. Run one VM at a time,
+never in the incus projects `ivy`, `topi` or `default`, and stop each VM
+after its run. Ask a maintainer before a test changes a setting of the
+system in the macOS VM.
+
+## W114. Attacks on dispatch and on the starter
+
+Test the rules of D48 and D56 on Linux: swap a link to hail and a program
+with `renameat2(RENAME_EXCHANGE)` while hail runs it, put a link in a
+directory that others can write and in a relative entry of `PATH`, use
+`exec -a`, the cache of `hash`, a binary that a package replaced, hard
+links, bind mounts and mount namespaces. Mount a file system `noexec`, deny
+execution with an ACL, set file capabilities, and confine hail with
+AppArmor and SELinux in a VM. A run in which an applet runs where the
+kernel refuses the file, or with other rights, is a failure. Run the
+starter and the keeper with an unrelated parent, a parent of another user,
+a request that is malformed or too long, and no pipe. Run `sudo ls
+--hail-starter -- /bin/sh` under a rule that allows only `ls`. Pass every
+option of hail to every applet.
+
+## W115. The wrappers against GNU
+
+Run the probe of W111 through `env`, `env -i`, `nice`, `nohup`, `timeout`,
+`xargs`, `chroot`, `setsid`, `find -exec`, `-execdir` and `-ok`, nested
+and in pipelines, as hail and as GNU, and compare what the probe saw. Put a
+function, an alias, a builtin, a script without a line `#!` and a file that
+is not executable under the name of the program. A wrapper of hail that
+runs one of them where GNU does not, or that passes a descriptor of hail,
+is a failure.
+
+## W116. Races on trees under root
+
+In a mount namespace, race `rm -r`, `cp -R`, `mv`, `chmod -R`, `chown -R`,
+`chgrp -R`, `install`, `tar` and `patch` against a process that swaps a
+directory and a symbolic link. Add the hard links and absolute names of an
+archive, names with `..`, temporary files that another user can guess,
+sticky directories and mount points. Give the errors `ENOSPC`, `EDQUOT`
+and short writes. A change outside the tree that GNU does not make is a
+failure. Run on ext4, tmpfs, btrfs and xfs, and on the backend in memory.
+
+## W117. The environment of the Go runtime
+
+Find out what the secure mode of each pinned Go and TinyGo does with
+`GODEBUG`, `GOTRACEBACK`, `GOGC`, `GOMAXPROCS` and `GOMEMLIMIT`. Test them
+under `sudo -E`, a rule with `env_keep`, and a weak `env_reset`, with a
+fixture that crashes and one that allocates. Do the new start of D56 where
+the runtime does not ignore them, and as root with equal IDs, which the
+maintainer decided on 2026-12-06. Test that hail as root under `sudo -E`
+with `GOTRACEBACK=crash` starts once more without the variable, and that
+its children do not get it. Make sure that an applet under its own
+name reads no `config.yaml`, no `HAIL_*` and no option of `shopt`, whatever
+`HOME` and `XDG_CONFIG_HOME` are.
+
+## W118. The install root on Windows is C:\hail: Done
+
+The maintainer decided on 2026-12-06 that the root `/` of the shell on
+Windows is `C:\hail` (D36). Before, it was the folder of the executable of
+hail. `vfs.InstallRoot` now gives `C:\hail`, and TestInstallRoot in
+`vfs/msys_test.go` checks that `/etc/x` names `C:/hail/etc/x`. hail does
+not make the folder.
+
+## W119. usql as an applet of the browser build
+
+The maintainer decided on 2026-12-06 that usql is an applet of hail, and in
+the browser build a command inside hail, not a separate module. The page
+ships the build of TinyGo (D22). Find out whether usql builds with TinyGo
+for the browser, with which drivers, and what it adds to the size of the
+page. Report it to a maintainer before the work that links it in. The
+browser runs no process, so the copy of hail of D52 does not apply there.
+usql makes the changes that it needs in its own repository (rule 7 of
+AGENTS.md).

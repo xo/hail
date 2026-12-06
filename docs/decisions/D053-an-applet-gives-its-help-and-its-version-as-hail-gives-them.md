@@ -35,3 +35,8 @@ the texts of GPL programs out of a release build, and the same reason holds
 for coreutils, util-linux and iproute2. The tag `gnuapplets` is separate
 from `gnubash`, so that a build can run the tests of one without the texts
 of the other.
+
+The first line has a known cost. GPT-6 Astra said in the review of
+2026-12-06 that inventory tools and scanners of vulnerabilities read it.
+They then report GNU coreutils 9.12, with the holes of GNU and without the
+holes of hail. The maintainer kept the line on 2026-12-06.

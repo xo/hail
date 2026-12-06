@@ -42,6 +42,21 @@ func TestMSYSNative(t *testing.T) {
 	}
 }
 
+// TestInstallRoot checks that the root "/" of the shell on Windows is
+// C:\hail, as the maintainer decided on 2026-12-06 (D36).
+func TestInstallRoot(t *testing.T) {
+	t.Parallel()
+	if got := InstallRoot(); got != `C:\hail` {
+		t.Errorf("InstallRoot() = %q, want C:\\hail", got)
+	}
+	if got := (MSYS{Root: InstallRoot()}).Native("/etc/x"); got != "C:/hail/etc/x" {
+		t.Errorf(`Native("/etc/x") = %q, want C:/hail/etc/x`, got)
+	}
+	if got := (MSYS{Root: InstallRoot()}).Native("/"); got != "C:/hail" && got != "C:/hail/" {
+		t.Errorf(`Native("/") = %q, want C:/hail`, got)
+	}
+}
+
 // TestMSYSShell checks the paths of the shell of the paths of Windows, as
 // Git Bash shows them in $PWD, in HOME and after cd.
 func TestMSYSShell(t *testing.T) {

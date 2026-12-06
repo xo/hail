@@ -48,3 +48,10 @@ own install. The maintainer decided these on the same day:
   `C:/...`, as Git Bash would convert it. `type` of `cmd.exe`, `find`,
   `findstr` and `more` read the `/` as an option and cannot open it. They
   cannot open the file in Git Bash either.
+
+## What the maintainer added on 2026-12-06
+
+The maintainer decided that the install root is `C:\hail`, wherever the
+executable of hail is. So `/` is `C:\hail`, and `/x/y` is `C:\hail\x\y`.
+This answers question 4 of PLAN.md. A path under that folder still shows
+with its drive, as in `/c/hail/x`. `vfs.InstallRoot` gives the root (W118).

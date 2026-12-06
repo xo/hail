@@ -1,0 +1,2517 @@
+# applets/manifest.yaml lists every command that is a candidate to be an
+# applet of hail (D47, D50): every program of GNU coreutils and every applet
+# of BusyBox, at the releases below. W80 wrote it on 2026-12-06. The test in
+# manifest_test.go fails on a name of either release with no row, when
+# contrib/fetch-applet-sources.sh fetched the sources.
+#
+# Each row gives the tier of D47 and its reason, the program that the applet
+# follows (D51), and the test suites to fetch for it (W87). Where two
+# programs of a command are common, the reference is the one that Arch Linux
+# installs. A row of tier Out has no reference and no suite. The release of
+# a reference other than coreutils is the release of its package in Arch
+# Linux on 2026-12-06, without the release of the package.
+#
+# docs/APPLETS.md groups the rows in tables and gives the plan. Where the two
+# differ, this file holds the current state.
+
+releases:
+  coreutils: "9.12"
+  busybox: "1.38.0"
+
+references:
+  attr:
+    program: attr
+    release: "2.6.0"
+    license: LGPL-2.1-or-later AND GPL-2.0-or-later
+    arch: attr
+  bind:
+    program: BIND
+    release: "9.20.31"
+    license: MPL2
+    arch: bind
+  binutils:
+    program: GNU binutils
+    release: "2.47"
+    license: GPL-2.0-or-later GPL-3.0-or-later LGPL-2.0-or-later LGPL-3.0-or-later GFDL-1.3 FSFAP
+    arch: binutils
+  bzip2:
+    program: bzip2
+    release: "1.0.8"
+    license: BSD
+    arch: bzip2
+  coreutils:
+    program: GNU coreutils
+    release: "9.12"
+    license: GPL-3.0-or-later
+    arch: coreutils
+  cpio:
+    program: GNU cpio
+    release: "2.15"
+    license: GPL-3.0-or-later
+    arch: cpio
+  debianutils:
+    program: debianutils of Debian
+    release: "5.24"
+    license: GPL-2.0-or-later
+  diffutils:
+    program: GNU diffutils
+    release: "3.12"
+    license: GPL-3.0-or-later
+    arch: diffutils
+  dos2unix:
+    program: dos2unix
+    release: "7.5.7"
+    license: BSD
+    arch: dos2unix
+  e2fsprogs:
+    program: e2fsprogs
+    release: "1.47.4"
+    license: GPL LGPL MIT
+    arch: e2fsprogs
+  findutils:
+    program: GNU findutils
+    release: "4.11.0"
+    license: GPL-3.0-or-later
+    arch: findutils
+  grep:
+    program: GNU grep
+    release: "3.12"
+    license: GPL3
+    arch: grep
+  gzip:
+    program: GNU gzip
+    release: "1.15"
+    license: GPL-3.0-or-later
+    arch: gzip
+  inetutils:
+    program: GNU inetutils
+    release: "2.8"
+    license: GPL-3.0-or-later
+    arch: inetutils
+  iproute2:
+    program: iproute2
+    release: "7.3.0"
+    license: GPL-2.0-or-later
+    arch: iproute2
+  iputils:
+    program: iputils
+    release: "20250605"
+    license: BSD-3-Clause GPL-2.0-or-later
+    arch: iputils
+  kmod:
+    program: kmod
+    release: "34.4"
+    license: LGPL-2.1-or-later GPL-2.0-or-later
+    arch: kmod
+  lsof:
+    program: lsof
+    release: "4.99.7"
+    license: custom
+    arch: lsof
+  lsscsi:
+    program: lsscsi
+    release: "0.32"
+    license: GPL
+    arch: lsscsi
+  lzop:
+    program: lzop
+    release: "1.04"
+    license: GPL
+    arch: lzop
+  moreutils:
+    program: moreutils
+    release: "0.70"
+    license: GPL
+    arch: moreutils
+  ncurses:
+    program: ncurses
+    release: "6.6"
+    license: MIT-open-group
+    arch: ncurses
+  net-tools:
+    program: net-tools
+    release: "2.10"
+    license: GPL2
+    arch: net-tools
+  openbsd-netcat:
+    program: netcat-openbsd of Debian
+    release: 1.239_1
+    license: BSD-2-Clause BSD-3-Clause
+    arch: openbsd-netcat
+  patch:
+    program: GNU patch
+    release: "2.8.1"
+    license: GPL-3.0-or-later
+    arch: patch
+  pciutils:
+    program: pciutils
+    release: "3.15.0"
+    license: GPL-2.0-only
+    arch: pciutils
+  procps-ng:
+    program: procps-ng
+    release: "4.0.7"
+    license: GPL LGPL
+    arch: procps-ng
+  psmisc:
+    program: psmisc
+    release: "23.7"
+    license: GPL
+    arch: psmisc
+  run-parts:
+    program: run-parts of debianutils
+    release: "5.24"
+    license: GPL-2.0-or-later
+    arch: run-parts
+  shadow:
+    program: shadow
+    release: 4.20.4.arch1
+    license: 0BSD BSD-3-Clause
+    arch: shadow
+  sharutils:
+    program: GNU sharutils
+    release: "4.15.2"
+    license: GPL-3.0-or-later
+    arch: sharutils
+  sysstat:
+    program: sysstat
+    release: "12.8.0"
+    license: GPL-2.0-only
+    arch: sysstat
+  tar:
+    program: GNU tar
+    release: "1.35"
+    license: GPL-3.0-or-later
+    arch: tar
+  time:
+    program: GNU time
+    release: "1.10"
+    license: GPL-3.0-only
+    arch: time
+  tree:
+    program: tree
+    release: "2.3.2"
+    license: GPL-2.0-or-later
+    arch: tree
+  unzip:
+    program: Info-ZIP UnZip
+    release: "6.0"
+    license: custom
+    arch: unzip
+  usbutils:
+    program: usbutils
+    release: "020"
+    license: GPL-2.0-only GPL-2.0-or-later GPL-3.0-only LGPL-2.1-or-later MIT
+    arch: usbutils
+  util-linux:
+    program: util-linux
+    release: "2.42.4"
+    license: BSD-2-Clause BSD-3-Clause BSD-4-Clause-UC GPL-2.0-only GPL-2.0-or-later GPL-3.0-or-later ISC LGPL-2.1-or-later LicenseRef-PublicDomain
+    arch: util-linux
+  vim:
+    program: xxd of Vim
+    release: "9.2.1453"
+    license: "custom:vim"
+    arch: vim
+  wget:
+    program: GNU wget
+    release: "1.25.0"
+    license: GPL-3.0-or-later
+    arch: wget
+  which:
+    program: GNU which
+    release: "2.25"
+    license: GPL-3.0-or-later
+    arch: which
+  whois:
+    program: whois
+    release: "5.6.6"
+    license: GPL
+    arch: whois
+  xz:
+    program: XZ Utils
+    release: "5.8.4"
+    license: GPL-2.0-or-later AND 0BSD AND LicenseRef-Public-Domain AND LGPL-2.1-or-later
+    arch: xz
+
+suites:
+  busybox: "The testsuite of BusyBox 1.38.0, under testsuite/ of its release."
+  coreutils: "The tests of GNU coreutils 9.12, under tests/ of its release."
+  cpio: "The tests of GNU cpio 2.15, from its release."
+  diffutils: "The tests of GNU diffutils 3.12, from its release."
+  dos2unix: "The tests of dos2unix 7.5.7, from its release."
+  findutils: "The tests of GNU findutils 4.11.0, from its release."
+  grep: "The tests of GNU grep 3.12, from its release."
+  gzip: "The tests of GNU gzip 1.15, from its release."
+  inetutils: "The tests of GNU inetutils 2.8, from its release."
+  iproute2: "The tests of iproute2 7.3.0, from its release."
+  patch: "The tests of GNU patch 2.8.1, from its release."
+  procps-ng: "The tests of procps-ng 4.0.7, from its release."
+  psmisc: "The tests of psmisc 23.7, from its release."
+  sharutils: "The tests of GNU sharutils 4.15.2, from its release."
+  tar: "The tests of GNU tar 1.35, from its release."
+  toybox: "The tests of toybox 0.8.15, under tests/ of its release."
+  util-linux: "The tests of util-linux 2.42.4, from its release."
+  xz: "The tests of XZ Utils 5.8.4, from its release."
+
+applets:
+  - name: "["
+    lists: [coreutils, busybox]
+    tier: Builtin
+    reference: coreutils
+    suites: [coreutils]
+    reason: "The builtins of hail stay. The applets follow GNU, which differs: GNU `[ --help` prints help, and GNU `echo` reads `POSIXLY_CORRECT`."
+  - name: "[["
+    lists: [busybox]
+    tier: Out
+    reason: "A keyword of bash, which the parser of hail reads. It is not a command."
+  - name: acpid
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: add-shell
+    lists: [busybox]
+    tier: Later
+    reference: debianutils
+    reason: "They edit `/etc/shells`, a file of the system, as debianutils does."
+  - name: addgroup
+    lists: [busybox]
+    tier: Out
+    reason: "Login, users and the first process. A fault there locks a system."
+  - name: adduser
+    lists: [busybox]
+    tier: Out
+    reason: "Login, users and the first process. A fault there locks a system."
+  - name: adjtimex
+    lists: [busybox]
+    tier: Out
+    reason: "Kernel modules, devices and clocks, as root."
+  - name: ar
+    lists: [busybox]
+    tier: Later
+    reference: binutils
+    suites: [busybox]
+    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+  - name: arch
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "One system call each. `tty` names the terminal of the real descriptor behind the virtual one."
+  - name: arp
+    lists: [busybox]
+    tier: Later
+    reference: net-tools
+    reason: "net-tools, which iproute2 replaced."
+  - name: arping
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: ascii
+    lists: [busybox]
+    tier: Out
+    reason: "Commands of BusyBox only, or its helpers. A script for a host does not use them."
+  - name: ash
+    lists: [busybox]
+    tier: Out
+    reason: "hail is the shell. A link named `sh` starts hail as `sh` (D19). `ash` and `hush` are other shells."
+  - name: awk
+    lists: [busybox]
+    tier: Out
+    reason: "Interpreters and editors, by rule 3 of the request."
+  - name: b2sum
+    lists: [coreutils]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
+  - name: base32
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, toybox]
+    reason: "The package `encoding` of Go covers them. Line wrapping and `--ignore-garbage` need tests."
+  - name: base64
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, toybox]
+    reason: "The package `encoding` of Go covers them. Line wrapping and `--ignore-garbage` need tests."
+  - name: basename
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: Few options and no locale.
+  - name: basenc
+    lists: [coreutils]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "The package `encoding` of Go covers them. Line wrapping and `--ignore-garbage` need tests."
+  - name: bash
+    lists: [busybox]
+    tier: Out
+    reason: "hail is the shell. A link named `bash` starts hail as `bash` (D19)."
+  - name: bbconfig
+    lists: [busybox]
+    tier: Out
+    reason: The multi-call binary of BusyBox and its configuration. hail is the multi-call binary.
+  - name: bc
+    lists: [busybox]
+    tier: Out
+    reason: "An interpreter of a language, by rule 3 of the request."
+  - name: beep
+    lists: [busybox]
+    tier: Out
+    reason: The hardware of the console.
+  - name: blkdiscard
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change devices of storage.
+  - name: blkid
+    lists: [busybox]
+    tier: Later
+    reference: util-linux
+    suites: [util-linux, toybox]
+    reason: "`mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks."
+  - name: blockdev
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change devices of storage.
+  - name: bootchartd
+    lists: [busybox]
+    tier: Out
+    reason: "The start and the end of the system, and its first process."
+  - name: brctl
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: bunzip2
+    lists: [busybox]
+    tier: "2"
+    reference: bzip2
+    suites: [busybox]
+    reason: "Go decompresses both formats, and the output is the same bytes."
+  - name: busybox
+    lists: [busybox]
+    tier: Out
+    reason: The multi-call binary of BusyBox and its configuration. hail is the multi-call binary.
+  - name: bzcat
+    lists: [busybox]
+    tier: "2"
+    reference: bzip2
+    suites: [busybox, toybox]
+    reason: "Go decompresses both formats, and the output is the same bytes."
+  - name: bzip2
+    lists: [busybox]
+    tier: Later
+    reference: bzip2
+    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+  - name: cal
+    lists: [busybox]
+    tier: "2"
+    reference: util-linux
+    suites: [util-linux, busybox]
+    reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
+  - name: cat
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
+  - name: chat
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: chattr
+    lists: [busybox]
+    tier: "2"
+    reference: e2fsprogs
+    suites: [toybox]
+    reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
+  - name: chcon
+    lists: [coreutils, busybox]
+    tier: Out
+    reason: "SELinux, through libselinux."
+  - name: chgrp
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, toybox]
+    reason: "Each needs a part of `vfs` from W84. `touch -d` needs the date parser of `date`. `chmod` and `mkdir -m` share the parser of symbolic modes."
+  - name: chmod
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, toybox]
+    reason: "Each needs a part of `vfs` from W84. `touch -d` needs the date parser of `date`. `chmod` and `mkdir -m` share the parser of symbolic modes."
+  - name: chown
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, toybox]
+    reason: "Each needs a part of `vfs` from W84. `touch -d` needs the date parser of `date`. `chmod` and `mkdir -m` share the parser of symbolic modes."
+  - name: chpasswd
+    lists: [busybox]
+    tier: Out
+    reason: "Login, users and the first process. A fault there locks a system."
+  - name: chpst
+    lists: [busybox]
+    tier: Out
+    reason: Supervisors of services.
+  - name: chroot
+    lists: [coreutils, busybox]
+    tier: Wrapper
+    reference: coreutils
+    suites: [coreutils]
+    reason: "A priority, an ignored SIGHUP and a root directory belong to a process. The program runs through the starter with the attribute, even when it is an applet."
+  - name: chrt
+    lists: [busybox]
+    tier: Wrapper
+    reference: util-linux
+    suites: [util-linux]
+    reason: Each sets an attribute of a process for the program that it runs.
+  - name: chvt
+    lists: [busybox]
+    tier: Out
+    reason: The hardware of the console.
+  - name: cksum
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, toybox]
+    reason: "The CRC of POSIX is simple. `cksum -a` also takes `sm3`, which Go does not have."
+  - name: clear
+    lists: [busybox]
+    tier: "2"
+    reference: ncurses
+    reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
+  - name: cmp
+    lists: [busybox]
+    tier: "1"
+    reference: diffutils
+    suites: [diffutils, busybox, toybox]
+    reason: "Byte streams. `rev` follows util-linux."
+  - name: comm
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "Fields and `--check-order`. Only the C locale at first, because the order of glibc in other locales is not in Go."
+  - name: conspy
+    lists: [busybox]
+    tier: Out
+    reason: The hardware of the console and of serial lines.
+  - name: coreutils
+    lists: [coreutils]
+    tier: Out
+    reason: The multi-call binary of coreutils. hail is the multi-call binary.
+  - name: cp
+    lists: [coreutils, busybox]
+    tier: "3"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "Sparse files, reflinks, hard links, owners, times, extended attributes, `--backup`, the same file twice, and `mv` across file systems. `install -s` runs `strip`."
+  - name: cpio
+    lists: [busybox]
+    tier: Later
+    reference: cpio
+    suites: [cpio, busybox, toybox]
+    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+  - name: crc32
+    lists: [busybox]
+    tier: Out
+    reason: "Commands of BusyBox only, or its helpers. A script for a host does not use them."
+  - name: crond
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: crontab
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: cryptpw
+    lists: [busybox]
+    tier: Out
+    reason: "Login, users and the first process. A fault there locks a system."
+  - name: csplit
+    lists: [coreutils]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "Patterns are BRE, so it waits for W93."
+  - name: cttyhack
+    lists: [busybox]
+    tier: Out
+    reason: "The start and the end of the system, and its first process."
+  - name: cut
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
+  - name: date
+    lists: [coreutils, busybox]
+    tier: "3"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "The grammar of `-d`, the extensions of GNU to `strftime`, and the time zones. Names of months in locales other than C stay out at first."
+  - name: dc
+    lists: [busybox]
+    tier: Out
+    reason: "Interpreters and editors, by rule 3 of the request."
+  - name: dd
+    lists: [coreutils, busybox]
+    tier: "3"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "Blocks, short reads, conversions, `seek`, `status=progress`, and SIGUSR1."
+  - name: deallocvt
+    lists: [busybox]
+    tier: Out
+    reason: The hardware of the console.
+  - name: delgroup
+    lists: [busybox]
+    tier: Out
+    reason: "Login, users and the first process. A fault there locks a system."
+  - name: deluser
+    lists: [busybox]
+    tier: Out
+    reason: "Login, users and the first process. A fault there locks a system."
+  - name: depmod
+    lists: [busybox]
+    tier: Out
+    reason: "Kernel modules, devices and clocks, as root."
+  - name: devfsd
+    lists: [busybox]
+    tier: Out
+    reason: "The start and the end of the system, and its first process."
+  - name: devmem
+    lists: [busybox]
+    tier: Out
+    reason: "Kernel modules, devices and clocks, as root."
+  - name: df
+    lists: [coreutils, busybox]
+    tier: "3"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "The mount table, bind mounts, `--output`, and the rounding of `-h`."
+  - name: dhcprelay
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: diff
+    lists: [busybox]
+    tier: "3"
+    reference: diffutils
+    suites: [diffutils, busybox, toybox]
+    reason: The same edits are not the same output. The choice among equal edits follows GNU diffutils.
+  - name: dir
+    lists: [coreutils]
+    tier: "3"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "Columns, quoting styles, colors, times, and `LS_COLORS`. The license of the database of `dircolors` needs a look before hail copies it."
+  - name: dircolors
+    lists: [coreutils]
+    tier: "3"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "Columns, quoting styles, colors, times, and `LS_COLORS`. The license of the database of `dircolors` needs a look before hail copies it."
+  - name: dirname
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: Few options and no locale.
+  - name: dmesg
+    lists: [busybox]
+    tier: "2"
+    reference: util-linux
+    suites: [util-linux]
+    reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
+  - name: dnsd
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: dnsdomainname
+    lists: [busybox]
+    tier: "2"
+    reference: inetutils
+    suites: [inetutils]
+    reason: "Part of the family of `hostname`, which follows GNU inetutils (D51)."
+  - name: dos2unix
+    lists: [busybox]
+    tier: "2"
+    reference: dos2unix
+    suites: [dos2unix]
+    reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
+  - name: dpkg
+    lists: [busybox]
+    tier: Out
+    reason: Package managers and mail tools.
+  - name: dpkg-deb
+    lists: [busybox]
+    tier: Out
+    reason: Package managers and mail tools.
+  - name: du
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "`stat` needs `statx` for the time of birth, and `stat -f` the statistics of a file system. `du` counts hard links once. `shuf` is random, so tests fix the source."
+  - name: dumpkmap
+    lists: [busybox]
+    tier: Out
+    reason: The hardware of the console.
+  - name: dumpleases
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: echo
+    lists: [coreutils, busybox]
+    tier: Builtin
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "The builtins of hail stay. The applets follow GNU, which differs: GNU `[ --help` prints help, and GNU `echo` reads `POSIXLY_CORRECT`."
+  - name: ed
+    lists: [busybox]
+    tier: Out
+    reason: "Interpreters and editors, by rule 3 of the request."
+  - name: egrep
+    lists: [busybox]
+    tier: "3"
+    reference: grep
+    suites: [grep]
+    reason: "Needs the engine of W93, `-r`, context, binary files and the exit statuses."
+  - name: eject
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: env
+    lists: [coreutils, busybox]
+    tier: Wrapper
+    reference: coreutils
+    suites: [coreutils, toybox]
+    reason: "Without a program, `env` is tier 1. With one, both run the program through the dispatch of D48, so an applet runs in hail. `timeout` ends it with status 124."
+  - name: envdir
+    lists: [busybox]
+    tier: Out
+    reason: Supervisors of services.
+  - name: envuidgid
+    lists: [busybox]
+    tier: Out
+    reason: Supervisors of services.
+  - name: ether-wake
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients, daemons and setup tools that are rare or run for long."
+  - name: expand
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
+  - name: expr
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "`:` matches a BRE, so it waits for W93. GNU computes with integers of any size."
+  - name: factor
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "`math/big` of Go. The output does not depend on the algorithm."
+  - name: fakeidentd
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: fallocate
+    lists: [busybox]
+    tier: "2"
+    reference: util-linux
+    suites: [util-linux, toybox]
+    reason: "One system call, with the options and messages of util-linux."
+  - name: "false"
+    lists: [coreutils, busybox]
+    tier: Builtin
+    reference: coreutils
+    suites: [coreutils, busybox]
+    reason: "The builtins of hail stay. The applets follow GNU, which differs: GNU `[ --help` prints help, and GNU `echo` reads `POSIXLY_CORRECT`."
+  - name: fatattr
+    lists: [busybox]
+    tier: Out
+    reason: "Commands of BusyBox only, or its helpers. A script for a host does not use them."
+  - name: fbset
+    lists: [busybox]
+    tier: Out
+    reason: The hardware of the console.
+  - name: fbsplash
+    lists: [busybox]
+    tier: Out
+    reason: The hardware of the console.
+  - name: fdflush
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: fdformat
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: fdisk
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: fgconsole
+    lists: [busybox]
+    tier: Out
+    reason: The hardware of the console and of serial lines.
+  - name: fgrep
+    lists: [busybox]
+    tier: "3"
+    reference: grep
+    suites: [grep]
+    reason: "Needs the engine of W93, `-r`, context, binary files and the exit statuses."
+  - name: find
+    lists: [busybox]
+    tier: "3"
+    reference: findutils
+    suites: [findutils, busybox, toybox]
+    reason: "`find` walks and evaluates a fixed expression. `-exec` and `xargs` run programs through the dispatch of D48."
+  - name: findfs
+    lists: [busybox]
+    tier: Later
+    reference: util-linux
+    suites: [util-linux]
+    reason: "`mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks."
+  - name: flash_eraseall
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change devices of storage.
+  - name: flash_lock
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: flash_unlock
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: flashcp
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change devices of storage.
+  - name: flock
+    lists: [busybox]
+    tier: "2"
+    reference: util-linux
+    suites: [util-linux]
+    reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
+  - name: fmt
+    lists: [coreutils]
+    tier: "3"
+    reference: coreutils
+    suites: [coreutils, toybox]
+    reason: Each has an algorithm of layout that the output depends on.
+  - name: fold
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
+  - name: free
+    lists: [busybox]
+    tier: "2"
+    reference: procps-ng
+    suites: [procps-ng]
+    reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
+  - name: freeramdisk
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: fsck
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: fsck.minix
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: fsfreeze
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change devices of storage.
+  - name: fstrim
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change devices of storage.
+  - name: fsync
+    lists: [busybox]
+    tier: Out
+    reason: Commands of BusyBox only. A script for a host does not use them.
+  - name: ftpd
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: ftpget
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: ftpput
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: fuser
+    lists: [busybox]
+    tier: "2"
+    reference: psmisc
+    suites: [psmisc]
+    reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
+  - name: getenforce
+    lists: [busybox]
+    tier: Out
+    reason: "SELinux, which needs libselinux and a policy. `chcon` and `runcon` have their own row."
+  - name: getfattr
+    lists: [busybox]
+    tier: Later
+    reference: attr
+    suites: [toybox]
+    reason: "Extended attributes, which W84 adds to vfs. The format of the attr package."
+  - name: getopt
+    lists: [busybox]
+    tier: "2"
+    reference: util-linux
+    suites: [util-linux, toybox]
+    reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
+  - name: getsebool
+    lists: [busybox]
+    tier: Out
+    reason: "SELinux, which needs libselinux and a policy. `chcon` and `runcon` have their own row."
+  - name: getty
+    lists: [busybox]
+    tier: Out
+    reason: "Login, users and the first process. A fault there locks a system."
+  - name: grep
+    lists: [busybox]
+    tier: "3"
+    reference: grep
+    suites: [grep, busybox, toybox]
+    reason: "Needs the engine of W93, `-r`, context, binary files and the exit statuses."
+  - name: groups
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: shadow
+    reason: "Pure Go reads `/etc/passwd` and `/etc/group`. NSS modules, such as LDAP, are not read, and an embedded image rarely has them."
+  - name: gunzip
+    lists: [busybox]
+    tier: "2"
+    reference: gzip
+    suites: [gzip, busybox, toybox]
+    reason: "Go decompresses both formats, and the output is the same bytes."
+  - name: gzip
+    lists: [busybox]
+    tier: "3"
+    reference: gzip
+    suites: [gzip, busybox, toybox]
+    reason: "The compressed bytes of Go differ from those of GNU gzip. A script that compares checksums of `.gz` files sees it."
+  - name: halt
+    lists: [busybox]
+    tier: Out
+    reason: "The start and the end of the system, and its first process."
+  - name: hd
+    lists: [busybox]
+    tier: "2"
+    reference: util-linux
+    suites: [util-linux]
+    reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
+  - name: hdparm
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: head
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
+  - name: hexdump
+    lists: [busybox]
+    tier: "2"
+    reference: util-linux
+    suites: [util-linux, busybox, toybox]
+    reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
+  - name: hexedit
+    lists: [busybox]
+    tier: Out
+    reason: An interactive editor.
+  - name: hostid
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, busybox]
+    reason: "They follow `getlogin` and `gethostid` of glibc: `/proc/self/loginuid`, `/etc/hostid` and the address of the host."
+  - name: hostname
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: inetutils
+    suites: [inetutils, busybox, toybox]
+    reason: "Not in coreutils on most systems. `kill` is a builtin. `hostname` follows the GNU inetutils program, which Arch Linux installs (D51)."
+  - name: httpd
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: hush
+    lists: [busybox]
+    tier: Out
+    reason: "hail is the shell. A link named `sh` starts hail as `sh` (D19). `ash` and `hush` are other shells."
+  - name: hwclock
+    lists: [busybox]
+    tier: Out
+    reason: "Kernel modules, devices and clocks, as root."
+  - name: i2cdetect
+    lists: [busybox]
+    tier: Out
+    reason: "Devices of the I2C bus, as root."
+  - name: i2cdump
+    lists: [busybox]
+    tier: Out
+    reason: "Devices of the I2C bus, as root."
+  - name: i2cget
+    lists: [busybox]
+    tier: Out
+    reason: "Devices of the I2C bus, as root."
+  - name: i2cset
+    lists: [busybox]
+    tier: Out
+    reason: "Devices of the I2C bus, as root."
+  - name: i2ctransfer
+    lists: [busybox]
+    tier: Out
+    reason: "Devices of the I2C bus, as root."
+  - name: id
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "Pure Go reads `/etc/passwd` and `/etc/group`. NSS modules, such as LDAP, are not read, and an embedded image rarely has them."
+  - name: ifconfig
+    lists: [busybox]
+    tier: Later
+    reference: net-tools
+    suites: [toybox]
+    reason: "net-tools, which iproute2 replaced."
+  - name: ifdown
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: ifenslave
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: ifplugd
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: ifup
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: inetd
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: init
+    lists: [busybox]
+    tier: Out
+    reason: "Login, users and the first process. A fault there locks a system."
+  - name: inotifyd
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: insmod
+    lists: [busybox]
+    tier: Out
+    reason: "Kernel modules, devices and clocks, as root."
+  - name: install
+    lists: [coreutils, busybox]
+    tier: "3"
+    reference: coreutils
+    suites: [coreutils, toybox]
+    reason: "Sparse files, reflinks, hard links, owners, times, extended attributes, `--backup`, the same file twice, and `mv` across file systems. `install -s` runs `strip`."
+  - name: ionice
+    lists: [busybox]
+    tier: Wrapper
+    reference: util-linux
+    suites: [util-linux]
+    reason: Each sets an attribute of a process for the program that it runs.
+  - name: iostat
+    lists: [busybox]
+    tier: Later
+    reference: sysstat
+    reason: "The formats of sysstat, and the statistics of the kernel over time."
+  - name: ip
+    lists: [busybox]
+    tier: "3"
+    reference: iproute2
+    suites: [iproute2]
+    reason: "Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`."
+  - name: ipaddr
+    lists: [busybox]
+    tier: "3"
+    reference: iproute2
+    suites: [iproute2]
+    reason: "Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`."
+  - name: ipcalc
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: ipcrm
+    lists: [busybox]
+    tier: "2"
+    reference: util-linux
+    suites: [util-linux]
+    reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
+  - name: ipcs
+    lists: [busybox]
+    tier: "2"
+    reference: util-linux
+    suites: [util-linux]
+    reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
+  - name: iplink
+    lists: [busybox]
+    tier: "3"
+    reference: iproute2
+    suites: [iproute2]
+    reason: "Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`."
+  - name: ipneigh
+    lists: [busybox]
+    tier: "3"
+    reference: iproute2
+    suites: [iproute2]
+    reason: "Part of the family of `ip`."
+  - name: iproute
+    lists: [busybox]
+    tier: "3"
+    reference: iproute2
+    suites: [iproute2]
+    reason: "Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`."
+  - name: iprule
+    lists: [busybox]
+    tier: "3"
+    reference: iproute2
+    suites: [iproute2]
+    reason: "Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`."
+  - name: iptunnel
+    lists: [busybox]
+    tier: "3"
+    reference: net-tools
+    reason: "Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`."
+  - name: join
+    lists: [coreutils]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "Fields and `--check-order`. Only the C locale at first, because the order of glibc in other locales is not in Go."
+  - name: kbd_mode
+    lists: [busybox]
+    tier: Out
+    reason: The hardware of the console.
+  - name: kill
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: util-linux
+    suites: [util-linux, toybox]
+    reason: "Not in coreutils on most systems. `kill` is a builtin. `hostname` follows the GNU inetutils program, which Arch Linux installs (D51)."
+  - name: killall
+    lists: [busybox]
+    tier: "2"
+    reference: psmisc
+    suites: [psmisc, toybox]
+    reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
+  - name: killall5
+    lists: [busybox]
+    tier: Out
+    reason: "A program of sysvinit, which Arch Linux does not install. It signals every process."
+  - name: klogd
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: last
+    lists: [busybox]
+    tier: Later
+    reference: util-linux
+    suites: [util-linux]
+    reason: "A pseudo-terminal of their own, wtmp, or a format of BusyBox only."
+  - name: less
+    lists: [busybox]
+    tier: Out
+    reason: Pagers. The maintainer decided on 2026-12-06 that they stay out.
+  - name: link
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, toybox]
+    reason: Few options and no locale.
+  - name: linux32
+    lists: [busybox]
+    tier: Wrapper
+    reference: util-linux
+    suites: [util-linux]
+    reason: Each sets an attribute of a process for the program that it runs.
+  - name: linux64
+    lists: [busybox]
+    tier: Wrapper
+    reference: util-linux
+    suites: [util-linux]
+    reason: Each sets an attribute of a process for the program that it runs.
+  - name: linuxrc
+    lists: [busybox]
+    tier: Out
+    reason: "Login, users and the first process. A fault there locks a system."
+  - name: ln
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "`rm -r` must not follow a link that changes under it. It walks with operations relative to an open directory, as GNU does with `fts`."
+  - name: load_policy
+    lists: [busybox]
+    tier: Out
+    reason: "SELinux, which needs libselinux and a policy. `chcon` and `runcon` have their own row."
+  - name: loadfont
+    lists: [busybox]
+    tier: Out
+    reason: The hardware of the console.
+  - name: loadkmap
+    lists: [busybox]
+    tier: Out
+    reason: The hardware of the console.
+  - name: logger
+    lists: [busybox]
+    tier: "2"
+    reference: util-linux
+    suites: [util-linux]
+    reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
+  - name: login
+    lists: [busybox]
+    tier: Out
+    reason: "Login, users and the first process. A fault there locks a system."
+  - name: logname
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "They follow `getlogin` and `gethostid` of glibc: `/proc/self/loginuid`, `/etc/hostid` and the address of the host."
+  - name: logread
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: losetup
+    lists: [busybox]
+    tier: Later
+    reference: util-linux
+    suites: [util-linux, toybox]
+    reason: "`mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks."
+  - name: lpd
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: lpq
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: lpr
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: ls
+    lists: [coreutils, busybox]
+    tier: "3"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "Columns, quoting styles, colors, times, and `LS_COLORS`. The license of the database of `dircolors` needs a look before hail copies it."
+  - name: lsattr
+    lists: [busybox]
+    tier: "2"
+    reference: e2fsprogs
+    suites: [toybox]
+    reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
+  - name: lsblk
+    lists: [busybox]
+    tier: Later
+    reference: util-linux
+    suites: [util-linux]
+    reason: "`mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks."
+  - name: lsmod
+    lists: [busybox]
+    tier: "2"
+    reference: kmod
+    reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
+  - name: lsof
+    lists: [busybox]
+    tier: Later
+    reference: lsof
+    reason: "Many formats, and every kind of open file in `/proc`."
+  - name: lspci
+    lists: [busybox]
+    tier: Later
+    reference: pciutils
+    reason: The names of devices come from databases of IDs that the image does not hold.
+  - name: lsscsi
+    lists: [busybox]
+    tier: Later
+    reference: lsscsi
+    reason: The names of devices come from databases of IDs that the image does not hold.
+  - name: lsusb
+    lists: [busybox]
+    tier: Later
+    reference: usbutils
+    reason: The names of devices come from databases of IDs that the image does not hold.
+  - name: lzcat
+    lists: [busybox]
+    tier: Later
+    reference: xz
+    suites: [xz]
+    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+  - name: lzma
+    lists: [busybox]
+    tier: Later
+    reference: xz
+    suites: [xz]
+    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+  - name: lzop
+    lists: [busybox]
+    tier: Later
+    reference: lzop
+    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+  - name: lzopcat
+    lists: [busybox]
+    tier: Later
+    reference: lzop
+    reason: "Each needs a format that Go does not have, as for `lzop` and `xz`."
+  - name: makedevs
+    lists: [busybox]
+    tier: Out
+    reason: "Commands of BusyBox only, or its helpers. A script for a host does not use them."
+  - name: makemime
+    lists: [busybox]
+    tier: Out
+    reason: Package managers and mail tools.
+  - name: man
+    lists: [busybox]
+    tier: Out
+    reason: "Interpreters and editors, by rule 3 of the request."
+  - name: matchpathcon
+    lists: [busybox]
+    tier: Out
+    reason: "SELinux, which needs libselinux and a policy. `chcon` and `runcon` have their own row."
+  - name: md5sum
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
+  - name: mdev
+    lists: [busybox]
+    tier: Out
+    reason: "Kernel modules, devices and clocks, as root."
+  - name: mesg
+    lists: [busybox]
+    tier: "2"
+    reference: util-linux
+    suites: [util-linux]
+    reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
+  - name: microcom
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: mim
+    lists: [busybox]
+    tier: Out
+    reason: "Commands of BusyBox only, or its helpers. A script for a host does not use them."
+  - name: minips
+    lists: [busybox]
+    tier: Out
+    reason: "Commands of BusyBox only, or its helpers. A script for a host does not use them."
+  - name: mkdir
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "`-m` with special bits needs the change of mode of W84."
+  - name: mkdosfs
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: mke2fs
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change devices of storage.
+  - name: mkfifo
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, toybox]
+    reason: "`-m` with special bits needs the change of mode of W84."
+  - name: mkfs.ext2
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change devices of storage.
+  - name: mkfs.minix
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: mkfs.reiser
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change devices of storage.
+  - name: mkfs.vfat
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: mknod
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "Each needs a part of `vfs` from W84. `touch -d` needs the date parser of `date`. `chmod` and `mkdir -m` share the parser of symbolic modes."
+  - name: mkpasswd
+    lists: [busybox]
+    tier: Out
+    reason: "Login, users and the first process. A fault there locks a system."
+  - name: mkswap
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: mktemp
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, toybox]
+    reason: "`stat` needs `statx` for the time of birth, and `stat -f` the statistics of a file system. `du` counts hard links once. `shuf` is random, so tests fix the source."
+  - name: modinfo
+    lists: [busybox]
+    tier: Out
+    reason: "Kernel modules, as for `insmod`."
+  - name: modprobe
+    lists: [busybox]
+    tier: Out
+    reason: "Kernel modules, devices and clocks, as root."
+  - name: more
+    lists: [busybox]
+    tier: Out
+    reason: Pagers. The maintainer decided on 2026-12-06 that they stay out.
+  - name: mount
+    lists: [busybox]
+    tier: Later
+    reference: util-linux
+    suites: [util-linux, busybox, toybox]
+    reason: "`mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks."
+  - name: mountpoint
+    lists: [busybox]
+    tier: "2"
+    reference: util-linux
+    suites: [util-linux]
+    reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
+  - name: mpstat
+    lists: [busybox]
+    tier: Later
+    reference: sysstat
+    reason: "The formats of sysstat, and the statistics of the kernel over time."
+  - name: mt
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: mv
+    lists: [coreutils, busybox]
+    tier: "3"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "Sparse files, reflinks, hard links, owners, times, extended attributes, `--backup`, the same file twice, and `mv` across file systems. `install -s` runs `strip`."
+  - name: nameif
+    lists: [busybox]
+    tier: Later
+    reference: net-tools
+    reason: "net-tools, which iproute2 replaced."
+  - name: nanddump
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change devices of storage.
+  - name: nandwrite
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change devices of storage.
+  - name: nbd-client
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients, daemons and setup tools that are rare or run for long."
+  - name: nc
+    lists: [busybox]
+    tier: Later
+    reference: openbsd-netcat
+    reason: "Each has its own output format and a network to test against. `nc` has two incompatible families, and follows openbsd-netcat, which Arch Linux installs. `ping` follows iputils (D51)."
+  - name: netcat
+    lists: [busybox]
+    tier: Later
+    reference: openbsd-netcat
+    suites: [toybox]
+    reason: "The same program as `nc`, which follows openbsd-netcat (D51)."
+  - name: netstat
+    lists: [busybox]
+    tier: Later
+    reference: net-tools
+    reason: "net-tools, which iproute2 replaced."
+  - name: nice
+    lists: [coreutils, busybox]
+    tier: Wrapper
+    reference: coreutils
+    suites: [coreutils]
+    reason: "A priority, an ignored SIGHUP and a root directory belong to a process. The program runs through the starter with the attribute, even when it is an applet."
+  - name: nl
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "`nl -b p` and `tac -r` take a regular expression, and wait for W93."
+  - name: nmeter
+    lists: [busybox]
+    tier: Out
+    reason: A command of BusyBox only. A script for a host does not use it.
+  - name: nohup
+    lists: [coreutils, busybox]
+    tier: Wrapper
+    reference: coreutils
+    suites: [coreutils]
+    reason: "A priority, an ignored SIGHUP and a root directory belong to a process. The program runs through the starter with the attribute, even when it is an applet."
+  - name: nologin
+    lists: [busybox]
+    tier: "1"
+    reference: util-linux
+    suites: [util-linux]
+    reason: "It prints one line and ends with status 1, as util-linux does."
+  - name: nproc
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "One system call each. `tty` names the terminal of the real descriptor behind the virtual one."
+  - name: nsenter
+    lists: [busybox]
+    tier: Wrapper
+    reference: util-linux
+    suites: [util-linux]
+    reason: Each sets namespaces or privileges of a process for the program that it runs.
+  - name: nslookup
+    lists: [busybox]
+    tier: Later
+    reference: bind
+    reason: "Each has its own output format and a network to test against. `nc` has two incompatible families, and follows openbsd-netcat, which Arch Linux installs. `ping` follows iputils (D51)."
+  - name: ntpd
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients, daemons and setup tools that are rare or run for long."
+  - name: nuke
+    lists: [busybox]
+    tier: Out
+    reason: "Commands of BusyBox only, or its helpers. A script for a host does not use them."
+  - name: numfmt
+    lists: [coreutils]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "Rounding modes and `long double`."
+  - name: od
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, busybox]
+    reason: "Many formats. `-t fL` prints a `long double`."
+  - name: openvt
+    lists: [busybox]
+    tier: Out
+    reason: The hardware of the console.
+  - name: partprobe
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change devices of storage.
+  - name: passwd
+    lists: [busybox]
+    tier: Out
+    reason: "Login, users and the first process. A fault there locks a system."
+  - name: paste
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
+  - name: patch
+    lists: [busybox]
+    tier: "3"
+    reference: patch
+    suites: [patch, busybox, toybox]
+    reason: "The maintainer decided on 2026-12-06 that `patch` is an applet with the scope of toybox and BusyBox: unified diffs only. \"patch\" below lists what is in and what is out (W106)."
+  - name: pathchk
+    lists: [coreutils]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils]
+    reason: Few options and no locale.
+  - name: pgrep
+    lists: [busybox]
+    tier: "2"
+    reference: procps-ng
+    suites: [procps-ng, toybox]
+    reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
+  - name: pidof
+    lists: [busybox]
+    tier: "2"
+    reference: procps-ng
+    suites: [procps-ng, busybox, toybox]
+    reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
+  - name: ping
+    lists: [busybox]
+    tier: Later
+    reference: iputils
+    reason: "Each has its own output format and a network to test against. `nc` has two incompatible families, and follows openbsd-netcat, which Arch Linux installs. `ping` follows iputils (D51)."
+  - name: ping6
+    lists: [busybox]
+    tier: Later
+    reference: iputils
+    reason: "Each has its own output format and a network to test against. `nc` has two incompatible families, and follows openbsd-netcat, which Arch Linux installs. `ping` follows iputils (D51)."
+  - name: pinky
+    lists: [coreutils]
+    tier: Later
+    reference: coreutils
+    suites: [coreutils]
+    reason: "GNU reads utmp, or the sessions of systemd-logind in recent releases. An embedded image often has neither. `uptime` without the count of users is tier 2."
+  - name: pipe_progress
+    lists: [busybox]
+    tier: Out
+    reason: Commands of BusyBox only. A script for a host does not use them.
+  - name: pivot_root
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: pkill
+    lists: [busybox]
+    tier: "2"
+    reference: procps-ng
+    suites: [procps-ng, toybox]
+    reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
+  - name: pmap
+    lists: [busybox]
+    tier: "2"
+    reference: procps-ng
+    suites: [procps-ng]
+    reason: "Each reads `/proc` and has one format of procps-ng."
+  - name: popmaildir
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: poweroff
+    lists: [busybox]
+    tier: Out
+    reason: "The start and the end of the system, and its first process."
+  - name: powertop
+    lists: [busybox]
+    tier: Out
+    reason: An interactive program of the hardware.
+  - name: pr
+    lists: [coreutils]
+    tier: "3"
+    reference: coreutils
+    suites: [coreutils]
+    reason: Each has an algorithm of layout that the output depends on.
+  - name: printenv
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils]
+    reason: Few options and no locale.
+  - name: printf
+    lists: [coreutils, busybox]
+    tier: Builtin
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "The builtins of hail stay. The applets follow GNU, which differs: GNU `[ --help` prints help, and GNU `echo` reads `POSIXLY_CORRECT`."
+  - name: ps
+    lists: [busybox]
+    tier: "3"
+    reference: procps-ng
+    suites: [procps-ng, toybox]
+    reason: "`ps` has three syntaxes of options and many formats. `top` and `watch` draw the screen."
+  - name: pscan
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: pstree
+    lists: [busybox]
+    tier: Later
+    reference: psmisc
+    suites: [psmisc]
+    reason: "The tree of processes, drawn with the characters of the terminal, as psmisc does."
+  - name: ptx
+    lists: [coreutils]
+    tier: "3"
+    reference: coreutils
+    suites: [coreutils]
+    reason: Each has an algorithm of layout that the output depends on.
+  - name: pwd
+    lists: [coreutils, busybox]
+    tier: Builtin
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "The builtins of hail stay. The applets follow GNU, which differs: GNU `[ --help` prints help, and GNU `echo` reads `POSIXLY_CORRECT`."
+  - name: pwdx
+    lists: [busybox]
+    tier: "2"
+    reference: procps-ng
+    suites: [procps-ng]
+    reason: "Each reads `/proc` and has one format of procps-ng."
+  - name: raidautorun
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: rdate
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: rdev
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: readahead
+    lists: [busybox]
+    tier: Out
+    reason: A tool of the start of the system.
+  - name: readlink
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "`-f`, `-e`, `-m`, `--relative-to` and the rules of `..` after a link."
+  - name: readprofile
+    lists: [busybox]
+    tier: Out
+    reason: "Kernel modules, devices and clocks, as root."
+  - name: realpath
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "`-f`, `-e`, `-m`, `--relative-to` and the rules of `..` after a link."
+  - name: reboot
+    lists: [busybox]
+    tier: Out
+    reason: "The start and the end of the system, and its first process."
+  - name: reformime
+    lists: [busybox]
+    tier: Out
+    reason: Package managers and mail tools.
+  - name: remove-shell
+    lists: [busybox]
+    tier: Later
+    reference: debianutils
+    reason: "They edit `/etc/shells`, a file of the system, as debianutils does."
+  - name: renice
+    lists: [busybox]
+    tier: "2"
+    reference: util-linux
+    suites: [util-linux, toybox]
+    reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
+  - name: reset
+    lists: [busybox]
+    tier: "2"
+    reference: ncurses
+    reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
+  - name: resize
+    lists: [busybox]
+    tier: Out
+    reason: The hardware of the console.
+  - name: restorecon
+    lists: [busybox]
+    tier: Out
+    reason: "SELinux, which needs libselinux and a policy. `chcon` and `runcon` have their own row."
+  - name: resume
+    lists: [busybox]
+    tier: Out
+    reason: "The start and the end of the system, and its first process."
+  - name: rev
+    lists: [busybox]
+    tier: "1"
+    reference: util-linux
+    suites: [util-linux, busybox, toybox]
+    reason: "Byte streams. `rev` follows util-linux."
+  - name: rfkill
+    lists: [busybox]
+    tier: Later
+    reference: util-linux
+    suites: [util-linux]
+    reason: "Radio devices, with the format of util-linux."
+  - name: rm
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "`rm -r` must not follow a link that changes under it. It walks with operations relative to an open directory, as GNU does with `fts`."
+  - name: rmdir
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: Few options and no locale.
+  - name: rmmod
+    lists: [busybox]
+    tier: Out
+    reason: "Kernel modules, devices and clocks, as root."
+  - name: route
+    lists: [busybox]
+    tier: Later
+    reference: net-tools
+    reason: "net-tools, which iproute2 replaced."
+  - name: rpm
+    lists: [busybox]
+    tier: Out
+    reason: Package managers and mail tools.
+  - name: rpm2cpio
+    lists: [busybox]
+    tier: Out
+    reason: Package managers and mail tools.
+  - name: rtcwake
+    lists: [busybox]
+    tier: Out
+    reason: "Kernel modules, devices and clocks, as root."
+  - name: run-init
+    lists: [busybox]
+    tier: Out
+    reason: "The start and the end of the system, and its first process."
+  - name: run-parts
+    lists: [busybox]
+    tier: "2"
+    reference: run-parts
+    reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
+  - name: runcon
+    lists: [coreutils, busybox]
+    tier: Out
+    reason: "SELinux, through libselinux."
+  - name: runlevel
+    lists: [busybox]
+    tier: Out
+    reason: "Login, users and the first process. A fault there locks a system."
+  - name: runsv
+    lists: [busybox]
+    tier: Out
+    reason: Supervisors of services.
+  - name: runsvdir
+    lists: [busybox]
+    tier: Out
+    reason: Supervisors of services.
+  - name: rx
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: script
+    lists: [busybox]
+    tier: Later
+    reference: util-linux
+    suites: [util-linux]
+    reason: "A pseudo-terminal of their own, wtmp, or a format of BusyBox only."
+  - name: scriptreplay
+    lists: [busybox]
+    tier: Later
+    reference: util-linux
+    suites: [util-linux]
+    reason: "A pseudo-terminal of their own, wtmp, or a format of BusyBox only."
+  - name: sed
+    lists: [busybox]
+    tier: Out
+    reason: "Interpreters and editors, by rule 3 of the request."
+  - name: seedrng
+    lists: [busybox]
+    tier: Out
+    reason: "The start and the end of the system, and its first process."
+  - name: selinuxenabled
+    lists: [busybox]
+    tier: Out
+    reason: "SELinux, which needs libselinux and a policy. `chcon` and `runcon` have their own row."
+  - name: sendmail
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: seq
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "GNU computes with `long double`. Go has `float64`, so large values and long fractions need care."
+  - name: sestatus
+    lists: [busybox]
+    tier: Out
+    reason: "SELinux, which needs libselinux and a policy. `chcon` and `runcon` have their own row."
+  - name: setarch
+    lists: [busybox]
+    tier: Wrapper
+    reference: util-linux
+    suites: [util-linux]
+    reason: Each sets an attribute of a process for the program that it runs.
+  - name: setconsole
+    lists: [busybox]
+    tier: Out
+    reason: The hardware of the console.
+  - name: setenforce
+    lists: [busybox]
+    tier: Out
+    reason: "SELinux, which needs libselinux and a policy. `chcon` and `runcon` have their own row."
+  - name: setfattr
+    lists: [busybox]
+    tier: Later
+    reference: attr
+    suites: [toybox]
+    reason: "Extended attributes, which W84 adds to vfs. The format of the attr package."
+  - name: setfiles
+    lists: [busybox]
+    tier: Out
+    reason: "SELinux, which needs libselinux and a policy. `chcon` and `runcon` have their own row."
+  - name: setfont
+    lists: [busybox]
+    tier: Out
+    reason: The hardware of the console.
+  - name: setkeycodes
+    lists: [busybox]
+    tier: Out
+    reason: The hardware of the console.
+  - name: setlogcons
+    lists: [busybox]
+    tier: Out
+    reason: The hardware of the console.
+  - name: setpriv
+    lists: [busybox]
+    tier: Wrapper
+    reference: util-linux
+    suites: [util-linux]
+    reason: Each sets namespaces or privileges of a process for the program that it runs.
+  - name: setsebool
+    lists: [busybox]
+    tier: Out
+    reason: "SELinux, which needs libselinux and a policy. `chcon` and `runcon` have their own row."
+  - name: setserial
+    lists: [busybox]
+    tier: Out
+    reason: The hardware of the console and of serial lines.
+  - name: setsid
+    lists: [busybox]
+    tier: Wrapper
+    reference: util-linux
+    suites: [util-linux]
+    reason: Each sets an attribute of a process for the program that it runs.
+  - name: setuidgid
+    lists: [busybox]
+    tier: Out
+    reason: Supervisors of services.
+  - name: sh
+    lists: [busybox]
+    tier: Out
+    reason: "hail is the shell. A link named `sh` starts hail as `sh` (D19). `ash` and `hush` are other shells."
+  - name: sha1sum
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
+  - name: sha224sum
+    lists: [coreutils]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, toybox]
+    reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
+  - name: sha256sum
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
+  - name: sha384sum
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
+  - name: sha3sum
+    lists: [busybox]
+    tier: Out
+    reason: "A command of BusyBox only. GNU gives SHA-3 through `cksum -a sha3`."
+  - name: sha512sum
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
+  - name: showkey
+    lists: [busybox]
+    tier: Out
+    reason: The hardware of the console.
+  - name: shred
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "Each needs a part of `vfs` from W84. `touch -d` needs the date parser of `date`. `chmod` and `mkdir -m` share the parser of symbolic modes."
+  - name: shuf
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "`stat` needs `statx` for the time of birth, and `stat -f` the statistics of a file system. `du` counts hard links once. `shuf` is random, so tests fix the source."
+  - name: slattach
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: sleep
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "It takes the suffixes `s`, `m`, `h` and `d`, fractions, and the sum of its operands."
+  - name: smemcap
+    lists: [busybox]
+    tier: Out
+    reason: "Commands of BusyBox only, or its helpers. A script for a host does not use them."
+  - name: softlimit
+    lists: [busybox]
+    tier: Out
+    reason: Supervisors of services.
+  - name: sort
+    lists: [coreutils, busybox]
+    tier: "3"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "Keys, numeric modes, stability, `-S` and temporary files. The order of glibc in a locale other than C has no copy in Go. `sort` starts with the C locale only, and says so."
+  - name: split
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, toybox]
+    reason: "Suffixes and `-n`. `--filter` runs a command with `sh -c`, through the dispatch of D48."
+  - name: ssl_client
+    lists: [busybox]
+    tier: Out
+    reason: "Commands of BusyBox only, or its helpers. A script for a host does not use them."
+  - name: ssl_server
+    lists: [busybox]
+    tier: Out
+    reason: "Commands of BusyBox only, or its helpers. A script for a host does not use them."
+  - name: start-stop-daemon
+    lists: [busybox]
+    tier: Out
+    reason: Supervisors of services.
+  - name: stat
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, toybox]
+    reason: "`stat` needs `statx` for the time of birth, and `stat -f` the statistics of a file system. `du` counts hard links once. `shuf` is random, so tests fix the source."
+  - name: stdbuf
+    lists: [coreutils]
+    tier: Out
+    reason: "It works through `LD_PRELOAD` of `libstdbuf.so` into a C program. A Go program cannot do that, and the real `stdbuf` needs the library from coreutils."
+  - name: strings
+    lists: [busybox]
+    tier: "2"
+    reference: binutils
+    suites: [busybox, toybox]
+    reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
+  - name: stty
+    lists: [coreutils, busybox]
+    tier: "3"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "The table of settings is long. `stty` changes the terminal, which the shell shares, as it does today."
+  - name: su
+    lists: [busybox]
+    tier: Out
+    reason: "Login, users and the first process. A fault there locks a system."
+  - name: sulogin
+    lists: [busybox]
+    tier: Out
+    reason: "Login, users and the first process. A fault there locks a system."
+  - name: sum
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox]
+    reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
+  - name: sv
+    lists: [busybox]
+    tier: Out
+    reason: Supervisors of services.
+  - name: svc
+    lists: [busybox]
+    tier: Out
+    reason: Supervisors of services.
+  - name: svlogd
+    lists: [busybox]
+    tier: Out
+    reason: Supervisors of services.
+  - name: svok
+    lists: [busybox]
+    tier: Out
+    reason: Supervisors of services.
+  - name: swapoff
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: swapon
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: switch_root
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: sync
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "One system call each. `tty` names the terminal of the real descriptor behind the virtual one."
+  - name: sysctl
+    lists: [busybox]
+    tier: "2"
+    reference: procps-ng
+    suites: [procps-ng]
+    reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
+  - name: syslogd
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: tac
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, toybox]
+    reason: "`nl -b p` and `tac -r` take a regular expression, and wait for W93."
+  - name: tail
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "`tail -f` and `-F` are tier 3."
+  - name: tar
+    lists: [busybox]
+    tier: "3"
+    reference: tar
+    suites: [tar, busybox, toybox]
+    reason: "GNU tar formats, `--transform`, sparse files, and the safety of extraction."
+  - name: taskset
+    lists: [busybox]
+    tier: Wrapper
+    reference: util-linux
+    suites: [util-linux, busybox, toybox]
+    reason: Each sets an attribute of a process for the program that it runs.
+  - name: tc
+    lists: [busybox]
+    tier: Later
+    reference: iproute2
+    suites: [iproute2]
+    reason: "Traffic control of iproute2, a large language of options."
+  - name: tcpsvd
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: tee
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
+  - name: telnet
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: telnetd
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: test
+    lists: [coreutils, busybox]
+    tier: Builtin
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "The builtins of hail stay. The applets follow GNU, which differs: GNU `[ --help` prints help, and GNU `echo` reads `POSIXLY_CORRECT`."
+  - name: tftp
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: tftpd
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: time
+    lists: [busybox]
+    tier: "2"
+    reference: time
+    suites: [busybox]
+    reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
+  - name: timeout
+    lists: [coreutils, busybox]
+    tier: Wrapper
+    reference: coreutils
+    suites: [coreutils, toybox]
+    reason: "Without a program, `env` is tier 1. With one, both run the program through the dispatch of D48, so an applet runs in hail. `timeout` ends it with status 124."
+  - name: top
+    lists: [busybox]
+    tier: "3"
+    reference: procps-ng
+    suites: [procps-ng, toybox]
+    reason: "`ps` has three syntaxes of options and many formats. `top` and `watch` draw the screen."
+  - name: touch
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "Each needs a part of `vfs` from W84. `touch -d` needs the date parser of `date`. `chmod` and `mkdir -m` share the parser of symbolic modes."
+  - name: tr
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
+  - name: traceroute
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: traceroute6
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients, daemons and setup tools that are rare or run for long."
+  - name: tree
+    lists: [busybox]
+    tier: "2"
+    reference: tree
+    suites: [busybox]
+    reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
+  - name: "true"
+    lists: [coreutils, busybox]
+    tier: Builtin
+    reference: coreutils
+    suites: [coreutils, busybox]
+    reason: "The builtins of hail stay. The applets follow GNU, which differs: GNU `[ --help` prints help, and GNU `echo` reads `POSIXLY_CORRECT`."
+  - name: truncate
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, toybox]
+    reason: "Each needs a part of `vfs` from W84. `touch -d` needs the date parser of `date`. `chmod` and `mkdir -m` share the parser of symbolic modes."
+  - name: ts
+    lists: [busybox]
+    tier: Later
+    reference: moreutils
+    reason: "The `ts` of moreutils, with formats of time."
+  - name: tsort
+    lists: [coreutils, busybox]
+    tier: "2"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "The order of the output follows the algorithm of GNU, which the tests pin."
+  - name: tty
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "One system call each. `tty` names the terminal of the real descriptor behind the virtual one."
+  - name: ttysize
+    lists: [busybox]
+    tier: Out
+    reason: Commands of BusyBox only. A script for a host does not use them.
+  - name: tunctl
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients, daemons and setup tools that are rare or run for long."
+  - name: tune2fs
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change devices of storage.
+  - name: ubiattach
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change devices of storage.
+  - name: ubidetach
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change devices of storage.
+  - name: ubimkvol
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change devices of storage.
+  - name: ubirename
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change devices of storage.
+  - name: ubirmvol
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change devices of storage.
+  - name: ubirsvol
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change devices of storage.
+  - name: ubiupdatevol
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change devices of storage.
+  - name: udhcpc
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: udhcpc6
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients, daemons and setup tools that are rare or run for long."
+  - name: udhcpd
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: udpsvd
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: uevent
+    lists: [busybox]
+    tier: Out
+    reason: "The start and the end of the system, and its first process."
+  - name: umount
+    lists: [busybox]
+    tier: Later
+    reference: util-linux
+    suites: [util-linux]
+    reason: "`mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks."
+  - name: uname
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "One system call each. `tty` names the terminal of the real descriptor behind the virtual one."
+  - name: uncompress
+    lists: [busybox]
+    tier: Later
+    reference: gzip
+    suites: [gzip, busybox]
+    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+  - name: unexpand
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox]
+    reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
+  - name: uniq
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox]
+    reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
+  - name: unit
+    lists: [busybox]
+    tier: Out
+    reason: "Commands of BusyBox only, or its helpers. A script for a host does not use them."
+  - name: unix2dos
+    lists: [busybox]
+    tier: "2"
+    reference: dos2unix
+    suites: [dos2unix]
+    reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
+  - name: unlink
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils]
+    reason: Few options and no locale.
+  - name: unlzma
+    lists: [busybox]
+    tier: Later
+    reference: xz
+    suites: [xz, busybox]
+    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+  - name: unlzop
+    lists: [busybox]
+    tier: Later
+    reference: lzop
+    reason: "Each needs a format that Go does not have, as for `lzop` and `xz`."
+  - name: unshare
+    lists: [busybox]
+    tier: Wrapper
+    reference: util-linux
+    suites: [util-linux]
+    reason: Each sets namespaces or privileges of a process for the program that it runs.
+  - name: unxz
+    lists: [busybox]
+    tier: Later
+    reference: xz
+    suites: [xz]
+    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+  - name: unzip
+    lists: [busybox]
+    tier: Later
+    reference: unzip
+    suites: [busybox, toybox]
+    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+  - name: uptime
+    lists: [coreutils, busybox]
+    tier: Later
+    reference: procps-ng
+    suites: [procps-ng, busybox, toybox]
+    reason: "GNU reads utmp, or the sessions of systemd-logind in recent releases. An embedded image often has neither. `uptime` without the count of users is tier 2."
+  - name: users
+    lists: [coreutils, busybox]
+    tier: Later
+    reference: coreutils
+    suites: [coreutils]
+    reason: "GNU reads utmp, or the sessions of systemd-logind in recent releases. An embedded image often has neither. `uptime` without the count of users is tier 2."
+  - name: usleep
+    lists: [busybox]
+    tier: Out
+    reason: Commands of BusyBox only. A script for a host does not use them.
+  - name: uudecode
+    lists: [busybox]
+    tier: "2"
+    reference: sharutils
+    suites: [sharutils, toybox]
+    reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
+  - name: uuencode
+    lists: [busybox]
+    tier: "2"
+    reference: sharutils
+    suites: [sharutils, busybox, toybox]
+    reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
+  - name: uuidgen
+    lists: [busybox]
+    tier: "2"
+    reference: util-linux
+    suites: [util-linux, toybox]
+    reason: Random UUIDs with the options and the format of util-linux.
+  - name: vconfig
+    lists: [busybox]
+    tier: Out
+    reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: vdir
+    lists: [coreutils]
+    tier: "3"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "Columns, quoting styles, colors, times, and `LS_COLORS`. The license of the database of `dircolors` needs a look before hail copies it."
+  - name: vi
+    lists: [busybox]
+    tier: Out
+    reason: "Interpreters and editors, by rule 3 of the request."
+  - name: vlock
+    lists: [busybox]
+    tier: Out
+    reason: The hardware of the console and of serial lines.
+  - name: vmstat
+    lists: [busybox]
+    tier: "3"
+    reference: procps-ng
+    suites: [procps-ng]
+    reason: "`ps` has three syntaxes of options and many formats. `top` and `watch` draw the screen."
+  - name: volname
+    lists: [busybox]
+    tier: Out
+    reason: They write disks or change the root of the system.
+  - name: w
+    lists: [busybox]
+    tier: Later
+    reference: procps-ng
+    suites: [procps-ng]
+    reason: "utmp and `/proc`, with the format of procps-ng."
+  - name: wall
+    lists: [busybox]
+    tier: Later
+    reference: util-linux
+    suites: [util-linux]
+    reason: It writes to the terminals of other users.
+  - name: watch
+    lists: [busybox]
+    tier: "3"
+    reference: procps-ng
+    suites: [procps-ng]
+    reason: "`ps` has three syntaxes of options and many formats. `top` and `watch` draw the screen."
+  - name: watchdog
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: wc
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils, busybox, toybox]
+    reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
+  - name: wget
+    lists: [busybox]
+    tier: Later
+    reference: wget
+    suites: [busybox]
+    reason: "Each has its own output format and a network to test against. `nc` has two incompatible families, and follows openbsd-netcat, which Arch Linux installs. `ping` follows iputils (D51)."
+  - name: which
+    lists: [busybox]
+    tier: "2"
+    reference: which
+    suites: [busybox]
+    reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
+  - name: who
+    lists: [coreutils, busybox]
+    tier: Later
+    reference: coreutils
+    suites: [coreutils]
+    reason: "GNU reads utmp, or the sessions of systemd-logind in recent releases. An embedded image often has neither. `uptime` without the count of users is tier 2."
+  - name: whoami
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils]
+    reason: "One system call each. `tty` names the terminal of the real descriptor behind the virtual one."
+  - name: whois
+    lists: [busybox]
+    tier: Later
+    reference: whois
+    reason: "A network client with its own format, as the whois package gives it."
+  - name: xargs
+    lists: [busybox]
+    tier: "3"
+    reference: findutils
+    suites: [findutils, busybox, toybox]
+    reason: "`find` walks and evaluates a fixed expression. `-exec` and `xargs` run programs through the dispatch of D48."
+  - name: xxd
+    lists: [busybox]
+    tier: "2"
+    reference: vim
+    suites: [busybox, toybox]
+    reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
+  - name: xz
+    lists: [busybox]
+    tier: Later
+    reference: xz
+    suites: [xz]
+    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+  - name: xzcat
+    lists: [busybox]
+    tier: Later
+    reference: xz
+    suites: [xz, toybox]
+    reason: "Each needs a format that Go does not have, as for `lzop` and `xz`."
+  - name: "yes"
+    lists: [coreutils, busybox]
+    tier: "1"
+    reference: coreutils
+    suites: [coreutils]
+    reason: Few options and no locale.
+  - name: zcat
+    lists: [busybox]
+    tier: "2"
+    reference: gzip
+    suites: [gzip, toybox]
+    reason: "Go decompresses both formats, and the output is the same bytes."
+  - name: zcip
+    lists: [busybox]
+    tier: Out
+    reason: "Daemons. They run once, for a long time, so the shell saves nothing."

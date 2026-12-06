@@ -13,6 +13,12 @@ accepts or changes it.
   or each family of applets that shares code, is a package under
   `applets/`. Code that applets share, and that is not an applet, is under
   `applets/internal/`.
+- `applets/cmd/<name>` holds the `main.go` of the standalone binary of
+  each applet (D54).
+- The folders `cmd`, `all` and `internal` under `applets/` are not
+  applets. A test or a generator that takes each folder under `applets/`
+  as an applet skips those three. No applet and no family of applets has
+  one of those names.
 - `applets/manifest.yaml` lists each applet with its tier, its tag, its
   reference, its notes on licenses and its size.
 - `internal/cmd/appletgen` writes `applets/all` from the manifest: one file

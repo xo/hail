@@ -29,14 +29,18 @@ import (
 // Git Bash also mounts /usr/bin and /bin on a folder of its install. hail
 // installs no programs there, and mounts only /tmp.
 
+// installRoot is the folder of Windows that the root "/" of the shell names
+// on Windows. The maintainer decided on 2026-12-06 that it is C:\hail
+// (D36).
+const installRoot = `C:\hail`
+
 // InstallRoot returns the folder of Windows that the root "/" of the shell
 // names on Windows (D36). A path of the shell with no drive and no mount,
-// such as /x/y, names a path under this folder.
-//
-// Where the root is waits for open question 4 of docs/PLAN.md. Until a
-// maintainer answers it, the root is the folder that holds the executable
-// of hail. The answer changes this function only.
-var InstallRoot = sync.OnceValue(executableDir)
+// such as /x/y, names a path under this folder. It is C:\hail wherever the
+// executable of hail is.
+func InstallRoot() string {
+	return installRoot
+}
 
 // MountsFor returns the mounts of the shell on Windows for the
 // environment that getenv reads, one to a line, as Git Bash mounts them

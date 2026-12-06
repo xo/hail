@@ -85,16 +85,6 @@ func (n *OSNamespace) volume(vol string) *osFS {
 	return f
 }
 
-// executableDir returns the folder that holds the executable of hail, or
-// C:\ when the system does not give it. [InstallRoot] reads it.
-func executableDir() string {
-	exe, err := os.Executable()
-	if err != nil {
-		return `C:\`
-	}
-	return filepath.Dir(exe)
-}
-
 // osFS is one file system of [OSNamespace].
 type osFS struct {
 	// root is the path of the root in the operating system. It ends with a
