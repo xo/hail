@@ -106,6 +106,9 @@ jobs:
       - name: Test
         run: |
           if [ "$RUNNER_OS" = Windows ]; then
+            # the root "/" of the shell on Windows is C:\hail (D36, W118),
+            # and the tests run cd / and the like
+            mkdir -p /c/hail
             go test -timeout 20m ./...
           else
             contrib/contain.sh go test -timeout 20m ./...

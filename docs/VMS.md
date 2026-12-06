@@ -58,6 +58,10 @@ The VM holds Git for Windows, with bash 5.3.15 of MSYS2 and the programs of
 Unix in `C:\Program Files\Git\usr\bin`, and Python 3.13. The YAML cases
 run their programs of Unix from Git for Windows.
 
+The tests of hail on Windows need the folder `C:\hail`, because the root
+`/` of the shell names it (D36, W118). The Windows job of CI makes it.
+Make it in the VM with `mkdir C:\hail` before a run of the tests.
+
 The incus agent of Windows does not stay up. After each start of its
 service, it answers four or five calls of `incus exec`, and then each
 connection to it over vsock times out. The process of the agent keeps

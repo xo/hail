@@ -175,14 +175,11 @@ func TestWindowsGit(t *testing.T) {
 // Bash 5.3.15 in hail-win11 did on 2026-11-29 (D36): $PWD, pwd -W, ~,
 // PATH, cd with each form of a path, the file of a process substitution,
 // the mount of /tmp, a program without .exe, and the arguments and the
-// environment of a program of Windows.
+// environment of a program of Windows. The root "/" is C:\hail (W118), which
+// the test needs, as CI makes it.
 func TestWindowsMSYS(t *testing.T) {
 	dir := t.TempDir()
 	shellDir := vfs.HostMSYS().Shell(dir)
-	exe, err := os.Executable()
-	if err != nil {
-		t.Fatal(err)
-	}
 	temp := strings.TrimRight(filepath.ToSlash(os.TempDir()), "/")
 	sys := vfs.HostMSYS().Shell(filepath.Join(os.Getenv("SYSTEMROOT"), "System32"))
 	got := winRun(t, dir, systemPath(t, false), `
@@ -208,7 +205,7 @@ func TestWindowsMSYS(t *testing.T) {
 		"colon-list",
 		"/c/Windows/System32", "/c/Windows", "/c/Windows/System32",
 		"d-c", "f-bs", "f-fs",
-		filepath.ToSlash(filepath.Dir(exe)),
+		"C:/hail",
 		"procsub-shell-form",
 		"tmpdir-mounted",
 		"/tmp", temp,
