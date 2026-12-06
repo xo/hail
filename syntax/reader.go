@@ -10,6 +10,7 @@ import (
 	"errors"
 	"io"
 	"slices"
+	"strings"
 	"unicode/utf8"
 )
 
@@ -77,6 +78,11 @@ func NewReader(r io.Reader) *Reader {
 // SetLine sets the line of the input where the next command starts.
 func (r *Reader) SetLine(line int) {
 	r.line = line
+}
+
+// Line returns the line of the input where the next command starts.
+func (r *Reader) Line() int {
+	return r.line
 }
 
 // ReadCommand reads the next complete command, with the options, and
@@ -197,6 +203,11 @@ func (r *Reader) read(options ParserOptions, all bool) (*InputUnit, error) {
 	}
 	r.line += t.crossState.cursor.Line - 1
 	r.column = t.crossState.cursor.Column
+	if r.eof && cmd.Text != "" && !strings.HasSuffix(cmd.Text, "\n") {
+		// bash ends a last line that has no new line with one, and
+		// counts it, so the end of the input is on the line after it.
+		r.line++
+	}
 	if err == nil && !parsed {
 		if r.eof && len(tokens) == 0 && cmd.Text == "" {
 			return nil, io.EOF

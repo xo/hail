@@ -120,6 +120,15 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 	}
 	for {
 		unit, err := rd.ReadCommand(s.readOptions())
+		// bash notifies as it reads each line, with the number of that
+		// line. It reads a script from a file or from the standard input
+		// up to a line past the end, but not -c, eval or a file of ., which
+		// it reads from a string.
+		if unit != nil {
+			s.notifyAndCleanup(unit.Line)
+		} else if top && !s.commandString {
+			s.notifyAndCleanup(rd.Line())
+		}
 		if hr != nil {
 			hr.commandRead()
 		}

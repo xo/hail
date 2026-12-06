@@ -5,7 +5,9 @@ package interp
 // runs as a job, in a subshell on a goroutine of its own (D6).
 
 import (
+	"slices"
 	"strconv"
+	"time"
 
 	"github.com/xo/hail/expand"
 	"github.com/xo/hail/syntax"
@@ -22,6 +24,7 @@ import (
 // temporary file instead (D12, procSubstTemp). The target of a
 // redirection, as in < <(command), keeps the pipe there too.
 func (s *Shell) procSubst(kind syntax.ProcessSubstitutionKind, c *syntax.SubshellCommand) (*openFile, error) {
+	s.reapCoprocs()
 	r, w, err := newPipe()
 	if err != nil {
 		s.errorf("cannot make pipe for process substitution: %s", errText(err))
@@ -119,7 +122,18 @@ type coprocVars struct {
 	name       string
 	rfd, wfd   int
 	rEnd, wEnd *openFile
+	// started is when the coprocess started (coprocLife).
+	started time.Time
 }
+
+// coprocLife is how long a coprocess runs before reapCoprocs finds that it
+// ended. In bash a coprocess is a process, and bash reads the next line
+// before the process can fork, run and exit, which takes about 0.1 to 0.5
+// ms. In hail a coprocess of shell code runs on a goroutine, and can end
+// within a few microseconds. Without the wait, a script that reads the
+// output of a short coprocess on the next line would find no variables
+// (D46).
+const coprocLife = time.Millisecond
 
 // runCoproc starts a coprocess: a command that runs as a job, with its
 // standard input and output joined to the shell by two pipes. The array
@@ -162,6 +176,8 @@ func (s *Shell) runCoproc(c *syntax.CoprocessCommand) error {
 		outR.release()
 		return err
 	}
+	// The coprocess runs from here, after its keeper started.
+	started := time.Now()
 	// bash moves each end of the two pipes to the highest free
 	// descriptor, from 63 down, and then closes the two ends of the
 	// coprocess. So the shell keeps the first and the fourth.
@@ -172,8 +188,9 @@ func (s *Shell) runCoproc(c *syntax.CoprocessCommand) error {
 		wfd = s.files.free()
 	}
 	s.files.setPrivate(wfd, inW)
-	j.coproc = &coprocVars{name: name, rfd: rfd, wfd: wfd, rEnd: outR, wEnd: inW}
+	j.coproc = &coprocVars{name: name, rfd: rfd, wfd: wfd, rEnd: outR, wEnd: inW, started: started}
 	s.coprocSetVars(j)
+	s.coprocs = append(s.coprocs, j)
 	s.bgPid = j.pid
 	s.status = 0
 	return nil
@@ -243,15 +260,38 @@ func (s *Shell) coprocFdClosed(fd int) {
 	}
 }
 
+// reapCoprocs calls reapCoproc for each coprocess that ended, as
+// coproc_reap of bash does. bash calls it after it starts a child, before
+// it starts a command or process substitution, when a program of the
+// foreground ends, between the passes of a loop (reapLoop), when it reads
+// a line, after the trap DEBUG, and in jobs and wait. A coprocess that
+// ran for less than coprocLife counts as one that runs.
+func (s *Shell) reapCoprocs() {
+	for _, j := range slices.Clone(s.coprocs) {
+		if j.ended() && time.Since(j.coproc.started) >= coprocLife {
+			s.reapCoproc(j)
+		}
+	}
+}
+
+// reapLoop is REAP of bash, which a loop runs on each pass. A shell that
+// is interactive and has job control does not reap there.
+func (s *Shell) reapLoop() {
+	if !s.opts.interactive || !s.jobControl() {
+		s.reapCoprocs()
+	}
+}
+
 // reapCoproc closes the descriptors of the coprocess of the job j, and
-// unsets its variables, when wait finds that it ended, as bash does. It
-// acts once for each job.
+// unsets its variables, when the shell finds that it ended, as bash does.
+// It acts once for each job.
 func (s *Shell) reapCoproc(j *job) {
 	cv := j.coproc
 	if cv == nil {
 		return
 	}
 	j.coproc = nil
+	s.coprocs = slices.DeleteFunc(s.coprocs, func(o *job) bool { return o == j })
 	if s.files.get(cv.rfd) == cv.rEnd {
 		s.files.close(cv.rfd)
 	}

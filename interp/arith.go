@@ -151,6 +151,7 @@ func (s *Shell) runArithFor(c *syntax.ArithmeticForClauseCommand) error {
 			s.status = 1
 			return nil
 		}
+		s.reapLoop()
 		if v == 0 {
 			break
 		}

@@ -81,6 +81,58 @@ func TestWaitAll(t *testing.T) {
 	})
 }
 
+// TestNotifyAtLine checks that a shell that is not interactive reports a job
+// of & that a signal killed as it reads the next line, as bash does, and
+// then forgets it.
+func TestNotifyAtLine(t *testing.T) {
+	check(t, []scriptTest{
+		{name: "the next line reports a killed job", script: "sleep 5 &\nkill -9 $!\nsleep 0.2\necho end\nwait $!; echo $?",
+			stdout: "end\n137\n", stderr: "bash: line 4: 4194305 Killed                     sleep 5\n"},
+		{name: "the same line does not", script: "sleep 5 &\nkill -9 $!; sleep 0.2; echo same\necho next",
+			stdout: "same\nnext\n", stderr: "bash: line 3: 4194305 Killed                     sleep 5\n"},
+		{name: "the job leaves the table", script: "set -m\nsleep 5 &\nkill -9 %1\nsleep 0.2\njobs\nsleep 0.1 &\njobs",
+			stdout: "[1]+  Running                    sleep 0.1 &\n", stderr: "bash: line 5: 4194305 Killed                     sleep 5\n"},
+		{name: "SIGTERM and a job that exits are not reported", script: "sleep 5 &\nkill $!\n(exit 3) &\nsleep 0.2\necho end",
+			stdout: "end\n"},
+		// The tests run a script as bash reads a file, up to a line past
+		// its end. bash does not report there for -c.
+		{name: "the end of a script reports", script: "sleep 5 &\nkill -9 $!\nsleep 0.2",
+			stderr: "bash: line 4: 4194305 Killed                     sleep 5\n"},
+	})
+}
+
+// TestCoprocReap checks when a coprocess that ended loses its variables. bash
+// unsets them only at certain points (reapCoprocs). The coprocess ends while
+// read waits for the end of the process substitution, and read is not one
+// of the points.
+func TestCoprocReap(t *testing.T) {
+	const start = `exec 3< <(sleep 0.3); coproc C { sleep 0.1; }; read -u 3; `
+	check(t, []scriptTest{
+		{name: "a builtin keeps them", script: start + `echo "${C_PID:+set}"; :; { :; }; echo "${C_PID:+set}"`,
+			stdout: "set\nset\n"},
+		{name: "a program unsets them", script: start + `sh -c :; echo "[${C_PID-}] [${C[@]-}]"`,
+			stdout: "[] []\n"},
+		{name: "a loop unsets them after each pass", script: start + `for i in 1 2; do echo "$i ${C_PID:+set}"; done`,
+			stdout: "1 set\n2 \n"},
+		{name: "the arithmetic for unsets them before each pass", script: start + `for ((i = 0; i < 1; i++)); do echo "[${C_PID:+set}]"; done`,
+			stdout: "[]\n"},
+		{name: "a command substitution unsets them before it starts", script: start + `echo "[$(echo "${C_PID:+set}")]"`,
+			stdout: "[]\n"},
+		{name: "a subshell and a pipeline see them, and unset them after", script: start + `( echo "${C_PID:+set}" ); echo "[${C_PID:+set}]"`,
+			stdout: "set\n[]\n"},
+		{name: "a stage of a pipeline sees them", script: start + `echo "${C_PID:+set}" | cat; echo "[${C_PID:+set}]"`,
+			stdout: "set\n[]\n"},
+		{name: "a pipeline of lastpipe keeps them", script: start + `shopt -s lastpipe; echo | read x; echo "${C_PID:+set}"`,
+			stdout: "set\n"},
+		{name: "a new line unsets them", script: start + "echo \"${C_PID:+set}\"\necho \"[${C_PID:+set}]\"",
+			stdout: "set\n[]\n"},
+		{name: "the end of a command substitution keeps them", script: `coproc C { sleep 0.1; }; x=$(sleep 0.3); echo "${C_PID:+set}"`,
+			stdout: "set\n"},
+		{name: "a job of & unsets them after it starts", script: start + `{ echo "${C_PID:+set}"; } & wait $!; echo "[${C_PID:+set}]"`,
+			stdout: "set\n[]\n"},
+	})
+}
+
 // TestWaitNextOrder runs two jobs that end at once many times, and expects
 // wait -n to find them in the order that they started nearly always, as
 // bash does.

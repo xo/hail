@@ -23,6 +23,7 @@ import (
 // ends. Then fifoEnd lets a job that still waits go on, and removes the
 // pipe. The job becomes $!, as in bash.
 func (s *Shell) procSubstFifo(item *syntax.CommandPrefixOrSuffixItemProcessSubstitution, fds *[]procFd) (string, error) {
+	s.reapCoprocs()
 	fd, err := s.procSubstFd(*fds)
 	if err != nil {
 		return "", err

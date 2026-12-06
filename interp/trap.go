@@ -300,7 +300,9 @@ func (s *Shell) runDebugTrap(cmd string) error {
 	if !ok {
 		return nil
 	}
-	if err := s.runTrap(trapDebug, action); err != nil {
+	err := s.runTrap(trapDebug, action)
+	s.notifyAndCleanup(s.line)
+	if err != nil {
 		return err
 	}
 	if !s.opts.shopt["extdebug"] {

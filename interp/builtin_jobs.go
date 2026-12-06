@@ -25,6 +25,7 @@ const (
 // then forgotten. -x runs a command with each job spec of its arguments
 // replaced by the process group of the job.
 func builtinJobs(s *Shell, args []string) (int, error) {
+	defer s.reapCoprocs()
 	if len(args) > 1 && args[1] == "-x" {
 		return s.jobsExec(args[2:])
 	}

@@ -237,6 +237,50 @@ func (s *Shell) notifyJobs() {
 	}
 }
 
+// notifyAndCleanup is notify_and_cleanup of bash, which runs as the shell
+// reads each line, and after the trap DEBUG. A shell that is not
+// interactive reports each job of & that a signal killed, with the line
+// number line, and forgets the job. wait for its process ID still gives
+// its status. The shell then reaps the coprocesses that ended.
+func (s *Shell) notifyAndCleanup(line int) {
+	if !s.opts.interactive {
+		saved := s.line
+		s.line = line
+		for _, j := range s.jobs.snapshot() {
+			if j.num != 0 && j.kind == jobAsync && j.ended() && s.reportedKill(j) {
+				j.reaped = true
+				s.jobs.forget(j)
+			}
+		}
+		s.line = saved
+	}
+	s.reapCoprocs()
+}
+
+// reportedKill reports the job j when a signal killed it and the shell did
+// not show its end yet, as notify_of_job_status of bash does in a shell that
+// is not interactive. It leaves out SIGINT, SIGPIPE, SIGTERM and a signal
+// that the shell traps. It returns whether it reported the job.
+func (s *Shell) reportedKill(j *job) bool {
+	j.mu.Lock()
+	sig, status, core, seen := j.termSig, j.status, j.core, j.notified
+	if seen || sig == 0 || status != 128+sig || sig == sigINT || sig == sigPIPE || sig == sigTERM || s.trapsSignal(sig) {
+		j.mu.Unlock()
+		return false
+	}
+	j.notified = true
+	j.mu.Unlock()
+	s.reportKilled(j.pid, sig, core, j.text)
+	return true
+}
+
+// trapsSignal reports whether the shell has a trap with an action for the
+// signal n, as signal_is_trapped of bash does.
+func (s *Shell) trapsSignal(n int) bool {
+	t := s.traps[n]
+	return t != nil && t.action != "" && !t.inherited
+}
+
 // notices returns the notices of the jobs that changed and that the user
 // did not see yet, and forgets the jobs that ended. async is true for the
 // notices that print at once with set -b. cr is as for line.

@@ -65,3 +65,4 @@ number means a decision of hail.
 | [D43](D043-bash-on-linux-amd64-is-the-reference-on-every-unix-system.md) | bash on Linux amd64 is the reference on every Unix system | Decided. Amends D34 |
 | [D44](D044-tests-that-need-a-subshell-to-be-a-process-are-skipped.md) | Tests that need a subshell to be a process are skipped | Decided |
 | [D45](D045-ci-pins-tinygo-0-45-0-and-the-go-line-follows-it.md) | CI pins TinyGo 0.45.0, and the go line follows it | Decided. Supersedes D16 |
+| [D46](D046-a-coprocess-ends-for-its-variables-after-1-ms.md) | A coprocess ends for its variables after 1 ms | Decided |

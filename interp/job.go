@@ -963,6 +963,7 @@ func (s *Shell) startJob(sub *Shell, j *job, direct bool, run func() error) erro
 	// runs the newest goroutine first, and two jobs that end at once end
 	// in the wrong order for wait -n.
 	runtime.Gosched()
+	s.reapCoprocs()
 	return nil
 }
 

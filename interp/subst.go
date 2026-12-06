@@ -34,6 +34,7 @@ import (
 // reads the commands of more than one line again, one at a time, so that
 // an alias that one of them defines takes effect in the next one.
 func (s *Shell) substitute(text string, backquoted bool) (string, error) {
+	s.reapCoprocs()
 	saved := s.lineBase
 	s.lineBase = s.line - 1
 	opts := s.substOptions(backquoted)

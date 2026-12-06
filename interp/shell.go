@@ -118,6 +118,9 @@ type Shell struct {
 	pid        int
 	// bgPid is $!, or 0 when no job ran in the background.
 	bgPid int
+	// coprocs holds the jobs of the coprocesses whose variables are set
+	// (reapCoprocs).
+	coprocs []*job
 	// keepFds holds the descriptors that redirections with {name} opened
 	// for the command that runs, which stay open after it (keepFdVars).
 	keepFds []int
@@ -734,6 +737,7 @@ func (s *Shell) subshell() *Shell {
 	c.pending.pgid.Store(s.pending.pgid.Load())
 	s.fam.register(c.pending)
 	c.jobs = newJobTable()
+	c.coprocs = nil
 	// jobs in a subshell lists the jobs of the shell that started it.
 	c.parentJobs = s.jobs
 	if len(s.jobs.snapshot()) == 0 {

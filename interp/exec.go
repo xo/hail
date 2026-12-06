@@ -574,6 +574,11 @@ func (s *Shell) runStages(seq []syntax.Command) ([]int, error) {
 			runtime.Gosched()
 		}
 	}
+	// bash reaps once the stages started, but not with lastpipe, which
+	// freezes the table of jobs until the pipeline ends.
+	if !lastpipe {
+		s.reapCoprocs()
+	}
 	var lastErr error
 	if lastpipe {
 		last := subs[len(seq)-1]
@@ -600,6 +605,9 @@ func (s *Shell) runStages(seq []syntax.Command) ([]int, error) {
 		}
 	}
 	wg.Wait()
+	if !lastpipe {
+		s.reapCoprocs()
+	}
 	if lastErr == nil {
 		lastErr = debugErr
 	}
@@ -848,6 +856,7 @@ func (s *Shell) runSubshell(c *syntax.CompoundCommandSubshell) error {
 	if !s.foregroundProgram() || !s.fam.takeTask() {
 		s.status = sub.runInSubshell(run)
 		childEnded(s.pending)
+		s.reapCoprocs()
 		return s.checkErrExit()
 	}
 	fj := newJob(jobForeground, oneLine(c.String()))
@@ -863,6 +872,7 @@ func (s *Shell) runSubshell(c *syntax.CompoundCommandSubshell) error {
 		s.fam.ctl.changed(fj)
 	}()
 	s.status = s.waitForeground(fj)
+	s.reapCoprocs()
 	if !fj.ended() {
 		return nil
 	}
@@ -949,6 +959,7 @@ func (s *Shell) runFor(c *syntax.ForClauseCommand) error {
 			return s.loopVarFailed(err)
 		}
 		end, err := s.loopControl(s.runList(&c.Body.List))
+		s.reapLoop()
 		if end {
 			return err
 		}
@@ -1021,6 +1032,7 @@ func (s *Shell) runWhile(c *syntax.WhileOrUntilClauseCommand, until bool) error 
 			continue
 		}
 		end, err := s.loopControl(s.runList(&c.Body.List))
+		s.reapLoop()
 		status = s.status
 		if end {
 			return err

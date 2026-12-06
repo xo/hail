@@ -238,6 +238,10 @@ W9 built this model on 2026-11-28, in `interp` and `proc`:
   A second goroutine reads its output from a pipe.
 - A list that ends with `&`, a process substitution and a coprocess each run
   as a job: a subshell on a goroutine of its own. `wait` waits for the jobs.
+- The variables of a coprocess that ended go at the points where bash
+  unsets them, such as the start of a program or the read of a line. A
+  coprocess counts as ended there only after it ran for 1 ms, because a
+  goroutine can end before bash would have forked its process (D46).
 - A shell that is not interactive and reaches its end closes its
   descriptors, and then waits up to 2 seconds until each job of `&` and
   each process substitution runs a program or ends. In bash each of these

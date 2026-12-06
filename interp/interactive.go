@@ -109,6 +109,7 @@ func (s *Shell) BeforePrompt() bool {
 	s.fam.interrupted.Store(false)
 	// The jobs that changed since the last prompt.
 	s.notifyJobs()
+	s.reapCoprocs()
 	v := s.vars.lookup("PROMPT_COMMAND")
 	if v == nil || !v.set {
 		return false

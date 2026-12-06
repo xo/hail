@@ -61,6 +61,7 @@ func builtinWait(s *Shell, args []string) (int, error) {
 		}
 	}
 	defer s.notifyJobs()
+	defer s.reapCoprocs()
 	if next {
 		var set []*job
 		if len(rest) == 0 {

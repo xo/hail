@@ -486,6 +486,7 @@ func (s *Shell) startEnv(path string, args, env []string) int {
 		}
 	}()
 	status, st, ok := s.waitProgram(pr, fj)
+	s.reapCoprocs()
 	if !ok {
 		// The program stopped, or a signal ends the shell: the copies of
 		// its descriptors go on until it ends.

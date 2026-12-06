@@ -81,6 +81,7 @@ func (s *Shell) runSelect(c *syntax.ForClauseCommand) error {
 			return s.loopVarFailed(err)
 		}
 		end, err := s.loopControl(s.runList(&c.Body.List))
+		s.reapLoop()
 		if end {
 			return err
 		}
