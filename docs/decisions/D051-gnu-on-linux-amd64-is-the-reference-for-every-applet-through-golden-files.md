@@ -1,0 +1,55 @@
+# D51. GNU on Linux amd64 is the reference for every applet, through golden files
+
+Status: Proposed.
+
+The maintainer asked on 2026-12-06 that an applet behaves as the command
+does on Linux, and that tests run on Linux, FreeBSD, Windows, macOS, NetBSD
+and OpenBSD. This decision holds the reference and the tests. A maintainer
+accepts or changes it.
+
+## The rules
+
+- The reference of an applet is the GNU program on Linux on amd64, built
+  from source at a pinned release, as CI builds bash 5.3. A patch of a
+  distribution is not the reference.
+- A command that GNU does not have takes the program that the manifest of
+  D50 names: util-linux, procps-ng, psmisc, iproute2, findutils, grep,
+  diffutils, tar, gzip, debianutils, dos2unix or vim.
+- Where two programs of a command are common, the reference is the program
+  that Arch Linux installs for that command. The maintainer decided this
+  on 2026-12-06. On that date Arch gave GNU which 2.25 for `which`,
+  openbsd-netcat 1.239 for `nc`, GNU inetutils 2.8 for `hostname`, and
+  iputils 20250605 for `ping`. Arch has no other package of netcat.
+- On every system, an applet gives what the reference gives on Linux, as
+  D43 holds for hail. What the kernel gives stays as the kernel gives it.
+- The cases are YAML files under `testdata/applets`, written for hail. A
+  case gives the arguments, the input, the environment and a tree of files,
+  and records the output, the standard error, the status and the tree after
+  the run.
+- A tool records the answers of the reference on Linux into golden files,
+  which git holds, as D25 holds the answers of bash.
+- Each case runs on the file system in memory under Go, TinyGo and the
+  WebAssembly builds, and on a real directory through a link to hail.
+- No applet ports code of a GNU program. The maintainer decided this on
+  2026-12-06. Code to read comes from projects under the MIT or a BSD
+  license, and the GNU programs only give the answers to compare.
+- Each applet has a test suite that covers it well, beyond the cases of
+  hail. The suites of GNU coreutils, BusyBox and toybox, and the suite of
+  the reference of each other applet, such as util-linux or iproute2, are
+  fetched at test time and never committed, as D8 and D42 hold. They run
+  with links to hail first on `PATH`. The manifest of D50 names the suite of
+  each applet.
+- The existing tests of hail also test the applets: the YAML cases, the
+  tests of GNU bash and the suites of D42 run with a build that holds every
+  applet, with links to it first on `PATH`, so that the commands that their
+  scripts call are applets.
+- Every run of a binary of hail goes through `contrib/contain.sh`.
+
+## Why
+
+The golden files let every VM run every case without the GNU programs.
+GNU tools installed on FreeBSD or macOS run on another C library and
+another kernel, so they are not the reference there. GPT-6 Astra and
+Gemini 3.1 Pro both proposed the golden files and the fetched suites.
+uutils, a port of coreutils in Rust, measures itself with the suite of GNU
+in the same way.

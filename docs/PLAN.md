@@ -81,6 +81,13 @@ each measure, and BACKLOG.md holds what is left.
 - The tests of GNU bash are fetched when the tests run, and never committed
   (D8). The answers of bash 5.3 to the YAML cases of brush are golden files
   in the repository, so every machine runs every case (D25).
+- A build for embedded Linux runs simple standard commands, such as `cp`
+  and `ls`, as applets in the process of the shell, behind build tags.
+  [APPLETS.md](APPLETS.md) holds the plan, which proposes D47 to D52. The
+  maintainer decided on 2026-12-06 how an applet gives its help and its
+  version (D53), and the parts of D47, D48, D51 and D52 that carry that
+  date. `patch` is an applet with the scope of toybox and BusyBox, and
+  `more` and `less` stay out (D47).
 - Performance, the size of the binary and the use of memory come after the
   behavior is right. They are measured from the start, so that a change that
   costs much is seen when it lands.
@@ -125,3 +132,12 @@ early:
    sends? Then the shell ends as bash does, and about 50 more cases of
    yash pass. But a build with Go cannot see that hail started with
    SIGPIPE ignored, and about 35 cases then fail. W79 holds the counts.
+6. Which guests go in: `usql`, `iv`, `kubectl`, `podman-remote`, others?
+   D52 runs each guest as a copy of hail. Is a guest in the process of the
+   shell wanted at all, after an audit? The maintainer said on 2026-12-06
+   that `iv` is the sister project `github.com/kenshaw/iv`, a command line
+   image viewer with terminal graphics, which its own repository
+   maintains.
+7. Which compiler builds the release for embedded use? W88 measures the
+   size of each build for Go and for TinyGo. The maintainer decided on
+   2026-12-06 that no build has a limit of size for now.

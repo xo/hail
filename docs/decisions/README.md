@@ -66,3 +66,10 @@ number means a decision of hail.
 | [D44](D044-tests-that-need-a-subshell-to-be-a-process-are-skipped.md) | Tests that need a subshell to be a process are skipped | Decided |
 | [D45](D045-ci-pins-tinygo-0-45-0-and-the-go-line-follows-it.md) | CI pins TinyGo 0.45.0, and the go line follows it | Decided. Supersedes D16 |
 | [D46](D046-a-coprocess-ends-for-its-variables-after-1-ms.md) | A coprocess ends for its variables after 1 ms | Decided |
+| [D47](D047-the-applets-of-hail-are-the-simple-commands-whose-answers-can-match-gnu.md) | The applets of hail are the simple commands whose answers can match GNU | Proposed |
+| [D48](D048-hail-runs-an-applet-in-its-own-process-when-the-file-that-the-search-finds-is-hail.md) | hail runs an applet in its own process when the file that the search finds is hail | Proposed |
+| [D49](D049-an-applet-takes-its-whole-world-from-its-invocation.md) | An applet takes its whole world from its invocation | Proposed |
+| [D50](D050-each-applet-sits-behind-a-build-tag-and-guests-build-in-a-module-of-their-own.md) | Each applet sits behind a build tag, and guests build in a module of their own | Proposed |
+| [D51](D051-gnu-on-linux-amd64-is-the-reference-for-every-applet-through-golden-files.md) | GNU on Linux amd64 is the reference for every applet, through golden files | Proposed |
+| [D52](D052-a-guest-program-runs-as-a-copy-of-hail-unless-an-audit-allows-more.md) | A guest program runs as a copy of hail unless an audit allows more | Proposed |
+| [D53](D053-an-applet-gives-its-help-and-its-version-as-hail-gives-them.md) | An applet gives its help and its version as hail gives them | Decided |

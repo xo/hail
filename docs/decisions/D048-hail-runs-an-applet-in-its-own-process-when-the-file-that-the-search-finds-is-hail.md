@@ -1,0 +1,68 @@
+# D48. hail runs an applet in its own process when the file that the search finds is hail
+
+Status: Proposed.
+
+The maintainer proposed on 2026-12-06 that each applet is also a link on
+the disk, such as `/usr/bin/cp` to `hail`. Another program that runs the
+link starts hail, which runs the applet by the name of the binary. When hail
+itself runs a command and the file that it finds is hail, it runs the
+applet in its own process. When the file is another program, hail runs that
+program. This decision holds that rule with the details that the code and
+two models added. A maintainer accepts or changes it.
+
+## The rules
+
+- The search keeps the order of bash: a function, a builtin, then a file.
+  An applet is not a builtin. `type`, `command -v`, `hash` and `$_` show
+  the path of the file, as for any program.
+- hail compares the file that the search finds, or the path that a command
+  names, with its own binary by device and inode, as `os.SameFile` does. A
+  chain of symbolic links and a hard link both match. The text of a link
+  does not decide. hail records its own identity at start-up.
+- The file must be hail, and the last element of its name must be an
+  applet of this build. Then the applet runs in the process of the shell.
+- Any other file starts as a program: a real GNU `cp` that replaced the
+  link, and a link to another copy of hail.
+- A hashed path gets one `stat` before each run, so that a replaced link
+  runs the new program.
+- A name with no file on `PATH` is not found. The shell prints its usual
+  message, such as `hail: cp: command not found`, with status 127. The
+  maintainer decided on 2026-12-06 that the shell option
+  `applet_fallback` of `shopt` changes this. It is off by default. When it
+  is on, an applet of this build runs when no file has its name. A build
+  that cannot start a process, such as a WebAssembly build, starts with
+  the option on.
+- The shell option `applet_process` of `shopt` is off by default. When it
+  is on, each applet runs as a copy of hail with the name of the applet,
+  and never in the process of the shell.
+- These two options exist only in a build that holds an applet, so that
+  `shopt` in any other build lists what bash lists. `config.yaml` can set
+  them for an interactive shell, as it sets any option of `shopt`.
+- `exec` replaces the shell with a copy of hail named for the applet.
+- A wrapper, such as `env`, `timeout`, `xargs` or `find -exec`, runs its
+  program through the same rules. A wrapper that sets an attribute of a
+  process, such as `nice`, `nohup`, `chroot` or `setsid`, starts its program
+  as a real process.
+- Started under the name of an applet, hail runs the applet as a whole
+  process, before the start-up of the shell. An applet that a signal ended
+  ends hail with the same signal.
+- `hail --applet=cp a b` runs the applet `cp` with the operands `a b`,
+  with no link. The maintainer accepted this form on 2026-12-06. bash has
+  no option of that name.
+- The build knows the names of every applet of the project. A known name
+  that this build lacks fails with status 127, so that a link to the wrong
+  build never starts a shell that reads the operands as a script.
+
+## Why
+
+The rule keeps `PATH` in charge. An administrator who installs GNU `cp`
+gets GNU `cp`, and `type` tells the truth. GPT-6 Astra and Gemini 3.1 Pro
+both preferred the identity of the file to the text of the link, and
+rejected a rule that lets an applet win over any program of its name.
+Gemini proposed a shell option that puts applets before `PATH`, as BusyBox
+does. The maintainer chose an option that runs an applet only when `PATH`
+holds no file of its name, and left it off by default.
+
+A link that another program runs starts a copy of hail. On 2026-12-06 a
+copy of hail took 1.9 ms to start, and a C program 0.3 ms. The start of an
+applet without the start-up of the shell is W82, and W88 measures it.

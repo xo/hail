@@ -26,6 +26,7 @@ every other agent read the same rules. Edit this file, not that one.
 | The pinned releases of brush and bash, where each part of brush goes, and how it is ported | [docs/PORT.md](docs/PORT.md) |
 | The plan, and the questions open for the maintainers | [docs/PLAN.md](docs/PLAN.md) |
 | Planned work, and how to cite it | [docs/BACKLOG.md](docs/BACKLOG.md) |
+| The plan for applets: the commands that hail runs in its own process | [docs/APPLETS.md](docs/APPLETS.md) |
 | Why something is the way it is | [docs/decisions/README.md](docs/decisions/README.md) |
 | Running the tests | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Checking what the platform gives hail under TinyGo | [CONTRIBUTING.md](CONTRIBUTING.md) |
@@ -143,6 +144,7 @@ for a rule or for something still to decide.
 | `xo/terminfo` | The color depth of the terminal |
 | `xo/usql` | The peer whose conventions hail follows, such as `config.yaml` |
 | `xo/dbmeta` | The peer whose layout of documents hail follows |
+| `kenshaw/iv` | The sister project: a command line image viewer that uses terminal graphics, and a guest of the full build. It lives under `kenshaw`, not `xo` |
 
 Each repository records its own decisions as `D1`, `D2` and so on. A reference
 to another repository's decision names the repository, as in "usql's D1". A

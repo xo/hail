@@ -1872,3 +1872,240 @@ Go, and 9,003 under TinyGo. These cases are left:
 - About 8 cases under TinyGo, where a child must die from a signal. They
   fail in some runs only.
 - 1 case of SIGTSTP.
+
+## W80. The inventory of the applets
+
+Make the list of candidates of D47 from the pinned releases: the commands
+that GNU coreutils builds, and the applets in the source of BusyBox, such as
+the lines `//applet:` of the release. The table of BusyBox in
+[APPLETS.md](APPLETS.md) comes from a page older than BusyBox 1.38.0, so
+new applets such as `sha384sum`, `vmstat` and `lsblk` need a tier. Write
+`applets/manifest.yaml` with the tier, the reason, the reference program
+and its release, and the test suite to fetch for each name. Where two
+programs of a command are common, the reference is the one that Arch Linux
+installs (D51). A name of either list with no row fails a
+test.
+
+## W81. The package applet and its generator
+
+Write the package `applet` of D49: `Command`, `Invocation`, `Result`, the
+files, the parts of `Host`, the runner and the registry. Write the shared
+messages of GNU, such as `Try 'cp --help' for more information.`. Write
+`internal/cmd/appletgen`, which writes `applets/all` and the list of known
+names from the manifest (D50), and add it to rule 13 of AGENTS.md. Write a
+test that finds the calls that D49 forbids in `applet` and `applets`. Move
+the parts of `interp` that applets reuse, such as `printf`, `test` and
+`strftime`, into packages that both can import.
+
+## W82. Dispatch by the identity of the file
+
+Do D48 in `runExternal` and `lookPathIn` of `interp/command.go`: record the
+identity of the binary at start-up, compare each file that the search finds
+with it through `vfs`, and run the applet in place of `start`. Revalidate a
+hashed path with one `stat`. In `main.go`, after the starter, run an applet
+by the name of the binary as a whole process, without the start-up of the
+shell, and end by the signal that ended the applet. Fail a known name that
+the build lacks with status 127. Add the form `hail --applet=cp`, and the
+options `applet_fallback` and `applet_process` of `shopt`, both off by
+default and only in a build that holds an applet (D48). Test `type`, `command -v`, `hash`, `exec`, `command -p` and
+a GNU `cp` installed over a link, against bash.
+
+## W83. Applets as jobs: signals, stops, statuses and panics
+
+Give an applet a context that a signal to its job cancels, with the signal
+as the cause. Make the descriptors that only the applet holds unblock a
+read when the context ends. Turn `EPIPE` into the end by SIGPIPE, as D49
+says, and follow the action of SIGPIPE in the shell. Add the gate that
+stops an applet at a read, a write or a sleep on SIGTSTP and SIGSTOP, and
+releases it on SIGCONT, `fg` and `bg`. Give a job of an applet a keeper
+where D29 gives one. Catch a panic with status 134. Test `yes | head -1`,
+Ctrl-C on `cat`, Ctrl-Z on `sleep` and `kill %1`, against bash with GNU
+coreutils.
+
+## W84. The parts of vfs that applets need
+
+Add the small interfaces of D49 to `vfs`, on the backend on `os`, the
+backend in memory and the backend of the browser: change of mode, owner and
+times, hard links, `mknod`, truncation, sync, extended attributes, the
+statistics of a file system, `O_NOFOLLOW` and `O_DIRECTORY`, and operations
+relative to an open directory. Find out whether TinyGo builds `os.Root`, and
+use it on `os` where it does. Give the files of an applet `Stat`, `Seek`,
+`Truncate`, `Sync` and the test for a terminal.
+
+## W85. The changes to ox for GNU programs
+
+A maintainer starts a session in the ox repository for each change (rule 7
+of AGENTS.md). The list is in "Flags and help" of APPLETS.md: flags with a
+short name only, the old numeric options, errors that carry their kind, the
+texts of getopt, permutation with `POSIXLY_CORRECT`, and `--help` and
+`--version` that a command turns off or takes only alone. Draft the ox
+command of each applet of tier 1 with `ox/_tools/oximport`, and keep only
+the names and kinds of the flags. Write the help of each applet in the
+words of hail, and the tool that writes the texts of the reference programs
+for the tag `gnuapplets` into files that git ignores (D53).
+
+## W86. The main function as a package, and the module of the full build
+
+Move the main function of hail into a package that another module can
+import, and keep `main.go` as the call to it. Make the module
+`github.com/xo/hail/full` of D50, which builds hail with every applet and
+the guests. Make sure that `go mod tidy` in the root module adds no module
+of a guest.
+
+## W87. The cases of the applets and their harness
+
+Define the YAML cases of D51 under `testdata/applets`. Extend
+`internal/cmd/golden`, or write a tool beside it, to record the answers of
+the reference on Linux, with the tree of files after the run. Run each case
+on the file system in memory in `go test` and through a link to hail on a
+real directory. Write `contrib/fetch-coreutils-tests.sh`,
+`contrib/fetch-busybox-tests.sh` and `contrib/fetch-toybox-tests.sh`, and a
+script for the suite of each other reference that the manifest names, which
+fetch the suites outside the repository, and run them with links to hail
+first on `PATH`, as D42 holds. Run the YAML cases, the tests of GNU bash and
+the suites of D42 again with a build that holds every applet, with links to
+it first on `PATH` (D51). Add a fuzz test that compares an applet with
+the reference on Linux.
+
+## W88. Measure the size, the start and the memory of applets
+
+Extend `internal/cmd/bench` to record, for Go and for TinyGo: the size of
+the stripped binary with no applet, with each applet alone, with `-tags
+applets`, with each guest, and with all; the time to run an applet through
+a link that another program runs; the time to run an applet in the shell;
+and the memory of a pipeline of ten applets. On 2026-12-06 a copy of hail
+took 1.9 ms to start and a C program 0.3 ms. The maintainer decided on
+2026-12-06 that no build has a limit of size for now, so CI records the
+measures and fails on none.
+
+## W89. An image for embedded use in incus
+
+Write a script under `contrib/` that builds an incus container image with
+hail, a link for each applet, and the real `sed` and `awk`, and no BusyBox.
+Run in it `make`, `git`, a GNU `xargs` and the external suites of D42 over
+the links. Record the size of the image beside one of the same tools on
+BusyBox and on GNU coreutils with bash.
+
+## W90. The applets of tier 1
+
+Write the applets of tier 1 in APPLETS.md, and the applets of the builtins
+of bash, with their cases, under Go and TinyGo. Each passes its golden cases
+on Linux and on each VM, and its part of the suite of GNU coreutils.
+
+## W91. The text applets of tier 2
+
+`seq`, `od`, `split`, `join`, `comm`, `tsort`, `factor`, `numfmt`,
+`cksum`, `strings`, `hexdump`, `xxd`, `uuencode`, `uudecode`, `dos2unix`,
+`unix2dos`, `getopt`, `gunzip`, `zcat`, `bunzip2` and `bzcat`, with their
+cases. `join` and `comm` follow the C locale.
+
+## W92. The file and system applets of tier 2
+
+`truncate`, `mknod`, `shred`, `touch` without `-d`, `chmod`, `chown`,
+`chgrp`, `rm`, `ln`, `readlink`, `realpath`, `id`, `groups`, `stat`, `du`,
+`mktemp`, `shuf`, `logname`, `hostid`, `tree`, `which`, `run-parts`,
+`mountpoint`, `flock`, `logger`, `mesg`, `cal`, and the applets of `/proc`
+in the table of BusyBox: `pgrep`, `pkill`, `pidof`, `killall`, `free`,
+`fuser`, `sysctl`, `dmesg`, `lsmod`, `chattr`, `lsattr`, `ipcs`, `ipcrm`,
+`renice`, `clear`, `reset` and `time`. `rm -r` walks with operations
+relative to an open directory (W84).
+
+## W93. An engine for POSIX regular expressions with back references
+
+`grep`, `expr`, `csplit`, `nl -b p`, `tac -r` and `find -regex` need BRE and
+ERE of POSIX with back references, matched leftmost longest, with the
+messages of glibc. The package `regexp` of Go has no back references. Port
+an engine under the MIT or a BSD license, such as the regex of musl, which
+comes from TRE, into a module of its own, as D40 made `pattern`. Then let
+`=~` of `interp/regex.go` use it, and remove the error for back references.
+Then write `expr`, `csplit`, and the parts of `nl` and `tac` that wait for
+it.
+
+## W94. ls, dir, vdir and dircolors
+
+Columns for the width of the terminal, the quoting styles, `--color` and
+`LS_COLORS`, the formats of time, `-l` with users and groups, and sorting in
+the C locale. Find out the license of the database of `dircolors` before
+hail copies it.
+
+## W95. cp, mv and install
+
+Sparse files, reflinks, hard links, `-a` and `--preserve`, `--backup`, the
+same file twice, `-r` with links, and `mv` across file systems. `install -s`
+runs `strip` through `proc`. A preserve that a file system cannot do fails
+as GNU fails, and never reports success.
+
+## W96. sort
+
+Keys, `-n`, `-g`, `-h`, `-V`, `-M`, `-R`, stability, `-S` with temporary
+files, `--merge` and `--check`, in the C locale. A locale other than C and
+UTF-8 prints a message, and never sorts by bytes without one.
+
+## W97. date, and touch -d
+
+The grammar of `-d` of GNU, the extensions to `strftime` such as `%-d`,
+`%:z` and `%N`, `TZ`, and `--rfc-3339`. Share the parser with `touch -d`.
+
+## W98. grep, egrep and fgrep
+
+On the engine of W93: `-r`, context, binary files, `-o`, `-c`, `-l`, the
+colors of `GREP_COLORS`, and the exit statuses.
+
+## W99. find and xargs
+
+The walk and the expression of `find`, `-exec`, `-execdir` and `-ok`
+through the dispatch of D48, and `-printf`. `xargs` with `-0`, `-n`, `-L`,
+`-I`, `-P` and the limits of the command line.
+
+## W100. The archivers
+
+`gzip`, which compresses to bytes that differ from GNU gzip, and `tar` with
+the formats of GNU, `--transform`, sparse files and safe extraction.
+
+## W101. The processes
+
+`ps` with its three syntaxes of options, `top`, `vmstat` and `watch`, from
+procps-ng.
+
+## W102. ip
+
+Netlink in pure Go, and the output and `-json` of iproute2, for `ip addr`,
+`ip link`, `ip route`, `ip rule` and `ip neigh`, then the others.
+
+## W103. The wrappers and the other applets of tier 3
+
+`env` and `timeout`, which run their program through the dispatch of D48.
+`nice`, `nohup`, `chroot`, `setsid`, `chrt`, `taskset`, `ionice`,
+`setarch`, `linux32` and `linux64`, which start their program as a real
+process: add each attribute to `proc.Attr`, and set it in the starter and
+in the spawner of TinyGo. Then the other applets of tier 3: `tail -f`
+and `tail -F`, `dd`, `stty`, `df`, `fmt`, `pr` and `ptx`.
+
+## W104. Guests
+
+Link `usql` as a guest of the module `full` (D50), and make it take its
+invocation (D49) in its own repository. Then the other guests that question
+6 of PLAN.md names, such as `iv`, `kubectl` and `podman-remote`, each as a
+copy of hail (D52). `iv` comes from `github.com/kenshaw/iv`, built with the
+tag `noblitz` so that it has no cgo, and it parses with ox already. Draft
+each other front end with oximport. Audit a guest before it runs in the
+process of the shell. Record the size that each adds (W88).
+
+## W105. A VM for OpenBSD
+
+Add `hail-openbsd` to the incus project `hail`, to `contrib/vm/hail-vm.sh`
+and to [VMS.md](VMS.md), as the VM for NetBSD is. Run the tests of hail and
+the golden cases of the applets there.
+
+## W106. patch
+
+Write the applet `patch` with the scope that "patch" of APPLETS.md lists:
+unified diffs, the creation and removal of a file against `/dev/null`, and
+the flags of toybox and of BusyBox. Give the messages, the files `.rej` and
+`.orig` and the statuses of GNU patch 2.8 (D47, D51). Read the `patch` of
+toybox for the approach. Compare with the `patch` of BusyBox, and read none
+of its code, because it is under the GPL. Write cases for a clean patch, an
+offset, fuzz, a failed hunk, a reversed patch with and without `-N`, `-R`,
+`-p`, `-d`, `-E`, `--dry-run`, a new and a removed file, and lines that end
+in CR and LF. Fetch the tests of GNU patch outside the repository, as D42
+holds, and record how many pass in the scope.
