@@ -1,0 +1,30 @@
+# The cases of the applet sha384sum (D51). internal/cmd/appletgolden records the
+# answers of GNU sha384sum to them in golden/sha384sum.yaml. md5sum.yaml holds most of
+# the cases of the shared code.
+cases:
+  - name: the standard input
+    args: [sha384sum]
+    stdin: "abc"
+  - name: empty input
+    args: [sha384sum]
+  - name: files
+    args: [sha384sum, a, "-", nofile]
+    stdin: "x"
+    files:
+      - {path: a, data: "abc"}
+  - name: tag
+    args: [sha384sum, --tag, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: binary
+    args: [sha384sum, -b, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: check
+    args: [sha384sum, -c, -w, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: b, data: "x"}
+      - {path: sums, data: "garbage\nMD5 (a) = 900150983cd24fb0d6963f7d28e17f72\nSHA384 (a) = cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7\ncb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7  a\ncb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7  b\nd752c2c51fba0e29aa190570a9d4253e44077a058d3297fa3a5630d5bd012622f97c28acaed313b5c83bb990caa7da85 *b\n"}
+  - name: an unknown flag
+    args: [sha384sum, -l, "8"]

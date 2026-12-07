@@ -43,8 +43,17 @@ const starterMsg = 5
 // pipe closes when execve succeeds, so startStarter keeps the promise of
 // [Start].
 func startStarter(path string, argv []string, attr *Attr) (*Process, error) {
+	if ns := attr.Namespaces; nsStarter(ns) && (attr.Starter == "" || ns.Unshare&cloneNewPID != 0) {
+		// After unshare(CLONE_NEWPID), the runtime of Go in the starter
+		// cannot start a thread.
+		step := NSMount
+		if ns.MountProc != "" {
+			step = NSProcMount
+		}
+		return nil, &NSError{Step: step, Err: errors.ErrUnsupported}
+	}
 	if attr.Starter == "" {
-		return nil, errors.New("no copy of hail can set the umask or the limits of the child")
+		return nil, errors.New("no copy of hail can set the attributes of the child")
 	}
 	files := make([]*os.File, max(3, len(attr.Files)))
 	copy(files, attr.Files)
@@ -75,9 +84,14 @@ func startStarter(path string, argv []string, attr *Attr) (*Process, error) {
 	if len(closed) > 0 {
 		args = append(args, "close="+strings.Join(closed, ","))
 	}
+	args = append(args, attr.Settings.args()...)
+	sa := *attr
+	if ns := attr.Namespaces; nsStarter(ns) {
+		args = append(args, nsArgs(ns)...)
+		sa.Namespaces = starterNamespaces(ns)
+	}
 	args = append(args, "--", path)
 	args = append(args, argv...)
-	sa := *attr
 	sa.Files = append(files, w)
 	p, err := start(attr.Starter, args, &sa)
 	_ = w.Close()
@@ -94,6 +108,12 @@ func startStarter(path string, argv []string, attr *Attr) (*Process, error) {
 		return nil, errors.New("the copy of hail that starts the child failed")
 	}
 	errno := syscall.Errno(uint32(msg[1]) | uint32(msg[2])<<8 | uint32(msg[3])<<16 | uint32(msg[4])<<24)
+	if s, ok := codeSetting(msg[0]); ok {
+		return nil, &AttrError{Setting: s, Pid: p.Pid, Err: errno}
+	}
+	if s, ok := nsCodes[msg[0]]; ok {
+		return nil, &NSError{Step: s, Err: errno}
+	}
 	switch msg[0] {
 	case starterLimit:
 		return nil, fmt.Errorf("setting a limit: %w", errno)
@@ -162,8 +182,13 @@ type starter struct {
 	closed   []int
 	ignore   []syscall.Signal
 	dfl      []syscall.Signal
+	settings Settings
 	path     string
 	argv     []string
+
+	// ns holds the steps of the namespaces that the starter takes on, in
+	// Propagation, Root, Dir, MountProc, SetGID, GID, SetUID and UID.
+	ns Namespaces
 }
 
 // parseStarter reads the arguments of a starter after starterArg.
@@ -221,8 +246,18 @@ func parseStarter(args []string) (starter, error) {
 					st.dfl = append(st.dfl, syscall.Signal(n))
 				}
 			}
+		case "nsprop", "nsroot", "nsdir", "nsproc", "nsgid", "nsuid":
+			if err := st.parseNS(key, value); err != nil {
+				return st, err
+			}
 		default:
-			return st, fmt.Errorf("starter: unknown argument %q", a)
+			ok, err := st.settings.parseSetting(key, value)
+			if err != nil {
+				return st, err
+			}
+			if !ok {
+				return st, fmt.Errorf("starter: unknown argument %q", a)
+			}
 		}
 	}
 	if len(args) < 2 {

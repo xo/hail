@@ -1,0 +1,89 @@
+# The cases of the applet ip (D51). internal/cmd/appletgolden records the
+# answers of ip of iproute2 to them in golden/ip.yaml. The links, the
+# addresses and the routes differ from host to host, so these cases hold
+# only errors that every host of Linux gives. The unit tests in applets/ip
+# test the output with a fake configuration of the network.
+cases:
+  - name: the version
+    args: [ip, -V]
+    skip: "the version of hail names hail (D53), and ip names the libbpf of the host"
+  - name: an object that is not known
+    args: [ip, foo]
+  - name: an option that is not known
+    args: [ip, -x, link]
+  - name: a long option that is not known
+    args: [ip, --bogus, link]
+  - name: a family without its value
+    args: [ip, -family]
+  - name: a family that is not known
+    args: [ip, -family, x, link]
+  - name: an abbreviation of a family that is not known
+    args: [ip, -f, x, link]
+  - name: a batch without its file
+    args: [ip, -b]
+  - name: loops without a count
+    args: [ip, -l]
+  - name: a color word that is not known
+    args: [ip, -color=bad, link]
+  - name: a command of link that is not known
+    args: [ip, link, foo]
+  - name: a command of address that is not known
+    args: [ip, addr, foo]
+  - name: a command of route that is not known
+    args: [ip, route, foo]
+  - name: a command of neigh that is not known
+    args: [ip, neigh, foo]
+  - name: a command of rule that is not known
+    args: [ip, rule, foo]
+  - name: an abbreviation of an object and of a command
+    args: [ip, li, fo]
+  - name: dev without a name
+    args: [ip, link, show, dev]
+  - name: a word after the device
+    args: [ip, link, show, lo, extra]
+  - name: dev twice
+    args: [ip, link, show, dev, lo, dev, lo]
+  - name: dev of address without a name
+    args: [ip, addr, show, dev]
+  - name: a device that does not exist
+    args: [ip, link, show, dev, nosuch0]
+  - name: a device without dev that does not exist
+    args: [ip, link, show, nosuch0]
+  - name: an address of a device that does not exist
+    args: [ip, addr, show, dev, nosuch0]
+  - name: a table without its name
+    args: [ip, route, show, table]
+  - name: a table that is not known
+    args: [ip, route, show, table, nosuch]
+  - name: the routes of a device that does not exist
+    args: [ip, route, show, dev, nosuch0]
+  - name: the neighbors of a device that does not exist
+    args: [ip, neigh, show, dev, nosuch0]
+  - name: a word after rule show
+    args: [ip, rule, show, foo]
+  - name: a word after rule show with -6
+    args: [ip, "-6", rule, show, foo]
+  - name: link set without a device
+    args: [ip, link, set]
+  - name: link set of a device that does not exist
+    args: [ip, link, set, dev, nosuch0, up]
+  - name: an MTU that is not a number
+    args: [ip, link, set, lo, mtu, x]
+  - name: address add without a device
+    args: [ip, addr, add, 192.0.2.1/24]
+  - name: address add without arguments
+    args: [ip, addr, add]
+  - name: address add of a device that does not exist
+    args: [ip, addr, add, 192.0.2.1/24, dev, nosuch0]
+  - name: a prefix that is too long
+    args: [ip, addr, add, 192.0.2.1/33, dev, lo]
+  - name: an address that is not one
+    args: [ip, addr, add, x, dev, lo]
+  - name: a gateway that is not an address
+    args: [ip, route, add, 192.0.2.0/24, via, x]
+  - name: a prefix of IPv6 with -4
+    args: [ip, "-4", route, add, "::/0", dev, lo]
+  - name: a neighbor of a device that does not exist
+    args: [ip, neigh, add, 192.0.2.1, dev, nosuch0]
+  - name: a rule from a prefix that is not one
+    args: [ip, rule, add, from, x]

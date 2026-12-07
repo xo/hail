@@ -1,0 +1,52 @@
+# The cases of the applet dirname (D51). internal/cmd/appletgolden records
+# the answers of GNU dirname to them in golden/dirname.yaml.
+cases:
+  - name: a path
+    args: [dirname, /usr/bin/sort]
+  - name: a name without a slash
+    args: [dirname, a]
+  - name: an empty name
+    args: [dirname, ""]
+  - name: the root
+    args: [dirname, /]
+  - name: two slashes
+    args: [dirname, //]
+  - name: many slashes
+    args: [dirname, ///]
+  - name: a name under two slashes
+    args: [dirname, //a]
+  - name: a path under two slashes
+    args: [dirname, //a/b]
+  - name: slashes inside and at the end
+    args: [dirname, a//b//]
+  - name: dot dot
+    args: [dirname, ..]
+  - name: a name under the root
+    args: [dirname, /a]
+  - name: many slashes at the start
+    args: [dirname, ///a/b]
+  - name: a slash at the end
+    args: [dirname, a/b/]
+  - name: many operands
+    args: [dirname, a/b, c, /d/e/f]
+  - name: zero
+    args: [dirname, -z, a/b, c]
+  - name: zero after an operand
+    args: [dirname, a/b, --zero, c]
+  - name: no operand
+    args: [dirname]
+  - name: an unknown flag
+    args: [dirname, -x]
+  - name: an unknown long flag
+    args: [dirname, --bogus]
+  - name: a bool flag with a value
+    args: [dirname, --zero=1, a]
+  - name: the end of the flags
+    args: [dirname, --, -z/a]
+  - name: a name with a newline
+    args: [dirname, "a\nb/c"]
+  - name: POSIXLY_CORRECT stops at the first operand
+    args: [dirname, a/b, -z]
+    env: [POSIXLY_CORRECT=1]
+  - name: the name of the program in a message
+    args: [/usr/bin/dirname]

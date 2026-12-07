@@ -1,0 +1,48 @@
+# The answers of [ (GNU coreutils) 9.12 to the cases in testdata/applets/[.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: "[ (GNU coreutils) 9.12"
+cases:
+- name: no argument
+  stdout: ""
+  stderr: "[: missing ']'\n"
+  status: 2
+- name: only the bracket
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a word
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a missing bracket
+  stdout: ""
+  stderr: "[: missing ']'\n"
+  status: 2
+- name: help and a bracket
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: version and more
+  stdout: ""
+  stderr: "[: missing ']'\n"
+  status: 2
+- name: an expression
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a syntax error
+  stdout: ""
+  stderr: "[: missing argument after '-lt'\n"
+  status: 2
+- name: a bracket inside
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a missing bracket in UTF-8
+  stdout: ""
+  stderr: "[: missing ‘]’\n"
+  status: 2
+- name: the name of the program in a message
+  stdout: ""
+  stderr: "[: missing ']'\n"
+  status: 2

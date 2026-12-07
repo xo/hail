@@ -1,0 +1,27 @@
+# The cases of the applet id (D51). internal/cmd/appletgolden records the
+# answers of GNU id to them in golden/id.yaml. The users and groups differ
+# from host to host, so these cases cover the errors. id_test.go checks the
+# output on fixed databases.
+cases:
+  - name: more than one choice
+    args: [id, -u, -g]
+  - name: a name without a choice
+    args: [id, -n]
+  - name: real without a choice
+    args: [id, -r]
+  - name: zero in the default format
+    args: [id, -z]
+  - name: the security context
+    args: [id, -Z]
+  - name: a user that does not exist
+    args: [id, hail-no-such-user]
+  - name: a number that is no user
+    args: [id, -u, "4000000001"]
+  - name: an unknown flag
+    args: [id, -x]
+  - name: an unknown long flag
+    args: [id, --foo]
+  - name: an ambiguous flag
+    args: [id, --gr]
+  - name: a flag that takes no value
+    args: [id, --user=1]

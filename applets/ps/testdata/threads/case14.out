@@ -1,0 +1,7 @@
+S   UID     PID    PPID  C PRI  NI   RSS    SZ WCHAN  TTY          TIME CMD
+-     0       3       1  0   -   -  2600  1753 -      ?        00:00:00 sleep
+S     0       -       -  0  72  -8     -     - hrtime -        00:00:00 -
+-     0       4       1  0   -   - 10920 41544 -      ?        00:00:00 python3
+S     0       -       -  0  72  -8     -     - futex_ -        00:00:00 -
+S     0       -       -  0  72  -8     -     - futex_ -        00:00:00 -
+S     0       -       -  0  72  -8     -     - futex_ -        00:00:00 -

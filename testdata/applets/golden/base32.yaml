@@ -1,0 +1,140 @@
+# The answers of base32 (GNU coreutils) 9.12 to the cases in testdata/applets/base32.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: base32 (GNU coreutils) 9.12
+cases:
+- name: encode the standard input
+  stdout: |
+    NBSWY3DPBI======
+  stderr: ""
+  status: 0
+- name: encode empty input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: encode a file
+  stdout: |
+    MFRGG===
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abc
+    mode: "644"
+- name: encode each length of a block
+  stdout: MFRGGZDFMZTWQ2I=
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghi
+    mode: "644"
+- name: encode NUL bytes and high bytes
+  stdout: |
+    AAAX7QUAYO7Q====
+  stderr: ""
+  status: 0
+- name: wrap at 76 columns
+  stdout: |
+    KRUGKIDROVUWG2ZAMJZG653OEBTG66BANJ2W24DTEBXXMZLSEB2GQZJANRQXU6JAMRXWOLRAKRUG
+    KIDROVUWG2ZAMJZG653OEBTG66BANJ2W24DTEBXXMZLSEB2GQZJANRQXU6JAMRXWOLQ=
+  stderr: ""
+  status: 0
+- name: wrap at 3 columns
+  stdout: |
+    MFR
+    A==
+    ==
+  stderr: ""
+  status: 0
+- name: no wrap
+  stdout: KRUGKIDROVUWG2ZAMJZG653OEBTG66BANJ2W24DTEBXXMZLSEB2GQZJANRQXU6JAMRXWOLRAKRUGKIDROVUWG2ZAMJZG653OEBTG66BANJ2W24DTEBXXMZLSEB2GQZJANRQXU6JAMRXWOLQ=
+  stderr: ""
+  status: 0
+- name: a bad wrap
+  stdout: ""
+  stderr: "base32: invalid wrap size: 'x'\n"
+  status: 1
+- name: decode
+  stdout: hello
+  stderr: ""
+  status: 0
+- name: decode each length without padding
+  stdout: hel
+  stderr: ""
+  status: 0
+- name: decode two without padding
+  stdout: h
+  stderr: ""
+  status: 0
+- name: decode four without padding
+  stdout: he
+  stderr: ""
+  status: 0
+- name: decode seven without padding
+  stdout: hell
+  stderr: ""
+  status: 0
+- name: decode a length that cannot be
+  stdout: h
+  stderr: "base32: invalid input\n"
+  status: 1
+- name: decode six characters
+  stdout: hel
+  stderr: "base32: invalid input\n"
+  status: 1
+- name: decode seven characters with bad bits
+  stdout: hell
+  stderr: "base32: invalid input\n"
+  status: 1
+- name: decode one character
+  stdout: ""
+  stderr: "base32: invalid input\n"
+  status: 1
+- name: decode padding
+  stdout: h
+  stderr: ""
+  status: 0
+- name: decode padding with bad bits
+  stdout: h
+  stderr: "base32: invalid input\n"
+  status: 1
+- name: decode short padding
+  stdout: ""
+  stderr: "base32: invalid input\n"
+  status: 1
+- name: decode padding with bad bits after two bytes
+  stdout: he
+  stderr: "base32: invalid input\n"
+  status: 1
+- name: decode two quanta with padding
+  stdout: hh
+  stderr: ""
+  status: 0
+- name: decode lower case
+  stdout: ""
+  stderr: "base32: invalid input\n"
+  status: 1
+- name: decode a space
+  stdout: he
+  stderr: "base32: invalid input\n"
+  status: 1
+- name: ignore garbage
+  stdout: hello
+  stderr: ""
+  status: 0
+- name: a missing file
+  stdout: ""
+  stderr: "base32: nofile: No such file or directory\n"
+  status: 1
+- name: a directory
+  stdout: ""
+  stderr: "base32: read error: Is a directory\n"
+  status: 1
+- name: an extra operand
+  stdout: ""
+  stderr: "base32: extra operand 'b'\nTry 'base32 --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "base32: invalid option -- 'x'\nTry 'base32 --help' for more information.\n"
+  status: 1

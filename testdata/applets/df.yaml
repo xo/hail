@@ -1,0 +1,19 @@
+# The cases of the applet df (D51). internal/cmd/appletgolden records the
+# answers of GNU df to them in golden/df.yaml. The sizes and the mounts
+# differ from host to host, so no case shows them. The unit tests in
+# applets/df test the columns with a table of mounts in memory.
+cases:
+  - name: a missing file
+    args: [df, nowhere]
+  - name: a field that is not known
+    args: [df, --output=foo, .]
+  - name: inodes and output
+    args: [df, -i, --output=source, .]
+  - name: a type that matches no file system
+    args: [df, -t, nosuchfs, .]
+  - name: a block size that is not valid
+    args: [df, -B, x, .]
+  - name: a long block size that is not valid
+    args: [df, --block-size=0, .]
+  - name: the type of a file system
+    args: [df, --output=fstype, .]

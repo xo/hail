@@ -1,0 +1,16 @@
+# The answers of dnsdomainname (GNU inetutils) 2.8 to the cases in testdata/applets/dnsdomainname.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: dnsdomainname (GNU inetutils) 2.8
+cases:
+- name: an operand
+  stdout: ""
+  stderr: "dnsdomainname: Too many arguments\nTry 'dnsdomainname --help' or 'dnsdomainname --usage' for more information.\n"
+  status: 64
+- name: an unknown flag
+  stdout: ""
+  stderr: "dnsdomainname: invalid option -- 'x'\nTry 'dnsdomainname --help' or 'dnsdomainname --usage' for more information.\n"
+  status: 64
+- name: an unknown long flag
+  stdout: ""
+  stderr: "dnsdomainname: unrecognized option '--foo'\nTry 'dnsdomainname --help' or 'dnsdomainname --usage' for more information.\n"
+  status: 64

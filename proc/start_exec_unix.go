@@ -36,6 +36,22 @@ func setFiles(cmd *exec.Cmd, files []*os.File) {
 // attr to os/exec. Ctty is a descriptor of hail for Foreground, and a
 // descriptor of the child for Setctty.
 func sysProcAttr(attr *Attr) (*syscall.SysProcAttr, error) {
+	sys, err := sysProcGroup(attr)
+	if err != nil || attr.Namespaces == nil {
+		return sys, err
+	}
+	if sys == nil {
+		sys = &syscall.SysProcAttr{}
+	}
+	if err := setNamespaces(sys, attr.Namespaces); err != nil {
+		return nil, err
+	}
+	return sys, nil
+}
+
+// sysProcGroup gives the process group, the session and the terminal of
+// attr to os/exec.
+func sysProcGroup(attr *Attr) (*syscall.SysProcAttr, error) {
 	switch {
 	case attr.Setsid:
 		return &syscall.SysProcAttr{Setsid: true, Setctty: attr.Setctty, Ctty: 0}, nil

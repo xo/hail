@@ -1,0 +1,779 @@
+// Package gzip holds the applets gzip, gunzip and zcat, which follow GNU
+// gzip (D47, D51). gunzip and zcat of GNU are scripts that run gzip -d
+// and gzip -dc, so all three name gzip in their messages. The compressed
+// bytes come from compress/flate, and differ from the bytes of GNU gzip,
+// but the file format, the names, the messages and the decompressed bytes
+// are the same.
+package gzip
+
+import (
+	"bufio"
+	"bytes"
+	"compress/gzip"
+	"context"
+	"encoding/binary"
+	"errors"
+	"fmt"
+	"hash/crc32"
+	"io"
+	"io/fs"
+	"path"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/xo/hail/applet"
+	"github.com/xo/hail/vfs"
+	"github.com/xo/ox"
+)
+
+// The applets.
+var (
+	// Gzip is the applet gzip.
+	Gzip = &applet.Command{Name: "gzip", Run: func(ctx context.Context, inv *applet.Invocation) applet.Result {
+		return run(ctx, inv, false, false)
+	}}
+	// Gunzip is the applet gunzip.
+	Gunzip = &applet.Command{Name: "gunzip", Run: func(ctx context.Context, inv *applet.Invocation) applet.Result {
+		return run(ctx, inv, true, false)
+	}}
+	// Zcat is the applet zcat.
+	Zcat = &applet.Command{Name: "zcat", Run: func(ctx context.Context, inv *applet.Invocation) applet.Result {
+		return run(ctx, inv, true, true)
+	}}
+)
+
+// options holds the flags of gzip.
+type options struct {
+	stdout     bool
+	decompress bool
+	force      bool
+	keep       bool
+	list       bool
+	noName     bool
+	name       bool
+	quiet      bool
+	recursive  bool
+	suffix     string
+	test       bool
+	verbose    bool
+	level      int
+}
+
+// gz runs one command line.
+type gz struct {
+	inv    *applet.Invocation
+	o      options
+	status int
+	out    *bufio.Writer
+	// listed counts the files that -l listed, and the sums are their
+	// totals.
+	listed        int
+	sumIn, sumOut int64
+	lastOverhead  int64
+}
+
+// run runs gzip, and gunzip with decompress, and zcat with cat.
+func run(ctx context.Context, inv *applet.Invocation, decompress, cat bool) applet.Result {
+	g := &gz{inv: inv}
+	g.o = options{decompress: decompress, stdout: cat, suffix: ".gz", level: envLevel(inv, 6)}
+	level := func(n int) func(*ox.Context) {
+		return func(*ox.Context) { g.o.level = n }
+	}
+	args := inv.Args
+	for _, a := range args[1:] {
+		if a == "--" {
+			break
+		}
+		if a == "-h" {
+			args = []string{args[0], "--help"}
+			break
+		}
+	}
+	c := *inv
+	c.Args = args
+	flags := ox.Flags().
+		Bool("ascii", "do nothing, as on a system of Unix", ox.Short("a")).
+		Bool("stdout", "write to the standard output, and keep the files", ox.Short("c"), ox.Bind(&g.o.stdout), ox.Aliases("to-stdout")).
+		Bool("decompress", "decompress", ox.Short("d"), ox.Bind(&g.o.decompress), ox.Aliases("uncompress")).
+		Bool("force", "overwrite files, compress links, and pass data that is not compressed through with -dc", ox.Short("f"), ox.Bind(&g.o.force)).
+		Bool("keep", "keep the input files", ox.Short("k"), ox.Bind(&g.o.keep)).
+		Bool("list", "list the sizes of each compressed file", ox.Short("l"), ox.Bind(&g.o.list)).
+		Bool("no-name", "do not save the name and the time of the file, or do not use them when decompressing", ox.Short("n"), ox.Bind(&g.o.noName)).
+		Bool("name", "save the name and the time of the file, or use them when decompressing", ox.Short("N"), ox.Bind(&g.o.name)).
+		Bool("quiet", "write no warnings", ox.Short("q"), ox.Bind(&g.o.quiet)).
+		Bool("recursive", "compress the files in each directory, and below it", ox.Short("r"), ox.Bind(&g.o.recursive)).
+		String("suffix", "use the suffix SUF in place of .gz", ox.Short("S"), ox.Spec("SUF"), ox.Bind(&g.o.suffix)).
+		Bool("synchronous", "do nothing more; hail does not sync the files").
+		Bool("test", "test the compressed files", ox.Short("t"), ox.Bind(&g.o.test)).
+		Bool("verbose", "write the name and the ratio of each file", ox.Short("v"), ox.Bind(&g.o.verbose)).
+		Hook("fast", "compress faster", level(1), ox.Short("1")).
+		Hook("best", "compress better", level(9), ox.Short("9")).
+		Bool("rsyncable", "do nothing more; hail does not make rsyncable files")
+	for n := 2; n <= 8; n++ {
+		d := fmt.Sprint(n)
+		flags = flags.Hook("level-"+d, "compress at the level "+d+", from 1 to 9", level(n), ox.Short(d), ox.ShortOnly())
+	}
+	var msg bytes.Buffer
+	c.Stderr = &msg
+	operands, res, ok := c.Parse(applet.Spec{
+		Usage:    "compress or decompress each FILE, or the standard input, in the format of gzip",
+		Operands: "[FILE]...",
+		Flags:    flags,
+	})
+	if !ok {
+		// gunzip and zcat of GNU are scripts that run gzip, and gzip
+		// quotes the help as `gzip --help'.
+		text := msg.String()
+		name := inv.Name()
+		text = strings.Replace(text, name+": ", "gzip: ", 1)
+		text = strings.Replace(text, "'"+name+" --help'", "`gzip --help'", 1)
+		_, _ = io.WriteString(inv.Stderr, text)
+		return res
+	}
+	if g.o.suffix == "" || strings.Contains(g.o.suffix, "/") {
+		g.errorf("%s: invalid suffix", inv.QuoteAlways(g.o.suffix))
+		return applet.Exit(1)
+	}
+	if g.o.list || g.o.test {
+		g.o.decompress = true
+	}
+	g.out = bufio.NewWriterSize(inv.Stdout, 32*1024)
+	if len(operands) == 0 {
+		operands = []string{"-"}
+	}
+	for _, name := range operands {
+		if err := ctx.Err(); err != nil {
+			return applet.Canceled(ctx)
+		}
+		if err := g.operand(ctx, name); err != nil {
+			if ctx.Err() != nil {
+				return applet.Canceled(ctx)
+			}
+			return inv.WriteError(err)
+		}
+	}
+	if g.o.list && g.listed > 1 {
+		g.listLine(g.sumIn, g.sumOut, g.sumIn-g.lastOverhead, "(totals)")
+	}
+	if err := g.out.Flush(); err != nil {
+		return inv.WriteError(err)
+	}
+	return applet.Exit(g.status)
+}
+
+// errorf writes a message of gzip and sets the status 1.
+func (g *gz) errorf(format string, args ...any) {
+	fmt.Fprintf(g.inv.Stderr, "gzip: "+format+"\n", args...)
+	g.status = 1
+}
+
+// warnf writes a warning and sets the status 2 when there is no error.
+// With -q, it does neither.
+func (g *gz) warnf(format string, args ...any) {
+	if g.o.quiet {
+		return
+	}
+	fmt.Fprintf(g.inv.Stderr, "gzip: "+format+"\n", args...)
+	if g.status == 0 {
+		g.status = 2
+	}
+}
+
+// dataError reports the error err of the compressed data of name, after a
+// blank line as GNU gzip writes it.
+func (g *gz) dataError(name string, err error) {
+	_ = g.out.Flush()
+	var msg string
+	switch {
+	case errors.Is(err, errNotGzip):
+		msg = "not in gzip format"
+	case errors.Is(err, io.ErrUnexpectedEOF), errors.Is(err, io.EOF):
+		msg = "unexpected end of file"
+	case errors.Is(err, errLength):
+		msg = "invalid compressed data--length error"
+	case errors.Is(err, gzip.ErrChecksum):
+		msg = "invalid compressed data--crc error"
+	default:
+		msg = "invalid compressed data--format violated"
+	}
+	fmt.Fprintf(g.inv.Stderr, "\ngzip: %s: %s\n", name, msg)
+	g.status = 1
+}
+
+// knownSuffixes holds the suffixes that gunzip knows, after -S, and the suffix
+// of the file that each gives.
+var knownSuffixes = []struct{ in, out string }{
+	{".gz", ""}, {"-gz", ""}, {".z", ""}, {"-z", ""}, {"_z", ""}, {".tgz", ".tar"}, {".taz", ".tar"},
+}
+
+// strip returns name without its compressed suffix, and false when it has
+// none. The suffixes compare without case, as GNU gzip compares them.
+func (g *gz) strip(name string) (string, bool) {
+	lower := strings.ToLower(name)
+	if s := strings.ToLower(g.o.suffix); strings.HasSuffix(lower, s) && len(name) > len(s) {
+		return name[:len(name)-len(s)], true
+	}
+	for _, k := range knownSuffixes {
+		if strings.HasSuffix(lower, k.in) && len(name) > len(k.in) {
+			return name[:len(name)-len(k.in)] + k.out, true
+		}
+	}
+	return name, false
+}
+
+// operand compresses or decompresses one operand. It returns only an
+// error of the standard output.
+func (g *gz) operand(ctx context.Context, name string) error {
+	if name == "-" {
+		return g.stream(ctx)
+	}
+	fi, err := g.inv.Lstat(name)
+	if err != nil && g.o.decompress {
+		if _, ok := g.strip(name); !ok {
+			if fi2, err2 := g.inv.Lstat(name + g.o.suffix); err2 == nil {
+				name, fi, err = name+g.o.suffix, fi2, nil
+			} else {
+				name, err = name+g.o.suffix, err2
+			}
+		}
+	}
+	if err != nil {
+		g.errorf("%s: %s", name, applet.ErrorText(err))
+		return nil
+	}
+	if fi.Mode()&fs.ModeSymlink != 0 && !g.o.stdout && !g.o.force {
+		g.errorf("%s: %s", name, applet.ErrorText(syscall.ELOOP))
+		return nil
+	}
+	if fi.Mode()&fs.ModeSymlink != 0 {
+		if fi, err = g.inv.Stat(name); err != nil {
+			g.errorf("%s: %s", name, applet.ErrorText(err))
+			return nil
+		}
+	}
+	if fi.IsDir() {
+		if g.o.recursive {
+			return g.directory(ctx, name)
+		}
+		g.warnf("%s is a directory -- ignored", name)
+		return nil
+	}
+	if !fi.Mode().IsRegular() {
+		g.warnf("%s is not a directory or a regular file - ignored", name)
+		return nil
+	}
+	if g.o.decompress {
+		return g.decompressFile(ctx, name, fi)
+	}
+	return g.compressFile(ctx, name, fi)
+}
+
+// directory runs gzip on each entry of the directory name, for -r.
+func (g *gz) directory(ctx context.Context, name string) error {
+	fsys, rel, err := g.inv.Resolve(name)
+	if err == nil {
+		var entries []fs.DirEntry
+		entries, err = fs.ReadDir(fsys, rel)
+		for _, e := range entries {
+			if err := g.operand(ctx, path.Join(name, e.Name())); err != nil {
+				return err
+			}
+		}
+	}
+	if err != nil {
+		g.errorf("%s: %s", name, applet.ErrorText(err))
+	}
+	return nil
+}
+
+// stream compresses or decompresses the standard input to the standard
+// output.
+func (g *gz) stream(ctx context.Context) error {
+	switch {
+	case g.o.decompress && !g.o.force && g.inv.IsTerminal(0):
+		g.errorf("compressed data not read from a terminal. Use -f to force decompression.\nFor help, type: gzip -h")
+		return nil
+	case !g.o.decompress && !g.o.force && !g.o.test && g.inv.IsTerminal(1):
+		g.errorf("compressed data not written to a terminal. Use -f to force compression.\nFor help, type: gzip -h")
+		return nil
+	}
+	in := bufio.NewReader(g.inv.Stdin)
+	if !g.o.decompress {
+		if _, err := compress(ctx, g.out, in, gzip.Header{OS: 3}, g.o.level); err != nil {
+			return outError(err)
+		}
+		return nil
+	}
+	if g.o.list {
+		r, err := decompress(ctx, io.Discard, in, g.o.force && g.o.stdout)
+		if err != nil && r.out == 0 && !errors.Is(err, errGarbage) {
+			g.dataError("stdin", err)
+			return nil
+		}
+		g.listOne(r, "stdout")
+		return nil
+	}
+	var w io.Writer = g.out
+	if g.o.test {
+		w = io.Discard
+	}
+	_, err := decompress(ctx, w, in, g.o.force && g.o.stdout)
+	return g.decompressed("stdin", err)
+}
+
+// decompressed reports the error err of the decompression of name. It
+// returns an error of the output.
+func (g *gz) decompressed(name string, err error) error {
+	var oe *outputError
+	switch {
+	case err == nil:
+	case errors.As(err, &oe):
+		return oe.err
+	case errors.Is(err, errGarbage):
+		_ = g.out.Flush()
+		if !g.o.quiet {
+			fmt.Fprintf(g.inv.Stderr, "\ngzip: %s: decompression OK, trailing garbage ignored\n", name)
+		}
+		if g.status == 0 {
+			g.status = 2
+		}
+	default:
+		g.dataError(name, err)
+	}
+	return nil
+}
+
+// ratio returns the part of out that compression saved, in percent, as
+// GNU gzip writes it in "%5.1f%%".
+func ratio(in, out int64) string {
+	r := float64(out-in) / float64(out) * 100
+	if out == 0 {
+		r = float64(-in) / 0
+		if in == 0 {
+			r = 0
+		}
+	}
+	return fmt.Sprintf("%5.1f%%", r)
+}
+
+// listOne writes the line of -l for the result r of the file name.
+func (g *gz) listOne(r result, name string) {
+	if g.listed == 0 {
+		fmt.Fprintf(g.out, "         compressed        uncompressed  ratio uncompressed_name\n")
+	}
+	data := r.in
+	if r.members == 1 {
+		data -= r.overhead
+	}
+	g.listLine(r.in, r.out, data, name)
+	g.listed++
+	g.sumIn += r.in
+	g.sumOut += r.out
+	// The ratio of the totals of GNU gzip leaves out the header and the
+	// trailer of the last file only.
+	g.lastOverhead = r.in - data
+}
+
+// listLine writes a line of -l.
+func (g *gz) listLine(in, out, data int64, name string) {
+	fmt.Fprintf(g.out, "%19d %19d %s %s\n", in, out, ratio(data, out), name)
+}
+
+// decompressFile decompresses the file name.
+func (g *gz) decompressFile(ctx context.Context, name string, fi fs.FileInfo) error {
+	base, ok := g.strip(name)
+	if !ok && !g.o.stdout && !g.o.test && !g.o.list {
+		g.warnf("%s: unknown suffix -- ignored", name)
+		return nil
+	}
+	f, err := g.inv.Open(name)
+	if err != nil {
+		g.errorf("%s: %s", name, applet.ErrorText(err))
+		return nil
+	}
+	defer f.Close()
+	in := bufio.NewReader(f)
+	switch {
+	case g.o.list:
+		r, err := decompress(ctx, io.Discard, in, false)
+		if err != nil && !errors.Is(err, errGarbage) {
+			g.dataError(name, err)
+			return nil
+		}
+		if g.o.name && r.name != "" {
+			base = r.name
+		}
+		g.listOne(r, base)
+		return nil
+	case g.o.test:
+		_, err := decompress(ctx, io.Discard, in, false)
+		if g.o.verbose {
+			fmt.Fprintf(g.inv.Stderr, "%s:\t", name)
+		}
+		if err := g.decompressed(name, err); err != nil {
+			return err
+		}
+		if g.o.verbose && (err == nil || errors.Is(err, errGarbage)) {
+			fmt.Fprintf(g.inv.Stderr, " OK\n")
+		}
+		return nil
+	case g.o.stdout:
+		if g.o.verbose {
+			fmt.Fprintf(g.inv.Stderr, "%s:\t", name)
+		}
+		r, err := decompress(ctx, g.out, in, g.o.force)
+		if err := g.decompressed(name, err); err != nil {
+			return err
+		}
+		if g.o.verbose && (err == nil || errors.Is(err, errGarbage)) {
+			_ = g.out.Flush()
+			fmt.Fprintf(g.inv.Stderr, "%s -- replaced with stdout\n", ratio(r.in-r.overhead, r.out))
+		}
+		return nil
+	}
+	var buf bytes.Buffer
+	r, err := decompress(ctx, &buf, in, false)
+	if err != nil && !errors.Is(err, errGarbage) {
+		return g.decompressed(name, err)
+	}
+	outName := base
+	if g.o.name && r.name != "" {
+		outName = path.Join(path.Dir(name), path.Base(r.name))
+	}
+	if !g.write(outName, buf.Bytes(), fi, g.o.name && !r.mtime.IsZero(), r.mtime) {
+		return nil
+	}
+	if err := g.decompressed(name, err); err != nil {
+		return err
+	}
+	g.done(name, outName, ratio(r.in-r.overhead, r.out))
+	return nil
+}
+
+// compressFile compresses the file name.
+func (g *gz) compressFile(ctx context.Context, name string, fi fs.FileInfo) error {
+	if strings.HasSuffix(name, g.o.suffix) && !g.o.stdout {
+		if !g.o.quiet {
+			fmt.Fprintf(g.inv.Stderr, "gzip: %s already has %s suffix -- unchanged\n", name, g.o.suffix)
+		}
+		return nil
+	}
+	f, err := g.inv.Open(name)
+	if err != nil {
+		g.errorf("%s: %s", name, applet.ErrorText(err))
+		return nil
+	}
+	defer f.Close()
+	h := gzip.Header{OS: 3}
+	if !g.o.noName {
+		h.Name = path.Base(name)
+		h.ModTime = fi.ModTime()
+	}
+	if g.o.stdout {
+		if _, err := compress(ctx, g.out, f, h, g.o.level); err != nil {
+			var oe *outputError
+			if errors.As(err, &oe) {
+				return oe.err
+			}
+			g.errorf("%s: %s", name, applet.ErrorText(err))
+		}
+		return nil
+	}
+	var buf bytes.Buffer
+	n, err := compress(ctx, &buf, f, h, g.o.level)
+	if err != nil {
+		g.errorf("%s: %s", name, applet.ErrorText(err))
+		return nil
+	}
+	outName := name + g.o.suffix
+	if !g.write(outName, buf.Bytes(), fi, true, fi.ModTime()) {
+		return nil
+	}
+	g.done(name, outName, ratio(int64(buf.Len())-headerLen(h)-8, n))
+	return nil
+}
+
+// write writes data to the new file name, with the mode of fi, and the
+// time mtime when setTime is true. It reports an error and returns false
+// when it cannot.
+func (g *gz) write(name string, data []byte, fi fs.FileInfo, setTime bool, mtime time.Time) bool {
+	if _, err := g.inv.Lstat(name); err == nil {
+		if !g.o.force {
+			fmt.Fprintf(g.inv.Stderr, "gzip: %s already exists;\tnot overwritten\n", name)
+			if g.status == 0 {
+				g.status = 2
+			}
+			return false
+		}
+		if fsys, rel, err := g.inv.Resolve(name); err == nil {
+			_ = vfs.Remove(fsys, rel)
+		}
+	}
+	f, err := g.inv.OpenFile(name, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o600)
+	if err != nil {
+		g.errorf("%s: %s", name, applet.ErrorText(err))
+		return false
+	}
+	_, err = f.Write(data)
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	fsys, rel, rerr := g.inv.Resolve(name)
+	if err == nil && rerr == nil {
+		err = vfs.Chmod(fsys, rel, fi.Mode().Perm())
+		if setTime {
+			_ = vfs.Chtimes(fsys, rel, mtime, mtime, true)
+		}
+	}
+	if err != nil {
+		g.errorf("%s: %s", name, applet.ErrorText(err))
+		if rerr == nil {
+			_ = vfs.Remove(fsys, rel)
+		}
+		return false
+	}
+	return true
+}
+
+// done removes the input name unless -k, and writes the line of -v.
+func (g *gz) done(name, outName, ratio string) {
+	verb := "created"
+	if !g.o.keep {
+		verb = "replaced with"
+		if fsys, rel, err := g.inv.Resolve(name); err == nil {
+			if err := vfs.Remove(fsys, rel); err != nil {
+				g.errorf("%s: %s", name, applet.ErrorText(err))
+			}
+		}
+	}
+	if g.o.verbose {
+		fmt.Fprintf(g.inv.Stderr, "%s:\t%s -- %s %s\n", name, ratio, verb, outName)
+	}
+}
+
+// headerLen returns the length of the header that gzip writes for h.
+func headerLen(h gzip.Header) int64 {
+	n := int64(10)
+	if h.Name != "" {
+		n += int64(len(h.Name)) + 1
+	}
+	return n
+}
+
+// outputError is an error of a write of the output.
+type outputError struct {
+	err error
+}
+
+func (e *outputError) Error() string {
+	return e.err.Error()
+}
+
+// outError returns the error of the output in err.
+func outError(err error) error {
+	var oe *outputError
+	if errors.As(err, &oe) {
+		return oe.err
+	}
+	return err
+}
+
+// ctxReader stops a read when the context ends.
+type ctxReader struct {
+	ctx context.Context
+	r   io.Reader
+}
+
+func (c *ctxReader) Read(p []byte) (int, error) {
+	if err := c.ctx.Err(); err != nil {
+		return 0, err
+	}
+	return c.r.Read(p)
+}
+
+// outWriter marks the errors of w as errors of the output.
+type outWriter struct {
+	w io.Writer
+}
+
+func (o *outWriter) Write(p []byte) (int, error) {
+	n, err := o.w.Write(p)
+	if err != nil {
+		return n, &outputError{err}
+	}
+	return n, nil
+}
+
+// compress writes the gzip file of in to w, at the level. It returns the
+// number of bytes of in.
+func compress(ctx context.Context, w io.Writer, in io.Reader, h gzip.Header, level int) (int64, error) {
+	zw, err := gzip.NewWriterLevel(&outWriter{w}, level)
+	if err != nil {
+		return 0, err
+	}
+	zw.Header = h
+	n, err := io.Copy(zw, &ctxReader{ctx, in})
+	if err != nil {
+		return n, err
+	}
+	return n, zw.Close()
+}
+
+// The errors of decompress.
+var (
+	errNotGzip = errors.New("not in gzip format")
+	errGarbage = errors.New("trailing garbage")
+	errLength  = errors.New("length error")
+)
+
+// result is what decompress found.
+type result struct {
+	// in and out count the bytes read and written.
+	in, out int64
+	// members counts the members, and overhead holds the bytes of the
+	// header and the trailer of the first.
+	members  int
+	overhead int64
+	name     string
+	mtime    time.Time
+}
+
+// countReader counts the bytes that a reader gives, and keeps the last 8
+// of them, which are the trailer of a member at its end.
+type countReader struct {
+	r    *bufio.Reader
+	n    int64
+	tail [8]byte
+}
+
+func (c *countReader) keep(p []byte) {
+	if len(p) >= 8 {
+		copy(c.tail[:], p[len(p)-8:])
+		return
+	}
+	copy(c.tail[:], c.tail[len(p):])
+	copy(c.tail[8-len(p):], p)
+}
+
+func (c *countReader) Read(p []byte) (int, error) {
+	n, err := c.r.Read(p)
+	c.n += int64(n)
+	c.keep(p[:n])
+	return n, err
+}
+
+func (c *countReader) ReadByte() (byte, error) {
+	b, err := c.r.ReadByte()
+	if err == nil {
+		c.n++
+		c.keep([]byte{b})
+	}
+	return b, err
+}
+
+// decompress writes the data of each member of the gzip file in to w.
+// With pass, data that is not in the format of gzip passes through as it
+// is, as zcat -f does.
+func decompress(ctx context.Context, w io.Writer, in *bufio.Reader, pass bool) (result, error) {
+	var r result
+	c := &countReader{r: in}
+	cr := &ctxReader{ctx, c}
+	zr := new(gzip.Reader)
+	for {
+		magic, _ := in.Peek(2)
+		if r.members > 0 && len(magic) == 0 {
+			break
+		}
+		if len(magic) < 2 || magic[0] != 0x1f || magic[1] != 0x8b {
+			switch {
+			case r.members > 0:
+				_, _ = io.Copy(io.Discard, c)
+				r.in = c.n
+				return r, errGarbage
+			case pass:
+				n, err := io.Copy(&outWriter{w}, cr)
+				r.in, r.out = n, n
+				return r, err
+			case len(magic) == 0 || len(magic) == 1 && magic[0] == 0x1f:
+				return r, io.ErrUnexpectedEOF
+			}
+			return r, errNotGzip
+		}
+		if err := zr.Reset(c); err != nil {
+			return r, err
+		}
+		zr.Multistream(false)
+		if r.members == 0 {
+			r.name, r.mtime = zr.Name, zr.ModTime
+		}
+		sum := crc32.NewIEEE()
+		n, err := io.Copy(io.MultiWriter(&outWriter{w}, sum), zr)
+		r.out += n
+		if errors.Is(err, gzip.ErrChecksum) && binary.LittleEndian.Uint32(c.tail[:4]) == sum.Sum32() {
+			return r, errLength
+		}
+		if err != nil {
+			return r, err
+		}
+		if r.members == 0 {
+			r.overhead = memberOverhead(zr.Header)
+		}
+		r.members++
+		if ctx.Err() != nil {
+			return r, ctx.Err()
+		}
+	}
+	r.in = c.n
+	return r, nil
+}
+
+// memberOverhead returns the bytes of the header and the trailer of a
+// member with the header h.
+func memberOverhead(h gzip.Header) int64 {
+	n := int64(10 + 8)
+	if h.Extra != nil {
+		n += 2 + int64(len(h.Extra))
+	}
+	if h.Name != "" {
+		n += int64(len(latin1(h.Name))) + 1
+	}
+	if h.Comment != "" {
+		n += int64(len(latin1(h.Comment))) + 1
+	}
+	return n
+}
+
+// latin1 turns s, which compress/gzip read as Latin-1, back into its
+// bytes.
+func latin1(s string) []byte {
+	b := make([]byte, 0, len(s))
+	for _, r := range s {
+		b = append(b, byte(r))
+	}
+	return b
+}
+
+// envLevel returns the level of compression of the variable GZIP, or def.
+// gzip takes only the levels from GZIP: a word that starts with - sets the
+// level of each digit in it, --fast sets 1 and --best sets 9. It ignores
+// every other word without a message, and the command line comes after.
+func envLevel(inv *applet.Invocation, def int) int {
+	level := def
+	for _, w := range applet.Fields(inv.Env.Get("GZIP")) {
+		switch {
+		case w == "--fast":
+			level = 1
+		case w == "--best":
+			level = 9
+		case strings.HasPrefix(w, "--"):
+		case strings.HasPrefix(w, "-"):
+			for _, c := range w[1:] {
+				if c >= '1' && c <= '9' {
+					level = int(c - '0')
+				}
+			}
+		}
+	}
+	return level
+}

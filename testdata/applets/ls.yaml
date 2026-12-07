@@ -1,0 +1,1247 @@
+# The cases of the applet ls (D51). internal/cmd/appletgolden records the
+# answers of GNU ls to them in golden/ls.yaml. A case shows no owner, group,
+# inode or time, which differ between hosts: -g and -G hide the owner and
+# the group, and --time-style=+ shows an empty time. The unit tests in
+# applets/ls hold the rest, with a clock and users of their own.
+cases:
+  - name: the working directory
+    args: [ls]
+    files:
+      - {path: b, data: ""}
+      - {path: a, data: ""}
+      - {path: .hidden, data: ""}
+      - {path: d, dir: true}
+  - name: an empty directory
+    args: [ls]
+  - name: all and almost all
+    args: [ls, -a, d, -A, d]
+    files:
+      - {path: d, dir: true}
+      - {path: d/.x, data: ""}
+      - {path: d/y, data: ""}
+  - name: almost all then all
+    args: [ls, -A, -a, d]
+    files:
+      - {path: d, dir: true}
+      - {path: d/.x, data: ""}
+  - name: files and directories on the command line
+    args: [ls, f, d, e, g]
+    files:
+      - {path: f, data: ""}
+      - {path: g, data: ""}
+      - {path: d, dir: true}
+      - {path: d/in, data: ""}
+      - {path: e, dir: true}
+  - name: a missing file is serious
+    args: [ls, nofile, f, "x y"]
+    files:
+      - {path: f, data: ""}
+  - name: a missing file and a directory
+    args: [ls, nofile, d]
+    files:
+      - {path: d, dir: true}
+      - {path: d/in, data: ""}
+  - name: one directory has no header
+    args: [ls, d]
+    files:
+      - {path: d, dir: true}
+      - {path: d/in, data: ""}
+  - name: -d lists the directory itself
+    args: [ls, -d, d, .]
+    files:
+      - {path: d, dir: true}
+      - {path: d/in, data: ""}
+  - name: -d with no operand
+    args: [ls, -d]
+  - name: columns for a width
+    args: [ls, -C, -w, "30"]
+    files: &names
+      - {path: a, data: ""}
+      - {path: bb, data: ""}
+      - {path: ccc, data: ""}
+      - {path: dddd, data: ""}
+      - {path: eeeee, data: ""}
+      - {path: ffffff, data: ""}
+      - {path: ggggggg, data: ""}
+      - {path: hhhhhhhh, data: ""}
+      - {path: iiiiiiiii, data: ""}
+      - {path: jjjjjjjjjj, data: ""}
+      - {path: k, data: ""}
+      - {path: l, data: ""}
+      - {path: mm, data: ""}
+      - {path: nnn, data: ""}
+  - name: rows for a width
+    args: [ls, -x, -w, "30"]
+    files: *names
+  - name: columns without tabs
+    args: [ls, -C, -w, "30", -T, "0"]
+    files: *names
+  - name: columns with tab stops every 4
+    args: [ls, -C, -w, "30", -T, "4"]
+    files: *names
+  - name: columns of any width
+    args: [ls, -C, -w, "0"]
+    files: *names
+  - name: COLUMNS gives the width
+    args: [ls, -C]
+    env: [COLUMNS=40]
+    files: *names
+  - name: a bad COLUMNS is ignored
+    args: [ls, -C]
+    env: [COLUMNS=x]
+    files: *names
+  - name: a bad COLUMNS is not read for one column
+    args: [ls, -1]
+    env: [COLUMNS=x]
+    files: *names
+  - name: TABSIZE gives the tab stops
+    args: [ls, -C, -w, "30"]
+    env: [TABSIZE=4]
+    files: *names
+  - name: a bad TABSIZE is ignored
+    args: [ls, -x, -w, "30"]
+    env: [TABSIZE=x]
+    files: *names
+  - name: -w wins over COLUMNS
+    args: [ls, -C, -w, "20"]
+    env: [COLUMNS=100]
+    files: *names
+  - name: widths in hex, octal and binary
+    args: [ls, -x, -w, "0x10", -C, -w, "010", -w, "0b111"]
+    files:
+      - {path: a, data: ""}
+      - {path: b, data: ""}
+      - {path: c, data: ""}
+  - name: a width that fits exactly
+    args: [ls, -C, -w, "7"]
+    files:
+      - {path: a, data: ""}
+      - {path: b, data: ""}
+      - {path: c, data: ""}
+  - name: a width one short
+    args: [ls, -C, -w, "6"]
+    files:
+      - {path: a, data: ""}
+      - {path: b, data: ""}
+      - {path: c, data: ""}
+  - name: a huge width is no limit
+    args: [ls, -C, -w, "99999999999999999999999"]
+    files: *names
+  - name: a bad width
+    args: [ls, -w, x]
+  - name: a negative width
+    args: [ls, -w, "-1"]
+  - name: a width with a suffix
+    args: [ls, -w, 5k]
+  - name: a bad tab size
+    args: [ls, -T, x]
+  - name: an octal tab size with an 8
+    args: [ls, -T, "08"]
+  - name: a tab size too large
+    args: [ls, -T, "99999999999999999999"]
+  - name: commas for a width
+    args: [ls, -m, -w, "30"]
+    files: *names
+  - name: commas at the edge of the width
+    args: [ls, -m, -w, "24", a, bb, ccc, dddd, eeeee, ffffff, nnn]
+    files: *names
+  - name: commas with the last name at the edge
+    args: [ls, -m, -w, "10", a, bb, ccc]
+    files: *names
+  - name: one per line
+    args: [ls, -1]
+    files: *names
+  - name: -1 does not undo -l
+    args: [ls, -l, -1, -gG, --time-style=+, a, bb]
+    files: *names
+  - name: -l after -1
+    args: [ls, "-1", -lgG, --time-style=+, a, bb]
+    files: *names
+  - name: --format words
+    args: [ls, --format=across, -w, "30", --format=comma]
+    files: *names
+  - name: --format=single-column and vertical
+    args: [ls, --format=vertical, --format=single-column, a, bb]
+    files: *names
+  - name: a bad --format
+    args: [ls, --format=bogus]
+  - name: an ambiguous --format
+    args: [ls, --format=v]
+  - name: the long format without owner, group and time
+    args: [ls, -lgG, --time-style=+]
+    files:
+      - {path: f, data: "hello\n"}
+      - {path: x, data: "", mode: "755"}
+      - {path: d, dir: true}
+      - {path: d/in, data: ""}
+      - {path: l, link: f}
+      - {path: big, data: "0123456789012345678901234567890123456789012345678901234567890123456789"}
+  - name: long with -o and -G
+    args: [ls, -o, -G, --time-style=+]
+    files:
+      - {path: f, data: "hello\n"}
+  - name: the modes of special bits
+    args: [ls, -lgG, --time-style=+]
+    files:
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: sunx, data: "", mode: "4644"}
+      - {path: st, dir: true, mode: "1777"}
+      - {path: stnx, dir: true, mode: "1770"}
+      - {path: rw, data: "", mode: "640"}
+  - name: long with sizes in blocks
+    args: [ls, -lsgG, --time-style=+]
+    files:
+      - {path: a, data: "x"}
+      - {path: b, data: ""}
+  - name: human sizes
+    args: [ls, -lshgG, --time-style=+]
+    files:
+      - {path: a, data: "0123456789012345678901234567890123456789012345678901234567890123456789"}
+      - {path: e, data: ""}
+  - name: sizes in powers of 1000
+    args: [ls, -ls, --si, -gG, --time-style=+]
+    files:
+      - {path: a, data: "x"}
+  - name: a block size with a suffix
+    args: [ls, -ls, --block-size=K, -gG, --time-style=+]
+    files:
+      - {path: a, data: "x"}
+  - name: a block size of one byte
+    args: [ls, -s, --block-size=1, a]
+    files:
+      - {path: a, data: "x"}
+  - name: -k gives way to --block-size
+    args: [ls, -s, --block-size=1, -k, a]
+    files:
+      - {path: a, data: "x"}
+  - name: -k gives way to -h
+    args: [ls, -s, -k, -h, a]
+    files:
+      - {path: a, data: "x"}
+  - name: an abbreviation of human-readable
+    args: [ls, -s, --block-size=hu, a]
+    files:
+      - {path: a, data: "x"}
+  - name: a bad block size
+    args: [ls, --block-size=x]
+  - name: a block size of zero
+    args: [ls, --block-size=0]
+  - name: a block size too large
+    args: [ls, --block-size=1Y]
+  - name: a bad suffix of a block size
+    args: [ls, --block-size=1KQ]
+  - name: BLOCK_SIZE scales the sizes of -l
+    args: [ls, -lsgG, --time-style=+]
+    env: [BLOCK_SIZE=1K]
+    files:
+      - {path: a, data: "x"}
+  - name: BLOCKSIZE scales only the blocks
+    args: [ls, -lsgG, --time-style=+]
+    env: [BLOCKSIZE=1]
+    files:
+      - {path: a, data: "x"}
+  - name: BLOCK_SIZE takes an abbreviation of human-readable
+    args: [ls, -lgG, --time-style=+, a]
+    env: [BLOCK_SIZE=hu]
+    files:
+      - {path: a, data: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+  - name: LS_BLOCK_SIZE takes an abbreviation of si
+    args: [ls, -lgG, --time-style=+, a]
+    env: [LS_BLOCK_SIZE=s]
+    files:
+      - {path: a, data: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+  - name: LS_BLOCK_SIZE wins and a bad one is a byte
+    args: [ls, -s, a]
+    env: [LS_BLOCK_SIZE=y, BLOCK_SIZE=1K]
+    files:
+      - {path: a, data: "x"}
+  - name: POSIXLY_CORRECT counts blocks of 512
+    args: [ls, -s, a]
+    env: [POSIXLY_CORRECT=1]
+    files:
+      - {path: a, data: "x"}
+  - name: sizes in columns
+    args: [ls, -s, -C]
+    files:
+      - {path: a, data: "x"}
+      - {path: b, data: ""}
+  - name: sizes with commas
+    args: [ls, -s, -m]
+    files:
+      - {path: a, data: "x"}
+      - {path: b, data: ""}
+  - name: the total of a directory
+    args: [ls, -s, d, a]
+    files:
+      - {path: a, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/b, data: "x"}
+      - {path: d/c, data: "x"}
+  - name: indicators of -F
+    args: [ls, -F]
+    files: &kinds
+      - {path: f, data: ""}
+      - {path: x, data: "", mode: "755"}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lx, link: x}
+      - {path: dang, link: nowhere}
+  - name: indicators of -p
+    args: [ls, -p]
+    files: *kinds
+  - name: indicators of --file-type
+    args: [ls, --file-type]
+    files: *kinds
+  - name: --indicator-style=classify
+    args: [ls, --indicator-style=classify]
+    files: *kinds
+  - name: --indicator-style=none after -F
+    args: [ls, -F, --indicator-style=none]
+    files: *kinds
+  - name: --classify=never and auto
+    args: [ls, --classify=never, ld, --classify=auto]
+    files: *kinds
+  - name: -F does not follow a link to a directory
+    args: [ls, -F, ld]
+    files: *kinds
+  - name: a link to a directory with a slash is followed
+    args: [ls, -F, ld/]
+    files:
+      - {path: d, dir: true}
+      - {path: d/in, data: ""}
+      - {path: ld, link: d}
+  - name: the indicators of -l follow the link
+    args: [ls, -lFgG, --time-style=+]
+    files: *kinds
+  - name: -lp shows no kind of a link
+    args: [ls, -lpgG, --time-style=+]
+    files: *kinds
+  - name: a bad --classify
+    args: [ls, --classify=bogus]
+  - name: an empty --classify
+    args: [ls, --classify=]
+  - name: -F in a cluster
+    args: [ls, -dF, ld, -Fd]
+    files: *kinds
+  - name: a link to a directory on the command line is followed
+    args: [ls, ld]
+    files:
+      - {path: d, dir: true}
+      - {path: d/in, data: ""}
+      - {path: ld, link: d}
+  - name: -l does not follow a link to a directory
+    args: [ls, -lgG, --time-style=+, ld]
+    files:
+      - {path: d, dir: true}
+      - {path: d/in, data: ""}
+      - {path: ld, link: d}
+  - name: --dereference-command-line-symlink-to-dir with -l
+    args: [ls, -lgG, --time-style=+, --dereference-command-line-symlink-to-dir, ld]
+    files:
+      - {path: d, dir: true}
+      - {path: d/in, data: ""}
+      - {path: ld, link: d}
+  - name: -H follows the links of the command line
+    args: [ls, -lgGH, --time-style=+, ld, l]
+    files:
+      - {path: d, dir: true}
+      - {path: d/in, data: ""}
+      - {path: f, data: "abc"}
+      - {path: ld, link: d}
+      - {path: l, link: f}
+  - name: -L follows every link
+    args: [ls, -lgGL, --time-style=+]
+    files:
+      - {path: f, data: "abc"}
+      - {path: l, link: f}
+      - {path: dang, link: nowhere}
+  - name: -L on a dangling link of the command line
+    args: [ls, -L, dang, f]
+    files:
+      - {path: f, data: ""}
+      - {path: dang, link: nowhere}
+  - name: -H on a loop
+    args: [ls, -H, loop1]
+    files:
+      - {path: loop1, link: loop2}
+      - {path: loop2, link: loop1}
+  - name: a loop without -L is a link
+    args: [ls, loop1]
+    files:
+      - {path: loop1, link: loop2}
+      - {path: loop2, link: loop1}
+  - name: recursive
+    args: [ls, -R]
+    files: &tree
+      - {path: a, dir: true}
+      - {path: a/b, dir: true}
+      - {path: a/b/c, dir: true}
+      - {path: a/b/c/f, data: ""}
+      - {path: a/d, dir: true}
+      - {path: a/g, data: ""}
+      - {path: top, data: ""}
+  - name: recursive with a slash
+    args: [ls, -R, a/]
+    files: *tree
+  - name: recursive and long
+    args: [ls, -RlgG, --time-style=+, a]
+    files: *tree
+  - name: recursive on a file
+    args: [ls, -R, top]
+    files: *tree
+  - name: recursive with -d
+    args: [ls, -Rd, a]
+    files: *tree
+  - name: recursive with -a does not go into . and ..
+    args: [ls, -Ra, a/b]
+    files: *tree
+  - name: recursive with -L finds a loop
+    args: [ls, -RL, a]
+    files:
+      - {path: a, dir: true}
+      - {path: a/b, dir: true}
+      - {path: a/b/up, link: ..}
+      - {path: a/f, data: ""}
+  - name: recursive with -L lists a directory twice when it is no loop
+    args: [ls, -RL, a]
+    files:
+      - {path: b, dir: true}
+      - {path: b/f, data: ""}
+      - {path: a, dir: true}
+      - {path: a/x, link: ../b}
+      - {path: a/y, link: ../b}
+  - name: sort by name in the C locale
+    args: [ls]
+    files:
+      - {path: B, data: ""}
+      - {path: a, data: ""}
+      - {path: _z, data: ""}
+      - {path: "1", data: ""}
+      - {path: é, data: ""}
+  - name: reverse
+    args: [ls, -r]
+    files: *names
+  - name: sort by extension
+    args: [ls, -aX]
+    files: &exts
+      - {path: .bashrc, data: ""}
+      - {path: a.c, data: ""}
+      - {path: b.a, data: ""}
+      - {path: c, data: ""}
+      - {path: d.tar.gz, data: ""}
+      - {path: e., data: ""}
+      - {path: .x.c, data: ""}
+  - name: sort by extension in reverse
+    args: [ls, -Xr]
+    files: *exts
+  - name: sort by size
+    args: [ls, -S]
+    files: &sizes
+      - {path: small, data: "x"}
+      - {path: big, data: "xxxxxxxxxx"}
+      - {path: none, data: ""}
+      - {path: mid, data: "xxxxx"}
+      - {path: mid2, data: "xxxxx"}
+  - name: sort by size in reverse
+    args: [ls, -Sr]
+    files: *sizes
+  - name: --sort=size after -t
+    args: [ls, -t, --sort=size]
+    files: *sizes
+  - name: sort by version
+    args: [ls, -v]
+    files: &versions
+      - {path: a10, data: ""}
+      - {path: a2, data: ""}
+      - {path: a1, data: ""}
+      - {path: a10.tar.gz, data: ""}
+      - {path: b~, data: ""}
+      - {path: b, data: ""}
+      - {path: .a, data: ""}
+  - name: sort by version with all
+    args: [ls, -va]
+    files: *versions
+  - name: sort by width
+    args: [ls, --sort=width]
+    files: *names
+  - name: no sort keeps the order of the directory
+    args: [ls, -U]
+    files: &order
+      - {path: b, data: ""}
+      - {path: c, dir: true}
+      - {path: a, data: ""}
+      - {path: d, dir: true}
+  - name: no sort ignores -r and the directories first
+    args: [ls, -U, -r, --group-directories-first]
+    files: *order
+  - name: no sort keeps the order of the operands
+    args: [ls, -U, -r, a, b, c, d]
+    files: *order
+  - name: -f is -a -U
+    args: [ls, -f]
+    files: *order
+  - name: -A after -f
+    args: [ls, -f, -A]
+    files: *order
+  - name: a sort after -f
+    args: [ls, -f, --sort=name]
+    files: *order
+  - name: the directories first
+    args: [ls, --group-directories-first]
+    files:
+      - {path: b, data: ""}
+      - {path: c, dir: true}
+      - {path: a, data: ""}
+      - {path: d, dir: true}
+      - {path: ld, link: d}
+  - name: the directories first in reverse
+    args: [ls, --group-directories-first, -r]
+    files: *order
+  - name: -c with -l sorts by name
+    args: [ls, -c, -lgG, --time-style=+]
+    files:
+      - {path: first, data: ""}
+      - {path: second, data: ""}
+  - name: -U after -c
+    args: [ls, -c, -U]
+    files: *order
+  - name: --sort=name after -u
+    args: [ls, -u, --sort=name]
+    files: *order
+  - name: a bad --sort
+    args: [ls, --sort=bogus]
+  - name: a bad --time
+    args: [ls, --time=bogus]
+  - name: an ambiguous --time
+    args: [ls, --time=c]
+  - name: --hide
+    args: [ls, --hide=*.o]
+    files: &hide
+      - {path: .x, data: ""}
+      - {path: a.o, data: ""}
+      - {path: b, data: ""}
+      - {path: c~, data: ""}
+      - {path: "[x", data: ""}
+  - name: -a undoes --hide
+    args: [ls, -a, --hide=*.o]
+    files: *hide
+  - name: -I applies with -a
+    args: [ls, -a, -I, "*.o", -I, b]
+    files: *hide
+  - name: a pattern does not match a leading point
+    args: [ls, -a, -I, "*"]
+    files: *hide
+  - name: -B hides backups
+    args: [ls, -B, -a]
+    files: *hide
+  - name: -B keeps a backup on the command line
+    args: [ls, -B, c~]
+    files: *hide
+  - name: a bracket that does not close
+    args: [ls, -I, "[x"]
+    files: *hide
+  - name: names that need quotes
+    args: [ls]
+    files: &quotes
+      - {path: "a b", data: ""}
+      - {path: "it's", data: ""}
+      - {path: "x\ny", data: ""}
+      - {path: "q\"", data: ""}
+      - {path: "$x", data: ""}
+      - {path: "~h", data: ""}
+      - {path: "a~", data: ""}
+      - {path: "#c", data: ""}
+      - {path: "é", data: ""}
+      - {path: "back\\s", data: ""}
+      - {path: "=eq", data: ""}
+      - {path: "a=b", data: ""}
+      - {path: "*", data: ""}
+      - {path: "plain", data: ""}
+      - {path: "\x7f", data: ""}
+      - {path: "a:b", data: ""}
+      - {path: "{b}", data: ""}
+      - {path: "c,d", data: ""}
+      - {path: "h#", data: ""}
+      - {path: "x!", data: ""}
+      - {path: "both'\"", data: ""}
+      - {path: "-dash", data: ""}
+      - {path: "a\x01", data: ""}
+      - {path: "esc\x1b", data: ""}
+  - name: the style literal
+    args: [ls, --quoting-style=literal]
+    files: *quotes
+  - name: the style shell
+    args: [ls, --quoting-style=shell]
+    files: *quotes
+  - name: the style shell-always
+    args: [ls, --quoting-style=shell-always]
+    files: *quotes
+  - name: the style shell-escape
+    args: [ls, --quoting-style=shell-escape]
+    files: *quotes
+  - name: the style shell-escape-always
+    args: [ls, --quoting-style=shell-escape-always]
+    files: *quotes
+  - name: the style c
+    args: [ls, --quoting-style=c]
+    files: *quotes
+  - name: the style c-maybe
+    args: [ls, --quoting-style=c-maybe]
+    files: *quotes
+  - name: the style escape
+    args: [ls, --quoting-style=escape]
+    files: *quotes
+  - name: the style locale
+    args: [ls, --quoting-style=locale]
+    files: *quotes
+  - name: the style clocale
+    args: [ls, --quoting-style=clocale]
+    files: *quotes
+  - name: -q
+    args: [ls, -q]
+    files: *quotes
+  - name: -q with the style shell
+    args: [ls, -q, --quoting-style=shell]
+    files: *quotes
+  - name: --show-control-chars
+    args: [ls, --show-control-chars]
+    files: *quotes
+  - name: -q then --show-control-chars
+    args: [ls, -q, --show-control-chars, -N]
+    files: *quotes
+  - name: -b
+    args: [ls, -b]
+    files: *quotes
+  - name: -Q
+    args: [ls, -Q]
+    files: *quotes
+  - name: -N after -Q
+    args: [ls, -Q, -N]
+    files: *quotes
+  - name: QUOTING_STYLE
+    args: [ls]
+    env: [QUOTING_STYLE=c]
+    files: *quotes
+  - name: a bad QUOTING_STYLE
+    args: [ls]
+    env: [QUOTING_STYLE=bogus]
+    files:
+      - {path: "a b", data: ""}
+  - name: a flag wins over QUOTING_STYLE
+    args: [ls, -N]
+    env: [QUOTING_STYLE=bogus]
+    files:
+      - {path: "a b", data: ""}
+  - name: an abbreviation of a quoting style
+    args: [ls, --quoting-style=sh]
+  - name: a bad quoting style
+    args: [ls, --quoting-style=bogus]
+  - name: quotes in UTF-8
+    args: [ls, --quoting-style=shell-escape]
+    env: [LC_ALL=C.UTF-8]
+    files:
+      - {path: "é", data: ""}
+      - {path: "中", data: ""}
+      - {path: "a\x01", data: ""}
+  - name: the style locale in UTF-8
+    args: [ls, --quoting-style=locale]
+    env: [LC_ALL=C.UTF-8]
+    files:
+      - {path: "it’s", data: ""}
+      - {path: "é", data: ""}
+  - name: -q in UTF-8
+    args: [ls, -q]
+    env: [LC_ALL=C.UTF-8]
+    files:
+      - {path: "é", data: ""}
+      - {path: "a\x01", data: ""}
+  - name: wide names in columns
+    args: [ls, -C, -w, "12"]
+    env: [LC_ALL=C.UTF-8]
+    files:
+      - {path: "0中中", data: ""}
+      - {path: "1é", data: ""}
+      - {path: "2abc", data: ""}
+      - {path: "3", data: ""}
+  - name: names in quotes align in columns
+    args: [ls, -C]
+    env: [QUOTING_STYLE=shell-escape]
+    files: &align
+      - {path: "a b", data: ""}
+      - {path: plain, data: ""}
+      - {path: zed, data: ""}
+  - name: names in quotes align across
+    args: [ls, -x]
+    env: [QUOTING_STYLE=shell]
+    files: *align
+  - name: names in quotes align in the long format
+    args: [ls, -lgG, --time-style=+]
+    env: [QUOTING_STYLE=c-maybe]
+    files:
+      - {path: "q\"x", data: ""}
+      - {path: plain, data: ""}
+  - name: names in quotes do not align one per line
+    args: [ls, -1]
+    env: [QUOTING_STYLE=shell-escape]
+    files: *align
+  - name: names in quotes do not align with commas
+    args: [ls, -m]
+    env: [QUOTING_STYLE=shell-escape]
+    files: *align
+  - name: names in quotes do not align for any width
+    args: [ls, -x, -w, "0"]
+    env: [QUOTING_STYLE=shell-escape]
+    files: *align
+  - name: names in quotes align after the sizes
+    args: [ls, -s, -C]
+    env: [QUOTING_STYLE=shell-escape]
+    files: *align
+  - name: a header in quotes
+    args: [ls, "a b", c]
+    files:
+      - {path: a b, dir: true}
+      - {path: "a b/x", data: ""}
+      - {path: c, dir: true}
+      - {path: c/y, data: ""}
+  - name: the default colors with TERM
+    args: [ls, --color=always]
+    env: [TERM=xterm]
+    files: &colors
+      - {path: plain, data: ""}
+      - {path: exe.sh, data: "", mode: "755"}
+      - {path: arch.tar, data: ""}
+      - {path: dir, dir: true}
+      - {path: lnk, link: plain}
+      - {path: ldir, link: dir}
+      - {path: l.tar, link: plain}
+      - {path: broken, link: nothere}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1755"}
+      - {path: ow, dir: true, mode: "777"}
+      - {path: tw, dir: true, mode: "1777"}
+  - name: no colors for an unknown TERM
+    args: [ls, --color=always]
+    env: [TERM=dumb]
+    files: *colors
+  - name: COLORTERM gives colors
+    args: [ls, --color=always]
+    env: [TERM=dumb, COLORTERM=truecolor]
+    files: *colors
+  - name: --color without a value is always
+    args: [ls, --color, -d, dir]
+    env: [TERM=xterm]
+    files: *colors
+  - name: --color=never and auto
+    args: [ls, --color=never, --color=auto, -d, dir]
+    env: [TERM=xterm]
+    files: *colors
+  - name: LS_COLORS in columns
+    args: [ls, --color=always, -C, -w, "40"]
+    env: ["LS_COLORS=di=01;34:*.tar=31:ln=target"]
+    files: *colors
+  - name: LS_COLORS in the long format
+    args: [ls, --color=always, -lgG, --time-style=+]
+    env: ["LS_COLORS=di=01;34:*.tar=31:ln=target"]
+    files: *colors
+  - name: the color of the normal text
+    args: [ls, --color=always, -C, -w, "40"]
+    env: ["LS_COLORS=no=33"]
+    files: *colors
+  - name: the color of the normal text in the long format
+    args: [ls, --color=always, -lgG, --time-style=+]
+    env: ["LS_COLORS=no=33:fi=35"]
+    files: *colors
+  - name: the end sequence
+    args: [ls, --color=always, -1]
+    env: ["LS_COLORS=ec=EE"]
+    files: *colors
+  - name: the reset sequence
+    args: [ls, --color=always, -1]
+    env: ["LS_COLORS=rs=9"]
+    files: *colors
+  - name: the left and right sequences
+    args: [ls, --color=always, -lgG, --time-style=+]
+    env: ["LS_COLORS=lc=L:rc=R"]
+    files: *colors
+  - name: orphans and missing files
+    args: [ls, --color=always, -lgG, --time-style=+]
+    env: ["LS_COLORS=or=01;31:mi=05"]
+    files: *colors
+  - name: missing files with links as their targets
+    args: [ls, --color=always, -lgG, --time-style=+]
+    env: ["LS_COLORS=ln=target:or=31"]
+    files: *colors
+  - name: missing files without orphans
+    args: [ls, --color=always, -lgG, --time-style=+]
+    env: ["LS_COLORS=mi=05"]
+    files: *colors
+  - name: colors and indicators
+    args: [ls, --color=always, -F]
+    env: ["LS_COLORS=fi=35"]
+    files: *colors
+  - name: colors and indicators in the long format
+    args: [ls, --color=always, -lFgG, --time-style=+]
+    env: ["LS_COLORS=fi=35"]
+    files: *colors
+  - name: colors and slashes in the long format
+    args: [ls, --color=always, -lpgG, --time-style=+]
+    env: ["LS_COLORS=or=31"]
+    files: *colors
+  - name: colors use no tabs
+    args: [ls, --color=always, -x, -w, "20"]
+    env: ["LS_COLORS=fi=35"]
+    files: *colors
+  - name: colors with commas
+    args: [ls, --color=always, -m]
+    env: ["LS_COLORS=fi=35"]
+    files: *colors
+  - name: colors that are 00 fall through
+    args: [ls, --color=always]
+    env: ["LS_COLORS=*.sh=33:ex=00:su=00:tw=00:ow=00"]
+    files: *colors
+  - name: the color of a directory that is 00
+    args: [ls, --color=always, -d, dir]
+    env: ["LS_COLORS=di=00:*r=31"]
+    files: *colors
+  - name: links with several names
+    args: [ls, --color=always, -1]
+    env: ["LS_COLORS=mh=44"]
+    files:
+      - {path: h1, data: ""}
+  - name: suffixes ignore the case
+    args: [ls, --color=always]
+    env: ["LS_COLORS=*.tar=31"]
+    files: &cases
+      - {path: a.TAR, data: ""}
+      - {path: b.tar, data: ""}
+      - {path: c.Tar, data: ""}
+  - name: suffixes count the case when two differ in case
+    args: [ls, --color=always]
+    env: ["LS_COLORS=*.tar=31:*.TAR=36"]
+    files: *cases
+  - name: the last suffix wins
+    args: [ls, --color=always, x.tar.gz]
+    env: ["LS_COLORS=*.tar.gz=32:*.gz=31"]
+    files:
+      - {path: x.tar.gz, data: ""}
+  - name: escapes in LS_COLORS
+    args: [ls, --color=always, -d, ., x.gz]
+    env: ['LS_COLORS=di=3\x31:*.gz=\e[1m\_\^\?\a\101^a^@:ex=^?']
+    files:
+      - {path: x.gz, data: "", mode: "755"}
+  - name: an unknown prefix of LS_COLORS
+    args: [ls, --color=always, -d, .]
+    env: ["LS_COLORS=zz=31"]
+  - name: a bad value of LS_COLORS
+    args: [ls, --color=always, -d, .]
+    env: ["LS_COLORS=di=a^"]
+  - name: an item without a value in LS_COLORS
+    args: [ls, --color=always, -d, .]
+    env: ["LS_COLORS=di=31:x"]
+  - name: a suffix without a value in LS_COLORS
+    args: [ls, --color=always, -d, .]
+    env: ["LS_COLORS=*.gz"]
+  - name: colons in LS_COLORS
+    args: [ls, --color=always, -d, .]
+    env: ["LS_COLORS=::di=31::"]
+  - name: empty sequences in LS_COLORS still color
+    args: [ls, --color=always, -1]
+    env: ["LS_COLORS=di=:ln=:*.tar=:pi="]
+    files: *colors
+  - name: an empty fi with the color of the normal text
+    args: [ls, --color=always, -1]
+    env: ["LS_COLORS=no=33:fi="]
+    files: *colors
+  - name: an empty suffix matches every file
+    args: [ls, --color=always, -1]
+    env: ["LS_COLORS=*=:ex=32"]
+    files: *colors
+  - name: the target of a link takes an empty or
+    args: [ls, --color=always, -lgG, --time-style=+]
+    env: ["LS_COLORS=or="]
+    files: *colors
+  - name: the target of a link takes or when ls does not read its kind
+    args: [ls, --color=always, -lgG, --time-style=+]
+    env: ["LS_COLORS=or=0"]
+    files: *colors
+  - name: a missing file takes or when mi is 0
+    args: [ls, --color=always, -lgG, --time-style=+]
+    env: ["LS_COLORS=or=31:mi=0"]
+    files: *colors
+  - name: an empty ln with an orphan
+    args: [ls, --color=always, -lgG, --time-style=+]
+    env: ["LS_COLORS=ln=:or=31"]
+    files: *colors
+  - name: escapes with many digits in LS_COLORS
+    args: [ls, --color=always, -d, ., x.gz, y.gz]
+    env: ['LS_COLORS=di=\x4142:*x.gz=\0000101:*y.gz=\1011\x414']
+    files:
+      - {path: x.gz, data: ""}
+      - {path: y.gz, data: ""}
+  - name: the sequence that clears a line
+    args: [ls, --color=always, -1, -w, "5", longname]
+    env: ["LS_COLORS=fi=35:cl=CL"]
+    files:
+      - {path: longname, data: ""}
+  - name: a bad --color
+    args: [ls, --color=bogus]
+  - name: an empty --color
+    args: [ls, --color=]
+  - name: the context is unknown
+    args: [ls, -Z, f]
+    files:
+      - {path: f, data: ""}
+  - name: the context in the long format
+    args: [ls, -lZgG, --time-style=+, f]
+    files:
+      - {path: f, data: ""}
+  - name: the context in columns
+    args: [ls, -Zs, -C]
+    files:
+      - {path: f, data: ""}
+      - {path: g, data: "x"}
+  - name: lines that end with NUL
+    args: [ls, --zero]
+    files: &zero
+      - {path: f, data: ""}
+      - {path: "x\ny", data: ""}
+      - {path: d, dir: true}
+      - {path: d/in, data: ""}
+  - name: NUL in the long format and a header
+    args: [ls, --zero, -lgG, --time-style=+, f, d]
+    files: *zero
+  - name: -C after --zero
+    args: [ls, --zero, -C, f, d]
+    files: *zero
+  - name: --zero after -C
+    args: [ls, -C, --zero, f, d]
+    files: *zero
+  - name: --hyperlink=never
+    args: [ls, --hyperlink=never, f]
+    files: *zero
+  - name: --hyperlink=auto
+    args: [ls, --hyperlink=auto, f]
+    files: *zero
+  - name: a bad --hyperlink
+    args: [ls, --hyperlink=bogus]
+  - name: dired
+    args: [ls, -D, --time-style=+, -gG, f, d]
+    files: *zero
+  - name: dired recursive with quotes
+    args: [ls, -DR, -Q, --time-style=+, -gG, d]
+    files: *zero
+  - name: dired without a name
+    args: [ls, -D, --time-style=+, -gG, e]
+    files:
+      - {path: e, dir: true}
+  - name: -C undoes dired
+    args: [ls, -D, -C, f]
+    files: *zero
+  - name: a bad time style
+    args: [ls, -l, --time-style=bogus]
+  - name: an ambiguous time style
+    args: [ls, -l, --time-style=l]
+  - name: an empty time style
+    args: [ls, -l, --time-style=]
+  - name: a time style with two newlines
+    args: [ls, -l, "--time-style=+a\nb\nc"]
+  - name: a bad time style without -l
+    args: [ls, --time-style=bogus, -d, .]
+  - name: a bad TIME_STYLE
+    args: [ls, -l]
+    env: [TIME_STYLE=bogus]
+  - name: a bad TIME_STYLE without -l
+    args: [ls, -d, .]
+    env: [TIME_STYLE=bogus]
+  - name: posix- in the C locale is the style locale
+    args: [ls, -l, --time-style=posix-bogus, -d, nofile]
+  - name: an unknown short flag
+    args: [ls, -z]
+  - name: an unknown long flag
+    args: [ls, --bogus]
+  - name: an ambiguous long flag
+    args: [ls, --d]
+  - name: another ambiguous long flag
+    args: [ls, --h]
+  - name: a long flag without its argument
+    args: [ls, --block-size]
+  - name: a short flag without its argument
+    args: [ls, -w]
+  - name: a bool flag with a value
+    args: [ls, --all=x]
+  - name: the name of the program in a message
+    args: [/usr/bin/ls, -z]
+  - name: a terminal with --color=auto and TERM=xterm
+    args: [ls, --color=auto]
+    env: [TERM=xterm]
+    terminal: {stdout: true, cols: 80}
+    files: *colors
+  - name: a terminal with --color=auto and TERM=xterm-256color
+    args: [ls, --color=auto]
+    env: [TERM=xterm-256color]
+    terminal: {stdout: true, cols: 80}
+    files: *colors
+  - name: a terminal with --color=auto and TERM=dumb
+    args: [ls, --color=auto]
+    env: [TERM=dumb]
+    terminal: {stdout: true, cols: 80}
+    files: *colors
+  - name: a terminal with --color=auto and no TERM
+    args: [ls, --color=auto]
+    terminal: {stdout: true, cols: 80}
+    files: *colors
+  - name: a terminal with --color=auto and an unknown TERM
+    args: [ls, --color=auto]
+    env: [TERM=nosuchterminal]
+    terminal: {stdout: true, cols: 80}
+    files: *colors
+  - name: a terminal with --color=auto and COLORTERM
+    args: [ls, --color=auto]
+    env: [COLORTERM=truecolor]
+    terminal: {stdout: true, cols: 80}
+    files: *colors
+  - name: a terminal with --color=auto and an empty COLORTERM
+    args: [ls, --color=auto]
+    env: [COLORTERM=]
+    terminal: {stdout: true, cols: 80}
+    files: *colors
+  - name: a terminal with --color=auto and LS_COLORS
+    args: [ls, --color=auto]
+    env: ["LS_COLORS=di=01;34:*.tar=31"]
+    terminal: {stdout: true, cols: 80}
+    files: *colors
+  - name: a terminal with --color=auto and an empty LS_COLORS
+    args: [ls, --color=auto]
+    env: [LS_COLORS=]
+    terminal: {stdout: true, cols: 80}
+    files: *colors
+  - name: a terminal with --color=auto, an empty LS_COLORS and TERM=dumb
+    args: [ls, --color=auto]
+    env: [LS_COLORS=, TERM=dumb]
+    terminal: {stdout: true, cols: 80}
+    files: *colors
+  - name: a terminal with --color=auto and NO_COLOR
+    args: [ls, --color=auto]
+    env: [TERM=xterm, NO_COLOR=1]
+    terminal: {stdout: true, cols: 80}
+    files: *colors
+  - name: a terminal without --color and TERM=xterm
+    args: [ls]
+    env: [TERM=xterm]
+    terminal: {stdout: true, cols: 80}
+    files: *colors
+  - name: a terminal with --color and TERM=xterm
+    args: [ls, --color]
+    env: [TERM=xterm]
+    terminal: {stdout: true, cols: 80}
+    files: *colors
+  - name: a terminal with -l and --color=auto
+    args: [ls, -l, --color=auto, -o, -g, --time-style=+]
+    env: [TERM=xterm]
+    terminal: {stdout: true, cols: 80}
+    files: *colors
+  - name: columns on a terminal of 80 columns
+    args: [ls]
+    terminal: {stdout: true, cols: 80}
+    files: [{path: "file01", data: ""}, {path: "file02", data: ""}, {path: "file03", data: ""}, {path: "file04", data: ""}, {path: "file05", data: ""}, {path: "file06", data: ""}, {path: "file07", data: ""}, {path: "file08", data: ""}, {path: "file09", data: ""}, {path: "file10", data: ""}, {path: "file11", data: ""}, {path: "file12", data: ""}, {path: "file13", data: ""}, {path: "file14", data: ""}, {path: "file15", data: ""}, {path: "file16", data: ""}, {path: "file17", data: ""}, {path: "file18", data: ""}, {path: "file19", data: ""}, {path: "file20", data: ""}, {path: "file21", data: ""}, {path: "file22", data: ""}, {path: "file23", data: ""}, {path: "file24", data: ""}, {path: "file25", data: ""}, {path: "file26", data: ""}, {path: "file27", data: ""}, {path: "file28", data: ""}, {path: "file29", data: ""}, {path: "file30", data: ""}]
+  - name: columns on a terminal of 40 columns
+    args: [ls]
+    terminal: {stdout: true, cols: 40}
+    files: [{path: "file01", data: ""}, {path: "file02", data: ""}, {path: "file03", data: ""}, {path: "file04", data: ""}, {path: "file05", data: ""}, {path: "file06", data: ""}, {path: "file07", data: ""}, {path: "file08", data: ""}, {path: "file09", data: ""}, {path: "file10", data: ""}, {path: "file11", data: ""}, {path: "file12", data: ""}, {path: "file13", data: ""}, {path: "file14", data: ""}, {path: "file15", data: ""}, {path: "file16", data: ""}, {path: "file17", data: ""}, {path: "file18", data: ""}, {path: "file19", data: ""}, {path: "file20", data: ""}, {path: "file21", data: ""}, {path: "file22", data: ""}, {path: "file23", data: ""}, {path: "file24", data: ""}, {path: "file25", data: ""}, {path: "file26", data: ""}, {path: "file27", data: ""}, {path: "file28", data: ""}, {path: "file29", data: ""}, {path: "file30", data: ""}]
+  - name: columns on a terminal of 40 columns with COLUMNS
+    args: [ls]
+    env: [COLUMNS=100]
+    terminal: {stdout: true, cols: 40}
+    files: [{path: "file01", data: ""}, {path: "file02", data: ""}, {path: "file03", data: ""}, {path: "file04", data: ""}, {path: "file05", data: ""}, {path: "file06", data: ""}, {path: "file07", data: ""}, {path: "file08", data: ""}, {path: "file09", data: ""}, {path: "file10", data: ""}, {path: "file11", data: ""}, {path: "file12", data: ""}, {path: "file13", data: ""}, {path: "file14", data: ""}, {path: "file15", data: ""}, {path: "file16", data: ""}, {path: "file17", data: ""}, {path: "file18", data: ""}, {path: "file19", data: ""}, {path: "file20", data: ""}, {path: "file21", data: ""}, {path: "file22", data: ""}, {path: "file23", data: ""}, {path: "file24", data: ""}, {path: "file25", data: ""}, {path: "file26", data: ""}, {path: "file27", data: ""}, {path: "file28", data: ""}, {path: "file29", data: ""}, {path: "file30", data: ""}]
+  - name: columns on a terminal with -w
+    args: [ls, -w, 60]
+    terminal: {stdout: true, cols: 40}
+    files: [{path: "file01", data: ""}, {path: "file02", data: ""}, {path: "file03", data: ""}, {path: "file04", data: ""}, {path: "file05", data: ""}, {path: "file06", data: ""}, {path: "file07", data: ""}, {path: "file08", data: ""}, {path: "file09", data: ""}, {path: "file10", data: ""}, {path: "file11", data: ""}, {path: "file12", data: ""}, {path: "file13", data: ""}, {path: "file14", data: ""}, {path: "file15", data: ""}, {path: "file16", data: ""}, {path: "file17", data: ""}, {path: "file18", data: ""}, {path: "file19", data: ""}, {path: "file20", data: ""}, {path: "file21", data: ""}, {path: "file22", data: ""}, {path: "file23", data: ""}, {path: "file24", data: ""}, {path: "file25", data: ""}, {path: "file26", data: ""}, {path: "file27", data: ""}, {path: "file28", data: ""}, {path: "file29", data: ""}, {path: "file30", data: ""}]
+  - name: -1 on a terminal
+    args: [ls, -1]
+    terminal: {stdout: true, cols: 40}
+    files: [{path: "file01", data: ""}, {path: "file02", data: ""}, {path: "file03", data: ""}, {path: "file04", data: ""}, {path: "file05", data: ""}, {path: "file06", data: ""}, {path: "file07", data: ""}, {path: "file08", data: ""}, {path: "file09", data: ""}, {path: "file10", data: ""}, {path: "file11", data: ""}, {path: "file12", data: ""}, {path: "file13", data: ""}, {path: "file14", data: ""}, {path: "file15", data: ""}, {path: "file16", data: ""}, {path: "file17", data: ""}, {path: "file18", data: ""}, {path: "file19", data: ""}, {path: "file20", data: ""}, {path: "file21", data: ""}, {path: "file22", data: ""}, {path: "file23", data: ""}, {path: "file24", data: ""}, {path: "file25", data: ""}, {path: "file26", data: ""}, {path: "file27", data: ""}, {path: "file28", data: ""}, {path: "file29", data: ""}, {path: "file30", data: ""}]
+  - name: a name that needs quotes on a terminal
+    args: [ls]
+    terminal: {stdout: true, cols: 80}
+    files: [{path: "a b", data: ""}, {path: "c\x01d", data: ""}, {path: "e", data: ""}]
+  - name: a name that needs quotes on a terminal with -N
+    args: [ls, -N]
+    terminal: {stdout: true, cols: 80}
+    files: [{path: "a b", data: ""}, {path: "c\x01d", data: ""}, {path: "e", data: ""}]
+  # W122: the variables of ls beyond the colors.
+  - name: TIME_STYLE with a format for recent files and one for old files
+    args: [ls, -lgG, a]
+    env: ["TIME_STYLE=+recent\nold"]
+    files: &one
+      - {path: a, data: ""}
+  - name: TIME_STYLE with an empty format for old files
+    args: [ls, -lgG, a]
+    env: ["TIME_STYLE=+recent\n"]
+    files: *one
+  - name: TIME_STYLE with three formats
+    args: [ls, -lgG, a]
+    env: ["TIME_STYLE=+a\nb\nc"]
+    files: *one
+  - name: an empty TIME_STYLE
+    args: [ls, -lgG, a]
+    env: [TIME_STYLE=]
+    files: *one
+  - name: an ambiguous TIME_STYLE
+    args: [ls, -lgG, a]
+    env: [TIME_STYLE=l]
+    files: *one
+  - name: TIME_STYLE posix- with a format in C.UTF-8
+    args: [ls, -lgG, a]
+    env: [LC_ALL=C.UTF-8, "TIME_STYLE=posix-+%%"]
+    files: *one
+  - name: TIME_STYLE posix- with a format in LC_TIME of C.UTF-8
+    args: [ls, -lgG, a]
+    env: [LC_ALL=, LC_TIME=C.UTF-8, "TIME_STYLE=posix-+%%"]
+    files: *one
+  - name: TIME_STYLE posix- with a format in LANG of C.UTF-8
+    args: [ls, -lgG, a]
+    env: [LC_ALL=, LANG=C.UTF-8, "TIME_STYLE=posix-+%%"]
+    files: *one
+  - name: a bad TIME_STYLE in C.UTF-8
+    args: [ls, -lgG, a]
+    env: [LC_ALL=C.UTF-8, TIME_STYLE=bogus]
+    files: *one
+  - name: --time-style wins over TIME_STYLE
+    args: [ls, -lgG, "--time-style=+flag", a]
+    env: ["TIME_STYLE=+env"]
+    files: *one
+  - name: TIME_STYLE with the zone of TZ by name
+    args: [ls, -lgG, a]
+    env: ["TIME_STYLE=+%Z %z", TZ=Asia/Tokyo]
+    files: *one
+  - name: TIME_STYLE with the zone of TZ by name after a colon
+    args: [ls, -lgG, a]
+    env: ["TIME_STYLE=+%Z %z", TZ=:Asia/Kolkata]
+    files: *one
+  - name: TIME_STYLE with the zone of a POSIX TZ
+    args: [ls, -lgG, a]
+    env: ["TIME_STYLE=+%Z %z", TZ=<+0330>-3:30]
+    files: *one
+  - name: TIME_STYLE with the zone of a POSIX TZ west of UTC
+    args: [ls, -lgG, a]
+    env: ["TIME_STYLE=+%Z %z", TZ=ABC+5]
+    files: *one
+  - name: TIME_STYLE with an empty TZ
+    args: [ls, -lgG, a]
+    env: ["TIME_STYLE=+%Z %z", TZ=]
+    files: *one
+  - name: TIME_STYLE with a missing zone
+    args: [ls, -lgG, a]
+    env: ["TIME_STYLE=+%Z %z", TZ=Foo/Bar]
+    files: *one
+  - name: an empty QUOTING_STYLE
+    args: [ls, "a b"]
+    env: [QUOTING_STYLE=]
+    files: &spaced
+      - {path: "a b", data: ""}
+  - name: a bad QUOTING_STYLE gives the style of a terminal
+    args: [ls, "a b"]
+    env: [QUOTING_STYLE=bogus]
+    terminal: {stdout: true, cols: 80}
+    files: *spaced
+  - name: QUOTING_STYLE on a terminal
+    args: [ls, "a b"]
+    env: [QUOTING_STYLE=c]
+    terminal: {stdout: true, cols: 80}
+    files: *spaced
+  - name: QUOTING_STYLE locale in C.UTF-8
+    args: [ls, "a b"]
+    env: [LC_ALL=C.UTF-8, QUOTING_STYLE=locale]
+    files: *spaced
+  - name: LS_BLOCK_SIZE in hexadecimal
+    args: [ls, -lsgG, --time-style=+, a]
+    env: [LS_BLOCK_SIZE=0x10]
+    files: &hundred
+      - {path: a, data: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"}
+  - name: LS_BLOCK_SIZE in octal
+    args: [ls, -lgG, --time-style=+, a]
+    env: [LS_BLOCK_SIZE=010]
+    files: *hundred
+  - name: LS_BLOCK_SIZE with a bad suffix keeps its number
+    args: [ls, -lgG, --time-style=+, a]
+    env: [LS_BLOCK_SIZE=2x]
+    files: *hundred
+  - name: LS_BLOCK_SIZE without a number is the default
+    args: [ls, -lgG, --time-style=+, a]
+    env: [LS_BLOCK_SIZE=x, BLOCK_SIZE=1]
+    files: *hundred
+  - name: LS_BLOCK_SIZE too large is the largest block
+    args: [ls, -lgG, --time-style=+, a]
+    env: [LS_BLOCK_SIZE=99999999999999999999]
+    files: *hundred
+  - name: LS_BLOCK_SIZE of a suffix too large
+    args: [ls, -lgG, --time-style=+, a]
+    env: [LS_BLOCK_SIZE=Y]
+    files: *hundred
+  - name: an empty LS_BLOCK_SIZE hides BLOCK_SIZE
+    args: [ls, -lgG, --time-style=+, a]
+    env: [LS_BLOCK_SIZE=, BLOCK_SIZE=1]
+    files: *hundred
+  - name: an empty BLOCK_SIZE hides BLOCKSIZE
+    args: [ls, -lgG, --time-style=+, a]
+    env: [BLOCK_SIZE=, BLOCKSIZE=1]
+    files: *hundred
+  - name: a suffix as LS_BLOCK_SIZE
+    args: [ls, -lgG, --time-style=+, a]
+    env: [LS_BLOCK_SIZE=KiB]
+    files: *hundred
+  - name: POSIXLY_CORRECT with a bad LS_BLOCK_SIZE
+    args: [ls, -lgG, --time-style=+, a]
+    env: [LS_BLOCK_SIZE=x, POSIXLY_CORRECT=1]
+    files: *hundred
+  - name: a bad COLUMNS on a terminal
+    args: [ls]
+    env: [COLUMNS=x]
+    terminal: {stdout: true, cols: 40}
+    files: *names
+  - name: TABSIZE on a terminal
+    args: [ls]
+    env: [TABSIZE=4]
+    terminal: {stdout: true, cols: 40}
+    files: *names
+  - name: TABSIZE of zero on a terminal
+    args: [ls]
+    env: [TABSIZE=0]
+    terminal: {stdout: true, cols: 40}
+    files: *names
+  - name: COLUMNS for -x
+    args: [ls, -x]
+    env: [COLUMNS=30]
+    files: *names
+  - name: COLUMNS for -m
+    args: [ls, -m]
+    env: [COLUMNS=20]
+    files: *names
+  - name: COLUMNS of zero
+    args: [ls, -C]
+    env: [COLUMNS=0]
+    files: *names
+  - name: COLUMNS too large
+    args: [ls, -C]
+    env: [COLUMNS=99999999999999999999]
+    files: *names
+  - name: COLUMNS in hexadecimal
+    args: [ls, -C]
+    env: [COLUMNS=0x14]
+    files: *names
+  - name: wide names in columns in C.UTF-8 with COLUMNS
+    args: [ls, -C]
+    env: [LC_ALL=C.UTF-8, COLUMNS=20]
+    files: [{path: "日本語", data: ""}, {path: "ab", data: ""}, {path: "été", data: ""}, {path: "z", data: ""}]
+  - name: wide names in columns in the C locale with COLUMNS
+    args: [ls, -C]
+    env: [COLUMNS=20]
+    files: [{path: "日本語", data: ""}, {path: "ab", data: ""}, {path: "été", data: ""}, {path: "z", data: ""}]
+  - name: the order of names in C.UTF-8
+    args: [ls]
+    env: [LC_ALL=C.UTF-8]
+    files: [{path: "B", data: ""}, {path: "a", data: ""}, {path: "é", data: ""}, {path: "_c", data: ""}, {path: "e", data: ""}]

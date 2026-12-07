@@ -1,0 +1,41 @@
+# The cases of the applet ipcs (D51). internal/cmd/appletgolden records the
+# answers of ipcs of util-linux to them in golden/ipcs.yaml. The objects of
+# a host differ, so these cases hold only errors. ipcs_test.go checks the
+# tables with a /proc in memory.
+cases:
+  - name: an unknown flag
+    args: [ipcs, --bogus]
+  - name: an unknown letter
+    args: [ipcs, -z]
+  - name: a missing id
+    args: [ipcs, -i]
+  - name: a missing long id
+    args: [ipcs, --id]
+  - name: an id that is not a number
+    args: [ipcs, -q, -i, x]
+  - name: an id in hexadecimal
+    args: [ipcs, -q, -i, "0x10"]
+  - name: an id past the limit
+    args: [ipcs, -q, -i, "2147483648"]
+  - name: an id without a kind
+    args: [ipcs, -i, "0"]
+  - name: an id with two kinds
+    args: [ipcs, -q, -m, -i, "0"]
+  - name: an id with all
+    args: [ipcs, -a, -i, "0"]
+  - name: an id below 0 without a kind
+    args: [ipcs, -i, "-5"]
+  - name: a bad id before the kinds
+    args: [ipcs, -i, x, -q, -m]
+  - name: an id that no set of semaphores has
+    args: [ipcs, -s, -i, "2147483647"]
+  - name: an id that no segment has
+    args: [ipcs, --shmems, --id=2147483647]
+  - name: an ambiguous flag
+    args: [ipcs, --s]
+  - name: an ambiguous flag of help
+    args: [ipcs, --h]
+  - name: a bool flag with a value
+    args: [ipcs, --bytes=1]
+  - name: time with a value
+    args: [ipcs, --time=1]

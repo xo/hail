@@ -1,0 +1,77 @@
+package applet
+
+import (
+	"context"
+	"os"
+	"runtime/debug"
+	"syscall"
+
+	"github.com/xo/hail/internal/sigdie"
+	"github.com/xo/hail/vfs"
+)
+
+// Main runs the applet cmd as a whole process and ends the process. It
+// gives the applet the real arguments, descriptors, directory and
+// environment, and none of the start-up of the shell. If the applet ends by
+// a signal, such as SIGPIPE, the process ends by that signal, so that its
+// parent sees what it sees from the GNU program. The standalone binaries
+// under applets/cmd call it (D54).
+func Main(cmd *Command) {
+	MainArgs(cmd, os.Args, base(os.Args[0]) == cmd.Name)
+}
+
+// MainArgs runs the applet cmd as Main does, with the arguments args in
+// place of the arguments of the process. direct is [Invocation.Direct]. hail
+// calls it for hail --applet=cp, with the arguments after that option and
+// direct false (D48, D53).
+func MainArgs(cmd *Command, args []string, direct bool) {
+	inv := Process(cmd)
+	inv.Args = args
+	inv.Direct = direct
+	res := cmd.Run(context.Background(), inv)
+	if res.Signal != 0 {
+		sigdie.Die(int(res.Signal))
+	}
+	os.Exit(res.Status)
+}
+
+// Process returns the invocation of the applet cmd as a whole process.
+func Process(cmd *Command) *Invocation {
+	dir, err := os.Getwd()
+	if err != nil {
+		// The GNU programs work without a working directory until they
+		// need one. A relative path then fails as it fails in the kernel.
+		dir = ""
+	}
+	umask := processUmask()
+	return &Invocation{
+		Args:        os.Args,
+		Stdin:       os.Stdin,
+		Stdout:      os.Stdout,
+		Stderr:      os.Stderr,
+		Descriptors: processDescriptors{},
+		FS:          vfs.OS(),
+		Dir:         dir,
+		Env:         Environ(os.Environ()),
+		Umask:       umask,
+		Runner:      &ProcessRunner{Umask: umask, Replace: true},
+		Host:        SystemHost(),
+		PipeIgnored: pipeIgnored(),
+		Applet:      cmd.Name,
+		Direct:      base(os.Args[0]) == cmd.Name,
+		Whole:       true,
+	}
+}
+
+// Version returns the version of hail, from the information of the build.
+func Version() string {
+	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" {
+		return info.Main.Version
+	}
+	return "(devel)"
+}
+
+// SIGPIPE is the signal 13, which ends a program that writes to a pipe with
+// no reader on Linux, macOS and the BSD systems. The js port of Go names no
+// such signal, so the package names it by its number.
+const SIGPIPE = syscall.Signal(13)

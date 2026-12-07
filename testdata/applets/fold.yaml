@@ -1,0 +1,153 @@
+# The cases of the applet fold (D51). internal/cmd/appletgolden records the
+# answers of GNU fold to them in golden/fold.yaml.
+cases:
+  - name: the default width
+    args: [fold]
+    stdin: "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789\nshort\n"
+  - name: a width
+    args: [fold, -w5, f]
+    files:
+      - {path: f, data: "hello world foo bar\n"}
+  - name: break at blanks
+    args: [fold, -sw7, f]
+    files:
+      - {path: f, data: "hello world foo bar\n"}
+  - name: break at blanks with no blank
+    args: [fold, -s, -w3]
+    stdin: "abcdefg hij\n"
+  - name: break at tabs
+    args: [fold, -s, -w10]
+    stdin: "abc\tdefghij klm\n"
+  - name: bytes
+    args: [fold, -b, -w3]
+    stdin: "a\tbcdef\n"
+  - name: a tab wider than the width
+    args: [fold, -w3]
+    stdin: "a\tbcdef\n"
+  - name: a backspace
+    args: [fold, -w4]
+    stdin: "ab\bcdefg\n"
+  - name: a carriage return
+    args: [fold, -w4]
+    stdin: "ab\rcdefg\n"
+  - name: characters with a tab and a backspace
+    args: [fold, -cw4]
+    stdin: "a\tbcdefghijk\nab\bcdefg\n"
+  - name: control bytes
+    args: [fold, -w2]
+    stdin: "\x01\x02\x03\x04\x05\n"
+  - name: a last line without a newline
+    args: [fold, -w2]
+    stdin: "abcde"
+  - name: empty lines
+    args: [fold, -w2]
+    stdin: "\n\nabc\n\n"
+  - name: NUL bytes
+    args: [fold, -w2]
+    stdin: "a\x00b\x00c\n"
+  - name: empty input
+    args: [fold]
+  - name: two files
+    args: [fold, -w3, f, g]
+    files:
+      - {path: f, data: "abcdef"}
+      - {path: g, data: "ghijkl\n"}
+  - name: wide characters in UTF-8
+    args: [fold, -w3]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "中文中文\n"
+  - name: characters of two bytes in UTF-8
+    args: [fold, -w2]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "éééé\n"
+  - name: bytes do not break a character in UTF-8
+    args: [fold, -bw3]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "éééé\n"
+  - name: characters in UTF-8
+    args: [fold, -cw3]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "éééé\n中文中文\n"
+  - name: combining marks in UTF-8
+    args: [fold, -w2]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "éée\nábc\n"
+  - name: combining marks in the C locale
+    args: [fold, -w2]
+    stdin: "ábc\n"
+  - name: bytes that are not UTF-8
+    args: [fold, -w2]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "\xff\xfe\xfd\xfc\n"
+  - name: the old form
+    args: [fold, -5, f]
+    files:
+      - {path: f, data: "hello world foo bar\n"}
+  - name: two old forms
+    args: [fold, -3, -4]
+    stdin: "abcdefg hij\n"
+  - name: an old form of two digits
+    args: [fold, -12]
+    stdin: "abcdefg hij klmnop\n"
+  - name: an old form in a cluster
+    args: [fold, -s3]
+    stdin: "abcdefg hij\n"
+  - name: an old form with a letter after it
+    args: [fold, -3s]
+  - name: the old form and -w
+    args: [fold, -3, -w5]
+    stdin: "abcdefgh\n"
+  - name: -w and the old form
+    args: [fold, -w5, -3]
+    stdin: "abcdefgh\n"
+  - name: the old form zero
+    args: [fold, "-0"]
+  - name: the end of the flags
+    args: [fold, --, -2]
+  - name: POSIXLY_CORRECT and the old form
+    args: [fold, -2]
+    env: [POSIXLY_CORRECT=1]
+    stdin: "abcdef\n"
+  - name: width zero
+    args: [fold, -w, "0"]
+  - name: a bad width
+    args: [fold, -w, x]
+  - name: a negative width
+    args: [fold, -w, "-1"]
+  - name: a width with a suffix
+    args: [fold, -w, 3k]
+  - name: a huge width
+    args: [fold, -w, "99999999999999999999"]
+  - name: the largest width
+    args: [fold, -w, "18446744073709551606"]
+    stdin: "abc\n"
+  - name: a width past the largest
+    args: [fold, -w, "18446744073709551607"]
+  - name: a width with a plus sign
+    args: [fold, -w, "+3"]
+    stdin: "abcdef\n"
+  - name: a width with leading zeros
+    args: [fold, -w, "010"]
+    stdin: "abcdefghijkl\n"
+  - name: a missing file
+    args: [fold, nofile, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: a directory
+    args: [fold, .]
+  - name: an unknown flag
+    args: [fold, -x]
+  - name: a missing value
+    args: [fold, -w]
+  - name: an abbreviation
+    args: [fold, --wid, "2"]
+    stdin: "abc\n"
+  - name: a value for a flag that takes none
+    args: [fold, --bytes=1]
+  - name: NUL bytes with bytes
+    args: [fold, -bw2]
+    stdin: "a\x00b\x00c\n"
+  - name: NUL bytes in UTF-8
+    args: [fold, -w2]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "a\x00b\x00c\n"

@@ -1,0 +1,283 @@
+# The answers of tsort (GNU coreutils) 9.12 to the cases in testdata/applets/tsort.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: tsort (GNU coreutils) 9.12
+cases:
+- name: a chain
+  stdout: |
+    a
+    d
+    b
+    c
+  stderr: ""
+  status: 0
+- name: a file
+  stdout: |
+    a
+    d
+    b
+    c
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a b
+      b c
+      a d
+    mode: "644"
+- name: the standard input as -
+  stdout: |
+    x
+    y
+  stderr: ""
+  status: 0
+- name: empty input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: blanks between tokens
+  stdout: |
+    a
+    c
+    b
+    d
+  stderr: ""
+  status: 0
+- name: pairs over lines
+  stdout: |
+    a
+    c
+    b
+    d
+  stderr: ""
+  status: 0
+- name: a token paired with itself
+  stdout: |
+    b
+    a
+  stderr: ""
+  status: 0
+- name: repeated pairs
+  stdout: |
+    a
+    b
+    c
+  stderr: ""
+  status: 0
+- name: many starts in byte order
+  stdout: |
+    B
+    a
+    x
+    y
+    z
+    4
+    5
+    3
+    2
+    1
+  stderr: ""
+  status: 0
+- name: successors last added first
+  stdout: |
+    r
+    d
+    c
+    b
+    a
+  stderr: ""
+  status: 0
+- name: a diamond
+  stdout: |
+    a
+    c
+    b
+    d
+    e
+  stderr: ""
+  status: 0
+- name: a loop of two
+  stdout: |
+    a
+    b
+  stderr: "tsort: -: input contains a loop:\ntsort: a\ntsort: b\n"
+  status: 1
+- name: a loop of two in a file
+  stdout: |
+    a
+    b
+  stderr: "tsort: cy: input contains a loop:\ntsort: a\ntsort: b\n"
+  status: 1
+  files:
+  - path: cy
+    data: |
+      a b
+      b a
+    mode: "644"
+- name: a loop after a start
+  stdout: |
+    x
+    y
+    z
+  stderr: "tsort: -: input contains a loop:\ntsort: y\ntsort: z\n"
+  status: 1
+- name: two loops
+  stdout: |
+    a
+    b
+    y
+    z
+  stderr: "tsort: -: input contains a loop:\ntsort: a\ntsort: b\ntsort: -: input contains a loop:\ntsort: y\ntsort: z\n"
+  status: 1
+- name: loops that share a token
+  stdout: |
+    d
+    e
+    a
+    b
+    c
+  stderr: "tsort: -: input contains a loop:\ntsort: d\ntsort: e\ntsort: c\ntsort: -: input contains a loop:\ntsort: a\ntsort: b\ntsort: c\n"
+  status: 1
+- name: a loop found from inside
+  stdout: |
+    a
+    b
+    c
+  stderr: "tsort: -: input contains a loop:\ntsort: b\ntsort: c\ntsort: -: input contains a loop:\ntsort: a\ntsort: b\ntsort: c\n"
+  status: 1
+- name: loops of two that share a token
+  stdout: |
+    s
+    q
+    r
+  stderr: "tsort: -: input contains a loop:\ntsort: s\ntsort: r\ntsort: -: input contains a loop:\ntsort: q\ntsort: r\n"
+  status: 1
+- name: a loop of two and a loop of three
+  stdout: |
+    c
+    d
+    a
+    b
+  stderr: "tsort: -: input contains a loop:\ntsort: c\ntsort: d\ntsort: b\ntsort: -: input contains a loop:\ntsort: a\ntsort: b\n"
+  status: 1
+- name: a loop with a way in
+  stdout: |
+    0
+    1
+    2
+    3
+  stderr: "tsort: -: input contains a loop:\ntsort: 1\ntsort: 2\ntsort: 3\n"
+  status: 1
+- name: a loop of four
+  stdout: |
+    a
+    d
+    c
+    b
+  stderr: "tsort: -: input contains a loop:\ntsort: a\ntsort: d\ntsort: c\ntsort: b\n"
+  status: 1
+- name: a loop and a separate pair
+  stdout: |
+    e
+    f
+    a
+    b
+    c
+    d
+  stderr: "tsort: -: input contains a loop:\ntsort: a\ntsort: b\ntsort: c\ntsort: d\n"
+  status: 1
+- name: a loop with repeated pairs
+  stdout: |
+    a
+    b
+  stderr: "tsort: -: input contains a loop:\ntsort: a\ntsort: b\n"
+  status: 1
+- name: a large graph with loops
+  stdout: |
+    e
+    f
+    y
+    x
+    a
+    b
+    c
+    d
+    g
+    h
+  stderr: "tsort: -: input contains a loop:\ntsort: e\ntsort: f\ntsort: c\ntsort: -: input contains a loop:\ntsort: a\ntsort: b\ntsort: c\ntsort: d\ntsort: -: input contains a loop:\ntsort: g\ntsort: h\n"
+  status: 1
+- name: the w flag does nothing
+  stdout: |
+    a
+    b
+    c
+    d
+  stderr: "tsort: -: input contains a loop:\ntsort: a\ntsort: b\ntsort: -: input contains a loop:\ntsort: c\ntsort: d\n"
+  status: 1
+- name: a loop in a file with a name that needs quotes
+  stdout: |
+    a
+    b
+  stderr: "tsort: 'c d': input contains a loop:\ntsort: a\ntsort: b\n"
+  status: 1
+  files:
+  - path: c d
+    data: |
+      a b
+      b a
+    mode: "644"
+- name: an odd number of tokens
+  stdout: ""
+  stderr: "tsort: -: input contains an odd number of tokens\n"
+  status: 1
+- name: an odd number of tokens in a file
+  stdout: ""
+  stderr: "tsort: 'o d': input contains an odd number of tokens\n"
+  status: 1
+  files:
+  - path: o d
+    data: a
+    mode: "644"
+- name: other spaces are not separators
+  stdout: ""
+  stderr: "tsort: -: input contains an odd number of tokens\n"
+  status: 1
+- name: bytes past ASCII
+  stdout: |
+    é
+    b
+    a
+  stderr: ""
+  status: 0
+- name: NUL bytes
+  stdout: |
+    a
+    c
+  stderr: ""
+  status: 0
+- name: a missing file
+  stdout: ""
+  stderr: "tsort: nofile: No such file or directory\n"
+  status: 1
+- name: a directory
+  stdout: ""
+  stderr: "tsort: .: read error: Is a directory\n"
+  status: 1
+- name: an extra operand
+  stdout: ""
+  stderr: "tsort: extra operand 'g'\nTry 'tsort --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "tsort: invalid option -- 'x'\nTry 'tsort --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "tsort: unrecognized option '--w'\nTry 'tsort --help' for more information.\n"
+  status: 1
+- name: operands after --
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0

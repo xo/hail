@@ -1,0 +1,156 @@
+# The answers of taskset from util-linux 2.42.4 to the cases in testdata/applets/taskset.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: taskset from util-linux 2.42.4
+cases:
+- name: no operand
+  stdout: ""
+  stderr: "taskset: bad usage\nTry 'taskset --help' for more information.\n"
+  status: 1
+- name: a mask without a program
+  stdout: ""
+  stderr: "taskset: bad usage\nTry 'taskset --help' for more information.\n"
+  status: 1
+- name: an unknown option
+  stdout: ""
+  stderr: "taskset: invalid option -- 'x'\nTry 'taskset --help' for more information.\n"
+  status: 1
+- name: an unknown long option
+  stdout: ""
+  stderr: "taskset: unrecognized option '--x'\nTry 'taskset --help' for more information.\n"
+  status: 1
+- name: a mask
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: a mask with 0x
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: a mask with a comma
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: a long mask
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: the status of the program
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a bad mask
+  stdout: ""
+  stderr: "taskset: failed to parse CPU mask: x\n"
+  status: 1
+- name: a bad mask with 0x
+  stdout: ""
+  stderr: "taskset: failed to parse CPU mask: 0xg\n"
+  status: 1
+- name: a mask with a space
+  stdout: ""
+  stderr: "taskset: failed to parse CPU mask:  1\n"
+  status: 1
+- name: a list
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: a list with ranges
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: a list with a step
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: a list with a leading zero
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: a bad list
+  stdout: ""
+  stderr: "taskset: failed to parse CPU list: x\n"
+  status: 1
+- name: a reversed range
+  stdout: ""
+  stderr: "taskset: failed to parse CPU list: 1-0\n"
+  status: 1
+- name: an empty list
+  stdout: ""
+  stderr: "taskset: failed to parse CPU list: \n"
+  status: 1
+- name: a list with a trailing comma
+  stdout: ""
+  stderr: "taskset: failed to parse CPU list: 0,\n"
+  status: 1
+- name: a list with a leading comma
+  stdout: ""
+  stderr: "taskset: failed to parse CPU list: ,0\n"
+  status: 1
+- name: a step of zero
+  stdout: ""
+  stderr: "taskset: failed to parse CPU list: 0-3:0\n"
+  status: 1
+- name: an empty step
+  stdout: ""
+  stderr: "taskset: failed to parse CPU list: 0-3:\n"
+  status: 1
+- name: an open range
+  stdout: ""
+  stderr: "taskset: failed to parse CPU list: 0-\n"
+  status: 1
+- name: a mask as a list
+  stdout: ""
+  stderr: "taskset: failed to parse CPU list: 0x3\n"
+  status: 1
+- name: a list with a space
+  stdout: ""
+  stderr: "taskset: failed to parse CPU list:  0\n"
+  status: 1
+- name: a list without a program
+  stdout: ""
+  stderr: "taskset: bad usage\nTry 'taskset --help' for more information.\n"
+  status: 1
+- name: a program that is not found
+  stdout: ""
+  stderr: "taskset: failed to execute no-such-program: No such file or directory\n"
+  status: 127
+- name: a program after --
+  stdout: ""
+  stderr: "taskset: failed to execute --: No such file or directory\n"
+  status: 127
+- name: a missing pid
+  stdout: ""
+  stderr: "taskset: invalid PID argument: '-p'\n"
+  status: 1
+- name: a bad pid
+  stdout: ""
+  stderr: "taskset: invalid PID argument: 'x'\n"
+  status: 1
+- name: a process that does not exist
+  stdout: ""
+  stderr: "taskset: failed to get pid 99999999's affinity: No such process\n"
+  status: 1
+- name: a mask for a process that does not exist
+  stdout: ""
+  stderr: "taskset: failed to get pid 99999999's affinity: No such process\n"
+  status: 1
+- name: a list for a process that does not exist
+  stdout: ""
+  stderr: "taskset: failed to get pid 99999999's affinity: No such process\n"
+  status: 1
+- name: too many operands with a pid
+  stdout: ""
+  stderr: "taskset: bad usage\nTry 'taskset --help' for more information.\n"
+  status: 1
+- name: all tasks without a pid
+  stdout: ""
+  stderr: "taskset: bad usage\nTry 'taskset --help' for more information.\n"
+  status: 1
+- name: a bad mask with a pid
+  stdout: ""
+  stderr: "taskset: failed to parse CPU mask: x\n"
+  status: 1
+- name: the options after the program are its own
+  stdout: -c
+  stderr: ""
+  status: 0

@@ -1,0 +1,1192 @@
+# The answers of chmod (GNU coreutils) 9.12 to the cases in testdata/applets/chmod.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: chmod (GNU coreutils) 9.12
+cases:
+- name: an octal mode
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "700"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: a symbolic mode
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "704"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: many files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "600"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "600"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: a mode that looks like a flag
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "444"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: a mode that looks like a flag after the files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: two modes that look like flags
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "444"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: a mode after the end of the flags
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "444"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: the umask blocks a change
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "444"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "444"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: the umask blocks a change quietly
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "444"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: the umask blocks no change
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "755"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: verbose
+  stdout: |
+    mode of 'f' retained as 0644 (rw-r--r--)
+    mode of 'd/g' retained as 0644 (rw-r--r--)
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: changes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: verbose with special bits
+  stdout: |
+    mode of 'f' changed from 0644 (rw-r--r--) to 7644 (rwSr-Sr-T)
+    mode of 'd' changed from 0755 (rwxr-xr-x) to 7755 (rwsr-sr-t)
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "7755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "7644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: a link
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "600"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: a link verbose
+  stdout: |
+    mode of 'l' changed from 0644 (rw-r--r--) to 0600 (rw-------)
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "600"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: a dangling link
+  stdout: ""
+  stderr: "chmod: cannot operate on dangling symlink 'dangle'\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: a link with no dereference
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: recursive
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "700"
+  - path: d/e
+    dir: true
+    mode: "700"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "600"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: recursive verbose
+  stdout: |
+    mode of 'd' retained as 0755 (rwxr-xr-x)
+    neither symbolic link 'd/l' nor referent has been changed
+    mode of 'd/e' retained as 0755 (rwxr-xr-x)
+    mode of 'd/e/h' changed from 0600 (rw-------) to 0700 (rwx------)
+    mode of 'd/g' changed from 0644 (rw-r--r--) to 0744 (rwxr--r--)
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "700"
+  - path: d/g
+    data: "y"
+    mode: "744"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: recursive changes
+  stdout: |
+    mode of 'd/e/h' changed from 0600 (rw-------) to 0700 (rwx------)
+    mode of 'd/g' changed from 0644 (rw-r--r--) to 0744 (rwxr--r--)
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "700"
+  - path: d/g
+    data: "y"
+    mode: "744"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: recursive through a link
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "750"
+  - path: d/e
+    dir: true
+    mode: "750"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "640"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: recursive through a link with -P
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: recursive with -L
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: recursive with X
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: a missing file
+  stdout: ""
+  stderr: "chmod: cannot access 'nofile': No such file or directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: a missing file quietly
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: a reference
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "600"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: a reference and files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "600"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "600"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: a missing reference
+  stdout: ""
+  stderr: "chmod: failed to get attributes of 'nofile': No such file or directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: an invalid mode
+  stdout: ""
+  stderr: "chmod: invalid mode: 'xyz'\nTry 'chmod --help' for more information.\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: an invalid mode that looks like a flag
+  stdout: ""
+  stderr: "chmod: invalid mode: '-wz'\nTry 'chmod --help' for more information.\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: a number that is too large
+  stdout: ""
+  stderr: "chmod: invalid mode: '77777'\nTry 'chmod --help' for more information.\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: no mode
+  stdout: ""
+  stderr: "chmod: missing operand\nTry 'chmod --help' for more information.\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: no file
+  stdout: ""
+  stderr: "chmod: missing operand after '644'\nTry 'chmod --help' for more information.\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: a file under a file
+  stdout: ""
+  stderr: "chmod: cannot access 'f/x': Not a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: preserve root
+  stdout: ""
+  stderr: "chmod: it is dangerous to operate recursively on '/'\nchmod: use --no-preserve-root to override this failsafe\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: copy a class
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "666"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: octal on a directory with set-group-ID
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "2755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: an unknown flag
+  stdout: ""
+  stderr: "chmod: invalid option -- 'Q'\nTry 'chmod --help' for more information.\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: an unknown long flag
+  stdout: ""
+  stderr: "chmod: unrecognized option '--bogus'\nTry 'chmod --help' for more information.\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: a name that needs quotes
+  stdout: "'a b' could not be accessed\n"
+  stderr: "chmod: cannot access 'a b': No such file or directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: the name of the program in a message
+  stdout: ""
+  stderr: "chmod: cannot access 'nofile': No such file or directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/h
+    data: z
+    mode: "600"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d

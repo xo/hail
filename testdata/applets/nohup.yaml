@@ -1,0 +1,58 @@
+# The cases of the applet nohup (D51). internal/cmd/appletgolden records the
+# answers of GNU nohup to them in golden/nohup.yaml. No descriptor of a case
+# is a terminal, so nohup changes no file. The unit tests of the applet fake
+# a terminal.
+cases:
+  - name: no operand
+    args: [nohup]
+  - name: only the end of the options
+    args: [nohup, --]
+  - name: an unknown short option
+    args: [nohup, -x]
+  - name: an unknown long option
+    args: [nohup, --x]
+  - name: help needs its whole name or a prefix
+    args: [nohup, -h]
+  - name: a program that is not found
+    args: [nohup, no-such-program]
+  - name: a program that is not found after --
+    args: [nohup, --, -x]
+  - name: a missing program in a folder
+    args: [nohup, ./no-such-program]
+  - name: a name that needs quoting
+    args: [nohup, "a b"]
+  - name: an empty name
+    args: [nohup, ""]
+  - name: the program runs
+    args: [nohup, "true"]
+  - name: the status of the program
+    args: [nohup, "false"]
+  - name: the output of the program
+    args: [nohup, printf, '%s\n', a, b]
+  - name: the options after the program are its own
+    args: [nohup, printf, "-x"]
+  - name: the end of the options before the program
+    args: [nohup, --, printf, ok]
+  - name: the input passes to the program
+    args: [nohup, cat]
+    stdin: "in\n"
+  - name: a missing operand under POSIXLY_CORRECT
+    args: [nohup]
+    env: [POSIXLY_CORRECT=1]
+  - name: an unknown option under POSIXLY_CORRECT
+    args: [nohup, -x]
+    env: [POSIXLY_CORRECT=1]
+  - name: a program that is not found under POSIXLY_CORRECT
+    args: [nohup, no-such-program]
+    env: [POSIXLY_CORRECT=1]
+  - name: nohup.out stays as it is
+    args: [nohup, printf, x]
+    files:
+      - path: nohup.out
+        data: "old\n"
+  # W122: the quotes of the messages in each locale.
+  - name: a missing command in C.UTF-8
+    args: [nohup, "it's é"]
+    env: [LC_ALL=C.UTF-8]
+  - name: a missing command with quotes in C
+    args: [nohup, "it's é"]

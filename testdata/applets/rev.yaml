@@ -1,0 +1,53 @@
+# The cases of the applet rev (D51). internal/cmd/appletgolden records the
+# answers of rev of util-linux to them in golden/rev.yaml.
+cases:
+  - name: the standard input
+    args: [rev]
+    stdin: "abc\ndef"
+  - name: files
+    args: [rev, f, g]
+    files:
+      - {path: f, data: "hello world\n"}
+      - {path: g, data: "12\n\n3\n"}
+  - name: NUL bytes in lines
+    args: [rev]
+    stdin: "a\x00b\nxy\n"
+  - name: NUL ends lines
+    args: [rev, -0]
+    stdin: "ab\x00cd\x00e\nf"
+  - name: zero as a long flag
+    args: [rev, --zero]
+    stdin: "ab\x00cd"
+  - name: UTF-8
+    args: [rev]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "éa中\n"
+  - name: bytes past ASCII in the C locale
+    args: [rev, bad, f]
+    files:
+      - {path: bad, data: "ok\nb\xe9d\nmore\n"}
+      - {path: f, data: "f\n"}
+  - name: bytes that are not UTF-8
+    args: [rev]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "ok\n\xffa\n"
+  - name: a missing file
+    args: [rev, nofile, f]
+    files:
+      - {path: f, data: "ab\n"}
+  - name: a dash is a file
+    args: [rev, "-"]
+  - name: a directory
+    args: [rev, ., f]
+    files:
+      - {path: f, data: "ab\n"}
+  - name: a name with a space
+    args: [rev, "a b"]
+  - name: empty input
+    args: [rev]
+  - name: an unknown flag
+    args: [rev, -x]
+  - name: an unknown long flag
+    args: [rev, --foo]
+  - name: the end of the flags
+    args: [rev, --, -0]

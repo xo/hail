@@ -36,6 +36,7 @@ every other agent read the same rules. Edit this file, not that one.
 | Running the tests of GNU bash under hail | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Running the Oils spec tests, the POSIX suites and the suites of real programs | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Checking the list of applets against coreutils and BusyBox | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Writing an applet, and recording the answers of its reference | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Building with the texts of the help of bash, the tag gnubash | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Building and testing the WebAssembly builds | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Making the recordings in docs/demos | [CONTRIBUTING.md](CONTRIBUTING.md) |
@@ -72,6 +73,10 @@ of `docs/PLAN.md`. Ask the maintainers.
    calls `dup3` in the child after the fork, on the descriptors of the child,
    which this rule allows. The starter of `proc` is that copy of hail. It sets
    its umask and its limits at its own start-up, and then runs the child.
+   A whole process that holds only an applet, a standalone binary or a link
+   run before the shell, can change its own directory, umask and
+   descriptors in `proc` just before `execve`. It can also set its umask
+   while it starts a child (D57). The shell never does this.
 5. Do not use transit to run a script. The parser in `syntax` runs scripts,
    and transit only colors text and finds the context for completion (D5).
 6. Do not commit a file from GNU bash. Its tests are under the GPLv3, and a
@@ -111,8 +116,12 @@ of `docs/PLAN.md`. Ask the maintainers.
     module in `test` drives it in Chrome (D31). `internal/cmd/wasip2tags`
     gives each build line the tag `wasip2` where it needs it (W31). Run it
     after a change to a build line. `internal/cmd/gnutexts` writes the
-    texts of the help of bash for the tag `gnubash` (D38). None of these
-    nine is part of hail, and rules 4, 12 and 14 do not apply to them.
+    texts of the help of bash for the tag `gnubash` (D38).
+    `internal/cmd/appletgen` writes the files of the applets from
+    `applets/manifest.yaml` (D50, D54). Run it after a change to the
+    manifest. `internal/cmd/appletgolden` records the answers of the
+    reference program of an applet (D51). None of these eleven is part of
+    hail, and rules 4, 12 and 14 do not apply to them.
 14. Start a child only through `proc`. Under Go, `proc` uses `os/exec`. Under
     TinyGo, `os/exec` cannot start a child for a shell, and `proc` uses the
     spawner of D24. Code outside `proc` never imports `os/exec`.

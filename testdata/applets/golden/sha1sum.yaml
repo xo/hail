@@ -1,0 +1,66 @@
+# The answers of sha1sum (GNU coreutils) 9.12 to the cases in testdata/applets/sha1sum.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: sha1sum (GNU coreutils) 9.12
+cases:
+- name: the standard input
+  stdout: |
+    a9993e364706816aba3e25717850c26c9cd0d89d  -
+  stderr: ""
+  status: 0
+- name: empty input
+  stdout: |
+    da39a3ee5e6b4b0d3255bfef95601890afd80709  -
+  stderr: ""
+  status: 0
+- name: files
+  stdout: |
+    a9993e364706816aba3e25717850c26c9cd0d89d  a
+    11f6ad8ec52a2984abaafd7c3b516503785c2072  -
+  stderr: "sha1sum: nofile: No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: tag
+  stdout: |
+    SHA1 (a) = a9993e364706816aba3e25717850c26c9cd0d89d
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: binary
+  stdout: |
+    a9993e364706816aba3e25717850c26c9cd0d89d *a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: check
+  stdout: "a: OK\na: OK\nb: FAILED\nb: OK\n"
+  stderr: "sha1sum: sums: 1: improperly formatted SHA1 checksum line\nsha1sum: sums: 2: improperly formatted SHA1 checksum line\nsha1sum: WARNING: 2 lines are improperly formatted\nsha1sum: WARNING: 1 computed checksum did NOT match\n"
+  status: 1
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+  - path: b
+    data: x
+    mode: "644"
+  - path: sums
+    data: |
+      garbage
+      MD5 (a) = 900150983cd24fb0d6963f7d28e17f72
+      SHA1 (a) = a9993e364706816aba3e25717850c26c9cd0d89d
+      a9993e364706816aba3e25717850c26c9cd0d89d  a
+      a9993e364706816aba3e25717850c26c9cd0d89d  b
+      11f6ad8ec52a2984abaafd7c3b516503785c2072 *b
+    mode: "644"
+- name: an unknown flag
+  stdout: ""
+  stderr: "sha1sum: invalid option -- 'l'\nTry 'sha1sum --help' for more information.\n"
+  status: 1

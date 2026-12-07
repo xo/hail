@@ -1,0 +1,4 @@
+Cache                       Num  Total   Size  Pages
+a_very_long_slab_cache_n     10     20     64     64
+dentry                   220000 230000    192     21
+ext4_inode_cache          12345  13000   1176     27

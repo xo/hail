@@ -1,0 +1,404 @@
+# The answers of date (GNU coreutils) 9.12 to the cases in testdata/applets/date.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: date (GNU coreutils) 9.12
+cases:
+- name: a time stamp
+  stdout: |
+    Thu Jan  1 00:00:00 UTC 1970
+  stderr: ""
+  status: 0
+- name: a time stamp with a fraction and a format
+  stdout: |
+    1 500000000
+  stderr: ""
+  status: 0
+- name: a negative time stamp
+  stdout: |
+    -2.500000000 1969-12-31 23:59:58
+  stderr: ""
+  status: 0
+- name: a date and a time in a zone
+  stdout: |
+    Thu Jan  2 03:04:05 EST 2020
+  stderr: ""
+  status: 0
+- name: ISO 8601 with a zone in the text
+  stdout: |
+    2020-01-02 07:04:05.500000000 +0530
+  stderr: ""
+  status: 0
+- name: a POSIX TZ string with summer time
+  stdout: |
+    2020-07-01 12:00:00 BBB -0400
+  stderr: ""
+  status: 0
+- name: a TZ in the text
+  stdout: |
+    2020-01-01 18:04:00 UTC
+  stderr: ""
+  status: 0
+- name: an empty TZ
+  stdout: |
+    UTC +0000
+  stderr: ""
+  status: 0
+- name: utc
+  stdout: |
+    UTC +0000 Thu Jan  1 00:00:00 1970
+  stderr: ""
+  status: 0
+- name: universal as an abbreviation
+  stdout: |
+    UTC
+  stderr: ""
+  status: 0
+- name: names of months and days
+  stdout: |
+    Thu Thursday Jan January Jan PM pm
+  stderr: ""
+  status: 0
+- name: relative items after a date
+  stdout: |
+    2020-02-29 03:00:00
+  stderr: ""
+  status: 0
+- name: a day of the week after a date
+  stdout: |
+    2020-01-01 Wed
+  stderr: ""
+  status: 0
+- name: a time zone by its name
+  stdout: |
+    2020-01-01 17:00:00 +0000
+  stderr: ""
+  status: 0
+- name: a military time zone
+  stdout: |
+    2020-01-01 13:00:00
+  stderr: ""
+  status: 0
+- name: a zone with an offset
+  stdout: |
+    2020-01-01 08:30:00
+  stderr: ""
+  status: 0
+- name: a comment in the text
+  stdout: |
+    2020-01-02 03:04:00
+  stderr: ""
+  status: 0
+- name: a date of eight digits and a time of four
+  stdout: |
+    2020-01-02 15:30:00
+  stderr: ""
+  status: 0
+- name: two digit years
+  stdout: |
+    1969-01-02
+  stderr: ""
+  status: 0
+- name: the largest year
+  stdout: |
+    2147485547 21474855 47
+  stderr: ""
+  status: 0
+- name: a year that is too large
+  stdout: ""
+  stderr: "date: invalid date '2147485548-01-01'\n"
+  status: 1
+- name: a time stamp out of range
+  stdout: ""
+  stdout64: Cg==
+  stderr: "date: time '67768036191676800' is out of range\n"
+  status: 1
+- name: an invalid date
+  stdout: ""
+  stderr: "date: invalid date 'foo'\n"
+  status: 1
+- name: an invalid date that needs quotes
+  stdout: ""
+  stderr: "date: invalid date 'it\\'s\\nhere'\n"
+  status: 1
+- name: February 30
+  stdout: ""
+  stderr: "date: invalid date '2020-02-30'\n"
+  status: 1
+- name: a time in the gap of summer time
+  stdout: ""
+  stderr: "date: invalid date '2020-03-08 02:30'\n"
+  status: 1
+- name: a local zone that does not hold
+  stdout: ""
+  stderr: "date: invalid date '2020-07-01 12:00 EST'\n"
+  status: 1
+- name: 13pm
+  stdout: ""
+  stderr: "date: invalid date '13pm'\n"
+  status: 1
+- name: every conversion
+  stdout: |
+    Mon Monday Jan January Mon Jan  2 03:04:05 2006 20 02 01/02/06  2 2006-01-02 06 2006 Jan 03 03 002  3  3 01 04 
+     012345678 AM am 1 03:04:05 AM 03:04 1136189045 05 	 03:04:05 1 01 01 1 01 01/02/06 03:04:05 06 2006 -0500 -05:00 -05:00:00 -05 EST %
+  stderr: ""
+  status: 0
+- name: flags and widths
+  stdout: |
+    0000002006|2| 1|MON|est|MON|+02006|00002|-5:00| -500|-000000500|     -5:00|-05|012|012|012345678|012345678000|  2006-01-02|+02006-01-02|  03:04:05|0001/02/06|2|2
+  stderr: ""
+  status: 0
+- name: conversions that are not valid
+  stdout: "%Q|      %10Q|   %5%|   %501|%E01|      %10:Qx|%::::z|%Ox|%Ea|Jan| 1970|%\n"
+  stderr: ""
+  status: 0
+- name: an offset with seconds
+  stdout: |
+    +0545 +05:45 +05:45:30 +05:45:30 XYZ
+  stderr: ""
+  status: 0
+- name: a large year
+  stdout: |
+    12345|123|45|12345|+12345-06-07|+12345|Thu Jun  7 00:00:00 12345
+  stderr: ""
+  status: 0
+- name: a wide field
+  stdout: |
+    0000000000000000000000000000000000001970|1970|                                       1
+  stderr: ""
+  status: 0
+- name: a width that is too large
+  stdout: ""
+  stdout64: Cg==
+  stderr: "date: fprintftime error\n"
+  status: 1
+- name: an empty format
+  stdout: ""
+  stdout64: Cg==
+  stderr: ""
+  status: 0
+- name: ISO 8601 by default
+  stdout: |
+    1970-01-01
+  stderr: ""
+  status: 0
+- name: ISO 8601 in every precision
+  stdout: |
+    1970-01-01T05:30:00+05:30
+  stderr: ""
+  status: 0
+- name: ISO 8601 in nanoseconds
+  stdout: |
+    1970-01-01T05:30:00,500000000+05:30
+  stderr: ""
+  status: 0
+- name: ISO 8601 with an abbreviation
+  stdout: |
+    1970-01-01T00:00:00+00:00
+  stderr: ""
+  status: 0
+- name: ISO 8601 with a bad precision
+  stdout: ""
+  stderr: "date: invalid argument 'foo' for '--iso-8601'\nValid arguments are:\n  - 'hours'\n  - 'minutes'\n  - 'date'\n  - 'seconds'\n  - 'ns'\nTry 'date --help' for more information.\n"
+  status: 1
+- name: RFC 3339
+  stdout: |
+    1969-12-31 19:00:00.250000000-05:00
+  stderr: ""
+  status: 0
+- name: RFC 3339 needs a precision
+  stdout: ""
+  stderr: "date: option '--rfc-3339' requires an argument\nTry 'date --help' for more information.\n"
+  status: 1
+- name: RFC 3339 with an ambiguous precision
+  stdout: ""
+  stderr: "date: ambiguous argument '' for '--rfc-3339'\nValid arguments are:\n  - 'date'\n  - 'seconds'\n  - 'ns'\nTry 'date --help' for more information.\n"
+  status: 1
+- name: RFC 5322
+  stdout: |
+    Thu, 01 Jan 1970 05:30:00 +0530
+  stderr: ""
+  status: 0
+- name: RFC 5322 under another name
+  stdout: |
+    Thu, 01 Jan 1970 00:00:00 +0000
+  stderr: ""
+  status: 0
+- name: the last format flag wins
+  stdout: |
+    Thu, 01 Jan 1970 00:00:00 +0000
+  stderr: ""
+  status: 0
+- name: two output formats
+  stdout: ""
+  stderr: "date: multiple output formats specified\n"
+  status: 1
+- name: a reference file
+  stdout: |
+    1796596208
+  stderr: ""
+  status: 0
+  files:
+  - path: x y
+    data: |
+      a
+    mode: "644"
+- name: a missing reference file
+  stdout: ""
+  stderr: "date: 'no file': No such file or directory\n"
+  status: 1
+- name: the resolution
+  stdout: |
+    0.000000001
+  stderr: ""
+  status: 0
+- name: the resolution in a format
+  stdout: |
+    1970-01-01 0.000000001
+  stderr: ""
+  status: 0
+- name: dates from a file
+  stdout: |
+    1970-01-01 00:00:00
+    2020-01-01 12:00:00
+    1970-01-02 00:00:00
+  stderr: "date: invalid date 'foo'\n"
+  status: 1
+  files:
+  - path: dates
+    data: "@0\nfoo\n2020-01-01 12:00\n@86400"
+    mode: "644"
+- name: dates from the standard input
+  stdout: |
+    1
+    
+    2
+  stderr: "date: time '67768036191676800' is out of range\n"
+  status: 1
+- name: a missing file of dates
+  stdout: ""
+  stderr: "date: nofile: No such file or directory\n"
+  status: 1
+- name: two options that give dates
+  stdout: ""
+  stderr: "date: the options to specify dates for printing are mutually exclusive\nTry 'date --help' for more information.\n"
+  status: 1
+- name: set and print together
+  stdout: ""
+  stderr: "date: the options to print and set the time may not be used together\nTry 'date --help' for more information.\n"
+  status: 1
+- name: set
+  stdout: |
+    Thu Jan  1 00:00:00 UTC 1970
+  stderr: "date: cannot set date: Operation not permitted\n"
+  status: 1
+- name: set an invalid date
+  stdout: ""
+  stderr: "date: invalid date 'foo'\n"
+  status: 1
+- name: set with an operand
+  stdout: |
+    Thu Jan  1 00:00:30 UTC 1970
+  stderr: "date: cannot set date: Operation not permitted\n"
+  status: 1
+- name: an invalid operand to set
+  stdout: ""
+  stderr: "date: invalid date '13010000'\n"
+  status: 1
+- name: an operand without a plus after -d
+  stdout: ""
+  stderr: "date: the argument 'foo' lacks a leading '+';\nwhen using an option to specify date(s), any non-option\nargument must be a format string beginning with '+'\nTry 'date --help' for more information.\n"
+  status: 1
+- name: an extra operand
+  stdout: ""
+  stderr: "date: extra operand 'b'\nTry 'date --help' for more information.\n"
+  status: 1
+- name: a missing argument
+  stdout: ""
+  stderr: "date: option '--date' requires an argument\nTry 'date --help' for more information.\n"
+  status: 1
+- name: a missing short argument
+  stdout: ""
+  stderr: "date: option requires an argument -- 'd'\nTry 'date --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "date: unrecognized option '--foo'\nTry 'date --help' for more information.\n"
+  status: 1
+- name: an unknown short flag
+  stdout: ""
+  stderr: "date: invalid option -- 'x'\nTry 'date --help' for more information.\n"
+  status: 1
+- name: an ambiguous flag
+  stdout: ""
+  stderr: "date: option '--d' is ambiguous; possibilities: '--date' '--debug'\nTry 'date --help' for more information.\n"
+  status: 1
+- name: a flag that takes no value
+  stdout: ""
+  stderr: "date: option '--rfc-email' doesn't allow an argument\nTry 'date --help' for more information.\n"
+  status: 1
+- name: the name of the program in a message
+  stdout: ""
+  stderr: "date: invalid date 'foo'\n"
+  status: 1
+- name: the formats of the locale in C.UTF-8
+  stdout: |
+    Thu Jan  1 00:00:00 1970|01/01/70|00:00:00|AM|12:00:00 AM|Thu|Thursday|Jan|January|Jan|Thu Jan  1 00:00:00 1970|01/01/70|00:00:00|01
+  stderr: ""
+  status: 0
+- name: the formats of the locale in LC_TIME of C.UTF-8
+  stdout: |
+    Thu Jan  1 00:00:00 1970|01/01/70|00:00:00|AM
+  stderr: ""
+  status: 0
+- name: the default format in C.UTF-8
+  stdout: |
+    Thu Jan  1 00:00:00 UTC 1970
+  stderr: ""
+  status: 0
+- name: a bad date in C.UTF-8
+  stdout: ""
+  stderr: "date: invalid date ‘it's é’\n"
+  status: 1
+- name: a bad date with quotes in C
+  stdout: ""
+  stderr: "date: invalid date 'it\\'s \\303\\251'\n"
+  status: 1
+- name: a missing zone of TZ
+  stdout: |
+    1970-01-01 00:00:00 Foo +0000
+  stderr: ""
+  status: 0
+- name: a missing zone of TZ with an offset
+  stdout: |
+    1970-01-01 00:00:00 Foo +0000
+  stderr: ""
+  status: 0
+- name: an empty TZ with a format of the zone
+  stdout: |
+    1970-01-01 00:00:00 UTC +0000
+  stderr: ""
+  status: 0
+- name: a POSIX TZ in summer
+  stdout: |
+    2001-09-08 21:46:40 EDT -0400
+  stderr: ""
+  status: 0
+- name: a POSIX TZ in angle brackets
+  stdout: |
+    1969-12-31 20:30:00 -0330 -0330
+  stderr: ""
+  status: 0
+- name: a zone by name after a colon
+  stdout: |
+    1970-01-01 09:00:00 JST +0900
+  stderr: ""
+  status: 0
+- name: a zone in the date beside TZ
+  stdout: |
+    2001-02-03 07:35:00 JST +0900
+  stderr: ""
+  status: 0
+- name: a missing zone in the date
+  stdout: |
+    2001-02-03 04:05:00 UTC +0000
+  stderr: ""
+  status: 0

@@ -1,0 +1,29 @@
+# The cases of the applet pkill (D51). internal/cmd/appletgolden records the
+# answers of pkill of procps-ng to them in golden/pkill.yaml. No case here
+# matches a process, so no case sends a signal. pgrep_test.go checks real
+# matches with a /proc in memory and a fake part Signals.
+cases:
+  - name: no criteria
+    args: [pkill]
+  - name: a signal and no criteria
+    args: [pkill, "-9"]
+  - name: two patterns
+    args: [pkill, a, b]
+  - name: a bad pattern
+    args: [pkill, "("]
+  - name: no match
+    args: [pkill, nosuchprocess]
+  - name: no match, counted
+    args: [pkill, -c, nosuchprocess]
+  - name: no match, with a signal by name
+    args: [pkill, -KILL, nosuchprocess]
+  - name: no match, with a signal in lower case
+    args: [pkill, -kill, -e, nosuchprocess]
+  - name: no match, with --signal
+    args: [pkill, --signal, HUP, nosuchprocess]
+  - name: a long name
+    args: [pkill, nosuchprocessname]
+  - name: a process that does not exist
+    args: [pkill, -p, "99999999"]
+  - name: an unknown user
+    args: [pkill, -u, nosuchuser, x]

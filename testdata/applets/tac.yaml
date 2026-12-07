@@ -1,0 +1,115 @@
+# The cases of the applet tac (D51). internal/cmd/appletgolden records the
+# answers of GNU tac to them in golden/tac.yaml.
+cases:
+  - name: the standard input
+    args: [tac]
+    stdin: "a\nb\nc\n"
+  - name: no final newline
+    args: [tac]
+    stdin: "a\nb\nc"
+  - name: empty input
+    args: [tac]
+    stdin: ""
+  - name: empty lines
+    args: [tac]
+    stdin: "\n\n\n"
+  - name: a file
+    args: [tac, f]
+    files: &f
+      - {path: f, data: "1\n2\n3\n"}
+      - {path: g, data: "x\ny"}
+      - {path: h, data: "x,y,z,"}
+  - name: two files
+    args: [tac, f, g]
+    files: *f
+  - name: a file and the standard input
+    args: [tac, f, "-", g]
+    stdin: "s1\ns2\n"
+    files: *f
+  - name: the standard input twice
+    args: [tac, "-", "-"]
+    stdin: "s1\ns2\n"
+  - name: before
+    args: [tac, -b, f]
+    files: *f
+  - name: before without a final newline
+    args: [tac, --before, g]
+    files: *f
+  - name: a separator
+    args: [tac, -s, ",", h]
+    files: *f
+  - name: a separator and before
+    args: [tac, -b, -s, ",", h]
+    files: *f
+  - name: a long separator
+    args: [tac, "--separator=ab"]
+    stdin: "1ab2ab3"
+  - name: a separator that is not in the input
+    args: [tac, -s, zz, f]
+    files: *f
+  - name: separators that overlap
+    args: [tac, -s, aa]
+    stdin: "aaaaab"
+  - name: separators that overlap and before
+    args: [tac, -b, -s, aa]
+    stdin: "aaaaab"
+  - name: separators that overlap at the start
+    args: [tac, -s, aa]
+    stdin: "baaab"
+  - name: an empty separator
+    args: [tac, -s, ""]
+    stdin: "a\x00b\x00c"
+  - name: the last separator wins
+    args: [tac, -s, a, -s, b]
+    stdin: "1a2b3"
+  - name: an abbreviated flag
+    args: [tac, "--sep=,"]
+    stdin: "1,2,"
+  - name: a plain regular expression
+    args: [tac, -r, -s, x]
+    stdin: "1x2x3"
+  - name: a regular expression with alternatives
+    args: [tac, -r, -s, 'x\|y']
+    stdin: "1x2y3"
+  - name: a regular expression with a star
+    args: [tac, -r, -b, -s, 'a*b']
+    stdin: "1aab2b3"
+  - name: a regular expression after the records
+    args: [tac, -r, -s, '[0-9][0-9]*']
+    stdin: "a12b3c"
+  - name: a bad regular expression
+    args: [tac, -r, -s, '\(']
+  - name: NUL bytes
+    args: [tac]
+    stdin: "a\x00b\nc\x00\n"
+  - name: a long line
+    args: [tac]
+    stdin: "short\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nend\n"
+  - name: a missing file
+    args: [tac, nofile, f]
+    files: *f
+  - name: a name that needs quotes
+    args: [tac, "a b"]
+  - name: a directory
+    args: [tac, .]
+  - name: a directory with a name that needs quotes
+    args: [tac, "d b", f]
+    files:
+      - {path: d b, dir: true}
+      - {path: f, data: "1\n2\n"}
+  - name: a missing file in UTF-8
+    args: [tac, "a b"]
+    env: [LC_ALL=C.UTF-8]
+  - name: an unknown flag
+    args: [tac, -x]
+  - name: an unknown long flag
+    args: [tac, --nope]
+  - name: a missing separator
+    args: [tac, -s]
+  - name: a value for a flag that takes none
+    args: [tac, --before=1]
+  - name: flags after operands
+    args: [tac, f, -b]
+    files: *f
+  - name: operands after --
+    args: [tac, --, -b]

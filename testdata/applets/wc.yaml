@@ -1,0 +1,218 @@
+# The cases of the applet wc (D51). internal/cmd/appletgolden records the
+# answers of GNU wc to them in golden/wc.yaml.
+cases:
+  - name: the standard input
+    args: [wc]
+    stdin: "hello world\nfoo\tbar baz\n\nx"
+  - name: one file
+    args: [wc, w1]
+    files:
+      - {path: w1, data: "hello world\nfoo\tbar baz\n\nx"}
+  - name: two files and the total
+    args: [wc, w1, w2]
+    files:
+      - {path: w1, data: "hello world\nfoo\tbar baz\n\nx"}
+      - {path: w2, data: "a\n"}
+  - name: lines of one file
+    args: [wc, -l, w1]
+    files:
+      - {path: w1, data: "a\nb\nc\n"}
+  - name: lines of two files
+    args: [wc, -l, w1, w2]
+    files:
+      - {path: w1, data: "a\nb\nc\n"}
+      - {path: w2, data: "a\n"}
+  - name: lines of the standard input
+    args: [wc, -l]
+    stdin: "a\nb\n"
+  - name: bytes and words
+    args: [wc, -c, -w, w1]
+    files:
+      - {path: w1, data: "hello world\nfoo\tbar baz\n\nx"}
+  - name: lines and bytes of the standard input
+    args: [wc, -lc]
+    stdin: "hello world\nfoo\n"
+  - name: the standard input by name
+    args: [wc, -lc, -]
+    stdin: "hello world\nfoo\n"
+  - name: the standard input among files
+    args: [wc, -c, w1, -]
+    stdin: "abc\n"
+    files:
+      - {path: w1, data: "hello\n"}
+  - name: characters in the C locale
+    args: [wc, -m, w1]
+    files:
+      - {path: w1, data: "aé中\n"}
+  - name: characters in UTF-8
+    args: [wc, -mc, w1]
+    env: [LC_ALL=C.UTF-8]
+    files:
+      - {path: w1, data: "aé中\n"}
+  - name: the widest line
+    args: [wc, -L, w1]
+    files:
+      - {path: w1, data: "a\tb\n12345678\tx\nab\rc\nab\fcd\nab\vcd\nshort"}
+  - name: the widest line with bytes that do not print
+    args: [wc, -L, w1]
+    files:
+      - {path: w1, data: "a\x01\x80b\x00c\n"}
+  - name: the widest line in UTF-8
+    args: [wc, -L, -m, w1]
+    env: [LC_ALL=C.UTF-8]
+    files:
+      - {path: w1, data: "中文\né\n\U0001F600x\n"}
+  - name: the widest line across files
+    args: [wc, -L, w1, w2]
+    files:
+      - {path: w1, data: "abcdefghijklmno\n"}
+      - {path: w2, data: "a\n"}
+  - name: the widest line without a newline
+    args: [wc, -L]
+    stdin: "ab"
+  - name: words with control bytes
+    args: [wc, -w]
+    stdin: "a\x01b \x01 \x80 c x\x00y"
+  - name: words with bytes that are not UTF-8
+    args: [wc, -wmcL]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "\xff \xfea\n"
+  - name: spaces of Unicode separate words
+    args: [wc, -w]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "a b　c d e f⁠g\u0085h​i j k"
+  - name: POSIXLY_CORRECT keeps a space that does not break in a word
+    args: [wc, -w]
+    env: [LC_ALL=C.UTF-8, POSIXLY_CORRECT=1]
+    stdin: "a b c d"
+  - name: all counts
+    args: [wc, -clmwL, w1]
+    files:
+      - {path: w1, data: "hello world\n"}
+  - name: a missing file
+    args: [wc, nofile, w1]
+    files:
+      - {path: w1, data: "hello world\n"}
+  - name: a missing file alone
+    args: [wc, nofile]
+  - name: a directory
+    args: [wc, .]
+  - name: a directory and a file
+    args: [wc, -c, d, w1]
+    files:
+      - {path: d, dir: true}
+      - {path: w1, data: "hello world\n"}
+  - name: a name that needs quotes
+    args: [wc, "a b", "c d"]
+    files:
+      - {path: "a b", data: "x\n"}
+  - name: a big file
+    args: [wc, -l, big, w1]
+    files:
+      - {path: big, data: "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789\n0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789\n0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789\n0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789\n0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789\n0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789\n0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789\n0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789\n0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789\n0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789\n"}
+      - {path: w1, data: "a\n"}
+  - name: empty input
+    args: [wc]
+  - name: total always
+    args: [wc, --total=always, w1]
+    files:
+      - {path: w1, data: "hello world\n"}
+  - name: total always with one count
+    args: [wc, --total=always, -l, w1]
+    files:
+      - {path: w1, data: "hello world\n"}
+  - name: total always with a missing file
+    args: [wc, --total=always, w1, nofile]
+    files:
+      - {path: w1, data: "hello world\n"}
+  - name: total never
+    args: [wc, --total=never, w1, w2]
+    files:
+      - {path: w1, data: "hello world\n"}
+      - {path: w2, data: "a\n"}
+  - name: total only
+    args: [wc, --total=only, w1, w2]
+    files:
+      - {path: w1, data: "hello world\n"}
+      - {path: w2, data: "a\n"}
+  - name: total only with a missing file
+    args: [wc, --total=only, -l, nofile, w1]
+    files:
+      - {path: w1, data: "hello world\n"}
+  - name: total never of the standard input
+    args: [wc, --total=never]
+  - name: total auto with one file
+    args: [wc, --total=auto, w1]
+    files:
+      - {path: w1, data: "hello world\n"}
+  - name: total abbreviated
+    args: [wc, --total=al, w1]
+    files:
+      - {path: w1, data: "hello world\n"}
+  - name: total ambiguous
+    args: [wc, --total=a, w1]
+  - name: total empty
+    args: [wc, --total=, w1]
+  - name: total invalid
+    args: [wc, --total=x, w1]
+  - name: names from a file
+    args: [wc, --files0-from=list]
+    files:
+      - {path: list, data: "w1\x00w2\x00"}
+      - {path: w1, data: "hello world\n"}
+      - {path: w2, data: "a\n"}
+  - name: names from a file with one count
+    args: [wc, -l, --files0-from=list]
+    files:
+      - {path: list, data: "w1\x00w2"}
+      - {path: w1, data: "hello world\n"}
+      - {path: w2, data: "a\n"}
+  - name: names from the standard input
+    args: [wc, --files0-from=-]
+    stdin: "w1\x00w2\x00"
+    files:
+      - {path: w1, data: "hello world\n"}
+      - {path: w2, data: "a\n"}
+  - name: a dash among names from the standard input
+    args: [wc, --files0-from=-]
+    stdin: "w1\x00-\x00"
+    files:
+      - {path: w1, data: "hello world\n"}
+  - name: an empty name among names from a file
+    args: [wc, --files0-from=list]
+    files:
+      - {path: list, data: "w1\x00\x00nofile\x00"}
+      - {path: w1, data: "hello world\n"}
+  - name: an empty name among names from the standard input
+    args: [wc, --files0-from=-]
+    stdin: "w1\x00\x00"
+    files:
+      - {path: w1, data: "hello world\n"}
+  - name: no names from the standard input
+    args: [wc, --files0-from=-]
+  - name: names from a missing file
+    args: [wc, --files0-from=nofile]
+  - name: names from a directory
+    args: [wc, --files0-from=d]
+    files:
+      - {path: d, dir: true}
+  - name: names from a file and an operand
+    args: [wc, --files0-from=list, w1]
+  - name: names from a file and total only
+    args: [wc, --files0-from=list, --total=only]
+    files:
+      - {path: list, data: "w1\x00"}
+      - {path: w1, data: "hello world\n"}
+  - name: debug
+    args: [wc, --debug, w1]
+    files:
+      - {path: w1, data: "hello world\n"}
+  - name: an unknown flag
+    args: [wc, -x]
+  - name: an ambiguous flag
+    args: [wc, --ma]
+    stdin: "abc\n"
+  - name: a missing value
+    args: [wc, --total]
+  - name: a value for a flag that takes none
+    args: [wc, --lines=1]

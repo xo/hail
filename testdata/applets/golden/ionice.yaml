@@ -1,0 +1,136 @@
+# The answers of ionice from util-linux 2.42.4 to the cases in testdata/applets/ionice.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: ionice from util-linux 2.42.4
+cases:
+- name: the class idle
+  stdout: |
+    idle
+  stderr: ""
+  status: 0
+- name: the class best-effort with a priority
+  stdout: "best-effort: prio 7\n"
+  stderr: ""
+  status: 0
+- name: the class best-effort with the default priority
+  stdout: "best-effort: prio 4\n"
+  stderr: ""
+  status: 0
+- name: a priority alone
+  stdout: "best-effort: prio 3\n"
+  stderr: ""
+  status: 0
+- name: the class none
+  stdout: "none: prio 0\n"
+  stderr: ""
+  status: 0
+- name: the class by its name
+  stdout: |
+    idle
+  stderr: ""
+  status: 0
+- name: the class by its name in capitals
+  stdout: |
+    idle
+  stderr: ""
+  status: 0
+- name: best-effort by its name
+  stdout: "best-effort: prio 2\n"
+  stderr: ""
+  status: 0
+- name: the class realtime as a normal user
+  stdout: ""
+  stderr: "ionice: ioprio_set failed: Operation not permitted\n"
+  status: 1
+- name: realtime by its name
+  stdout: ""
+  stderr: "ionice: ioprio_set failed: Operation not permitted\n"
+  status: 1
+- name: realtime with a priority
+  stdout: ""
+  stderr: "ionice: ioprio_set failed: Operation not permitted\n"
+  status: 1
+- name: realtime ignored
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: an unknown class
+  stdout: ""
+  stderr: "ionice: unknown scheduling class: 'x'\n"
+  status: 1
+- name: a class out of range
+  stdout: ""
+  stderr: "ionice: unknown prio class 4\nionice: ioprio_set failed: Invalid argument\n"
+  status: 1
+- name: a bad priority
+  stdout: ""
+  stderr: "ionice: invalid class data argument: 'x'\n"
+  status: 1
+- name: a priority with the class idle
+  stdout: |
+    idle
+  stderr: "ionice: ignoring given class data for idle class\n"
+  status: 0
+- name: a priority with the class none
+  stdout: "none: prio 0\n"
+  stderr: "ionice: ignoring given class data for none class\n"
+  status: 0
+- name: the long options
+  stdout: "best-effort: prio 6\n"
+  stderr: ""
+  status: 0
+- name: the status of the program
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a class without a program
+  stdout: ""
+  stderr: "ionice: bad usage\nTry 'ionice --help' for more information.\n"
+  status: 1
+- name: a program that is not found
+  stdout: ""
+  stderr: "ionice: failed to execute no-such-program: No such file or directory\n"
+  status: 127
+- name: a program without a class
+  stdout: ""
+  stderr: "ionice: failed to execute no-such-program: No such file or directory\n"
+  status: 127
+- name: a missing pid
+  stdout: ""
+  stderr: "ionice: option requires an argument -- 'p'\nTry 'ionice --help' for more information.\n"
+  status: 1
+- name: a bad pid
+  stdout: ""
+  stderr: "ionice: invalid PID argument: 'x'\n"
+  status: 1
+- name: a process that does not exist
+  stdout: ""
+  stderr: "ionice: ioprio_get failed: No such process\n"
+  status: 1
+- name: a group that does not exist
+  stdout: ""
+  stderr: "ionice: ioprio_get failed: No such process\n"
+  status: 1
+- name: a user without processes
+  stdout: ""
+  stderr: "ionice: ioprio_get failed: No such process\n"
+  status: 1
+- name: a class for a process that does not exist
+  stdout: ""
+  stderr: "ionice: ioprio_set failed: No such process\n"
+  status: 1
+- name: a failure ignored for a process
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: an unknown option
+  stdout: ""
+  stderr: "ionice: invalid option -- 'x'\nTry 'ionice --help' for more information.\n"
+  status: 1
+- name: an unknown long option
+  stdout: ""
+  stderr: "ionice: unrecognized option '--x'\nTry 'ionice --help' for more information.\n"
+  status: 1
+- name: the options after the program are its own
+  stdout: -c
+  stderr: ""
+  status: 0

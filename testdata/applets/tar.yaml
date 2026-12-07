@@ -1,0 +1,374 @@
+# The cases of the applet tar (D51). internal/cmd/appletgolden records the
+# answers of GNU tar to them in golden/tar.yaml. Each case sets TZ, and
+# each archive that a case writes takes its owner, its group and its times
+# from the flags, so that its bytes do not depend on the host. The
+# archives in base64 are a.tgz, which holds d/, d/a, d/b, d/e/, a hard
+# link h to d/a and a symbolic link l to d/a, a.tbz with the same
+# members, evil.tgz, whose names reach outside the folder, posix.tgz in
+# the format posix, and one.tar, which holds one file h in one record of
+# 4 blocks.
+cases:
+  - name: no operation
+    args: [tar, -f, a.tar]
+  - name: two operations
+    args: [tar, -c, -t, -f, a.tar, --sort=name]
+  - name: create an empty archive
+    args: [tar, -cf, a.tar, --sort=name]
+  - name: create
+    args: [tar, -cvf, a.tar, --owner=0, --group=0, --mtime=@0, d, --sort=name]
+    env: [TZ=UTC0]
+    files: &tree
+      - {path: d, dir: true}
+      - {path: d/a, data: "a\n"}
+      - {path: d/b, data: "bb\n", mode: "0600"}
+      - {path: d/e, dir: true}
+      - {path: l, link: d/a}
+  - name: create in the old style
+    args: [tar, cvf, a.tar, --owner=0, --group=0, --mtime=@0, d, l, --sort=name]
+    env: [TZ=UTC0]
+    files: *tree
+  - name: create with names
+    args: [tar, -cf, a.tar, --owner=root, --group=0, --mtime=@0, d/a, l, --sort=name]
+    env: [TZ=UTC0]
+    files: *tree
+  - name: create with numbers
+    args: [tar, -cf, a.tar, --owner=bob:5, --group=staff:7, --mtime=@0, --numeric-owner, d/a, --sort=name]
+    env: [TZ=UTC0]
+    files: *tree
+  - name: create with a name that is no user
+    args: [tar, -cf, a.tar, --owner=nosuchuser, --group=nosuchgroup, --mtime=@0, d/a, --sort=name]
+    env: [TZ=UTC0]
+    files: *tree
+  - name: create in one record of blocks
+    args: [tar, -cf, a.tar, -b, "4", --owner=0, --group=0, --mtime=@0, d/a, --sort=name]
+    env: [TZ=UTC0]
+    files: *tree
+  - name: a bad blocking factor
+    args: [tar, -cf, a.tar, -b, "0", d, --sort=name]
+    files: *tree
+  - name: create with -C
+    args: [tar, -cvf, a.tar, -C, d, --owner=0, --group=0, --mtime=@0, a, b, --sort=name]
+    env: [TZ=UTC0]
+    files: *tree
+  - name: create without recursion
+    args: [tar, -cvf, a.tar, --no-recursion, --owner=0, --group=0, --mtime=@0, d, d/a, --sort=name]
+    env: [TZ=UTC0]
+    files: *tree
+  - name: create with an exclude
+    args: [tar, -cvf, a.tar, "--exclude=*b", --owner=0, --group=0, --mtime=@0, d, --sort=name]
+    env: [TZ=UTC0]
+    files: *tree
+  - name: create with an exclude of a folder
+    args: [tar, -cvf, a.tar, --exclude=d/e, --owner=0, --group=0, --mtime=@0, d, --sort=name]
+    env: [TZ=UTC0]
+    files: *tree
+  - name: create with the names of a file
+    args: [tar, -cvf, a.tar, -T, list, --owner=0, --group=0, --mtime=@0, --sort=name]
+    env: [TZ=UTC0]
+    files:
+      - {path: list, data: "d/a\nd/b\n"}
+      - {path: d, dir: true}
+      - {path: d/a, data: "a\n"}
+      - {path: d/b, data: "bb\n"}
+  - name: create with the names of a file that end with a NUL
+    args: [tar, -cvf, a.tar, --null, -T, list, --owner=0, --group=0, --mtime=@0, --sort=name]
+    env: [TZ=UTC0]
+    files:
+      - {path: list, data: "d/a\u0000d/b\u0000"}
+      - {path: d, dir: true}
+      - {path: d/a, data: "a\n"}
+      - {path: d/b, data: "bb\n"}
+  - name: create with a dereference
+    args: [tar, -chvf, a.tar, --owner=0, --group=0, --mtime=@0, l, --sort=name]
+    env: [TZ=UTC0]
+    files: *tree
+  - name: create with a missing file
+    args: [tar, -cvf, a.tar, --owner=0, --group=0, --mtime=@0, d/a, nosuch, --sort=name]
+    env: [TZ=UTC0]
+    files: *tree
+  - name: create with dot dot
+    args: [tar, -cvf, a.tar, --owner=0, --group=0, --mtime=@0, d/../d/a, --sort=name]
+    env: [TZ=UTC0]
+    files: *tree
+  - name: create a long name in the format gnu
+    args: [tar, -cvf, a.tar, --owner=0, --group=0, --mtime=@0, dddddddddddddddddddddddddddddddddddddddddddddddddd/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/f, --sort=name]
+    env: [TZ=UTC0]
+    files: &long
+      - {path: dddddddddddddddddddddddddddddddddddddddddddddddddd, dir: true}
+      - {path: dddddddddddddddddddddddddddddddddddddddddddddddddd/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee, dir: true}
+      - {path: dddddddddddddddddddddddddddddddddddddddddddddddddd/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/f, data: "f\n"}
+  - name: create a long name in the format ustar
+    args: [tar, -cvf, a.tar, --format=ustar, --owner=0, --group=0, --mtime=@0, dddddddddddddddddddddddddddddddddddddddddddddddddd/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/f, --sort=name]
+    env: [TZ=UTC0]
+    files: *long
+  - name: create a name too long for the format ustar
+    args: [tar, -cf, a.tar, --format=ustar, --owner=0, --group=0, --mtime=@0, dddddddddddddddddddddddddddddddddddddddddddddddddd/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee, --sort=name]
+    env: [TZ=UTC0]
+    files:
+      - {path: dddddddddddddddddddddddddddddddddddddddddddddddddd, dir: true}
+      - {path: dddddddddddddddddddddddddddddddddddddddddddddddddd/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee, data: "f\n"}
+  - name: create in the format oldgnu
+    args: [tar, -cf, a.tar, --format=oldgnu, --owner=0, --group=0, --mtime=@0, d/a, --sort=name]
+    env: [TZ=UTC0]
+    files: *tree
+  - name: create in the format v7
+    args: [tar, -cf, a.tar, --format=v7, --owner=0, --group=0, --mtime=@0, d/a, l, --sort=name]
+    env: [TZ=UTC0]
+    files: *tree
+  - name: a bad format
+    args: [tar, -cf, a.tar, --format=nosuch, d, --sort=name]
+    files: *tree
+  - name: create to the standard output
+    args: [tar, -cvf, "-", --owner=0, --group=0, --mtime=@0, d/a, --sort=name]
+    env: [TZ=UTC0]
+    files: *tree
+  - name: create with bzip2
+    args: [tar, -cjf, a.tar.bz2, d/a, --sort=name]
+    files: *tree
+    skip: the applet has no bzip2 compressor
+  - name: list
+    args: [tar, -tf, a.tgz]
+    env: [TZ=UTC0]
+    files: &plain
+      - {path: a.tgz, data64: "H4sIAAAAAAACA+3WSwqDMBSF4TvuKrKDPMxjPYpCBwXB2v1XOmstigMvLfm/SQIKGZyccHsrp3OLktJrXXyuX/alRCcmiYLHfW4nY2Qax3nrv73vf6q3rUr+OcaN/MN7/n65AY0YR/6nay+CivW2+4H+N+v+J/qvoet4AOru/2A1+n9o/vPO58j8p+GqcMb++7/KP8QgxmsMp5Xnf1PKv5RyKP+UxQTyBwAAAAAAAAAAOOwJnVX1cgAoAAA="}
+  - name: list long
+    args: [tar, -tvf, a.tgz]
+    env: [TZ=UTC0]
+    files: *plain
+  - name: list longer
+    args: [tar, -tvvf, a.tgz]
+    env: [TZ=UTC0]
+    files: *plain
+  - name: list long with numbers
+    args: [tar, -tvf, a.tgz, --numeric-owner]
+    env: [TZ=UTC0]
+    files: *plain
+  - name: list in another zone
+    args: [tar, -tvf, a.tgz, d/a]
+    env: [TZ=EST5]
+    files: *plain
+  - name: list with gzip
+    args: [tar, -tzf, a.tgz]
+    env: [TZ=UTC0]
+    files: *plain
+  - name: list the standard input
+    args: [tar, -t]
+    env: [TZ=UTC0]
+    stdin64: "H4sIAAAAAAACA+3WSwqDMBSF4TvuKrKDPMxjPYpCBwXB2v1XOmstigMvLfm/SQIKGZyccHsrp3OLktJrXXyuX/alRCcmiYLHfW4nY2Qax3nrv73vf6q3rUr+OcaN/MN7/n65AY0YR/6nay+CivW2+4H+N+v+J/qvoet4AOru/2A1+n9o/vPO58j8p+GqcMb++7/KP8QgxmsMp5Xnf1PKv5RyKP+UxQTyBwAAAAAAAAAAOOwJnVX1cgAoAAA="
+  - name: list bzip2
+    args: [tar, -tvf, a.tbz]
+    env: [TZ=UTC0]
+    files:
+      - {path: a.tbz, data64: "QlpoOTFBWSZTWVfLoTkAAQR7hcmQAEBAAP+AAAf2RJ4AAACAgAAYMAC4DDBMCYCGjJpgYYJgTAQ0ZNMBFTRJtJHqD9TKabERp+qeBr9dZEbb5ljFLuchSIjmKjbC2ldGhLX4BtjWEMRyB0GQgQA2tMaD4GB79xoZ1EU2OOOIyAeCQyeSFa7zJ9J64M+k3AnqSKRXJplKUERCO752GNZ/0q89r44HUHyD2H1H9G40BuNw3OQgf4u5IpwoSCvl0JyA"}
+  - name: list some members
+    args: [tar, -tf, a.tgz, d/e, h]
+    env: [TZ=UTC0]
+    files: *plain
+  - name: list a missing member
+    args: [tar, -tf, a.tgz, d/a, nosuch]
+    env: [TZ=UTC0]
+    files: *plain
+  - name: list with an exclude
+    args: [tar, -tf, a.tgz, "--exclude=*b"]
+    env: [TZ=UTC0]
+    files: *plain
+  - name: list a missing archive
+    args: [tar, -tf, nosuch.tar]
+  - name: list a file that is no archive
+    args: [tar, -tf, a.txt]
+    files:
+      - {path: a.txt, data: "hello\n"}
+  - name: list an empty file
+    args: [tar, -tf, a.tar]
+    files:
+      - {path: a.tar, data: ""}
+  - name: list the format posix
+    args: [tar, -tvf, posix.tgz]
+    env: [TZ=UTC0]
+    files:
+      - {path: posix.tgz, data64: "H4sIAAAAAAACA+2ZQWrDMBBFtc4pdAJbI2msdpF9l72CHGtRSAk4LuT4cUyhxqE1KYxw0H8bCcswC/P+B7mq3+PlLcUu9ee6UyKYkcb7aR1ZrsYE/7O/PSfjDSt9URn4Og+xH8erMnFGx+HjM+0pvDbMHIgrJsfOcsO78fRwf0rEL97RToGnp6vlZ0yKM//u/3JP06I5p//96TT89d7a+dN+/1n+x+3kfzDIf+Q/kPc/is9Y9d/Ypf/knNImp/+F5n+ExYX7P+v/dkP9T+h/9D+Q978Vn7He/+6+/xn9n4O2hcbo/+/+Txvqf4/+R/8Def+T+A3wP+5/rfW4/81BNc//43byn/D/D/kPxDlmmDEpHsIj+e+oUdrmuJwuPP8BAACUyRXI+499ACgAAA=="}
+  - name: list names outside the folder
+    args: [tar, -tvf, evil.tgz]
+    env: [TZ=UTC0]
+    files: &evil
+      - {path: evil.tgz, data64: "H4sIAAAAAAACA+3YSwqDMBSF4Yy7CleQXJPUrCcZFdqiqAGX39BRMRChkNtHzjdRVHAQ/utDShUnURclg7XPbbLfJuZlPx3vSTsSHQkGcVn93HViHse1dN3R+R8Vp5OAdnklpQqf7l/v+zdk0T+HgPybpnxYat/juH+bPf/PA/pnmf9hwQRo2Hitf4833v/JavTPs/7Iv2U3wdO/c67QP+37ty71r9V6n9B/3fVX2xfM/+z7rzeY/yw2jP+mXZjmf7n/fP6b9P3XS4af0433DwAAAAAAAAD/7wFqjdwmACgAAA=="}
+  - name: list names outside the folder with absolute names
+    args: [tar, -tPf, evil.tgz]
+    env: [TZ=UTC0]
+    files: *evil
+  - name: extract
+    args: [tar, -xvf, a.tgz]
+    env: [TZ=UTC0]
+    files: *plain
+  - name: extract longer
+    args: [tar, -xvvf, a.tgz]
+    env: [TZ=UTC0]
+    files: *plain
+  - name: extract bzip2
+    args: [tar, -xf, a.tbz]
+    files:
+      - {path: a.tbz, data64: "QlpoOTFBWSZTWVfLoTkAAQR7hcmQAEBAAP+AAAf2RJ4AAACAgAAYMAC4DDBMCYCGjJpgYYJgTAQ0ZNMBFTRJtJHqD9TKabERp+qeBr9dZEbb5ljFLuchSIjmKjbC2ldGhLX4BtjWEMRyB0GQgQA2tMaD4GB79xoZ1EU2OOOIyAeCQyeSFa7zJ9J64M+k3AnqSKRXJplKUERCO752GNZ/0q89r44HUHyD2H1H9G40BuNw3OQgf4u5IpwoSCvl0JyA"}
+  - name: extract the standard input
+    args: [tar, -x]
+    stdin64: "H4sIAAAAAAACA+3WSwqDMBSF4TvuKrKDPMxjPYpCBwXB2v1XOmstigMvLfm/SQIKGZyccHsrp3OLktJrXXyuX/alRCcmiYLHfW4nY2Qax3nrv73vf6q3rUr+OcaN/MN7/n65AY0YR/6nay+CivW2+4H+N+v+J/qvoet4AOru/2A1+n9o/vPO58j8p+GqcMb++7/KP8QgxmsMp5Xnf1PKv5RyKP+UxQTyBwAAAAAAAAAAOOwJnVX1cgAoAAA="
+  - name: extract with a umask
+    args: [tar, -xf, a.tgz]
+    umask: "077"
+    files: *plain
+  - name: extract the modes
+    args: [tar, -xpf, a.tgz]
+    umask: "077"
+    files: *plain
+  - name: extract into a folder
+    args: [tar, -xvf, a.tgz, -C, out]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAACA+3WSwqDMBSF4TvuKrKDPMxjPYpCBwXB2v1XOmstigMvLfm/SQIKGZyccHsrp3OLktJrXXyuX/alRCcmiYLHfW4nY2Qax3nrv73vf6q3rUr+OcaN/MN7/n65AY0YR/6nay+CivW2+4H+N+v+J/qvoet4AOru/2A1+n9o/vPO58j8p+GqcMb++7/KP8QgxmsMp5Xnf1PKv5RyKP+UxQTyBwAAAAAAAAAAOOwJnVX1cgAoAAA="}
+      - {path: out, dir: true}
+  - name: extract into a missing folder
+    args: [tar, -xf, a.tgz, -C, out]
+    files: *plain
+  - name: extract some members
+    args: [tar, -xvf, a.tgz, d/b, l]
+    files: *plain
+  - name: extract a missing member
+    args: [tar, -xf, a.tgz, nosuch]
+    files: *plain
+  - name: extract with an exclude
+    args: [tar, -xvf, a.tgz, --exclude=d/e]
+    files: *plain
+  - name: extract and strip a part
+    args: [tar, -xvf, a.tgz, --strip-components=1]
+    files: *plain
+  - name: extract and strip too many parts
+    args: [tar, -xvf, a.tgz, --strip-components=5]
+    files: *plain
+  - name: a bad number of parts
+    args: [tar, -xf, a.tgz, --strip-components=x]
+    files: *plain
+  - name: extract to the standard output
+    args: [tar, -xOf, a.tgz]
+    files: *plain
+  - name: extract one member to the standard output
+    args: [tar, -xvOf, a.tgz, d/b]
+    files: *plain
+  - name: extract over files
+    args: [tar, -xf, a.tgz]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAACA+3WSwqDMBSF4TvuKrKDPMxjPYpCBwXB2v1XOmstigMvLfm/SQIKGZyccHsrp3OLktJrXXyuX/alRCcmiYLHfW4nY2Qax3nrv73vf6q3rUr+OcaN/MN7/n65AY0YR/6nay+CivW2+4H+N+v+J/qvoet4AOru/2A1+n9o/vPO58j8p+GqcMb++7/KP8QgxmsMp5Xnf1PKv5RyKP+UxQTyBwAAAAAAAAAAOOwJnVX1cgAoAAA="}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n"}
+      - {path: l, data: "old\n"}
+  - name: extract and keep old files
+    args: [tar, -xkf, a.tgz]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAACA+3WSwqDMBSF4TvuKrKDPMxjPYpCBwXB2v1XOmstigMvLfm/SQIKGZyccHsrp3OLktJrXXyuX/alRCcmiYLHfW4nY2Qax3nrv73vf6q3rUr+OcaN/MN7/n65AY0YR/6nay+CivW2+4H+N+v+J/qvoet4AOru/2A1+n9o/vPO58j8p+GqcMb++7/KP8QgxmsMp5Xnf1PKv5RyKP+UxQTyBwAAAAAAAAAAOOwJnVX1cgAoAAA="}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n"}
+  - name: extract names outside the folder
+    args: [tar, -xvf, evil.tgz]
+    files: *evil
+  - name: extract names outside the folder into a folder
+    args: [tar, -xf, ../w/evil.tgz, -C, out]
+    files:
+      - {path: evil.tgz, data64: "H4sIAAAAAAACA+3YSwqDMBSF4Yy7CleQXJPUrCcZFdqiqAGX39BRMRChkNtHzjdRVHAQ/utDShUnURclg7XPbbLfJuZlPx3vSTsSHQkGcVn93HViHse1dN3R+R8Vp5OAdnklpQqf7l/v+zdk0T+HgPybpnxYat/juH+bPf/PA/pnmf9hwQRo2Hitf4833v/JavTPs/7Iv2U3wdO/c67QP+37ty71r9V6n9B/3fVX2xfM/+z7rzeY/yw2jP+mXZjmf7n/fP6b9P3XS4af0433DwAAAAAAAAD/7wFqjdwmACgAAA=="}
+      - {path: out, dir: true}
+  - name: extract the format posix
+    args: [tar, -xf, posix.tgz]
+    files:
+      - {path: posix.tgz, data64: "H4sIAAAAAAACA+2ZQWrDMBBFtc4pdAJbI2msdpF9l72CHGtRSAk4LuT4cUyhxqE1KYxw0H8bCcswC/P+B7mq3+PlLcUu9ee6UyKYkcb7aR1ZrsYE/7O/PSfjDSt9URn4Og+xH8erMnFGx+HjM+0pvDbMHIgrJsfOcsO78fRwf0rEL97RToGnp6vlZ0yKM//u/3JP06I5p//96TT89d7a+dN+/1n+x+3kfzDIf+Q/kPc/is9Y9d/Ypf/knNImp/+F5n+ExYX7P+v/dkP9T+h/9D+Q978Vn7He/+6+/xn9n4O2hcbo/+/+Txvqf4/+R/8Def+T+A3wP+5/rfW4/81BNc//43byn/D/D/kPxDlmmDEpHsIj+e+oUdrmuJwuPP8BAACUyRXI+499ACgAAA=="}
+  - name: append
+    args: [tar, -rvf, one.tar, -b, "4", --owner=0, --group=0, --mtime=@0, d/a]
+    env: [TZ=UTC0]
+    files: &one
+      - {path: one.tar, data64: "aAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAwMDA2NDQAMDAwMDAwMAAwMDAwMDAwADAwMDAwMDAwMDAyADAwMDAwMDAwMDAwADAwNzY1NwAgMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB1c3RhciAgAHJvb3QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcm9vdAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABhCgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}
+      - {path: d, dir: true}
+      - {path: d/a, data: "a\n"}
+  - name: append to a new archive
+    args: [tar, -rvf, a.tar, -b, "4", --owner=0, --group=0, --mtime=@0, d/a]
+    env: [TZ=UTC0]
+    files: *one
+  - name: update with an older file
+    args: [tar, -uvf, one.tar, -b, "4", --owner=0, --group=0, --mtime=@0, h]
+    env: [TZ=UTC0]
+    files:
+      - {path: one.tar, data64: "aAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAwMDA2NDQAMDAwMDAwMAAwMDAwMDAwADAwMDAwMDAwMDAyADAwMDAwMDAwMDAwADAwNzY1NwAgMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB1c3RhciAgAHJvb3QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcm9vdAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABhCgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}
+      - {path: h, data: "h\n"}
+    skip: the case cannot set the time of h
+  - name: append to the standard output
+    args: [tar, -rf, "-", d/a]
+    files: *one
+  - name: append to a compressed archive
+    args: [tar, -rf, a.tgz, d/a]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAACA+3WSwqDMBSF4TvuKrKDPMxjPYpCBwXB2v1XOmstigMvLfm/SQIKGZyccHsrp3OLktJrXXyuX/alRCcmiYLHfW4nY2Qax3nrv73vf6q3rUr+OcaN/MN7/n65AY0YR/6nay+CivW2+4H+N+v+J/qvoet4AOru/2A1+n9o/vPO58j8p+GqcMb++7/KP8QgxmsMp5Xnf1PKv5RyKP+UxQTyBwAAAAAAAAAAOOwJnVX1cgAoAAA="}
+      - {path: d, dir: true}
+      - {path: d/a, data: "a\n"}
+  - name: catenate
+    args: [tar, -Af, a.tar, -b, "4", one.tar]
+    files:
+      - {path: one.tar, data64: "aAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAwMDA2NDQAMDAwMDAwMAAwMDAwMDAwADAwMDAwMDAwMDAyADAwMDAwMDAwMDAwADAwNzY1NwAgMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB1c3RhciAgAHJvb3QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcm9vdAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABhCgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}
+      - {path: a.tar, data64: "aAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAwMDA2NDQAMDAwMDAwMAAwMDAwMDAwADAwMDAwMDAwMDAyADAwMDAwMDAwMDAwADAwNzY1NwAgMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB1c3RhciAgAHJvb3QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcm9vdAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABhCgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}
+  - name: list with patterns
+    args: [tar, -tf, a.tgz, --wildcards, "d/*", "x*"]
+    env: [TZ=UTC0]
+    files: *plain
+  - name: list a missing file of names
+    args: [tar, -tf, a.tgz, -T, nosuch]
+    files: *plain
+  - name: list a missing file of patterns
+    args: [tar, -tf, a.tgz, -X, nosuch]
+    files: *plain
+  - name: list with gzip a file that gzip did not write
+    args: [tar, -tzf, one.tar]
+    files: *one
+  - name: list with bzip2 a file that bzip2 did not write
+    args: [tar, -tjf, a.tgz]
+    files: *plain
+  - name: extract with patterns of a file
+    args: [tar, -xvf, a.tgz, -X, pats]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAACA+3WSwqDMBSF4TvuKrKDPMxjPYpCBwXB2v1XOmstigMvLfm/SQIKGZyccHsrp3OLktJrXXyuX/alRCcmiYLHfW4nY2Qax3nrv73vf6q3rUr+OcaN/MN7/n65AY0YR/6nay+CivW2+4H+N+v+J/qvoet4AOru/2A1+n9o/vPO58j8p+GqcMb++7/KP8QgxmsMp5Xnf1PKv5RyKP+UxQTyBwAAAAAAAAAAOOwJnVX1cgAoAAA="}
+      - {path: pats, data: "*b\nl\n"}
+  - name: TAR_OPTIONS adds an option
+    args: [tar, -cf, a.tar, --owner=0, --group=0, --mtime=@0, d, --sort=name]
+    env: [TZ=UTC0, TAR_OPTIONS=-v]
+    files: *tree
+  - name: TAR_OPTIONS with a backslash
+    args: [tar, -cf, a.tar, --owner=0, --group=0, --mtime=@0, d, --sort=name]
+    env: [TZ=UTC0, "TAR_OPTIONS=--exclude=d/a\\ b -v"]
+    files:
+      - {path: d, dir: true}
+      - {path: "d/a b", data: "x"}
+      - {path: d/c, data: "y"}
+  - name: TAR_OPTIONS with a file
+    args: [tar, -cv, --owner=0, --group=0, --mtime=@0, d, --sort=name]
+    env: [TZ=UTC0, "TAR_OPTIONS=-f a.tar"]
+    files: *tree
+  - name: TAR_OPTIONS with two dashes
+    args: [tar, -cvf, a.tar, --owner=0, --group=0, --mtime=@0, d, --sort=name]
+    env: [TZ=UTC0, "TAR_OPTIONS=--"]
+    files: *tree
+  - name: TAR_OPTIONS with an operand
+    args: [tar, -cvf, a.tar, d]
+    env: [TZ=UTC0, "TAR_OPTIONS=x"]
+    files: *tree
+  - name: TAR_OPTIONS with old options
+    args: [tar, -c, d]
+    env: [TZ=UTC0, "TAR_OPTIONS=cvf"]
+    files: *tree
+  - name: TAR_OPTIONS with an unknown option
+    args: [tar, -cvf, a.tar, d]
+    env: [TZ=UTC0, "TAR_OPTIONS=--bogus"]
+    files: *tree
+  - name: TAR_OPTIONS with an open quote
+    args: [tar, -cvf, a.tar, d]
+    env: [TZ=UTC0, "TAR_OPTIONS='-v"]
+    files: *tree
+  - name: TAR_OPTIONS with an open double quote
+    args: [tar, -cvf, a.tar, d]
+    env: [TZ=UTC0, "TAR_OPTIONS=\"-v"]
+    files: *tree
+  - name: an empty TAR_OPTIONS
+    args: [tar, -cvf, a.tar, --owner=0, --group=0, --mtime=@0, d, --sort=name]
+    env: [TZ=UTC0, "TAR_OPTIONS="]
+    files: *tree

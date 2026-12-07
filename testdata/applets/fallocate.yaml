@@ -1,0 +1,59 @@
+# The cases of the applet fallocate (D51). internal/cmd/appletgolden records
+# the answers of fallocate of util-linux to them in golden/fallocate.yaml.
+cases:
+  - name: allocate a new file
+    args: [fallocate, -l, "10", f]
+  - name: allocate with verbose
+    args: [fallocate, -v, -l, 1KiB, f]
+  - name: allocate after an offset
+    args: [fallocate, -o, "5", -l, "10", f]
+    files:
+      - {path: f, data: "hello"}
+  - name: allocate a smaller range
+    args: [fallocate, -l, 1KB, f]
+    files:
+      - {path: f, data: "hello"}
+  - name: keep the size
+    args: [fallocate, -n, -l, "100", f]
+    files:
+      - {path: f, data: "hello"}
+  - name: keep the size of a missing file
+    args: [fallocate, -n, -l, "100", f]
+  - name: punch a hole
+    args: [fallocate, -v, -p, -o, "1", -l, "3", f]
+    files:
+      - {path: f, data: "hello"}
+  - name: punch a hole in a missing file
+    args: [fallocate, -p, -l, "3", f]
+  - name: dig holes
+    args: [fallocate, -d, -v, f]
+    files:
+      - {path: f, data64: "AAAAAAAAAAAAAAAAAAAA"}
+  - name: dig holes in data
+    args: [fallocate, -d, -v, f]
+    files:
+      - {path: f, data: "hello"}
+  - name: collapse a range
+    args: [fallocate, -c, -o, "0", -l, "4096", f]
+    files:
+      - {path: f, data: "hello"}
+  - name: zero a range
+    args: [fallocate, -z, -l, "2", f]
+    files:
+      - {path: f, data: "hello"}
+  - name: no length
+    args: [fallocate, f]
+  - name: a length that is not valid
+    args: [fallocate, -l, x, f]
+  - name: a length of zero
+    args: [fallocate, -l, "0", f]
+  - name: a negative length
+    args: [fallocate, -l, "-5", f]
+  - name: a negative offset
+    args: [fallocate, -o, "-1", -l, "5", f]
+  - name: two files
+    args: [fallocate, -l, "10", a, b]
+  - name: no file
+    args: [fallocate, -l, "10"]
+  - name: a missing folder
+    args: [fallocate, -l, 1K, nodir/x]

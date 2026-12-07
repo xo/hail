@@ -1,0 +1,247 @@
+# The cases of the applet dircolors (D51). internal/cmd/appletgolden
+# records the answers of GNU dircolors to them in golden/dircolors.yaml.
+cases:
+  - name: the database
+    args: [dircolors, -p]
+  - name: the database for xterm
+    args: [dircolors, -b]
+    env: [TERM=xterm]
+  - name: the database for xterm in the C shell
+    args: [dircolors, -c]
+    env: [TERM=xterm-256color]
+  - name: the database for a terminal without colors
+    args: [dircolors, -b]
+    env: [TERM=dumb]
+  - name: the database for COLORTERM
+    args: [dircolors, --sh]
+    env: [TERM=dumb, COLORTERM=truecolor]
+  - name: the database without TERM
+    args: [dircolors, --bourne-shell]
+  - name: the colors of the database
+    args: [dircolors, --print-ls-colors]
+    env: [TERM=linux]
+  - name: SHELL picks the C shell
+    args: [dircolors]
+    env: [TERM=xterm, SHELL=/bin/tcsh]
+  - name: SHELL picks the Bourne shell
+    args: [dircolors]
+    env: [TERM=xterm, SHELL=/usr/bin/fish]
+  - name: SHELL that ends with a slash
+    args: [dircolors, f]
+    env: [SHELL=/bin/csh/]
+    files: &simple
+      - {path: f, data: "FILE 01\n"}
+  - name: csh as a name
+    args: [dircolors, f]
+    env: [SHELL=csh]
+    files: *simple
+  - name: no SHELL
+    args: [dircolors]
+  - name: an empty SHELL
+    args: [dircolors, f]
+    env: [SHELL=]
+    files: *simple
+  - name: the last shell wins
+    args: [dircolors, -b, -c, --c-shell, --sh, f]
+    files: *simple
+  - name: --c is not ambiguous
+    args: [dircolors, --c, f]
+    files: *simple
+  - name: the database and the colors
+    args: [dircolors, -p, --print-ls-colors]
+  - name: the database and a shell
+    args: [dircolors, -p, -b]
+  - name: the colors and a shell
+    args: [dircolors, --print-ls-colors, -c, f]
+    files: *simple
+  - name: the database and a file
+    args: [dircolors, -p, f]
+    files: *simple
+  - name: two files
+    args: [dircolors, -b, f, g]
+    files: *simple
+  - name: an unknown flag
+    args: [dircolors, -z]
+  - name: an ambiguous flag
+    args: [dircolors, --print]
+  - name: a flag with a value it does not take
+    args: [dircolors, --csh=x]
+  - name: a missing file
+    args: [dircolors, -b, nofile]
+  - name: a missing file with a space
+    args: [dircolors, -b, "no file"]
+  - name: a missing file without SHELL
+    args: [dircolors, nofile]
+  - name: an empty name
+    args: [dircolors, -b, ""]
+  - name: a directory
+    args: [dircolors, -b, d]
+    files:
+      - {path: d, dir: true}
+  - name: the standard input
+    args: [dircolors, -b, "-"]
+    stdin: "DIR 01;34\n.c 31\n"
+  - name: an empty file
+    args: [dircolors, -b, f]
+    files:
+      - {path: f, data: ""}
+  - name: every keyword
+    args: [dircolors, -b, f]
+    files:
+      - path: f
+        data: |
+          NORMAL 1
+          NORM 1
+          FILE 2
+          RESET 3
+          DIR 4
+          LNK 5
+          LINK 6
+          SYMLINK 7
+          ORPHAN 8
+          MISSING 9
+          FIFO 10
+          PIPE 11
+          SOCK 12
+          BLK 13
+          BLOCK 14
+          CHR 15
+          CHAR 16
+          DOOR 17
+          EXEC 18
+          LEFT 19
+          LEFTCODE 20
+          RIGHT 21
+          RIGHTCODE 22
+          END 23
+          ENDCODE 24
+          SUID 25
+          SETUID 26
+          SGID 27
+          SETGID 28
+          STICKY 29
+          OTHER_WRITABLE 30
+          OWR 31
+          STICKY_OTHER_WRITABLE 32
+          OWT 33
+          CAPABILITY 34
+          MULTIHARDLINK 35
+          CLRTOEOL 36
+          COLOR all
+          OPTIONS -F
+          EIGHTBIT 1
+  - name: keywords in any case and suffixes
+    args: [dircolors, -b, f]
+    files:
+      - path: f
+        data: |
+          file 35
+          Dir 01;34
+          .c 1
+          *.h 2
+          *x 3
+          .C 4
+          . 5
+          * 6
+  - name: spaces and comments
+    args: [dircolors, -b, f]
+    files:
+      - path: f
+        data: "  # a comment\n\n\tFILE\t 1 2 \t\nDIR 01#34\nLINK 1 # c\n*#x 3\nFIL#E 4\nEXEC 5\r\n"
+  - name: values that need escapes
+    args: [dircolors, -b, f]
+    files: &escapes
+      - path: f
+        data: "FILE a:b\nDIR it's\nLINK a\\b\nEXEC x=y=z\n*.a=b 1\n*a:b 2\n*it's 3\nORPHAN \"q\"\n"
+  - name: values that need escapes in the C shell
+    args: [dircolors, -c, f]
+    files: *escapes
+  - name: values that need escapes as colors
+    args: [dircolors, --print-ls-colors, f]
+    files: *escapes
+  - name: lines that apply to a terminal
+    args: [dircolors, -b, f]
+    env: [TERM=xterm]
+    files: &terms
+      - path: f
+        data: |
+          DIR 01;34
+          TERM xterm
+          LINK 36
+          TERM dumb
+          FILE 35
+          TERM a
+          TERM x*
+          EXEC 32
+          COLORTERM ?*
+          SOCK 33
+          TERM none
+
+          # a comment between two TERM lines
+          TERM [x
+          PIPE 31
+  - name: lines that apply to another terminal
+    args: [dircolors, -b, f]
+    env: [TERM=dumb]
+    files: *terms
+  - name: lines that apply without TERM
+    args: [dircolors, -b, f]
+    files: *terms
+  - name: lines that apply to an empty TERM
+    args: [dircolors, -b, f]
+    env: [TERM=]
+    files: *terms
+  - name: lines that apply to COLORTERM
+    args: [dircolors, -b, f]
+    env: [TERM=vt100, COLORTERM=1]
+    files: *terms
+  - name: a TERM pattern in capitals
+    args: [dircolors, -b, f]
+    env: [TERM=xterm]
+    files:
+      - {path: f, data: "TERM XTERM\nFILE 1\nterm xterm\nDIR 2\n"}
+  - name: COLORTERM that is unset matches an empty pattern
+    args: [dircolors, -b, f]
+    files:
+      - {path: f, data: "COLORTERM *\nFILE 1\nCOLORTERM ?*\nDIR 2\n"}
+  - name: a line without a value
+    args: [dircolors, -b, f]
+    files:
+      - {path: f, data: "FILE 2\nFOO\nDIR 1\nTERM\nFILE #c\n"}
+  - name: a line without a value under a TERM that does not match
+    args: [dircolors, -b, f]
+    files:
+      - {path: f, data: "TERM xterm\nFOO\n"}
+  - name: a line without a value in a file with a space
+    args: [dircolors, -b, "a b"]
+    files:
+      - {path: "a b", data: "FOO\n"}
+  - name: a line without a value on the standard input
+    args: [dircolors, -b, "-"]
+    stdin: "FOO\n"
+  - name: an unknown keyword is ignored before TERM
+    args: [dircolors, -b, f]
+    files:
+      - {path: f, data: "BOGUS 1\nFILE 2\nTERM xterm\nBAD 3\n"}
+  - name: an unknown keyword is an error under a TERM that matches
+    args: [dircolors, -b, f]
+    env: [TERM=xterm]
+    files:
+      - {path: f, data: "BOGUS 1\nFILE 2\nTERM xterm\nBAD 3\nDIR 4\n"}
+  - name: an unknown keyword under COLORTERM
+    args: [dircolors, -b, f]
+    env: [COLORTERM=1]
+    files:
+      - {path: f, data: "COLORTERM ?*\nBAD 3\n"}
+  - name: a file without a newline at its end
+    args: [dircolors, -c, f]
+    files:
+      - {path: f, data: "FILE 1"}
+  - name: a value for an alias names the alias
+    args: [dircolors, --sh=x]
+  - name: a value for an abbreviation of an alias names the alias
+    args: [dircolors, --s=x]
+  - name: a value for the long alias of csh names it
+    args: [dircolors, --c-shell=x]
+  - name: a value for an abbreviation of two names names the first
+    args: [dircolors, --c=x]

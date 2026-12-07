@@ -1,0 +1,456 @@
+# The answers of dircolors (GNU coreutils) 9.12 to the cases in testdata/applets/dircolors.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: dircolors (GNU coreutils) 9.12
+cases:
+- name: the database
+  stdout: "# Configuration file for dircolors, a utility to help you set the\n# LS_COLORS environment variable used by GNU ls with the --color option.\n# Copyright (C) 1996-2026 Free Software Foundation, Inc.\n# Copying and distribution of this file, with or without modification,\n# are permitted provided the copyright notice and this notice are preserved.\n#\n# The keywords COLOR, OPTIONS, and EIGHTBIT (honored by the\n# slackware version of dircolors) are recognized but ignored.\n# Global config options can be specified before TERM or COLORTERM entries\n# ===================================================================\n# Terminal filters\n# ===================================================================\n# Below are TERM or COLORTERM entries, which can be glob patterns, which\n# restrict following config to systems with matching environment variables.\nCOLORTERM ?*\nTERM Eterm\nTERM ansi\nTERM *color*\nTERM con[0-9]*x[0-9]*\nTERM cons25\nTERM console\nTERM cygwin\nTERM *direct*\nTERM dtterm\nTERM gnome\nTERM hurd\nTERM jfbterm\nTERM konsole\nTERM kterm\nTERM linux\nTERM linux-c\nTERM mlterm\nTERM putty\nTERM rxvt*\nTERM screen*\nTERM st\nTERM terminator\nTERM tmux*\nTERM vt100\nTERM vt220\nTERM xterm*\n# ===================================================================\n# Basic file attributes\n# ===================================================================\n# Below are the color init strings for the basic file types.\n# One can use codes for 256 or more colors supported by modern terminals.\n# The default color codes use the capabilities of an 8 color terminal\n# with some additional attributes as per the following codes:\n# Attribute codes:\n# 00=none 01=bold 04=underscore 05=blink 07=reverse 08=concealed\n# Text color codes:\n# 30=black 31=red 32=green 33=yellow 34=blue 35=magenta 36=cyan 37=white\n# Background color codes:\n# 40=black 41=red 42=green 43=yellow 44=blue 45=magenta 46=cyan 47=white\n#NORMAL 00 # no color code at all\n#FILE 00 # regular file: use no color at all\nRESET 0 # reset to \"normal\" color\nDIR 01;34 # directory\nLINK 01;36 # symbolic link. (If you set this to 'target' instead of a\n # numerical value, the color is as for the file pointed to.)\nMULTIHARDLINK 00 # regular file with more than one link\nFIFO 40;33 # pipe\nSOCK 01;35 # socket\nDOOR 01;35 # door\nBLK 40;33;01 # block device driver\nCHR 40;33;01 # character device driver\nORPHAN 40;31;01 # symlink to nonexistent file, or non-stat'able file ...\nMISSING 00 # ... and the files they point to\nSETUID 37;41 # regular file that is setuid (u+s)\nSETGID 30;43 # regular file that is setgid (g+s)\nCAPABILITY 00 # regular file with capability (very expensive to lookup)\nSTICKY_OTHER_WRITABLE 30;42 # dir that is sticky and other-writable (+t,o+w)\nOTHER_WRITABLE 34;42 # dir that is other-writable (o+w) and not sticky\nSTICKY 37;44 # dir with the sticky bit set (+t) and not other-writable\n# This is for regular files with execute permission:\nEXEC 01;32\n# ===================================================================\n# File extension attributes\n# ===================================================================\n# List any file extensions like '.gz' or '.tar' that you would like ls\n# to color below. Put the suffix, a space, and the color init string.\n# (and any comments you want to add after a '#').\n# Suffixes are matched case insensitively, but if you define different\n# init strings for separate cases, those will be honored.\n#\n# If you use DOS-style suffixes, you may want to uncomment the following:\n#.cmd 01;32 # executables (bright green)\n#.exe 01;32\n#.com 01;32\n#.btm 01;32\n#.bat 01;32\n# Or if you want to color scripts even if they do not have the\n# executable bit actually set.\n#.sh 01;32\n#.csh 01;32\n# archives or compressed (bright red)\n.7z 01;31\n.ace 01;31\n.alz 01;31\n.apk 01;31\n.arc 01;31\n.arj 01;31\n.bz 01;31\n.bz2 01;31\n.cab 01;31\n.cpio 01;31\n.crate 01;31\n.deb 01;31\n.drpm 01;31\n.dwm 01;31\n.dz 01;31\n.ear 01;31\n.egg 01;31\n.esd 01;31\n.gz 01;31\n.jar 01;31\n.lha 01;31\n.lrz 01;31\n.lz 01;31\n.lz4 01;31\n.lzh 01;31\n.lzma 01;31\n.lzo 01;31\n.pyz 01;31\n.rar 01;31\n.rpm 01;31\n.rz 01;31\n.sar 01;31\n.swm 01;31\n.t7z 01;31\n.tar 01;31\n.taz 01;31\n.tbz 01;31\n.tbz2 01;31\n.tgz 01;31\n.tlz 01;31\n.txz 01;31\n.tz 01;31\n.tzo 01;31\n.tzst 01;31\n.udeb 01;31\n.war 01;31\n.whl 01;31\n.wim 01;31\n.xz 01;31\n.z 01;31\n.zip 01;31\n.zoo 01;31\n.zst 01;31\n# image formats\n.avif 01;35\n.jpg 01;35\n.jpeg 01;35\n.jxl 01;35\n.mjpg 01;35\n.mjpeg 01;35\n.gif 01;35\n.bmp 01;35\n.pbm 01;35\n.pgm 01;35\n.ppm 01;35\n.tga 01;35\n.xbm 01;35\n.xpm 01;35\n.tif 01;35\n.tiff 01;35\n.png 01;35\n.svg 01;35\n.svgz 01;35\n.mng 01;35\n.pcx 01;35\n.mov 01;35\n.mpg 01;35\n.mpeg 01;35\n.m2v 01;35\n.mkv 01;35\n.webm 01;35\n.webp 01;35\n.ogm 01;35\n.mp4 01;35\n.m4v 01;35\n.mp4v 01;35\n.vob 01;35\n.qt 01;35\n.nuv 01;35\n.wmv 01;35\n.asf 01;35\n.rm 01;35\n.rmvb 01;35\n.flc 01;35\n.avi 01;35\n.fli 01;35\n.flv 01;35\n.gl 01;35\n.dl 01;35\n.xcf 01;35\n.xwd 01;35\n.yuv 01;35\n.cgm 01;35\n.emf 01;35\n# https://wiki.xiph.org/MIME_Types_and_File_Extensions\n.ogv 01;35\n.ogx 01;35\n# audio formats\n.aac 00;36\n.au 00;36\n.flac 00;36\n.m4a 00;36\n.mid 00;36\n.midi 00;36\n.mka 00;36\n.mp3 00;36\n.mpc 00;36\n.ogg 00;36\n.ra 00;36\n.wav 00;36\n# https://wiki.xiph.org/MIME_Types_and_File_Extensions\n.oga 00;36\n.opus 00;36\n.spx 00;36\n.xspf 00;36\n# backup files\n*~ 00;90\n*# 00;90\n.bak 00;90\n.crdownload 00;90\n.dpkg-dist 00;90\n.dpkg-new 00;90\n.dpkg-old 00;90\n.dpkg-tmp 00;90\n.old 00;90\n.orig 00;90\n.part 00;90\n.rej 00;90\n.rpmnew 00;90\n.rpmorig 00;90\n.rpmsave 00;90\n.swp 00;90\n.tmp 00;90\n.ucf-dist 00;90\n.ucf-new 00;90\n.ucf-old 00;90\n#\n# Subsequent TERM or COLORTERM entries, can be used to add / override\n# config specific to those matching environment variables.\n"
+  stderr: ""
+  status: 0
+- name: the database for xterm
+  stdout: "LS_COLORS='rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.7z=01;31:*.ace=01;31:*.alz=01;31:*.apk=01;31:*.arc=01;31:*.arj=01;31:*.bz=01;31:*.bz2=01;31:*.cab=01;31:*.cpio=01;31:*.crate=01;31:*.deb=01;31:*.drpm=01;31:*.dwm=01;31:*.dz=01;31:*.ear=01;31:*.egg=01;31:*.esd=01;31:*.gz=01;31:*.jar=01;31:*.lha=01;31:*.lrz=01;31:*.lz=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.lzo=01;31:*.pyz=01;31:*.rar=01;31:*.rpm=01;31:*.rz=01;31:*.sar=01;31:*.swm=01;31:*.t7z=01;31:*.tar=01;31:*.taz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tgz=01;31:*.tlz=01;31:*.txz=01;31:*.tz=01;31:*.tzo=01;31:*.tzst=01;31:*.udeb=01;31:*.war=01;31:*.whl=01;31:*.wim=01;31:*.xz=01;31:*.z=01;31:*.zip=01;31:*.zoo=01;31:*.zst=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.jxl=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:';\nexport LS_COLORS\n"
+  stderr: ""
+  status: 0
+- name: the database for xterm in the C shell
+  stdout: "setenv LS_COLORS 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.7z=01;31:*.ace=01;31:*.alz=01;31:*.apk=01;31:*.arc=01;31:*.arj=01;31:*.bz=01;31:*.bz2=01;31:*.cab=01;31:*.cpio=01;31:*.crate=01;31:*.deb=01;31:*.drpm=01;31:*.dwm=01;31:*.dz=01;31:*.ear=01;31:*.egg=01;31:*.esd=01;31:*.gz=01;31:*.jar=01;31:*.lha=01;31:*.lrz=01;31:*.lz=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.lzo=01;31:*.pyz=01;31:*.rar=01;31:*.rpm=01;31:*.rz=01;31:*.sar=01;31:*.swm=01;31:*.t7z=01;31:*.tar=01;31:*.taz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tgz=01;31:*.tlz=01;31:*.txz=01;31:*.tz=01;31:*.tzo=01;31:*.tzst=01;31:*.udeb=01;31:*.war=01;31:*.whl=01;31:*.wim=01;31:*.xz=01;31:*.z=01;31:*.zip=01;31:*.zoo=01;31:*.zst=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.jxl=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:'\n"
+  stderr: ""
+  status: 0
+- name: the database for a terminal without colors
+  stdout: |
+    LS_COLORS='';
+    export LS_COLORS
+  stderr: ""
+  status: 0
+- name: the database for COLORTERM
+  stdout: "LS_COLORS='rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.7z=01;31:*.ace=01;31:*.alz=01;31:*.apk=01;31:*.arc=01;31:*.arj=01;31:*.bz=01;31:*.bz2=01;31:*.cab=01;31:*.cpio=01;31:*.crate=01;31:*.deb=01;31:*.drpm=01;31:*.dwm=01;31:*.dz=01;31:*.ear=01;31:*.egg=01;31:*.esd=01;31:*.gz=01;31:*.jar=01;31:*.lha=01;31:*.lrz=01;31:*.lz=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.lzo=01;31:*.pyz=01;31:*.rar=01;31:*.rpm=01;31:*.rz=01;31:*.sar=01;31:*.swm=01;31:*.t7z=01;31:*.tar=01;31:*.taz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tgz=01;31:*.tlz=01;31:*.txz=01;31:*.tz=01;31:*.tzo=01;31:*.tzst=01;31:*.udeb=01;31:*.war=01;31:*.whl=01;31:*.wim=01;31:*.xz=01;31:*.z=01;31:*.zip=01;31:*.zoo=01;31:*.zst=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.jxl=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:';\nexport LS_COLORS\n"
+  stderr: ""
+  status: 0
+- name: the database without TERM
+  stdout: |
+    LS_COLORS='';
+    export LS_COLORS
+  stderr: ""
+  status: 0
+- name: the colors of the database
+  stdout: "\x1b[0mrs\t0\x1b[0m\n\x1b[01;34mdi\t01;34\x1b[0m\n\x1b[01;36mln\t01;36\x1b[0m\n\x1b[00mmh\t00\x1b[0m\n\x1b[40;33mpi\t40;33\x1b[0m\n\x1b[01;35mso\t01;35\x1b[0m\n\x1b[01;35mdo\t01;35\x1b[0m\n\x1b[40;33;01mbd\t40;33;01\x1b[0m\n\x1b[40;33;01mcd\t40;33;01\x1b[0m\n\x1b[40;31;01mor\t40;31;01\x1b[0m\n\x1b[00mmi\t00\x1b[0m\n\x1b[37;41msu\t37;41\x1b[0m\n\x1b[30;43msg\t30;43\x1b[0m\n\x1b[00mca\t00\x1b[0m\n\x1b[30;42mtw\t30;42\x1b[0m\n\x1b[34;42mow\t34;42\x1b[0m\n\x1b[37;44mst\t37;44\x1b[0m\n\x1b[01;32mex\t01;32\x1b[0m\n\x1b[01;31m*.7z\t01;31\x1b[0m\n\x1b[01;31m*.ace\t01;31\x1b[0m\n\x1b[01;31m*.alz\t01;31\x1b[0m\n\x1b[01;31m*.apk\t01;31\x1b[0m\n\x1b[01;31m*.arc\t01;31\x1b[0m\n\x1b[01;31m*.arj\t01;31\x1b[0m\n\x1b[01;31m*.bz\t01;31\x1b[0m\n\x1b[01;31m*.bz2\t01;31\x1b[0m\n\x1b[01;31m*.cab\t01;31\x1b[0m\n\x1b[01;31m*.cpio\t01;31\x1b[0m\n\x1b[01;31m*.crate\t01;31\x1b[0m\n\x1b[01;31m*.deb\t01;31\x1b[0m\n\x1b[01;31m*.drpm\t01;31\x1b[0m\n\x1b[01;31m*.dwm\t01;31\x1b[0m\n\x1b[01;31m*.dz\t01;31\x1b[0m\n\x1b[01;31m*.ear\t01;31\x1b[0m\n\x1b[01;31m*.egg\t01;31\x1b[0m\n\x1b[01;31m*.esd\t01;31\x1b[0m\n\x1b[01;31m*.gz\t01;31\x1b[0m\n\x1b[01;31m*.jar\t01;31\x1b[0m\n\x1b[01;31m*.lha\t01;31\x1b[0m\n\x1b[01;31m*.lrz\t01;31\x1b[0m\n\x1b[01;31m*.lz\t01;31\x1b[0m\n\x1b[01;31m*.lz4\t01;31\x1b[0m\n\x1b[01;31m*.lzh\t01;31\x1b[0m\n\x1b[01;31m*.lzma\t01;31\x1b[0m\n\x1b[01;31m*.lzo\t01;31\x1b[0m\n\x1b[01;31m*.pyz\t01;31\x1b[0m\n\x1b[01;31m*.rar\t01;31\x1b[0m\n\x1b[01;31m*.rpm\t01;31\x1b[0m\n\x1b[01;31m*.rz\t01;31\x1b[0m\n\x1b[01;31m*.sar\t01;31\x1b[0m\n\x1b[01;31m*.swm\t01;31\x1b[0m\n\x1b[01;31m*.t7z\t01;31\x1b[0m\n\x1b[01;31m*.tar\t01;31\x1b[0m\n\x1b[01;31m*.taz\t01;31\x1b[0m\n\x1b[01;31m*.tbz\t01;31\x1b[0m\n\x1b[01;31m*.tbz2\t01;31\x1b[0m\n\x1b[01;31m*.tgz\t01;31\x1b[0m\n\x1b[01;31m*.tlz\t01;31\x1b[0m\n\x1b[01;31m*.txz\t01;31\x1b[0m\n\x1b[01;31m*.tz\t01;31\x1b[0m\n\x1b[01;31m*.tzo\t01;31\x1b[0m\n\x1b[01;31m*.tzst\t01;31\x1b[0m\n\x1b[01;31m*.udeb\t01;31\x1b[0m\n\x1b[01;31m*.war\t01;31\x1b[0m\n\x1b[01;31m*.whl\t01;31\x1b[0m\n\x1b[01;31m*.wim\t01;31\x1b[0m\n\x1b[01;31m*.xz\t01;31\x1b[0m\n\x1b[01;31m*.z\t01;31\x1b[0m\n\x1b[01;31m*.zip\t01;31\x1b[0m\n\x1b[01;31m*.zoo\t01;31\x1b[0m\n\x1b[01;31m*.zst\t01;31\x1b[0m\n\x1b[01;35m*.avif\t01;35\x1b[0m\n\x1b[01;35m*.jpg\t01;35\x1b[0m\n\x1b[01;35m*.jpeg\t01;35\x1b[0m\n\x1b[01;35m*.jxl\t01;35\x1b[0m\n\x1b[01;35m*.mjpg\t01;35\x1b[0m\n\x1b[01;35m*.mjpeg\t01;35\x1b[0m\n\x1b[01;35m*.gif\t01;35\x1b[0m\n\x1b[01;35m*.bmp\t01;35\x1b[0m\n\x1b[01;35m*.pbm\t01;35\x1b[0m\n\x1b[01;35m*.pgm\t01;35\x1b[0m\n\x1b[01;35m*.ppm\t01;35\x1b[0m\n\x1b[01;35m*.tga\t01;35\x1b[0m\n\x1b[01;35m*.xbm\t01;35\x1b[0m\n\x1b[01;35m*.xpm\t01;35\x1b[0m\n\x1b[01;35m*.tif\t01;35\x1b[0m\n\x1b[01;35m*.tiff\t01;35\x1b[0m\n\x1b[01;35m*.png\t01;35\x1b[0m\n\x1b[01;35m*.svg\t01;35\x1b[0m\n\x1b[01;35m*.svgz\t01;35\x1b[0m\n\x1b[01;35m*.mng\t01;35\x1b[0m\n\x1b[01;35m*.pcx\t01;35\x1b[0m\n\x1b[01;35m*.mov\t01;35\x1b[0m\n\x1b[01;35m*.mpg\t01;35\x1b[0m\n\x1b[01;35m*.mpeg\t01;35\x1b[0m\n\x1b[01;35m*.m2v\t01;35\x1b[0m\n\x1b[01;35m*.mkv\t01;35\x1b[0m\n\x1b[01;35m*.webm\t01;35\x1b[0m\n\x1b[01;35m*.webp\t01;35\x1b[0m\n\x1b[01;35m*.ogm\t01;35\x1b[0m\n\x1b[01;35m*.mp4\t01;35\x1b[0m\n\x1b[01;35m*.m4v\t01;35\x1b[0m\n\x1b[01;35m*.mp4v\t01;35\x1b[0m\n\x1b[01;35m*.vob\t01;35\x1b[0m\n\x1b[01;35m*.qt\t01;35\x1b[0m\n\x1b[01;35m*.nuv\t01;35\x1b[0m\n\x1b[01;35m*.wmv\t01;35\x1b[0m\n\x1b[01;35m*.asf\t01;35\x1b[0m\n\x1b[01;35m*.rm\t01;35\x1b[0m\n\x1b[01;35m*.rmvb\t01;35\x1b[0m\n\x1b[01;35m*.flc\t01;35\x1b[0m\n\x1b[01;35m*.avi\t01;35\x1b[0m\n\x1b[01;35m*.fli\t01;35\x1b[0m\n\x1b[01;35m*.flv\t01;35\x1b[0m\n\x1b[01;35m*.gl\t01;35\x1b[0m\n\x1b[01;35m*.dl\t01;35\x1b[0m\n\x1b[01;35m*.xcf\t01;35\x1b[0m\n\x1b[01;35m*.xwd\t01;35\x1b[0m\n\x1b[01;35m*.yuv\t01;35\x1b[0m\n\x1b[01;35m*.cgm\t01;35\x1b[0m\n\x1b[01;35m*.emf\t01;35\x1b[0m\n\x1b[01;35m*.ogv\t01;35\x1b[0m\n\x1b[01;35m*.ogx\t01;35\x1b[0m\n\x1b[00;36m*.aac\t00;36\x1b[0m\n\x1b[00;36m*.au\t00;36\x1b[0m\n\x1b[00;36m*.flac\t00;36\x1b[0m\n\x1b[00;36m*.m4a\t00;36\x1b[0m\n\x1b[00;36m*.mid\t00;36\x1b[0m\n\x1b[00;36m*.midi\t00;36\x1b[0m\n\x1b[00;36m*.mka\t00;36\x1b[0m\n\x1b[00;36m*.mp3\t00;36\x1b[0m\n\x1b[00;36m*.mpc\t00;36\x1b[0m\n\x1b[00;36m*.ogg\t00;36\x1b[0m\n\x1b[00;36m*.ra\t00;36\x1b[0m\n\x1b[00;36m*.wav\t00;36\x1b[0m\n\x1b[00;36m*.oga\t00;36\x1b[0m\n\x1b[00;36m*.opus\t00;36\x1b[0m\n\x1b[00;36m*.spx\t00;36\x1b[0m\n\x1b[00;36m*.xspf\t00;36\x1b[0m\n\x1b[00;90m*~\t00;90\x1b[0m\n\x1b[00;90m*#\t00;90\x1b[0m\n\x1b[00;90m*.bak\t00;90\x1b[0m\n\x1b[00;90m*.crdownload\t00;90\x1b[0m\n\x1b[00;90m*.dpkg-dist\t00;90\x1b[0m\n\x1b[00;90m*.dpkg-new\t00;90\x1b[0m\n\x1b[00;90m*.dpkg-old\t00;90\x1b[0m\n\x1b[00;90m*.dpkg-tmp\t00;90\x1b[0m\n\x1b[00;90m*.old\t00;90\x1b[0m\n\x1b[00;90m*.orig\t00;90\x1b[0m\n\x1b[00;90m*.part\t00;90\x1b[0m\n\x1b[00;90m*.rej\t00;90\x1b[0m\n\x1b[00;90m*.rpmnew\t00;90\x1b[0m\n\x1b[00;90m*.rpmorig\t00;90\x1b[0m\n\x1b[00;90m*.rpmsave\t00;90\x1b[0m\n\x1b[00;90m*.swp\t00;90\x1b[0m\n\x1b[00;90m*.tmp\t00;90\x1b[0m\n\x1b[00;90m*.ucf-dist\t00;90\x1b[0m\n\x1b[00;90m*.ucf-new\t00;90\x1b[0m\n\x1b[00;90m*.ucf-old\t00;90\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: SHELL picks the C shell
+  stdout: "setenv LS_COLORS 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.7z=01;31:*.ace=01;31:*.alz=01;31:*.apk=01;31:*.arc=01;31:*.arj=01;31:*.bz=01;31:*.bz2=01;31:*.cab=01;31:*.cpio=01;31:*.crate=01;31:*.deb=01;31:*.drpm=01;31:*.dwm=01;31:*.dz=01;31:*.ear=01;31:*.egg=01;31:*.esd=01;31:*.gz=01;31:*.jar=01;31:*.lha=01;31:*.lrz=01;31:*.lz=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.lzo=01;31:*.pyz=01;31:*.rar=01;31:*.rpm=01;31:*.rz=01;31:*.sar=01;31:*.swm=01;31:*.t7z=01;31:*.tar=01;31:*.taz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tgz=01;31:*.tlz=01;31:*.txz=01;31:*.tz=01;31:*.tzo=01;31:*.tzst=01;31:*.udeb=01;31:*.war=01;31:*.whl=01;31:*.wim=01;31:*.xz=01;31:*.z=01;31:*.zip=01;31:*.zoo=01;31:*.zst=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.jxl=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:'\n"
+  stderr: ""
+  status: 0
+- name: SHELL picks the Bourne shell
+  stdout: "LS_COLORS='rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.7z=01;31:*.ace=01;31:*.alz=01;31:*.apk=01;31:*.arc=01;31:*.arj=01;31:*.bz=01;31:*.bz2=01;31:*.cab=01;31:*.cpio=01;31:*.crate=01;31:*.deb=01;31:*.drpm=01;31:*.dwm=01;31:*.dz=01;31:*.ear=01;31:*.egg=01;31:*.esd=01;31:*.gz=01;31:*.jar=01;31:*.lha=01;31:*.lrz=01;31:*.lz=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.lzo=01;31:*.pyz=01;31:*.rar=01;31:*.rpm=01;31:*.rz=01;31:*.sar=01;31:*.swm=01;31:*.t7z=01;31:*.tar=01;31:*.taz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tgz=01;31:*.tlz=01;31:*.txz=01;31:*.tz=01;31:*.tzo=01;31:*.tzst=01;31:*.udeb=01;31:*.war=01;31:*.whl=01;31:*.wim=01;31:*.xz=01;31:*.z=01;31:*.zip=01;31:*.zoo=01;31:*.zst=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.jxl=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:';\nexport LS_COLORS\n"
+  stderr: ""
+  status: 0
+- name: SHELL that ends with a slash
+  stdout: |
+    LS_COLORS='fi=01:';
+    export LS_COLORS
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      FILE 01
+    mode: "644"
+- name: csh as a name
+  stdout: |
+    setenv LS_COLORS 'fi=01:'
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      FILE 01
+    mode: "644"
+- name: no SHELL
+  stdout: ""
+  stderr: "dircolors: no SHELL environment variable, and no shell type option given\n"
+  status: 1
+- name: an empty SHELL
+  stdout: ""
+  stderr: "dircolors: no SHELL environment variable, and no shell type option given\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      FILE 01
+    mode: "644"
+- name: the last shell wins
+  stdout: |
+    LS_COLORS='fi=01:';
+    export LS_COLORS
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      FILE 01
+    mode: "644"
+- name: --c is not ambiguous
+  stdout: |
+    setenv LS_COLORS 'fi=01:'
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      FILE 01
+    mode: "644"
+- name: the database and the colors
+  stdout: ""
+  stderr: "dircolors: options --print-database and --print-ls-colors are mutually exclusive\nTry 'dircolors --help' for more information.\n"
+  status: 1
+- name: the database and a shell
+  stdout: ""
+  stderr: "dircolors: the options to output non shell syntax,\nand to select a shell syntax are mutually exclusive\nTry 'dircolors --help' for more information.\n"
+  status: 1
+- name: the colors and a shell
+  stdout: ""
+  stderr: "dircolors: the options to output non shell syntax,\nand to select a shell syntax are mutually exclusive\nTry 'dircolors --help' for more information.\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      FILE 01
+    mode: "644"
+- name: the database and a file
+  stdout: ""
+  stderr: "dircolors: extra operand 'f'\nfile operands cannot be combined with --print-database (-p)\nTry 'dircolors --help' for more information.\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      FILE 01
+    mode: "644"
+- name: two files
+  stdout: ""
+  stderr: "dircolors: extra operand 'g'\nTry 'dircolors --help' for more information.\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      FILE 01
+    mode: "644"
+- name: an unknown flag
+  stdout: ""
+  stderr: "dircolors: invalid option -- 'z'\nTry 'dircolors --help' for more information.\n"
+  status: 1
+- name: an ambiguous flag
+  stdout: ""
+  stderr: "dircolors: option '--print' is ambiguous; possibilities: '--print-database' '--print-ls-colors'\nTry 'dircolors --help' for more information.\n"
+  status: 1
+- name: a flag with a value it does not take
+  stdout: ""
+  stderr: "dircolors: option '--csh' doesn't allow an argument\nTry 'dircolors --help' for more information.\n"
+  status: 1
+- name: a missing file
+  stdout: ""
+  stderr: "dircolors: nofile: No such file or directory\n"
+  status: 1
+- name: a missing file with a space
+  stdout: ""
+  stderr: "dircolors: 'no file': No such file or directory\n"
+  status: 1
+- name: a missing file without SHELL
+  stdout: ""
+  stderr: "dircolors: no SHELL environment variable, and no shell type option given\n"
+  status: 1
+- name: an empty name
+  stdout: ""
+  stderr: "dircolors: '': No such file or directory\n"
+  status: 1
+- name: a directory
+  stdout: ""
+  stderr: "dircolors: d: read error: Is a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: the standard input
+  stdout: |
+    LS_COLORS='di=01;34:*.c=31:';
+    export LS_COLORS
+  stderr: ""
+  status: 0
+- name: an empty file
+  stdout: |
+    LS_COLORS='';
+    export LS_COLORS
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: every keyword
+  stdout: |
+    LS_COLORS='no=1:no=1:fi=2:rs=3:di=4:ln=5:ln=6:ln=7:or=8:mi=9:pi=10:pi=11:so=12:bd=13:bd=14:cd=15:cd=16:do=17:ex=18:lc=19:lc=20:rc=21:rc=22:ec=23:ec=24:su=25:su=26:sg=27:sg=28:st=29:ow=30:ow=31:tw=32:tw=33:ca=34:mh=35:cl=36:';
+    export LS_COLORS
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      NORMAL 1
+      NORM 1
+      FILE 2
+      RESET 3
+      DIR 4
+      LNK 5
+      LINK 6
+      SYMLINK 7
+      ORPHAN 8
+      MISSING 9
+      FIFO 10
+      PIPE 11
+      SOCK 12
+      BLK 13
+      BLOCK 14
+      CHR 15
+      CHAR 16
+      DOOR 17
+      EXEC 18
+      LEFT 19
+      LEFTCODE 20
+      RIGHT 21
+      RIGHTCODE 22
+      END 23
+      ENDCODE 24
+      SUID 25
+      SETUID 26
+      SGID 27
+      SETGID 28
+      STICKY 29
+      OTHER_WRITABLE 30
+      OWR 31
+      STICKY_OTHER_WRITABLE 32
+      OWT 33
+      CAPABILITY 34
+      MULTIHARDLINK 35
+      CLRTOEOL 36
+      COLOR all
+      OPTIONS -F
+      EIGHTBIT 1
+    mode: "644"
+- name: keywords in any case and suffixes
+  stdout: |
+    LS_COLORS='fi=35:di=01;34:*.c=1:*.h=2:*x=3:*.C=4:*.=5:*=6:';
+    export LS_COLORS
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      file 35
+      Dir 01;34
+      .c 1
+      *.h 2
+      *x 3
+      .C 4
+      . 5
+      * 6
+    mode: "644"
+- name: spaces and comments
+  stdout: "LS_COLORS='fi=1 2:di=01:ln=1:*#x=3:ex=5:';\nexport LS_COLORS\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: "  # a comment\n\n\tFILE\t 1 2 \t\nDIR 01#34\nLINK 1 # c\n*#x 3\nFIL#E 4\nEXEC 5\r\n"
+    mode: "644"
+- name: values that need escapes
+  stdout: "LS_COLORS='fi=a\\:b:di=it'\\''s:ln=a\\b:ex=x\\=y\\=z:*.a\\=b=1:*a\\:b=2:*it'\\''s=3:or=\"q\":';\nexport LS_COLORS\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: "FILE a:b\nDIR it's\nLINK a\\b\nEXEC x=y=z\n*.a=b 1\n*a:b 2\n*it's 3\nORPHAN \"q\"\n"
+    mode: "644"
+- name: values that need escapes in the C shell
+  stdout: "setenv LS_COLORS 'fi=a\\:b:di=it'\\''s:ln=a\\b:ex=x\\=y\\=z:*.a\\=b=1:*a\\:b=2:*it'\\''s=3:or=\"q\":'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: "FILE a:b\nDIR it's\nLINK a\\b\nEXEC x=y=z\n*.a=b 1\n*a:b 2\n*it's 3\nORPHAN \"q\"\n"
+    mode: "644"
+- name: values that need escapes as colors
+  stdout: "\x1b[a:bmfi\ta:b\x1b[0m\n\x1b[it'smdi\tit's\x1b[0m\n\x1b[a\\bmln\ta\\b\x1b[0m\n\x1b[x=y=zmex\tx=y=z\x1b[0m\n\x1b[1m*.a=b\t1\x1b[0m\n\x1b[2m*a:b\t2\x1b[0m\n\x1b[3m*it's\t3\x1b[0m\n\x1b[\"q\"mor\t\"q\"\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: "FILE a:b\nDIR it's\nLINK a\\b\nEXEC x=y=z\n*.a=b 1\n*a:b 2\n*it's 3\nORPHAN \"q\"\n"
+    mode: "644"
+- name: lines that apply to a terminal
+  stdout: |
+    LS_COLORS='di=01;34:ln=36:ex=32:';
+    export LS_COLORS
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: "DIR 01;34\nTERM xterm\nLINK 36\nTERM dumb\nFILE 35\nTERM a\nTERM x*\nEXEC 32\nCOLORTERM ?*\nSOCK 33\nTERM none\n\n# a comment between two TERM lines\nTERM [x\nPIPE 31\n"
+    mode: "644"
+- name: lines that apply to another terminal
+  stdout: |
+    LS_COLORS='di=01;34:fi=35:';
+    export LS_COLORS
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: "DIR 01;34\nTERM xterm\nLINK 36\nTERM dumb\nFILE 35\nTERM a\nTERM x*\nEXEC 32\nCOLORTERM ?*\nSOCK 33\nTERM none\n\n# a comment between two TERM lines\nTERM [x\nPIPE 31\n"
+    mode: "644"
+- name: lines that apply without TERM
+  stdout: |
+    LS_COLORS='di=01;34:pi=31:';
+    export LS_COLORS
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: "DIR 01;34\nTERM xterm\nLINK 36\nTERM dumb\nFILE 35\nTERM a\nTERM x*\nEXEC 32\nCOLORTERM ?*\nSOCK 33\nTERM none\n\n# a comment between two TERM lines\nTERM [x\nPIPE 31\n"
+    mode: "644"
+- name: lines that apply to an empty TERM
+  stdout: |
+    LS_COLORS='di=01;34:pi=31:';
+    export LS_COLORS
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: "DIR 01;34\nTERM xterm\nLINK 36\nTERM dumb\nFILE 35\nTERM a\nTERM x*\nEXEC 32\nCOLORTERM ?*\nSOCK 33\nTERM none\n\n# a comment between two TERM lines\nTERM [x\nPIPE 31\n"
+    mode: "644"
+- name: lines that apply to COLORTERM
+  stdout: |
+    LS_COLORS='di=01;34:so=33:';
+    export LS_COLORS
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: "DIR 01;34\nTERM xterm\nLINK 36\nTERM dumb\nFILE 35\nTERM a\nTERM x*\nEXEC 32\nCOLORTERM ?*\nSOCK 33\nTERM none\n\n# a comment between two TERM lines\nTERM [x\nPIPE 31\n"
+    mode: "644"
+- name: a TERM pattern in capitals
+  stdout: |
+    LS_COLORS='di=2:';
+    export LS_COLORS
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      TERM XTERM
+      FILE 1
+      term xterm
+      DIR 2
+    mode: "644"
+- name: COLORTERM that is unset matches an empty pattern
+  stdout: |
+    LS_COLORS='fi=1:';
+    export LS_COLORS
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      COLORTERM *
+      FILE 1
+      COLORTERM ?*
+      DIR 2
+    mode: "644"
+- name: a line without a value
+  stdout: ""
+  stderr: "dircolors: f:2: invalid line;  missing second token\ndircolors: f:4: invalid line;  missing second token\ndircolors: f:5: invalid line;  missing second token\n"
+  status: 1
+  files:
+  - path: f
+    data: "FILE 2\nFOO\nDIR 1\nTERM\nFILE #c\n"
+    mode: "644"
+- name: a line without a value under a TERM that does not match
+  stdout: ""
+  stderr: "dircolors: f:2: invalid line;  missing second token\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      TERM xterm
+      FOO
+    mode: "644"
+- name: a line without a value in a file with a space
+  stdout: ""
+  stderr: "dircolors: 'a b':1: invalid line;  missing second token\n"
+  status: 1
+  files:
+  - path: a b
+    data: |
+      FOO
+    mode: "644"
+- name: a line without a value on the standard input
+  stdout: ""
+  stderr: "dircolors: -:1: invalid line;  missing second token\n"
+  status: 1
+- name: an unknown keyword is ignored before TERM
+  stdout: |
+    LS_COLORS='fi=2:';
+    export LS_COLORS
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      BOGUS 1
+      FILE 2
+      TERM xterm
+      BAD 3
+    mode: "644"
+- name: an unknown keyword is an error under a TERM that matches
+  stdout: ""
+  stderr: "dircolors: f:4: unrecognized keyword BAD\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      BOGUS 1
+      FILE 2
+      TERM xterm
+      BAD 3
+      DIR 4
+    mode: "644"
+- name: an unknown keyword under COLORTERM
+  stdout: ""
+  stderr: "dircolors: f:2: unrecognized keyword BAD\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      COLORTERM ?*
+      BAD 3
+    mode: "644"
+- name: a file without a newline at its end
+  stdout: |
+    setenv LS_COLORS 'fi=1:'
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: FILE 1
+    mode: "644"
+- name: a value for an alias names the alias
+  stdout: ""
+  stderr: "dircolors: option '--sh' doesn't allow an argument\nTry 'dircolors --help' for more information.\n"
+  status: 1
+- name: a value for an abbreviation of an alias names the alias
+  stdout: ""
+  stderr: "dircolors: option '--sh' doesn't allow an argument\nTry 'dircolors --help' for more information.\n"
+  status: 1
+- name: a value for the long alias of csh names it
+  stdout: ""
+  stderr: "dircolors: option '--c-shell' doesn't allow an argument\nTry 'dircolors --help' for more information.\n"
+  status: 1
+- name: a value for an abbreviation of two names names the first
+  stdout: ""
+  stderr: "dircolors: option '--csh' doesn't allow an argument\nTry 'dircolors --help' for more information.\n"
+  status: 1

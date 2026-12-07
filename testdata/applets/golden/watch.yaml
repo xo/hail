@@ -1,0 +1,44 @@
+# The answers of watch from procps-ng 4.0.7 to the cases in testdata/applets/watch.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: watch from procps-ng 4.0.7
+cases:
+- name: an interval that is not a number
+  stdout: ""
+  stderr: "watch: failed to parse argument: 'x': Invalid argument\n"
+  status: 1
+- name: an interval with an exponent
+  stdout: ""
+  stderr: "watch: failed to parse argument: '1e3': Invalid argument\n"
+  status: 1
+- name: a hexadecimal interval
+  stdout: ""
+  stderr: "watch: failed to parse argument: '0x10': Invalid argument\n"
+  status: 1
+- name: a bad count of equal runs
+  stdout: ""
+  stderr: "watch: failed to parse argument: 'x'\n"
+  status: 1
+- name: a WATCH_INTERVAL that is not a number
+  stdout: ""
+  stderr: "watch: Could not parse interval from WATCH_INTERVAL: 'x': Invalid argument\n"
+  status: 1
+- name: an empty WATCH_INTERVAL
+  stdout: ""
+  stderr: "watch: Could not parse interval from WATCH_INTERVAL: ''\n"
+  status: 1
+- name: a bad WATCH_INTERVAL before help
+  stdout: ""
+  stderr: "watch: Could not parse interval from WATCH_INTERVAL: '1e3': Invalid argument\n"
+  status: 1
+- name: a bad WATCH_INTERVAL before a bad option
+  stdout: ""
+  stderr: "watch: Could not parse interval from WATCH_INTERVAL: '0x1': Invalid argument\n"
+  status: 1
+- name: a WATCH_INTERVAL of blanks and a bad interval
+  stdout: ""
+  stderr: "watch: failed to parse argument: 'x': Invalid argument\n"
+  status: 1
+- name: an empty interval
+  stdout: ""
+  stderr: "watch: failed to parse argument: ''\n"
+  status: 1

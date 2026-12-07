@@ -1,0 +1,39 @@
+# The cases of the applet pwd (D51). internal/cmd/appletgolden records the
+# answers of GNU pwd to them in golden/pwd.yaml. The working directory of
+# each case has no symbolic link, so -L and -P agree here. The unit tests
+# check a directory under a link.
+cases:
+  - name: no flag
+    args: [pwd]
+  - name: -L without PWD
+    args: [pwd, -L]
+  - name: -L with PWD
+    args: [pwd, -L]
+    env: [PWD=/w]
+  - name: -L with a PWD that names another directory
+    args: [pwd, -L]
+    env: [PWD=/]
+  - name: -L with a relative PWD
+    args: [pwd, -L]
+    env: [PWD=w]
+  - name: -P
+    args: [pwd, -P]
+  - name: the last flag wins
+    args: [pwd, -LP]
+  - name: long flags
+    args: [pwd, --logical, --physical]
+  - name: an abbreviation
+    args: [pwd, --log]
+  - name: operands are ignored
+    args: [pwd, a, b]
+  - name: an unknown flag
+    args: [pwd, -x]
+  - name: an unknown long flag
+    args: [pwd, --foo]
+  - name: a bool flag with a value
+    args: [pwd, --logical=1]
+  - name: POSIXLY_CORRECT
+    args: [pwd]
+    env: [POSIXLY_CORRECT=1]
+  - name: the name of the program in a message
+    args: [/usr/bin/pwd, -x]

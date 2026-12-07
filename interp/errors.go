@@ -6,10 +6,10 @@ package interp
 import (
 	"errors"
 	"fmt"
-	"io/fs"
 	"strconv"
 	"strings"
-	"syscall"
+
+	"github.com/xo/hail/internal/errtext"
 )
 
 // The flow of a script changes through error values. A function of the
@@ -173,28 +173,5 @@ func ErrorText(err error) string {
 // errText returns the text that the C library gives for the error err, as
 // bash prints it, such as "No such file or directory".
 func errText(err error) string {
-	var errno syscall.Errno
-	switch {
-	case errors.As(err, &errno):
-		return capitalize(errnoText(errno))
-	case errors.Is(err, fs.ErrNotExist):
-		return "No such file or directory"
-	case errors.Is(err, fs.ErrPermission):
-		return "Permission denied"
-	case errors.Is(err, fs.ErrExist):
-		return "File exists"
-	}
-	var pe *fs.PathError
-	if errors.As(err, &pe) {
-		return capitalize(pe.Err.Error())
-	}
-	return capitalize(err.Error())
-}
-
-// capitalize returns s with its first letter in upper case.
-func capitalize(s string) string {
-	if s == "" || s[0] < 'a' || s[0] > 'z' {
-		return s
-	}
-	return strings.ToUpper(s[:1]) + s[1:]
+	return errtext.Text(err)
 }

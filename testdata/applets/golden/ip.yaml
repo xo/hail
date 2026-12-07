@@ -1,0 +1,190 @@
+# The answers of ip utility, iproute2-7.3.0, libbpf 1.8.0 to the cases in testdata/applets/ip.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: ip utility, iproute2-7.3.0, libbpf 1.8.0
+cases:
+- name: the version
+  stdout: |
+    ip utility, iproute2-7.3.0, libbpf 1.8.0
+  stderr: ""
+  status: 0
+- name: an object that is not known
+  stdout: ""
+  stderr: |
+    Object "foo" is unknown, try "ip help".
+  status: 1
+- name: an option that is not known
+  stdout: ""
+  stderr: |
+    Option "-x" is unknown, try "ip -help".
+  status: 255
+- name: a long option that is not known
+  stdout: ""
+  stderr: |
+    Option "-bogus" is unknown, try "ip -help".
+  status: 255
+- name: a family without its value
+  stdout: ""
+  stderr: "Error: argument \"family type\" is required\n"
+  status: 255
+- name: a family that is not known
+  stdout: ""
+  stderr: "Error: argument \"x\" is wrong: invalid protocol family\n"
+  status: 255
+- name: an abbreviation of a family that is not known
+  stdout: ""
+  stderr: "Error: argument \"x\" is wrong: invalid protocol family\n"
+  status: 255
+- name: a batch without its file
+  stdout: ""
+  stderr: "Error: argument \"batch file\" is required\n"
+  status: 255
+- name: loops without a count
+  stdout: ""
+  stderr: "Error: argument \"loop count\" is required\n"
+  status: 255
+- name: a color word that is not known
+  stdout: ""
+  stderr: |
+    Option "-color=bad" is unknown, try "ip -help".
+  status: 255
+- name: a command of link that is not known
+  stdout: ""
+  stderr: |
+    Command "foo" is unknown, try "ip link help".
+  status: 255
+- name: a command of address that is not known
+  stdout: ""
+  stderr: |
+    Command "foo" is unknown, try "ip address help".
+  status: 255
+- name: a command of route that is not known
+  stdout: ""
+  stderr: |
+    Command "foo" is unknown, try "ip route help".
+  status: 255
+- name: a command of neigh that is not known
+  stdout: ""
+  stderr: |
+    Command "foo" is unknown, try "ip neigh help".
+  status: 255
+- name: a command of rule that is not known
+  stdout: ""
+  stderr: |
+    Command "foo" is unknown, try "ip rule help".
+  status: 255
+- name: an abbreviation of an object and of a command
+  stdout: ""
+  stderr: |
+    Command "fo" is unknown, try "ip link help".
+  status: 255
+- name: dev without a name
+  stdout: ""
+  stderr: |
+    Command line is not complete. Try option "help"
+  status: 255
+- name: a word after the device
+  stdout: ""
+  stderr: "Error: either \"dev\" is duplicate, or \"extra\" is garbage.\n"
+  status: 255
+- name: dev twice
+  stdout: ""
+  stderr: "Error: either \"dev\" is duplicate, or \"lo\" is garbage.\n"
+  status: 255
+- name: dev of address without a name
+  stdout: ""
+  stderr: |
+    Command line is not complete. Try option "help"
+  status: 255
+- name: a device that does not exist
+  stdout: ""
+  stderr: |
+    Device "nosuch0" does not exist.
+  status: 1
+- name: a device without dev that does not exist
+  stdout: ""
+  stderr: |
+    Device "nosuch0" does not exist.
+  status: 1
+- name: an address of a device that does not exist
+  stdout: ""
+  stderr: |
+    Device "nosuch0" does not exist.
+  status: 1
+- name: a table without its name
+  stdout: ""
+  stderr: |
+    Command line is not complete. Try option "help"
+  status: 255
+- name: a table that is not known
+  stdout: ""
+  stderr: "Error: argument \"nosuch\" is wrong: table id value is invalid\n\n"
+  status: 255
+- name: the routes of a device that does not exist
+  stdout: ""
+  stderr: |
+    Cannot find device "nosuch0"
+  status: 1
+- name: the neighbors of a device that does not exist
+  stdout: ""
+  stderr: |
+    Cannot find device "nosuch0"
+  status: 1
+- name: a word after rule show
+  stdout: ""
+  stderr: "Error: inet prefix is expected rather than \"foo\".\n"
+  status: 1
+- name: a word after rule show with -6
+  stdout: ""
+  stderr: "Error: inet6 prefix is expected rather than \"foo\".\n"
+  status: 1
+- name: link set without a device
+  stdout: ""
+  stderr: "Not enough information: \"dev\" argument is required.\n"
+  status: 255
+- name: link set of a device that does not exist
+  stdout: ""
+  stderr: |
+    Cannot find device "nosuch0"
+  status: 1
+- name: an MTU that is not a number
+  stdout: ""
+  stderr: "Error: argument \"x\" is wrong: Invalid \"mtu\" value\n\n"
+  status: 255
+- name: address add without a device
+  stdout: ""
+  stderr: "Not enough information: \"dev\" argument is required.\n"
+  status: 1
+- name: address add without arguments
+  stdout: ""
+  stderr: "Not enough information: \"dev\" argument is required.\n"
+  status: 1
+- name: address add of a device that does not exist
+  stdout: ""
+  stderr: |
+    Cannot find device "nosuch0"
+  status: 1
+- name: a prefix that is too long
+  stdout: ""
+  stderr: "Error: any valid prefix is expected rather than \"192.0.2.1/33\".\n"
+  status: 1
+- name: an address that is not one
+  stdout: ""
+  stderr: "Error: any valid prefix is expected rather than \"x\".\n"
+  status: 1
+- name: a gateway that is not an address
+  stdout: ""
+  stderr: "Error: inet address is expected rather than \"x\".\n"
+  status: 1
+- name: a prefix of IPv6 with -4
+  stdout: ""
+  stderr: "Error: inet prefix is expected rather than \"::/0\".\n"
+  status: 1
+- name: a neighbor of a device that does not exist
+  stdout: ""
+  stderr: |
+    Cannot find device "nosuch0"
+  status: 1
+- name: a rule from a prefix that is not one
+  stdout: ""
+  stderr: "Error: any valid prefix is expected rather than \"x\".\n"
+  status: 1

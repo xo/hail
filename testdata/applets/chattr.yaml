@@ -1,0 +1,43 @@
+# The cases of the applet chattr (D51). internal/cmd/appletgolden records
+# the answers of chattr of e2fsprogs to them in golden/chattr.yaml. tmpfs
+# keeps only the flags A, a, d and i, and i and a need root. The unit tests
+# in applets/chattr read the flags back.
+cases:
+  - name: add a flag
+    args: [chattr, +A, f]
+    files:
+      - {path: f, data: "x"}
+  - name: a flag that tmpfs does not keep
+    args: [chattr, +S, f]
+    files:
+      - {path: f, data: "x"}
+  - name: a flag that needs root
+    args: [chattr, +i, f]
+    files:
+      - {path: f, data: "x"}
+  - name: silent
+    args: [chattr, -f, +i, f]
+    files:
+      - {path: f, data: "x"}
+  - name: a link
+    args: [chattr, +A, l]
+    files:
+      - {path: f, data: "x"}
+      - {path: l, link: f}
+  - name: a missing file
+    args: [chattr, +A, nowhere]
+  - name: recursive
+    args: [chattr, -R, +d, a]
+    files:
+      - {path: a, dir: true}
+      - {path: a/f, data: "x"}
+      - {path: a/b, dir: true}
+      - {path: a/b/g, data: "x"}
+  - name: remove a flag that is not set
+    args: [chattr, -A, f]
+    files:
+      - {path: f, data: "x"}
+  - name: the version
+    args: [chattr, -v, "5", f]
+    files:
+      - {path: f, data: "x"}

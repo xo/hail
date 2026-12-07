@@ -1,0 +1,50 @@
+-L
+-T
+-Lf
+-LF
+-Tf
+-Ll
+-Tl
+-Lj
+-Tj
+-Lc
+-m
+-mf
+-ml
+-m -l -y
+-mF
+-mj
+-mc
+m
+m u
+m j
+m s
+m l
+m v
+H
+H u
+-L u
+-T u
+-L j
+-T j
+-L l
+-T l
+-L s
+-L v
+H -o pid,tid,stat,comm
+-L -o pid,lwp,nlwp,spid,tid,tgid,comm
+-o pid,lwp,nlwp,spid,tid,tgid,comm
+m -o pid,lwp,nlwp,tid,stat,comm,time,user
+m -o pid,tgid,ppid,pgid,sid,tpgid,nlwp,thcount,tty,comm,args,pmem,vsz,rss,sz,trs,drs
+m -o lwp,tid,spid,stat,s,ni,pri,opri,priority,cls,policy,psr,wchan,blocked,ignored,caught
+m -o f,uid,user,time,bsdtime,majflt,minflt,pcpu,c,rtprio,pending,stime,lstart
+-m -O lwp
+H -O tid
+-L --sort=-pid
+-m --sort=-pid
+-Lm
+-mT
+-LL
+-L h
+-m --no-headers
+-L -o lwp,comm --sort=comm

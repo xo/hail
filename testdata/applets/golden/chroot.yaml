@@ -1,0 +1,113 @@
+# The answers of chroot (GNU coreutils) 9.12 to the cases in testdata/applets/chroot.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: chroot (GNU coreutils) 9.12
+cases:
+- name: no operand
+  stdout: ""
+  stderr: "chroot: missing operand\nTry 'chroot --help' for more information.\n"
+  status: 125
+- name: an unknown option
+  stdout: ""
+  stderr: "chroot: invalid option -- 'x'\nTry 'chroot --help' for more information.\n"
+  status: 125
+- name: an unknown long option
+  stdout: ""
+  stderr: "chroot: unrecognized option '--x'\nTry 'chroot --help' for more information.\n"
+  status: 125
+- name: a missing value of --userspec
+  stdout: ""
+  stderr: "chroot: option '--userspec' requires an argument\nTry 'chroot --help' for more information.\n"
+  status: 125
+- name: a missing value of --groups
+  stdout: ""
+  stderr: "chroot: option '--groups' requires an argument\nTry 'chroot --help' for more information.\n"
+  status: 125
+- name: a bool option with a value
+  stdout: ""
+  stderr: "chroot: option '--skip-chdir' doesn't allow an argument\nTry 'chroot --help' for more information.\n"
+  status: 125
+- name: the root as a normal user
+  stdout: ""
+  stderr: "chroot: cannot change root directory to '/': Operation not permitted\n"
+  status: 125
+- name: the root without a program
+  stdout: ""
+  stderr: "chroot: cannot change root directory to '/': Operation not permitted\n"
+  status: 125
+- name: a folder as a normal user
+  stdout: ""
+  stderr: "chroot: cannot change root directory to 'd': Operation not permitted\n"
+  status: 125
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a missing folder
+  stdout: ""
+  stderr: "chroot: cannot change root directory to 'no-such-folder': No such file or directory\n"
+  status: 125
+- name: a file
+  stdout: ""
+  stderr: "chroot: cannot change root directory to 'f': Not a directory\n"
+  status: 125
+  files:
+  - path: f
+    data: |
+      x
+    mode: "644"
+- name: a missing folder in a path
+  stdout: ""
+  stderr: "chroot: cannot change root directory to 'no/such/folder': No such file or directory\n"
+  status: 125
+- name: a name that needs quoting
+  stdout: ""
+  stderr: "chroot: cannot change root directory to 'a b': No such file or directory\n"
+  status: 125
+- name: an empty root
+  stdout: ""
+  stderr: "chroot: cannot change root directory to '': No such file or directory\n"
+  status: 125
+- name: skip-chdir with another folder
+  stdout: ""
+  stderr: "chroot: option --skip-chdir only permitted if NEWROOT is old '/'\nTry 'chroot --help' for more information.\n"
+  status: 125
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: skip-chdir with the root
+  stdout: ""
+  stderr: "chroot: cannot change root directory to '/': Operation not permitted\n"
+  status: 125
+- name: skip-chdir with a missing folder
+  stdout: ""
+  stderr: "chroot: option --skip-chdir only permitted if NEWROOT is old '/'\nTry 'chroot --help' for more information.\n"
+  status: 125
+- name: a numeric userspec
+  stdout: ""
+  stderr: "chroot: cannot change root directory to '/': Operation not permitted\n"
+  status: 125
+- name: groups as numbers
+  stdout: ""
+  stderr: "chroot: cannot change root directory to '/': Operation not permitted\n"
+  status: 125
+- name: an empty list of groups
+  stdout: ""
+  stderr: "chroot: cannot change root directory to '/': Operation not permitted\n"
+  status: 125
+- name: the options after the root are the program's
+  stdout: ""
+  stderr: "chroot: cannot change root directory to '/': Operation not permitted\n"
+  status: 125
+- name: an abbreviation of --userspec
+  stdout: ""
+  stderr: "chroot: cannot change root directory to '/': Operation not permitted\n"
+  status: 125
+- name: a missing root in C.UTF-8
+  stdout: ""
+  stderr: "chroot: cannot change root directory to \"it's é\": No such file or directory\n"
+  status: 125
+- name: a missing root with quotes in C
+  stdout: ""
+  stderr: "chroot: cannot change root directory to 'it'\\''s '$'\\303\\251': No such file or directory\n"
+  status: 125

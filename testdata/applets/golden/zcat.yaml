@@ -1,0 +1,2282 @@
+# The answers of zcat (gzip) 1.15 to the cases in testdata/applets/zcat.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: zcat (gzip) 1.15
+cases:
+- name: a file
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA==
+    mode: "644"
+- name: a file named without its suffix
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA==
+    mode: "644"
+- name: the standard input
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+- name: a dash
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+- name: two members
+  stdout: |
+    hello
+    world
+  stderr: ""
+  status: 0
+  files:
+  - path: m.gz
+    data64: H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAB+LCAgA8VNlAANiACvPL8pJ4QIAqGE43QYAAAA=
+    mode: "644"
+- name: two files
+  stdout: |
+    hello
+    world
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA==
+    mode: "644"
+  - path: b.gz
+    data64: H4sICADxU2UAA2IAK88vyknhAgCoYTjdBgAAAA==
+    mode: "644"
+- name: an empty file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: e.gz
+    data64: H4sICADxU2UAA2UAAwAAAAAAAAAAAA==
+    mode: "644"
+- name: a larger file
+  stdout: |
+    1
+    2
+    3
+    4
+    5
+    6
+    7
+    8
+    9
+    10
+    11
+    12
+    13
+    14
+    15
+    16
+    17
+    18
+    19
+    20
+    21
+    22
+    23
+    24
+    25
+    26
+    27
+    28
+    29
+    30
+    31
+    32
+    33
+    34
+    35
+    36
+    37
+    38
+    39
+    40
+    41
+    42
+    43
+    44
+    45
+    46
+    47
+    48
+    49
+    50
+    51
+    52
+    53
+    54
+    55
+    56
+    57
+    58
+    59
+    60
+    61
+    62
+    63
+    64
+    65
+    66
+    67
+    68
+    69
+    70
+    71
+    72
+    73
+    74
+    75
+    76
+    77
+    78
+    79
+    80
+    81
+    82
+    83
+    84
+    85
+    86
+    87
+    88
+    89
+    90
+    91
+    92
+    93
+    94
+    95
+    96
+    97
+    98
+    99
+    100
+    101
+    102
+    103
+    104
+    105
+    106
+    107
+    108
+    109
+    110
+    111
+    112
+    113
+    114
+    115
+    116
+    117
+    118
+    119
+    120
+    121
+    122
+    123
+    124
+    125
+    126
+    127
+    128
+    129
+    130
+    131
+    132
+    133
+    134
+    135
+    136
+    137
+    138
+    139
+    140
+    141
+    142
+    143
+    144
+    145
+    146
+    147
+    148
+    149
+    150
+    151
+    152
+    153
+    154
+    155
+    156
+    157
+    158
+    159
+    160
+    161
+    162
+    163
+    164
+    165
+    166
+    167
+    168
+    169
+    170
+    171
+    172
+    173
+    174
+    175
+    176
+    177
+    178
+    179
+    180
+    181
+    182
+    183
+    184
+    185
+    186
+    187
+    188
+    189
+    190
+    191
+    192
+    193
+    194
+    195
+    196
+    197
+    198
+    199
+    200
+    201
+    202
+    203
+    204
+    205
+    206
+    207
+    208
+    209
+    210
+    211
+    212
+    213
+    214
+    215
+    216
+    217
+    218
+    219
+    220
+    221
+    222
+    223
+    224
+    225
+    226
+    227
+    228
+    229
+    230
+    231
+    232
+    233
+    234
+    235
+    236
+    237
+    238
+    239
+    240
+    241
+    242
+    243
+    244
+    245
+    246
+    247
+    248
+    249
+    250
+    251
+    252
+    253
+    254
+    255
+    256
+    257
+    258
+    259
+    260
+    261
+    262
+    263
+    264
+    265
+    266
+    267
+    268
+    269
+    270
+    271
+    272
+    273
+    274
+    275
+    276
+    277
+    278
+    279
+    280
+    281
+    282
+    283
+    284
+    285
+    286
+    287
+    288
+    289
+    290
+    291
+    292
+    293
+    294
+    295
+    296
+    297
+    298
+    299
+    300
+    301
+    302
+    303
+    304
+    305
+    306
+    307
+    308
+    309
+    310
+    311
+    312
+    313
+    314
+    315
+    316
+    317
+    318
+    319
+    320
+    321
+    322
+    323
+    324
+    325
+    326
+    327
+    328
+    329
+    330
+    331
+    332
+    333
+    334
+    335
+    336
+    337
+    338
+    339
+    340
+    341
+    342
+    343
+    344
+    345
+    346
+    347
+    348
+    349
+    350
+    351
+    352
+    353
+    354
+    355
+    356
+    357
+    358
+    359
+    360
+    361
+    362
+    363
+    364
+    365
+    366
+    367
+    368
+    369
+    370
+    371
+    372
+    373
+    374
+    375
+    376
+    377
+    378
+    379
+    380
+    381
+    382
+    383
+    384
+    385
+    386
+    387
+    388
+    389
+    390
+    391
+    392
+    393
+    394
+    395
+    396
+    397
+    398
+    399
+    400
+    401
+    402
+    403
+    404
+    405
+    406
+    407
+    408
+    409
+    410
+    411
+    412
+    413
+    414
+    415
+    416
+    417
+    418
+    419
+    420
+    421
+    422
+    423
+    424
+    425
+    426
+    427
+    428
+    429
+    430
+    431
+    432
+    433
+    434
+    435
+    436
+    437
+    438
+    439
+    440
+    441
+    442
+    443
+    444
+    445
+    446
+    447
+    448
+    449
+    450
+    451
+    452
+    453
+    454
+    455
+    456
+    457
+    458
+    459
+    460
+    461
+    462
+    463
+    464
+    465
+    466
+    467
+    468
+    469
+    470
+    471
+    472
+    473
+    474
+    475
+    476
+    477
+    478
+    479
+    480
+    481
+    482
+    483
+    484
+    485
+    486
+    487
+    488
+    489
+    490
+    491
+    492
+    493
+    494
+    495
+    496
+    497
+    498
+    499
+    500
+    501
+    502
+    503
+    504
+    505
+    506
+    507
+    508
+    509
+    510
+    511
+    512
+    513
+    514
+    515
+    516
+    517
+    518
+    519
+    520
+    521
+    522
+    523
+    524
+    525
+    526
+    527
+    528
+    529
+    530
+    531
+    532
+    533
+    534
+    535
+    536
+    537
+    538
+    539
+    540
+    541
+    542
+    543
+    544
+    545
+    546
+    547
+    548
+    549
+    550
+    551
+    552
+    553
+    554
+    555
+    556
+    557
+    558
+    559
+    560
+    561
+    562
+    563
+    564
+    565
+    566
+    567
+    568
+    569
+    570
+    571
+    572
+    573
+    574
+    575
+    576
+    577
+    578
+    579
+    580
+    581
+    582
+    583
+    584
+    585
+    586
+    587
+    588
+    589
+    590
+    591
+    592
+    593
+    594
+    595
+    596
+    597
+    598
+    599
+    600
+    601
+    602
+    603
+    604
+    605
+    606
+    607
+    608
+    609
+    610
+    611
+    612
+    613
+    614
+    615
+    616
+    617
+    618
+    619
+    620
+    621
+    622
+    623
+    624
+    625
+    626
+    627
+    628
+    629
+    630
+    631
+    632
+    633
+    634
+    635
+    636
+    637
+    638
+    639
+    640
+    641
+    642
+    643
+    644
+    645
+    646
+    647
+    648
+    649
+    650
+    651
+    652
+    653
+    654
+    655
+    656
+    657
+    658
+    659
+    660
+    661
+    662
+    663
+    664
+    665
+    666
+    667
+    668
+    669
+    670
+    671
+    672
+    673
+    674
+    675
+    676
+    677
+    678
+    679
+    680
+    681
+    682
+    683
+    684
+    685
+    686
+    687
+    688
+    689
+    690
+    691
+    692
+    693
+    694
+    695
+    696
+    697
+    698
+    699
+    700
+    701
+    702
+    703
+    704
+    705
+    706
+    707
+    708
+    709
+    710
+    711
+    712
+    713
+    714
+    715
+    716
+    717
+    718
+    719
+    720
+    721
+    722
+    723
+    724
+    725
+    726
+    727
+    728
+    729
+    730
+    731
+    732
+    733
+    734
+    735
+    736
+    737
+    738
+    739
+    740
+    741
+    742
+    743
+    744
+    745
+    746
+    747
+    748
+    749
+    750
+    751
+    752
+    753
+    754
+    755
+    756
+    757
+    758
+    759
+    760
+    761
+    762
+    763
+    764
+    765
+    766
+    767
+    768
+    769
+    770
+    771
+    772
+    773
+    774
+    775
+    776
+    777
+    778
+    779
+    780
+    781
+    782
+    783
+    784
+    785
+    786
+    787
+    788
+    789
+    790
+    791
+    792
+    793
+    794
+    795
+    796
+    797
+    798
+    799
+    800
+    801
+    802
+    803
+    804
+    805
+    806
+    807
+    808
+    809
+    810
+    811
+    812
+    813
+    814
+    815
+    816
+    817
+    818
+    819
+    820
+    821
+    822
+    823
+    824
+    825
+    826
+    827
+    828
+    829
+    830
+    831
+    832
+    833
+    834
+    835
+    836
+    837
+    838
+    839
+    840
+    841
+    842
+    843
+    844
+    845
+    846
+    847
+    848
+    849
+    850
+    851
+    852
+    853
+    854
+    855
+    856
+    857
+    858
+    859
+    860
+    861
+    862
+    863
+    864
+    865
+    866
+    867
+    868
+    869
+    870
+    871
+    872
+    873
+    874
+    875
+    876
+    877
+    878
+    879
+    880
+    881
+    882
+    883
+    884
+    885
+    886
+    887
+    888
+    889
+    890
+    891
+    892
+    893
+    894
+    895
+    896
+    897
+    898
+    899
+    900
+    901
+    902
+    903
+    904
+    905
+    906
+    907
+    908
+    909
+    910
+    911
+    912
+    913
+    914
+    915
+    916
+    917
+    918
+    919
+    920
+    921
+    922
+    923
+    924
+    925
+    926
+    927
+    928
+    929
+    930
+    931
+    932
+    933
+    934
+    935
+    936
+    937
+    938
+    939
+    940
+    941
+    942
+    943
+    944
+    945
+    946
+    947
+    948
+    949
+    950
+    951
+    952
+    953
+    954
+    955
+    956
+    957
+    958
+    959
+    960
+    961
+    962
+    963
+    964
+    965
+    966
+    967
+    968
+    969
+    970
+    971
+    972
+    973
+    974
+    975
+    976
+    977
+    978
+    979
+    980
+    981
+    982
+    983
+    984
+    985
+    986
+    987
+    988
+    989
+    990
+    991
+    992
+    993
+    994
+    995
+    996
+    997
+    998
+    999
+    1000
+  stderr: ""
+  status: 0
+  files:
+  - path: s.gz
+    data64: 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
+    mode: "644"
+- name: trailing garbage
+  stdout: |
+    hello
+  stderr: "\ngzip: t.gz: decompression OK, trailing garbage ignored\n"
+  status: 2
+  files:
+  - path: t.gz
+    data64: H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAHh4Cg==
+    mode: "644"
+- name: trailing garbage quietly
+  stdout: |
+    hello
+  stderr: ""
+  status: 2
+  files:
+  - path: t.gz
+    data64: H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAHh4Cg==
+    mode: "644"
+- name: a cut file
+  stdout: |
+    hello
+  stderr: "\ngzip: tr.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: tr.gz
+    data64: H4sICADxU2UAA2EAy0jNycnnAgA=
+    mode: "644"
+- name: a bad checksum
+  stdout: |
+    hello
+  stderr: "\ngzip: crc.gz: invalid compressed data--crc error\n"
+  status: 1
+  files:
+  - path: crc.gz
+    data64: H4sICADxU2UAA2EAy0jNycnnAgAgMDs2BgAAAA==
+    mode: "644"
+- name: a bad length
+  stdout: |
+    hello
+  stderr: "\ngzip: len.gz: invalid compressed data--length error\n"
+  status: 1
+  files:
+  - path: len.gz
+    data64: H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAQ==
+    mode: "644"
+- name: not in gzip format
+  stdout: ""
+  stderr: "\ngzip: x.gz: not in gzip format\n"
+  status: 1
+  files:
+  - path: x.gz
+    data: |
+      junk
+    mode: "644"
+- name: the standard input not in gzip format
+  stdout: ""
+  stderr: "\ngzip: stdin: not in gzip format\n"
+  status: 1
+- name: empty standard input
+  stdout: ""
+  stderr: "\ngzip: stdin: unexpected end of file\n"
+  status: 1
+- name: a missing file
+  stdout: ""
+  stderr: "gzip: nofile.gz: No such file or directory\n"
+  status: 1
+- name: a missing file with its suffix
+  stdout: ""
+  stderr: "gzip: nofile.gz: No such file or directory\n"
+  status: 1
+- name: a directory
+  stdout: ""
+  stderr: "gzip: d is a directory -- ignored\n"
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a symbolic link
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA==
+    mode: "644"
+  - path: l.gz
+    link: a.gz
+- name: a file without a suffix
+  stdout: |
+    plain
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      plain
+    mode: "644"
+- name: pass data through with -f
+  stdout: |
+    plain
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      plain
+    mode: "644"
+- name: test
+  stdout: ""
+  stderr: "\ngzip: crc.gz: invalid compressed data--crc error\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA==
+    mode: "644"
+  - path: crc.gz
+    data64: H4sICADxU2UAA2EAy0jNycnnAgAgMDs2BgAAAA==
+    mode: "644"
+- name: test verbosely
+  stdout: ""
+  stderr: "a.gz:\t OK\ncrc.gz:\t\ngzip: crc.gz: invalid compressed data--crc error\nt.gz:\t\ngzip: t.gz: decompression OK, trailing garbage ignored\n OK\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA==
+    mode: "644"
+  - path: crc.gz
+    data64: H4sICADxU2UAA2EAy0jNycnnAgAgMDs2BgAAAA==
+    mode: "644"
+  - path: t.gz
+    data64: H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAHh4Cg==
+    mode: "644"
+- name: list
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 28                   6 -33.3% a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA==
+    mode: "644"
+- name: list several
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 28                   6 -33.3% a\n                 56                  12 -366.7% m\n               1848                3893  53.0% s\n                 22                   0  -Inf% e\n               1954                3911  50.5% (totals)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA==
+    mode: "644"
+  - path: e.gz
+    data64: H4sICADxU2UAA2UAAwAAAAAAAAAAAA==
+    mode: "644"
+  - path: m.gz
+    data64: H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAB+LCAgA8VNlAANiACvPL8pJ4QIAqGE43QYAAAA=
+    mode: "644"
+  - path: s.gz
+    data64: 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
+    mode: "644"
+- name: list without names
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 26                   6 -33.3% an\n                 56                  12 -366.7% m\n                 82                  18 -355.6% (totals)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: an.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+  - path: m.gz
+    data64: H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAB+LCAgA8VNlAANiACvPL8pJ4QIAqGE43QYAAAA=
+    mode: "644"
+- name: list the original name
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 38                   9 -22.2% orig.txt\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: o.gz
+    data64: H4sICADxU2UAA29yaWcudHh0AMsvykzPzEvM4QIATAMqrwkAAAA=
+    mode: "644"
+- name: list a bad file
+  stdout: ""
+  stderr: "\ngzip: x.gz: not in gzip format\n"
+  status: 1
+  files:
+  - path: x.gz
+    data: |
+      junk
+    mode: "644"
+- name: verbose
+  stdout: |
+    1
+    2
+    3
+    4
+    5
+    6
+    7
+    8
+    9
+    10
+    11
+    12
+    13
+    14
+    15
+    16
+    17
+    18
+    19
+    20
+    21
+    22
+    23
+    24
+    25
+    26
+    27
+    28
+    29
+    30
+    31
+    32
+    33
+    34
+    35
+    36
+    37
+    38
+    39
+    40
+    41
+    42
+    43
+    44
+    45
+    46
+    47
+    48
+    49
+    50
+    51
+    52
+    53
+    54
+    55
+    56
+    57
+    58
+    59
+    60
+    61
+    62
+    63
+    64
+    65
+    66
+    67
+    68
+    69
+    70
+    71
+    72
+    73
+    74
+    75
+    76
+    77
+    78
+    79
+    80
+    81
+    82
+    83
+    84
+    85
+    86
+    87
+    88
+    89
+    90
+    91
+    92
+    93
+    94
+    95
+    96
+    97
+    98
+    99
+    100
+    101
+    102
+    103
+    104
+    105
+    106
+    107
+    108
+    109
+    110
+    111
+    112
+    113
+    114
+    115
+    116
+    117
+    118
+    119
+    120
+    121
+    122
+    123
+    124
+    125
+    126
+    127
+    128
+    129
+    130
+    131
+    132
+    133
+    134
+    135
+    136
+    137
+    138
+    139
+    140
+    141
+    142
+    143
+    144
+    145
+    146
+    147
+    148
+    149
+    150
+    151
+    152
+    153
+    154
+    155
+    156
+    157
+    158
+    159
+    160
+    161
+    162
+    163
+    164
+    165
+    166
+    167
+    168
+    169
+    170
+    171
+    172
+    173
+    174
+    175
+    176
+    177
+    178
+    179
+    180
+    181
+    182
+    183
+    184
+    185
+    186
+    187
+    188
+    189
+    190
+    191
+    192
+    193
+    194
+    195
+    196
+    197
+    198
+    199
+    200
+    201
+    202
+    203
+    204
+    205
+    206
+    207
+    208
+    209
+    210
+    211
+    212
+    213
+    214
+    215
+    216
+    217
+    218
+    219
+    220
+    221
+    222
+    223
+    224
+    225
+    226
+    227
+    228
+    229
+    230
+    231
+    232
+    233
+    234
+    235
+    236
+    237
+    238
+    239
+    240
+    241
+    242
+    243
+    244
+    245
+    246
+    247
+    248
+    249
+    250
+    251
+    252
+    253
+    254
+    255
+    256
+    257
+    258
+    259
+    260
+    261
+    262
+    263
+    264
+    265
+    266
+    267
+    268
+    269
+    270
+    271
+    272
+    273
+    274
+    275
+    276
+    277
+    278
+    279
+    280
+    281
+    282
+    283
+    284
+    285
+    286
+    287
+    288
+    289
+    290
+    291
+    292
+    293
+    294
+    295
+    296
+    297
+    298
+    299
+    300
+    301
+    302
+    303
+    304
+    305
+    306
+    307
+    308
+    309
+    310
+    311
+    312
+    313
+    314
+    315
+    316
+    317
+    318
+    319
+    320
+    321
+    322
+    323
+    324
+    325
+    326
+    327
+    328
+    329
+    330
+    331
+    332
+    333
+    334
+    335
+    336
+    337
+    338
+    339
+    340
+    341
+    342
+    343
+    344
+    345
+    346
+    347
+    348
+    349
+    350
+    351
+    352
+    353
+    354
+    355
+    356
+    357
+    358
+    359
+    360
+    361
+    362
+    363
+    364
+    365
+    366
+    367
+    368
+    369
+    370
+    371
+    372
+    373
+    374
+    375
+    376
+    377
+    378
+    379
+    380
+    381
+    382
+    383
+    384
+    385
+    386
+    387
+    388
+    389
+    390
+    391
+    392
+    393
+    394
+    395
+    396
+    397
+    398
+    399
+    400
+    401
+    402
+    403
+    404
+    405
+    406
+    407
+    408
+    409
+    410
+    411
+    412
+    413
+    414
+    415
+    416
+    417
+    418
+    419
+    420
+    421
+    422
+    423
+    424
+    425
+    426
+    427
+    428
+    429
+    430
+    431
+    432
+    433
+    434
+    435
+    436
+    437
+    438
+    439
+    440
+    441
+    442
+    443
+    444
+    445
+    446
+    447
+    448
+    449
+    450
+    451
+    452
+    453
+    454
+    455
+    456
+    457
+    458
+    459
+    460
+    461
+    462
+    463
+    464
+    465
+    466
+    467
+    468
+    469
+    470
+    471
+    472
+    473
+    474
+    475
+    476
+    477
+    478
+    479
+    480
+    481
+    482
+    483
+    484
+    485
+    486
+    487
+    488
+    489
+    490
+    491
+    492
+    493
+    494
+    495
+    496
+    497
+    498
+    499
+    500
+    501
+    502
+    503
+    504
+    505
+    506
+    507
+    508
+    509
+    510
+    511
+    512
+    513
+    514
+    515
+    516
+    517
+    518
+    519
+    520
+    521
+    522
+    523
+    524
+    525
+    526
+    527
+    528
+    529
+    530
+    531
+    532
+    533
+    534
+    535
+    536
+    537
+    538
+    539
+    540
+    541
+    542
+    543
+    544
+    545
+    546
+    547
+    548
+    549
+    550
+    551
+    552
+    553
+    554
+    555
+    556
+    557
+    558
+    559
+    560
+    561
+    562
+    563
+    564
+    565
+    566
+    567
+    568
+    569
+    570
+    571
+    572
+    573
+    574
+    575
+    576
+    577
+    578
+    579
+    580
+    581
+    582
+    583
+    584
+    585
+    586
+    587
+    588
+    589
+    590
+    591
+    592
+    593
+    594
+    595
+    596
+    597
+    598
+    599
+    600
+    601
+    602
+    603
+    604
+    605
+    606
+    607
+    608
+    609
+    610
+    611
+    612
+    613
+    614
+    615
+    616
+    617
+    618
+    619
+    620
+    621
+    622
+    623
+    624
+    625
+    626
+    627
+    628
+    629
+    630
+    631
+    632
+    633
+    634
+    635
+    636
+    637
+    638
+    639
+    640
+    641
+    642
+    643
+    644
+    645
+    646
+    647
+    648
+    649
+    650
+    651
+    652
+    653
+    654
+    655
+    656
+    657
+    658
+    659
+    660
+    661
+    662
+    663
+    664
+    665
+    666
+    667
+    668
+    669
+    670
+    671
+    672
+    673
+    674
+    675
+    676
+    677
+    678
+    679
+    680
+    681
+    682
+    683
+    684
+    685
+    686
+    687
+    688
+    689
+    690
+    691
+    692
+    693
+    694
+    695
+    696
+    697
+    698
+    699
+    700
+    701
+    702
+    703
+    704
+    705
+    706
+    707
+    708
+    709
+    710
+    711
+    712
+    713
+    714
+    715
+    716
+    717
+    718
+    719
+    720
+    721
+    722
+    723
+    724
+    725
+    726
+    727
+    728
+    729
+    730
+    731
+    732
+    733
+    734
+    735
+    736
+    737
+    738
+    739
+    740
+    741
+    742
+    743
+    744
+    745
+    746
+    747
+    748
+    749
+    750
+    751
+    752
+    753
+    754
+    755
+    756
+    757
+    758
+    759
+    760
+    761
+    762
+    763
+    764
+    765
+    766
+    767
+    768
+    769
+    770
+    771
+    772
+    773
+    774
+    775
+    776
+    777
+    778
+    779
+    780
+    781
+    782
+    783
+    784
+    785
+    786
+    787
+    788
+    789
+    790
+    791
+    792
+    793
+    794
+    795
+    796
+    797
+    798
+    799
+    800
+    801
+    802
+    803
+    804
+    805
+    806
+    807
+    808
+    809
+    810
+    811
+    812
+    813
+    814
+    815
+    816
+    817
+    818
+    819
+    820
+    821
+    822
+    823
+    824
+    825
+    826
+    827
+    828
+    829
+    830
+    831
+    832
+    833
+    834
+    835
+    836
+    837
+    838
+    839
+    840
+    841
+    842
+    843
+    844
+    845
+    846
+    847
+    848
+    849
+    850
+    851
+    852
+    853
+    854
+    855
+    856
+    857
+    858
+    859
+    860
+    861
+    862
+    863
+    864
+    865
+    866
+    867
+    868
+    869
+    870
+    871
+    872
+    873
+    874
+    875
+    876
+    877
+    878
+    879
+    880
+    881
+    882
+    883
+    884
+    885
+    886
+    887
+    888
+    889
+    890
+    891
+    892
+    893
+    894
+    895
+    896
+    897
+    898
+    899
+    900
+    901
+    902
+    903
+    904
+    905
+    906
+    907
+    908
+    909
+    910
+    911
+    912
+    913
+    914
+    915
+    916
+    917
+    918
+    919
+    920
+    921
+    922
+    923
+    924
+    925
+    926
+    927
+    928
+    929
+    930
+    931
+    932
+    933
+    934
+    935
+    936
+    937
+    938
+    939
+    940
+    941
+    942
+    943
+    944
+    945
+    946
+    947
+    948
+    949
+    950
+    951
+    952
+    953
+    954
+    955
+    956
+    957
+    958
+    959
+    960
+    961
+    962
+    963
+    964
+    965
+    966
+    967
+    968
+    969
+    970
+    971
+    972
+    973
+    974
+    975
+    976
+    977
+    978
+    979
+    980
+    981
+    982
+    983
+    984
+    985
+    986
+    987
+    988
+    989
+    990
+    991
+    992
+    993
+    994
+    995
+    996
+    997
+    998
+    999
+    1000
+  stderr: "s.gz:\t 53.0% -- replaced with stdout\n"
+  status: 0
+  files:
+  - path: s.gz
+    data64: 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
+    mode: "644"
+- name: the help
+  stdout: "Usage: /usr/bin/zcat [OPTION]... [FILE]...\nUncompress FILEs to standard output.\n\n  -f, --force       force; read compressed data even from a terminal\n  -l, --list        list compressed file contents\n  -q, --quiet       suppress all warnings\n  -r, --recursive   operate recursively on directories\n  -S, --suffix=SUF  use suffix SUF on compressed files\n      --synchronous synchronous output (safer if system crashes, but slower)\n  -t, --test        test compressed file integrity\n  -v, --verbose     verbose mode\n      --help        display this help and exit\n      --version     display version information and exit\n\nWith no FILE, or when FILE is -, read standard input.\n\nReport bugs to <bug-gzip@gnu.org>.\n"
+  stderr: ""
+  status: 0
+- name: an unknown option
+  stdout: ""
+  stderr: "gzip: unrecognized option '--bogus'\nTry `gzip --help' for more information.\n"
+  status: 1
+- name: an empty suffix
+  stdout: ""
+  stderr: "gzip: '': invalid suffix\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA==
+    mode: "644"

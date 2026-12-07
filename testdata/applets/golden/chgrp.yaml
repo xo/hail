@@ -1,0 +1,71 @@
+# The answers of chgrp (GNU coreutils) 9.12 to the cases in testdata/applets/chgrp.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: chgrp (GNU coreutils) 9.12
+cases:
+- name: an empty group
+  stdout: |
+    ownership of 'f' retained
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: the group of a reference file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f
+    data: x
+    mode: "644"
+- name: a recursive walk
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+- name: an unknown group
+  stdout: ""
+  stderr: "chgrp: invalid group: 'nosuchgroup'\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a number that is too large
+  stdout: ""
+  stderr: "chgrp: invalid group: '4294967295'\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a missing file
+  stdout: ""
+  stderr: "chgrp: cannot access 'nowhere': No such file or directory\n"
+  status: 1
+- name: no operand
+  stdout: ""
+  stderr: "chgrp: missing operand\nTry 'chgrp --help' for more information.\n"
+  status: 1
+- name: no file
+  stdout: ""
+  stderr: "chgrp: missing operand after 'nosuchgroup'\nTry 'chgrp --help' for more information.\n"
+  status: 1
+- name: no from flag
+  stdout: ""
+  stderr: "chgrp: invalid user: 'x'\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"

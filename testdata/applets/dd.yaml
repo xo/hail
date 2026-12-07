@@ -1,0 +1,260 @@
+# The cases of the applet dd (D51). internal/cmd/appletgolden records the
+# answers of GNU dd to them in golden/dd.yaml. Most cases give status=noxfer,
+# because the line of the bytes copied holds a time.
+cases:
+  - name: "copy a file"
+    args: ["dd", "if=in", "of=out", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "copy to the standard output"
+    args: ["dd", "if=in", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "the standard input"
+    args: ["dd", "status=noxfer"]
+    stdin: "hello\n"
+  - name: "no statistics"
+    args: ["dd", "if=in", "status=none"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "a block size and a count"
+    args: ["dd", "if=in", "bs=10", "count=2", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "skip blocks"
+    args: ["dd", "if=in", "bs=10", "skip=2", "count=1", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "iseek"
+    args: ["dd", "if=in", "bs=10", "iseek=2", "count=1", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "skip on a pipe"
+    args: ["dd", "bs=4", "skip=1", "status=noxfer"]
+    stdin: "abcdefghij"
+  - name: "skip past the end of a file"
+    args: ["dd", "if=in", "skip=500", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "skip past the end of a pipe"
+    args: ["dd", "skip=5", "bs=1", "status=noxfer"]
+    stdin: "abc"
+  - name: "skip bytes"
+    args: ["dd", "if=in", "count=1", "bs=1k", "iflag=skip_bytes", "skip=5", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "count bytes"
+    args: ["dd", "if=in", "bs=1", "count=3", "iflag=count_bytes", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "count bytes in large blocks"
+    args: ["dd", "if=in", "bs=7", "count=10", "iflag=count_bytes", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "a count of zero"
+    args: ["dd", "if=in", "count=0", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "input and output block sizes"
+    args: ["dd", "ibs=3", "obs=5", "status=noxfer"]
+    stdin: "abcdefgh"
+  - name: "output blocks of seven"
+    args: ["dd", "if=in", "ibs=7", "obs=3", "count=2", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "a multiplied size"
+    args: ["dd", "if=in", "bs=2x3", "count=1", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "a multiplied count"
+    args: ["dd", "if=in", "count=1x2", "bs=1", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "a size with a suffix"
+    args: ["dd", "if=in", "bs=1k", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "a size in blocks of 512"
+    args: ["dd", "if=in", "bs=1b", "count=1", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "a size in words"
+    args: ["dd", "if=in", "bs=2w", "count=1", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "a size of kB"
+    args: ["dd", "if=in", "bs=1kB", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "upper case"
+    args: ["dd", "conv=ucase", "status=noxfer"]
+    stdin: "abc Def\n"
+  - name: "lower case"
+    args: ["dd", "conv=lcase", "status=noxfer"]
+    stdin: "ABC dEF\n"
+  - name: "swab"
+    args: ["dd", "conv=swab", "status=noxfer"]
+    stdin: "abcdefg"
+  - name: "sync pads with zeros"
+    args: ["dd", "bs=3", "conv=sync", "status=noxfer"]
+    stdin: "abcdefg"
+  - name: "sync with block pads with spaces"
+    args: ["dd", "bs=5", "cbs=5", "conv=sync,block", "status=noxfer"]
+    stdin: "ab\n"
+  - name: "block"
+    args: ["dd", "conv=block", "cbs=4", "status=noxfer"]
+    stdin: "abcdefgh\nxy\n"
+  - name: "block without a newline at the end"
+    args: ["dd", "conv=block", "cbs=4", "status=noxfer"]
+    stdin: "ab\ncd"
+  - name: "block of two long lines"
+    args: ["dd", "conv=block", "cbs=2", "status=noxfer"]
+    stdin: "abcd\nefgh\n"
+  - name: "unblock"
+    args: ["dd", "conv=unblock", "cbs=4", "status=noxfer"]
+    stdin: "abc def "
+  - name: "unblock a short record"
+    args: ["dd", "conv=unblock", "cbs=2", "status=noxfer"]
+    stdin: "abc\n"
+  - name: "block without cbs does nothing"
+    args: ["dd", "conv=block,unblock", "status=noxfer"]
+    stdin: "abc\n"
+  - name: "ebcdic"
+    args: ["dd", "if=all", "conv=ebcdic", "status=none"]
+    files:
+      - {"path": "all", "data64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w=="}
+  - name: "ibm"
+    args: ["dd", "if=all", "conv=ibm", "status=none"]
+    files:
+      - {"path": "all", "data64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w=="}
+  - name: "ascii"
+    args: ["dd", "if=all", "conv=ascii", "status=none"]
+    files:
+      - {"path": "all", "data64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w=="}
+  - name: "ebcdic and upper case"
+    args: ["dd", "conv=ebcdic,ucase", "status=none"]
+    stdin: "abc"
+  - name: "ascii and upper case"
+    args: ["dd", "conv=ascii,ucase", "status=none"]
+    stdin: "\u0081\u0082\u0083"
+  - name: "ebcdic with block"
+    args: ["dd", "conv=ebcdic,block", "cbs=4", "status=none"]
+    stdin: "ab\ncd\n"
+  - name: "seek truncates the output"
+    args: ["dd", "of=o", "seek=3", "bs=1", "status=none"]
+    stdin: "ab"
+    files:
+      - {"path": "o", "data": "XXXXXXXXXX"}
+  - name: "seek with notrunc"
+    args: ["dd", "of=o", "seek=3", "bs=1", "conv=notrunc", "status=none"]
+    stdin: "ab"
+    files:
+      - {"path": "o", "data": "XXXXXXXXXX"}
+  - name: "seek past the end of the output"
+    args: ["dd", "of=o", "seek=2", "bs=4", "status=none"]
+    stdin: "ab"
+    files:
+      - {"path": "o", "data": "XX"}
+  - name: "seek bytes"
+    args: ["dd", "of=o", "seek=3", "oflag=seek_bytes", "conv=notrunc", "status=none"]
+    stdin: "ab"
+    files:
+      - {"path": "o", "data": "XXXXXXXXXX"}
+  - name: "oseek"
+    args: ["dd", "of=o", "oseek=1", "bs=2", "conv=notrunc", "status=none"]
+    stdin: "ab"
+    files:
+      - {"path": "o", "data": "XXXXXXXXXX"}
+  - name: "the output is truncated"
+    args: ["dd", "of=o", "status=noxfer"]
+    stdin: "ab"
+    files:
+      - {"path": "o", "data": "XXXXXXXXXX"}
+  - name: "notrunc keeps the output"
+    args: ["dd", "of=o", "conv=notrunc", "status=noxfer"]
+    stdin: "ab"
+    files:
+      - {"path": "o", "data": "XXXXXXXXXX"}
+  - name: "append"
+    args: ["dd", "of=o", "oflag=append", "conv=notrunc", "status=noxfer"]
+    stdin: "ab"
+    files:
+      - {"path": "o", "data": "XXXX"}
+  - name: "excl on a file that exists"
+    args: ["dd", "if=in", "of=o", "conv=excl", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+      - {"path": "o", "data": "x"}
+  - name: "excl on a new file"
+    args: ["dd", "if=in", "of=o", "conv=excl", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "nocreat on a new file"
+    args: ["dd", "if=in", "of=newf", "conv=nocreat", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "fullblock"
+    args: ["dd", "bs=4", "count=2", "iflag=fullblock", "status=noxfer"]
+    stdin: "abcdefghij"
+  - name: "flags that do nothing"
+    args: ["dd", "if=in", "iflag=direct,noatime", "oflag=dsync,sync", "conv=fsync,fdatasync,sparse,noerror", "count=1", "bs=8", "of=o", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "a missing input"
+    args: ["dd", "if=nofile"]
+  - name: "a directory as input"
+    args: ["dd", "if=d", "status=noxfer"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "an output in a missing directory"
+    args: ["dd", "if=in", "of=nodir/out"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "a bad number"
+    args: ["dd", "bs=x"]
+  - name: "a block size of zero"
+    args: ["dd", "if=in", "bs=0"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "an empty number"
+    args: ["dd", "count="]
+  - name: "an unknown operand"
+    args: ["dd", "foo=1"]
+  - name: "an operand without a value"
+    args: ["dd", "if"]
+  - name: "a bad conversion"
+    args: ["dd", "conv=bogus"]
+  - name: "a bad input flag"
+    args: ["dd", "iflag=bogus"]
+  - name: "an input flag as an output flag"
+    args: ["dd", "oflag=fullblock"]
+  - name: "a bad output flag"
+    args: ["dd", "oflag=bogus"]
+  - name: "direct and nocache"
+    args: ["dd", "iflag=direct,nocache"]
+  - name: "append as an input flag"
+    args: ["dd", "iflag=append", "status=noxfer"]
+  - name: "a bad status"
+    args: ["dd", "status=bogus"]
+  - name: "lcase and ucase"
+    args: ["dd", "conv=lcase,ucase"]
+  - name: "ascii and ebcdic"
+    args: ["dd", "conv=ascii,ebcdic"]
+  - name: "excl and nocreat"
+    args: ["dd", "conv=excl,nocreat"]
+  - name: "block and unblock"
+    args: ["dd", "conv=block,unblock", "cbs=4"]
+  - name: "two dashes"
+    args: ["dd", "--", "if=in", "count=1", "bs=3", "status=noxfer"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+  - name: "an option"
+    args: ["dd", "-x"]
+  - name: "the help"
+    args: ["dd", "--help"]
+    skip: "the help of hail has its own words (D53)"
+  - name: "the transfer line"
+    args: ["dd", "if=in"]
+    files:
+      - {"path": "in", "data": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n"}
+    skip: "the transfer line holds the time that the copy took"

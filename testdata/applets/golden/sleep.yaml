@@ -1,0 +1,64 @@
+# The answers of sleep (GNU coreutils) 9.12 to the cases in testdata/applets/sleep.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: sleep (GNU coreutils) 9.12
+cases:
+- name: zero
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: zero with each suffix
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: fractions
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: spaces and a sign before the number
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a missing operand
+  stdout: ""
+  stderr: "sleep: missing operand\nTry 'sleep --help' for more information.\n"
+  status: 1
+- name: an invalid interval
+  stdout: ""
+  stderr: "sleep: invalid time interval 'x'\nTry 'sleep --help' for more information.\n"
+  status: 1
+- name: two invalid intervals
+  stdout: ""
+  stderr: "sleep: invalid time interval 'x'\nsleep: invalid time interval '1x'\nTry 'sleep --help' for more information.\n"
+  status: 1
+- name: a space after the number
+  stdout: ""
+  stderr: "sleep: invalid time interval '0 '\nTry 'sleep --help' for more information.\n"
+  status: 1
+- name: a suffix in upper case
+  stdout: ""
+  stderr: "sleep: invalid time interval '0S'\nTry 'sleep --help' for more information.\n"
+  status: 1
+- name: two suffixes
+  stdout: ""
+  stderr: "sleep: invalid time interval '1ss'\nTry 'sleep --help' for more information.\n"
+  status: 1
+- name: a comma
+  stdout: ""
+  stderr: "sleep: invalid time interval '1,5'\nTry 'sleep --help' for more information.\n"
+  status: 1
+- name: not a number
+  stdout: ""
+  stderr: "sleep: invalid time interval 'nan'\nTry 'sleep --help' for more information.\n"
+  status: 1
+- name: a negative number
+  stdout: ""
+  stderr: "sleep: invalid time interval '-1'\nTry 'sleep --help' for more information.\n"
+  status: 1
+- name: a negative number as a flag
+  stdout: ""
+  stderr: "sleep: invalid option -- '1'\nTry 'sleep --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "sleep: unrecognized option '--x'\nTry 'sleep --help' for more information.\n"
+  status: 1

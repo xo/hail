@@ -1,0 +1,131 @@
+# The answers of unexpand (GNU coreutils) 9.12 to the cases in testdata/applets/unexpand.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: unexpand (GNU coreutils) 9.12
+cases:
+- name: leading blanks
+  stdout: |
+    	a        b
+  stderr: ""
+  status: 0
+- name: all blanks
+  stdout: |
+    	a	 b
+  stderr: ""
+  status: 0
+- name: one space before a stop stays
+  stdout: |
+    abcdefg b
+  stderr: ""
+  status: 0
+- name: two spaces before a stop
+  stdout: |
+    abcdef	b
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      abcdef  b
+    mode: "644"
+- name: spaces and a tab
+  stdout: ""
+  stdout64: CWEKCSBhCgkJCg==
+  stderr: ""
+  status: 0
+- name: a list of stops
+  stdout: |
+    	a		b
+  stderr: ""
+  status: 0
+- name: first only
+  stdout: |
+    		a   b
+  stderr: ""
+  status: 0
+- name: first only after all
+  stdout: |
+    	a       b
+  stderr: ""
+  status: 0
+- name: past the last stop
+  stdout: |
+    a		   b       c
+    		   x
+  stderr: ""
+  status: 0
+- name: an extension
+  stdout: ""
+  stdout64: CQkJICB4Cg==
+  stderr: ""
+  status: 0
+- name: an increment
+  stdout: ""
+  stdout64: CQkJIHgK
+  stderr: ""
+  status: 0
+- name: a backspace
+  stdout: |
+    ab      x
+  stderr: ""
+  status: 0
+- name: blanks before a newline
+  stdout: "   \n\t\n"
+  stderr: ""
+  status: 0
+- name: blanks at the end without a newline
+  stdout: ""
+  stdout64: CQ==
+  stderr: ""
+  status: 0
+- name: a space after a held space
+  stdout: |
+    abc	 x
+  stderr: ""
+  status: 0
+- name: a tab after spaces in the middle
+  stdout: |
+    a	 b
+  stderr: ""
+  status: 0
+- name: a tab past the last stop
+  stdout: |
+    abcdefgh	x
+  stderr: ""
+  status: 0
+- name: characters of UTF-8
+  stdout: |
+    é	x
+    中	x
+  stderr: ""
+  status: 0
+- name: characters of UTF-8 in the C locale
+  stdout: |
+    é	 x
+  stderr: ""
+  status: 0
+- name: the old form
+  stdout: |
+    	a
+  stderr: ""
+  status: 0
+- name: tab size zero
+  stdout: ""
+  stderr: "unexpand: tab size cannot be 0\n"
+  status: 1
+- name: an invalid character
+  stdout: ""
+  stderr: "unexpand: tab size contains invalid character(s): 'x'\n"
+  status: 1
+- name: a missing file
+  stdout: ""
+  stderr: "unexpand: nofile: No such file or directory\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "unexpand: invalid option -- 'x'\nTry 'unexpand --help' for more information.\n"
+  status: 1
+- name: an abbreviation
+  stdout: |
+    	a        b
+  stderr: ""
+  status: 0

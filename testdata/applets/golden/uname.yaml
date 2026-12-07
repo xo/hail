@@ -1,0 +1,32 @@
+# The answers of uname (GNU coreutils) 9.12 to the cases in testdata/applets/uname.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: uname (GNU coreutils) 9.12
+cases:
+- name: an extra operand
+  stdout: ""
+  stderr: "uname: extra operand 'x'\nTry 'uname --help' for more information.\n"
+  status: 1
+- name: an extra operand after a flag
+  stdout: ""
+  stderr: "uname: extra operand 'x'\nTry 'uname --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "uname: invalid option -- 'x'\nTry 'uname --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "uname: unrecognized option '--foo'\nTry 'uname --help' for more information.\n"
+  status: 1
+- name: an ambiguous flag
+  stdout: ""
+  stderr: "uname: option '--a' is ambiguous; possibilities: '--all' '--all-labeled'\nTry 'uname --help' for more information.\n"
+  status: 1
+- name: an ambiguous kernel flag
+  stdout: ""
+  stderr: "uname: option '--k' is ambiguous; possibilities: '--kernel-name' '--kernel-release' '--kernel-version'\nTry 'uname --help' for more information.\n"
+  status: 1
+- name: a flag that takes no value
+  stdout: ""
+  stderr: "uname: option '--all' doesn't allow an argument\nTry 'uname --help' for more information.\n"
+  status: 1

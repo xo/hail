@@ -69,22 +69,31 @@ func TestExtendedTest(t *testing.T) {
 	})
 }
 
-// TestTranslateRegex checks the translation of an extended regular
-// expression into the syntax of Go, and the messages of the C library.
-func TestTranslateRegex(t *testing.T) {
-	for re, want := range map[string]string{
-		"a.b":         `a.b`,
-		"[]a]":        `[\]a]`,
-		`[\]`:         `[\\]`,
-		"a{2,3}":      `a{2,3}`,
-		"a**":         `(?:a*)*`,
-		"(a))":        `(a)\)`,
-		`\<a\>`:       `\ba\b`,
-		"[[:digit:]]": `[[:digit:]]`,
+// TestCompileRegex checks the matches of extended regular expressions, and
+// the messages of the C library.
+func TestCompileRegex(t *testing.T) {
+	for _, c := range []struct {
+		re, text, want string
+	}{
+		{"a.b", "xa\nby", "a\nb"},
+		{"[]a]+", "x]a]", "]a]"},
+		{`[\]`, `a\`, `\`},
+		{"a{2,3}", "aaaa", "aaa"},
+		{"a**", "aaa", "aaa"},
+		{"(a))", "a)", "a)"},
+		{`\<a\>`, "ba a", "a"},
+		{"[[:digit:]]+", "x12", "12"},
+		{"(a|ab)(c|bcd)", "abcd", "abcd"},
+		{`(a)\1`, "xaa", "aa"},
 	} {
-		got, err := translateRegex(re, false)
-		if err != nil || got != want {
-			t.Errorf("translateRegex(%q) = %q, %v, want %q", re, got, err, want)
+		r, err := compileRegex(c.re, false, false)
+		if err != nil {
+			t.Errorf("compileRegex(%q) error = %v", c.re, err)
+			continue
+		}
+		m := r.Find(c.text)
+		if m == nil || c.text[m[0]:m[1]] != c.want {
+			t.Errorf("compileRegex(%q) on %q matches %v, want %q", c.re, c.text, m, c.want)
 		}
 	}
 	for re, msg := range map[string]string{
@@ -96,14 +105,10 @@ func TestTranslateRegex(t *testing.T) {
 		"[[:foo:]]": "Invalid character class name",
 		"[a":        "Unmatched [, [^, [:, [., or [=",
 		`a\`:        "Trailing backslash",
+		`(a)\2`:     "Invalid back reference",
 	} {
-		if _, err := translateRegex(re, false); err == nil || err.Error() != msg {
-			t.Errorf("translateRegex(%q) error = %v, want %q", re, err, msg)
+		if _, err := compileRegex(re, false, false); err == nil || err.Error() != msg {
+			t.Errorf("compileRegex(%q) error = %v, want %q", re, err, msg)
 		}
-	}
-	// The package regexp of Go has no back references (docs/DESIGN.md). This records
-	// where they fail.
-	if _, err := translateRegex(`(a)\1`, false); err != errBackReference {
-		t.Errorf("a back reference gives %v, want errBackReference", err)
 	}
 }

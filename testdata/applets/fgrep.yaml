@@ -1,0 +1,13 @@
+# The cases of the applet fgrep (D51). internal/cmd/appletgolden records the
+# answers of GNU fgrep to them in golden/fgrep.yaml.
+cases:
+  - name: a fixed string
+    args: [fgrep, "a.c", a]
+    files:
+      - {path: a, data: "abc\na.c\n"}
+  - name: two fixed strings
+    args: [fgrep, -e, "a.", -e, "x", a]
+    files:
+      - {path: a, data: "abc\na.c\nx\n"}
+  - name: no pattern
+    args: [fgrep]

@@ -1,0 +1,16 @@
+# The answers of groups (GNU coreutils) 9.12 to the cases in testdata/applets/groups.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: groups (GNU coreutils) 9.12
+cases:
+- name: a user that does not exist
+  stdout: ""
+  stderr: "groups: 'hail-no-such-user': no such user\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "groups: invalid option -- 'x'\nTry 'groups --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "groups: unrecognized option '--foo'\nTry 'groups --help' for more information.\n"
+  status: 1

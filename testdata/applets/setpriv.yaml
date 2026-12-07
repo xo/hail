@@ -1,0 +1,341 @@
+# The cases of the applet setpriv (D51). internal/cmd/appletgolden records the
+# answers of setpriv of util-linux to them in golden/setpriv.yaml. The recorder
+# does not run as root, so a change of an ID, of the groups, of the secure bits
+# or of the bounding set fails. No case prints the privileges with -d, the
+# environment of --reset-env or the list of capabilities, which differ between
+# hosts. The unit tests of the applet print them from a fake host.
+cases:
+  - name: no program
+    args: ["setpriv"]
+  - name: only options and no program
+    args: ["setpriv", "--nnp"]
+  - name: an unknown option
+    args: ["setpriv", "-x"]
+  - name: an unknown long option
+    args: ["setpriv", "--foo"]
+  - name: a missing value
+    args: ["setpriv", "--ruid"]
+  - name: an ambiguous abbreviation of re
+    args: ["setpriv", "--re", "true"]
+  - name: an ambiguous abbreviation of in
+    args: ["setpriv", "--in", "true"]
+  - name: an ambiguous abbreviation of r
+    args: ["setpriv", "--r", "true"]
+  - name: an ambiguous abbreviation of s
+    args: ["setpriv", "--s", "x", "true"]
+  - name: an ambiguous abbreviation of l
+    args: ["setpriv", "--l", "true"]
+  - name: an ambiguous abbreviation of a
+    args: ["setpriv", "--a", "x", "true"]
+  - name: an ambiguous abbreviation of p
+    args: ["setpriv", "--p", "x", "true"]
+  - name: an ambiguous abbreviation of e
+    args: ["setpriv", "--e", "x", "true"]
+  - name: an abbreviation of no-new-privs
+    args: ["setpriv", "--no", "true"]
+  - name: dump with a program
+    args: ["setpriv", "-d", "true"]
+  - name: dump after another option
+    args: ["setpriv", "--nnp", "-d"]
+  - name: dump before another option
+    args: ["setpriv", "-d", "--nnp"]
+  - name: dump with list-caps
+    args: ["setpriv", "-dd", "--list-caps"]
+  - name: list-caps with another option
+    args: ["setpriv", "--list-caps", "--nnp"]
+  - name: list-caps with a program
+    args: ["setpriv", "--list-caps", "true"]
+  - name: list-caps twice
+    args: ["setpriv", "--list-caps", "--list-caps"]
+  - name: no-new-privs
+    args: ["setpriv", "--nnp", "true"]
+  - name: the long name of no-new-privs
+    args: ["setpriv", "--no-new-privs", "true"]
+  - name: no-new-privs twice
+    args: ["setpriv", "--nnp", "--no-new-privs", "true"]
+  - name: the status of the program
+    args: ["setpriv", "--nnp", "false"]
+  - name: a missing program
+    args: ["setpriv", "--nnp", "no-such-program"]
+  - name: an empty program
+    args: ["setpriv", "--nnp", ""]
+  - name: a program after the end of the options
+    args: ["setpriv", "--nnp", "--", "-d"]
+  - name: the options of the program
+    args: ["setpriv", "true", "--nnp", "-d"]
+  - name: ruid as a normal user
+    args: ["setpriv", "--ruid", "0", "true"]
+  - name: euid as a normal user
+    args: ["setpriv", "--euid", "0", "true"]
+  - name: reuid as a normal user
+    args: ["setpriv", "--reuid", "0", "true"]
+  - name: reuid as a name
+    args: ["setpriv", "--reuid", "root", "true"]
+  - name: ruid -1 keeps the ID
+    args: ["setpriv", "--ruid", "-1", "true"]
+  - name: ruid 4294967295 keeps the ID
+    args: ["setpriv", "--ruid", "4294967295", "true"]
+  - name: ruid with a plus
+    args: ["setpriv", "--ruid", "+0", "true"]
+  - name: ruid with blanks
+    args: ["setpriv", "--ruid", " 0", "true"]
+  - name: a bad ruid
+    args: ["setpriv", "--ruid", "1x", "true"]
+  - name: an empty ruid
+    args: ["setpriv", "--ruid", "", "true"]
+  - name: a ruid that is too large
+    args: ["setpriv", "--ruid", "99999999999999999999999", "true"]
+  - name: a ruid that wraps
+    args: ["setpriv", "--ruid", "4294967296", "true"]
+  - name: an unknown user
+    args: ["setpriv", "--euid", "no-such-user", "true"]
+  - name: ruid twice
+    args: ["setpriv", "--ruid", "0", "--ruid", "1", "true"]
+  - name: ruid after reuid
+    args: ["setpriv", "--reuid", "0", "--ruid", "0", "true"]
+  - name: reuid after ruid
+    args: ["setpriv", "--ruid", "0", "--reuid", "0", "true"]
+  - name: reuid after euid
+    args: ["setpriv", "--euid", "0", "--reuid", "1", "true"]
+  - name: a bad euid before securebits
+    args: ["setpriv", "--euid", "foo", "--securebits", "+keep_caps"]
+  - name: rgid without groups
+    args: ["setpriv", "--rgid", "0", "true"]
+  - name: rgid without a program
+    args: ["setpriv", "--rgid", "0"]
+  - name: egid without groups
+    args: ["setpriv", "--egid", "0", "true"]
+  - name: regid without groups
+    args: ["setpriv", "--regid", "0", "true"]
+  - name: rgid as a normal user
+    args: ["setpriv", "--rgid", "0", "--keep-groups", "true"]
+  - name: regid with clear-groups
+    args: ["setpriv", "--regid", "0", "--clear-groups", "true"]
+  - name: an unknown group
+    args: ["setpriv", "--rgid", "no-such-group", "--keep-groups", "true"]
+  - name: rgid twice
+    args: ["setpriv", "--rgid", "0", "--rgid", "0", "true"]
+  - name: egid after regid
+    args: ["setpriv", "--regid", "0", "--egid", "0", "true"]
+  - name: regid after rgid
+    args: ["setpriv", "--rgid", "0", "--regid", "0", "true"]
+  - name: ruid before rgid
+    args: ["setpriv", "--ruid", "0", "--rgid", "0", "--keep-groups", "true"]
+  - name: ruid before clear-groups
+    args: ["setpriv", "--ruid", "0", "--clear-groups", "true"]
+  - name: rgid before clear-groups
+    args: ["setpriv", "--rgid", "0", "--clear-groups", "true"]
+  - name: clear-groups as a normal user
+    args: ["setpriv", "--clear-groups", "true"]
+  - name: keep-groups
+    args: ["setpriv", "--keep-groups", "true"]
+  - name: keep-groups twice
+    args: ["setpriv", "--keep-groups", "--keep-groups", "true"]
+  - name: groups as a normal user
+    args: ["setpriv", "--groups", "0", "true"]
+  - name: groups as a name
+    args: ["setpriv", "--groups", "root", "true"]
+  - name: groups -1
+    args: ["setpriv", "--groups", "-1", "true"]
+  - name: a bad group
+    args: ["setpriv", "--groups", "foo", "true"]
+  - name: a bad group in a list
+    args: ["setpriv", "--groups", "0,foo", "true"]
+  - name: an empty group in a list
+    args: ["setpriv", "--groups", "1,,2", "true"]
+  - name: an empty list of groups
+    args: ["setpriv", "--groups", "", "true"]
+  - name: a group that is too large
+    args: ["setpriv", "--groups", "99999999999999999999999", "true"]
+  - name: groups twice
+    args: ["setpriv", "--groups", "1", "--groups", "2", "true"]
+  - name: a bad group before euid
+    args: ["setpriv", "--groups", "x", "--euid", "y"]
+  - name: keep-groups and clear-groups
+    args: ["setpriv", "--keep-groups", "--clear-groups", "true"]
+  - name: keep-groups and groups
+    args: ["setpriv", "--keep-groups", "--groups", "1", "true"]
+  - name: clear-groups and init-groups
+    args: ["setpriv", "--clear-groups", "--init-groups", "--ruid", "0", "true"]
+  - name: init-groups and keep-groups
+    args: ["setpriv", "--init-groups", "--keep-groups", "--ruid", "0", "true"]
+  - name: init-groups and groups
+    args: ["setpriv", "--init-groups", "--ruid", "0", "--groups", "1", "true"]
+  - name: clear-groups and groups
+    args: ["setpriv", "--clear-groups", "--groups", "1", "true"]
+  - name: init-groups without ruid
+    args: ["setpriv", "--init-groups", "true"]
+  - name: init-groups without a program
+    args: ["setpriv", "--init-groups"]
+  - name: init-groups with rgid
+    args: ["setpriv", "--rgid", "0", "--init-groups", "true"]
+  - name: init-groups with ruid
+    args: ["setpriv", "--init-groups", "--ruid", "0", "true"]
+  - name: init-groups with an unknown user
+    args: ["setpriv", "--ruid", "99999", "--init-groups", "true"]
+  - name: securebits as a normal user
+    args: ["setpriv", "--securebits", "+noroot", "true"]
+  - name: securebits -all
+    args: ["setpriv", "--securebits", "-all", "true"]
+  - name: securebits -all without a program
+    args: ["setpriv", "--securebits", "-all"]
+  - name: securebits keep_caps
+    args: ["setpriv", "--securebits", "+keep_caps", "true"]
+  - name: securebits -keep_caps
+    args: ["setpriv", "--securebits", "-keep_caps", "true"]
+  - name: securebits keep_caps_locked
+    args: ["setpriv", "--securebits", "+keep_caps_locked", "true"]
+  - name: securebits +all
+    args: ["setpriv", "--securebits", "+all", "true"]
+  - name: securebits without a sign
+    args: ["setpriv", "--securebits", "noroot", "true"]
+  - name: an unknown securebit
+    args: ["setpriv", "--securebits", "+foo", "true"]
+  - name: an unknown securebit before +all
+    args: ["setpriv", "--securebits", "+foo,+all", "true"]
+  - name: +all before an unknown securebit
+    args: ["setpriv", "--securebits", "+all,+foo", "true"]
+  - name: a comma alone as securebits
+    args: ["setpriv", "--securebits", ",", "true"]
+  - name: securebits with a comma at the end
+    args: ["setpriv", "--securebits", "+noroot,", "true"]
+  - name: empty securebits
+    args: ["setpriv", "--securebits", "", "true"]
+  - name: securebits twice
+    args: ["setpriv", "--securebits", "-noroot", "--securebits", "-noroot", "true"]
+  - name: securebits after ruid
+    args: ["setpriv", "--ruid", "0", "--securebits", "+noroot", "true"]
+  - name: clear-groups before securebits
+    args: ["setpriv", "--clear-groups", "--securebits", "+noroot", "true"]
+  - name: securebits before the bounding set
+    args: ["setpriv", "--securebits", "+noroot", "--bounding-set", "-chown", "true"]
+  - name: pdeathsig
+    args: ["setpriv", "--pdeathsig", "HUP", "true"]
+  - name: pdeathsig keep
+    args: ["setpriv", "--pdeathsig", "keep", "true"]
+  - name: pdeathsig clear
+    args: ["setpriv", "--pdeathsig", "clear", "true"]
+  - name: pdeathsig with SIG
+    args: ["setpriv", "--pdeathsig", "SIGTERM", "true"]
+  - name: pdeathsig in lower case
+    args: ["setpriv", "--pdeathsig", "sigkill", "true"]
+  - name: pdeathsig IOT
+    args: ["setpriv", "--pdeathsig", "IOT", "true"]
+  - name: pdeathsig RTMIN+1
+    args: ["setpriv", "--pdeathsig", "RTMIN+1", "true"]
+  - name: pdeathsig RTMAX-30
+    args: ["setpriv", "--pdeathsig", "RTMAX-30", "true"]
+  - name: pdeathsig RTMIN+31
+    args: ["setpriv", "--pdeathsig", "RTMIN+31", "true"]
+  - name: pdeathsig RTMIN
+    args: ["setpriv", "--pdeathsig", "RTMIN", "true"]
+  - name: pdeathsig as a number
+    args: ["setpriv", "--pdeathsig", "9", "true"]
+  - name: pdeathsig 0
+    args: ["setpriv", "--pdeathsig", "0", "true"]
+  - name: an unknown pdeathsig
+    args: ["setpriv", "--pdeathsig", "FOO", "true"]
+  - name: an empty pdeathsig
+    args: ["setpriv", "--pdeathsig", "", "true"]
+  - name: pdeathsig twice
+    args: ["setpriv", "--pdeathsig", "HUP", "--pdeathsig", "HUP", "true"]
+  - name: ptracer any
+    args: ["setpriv", "--ptracer", "any", "true"]
+  - name: ptracer none
+    args: ["setpriv", "--ptracer", "none", "true"]
+  - name: ptracer 1
+    args: ["setpriv", "--ptracer", "1", "true"]
+  - name: ptracer with a blank
+    args: ["setpriv", "--ptracer", " 1", "true"]
+  - name: a bad ptracer
+    args: ["setpriv", "--ptracer", "foo", "true"]
+  - name: ptracer -1
+    args: ["setpriv", "--ptracer", "-1", "true"]
+  - name: ptracer 0
+    args: ["setpriv", "--ptracer", "0", "true"]
+  - name: ptracer in hex
+    args: ["setpriv", "--ptracer", "0x10", "true"]
+  - name: ptracer with a suffix
+    args: ["setpriv", "--ptracer", "1x", "true"]
+  - name: a ptracer that is too large
+    args: ["setpriv", "--ptracer", "2147483648", "true"]
+  - name: ptracer ANY
+    args: ["setpriv", "--ptracer", "ANY", "true"]
+  - name: ptracer twice
+    args: ["setpriv", "--ptracer", "1", "--ptracer", "1", "true"]
+  - name: drop the inheritable set
+    args: ["setpriv", "--inh-caps", "-all", "true"]
+  - name: add to the inheritable set
+    args: ["setpriv", "--inh-caps", "+chown", "true"]
+  - name: a capability in upper case
+    args: ["setpriv", "--inh-caps", "+CHOWN", "true"]
+  - name: add all to the inheritable set
+    args: ["setpriv", "--inh-caps", "+all", "true"]
+  - name: add and drop a capability
+    args: ["setpriv", "--inh-caps", "+chown,-chown", "true"]
+  - name: drop and add a capability
+    args: ["setpriv", "--inh-caps", "-chown,+chown", "true"]
+  - name: all and then none
+    args: ["setpriv", "--inh-caps", "+all,-all", "true"]
+  - name: a capability without a sign
+    args: ["setpriv", "--inh-caps", "chown", "true"]
+  - name: an unknown capability
+    args: ["setpriv", "--inh-caps", "+foo", "true"]
+  - name: a capability with the prefix cap_
+    args: ["setpriv", "--inh-caps", "+cap_chown", "true"]
+  - name: a capability as a number
+    args: ["setpriv", "--inh-caps", "+0", "true"]
+  - name: ALL in upper case
+    args: ["setpriv", "--inh-caps", "-ALL", "true"]
+  - name: a sign alone
+    args: ["setpriv", "--inh-caps", "+", "true"]
+  - name: a comma alone as capabilities
+    args: ["setpriv", "--inh-caps", ",", "true"]
+  - name: empty capabilities
+    args: ["setpriv", "--inh-caps", "", "true"]
+  - name: capabilities with an empty item
+    args: ["setpriv", "--ambient-caps", "+chown,,+kill", "true"]
+  - name: capabilities with a comma at the end
+    args: ["setpriv", "--ambient-caps", "+chown,", "true"]
+  - name: a bad list without a program
+    args: ["setpriv", "--inh-caps", "foo"]
+  - name: inh-caps twice
+    args: ["setpriv", "--inh-caps", "-all", "--inh-caps", "-all", "true"]
+  - name: ambient capabilities as a normal user
+    args: ["setpriv", "--ambient-caps", "+chown", "true"]
+  - name: drop the ambient set
+    args: ["setpriv", "--ambient-caps", "-all", "true"]
+  - name: a bad ambient list
+    args: ["setpriv", "--ambient-caps", "foo", "true"]
+  - name: an unknown ambient capability
+    args: ["setpriv", "--ambient-caps", "+foo", "true"]
+  - name: ambient-caps twice
+    args: ["setpriv", "--ambient-caps", "-all", "--ambient-caps", "-all", "true"]
+  - name: drop from the bounding set
+    args: ["setpriv", "--bounding-set", "-chown", "true"]
+  - name: add to the bounding set
+    args: ["setpriv", "--bounding-set", "+chown", "true"]
+  - name: drop all from the bounding set
+    args: ["setpriv", "--bounding-set", "-all", "true"]
+  - name: a bad bounding set
+    args: ["setpriv", "--bounding-set", "foo", "true"]
+  - name: bounding-set twice
+    args: ["setpriv", "--bounding-set", "-all", "--bounding-set", "-all", "true"]
+  - name: the bounding set is read first
+    args: ["setpriv", "--inh-caps", "+foo", "--bounding-set", "+bar", "true"]
+  - name: the inheritable set is read before the ambient set
+    args: ["setpriv", "--ambient-caps", "+bar", "--inh-caps", "+foo", "true"]
+  - name: the bounding set before the inheritable set
+    args: ["setpriv", "--bounding-set", "-chown", "--inh-caps", "+chown", "true"]
+  - name: a label when SELinux is off
+    args: ["setpriv", "--selinux-label", "x", "true"]
+  - name: selinux-label twice
+    args: ["setpriv", "--selinux-label", "a", "--selinux-label", "b", "true"]
+  - name: selinux before ruid
+    args: ["setpriv", "--selinux-label", "x", "--ruid", "0", "true"]
+  - name: reset-env
+    args: ["setpriv", "--reset-env", "true"]
+  - name: reset-env twice
+    args: ["setpriv", "--reset-env", "--reset-env", "true"]
+  - name: reset-env before ruid
+    args: ["setpriv", "--reset-env", "--ruid", "0", "true"]

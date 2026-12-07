@@ -1,0 +1,100 @@
+# The answers of mktemp (GNU coreutils) 9.12 to the cases in testdata/applets/mktemp.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: mktemp (GNU coreutils) 9.12
+cases:
+- name: too few X's
+  stdout: ""
+  stderr: "mktemp: too few X's in template 'fooXX'\n"
+  status: 1
+- name: an empty template
+  stdout: ""
+  stderr: "mktemp: too few X's in template ''\n"
+  status: 1
+- name: a slash with t
+  stdout: ""
+  stderr: "mktemp: invalid template, 'a/bXXX', contains directory separator\n"
+  status: 1
+- name: a suffix and too few X's
+  stdout: ""
+  stderr: "mktemp: too few X's in template 'fooX'\n"
+  status: 1
+- name: a suffix with a slash
+  stdout: ""
+  stderr: "mktemp: invalid suffix 'a/b', contains directory separator\n"
+  status: 1
+- name: a slash after the X's
+  stdout: ""
+  stderr: "mktemp: invalid suffix '/', contains directory separator\n"
+  status: 1
+- name: a suffix after a template that does not end in X
+  stdout: ""
+  stderr: "mktemp: with --suffix, template 'XXXy' must end in X\n"
+  status: 1
+- name: too many templates
+  stdout: ""
+  stderr: "mktemp: too many templates\nTry 'mktemp --help' for more information.\n"
+  status: 1
+- name: a missing folder
+  stdout: ""
+  stderr: "mktemp: failed to create file via template 'nodir/XXX': No such file or directory\n"
+  status: 1
+- name: a missing folder with quiet
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a missing folder for a directory
+  stdout: ""
+  stderr: "mktemp: failed to create directory via template 'nodir/XXX': No such file or directory\n"
+  status: 1
+- name: a tmpdir that is missing
+  stdout: ""
+  stderr: "mktemp: failed to create file via template 'nodir/XXX': No such file or directory\n"
+  status: 1
+- name: a tmpdir and a slash
+  stdout: ""
+  stderr: "mktemp: failed to create file via template './a/XXX': No such file or directory\n"
+  status: 1
+- name: a tmpdir and an absolute template
+  stdout: ""
+  stderr: "mktemp: invalid template, '/fooXXX'; with --tmpdir, it may not be absolute\n"
+  status: 1
+- name: TMPDIR that is missing
+  stdout: ""
+  stderr: "mktemp: failed to create file via template 'nodir/tmp.XXXXXXXXXX': No such file or directory\n"
+  status: 1
+- name: TMPDIR that is missing with t
+  stdout: ""
+  stderr: "mktemp: failed to create file via template 'nodir/fooXXX': No such file or directory\n"
+  status: 1
+- name: quiet hides a template error
+  stdout: ""
+  stderr: "mktemp: too few X's in template 'fooXX'\n"
+  status: 1
+- name: too few X in C.UTF-8
+  stdout: ""
+  stderr: "mktemp: too few X's in template ‘it's é’\n"
+  status: 1
+- name: too few X with quotes in C
+  stdout: ""
+  stderr: "mktemp: too few X's in template 'it\\'s \\303\\251'\n"
+  status: 1
+- name: a suffix with a slash in C.UTF-8
+  stdout: ""
+  stderr: "mktemp: invalid suffix ‘/x’, contains directory separator\n"
+  status: 1
+- name: a template with a slash in C.UTF-8
+  stdout: ""
+  stderr: "mktemp: invalid template, ‘a/it's éXXX’, contains directory separator\n"
+  status: 1
+- name: an absolute template with --tmpdir in C
+  stdout: ""
+  stderr: "mktemp: invalid template, '/it\\'s \\303\\251XXX'; with --tmpdir, it may not be absolute\n"
+  status: 1
+- name: a template in a missing folder in C.UTF-8
+  stdout: ""
+  stderr: "mktemp: failed to create file via template ‘nod/it's éXXX’: No such file or directory\n"
+  status: 1
+- name: a template in a missing folder in C
+  stdout: ""
+  stderr: "mktemp: failed to create file via template 'nod/it\\'s \\303\\251XXX': No such file or directory\n"
+  status: 1

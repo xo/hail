@@ -1,0 +1,120 @@
+# The cases of the applet printf (D51). internal/cmd/appletgolden records
+# the answers of GNU printf to them in golden/printf.yaml.
+cases:
+  - name: no operand
+    args: [printf]
+  - name: a plain format
+    args: [printf, 'a\n']
+  - name: excess arguments without a conversion
+    args: [printf, 'a\n', x, y]
+  - name: the format is used again
+    args: [printf, '%s=%s\n', a, b, c]
+  - name: the end of the flags
+    args: [printf, --, '%s\n', x]
+  - name: flags are words of the format
+    args: [printf, -x]
+  - name: help with another argument is the format
+    args: [printf, --help, x]
+  - name: decimal numbers and their errors
+    args: [printf, '%d\n', 1x, x, 99999999999999999999, -99999999999999999999, "'A", '"', 0x1f, '010', ' 5', '5 ', +3, -0, '', 0x, '08', 1e3]
+  - name: a quote with more characters
+    args: [printf, '%d %d\n', "'", "'ab"]
+  - name: a quote in UTF-8
+    args: [printf, '%d\n', "'é", "'éx"]
+    env: [LC_ALL=C.UTF-8]
+  - name: a quote in the C locale
+    args: [printf, '%d\n', "'é"]
+  - name: unsigned numbers
+    args: [printf, '%i %u %o %x %X\n', -1, -1, -0x10, 255, 18446744073709551616]
+  - name: integer flags and precision
+    args: [printf, '%5d|%-5d|%05d|%+d|% d|%.3d|%.0d|%#x|%#X|%#o|%#o\n', 1, 2, -3, 4, 5, 6, 0, 0, 255, 8, 0]
+  - name: a quote flag
+    args: [printf, "%'d\n", 1234567]
+  - name: length modifiers are ignored
+    args: [printf, '%ld %hd %lld %jd %zd %td %hhd\n', 1, 2, 3, 5, 6, 7, 8]
+  - name: floating point conversions
+    args: [printf, '%f|%.2f|%e|%E|%g|%G|%a|%A|%F\n', 1.5, 3.14159, 12345.678, 0.000123, 0.0001, 1e20, 1, 1, 2.5]
+  - name: floating point flags
+    args: [printf, '%+.3e|%08.2f|%-8.1f|%#g|%#.0f|% f\n', 3.14159, -1.5, 2.25, 1, 3, 2]
+  - name: floating point special values
+    args: [printf, '%f %f %f %F\n', nan, -inf, 0x1p3, inf]
+  - name: a hex float without an exponent
+    args: [printf, '%g\n', 0x1.8]
+  - name: floating point errors
+    args: [printf, '%f %e\n', 1x, '']
+  - name: strings
+    args: [printf, '%5s|%-5s|%.2s|%5.1s|%s\n', a, b, cde, fgh]
+  - name: missing arguments
+    args: [printf, '%s|%d|%f|%c|%x\n']
+  - name: characters
+    args: [printf, '%c|%5c|%-3c|%c\n', abc, b, c, '']
+  - name: star width and precision
+    args: [printf, '%*d|%-*.*f|%*d|%.*s|\n', 5, 3, 7, 2, 1.5, -5, 3, -1, abc]
+  - name: a bad star width
+    args: [printf, '%*d\n', x, 3]
+  - name: a star width out of range
+    args: [printf, '%*d\n', 99999999999, 3]
+  - name: a star precision out of range
+    args: [printf, '%.*d\n', 99999999999, 3]
+  - name: '%b'
+    args: [printf, '%b|', 'a\tb', '\0101\101', '\1018', '\08', 'a\', '\q']
+  - name: '%b stops at \c'
+    args: [printf, '%b|%s', 'x\cy', z]
+  - name: '%b with a bad hex escape'
+    args: [printf, '%b|', 'a\x']
+  - name: '%q'
+    args: [printf, '%q\n', 'a b', "it's", "\t", '', 'a#', '#a', '~', "a\nb", 'plain']
+  - name: '%q in UTF-8'
+    args: [printf, '%q\n', 'é', "\x01é"]
+    env: [LC_ALL=C.UTF-8]
+  - name: escapes of the format
+    args: [printf, 'a\tb\\c\"d\a\b\f\r\v\e\q\n']
+  - name: octal and hex escapes of the format
+    args: [printf, '\101\0101\x41\x4g\0\n']
+  - name: a missing hex escape
+    args: [printf, 'x\xz']
+  - name: unicode escapes in the C locale
+    args: [printf, 'Aé\u009f\U0001F600\U00110000\n']
+  - name: unicode escapes in UTF-8
+    args: [printf, 'é\u009f\U0001F600\n']
+    env: [LC_ALL=C.UTF-8]
+  - name: a bad unicode escape
+    args: [printf, 'a\uD800b']
+  - name: a short unicode escape
+    args: [printf, '\u12']
+  - name: \c ends the output
+    args: [printf, 'a\cb', x]
+  - name: a backslash at the end
+    args: [printf, 'a\']
+  - name: '%%'
+    args: [printf, '100%%\n']
+  - name: an invalid conversion
+    args: [printf, '%d %z', 1]
+  - name: a percent at the end
+    args: [printf, 'abc%']
+  - name: a percent with a width at the end
+    args: [printf, '%5']
+  - name: a width before %
+    args: [printf, '%.3d %5%|\n', 5]
+  - name: flags that a conversion does not take
+    args: [printf, '%#d']
+  - name: width on %b
+    args: [printf, '%5b', x]
+  - name: precision on %c
+    args: [printf, '%.2c', x]
+  - name: flags on %s
+    args: [printf, '%+ s|%0s', a, b]
+  - name: positional arguments
+    args: [printf, '%2$s %1$s|', a, b, c, d]
+  - name: positional and sequential arguments
+    args: [printf, '%2$s %s|', a, b, c]
+  - name: a missing positional argument
+    args: [printf, '%3$s|', a]
+  - name: a positional star width
+    args: [printf, '%*2$d|', 5, 3]
+  - name: a zero position
+    args: [printf, '%0$s', a]
+  - name: NUL in the output
+    args: [printf, 'a\0b%s', "c"]
+  - name: the name of the program in a message
+    args: [/usr/bin/printf, '%z']

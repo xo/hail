@@ -1,0 +1,368 @@
+# The cases of the applet ptx (D51). internal/cmd/appletgolden records the
+# answers of GNU ptx to them in golden/ptx.yaml.
+cases:
+  - name: the standard input
+    args: [ptx]
+    stdin: "The quick brown fox jumps over the lazy dog.\nA second line here, with commas.\n"
+  - name: a file
+    args: [ptx, f]
+    files:
+      - {path: f, data: "The quick brown fox jumps over the lazy dog.\nA second line here, with commas.\n"}
+  - name: sentences that run over lines
+    args: [ptx, f]
+    files:
+      - {path: f, data: "One sentence runs\nover two lines.  Then\tanother one!  And a \"quoted.\"  end\n"}
+  - name: a long sentence is cut on both sides
+    args: [ptx, f]
+    files:
+      - {path: f, data: "In the beginning there was a very long sentence that did not end for a long time and went on and on without a stop or a pause of any kind at all\n"}
+  - name: digits and underscores are not part of a word
+    args: [ptx]
+    stdin: "abc123 def_g h\n"
+  - name: empty input
+    args: [ptx]
+  - name: input with no words
+    args: [ptx]
+    stdin: "123 456 ... !!!\n"
+  - name: input without a final newline
+    args: [ptx]
+    stdin: "no newline at the end"
+  - name: white space prints as a space
+    args: [ptx]
+    stdin: "x\fy\tz\vw\rq\n"
+  - name: bytes that are not letters
+    args: [ptx]
+    stdin: "caf\xe9 a\x00b \x7fdel\n"
+  - name: -A
+    args: [ptx, -A, f]
+    files:
+      - {path: f, data: "The quick brown fox jumps over the lazy dog.\nA second line here, with commas.\n"}
+  - name: -A on the standard input
+    args: [ptx, -A]
+    stdin: "alpha beta\ngamma\n"
+  - name: -A with a dash for the standard input
+    args: [ptx, -A, -]
+    stdin: "alpha beta\ngamma\n"
+  - name: -A makes room for one line more
+    args: [ptx, -A, -w, "30", f]
+    files:
+      - {path: f, data: "\n\n\n\n\n\n\n\nq\n"}
+  - name: -A on two files
+    args: [ptx, -A, f, g]
+    files:
+      - {path: f, data: "alpha beta\ngamma\n"}
+      - {path: g, data: "delta\n\nepsilon zeta\n"}
+  - name: -A -R
+    args: [ptx, -A, -R, f]
+    files:
+      - {path: f, data: "alpha beta\ngamma delta epsilon\n"}
+  - name: -G
+    args: [ptx, -G, f]
+    files:
+      - {path: f, data: "The quick brown fox.\nA second line, here!\n"}
+  - name: -G takes an output file
+    args: [ptx, -G, f, out]
+    files:
+      - {path: f, data: "one two\n"}
+  - name: -G with an extra operand truncates the output file first
+    args: [ptx, -G, f, out, extra]
+    files:
+      - {path: f, data: "one two\n"}
+      - {path: out, data: "old\n"}
+  - name: -G with an output file in a missing directory
+    args: [ptx, -G, f, nodir/out]
+    files:
+      - {path: f, data: "one two\n"}
+  - name: -G -w
+    args: [ptx, -G, -w, "20", f]
+    files:
+      - {path: f, data: "alpha beta gamma delta epsilon zeta eta theta\n"}
+  - name: -O
+    args: [ptx, -O, f]
+    files:
+      - {path: f, data: "a \"quoted\" word and more words here\n"}
+  - name: -T
+    args: [ptx, -T, f]
+    files:
+      - {path: f, data: "a\"b $%&#_{}\\ c~^ and more\n"}
+  - name: the last of -O and -T wins
+    args: [ptx, -T, -O, f]
+    files:
+      - {path: f, data: "one two\n"}
+  - name: --format=tex
+    args: [ptx, --format=tex, f]
+    files:
+      - {path: f, data: "one two\n"}
+  - name: --format with an abbreviation
+    args: [ptx, --format, r, f]
+    files:
+      - {path: f, data: "one two\n"}
+  - name: --format with a bad value
+    args: [ptx, --format=x, f]
+  - name: --format with an empty value is ambiguous
+    args: [ptx, --format=, f]
+  - name: -M
+    args: [ptx, -O, -M, idx, f]
+    files:
+      - {path: f, data: "one two\n"}
+  - name: -M with TeX
+    args: [ptx, -T, -M, idx, f]
+    files:
+      - {path: f, data: "one two\n"}
+  - name: -F
+    args: [ptx, -F, "...", -w, "40", f]
+    files:
+      - {path: f, data: "In the beginning there was a very long sentence that did not end soon\n"}
+  - name: -F with escapes
+    args: [ptx, -F, '\x41\t', -w, "40", f]
+    files:
+      - {path: f, data: "In the beginning there was a very long sentence that did not end soon\n"}
+  - name: -F with \c ends the mark
+    args: [ptx, -F, 'ab\cd', -w, "40", f]
+    files:
+      - {path: f, data: "In the beginning there was a very long sentence that did not end soon\n"}
+  - name: an empty -F marks no cut
+    args: [ptx, -F, "", -w, "40", f]
+    files:
+      - {path: f, data: "In the beginning there was a very long sentence that did not end soon\n"}
+  - name: -w
+    args: [ptx, -w, "40", f]
+    files:
+      - {path: f, data: "The quick brown fox jumps over the lazy dog.\n"}
+  - name: -w in octal and in hex
+    args: [ptx, -w, "050", -g, "0x2", f]
+    files:
+      - {path: f, data: "The quick brown fox jumps over the lazy dog.\n"}
+  - name: -w with white space and a sign
+    args: [ptx, -w, " +30", f]
+    files:
+      - {path: f, data: "The quick brown fox jumps over the lazy dog.\n"}
+  - name: a very small -w
+    args: [ptx, -w, "5", f]
+    files:
+      - {path: f, data: "aaa bab c?d\n"}
+  - name: -w that is not a number
+    args: [ptx, -w, x]
+  - name: -w 0
+    args: [ptx, -w, "0"]
+  - name: -w below 0
+    args: [ptx, -w, "-5"]
+  - name: -w that overflows
+    args: [ptx, -w, "99999999999999999999"]
+  - name: -w with a suffix
+    args: [ptx, -w, 5k]
+  - name: a bad -w comes before a later bad flag
+    args: [ptx, -w, x, -Q]
+  - name: -g
+    args: [ptx, -g, "6", f]
+    files:
+      - {path: f, data: "The quick brown fox jumps over the lazy dog.\n"}
+  - name: -g that is not a number
+    args: [ptx, -g, x]
+  - name: -g 0
+    args: [ptx, -g, "0"]
+  - name: -t
+    args: [ptx, -t, f]
+    files:
+      - {path: f, data: "The quick brown fox jumps over the lazy dog and runs far away.\n"}
+  - name: -w wins over -t
+    args: [ptx, -w, "30", -t, f]
+    files:
+      - {path: f, data: "The quick brown fox jumps over the lazy dog and runs far away.\n"}
+  - name: -f
+    args: [ptx, -f, f]
+    files:
+      - {path: f, data: "banana Apple cherry apple Banana\n"}
+  - name: without -f upper case sorts first
+    args: [ptx, f]
+    files:
+      - {path: f, data: "banana Apple cherry apple Banana\n"}
+  - name: -i
+    args: [ptx, -i, ign, f]
+    files:
+      - {path: f, data: "the cat and the dog and a bird\n"}
+      - {path: ign, data: "the\nand\na\n"}
+  - name: -o
+    args: [ptx, -o, only, f]
+    files:
+      - {path: f, data: "the cat and the dog and a bird\n"}
+      - {path: only, data: "cat\nbird\nfish"}
+  - name: -o with -f
+    args: [ptx, -f, -o, only, f]
+    files:
+      - {path: f, data: "the Cat and the dog and a BIRD\n"}
+      - {path: only, data: "cat\nbird\n"}
+  - name: an empty -o keeps every word
+    args: [ptx, -o, only, f]
+    files:
+      - {path: f, data: "one two\n"}
+      - {path: only, data: ""}
+  - name: -i and -o at once
+    args: [ptx, -i, ign, -o, only, f]
+    files:
+      - {path: f, data: "the cat and the dog and a bird\n"}
+      - {path: ign, data: "cat\n"}
+      - {path: only, data: "cat\ndog\n"}
+  - name: -b
+    args: [ptx, -b, brk]
+    stdin: "a,b c\nd e1f\n"
+    files:
+      - {path: brk, data: " ,\n"}
+  - name: -b with -G breaks at white space too
+    args: [ptx, -G, -b, brk]
+    stdin: "a,b c\nd e1f\n"
+    files:
+      - {path: brk, data: ","}
+  - name: -r
+    args: [ptx, -r, f]
+    files:
+      - {path: f, data: "r1 alpha beta\n  gamma delta\nr3\nr4 epsilon zeta\n"}
+  - name: -r -O
+    args: [ptx, -r, -O, f]
+    files:
+      - {path: f, data: "r1 alpha beta\nr22 gamma delta\n"}
+  - name: -r -R
+    args: [ptx, -r, -R, f]
+    files:
+      - {path: f, data: "r1 alpha beta\nr22 gamma delta\n"}
+  - name: -r with an empty line
+    args: [ptx, -r, f]
+    files:
+      - {path: f, data: "r1 alpha beta\n\nr2 x\n"}
+  - name: -r -S
+    args: [ptx, -r, -S, '\.', -O, f]
+    files:
+      - {path: f, data: "r1 alpha. beta\nr22 gamma. delta\n"}
+  - name: -A -r
+    args: [ptx, -A, -r, -O, f]
+    files:
+      - {path: f, data: "r1 alpha beta\nr22 gamma delta\n"}
+  - name: -S
+    args: [ptx, -S, '[;:]', -O, f]
+    files:
+      - {path: f, data: "one two; three: four five\n"}
+  - name: -S with a newline escape
+    args: [ptx, -S, '\n', -O, f]
+    files:
+      - {path: f, data: "one two\nthree four\n"}
+  - name: an empty -S makes the file one sentence
+    args: [ptx, -S, "", -O, f]
+    files:
+      - {path: f, data: "One.  Two.  Three.\n"}
+  - name: -S that matches at the start of a sentence
+    args: [ptx, -S, x, f]
+    files:
+      - {path: f, data: "axb xc\n"}
+  - name: -S with $ matches at each newline
+    args: [ptx, -S, 'h$', -w, '40', f]
+    files:
+      - {path: f, data: "ab cd\nef gh\nij\n"}
+  - name: -S with $ alone has a match of length zero at a newline
+    args: [ptx, -S, '$', f]
+    files:
+      - {path: f, data: "ab cd\nef gh\n"}
+  - name: -S with ^ matches after each newline
+    args: [ptx, -S, '^[A-Z]', -O, f]
+    files:
+      - {path: f, data: "one two\nThree four\nfive\nSix\n"}
+  - name: a sentence that starts with its end
+    args: [ptx, f]
+    files:
+      - {path: f, data: "word.  .  b\n"}
+  - name: -W
+    args: [ptx, -W, '[a-z]+', -O, f]
+    files:
+      - {path: f, data: "abc123 Def x_y\n"}
+  - name: -W in the syntax of Emacs
+    args: [ptx, -W, 'a+\|b\+\|x{2}\|c?d', -O, f]
+    files:
+      - {path: f, data: "aaa bab+ c?d x{2} cd\n"}
+  - name: -W with no classes in a bracket
+    args: [ptx, -W, '[[:alpha:]]+', -O, f]
+    files:
+      - {path: f, data: "aaa [[:alpha:]] ab\n"}
+  - name: -W with a back reference and \w
+    args: [ptx, -W, '\(\w\)\1\w*', -O, f]
+    files:
+      - {path: f, data: "aab cdd eef ghi\n"}
+  - name: -W with a tab escape
+    args: [ptx, -W, '[^\t]+', -O, f]
+    files:
+      - {path: f, data: "a b\tc d\n"}
+  - name: -W with ^ matches after each newline
+    args: [ptx, -W, '^[a-z]*', -O, f]
+    files:
+      - {path: f, data: "ab cd\nef gh\nij\n"}
+  - name: -W with $ matches before each newline
+    args: [ptx, -W, '[a-z]*$', -w, '40', f]
+    files:
+      - {path: f, data: "ab cd\nef gh\nij\n"}
+  - name: -W with ^. matches at the cursor and after each newline
+    args: [ptx, -W, '^.', -w, '40', f]
+    files:
+      - {path: f, data: "ab cd\nef gh\nij\n"}
+  - name: -W with .$ and -f
+    args: [ptx, -f, -W, '.$', -w, '40', f]
+    files:
+      - {path: f, data: "Ab cD\nef gH\nij\n"}
+  - name: -W with a dot that does not match a newline
+    args: [ptx, -S, "", -W, 'a.b', -O, f]
+    files:
+      - {path: f, data: "a\nb axb\n"}
+  - name: -W that matches an empty string
+    args: [ptx, -W, '\(\)', f]
+    files:
+      - {path: f, data: "ab cd\n"}
+  - name: -W with -f
+    args: [ptx, -f, -W, 'ab', -O, f]
+    files:
+      - {path: f, data: "AB ab Ab\n"}
+  - name: -T with -W keeps the word apart
+    args: [ptx, -T, -W, '[a-z]+', f]
+    files:
+      - {path: f, data: "one two\n"}
+  - name: a bad -W
+    args: [ptx, -W, '\(a']
+  - name: a bad back reference in -W
+    args: [ptx, -W, '\1']
+  - name: a bad bracket in -S
+    args: [ptx, -S, '[a']
+  - name: a lone bracket in -W
+    args: [ptx, -W, '[']
+  - name: a missing file
+    args: [ptx, nofile]
+  - name: a missing file stops before the next one
+    args: [ptx, f, nofile, g]
+    files:
+      - {path: f, data: "one\n"}
+      - {path: g, data: "two\n"}
+  - name: a directory
+    args: [ptx, .]
+  - name: a missing -i file
+    args: [ptx, -i, nofile]
+  - name: a missing -b file
+    args: [ptx, -b, nofile]
+  - name: a name that needs quotes
+    args: [ptx, "x y", "it's"]
+  - name: an unknown flag
+    args: [ptx, -x]
+  - name: a missing argument
+    args: [ptx, -w]
+  - name: an ambiguous long flag
+    args: [ptx, --r]
+  - name: another ambiguous long flag
+    args: [ptx, --w]
+  - name: an abbreviation of a long flag
+    args: [ptx, --auto, --wid=30, f]
+    files:
+      - {path: f, data: "one two three\n"}
+  - name: a bool flag with a value
+    args: [ptx, --references=1]
+  - name: flags after an operand
+    args: [ptx, f, -O]
+    files:
+      - {path: f, data: "one two\n"}
+  - name: the end of the flags
+    args: [ptx, --, -O]
+    files:
+      - {path: -O, data: "dash\n"}

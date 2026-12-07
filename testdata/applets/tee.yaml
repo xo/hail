@@ -1,0 +1,81 @@
+# The cases of the applet tee (D51). internal/cmd/appletgolden records the
+# answers of GNU tee to them in golden/tee.yaml.
+cases:
+  - name: the standard output only
+    args: [tee]
+    stdin: "a\nb\n"
+  - name: two files
+    args: [tee, x, y]
+    stdin: "a\n"
+  - name: a file that exists is emptied
+    args: [tee, x]
+    stdin: "new\n"
+    files:
+      - {path: x, data: "old old old\n"}
+  - name: append
+    args: [tee, -a, x]
+    stdin: "new\n"
+    files:
+      - {path: x, data: "old\n"}
+  - name: append to a new file
+    args: [tee, --append, x]
+    stdin: "new\n"
+  - name: a dash is a file
+    args: [tee, "-"]
+    stdin: "a\n"
+  - name: the same file twice
+    args: [tee, x, x]
+    stdin: "k\n"
+  - name: a missing folder
+    args: [tee, nodir/f, y]
+    stdin: "d\n"
+  - name: a directory
+    args: [tee, d]
+    stdin: "e\n"
+    files:
+      - {path: d, dir: true}
+  - name: a name that needs quotes
+    args: [tee, "a b/x"]
+    stdin: "e\n"
+  - name: ignore interrupts
+    args: [tee, -i, x]
+    stdin: "i\n"
+  - name: -p
+    args: [tee, -p, x]
+    stdin: "p\n"
+  - name: output error without a mode
+    args: [tee, --output-error, x]
+    stdin: "o\n"
+  - name: output error warn
+    args: [tee, --output-error=warn, x]
+    stdin: "o\n"
+  - name: output error abbreviated
+    args: [tee, --output-error=exit-, x]
+    stdin: "o\n"
+  - name: output error with an empty mode
+    args: [tee, --output-error=, x]
+  - name: output error ambiguous
+    args: [tee, --output-error=w]
+  - name: output error invalid
+    args: [tee, --output-error=bad]
+  - name: output error invalid in UTF-8
+    args: [tee, --output-error=bad]
+    env: [LC_ALL=C.UTF-8]
+  - name: an abbreviated flag
+    args: [tee, --o, --app, x]
+    stdin: "z\n"
+    files:
+      - {path: x, data: "y\n"}
+  - name: no input
+    args: [tee, x]
+  - name: input without a newline and NUL bytes
+    args: [tee, x]
+    stdin: "a\x00b"
+  - name: an unknown flag
+    args: [tee, -x]
+  - name: an unknown flag does not create the files
+    args: [tee, x, --foo]
+  - name: -p has no long form
+    args: [tee, --p]
+  - name: a value for a flag that takes none
+    args: [tee, --append=1]

@@ -1,0 +1,4653 @@
+# The answers of join (GNU coreutils) 9.12 to the cases in testdata/applets/join.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: join (GNU coreutils) 9.12
+cases:
+- name: two files
+  stdout: |
+    a 1 A
+    c 3 C
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: unpaired lines of the first file
+  stdout: |
+    a 1 A
+    b 2
+    c 3 C
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: unpaired lines of the second file
+  stdout: |
+    a 1 A
+    c 3 C
+    d D
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: unpaired lines of both files
+  stdout: |
+    a 1 A
+    b 2
+    c 3 C
+    d D
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: only unpaired lines of the first file
+  stdout: |
+    b 2
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: only unpaired lines of the second file
+  stdout: |
+    d D
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: only unpaired lines of both files
+  stdout: |
+    b 2
+    d D
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: only unpaired lines and all unpaired lines
+  stdout: |
+    b 2
+    d D
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a file number with a space
+  stdout: |
+    a 1 A
+    b 2
+    c 3 C
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a format
+  stdout: |
+    a A
+    c C
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a format with the join field and an empty filler
+  stdout: |
+    a 1 A
+    b 2 X
+    c 3 C
+    d X D
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: an automatic format
+  stdout: |
+    a 1 A
+    b 2 X
+    c 3 C
+    d X D
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: an automatic format with lines of other lengths
+  stdout: |
+    a 1 2 x
+    b 1  y
+  stderr: ""
+  status: 0
+  files:
+  - path: a3
+    data: |
+      a 1 2
+      b 1
+    mode: "644"
+  - path: b3
+    data: |
+      a x
+      b y z w
+    mode: "644"
+- name: an automatic format with a filler
+  stdout: |
+    a 1 2 x
+    b 1 E y
+  stderr: ""
+  status: 0
+  files:
+  - path: a3
+    data: |
+      a 1 2
+      b 1
+    mode: "644"
+  - path: b3
+    data: |
+      a x
+      b y z w
+    mode: "644"
+- name: an automatic format and an empty file
+  stdout: |
+    a 1
+    b 2
+    c 3
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: auto and a list
+  stdout: |
+    a
+    c
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: auto inside a list
+  stdout: ""
+  stderr: "join: invalid file number in field spec: 'auto'\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a list in two flags
+  stdout: |
+    a A
+    c C
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a list split by spaces and tabs
+  stdout: |
+    a A a
+    c C c
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a list with a final comma
+  stdout: |
+    a
+    c
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a list with an empty item
+  stdout: ""
+  stderr: "join: invalid file number in field spec: ''\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a list with two spaces
+  stdout: ""
+  stderr: "join: invalid file number in field spec: ''\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a list with a leading comma
+  stdout: ""
+  stderr: "join: invalid file number in field spec: ''\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a field with a sign and a zero
+  stdout: |
+    a A
+    c C
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a field past every line
+  stdout: " a\n c\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: the join field twice
+  stdout: |
+    a a a
+    c c c
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a list in the old form
+  stdout: |
+    a A
+    c C
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a list of three items in the old form
+  stdout: |
+    a A a
+    c C c
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a list in the old form after a file
+  stdout: |
+    a A
+    c C
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a list in the old form after another flag
+  stdout: |
+    a A
+    c C
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a list in the old form before --
+  stdout: |
+    a A
+    c C
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: "an operand after -- is not a list"
+  stdout: ""
+  stderr: "join: extra operand 'y'\nTry 'join --help' for more information.\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a file read as a list in the old form
+  stdout: ""
+  stderr: "join: invalid file number in field spec: 'x'\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: four operands in the old form
+  stdout: ""
+  stderr: "join: invalid file number in field spec: 'x'\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a join field in the old form
+  stdout: |
+    p a 1 P
+    q c 3 Q
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: two join fields in the old form
+  stdout: |
+    p a 1 P
+    q c 3 Q
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a join field in the old form after a file
+  stdout: |
+    1 a a
+    3 c c
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a join field in the old form beside -2
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: an old form that conflicts with -1
+  stdout: ""
+  stderr: "join: incompatible join fields 2, 1\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: an old form that conflicts with -j
+  stdout: ""
+  stderr: "join: incompatible join fields 0, 1\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: -j1 alone is -j 1
+  stdout: |
+    a 1 A
+    c 3 C
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: -j1 alone after -1
+  stdout: ""
+  stderr: "join: incompatible join fields 1, 0\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: -j with a separate value is not the old form
+  stdout: ""
+  stderr: "join: extra operand 'y'\nTry 'join --help' for more information.\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: -j3 is not the old form
+  stdout: ""
+  stderr: "join: extra operand 'y'\nTry 'join --help' for more information.\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: an operand after the field of the old form
+  stdout: ""
+  stderr: "join: extra operand 'k1'\nTry 'join --help' for more information.\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a list after the old form of -j
+  stdout: |
+    a a
+    c c
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: join fields
+  stdout: |
+    a 1 1
+    c 3 3
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a join field for both
+  stdout: |
+    1 a a
+    3 c c
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: the same join field twice
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: incompatible join fields
+  stdout: ""
+  stderr: "join: incompatible join fields 1, 0\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: incompatible join fields the other way
+  stdout: ""
+  stderr: "join: incompatible join fields 0, 1\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a huge join field
+  stdout: " a 1 a A\n a 1 c C\n a 1 d D\n b 2 a A\n b 2 c C\n b 2 d D\n c 3 a A\n c 3 c C\n c 3 d D\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a join field with a space and a sign
+  stdout: |
+    a 1 A
+    c 3 C
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a separator
+  stdout: |
+    a,1,,x,A
+    b,2,,B
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a separator and an empty filler
+  stdout: |
+    a,1,E,x,A
+    b,2,E,B
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a separator, auto and a filler
+  stdout: |
+    a,1,E,x,A
+    b,2,E,E,E
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a separator and a list with a filler
+  stdout: |
+    E,A,E
+    E,E,E
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: an empty separator
+  stdout: |
+    a 1 a 1 a 1
+  stderr: ""
+  status: 0
+  files:
+  - path: g1
+    data: |
+      a 1
+    mode: "644"
+  - path: g2
+    data: |
+      a b
+    mode: "644"
+  - path: g3
+    data: |
+      a c
+    mode: "644"
+- name: a NUL separator
+  stdout: |
+    a b c
+  stderr: ""
+  status: 0
+  files:
+  - path: g1
+    data: |
+      a 1
+    mode: "644"
+  - path: g2
+    data: |
+      a b
+    mode: "644"
+  - path: g3
+    data: |
+      a c
+    mode: "644"
+- name: a NUL separator in the output
+  stdout: |
+    a 1 a 1
+  stderr: ""
+  status: 0
+  files:
+  - path: g1
+    data: |
+      a 1
+    mode: "644"
+  - path: g2
+    data: |
+      a b
+    mode: "644"
+  - path: g3
+    data: |
+      a c
+    mode: "644"
+- name: the same separator twice
+  stdout: |
+    a,1,,x,A
+    b,2,,B
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: incompatible separators
+  stdout: ""
+  stderr: "join: incompatible tabs\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: an empty and a NUL separator
+  stdout: ""
+  stderr: "join: incompatible tabs\n"
+  status: 1
+  files:
+  - path: g1
+    data: |
+      a 1
+    mode: "644"
+  - path: g2
+    data: |
+      a b
+    mode: "644"
+  - path: g3
+    data: |
+      a c
+    mode: "644"
+- name: a separator of two characters
+  stdout: ""
+  stderr: "join: multi-character tab 'ab'\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a separator of a backslash and n
+  stdout: ""
+  stderr: "join: multi-character tab '\\\\n'\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a separator of two bytes in the C locale
+  stdout: ""
+  stderr: "join: multi-character tab '\\303\\251'\n"
+  status: 1
+  files:
+  - path: e1
+    data: |
+      aé1
+    mode: "644"
+  - path: e2
+    data: |
+      aé2
+    mode: "644"
+- name: a separator of one character in UTF-8
+  stdout: |
+    aé1é2
+  stderr: ""
+  status: 0
+  files:
+  - path: e1
+    data: |
+      aé1
+    mode: "644"
+  - path: e2
+    data: |
+      aé2
+    mode: "644"
+- name: blanks around fields
+  stdout: |
+    a 1 A
+    b 2 B
+  stderr: ""
+  status: 0
+  files:
+  - path: w1
+    data: "  a   1 \n\tb 2\n"
+    mode: "644"
+  - path: w2
+    data: |
+      a  A
+      b	B
+    mode: "644"
+- name: a vertical tab is not a blank
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: w1
+    data: |
+      a1
+    mode: "644"
+  - path: w2
+    data: |
+      aB
+    mode: "644"
+- name: empty lines join
+  stdout: |
+    
+    a 1 2
+  stderr: ""
+  status: 0
+  files:
+  - path: w1
+    data: |
+      
+      a 1
+    mode: "644"
+  - path: w2
+    data: |
+      
+      a 2
+    mode: "644"
+- name: no final newline
+  stdout: |
+    a 1 A
+    b 2 B
+  stderr: ""
+  status: 0
+  files:
+  - path: w1
+    data: |-
+      a 1
+      b 2
+    mode: "644"
+  - path: w2
+    data: |-
+      a A
+      b B
+    mode: "644"
+- name: repeated keys
+  stdout: |
+    a 1 x
+    a 1 y
+    a 2 x
+    a 2 y
+    b 3 z
+    b 3 w
+  stderr: ""
+  status: 0
+  files:
+  - path: w1
+    data: |
+      a 1
+      a 2
+      b 3
+    mode: "644"
+  - path: w2
+    data: |
+      a x
+      a y
+      b z
+      b w
+    mode: "644"
+- name: ignore case
+  stdout: |
+    A 1 X
+    b 2 Y
+  stderr: ""
+  status: 0
+  files:
+  - path: ci
+    data: |
+      A 1
+      b 2
+    mode: "644"
+  - path: cj
+    data: |
+      a X
+      B Y
+    mode: "644"
+  - path: ck
+    data: |
+      a 1
+      A 2
+    mode: "644"
+  - path: cl
+    data: |
+      A x
+      a y
+    mode: "644"
+- name: case without ignore
+  stdout: ""
+  stderr: "join: cj:2: is not sorted: B Y\njoin: input is not in sorted order\n"
+  status: 1
+  files:
+  - path: ci
+    data: |
+      A 1
+      b 2
+    mode: "644"
+  - path: cj
+    data: |
+      a X
+      B Y
+    mode: "644"
+  - path: ck
+    data: |
+      a 1
+      A 2
+    mode: "644"
+  - path: cl
+    data: |
+      A x
+      a y
+    mode: "644"
+- name: ignore case and the join field
+  stdout: |
+    A
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: ci
+    data: |
+      A 1
+      b 2
+    mode: "644"
+  - path: cj
+    data: |
+      a X
+      B Y
+    mode: "644"
+  - path: ck
+    data: |
+      a 1
+      A 2
+    mode: "644"
+  - path: cl
+    data: |
+      A x
+      a y
+    mode: "644"
+- name: ignore case with groups
+  stdout: |
+    a 1 x
+    a 1 y
+    A 2 x
+    A 2 y
+  stderr: ""
+  status: 0
+  files:
+  - path: ci
+    data: |
+      A 1
+      b 2
+    mode: "644"
+  - path: cj
+    data: |
+      a X
+      B Y
+    mode: "644"
+  - path: ck
+    data: |
+      a 1
+      A 2
+    mode: "644"
+  - path: cl
+    data: |
+      A x
+      a y
+    mode: "644"
+- name: a header
+  stdout: |
+    h1 H G
+    a 1 A
+    b 2 B
+  stderr: ""
+  status: 0
+  files:
+  - path: hx
+    data: |
+      h1 H
+      a 1
+      b 2
+    mode: "644"
+  - path: hy
+    data: |
+      h2 G
+      a A
+      b B
+    mode: "644"
+- name: a header and a list
+  stdout: |
+    H G
+    1 A
+    2 B
+  stderr: ""
+  status: 0
+  files:
+  - path: hx
+    data: |
+      h1 H
+      a 1
+      b 2
+    mode: "644"
+  - path: hy
+    data: |
+      h2 G
+      a A
+      b B
+    mode: "644"
+- name: a header and only unpaired lines
+  stdout: |
+    h1 H G
+  stderr: ""
+  status: 0
+  files:
+  - path: hx
+    data: |
+      h1 H
+      a 1
+      b 2
+    mode: "644"
+  - path: hy
+    data: |
+      h2 G
+      a A
+      b B
+    mode: "644"
+- name: a header and auto
+  stdout: |
+    h
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: w1
+    data: |
+      h
+      a 2 3
+    mode: "644"
+  - path: w2
+    data: |
+      h
+      a 4
+    mode: "644"
+- name: a header and an empty second file
+  stdout: |
+    h 1
+  stderr: ""
+  status: 0
+  files:
+  - path: empty
+    mode: "644"
+  - path: hx
+    data: |
+      h 1
+    mode: "644"
+- name: a header and an empty first file
+  stdout: |
+    h 1
+  stderr: ""
+  status: 0
+  files:
+  - path: empty
+    mode: "644"
+  - path: hx
+    data: |
+      h 1
+    mode: "644"
+- name: a header is not checked
+  stdout: |
+    h 1
+  stderr: "join: w1:3: is not sorted: a 3\n"
+  status: 1
+  files:
+  - path: w1
+    data: |
+      h 1
+      b 2
+      a 3
+    mode: "644"
+  - path: w2
+    data: |
+      h
+      b
+    mode: "644"
+- name: lines that end with NUL
+  stdout: a 1 x b 2 y 
+  stderr: ""
+  status: 0
+  files:
+  - path: w1
+    data: a 1 b 2 
+    mode: "644"
+  - path: w2
+    data: |-
+      a x b
+      y 
+    mode: "644"
+- name: lines that end with NUL and a separator
+  stdout: |-
+    a,1
+    b,A
+    b x,2
+    ,B
+     
+  stderr: ""
+  status: 0
+  files:
+  - path: w1
+    data: |
+      a,1
+      b x,2
+    mode: "644"
+  - path: w2
+    data: |
+      a,A
+      b x,B
+    mode: "644"
+- name: the standard input
+  stdout: |
+    a s A
+    d t D
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: an unsorted file
+  stdout: ""
+  stderr: "join: u:2: is not sorted: a 2\njoin: input is not in sorted order\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: an unsorted file with check
+  stdout: ""
+  stderr: "join: u:2: is not sorted: a 2\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: an unsorted file without check
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: unsorted files with every line paired
+  stdout: |
+    b 1 1
+    a 2 2
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: an unsorted standard input
+  stdout: ""
+  stderr: "join: -:2: is not sorted: a\njoin: input is not in sorted order\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: an unsorted file with a name that needs quotes
+  stdout: ""
+  stderr: "join: a b:2: is not sorted: a 2\njoin: input is not in sorted order\n"
+  status: 1
+  files:
+  - path: a b
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+    mode: "644"
+- name: an unsorted pair after a pair
+  stdout: |
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      b
+      a
+    mode: "644"
+  - path: f2
+    data: |
+      b
+      c
+    mode: "644"
+- name: an unsorted pair after a pair with check
+  stdout: ""
+  stderr: "join: f1:2: is not sorted: a\n"
+  status: 1
+  files:
+  - path: f1
+    data: |
+      b
+      a
+    mode: "644"
+  - path: f2
+    data: |
+      b
+      c
+    mode: "644"
+- name: an unsorted line after a line not paired
+  stdout: ""
+  stderr: "join: f1:3: is not sorted: b\njoin: input is not in sorted order\n"
+  status: 1
+  files:
+  - path: f1
+    data: |
+      a
+      c
+      b
+      d
+      c
+    mode: "644"
+  - path: f2
+    data: |
+      x
+    mode: "644"
+- name: unsorted lines after the end of the other file
+  stdout: ""
+  stderr: "join: f1:2: is not sorted: a\njoin: input is not in sorted order\n"
+  status: 1
+  files:
+  - path: f1
+    data: |
+      x
+      a
+    mode: "644"
+  - path: f2
+    data: |
+      b
+    mode: "644"
+- name: unsorted lines and an empty file
+  stdout: |
+    x
+    b
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: empty
+    mode: "644"
+  - path: f1
+    data: |
+      x
+      b
+      a
+    mode: "644"
+- name: unsorted lines and an empty file with check
+  stdout: ""
+  stderr: "join: f1:2: is not sorted: b\n"
+  status: 1
+  files:
+  - path: empty
+    mode: "644"
+  - path: f1
+    data: |
+      x
+      b
+      a
+    mode: "644"
+- name: unsorted lines in both files
+  stdout: |
+    b
+    a
+    d
+    c
+  stderr: "join: f1:4: is not sorted: c\njoin: f2:2: is not sorted: y\njoin: input is not in sorted order\n"
+  status: 1
+  files:
+  - path: f1
+    data: |
+      b
+      a
+      d
+      c
+    mode: "644"
+  - path: f2
+    data: |
+      z
+      y
+    mode: "644"
+- name: a missing join field is empty
+  stdout: |
+    b 1 x
+  stderr: "join: f2:2: is not sorted: y\njoin: input is not in sorted order\n"
+  status: 1
+  files:
+  - path: f1
+    data: |
+      a
+      b 1
+    mode: "644"
+  - path: f2
+    data: |
+      x b
+      y
+    mode: "644"
+- name: no operand
+  stdout: ""
+  stderr: "join: missing operand\nTry 'join --help' for more information.\n"
+  status: 1
+- name: one operand
+  stdout: ""
+  stderr: "join: missing operand after 'x'\nTry 'join --help' for more information.\n"
+  status: 1
+- name: an extra operand
+  stdout: ""
+  stderr: "join: extra operand 'z'\nTry 'join --help' for more information.\n"
+  status: 1
+- name: both files are the standard input
+  stdout: ""
+  stderr: "join: both files cannot be standard input\n"
+  status: 1
+- name: a missing file
+  stdout: ""
+  stderr: "join: nofile: No such file or directory\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a missing second file
+  stdout: ""
+  stderr: "join: nofile: No such file or directory\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a directory
+  stdout: ""
+  stderr: "join: read error: Is a directory\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a directory second
+  stdout: ""
+  stderr: "join: read error: Is a directory\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: a bad file number
+  stdout: ""
+  stderr: "join: invalid file number: '3'\n"
+  status: 1
+- name: a file number of zero
+  stdout: ""
+  stderr: "join: invalid file number: '0'\n"
+  status: 1
+- name: a file number with junk
+  stdout: ""
+  stderr: "join: invalid file number: '1x'\n"
+  status: 1
+- name: an empty file number
+  stdout: ""
+  stderr: "join: invalid file number: ''\n"
+  status: 1
+- name: a join field of zero
+  stdout: ""
+  stderr: "join: invalid field number: '0'\n"
+  status: 1
+- name: a bad join field
+  stdout: ""
+  stderr: "join: invalid field number: 'x'\n"
+  status: 1
+- name: a negative join field
+  stdout: ""
+  stderr: "join: invalid field number: '-1'\n"
+  status: 1
+- name: a join field with a suffix
+  stdout: ""
+  stderr: "join: invalid field number: '2k'\n"
+  status: 1
+- name: a bad field after the file
+  stdout: ""
+  stderr: "join: invalid field number: '3.4'\n"
+  status: 1
+- name: a bad file in a list
+  stdout: ""
+  stderr: "join: invalid file number in field spec: '3.1'\n"
+  status: 1
+- name: a field of zero in a list
+  stdout: ""
+  stderr: "join: invalid field number: '0'\n"
+  status: 1
+- name: a join field with a field
+  stdout: ""
+  stderr: "join: invalid field specifier: '0.1'\n"
+  status: 1
+- name: an empty list
+  stdout: ""
+  stderr: "join: invalid file number in field spec: ''\n"
+  status: 1
+- name: a bad field in a list
+  stdout: ""
+  stderr: "join: invalid field number: 'x'\n"
+  status: 1
+- name: a file without a field
+  stdout: ""
+  stderr: "join: invalid field specifier: '1'\n"
+  status: 1
+- name: a file and a dot
+  stdout: ""
+  stderr: "join: invalid field number: ''\n"
+  status: 1
+- name: two zeros
+  stdout: ""
+  stderr: "join: invalid field specifier: '00'\n"
+  status: 1
+- name: a zero before a file
+  stdout: ""
+  stderr: "join: invalid field specifier: '01.1'\n"
+  status: 1
+- name: the same filler twice
+  stdout: |
+    a a
+    b a
+    c a
+  stderr: ""
+  status: 0
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: conflicting fillers
+  stdout: ""
+  stderr: "join: conflicting empty-field replacement strings\n"
+  status: 1
+  files:
+  - path: c1
+    data: |
+      a,1,,x
+      b,2
+    mode: "644"
+  - path: c2
+    data: |
+      a,A
+      b,,B
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: k1
+    data: |
+      1 a
+      3 c
+    mode: "644"
+  - path: k2
+    data: |
+      a 1
+      c 3
+    mode: "644"
+  - path: u
+    data: |
+      b 1
+      a 2
+    mode: "644"
+  - path: x
+    data: |
+      a 1
+      b 2
+      c 3
+    mode: "644"
+  - path: x3
+    data: |
+      a 1 p
+      c 3 q
+    mode: "644"
+  - path: "y"
+    data: |
+      a A
+      c C
+      d D
+    mode: "644"
+  - path: y3
+    data: |
+      p P
+      q Q
+    mode: "644"
+- name: an unknown flag
+  stdout: ""
+  stderr: "join: invalid option -- 'x'\nTry 'join --help' for more information.\n"
+  status: 1
+- name: a missing value
+  stdout: ""
+  stderr: "join: option requires an argument -- 'o'\nTry 'join --help' for more information.\n"
+  status: 1
+- name: a missing field
+  stdout: ""
+  stderr: "join: option requires an argument -- '1'\nTry 'join --help' for more information.\n"
+  status: 1
+- name: an ambiguous flag
+  stdout: ""
+  stderr: "join: option '--he' is ambiguous; possibilities: '--header' '--help'\nTry 'join --help' for more information.\n"
+  status: 1
+- name: a value for a flag that takes none
+  stdout: ""
+  stderr: "join: option '--header' doesn't allow an argument\nTry 'join --help' for more information.\n"
+  status: 1

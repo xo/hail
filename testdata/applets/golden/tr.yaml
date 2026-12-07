@@ -1,0 +1,356 @@
+# The answers of tr (GNU coreutils) 9.12 to the cases in testdata/applets/tr.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: tr (GNU coreutils) 9.12
+cases:
+- name: a range to a range
+  stdout: |
+    HELLO WORLD
+  stderr: ""
+  status: 0
+- name: delete
+  stdout: |
+    heo
+  stderr: ""
+  status: 0
+- name: squeeze
+  stdout: |
+    helo world
+  stderr: ""
+  status: 0
+- name: complement and translate
+  stdout: xellx
+  stderr: ""
+  status: 0
+- name: complement and delete
+  stdout: ell
+  stderr: ""
+  status: 0
+- name: uppercase C is complement
+  stdout: ell
+  stderr: ""
+  status: 0
+- name: delete and squeeze
+  stdout: |
+    heo
+  stderr: ""
+  status: 0
+- name: a short set2 is extended
+  stdout: |
+    xxxd
+  stderr: ""
+  status: 0
+- name: truncate set1
+  stdout: |
+    xbcd
+  stderr: ""
+  status: 0
+- name: a long set2
+  stdout: |
+    xbc
+  stderr: ""
+  status: 0
+- name: translate and squeeze
+  stdout: |
+    xycc
+  stderr: ""
+  status: 0
+- name: classes lower to upper
+  stdout: |
+    HELLO WORLD 123
+  stderr: ""
+  status: 0
+- name: classes upper to lower
+  stdout: |
+    hello world 123
+  stderr: ""
+  status: 0
+- name: a class and more after it
+  stdout: |
+    abc
+  stderr: ""
+  status: 0
+- name: every class deleted in turn
+  stdout: " \t\x01\x7f\n"
+  stderr: ""
+  status: 0
+- name: delete blank and cntrl
+  stdout: abc
+  stderr: ""
+  status: 0
+- name: squeeze space
+  stdout: |
+    a 
+    	bc
+  stderr: ""
+  status: 0
+- name: graph print digit xdigit alpha
+  stdout: |
+    ______________________g
+  stderr: ""
+  status: 0
+- name: delete graph
+  stdout: " \n"
+  stderr: ""
+  status: 0
+- name: delete print
+  stdout: ab c
+  stderr: ""
+  status: 0
+- name: delete alpha
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: a repeat that fills
+  stdout: |
+    xxxxx
+  stderr: ""
+  status: 0
+- name: a repeat with a count
+  stdout: |
+    xxxyyy
+  stderr: ""
+  status: 0
+- name: a repeat in octal
+  stdout: |
+    xxyyyy
+  stderr: ""
+  status: 0
+- name: a repeat in the middle
+  stdout: |
+    1xxx5
+  stderr: ""
+  status: 0
+- name: a huge repeat count
+  stdout: |
+    xxxd
+  stderr: ""
+  status: 0
+- name: an equivalence class
+  stdout: |
+    hexxo
+  stderr: ""
+  status: 0
+- name: escapes
+  stdout: abfnrtvs
+  stderr: ""
+  status: 0
+- name: octal escapes
+  stdout: zbcN-
+  stderr: ""
+  status: 0
+- name: an ambiguous octal escape
+  stdout: |
+    xy
+  stderr: "tr: warning: the ambiguous octal escape \\400 is being\n\tinterpreted as the 2-byte sequence \\040, 0\n"
+  status: 0
+- name: a backslash at the end
+  stdout: |
+    xyb
+  stderr: "tr: warning: an unescaped backslash at end of string is not portable\n"
+  status: 0
+- name: another escape
+  stdout: |
+    x
+  stderr: ""
+  status: 0
+- name: a dash at the end
+  stdout: |
+    xxb
+  stderr: ""
+  status: 0
+- name: a dash at the start
+  stdout: |
+    xxb
+  stderr: ""
+  status: 0
+- name: an escaped dash
+  stdout: |
+    xbzy
+  stderr: ""
+  status: 0
+- name: a bracket that is not a construct
+  stdout: |
+    xyb
+  stderr: ""
+  status: 0
+- name: empty brackets of a class
+  stdout: ""
+  stderr: "tr: missing character class name '[::]'\n"
+  status: 1
+- name: bytes past ASCII
+  stdout: |
+    axxxx
+  stderr: ""
+  status: 0
+- name: UTF-8 is bytes
+  stdout: |
+    heello
+  stderr: ""
+  status: 0
+- name: complement and truncate with a class
+  stdout: abcK
+  stderr: ""
+  status: 0
+- name: an empty set1
+  stdout: |
+    abc
+  stderr: ""
+  status: 0
+- name: NUL bytes
+  stdout: |
+    axb
+  stderr: ""
+  status: 0
+- name: no input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: reverse range
+  stdout: ""
+  stderr: "tr: range-endpoints of 'z-a' are in reverse collating sequence order\n"
+  status: 1
+- name: reverse range with a byte that does not print
+  stdout: ""
+  stderr: "tr: range-endpoints of 'a-\\012' are in reverse collating sequence order\n"
+  status: 1
+- name: no operand
+  stdout: ""
+  stderr: "tr: missing operand\nTry 'tr --help' for more information.\n"
+  status: 1
+- name: one operand when translating
+  stdout: ""
+  stderr: "tr: missing operand after 'a'\nTwo strings must be given when translating.\nTry 'tr --help' for more information.\n"
+  status: 1
+- name: two operands when deleting
+  stdout: ""
+  stderr: "tr: extra operand 'b'\nOnly one string may be given when deleting without squeezing repeats.\nTry 'tr --help' for more information.\n"
+  status: 1
+- name: three operands
+  stdout: ""
+  stderr: "tr: extra operand 'c'\nTry 'tr --help' for more information.\n"
+  status: 1
+- name: three operands when squeezing
+  stdout: ""
+  stderr: "tr: extra operand 'c'\nTry 'tr --help' for more information.\n"
+  status: 1
+- name: one operand when deleting and squeezing
+  stdout: ""
+  stderr: "tr: missing operand after 'a'\nTwo strings must be given when both deleting and squeezing repeats.\nTry 'tr --help' for more information.\n"
+  status: 1
+- name: no operand with a flag
+  stdout: ""
+  stderr: "tr: missing operand\nTry 'tr --help' for more information.\n"
+  status: 1
+- name: a class other than upper and lower in string2
+  stdout: ""
+  stderr: "tr: when translating, the only character classes that may appear in\nstring2 are 'upper' and 'lower'\n"
+  status: 1
+- name: a class that is not aligned
+  stdout: ""
+  stderr: "tr: misaligned [:upper:] and/or [:lower:] construct\n"
+  status: 1
+- name: a class against a range
+  stdout: ""
+  stderr: "tr: misaligned [:upper:] and/or [:lower:] construct\n"
+  status: 1
+- name: digit against upper
+  stdout: ""
+  stderr: "tr: misaligned [:upper:] and/or [:lower:] construct\n"
+  status: 1
+- name: an invalid class
+  stdout: ""
+  stderr: "tr: invalid character class 'foo'\n"
+  status: 1
+- name: a long equivalence class
+  stdout: ""
+  stderr: "tr: ab: equivalence class operand must be a single character\n"
+  status: 1
+- name: an equivalence class in string2
+  stdout: ""
+  stderr: "tr: [=c=] expressions may not appear in string2 when translating\n"
+  status: 1
+- name: a repeat in string1
+  stdout: ""
+  stderr: "tr: the [c*] repeat construct may not appear in string1\n"
+  status: 1
+- name: a repeat in string1 when deleting
+  stdout: ""
+  stderr: "tr: the [c*] repeat construct may not appear in string1\n"
+  status: 1
+- name: two repeats in string2
+  stdout: ""
+  stderr: "tr: only one [c*] repeat construct may appear in string2\n"
+  status: 1
+- name: a bad repeat count
+  stdout: ""
+  stderr: "tr: invalid repeat count 'z' in [c*n] construct\n"
+  status: 1
+- name: a bad octal repeat count
+  stdout: ""
+  stderr: "tr: invalid repeat count '08' in [c*n] construct\n"
+  status: 1
+- name: a repeat count too large
+  stdout: ""
+  stderr: "tr: invalid repeat count '99999999999999999999' in [c*n] construct\n"
+  status: 1
+- name: complement with a class at the end of string2
+  stdout: ""
+  stderr: "tr: when translating with string1 longer than string2,\nthe latter string must not end with a character class\n"
+  status: 1
+- name: an empty string2
+  stdout: ""
+  stderr: "tr: when not truncating set1, string2 must be non-empty\n"
+  status: 1
+- name: an empty string2 with complement
+  stdout: ""
+  stderr: "tr: when not truncating set1, string2 must be non-empty\n"
+  status: 1
+- name: an empty string2 with truncate
+  stdout: |
+    abc
+  stderr: ""
+  status: 0
+- name: an unknown flag
+  stdout: ""
+  stderr: "tr: invalid option -- 'x'\nTry 'tr --help' for more information.\n"
+  status: 1
+- name: an abbreviation
+  stdout: |
+    bc
+  stderr: ""
+  status: 0
+- name: empty brackets of an equivalence class
+  stdout: ""
+  stderr: "tr: missing equivalence class character '[==]'\n"
+  status: 1
+- name: reverse range in UTF-8
+  stdout: ""
+  stderr: "tr: range-endpoints of 'z-a' are in reverse collating sequence order\n"
+  status: 1
+- name: a class name missing in UTF-8
+  stdout: ""
+  stderr: "tr: missing character class name '[::]'\n"
+  status: 1
+- name: an invalid class in UTF-8
+  stdout: ""
+  stderr: "tr: invalid character class ‘foo’\n"
+  status: 1
+- name: a class of letters in C.UTF-8
+  stdout: |
+    xé日x
+  stderr: ""
+  status: 0
+- name: upper to lower in C.UTF-8
+  stdout: |
+    aÉb
+  stderr: ""
+  status: 0
+- name: a bad class in C.UTF-8
+  stdout: ""
+  stderr: "tr: invalid character class ‘bogus’\n"
+  status: 1
+- name: a range in reverse in C.UTF-8
+  stdout: ""
+  stderr: "tr: range-endpoints of 'z-a' are in reverse collating sequence order\n"
+  status: 1

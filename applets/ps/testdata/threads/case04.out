@@ -1,0 +1,5 @@
+UID          PID    PPID     LWP  C NLWP    SZ   RSS PSR STIME TTY          TIME CMD
+root           3       1       3  0    1  1753  2600  24 21:02 ?        00:00:00 sleep 1000
+root           4       1       4  0    3 41544 10920  12 21:02 ?        00:00:00 python3 thr.py
+root           4       1       6  0    3 41544 10920  14 21:02 ?        00:00:00 python3 thr.py
+root           4       1       7  0    3 41544 10920  18 21:02 ?        00:00:00 python3 thr.py

@@ -1,0 +1,1440 @@
+# The answers of test (GNU coreutils) 9.12 to the cases in testdata/applets/test.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: test (GNU coreutils) 9.12
+cases:
+- name: no argument
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a word
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: an empty word
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: -n alone
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: -z of empty
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: -z of a word
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: -n of empty
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: equal strings
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: double equal
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: not equal
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: less than
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: greater than
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: integers
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: integer -ne
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: integer -lt
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: integer -le
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: integer -gt
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: integer -ge
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: integers with blanks
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: negative zero
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a bad integer on the right
+  stdout: ""
+  stderr: "test: invalid integer 'x'\n"
+  status: 2
+- name: a bad integer on the left
+  stdout: ""
+  stderr: "test: invalid integer 'x'\n"
+  status: 2
+- name: an empty integer
+  stdout: ""
+  stderr: "test: invalid integer ''\n"
+  status: 2
+- name: a sign alone
+  stdout: ""
+  stderr: "test: invalid integer '+'\n"
+  status: 2
+- name: two signs
+  stdout: ""
+  stderr: "test: invalid integer '--1'\n"
+  status: 2
+- name: an integer with a word after it
+  stdout: ""
+  stderr: "test: invalid integer '1 x'\n"
+  status: 2
+- name: a missing argument after a binary operator
+  stdout: ""
+  stderr: "test: missing argument after '-lt'\n"
+  status: 2
+- name: -f alone is a word
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a binary operator expected
+  stdout: ""
+  stderr: "test: 'a': binary operator expected\n"
+  status: 2
+- name: two words
+  stdout: ""
+  stderr: "test: missing argument after 'b'\n"
+  status: 2
+- name: four words
+  stdout: ""
+  stderr: "test: extra argument 'b'\n"
+  status: 2
+- name: parentheses
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: an open parenthesis
+  stdout: ""
+  stderr: "test: missing argument after 'a'\n"
+  status: 2
+- name: negation
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a bare negation
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: double negation
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: and and or
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: negation binds to the term
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: -a needs an argument
+  stdout: ""
+  stderr: "test: missing argument after '-a'\n"
+  status: 2
+- name: -o needs an argument
+  stdout: ""
+  stderr: "test: missing argument after '-o'\n"
+  status: 2
+- name: --help is a word
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: an unknown unary operator
+  stdout: ""
+  stderr: "test: '-y': unary operator expected\n"
+  status: 2
+- name: -a is not a unary operator
+  stdout: ""
+  stderr: "test: '-a': unary operator expected\n"
+  status: 2
+- name: an unknown binary operator
+  stdout: ""
+  stderr: "test: '-bogus': binary operator expected\n"
+  status: 2
+- name: a long dash word
+  stdout: ""
+  stderr: "test: missing argument after 'a'\n"
+  status: 2
+- name: an extra equal
+  stdout: ""
+  stderr: "test: extra argument '='\n"
+  status: 2
+- name: a close parenthesis alone
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: empty parentheses
+  stdout: ""
+  stderr: "test: missing argument after ')'\n"
+  status: 2
+- name: parentheses around two words
+  stdout: ""
+  stderr: "test: missing argument after ')'\n"
+  status: 2
+- name: parentheses and -a
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a missing close parenthesis
+  stdout: ""
+  stderr: "test: ')' expected\n"
+  status: 2
+- name: a word where ) is expected
+  stdout: ""
+  stderr: "test: ')' expected, found 'x'\n"
+  status: 2
+- name: nested parentheses
+  stdout: ""
+  stderr: "test: missing argument after ')'\n"
+  status: 2
+- name: an extra argument
+  stdout: ""
+  stderr: "test: extra argument 'extra'\n"
+  status: 2
+- name: operators as operands
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a parenthesis as an operand
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: -n as an operand
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: -l on the left
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: -l on both sides
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: -l in a longer expression
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: -l on the right of an integer
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: -l alone on the right
+  stdout: ""
+  stderr: "test: invalid integer '-l'\n"
+  status: 2
+- name: -l with a string operator
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: -l on the right of a string operator
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: -l with -nt
+  stdout: ""
+  stderr: "test: -nt does not accept -l\n"
+  status: 2
+- name: -l on the right of -ot
+  stdout: ""
+  stderr: "test: -ot does not accept -l\n"
+  status: 2
+- name: -l as a unary operator
+  stdout: ""
+  stderr: "test: '-l': unary operator expected\n"
+  status: 2
+- name: -t of a bad integer
+  stdout: ""
+  stderr: "test: invalid integer 'x'\n"
+  status: 2
+- name: -t of the standard input
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: -t of 5
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: -e f
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -e nofile
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -f f
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -f d
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -f l
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -d d
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -d f
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -s f
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -s e
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -h l
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -L dl
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -h f
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -e dl
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -x x
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -x f
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -x d
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -r f
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -w f
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -r ro
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -w ro
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -r nofile
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -u su
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -u f
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -g sg
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -k st
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -k d
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -p f
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -S f
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -b f
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -c f
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -O f
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -G f
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -N nofile
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -nt with a missing right file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -nt with a missing left file
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -ot with a missing left file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -ot with a missing right file
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -ef of a link
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -ef of two files
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: -ef of a missing file
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: a file test in an expression
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dl
+    link: nofile
+  - path: e
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ro
+    mode: "444"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: su
+    mode: "4755"
+  - path: x
+    mode: "755"
+- name: the name of the program in a message
+  stdout: ""
+  stderr: "test: invalid integer 'x'\n"
+  status: 2
+- name: quotes in UTF-8
+  stdout: ""
+  stderr: "test: invalid integer ‘x’\n"
+  status: 2

@@ -1,0 +1,802 @@
+# The cases of the applet find (D51). internal/cmd/appletgolden records the
+# answers of GNU find to them in golden/find.yaml. Each directory holds at
+# most one entry, as GNU find walks a directory in the order of its entries.
+cases:
+  - name: "a missing starting point"
+    args: ["find", "nope"]
+  - name: "a tree"
+    args: ["find", "a"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "the working directory"
+    args: ["find"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "two starting points"
+    args: ["find", "a/b", "a"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "a trailing slash"
+    args: ["find", "a/"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "name"
+    args: ["find", "a", "-name", "c"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "name with a glob"
+    args: ["find", "a", "-name", "[bc]"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "name in either case"
+    args: ["find", "a", "-iname", "C"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "path"
+    args: ["find", "a", "-path", "*b/c"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "type"
+    args: ["find", "a", "-type", "d"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "a list of types"
+    args: ["find", "a", "-type", "f,d"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "an unknown type"
+    args: ["find", "a", "-type", "x"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "type of a link"
+    args: ["find", "s", "-type", "l"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+      - {path: "s", dir: true}
+      - {path: "s/l", link: "../a/b/c"}
+  - name: "follow links"
+    args: ["find", "-L", "s", "-type", "f"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+      - {path: "s", dir: true}
+      - {path: "s/l", link: "../a/b/c"}
+  - name: "follow the starting points"
+    args: ["find", "-H", "s/l", "-type", "f"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+      - {path: "s", dir: true}
+      - {path: "s/l", link: "../a/b/c"}
+  - name: "xtype"
+    args: ["find", "s", "-xtype", "f"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+      - {path: "s", dir: true}
+      - {path: "s/l", link: "../a/b/c"}
+  - name: "lname"
+    args: ["find", "s", "-lname", "*c"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+      - {path: "s", dir: true}
+      - {path: "s/l", link: "../a/b/c"}
+  - name: "printf of a link"
+    args: ["find", "s", "-printf", "%p %y %Y %l\\n"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+      - {path: "s", dir: true}
+      - {path: "s/l", link: "../a/b/c"}
+  - name: "maxdepth"
+    args: ["find", "a", "-maxdepth", "1"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "maxdepth zero"
+    args: ["find", "a", "-maxdepth", "0"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "mindepth"
+    args: ["find", "a", "-mindepth", "2"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "an invalid maxdepth"
+    args: ["find", "a", "-maxdepth", "x"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "a negative mindepth"
+    args: ["find", "a", "-mindepth", "-1"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "depth"
+    args: ["find", "a", "-depth"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "prune"
+    args: ["find", "a", "-name", "b", "-prune", "-o", "-print"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "quit"
+    args: ["find", "a", "-name", "b", "-quit"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "print after quit"
+    args: ["find", "a", "-print", "-name", "b", "-quit"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "not"
+    args: ["find", "a", "!", "-name", "b"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "not as a word"
+    args: ["find", "a", "-not", "-type", "d"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "or"
+    args: ["find", "a", "-name", "c", "-o", "-name", "a"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "and"
+    args: ["find", "a", "-type", "f", "-a", "-name", "c"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "parentheses"
+    args: ["find", "a", "(", "-name", "c", "-o", "-name", "b", ")", "-print"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "comma"
+    args: ["find", "a", "-name", "c", "-print", ",", "-name", "b", "-print"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "empty"
+    args: ["find", "a", "e", "z", "-empty"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+      - {path: "e", dir: true}
+      - {path: "z", data: ""}
+  - name: "size in bytes"
+    args: ["find", "a", "-size", "3c"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "size less than"
+    args: ["find", "a", "z", "-type", "f", "-size", "-1k"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+      - {path: "z", data: ""}
+  - name: "size more than"
+    args: ["find", "a", "-type", "f", "-size", "+0"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "an invalid size"
+    args: ["find", "a", "-size", "x"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "an invalid size number"
+    args: ["find", "a", "-size", "+k"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "mtime"
+    args: ["find", "a", "-mtime", "-1", "-name", "c"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "an invalid mtime"
+    args: ["find", "a", "-mtime", "x"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "newer than a missing file"
+    args: ["find", "a", "-newer", "nope"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "perm exact"
+    args: ["find", "a/b/c", "-perm", "644"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "perm all"
+    args: ["find", "a/b/c", "-perm", "-u+r"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "perm any"
+    args: ["find", "a/b/c", "-perm", "/222"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "perm not"
+    args: ["find", "a/b/c", "-perm", "755"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "an invalid perm"
+    args: ["find", "a", "-perm", "9"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "regex"
+    args: ["find", "a", "-regex", "a/.+"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "regex alternation"
+    args: ["find", "a", "-regex", ".*/c\\|a"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "regex of the whole path"
+    args: ["find", "a", "-regex", "b"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "regex extended"
+    args: ["find", "a", "-regextype", "posix-extended", "-regex", "a(/b)+"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "regex in either case"
+    args: ["find", "a", "-iregex", "A/B"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "an unknown regextype"
+    args: ["find", "a", "-regextype", "foo"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "printf"
+    args: ["find", "a", "-printf", "%p|%f|%h|%P|%H|%d|%y\\n"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "printf of a file"
+    args: ["find", "a/b/c", "-printf", "%s|%m|%M|%5s|%-3f|\\t|%%|\\101\\n"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "print0"
+    args: ["find", "a", "-print0"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "fprint"
+    args: ["find", "a", "-fprint", "out"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "exec"
+    args: ["find", "a", "-exec", "echo", "X", "{}", ";"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "exec in a word"
+    args: ["find", "a", "-name", "c", "-exec", "echo", "[{}]", ";"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "exec plus"
+    args: ["find", "a", "-exec", "echo", "X", "{}", "+"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "exec is a test"
+    args: ["find", "a", "-exec", "false", ";", "-o", "-print"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "exec plus fails"
+    args: ["find", "a", "-exec", "false", "{}", "+"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "execdir"
+    args: ["find", "a", "-execdir", "echo", "{}", ";"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "execdir plus"
+    args: ["find", "a/b", "-execdir", "echo", "{}", "+"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "exec a missing program"
+    args: ["find", "a/b/c", "-exec", "nonexist", ";"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "exec with no end"
+    args: ["find", "a", "-exec", "echo"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "exec plus not at the end"
+    args: ["find", "a", "-exec", "echo", "{}", "x", "+"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "ok says no"
+    args: ["find", "a/b/c", "-ok", "echo", "{}", ";"]
+    stdin: "n\n"
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "ok says yes"
+    args: ["find", "a/b/c", "-ok", "echo", "{}", ";"]
+    stdin: "y\n"
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "delete"
+    args: ["find", "a", "-name", "c", "-delete"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "delete a directory that is not empty"
+    args: ["find", "a", "-name", "b", "-delete"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "missing argument"
+    args: ["find", "-name"]
+  - name: "an unknown predicate"
+    args: ["find", "a", "-foo"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "an open parenthesis"
+    args: ["find", "a", "("]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "empty parentheses"
+    args: ["find", "a", "(", ")"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "too many close parentheses"
+    args: ["find", "a", "-print", ")"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "a close parenthesis is a path"
+    args: ["find", ")"]
+  - name: "or at the end"
+    args: ["find", "a", "-name", "c", "-o"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "or at the start"
+    args: ["find", "-o"]
+  - name: "not at the end"
+    args: ["find", "a", "!"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "and at the end"
+    args: ["find", "a", "-name", "c", "-a"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "a path after the expression"
+    args: ["find", "a", "-print", "b"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "true and false"
+    args: ["find", "a", "-false", "-o", "-true", "-name", "c"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "newer than a date long ago"
+    args: ["find", "a", "-newermt", "2000-01-01 10:00"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "newer than a date to come"
+    args: ["find", "a", "-newermt", "2999-01-01"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "newer by the access time than a date"
+    args: ["find", "a", "-newerat", "@946684800", "-name", "c"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "newer than a date that is not one"
+    args: ["find", "a", "-newermt", "xyz"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "newer with no argument"
+    args: ["find", "a", "-newermt"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "newer by mm than a missing file"
+    args: ["find", "a", "-newermm", "nope"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "newer than itself"
+    args: ["find", "a/b/c", "-newermm", "a/b/c"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "newer by the change time than itself"
+    args: ["find", "a/b/c", "-newercc", "a/b/c"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "newer with a short name"
+    args: ["find", "a", "-newerm", "a"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "newer with a long name"
+    args: ["find", "a", "-newermtx", "a"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "newer by t"
+    args: ["find", "a", "-newertm", "a"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "newer by an unknown letter"
+    args: ["find", "a", "-newerxm", "a"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "newer by the birth time"
+    args: ["find", "a", "-newerBt", "2000-01-01"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "newer than the birth time of a file"
+    args: ["find", "a", "-newermB", "a"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "used with no argument"
+    args: ["find", "a", "-used"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "used with a bad argument"
+    args: ["find", "a", "-used", "x"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "used with a bad sign"
+    args: ["find", "a", "-used", "+x"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "starting points from a file"
+    args: ["find", "-files0-from", "l"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", data: "hi\n"}
+      - {path: "c", data: "hi\n"}
+      - {path: "l", data64: "YQBjAA=="}
+  - name: "starting points with an empty name"
+    args: ["find", "-files0-from", "l"]
+    files:
+      - {path: "a", data: "hi\n"}
+      - {path: "b", data: "hi\n"}
+      - {path: "l", data64: "YQAAYg=="}
+  - name: "starting points from an empty file"
+    args: ["find", "-files0-from", "l"]
+    files:
+      - {path: "a", data: "hi\n"}
+      - {path: "l", data: ""}
+  - name: "starting points from a missing file"
+    args: ["find", "-files0-from", "nope"]
+  - name: "starting points from a directory"
+    args: ["find", "-files0-from", "a"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "starting points from the standard input"
+    args: ["find", "-files0-from", "-", "-name", "b"]
+    stdin64: "YQBi"
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", data: "hi\n"}
+      - {path: "b", data: "hi\n"}
+  - name: "starting points from the standard input with ok"
+    args: ["find", "-files0-from", "-", "-ok", "echo", "{}", ";"]
+    stdin64: "YQA="
+    files:
+      - {path: "a", data: "hi\n"}
+  - name: "starting points from a file and operands"
+    args: ["find", "a", "-files0-from", "l"]
+    files:
+      - {path: "a", data: "hi\n"}
+      - {path: "l", data64: "YQA="}
+  - name: "starting points from two files"
+    args: ["find", "-files0-from", "l", "-files0-from", "m"]
+    files:
+      - {path: "a", data: "hi\n"}
+      - {path: "l", data64: "YQA="}
+      - {path: "m", data: ""}
+  - name: "starting points with no argument"
+    args: ["find", "-files0-from"]
+  - name: "a missing starting point from a file"
+    args: ["find", "-files0-from", "l"]
+    files:
+      - {path: "a", data: "hi\n"}
+      - {path: "l", data64: "bm9wZQBh"}
+  - name: "a global option after a test"
+    args: ["find", "a", "-name", "c", "-maxdepth", "1"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "a global option after a test with warn"
+    args: ["find", "a", "-warn", "-name", "c", "-maxdepth", "1"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "global options after a test with warn"
+    args: ["find", "a", "-warn", "-name", "a", "-type", "d", "-o", "-depth", "-d", "-mindepth", "0", "-noleaf", "-xdev", "-mount", "-ignore_readdir_race", "-noignore_readdir_race", "-daystart", "-follow", "-regextype", "emacs"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "a global option after nowarn"
+    args: ["find", "a", "-warn", "-nowarn", "-name", "c", "-maxdepth", "1", "-warn"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "a global option after parentheses with warn"
+    args: ["find", "a", "-warn", "(", "-maxdepth", "1", ")"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "a global option after not with warn"
+    args: ["find", "a", "-warn", "!", "-maxdepth", "1"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "a global option after print with warn"
+    args: ["find", "a", "-warn", "-print", "-maxdepth", "0"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "a global option after a comma with warn"
+    args: ["find", "a", "-warn", "-name", "c", ",", "-maxdepth", "1"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "files0-from after a test with warn"
+    args: ["find", "-warn", "-name", "c", "-files0-from", "l"]
+    files:
+      - {path: "c", data: "hi\n"}
+      - {path: "l", data64: "YwA="}
+  - name: "a name with a slash with warn"
+    args: ["find", "a", "-warn", "-name", "b/c"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "a name with a slash"
+    args: ["find", "a", "-name", "b/c"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "an iname with a slash with warn"
+    args: ["find", "a", "-warn", "-iname", "c/"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "a name of a slash with warn"
+    args: ["find", "a", "-warn", "-name", "/"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "an lname with a slash with warn"
+    args: ["find", "a", "-warn", "-lname", "b/c"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "d with warn"
+    args: ["find", "a", "-warn", "-d"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "sparseness"
+    args: ["find", "a", "e", "-type", "f", "-printf", "%S|%10S|%.2S|%-8S|%+.3S|%#S\\n"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", data: "hi\n"}
+      - {path: "e", data: ""}
+  - name: "a context"
+    args: ["find", "a/b/c", "-printf", "[%Z]\\n"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "the context test"
+    args: ["find", "a", "-context", "x"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "the context test with no argument"
+    args: ["find", "a", "-context"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  - name: "the fstype test with no argument"
+    args: ["find", "a", "-fstype"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
+  # W122: the zone of TZ.
+  - name: the zone of TZ by name in -printf
+    args: [find, f, -printf, "%Tz %TZ %Az\\n"]
+    env: [TZ=Asia/Tokyo]
+    files: &tzf
+      - {path: f, data: ""}
+  - name: the zone of a POSIX TZ in -printf
+    args: [find, f, -printf, "%Tz %TZ\\n"]
+    env: [TZ=<+0545>-5:45]
+    files: *tzf
+  - name: the zone of an empty TZ in -printf
+    args: [find, f, -printf, "%Tz %TZ\\n"]
+    env: [TZ=]
+    files: *tzf
+  - name: the zone of a missing TZ in -printf
+    args: [find, f, -printf, "%Tz %TZ\\n"]
+    env: [TZ=Foo/Bar]
+    files: *tzf
+  - name: -newermt with a zone in the date
+    args: [find, f, -newermt, 'TZ="Asia/Tokyo" 2001-02-03 04:05']
+    env: [TZ=UTC0]
+    files: *tzf

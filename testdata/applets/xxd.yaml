@@ -1,0 +1,974 @@
+# The cases of the applet xxd (D51). internal/cmd/appletgolden records the
+# answers of xxd of Vim to them in golden/xxd.yaml.
+cases:
+  - name: the default dump
+    args: [xxd, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: the standard input
+    args: [xxd]
+    stdin: "abcdefghijklmnopqrstuvwxyz0123456789"
+  - name: a dash names the standard input
+    args: [xxd, -]
+    stdin: "hi"
+  - name: empty input
+    args: [xxd]
+  - name: an empty file
+    args: [xxd, f]
+    files:
+      - {path: "f", data: ""}
+  - name: every byte
+    args: [xxd, f]
+    files:
+      - {path: "f", data64: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w=="}
+  - name: every byte in EBCDIC
+    args: [xxd, -E, -c, 32, f]
+    files:
+      - {path: "f", data64: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w=="}
+  - name: EBCDIC spelled out
+    args: [xxd, -EBCDIC, f]
+    files:
+      - {path: "f", data: "hello world"}
+  - name: groups of one
+    args: [xxd, -g1, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: groups of three
+    args: [xxd, -g3, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: groups of zero
+    args: [xxd, -g0, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: a group larger than the line
+    args: [xxd, -g, 17, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: the long group spelling
+    args: [xxd, -group, 1, f]
+    files:
+      - {path: "f", data: "hello world"}
+  - name: five columns
+    args: [xxd, -c5, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: seven columns in groups of three
+    args: [xxd, -c, 7, -g, 3, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: the long column spelling
+    args: [xxd, -cols, 4, f]
+    files:
+      - {path: "f", data: "hello world"}
+  - name: zero columns
+    args: [xxd, -c, 0, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: 256 columns
+    args: [xxd, -c, 256, f]
+    files:
+      - {path: "f", data64: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w=="}
+  - name: 257 columns
+    args: [xxd, -c, 257, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: negative columns
+    args: [xxd, -c, -4, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: a column count in hexadecimal
+    args: [xxd, -c, 0x8, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: a column count in octal
+    args: [xxd, -c, 010, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: a bad column count is the default
+    args: [xxd, -c, x, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: upper case
+    args: [xxd, -u, -g3, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: decimal offsets
+    args: [xxd, -d, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: little endian
+    args: [xxd, -e, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: little endian in groups of eight
+    args: [xxd, -e, -g8, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: little endian in one group
+    args: [xxd, -e, -g0, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: little endian with six columns
+    args: [xxd, -e, -c6, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: little endian with five columns
+    args: [xxd, -e, -c5, -g4, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: little endian with a short last line
+    args: [xxd, -e]
+    stdin: "hello"
+  - name: little endian upper case
+    args: [xxd, -e, -u]
+    stdin: "\n\u000b\f\r\u000e"
+  - name: little endian groups must be a power of two
+    args: [xxd, -e, -g3, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: little endian with three columns in groups of eight
+    args: [xxd, -e, -c3, -g8, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: little endian with five columns in groups of eight
+    args: [xxd, -e, -c5, -g8, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: little endian with six columns in groups of eight
+    args: [xxd, -e, -c6, -g8, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: little endian with seven columns in groups of eight
+    args: [xxd, -e, -c7, -g8, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: little endian with nine columns in one group
+    args: [xxd, -e, -c9, -g0, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: little endian with ten columns in groups of four
+    args: [xxd, -e, -c10, -g4, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: little endian with ten columns in groups of sixteen
+    args: [xxd, -e, -c10, -g16, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: little endian with eleven columns in groups of sixteen
+    args: [xxd, -e, -c11, -g16, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: little endian with seventeen columns in groups of thirty two
+    args: [xxd, -e, -c17, -g32, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: little endian with three columns in groups of four, upper case
+    args: [xxd, -e, -c3, -g4, -u, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: colors of little endian with five columns in groups of two
+    args: [xxd, -R, always, -e, -c, 5, -g, 2]
+    stdin: "abcdef"
+  - name: colors of little endian with ten columns in groups of four
+    args: [xxd, -R, always, -e, -c, 10, -g, 4]
+    stdin: "a\x01\tbc"
+  - name: colors of little endian with ten columns in groups of eight
+    args: [xxd, -R, always, -e, -c, 10, -g, 8]
+    stdin: "abc"
+  - name: colors of little endian with seventeen columns in groups of sixteen
+    args: [xxd, -R, always, -e, -c, 17, -g, 16]
+    stdin: "ab"
+  - name: colors of little endian with five columns in groups of eight
+    args: [xxd, -R, always, -e, -c, 5, -g, 8]
+    stdin: "abcdefg"
+  - name: bits
+    args: [xxd, -b, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: bits in four columns
+    args: [xxd, -b, -c4, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: bits in groups of two
+    args: [xxd, -b, -g2, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: bits spelled out
+    args: [xxd, -bits]
+    stdin: "hello world"
+  - name: bits twice
+    args: [xxd, -b, -b]
+    stdin: "hello"
+  - name: an offset
+    args: [xxd, -o, 0xabcdef0, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: a negative offset
+    args: [xxd, -o, -1, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: a negative offset in decimal
+    args: [xxd, -d, -o, -5, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: a large offset
+    args: [xxd, -o, 0x7fffffffffff, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: the long offset spelling
+    args: [xxd, -offset, 3]
+    stdin: "hello"
+  - name: seek
+    args: [xxd, -s, 3, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: seek from the end
+    args: [xxd, -s, -3, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: seek relative
+    args: [xxd, -s, "+3", f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: seek in decimal
+    args: [xxd, -s, 3, -d, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: seek with an offset
+    args: [xxd, -o, 10, -s, 5, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: seek past the end of a file
+    args: [xxd, -s, 100, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: seek before the start of a file
+    args: [xxd, -s, -100, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: seek relative and back
+    args: [xxd, -s, "+-3", f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: the long seek spelling
+    args: [xxd, -seek, 2]
+    stdin: "hello world"
+  - name: seek on a pipe
+    args: [xxd, -s, 3]
+    stdin: "abcdefghijklmnopqrstuvwxyz0123456789"
+  - name: seek relative on a pipe
+    args: [xxd, -s, "+3"]
+    stdin: "abcdefghijklmnopqrstuvwxyz0123456789"
+  - name: seek from the end on a pipe
+    args: [xxd, -s, -3]
+    stdin: "abcdefghijklmnopqrstuvwxyz0123456789"
+  - name: seek past the end of a pipe
+    args: [xxd, -s, 100]
+    stdin: "abcdefghijklmnopqrstuvwxyz0123456789"
+  - name: a length
+    args: [xxd, -l, 5, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: a length and a seek
+    args: [xxd, -l, 5, -s, 30, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: a length of zero
+    args: [xxd, -l, 0, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: a negative length
+    args: [xxd, -l, -1, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: a length in hexadecimal
+    args: [xxd, -l, 0x3]
+    stdin: "hello world"
+  - name: a length with a suffix
+    args: [xxd, -l, 3x]
+    stdin: "hello world"
+  - name: the long length spelling
+    args: [xxd, -len, 3]
+    stdin: "hello world"
+  - name: autoskip of four lines and a byte
+    args: [xxd, -a, f]
+    files:
+      - {path: "f", data64: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGE="}
+  - name: autoskip of four lines
+    args: [xxd, -a, f]
+    files:
+      - {path: "f", data64: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}
+  - name: autoskip of three lines and a byte
+    args: [xxd, -a, f]
+    files:
+      - {path: "f", data64: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYQ=="}
+  - name: autoskip of three lines
+    args: [xxd, -a, f]
+    files:
+      - {path: "f", data64: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}
+  - name: autoskip of two lines and a half
+    args: [xxd, -a, f]
+    files:
+      - {path: "f", data64: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}
+  - name: autoskip of three lines and a half
+    args: [xxd, -a, f]
+    files:
+      - {path: "f", data64: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}
+  - name: autoskip of two lines
+    args: [xxd, -a, f]
+    files:
+      - {path: "f", data64: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}
+  - name: autoskip of one line
+    args: [xxd, -a, f]
+    files:
+      - {path: "f", data64: "AAAAAAAAAAAAAAAAAAAAAA=="}
+  - name: autoskip between other lines
+    args: [xxd, -a, f]
+    files:
+      - {path: "f", data64: "YQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYgAAAAAAAAAAAAAAAAAAAGMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZA=="}
+  - name: autoskip in eight columns
+    args: [xxd, -a, -c, 8, f]
+    files:
+      - {path: "f", data64: "YQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYg=="}
+  - name: autoskip twice is off
+    args: [xxd, -a, -a, f]
+    files:
+      - {path: "f", data64: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}
+  - name: autoskip spelled out with bits
+    args: [xxd, -autoskip, -b, f]
+    files:
+      - {path: "f", data64: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}
+  - name: autoskip does not change plain
+    args: [xxd, -a, -p, f]
+    files:
+      - {path: "f", data64: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}
+  - name: plain
+    args: [xxd, -p, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: plain spelled out
+    args: [xxd, -plain, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: postscript
+    args: [xxd, -ps, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: plain in four columns
+    args: [xxd, -p, -c4, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: plain in zero columns is one line
+    args: [xxd, -p, -c0, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: plain in many columns
+    args: [xxd, -p, -c, 300, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: plain upper case
+    args: [xxd, -u, -p, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: plain of every byte
+    args: [xxd, -p, f]
+    files:
+      - {path: "f", data64: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w=="}
+  - name: plain of empty input
+    args: [xxd, -p]
+  - name: plain of exactly one line
+    args: [xxd, -p, -c, 3]
+    stdin: "abcdef"
+  - name: include
+    args: [xxd, -i, my-file.1]
+    files:
+      - {path: "my-file.1", data: "hello"}
+  - name: include in capitals
+    args: [xxd, -i, -C, my-file.1]
+    files:
+      - {path: "my-file.1", data: "hello"}
+  - name: include with a zero byte
+    args: [xxd, -i, -t, my-file.1]
+    files:
+      - {path: "my-file.1", data: "hello"}
+  - name: include upper case
+    args: [xxd, -i, -u, my-file.1]
+    files:
+      - {path: "my-file.1", data: "hello"}
+  - name: include with a name
+    args: [xxd, -i, -n, foo, my-file.1]
+    files:
+      - {path: "my-file.1", data: "hello"}
+  - name: include with an empty name
+    args: [xxd, -i, -n, "", my-file.1]
+    files:
+      - {path: "my-file.1", data: "hello"}
+  - name: include with a name in capitals
+    args: [xxd, -i, -C, -n, Ab-c]
+    stdin: "abc"
+  - name: include of a name that starts with a digit
+    args: [xxd, -i, 9x]
+    files:
+      - {path: "9x", data: "hello"}
+  - name: include of a digit in capitals
+    args: [xxd, -i, -C, 9x]
+    files:
+      - {path: "9x", data: "hello"}
+  - name: include of an underscore
+    args: [xxd, -i, a_b]
+    files:
+      - {path: "a_b", data: "x_y"}
+  - name: include of a name with a digit first from -n
+    args: [xxd, -n9z, -i]
+    stdin: "hi"
+  - name: include of an empty file
+    args: [xxd, -i, e]
+    files:
+      - {path: "e", data: ""}
+  - name: include of an empty file with a zero byte
+    args: [xxd, -i, -t, e]
+    files:
+      - {path: "e", data: ""}
+  - name: include with seek and length
+    args: [xxd, -i, -s, 2, -l, 2, my-file.1]
+    files:
+      - {path: "my-file.1", data: "hello"}
+  - name: include ignores the offset
+    args: [xxd, -i, -o, 5, -d, -a, -E, my-file.1]
+    files:
+      - {path: "my-file.1", data: "hello"}
+  - name: include of the standard input
+    args: [xxd, -i]
+    stdin: "hello"
+  - name: include of empty standard input
+    args: [xxd, -i]
+  - name: include of the standard input with a zero byte
+    args: [xxd, -i, -t]
+    stdin: "hello"
+  - name: include of empty standard input with a zero byte
+    args: [xxd, -i, -t]
+  - name: include of the standard input with a name
+    args: [xxd, -i, -n, bar]
+    stdin: "hello"
+  - name: include of a full line with a zero byte
+    args: [xxd, -i, -t, -n, x]
+    stdin: "abcdefghijkl"
+  - name: include in five columns
+    args: [xxd, -i, -c, 5, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: include in zero columns
+    args: [xxd, -i, -c, 0, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: include in 256 columns
+    args: [xxd, -i, -c, 256, f]
+    files:
+      - {path: "f", data: "abcdefghijklmnopqrstuvwxyz0123456789"}
+  - name: include spelled out
+    args: [xxd, -include]
+    stdin: "hello"
+  - name: include of bits
+    args: [xxd, -i, -b, -c, 2]
+    stdin: "abc"
+  - name: bits of include
+    args: [xxd, -b, -i]
+    stdin: "hello"
+  - name: include of bits upper case
+    args: [xxd, -i, -b, -u]
+    stdin: "abc"
+  - name: bits and plain
+    args: [xxd, -b, -p]
+    stdin: "hello"
+  - name: plain and bits
+    args: [xxd, -p, -b]
+    stdin: "hello"
+  - name: little endian and bits
+    args: [xxd, -e, -b]
+    stdin: "hello"
+  - name: include and little endian
+    args: [xxd, -i, -e]
+    stdin: "hello"
+  - name: plain and include
+    args: [xxd, -p, -i]
+    stdin: "hello"
+  - name: plain twice
+    args: [xxd, -p, -p]
+    stdin: "hello"
+  - name: little endian twice
+    args: [xxd, -e, -e]
+    stdin: "hello"
+  - name: one letter with more after it
+    args: [xxd, -ab]
+    stdin: "hello world"
+  - name: bits with more after it
+    args: [xxd, -ba]
+    stdin: "hello world"
+  - name: plain with i after it
+    args: [xxd, -pi]
+    stdin: "hello world"
+  - name: include with p after it
+    args: [xxd, -ip]
+    stdin: "hello world"
+  - name: decimal with more after it
+    args: [xxd, -dx]
+    stdin: "hello world"
+  - name: an attached value that is not the long spelling
+    args: [xxd, -co, 4]
+    stdin: "hello world"
+  - name: an attached value that is not a number
+    args: [xxd, -cx, 4]
+    stdin: "hello world"
+  - name: a short long spelling
+    args: [xxd, -gr, 1]
+    stdin: "hello world"
+  - name: colors never
+    args: [xxd, -R, never]
+    stdin: "hello world"
+  - name: colors never attached
+    args: [xxd, -Rnever]
+    stdin: "hello world"
+  - name: two dashes end the options
+    args: [xxd, --, f]
+    files:
+      - {path: "f", data: "hi"}
+  - name: an output file
+    args: [xxd, f, out]
+    files:
+      - {path: "f", data: "hello"}
+  - name: an output file is truncated
+    args: [xxd, f, out]
+    files:
+      - {path: "f", data: "hello"}
+      - {path: "out", data: "0123456789012345678901234567890123456789012345678901234567890123456789"}
+  - name: an output file from the standard input
+    args: [xxd, -, out]
+    stdin: "hi"
+  - name: an output file in a missing directory
+    args: [xxd, f, nodir/out]
+    files:
+      - {path: "f", data: "hello"}
+  - name: a missing file
+    args: [xxd, nofile]
+  - name: a directory
+    args: [xxd, d]
+    files:
+      - {path: "d", dir: true}
+  - name: plain of a directory
+    args: [xxd, -p, d]
+    files:
+      - {path: "d", dir: true}
+  - name: revert
+    args: [xxd, -r, d]
+    files:
+      - {path: "d", data: "00000000: 6162 6364 6566 6768 696a 6b6c 6d6e 6f70  abcdefghijklmnop\n00000010: 7172 7374 7576 7778 797a 3031 3233 3435  qrstuvwxyz012345\n00000020: 3637 3839                                6789\n"}
+  - name: revert of every byte
+    args: [xxd, -r]
+    stdin: "00000000: 0001 0203 0405 0607 0809 0a0b 0c0d 0e0f  ................\n00000010: 1011 1213 1415 1617 1819 1a1b 1c1d 1e1f  ................\n00000020: 2021 2223 2425 2627 2829 2a2b 2c2d 2e2f   !\"#$%&'()*+,-./\n00000030: 3031 3233 3435 3637 3839 3a3b 3c3d 3e3f  0123456789:;<=>?\n00000040: 4041 4243 4445 4647 4849 4a4b 4c4d 4e4f  @ABCDEFGHIJKLMNO\n00000050: 5051 5253 5455 5657 5859 5a5b 5c5d 5e5f  PQRSTUVWXYZ[\\]^_\n00000060: 6061 6263 6465 6667 6869 6a6b 6c6d 6e6f  `abcdefghijklmno\n00000070: 7071 7273 7475 7677 7879 7a7b 7c7d 7e7f  pqrstuvwxyz{|}~.\n00000080: 8081 8283 8485 8687 8889 8a8b 8c8d 8e8f  ................\n00000090: 9091 9293 9495 9697 9899 9a9b 9c9d 9e9f  ................\n000000a0: a0a1 a2a3 a4a5 a6a7 a8a9 aaab acad aeaf  ................\n000000b0: b0b1 b2b3 b4b5 b6b7 b8b9 babb bcbd bebf  ................\n000000c0: c0c1 c2c3 c4c5 c6c7 c8c9 cacb cccd cecf  ................\n000000d0: d0d1 d2d3 d4d5 d6d7 d8d9 dadb dcdd dedf  ................\n000000e0: e0e1 e2e3 e4e5 e6e7 e8e9 eaeb eced eeef  ................\n000000f0: f0f1 f2f3 f4f5 f6f7 f8f9 fafb fcfd feff  ................\n"
+  - name: revert with a gap
+    args: [xxd, -r]
+    stdin: "00000010: 4142\n"
+  - name: revert backwards
+    args: [xxd, -r]
+    stdin: "00000010: 4142\n00000002: 43\n"
+  - name: revert of an offset alone
+    args: [xxd, -r]
+    stdin: "4142\n"
+  - name: revert of an offset and a colon alone
+    args: [xxd, -r]
+    stdin: "10:\n"
+  - name: revert of an offset, a colon and a space
+    args: [xxd, -r]
+    stdin: "10: \n"
+  - name: revert with spaces between bytes
+    args: [xxd, -r]
+    stdin: "0: 41 42 43\n"
+  - name: revert stops at two spaces
+    args: [xxd, -r]
+    stdin: "0:41424344  foo\n"
+  - name: revert stops after 16 bytes
+    args: [xxd, -r]
+    stdin: "00000000: 4142 4344 4546 4748 494a 4b4c 4d4e 4f50 5152  ABCD\n"
+  - name: revert with a seek
+    args: [xxd, -r, -s, 4]
+    stdin: "0: 41 42 43\n"
+  - name: revert with a negative seek
+    args: [xxd, -r, -s, -4]
+    stdin: "0: 41 42 43\n"
+  - name: revert in one column
+    args: [xxd, -r, -c, 1]
+    stdin: "0: 4142\n"
+  - name: revert skips space before the offset
+    args: [xxd, -r]
+    stdin: "  0: 41\n"
+  - name: revert of a colon first
+    args: [xxd, -r]
+    stdin: ": 41\n"
+  - name: revert of carriage returns
+    args: [xxd, -r]
+    stdin: "0:41\r\n1:42\n"
+  - name: revert of an empty line
+    args: [xxd, -r]
+    stdin: "0: 41\n\n2: 42\n"
+  - name: revert of the same offset twice
+    args: [xxd, -r]
+    stdin: "0: 4142\n0: 43\n"
+  - name: revert of upper case
+    args: [xxd, -r]
+    stdin: "0: 4A4b\n"
+  - name: revert of a line with no newline
+    args: [xxd, -r]
+    stdin: "0: 4142"
+  - name: revert of empty input
+    args: [xxd, -r]
+  - name: revert of bits
+    args: [xxd, -r, -b]
+    stdin: "00000000: 01100001 01100010 01100011 01100100 01100101 01100110  abcdef\n00000006: 01100111 01101000                                      gh\n"
+  - name: revert of bits with spaces
+    args: [xxd, -r, -b]
+    stdin: "0: 0100 0001  01000010\n"
+  - name: revert of bits with other characters
+    args: [xxd, -r, -b]
+    stdin: "0: 01000001 01000010 x 01000011\n"
+  - name: revert of bits at an offset
+    args: [xxd, -r, -b]
+    stdin: "10: 01000001\n"
+  - name: revert of bits in two columns
+    args: [xxd, -r, -b, -c, 2]
+    stdin: "0: 01000001 01000010 01000011\n"
+  - name: revert of plain
+    args: [xxd, -r, -p]
+    stdin: "6162636465666768696a6b6c6d6e6f707172737475767778797a3031323334\n35363738 39\n"
+  - name: revert of plain with spaces in a byte
+    args: [xxd, -r, -p]
+    stdin: "41 4 2 43\n44\n"
+  - name: revert of plain drops a last digit
+    args: [xxd, -r, -p]
+    stdin: "414\n"
+  - name: revert of plain with an offset
+    args: [xxd, -r, -p]
+    stdin: "0: 41\n"
+  - name: revert of plain with a seek
+    args: [xxd, -r, -p, -s, 2]
+    stdin: "4142\n"
+  - name: revert of plain spelled out
+    args: [xxd, -r, -ps]
+    stdin: "4142\n"
+  - name: revert into a file patches it
+    args: [xxd, -r, -, pat]
+    stdin: "2: 4142\n0: 43\n"
+    files:
+      - {path: "pat", data: "XXXXXXXX"}
+  - name: revert into a new file
+    args: [xxd, -r, -, new]
+    stdin: "0: 41\n"
+  - name: revert into a file with a gap
+    args: [xxd, -r, -, new]
+    stdin: "10: 41\n"
+  - name: revert into a file before its start
+    args: [xxd, -r, -s, -2, -, pat]
+    stdin: "0: 41\n"
+    files:
+      - {path: "pat", data: "XXXXXXXX"}
+  - name: revert from a file
+    args: [xxd, -r, d, out]
+    files:
+      - {path: "d", data: "0: 6869\n"}
+  - name: revert of a missing file
+    args: [xxd, -r, nofile]
+  - name: revert of a directory
+    args: [xxd, -r, d]
+    files:
+      - {path: "d", dir: true}
+  - name: the help
+    args: [xxd, --help]
+    skip: "the help of hail has its own words (D53), and xxd writes its help on the standard error with the status 1"
+  - name: the short help
+    args: [xxd, -h]
+    skip: "the help of hail has its own words (D53); TestUsage checks the status"
+  - name: an unknown option
+    args: [xxd, -Z]
+    skip: "xxd writes its help, which has other words in hail (D53); TestUsage checks the status"
+  - name: a missing value
+    args: [xxd, -c]
+    skip: "xxd writes its help, which has other words in hail (D53); TestUsage checks the status"
+  - name: a long spelling with an equals sign
+    args: [xxd, "-cols=4"]
+    stdin: "hi"
+    skip: "xxd writes its help, which has other words in hail (D53); TestUsage checks the status"
+  - name: a bad color
+    args: [xxd, -R, bad]
+    skip: "xxd writes its help, which has other words in hail (D53); TestUsage checks the status"
+  - name: three operands
+    args: [xxd, a, b, c]
+    skip: "xxd writes its help, which has other words in hail (D53); TestUsage checks the status"
+  - name: the version
+    args: [xxd, -v]
+    skip: "the version of hail names hail (D53)"
+  - name: colors on a terminal
+    args: [xxd]
+    stdin: "hello, world\n\t\r"
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: no colors on a terminal without TERM
+    args: [xxd]
+    stdin: "hello"
+    terminal: {stdout: true}
+  - name: no colors on a terminal with an empty TERM
+    args: [xxd]
+    stdin: "hello"
+    env: [TERM=]
+    terminal: {stdout: true}
+  - name: no colors on a dumb terminal
+    args: [xxd]
+    stdin: "hello"
+    env: [TERM=dumb]
+    terminal: {stdout: true}
+  - name: no colors on a terminal with NO_COLOR
+    args: [xxd]
+    stdin: "hello"
+    env: [TERM=xterm, NO_COLOR=1]
+    terminal: {stdout: true}
+  - name: colors on a terminal with an empty NO_COLOR
+    args: [xxd]
+    stdin: "hello"
+    env: [TERM=xterm, NO_COLOR=]
+    terminal: {stdout: true}
+  - name: colors on a terminal of an unknown type
+    args: [xxd]
+    stdin: "hello"
+    env: [TERM=nosuchterminal]
+    terminal: {stdout: true}
+  - name: no colors on a terminal with -R never
+    args: [xxd, -R, never]
+    stdin: "hello"
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: colors auto on a terminal
+    args: [xxd, -R, auto]
+    stdin: "hello"
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: no colors auto on a pipe
+    args: [xxd, -R, auto]
+    stdin: "hello"
+    env: [TERM=xterm]
+  - name: no colors into a file on a terminal
+    args: [xxd, -, out]
+    stdin: "hello"
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: colors always into a file
+    args: [xxd, -R, always, -, out]
+    stdin: "hello"
+  - name: colors always on a pipe with NO_COLOR
+    args: [xxd, -R, always]
+    stdin: "hello"
+    env: [NO_COLOR=1, TERM=dumb]
+  - name: colors of every byte
+    args: [xxd, -R, always, f]
+    files:
+      - {path: "f", data64: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w=="}
+  - name: colors of every byte in EBCDIC
+    args: [xxd, -R, always, -E, f]
+    files:
+      - {path: "f", data64: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w=="}
+  - name: colors of every byte in bits
+    args: [xxd, -R, always, -b, f]
+    files:
+      - {path: "f", data64: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w=="}
+  - name: colors of every byte little endian
+    args: [xxd, -R, always, -e, f]
+    files:
+      - {path: "f", data64: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w=="}
+  - name: colors of every byte in upper case
+    args: [xxd, -R, always, -u, -g, 3, -c, 20, f]
+    files:
+      - {path: "f", data64: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w=="}
+  - name: colors of a short line of 1
+    args: [xxd, -R, always]
+    stdin: "a"
+  - name: colors of a short line of 2
+    args: [xxd, -R, always]
+    stdin: "ab"
+  - name: colors of a short line of 3
+    args: [xxd, -R, always]
+    stdin: "abc"
+  - name: colors of a short line of 5
+    args: [xxd, -R, always]
+    stdin: "abcde"
+  - name: colors of a short line of 8
+    args: [xxd, -R, always]
+    stdin: "abcdefgh"
+  - name: colors of a short line of 13
+    args: [xxd, -R, always]
+    stdin: "abcdefghijklm"
+  - name: colors of a short line of 15
+    args: [xxd, -R, always]
+    stdin: "abcdefghijklmno"
+  - name: colors of a short line of 1 with -g 1
+    args: [xxd, -R, always, -g, 1]
+    stdin: "a"
+  - name: colors of a short line of 3 with -g 1
+    args: [xxd, -R, always, -g, 1]
+    stdin: "a\x01\t"
+  - name: colors of a short line of 6 with -g 1
+    args: [xxd, -R, always, -g, 1]
+    stdin: "a\x01\tbcd"
+  - name: colors of a short line of 1 with -g 4
+    args: [xxd, -R, always, -g, 4]
+    stdin: "a"
+  - name: colors of a short line of 3 with -g 4
+    args: [xxd, -R, always, -g, 4]
+    stdin: "a\x01\t"
+  - name: colors of a short line of 6 with -g 4
+    args: [xxd, -R, always, -g, 4]
+    stdin: "a\x01\tbcd"
+  - name: colors of a short line of 1 with -g 0
+    args: [xxd, -R, always, -g, 0]
+    stdin: "a"
+  - name: colors of a short line of 3 with -g 0
+    args: [xxd, -R, always, -g, 0]
+    stdin: "a\x01\t"
+  - name: colors of a short line of 6 with -g 0
+    args: [xxd, -R, always, -g, 0]
+    stdin: "a\x01\tbcd"
+  - name: colors of a short line of 1 with -c 10 -g 3
+    args: [xxd, -R, always, -c, 10, -g, 3]
+    stdin: "a"
+  - name: colors of a short line of 3 with -c 10 -g 3
+    args: [xxd, -R, always, -c, 10, -g, 3]
+    stdin: "a\x01\t"
+  - name: colors of a short line of 6 with -c 10 -g 3
+    args: [xxd, -R, always, -c, 10, -g, 3]
+    stdin: "a\x01\tbcd"
+  - name: colors of a short line of 1 with -c 7
+    args: [xxd, -R, always, -c, 7]
+    stdin: "a"
+  - name: colors of a short line of 3 with -c 7
+    args: [xxd, -R, always, -c, 7]
+    stdin: "a\x01\t"
+  - name: colors of a short line of 6 with -c 7
+    args: [xxd, -R, always, -c, 7]
+    stdin: "a\x01\tbcd"
+  - name: colors of a short line of 1 with -c 10 -g 4
+    args: [xxd, -R, always, -c, 10, -g, 4]
+    stdin: "a"
+  - name: colors of a short line of 3 with -c 10 -g 4
+    args: [xxd, -R, always, -c, 10, -g, 4]
+    stdin: "a\x01\t"
+  - name: colors of a short line of 6 with -c 10 -g 4
+    args: [xxd, -R, always, -c, 10, -g, 4]
+    stdin: "a\x01\tbcd"
+  - name: colors of a short line of 1 with -e
+    args: [xxd, -R, always, -e]
+    stdin: "a"
+  - name: colors of a short line of 3 with -e
+    args: [xxd, -R, always, -e]
+    stdin: "a\x01\t"
+  - name: colors of a short line of 6 with -e
+    args: [xxd, -R, always, -e]
+    stdin: "a\x01\tbcd"
+  - name: colors of a short line of 1 with -e -g 2
+    args: [xxd, -R, always, -e, -g, 2]
+    stdin: "a"
+  - name: colors of a short line of 3 with -e -g 2
+    args: [xxd, -R, always, -e, -g, 2]
+    stdin: "a\x01\t"
+  - name: colors of a short line of 6 with -e -g 2
+    args: [xxd, -R, always, -e, -g, 2]
+    stdin: "a\x01\tbcd"
+  - name: colors of a short line of 1 with -e -g 8
+    args: [xxd, -R, always, -e, -g, 8]
+    stdin: "a"
+  - name: colors of a short line of 3 with -e -g 8
+    args: [xxd, -R, always, -e, -g, 8]
+    stdin: "a\x01\t"
+  - name: colors of a short line of 6 with -e -g 8
+    args: [xxd, -R, always, -e, -g, 8]
+    stdin: "a\x01\tbcd"
+  - name: colors of a short line of 1 with -b
+    args: [xxd, -R, always, -b]
+    stdin: "a"
+  - name: colors of a short line of 3 with -b
+    args: [xxd, -R, always, -b]
+    stdin: "a\x01\t"
+  - name: colors of a short line of 6 with -b
+    args: [xxd, -R, always, -b]
+    stdin: "a\x01\tbcd"
+  - name: colors of a short line of 1 with -E
+    args: [xxd, -R, always, -E]
+    stdin: "a"
+  - name: colors of a short line of 3 with -E
+    args: [xxd, -R, always, -E]
+    stdin: "a\x01\t"
+  - name: colors of a short line of 6 with -E
+    args: [xxd, -R, always, -E]
+    stdin: "a\x01\tbcd"
+  - name: colors with autoskip
+    args: [xxd, -R, always, -a, f]
+    files:
+      - {path: "f", data64: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGE="}
+  - name: no colors in plain hexadecimal
+    args: [xxd, -R, always, -p]
+    stdin: "a\x01"
+  - name: no colors in an array of C
+    args: [xxd, -R, always, -i]
+    stdin: "a\x01"
+  - name: colors of a run of one color
+    args: [xxd, -R, always, -g, 8]
+    stdin64: "AQIDYWFhAAD//2JiCgoN"
+  - name: colors of -e on a terminal
+    args: [xxd, -e]
+    stdin64: "aGVsbG8sIHdvcmxkCgkNAP8B"
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: colors of bits on a terminal
+    args: [xxd, -b, -c, 4]
+    stdin64: "aGVsbG8sIHdvcmxkCgkNAP8B"
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: colors of upper case digits on a terminal
+    args: [xxd, -u, -g, 1]
+    stdin64: "aGVsbG8sIHdvcmxkCgkNAP8B"
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: colors of EBCDIC on a terminal
+    args: [xxd, -E]
+    stdin64: "wcIFJQ0A/wFL"
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: colors of -e with a short last group on a terminal
+    args: [xxd, -e, -c, 10, -g, 4]
+    stdin64: "aGVsbG8sIHdvcmxkCgkNAP8B"
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: the newline of -e takes the color of digits past the line
+    args: [xxd, -e, -c, 9, -g, 0]
+    stdin64: "YQEJ/wA="
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: a color of -e stays on after the line
+    args: [xxd, -e, -c, 9, -g, 0]
+    stdin64: "YQEJ/w=="
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: a color of -e past the line ends after the newline
+    args: [xxd, -R, always, -e, -c, 20, -g, 0]
+    stdin64: "YQEJ/wBhAQn/AA=="
+  - name: colors of -e past each line of a dump
+    args: [xxd, -R, always, -e, -c, 9, -g, 0]
+    stdin64: "YQEJ/wBhAQn/AGEBCf8="
+  - name: a group of -e wider than the line need not be a power of 2
+    args: [xxd, -e, -c, 2, -g, 3]
+    stdin: "abcde"
+  - name: a group of less than 0 bytes is the default group
+    args: [xxd, -g, -1]
+    stdin: "abcdefghijklmnopq"
+  - name: a group of less than 0 bytes with -e
+    args: [xxd, -e, -g, -1]
+    stdin: "abcdefghijklmnopq"
+  - name: a group of less than 0 bytes with -b
+    args: [xxd, -b, -g, -1]
+    stdin: "abcdefg"

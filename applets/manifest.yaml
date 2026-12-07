@@ -4,8 +4,14 @@
 # manifest_test.go fails on a name of either release with no row, when
 # contrib/fetch-applet-sources.sh fetched the sources.
 #
+# The list other holds a name that neither release has, which the
+# maintainer chose as an applet, such as file.
+#
 # Each row gives the tier of D47 and its reason, the program that the applet
-# follows (D51), and the test suites to fetch for it (W87). Where two
+# follows (D51), and the test suites to fetch for it (W87). A row of an
+# applet that is written names its package, the folder under applets/ that
+# holds it. internal/cmd/appletgen writes applets/all, applets/cmd and
+# applet/known.go from the rows. Where two
 # programs of a command are common, the reference is the one that Arch Linux
 # installs. A row of tier Out has no reference and no suite. The release of
 # a reference other than coreutils is the release of its package in Arch
@@ -68,6 +74,11 @@ references:
     release: "1.47.4"
     license: GPL LGPL MIT
     arch: e2fsprogs
+  file:
+    program: file
+    release: "5.48"
+    license: BSD-2-Clause
+    arch: file
   findutils:
     program: GNU findutils
     release: "4.11.0"
@@ -259,6 +270,7 @@ applets:
     lists: [coreutils, busybox]
     tier: Builtin
     reference: coreutils
+    package: test
     suites: [coreutils]
     reason: "The builtins of hail stay. The applets follow GNU, which differs: GNU `[ --help` prints help, and GNU `echo` reads `POSIXLY_CORRECT`."
   - name: "[["
@@ -296,6 +308,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: uname
     suites: [coreutils]
     reason: "One system call each. `tty` names the terminal of the real descriptor behind the virtual one."
   - name: arp
@@ -323,30 +336,35 @@ applets:
     lists: [coreutils]
     tier: "1"
     reference: coreutils
+    package: sum
     suites: [coreutils]
     reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
   - name: base32
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: basenc
     suites: [coreutils, toybox]
     reason: "The package `encoding` of Go covers them. Line wrapping and `--ignore-garbage` need tests."
   - name: base64
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: basenc
     suites: [coreutils, toybox]
     reason: "The package `encoding` of Go covers them. Line wrapping and `--ignore-garbage` need tests."
   - name: basename
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: basename
     suites: [coreutils, busybox, toybox]
     reason: Few options and no locale.
   - name: basenc
     lists: [coreutils]
     tier: "1"
     reference: coreutils
+    package: basenc
     suites: [coreutils]
     reason: "The package `encoding` of Go covers them. Line wrapping and `--ignore-garbage` need tests."
   - name: bash
@@ -391,6 +409,7 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: bzip2
+    package: bzip2
     suites: [busybox]
     reason: "Go decompresses both formats, and the output is the same bytes."
   - name: busybox
@@ -401,6 +420,7 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: bzip2
+    package: bzip2
     suites: [busybox, toybox]
     reason: "Go decompresses both formats, and the output is the same bytes."
   - name: bzip2
@@ -412,12 +432,14 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: util-linux
+    package: cal
     suites: [util-linux, busybox]
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: cat
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: cat
     suites: [coreutils, busybox, toybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: chat
@@ -428,6 +450,7 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: e2fsprogs
+    package: chattr
     suites: [toybox]
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: chcon
@@ -438,18 +461,21 @@ applets:
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: chown
     suites: [coreutils, toybox]
     reason: "Each needs a part of `vfs` from W84. `touch -d` needs the date parser of `date`. `chmod` and `mkdir -m` share the parser of symbolic modes."
   - name: chmod
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: chmod
     suites: [coreutils, toybox]
     reason: "Each needs a part of `vfs` from W84. `touch -d` needs the date parser of `date`. `chmod` and `mkdir -m` share the parser of symbolic modes."
   - name: chown
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: chown
     suites: [coreutils, toybox]
     reason: "Each needs a part of `vfs` from W84. `touch -d` needs the date parser of `date`. `chmod` and `mkdir -m` share the parser of symbolic modes."
   - name: chpasswd
@@ -464,12 +490,14 @@ applets:
     lists: [coreutils, busybox]
     tier: Wrapper
     reference: coreutils
+    package: chroot
     suites: [coreutils]
     reason: "A priority, an ignored SIGHUP and a root directory belong to a process. The program runs through the starter with the attribute, even when it is an applet."
   - name: chrt
     lists: [busybox]
     tier: Wrapper
     reference: util-linux
+    package: chrt
     suites: [util-linux]
     reason: Each sets an attribute of a process for the program that it runs.
   - name: chvt
@@ -480,23 +508,27 @@ applets:
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: sum
     suites: [coreutils, toybox]
     reason: "The CRC of POSIX is simple. `cksum -a` also takes `sm3`, which Go does not have."
   - name: clear
     lists: [busybox]
     tier: "2"
     reference: ncurses
+    package: clear
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: cmp
     lists: [busybox]
     tier: "1"
     reference: diffutils
+    package: cmp
     suites: [diffutils, busybox, toybox]
     reason: "Byte streams. `rev` follows util-linux."
   - name: comm
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: comm
     suites: [coreutils, busybox, toybox]
     reason: "Fields and `--check-order`. Only the C locale at first, because the order of glibc in other locales is not in Go."
   - name: conspy
@@ -511,6 +543,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "3"
     reference: coreutils
+    package: cp
     suites: [coreutils, busybox, toybox]
     reason: "Sparse files, reflinks, hard links, owners, times, extended attributes, `--backup`, the same file twice, and `mv` across file systems. `install -s` runs `strip`."
   - name: cpio
@@ -539,8 +572,9 @@ applets:
     lists: [coreutils]
     tier: "2"
     reference: coreutils
+    package: csplit
     suites: [coreutils]
-    reason: "Patterns are BRE, so it waits for W93."
+    reason: "Patterns are BRE, from the package regex of W93."
   - name: cttyhack
     lists: [busybox]
     tier: Out
@@ -549,12 +583,14 @@ applets:
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: cut
     suites: [coreutils, busybox, toybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: date
     lists: [coreutils, busybox]
     tier: "3"
     reference: coreutils
+    package: date
     suites: [coreutils, busybox, toybox]
     reason: "The grammar of `-d`, the extensions of GNU to `strftime`, and the time zones. Names of months in locales other than C stay out at first."
   - name: dc
@@ -565,6 +601,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "3"
     reference: coreutils
+    package: dd
     suites: [coreutils, busybox, toybox]
     reason: "Blocks, short reads, conversions, `seek`, `status=progress`, and SIGUSR1."
   - name: deallocvt
@@ -595,6 +632,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "3"
     reference: coreutils
+    package: df
     suites: [coreutils]
     reason: "The mount table, bind mounts, `--output`, and the rounding of `-h`."
   - name: dhcprelay
@@ -605,30 +643,35 @@ applets:
     lists: [busybox]
     tier: "3"
     reference: diffutils
+    package: diff
     suites: [diffutils, busybox, toybox]
     reason: The same edits are not the same output. The choice among equal edits follows GNU diffutils.
   - name: dir
     lists: [coreutils]
     tier: "3"
     reference: coreutils
+    package: ls
     suites: [coreutils]
-    reason: "Columns, quoting styles, colors, times, and `LS_COLORS`. The license of the database of `dircolors` needs a look before hail copies it."
+    reason: "Columns, quoting styles, colors, times, and `LS_COLORS`. The database of `dircolors` is under the GNU all-permissive license, and hail keeps its notice."
   - name: dircolors
     lists: [coreutils]
     tier: "3"
     reference: coreutils
+    package: dircolors
     suites: [coreutils]
-    reason: "Columns, quoting styles, colors, times, and `LS_COLORS`. The license of the database of `dircolors` needs a look before hail copies it."
+    reason: "Columns, quoting styles, colors, times, and `LS_COLORS`. The database of `dircolors` is under the GNU all-permissive license, and hail keeps its notice."
   - name: dirname
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: basename
     suites: [coreutils, busybox, toybox]
     reason: Few options and no locale.
   - name: dmesg
     lists: [busybox]
     tier: "2"
     reference: util-linux
+    package: dmesg
     suites: [util-linux]
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: dnsd
@@ -639,12 +682,14 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: inetutils
+    package: hostname
     suites: [inetutils]
     reason: "Part of the family of `hostname`, which follows GNU inetutils (D51)."
   - name: dos2unix
     lists: [busybox]
     tier: "2"
     reference: dos2unix
+    package: dos2unix
     suites: [dos2unix]
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: dpkg
@@ -659,6 +704,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: du
     suites: [coreutils, busybox, toybox]
     reason: "`stat` needs `statx` for the time of birth, and `stat -f` the statistics of a file system. `du` counts hard links once. `shuf` is random, so tests fix the source."
   - name: dumpkmap
@@ -673,6 +719,7 @@ applets:
     lists: [coreutils, busybox]
     tier: Builtin
     reference: coreutils
+    package: echo
     suites: [coreutils, busybox, toybox]
     reason: "The builtins of hail stay. The applets follow GNU, which differs: GNU `[ --help` prints help, and GNU `echo` reads `POSIXLY_CORRECT`."
   - name: ed
@@ -683,8 +730,9 @@ applets:
     lists: [busybox]
     tier: "3"
     reference: grep
+    package: grep
     suites: [grep]
-    reason: "Needs the engine of W93, `-r`, context, binary files and the exit statuses."
+    reason: "The engine of W93, `-r`, context, binary files and the exit statuses."
   - name: eject
     lists: [busybox]
     tier: Out
@@ -693,6 +741,7 @@ applets:
     lists: [coreutils, busybox]
     tier: Wrapper
     reference: coreutils
+    package: env
     suites: [coreutils, toybox]
     reason: "Without a program, `env` is tier 1. With one, both run the program through the dispatch of D48, so an applet runs in hail. `timeout` ends it with status 124."
   - name: envdir
@@ -711,18 +760,21 @@ applets:
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: expand
     suites: [coreutils, busybox, toybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: expr
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: expr
     suites: [coreutils, busybox, toybox]
-    reason: "`:` matches a BRE, so it waits for W93. GNU computes with integers of any size."
+    reason: "`:` matches a BRE, with the package regex of W93. GNU computes with integers of any size."
   - name: factor
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: factor
     suites: [coreutils, busybox, toybox]
     reason: "`math/big` of Go. The output does not depend on the algorithm."
   - name: fakeidentd
@@ -733,12 +785,14 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: util-linux
+    package: fallocate
     suites: [util-linux, toybox]
     reason: "One system call, with the options and messages of util-linux."
   - name: "false"
     lists: [coreutils, busybox]
     tier: Builtin
     reference: coreutils
+    package: truefalse
     suites: [coreutils, busybox]
     reason: "The builtins of hail stay. The applets follow GNU, which differs: GNU `[ --help` prints help, and GNU `echo` reads `POSIXLY_CORRECT`."
   - name: fatattr
@@ -773,12 +827,20 @@ applets:
     lists: [busybox]
     tier: "3"
     reference: grep
+    package: grep
     suites: [grep]
-    reason: "Needs the engine of W93, `-r`, context, binary files and the exit statuses."
+    reason: "The engine of W93, `-r`, context, binary files and the exit statuses."
+  - name: file
+    lists: [other]
+    tier: "3"
+    reference: file
+    package: file
+    reason: "The maintainer decided on 2026-12-06 that it is an applet on github.com/xo/magic, a pure Go port of libmagic 5.48, which the peer session magic maintains (W120)."
   - name: find
     lists: [busybox]
     tier: "3"
     reference: findutils
+    package: find
     suites: [findutils, busybox, toybox]
     reason: "`find` walks and evaluates a fixed expression. `-exec` and `xargs` run programs through the dispatch of D48."
   - name: findfs
@@ -807,24 +869,28 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: util-linux
+    package: flock
     suites: [util-linux]
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: fmt
     lists: [coreutils]
     tier: "3"
     reference: coreutils
+    package: fmt
     suites: [coreutils, toybox]
     reason: Each has an algorithm of layout that the output depends on.
   - name: fold
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: fold
     suites: [coreutils, busybox, toybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: free
     lists: [busybox]
     tier: "2"
     reference: procps-ng
+    package: free
     suites: [procps-ng]
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: freeramdisk
@@ -867,6 +933,7 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: psmisc
+    package: fuser
     suites: [psmisc]
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: getenforce
@@ -883,6 +950,7 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: util-linux
+    package: getopt
     suites: [util-linux, toybox]
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: getsebool
@@ -897,23 +965,27 @@ applets:
     lists: [busybox]
     tier: "3"
     reference: grep
+    package: grep
     suites: [grep, busybox, toybox]
-    reason: "Needs the engine of W93, `-r`, context, binary files and the exit statuses."
+    reason: "The engine of W93, `-r`, context, binary files and the exit statuses."
   - name: groups
     lists: [coreutils, busybox]
     tier: "2"
     reference: shadow
+    package: id
     reason: "Pure Go reads `/etc/passwd` and `/etc/group`. NSS modules, such as LDAP, are not read, and an embedded image rarely has them."
   - name: gunzip
     lists: [busybox]
     tier: "2"
     reference: gzip
+    package: gzip
     suites: [gzip, busybox, toybox]
     reason: "Go decompresses both formats, and the output is the same bytes."
   - name: gzip
     lists: [busybox]
     tier: "3"
     reference: gzip
+    package: gzip
     suites: [gzip, busybox, toybox]
     reason: "The compressed bytes of Go differ from those of GNU gzip. A script that compares checksums of `.gz` files sees it."
   - name: halt
@@ -924,6 +996,7 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: util-linux
+    package: hexdump
     suites: [util-linux]
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: hdparm
@@ -934,12 +1007,14 @@ applets:
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: head
     suites: [coreutils, busybox, toybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: hexdump
     lists: [busybox]
     tier: "2"
     reference: util-linux
+    package: hexdump
     suites: [util-linux, busybox, toybox]
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: hexedit
@@ -950,12 +1025,14 @@ applets:
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: hostid
     suites: [coreutils, busybox]
     reason: "They follow `getlogin` and `gethostid` of glibc: `/proc/self/loginuid`, `/etc/hostid` and the address of the host."
   - name: hostname
     lists: [coreutils, busybox]
     tier: "2"
     reference: inetutils
+    package: hostname
     suites: [inetutils, busybox, toybox]
     reason: "Not in coreutils on most systems. `kill` is a builtin. `hostname` follows the GNU inetutils program, which Arch Linux installs (D51)."
   - name: httpd
@@ -994,6 +1071,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: id
     suites: [coreutils, busybox, toybox]
     reason: "Pure Go reads `/etc/passwd` and `/etc/group`. NSS modules, such as LDAP, are not read, and an embedded image rarely has them."
   - name: ifconfig
@@ -1038,12 +1116,14 @@ applets:
     lists: [coreutils, busybox]
     tier: "3"
     reference: coreutils
+    package: install
     suites: [coreutils, toybox]
     reason: "Sparse files, reflinks, hard links, owners, times, extended attributes, `--backup`, the same file twice, and `mv` across file systems. `install -s` runs `strip`."
   - name: ionice
     lists: [busybox]
     tier: Wrapper
     reference: util-linux
+    package: ionice
     suites: [util-linux]
     reason: Each sets an attribute of a process for the program that it runs.
   - name: iostat
@@ -1055,12 +1135,14 @@ applets:
     lists: [busybox]
     tier: "3"
     reference: iproute2
+    package: ip
     suites: [iproute2]
     reason: "Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`."
   - name: ipaddr
     lists: [busybox]
     tier: "3"
     reference: iproute2
+    package: ip
     suites: [iproute2]
     reason: "Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`."
   - name: ipcalc
@@ -1071,47 +1153,54 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: util-linux
+    package: ipc
     suites: [util-linux]
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: ipcs
     lists: [busybox]
     tier: "2"
     reference: util-linux
+    package: ipc
     suites: [util-linux]
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: iplink
     lists: [busybox]
     tier: "3"
     reference: iproute2
+    package: ip
     suites: [iproute2]
     reason: "Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`."
   - name: ipneigh
     lists: [busybox]
     tier: "3"
     reference: iproute2
+    package: ip
     suites: [iproute2]
     reason: "Part of the family of `ip`."
   - name: iproute
     lists: [busybox]
     tier: "3"
     reference: iproute2
+    package: ip
     suites: [iproute2]
     reason: "Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`."
   - name: iprule
     lists: [busybox]
     tier: "3"
     reference: iproute2
+    package: ip
     suites: [iproute2]
     reason: "Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`."
   - name: iptunnel
     lists: [busybox]
-    tier: "3"
+    tier: Later
     reference: net-tools
-    reason: "Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`."
+    reason: "Few systems use them now. The maintainer moved them to later on 2026-12-06."
   - name: join
     lists: [coreutils]
     tier: "2"
     reference: coreutils
+    package: join
     suites: [coreutils]
     reason: "Fields and `--check-order`. Only the C locale at first, because the order of glibc in other locales is not in Go."
   - name: kbd_mode
@@ -1122,12 +1211,14 @@ applets:
     lists: [coreutils, busybox]
     tier: "2"
     reference: util-linux
+    package: kill
     suites: [util-linux, toybox]
     reason: "Not in coreutils on most systems. `kill` is a builtin. `hostname` follows the GNU inetutils program, which Arch Linux installs (D51)."
   - name: killall
     lists: [busybox]
     tier: "2"
     reference: psmisc
+    package: killall
     suites: [psmisc, toybox]
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: killall5
@@ -1152,18 +1243,21 @@ applets:
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: link
     suites: [coreutils, toybox]
     reason: Few options and no locale.
   - name: linux32
     lists: [busybox]
     tier: Wrapper
     reference: util-linux
+    package: setarch
     suites: [util-linux]
     reason: Each sets an attribute of a process for the program that it runs.
   - name: linux64
     lists: [busybox]
     tier: Wrapper
     reference: util-linux
+    package: setarch
     suites: [util-linux]
     reason: Each sets an attribute of a process for the program that it runs.
   - name: linuxrc
@@ -1174,6 +1268,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: ln
     suites: [coreutils, busybox, toybox]
     reason: "`rm -r` must not follow a link that changes under it. It walks with operations relative to an open directory, as GNU does with `fts`."
   - name: load_policy
@@ -1192,6 +1287,7 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: util-linux
+    package: logger
     suites: [util-linux]
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: login
@@ -1202,6 +1298,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: id
     suites: [coreutils]
     reason: "They follow `getlogin` and `gethostid` of glibc: `/proc/self/loginuid`, `/etc/hostid` and the address of the host."
   - name: logread
@@ -1230,12 +1327,14 @@ applets:
     lists: [coreutils, busybox]
     tier: "3"
     reference: coreutils
+    package: ls
     suites: [coreutils, busybox, toybox]
-    reason: "Columns, quoting styles, colors, times, and `LS_COLORS`. The license of the database of `dircolors` needs a look before hail copies it."
+    reason: "Columns, quoting styles, colors, times, and `LS_COLORS`. The database of `dircolors` is under the GNU all-permissive license, and hail keeps its notice."
   - name: lsattr
     lists: [busybox]
     tier: "2"
     reference: e2fsprogs
+    package: chattr
     suites: [toybox]
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: lsblk
@@ -1248,6 +1347,7 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: kmod
+    package: lsmod
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: lsof
     lists: [busybox]
@@ -1271,10 +1371,11 @@ applets:
     reason: The names of devices come from databases of IDs that the image does not hold.
   - name: lzcat
     lists: [busybox]
-    tier: Later
+    tier: "2"
     reference: xz
+    package: xz
     suites: [xz]
-    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+    reason: "A decompressor on github.com/ulikunitz/xz, the module that github.com/xo/magic uses, which streams the exact bytes in bounded memory (W121). The applet reads the containers itself, for the messages of xz. It does not compress."
   - name: lzma
     lists: [busybox]
     tier: Later
@@ -1311,6 +1412,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: sum
     suites: [coreutils, busybox, toybox]
     reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
   - name: mdev
@@ -1321,6 +1423,7 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: util-linux
+    package: mesg
     suites: [util-linux]
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: microcom
@@ -1339,6 +1442,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: mkdir
     suites: [coreutils, busybox, toybox]
     reason: "`-m` with special bits needs the change of mode of W84."
   - name: mkdosfs
@@ -1353,6 +1457,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: mknod
     suites: [coreutils, toybox]
     reason: "`-m` with special bits needs the change of mode of W84."
   - name: mkfs.ext2
@@ -1375,6 +1480,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: mknod
     suites: [coreutils]
     reason: "Each needs a part of `vfs` from W84. `touch -d` needs the date parser of `date`. `chmod` and `mkdir -m` share the parser of symbolic modes."
   - name: mkpasswd
@@ -1389,6 +1495,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: mktemp
     suites: [coreutils, toybox]
     reason: "`stat` needs `statx` for the time of birth, and `stat -f` the statistics of a file system. `du` counts hard links once. `shuf` is random, so tests fix the source."
   - name: modinfo
@@ -1413,6 +1520,7 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: util-linux
+    package: mountpoint
     suites: [util-linux]
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: mpstat
@@ -1428,6 +1536,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "3"
     reference: coreutils
+    package: mv
     suites: [coreutils, busybox, toybox]
     reason: "Sparse files, reflinks, hard links, owners, times, extended attributes, `--backup`, the same file twice, and `mv` across file systems. `install -s` runs `strip`."
   - name: nameif
@@ -1467,14 +1576,16 @@ applets:
     lists: [coreutils, busybox]
     tier: Wrapper
     reference: coreutils
+    package: nice
     suites: [coreutils]
     reason: "A priority, an ignored SIGHUP and a root directory belong to a process. The program runs through the starter with the attribute, even when it is an applet."
   - name: nl
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: nl
     suites: [coreutils, busybox, toybox]
-    reason: "`nl -b p` and `tac -r` take a regular expression, and wait for W93."
+    reason: "`nl -b p` and `tac -r` take a regular expression, from the package regex of W93."
   - name: nmeter
     lists: [busybox]
     tier: Out
@@ -1483,26 +1594,29 @@ applets:
     lists: [coreutils, busybox]
     tier: Wrapper
     reference: coreutils
+    package: nohup
     suites: [coreutils]
     reason: "A priority, an ignored SIGHUP and a root directory belong to a process. The program runs through the starter with the attribute, even when it is an applet."
   - name: nologin
     lists: [busybox]
     tier: "1"
     reference: util-linux
+    package: nologin
     suites: [util-linux]
     reason: "It prints one line and ends with status 1, as util-linux does."
   - name: nproc
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: nproc
     suites: [coreutils]
     reason: "One system call each. `tty` names the terminal of the real descriptor behind the virtual one."
   - name: nsenter
     lists: [busybox]
-    tier: Wrapper
+    tier: Later
     reference: util-linux
     suites: [util-linux]
-    reason: Each sets namespaces or privileges of a process for the program that it runs.
+    reason: "setns fails in a process with more than one thread, and Go has no setns between the fork and execve (D57)."
   - name: nslookup
     lists: [busybox]
     tier: Later
@@ -1520,12 +1634,14 @@ applets:
     lists: [coreutils]
     tier: "2"
     reference: coreutils
+    package: numfmt
     suites: [coreutils]
     reason: "Rounding modes and `long double`."
   - name: od
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: od
     suites: [coreutils, busybox]
     reason: "Many formats. `-t fL` prints a `long double`."
   - name: openvt
@@ -1544,30 +1660,35 @@ applets:
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: paste
     suites: [coreutils, busybox, toybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: patch
     lists: [busybox]
     tier: "3"
     reference: patch
+    package: patch
     suites: [patch, busybox, toybox]
     reason: "The maintainer decided on 2026-12-06 that `patch` is an applet with the scope of toybox and BusyBox: unified diffs only. \"patch\" below lists what is in and what is out (W106)."
   - name: pathchk
     lists: [coreutils]
     tier: "1"
     reference: coreutils
+    package: pathchk
     suites: [coreutils]
     reason: Few options and no locale.
   - name: pgrep
     lists: [busybox]
     tier: "2"
     reference: procps-ng
+    package: pgrep
     suites: [procps-ng, toybox]
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: pidof
     lists: [busybox]
     tier: "2"
     reference: procps-ng
+    package: pidof
     suites: [procps-ng, busybox, toybox]
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: ping
@@ -1598,12 +1719,14 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: procps-ng
+    package: pgrep
     suites: [procps-ng, toybox]
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: pmap
     lists: [busybox]
     tier: "2"
     reference: procps-ng
+    package: pmap
     suites: [procps-ng]
     reason: "Each reads `/proc` and has one format of procps-ng."
   - name: popmaildir
@@ -1622,24 +1745,28 @@ applets:
     lists: [coreutils]
     tier: "3"
     reference: coreutils
+    package: pr
     suites: [coreutils]
     reason: Each has an algorithm of layout that the output depends on.
   - name: printenv
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: printenv
     suites: [coreutils]
     reason: Few options and no locale.
   - name: printf
     lists: [coreutils, busybox]
     tier: Builtin
     reference: coreutils
+    package: printf
     suites: [coreutils, busybox, toybox]
     reason: "The builtins of hail stay. The applets follow GNU, which differs: GNU `[ --help` prints help, and GNU `echo` reads `POSIXLY_CORRECT`."
   - name: ps
     lists: [busybox]
     tier: "3"
     reference: procps-ng
+    package: ps
     suites: [procps-ng, toybox]
     reason: "`ps` has three syntaxes of options and many formats. `top` and `watch` draw the screen."
   - name: pscan
@@ -1656,18 +1783,21 @@ applets:
     lists: [coreutils]
     tier: "3"
     reference: coreutils
+    package: ptx
     suites: [coreutils]
     reason: Each has an algorithm of layout that the output depends on.
   - name: pwd
     lists: [coreutils, busybox]
     tier: Builtin
     reference: coreutils
+    package: pwd
     suites: [coreutils, busybox, toybox]
     reason: "The builtins of hail stay. The applets follow GNU, which differs: GNU `[ --help` prints help, and GNU `echo` reads `POSIXLY_CORRECT`."
   - name: pwdx
     lists: [busybox]
     tier: "2"
     reference: procps-ng
+    package: pwdx
     suites: [procps-ng]
     reason: "Each reads `/proc` and has one format of procps-ng."
   - name: raidautorun
@@ -1690,6 +1820,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: realpath
     suites: [coreutils, busybox, toybox]
     reason: "`-f`, `-e`, `-m`, `--relative-to` and the rules of `..` after a link."
   - name: readprofile
@@ -1700,6 +1831,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: realpath
     suites: [coreutils, busybox, toybox]
     reason: "`-f`, `-e`, `-m`, `--relative-to` and the rules of `..` after a link."
   - name: reboot
@@ -1719,12 +1851,14 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: util-linux
+    package: renice
     suites: [util-linux, toybox]
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: reset
     lists: [busybox]
     tier: "2"
     reference: ncurses
+    package: reset
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: resize
     lists: [busybox]
@@ -1742,6 +1876,7 @@ applets:
     lists: [busybox]
     tier: "1"
     reference: util-linux
+    package: rev
     suites: [util-linux, busybox, toybox]
     reason: "Byte streams. `rev` follows util-linux."
   - name: rfkill
@@ -1754,12 +1889,14 @@ applets:
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: rm
     suites: [coreutils, busybox, toybox]
     reason: "`rm -r` must not follow a link that changes under it. It walks with operations relative to an open directory, as GNU does with `fts`."
   - name: rmdir
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: rmdir
     suites: [coreutils, busybox, toybox]
     reason: Few options and no locale.
   - name: rmmod
@@ -1791,6 +1928,7 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: run-parts
+    package: runparts
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: runcon
     lists: [coreutils, busybox]
@@ -1844,6 +1982,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: seq
     suites: [coreutils, busybox, toybox]
     reason: "GNU computes with `long double`. Go has `float64`, so large values and long fractions need care."
   - name: sestatus
@@ -1854,6 +1993,7 @@ applets:
     lists: [busybox]
     tier: Wrapper
     reference: util-linux
+    package: setarch
     suites: [util-linux]
     reason: Each sets an attribute of a process for the program that it runs.
   - name: setconsole
@@ -1890,6 +2030,7 @@ applets:
     lists: [busybox]
     tier: Wrapper
     reference: util-linux
+    package: setpriv
     suites: [util-linux]
     reason: Each sets namespaces or privileges of a process for the program that it runs.
   - name: setsebool
@@ -1904,6 +2045,7 @@ applets:
     lists: [busybox]
     tier: Wrapper
     reference: util-linux
+    package: setsid
     suites: [util-linux]
     reason: Each sets an attribute of a process for the program that it runs.
   - name: setuidgid
@@ -1918,24 +2060,28 @@ applets:
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: sum
     suites: [coreutils, busybox, toybox]
     reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
   - name: sha224sum
     lists: [coreutils]
     tier: "1"
     reference: coreutils
+    package: sum
     suites: [coreutils, toybox]
     reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
   - name: sha256sum
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: sum
     suites: [coreutils, busybox, toybox]
     reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
   - name: sha384sum
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: sum
     suites: [coreutils, busybox, toybox]
     reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
   - name: sha3sum
@@ -1946,6 +2092,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: sum
     suites: [coreutils, busybox, toybox]
     reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
   - name: showkey
@@ -1956,12 +2103,14 @@ applets:
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: shred
     suites: [coreutils]
     reason: "Each needs a part of `vfs` from W84. `touch -d` needs the date parser of `date`. `chmod` and `mkdir -m` share the parser of symbolic modes."
   - name: shuf
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: shuf
     suites: [coreutils]
     reason: "`stat` needs `statx` for the time of birth, and `stat -f` the statistics of a file system. `du` counts hard links once. `shuf` is random, so tests fix the source."
   - name: slattach
@@ -1972,6 +2121,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: sleep
     suites: [coreutils]
     reason: "It takes the suffixes `s`, `m`, `h` and `d`, fractions, and the sum of its operands."
   - name: smemcap
@@ -1986,12 +2136,14 @@ applets:
     lists: [coreutils, busybox]
     tier: "3"
     reference: coreutils
+    package: sort
     suites: [coreutils, busybox, toybox]
     reason: "Keys, numeric modes, stability, `-S` and temporary files. The order of glibc in a locale other than C has no copy in Go. `sort` starts with the C locale only, and says so."
   - name: split
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: split
     suites: [coreutils, toybox]
     reason: "Suffixes and `-n`. `--filter` runs a command with `sh -c`, through the dispatch of D48."
   - name: ssl_client
@@ -2010,6 +2162,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: stat
     suites: [coreutils, toybox]
     reason: "`stat` needs `statx` for the time of birth, and `stat -f` the statistics of a file system. `du` counts hard links once. `shuf` is random, so tests fix the source."
   - name: stdbuf
@@ -2020,12 +2173,14 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: binutils
+    package: strings
     suites: [busybox, toybox]
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: stty
     lists: [coreutils, busybox]
     tier: "3"
     reference: coreutils
+    package: stty
     suites: [coreutils]
     reason: "The table of settings is long. `stty` changes the terminal, which the shell shares, as it does today."
   - name: su
@@ -2040,6 +2195,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: sum
     suites: [coreutils, busybox]
     reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
   - name: sv
@@ -2074,12 +2230,14 @@ applets:
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: sync
     suites: [coreutils]
     reason: "One system call each. `tty` names the terminal of the real descriptor behind the virtual one."
   - name: sysctl
     lists: [busybox]
     tier: "2"
     reference: procps-ng
+    package: sysctl
     suites: [procps-ng]
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: syslogd
@@ -2090,24 +2248,28 @@ applets:
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: tac
     suites: [coreutils, toybox]
-    reason: "`nl -b p` and `tac -r` take a regular expression, and wait for W93."
+    reason: "`nl -b p` and `tac -r` take a regular expression, from the package regex of W93."
   - name: tail
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: tail
     suites: [coreutils, busybox, toybox]
     reason: "`tail -f` and `-F` are tier 3."
   - name: tar
     lists: [busybox]
     tier: "3"
     reference: tar
+    package: tar
     suites: [tar, busybox, toybox]
     reason: "GNU tar formats, `--transform`, sparse files, and the safety of extraction."
   - name: taskset
     lists: [busybox]
     tier: Wrapper
     reference: util-linux
+    package: taskset
     suites: [util-linux, busybox, toybox]
     reason: Each sets an attribute of a process for the program that it runs.
   - name: tc
@@ -2124,6 +2286,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: tee
     suites: [coreutils, busybox, toybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: telnet
@@ -2138,6 +2301,7 @@ applets:
     lists: [coreutils, busybox]
     tier: Builtin
     reference: coreutils
+    package: test
     suites: [coreutils, busybox, toybox]
     reason: "The builtins of hail stay. The applets follow GNU, which differs: GNU `[ --help` prints help, and GNU `echo` reads `POSIXLY_CORRECT`."
   - name: tftp
@@ -2152,30 +2316,35 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: time
+    package: timecmd
     suites: [busybox]
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: timeout
     lists: [coreutils, busybox]
     tier: Wrapper
     reference: coreutils
+    package: timeout
     suites: [coreutils, toybox]
     reason: "Without a program, `env` is tier 1. With one, both run the program through the dispatch of D48, so an applet runs in hail. `timeout` ends it with status 124."
   - name: top
     lists: [busybox]
     tier: "3"
     reference: procps-ng
+    package: top
     suites: [procps-ng, toybox]
     reason: "`ps` has three syntaxes of options and many formats. `top` and `watch` draw the screen."
   - name: touch
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: touch
     suites: [coreutils, busybox, toybox]
     reason: "Each needs a part of `vfs` from W84. `touch -d` needs the date parser of `date`. `chmod` and `mkdir -m` share the parser of symbolic modes."
   - name: tr
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: tr
     suites: [coreutils, busybox, toybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: traceroute
@@ -2190,18 +2359,21 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: tree
+    package: tree
     suites: [busybox]
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: "true"
     lists: [coreutils, busybox]
     tier: Builtin
     reference: coreutils
+    package: truefalse
     suites: [coreutils, busybox]
     reason: "The builtins of hail stay. The applets follow GNU, which differs: GNU `[ --help` prints help, and GNU `echo` reads `POSIXLY_CORRECT`."
   - name: truncate
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: truncate
     suites: [coreutils, toybox]
     reason: "Each needs a part of `vfs` from W84. `touch -d` needs the date parser of `date`. `chmod` and `mkdir -m` share the parser of symbolic modes."
   - name: ts
@@ -2213,12 +2385,14 @@ applets:
     lists: [coreutils, busybox]
     tier: "2"
     reference: coreutils
+    package: tsort
     suites: [coreutils, busybox, toybox]
     reason: "The order of the output follows the algorithm of GNU, which the tests pin."
   - name: tty
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: tty
     suites: [coreutils]
     reason: "One system call each. `tty` names the terminal of the real descriptor behind the virtual one."
   - name: ttysize
@@ -2291,6 +2465,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: uname
     suites: [coreutils]
     reason: "One system call each. `tty` names the terminal of the real descriptor behind the virtual one."
   - name: uncompress
@@ -2303,12 +2478,14 @@ applets:
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: expand
     suites: [coreutils, busybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: uniq
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: uniq
     suites: [coreutils, busybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: unit
@@ -2319,20 +2496,23 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: dos2unix
+    package: dos2unix
     suites: [dos2unix]
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: unlink
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: unlink
     suites: [coreutils]
     reason: Few options and no locale.
   - name: unlzma
     lists: [busybox]
-    tier: Later
+    tier: "2"
     reference: xz
+    package: xz
     suites: [xz, busybox]
-    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+    reason: "A decompressor on github.com/ulikunitz/xz, the module that github.com/xo/magic uses, which streams the exact bytes in bounded memory (W121). The applet reads the containers itself, for the messages of xz. It does not compress."
   - name: unlzop
     lists: [busybox]
     tier: Later
@@ -2342,14 +2522,16 @@ applets:
     lists: [busybox]
     tier: Wrapper
     reference: util-linux
+    package: unshare
     suites: [util-linux]
     reason: Each sets namespaces or privileges of a process for the program that it runs.
   - name: unxz
     lists: [busybox]
-    tier: Later
+    tier: "2"
     reference: xz
+    package: xz
     suites: [xz]
-    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+    reason: "A decompressor on github.com/ulikunitz/xz, the module that github.com/xo/magic uses, which streams the exact bytes in bounded memory (W121). The applet reads the containers itself, for the messages of xz. It does not compress."
   - name: unzip
     lists: [busybox]
     tier: Later
@@ -2374,20 +2556,21 @@ applets:
     reason: Commands of BusyBox only. A script for a host does not use them.
   - name: uudecode
     lists: [busybox]
-    tier: "2"
+    tier: Later
     reference: sharutils
     suites: [sharutils, toybox]
-    reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
+    reason: "Few systems use them now. The maintainer moved them to later on 2026-12-06."
   - name: uuencode
     lists: [busybox]
-    tier: "2"
+    tier: Later
     reference: sharutils
     suites: [sharutils, busybox, toybox]
-    reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
+    reason: "Few systems use them now. The maintainer moved them to later on 2026-12-06."
   - name: uuidgen
     lists: [busybox]
     tier: "2"
     reference: util-linux
+    package: uuidgen
     suites: [util-linux, toybox]
     reason: Random UUIDs with the options and the format of util-linux.
   - name: vconfig
@@ -2398,8 +2581,9 @@ applets:
     lists: [coreutils]
     tier: "3"
     reference: coreutils
+    package: ls
     suites: [coreutils]
-    reason: "Columns, quoting styles, colors, times, and `LS_COLORS`. The license of the database of `dircolors` needs a look before hail copies it."
+    reason: "Columns, quoting styles, colors, times, and `LS_COLORS`. The database of `dircolors` is under the GNU all-permissive license, and hail keeps its notice."
   - name: vi
     lists: [busybox]
     tier: Out
@@ -2412,6 +2596,7 @@ applets:
     lists: [busybox]
     tier: "3"
     reference: procps-ng
+    package: vmstat
     suites: [procps-ng]
     reason: "`ps` has three syntaxes of options and many formats. `top` and `watch` draw the screen."
   - name: volname
@@ -2434,6 +2619,7 @@ applets:
     lists: [busybox]
     tier: "3"
     reference: procps-ng
+    package: watch
     suites: [procps-ng]
     reason: "`ps` has three syntaxes of options and many formats. `top` and `watch` draw the screen."
   - name: watchdog
@@ -2444,6 +2630,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: wc
     suites: [coreutils, busybox, toybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: wget
@@ -2456,6 +2643,7 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: which
+    package: which
     suites: [busybox]
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: who
@@ -2468,6 +2656,7 @@ applets:
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: id
     suites: [coreutils]
     reason: "One system call each. `tty` names the terminal of the real descriptor behind the virtual one."
   - name: whois
@@ -2479,12 +2668,14 @@ applets:
     lists: [busybox]
     tier: "3"
     reference: findutils
+    package: xargs
     suites: [findutils, busybox, toybox]
     reason: "`find` walks and evaluates a fixed expression. `-exec` and `xargs` run programs through the dispatch of D48."
   - name: xxd
     lists: [busybox]
     tier: "2"
     reference: vim
+    package: xxd
     suites: [busybox, toybox]
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: xz
@@ -2495,20 +2686,23 @@ applets:
     reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
   - name: xzcat
     lists: [busybox]
-    tier: Later
+    tier: "2"
     reference: xz
+    package: xz
     suites: [xz, toybox]
-    reason: "Each needs a format that Go does not have, as for `lzop` and `xz`."
+    reason: "A decompressor on github.com/ulikunitz/xz, the module that github.com/xo/magic uses, which streams the exact bytes in bounded memory (W121). The applet reads the containers itself, for the messages of xz. It does not compress."
   - name: "yes"
     lists: [coreutils, busybox]
     tier: "1"
     reference: coreutils
+    package: yes
     suites: [coreutils]
     reason: Few options and no locale.
   - name: zcat
     lists: [busybox]
     tier: "2"
     reference: gzip
+    package: gzip
     suites: [gzip, toybox]
     reason: "Go decompresses both formats, and the output is the same bytes."
   - name: zcip

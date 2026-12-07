@@ -1,0 +1,93 @@
+# The cases of the applet top (D51). internal/cmd/appletgolden records the
+# answers of top of procps-ng to them in golden/top.yaml. The processes and
+# the counters of a host change, so these cases hold only errors of the
+# options. top_test.go checks the frames with a /proc in memory.
+cases:
+  - name: a bad count of frames
+    args: [top, -b, -n, x]
+  - name: a count of 0 frames
+    args: [top, -b, -n, "0"]
+  - name: a bad delay
+    args: [top, -b, -d, x]
+  - name: a negative delay
+    args: [top, -b, -d, "-1"]
+  - name: a bad process ID
+    args: [top, -b, -p, x]
+  - name: a bad width
+    args: [top, -b, -w, x]
+  - name: a field that does not exist
+    args: [top, -b, -o, hail_no_such_field]
+  - name: a bad unit of memory
+    args: [top, -b, -E, x]
+  - name: an operand
+    args: [top, -b, hail_operand]
+  - name: a user that does not exist
+    args: [top, -b, -u, hail_no_such_user]
+  - name: a toprc that is not one
+    args: [top, -b, -n, "1"]
+    env: [HOME=/w]
+    files:
+      - {path: .config, dir: true}
+      - {path: .config/procps, dir: true}
+      - {path: .config/procps/toprc, data: "garbage\n"}
+  - name: an empty toprc
+    args: [top, -b, -n, "1"]
+    env: [HOME=/w]
+    files:
+      - {path: .config, dir: true}
+      - {path: .config/procps, dir: true}
+      - {path: .config/procps/toprc, data: ""}
+  - name: a bad toprc before help
+    args: [top, -h]
+    env: [HOME=/w]
+    files:
+      - {path: .config, dir: true}
+      - {path: .config/procps, dir: true}
+      - {path: .config/procps/toprc, data: "garbage\n"}
+  - name: a bad toprc before a bad option
+    args: [top, -n, x]
+    env: [HOME=/w]
+    files:
+      - {path: .config, dir: true}
+      - {path: .config/procps, dir: true}
+      - {path: .config/procps/toprc, data: "garbage\n"}
+  - name: a bad toprc in XDG_CONFIG_HOME
+    args: [top, -b, -n, "1"]
+    env: [HOME=/w, XDG_CONFIG_HOME=/w/cfg]
+    files:
+      - {path: cfg, dir: true}
+      - {path: cfg/procps, dir: true}
+      - {path: cfg/procps/toprc, data: "garbage\n"}
+  - name: a bad old toprc
+    args: [top, -b, -n, "1"]
+    env: [HOME=/w]
+    files:
+      - {path: .toprc, data: "garbage\n"}
+  - name: a toprc without windows
+    args: [top, -b, -n, "1"]
+    env: [HOME=/w]
+    files:
+      - {path: .config, dir: true}
+      - {path: .config/procps, dir: true}
+      - {path: .config/procps/toprc, data: "top's Config File (Linux processes with windows)\nId:n, Mode_altscr=0, Mode_irixps=1, Delay_time=3.0, Curwin=0\n"}
+  - name: a toprc of a newer top
+    args: [top, -b, -n, "1"]
+    env: [HOME=/w]
+    files:
+      - {path: .config, dir: true}
+      - {path: .config/procps, dir: true}
+      - {path: .config/procps/toprc, data: "top's Config File (Linux processes with windows)\nId:z, Mode_altscr=0, Mode_irixps=1, Delay_time=3.0, Curwin=0\n"}
+  - name: a toprc with a delay of 0
+    args: [top, -b, -n, "1"]
+    env: [HOME=/w]
+    files:
+      - {path: .config, dir: true}
+      - {path: .config/procps, dir: true}
+      - {path: .config/procps/toprc, data: "top's Config File (Linux processes with windows)\nId:n, Mode_altscr=0, Mode_irixps=1, Delay_time=0, Curwin=0\n"}
+  - name: a toprc with a bad window
+    args: [top, -b, -n, "1"]
+    env: [HOME=/w]
+    files:
+      - {path: .config, dir: true}
+      - {path: .config/procps, dir: true}
+      - {path: .config/procps/toprc, data: "top's Config File (Linux processes with windows)\nId:n, Mode_altscr=0, Mode_irixps=1, Delay_time=3.0, Curwin=4\n"}

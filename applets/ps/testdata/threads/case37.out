@@ -1,0 +1,7 @@
+    PID     LWP NLWP     TID STAT COMMAND             TIME USER
+      3       -    1       - -    sleep           00:00:00 root
+      -       3    -       3 S<   -               00:00:00 root
+      4       -    3       - -    python3         00:00:00 root
+      -       4    -       4 S<l  -               00:00:00 root
+      -       6    -       6 S<l  -               00:00:00 root
+      -       7    -       7 S<l  -               00:00:00 root

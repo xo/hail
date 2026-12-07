@@ -1,0 +1,383 @@
+# The answers of unshare from util-linux 2.42.4 to the cases in testdata/applets/unshare.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: unshare from util-linux 2.42.4
+cases:
+- name: an unknown option
+  stdout: ""
+  stderr: "unshare: invalid option -- 'x'\nTry 'unshare --help' for more information.\n"
+  status: 1
+- name: an unknown long option
+  stdout: ""
+  stderr: "unshare: unrecognized option '--foo'\nTry 'unshare --help' for more information.\n"
+  status: 1
+- name: a missing value of -S
+  stdout: ""
+  stderr: "unshare: option requires an argument -- 'S'\nTry 'unshare --help' for more information.\n"
+  status: 1
+- name: a missing value of --root
+  stdout: ""
+  stderr: "unshare: option '--root' requires an argument\nTry 'unshare --help' for more information.\n"
+  status: 1
+- name: a missing value of -w
+  stdout: ""
+  stderr: "unshare: option requires an argument -- 'w'\nTry 'unshare --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of m
+  stdout: ""
+  stderr: "unshare: option '--m' is ambiguous; possibilities: '--mount' '--mount-proc' '--mount-binfmt' '--map-user' '--map-users' '--map-group' '--map-groups' '--map-root-user' '--map-current-user' '--map-auto' '--map-subids' '--monotonic'\nTry 'unshare --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of map
+  stdout: ""
+  stderr: "unshare: option '--map' is ambiguous; possibilities: '--map-user' '--map-users' '--map-group' '--map-groups' '--map-root-user' '--map-current-user' '--map-auto' '--map-subids'\nTry 'unshare --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of map-u
+  stdout: ""
+  stderr: "unshare: option '--map-u' is ambiguous; possibilities: '--map-user' '--map-users'\nTry 'unshare --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of u
+  stdout: ""
+  stderr: "unshare: option '--u' is ambiguous; possibilities: '--uts' '--user'\nTry 'unshare --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of k
+  stdout: ""
+  stderr: "unshare: option '--k' is ambiguous; possibilities: '--kill-child' '--keep-caps'\nTry 'unshare --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of f
+  stdout: ""
+  stderr: "unshare: option '--f' is ambiguous; possibilities: '--fork' '--forward-signals'\nTry 'unshare --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of s
+  stdout: ""
+  stderr: "unshare: option '--s' is ambiguous; possibilities: '--setgroups' '--setuid' '--setgid'\nTry 'unshare --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of p
+  stdout: ""
+  stderr: "unshare: option '--p' is ambiguous; possibilities: '--pid' '--propagation'\nTry 'unshare --help' for more information.\n"
+  status: 1
+- name: a value after -m in the same word
+  stdout: ""
+  stderr: "unshare: invalid option -- '='\nTry 'unshare --help' for more information.\n"
+  status: 1
+- name: no namespace
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: the status of the program
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: the status of the program with fork
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: the output of the program
+  stdout: |
+    hi
+  stderr: ""
+  status: 0
+- name: the options of the program
+  stdout: -r
+  stderr: ""
+  status: 0
+- name: a missing program
+  stdout: ""
+  stderr: "unshare: failed to execute no-such-program: No such file or directory\n"
+  status: 127
+- name: an empty program
+  stdout: ""
+  stderr: "unshare: failed to execute : No such file or directory\n"
+  status: 127
+- name: a program after the end of the options
+  stdout: ""
+  stderr: "unshare: failed to execute no-such-program: No such file or directory\n"
+  status: 127
+- name: the shell without a program
+  stdout: ""
+  stderr: "unshare: failed to execute true: No such file or directory\n"
+  status: 127
+- name: a missing shell
+  stdout: ""
+  stderr: "unshare: failed to execute no-such-shell: No such file or directory\n"
+  status: 127
+- name: a mount namespace as a normal user
+  stdout: ""
+  stderr: "unshare: unshare failed: Operation not permitted\n"
+  status: 1
+- name: a UTS namespace as a normal user
+  stdout: ""
+  stderr: "unshare: unshare failed: Operation not permitted\n"
+  status: 1
+- name: an IPC namespace as a normal user
+  stdout: ""
+  stderr: "unshare: unshare failed: Operation not permitted\n"
+  status: 1
+- name: a network namespace as a normal user
+  stdout: ""
+  stderr: "unshare: unshare failed: Operation not permitted\n"
+  status: 1
+- name: a PID namespace as a normal user
+  stdout: ""
+  stderr: "unshare: unshare failed: Operation not permitted\n"
+  status: 1
+- name: a cgroup namespace as a normal user
+  stdout: ""
+  stderr: "unshare: unshare failed: Operation not permitted\n"
+  status: 1
+- name: a time namespace as a normal user
+  stdout: ""
+  stderr: "unshare: unshare failed: Operation not permitted\n"
+  status: 1
+- name: long names of the namespaces as a normal user
+  stdout: ""
+  stderr: "unshare: unshare failed: Operation not permitted\n"
+  status: 1
+- name: a user namespace
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a user namespace with long names
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: map root
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: map root with every namespace
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a PID namespace with fork
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a PID namespace with kill-child
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: kill-child with a signal
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: kill-child with a signal in lower case
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: kill-child with an unknown signal
+  stdout: ""
+  stderr: "unshare: unknown signal: FOO\n"
+  status: 1
+- name: kill-child with a number
+  stdout: ""
+  stderr: "unshare: unknown signal: 9\n"
+  status: 1
+- name: map the current user
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: map-user
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: map-user as a name
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: map-group
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a bad map-user
+  stdout: ""
+  stderr: "unshare: failed to parse uid 'foo'\n"
+  status: 1
+- name: a bad map-group
+  stdout: ""
+  stderr: "unshare: failed to parse gid 'foo'\n"
+  status: 1
+- name: map-user -1
+  stdout: ""
+  stderr: "unshare: failed to parse uid '-1'\n"
+  status: 1
+- name: map-user 4294967295
+  stdout: ""
+  stderr: "unshare: failed to parse uid '4294967295'\n"
+  status: 1
+- name: map-user 4294967294
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: setuid without a map
+  stdout: ""
+  stderr: "unshare: setuid() failed: Invalid argument\n"
+  status: 1
+- name: setuid with a map
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: setuid to an ID without a map
+  stdout: ""
+  stderr: "unshare: setuid() failed: Invalid argument\n"
+  status: 1
+- name: setgid when setgroups is denied
+  stdout: ""
+  stderr: "unshare: setgroups failed: Operation not permitted\n"
+  status: 1
+- name: setuid and setgid
+  stdout: ""
+  stderr: "unshare: setgroups failed: Operation not permitted\n"
+  status: 1
+- name: a bad setuid
+  stdout: ""
+  stderr: "unshare: failed to parse uid: 'x'\n"
+  status: 1
+- name: setuid -1
+  stdout: ""
+  stderr: "unshare: failed to parse uid: '-1': Numerical result out of range\n"
+  status: 1
+- name: setuid that wraps
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a bad setgid
+  stdout: ""
+  stderr: "unshare: failed to parse gid: 'x'\n"
+  status: 1
+- name: setgroups allow with map root
+  stdout: ""
+  stderr: "unshare: options --setgroups=allow and --map-group are mutually exclusive\n"
+  status: 1
+- name: setgroups allow with map-group
+  stdout: ""
+  stderr: "unshare: options --setgroups=allow and --map-group are mutually exclusive\n"
+  status: 1
+- name: setgroups allow with map-current-user
+  stdout: ""
+  stderr: "unshare: options --setgroups=allow and --map-group are mutually exclusive\n"
+  status: 1
+- name: setgroups deny in a user namespace
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: setgroups allow in a user namespace
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: setgroups deny with map root
+  stdout: ""
+  stderr: "unshare: write failed /proc/self/setgroups: Operation not permitted\n"
+  status: 1
+- name: a bad setgroups
+  stdout: ""
+  stderr: "unshare: unsupported --setgroups argument 'foo'\n"
+  status: 1
+- name: setgroups without a user namespace
+  stdout: ""
+  stderr: "unshare: cannot open /proc/self/setgroups: Permission denied\n"
+  status: 1
+- name: propagation private
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: propagation unchanged
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: propagation without a mount namespace
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a bad propagation
+  stdout: ""
+  stderr: "unshare: unsupported propagation mode: foo\n"
+  status: 1
+- name: propagation slave
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: propagation shared
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: mount-proc without a PID namespace
+  stdout: ""
+  stderr: "unshare: mount /proc failed: Operation not permitted\n"
+  status: 1
+- name: mount-proc in a PID namespace without fork
+  stdout: ""
+  stderr: "unshare: mount /proc failed: Operation not permitted\n"
+  status: 1
+- name: mount-proc at a directory without fork
+  stdout: ""
+  stderr: "unshare: mount /tmp failed: Operation not permitted\n"
+  status: 1
+- name: mount-proc without a user namespace
+  stdout: ""
+  stderr: "unshare: unshare failed: Operation not permitted\n"
+  status: 1
+- name: monotonic without a time namespace
+  stdout: ""
+  stderr: "unshare: options --monotonic and --boottime require unsharing of a time namespace (-T)\n"
+  status: 1
+- name: boottime without a time namespace
+  stdout: ""
+  stderr: "unshare: options --monotonic and --boottime require unsharing of a time namespace (-T)\n"
+  status: 1
+- name: a missing root
+  stdout: ""
+  stderr: "unshare: cannot change root directory to 'no-such-folder': No such file or directory\n"
+  status: 1
+- name: a root that is a file
+  stdout: ""
+  stderr: "unshare: cannot change root directory to 'f': Not a directory\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      x
+    mode: "644"
+- name: an empty root
+  stdout: ""
+  stderr: "unshare: cannot change root directory to '': No such file or directory\n"
+  status: 1
+- name: a root without a user namespace
+  stdout: ""
+  stderr: "unshare: cannot change root directory to '/': Operation not permitted\n"
+  status: 1
+- name: a missing directory
+  stdout: ""
+  stderr: "unshare: cannot change directory to no-such-folder: No such file or directory\n"
+  status: 1
+- name: a directory that is a file
+  stdout: ""
+  stderr: "unshare: cannot change directory to f: Not a directory\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      x
+    mode: "644"
+- name: an empty directory
+  stdout: ""
+  stderr: "unshare: cannot change directory to : No such file or directory\n"
+  status: 1
+- name: a directory without namespaces
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a missing directory in a new root
+  stdout: ""
+  stderr: "unshare: cannot change directory to /no-such-folder: No such file or directory\n"
+  status: 1
+- name: keep-caps
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a namespace before the root
+  stdout: ""
+  stderr: "unshare: unshare failed: Operation not permitted\n"
+  status: 1

@@ -1,0 +1,106 @@
+# The answers of ipcrm from util-linux 2.42.4 to the cases in testdata/applets/ipcrm.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: ipcrm from util-linux 2.42.4
+cases:
+- name: no arguments
+  stdout: ""
+  stderr: "ipcrm: bad usage\nTry 'ipcrm --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "ipcrm: unrecognized option '--bogus'\nTry 'ipcrm --help' for more information.\n"
+  status: 1
+- name: an unknown letter
+  stdout: ""
+  stderr: "ipcrm: invalid option -- 'z'\nTry 'ipcrm --help' for more information.\n"
+  status: 1
+- name: a missing id
+  stdout: ""
+  stderr: "ipcrm: option requires an argument -- 'q'\nTry 'ipcrm --help' for more information.\n"
+  status: 1
+- name: a missing name
+  stdout: ""
+  stderr: "ipcrm: option '--posix-shmem' requires an argument\nTry 'ipcrm --help' for more information.\n"
+  status: 1
+- name: an id that is not a number
+  stdout: ""
+  stderr: "ipcrm: failed to parse argument: 'x'\n"
+  status: 1
+- name: an id past the limit
+  stdout: ""
+  stderr: "ipcrm: failed to parse argument: '2147483648': Numerical result out of range\n"
+  status: 1
+- name: a key that is not a number
+  stdout: ""
+  stderr: "ipcrm: failed to parse argument: 'zz'\n"
+  status: 1
+- name: a key past 32 bits
+  stdout: ""
+  stderr: "ipcrm: invalid key (0x1ffffffff)\n"
+  status: 1
+- name: an id that no queue has
+  stdout: ""
+  stderr: "ipcrm: invalid id (2147483647)\n"
+  status: 1
+- name: an id that no segment has, verbose
+  stdout: |
+    removing shared memory segment id `2147483647'
+  stderr: "ipcrm: invalid id (2147483647)\n"
+  status: 1
+- name: an id that no set of semaphores has
+  stdout: ""
+  stderr: "ipcrm: invalid id (2147483647)\n"
+  status: 1
+- name: a key that no queue has
+  stdout: ""
+  stderr: "ipcrm: invalid key (0x7e57ab1e)\n"
+  status: 1
+- name: a key that no segment has, verbose
+  stdout: ""
+  stderr: "ipcrm: invalid key (0x7e57ab1e)\n"
+  status: 1
+- name: a key in decimal that no set has
+  stdout: ""
+  stderr: "ipcrm: invalid key (2119674654)\n"
+  status: 1
+- name: an unknown kind of the old form
+  stdout: ""
+  stderr: "ipcrm: unknown argument: foo\nTry 'ipcrm --help' for more information.\n"
+  status: 1
+- name: the old form without an id
+  stdout: ""
+  stderr: "ipcrm: not enough arguments\nTry 'ipcrm --help' for more information.\n"
+  status: 1
+- name: the old form with a bad id
+  stdout: ""
+  stderr: "ipcrm: invalid id: x\n"
+  status: 1
+- name: the old form with ids that no set has
+  stdout: ""
+  stderr: "ipcrm: invalid id (2147483647)\nipcrm: invalid id (2147483646)\n"
+  status: 1
+- name: an operand after a flag
+  stdout: ""
+  stderr: "ipcrm: invalid id (2147483647)\nipcrm: unknown argument: extra\nTry 'ipcrm --help' for more information.\n"
+  status: 1
+- name: an ambiguous flag
+  stdout: ""
+  stderr: "ipcrm: option '--queue' is ambiguous; possibilities: '--queue-id' '--queue-key'\nTry 'ipcrm --help' for more information.\n"
+  status: 1
+- name: a POSIX segment that does not exist
+  stdout: ""
+  stderr: "ipcrm: name `hail_no_such_object' not found\n"
+  status: 1
+- name: a POSIX semaphore that does not exist, verbose
+  stdout: |
+    removing POSIX semaphore `hail_no_such_object'
+  stderr: "ipcrm: name `hail_no_such_object' not found\n"
+  status: 1
+- name: a POSIX queue without a slash
+  stdout: ""
+  stderr: "ipcrm: name failed: Invalid argument\n"
+  status: 1
+- name: a verbose flag with a value
+  stdout: ""
+  stderr: "ipcrm: option '--verbose' doesn't allow an argument\nTry 'ipcrm --help' for more information.\n"
+  status: 1

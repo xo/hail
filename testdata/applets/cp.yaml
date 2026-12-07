@@ -1,0 +1,315 @@
+# The cases of the applet cp (D51). internal/cmd/appletgolden records the
+# answers of GNU cp to them in golden/cp.yaml.
+cases:
+  - name: a copy
+    args: [cp, -v, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: a copy keeps the mode less the umask
+    args: [cp, a, b]
+    files:
+      - {path: a, data: "a", mode: "0757"}
+  - name: a copy over a file keeps its mode
+    args: [cp, -v, a, b]
+    files:
+      - {path: a, data: "a", mode: "0755"}
+      - {path: b, data: "bb", mode: "0600"}
+  - name: a copy over a write-protected file
+    args: [cp, -v, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b", mode: "0444"}
+  - name: force over a write-protected file
+    args: [cp, -fv, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b", mode: "0444"}
+  - name: remove the destination
+    args: [cp, -v, --remove-destination, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b", mode: "0600"}
+  - name: preserve the mode
+    args: [cp, --preserve=mode, a, b]
+    files:
+      - {path: a, data: "a", mode: "0757"}
+  - name: preserve with -p
+    args: [cp, -p, a, b]
+    files:
+      - {path: a, data: "a", mode: "4750"}
+  - name: no preserve of the mode
+    args: [cp, -p, --no-preserve=mode, a, b]
+    files:
+      - {path: a, data: "a", mode: "0757"}
+  - name: a bad preserve word
+    args: [cp, --preserve=foo, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: a missing file
+    args: [cp, nosuch, b]
+  - name: no operand
+    args: [cp]
+  - name: one operand
+    args: [cp, a]
+    files:
+      - {path: a, data: "a"}
+  - name: a directory without -r
+    args: [cp, d, x]
+    files:
+      - {path: d, dir: true}
+  - name: a directory with a slash without -r
+    args: [cp, d/, x]
+    files:
+      - {path: d, dir: true}
+  - name: a tree
+    args: [cp, -rv, d, x]
+    files:
+      - {path: d, dir: true, mode: "0750"}
+      - {path: d/e, dir: true}
+      - {path: d/e/f, data: "f"}
+      - {path: d/g, data: "g"}
+  - name: a tree into a directory
+    args: [cp, -rv, d, x]
+    files:
+      - {path: d, dir: true}
+      - {path: d/f, data: "f"}
+      - {path: x, dir: true}
+  - name: a tree over a tree
+    args: [cp, -rv, d/, x]
+    files:
+      - {path: d, dir: true}
+      - {path: d/f, data: "f"}
+      - {path: x, dir: true}
+      - {path: x/d, dir: true, mode: "0700"}
+      - {path: x/d/f, data: "old"}
+      - {path: x/d/g, data: "g"}
+  - name: a tree with -T
+    args: [cp, -rvT, d, x]
+    files:
+      - {path: d, dir: true}
+      - {path: d/f, data: "f"}
+      - {path: x, dir: true}
+  - name: a tree into itself
+    args: [cp, -r, d, d/e]
+    files:
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+  - name: a tree onto itself
+    args: [cp, -r, d, d]
+    files:
+      - {path: d, dir: true}
+  - name: a tree over a file
+    args: [cp, -rT, d, a]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+  - name: a file over a directory
+    args: [cp, -T, a, d]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+  - name: into a directory
+    args: [cp, -v, a, b, d]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+      - {path: d, dir: true}
+  - name: many files and no directory
+    args: [cp, a, b, c]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a directory among files
+    args: [cp, -v, a, d, e]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+  - name: the same file
+    args: [cp, a, a]
+    files:
+      - {path: a, data: "a"}
+  - name: the same file by another path
+    args: [cp, a, ./a]
+    files:
+      - {path: a, data: "a"}
+  - name: the same file with a backup
+    args: [cp, -b, a, a]
+    files:
+      - {path: a, data: "a"}
+  - name: a link is followed
+    args: [cp, -v, l, m]
+    files:
+      - {path: a, data: "a"}
+      - {path: l, link: a}
+  - name: a link with -P
+    args: [cp, -Pv, l, m]
+    files:
+      - {path: a, data: "a"}
+      - {path: l, link: a}
+  - name: a link with -d over a file
+    args: [cp, -dv, l, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+      - {path: l, link: a}
+  - name: a link in a tree
+    args: [cp, -r, d, x]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: d/l, link: ../a}
+  - name: a link in a tree with -L
+    args: [cp, -rL, d, x]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: d/l, link: ../a}
+  - name: a link on the command line with -H
+    args: [cp, -rH, l, x]
+    files:
+      - {path: d, dir: true}
+      - {path: d/f, data: "f"}
+      - {path: l, link: d}
+  - name: a link to a directory with -r
+    args: [cp, -r, l, x]
+    files:
+      - {path: d, dir: true}
+      - {path: l, link: d}
+  - name: a link to the target
+    args: [cp, -P, l, a]
+    files:
+      - {path: a, data: "a"}
+      - {path: l, link: a}
+  - name: a copy through a link in the target
+    args: [cp, a, l]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+      - {path: l, link: b}
+  - name: archive
+    args: [cp, -av, d, x]
+    files:
+      - {path: d, dir: true, mode: "0750"}
+      - {path: d/f, data: "f", mode: "0600"}
+      - {path: d/l, link: f}
+  - name: hard links
+    args: [cp, -lv, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: a hard link over a file
+    args: [cp, -lv, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a hard link over a file with force
+    args: [cp, -flv, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: symbolic links
+    args: [cp, -sv, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: a symbolic link over a file
+    args: [cp, -sv, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a relative symbolic link in another directory
+    args: [cp, -s, a, d/b]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+  - name: no clobber
+    args: [cp, -nv, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: update none fail
+    args: [cp, --update=none-fail, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a backup and no clobber
+    args: [cp, -bn, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: interactive no
+    args: [cp, -i, a, b]
+    stdin: "n\n"
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: interactive yes
+    args: [cp, -iv, a, b]
+    stdin: "y\n"
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a backup
+    args: [cp, -bv, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a numbered backup
+    args: [cp, -v, --backup=numbered, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a bad backup word
+    args: [cp, --backup=foo, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: parents
+    args: [cp, -v, --parents, d/e/f, x]
+    files:
+      - {path: d, dir: true, mode: "0750"}
+      - {path: d/e, dir: true}
+      - {path: d/e/f, data: "f"}
+      - {path: x, dir: true}
+  - name: parents without a directory
+    args: [cp, --parents, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: attributes only
+    args: [cp, --attributes-only, a, b]
+    files:
+      - {path: a, data: "a", mode: "0750"}
+  - name: a target directory
+    args: [cp, -v, -t, d, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+      - {path: d, dir: true}
+  - name: a missing target directory
+    args: [cp, -t, nosuch, a]
+    files:
+      - {path: a, data: "a"}
+  - name: a target directory and no target directory
+    args: [cp, -t, d, -T, a]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+  - name: no target directory with three operands
+    args: [cp, -T, a, b, c]
+    files:
+      - {path: a, data: "a"}
+  - name: strip trailing slashes
+    args: [cp, -rv, --strip-trailing-slashes, d/, x]
+    files:
+      - {path: d, dir: true}
+  - name: a missing directory of the target
+    args: [cp, a, nosuch/b]
+    files:
+      - {path: a, data: "a"}
+  - name: a bad sparse word
+    args: [cp, --sparse=foo, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: reflink never
+    args: [cp, --reflink=never, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: an unknown option
+    args: [cp, --nosuch, a, b]

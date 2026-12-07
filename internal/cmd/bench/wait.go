@@ -33,14 +33,15 @@ func buildHelper(dir string) error {
 }
 
 // wait runs cmd through the helper, waits for it for at most timeout, and
-// returns its usage and its answer. The helper leads a process group of
+// returns its usage and its answer. stdout is the buffer of the standard
+// output of cmd, or nil when the output goes to a file. The helper leads a process group of
 // its own, which holds the shell and what it starts. After the time limit,
 // wait kills that group. The helper reports the wall time of the shell
 // alone, and a peak of memory that holds less of the memory of its parent
 // than a shell that bench started would (internal/cmd/bench/helper).
 func wait(cmd *exec.Cmd, timeout time.Duration, stdout *bytes.Buffer) (usage, answer) {
 	h := exec.Command(helperPath, append([]string{cmd.Path, cmd.Args[0]}, cmd.Args[1:]...)...)
-	h.Dir, h.Env, h.Stdin, h.Stdout = cmd.Dir, cmd.Env, cmd.Stdin, cmd.Stdout
+	h.Dir, h.Env, h.Stdin, h.Stdout, h.Stderr = cmd.Dir, cmd.Env, cmd.Stdin, cmd.Stdout, cmd.Stderr
 	h.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	r, w, err := os.Pipe()
 	if err != nil {
@@ -80,7 +81,10 @@ func wait(cmd *exec.Cmd, timeout time.Duration, stdout *bytes.Buffer) (usage, an
 	}
 	err = h.Wait()
 	report, _ := io.ReadAll(r)
-	a := answer{stdout: stdout.Bytes()}
+	var a answer
+	if stdout != nil {
+		a.stdout = stdout.Bytes()
+	}
 	var u usage
 	var status, wall, user, sys, rss, floor int64
 	switch {

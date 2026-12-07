@@ -1,0 +1,67 @@
+# The cases of the applet b2sum (D51). internal/cmd/appletgolden records the
+# answers of GNU b2sum to them in golden/b2sum.yaml.
+cases:
+  - name: the standard input
+    args: [b2sum]
+    stdin: "abc"
+  - name: a file with a tag
+    args: [b2sum, --tag, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: length 128
+    args: [b2sum, -l, "128", a]
+    files:
+      - {path: a, data: "abc"}
+  - name: length 8
+    args: [b2sum, -l8, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: length 256 with a tag
+    args: [b2sum, --tag, --length=256, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: length 512 with a tag
+    args: [b2sum, --tag, -l, "512", a]
+    files:
+      - {path: a, data: "abc"}
+  - name: length 0 is the default
+    args: [b2sum, --length=0, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: a length with a leading zero, a sign and spaces
+    args: [b2sum, -l, " +08", a]
+    files:
+      - {path: a, data: "abc"}
+  - name: a length that is not a multiple of 8
+    args: [b2sum, -l, "12", a]
+  - name: a length too large
+    args: [b2sum, -l, "1024", a]
+  - name: a length past the largest number
+    args: [b2sum, -l, "99999999999999999999", a]
+  - name: a negative length
+    args: [b2sum, -l, "-8", a]
+  - name: a bad length
+    args: [b2sum, -l, x, a]
+  - name: a hexadecimal length
+    args: [b2sum, -l, "0x10", a]
+  - name: a length with a suffix
+    args: [b2sum, -l, "8k", a]
+  - name: a length without its value
+    args: [b2sum, --l]
+  - name: check lines of each length
+    args: [b2sum, -c, -w, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "cf4ab791c62b8d2b2109c90275287816  a\nBLAKE2b-256 (a) = bddd813c634239723171ef3fee98579b94964e3bb1cb3e427262c8c068d52319\nBLAKE2b (a) = ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4533cc9518d38aa8dbf1925ab92386edd4009923\nba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4533cc9518d38aa8dbf1925ab92386edd4009923  a\n"}
+  - name: check ignores the length flag
+    args: [b2sum, -c, -l, "256", sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "cf4ab791c62b8d2b2109c90275287816  a\n"}
+  - name: check bad tags
+    args: [b2sum, -c, -w, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "BLAKE2b-12 (a) = abc\nBLAKE2b-1024 (a) = ab\nBLAKE2b-8 (a) = ab\nBLAKE2b-16 (a) = ab\nBLAKE2b (a) = ab\nBLAKE2b-256 (a) = 900150983cd24fb0d6963f7d28e17f72\nMD5 (a) = 900150983cd24fb0d6963f7d28e17f72\n"}
+  - name: an ambiguous flag
+    args: [b2sum, --s, a]

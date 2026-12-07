@@ -1,0 +1,129 @@
+# The answers of /usr/bin/lsattr: invalid option -- '-' to the cases in testdata/applets/lsattr.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: "/usr/bin/lsattr: invalid option -- '-'"
+cases:
+- name: a file
+  stdout: "---------------------- f\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: long names
+  stdout: |
+    f                            ---
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a directory
+  stdout: "---------------------- a/f\n---------------------- a/b\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/.h
+    data: x
+    mode: "644"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    dir: true
+    mode: "755"
+  - path: a/b/g
+    data: x
+    mode: "644"
+  - path: a/f
+    data: x
+    mode: "644"
+- name: a directory itself
+  stdout: "---------------------- a\n---------------------- a/b\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+- name: recursive
+  stdout: "---------------------- a/f\n---------------------- a/b\n\na/b:\n---------------------- a/b/g\n---------------------- a/b/c\n\na/b/c:\n\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/.h
+    data: x
+    mode: "644"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    dir: true
+    mode: "755"
+  - path: a/b/g
+    data: x
+    mode: "644"
+  - path: a/f
+    data: x
+    mode: "644"
+- name: all
+  stdout: "---------------------- a/.\n---------------------- a/..\n---------------------- a/.h\n---------------------- a/f\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/.h
+    data: x
+    mode: "644"
+  - path: a/f
+    data: x
+    mode: "644"
+- name: no operand
+  stdout: "---------------------- ./d\n---------------------- ./f\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f
+    data: x
+    mode: "644"
+- name: a link
+  stdout: ""
+  stderr: "lsattr: Operation not supported While reading flags on l\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+- name: a missing file
+  stdout: "---------------------- f\n"
+  stderr: "lsattr: No such file or directory while trying to stat nowhere\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: the version
+  stdout: ""
+  stderr: "lsattr: Inappropriate ioctl for device While reading version on f\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"

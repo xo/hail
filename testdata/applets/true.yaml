@@ -1,0 +1,26 @@
+# The cases of the applet true (D51). internal/cmd/appletgolden records the
+# answers of GNU true to them in golden/true.yaml. --help and --version alone
+# give the texts of hail, so the unit tests check them.
+cases:
+  - name: no argument
+    args: [true]
+  - name: operands are ignored
+    args: [true, a, b]
+    stdin: "x\n"
+  - name: help with another argument is ignored
+    args: [true, --help, x]
+  - name: version after an operand is ignored
+    args: [true, x, --version]
+  - name: an abbreviation of version is ignored
+    args: [true, --vers]
+  - name: an abbreviation of help is ignored
+    args: [true, --hel]
+  - name: an unknown long flag is ignored
+    args: [true, --foo]
+  - name: a short flag is ignored
+    args: [true, -h]
+  - name: the end of the flags is ignored
+    args: [true, --, --help]
+  - name: POSIXLY_CORRECT changes nothing
+    args: [true, --foo]
+    env: [POSIXLY_CORRECT=1]

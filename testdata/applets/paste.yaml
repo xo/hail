@@ -1,0 +1,92 @@
+# The cases of the applet paste (D51). internal/cmd/appletgolden records the
+# answers of GNU paste to them in golden/paste.yaml.
+cases:
+  - name: two files
+    args: [paste, p1, p2]
+    files: &p
+      - {path: p1, data: "1\n2\n3\n"}
+      - {path: p2, data: "a\nb"}
+  - name: serial
+    args: [paste, -s, p1, p2]
+    files: *p
+  - name: a delimiter
+    args: [paste, "-d,", p1, p2]
+    files: *p
+  - name: delimiters in turn
+    args: [paste, -d, ",;", p1, p2, p1]
+    files: *p
+  - name: delimiters in turn with serial
+    args: [paste, -s, -d, ",;", p1]
+    files: *p
+  - name: newline as the delimiter
+    args: [paste, -d, '\n', p1, p2]
+    files: *p
+  - name: an empty delimiter
+    args: [paste, -d, '\0', p1, p2]
+    files: *p
+  - name: an empty list
+    args: [paste, -d, "", p1, p2]
+    files: *p
+  - name: escapes
+    args: [paste, -d, '\t\\x\b\f\r\v\q', p1, p2, p1, p2, p1, p2, p1, p2, p1]
+    files: *p
+  - name: an empty delimiter and newline in serial
+    args: [paste, -s, -d, '\0\n', p1, p1]
+    files: *p
+  - name: a backslash at the end
+    args: [paste, -d, 'a\', p1]
+  - name: a backslash at the end with a space
+    args: [paste, -d, 'a b\', p1]
+  - name: the standard input twice
+    args: [paste, "-", "-"]
+    stdin: "1\n2\n3\n"
+  - name: the standard input among files
+    args: [paste, "-", p1, "-"]
+    stdin: "a\nb\n"
+    files: *p
+  - name: serial of the standard input
+    args: [paste, -s]
+    stdin: "a\nb\nc"
+  - name: serial of empty input
+    args: [paste, -s]
+  - name: empty input
+    args: [paste]
+  - name: two empty inputs
+    args: [paste, "-", "-"]
+  - name: a missing file stops all
+    args: [paste, nofile, p1]
+    files: *p
+  - name: a missing file in serial
+    args: [paste, -s, p1, nofile, p2]
+    files: *p
+  - name: a directory
+    args: [paste, ., p1]
+    files: *p
+  - name: NUL ends lines
+    args: [paste, -z, p1, p2]
+    stdin: ""
+    files:
+      - {path: p1, data: "1\x002\x00"}
+      - {path: p2, data: "a\nb"}
+  - name: NUL ends lines in serial
+    args: [paste, -zs, p1]
+    files:
+      - {path: p1, data: "1\x002\x003"}
+  - name: a delimiter of UTF-8
+    args: [paste, -d, "é,", p1, p1, p1]
+    env: [LC_ALL=C.UTF-8]
+    files: *p
+  - name: a delimiter of UTF-8 in the C locale
+    args: [paste, -d, "é,", p1, p1, p1]
+    files: *p
+  - name: a name that needs quotes
+    args: [paste, "a b"]
+  - name: an unknown flag
+    args: [paste, -x]
+  - name: a missing value
+    args: [paste, -d]
+  - name: an abbreviation
+    args: [paste, --ser, p1]
+    files: *p
+  - name: a value for a flag that takes none
+    args: [paste, --serial=1]

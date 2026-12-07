@@ -1,0 +1,44 @@
+# The answers of true (GNU coreutils) 9.12 to the cases in testdata/applets/true.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: true (GNU coreutils) 9.12
+cases:
+- name: no argument
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: operands are ignored
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: help with another argument is ignored
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: version after an operand is ignored
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: an abbreviation of version is ignored
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: an abbreviation of help is ignored
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: an unknown long flag is ignored
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a short flag is ignored
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: the end of the flags is ignored
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: POSIXLY_CORRECT changes nothing
+  stdout: ""
+  stderr: ""
+  status: 0

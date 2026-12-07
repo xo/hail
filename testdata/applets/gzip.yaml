@@ -1,0 +1,87 @@
+# The cases of the applet gzip (D51). internal/cmd/appletgolden records
+# the answers of GNU gzip to them in golden/gzip.yaml.
+cases:
+  - name: "decompress"
+    args: ["gzip", "-d", "a.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA=="}
+  - name: "decompress to the standard output"
+    args: ["gzip", "-dc", "a.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA=="}
+      - {"path": "b.gz", "data64": "H4sICADxU2UAA2IAK88vyknhAgCoYTjdBgAAAA=="}
+  - name: "decompress the standard input"
+    args: ["gzip", "-d"]
+    stdin64: "H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA=="
+  - name: "uncompress spelled out"
+    args: ["gzip", "--uncompress", "--stdout", "a.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA=="}
+  - name: "test"
+    args: ["gzip", "-t", "a.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA=="}
+  - name: "list"
+    args: ["gzip", "-l", "a.gz", "s.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA=="}
+      - {"path": "s.gz", "data64": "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"}
+  - name: "a file with the suffix"
+    args: ["gzip", "a.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA=="}
+  - name: "a file with the suffix quietly"
+    args: ["gzip", "-q", "a.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA=="}
+  - name: "a directory"
+    args: ["gzip", "d"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "a missing file"
+    args: ["gzip", "nofile"]
+  - name: "an existing output"
+    args: ["gzip", "-k", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "a.gz", "data": "old\n"}
+  - name: "an existing output quietly"
+    args: ["gzip", "-qk", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "a.gz", "data": "old\n"}
+  - name: "an empty suffix"
+    args: ["gzip", "-S", "", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "a symbolic link"
+    args: ["gzip", "l"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "l", "link": "a"}
+  - name: "an unknown option"
+    args: ["gzip", "-x"]
+  - name: "an empty file to test"
+    args: ["gzip", "-t", "e.gz"]
+    files:
+      - {"path": "e.gz", "data64": "H4sICADxU2UAA2UAAwAAAAAAAAAAAA=="}
+  - name: "the help"
+    args: ["gzip", "--help"]
+    skip: "the help of hail has its own words (D53)"
+  - name: "compress"
+    args: ["gzip", "-k", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+    skip: "compress/flate gives other compressed bytes than GNU gzip; TestCompress checks the format"
+  - name: "GZIP does not add -v"
+    args: ["gzip", "-dc"]
+    env: ["GZIP=-v"]
+    stdin64: "H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA=="
+  - name: "GZIP ignores an unknown option"
+    args: ["gzip", "-dc"]
+    env: ["GZIP=--bogus -x"]
+    stdin64: "H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA=="
+  - name: "GZIP does not add -t"
+    args: ["gzip", "-dc"]
+    env: ["GZIP=-t -l"]
+    stdin64: "H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA=="

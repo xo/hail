@@ -1,0 +1,99 @@
+# The cases of the applet time (D51). internal/cmd/appletgolden records the
+# answers of GNU time 1.10 to them in golden/time.yaml. The times and the
+# other resources differ from run to run, so every format here leaves them
+# out. The unit tests check them with a fake runner and a fake clock. The
+# cases of an empty format run false, because the recorder writes an
+# answer of a lone newline as a block that reads back as empty.
+cases:
+  - name: no operand
+    args: [time]
+  - name: no program after the flags
+    args: [time, -f, "%x"]
+  - name: -f without its argument
+    args: [time, -f]
+  - name: -o without its argument
+    args: [time, -o]
+  - name: a bad short flag
+    args: [time, -z, "true"]
+  - name: a bad long flag
+    args: [time, --bogus, "true"]
+  - name: an ambiguous long flag
+    args: [time, --ver, "true"]
+  - name: a long flag with an argument it does not take
+    args: [time, --quiet=x, "true"]
+  - name: the status and the command
+    args: [time, -f, "%x %C", "true"]
+  - name: a status that is not zero
+    args: [time, -f, "%x %C", "false"]
+  - name: -q leaves out the status line
+    args: [time, -q, -f, "%x", "false"]
+  - name: --quiet
+    args: [time, --quiet, --format=%x, "false"]
+  - name: the output of the program
+    args: [time, -f, "%C", echo, a, b]
+  - name: the input of the program
+    args: [time, -f, "done", cat]
+    stdin: "one\ntwo\n"
+  - name: the flags stop at the program
+    args: [time, -f, "%C", echo, -f, x]
+  - name: the flags stop after --
+    args: [time, -f, "%C", --, echo, -q]
+  - name: the program has a status of 1
+    args: [time, -f, "%x", test, "1", -eq, "2"]
+  - name: the program has a status of 2
+    args: [time, -f, "%x", test, "1", -eq]
+  - name: escapes
+    args: [time, -f, '[%x]\t[%%]\n[\\]', "true"]
+  - name: an unknown escape
+    args: [time, -f, 'a\qb', "true"]
+  - name: a backslash at the end
+    args: [time, -f, 'a\', "true"]
+  - name: an unknown resource
+    args: [time, -f, "a%zb", "true"]
+  - name: a percent sign at the end
+    args: [time, -f, "a%", "true"]
+  - name: "%n"
+    args: [time, -f, "a%nb", "true"]
+  - name: an empty format
+    args: [time, -f, "", "false"]
+  - name: the format from TIME
+    args: [time, echo, hi]
+    env: ["TIME=%C:%x"]
+  - name: an empty TIME
+    args: [time, "false"]
+    env: ["TIME="]
+  - name: -f wins over TIME
+    args: [time, -f, "f %x", "true"]
+    env: ["TIME=env %x"]
+  - name: the last -f wins
+    args: [time, -f, "one", -f, "two", "true"]
+  - name: -f after -p wins
+    args: [time, -p, -f, "%x", "false"]
+  - name: a format that looks like that of -p
+    args: [time, -f, "real", "false"]
+  - name: a missing program
+    args: [time, -f, "%x %C", nosuchprog, a]
+  - name: a missing program with -q
+    args: [time, -q, -f, "%x", nosuchprog]
+  - name: a missing program by path
+    args: [time, -f, "%x", ./nosuchprog]
+  - name: the report in a file
+    args: [time, -o, out, -f, "%x %C", "false"]
+  - name: the report in a file with --output
+    args: [time, --output=out, -f, "%x", "true"]
+  - name: -o writes over the file
+    args: [time, -o, out, -f, "new", "true"]
+    files:
+      - path: out
+        data: "old\n"
+  - name: -a adds to the file
+    args: [time, -a, -o, out, -f, "new", "false"]
+    files:
+      - path: out
+        data: "old\n"
+  - name: -a without -o
+    args: [time, -a, -f, "%x", "true"]
+  - name: a file that cannot be opened
+    args: [time, -o, nodir/out, -f, "%x", "true"]
+  - name: a missing program and a file
+    args: [time, -o, out, -f, "%x", nosuchprog]

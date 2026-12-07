@@ -28,6 +28,22 @@ func TestStarterUmask(t *testing.T) {
 	}
 }
 
+// TestOwnUmask gives a child a umask without the starter: the process
+// sets its own umask around the start, and puts it back.
+func TestOwnUmask(t *testing.T) {
+	old := syscall.Umask(0o022)
+	defer syscall.Umask(old)
+	r, w := pipe(t)
+	attr := &Attr{Files: []*os.File{nil, w, w}, SetUmask: true, Umask: 0o077, OwnUmask: true}
+	run(t, sh, []string{"sh", "-c", "umask"}, attr)
+	if got := strings.TrimSpace(read(t, r, w)); got != "0077" && got != "077" {
+		t.Errorf("umask = %q, want 0077", got)
+	}
+	if now := syscall.Umask(0o022); now != 0o022 {
+		t.Errorf("the umask of the process is %o after the start, want 022", now)
+	}
+}
+
 func TestStarterLimit(t *testing.T) {
 	var cur syscall.Rlimit
 	if err := syscall.Getrlimit(syscall.RLIMIT_NOFILE, &cur); err != nil {

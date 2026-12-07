@@ -8,9 +8,10 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"syscall"
 )
 
-// This file and the files os_access_*.go and os_mkfifo_*.go hold the os
+// This file and the other files whose names start with os_ hold the os
 // backend. They are the only files of hail that call the file functions of
 // the os package, such as os.Open, os.Stat and os.Remove (rule 12 of
 // AGENTS.md, D23). Code in other places reaches files through the
@@ -23,7 +24,10 @@ import (
 //
 // Each file system of OSNamespace is an [fs.StatFS], [fs.ReadDirFS],
 // [fs.ReadFileFS] and [fs.ReadLinkFS], and an [OpenFileFS], [MkdirFS],
-// [RemoveFS], [RenameFS], [SymlinkFS], [MkfifoFS] and [AccessFS]. OpenFile
+// [RemoveFS], [RenameFS], [SymlinkFS], [MkfifoFS] and [AccessFS], and a
+// [ChmodFS], [ChownFS], [ChtimesFS], [LinkFS], [MknodFS], [TruncateFS],
+// [SyncFS], [StatfsFS], [DirFS] and [ExchangeFS]. Some of these fail with an error that
+// wraps [errors.ErrUnsupported] on a platform that lacks them. OpenFile
 // returns an [*os.File]. An error keeps the error of the os package, which
 // holds the error number of the system, but names the file with its name in
 // the file system.
@@ -166,9 +170,24 @@ func (f *osFS) OpenFile(name string, flag int, perm fs.FileMode) (File, error) {
 	if seekEnd {
 		flag &^= os.O_APPEND
 	}
+	// Where the system has no O_NOFOLLOW and O_DIRECTORY, the backend
+	// checks them itself, before and after the open.
+	emulated := flag & (O_NOFOLLOW | O_DIRECTORY) &^ nativeFlags
+	flag &^= emulated | droppedFlags
+	if emulated&O_NOFOLLOW != 0 {
+		if info, err := os.Lstat(p); err == nil && info.Mode()&fs.ModeSymlink != 0 {
+			return nil, &fs.PathError{Op: "open", Path: name, Err: syscall.ELOOP}
+		}
+	}
 	file, err := os.OpenFile(p, flag|openCloexec, perm)
 	if err != nil {
 		return nil, fixErr(err, name)
+	}
+	if emulated&O_DIRECTORY != 0 {
+		if info, err := file.Stat(); err != nil || !info.IsDir() {
+			file.Close()
+			return nil, &fs.PathError{Op: "open", Path: name, Err: syscall.ENOTDIR}
+		}
 	}
 	if seekEnd {
 		// A device such as NUL has no offset to move.

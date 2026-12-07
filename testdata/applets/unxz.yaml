@@ -1,0 +1,145 @@
+# The cases of the applet unxz (D51, W121), with unlzma. internal/cmd/appletgolden
+# records the answers of xz of XZ Utils 5.8.4 in golden/unxz.yaml.
+cases:
+  - name: decompress
+    args: ["unxz", "h.xz"]
+    files:
+      - {path: "h.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla", mode: "640"}
+  - name: keep
+    args: ["unxz", "-k", "h.xz"]
+    files:
+      - {path: "h.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+  - name: the output exists
+    args: ["unxz", "h.xz"]
+    files:
+      - {path: "h.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+      - {path: "h", data: "old\n"}
+  - name: force over the output
+    args: ["unxz", "-f", "h.xz"]
+    files:
+      - {path: "h.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+      - {path: "h", data: "old\n"}
+  - name: an unknown suffix
+    args: ["unxz", "a.txt", "h.xz"]
+    files:
+      - {path: "a.txt", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+      - {path: "h.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+  - name: an unknown suffix and no warn
+    args: ["unxz", "-Q", "a.txt"]
+    files:
+      - {path: "a.txt", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+  - name: a suffix of its own
+    args: ["unxz", "-S", ".foo", "a.foo", "b.xz"]
+    files:
+      - {path: "a.foo", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+      - {path: "b.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAV3b3JsZAoAAABiXGL5zxhhwAABJgY6kzsKH7bzfQEAAAAABFla"}
+  - name: the known suffixes
+    args: ["unxz", "a.txz", "b.tlz", "c.lzma", "d.lz"]
+    files:
+      - {path: "a.txz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+      - {path: "b.tlz", data64: "XQAAgAD//////////wA0GUnujd09Ot///90SAAA="}
+      - {path: "c.lzma", data64: "XQAAgAD//////////wA0GUnujd09Ot///90SAAA="}
+      - {path: "d.lz", data64: "TFpJUAEXADQZSe6N3T063///3RIAACAwOjYGAAAAAAAAACoAAAAAAAAA"}
+  - name: only a suffix
+    args: ["unxz", ".xz", "d/.xz"]
+    files:
+      - {path: ".xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+      - {path: "d", dir: true}
+      - {path: "d/.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+  - name: a file in a folder
+    args: ["unxz", "d/h.xz"]
+    files:
+      - {path: "d", dir: true}
+      - {path: "d/h.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+  - name: not compressed
+    args: ["unxz", "a.xz"]
+    files:
+      - {path: "a.xz", data: "hello\n"}
+  - name: cut
+    args: ["unxz", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsK"}
+  - name: a bad check removes the output
+    args: ["unxz", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AEBJgY6kzsKH7bzfQEAAAAABFla"}
+  - name: a link
+    args: ["unxz", "l.xz"]
+    files:
+      - {path: "h.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+      - {path: "l.xz", link: "h.xz"}
+  - name: a link with keep
+    args: ["unxz", "-k", "l.xz"]
+    files:
+      - {path: "h.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+      - {path: "l.xz", link: "h.xz"}
+  - name: a link with force
+    args: ["unxz", "-f", "l.xz"]
+    files:
+      - {path: "h.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+      - {path: "l.xz", link: "h.xz"}
+  - name: a broken link
+    args: ["unxz", "l.xz"]
+    files:
+      - {path: "l.xz", link: "nope.xz"}
+  - name: a directory
+    args: ["unxz", "d.xz"]
+    files:
+      - {path: "d.xz", dir: true}
+  - name: a missing file
+    args: ["unxz", "nofile.xz"]
+  - name: to the standard output
+    args: ["unxz", "-c", "h.xz"]
+    files:
+      - {path: "h.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+  - name: test
+    args: ["unxz", "-t", "h.xz", "a.txt"]
+    files:
+      - {path: "h.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+      - {path: "a.txt", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+  - name: the standard input
+    args: ["unxz"]
+    stdin64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"
+  - name: a dash
+    args: ["unxz", "-"]
+    stdin64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"
+  - name: two files
+    args: ["unxz", "h.xz", "w.xz"]
+    files:
+      - {path: "h.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla", mode: "600"}
+      - {path: "w.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAV3b3JsZAoAAABiXGL5zxhhwAABJgY6kzsKH7bzfQEAAAAABFla", mode: "755"}
+  - name: a umask
+    args: ["unxz", "h.xz"]
+    files:
+      - {path: "h.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla", mode: "666"}
+  - name: verbose
+    args: ["unxz", "-v", "h.xz"]
+    files:
+      - {path: "h.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+  - name: single stream keeps the input
+    args: ["unxz", "--single-stream", "hw.xz"]
+    files:
+      - {path: "hw.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAV3b3JsZAoAAABiXGL5zxhhwAABJgY6kzsKH7bzfQEAAAAABFla"}
+  - name: unlzma
+    args: ["unlzma", "h.lzma", "h.xz"]
+    files:
+      - {path: "h.lzma", data64: "XQAAgAD//////////wA0GUnujd09Ot///90SAAA="}
+      - {path: "h.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+  - name: unlzma with force and stdout copies
+    args: ["unlzma", "-cf", "h.xz"]
+    files:
+      - {path: "h.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+  - name: decompress flag
+    args: ["unxz", "-d", "h.xz"]
+    files:
+      - {path: "h.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+  - name: the output is a directory
+    args: ["unxz", "h.xz"]
+    files:
+      - {path: "h.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+      - {path: "h", dir: true}
+  - name: the output is a directory with force
+    args: ["unxz", "-f", "h.xz"]
+    files:
+      - {path: "h.xz", data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+      - {path: "h", dir: true}

@@ -1,0 +1,19 @@
+# The cases of the applet uname (D51). internal/cmd/appletgolden records the
+# answers of GNU uname to them in golden/uname.yaml. The fields of the system
+# differ from host to host, so these cases cover the errors only.
+# uname_test.go checks the fields on a fixed host.
+cases:
+  - name: an extra operand
+    args: [uname, x]
+  - name: an extra operand after a flag
+    args: [uname, -s, x]
+  - name: an unknown flag
+    args: [uname, -x]
+  - name: an unknown long flag
+    args: [uname, --foo]
+  - name: an ambiguous flag
+    args: [uname, --a]
+  - name: an ambiguous kernel flag
+    args: [uname, --k]
+  - name: a flag that takes no value
+    args: [uname, --all=1]

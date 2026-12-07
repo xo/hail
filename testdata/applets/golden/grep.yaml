@@ -1,0 +1,3277 @@
+# The answers of grep (GNU grep) 3.12-modified to the cases in testdata/applets/grep.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: grep (GNU grep) 3.12-modified
+cases:
+- name: no argument
+  stdout: ""
+  stderr: "Usage: grep [OPTION]... PATTERNS [FILE]...\nTry 'grep --help' for more information.\n"
+  status: 2
+- name: a pattern
+  stdout: |
+    two
+    three
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: line numbers
+  stdout: |
+    a:2:two
+    a:3:three
+    b:2:beta
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+  - path: b
+    data: |
+      alpha
+      beta
+    mode: "644"
+- name: count
+  stdout: |
+    a:4
+    b:1
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+  - path: b
+    data: |
+      alpha
+      beta
+    mode: "644"
+- name: context
+  stdout: |
+    3-three
+    4:four
+    5-five
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: after context joins groups
+  stdout: |
+    one
+    two
+    three
+    four
+    five
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: before context
+  stdout: |
+    1:one
+    2-two
+    3:three
+    4-four
+    5:five
+    6-six
+    7:seven
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: group separator
+  stdout: |
+    1
+    2
+    --
+    5
+    6
+  stderr: ""
+  status: 0
+  files:
+  - path: "n"
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+      10
+      11
+      12
+      13
+      14
+      15
+      16
+      17
+      18
+      19
+      20
+      21
+      22
+      23
+      24
+      25
+      26
+      27
+      28
+      29
+      30
+      31
+      32
+      33
+      34
+      35
+      36
+      37
+      38
+      39
+      40
+      41
+      42
+      43
+      44
+      45
+      46
+      47
+      48
+      49
+      50
+      51
+      52
+      53
+      54
+      55
+      56
+      57
+      58
+      59
+      60
+    mode: "644"
+- name: no group separator
+  stdout: |
+    1
+    2
+    5
+    6
+  stderr: ""
+  status: 0
+  files:
+  - path: "n"
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+      10
+      11
+      12
+      13
+      14
+      15
+      16
+      17
+      18
+      19
+      20
+      21
+      22
+      23
+      24
+      25
+      26
+      27
+      28
+      29
+      30
+      31
+      32
+      33
+      34
+      35
+      36
+      37
+      38
+      39
+      40
+      41
+      42
+      43
+      44
+      45
+      46
+      47
+      48
+      49
+      50
+      51
+      52
+      53
+      54
+      55
+      56
+      57
+      58
+      59
+      60
+    mode: "644"
+- name: another group separator
+  stdout: |
+    1
+    2
+    XX
+    5
+    6
+  stderr: ""
+  status: 0
+  files:
+  - path: "n"
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+      10
+      11
+      12
+      13
+      14
+      15
+      16
+      17
+      18
+      19
+      20
+      21
+      22
+      23
+      24
+      25
+      26
+      27
+      28
+      29
+      30
+      31
+      32
+      33
+      34
+      35
+      36
+      37
+      38
+      39
+      40
+      41
+      42
+      43
+      44
+      45
+      46
+      47
+      48
+      49
+      50
+      51
+      52
+      53
+      54
+      55
+      56
+      57
+      58
+      59
+      60
+    mode: "644"
+- name: digits are context
+  stdout: |
+    48
+    49
+    50
+    51
+    52
+  stderr: ""
+  status: 0
+  files:
+  - path: "n"
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+      10
+      11
+      12
+      13
+      14
+      15
+      16
+      17
+      18
+      19
+      20
+      21
+      22
+      23
+      24
+      25
+      26
+      27
+      28
+      29
+      30
+      31
+      32
+      33
+      34
+      35
+      36
+      37
+      38
+      39
+      40
+      41
+      42
+      43
+      44
+      45
+      46
+      47
+      48
+      49
+      50
+      51
+      52
+      53
+      54
+      55
+      56
+      57
+      58
+      59
+      60
+    mode: "644"
+- name: digits in one word join
+  stdout: |
+    38
+    39
+    40
+    41
+    42
+    43
+    44
+    45
+    46
+    47
+    48
+    49
+    50
+    51
+    52
+    53
+    54
+    55
+    56
+    57
+    58
+    59
+    60
+  stderr: ""
+  status: 0
+  files:
+  - path: "n"
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+      10
+      11
+      12
+      13
+      14
+      15
+      16
+      17
+      18
+      19
+      20
+      21
+      22
+      23
+      24
+      25
+      26
+      27
+      28
+      29
+      30
+      31
+      32
+      33
+      34
+      35
+      36
+      37
+      38
+      39
+      40
+      41
+      42
+      43
+      44
+      45
+      46
+      47
+      48
+      49
+      50
+      51
+      52
+      53
+      54
+      55
+      56
+      57
+      58
+      59
+      60
+    mode: "644"
+- name: digits of two words do not join
+  stdout: |
+    48
+    49
+    50
+    51
+    52
+  stderr: ""
+  status: 0
+  files:
+  - path: "n"
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+      10
+      11
+      12
+      13
+      14
+      15
+      16
+      17
+      18
+      19
+      20
+      21
+      22
+      23
+      24
+      25
+      26
+      27
+      28
+      29
+      30
+      31
+      32
+      33
+      34
+      35
+      36
+      37
+      38
+      39
+      40
+      41
+      42
+      43
+      44
+      45
+      46
+      47
+      48
+      49
+      50
+      51
+      52
+      53
+      54
+      55
+      56
+      57
+      58
+      59
+      60
+    mode: "644"
+- name: digits around a flag
+  stdout: |
+    48-48
+    49-49
+    50:50
+    51-51
+    52-52
+  stderr: ""
+  status: 0
+  files:
+  - path: "n"
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+      10
+      11
+      12
+      13
+      14
+      15
+      16
+      17
+      18
+      19
+      20
+      21
+      22
+      23
+      24
+      25
+      26
+      27
+      28
+      29
+      30
+      31
+      32
+      33
+      34
+      35
+      36
+      37
+      38
+      39
+      40
+      41
+      42
+      43
+      44
+      45
+      46
+      47
+      48
+      49
+      50
+      51
+      52
+      53
+      54
+      55
+      56
+      57
+      58
+      59
+      60
+    mode: "644"
+- name: context after digits
+  stdout: |
+    49
+    50
+    51
+  stderr: ""
+  status: 0
+  files:
+  - path: "n"
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+      10
+      11
+      12
+      13
+      14
+      15
+      16
+      17
+      18
+      19
+      20
+      21
+      22
+      23
+      24
+      25
+      26
+      27
+      28
+      29
+      30
+      31
+      32
+      33
+      34
+      35
+      36
+      37
+      38
+      39
+      40
+      41
+      42
+      43
+      44
+      45
+      46
+      47
+      48
+      49
+      50
+      51
+      52
+      53
+      54
+      55
+      56
+      57
+      58
+      59
+      60
+    mode: "644"
+- name: digits after context
+  stdout: |
+    48
+    49
+    50
+    51
+    52
+  stderr: ""
+  status: 0
+  files:
+  - path: "n"
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+      10
+      11
+      12
+      13
+      14
+      15
+      16
+      17
+      18
+      19
+      20
+      21
+      22
+      23
+      24
+      25
+      26
+      27
+      28
+      29
+      30
+      31
+      32
+      33
+      34
+      35
+      36
+      37
+      38
+      39
+      40
+      41
+      42
+      43
+      44
+      45
+      46
+      47
+      48
+      49
+      50
+      51
+      52
+      53
+      54
+      55
+      56
+      57
+      58
+      59
+      60
+    mode: "644"
+- name: after context wins over digits
+  stdout: |
+    49
+    50
+    51
+    52
+    53
+  stderr: ""
+  status: 0
+  files:
+  - path: "n"
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+      10
+      11
+      12
+      13
+      14
+      15
+      16
+      17
+      18
+      19
+      20
+      21
+      22
+      23
+      24
+      25
+      26
+      27
+      28
+      29
+      30
+      31
+      32
+      33
+      34
+      35
+      36
+      37
+      38
+      39
+      40
+      41
+      42
+      43
+      44
+      45
+      46
+      47
+      48
+      49
+      50
+      51
+      52
+      53
+      54
+      55
+      56
+      57
+      58
+      59
+      60
+    mode: "644"
+- name: files with matches
+  stdout: |
+    a
+    b
+  stderr: "grep: nope: No such file or directory\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+  - path: b
+    data: |
+      alpha
+      beta
+    mode: "644"
+- name: files without match and the status
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+  - path: b
+    data: |
+      alpha
+      beta
+    mode: "644"
+- name: files without match
+  stdout: |
+    a
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: quiet ignores errors after a match
+  stdout: ""
+  stderr: "grep: nope: No such file or directory\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: no messages
+  stdout: ""
+  stderr: ""
+  status: 2
+- name: a missing file
+  stdout: ""
+  stderr: "grep: nope: No such file or directory\n"
+  status: 2
+- name: binary file
+  stdout: ""
+  stderr: "grep: bin: binary file matches\n"
+  status: 0
+  files:
+  - path: bin
+    data: |
+      text
+      match here
+      match two
+    mode: "644"
+- name: count in a binary file
+  stdout: |
+    2
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    data: |
+      text
+      match here
+      match two
+    mode: "644"
+- name: text
+  stdout: |
+    match here
+    match two
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    data: |
+      text
+      match here
+      match two
+    mode: "644"
+- name: binary file with -l
+  stdout: |
+    bin
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    data: |
+      text
+      match here
+      match two
+    mode: "644"
+- name: binary file with -o
+  stdout: ""
+  stderr: "grep: bin: binary file matches\n"
+  status: 0
+  files:
+  - path: bin
+    data: |
+      text
+      match here
+      match two
+    mode: "644"
+- name: binary file with -v
+  stdout: ""
+  stderr: "grep: bin: binary file matches\n"
+  status: 0
+  files:
+  - path: bin
+    data: |
+      text
+      match here
+      match two
+    mode: "644"
+- name: without-match
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: bin
+    data: |
+      text
+      match here
+      match two
+    mode: "644"
+- name: without-match count
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+  files:
+  - path: bin
+    data: |
+      text
+      match here
+      match two
+    mode: "644"
+- name: binary-files text
+  stdout: |
+    match here
+    match two
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    data: |
+      text
+      match here
+      match two
+    mode: "644"
+- name: an unknown binary-files type
+  stdout: ""
+  stderr: "grep: unknown binary-files type\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: a NUL ends a line in a binary file
+  stdout: |
+    2
+  stderr: ""
+  status: 0
+  files:
+  - path: bz
+    data: |
+      x 
+    mode: "644"
+- name: lines before a NUL
+  stdout: ""
+  stderr: "grep: b2: binary file matches\n"
+  status: 0
+  files:
+  - path: b2
+    data: |
+      m1
+      m2
+       
+      m3
+    mode: "644"
+- name: count around a NUL
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+  files:
+  - path: b2
+    data: |
+      m1
+      m2
+       
+      m3
+    mode: "644"
+- name: null data
+  stdout: a ab 
+  stderr: ""
+  status: 0
+  files:
+  - path: z
+    data: a b ab 
+    mode: "644"
+- name: only matching
+  stdout: |
+    ee
+    ev
+    en
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: only matching with offsets
+  stdout: |
+    2:e
+    11:e
+    12:e
+    22:e
+    29:e
+    31:e
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: byte offsets
+  stdout: |
+    1:0:one
+    3:8:three
+    5:19:five
+    7:28:seven
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: recursive
+  stdout: |
+    d/f:x match
+    d/sub/g:match y
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      x match
+    mode: "644"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: d/sub/g
+    data: |
+      match y
+    mode: "644"
+- name: a directory
+  stdout: ""
+  stderr: "grep: d: Is a directory\n"
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      x match
+    mode: "644"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: d/sub/g
+    data: |
+      match y
+    mode: "644"
+- name: recursive with no file name
+  stdout: |
+    x match
+    match y
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      x match
+    mode: "644"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: d/sub/g
+    data: |
+      match y
+    mode: "644"
+- name: recursive in the working directory
+  stdout: |
+    d/f:x match
+    d/sub/g:match y
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      x match
+    mode: "644"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: d/sub/g
+    data: |
+      match y
+    mode: "644"
+- name: recursive in dot
+  stdout: |
+    ./d/f:x match
+    ./d/sub/g:match y
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      x match
+    mode: "644"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: d/sub/g
+    data: |
+      match y
+    mode: "644"
+- name: recursive on a file
+  stdout: |
+    x match
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      x match
+    mode: "644"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: d/sub/g
+    data: |
+      match y
+    mode: "644"
+- name: recursive with include
+  stdout: |
+    d/sub/g:match y
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      x match
+    mode: "644"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: d/sub/g
+    data: |
+      match y
+    mode: "644"
+- name: recursive with exclude
+  stdout: |
+    d/f:x match
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      x match
+    mode: "644"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: d/sub/g
+    data: |
+      match y
+    mode: "644"
+- name: recursive with exclude-dir
+  stdout: |
+    d/f:x match
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      x match
+    mode: "644"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: d/sub/g
+    data: |
+      match y
+    mode: "644"
+- name: exclude-dir on the operand
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      x match
+    mode: "644"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: d/sub/g
+    data: |
+      match y
+    mode: "644"
+- name: exclude on a file operand
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: include on a file operand
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: skip directories
+  stdout: |
+    d/f:x match
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      x match
+    mode: "644"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: d/sub/g
+    data: |
+      match y
+    mode: "644"
+- name: recurse directories
+  stdout: |
+    d/f:x match
+    d/sub/g:match y
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      x match
+    mode: "644"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: d/sub/g
+    data: |
+      match y
+    mode: "644"
+- name: an invalid directories action
+  stdout: ""
+  stderr: "grep: invalid argument 'foo' for '--directories'\nValid arguments are:\n  - 'read'\n  - 'recurse'\n  - 'skip'\nUsage: grep [OPTION]... PATTERNS [FILE]...\nTry 'grep --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: an invalid devices action
+  stdout: ""
+  stderr: "grep: unknown devices method\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: initial tab
+  stdout: " 1:\tone\n 3:\tthree\n 5:\tfive\n 7:\tseven\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: initial tab with name and offset
+  stdout: "a: 1: 0:\tone\na: 3: 8:\tthree\na: 5:19:\tfive\na: 7:28:\tseven\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: initial tab with a name only
+  stdout: |
+    a:	one
+    a:	three
+    a:	five
+    a:	seven
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: initial tab with a wide file
+  stdout: " 10:\t10\n 15:\t15\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "n"
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+      10
+      11
+      12
+      13
+      14
+      15
+      16
+      17
+      18
+      19
+      20
+      21
+      22
+      23
+      24
+      25
+      26
+      27
+      28
+      29
+      30
+      31
+      32
+      33
+      34
+      35
+      36
+      37
+      38
+      39
+      40
+      41
+      42
+      43
+      44
+      45
+      46
+      47
+      48
+      49
+      50
+      51
+      52
+      53
+      54
+      55
+      56
+      57
+      58
+      59
+      60
+    mode: "644"
+- name: initial tab on the standard input
+  stdout: "                  2:\ttwo\n"
+  stderr: ""
+  status: 0
+- name: null after names
+  stdout: a b 
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+  - path: b
+    data: |
+      alpha
+      beta
+    mode: "644"
+- name: null with count
+  stdout: |
+    a 4
+    b 1
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+  - path: b
+    data: |
+      alpha
+      beta
+    mode: "644"
+- name: null with lines
+  stdout: |
+    a 1:one
+    a 3:three
+    a 5:five
+    a 7:seven
+    b 2:beta
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+  - path: b
+    data: |
+      alpha
+      beta
+    mode: "644"
+- name: max count with context
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: max count prints the context after
+  stdout: |
+    one
+    two
+    three
+    four
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: max count and count
+  stdout: |
+    2
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: max count zero
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: a negative max count
+  stdout: |
+    one
+    two
+    four
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: an invalid max count
+  stdout: ""
+  stderr: "grep: invalid max count\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: invert count
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: line regexp
+  stdout: |
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: word regexp
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: words
+  stdout: |
+    foo bar
+    foo-bar
+  stderr: ""
+  status: 0
+  files:
+  - path: words
+    data: |
+      foo bar
+      foobar
+      bar_foo
+      foo-bar
+    mode: "644"
+- name: words with -o
+  stdout: |
+    foo
+    foo
+  stderr: ""
+  status: 0
+  files:
+  - path: words
+    data: |
+      foo bar
+      foobar
+      bar_foo
+      foo-bar
+    mode: "644"
+- name: fixed words
+  stdout: |
+    foo bar
+    foo-bar
+  stderr: ""
+  status: 0
+  files:
+  - path: words
+    data: |
+      foo bar
+      foobar
+      bar_foo
+      foo-bar
+    mode: "644"
+- name: an empty word
+  stdout: |+
+    a  b
+
+  stderr: ""
+  status: 0
+  files:
+  - path: ws
+    data: |+
+      a  b
+
+    mode: "644"
+- name: an empty word matches no word
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: an empty line
+  stdout: ""
+  stdout64: Cg==
+  stderr: ""
+  status: 0
+  files:
+  - path: ws
+    data: |+
+      a  b
+
+    mode: "644"
+- name: two patterns
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: patterns in one word
+  stdout: |
+    one
+    six
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: with file name
+  stdout: |
+    a:one
+    a:two
+    a:four
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: label
+  stdout: |
+    X:one
+    X:two
+    X:four
+  stderr: ""
+  status: 0
+- name: standard input name
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: invert only matching
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: perl
+  stdout: |
+    six
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: an empty pattern
+  stdout: |
+    alpha
+    beta
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      alpha
+      beta
+    mode: "644"
+- name: an empty pattern among others
+  stdout: |
+    alpha
+    beta
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      alpha
+      beta
+    mode: "644"
+- name: an empty pattern inverted
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: an empty pattern file
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+  - path: empty
+    mode: "644"
+- name: an empty pattern file inverted
+  stdout: |
+    one
+    two
+    three
+    four
+    five
+    six
+    seven
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+  - path: empty
+    mode: "644"
+- name: a pattern file of an empty line
+  stdout: |
+    one
+    two
+    three
+    four
+    five
+    six
+    seven
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+  - path: empty1
+    data64: Cg==
+    mode: "644"
+- name: a pattern file
+  stdout: |
+    one
+    six
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+  - path: pats
+    data: |
+      one
+      six
+    mode: "644"
+- name: a missing pattern file
+  stdout: ""
+  stderr: "grep: nope: No such file or directory\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: only matching with two patterns
+  stdout: |
+    on
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: only matching an empty match
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      alpha
+      beta
+    mode: "644"
+- name: only matching a star
+  stdout: |
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      alpha
+      beta
+    mode: "644"
+- name: only matching with case
+  stdout: |
+    on
+    ou
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: count of an empty file
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+  files:
+  - path: empty
+    mode: "644"
+- name: files with matches and count
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: files without match with null
+  stdout: a 
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: invert files with matches
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+  - path: b
+    data: |
+      alpha
+      beta
+    mode: "644"
+- name: a last line with no newline
+  stdout: |
+    last e
+  stderr: ""
+  status: 0
+  files:
+  - path: nonl
+    data: last e
+    mode: "644"
+- name: ignore case
+  stdout: |
+    Hello
+    hello
+    HELLO
+  stderr: ""
+  status: 0
+  files:
+  - path: case
+    data: |
+      Hello
+      hello
+      HELLO
+      help
+    mode: "644"
+- name: y is ignore case
+  stdout: |
+    Hello
+    hello
+    HELLO
+  stderr: ""
+  status: 0
+  files:
+  - path: case
+    data: |
+      Hello
+      hello
+      HELLO
+      help
+    mode: "644"
+- name: no ignore case
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: case
+    data: |
+      Hello
+      hello
+      HELLO
+      help
+    mode: "644"
+- name: conflicting matchers
+  stdout: ""
+  stderr: "grep: conflicting matchers specified\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: conflicting perl
+  stdout: ""
+  stderr: "grep: conflicting matchers specified\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: the same matcher twice
+  stdout: |
+    one
+    two
+    four
+    six
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: an invalid matcher
+  stdout: ""
+  stderr: "grep: invalid matcher x\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: the matcher egrep
+  stdout: |
+    one
+    two
+    four
+    six
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: an invalid context
+  stdout: ""
+  stderr: "grep: x: invalid context length argument\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: a negative context
+  stdout: ""
+  stderr: "grep: -1: invalid context length argument\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: context with no value
+  stdout: ""
+  stderr: "grep: x: invalid context length argument\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: a missing value
+  stdout: ""
+  stderr: "grep: option requires an argument -- 'e'\nUsage: grep [OPTION]... PATTERNS [FILE]...\nTry 'grep --help' for more information.\n"
+  status: 2
+- name: an unknown flag
+  stdout: ""
+  stderr: "grep: unrecognized option '--foo'\nUsage: grep [OPTION]... PATTERNS [FILE]...\nTry 'grep --help' for more information.\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: basic interval
+  stdout: |
+    aa
+  stderr: ""
+  status: 0
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: basic braces are literal
+  stdout: |
+    a{1
+  stderr: ""
+  status: 0
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: basic leading interval
+  stdout: "{1}\n"
+  stderr: "grep: warning: stray \\ before {\n"
+  status: 0
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: basic leading star
+  stdout: "*a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: basic plus
+  stdout: |
+    ab
+    abab
+    ab+
+  stderr: ""
+  status: 0
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: basic literal plus
+  stdout: |
+    a+b
+  stderr: ""
+  status: 0
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: basic back reference
+  stdout: |
+    abab
+  stderr: ""
+  status: 0
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: basic alternation
+  stdout: |
+    aa
+  stderr: ""
+  status: 0
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: extended alternation
+  stdout: |
+    aa
+  stderr: ""
+  status: 0
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: extended back reference
+  stdout: |
+    abab
+  stderr: ""
+  status: 0
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: extended braces with no interval
+  stdout: |
+    a{1
+  stderr: ""
+  status: 0
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: extended leading star
+  stdout: |
+    aa
+    ab
+    abab
+    a{1
+    *a
+    a+b
+    ab+
+  stderr: "grep: warning: * at start of expression\n"
+  status: 0
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: extended parentheses
+  stdout: |
+    (x)
+  stderr: ""
+  status: 0
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: extended close alone
+  stdout: |
+    (x)
+  stderr: ""
+  status: 0
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: fixed strings
+  stdout: |
+    a+b
+  stderr: ""
+  status: 0
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: fixed strings with a backslash
+  stdout: "x\\y\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: stray backslash
+  stdout: ""
+  stderr: "grep: warning: stray \\ before x\n"
+  status: 1
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: character class syntax
+  stdout: ""
+  stderr: "grep: character class syntax is [[:space:]], not [:space:]\n"
+  status: 2
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: unmatched bracket
+  stdout: ""
+  stderr: "grep: Invalid regular expression\n"
+  status: 2
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: unmatched group
+  stdout: ""
+  stderr: "grep: Unmatched ( or \\(\n"
+  status: 2
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: extended unmatched group
+  stdout: ""
+  stderr: "grep: Unmatched ( or \\(\n"
+  status: 2
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: invalid back reference
+  stdout: ""
+  stderr: "grep: Invalid back reference\n"
+  status: 2
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: invalid range
+  stdout: ""
+  stderr: "grep: Invalid range end\n"
+  status: 2
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: trailing backslash
+  stdout: ""
+  stderr: "grep: Trailing backslash\n"
+  status: 2
+  files:
+  - path: re
+    data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"
+    mode: "644"
+- name: color
+  stdout: |
+    [35m[Ka[m[K[36m[K:[m[K[32m[K1[m[K[36m[K:[m[Kon[01;31m[Ke[m[K
+    [35m[Ka[m[K[36m[K:[m[K[32m[K3[m[K[36m[K:[m[Kthr[01;31m[Ke[m[K[01;31m[Ke[m[K
+    [35m[Ka[m[K[36m[K:[m[K[32m[K5[m[K[36m[K:[m[Kfiv[01;31m[Ke[m[K
+    [35m[Ka[m[K[36m[K:[m[K[32m[K7[m[K[36m[K:[m[Ks[01;31m[Ke[m[Kv[01;31m[Ke[m[Kn
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: color of context
+  stdout: |
+    [32m[K4[m[K[36m[K:[m[K[01;31m[Kfour[m[K
+    [32m[K5[m[K[36m[K-[m[Kfive
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: color inverted
+  stdout: |
+    [32m[K2[m[K[36m[K:[m[Ktwo
+    [32m[K4[m[K[36m[K:[m[Kfour
+    [32m[K6[m[K[36m[K:[m[Ksix
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: color only matching
+  stdout: |
+    [01;31m[Ke[m[K
+    [01;31m[Ke[m[K
+    [01;31m[Ke[m[K
+    [01;31m[Ke[m[K
+    [01;31m[Ke[m[K
+    [01;31m[Ke[m[K
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: color count
+  stdout: |
+    4
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: color names
+  stdout: |
+    [35m[Ka[m[K
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: color with tab
+  stdout: |
+    [32m[K 0[m[K[36m[K:[m[K	on[01;31m[Ke[m[K
+    [32m[K 8[m[K[36m[K:[m[K	thr[01;31m[Ke[m[K[01;31m[Ke[m[K
+    [32m[K19[m[K[36m[K:[m[K	fiv[01;31m[Ke[m[K
+    [32m[K28[m[K[36m[K:[m[K	s[01;31m[Ke[m[Kv[01;31m[Ke[m[Kn
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: colors from the environment
+  stdout: |
+    [34m[Ka[m[K[33m[K:[m[K[31m[K1[m[K[33m[K:[m[Kon[01;32m[Ke[m[K
+    [34m[Ka[m[K[33m[K:[m[K[31m[K3[m[K[33m[K:[m[Kthr[01;32m[Ke[m[K[01;32m[Ke[m[K
+    [34m[Ka[m[K[33m[K:[m[K[31m[K5[m[K[33m[K:[m[Kfiv[01;32m[Ke[m[K
+    [34m[Ka[m[K[33m[K:[m[K[31m[K7[m[K[33m[K:[m[Ks[01;32m[Ke[m[Kv[01;32m[Ke[m[Kn
+    [34m[Kb[m[K[33m[K:[m[K[31m[K2[m[K[33m[K:[m[Kb[01;32m[Ke[m[Kta
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+  - path: b
+    data: |
+      alpha
+      beta
+    mode: "644"
+- name: colors with no erase
+  stdout: |
+    [01;31mtw[mo
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: colors of lines
+  stdout: |
+    [1m[K[01;31m[Ktw[m[K[1m[Ko[m[K
+    [2m[Kthree[m[K
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: colors of matches in context
+  stdout: |
+    one
+    [01;33m[Ktw[m[Ko
+    three
+    four
+    five
+    six
+    seven
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+      five
+      six
+      seven
+    mode: "644"
+- name: the color of GREP_COLOR
+  stdout: |
+    b[4m[Ke[m[Kta
+  stderr: "grep: warning: GREP_COLOR='4' is deprecated; use GREP_COLORS='mt=4'\n"
+  status: 0
+  files:
+  - path: b
+    data: |
+      alpha
+      beta
+    mode: "644"
+- name: color never
+  stdout: |
+    beta
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      alpha
+      beta
+    mode: "644"
+- name: color auto off a terminal
+  stdout: |
+    beta
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      alpha
+      beta
+    mode: "644"
+- name: color in UTF-8
+  stdout: |
+    caf[01;31m[Ké[m[K [01;31m[Ké[m[Kt[01;31m[Ké[m[K
+  stderr: ""
+  status: 0
+- name: dot in UTF-8
+  stdout: |
+    fé
+  stderr: ""
+  status: 0
+- name: dot in the C locale
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: case in UTF-8
+  stdout: |
+    café été
+  stderr: ""
+  status: 0
+- name: auto colors a terminal
+  stdout: |
+    [01;31m[Kfoo[m[K bar
+    [01;31m[Kfoo[m[K
+  stderr: ""
+  status: 0
+- name: auto colors a terminal of an unknown type
+  stdout: |
+    [01;31m[Kfoo[m[K bar
+    [01;31m[Kfoo[m[K
+  stderr: ""
+  status: 0
+- name: auto does not color a terminal without TERM
+  stdout: |
+    foo bar
+    foo
+  stderr: ""
+  status: 0
+- name: auto colors a terminal with an empty TERM
+  stdout: |
+    [01;31m[Kfoo[m[K bar
+    [01;31m[Kfoo[m[K
+  stderr: ""
+  status: 0
+- name: auto does not color a dumb terminal
+  stdout: |
+    foo bar
+    foo
+  stderr: ""
+  status: 0
+- name: auto ignores NO_COLOR
+  stdout: |
+    [01;31m[Kfoo[m[K bar
+    [01;31m[Kfoo[m[K
+  stderr: ""
+  status: 0
+- name: auto does not color a pipe
+  stdout: |
+    foo bar
+    foo
+  stderr: ""
+  status: 0
+- name: no color option does not color a terminal
+  stdout: |
+    foo bar
+    foo
+  stderr: ""
+  status: 0
+- name: --color alone colors a terminal
+  stdout: |
+    [01;31m[Kfoo[m[K bar
+    [01;31m[Kfoo[m[K
+  stderr: ""
+  status: 0
+- name: auto with GREP_COLORS on a terminal
+  stdout: |
+    [01;32m[Kfoo[m[K bar
+    [01;32m[Kfoo[m[K
+  stderr: ""
+  status: 0
+- name: auto with GREP_COLORS ne on a terminal
+  stdout: |
+    [01;31mfoo[m bar
+    [01;31mfoo[m
+  stderr: ""
+  status: 0
+- name: auto with GREP_COLOR on a terminal
+  stdout: |
+    [01;32m[Kfoo[m[K bar
+    [01;32m[Kfoo[m[K
+  stderr: "grep: warning: GREP_COLOR='01;32' is deprecated; use GREP_COLORS='mt=01;32'\n"
+  status: 0
+- name: auto with GREP_COLOR and GREP_COLORS on a terminal
+  stdout: |
+    [01;33m[Kfoo[m[K bar
+    [01;33m[Kfoo[m[K
+  stderr: ""
+  status: 0
+- name: GREP_COLOR warns on a pipe without colors
+  stdout: |
+    foo bar
+    foo
+  stderr: ""
+  status: 0
+- name: GREP_COLOR with --color=always
+  stdout: |
+    [01;32m[Kfoo[m[K bar
+    [01;32m[Kfoo[m[K
+  stderr: "grep: warning: GREP_COLOR='01;32' is deprecated; use GREP_COLORS='mt=01;32'\n"
+  status: 0
+- name: an empty GREP_COLOR
+  stdout: |
+    [01;31m[Kfoo[m[K bar
+    [01;31m[Kfoo[m[K
+  stderr: ""
+  status: 0
+- name: auto with a file name and a line number on a terminal
+  stdout: |
+    [35m[K(standard input)[m[K[36m[K:[m[K[32m[K1[m[K[36m[K:[m[K[01;31m[Kfoo[m[K bar
+    [35m[K(standard input)[m[K[36m[K:[m[K[32m[K3[m[K[36m[K:[m[K[01;31m[Kfoo[m[K
+  stderr: ""
+  status: 0
+- name: auto with context on a terminal
+  stdout: |
+    foo bar
+    [01;31m[Kbaz[m[K
+    foo
+  stderr: ""
+  status: 0
+- name: auto with -v on a terminal
+  stdout: |
+    baz
+  stderr: ""
+  status: 0
+- name: auto with -o on a terminal
+  stdout: |
+    [01;31m[Ko[m[K
+    [01;31m[Ko[m[K
+    [01;31m[Ko[m[K
+    [01;31m[Ko[m[K
+  stderr: ""
+  status: 0
+- name: auto on a terminal on stderr only
+  stdout: |
+    foo bar
+    foo
+  stderr: ""
+  status: 0
+- name: GREP_COLOR with GREP_COLORS ms
+  stdout: |
+    [33m[Kfoo[m[K bar
+    [33m[Kfoo[m[K
+  stderr: "grep: warning: GREP_COLOR='4' is deprecated; use GREP_COLORS='mt=4'\n"
+  status: 0
+- name: GREP_COLOR with GREP_COLORS mc
+  stdout: |
+    [4m[Kfoo[m[K bar
+    [4m[Kfoo[m[K
+  stderr: "grep: warning: GREP_COLOR='4' is deprecated; use GREP_COLORS='mt=4'\n"
+  status: 0
+- name: GREP_COLOR with GREP_COLORS ms and mc
+  stdout: |
+    [1m[Kfoo[m[K bar
+    [1m[Kfoo[m[K
+  stderr: ""
+  status: 0
+- name: GREP_COLOR with an empty GREP_COLORS mt
+  stdout: |
+    foo bar
+    foo
+  stderr: ""
+  status: 0
+- name: GREP_COLOR with GREP_COLORS sl
+  stdout: |
+    [1m[K[4m[Kfoo[m[K[1m[K bar[m[K
+    [1m[K[4m[Kfoo[m[K
+  stderr: "grep: warning: GREP_COLOR='4' is deprecated; use GREP_COLORS='mt=4'\n"
+  status: 0
+- name: a bad value stops GREP_COLORS
+  stdout: |
+    [35m[Ka[m[K[36m[K:[m[K[33m[K1[m[K[36m[K:[m[K[01;31m[Kfoo[m[K bar
+    [35m[Ka[m[K[36m[K:[m[K[33m[K3[m[K[36m[K:[m[K[01;31m[Kfoo[m[K
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      foo bar
+      baz
+      foo
+    mode: "644"
+- name: a bad value of an unknown key stops GREP_COLORS
+  stdout: |
+    [35m[Ka[m[K[36m[K:[m[K[32m[K1[m[K[36m[K:[m[K[01;31m[Kfoo[m[K bar
+    [35m[Ka[m[K[36m[K:[m[K[32m[K3[m[K[36m[K:[m[K[01;31m[Kfoo[m[K
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      foo bar
+      baz
+      foo
+    mode: "644"
+- name: a bad value of ne stops GREP_COLORS
+  stdout: |
+    [35m[Ka[m[K[36m[K:[m[K[32m[K1[m[K[36m[K:[m[K[01;31m[Kfoo[m[K bar
+    [35m[Ka[m[K[36m[K:[m[K[32m[K3[m[K[36m[K:[m[K[01;31m[Kfoo[m[K
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      foo bar
+      baz
+      foo
+    mode: "644"
+- name: a second = stops GREP_COLORS
+  stdout: |
+    [35m[Ka[m[K[36m[K:[m[K[31m[K1[m[K[36m[K:[m[K[01;31m[Kfoo[m[K bar
+    [35m[Ka[m[K[36m[K:[m[K[31m[K3[m[K[36m[K:[m[K[01;31m[Kfoo[m[K
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      foo bar
+      baz
+      foo
+    mode: "644"
+- name: an empty name stops GREP_COLORS
+  stdout: |
+    [35m[Ka[m[K[36m[K:[m[K[32m[K1[m[K[36m[K:[m[K[01;31m[Kfoo[m[K bar
+    [35m[Ka[m[K[36m[K:[m[K[32m[K3[m[K[36m[K:[m[K[01;31m[Kfoo[m[K
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      foo bar
+      baz
+      foo
+    mode: "644"
+- name: GREP_COLORS skips a key without a value
+  stdout: |
+    [35m[Ka[m[K[36m[K:[m[K[31m[K1[m[K[36m[K:[m[K[01;31m[Kfoo[m[K bar
+    [35m[Ka[m[K[36m[K:[m[K[31m[K3[m[K[36m[K:[m[K[01;31m[Kfoo[m[K
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      foo bar
+      baz
+      foo
+    mode: "644"
+- name: GREP_COLORS takes ne and rv with a value
+  stdout: |
+    [2mbaz[m
+    [1m[01;31mfoo[m
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      foo bar
+      baz
+      foo
+    mode: "644"
+- name: a bad GREP_COLOR is ignored
+  stdout: |
+    [01;31m[Kfoo[m[K bar
+    [01;31m[Kfoo[m[K
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      foo bar
+      baz
+      foo
+    mode: "644"
+- name: GREP_COLOR with a space
+  stdout: |
+    [01;31m[Kfoo[m[K bar
+    [01;31m[Kfoo[m[K
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      foo bar
+      baz
+      foo
+    mode: "644"
+- name: a group separator between files
+  stdout: |
+    [35m[Ka[m[K[36m[K:[m[K[01;31m[Kfoo[m[K
+    [35m[Ka[m[K[36m[K-[m[Kx
+    [35m[Ka[m[K[36m[K:[m[K[01;31m[Kfoo[m[K
+    [36m[K--[m[K
+    [35m[Kb[m[K[36m[K:[m[K[01;31m[Kfoo[m[K
+    [35m[Kb[m[K[36m[K-[m[Ky
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      foo
+      x
+      foo
+    mode: "644"
+  - path: b
+    data: |
+      foo
+      y
+    mode: "644"
+- name: group separators with no context
+  stdout: |
+    a:foo
+    --
+    a:foo
+    --
+    b:foo
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      foo
+      x
+      foo
+    mode: "644"
+  - path: b
+    data: |
+      foo
+      y
+    mode: "644"
+- name: group separators with -C0
+  stdout: |
+    a:1:foo
+    --
+    a:3:foo
+    --
+    b:1:foo
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      foo
+      x
+      foo
+    mode: "644"
+  - path: b
+    data: |
+      foo
+      y
+    mode: "644"
+- name: no group separators without context
+  stdout: |
+    a:foo
+    a:foo
+    b:foo
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      foo
+      x
+      foo
+    mode: "644"
+  - path: b
+    data: |
+      foo
+      y
+    mode: "644"

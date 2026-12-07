@@ -1,0 +1,1704 @@
+# The answers of xxd 2026-06-16 by Juergen Weigert et al. to the cases in testdata/applets/xxd.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: xxd 2026-06-16 by Juergen Weigert et al.
+cases:
+- name: the default dump
+  stdout: "00000000: 6162 6364 6566 6768 696a 6b6c 6d6e 6f70  abcdefghijklmnop\n00000010: 7172 7374 7576 7778 797a 3031 3233 3435  qrstuvwxyz012345\n00000020: 3637 3839                                6789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: the standard input
+  stdout: "00000000: 6162 6364 6566 6768 696a 6b6c 6d6e 6f70  abcdefghijklmnop\n00000010: 7172 7374 7576 7778 797a 3031 3233 3435  qrstuvwxyz012345\n00000020: 3637 3839                                6789\n"
+  stderr: ""
+  status: 0
+- name: a dash names the standard input
+  stdout: "00000000: 6869                                     hi\n"
+  stderr: ""
+  status: 0
+- name: empty input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: an empty file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: every byte
+  stdout: "00000000: 0001 0203 0405 0607 0809 0a0b 0c0d 0e0f  ................\n00000010: 1011 1213 1415 1617 1819 1a1b 1c1d 1e1f  ................\n00000020: 2021 2223 2425 2627 2829 2a2b 2c2d 2e2f   !\"#$%&'()*+,-./\n00000030: 3031 3233 3435 3637 3839 3a3b 3c3d 3e3f  0123456789:;<=>?\n00000040: 4041 4243 4445 4647 4849 4a4b 4c4d 4e4f  @ABCDEFGHIJKLMNO\n00000050: 5051 5253 5455 5657 5859 5a5b 5c5d 5e5f  PQRSTUVWXYZ[\\]^_\n00000060: 6061 6263 6465 6667 6869 6a6b 6c6d 6e6f  `abcdefghijklmno\n00000070: 7071 7273 7475 7677 7879 7a7b 7c7d 7e7f  pqrstuvwxyz{|}~.\n00000080: 8081 8283 8485 8687 8889 8a8b 8c8d 8e8f  ................\n00000090: 9091 9293 9495 9697 9899 9a9b 9c9d 9e9f  ................\n000000a0: a0a1 a2a3 a4a5 a6a7 a8a9 aaab acad aeaf  ................\n000000b0: b0b1 b2b3 b4b5 b6b7 b8b9 babb bcbd bebf  ................\n000000c0: c0c1 c2c3 c4c5 c6c7 c8c9 cacb cccd cecf  ................\n000000d0: d0d1 d2d3 d4d5 d6d7 d8d9 dadb dcdd dedf  ................\n000000e0: e0e1 e2e3 e4e5 e6e7 e8e9 eaeb eced eeef  ................\n000000f0: f0f1 f2f3 f4f5 f6f7 f8f9 fafb fcfd feff  ................\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data64: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==
+    mode: "644"
+- name: every byte in EBCDIC
+  stdout: "00000000: 0001 0203 0405 0607 0809 0a0b 0c0d 0e0f 1011 1213 1415 1617 1819 1a1b 1c1d 1e1f  ................................\n00000020: 2021 2223 2425 2627 2829 2a2b 2c2d 2e2f 3031 3233 3435 3637 3839 3a3b 3c3d 3e3f  ................................\n00000040: 4041 4243 4445 4647 4849 4a4b 4c4d 4e4f 5051 5253 5455 5657 5859 5a5b 5c5d 5e5f   ...........<(+|&.........!$*);~\n00000060: 6061 6263 6465 6667 6869 6a6b 6c6d 6e6f 7071 7273 7475 7677 7879 7a7b 7c7d 7e7f  -/.........,%_>?.........`:#@'=\"\n00000080: 8081 8283 8485 8687 8889 8a8b 8c8d 8e8f 9091 9293 9495 9697 9899 9a9b 9c9d 9e9f  .abcdefghi.......jklmnopqr^.....\n000000a0: a0a1 a2a3 a4a5 a6a7 a8a9 aaab acad aeaf b0b1 b2b3 b4b5 b6b7 b8b9 babb bcbd bebf  ..stuvwxyz...[...............]..\n000000c0: c0c1 c2c3 c4c5 c6c7 c8c9 cacb cccd cecf d0d1 d2d3 d4d5 d6d7 d8d9 dadb dcdd dedf  {ABCDEFGHI......}JKLMNOPQR......\n000000e0: e0e1 e2e3 e4e5 e6e7 e8e9 eaeb eced eeef f0f1 f2f3 f4f5 f6f7 f8f9 fafb fcfd feff  \\.STUVWXYZ......0123456789......\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data64: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==
+    mode: "644"
+- name: EBCDIC spelled out
+  stdout: "00000000: 6865 6c6c 6f20 776f 726c 64              ..%%?..?.%.\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: hello world
+    mode: "644"
+- name: groups of one
+  stdout: "00000000: 61 62 63 64 65 66 67 68 69 6a 6b 6c 6d 6e 6f 70  abcdefghijklmnop\n00000010: 71 72 73 74 75 76 77 78 79 7a 30 31 32 33 34 35  qrstuvwxyz012345\n00000020: 36 37 38 39                                      6789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: groups of three
+  stdout: "00000000: 616263 646566 676869 6a6b6c 6d6e6f 70  abcdefghijklmnop\n00000010: 717273 747576 777879 7a3031 323334 35  qrstuvwxyz012345\n00000020: 363738 39                              6789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: groups of zero
+  stdout: "00000000: 6162636465666768696a6b6c6d6e6f70  abcdefghijklmnop\n00000010: 7172737475767778797a303132333435  qrstuvwxyz012345\n00000020: 36373839                          6789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: a group larger than the line
+  stdout: "00000000: 6162636465666768696a6b6c6d6e6f70  abcdefghijklmnop\n00000010: 7172737475767778797a303132333435  qrstuvwxyz012345\n00000020: 36373839                          6789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: the long group spelling
+  stdout: "00000000: 68 65 6c 6c 6f 20 77 6f 72 6c 64                 hello world\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: hello world
+    mode: "644"
+- name: five columns
+  stdout: "00000000: 6162 6364 65  abcde\n00000005: 6667 6869 6a  fghij\n0000000a: 6b6c 6d6e 6f  klmno\n0000000f: 7071 7273 74  pqrst\n00000014: 7576 7778 79  uvwxy\n00000019: 7a30 3132 33  z0123\n0000001e: 3435 3637 38  45678\n00000023: 39            9\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: seven columns in groups of three
+  stdout: "00000000: 616263 646566 67  abcdefg\n00000007: 68696a 6b6c6d 6e  hijklmn\n0000000e: 6f7071 727374 75  opqrstu\n00000015: 767778 797a30 31  vwxyz01\n0000001c: 323334 353637 38  2345678\n00000023: 39                9\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: the long column spelling
+  stdout: "00000000: 6865 6c6c  hell\n00000004: 6f20 776f  o wo\n00000008: 726c 64    rld\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: hello world
+    mode: "644"
+- name: zero columns
+  stdout: "00000000: 6162 6364 6566 6768 696a 6b6c 6d6e 6f70  abcdefghijklmnop\n00000010: 7172 7374 7576 7778 797a 3031 3233 3435  qrstuvwxyz012345\n00000020: 3637 3839                                6789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: 256 columns
+  stdout: "00000000: 0001 0203 0405 0607 0809 0a0b 0c0d 0e0f 1011 1213 1415 1617 1819 1a1b 1c1d 1e1f 2021 2223 2425 2627 2829 2a2b 2c2d 2e2f 3031 3233 3435 3637 3839 3a3b 3c3d 3e3f 4041 4243 4445 4647 4849 4a4b 4c4d 4e4f 5051 5253 5455 5657 5859 5a5b 5c5d 5e5f 6061 6263 6465 6667 6869 6a6b 6c6d 6e6f 7071 7273 7475 7677 7879 7a7b 7c7d 7e7f 8081 8283 8485 8687 8889 8a8b 8c8d 8e8f 9091 9293 9495 9697 9899 9a9b 9c9d 9e9f a0a1 a2a3 a4a5 a6a7 a8a9 aaab acad aeaf b0b1 b2b3 b4b5 b6b7 b8b9 babb bcbd bebf c0c1 c2c3 c4c5 c6c7 c8c9 cacb cccd cecf d0d1 d2d3 d4d5 d6d7 d8d9 dadb dcdd dedf e0e1 e2e3 e4e5 e6e7 e8e9 eaeb eced eeef f0f1 f2f3 f4f5 f6f7 f8f9 fafb fcfd feff  ................................ !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~.................................................................................................................................\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data64: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==
+    mode: "644"
+- name: 257 columns
+  stdout: ""
+  stderr: "xxd: invalid number of columns (max. 256).\n"
+  status: 1
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: negative columns
+  stdout: ""
+  stderr: "xxd: invalid number of columns (max. 256).\n"
+  status: 1
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: a column count in hexadecimal
+  stdout: "00000000: 6162 6364 6566 6768  abcdefgh\n00000008: 696a 6b6c 6d6e 6f70  ijklmnop\n00000010: 7172 7374 7576 7778  qrstuvwx\n00000018: 797a 3031 3233 3435  yz012345\n00000020: 3637 3839            6789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: a column count in octal
+  stdout: "00000000: 6162 6364 6566 6768  abcdefgh\n00000008: 696a 6b6c 6d6e 6f70  ijklmnop\n00000010: 7172 7374 7576 7778  qrstuvwx\n00000018: 797a 3031 3233 3435  yz012345\n00000020: 3637 3839            6789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: a bad column count is the default
+  stdout: "00000000: 6162 6364 6566 6768 696a 6b6c 6d6e 6f70  abcdefghijklmnop\n00000010: 7172 7374 7576 7778 797a 3031 3233 3435  qrstuvwxyz012345\n00000020: 3637 3839                                6789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: upper case
+  stdout: "00000000: 616263 646566 676869 6A6B6C 6D6E6F 70  abcdefghijklmnop\n00000010: 717273 747576 777879 7A3031 323334 35  qrstuvwxyz012345\n00000020: 363738 39                              6789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: decimal offsets
+  stdout: "00000000: 6162 6364 6566 6768 696a 6b6c 6d6e 6f70  abcdefghijklmnop\n00000016: 7172 7374 7576 7778 797a 3031 3233 3435  qrstuvwxyz012345\n00000032: 3637 3839                                6789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: little endian
+  stdout: "00000000: 64636261 68676665 6c6b6a69 706f6e6d  abcdefghijklmnop\n00000010: 74737271 78777675 31307a79 35343332  qrstuvwxyz012345\n00000020: 39383736                             6789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: little endian in groups of eight
+  stdout: "00000000: 6867666564636261 706f6e6d6c6b6a69  abcdefghijklmnop\n00000010: 7877767574737271 3534333231307a79  qrstuvwxyz012345\n00000020:         39383736                   6789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: little endian in one group
+  stdout: "00000000: 706f6e6d6c6b6a696867666564636261  abcdefghijklmnop\n00000010: 3534333231307a797877767574737271  qrstuvwxyz012345\n00000020:                         39383736  6789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: little endian with six columns
+  stdout: "00000000: 64636261     6665  abcdef\n00000006: 6a696867     6c6b  ghijkl\n0000000c: 706f6e6d     7271  mnopqr\n00000012: 76757473     7877  stuvwx\n00000018: 31307a79     3332  yz0123\n0000001e: 37363534     3938  456789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: little endian with five columns
+  stdout: "00000000: 64636261       65  abcde\n00000005: 69686766       6a  fghij\n0000000a: 6e6d6c6b       6f  klmno\n0000000f: 73727170       74  pqrst\n00000014: 78777675       79  uvwxy\n00000019: 3231307a       33  z0123\n0000001e: 37363534       38  45678\n00000023:       39           9\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: little endian with a short last line
+  stdout: "00000000: 6c6c6568       6f                    hello\n"
+  stderr: ""
+  status: 0
+- name: little endian upper case
+  stdout: "00000000: 0D0C0B0A       0E                    .....\n"
+  stderr: ""
+  status: 0
+- name: little endian groups must be a power of two
+  stdout: ""
+  stderr: "xxd: number of octets per group must be a power of 2 with -e.\n"
+  status: 1
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: little endian with three columns in groups of eight
+  stdout: "00000000: 63  61 62bc\n00000003: 66  64 65ef\n00000006: 69  67 68hi\n00000009: 6c  6a 6bkl\n0000000c: 6f  6d 6eno\n0000000f: 72  70 71qr\n00000012: 75  73 74tu\n00000015: 78  76 77wx\n00000018: 30  79 7az0\n0000001b: 33  31 3223\n0000001e: 36  34 3556\n00000021: 39  37 3889\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: little endian with five columns in groups of eight
+  stdout: "00000000: 65      61 626cde\n00000005: 6a      66 676hij\n0000000a: 6f      6b 6c6mno\n0000000f: 74      70 717rst\n00000014: 79      75 767wxy\n00000019: 33      7a 303123\n0000001e: 38      34 353678\n00000023:         39  9\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: little endian with six columns in groups of eight
+  stdout: "00000000: 6665    6261 646cdef\n00000006: 6c6b    6867 6a6ijkl\n0000000c: 7271    6e6d 706opqr\n00000012: 7877    7473 767uvwx\n00000018: 3332    7a79 3130123\n0000001e: 3938    3534 3736789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: little endian with seven columns in groups of eight
+  stdout: "00000000: 67  6566636461 62bcdefg\n00000007: 6e  6c6d6a6b68 69ijklmn\n0000000e: 75  737471726f 70pqrstu\n00000015: 31  7a30787976 77wxyz01\n0000001c: 38  3637343532 33345678\n00000023:             39  9\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: little endian with nine columns in one group
+  stdout: "00000000: 69              61 626cdefghi\n00000009: 72              6a 6b6lmnopqr\n00000012: 30              73 747uvwxyz0\n0000001b: 39              31 3233456789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: little endian with ten columns in groups of four
+  stdout: "00000000: 64636261 68676665     6a69  abcdefghij\n0000000a: 6e6d6c6b 7271706f     7473  klmnopqrst\n00000014: 78777675 31307a79     3332  uvwxyz0123\n0000001e: 37363534     3938           456789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: little endian with ten columns in groups of sixteen
+  stdout: "00000000: 6a69            6261 646c66fghij\n0000000a: 7473            6c6b 6e6m70pqrst\n00000014: 3332            7675 787w7az0123\n0000001e:                 3534 3736399\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: little endian with eleven columns in groups of sixteen
+  stdout: "00000000: 6b  696a        636461 626768fghijk\n0000000b: 76  7475        6e6f6c 6d7273qrstuv\n00000016: 36  3435        797a77 783233123456\n00000021:                 39  37 3889\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: little endian with seventeen columns in groups of thirty two
+  stdout: "00000000: 71                              61 626cdefghijklmnopq\n00000011: 37                              72 737tuvwxyz01234567\n00000022:                                 38 399\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: little endian with three columns in groups of four, upper case
+  stdout: "00000000: 63  61 62bc\n00000003: 66  64 65ef\n00000006: 69  67 68hi\n00000009: 6C  6A 6Bkl\n0000000c: 6F  6D 6Eno\n0000000f: 72  70 71qr\n00000012: 75  73 74tu\n00000015: 78  76 77wx\n00000018: 30  79 7Az0\n0000001b: 33  31 3223\n0000001e: 36  34 3556\n00000021: 39  37 3889\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: colors of little endian with five columns in groups of two
+  stdout: "00000000: \x1b[1;32m6261\x1b[0m \x1b[1;32m6463\x1b[0m   \x1b[1;32m65\x1b[0m  \x1b[1;32mabcde\x1b[0m\n00000005: \x1b[1;31m \x1b[0m \x1b[1;32m66\x1b[0m     \x1b[1;31m   \x1b[0m    \x1b[1;32mf\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of little endian with ten columns in groups of four
+  stdout: "00000000: \x1b[1;32m62\x1b[0m\x1b[1;33m09\x1b[0m\x1b[1;31m01\x1b[0m\x1b[1;32m61\x1b[0m \x1b[1;31m   \x1b[0m   \x1b[1;32m63\x1b[0m   \x1b[1;31m  \x1b[0m      \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;32mbc\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of little endian with ten columns in groups of eight
+  stdout: "00000000: \x1b[1;31m     \x1b[0m     \x1b[1;32m636261\x1b[0m   \x1b[1;31m  \x1b[0m              \x1b[1;32mabc\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of little endian with seventeen columns in groups of sixteen
+  stdout: "00000000: \x1b[1;31m              \x1b[0m              \x1b[1;32m6261\x1b[0m  \x1b[1;31m \x1b[0m                                \x1b[1;32mab\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of little endian with five columns in groups of eight
+  stdout: "00000000: \x1b[1;32m65\x1b[0m      \x1b[1;32m61\x1b[0m \x1b[1;32m626cde\x1b[0m\n00000005: \x1b[1;31m   \x1b[0m     \x1b[1;32m66\x1b[0m \x1b[1;32m67g\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: bits
+  stdout: "00000000: 01100001 01100010 01100011 01100100 01100101 01100110  abcdef\n00000006: 01100111 01101000 01101001 01101010 01101011 01101100  ghijkl\n0000000c: 01101101 01101110 01101111 01110000 01110001 01110010  mnopqr\n00000012: 01110011 01110100 01110101 01110110 01110111 01111000  stuvwx\n00000018: 01111001 01111010 00110000 00110001 00110010 00110011  yz0123\n0000001e: 00110100 00110101 00110110 00110111 00111000 00111001  456789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: bits in four columns
+  stdout: "00000000: 01100001 01100010 01100011 01100100  abcd\n00000004: 01100101 01100110 01100111 01101000  efgh\n00000008: 01101001 01101010 01101011 01101100  ijkl\n0000000c: 01101101 01101110 01101111 01110000  mnop\n00000010: 01110001 01110010 01110011 01110100  qrst\n00000014: 01110101 01110110 01110111 01111000  uvwx\n00000018: 01111001 01111010 00110000 00110001  yz01\n0000001c: 00110010 00110011 00110100 00110101  2345\n00000020: 00110110 00110111 00111000 00111001  6789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: bits in groups of two
+  stdout: "00000000: 0110000101100010 0110001101100100 0110010101100110  abcdef\n00000006: 0110011101101000 0110100101101010 0110101101101100  ghijkl\n0000000c: 0110110101101110 0110111101110000 0111000101110010  mnopqr\n00000012: 0111001101110100 0111010101110110 0111011101111000  stuvwx\n00000018: 0111100101111010 0011000000110001 0011001000110011  yz0123\n0000001e: 0011010000110101 0011011000110111 0011100000111001  456789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: bits spelled out
+  stdout: "00000000: 01101000 01100101 01101100 01101100 01101111 00100000  hello \n00000006: 01110111 01101111 01110010 01101100 01100100           world\n"
+  stderr: ""
+  status: 0
+- name: bits twice
+  stdout: "00000000: 01101000 01100101 01101100 01101100 01101111           hello\n"
+  stderr: ""
+  status: 0
+- name: an offset
+  stdout: "0abcdef0: 6162 6364 6566 6768 696a 6b6c 6d6e 6f70  abcdefghijklmnop\n0abcdf00: 7172 7374 7576 7778 797a 3031 3233 3435  qrstuvwxyz012345\n0abcdf10: 3637 3839                                6789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: a negative offset
+  stdout: "ffffffffffffffff: 6162 6364 6566 6768 696a 6b6c 6d6e 6f70  abcdefghijklmnop\n0000000f: 7172 7374 7576 7778 797a 3031 3233 3435  qrstuvwxyz012345\n0000001f: 3637 3839                                6789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: a negative offset in decimal
+  stdout: "18446744073709551611: 6162 6364 6566 6768 696a 6b6c 6d6e 6f70  abcdefghijklmnop\n00000011: 7172 7374 7576 7778 797a 3031 3233 3435  qrstuvwxyz012345\n00000027: 3637 3839                                6789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: a large offset
+  stdout: "7fffffffffff: 6162 6364 6566 6768 696a 6b6c 6d6e 6f70  abcdefghijklmnop\n80000000000f: 7172 7374 7576 7778 797a 3031 3233 3435  qrstuvwxyz012345\n80000000001f: 3637 3839                                6789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: the long offset spelling
+  stdout: "00000003: 6865 6c6c 6f                             hello\n"
+  stderr: ""
+  status: 0
+- name: seek
+  stdout: "00000003: 6465 6667 6869 6a6b 6c6d 6e6f 7071 7273  defghijklmnopqrs\n00000013: 7475 7677 7879 7a30 3132 3334 3536 3738  tuvwxyz012345678\n00000023: 39                                       9\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: seek from the end
+  stdout: "00000021: 3738 39                                  789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: seek relative
+  stdout: "00000003: 6465 6667 6869 6a6b 6c6d 6e6f 7071 7273  defghijklmnopqrs\n00000013: 7475 7677 7879 7a30 3132 3334 3536 3738  tuvwxyz012345678\n00000023: 39                                       9\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: seek in decimal
+  stdout: "00000003: 6465 6667 6869 6a6b 6c6d 6e6f 7071 7273  defghijklmnopqrs\n00000019: 7475 7677 7879 7a30 3132 3334 3536 3738  tuvwxyz012345678\n00000035: 39                                       9\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: seek with an offset
+  stdout: "0000000f: 6667 6869 6a6b 6c6d 6e6f 7071 7273 7475  fghijklmnopqrstu\n0000001f: 7677 7879 7a30 3132 3334 3536 3738 39    vwxyz0123456789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: seek past the end of a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: seek before the start of a file
+  stdout: ""
+  stderr: "xxd: Sorry, cannot seek.\n"
+  status: 4
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: seek relative and back
+  stdout: ""
+  stderr: "xxd: Sorry, cannot seek.\n"
+  status: 4
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: the long seek spelling
+  stdout: "00000002: 6c6c 6f20 776f 726c 64                   llo world\n"
+  stderr: ""
+  status: 0
+- name: seek on a pipe
+  stdout: "00000003: 6465 6667 6869 6a6b 6c6d 6e6f 7071 7273  defghijklmnopqrs\n00000013: 7475 7677 7879 7a30 3132 3334 3536 3738  tuvwxyz012345678\n00000023: 39                                       9\n"
+  stderr: ""
+  status: 0
+- name: seek relative on a pipe
+  stdout: "00000003: 6465 6667 6869 6a6b 6c6d 6e6f 7071 7273  defghijklmnopqrs\n00000013: 7475 7677 7879 7a30 3132 3334 3536 3738  tuvwxyz012345678\n00000023: 39                                       9\n"
+  stderr: ""
+  status: 0
+- name: seek from the end on a pipe
+  stdout: ""
+  stderr: "xxd: Sorry, cannot seek.\n"
+  status: 4
+- name: seek past the end of a pipe
+  stdout: ""
+  stderr: "xxd: Sorry, cannot seek.\n"
+  status: 4
+- name: a length
+  stdout: "00000000: 6162 6364 65                             abcde\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: a length and a seek
+  stdout: "0000001e: 3435 3637 38                             45678\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: a length of zero
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: a negative length
+  stdout: "00000000: 6162 6364 6566 6768 696a 6b6c 6d6e 6f70  abcdefghijklmnop\n00000010: 7172 7374 7576 7778 797a 3031 3233 3435  qrstuvwxyz012345\n00000020: 3637 3839                                6789\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: a length in hexadecimal
+  stdout: "00000000: 6865 6c                                  hel\n"
+  stderr: ""
+  status: 0
+- name: a length with a suffix
+  stdout: "00000000: 6865 6c                                  hel\n"
+  stderr: ""
+  status: 0
+- name: the long length spelling
+  stdout: "00000000: 6865 6c                                  hel\n"
+  stderr: ""
+  status: 0
+- name: autoskip of four lines and a byte
+  stdout: "00000000: 0000 0000 0000 0000 0000 0000 0000 0000  ................\n*\n00000040: 61                                       a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data:                                                                 a
+    mode: "644"
+- name: autoskip of four lines
+  stdout: "00000000: 0000 0000 0000 0000 0000 0000 0000 0000  ................\n*\n00000030: 0000 0000 0000 0000 0000 0000 0000 0000  ................\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data:                                                                 
+    mode: "644"
+- name: autoskip of three lines and a byte
+  stdout: "00000000: 0000 0000 0000 0000 0000 0000 0000 0000  ................\n*\n00000030: 61                                       a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data:                                                 a
+    mode: "644"
+- name: autoskip of three lines
+  stdout: "00000000: 0000 0000 0000 0000 0000 0000 0000 0000  ................\n00000010: 0000 0000 0000 0000 0000 0000 0000 0000  ................\n00000020: 0000 0000 0000 0000 0000 0000 0000 0000  ................\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data:                                                 
+    mode: "644"
+- name: autoskip of two lines and a half
+  stdout: "00000000: 0000 0000 0000 0000 0000 0000 0000 0000  ................\n00000010: 0000 0000 0000 0000 0000 0000 0000 0000  ................\n00000020: 0000 0000 0000 0000                      ........\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data:                                         
+    mode: "644"
+- name: autoskip of three lines and a half
+  stdout: "00000000: 0000 0000 0000 0000 0000 0000 0000 0000  ................\n*\n00000030: 0000 0000 0000 0000                      ........\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data:                                                         
+    mode: "644"
+- name: autoskip of two lines
+  stdout: "00000000: 0000 0000 0000 0000 0000 0000 0000 0000  ................\n00000010: 0000 0000 0000 0000 0000 0000 0000 0000  ................\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data:                                 
+    mode: "644"
+- name: autoskip of one line
+  stdout: "00000000: 0000 0000 0000 0000 0000 0000 0000 0000  ................\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data:                 
+    mode: "644"
+- name: autoskip between other lines
+  stdout: "00000000: 6100 0000 0000 0000 0000 0000 0000 0000  a...............\n00000010: 0000 0000 0000 0000 0000 0000 0000 0000  ................\n00000020: 0000 0000 0000 0000 0000 0000 0000 0000  ................\n00000030: 6200 0000 0000 0000 0000 0000 0000 0000  b...............\n00000040: 6300 0000 0000 0000 0000 0000 0000 0000  c...............\n00000050: 0000 0000 0000 0000 0000 0000 0000 0000  ................\n00000060: 64                                       d\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: a                                               b               c                               d
+    mode: "644"
+- name: autoskip in eight columns
+  stdout: "00000000: 6100 0000 0000 0000  a.......\n00000008: 0000 0000 0000 0000  ........\n*\n00000020: 0062                 .b\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: a                                b
+    mode: "644"
+- name: autoskip twice is off
+  stdout: "00000000: 0000 0000 0000 0000 0000 0000 0000 0000  ................\n00000010: 0000 0000 0000 0000 0000 0000 0000 0000  ................\n00000020: 0000 0000 0000 0000 0000 0000 0000 0000  ................\n00000030: 0000 0000 0000 0000 0000 0000 0000 0000  ................\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data:                                                                 
+    mode: "644"
+- name: autoskip spelled out with bits
+  stdout: "00000000: 00000000 00000000 00000000 00000000 00000000 00000000  ......\n*\n00000018: 00000000 00000000 00000000 00000000 00000000 00000000  ......\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data:                               
+    mode: "644"
+- name: autoskip does not change plain
+  stdout: |
+    000000000000000000000000000000000000000000000000000000000000
+    000000000000000000000000000000000000000000000000000000000000
+    00000000
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data:                                                                 
+    mode: "644"
+- name: plain
+  stdout: |
+    6162636465666768696a6b6c6d6e6f707172737475767778797a30313233
+    343536373839
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: plain spelled out
+  stdout: |
+    6162636465666768696a6b6c6d6e6f707172737475767778797a30313233
+    343536373839
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: postscript
+  stdout: |
+    6162636465666768696a6b6c6d6e6f707172737475767778797a30313233
+    343536373839
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: plain in four columns
+  stdout: |
+    61626364
+    65666768
+    696a6b6c
+    6d6e6f70
+    71727374
+    75767778
+    797a3031
+    32333435
+    36373839
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: plain in zero columns is one line
+  stdout: |
+    6162636465666768696a6b6c6d6e6f707172737475767778797a30313233343536373839
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: plain in many columns
+  stdout: |
+    6162636465666768696a6b6c6d6e6f707172737475767778797a30313233343536373839
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: plain upper case
+  stdout: |
+    6162636465666768696A6B6C6D6E6F707172737475767778797A30313233
+    343536373839
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: plain of every byte
+  stdout: |
+    000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d
+    1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b
+    3c3d3e3f404142434445464748494a4b4c4d4e4f50515253545556575859
+    5a5b5c5d5e5f606162636465666768696a6b6c6d6e6f7071727374757677
+    78797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495
+    969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3
+    b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1
+    d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeef
+    f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data64: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==
+    mode: "644"
+- name: plain of empty input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: plain of exactly one line
+  stdout: |
+    616263
+    646566
+  stderr: ""
+  status: 0
+- name: include
+  stdout: |
+    unsigned char my_file_1[] = {
+      0x68, 0x65, 0x6c, 0x6c, 0x6f
+    };
+    unsigned int my_file_1_len = 5;
+  stderr: ""
+  status: 0
+  files:
+  - path: my-file.1
+    data: hello
+    mode: "644"
+- name: include in capitals
+  stdout: |
+    unsigned char MY_FILE_1[] = {
+      0x68, 0x65, 0x6c, 0x6c, 0x6f
+    };
+    unsigned int MY_FILE_1_LEN = 5;
+  stderr: ""
+  status: 0
+  files:
+  - path: my-file.1
+    data: hello
+    mode: "644"
+- name: include with a zero byte
+  stdout: |
+    unsigned char my_file_1[] = {
+      0x68, 0x65, 0x6c, 0x6c, 0x6f, 0x00
+    };
+    unsigned int my_file_1_len = 5;
+  stderr: ""
+  status: 0
+  files:
+  - path: my-file.1
+    data: hello
+    mode: "644"
+- name: include upper case
+  stdout: |
+    unsigned char my_file_1[] = {
+      0X68, 0X65, 0X6C, 0X6C, 0X6F
+    };
+    unsigned int my_file_1_len = 5;
+  stderr: ""
+  status: 0
+  files:
+  - path: my-file.1
+    data: hello
+    mode: "644"
+- name: include with a name
+  stdout: |
+    unsigned char foo[] = {
+      0x68, 0x65, 0x6c, 0x6c, 0x6f
+    };
+    unsigned int foo_len = 5;
+  stderr: ""
+  status: 0
+  files:
+  - path: my-file.1
+    data: hello
+    mode: "644"
+- name: include with an empty name
+  stdout: |
+    unsigned char [] = {
+      0x68, 0x65, 0x6c, 0x6c, 0x6f
+    };
+    unsigned int _len = 5;
+  stderr: ""
+  status: 0
+  files:
+  - path: my-file.1
+    data: hello
+    mode: "644"
+- name: include with a name in capitals
+  stdout: |
+    unsigned char AB_C[] = {
+      0x61, 0x62, 0x63
+    };
+    unsigned int AB_C_LEN = 3;
+  stderr: ""
+  status: 0
+- name: include of a name that starts with a digit
+  stdout: |
+    unsigned char __9x[] = {
+      0x68, 0x65, 0x6c, 0x6c, 0x6f
+    };
+    unsigned int __9x_len = 5;
+  stderr: ""
+  status: 0
+  files:
+  - path: 9x
+    data: hello
+    mode: "644"
+- name: include of a digit in capitals
+  stdout: |
+    unsigned char __9X[] = {
+      0x68, 0x65, 0x6c, 0x6c, 0x6f
+    };
+    unsigned int __9X_LEN = 5;
+  stderr: ""
+  status: 0
+  files:
+  - path: 9x
+    data: hello
+    mode: "644"
+- name: include of an underscore
+  stdout: |
+    unsigned char a_b[] = {
+      0x78, 0x5f, 0x79
+    };
+    unsigned int a_b_len = 3;
+  stderr: ""
+  status: 0
+  files:
+  - path: a_b
+    data: x_y
+    mode: "644"
+- name: include of a name with a digit first from -n
+  stdout: |
+    unsigned char __9z[] = {
+      0x68, 0x69
+    };
+    unsigned int __9z_len = 2;
+  stderr: ""
+  status: 0
+- name: include of an empty file
+  stdout: |
+    unsigned char e[] = {
+    };
+    unsigned int e_len = 0;
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    mode: "644"
+- name: include of an empty file with a zero byte
+  stdout: |
+    unsigned char e[] = {
+      0x00};
+    unsigned int e_len = 0;
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    mode: "644"
+- name: include with seek and length
+  stdout: |
+    unsigned char my_file_1[] = {
+      0x6c, 0x6c
+    };
+    unsigned int my_file_1_len = 2;
+  stderr: ""
+  status: 0
+  files:
+  - path: my-file.1
+    data: hello
+    mode: "644"
+- name: include ignores the offset
+  stdout: |
+    unsigned char my_file_1[] = {
+      0x68, 0x65, 0x6c, 0x6c, 0x6f
+    };
+    unsigned int my_file_1_len = 5;
+  stderr: ""
+  status: 0
+  files:
+  - path: my-file.1
+    data: hello
+    mode: "644"
+- name: include of the standard input
+  stdout: "  0x68, 0x65, 0x6c, 0x6c, 0x6f\n"
+  stderr: ""
+  status: 0
+- name: include of empty standard input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: include of the standard input with a zero byte
+  stdout: "  0x68, 0x65, 0x6c, 0x6c, 0x6f, 0x00\n"
+  stderr: ""
+  status: 0
+- name: include of empty standard input with a zero byte
+  stdout: "  0x00"
+  stderr: ""
+  status: 0
+- name: include of the standard input with a name
+  stdout: |
+    unsigned char bar[] = {
+      0x68, 0x65, 0x6c, 0x6c, 0x6f
+    };
+    unsigned int bar_len = 5;
+  stderr: ""
+  status: 0
+- name: include of a full line with a zero byte
+  stdout: |
+    unsigned char x[] = {
+      0x61, 0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6a, 0x6b, 0x6c,
+      0x00
+    };
+    unsigned int x_len = 12;
+  stderr: ""
+  status: 0
+- name: include in five columns
+  stdout: |
+    unsigned char f[] = {
+      0x61, 0x62, 0x63, 0x64, 0x65,
+      0x66, 0x67, 0x68, 0x69, 0x6a,
+      0x6b, 0x6c, 0x6d, 0x6e, 0x6f,
+      0x70, 0x71, 0x72, 0x73, 0x74,
+      0x75, 0x76, 0x77, 0x78, 0x79,
+      0x7a, 0x30, 0x31, 0x32, 0x33,
+      0x34, 0x35, 0x36, 0x37, 0x38,
+      0x39
+    };
+    unsigned int f_len = 36;
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: include in zero columns
+  stdout: |
+    unsigned char f[] = {
+      0x61, 0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6a, 0x6b, 0x6c,
+      0x6d, 0x6e, 0x6f, 0x70, 0x71, 0x72, 0x73, 0x74, 0x75, 0x76, 0x77, 0x78,
+      0x79, 0x7a, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39
+    };
+    unsigned int f_len = 36;
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: include in 256 columns
+  stdout: |
+    unsigned char f[] = {
+      0x61, 0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6a, 0x6b, 0x6c, 0x6d, 0x6e, 0x6f, 0x70, 0x71, 0x72, 0x73, 0x74, 0x75, 0x76, 0x77, 0x78, 0x79, 0x7a, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39
+    };
+    unsigned int f_len = 36;
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghijklmnopqrstuvwxyz0123456789
+    mode: "644"
+- name: include spelled out
+  stdout: "  0x68, 0x65, 0x6c, 0x6c, 0x6f\n"
+  stderr: ""
+  status: 0
+- name: include of bits
+  stdout: "  0b01100001, 0b01100010,\n  0b01100011\n"
+  stderr: ""
+  status: 0
+- name: bits of include
+  stdout: "  0b01101000, 0b01100101, 0b01101100, 0b01101100, 0b01101111\n"
+  stderr: ""
+  status: 0
+- name: include of bits upper case
+  stdout: "  0b01100001, 0b01100010, 0b01100011\n"
+  stderr: ""
+  status: 0
+- name: bits and plain
+  stdout: ""
+  stderr: "xxd: only one of -b, -e, -u, -p, -i can be used\n"
+  status: 1
+- name: plain and bits
+  stdout: ""
+  stderr: "xxd: only one of -b, -e, -u, -p, -i can be used\n"
+  status: 1
+- name: little endian and bits
+  stdout: ""
+  stderr: "xxd: only one of -b, -e, -u, -p, -i can be used\n"
+  status: 1
+- name: include and little endian
+  stdout: ""
+  stderr: "xxd: only one of -b, -e, -u, -p, -i can be used\n"
+  status: 1
+- name: plain and include
+  stdout: ""
+  stderr: "xxd: only one of -b, -e, -u, -p, -i can be used\n"
+  status: 1
+- name: plain twice
+  stdout: |
+    68656c6c6f
+  stderr: ""
+  status: 0
+- name: little endian twice
+  stdout: "00000000: 6c6c6568       6f                    hello\n"
+  stderr: ""
+  status: 0
+- name: one letter with more after it
+  stdout: "00000000: 6865 6c6c 6f20 776f 726c 64              hello world\n"
+  stderr: ""
+  status: 0
+- name: bits with more after it
+  stdout: "00000000: 01101000 01100101 01101100 01101100 01101111 00100000  hello \n00000006: 01110111 01101111 01110010 01101100 01100100           world\n"
+  stderr: ""
+  status: 0
+- name: plain with i after it
+  stdout: |
+    68656c6c6f20776f726c64
+  stderr: ""
+  status: 0
+- name: include with p after it
+  stdout: "  0x68, 0x65, 0x6c, 0x6c, 0x6f, 0x20, 0x77, 0x6f, 0x72, 0x6c, 0x64\n"
+  stderr: ""
+  status: 0
+- name: decimal with more after it
+  stdout: "00000000: 6865 6c6c 6f20 776f 726c 64              hello world\n"
+  stderr: ""
+  status: 0
+- name: an attached value that is not the long spelling
+  stdout: ""
+  stderr: "xxd: 4: No such file or directory\n"
+  status: 2
+- name: an attached value that is not a number
+  stdout: ""
+  stderr: "xxd: 4: No such file or directory\n"
+  status: 2
+- name: a short long spelling
+  stdout: ""
+  stderr: "xxd: 1: No such file or directory\n"
+  status: 2
+- name: colors never
+  stdout: "00000000: 6865 6c6c 6f20 776f 726c 64              hello world\n"
+  stderr: ""
+  status: 0
+- name: colors never attached
+  stdout: "00000000: 6865 6c6c 6f20 776f 726c 64              hello world\n"
+  stderr: ""
+  status: 0
+- name: two dashes end the options
+  stdout: "00000000: 6869                                     hi\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: hi
+    mode: "644"
+- name: an output file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: hello
+    mode: "644"
+  - path: out
+    data: "00000000: 6865 6c6c 6f                             hello\n"
+    mode: "644"
+- name: an output file is truncated
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: hello
+    mode: "644"
+  - path: out
+    data: "00000000: 6865 6c6c 6f                             hello\n"
+    mode: "644"
+- name: an output file from the standard input
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: out
+    data: "00000000: 6869                                     hi\n"
+    mode: "644"
+- name: an output file in a missing directory
+  stdout: ""
+  stderr: "xxd: nodir/out: No such file or directory\n"
+  status: 3
+  files:
+  - path: f
+    data: hello
+    mode: "644"
+- name: a missing file
+  stdout: ""
+  stderr: "xxd: nofile: No such file or directory\n"
+  status: 2
+- name: a directory
+  stdout: ""
+  stderr: "xxd: Is a directory\n"
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: plain of a directory
+  stdout: ""
+  stderr: "xxd: Is a directory\n"
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: revert
+  stdout: abcdefghijklmnopqrstuvwxyz0123456789
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    data: "00000000: 6162 6364 6566 6768 696a 6b6c 6d6e 6f70  abcdefghijklmnop\n00000010: 7172 7374 7576 7778 797a 3031 3233 3435  qrstuvwxyz012345\n00000020: 3637 3839                                6789\n"
+    mode: "644"
+- name: revert of every byte
+  stdout: ""
+  stdout64: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==
+  stderr: ""
+  status: 0
+- name: revert with a gap
+  stdout:                 AB
+  stderr: ""
+  status: 0
+- name: revert backwards
+  stdout:                 AB
+  stderr: "xxd: Sorry, cannot seek backwards.\n"
+  status: 5
+- name: revert of an offset alone
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: revert of an offset and a colon alone
+  stdout:                 
+  stderr: ""
+  status: 0
+- name: revert of an offset, a colon and a space
+  stdout:                 
+  stderr: ""
+  status: 0
+- name: revert with spaces between bytes
+  stdout: ABC
+  stderr: ""
+  status: 0
+- name: revert stops at two spaces
+  stdout: ABCD
+  stderr: ""
+  status: 0
+- name: revert stops after 16 bytes
+  stdout: ABCDEFGHIJKLMNOP
+  stderr: ""
+  status: 0
+- name: revert with a seek
+  stdout:     ABC
+  stderr: ""
+  status: 0
+- name: revert with a negative seek
+  stdout: ""
+  stderr: "xxd: Sorry, cannot seek backwards.\n"
+  status: 5
+- name: revert in one column
+  stdout: A
+  stderr: ""
+  status: 0
+- name: revert skips space before the offset
+  stdout: A
+  stderr: ""
+  status: 0
+- name: revert of a colon first
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: revert of carriage returns
+  stdout: AB
+  stderr: ""
+  status: 0
+- name: revert of an empty line
+  stdout: A B
+  stderr: ""
+  status: 0
+- name: revert of the same offset twice
+  stdout: AB
+  stderr: "xxd: Sorry, cannot seek backwards.\n"
+  status: 5
+- name: revert of upper case
+  stdout: JK
+  stderr: ""
+  status: 0
+- name: revert of a line with no newline
+  stdout: AB
+  stderr: ""
+  status: 0
+- name: revert of empty input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: revert of bits
+  stdout: abcdefgh
+  stderr: ""
+  status: 0
+- name: revert of bits with spaces
+  stdout: AB
+  stderr: ""
+  status: 0
+- name: revert of bits with other characters
+  stdout: ABC
+  stderr: ""
+  status: 0
+- name: revert of bits at an offset
+  stdout:                 A
+  stderr: ""
+  status: 0
+- name: revert of bits in two columns
+  stdout: AB
+  stderr: ""
+  status: 0
+- name: revert of plain
+  stdout: abcdefghijklmnopqrstuvwxyz0123456789
+  stderr: ""
+  status: 0
+- name: revert of plain with spaces in a byte
+  stdout: ABCD
+  stderr: ""
+  status: 0
+- name: revert of plain drops a last digit
+  stdout: A
+  stderr: ""
+  status: 0
+- name: revert of plain with an offset
+  stdout: A
+  stderr: ""
+  status: 0
+- name: revert of plain with a seek
+  stdout:   AB
+  stderr: ""
+  status: 0
+- name: revert of plain spelled out
+  stdout: AB
+  stderr: ""
+  status: 0
+- name: revert into a file patches it
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: pat
+    data: CXABXXXX
+    mode: "644"
+- name: revert into a new file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: new
+    data: A
+    mode: "644"
+- name: revert into a file with a gap
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: new
+    data:                 A
+    mode: "644"
+- name: revert into a file before its start
+  stdout: ""
+  stderr: "xxd: Sorry, cannot seek backwards.\n"
+  status: 5
+  files:
+  - path: pat
+    data: XXXXXXXX
+    mode: "644"
+- name: revert from a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    data: "0: 6869\n"
+    mode: "644"
+  - path: out
+    data: hi
+    mode: "644"
+- name: revert of a missing file
+  stdout: ""
+  stderr: "xxd: nofile: No such file or directory\n"
+  status: 2
+- name: revert of a directory
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: the help
+  stdout: ""
+  stderr: "Usage:\n       xxd [options] [infile [outfile]]\n    or\n       xxd -r [-s [-]offset] [-c cols] [-ps] [infile [outfile]]\nOptions:\n    -a          toggle autoskip: A single '*' replaces nul-lines. Default off.\n    -b          binary digit dump (incompatible with -ps). Default hex.\n    -C          capitalize variable names in C include file style (-i).\n    -c cols     format <cols> octets per line. Default 16 (-i: 12, -ps: 30).\n    -E          show characters in EBCDIC. Default ASCII.\n    -e          little-endian dump (incompatible with -ps,-i,-r).\n    -g bytes    number of octets per group in normal output. Default 2 (-e: 4).\n    -h          print this summary.\n    -i          output in C include file style.\n    -t          append terminating zero to C include output (-i).\n    -l len      stop after <len> octets.\n    -n name     set the variable name used in C include output (-i).\n    -o off      add <off> to the displayed file position.\n    -ps         output in postscript plain hexdump style.\n    -r          reverse operation: convert (or patch) hexdump into binary.\n    -r -s off   revert with <off> added to file positions found in hexdump.\n    -d          show offset in decimal instead of hex.\n    -s [+][-]seek  start at <seek> bytes abs. (or +: rel.) infile offset.\n    -u          use upper case hex letters.\n    -R when     colorize the output; <when> can be 'always', 'auto' or 'never'. Default: 'auto'.\n    -v          show version: \"xxd 2026-06-16 by Juergen Weigert et al.\".\n"
+  status: 1
+- name: the short help
+  stdout: ""
+  stderr: "Usage:\n       xxd [options] [infile [outfile]]\n    or\n       xxd -r [-s [-]offset] [-c cols] [-ps] [infile [outfile]]\nOptions:\n    -a          toggle autoskip: A single '*' replaces nul-lines. Default off.\n    -b          binary digit dump (incompatible with -ps). Default hex.\n    -C          capitalize variable names in C include file style (-i).\n    -c cols     format <cols> octets per line. Default 16 (-i: 12, -ps: 30).\n    -E          show characters in EBCDIC. Default ASCII.\n    -e          little-endian dump (incompatible with -ps,-i,-r).\n    -g bytes    number of octets per group in normal output. Default 2 (-e: 4).\n    -h          print this summary.\n    -i          output in C include file style.\n    -t          append terminating zero to C include output (-i).\n    -l len      stop after <len> octets.\n    -n name     set the variable name used in C include output (-i).\n    -o off      add <off> to the displayed file position.\n    -ps         output in postscript plain hexdump style.\n    -r          reverse operation: convert (or patch) hexdump into binary.\n    -r -s off   revert with <off> added to file positions found in hexdump.\n    -d          show offset in decimal instead of hex.\n    -s [+][-]seek  start at <seek> bytes abs. (or +: rel.) infile offset.\n    -u          use upper case hex letters.\n    -R when     colorize the output; <when> can be 'always', 'auto' or 'never'. Default: 'auto'.\n    -v          show version: \"xxd 2026-06-16 by Juergen Weigert et al.\".\n"
+  status: 1
+- name: an unknown option
+  stdout: ""
+  stderr: "Usage:\n       xxd [options] [infile [outfile]]\n    or\n       xxd -r [-s [-]offset] [-c cols] [-ps] [infile [outfile]]\nOptions:\n    -a          toggle autoskip: A single '*' replaces nul-lines. Default off.\n    -b          binary digit dump (incompatible with -ps). Default hex.\n    -C          capitalize variable names in C include file style (-i).\n    -c cols     format <cols> octets per line. Default 16 (-i: 12, -ps: 30).\n    -E          show characters in EBCDIC. Default ASCII.\n    -e          little-endian dump (incompatible with -ps,-i,-r).\n    -g bytes    number of octets per group in normal output. Default 2 (-e: 4).\n    -h          print this summary.\n    -i          output in C include file style.\n    -t          append terminating zero to C include output (-i).\n    -l len      stop after <len> octets.\n    -n name     set the variable name used in C include output (-i).\n    -o off      add <off> to the displayed file position.\n    -ps         output in postscript plain hexdump style.\n    -r          reverse operation: convert (or patch) hexdump into binary.\n    -r -s off   revert with <off> added to file positions found in hexdump.\n    -d          show offset in decimal instead of hex.\n    -s [+][-]seek  start at <seek> bytes abs. (or +: rel.) infile offset.\n    -u          use upper case hex letters.\n    -R when     colorize the output; <when> can be 'always', 'auto' or 'never'. Default: 'auto'.\n    -v          show version: \"xxd 2026-06-16 by Juergen Weigert et al.\".\n"
+  status: 1
+- name: a missing value
+  stdout: ""
+  stderr: "Usage:\n       xxd [options] [infile [outfile]]\n    or\n       xxd -r [-s [-]offset] [-c cols] [-ps] [infile [outfile]]\nOptions:\n    -a          toggle autoskip: A single '*' replaces nul-lines. Default off.\n    -b          binary digit dump (incompatible with -ps). Default hex.\n    -C          capitalize variable names in C include file style (-i).\n    -c cols     format <cols> octets per line. Default 16 (-i: 12, -ps: 30).\n    -E          show characters in EBCDIC. Default ASCII.\n    -e          little-endian dump (incompatible with -ps,-i,-r).\n    -g bytes    number of octets per group in normal output. Default 2 (-e: 4).\n    -h          print this summary.\n    -i          output in C include file style.\n    -t          append terminating zero to C include output (-i).\n    -l len      stop after <len> octets.\n    -n name     set the variable name used in C include output (-i).\n    -o off      add <off> to the displayed file position.\n    -ps         output in postscript plain hexdump style.\n    -r          reverse operation: convert (or patch) hexdump into binary.\n    -r -s off   revert with <off> added to file positions found in hexdump.\n    -d          show offset in decimal instead of hex.\n    -s [+][-]seek  start at <seek> bytes abs. (or +: rel.) infile offset.\n    -u          use upper case hex letters.\n    -R when     colorize the output; <when> can be 'always', 'auto' or 'never'. Default: 'auto'.\n    -v          show version: \"xxd 2026-06-16 by Juergen Weigert et al.\".\n"
+  status: 1
+- name: a long spelling with an equals sign
+  stdout: ""
+  stderr: "Usage:\n       xxd [options] [infile [outfile]]\n    or\n       xxd -r [-s [-]offset] [-c cols] [-ps] [infile [outfile]]\nOptions:\n    -a          toggle autoskip: A single '*' replaces nul-lines. Default off.\n    -b          binary digit dump (incompatible with -ps). Default hex.\n    -C          capitalize variable names in C include file style (-i).\n    -c cols     format <cols> octets per line. Default 16 (-i: 12, -ps: 30).\n    -E          show characters in EBCDIC. Default ASCII.\n    -e          little-endian dump (incompatible with -ps,-i,-r).\n    -g bytes    number of octets per group in normal output. Default 2 (-e: 4).\n    -h          print this summary.\n    -i          output in C include file style.\n    -t          append terminating zero to C include output (-i).\n    -l len      stop after <len> octets.\n    -n name     set the variable name used in C include output (-i).\n    -o off      add <off> to the displayed file position.\n    -ps         output in postscript plain hexdump style.\n    -r          reverse operation: convert (or patch) hexdump into binary.\n    -r -s off   revert with <off> added to file positions found in hexdump.\n    -d          show offset in decimal instead of hex.\n    -s [+][-]seek  start at <seek> bytes abs. (or +: rel.) infile offset.\n    -u          use upper case hex letters.\n    -R when     colorize the output; <when> can be 'always', 'auto' or 'never'. Default: 'auto'.\n    -v          show version: \"xxd 2026-06-16 by Juergen Weigert et al.\".\n"
+  status: 1
+- name: a bad color
+  stdout: ""
+  stderr: "Usage:\n       xxd [options] [infile [outfile]]\n    or\n       xxd -r [-s [-]offset] [-c cols] [-ps] [infile [outfile]]\nOptions:\n    -a          toggle autoskip: A single '*' replaces nul-lines. Default off.\n    -b          binary digit dump (incompatible with -ps). Default hex.\n    -C          capitalize variable names in C include file style (-i).\n    -c cols     format <cols> octets per line. Default 16 (-i: 12, -ps: 30).\n    -E          show characters in EBCDIC. Default ASCII.\n    -e          little-endian dump (incompatible with -ps,-i,-r).\n    -g bytes    number of octets per group in normal output. Default 2 (-e: 4).\n    -h          print this summary.\n    -i          output in C include file style.\n    -t          append terminating zero to C include output (-i).\n    -l len      stop after <len> octets.\n    -n name     set the variable name used in C include output (-i).\n    -o off      add <off> to the displayed file position.\n    -ps         output in postscript plain hexdump style.\n    -r          reverse operation: convert (or patch) hexdump into binary.\n    -r -s off   revert with <off> added to file positions found in hexdump.\n    -d          show offset in decimal instead of hex.\n    -s [+][-]seek  start at <seek> bytes abs. (or +: rel.) infile offset.\n    -u          use upper case hex letters.\n    -R when     colorize the output; <when> can be 'always', 'auto' or 'never'. Default: 'auto'.\n    -v          show version: \"xxd 2026-06-16 by Juergen Weigert et al.\".\n"
+  status: 1
+- name: three operands
+  stdout: ""
+  stderr: "Usage:\n       xxd [options] [infile [outfile]]\n    or\n       xxd -r [-s [-]offset] [-c cols] [-ps] [infile [outfile]]\nOptions:\n    -a          toggle autoskip: A single '*' replaces nul-lines. Default off.\n    -b          binary digit dump (incompatible with -ps). Default hex.\n    -C          capitalize variable names in C include file style (-i).\n    -c cols     format <cols> octets per line. Default 16 (-i: 12, -ps: 30).\n    -E          show characters in EBCDIC. Default ASCII.\n    -e          little-endian dump (incompatible with -ps,-i,-r).\n    -g bytes    number of octets per group in normal output. Default 2 (-e: 4).\n    -h          print this summary.\n    -i          output in C include file style.\n    -t          append terminating zero to C include output (-i).\n    -l len      stop after <len> octets.\n    -n name     set the variable name used in C include output (-i).\n    -o off      add <off> to the displayed file position.\n    -ps         output in postscript plain hexdump style.\n    -r          reverse operation: convert (or patch) hexdump into binary.\n    -r -s off   revert with <off> added to file positions found in hexdump.\n    -d          show offset in decimal instead of hex.\n    -s [+][-]seek  start at <seek> bytes abs. (or +: rel.) infile offset.\n    -u          use upper case hex letters.\n    -R when     colorize the output; <when> can be 'always', 'auto' or 'never'. Default: 'auto'.\n    -v          show version: \"xxd 2026-06-16 by Juergen Weigert et al.\".\n"
+  status: 1
+- name: the version
+  stdout: ""
+  stderr: |
+    xxd 2026-06-16 by Juergen Weigert et al.
+  status: 0
+- name: colors on a terminal
+  stdout: "00000000: \x1b[1;32m6865\x1b[0m \x1b[1;32m6c6c\x1b[0m \x1b[1;32m6f2c\x1b[0m \x1b[1;32m2077\x1b[0m \x1b[1;32m6f72\x1b[0m \x1b[1;32m6c64\x1b[0m \x1b[1;33m0a09\x1b[0m \x1b[1;33m0d\x1b[0m \x1b[1;31m \x1b[0m  \x1b[1;32mhello, world\x1b[0m\x1b[1;33m...\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: no colors on a terminal without TERM
+  stdout: "00000000: 6865 6c6c 6f                             hello\n"
+  stderr: ""
+  status: 0
+- name: no colors on a terminal with an empty TERM
+  stdout: "00000000: 6865 6c6c 6f                             hello\n"
+  stderr: ""
+  status: 0
+- name: no colors on a dumb terminal
+  stdout: "00000000: 6865 6c6c 6f                             hello\n"
+  stderr: ""
+  status: 0
+- name: no colors on a terminal with NO_COLOR
+  stdout: "00000000: 6865 6c6c 6f                             hello\n"
+  stderr: ""
+  status: 0
+- name: colors on a terminal with an empty NO_COLOR
+  stdout: "00000000: \x1b[1;32m6865\x1b[0m \x1b[1;32m6c6c\x1b[0m \x1b[1;32m6f\x1b[0m                \x1b[1;31m           \x1b[0m  \x1b[1;32mhello\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors on a terminal of an unknown type
+  stdout: "00000000: \x1b[1;32m6865\x1b[0m \x1b[1;32m6c6c\x1b[0m \x1b[1;32m6f\x1b[0m                \x1b[1;31m           \x1b[0m  \x1b[1;32mhello\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: no colors on a terminal with -R never
+  stdout: "00000000: 6865 6c6c 6f                             hello\n"
+  stderr: ""
+  status: 0
+- name: colors auto on a terminal
+  stdout: "00000000: \x1b[1;32m6865\x1b[0m \x1b[1;32m6c6c\x1b[0m \x1b[1;32m6f\x1b[0m                \x1b[1;31m           \x1b[0m  \x1b[1;32mhello\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: no colors auto on a pipe
+  stdout: "00000000: 6865 6c6c 6f                             hello\n"
+  stderr: ""
+  status: 0
+- name: no colors into a file on a terminal
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: out
+    data: "00000000: 6865 6c6c 6f                             hello\n"
+    mode: "644"
+- name: colors always into a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: out
+    data: "00000000: \x1b[1;32m6865\x1b[0m \x1b[1;32m6c6c\x1b[0m \x1b[1;32m6f\x1b[0m                \x1b[1;31m           \x1b[0m  \x1b[1;32mhello\x1b[0m\n"
+    mode: "644"
+- name: colors always on a pipe with NO_COLOR
+  stdout: "00000000: \x1b[1;32m6865\x1b[0m \x1b[1;32m6c6c\x1b[0m \x1b[1;32m6f\x1b[0m                \x1b[1;31m           \x1b[0m  \x1b[1;32mhello\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of every byte
+  stdout: "00000000: \x1b[1;37m00\x1b[0m\x1b[1;31m01\x1b[0m \x1b[1;31m0203\x1b[0m \x1b[1;31m0405\x1b[0m \x1b[1;31m0607\x1b[0m \x1b[1;31m08\x1b[0m\x1b[1;33m09\x1b[0m \x1b[1;33m0a\x1b[0m\x1b[1;31m0b\x1b[0m \x1b[1;31m0c\x1b[0m\x1b[1;33m0d\x1b[0m \x1b[1;31m0e0f\x1b[0m  \x1b[1;37m.\x1b[0m\x1b[1;31m........\x1b[0m\x1b[1;33m..\x1b[0m\x1b[1;31m..\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;31m..\x1b[0m\n00000010: \x1b[1;31m1011\x1b[0m \x1b[1;31m1213\x1b[0m \x1b[1;31m1415\x1b[0m \x1b[1;31m1617\x1b[0m \x1b[1;31m1819\x1b[0m \x1b[1;31m1a1b\x1b[0m \x1b[1;31m1c1d\x1b[0m \x1b[1;31m1e1f\x1b[0m  \x1b[1;31m................\x1b[0m\n00000020: \x1b[1;32m2021\x1b[0m \x1b[1;32m2223\x1b[0m \x1b[1;32m2425\x1b[0m \x1b[1;32m2627\x1b[0m \x1b[1;32m2829\x1b[0m \x1b[1;32m2a2b\x1b[0m \x1b[1;32m2c2d\x1b[0m \x1b[1;32m2e2f\x1b[0m  \x1b[1;32m !\"#$%&'()*+,-./\x1b[0m\n00000030: \x1b[1;32m3031\x1b[0m \x1b[1;32m3233\x1b[0m \x1b[1;32m3435\x1b[0m \x1b[1;32m3637\x1b[0m \x1b[1;32m3839\x1b[0m \x1b[1;32m3a3b\x1b[0m \x1b[1;32m3c3d\x1b[0m \x1b[1;32m3e3f\x1b[0m  \x1b[1;32m0123456789:;<=>?\x1b[0m\n00000040: \x1b[1;32m4041\x1b[0m \x1b[1;32m4243\x1b[0m \x1b[1;32m4445\x1b[0m \x1b[1;32m4647\x1b[0m \x1b[1;32m4849\x1b[0m \x1b[1;32m4a4b\x1b[0m \x1b[1;32m4c4d\x1b[0m \x1b[1;32m4e4f\x1b[0m  \x1b[1;32m@ABCDEFGHIJKLMNO\x1b[0m\n00000050: \x1b[1;32m5051\x1b[0m \x1b[1;32m5253\x1b[0m \x1b[1;32m5455\x1b[0m \x1b[1;32m5657\x1b[0m \x1b[1;32m5859\x1b[0m \x1b[1;32m5a5b\x1b[0m \x1b[1;32m5c5d\x1b[0m \x1b[1;32m5e5f\x1b[0m  \x1b[1;32mPQRSTUVWXYZ[\\]^_\x1b[0m\n00000060: \x1b[1;32m6061\x1b[0m \x1b[1;32m6263\x1b[0m \x1b[1;32m6465\x1b[0m \x1b[1;32m6667\x1b[0m \x1b[1;32m6869\x1b[0m \x1b[1;32m6a6b\x1b[0m \x1b[1;32m6c6d\x1b[0m \x1b[1;32m6e6f\x1b[0m  \x1b[1;32m`abcdefghijklmno\x1b[0m\n00000070: \x1b[1;32m7071\x1b[0m \x1b[1;32m7273\x1b[0m \x1b[1;32m7475\x1b[0m \x1b[1;32m7677\x1b[0m \x1b[1;32m7879\x1b[0m \x1b[1;32m7a7b\x1b[0m \x1b[1;32m7c7d\x1b[0m \x1b[1;32m7e\x1b[0m\x1b[1;31m7f\x1b[0m  \x1b[1;32mpqrstuvwxyz{|}~\x1b[0m\x1b[1;31m.\x1b[0m\n00000080: \x1b[1;31m8081\x1b[0m \x1b[1;31m8283\x1b[0m \x1b[1;31m8485\x1b[0m \x1b[1;31m8687\x1b[0m \x1b[1;31m8889\x1b[0m \x1b[1;31m8a8b\x1b[0m \x1b[1;31m8c8d\x1b[0m \x1b[1;31m8e8f\x1b[0m  \x1b[1;31m................\x1b[0m\n00000090: \x1b[1;31m9091\x1b[0m \x1b[1;31m9293\x1b[0m \x1b[1;31m9495\x1b[0m \x1b[1;31m9697\x1b[0m \x1b[1;31m9899\x1b[0m \x1b[1;31m9a9b\x1b[0m \x1b[1;31m9c9d\x1b[0m \x1b[1;31m9e9f\x1b[0m  \x1b[1;31m................\x1b[0m\n000000a0: \x1b[1;31ma0a1\x1b[0m \x1b[1;31ma2a3\x1b[0m \x1b[1;31ma4a5\x1b[0m \x1b[1;31ma6a7\x1b[0m \x1b[1;31ma8a9\x1b[0m \x1b[1;31maaab\x1b[0m \x1b[1;31macad\x1b[0m \x1b[1;31maeaf\x1b[0m  \x1b[1;31m................\x1b[0m\n000000b0: \x1b[1;31mb0b1\x1b[0m \x1b[1;31mb2b3\x1b[0m \x1b[1;31mb4b5\x1b[0m \x1b[1;31mb6b7\x1b[0m \x1b[1;31mb8b9\x1b[0m \x1b[1;31mbabb\x1b[0m \x1b[1;31mbcbd\x1b[0m \x1b[1;31mbebf\x1b[0m  \x1b[1;31m................\x1b[0m\n000000c0: \x1b[1;31mc0c1\x1b[0m \x1b[1;31mc2c3\x1b[0m \x1b[1;31mc4c5\x1b[0m \x1b[1;31mc6c7\x1b[0m \x1b[1;31mc8c9\x1b[0m \x1b[1;31mcacb\x1b[0m \x1b[1;31mcccd\x1b[0m \x1b[1;31mcecf\x1b[0m  \x1b[1;31m................\x1b[0m\n000000d0: \x1b[1;31md0d1\x1b[0m \x1b[1;31md2d3\x1b[0m \x1b[1;31md4d5\x1b[0m \x1b[1;31md6d7\x1b[0m \x1b[1;31md8d9\x1b[0m \x1b[1;31mdadb\x1b[0m \x1b[1;31mdcdd\x1b[0m \x1b[1;31mdedf\x1b[0m  \x1b[1;31m................\x1b[0m\n000000e0: \x1b[1;31me0e1\x1b[0m \x1b[1;31me2e3\x1b[0m \x1b[1;31me4e5\x1b[0m \x1b[1;31me6e7\x1b[0m \x1b[1;31me8e9\x1b[0m \x1b[1;31meaeb\x1b[0m \x1b[1;31meced\x1b[0m \x1b[1;31meeef\x1b[0m  \x1b[1;31m................\x1b[0m\n000000f0: \x1b[1;31mf0f1\x1b[0m \x1b[1;31mf2f3\x1b[0m \x1b[1;31mf4f5\x1b[0m \x1b[1;31mf6f7\x1b[0m \x1b[1;31mf8f9\x1b[0m \x1b[1;31mfafb\x1b[0m \x1b[1;31mfcfd\x1b[0m \x1b[1;31mfe\x1b[0m\x1b[1;34mff\x1b[0m  \x1b[1;31m...............\x1b[0m\x1b[1;34m.\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data64: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==
+    mode: "644"
+- name: colors of every byte in EBCDIC
+  stdout: "00000000: \x1b[1;37m00\x1b[0m\x1b[1;31m01\x1b[0m \x1b[1;31m0203\x1b[0m \x1b[1;31m04\x1b[0m\x1b[1;33m05\x1b[0m \x1b[1;31m0607\x1b[0m \x1b[1;31m0809\x1b[0m \x1b[1;31m0a0b\x1b[0m \x1b[1;31m0c\x1b[0m\x1b[1;33m0d\x1b[0m \x1b[1;31m0e0f\x1b[0m  \x1b[1;37m.\x1b[0m\x1b[1;31m....\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;31m.......\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;31m..\x1b[0m\n00000010: \x1b[1;31m1011\x1b[0m \x1b[1;31m1213\x1b[0m \x1b[1;31m1415\x1b[0m \x1b[1;31m1617\x1b[0m \x1b[1;31m1819\x1b[0m \x1b[1;31m1a1b\x1b[0m \x1b[1;31m1c1d\x1b[0m \x1b[1;31m1e1f\x1b[0m  \x1b[1;31m................\x1b[0m\n00000020: \x1b[1;31m2021\x1b[0m \x1b[1;31m2223\x1b[0m \x1b[1;31m24\x1b[0m\x1b[1;33m25\x1b[0m \x1b[1;31m2627\x1b[0m \x1b[1;31m2829\x1b[0m \x1b[1;31m2a2b\x1b[0m \x1b[1;31m2c2d\x1b[0m \x1b[1;31m2e2f\x1b[0m  \x1b[1;31m.....\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;31m..........\x1b[0m\n00000030: \x1b[1;31m3031\x1b[0m \x1b[1;31m3233\x1b[0m \x1b[1;31m3435\x1b[0m \x1b[1;31m3637\x1b[0m \x1b[1;31m3839\x1b[0m \x1b[1;31m3a3b\x1b[0m \x1b[1;31m3c3d\x1b[0m \x1b[1;31m3e3f\x1b[0m  \x1b[1;31m................\x1b[0m\n00000040: \x1b[1;32m40\x1b[0m\x1b[1;31m41\x1b[0m \x1b[1;31m4243\x1b[0m \x1b[1;31m4445\x1b[0m \x1b[1;31m4647\x1b[0m \x1b[1;31m4849\x1b[0m \x1b[1;31m4a\x1b[0m\x1b[1;32m4b\x1b[0m \x1b[1;32m4c4d\x1b[0m \x1b[1;32m4e4f\x1b[0m  \x1b[1;32m \x1b[0m\x1b[1;31m..........\x1b[0m\x1b[1;32m.<(+|\x1b[0m\n00000050: \x1b[1;32m50\x1b[0m\x1b[1;31m51\x1b[0m \x1b[1;31m5253\x1b[0m \x1b[1;31m5455\x1b[0m \x1b[1;31m5657\x1b[0m \x1b[1;31m5859\x1b[0m \x1b[1;32m5a5b\x1b[0m \x1b[1;32m5c5d\x1b[0m \x1b[1;32m5e5f\x1b[0m  \x1b[1;32m&\x1b[0m\x1b[1;31m.........\x1b[0m\x1b[1;32m!$*);~\x1b[0m\n00000060: \x1b[1;32m6061\x1b[0m \x1b[1;31m6263\x1b[0m \x1b[1;31m6465\x1b[0m \x1b[1;31m6667\x1b[0m \x1b[1;31m6869\x1b[0m \x1b[1;31m6a\x1b[0m\x1b[1;32m6b\x1b[0m \x1b[1;32m6c6d\x1b[0m \x1b[1;32m6e6f\x1b[0m  \x1b[1;32m-/\x1b[0m\x1b[1;31m.........\x1b[0m\x1b[1;32m,%_>?\x1b[0m\n00000070: \x1b[1;31m7071\x1b[0m \x1b[1;31m7273\x1b[0m \x1b[1;31m7475\x1b[0m \x1b[1;31m7677\x1b[0m \x1b[1;31m78\x1b[0m\x1b[1;32m79\x1b[0m \x1b[1;32m7a7b\x1b[0m \x1b[1;32m7c7d\x1b[0m \x1b[1;32m7e7f\x1b[0m  \x1b[1;31m.........\x1b[0m\x1b[1;32m`:#@'=\"\x1b[0m\n00000080: \x1b[1;31m80\x1b[0m\x1b[1;32m81\x1b[0m \x1b[1;32m8283\x1b[0m \x1b[1;32m8485\x1b[0m \x1b[1;32m8687\x1b[0m \x1b[1;32m8889\x1b[0m \x1b[1;31m8a8b\x1b[0m \x1b[1;31m8c8d\x1b[0m \x1b[1;31m8e8f\x1b[0m  \x1b[1;31m.\x1b[0m\x1b[1;32mabcdefghi\x1b[0m\x1b[1;31m......\x1b[0m\n00000090: \x1b[1;31m90\x1b[0m\x1b[1;32m91\x1b[0m \x1b[1;32m9293\x1b[0m \x1b[1;32m9495\x1b[0m \x1b[1;32m9697\x1b[0m \x1b[1;32m9899\x1b[0m \x1b[1;32m9a\x1b[0m\x1b[1;31m9b\x1b[0m \x1b[1;31m9c9d\x1b[0m \x1b[1;31m9e9f\x1b[0m  \x1b[1;31m.\x1b[0m\x1b[1;32mjklmnopqr^\x1b[0m\x1b[1;31m.....\x1b[0m\n000000a0: \x1b[1;31ma0a1\x1b[0m \x1b[1;32ma2a3\x1b[0m \x1b[1;32ma4a5\x1b[0m \x1b[1;32ma6a7\x1b[0m \x1b[1;32ma8a9\x1b[0m \x1b[1;31maaab\x1b[0m \x1b[1;31mac\x1b[0m\x1b[1;32mad\x1b[0m \x1b[1;31maeaf\x1b[0m  \x1b[1;31m..\x1b[0m\x1b[1;32mstuvwxyz\x1b[0m\x1b[1;31m...\x1b[0m\x1b[1;32m[\x1b[0m\x1b[1;31m..\x1b[0m\n000000b0: \x1b[1;31mb0b1\x1b[0m \x1b[1;31mb2b3\x1b[0m \x1b[1;31mb4b5\x1b[0m \x1b[1;31mb6b7\x1b[0m \x1b[1;31mb8b9\x1b[0m \x1b[1;31mbabb\x1b[0m \x1b[1;31mbc\x1b[0m\x1b[1;32mbd\x1b[0m \x1b[1;31mbebf\x1b[0m  \x1b[1;31m.............\x1b[0m\x1b[1;32m]\x1b[0m\x1b[1;31m..\x1b[0m\n000000c0: \x1b[1;32mc0c1\x1b[0m \x1b[1;32mc2c3\x1b[0m \x1b[1;32mc4c5\x1b[0m \x1b[1;32mc6c7\x1b[0m \x1b[1;32mc8c9\x1b[0m \x1b[1;31mcacb\x1b[0m \x1b[1;31mcccd\x1b[0m \x1b[1;31mcecf\x1b[0m  \x1b[1;32m{ABCDEFGHI\x1b[0m\x1b[1;31m......\x1b[0m\n000000d0: \x1b[1;32md0d1\x1b[0m \x1b[1;32md2d3\x1b[0m \x1b[1;32md4d5\x1b[0m \x1b[1;32md6d7\x1b[0m \x1b[1;32md8d9\x1b[0m \x1b[1;31mdadb\x1b[0m \x1b[1;31mdcdd\x1b[0m \x1b[1;31mdedf\x1b[0m  \x1b[1;32m}JKLMNOPQR\x1b[0m\x1b[1;31m......\x1b[0m\n000000e0: \x1b[1;32me0\x1b[0m\x1b[1;31me1\x1b[0m \x1b[1;32me2e3\x1b[0m \x1b[1;32me4e5\x1b[0m \x1b[1;32me6e7\x1b[0m \x1b[1;32me8e9\x1b[0m \x1b[1;31meaeb\x1b[0m \x1b[1;31meced\x1b[0m \x1b[1;31meeef\x1b[0m  \x1b[1;32m\\\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;32mSTUVWXYZ\x1b[0m\x1b[1;31m......\x1b[0m\n000000f0: \x1b[1;32mf0f1\x1b[0m \x1b[1;32mf2f3\x1b[0m \x1b[1;32mf4f5\x1b[0m \x1b[1;32mf6f7\x1b[0m \x1b[1;32mf8f9\x1b[0m \x1b[1;31mfafb\x1b[0m \x1b[1;31mfcfd\x1b[0m \x1b[1;31mfe\x1b[0m\x1b[1;34mff\x1b[0m  \x1b[1;32m0123456789\x1b[0m\x1b[1;31m.....\x1b[0m\x1b[1;34m.\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data64: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==
+    mode: "644"
+- name: colors of every byte in bits
+  stdout: "00000000: \x1b[1;37m00000000\x1b[0m \x1b[1;31m00000001\x1b[0m \x1b[1;31m00000010\x1b[0m \x1b[1;31m00000011\x1b[0m \x1b[1;31m00000100\x1b[0m \x1b[1;31m00000101\x1b[0m  \x1b[1;37m.\x1b[0m\x1b[1;31m.....\x1b[0m\n00000006: \x1b[1;31m00000110\x1b[0m \x1b[1;31m00000111\x1b[0m \x1b[1;31m00001000\x1b[0m \x1b[1;33m00001001\x1b[0m \x1b[1;33m00001010\x1b[0m \x1b[1;31m00001011\x1b[0m  \x1b[1;31m...\x1b[0m\x1b[1;33m..\x1b[0m\x1b[1;31m.\x1b[0m\n0000000c: \x1b[1;31m00001100\x1b[0m \x1b[1;33m00001101\x1b[0m \x1b[1;31m00001110\x1b[0m \x1b[1;31m00001111\x1b[0m \x1b[1;31m00010000\x1b[0m \x1b[1;31m00010001\x1b[0m  \x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;31m....\x1b[0m\n00000012: \x1b[1;31m00010010\x1b[0m \x1b[1;31m00010011\x1b[0m \x1b[1;31m00010100\x1b[0m \x1b[1;31m00010101\x1b[0m \x1b[1;31m00010110\x1b[0m \x1b[1;31m00010111\x1b[0m  \x1b[1;31m......\x1b[0m\n00000018: \x1b[1;31m00011000\x1b[0m \x1b[1;31m00011001\x1b[0m \x1b[1;31m00011010\x1b[0m \x1b[1;31m00011011\x1b[0m \x1b[1;31m00011100\x1b[0m \x1b[1;31m00011101\x1b[0m  \x1b[1;31m......\x1b[0m\n0000001e: \x1b[1;31m00011110\x1b[0m \x1b[1;31m00011111\x1b[0m \x1b[1;32m00100000\x1b[0m \x1b[1;32m00100001\x1b[0m \x1b[1;32m00100010\x1b[0m \x1b[1;32m00100011\x1b[0m  \x1b[1;31m..\x1b[0m\x1b[1;32m !\"#\x1b[0m\n00000024: \x1b[1;32m00100100\x1b[0m \x1b[1;32m00100101\x1b[0m \x1b[1;32m00100110\x1b[0m \x1b[1;32m00100111\x1b[0m \x1b[1;32m00101000\x1b[0m \x1b[1;32m00101001\x1b[0m  \x1b[1;32m$%&'()\x1b[0m\n0000002a: \x1b[1;32m00101010\x1b[0m \x1b[1;32m00101011\x1b[0m \x1b[1;32m00101100\x1b[0m \x1b[1;32m00101101\x1b[0m \x1b[1;32m00101110\x1b[0m \x1b[1;32m00101111\x1b[0m  \x1b[1;32m*+,-./\x1b[0m\n00000030: \x1b[1;32m00110000\x1b[0m \x1b[1;32m00110001\x1b[0m \x1b[1;32m00110010\x1b[0m \x1b[1;32m00110011\x1b[0m \x1b[1;32m00110100\x1b[0m \x1b[1;32m00110101\x1b[0m  \x1b[1;32m012345\x1b[0m\n00000036: \x1b[1;32m00110110\x1b[0m \x1b[1;32m00110111\x1b[0m \x1b[1;32m00111000\x1b[0m \x1b[1;32m00111001\x1b[0m \x1b[1;32m00111010\x1b[0m \x1b[1;32m00111011\x1b[0m  \x1b[1;32m6789:;\x1b[0m\n0000003c: \x1b[1;32m00111100\x1b[0m \x1b[1;32m00111101\x1b[0m \x1b[1;32m00111110\x1b[0m \x1b[1;32m00111111\x1b[0m \x1b[1;32m01000000\x1b[0m \x1b[1;32m01000001\x1b[0m  \x1b[1;32m<=>?@A\x1b[0m\n00000042: \x1b[1;32m01000010\x1b[0m \x1b[1;32m01000011\x1b[0m \x1b[1;32m01000100\x1b[0m \x1b[1;32m01000101\x1b[0m \x1b[1;32m01000110\x1b[0m \x1b[1;32m01000111\x1b[0m  \x1b[1;32mBCDEFG\x1b[0m\n00000048: \x1b[1;32m01001000\x1b[0m \x1b[1;32m01001001\x1b[0m \x1b[1;32m01001010\x1b[0m \x1b[1;32m01001011\x1b[0m \x1b[1;32m01001100\x1b[0m \x1b[1;32m01001101\x1b[0m  \x1b[1;32mHIJKLM\x1b[0m\n0000004e: \x1b[1;32m01001110\x1b[0m \x1b[1;32m01001111\x1b[0m \x1b[1;32m01010000\x1b[0m \x1b[1;32m01010001\x1b[0m \x1b[1;32m01010010\x1b[0m \x1b[1;32m01010011\x1b[0m  \x1b[1;32mNOPQRS\x1b[0m\n00000054: \x1b[1;32m01010100\x1b[0m \x1b[1;32m01010101\x1b[0m \x1b[1;32m01010110\x1b[0m \x1b[1;32m01010111\x1b[0m \x1b[1;32m01011000\x1b[0m \x1b[1;32m01011001\x1b[0m  \x1b[1;32mTUVWXY\x1b[0m\n0000005a: \x1b[1;32m01011010\x1b[0m \x1b[1;32m01011011\x1b[0m \x1b[1;32m01011100\x1b[0m \x1b[1;32m01011101\x1b[0m \x1b[1;32m01011110\x1b[0m \x1b[1;32m01011111\x1b[0m  \x1b[1;32mZ[\\]^_\x1b[0m\n00000060: \x1b[1;32m01100000\x1b[0m \x1b[1;32m01100001\x1b[0m \x1b[1;32m01100010\x1b[0m \x1b[1;32m01100011\x1b[0m \x1b[1;32m01100100\x1b[0m \x1b[1;32m01100101\x1b[0m  \x1b[1;32m`abcde\x1b[0m\n00000066: \x1b[1;32m01100110\x1b[0m \x1b[1;32m01100111\x1b[0m \x1b[1;32m01101000\x1b[0m \x1b[1;32m01101001\x1b[0m \x1b[1;32m01101010\x1b[0m \x1b[1;32m01101011\x1b[0m  \x1b[1;32mfghijk\x1b[0m\n0000006c: \x1b[1;32m01101100\x1b[0m \x1b[1;32m01101101\x1b[0m \x1b[1;32m01101110\x1b[0m \x1b[1;32m01101111\x1b[0m \x1b[1;32m01110000\x1b[0m \x1b[1;32m01110001\x1b[0m  \x1b[1;32mlmnopq\x1b[0m\n00000072: \x1b[1;32m01110010\x1b[0m \x1b[1;32m01110011\x1b[0m \x1b[1;32m01110100\x1b[0m \x1b[1;32m01110101\x1b[0m \x1b[1;32m01110110\x1b[0m \x1b[1;32m01110111\x1b[0m  \x1b[1;32mrstuvw\x1b[0m\n00000078: \x1b[1;32m01111000\x1b[0m \x1b[1;32m01111001\x1b[0m \x1b[1;32m01111010\x1b[0m \x1b[1;32m01111011\x1b[0m \x1b[1;32m01111100\x1b[0m \x1b[1;32m01111101\x1b[0m  \x1b[1;32mxyz{|}\x1b[0m\n0000007e: \x1b[1;32m01111110\x1b[0m \x1b[1;31m01111111\x1b[0m \x1b[1;31m10000000\x1b[0m \x1b[1;31m10000001\x1b[0m \x1b[1;31m10000010\x1b[0m \x1b[1;31m10000011\x1b[0m  \x1b[1;32m~\x1b[0m\x1b[1;31m.....\x1b[0m\n00000084: \x1b[1;31m10000100\x1b[0m \x1b[1;31m10000101\x1b[0m \x1b[1;31m10000110\x1b[0m \x1b[1;31m10000111\x1b[0m \x1b[1;31m10001000\x1b[0m \x1b[1;31m10001001\x1b[0m  \x1b[1;31m......\x1b[0m\n0000008a: \x1b[1;31m10001010\x1b[0m \x1b[1;31m10001011\x1b[0m \x1b[1;31m10001100\x1b[0m \x1b[1;31m10001101\x1b[0m \x1b[1;31m10001110\x1b[0m \x1b[1;31m10001111\x1b[0m  \x1b[1;31m......\x1b[0m\n00000090: \x1b[1;31m10010000\x1b[0m \x1b[1;31m10010001\x1b[0m \x1b[1;31m10010010\x1b[0m \x1b[1;31m10010011\x1b[0m \x1b[1;31m10010100\x1b[0m \x1b[1;31m10010101\x1b[0m  \x1b[1;31m......\x1b[0m\n00000096: \x1b[1;31m10010110\x1b[0m \x1b[1;31m10010111\x1b[0m \x1b[1;31m10011000\x1b[0m \x1b[1;31m10011001\x1b[0m \x1b[1;31m10011010\x1b[0m \x1b[1;31m10011011\x1b[0m  \x1b[1;31m......\x1b[0m\n0000009c: \x1b[1;31m10011100\x1b[0m \x1b[1;31m10011101\x1b[0m \x1b[1;31m10011110\x1b[0m \x1b[1;31m10011111\x1b[0m \x1b[1;31m10100000\x1b[0m \x1b[1;31m10100001\x1b[0m  \x1b[1;31m......\x1b[0m\n000000a2: \x1b[1;31m10100010\x1b[0m \x1b[1;31m10100011\x1b[0m \x1b[1;31m10100100\x1b[0m \x1b[1;31m10100101\x1b[0m \x1b[1;31m10100110\x1b[0m \x1b[1;31m10100111\x1b[0m  \x1b[1;31m......\x1b[0m\n000000a8: \x1b[1;31m10101000\x1b[0m \x1b[1;31m10101001\x1b[0m \x1b[1;31m10101010\x1b[0m \x1b[1;31m10101011\x1b[0m \x1b[1;31m10101100\x1b[0m \x1b[1;31m10101101\x1b[0m  \x1b[1;31m......\x1b[0m\n000000ae: \x1b[1;31m10101110\x1b[0m \x1b[1;31m10101111\x1b[0m \x1b[1;31m10110000\x1b[0m \x1b[1;31m10110001\x1b[0m \x1b[1;31m10110010\x1b[0m \x1b[1;31m10110011\x1b[0m  \x1b[1;31m......\x1b[0m\n000000b4: \x1b[1;31m10110100\x1b[0m \x1b[1;31m10110101\x1b[0m \x1b[1;31m10110110\x1b[0m \x1b[1;31m10110111\x1b[0m \x1b[1;31m10111000\x1b[0m \x1b[1;31m10111001\x1b[0m  \x1b[1;31m......\x1b[0m\n000000ba: \x1b[1;31m10111010\x1b[0m \x1b[1;31m10111011\x1b[0m \x1b[1;31m10111100\x1b[0m \x1b[1;31m10111101\x1b[0m \x1b[1;31m10111110\x1b[0m \x1b[1;31m10111111\x1b[0m  \x1b[1;31m......\x1b[0m\n000000c0: \x1b[1;31m11000000\x1b[0m \x1b[1;31m11000001\x1b[0m \x1b[1;31m11000010\x1b[0m \x1b[1;31m11000011\x1b[0m \x1b[1;31m11000100\x1b[0m \x1b[1;31m11000101\x1b[0m  \x1b[1;31m......\x1b[0m\n000000c6: \x1b[1;31m11000110\x1b[0m \x1b[1;31m11000111\x1b[0m \x1b[1;31m11001000\x1b[0m \x1b[1;31m11001001\x1b[0m \x1b[1;31m11001010\x1b[0m \x1b[1;31m11001011\x1b[0m  \x1b[1;31m......\x1b[0m\n000000cc: \x1b[1;31m11001100\x1b[0m \x1b[1;31m11001101\x1b[0m \x1b[1;31m11001110\x1b[0m \x1b[1;31m11001111\x1b[0m \x1b[1;31m11010000\x1b[0m \x1b[1;31m11010001\x1b[0m  \x1b[1;31m......\x1b[0m\n000000d2: \x1b[1;31m11010010\x1b[0m \x1b[1;31m11010011\x1b[0m \x1b[1;31m11010100\x1b[0m \x1b[1;31m11010101\x1b[0m \x1b[1;31m11010110\x1b[0m \x1b[1;31m11010111\x1b[0m  \x1b[1;31m......\x1b[0m\n000000d8: \x1b[1;31m11011000\x1b[0m \x1b[1;31m11011001\x1b[0m \x1b[1;31m11011010\x1b[0m \x1b[1;31m11011011\x1b[0m \x1b[1;31m11011100\x1b[0m \x1b[1;31m11011101\x1b[0m  \x1b[1;31m......\x1b[0m\n000000de: \x1b[1;31m11011110\x1b[0m \x1b[1;31m11011111\x1b[0m \x1b[1;31m11100000\x1b[0m \x1b[1;31m11100001\x1b[0m \x1b[1;31m11100010\x1b[0m \x1b[1;31m11100011\x1b[0m  \x1b[1;31m......\x1b[0m\n000000e4: \x1b[1;31m11100100\x1b[0m \x1b[1;31m11100101\x1b[0m \x1b[1;31m11100110\x1b[0m \x1b[1;31m11100111\x1b[0m \x1b[1;31m11101000\x1b[0m \x1b[1;31m11101001\x1b[0m  \x1b[1;31m......\x1b[0m\n000000ea: \x1b[1;31m11101010\x1b[0m \x1b[1;31m11101011\x1b[0m \x1b[1;31m11101100\x1b[0m \x1b[1;31m11101101\x1b[0m \x1b[1;31m11101110\x1b[0m \x1b[1;31m11101111\x1b[0m  \x1b[1;31m......\x1b[0m\n000000f0: \x1b[1;31m11110000\x1b[0m \x1b[1;31m11110001\x1b[0m \x1b[1;31m11110010\x1b[0m \x1b[1;31m11110011\x1b[0m \x1b[1;31m11110100\x1b[0m \x1b[1;31m11110101\x1b[0m  \x1b[1;31m......\x1b[0m\n000000f6: \x1b[1;31m11110110\x1b[0m \x1b[1;31m11110111\x1b[0m \x1b[1;31m11111000\x1b[0m \x1b[1;31m11111001\x1b[0m \x1b[1;31m11111010\x1b[0m \x1b[1;31m11111011\x1b[0m  \x1b[1;31m......\x1b[0m\n000000fc: \x1b[1;31m11111100\x1b[0m \x1b[1;31m11111101\x1b[0m \x1b[1;31m11111110\x1b[0m \x1b[1;34m11111111\x1b[0m                    \x1b[1;31m...\x1b[0m\x1b[1;34m.\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data64: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==
+    mode: "644"
+- name: colors of every byte little endian
+  stdout: "00000000: \x1b[1;31m030201\x1b[0m\x1b[1;37m00\x1b[0m \x1b[1;31m07060504\x1b[0m \x1b[1;31m0b\x1b[0m\x1b[1;33m0a09\x1b[0m\x1b[1;31m08\x1b[0m \x1b[1;31m0f0e\x1b[0m\x1b[1;33m0d\x1b[0m\x1b[1;31m0c\x1b[0m  \x1b[1;37m.\x1b[0m\x1b[1;31m........\x1b[0m\x1b[1;33m..\x1b[0m\x1b[1;31m..\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;31m..\x1b[0m\n00000010: \x1b[1;31m13121110\x1b[0m \x1b[1;31m17161514\x1b[0m \x1b[1;31m1b1a1918\x1b[0m \x1b[1;31m1f1e1d1c\x1b[0m  \x1b[1;31m................\x1b[0m\n00000020: \x1b[1;32m23222120\x1b[0m \x1b[1;32m27262524\x1b[0m \x1b[1;32m2b2a2928\x1b[0m \x1b[1;32m2f2e2d2c\x1b[0m  \x1b[1;32m !\"#$%&'()*+,-./\x1b[0m\n00000030: \x1b[1;32m33323130\x1b[0m \x1b[1;32m37363534\x1b[0m \x1b[1;32m3b3a3938\x1b[0m \x1b[1;32m3f3e3d3c\x1b[0m  \x1b[1;32m0123456789:;<=>?\x1b[0m\n00000040: \x1b[1;32m43424140\x1b[0m \x1b[1;32m47464544\x1b[0m \x1b[1;32m4b4a4948\x1b[0m \x1b[1;32m4f4e4d4c\x1b[0m  \x1b[1;32m@ABCDEFGHIJKLMNO\x1b[0m\n00000050: \x1b[1;32m53525150\x1b[0m \x1b[1;32m57565554\x1b[0m \x1b[1;32m5b5a5958\x1b[0m \x1b[1;32m5f5e5d5c\x1b[0m  \x1b[1;32mPQRSTUVWXYZ[\\]^_\x1b[0m\n00000060: \x1b[1;32m63626160\x1b[0m \x1b[1;32m67666564\x1b[0m \x1b[1;32m6b6a6968\x1b[0m \x1b[1;32m6f6e6d6c\x1b[0m  \x1b[1;32m`abcdefghijklmno\x1b[0m\n00000070: \x1b[1;32m73727170\x1b[0m \x1b[1;32m77767574\x1b[0m \x1b[1;32m7b7a7978\x1b[0m \x1b[1;31m7f\x1b[0m\x1b[1;32m7e7d7c\x1b[0m  \x1b[1;32mpqrstuvwxyz{|}~\x1b[0m\x1b[1;31m.\x1b[0m\n00000080: \x1b[1;31m83828180\x1b[0m \x1b[1;31m87868584\x1b[0m \x1b[1;31m8b8a8988\x1b[0m \x1b[1;31m8f8e8d8c\x1b[0m  \x1b[1;31m................\x1b[0m\n00000090: \x1b[1;31m93929190\x1b[0m \x1b[1;31m97969594\x1b[0m \x1b[1;31m9b9a9998\x1b[0m \x1b[1;31m9f9e9d9c\x1b[0m  \x1b[1;31m................\x1b[0m\n000000a0: \x1b[1;31ma3a2a1a0\x1b[0m \x1b[1;31ma7a6a5a4\x1b[0m \x1b[1;31mabaaa9a8\x1b[0m \x1b[1;31mafaeadac\x1b[0m  \x1b[1;31m................\x1b[0m\n000000b0: \x1b[1;31mb3b2b1b0\x1b[0m \x1b[1;31mb7b6b5b4\x1b[0m \x1b[1;31mbbbab9b8\x1b[0m \x1b[1;31mbfbebdbc\x1b[0m  \x1b[1;31m................\x1b[0m\n000000c0: \x1b[1;31mc3c2c1c0\x1b[0m \x1b[1;31mc7c6c5c4\x1b[0m \x1b[1;31mcbcac9c8\x1b[0m \x1b[1;31mcfcecdcc\x1b[0m  \x1b[1;31m................\x1b[0m\n000000d0: \x1b[1;31md3d2d1d0\x1b[0m \x1b[1;31md7d6d5d4\x1b[0m \x1b[1;31mdbdad9d8\x1b[0m \x1b[1;31mdfdedddc\x1b[0m  \x1b[1;31m................\x1b[0m\n000000e0: \x1b[1;31me3e2e1e0\x1b[0m \x1b[1;31me7e6e5e4\x1b[0m \x1b[1;31mebeae9e8\x1b[0m \x1b[1;31mefeeedec\x1b[0m  \x1b[1;31m................\x1b[0m\n000000f0: \x1b[1;31mf3f2f1f0\x1b[0m \x1b[1;31mf7f6f5f4\x1b[0m \x1b[1;31mfbfaf9f8\x1b[0m \x1b[1;34mff\x1b[0m\x1b[1;31mfefdfc\x1b[0m  \x1b[1;31m...............\x1b[0m\x1b[1;34m.\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data64: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==
+    mode: "644"
+- name: colors of every byte in upper case
+  stdout: "00000000: \x1b[1;37m00\x1b[0m\x1b[1;31m0102\x1b[0m \x1b[1;31m030405\x1b[0m \x1b[1;31m060708\x1b[0m \x1b[1;33m090A\x1b[0m\x1b[1;31m0B\x1b[0m \x1b[1;31m0C\x1b[0m\x1b[1;33m0D\x1b[0m\x1b[1;31m0E\x1b[0m \x1b[1;31m0F1011\x1b[0m \x1b[1;31m1213\x1b[0m  \x1b[1;37m.\x1b[0m\x1b[1;31m........\x1b[0m\x1b[1;33m..\x1b[0m\x1b[1;31m..\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;31m......\x1b[0m\n00000014: \x1b[1;31m141516\x1b[0m \x1b[1;31m171819\x1b[0m \x1b[1;31m1A1B1C\x1b[0m \x1b[1;31m1D1E1F\x1b[0m \x1b[1;32m202122\x1b[0m \x1b[1;32m232425\x1b[0m \x1b[1;32m2627\x1b[0m  \x1b[1;31m............\x1b[0m\x1b[1;32m !\"#$%&'\x1b[0m\n00000028: \x1b[1;32m28292A\x1b[0m \x1b[1;32m2B2C2D\x1b[0m \x1b[1;32m2E2F30\x1b[0m \x1b[1;32m313233\x1b[0m \x1b[1;32m343536\x1b[0m \x1b[1;32m373839\x1b[0m \x1b[1;32m3A3B\x1b[0m  \x1b[1;32m()*+,-./0123456789:;\x1b[0m\n0000003c: \x1b[1;32m3C3D3E\x1b[0m \x1b[1;32m3F4041\x1b[0m \x1b[1;32m424344\x1b[0m \x1b[1;32m454647\x1b[0m \x1b[1;32m48494A\x1b[0m \x1b[1;32m4B4C4D\x1b[0m \x1b[1;32m4E4F\x1b[0m  \x1b[1;32m<=>?@ABCDEFGHIJKLMNO\x1b[0m\n00000050: \x1b[1;32m505152\x1b[0m \x1b[1;32m535455\x1b[0m \x1b[1;32m565758\x1b[0m \x1b[1;32m595A5B\x1b[0m \x1b[1;32m5C5D5E\x1b[0m \x1b[1;32m5F6061\x1b[0m \x1b[1;32m6263\x1b[0m  \x1b[1;32mPQRSTUVWXYZ[\\]^_`abc\x1b[0m\n00000064: \x1b[1;32m646566\x1b[0m \x1b[1;32m676869\x1b[0m \x1b[1;32m6A6B6C\x1b[0m \x1b[1;32m6D6E6F\x1b[0m \x1b[1;32m707172\x1b[0m \x1b[1;32m737475\x1b[0m \x1b[1;32m7677\x1b[0m  \x1b[1;32mdefghijklmnopqrstuvw\x1b[0m\n00000078: \x1b[1;32m78797A\x1b[0m \x1b[1;32m7B7C7D\x1b[0m \x1b[1;32m7E\x1b[0m\x1b[1;31m7F80\x1b[0m \x1b[1;31m818283\x1b[0m \x1b[1;31m848586\x1b[0m \x1b[1;31m878889\x1b[0m \x1b[1;31m8A8B\x1b[0m  \x1b[1;32mxyz{|}~\x1b[0m\x1b[1;31m.............\x1b[0m\n0000008c: \x1b[1;31m8C8D8E\x1b[0m \x1b[1;31m8F9091\x1b[0m \x1b[1;31m929394\x1b[0m \x1b[1;31m959697\x1b[0m \x1b[1;31m98999A\x1b[0m \x1b[1;31m9B9C9D\x1b[0m \x1b[1;31m9E9F\x1b[0m  \x1b[1;31m....................\x1b[0m\n000000a0: \x1b[1;31mA0A1A2\x1b[0m \x1b[1;31mA3A4A5\x1b[0m \x1b[1;31mA6A7A8\x1b[0m \x1b[1;31mA9AAAB\x1b[0m \x1b[1;31mACADAE\x1b[0m \x1b[1;31mAFB0B1\x1b[0m \x1b[1;31mB2B3\x1b[0m  \x1b[1;31m....................\x1b[0m\n000000b4: \x1b[1;31mB4B5B6\x1b[0m \x1b[1;31mB7B8B9\x1b[0m \x1b[1;31mBABBBC\x1b[0m \x1b[1;31mBDBEBF\x1b[0m \x1b[1;31mC0C1C2\x1b[0m \x1b[1;31mC3C4C5\x1b[0m \x1b[1;31mC6C7\x1b[0m  \x1b[1;31m....................\x1b[0m\n000000c8: \x1b[1;31mC8C9CA\x1b[0m \x1b[1;31mCBCCCD\x1b[0m \x1b[1;31mCECFD0\x1b[0m \x1b[1;31mD1D2D3\x1b[0m \x1b[1;31mD4D5D6\x1b[0m \x1b[1;31mD7D8D9\x1b[0m \x1b[1;31mDADB\x1b[0m  \x1b[1;31m....................\x1b[0m\n000000dc: \x1b[1;31mDCDDDE\x1b[0m \x1b[1;31mDFE0E1\x1b[0m \x1b[1;31mE2E3E4\x1b[0m \x1b[1;31mE5E6E7\x1b[0m \x1b[1;31mE8E9EA\x1b[0m \x1b[1;31mEBECED\x1b[0m \x1b[1;31mEEEF\x1b[0m  \x1b[1;31m....................\x1b[0m\n000000f0: \x1b[1;31mF0F1F2\x1b[0m \x1b[1;31mF3F4F5\x1b[0m \x1b[1;31mF6F7F8\x1b[0m \x1b[1;31mF9FAFB\x1b[0m \x1b[1;31mFCFDFE\x1b[0m \x1b[1;34mFF\x1b[0m     \x1b[1;31m    \x1b[0m  \x1b[1;31m...............\x1b[0m\x1b[1;34m.\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data64: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==
+    mode: "644"
+- name: colors of a short line of 1
+  stdout: "00000000: \x1b[1;32m61\x1b[0m                      \x1b[1;31m               \x1b[0m  \x1b[1;32ma\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 2
+  stdout: "00000000: \x1b[1;32m6162\x1b[0m                      \x1b[1;31m              \x1b[0m \x1b[1;32mab\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 3
+  stdout: "00000000: \x1b[1;32m6162\x1b[0m \x1b[1;32m63\x1b[0m                   \x1b[1;31m             \x1b[0m  \x1b[1;32mabc\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 5
+  stdout: "00000000: \x1b[1;32m6162\x1b[0m \x1b[1;32m6364\x1b[0m \x1b[1;32m65\x1b[0m                \x1b[1;31m           \x1b[0m  \x1b[1;32mabcde\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 8
+  stdout: "00000000: \x1b[1;32m6162\x1b[0m \x1b[1;32m6364\x1b[0m \x1b[1;32m6566\x1b[0m \x1b[1;32m6768\x1b[0m             \x1b[1;31m        \x1b[0m \x1b[1;32mabcdefgh\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 13
+  stdout: "00000000: \x1b[1;32m6162\x1b[0m \x1b[1;32m6364\x1b[0m \x1b[1;32m6566\x1b[0m \x1b[1;32m6768\x1b[0m \x1b[1;32m696a\x1b[0m \x1b[1;32m6b6c\x1b[0m \x1b[1;32m6d\x1b[0m    \x1b[1;31m   \x1b[0m  \x1b[1;32mabcdefghijklm\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 15
+  stdout: "00000000: \x1b[1;32m6162\x1b[0m \x1b[1;32m6364\x1b[0m \x1b[1;32m6566\x1b[0m \x1b[1;32m6768\x1b[0m \x1b[1;32m696a\x1b[0m \x1b[1;32m6b6c\x1b[0m \x1b[1;32m6d6e\x1b[0m \x1b[1;32m6f\x1b[0m \x1b[1;31m \x1b[0m  \x1b[1;32mabcdefghijklmno\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 1 with -g 1
+  stdout: "00000000: \x1b[1;32m61\x1b[0m                               \x1b[1;31m               \x1b[0m \x1b[1;32ma\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 3 with -g 1
+  stdout: "00000000: \x1b[1;32m61\x1b[0m \x1b[1;31m01\x1b[0m \x1b[1;33m09\x1b[0m                           \x1b[1;31m             \x1b[0m \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 6 with -g 1
+  stdout: "00000000: \x1b[1;32m61\x1b[0m \x1b[1;31m01\x1b[0m \x1b[1;33m09\x1b[0m \x1b[1;32m62\x1b[0m \x1b[1;32m63\x1b[0m \x1b[1;32m64\x1b[0m                     \x1b[1;31m          \x1b[0m \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;32mbcd\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 1 with -g 4
+  stdout: "00000000: \x1b[1;32m61\x1b[0m                  \x1b[1;31m               \x1b[0m  \x1b[1;32ma\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 3 with -g 4
+  stdout: "00000000: \x1b[1;32m61\x1b[0m\x1b[1;31m01\x1b[0m\x1b[1;33m09\x1b[0m                \x1b[1;31m             \x1b[0m  \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 6 with -g 4
+  stdout: "00000000: \x1b[1;32m61\x1b[0m\x1b[1;31m01\x1b[0m\x1b[1;33m09\x1b[0m\x1b[1;32m62\x1b[0m \x1b[1;32m6364\x1b[0m            \x1b[1;31m          \x1b[0m  \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;32mbcd\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 1 with -g 0
+  stdout: "00000000: \x1b[1;32m61\x1b[0m               \x1b[1;31m               \x1b[0m  \x1b[1;32ma\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 3 with -g 0
+  stdout: "00000000: \x1b[1;32m61\x1b[0m\x1b[1;31m01\x1b[0m\x1b[1;33m09\x1b[0m             \x1b[1;31m             \x1b[0m  \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 6 with -g 0
+  stdout: "00000000: \x1b[1;32m61\x1b[0m\x1b[1;31m01\x1b[0m\x1b[1;33m09\x1b[0m\x1b[1;32m626364\x1b[0m          \x1b[1;31m          \x1b[0m  \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;32mbcd\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 1 with -c 10 -g 3
+  stdout: "00000000: \x1b[1;32m61\x1b[0m            \x1b[1;31m         \x1b[0m  \x1b[1;32ma\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 3 with -c 10 -g 3
+  stdout: "00000000: \x1b[1;32m61\x1b[0m\x1b[1;31m01\x1b[0m\x1b[1;33m09\x1b[0m          \x1b[1;31m       \x1b[0m  \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 6 with -c 10 -g 3
+  stdout: "00000000: \x1b[1;32m61\x1b[0m\x1b[1;31m01\x1b[0m\x1b[1;33m09\x1b[0m \x1b[1;32m626364\x1b[0m      \x1b[1;31m    \x1b[0m  \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;32mbcd\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 1 with -c 7
+  stdout: "00000000: \x1b[1;32m61\x1b[0m         \x1b[1;31m      \x1b[0m  \x1b[1;32ma\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 3 with -c 7
+  stdout: "00000000: \x1b[1;32m61\x1b[0m\x1b[1;31m01\x1b[0m \x1b[1;33m09\x1b[0m      \x1b[1;31m    \x1b[0m  \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 6 with -c 7
+  stdout: "00000000: \x1b[1;32m61\x1b[0m\x1b[1;31m01\x1b[0m \x1b[1;33m09\x1b[0m\x1b[1;32m62\x1b[0m \x1b[1;32m6364\x1b[0m  \x1b[1;31m \x1b[0m  \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;32mbcd\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 1 with -c 10 -g 4
+  stdout: "00000000: \x1b[1;32m61\x1b[0m           \x1b[1;31m         \x1b[0m  \x1b[1;32ma\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 3 with -c 10 -g 4
+  stdout: "00000000: \x1b[1;32m61\x1b[0m\x1b[1;31m01\x1b[0m\x1b[1;33m09\x1b[0m        \x1b[1;31m       \x1b[0m   \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 6 with -c 10 -g 4
+  stdout: "00000000: \x1b[1;32m61\x1b[0m\x1b[1;31m01\x1b[0m\x1b[1;33m09\x1b[0m\x1b[1;32m62\x1b[0m \x1b[1;32m6364\x1b[0m     \x1b[1;31m    \x1b[0m  \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;32mbcd\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 1 with -e
+  stdout: "00000000: \x1b[1;31m   \x1b[0m   \x1b[1;32m61\x1b[0m                \x1b[1;31m            \x1b[0m \x1b[1;32ma\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 3 with -e
+  stdout: "00000000: \x1b[1;31m \x1b[0m \x1b[1;33m09\x1b[0m\x1b[1;31m01\x1b[0m\x1b[1;32m61\x1b[0m                \x1b[1;31m            \x1b[0m \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 6 with -e
+  stdout: "00000000: \x1b[1;32m62\x1b[0m\x1b[1;33m09\x1b[0m\x1b[1;31m01\x1b[0m\x1b[1;32m61\x1b[0m \x1b[1;31m  \x1b[0m  \x1b[1;32m6463\x1b[0m           \x1b[1;31m        \x1b[0m \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;32mbcd\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 1 with -e -g 2
+  stdout: "00000000: \x1b[1;31m \x1b[0m \x1b[1;32m61\x1b[0m                      \x1b[1;31m              \x1b[0m \x1b[1;32ma\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 3 with -e -g 2
+  stdout: "00000000: \x1b[1;31m01\x1b[0m\x1b[1;32m61\x1b[0m \x1b[1;31m \x1b[0m \x1b[1;33m09\x1b[0m                   \x1b[1;31m            \x1b[0m \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 6 with -e -g 2
+  stdout: "00000000: \x1b[1;31m01\x1b[0m\x1b[1;32m61\x1b[0m \x1b[1;32m62\x1b[0m\x1b[1;33m09\x1b[0m \x1b[1;32m6463\x1b[0m                \x1b[1;31m          \x1b[0m \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;32mbcd\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 1 with -e -g 8
+  stdout: "00000000: \x1b[1;31m       \x1b[0m       \x1b[1;32m61\x1b[0m          \x1b[1;31m        \x1b[0m \x1b[1;32ma\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 3 with -e -g 8
+  stdout: "00000000: \x1b[1;31m     \x1b[0m     \x1b[1;33m09\x1b[0m\x1b[1;31m01\x1b[0m\x1b[1;32m61\x1b[0m          \x1b[1;31m        \x1b[0m \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 6 with -e -g 8
+  stdout: "00000000: \x1b[1;31m  \x1b[0m  \x1b[1;32m646362\x1b[0m\x1b[1;33m09\x1b[0m\x1b[1;31m01\x1b[0m\x1b[1;32m61\x1b[0m          \x1b[1;31m        \x1b[0m \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;32mbcd\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 1 with -b
+  stdout: "00000000: \x1b[1;32m01100001\x1b[0m                                               \x1b[1;32ma\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 3 with -b
+  stdout: "00000000: \x1b[1;32m01100001\x1b[0m \x1b[1;31m00000001\x1b[0m \x1b[1;33m00001001\x1b[0m                             \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 6 with -b
+  stdout: "00000000: \x1b[1;32m01100001\x1b[0m \x1b[1;31m00000001\x1b[0m \x1b[1;33m00001001\x1b[0m \x1b[1;32m01100010\x1b[0m \x1b[1;32m01100011\x1b[0m \x1b[1;32m01100100\x1b[0m  \x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;32mbcd\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 1 with -E
+  stdout: "00000000: \x1b[1;32m61\x1b[0m                      \x1b[1;31m               \x1b[0m  \x1b[1;32m/\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 3 with -E
+  stdout: "00000000: \x1b[1;32m61\x1b[0m\x1b[1;31m01\x1b[0m \x1b[1;31m09\x1b[0m                   \x1b[1;31m             \x1b[0m  \x1b[1;32m/\x1b[0m\x1b[1;31m..\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of a short line of 6 with -E
+  stdout: "00000000: \x1b[1;32m61\x1b[0m\x1b[1;31m01\x1b[0m \x1b[1;31m0962\x1b[0m \x1b[1;31m6364\x1b[0m                \x1b[1;31m          \x1b[0m \x1b[1;32m/\x1b[0m\x1b[1;31m.....\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors with autoskip
+  stdout: "00000000: \x1b[1;37m0000\x1b[0m \x1b[1;37m0000\x1b[0m \x1b[1;37m0000\x1b[0m \x1b[1;37m0000\x1b[0m \x1b[1;37m0000\x1b[0m \x1b[1;37m0000\x1b[0m \x1b[1;37m0000\x1b[0m \x1b[1;37m0000\x1b[0m  \x1b[1;37m................\x1b[0m\n*\n00000040: \x1b[1;32m61\x1b[0m                      \x1b[1;31m               \x1b[0m  \x1b[1;32ma\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data:                                                                 a
+    mode: "644"
+- name: no colors in plain hexadecimal
+  stdout: |
+    6101
+  stderr: ""
+  status: 0
+- name: no colors in an array of C
+  stdout: "  0x61, 0x01\n"
+  stderr: ""
+  status: 0
+- name: colors of a run of one color
+  stdout: "00000000: \x1b[1;31m010203\x1b[0m\x1b[1;32m616161\x1b[0m\x1b[1;37m0000\x1b[0m \x1b[1;34mffff\x1b[0m\x1b[1;32m6262\x1b[0m\x1b[1;33m0a0a0d\x1b[0m \x1b[1;31m \x1b[0m  \x1b[1;31m...\x1b[0m\x1b[1;32maaa\x1b[0m\x1b[1;37m..\x1b[0m\x1b[1;34m..\x1b[0m\x1b[1;32mbb\x1b[0m\x1b[1;33m...\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of -e on a terminal
+  stdout: "00000000: \x1b[1;32m6c6c6568\x1b[0m \x1b[1;32m77202c6f\x1b[0m \x1b[1;32m646c726f\x1b[0m \x1b[1;37m00\x1b[0m\x1b[1;33m0d090a\x1b[0m  \x1b[1;32mhello, world\x1b[0m\x1b[1;33m...\x1b[0m\x1b[1;37m.\x1b[0m\n00000010: \x1b[1;31m  \x1b[0m  \x1b[1;31m01\x1b[0m\x1b[1;34mff\x1b[0m                \x1b[1;31m            \x1b[0m \x1b[1;34m.\x1b[0m\x1b[1;31m.\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of bits on a terminal
+  stdout: "00000000: \x1b[1;32m01101000\x1b[0m \x1b[1;32m01100101\x1b[0m \x1b[1;32m01101100\x1b[0m \x1b[1;32m01101100\x1b[0m  \x1b[1;32mhell\x1b[0m\n00000004: \x1b[1;32m01101111\x1b[0m \x1b[1;32m00101100\x1b[0m \x1b[1;32m00100000\x1b[0m \x1b[1;32m01110111\x1b[0m  \x1b[1;32mo, w\x1b[0m\n00000008: \x1b[1;32m01101111\x1b[0m \x1b[1;32m01110010\x1b[0m \x1b[1;32m01101100\x1b[0m \x1b[1;32m01100100\x1b[0m  \x1b[1;32morld\x1b[0m\n0000000c: \x1b[1;33m00001010\x1b[0m \x1b[1;33m00001001\x1b[0m \x1b[1;33m00001101\x1b[0m \x1b[1;37m00000000\x1b[0m  \x1b[1;33m...\x1b[0m\x1b[1;37m.\x1b[0m\n00000010: \x1b[1;34m11111111\x1b[0m \x1b[1;31m00000001\x1b[0m                    \x1b[1;34m.\x1b[0m\x1b[1;31m.\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of upper case digits on a terminal
+  stdout: "00000000: \x1b[1;32m68\x1b[0m \x1b[1;32m65\x1b[0m \x1b[1;32m6C\x1b[0m \x1b[1;32m6C\x1b[0m \x1b[1;32m6F\x1b[0m \x1b[1;32m2C\x1b[0m \x1b[1;32m20\x1b[0m \x1b[1;32m77\x1b[0m \x1b[1;32m6F\x1b[0m \x1b[1;32m72\x1b[0m \x1b[1;32m6C\x1b[0m \x1b[1;32m64\x1b[0m \x1b[1;33m0A\x1b[0m \x1b[1;33m09\x1b[0m \x1b[1;33m0D\x1b[0m \x1b[1;37m00\x1b[0m  \x1b[1;32mhello, world\x1b[0m\x1b[1;33m...\x1b[0m\x1b[1;37m.\x1b[0m\n00000010: \x1b[1;34mFF\x1b[0m \x1b[1;31m01\x1b[0m                             \x1b[1;31m              \x1b[0m \x1b[1;34m.\x1b[0m\x1b[1;31m.\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of EBCDIC on a terminal
+  stdout: "00000000: \x1b[1;32mc1c2\x1b[0m \x1b[1;33m0525\x1b[0m \x1b[1;33m0d\x1b[0m\x1b[1;37m00\x1b[0m \x1b[1;34mff\x1b[0m\x1b[1;31m01\x1b[0m \x1b[1;32m4b\x1b[0m          \x1b[1;31m       \x1b[0m  \x1b[1;32mAB\x1b[0m\x1b[1;33m...\x1b[0m\x1b[1;37m.\x1b[0m\x1b[1;34m.\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;32m.\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: colors of -e with a short last group on a terminal
+  stdout: "00000000: \x1b[1;32m6c6c6568\x1b[0m \x1b[1;32m77202c6f\x1b[0m     \x1b[1;32m726f\x1b[0m  \x1b[1;32mhello, wor\x1b[0m\n0000000a: \x1b[1;33m090a\x1b[0m\x1b[1;32m646c\x1b[0m \x1b[1;31m01\x1b[0m\x1b[1;34mff\x1b[0m\x1b[1;37m00\x1b[0m\x1b[1;33m0d\x1b[0m   \x1b[1;31m  \x1b[0m      \x1b[1;32mld\x1b[0m\x1b[1;33m...\x1b[0m\x1b[1;37m.\x1b[0m\x1b[1;34m.\x1b[0m\x1b[1;31m.\x1b[0m\n"
+  stderr: ""
+  status: 0
+- name: the newline of -e takes the color of digits past the line
+  stdout: "00000000: \x1b[1;31m    \x1b[0m            \x1b[1;32m61\x1b[0m \x1b[1;31m01\x1b[0m\x1b[1;33m0.\x1b[0m\x1b[1;34m.\x1b[0m\x1b[1;37m.\n\x1b[0m"
+  stderr: ""
+  status: 0
+- name: a color of -e stays on after the line
+  stdout: "00000000: \x1b[1;31m     \x1b[0m           \x1b[1;32m61\x1b[0m \x1b[1;31m01\x1b[0m\x1b[1;33m0.\x1b[0m\x1b[1;34m.\n"
+  stderr: ""
+  status: 0
+- name: a color of -e past the line ends after the newline
+  stdout: "00000000: \x1b[1;31m          \x1b[0m                      \x1b[1;34mff\x1b[0m\x1b[1;33m09\x1b[0m\x1b[1;31m01\x1b[0m\x1b[1;32m61\x1b[0m \x1b[1;33m09\x1b[0m\x1b[1;31m01\x1b[0m\x1b[1;32m61a\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;34m.\x1b[0m\x1b[1;37m.\x1b[0m\n\x1b[0m"
+  stderr: ""
+  status: 0
+- name: colors of -e past each line of a dump
+  stdout: "00000000: \x1b[1;34mff\x1b[0m              \x1b[1;32m61\x1b[0m \x1b[1;31m01\x1b[0m\x1b[1;33m0.\x1b[0m\x1b[1;34m.\x1b[0m\x1b[1;37m.\x1b[0m\x1b[1;32ma\x1b[0m\x1b[1;31m.\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;34m.\x1b[0m\x1b[1;31m\n\x1b[0m00000009: \x1b[1;31m    \x1b[0m            \x1b[1;37m00\x1b[0m \x1b[1;32m61\x1b[0m\x1b[1;31m0.\x1b[0m\x1b[1;33m.\x1b[0m\x1b[1;34m.\n\x1b[0m"
+  stderr: ""
+  status: 0
+- name: a group of -e wider than the line need not be a power of 2
+  stdout: "00000000: 6261  ab\n00000002: 6463  cd\n00000004:   65  e\n"
+  stderr: ""
+  status: 0
+- name: a group of less than 0 bytes is the default group
+  stdout: "00000000: 6162 6364 6566 6768 696a 6b6c 6d6e 6f70  abcdefghijklmnop\n00000010: 71                                       q\n"
+  stderr: ""
+  status: 0
+- name: a group of less than 0 bytes with -e
+  stdout: "00000000: 64636261 68676665 6c6b6a69 706f6e6d  abcdefghijklmnop\n00000010:       71                             q\n"
+  stderr: ""
+  status: 0
+- name: a group of less than 0 bytes with -b
+  stdout: "00000000: 01100001 01100010 01100011 01100100 01100101 01100110  abcdef\n00000006: 01100111                                               g\n"
+  stderr: ""
+  status: 0

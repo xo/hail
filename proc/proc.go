@@ -67,6 +67,12 @@ type Attr struct {
 	Umask    uint32
 	Limits   []Limit
 	Starter  string
+	// OwnUmask gives the child the umask of SetUmask without the
+	// starter: the process sets its own umask just before the fork and
+	// puts it back just after. Only a process that holds nothing but an
+	// applet sets it, such as a standalone binary of run-parts (D57).
+	// The shell never does (D7).
+	OwnUmask bool
 
 	// Ignore holds the signals that the child starts with ignored, as a
 	// shell starts the programs of a list that ends with & with SIGINT
@@ -84,6 +90,115 @@ type Attr struct {
 	// signal of Ignore wins. Under Go, such a child starts through the
 	// starter.
 	Default []syscall.Signal
+
+	// Settings holds the attributes that a wrapper, such as nice or
+	// chroot, gives the child (D57). A child with one of them starts
+	// through the starter, which sets them on its own process before it
+	// calls execve. [Exec] sets them on the process itself.
+	Settings Settings
+	// Namespaces holds the namespaces of the child, when it is not nil.
+	Namespaces *Namespaces
+}
+
+// Settings holds the attributes of a process that a wrapper gives its
+// program. The zero value changes nothing. A setting that the system lacks
+// fails with an [*AttrError] that wraps [errors.ErrUnsupported].
+type Settings struct {
+	// Nice adds to the niceness, as nice(2) does. The kernel keeps the
+	// result between -20 and 19.
+	Nice int
+	// SetIOPrio gives the process the I/O priority IOPrio, as
+	// ioprio_set(2) takes it: the class in the bits from 13 up, and the
+	// level in the bits below.
+	SetIOPrio bool
+	IOPrio    int
+	// Sched gives the process a scheduling policy, as sched_setattr(2)
+	// does, when it is not nil.
+	Sched *Sched
+	// CPUs is the CPU affinity, as a mask of 64 processors in each word,
+	// the lowest first. A nil CPUs leaves the affinity.
+	CPUs []uint64
+	// SetPersonality gives the process the execution domain Personality,
+	// as personality(2) does.
+	SetPersonality bool
+	Personality    uint32
+	// Root is the root directory, as chroot(2) sets it, relative to Dir.
+	// The process then changes its directory to the new root, unless
+	// KeepDir is set.
+	Root    string
+	KeepDir bool
+	// SetGroups, SetGID and SetUID give the process the supplementary
+	// groups Groups, the group ID GID and the user ID UID, in that order,
+	// after Root.
+	SetGroups bool
+	Groups    []int
+	SetGID    bool
+	GID       int
+	SetUID    bool
+	UID       int
+	// Search makes the path of [Start] or [Exec] a name to find in the
+	// PATH of Env after the other settings, as execvp of glibc finds it.
+	// A name with a slash is a path.
+	Search bool
+	// Privs holds the privileges of setpriv, when it is not nil.
+	Privs *Privs
+}
+
+// Sched is a scheduling policy for [Settings].
+type Sched struct {
+	// Policy is the policy, such as SCHED_FIFO.
+	Policy int
+	// Priority is the static priority of a real-time policy.
+	Priority int
+	// ResetOnFork gives the children of the process the default policy.
+	ResetOnFork bool
+	// Runtime, Deadline and Period are the times of SCHED_DEADLINE, in
+	// nanoseconds.
+	Runtime, Deadline, Period uint64
+}
+
+// changes reports whether s changes an attribute.
+func (s *Settings) changes() bool {
+	return s.Nice != 0 || s.SetIOPrio || s.Sched != nil || s.CPUs != nil ||
+		s.SetPersonality || s.Root != "" || s.SetGroups || s.SetGID || s.SetUID || s.Search || s.Privs != nil
+}
+
+// Setting names an attribute of [Settings] in an [AttrError].
+type Setting string
+
+// The settings that can fail.
+const (
+	SettingNice        Setting = "nice"
+	SettingIOPrio      Setting = "ioprio"
+	SettingSched       Setting = "sched"
+	SettingCPUs        Setting = "cpus"
+	SettingPersonality Setting = "personality"
+	SettingRoot        Setting = "root"
+	SettingChdir       Setting = "chdir"
+	SettingGroups      Setting = "groups"
+	SettingGID         Setting = "gid"
+	SettingUID         Setting = "uid"
+	SettingSetsid      Setting = "setsid"
+	SettingCtty        Setting = "ctty"
+)
+
+// AttrError is the error of a setting that the process could not take.
+// No program ran.
+type AttrError struct {
+	// Setting is the attribute that failed.
+	Setting Setting
+	// Pid is the process that the setting failed in.
+	Pid int
+	// Err is the error of the system call, such as [syscall.EPERM].
+	Err error
+}
+
+func (e *AttrError) Error() string {
+	return "setting " + string(e.Setting) + ": " + e.Err.Error()
+}
+
+func (e *AttrError) Unwrap() error {
+	return e.Err
 }
 
 // Process is a child that [Start] started.
@@ -183,10 +298,20 @@ func Start(path string, argv []string, attr *Attr) (*Process, error) {
 	case attr.Setctty && !attr.Setsid:
 		return nil, fmt.Errorf("starting %s: Setctty needs Setsid", path)
 	}
+	if err := checkSettings(&attr.Settings); err != nil {
+		return nil, fmt.Errorf("starting %s: %w", path, err)
+	}
+	if err := checkNamespaces(attr.Namespaces); err != nil {
+		return nil, fmt.Errorf("starting %s: %w", path, err)
+	}
 	var p *Process
 	var err error
 	if needsStarter(path, argv, attr) {
 		p, err = startStarter(path, argv, attr)
+	} else if attr.SetUmask && attr.OwnUmask {
+		withUmask(attr.Umask, func() {
+			p, err = start(path, argv, attr)
+		})
 	} else {
 		p, err = start(path, argv, attr)
 	}

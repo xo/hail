@@ -1,0 +1,227 @@
+# The cases of the applet head (D51). internal/cmd/appletgolden records the
+# answers of GNU head to them in golden/head.yaml.
+cases:
+  - name: ten lines of the standard input
+    args: [head]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"
+  - name: two files have headers
+    args: [head, -n2, f, g]
+    files:
+      - {path: f, data: "a\nb\nc"}
+      - {path: g, data: "1\n2\n3\n"}
+  - name: quiet
+    args: [head, -q, f, g]
+    files:
+      - {path: f, data: "a\nb\nc"}
+      - {path: g, data: "1\n2\n"}
+  - name: silent
+    args: [head, --silent, -n1, f, g]
+    files:
+      - {path: f, data: "a\nb\nc"}
+      - {path: g, data: "1\n2\n"}
+  - name: verbose with one file
+    args: [head, -v, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: the standard input with a header
+    args: [head, -v, -]
+    stdin: "in\n"
+  - name: the standard input among files
+    args: [head, -n1, f, -, f]
+    stdin: "in\nx\n"
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: the last of -c and -n wins
+    args: [head, -c2, -n1, f]
+    files:
+      - {path: f, data: "abc\ndef\n"}
+  - name: the last of -n and -c wins
+    args: [head, -n1, -c2, f]
+    files:
+      - {path: f, data: "abc\ndef\n"}
+  - name: the last of -q and -v wins
+    args: [head, -qv, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: the last of -v and -q wins
+    args: [head, -vq, f, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: all but the last line
+    args: [head, -n, "-1", f]
+    files:
+      - {path: f, data: "a\nb\nc\n"}
+  - name: all but the last line without a newline
+    args: [head, -n-1, f]
+    files:
+      - {path: f, data: "a\nb\nc"}
+  - name: all but the last two lines
+    args: [head, --lines=-2, f]
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5"}
+  - name: all but zero lines
+    args: [head, -n-0, f]
+    files:
+      - {path: f, data: "a\nb\nc"}
+  - name: all but more lines than the file has
+    args: [head, -n-9, f]
+    files:
+      - {path: f, data: "a\nb\nc\n"}
+  - name: all but the last byte
+    args: [head, -c, "-1", f]
+    files:
+      - {path: f, data: "abc\n"}
+  - name: all but more bytes than the file has
+    args: [head, --bytes=-100, f]
+    files:
+      - {path: f, data: "abc\n"}
+  - name: all but a huge count of lines
+    args: [head, -n, "-99999999999999999999999", f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: a huge count of bytes
+    args: [head, -c, 1Q, f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: zero lines
+    args: [head, -n0, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: a plus sign
+    args: [head, -n, "+2", f]
+    files:
+      - {path: f, data: "a\nb\nc\n"}
+  - name: suffixes
+    args: [head, -c, 1kB, f]
+    files:
+      - {path: f, data: "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789"}
+  - name: a block suffix
+    args: [head, -c, 1b, f]
+    files:
+      - {path: f, data: "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789"}
+  - name: NUL ends lines
+    args: [head, -z, -n2, f]
+    files:
+      - {path: f, data: "a\nb\x00c\x00d\x00"}
+  - name: NUL ends lines and all but the last
+    args: [head, --zero-terminated, -n-1, f]
+    files:
+      - {path: f, data: "a\x00b\x00c"}
+  - name: NUL bytes in lines
+    args: [head, -n1, f]
+    files:
+      - {path: f, data: "a\x00b\nc\n"}
+  - name: a long line
+    args: [head, -n1, f]
+    files:
+      - {path: f, data: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nnext\n"}
+  - name: empty input
+    args: [head]
+  - name: the old form
+    args: [head, -2, f]
+    files:
+      - {path: f, data: "a\nb\nc\n"}
+  - name: the old form with bytes
+    args: [head, -2c, f]
+    files:
+      - {path: f, data: "abc\n"}
+  - name: the old form with a suffix
+    args: [head, -1b, f]
+    files:
+      - {path: f, data: "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789"}
+  - name: the old form c after k
+    args: [head, -2kc, f]
+    files:
+      - {path: f, data: "abcdef\n"}
+  - name: the old form l after c
+    args: [head, -1cl, f]
+    files:
+      - {path: f, data: "abc\ndef\n"}
+  - name: the old form with headers and NUL
+    args: [head, -1vz, f]
+    files:
+      - {path: f, data: "a\x00b\x00"}
+  - name: the old form with quiet
+    args: [head, -1q, f, f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: the old form with a later flag
+    args: [head, -1, -v, f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: the old form with a bad letter
+    args: [head, -2x, f]
+  - name: the old form with a huge count
+    args: [head, -99999999999999999999, f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: a digit after an operand
+    args: [head, f, -2]
+    files:
+      - {path: f, data: "a\n"}
+  - name: a digit after a flag
+    args: [head, -c, "2", -3, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: a digit in a cluster
+    args: [head, -v3, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: the end of the flags before a digit
+    args: [head, --, -2]
+  - name: POSIXLY_CORRECT keeps the old form
+    args: [head, -1, f]
+    env: [POSIXLY_CORRECT=1]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: a missing file and a file
+    args: [head, -n1, nofile, f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: a directory and a file
+    args: [head, d, f]
+    files:
+      - {path: d, dir: true}
+      - {path: f, data: "a\nb\n"}
+  - name: a name that needs quotes
+    args: [head, -v, "x y"]
+    files:
+      - {path: "x y", data: "a\n"}
+  - name: a bad count of lines
+    args: [head, -n, x, f]
+  - name: a bad count of bytes
+    args: [head, --bytes=1x, f]
+  - name: an empty count
+    args: [head, -n, ""]
+  - name: a count with a space at the start
+    args: [head, -n, " 2", f]
+    files:
+      - {path: f, data: "a\nb\nc\n"}
+  - name: a count with a space at the end
+    args: [head, -n, "2 ", f]
+  - name: a minus after a space
+    args: [head, -n, " -2", f]
+  - name: a bad count with quotes
+    args: [head, -c, "a'b", f]
+  - name: a missing value
+    args: [head, -n]
+  - name: a missing value of a long flag
+    args: [head, --lines]
+  - name: an unknown short flag
+    args: [head, -x]
+  - name: an unknown long flag
+    args: [head, --foo]
+  - name: an ambiguous long flag
+    args: [head, --v, f]
+  - name: an abbreviation
+    args: [head, --li, "1", f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: a value for a flag that takes none
+    args: [head, --verbose=1, f]
+  - name: the value of a short flag after an equal sign
+    args: [head, -n=1, f]
+  - name: an unknown flag before a bad count
+    args: [head, -x, -n, y]
+  - name: a bad count before an unknown flag
+    args: [head, -n, y, -x]

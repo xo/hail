@@ -1,0 +1,437 @@
+# The cases of the applet join (D51). internal/cmd/appletgolden records the
+# answers of GNU join to them in golden/join.yaml.
+cases:
+  - name: two files
+    args: [join, x, y]
+    files: &f
+      - {path: x, data: "a 1\nb 2\nc 3\n"}
+      - {path: y, data: "a A\nc C\nd D\n"}
+      - {path: c1, data: "a,1,,x\nb,2\n"}
+      - {path: c2, data: "a,A\nb,,B\n"}
+      - {path: k1, data: "1 a\n3 c\n"}
+      - {path: k2, data: "a 1\nc 3\n"}
+      - {path: x3, data: "a 1 p\nc 3 q\n"}
+      - {path: y3, data: "p P\nq Q\n"}
+      - {path: u, data: "b 1\na 2\n"}
+      - {path: empty, data: ""}
+  - name: unpaired lines of the first file
+    args: [join, -a1, x, y]
+    files: *f
+  - name: unpaired lines of the second file
+    args: [join, -a, "2", x, y]
+    files: *f
+  - name: unpaired lines of both files
+    args: [join, -a1, -a2, x, y]
+    files: *f
+  - name: only unpaired lines of the first file
+    args: [join, -v1, x, y]
+    files: *f
+  - name: only unpaired lines of the second file
+    args: [join, -v, "2", x, y]
+    files: *f
+  - name: only unpaired lines of both files
+    args: [join, -v1, -v2, x, y]
+    files: *f
+  - name: only unpaired lines and all unpaired lines
+    args: [join, -a2, -v1, x, y]
+    files: *f
+  - name: a file number with a space
+    args: [join, -a, " 1", x, y]
+    files: *f
+  - name: a format
+    args: [join, -o, "1.1,2.2", x, y]
+    files: *f
+  - name: a format with the join field and an empty filler
+    args: [join, -e, X, -a1, -a2, -o, "0,1.2,2.2", x, y]
+    files: *f
+  - name: an automatic format
+    args: [join, -o, auto, -e, X, -a1, -a2, x, y]
+    files: *f
+  - name: an automatic format with lines of other lengths
+    args: [join, -o, auto, a3, b3]
+    files: &g
+      - {path: a3, data: "a 1 2\nb 1\n"}
+      - {path: b3, data: "a x\nb y z w\n"}
+  - name: an automatic format with a filler
+    args: [join, -o, auto, -e, E, -a1, a3, b3]
+    files: *g
+  - name: an automatic format and an empty file
+    args: [join, -o, auto, -a1, -e, E, x, empty]
+    files: *f
+  - name: auto and a list
+    args: [join, -o, auto, -o, "1.1", x, y]
+    files: *f
+  - name: auto inside a list
+    args: [join, -o, "auto,1.1", x, y]
+    files: *f
+  - name: a list in two flags
+    args: [join, -o, "1.1", -o, "2.2", x, y]
+    files: *f
+  - name: a list split by spaces and tabs
+    args: [join, -o, "1.1 2.2\t0", x, y]
+    files: *f
+  - name: a list with a final comma
+    args: [join, -o, "1.1,", x, y]
+    files: *f
+  - name: a list with an empty item
+    args: [join, -o, "1.1,,2.1", x, y]
+    files: *f
+  - name: a list with two spaces
+    args: [join, -o, "1.1  2.1", x, y]
+    files: *f
+  - name: a list with a leading comma
+    args: [join, -o, ",1.1", x, y]
+    files: *f
+  - name: a field with a sign and a zero
+    args: [join, -o, "1.+1,2.02", x, y]
+    files: *f
+  - name: a field past every line
+    args: [join, -o, "2.99999999999999999999,1.1", x, y]
+    files: *f
+  - name: the join field twice
+    args: [join, -o, "0,0,2.1", x, y]
+    files: *f
+  - name: a list in the old form
+    args: [join, -o, "1.1", "2.2", x, y]
+    files: *f
+  - name: a list of three items in the old form
+    args: [join, -o, "1.1", "2.2", "2.1", x, y]
+    files: *f
+  - name: a list in the old form after a file
+    args: [join, x, -o, "1.1", "2.2", y]
+    files: *f
+  - name: a list in the old form after another flag
+    args: [join, -o, "1.1", "2.2", -i, x, y]
+    files: *f
+  - name: a list in the old form before --
+    args: [join, -o, "1.1", "2.2", --, x, y]
+    files: *f
+  - name: an operand after -- is not a list
+    args: [join, -o, "1.1", --, "2.2", x, y]
+    files: *f
+  - name: a file read as a list in the old form
+    args: [join, -o, "1.1", x, "2.2", y]
+    files: *f
+  - name: four operands in the old form
+    args: [join, -o, "1.1", "2.2", x, y, z]
+    files: *f
+  - name: a join field in the old form
+    args: [join, -j1, "3", x3, y3]
+    files: *f
+  - name: two join fields in the old form
+    args: [join, -j1, "3", -j2, "1", x3, y3]
+    files: *f
+  - name: a join field in the old form after a file
+    args: [join, -j1, "2", k2, -2, "1", k1]
+    files: *f
+  - name: a join field in the old form beside -2
+    args: [join, -2, "2", -j1, "2", k1, k2]
+    files: *f
+  - name: an old form that conflicts with -1
+    args: [join, -j1, "2", -1, "3", k2, k1]
+    files: *f
+  - name: an old form that conflicts with -j
+    args: [join, -j1, "2", -j, "1", k2, k1]
+    files: *f
+  - name: -j1 alone is -j 1
+    args: [join, -j1, x, y]
+    files: *f
+  - name: -j1 alone after -1
+    args: [join, -j1, x, -1, "2", y]
+    files: *f
+  - name: -j with a separate value is not the old form
+    args: [join, -j, "1", "3", x, y]
+    files: *f
+  - name: -j3 is not the old form
+    args: [join, -j3, "1", x, y]
+    files: *f
+  - name: an operand after the field of the old form
+    args: [join, -j1, "2", "3", k2, k1]
+    files: *f
+  - name: a list after the old form of -j
+    args: [join, -j1, "2", -o, "1.1", "2.2", k2, k1]
+    files: *f
+  - name: join fields
+    args: [join, -1, "2", -2, "1", k1, k2]
+    files: *f
+  - name: a join field for both
+    args: [join, -j, "2", k2, k2]
+    files: *f
+  - name: the same join field twice
+    args: [join, -1, "2", -1, "2", x, y]
+    files: *f
+  - name: incompatible join fields
+    args: [join, -1, "2", -j, "1", x, y]
+    files: *f
+  - name: incompatible join fields the other way
+    args: [join, -j, "1", -1, "2", x, y]
+    files: *f
+  - name: a huge join field
+    args: [join, -j, "99999999999999999999", x, y]
+    files: *f
+  - name: a join field with a space and a sign
+    args: [join, -1, " +1", x, y]
+    files: *f
+  - name: a separator
+    args: [join, "-t,", c1, c2]
+    files: *f
+  - name: a separator and an empty filler
+    args: [join, "-t,", -e, E, c1, c2]
+    files: *f
+  - name: a separator, auto and a filler
+    args: [join, "-t,", -a1, -o, auto, -e, E, c1, c2]
+    files: *f
+  - name: a separator and a list with a filler
+    args: [join, "-t,", -e, E, -o, "1.3,2.2,1.9", c1, c2]
+    files: *f
+  - name: an empty separator
+    args: [join, -t, "", -o, "1.1,2.1,0", g1, g1]
+    files: &h
+      - {path: g1, data: "a 1\n"}
+      - {path: g2, data: "a\x00b\n"}
+      - {path: g3, data: "a\x00c\n"}
+  - name: a NUL separator
+    args: [join, -t, '\0', g2, g3]
+    files: *h
+  - name: a NUL separator in the output
+    args: [join, -t, '\0', -o, "1.1,2.1", g1, g1]
+    files: *h
+  - name: the same separator twice
+    args: [join, "-t,", "-t,", c1, c2]
+    files: *f
+  - name: incompatible separators
+    args: [join, "-t,", "-t:", c1, c2]
+    files: *f
+  - name: an empty and a NUL separator
+    args: [join, -t, "", -t, '\0', g2, g3]
+    files: *h
+  - name: a separator of two characters
+    args: [join, -t, ab, c1, c2]
+    files: *f
+  - name: a separator of a backslash and n
+    args: [join, -t, '\n', c1, c2]
+    files: *f
+  - name: a separator of two bytes in the C locale
+    args: [join, -t, "é", e1, e2]
+    files: &e
+      - {path: e1, data: "aé1\n"}
+      - {path: e2, data: "aé2\n"}
+  - name: a separator of one character in UTF-8
+    args: [join, -t, "é", e1, e2]
+    env: [LC_ALL=C.UTF-8]
+    files: *e
+  - name: blanks around fields
+    args: [join, w1, w2]
+    files:
+      - {path: w1, data: "  a   1 \n\tb 2\n"}
+      - {path: w2, data: "a  A\nb\tB\n"}
+  - name: a vertical tab is not a blank
+    args: [join, w1, w2]
+    files:
+      - {path: w1, data: "a\v1\n"}
+      - {path: w2, data: "a\vB\n"}
+  - name: empty lines join
+    args: [join, w1, w2]
+    files:
+      - {path: w1, data: "\na 1\n"}
+      - {path: w2, data: "\na 2\n"}
+  - name: no final newline
+    args: [join, w1, w2]
+    files:
+      - {path: w1, data: "a 1\nb 2"}
+      - {path: w2, data: "a A\nb B"}
+  - name: repeated keys
+    args: [join, w1, w2]
+    files:
+      - {path: w1, data: "a 1\na 2\nb 3\n"}
+      - {path: w2, data: "a x\na y\nb z\nb w\n"}
+  - name: ignore case
+    args: [join, -i, ci, cj]
+    files: &i
+      - {path: ci, data: "A 1\nb 2\n"}
+      - {path: cj, data: "a X\nB Y\n"}
+      - {path: ck, data: "a 1\nA 2\n"}
+      - {path: cl, data: "A x\na y\n"}
+  - name: case without ignore
+    args: [join, ci, cj]
+    files: *i
+  - name: ignore case and the join field
+    args: [join, --ignore-case, -o, "0", ci, cj]
+    files: *i
+  - name: ignore case with groups
+    args: [join, -i, ck, cl]
+    files: *i
+  - name: a header
+    args: [join, --header, hx, hy]
+    files: &hd
+      - {path: hx, data: "h1 H\na 1\nb 2\n"}
+      - {path: hy, data: "h2 G\na A\nb B\n"}
+  - name: a header and a list
+    args: [join, --header, -o, "1.2,2.2", hx, hy]
+    files: *hd
+  - name: a header and only unpaired lines
+    args: [join, --header, -v1, hx, hy]
+    files: *hd
+  - name: a header and auto
+    args: [join, --header, -o, auto, w1, w2]
+    files:
+      - {path: w1, data: "h\na 2 3\n"}
+      - {path: w2, data: "h\na 4\n"}
+  - name: a header and an empty second file
+    args: [join, --header, hx, empty]
+    files: [{path: hx, data: "h 1\n"}, {path: empty, data: ""}]
+  - name: a header and an empty first file
+    args: [join, --header, empty, hx]
+    files: [{path: hx, data: "h 1\n"}, {path: empty, data: ""}]
+  - name: a header is not checked
+    args: [join, --header, --check-order, w1, w2]
+    files:
+      - {path: w1, data: "h 1\nb 2\na 3\n"}
+      - {path: w2, data: "h\nb\n"}
+  - name: lines that end with NUL
+    args: [join, -z, w1, w2]
+    files:
+      - {path: w1, data: "a 1\x00b 2\x00"}
+      - {path: w2, data: "a x\x00b\ny\x00"}
+  - name: lines that end with NUL and a separator
+    args: [join, -z, "-t,", w1, w2]
+    files:
+      - {path: w1, data: "a,1\nb\x00x,2\n"}
+      - {path: w2, data: "a,A\nb\x00x,B\n"}
+  - name: the standard input
+    args: [join, "-", y]
+    stdin: "a s\nd t\n"
+    files: *f
+  - name: an unsorted file
+    args: [join, u, y]
+    files: *f
+  - name: an unsorted file with check
+    args: [join, --check-order, u, y]
+    files: *f
+  - name: an unsorted file without check
+    args: [join, --nocheck-order, u, y]
+    files: *f
+  - name: unsorted files with every line paired
+    args: [join, u, u]
+    files: *f
+  - name: an unsorted standard input
+    args: [join, "-", y]
+    stdin: "b\na\n"
+    files: *f
+  - name: an unsorted file with a name that needs quotes
+    args: [join, "a b", y]
+    files:
+      - {path: a b, data: "b 1\na 2\n"}
+      - {path: y, data: "a A\nc C\n"}
+  - name: an unsorted pair after a pair
+    args: [join, f1, f2]
+    files:
+      - {path: f1, data: "b\na\n"}
+      - {path: f2, data: "b\nc\n"}
+  - name: an unsorted pair after a pair with check
+    args: [join, --check-order, f1, f2]
+    files:
+      - {path: f1, data: "b\na\n"}
+      - {path: f2, data: "b\nc\n"}
+  - name: an unsorted line after a line not paired
+    args: [join, f1, f2]
+    files:
+      - {path: f1, data: "a\nc\nb\nd\nc\n"}
+      - {path: f2, data: "x\n"}
+  - name: unsorted lines after the end of the other file
+    args: [join, f1, f2]
+    files:
+      - {path: f1, data: "x\na\n"}
+      - {path: f2, data: "b\n"}
+  - name: unsorted lines and an empty file
+    args: [join, -a1, f1, empty]
+    files:
+      - {path: f1, data: "x\nb\na\n"}
+      - {path: empty, data: ""}
+  - name: unsorted lines and an empty file with check
+    args: [join, --check-order, f1, empty]
+    files:
+      - {path: f1, data: "x\nb\na\n"}
+      - {path: empty, data: ""}
+  - name: unsorted lines in both files
+    args: [join, -a1, f1, f2]
+    files:
+      - {path: f1, data: "b\na\nd\nc\n"}
+      - {path: f2, data: "z\ny\n"}
+  - name: a missing join field is empty
+    args: [join, -2, "2", f1, f2]
+    files:
+      - {path: f1, data: "a\nb 1\n"}
+      - {path: f2, data: "x b\ny\n"}
+  - name: no operand
+    args: [join]
+  - name: one operand
+    args: [join, x]
+  - name: an extra operand
+    args: [join, x, y, z]
+  - name: both files are the standard input
+    args: [join, "-", "-"]
+  - name: a missing file
+    args: [join, nofile, y]
+    files: *f
+  - name: a missing second file
+    args: [join, x, nofile]
+    files: *f
+  - name: a directory
+    args: [join, ., y]
+    files: *f
+  - name: a directory second
+    args: [join, x, .]
+    files: *f
+  - name: a bad file number
+    args: [join, -a3, x, y]
+  - name: a file number of zero
+    args: [join, -v0, x, y]
+  - name: a file number with junk
+    args: [join, -a, 1x, x, y]
+  - name: an empty file number
+    args: [join, -v, "", x, y]
+  - name: a join field of zero
+    args: [join, -1, "0", x, y]
+  - name: a bad join field
+    args: [join, -1, x, x, y]
+  - name: a negative join field
+    args: [join, -1, "-1", x, y]
+  - name: a join field with a suffix
+    args: [join, -2, 2k, x, y]
+  - name: a bad field after the file
+    args: [join, -o, "1.3.4", x, y]
+  - name: a bad file in a list
+    args: [join, -o, "3.1", x, y]
+  - name: a field of zero in a list
+    args: [join, -o, "1.0", x, y]
+  - name: a join field with a field
+    args: [join, -o, "0.1", x, y]
+  - name: an empty list
+    args: [join, -o, "", x, y]
+  - name: a bad field in a list
+    args: [join, -o, "1.x", x, y]
+  - name: a file without a field
+    args: [join, -o, "1", x, y]
+  - name: a file and a dot
+    args: [join, -o, "1.", x, y]
+  - name: two zeros
+    args: [join, -o, "00", x, y]
+  - name: a zero before a file
+    args: [join, -o, "01.1", x, y]
+  - name: the same filler twice
+    args: [join, -e, a, -e, a, -a1, -o, "1.1,2.5", x, y]
+    files: *f
+  - name: conflicting fillers
+    args: [join, -e, a, -e, b, -a1, -o, "1.1,2.5", x, y]
+    files: *f
+  - name: an unknown flag
+    args: [join, -x, x, y]
+  - name: a missing value
+    args: [join, -o]
+  - name: a missing field
+    args: [join, -1]
+  - name: an ambiguous flag
+    args: [join, --he, x, y]
+  - name: a value for a flag that takes none
+    args: [join, --header=1, x, y]

@@ -1,0 +1,159 @@
+# The answers of setarch from util-linux 2.42.4 to the cases in testdata/applets/setarch.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: setarch from util-linux 2.42.4
+cases:
+- name: no operand
+  stdout: ""
+  stderr: "setarch: no architecture argument or personality flags specified\n"
+  status: 1
+- name: an unknown option
+  stdout: ""
+  stderr: "setarch: invalid option -- 'x'\nTry 'setarch --help' for more information.\n"
+  status: 1
+- name: an unknown long option
+  stdout: ""
+  stderr: "setarch: unrecognized option '--x'\nTry 'setarch --help' for more information.\n"
+  status: 1
+- name: linux64 and a program
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: linux32 and a program
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: uname26 and a program
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: the status of the program
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: an unknown architecture
+  stdout: ""
+  stderr: "setarch: foo: Unrecognized architecture\n"
+  status: 1
+- name: a flag without an architecture
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: verbose with a flag
+  stdout: |-
+    Switching on ADDR_NO_RANDOMIZE.
+    Execute command `printf'.
+    ok
+  stderr: ""
+  status: 0
+- name: verbose and every flag
+  stdout: |-
+    Switching on ADDR_LIMIT_32BIT.
+    Switching on FDPIC_FUNCPTRS.
+    Switching on SHORT_INODE.
+    Switching on ADDR_COMPAT_LAYOUT.
+    Switching on ADDR_NO_RANDOMIZE.
+    Switching on WHOLE_SECONDS.
+    Switching on STICKY_TIMEOUTS.
+    Switching on READ_IMPLIES_EXEC.
+    Switching on MMAP_PAGE_ZERO.
+    Switching on ADDR_LIMIT_3GB.
+    Switching on UNAME26.
+    Execute command `printf'.
+    ok
+  stderr: ""
+  status: 0
+- name: verbose after a flag
+  stdout: |-
+    Switching on ADDR_LIMIT_3GB.
+    Execute command `printf'.
+    ok
+  stderr: ""
+  status: 0
+- name: verbose with an architecture
+  stdout: |-
+    Execute command `printf'.
+    ok
+  stderr: ""
+  status: 0
+- name: verbose before an architecture
+  stdout: ""
+  stderr: "setarch: no architecture argument or personality flags specified\n"
+  status: 1
+- name: the long flags
+  stdout: |-
+    Switching on ADDR_NO_RANDOMIZE.
+    Switching on ADDR_LIMIT_3GB.
+    Switching on ADDR_LIMIT_32BIT.
+    Execute command `printf'.
+    ok
+  stderr: ""
+  status: 0
+- name: 4gb alone
+  stdout: ""
+  stderr: "setarch: no architecture argument or personality flags specified\n"
+  status: 1
+- name: a program that is not found
+  stdout: ""
+  stderr: "setarch: failed to execute no-such-program: No such file or directory\n"
+  status: 127
+- name: show a personality
+  stdout: |
+    PER_LINUX (ADDR_NO_RANDOMIZE)
+  stderr: ""
+  status: 0
+- name: show every flag
+  stdout: |
+    PER_LINUX (UNAME26 ADDR_NO_RANDOMIZE FDPIC_FUNCPTRS MMAP_PAGE_ZERO ADDR_COMPAT_LAYOUT READ_IMPLIES_EXEC ADDR_LIMIT_32BIT SHORT_INODE WHOLE_SECONDS STICKY_TIMEOUTS ADDR_LIMIT_3GB 0x0001ff00)
+  stderr: ""
+  status: 0
+- name: show an unknown domain
+  stdout: |
+    0x05
+  stderr: ""
+  status: 0
+- name: show PER_LINUX32
+  stdout: |
+    PER_LINUX32
+  stderr: ""
+  status: 0
+- name: show a bad personality
+  stdout: ""
+  stderr: "setarch: could not parse personality: 'x'\n"
+  status: 1
+- name: show a personality that overflows
+  stdout: ""
+  stderr: "setarch: could not parse personality: '99999999999': Numerical result out of range\n"
+  status: 1
+- name: show with a bad pid
+  stdout: ""
+  stderr: "setarch: invalid PID argument: 'x'\n"
+  status: 1
+- name: linux32 runs a program
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: linux64 runs a program
+  stdout: |-
+    Execute command `printf'.
+    ok
+  stderr: ""
+  status: 0
+- name: linux64 takes no list
+  stdout: ""
+  stderr: "linux64: unrecognized option '--list'\nTry 'linux64 --help' for more information.\n"
+  status: 1
+- name: linux32 with a flag
+  stdout: |-
+    Switching on ADDR_NO_RANDOMIZE.
+    Execute command `printf'.
+    ok
+  stderr: ""
+  status: 0
+- name: linux32 with an unknown option
+  stdout: ""
+  stderr: "linux32: invalid option -- 'x'\nTry 'linux32 --help' for more information.\n"
+  status: 1
+- name: the options after the program are its own
+  stdout: -R
+  stderr: ""
+  status: 0

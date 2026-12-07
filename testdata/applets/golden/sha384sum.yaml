@@ -1,0 +1,66 @@
+# The answers of sha384sum (GNU coreutils) 9.12 to the cases in testdata/applets/sha384sum.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: sha384sum (GNU coreutils) 9.12
+cases:
+- name: the standard input
+  stdout: |
+    cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7  -
+  stderr: ""
+  status: 0
+- name: empty input
+  stdout: |
+    38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b  -
+  stderr: ""
+  status: 0
+- name: files
+  stdout: |
+    cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7  a
+    d752c2c51fba0e29aa190570a9d4253e44077a058d3297fa3a5630d5bd012622f97c28acaed313b5c83bb990caa7da85  -
+  stderr: "sha384sum: nofile: No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: tag
+  stdout: |
+    SHA384 (a) = cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: binary
+  stdout: |
+    cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7 *a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: check
+  stdout: "a: OK\na: OK\nb: FAILED\nb: OK\n"
+  stderr: "sha384sum: sums: 1: improperly formatted SHA384 checksum line\nsha384sum: sums: 2: improperly formatted SHA384 checksum line\nsha384sum: WARNING: 2 lines are improperly formatted\nsha384sum: WARNING: 1 computed checksum did NOT match\n"
+  status: 1
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+  - path: b
+    data: x
+    mode: "644"
+  - path: sums
+    data: |
+      garbage
+      MD5 (a) = 900150983cd24fb0d6963f7d28e17f72
+      SHA384 (a) = cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7
+      cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7  a
+      cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7  b
+      d752c2c51fba0e29aa190570a9d4253e44077a058d3297fa3a5630d5bd012622f97c28acaed313b5c83bb990caa7da85 *b
+    mode: "644"
+- name: an unknown flag
+  stdout: ""
+  stderr: "sha384sum: invalid option -- 'l'\nTry 'sha384sum --help' for more information.\n"
+  status: 1

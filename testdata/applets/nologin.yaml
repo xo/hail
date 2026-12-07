@@ -1,0 +1,20 @@
+# The cases of the applet nologin (D51). internal/cmd/appletgolden records
+# the answers of nologin of util-linux to them in golden/nologin.yaml, on a
+# host without /etc/nologin.txt.
+cases:
+  - name: no arguments
+    args: [nologin]
+  - name: a command as su gives it
+    args: [nologin, -c, "echo hi"]
+  - name: the flags of a shell
+    args: [nologin, -l, -i, -r, --posix, --norc, --noprofile, --rcfile, x, --init-file, y]
+  - name: operands
+    args: [nologin, a, b]
+  - name: a missing command
+    args: [nologin, -c]
+  - name: a missing file
+    args: [nologin, --rcfile]
+  - name: an unknown flag
+    args: [nologin, -s]
+  - name: an ambiguous flag
+    args: [nologin, --n]

@@ -1,0 +1,120 @@
+# The cases of the applet flock (D51). internal/cmd/appletgolden records the
+# answers of flock of util-linux to them in golden/flock.yaml. A lock that
+# another process holds, the time that --verbose prints, and the command of
+# -c, which runs $SHELL, are tested in flock_test.go.
+cases:
+  - name: no arguments
+    args: [flock]
+  - name: a flag and no operand
+    args: [flock, -x]
+  - name: a word for a descriptor
+    args: [flock, x]
+  - name: a descriptor too large
+    args: [flock, "99999999999"]
+  - name: a negative descriptor
+    args: [flock, --, "-1"]
+  - name: a descriptor that is not open
+    args: [flock, "7"]
+  - name: a new file and true
+    args: [flock, f, "true"]
+    files:
+      - path: d
+        dir: true
+  - name: a file that exists and false
+    args: [flock, f, "false"]
+    files:
+      - path: f
+        data: "x\n"
+  - name: a shared lock
+    args: [flock, -s, f, "true"]
+    files:
+      - path: f
+  - name: a shared and then an exclusive lock
+    args: [flock, -s, -x, f, "true"]
+  - name: an exclusive lock by -e
+    args: [flock, -e, f, "true"]
+  - name: an unlock
+    args: [flock, -u, f, "true"]
+  - name: no wait
+    args: [flock, -n, f, "true"]
+  - name: no wait by --nb
+    args: [flock, --nb, f, "true"]
+  - name: a timeout
+    args: [flock, -w, "2", f, "true"]
+  - name: a timeout of zero
+    args: [flock, -w, "0", f, "true"]
+  - name: a timeout in hex
+    args: [flock, -w, "0x10", f, "true"]
+  - name: a timeout with an exponent
+    args: [flock, --wait=1e1, f, "true"]
+  - name: a bad timeout
+    args: [flock, -w, x, f, "true"]
+  - name: an empty timeout
+    args: [flock, -w, "", f, "true"]
+  - name: a timeout with two points
+    args: [flock, -w, "1.5.3", f, "true"]
+  - name: a negative timeout
+    args: [flock, -w, "-1", f, "true"]
+  - name: an infinite timeout
+    args: [flock, -w, inf, f, "true"]
+  - name: a timeout that is not a number
+    args: [flock, -w, nan, f, "true"]
+  - name: a conflict status
+    args: [flock, -E, "7", f, "true"]
+  - name: a bad conflict status
+    args: [flock, -E, x, f, "true"]
+  - name: a conflict status with letters
+    args: [flock, -E, 1x, f, "true"]
+  - name: a conflict status too large
+    args: [flock, -E, "300"]
+  - name: a negative conflict status
+    args: [flock, --conflict-exit-code=-1, f, "true"]
+  - name: a folder
+    args: [flock, d, "true"]
+    files:
+      - path: d
+        dir: true
+  - name: a file in a folder that does not exist
+    args: [flock, nonexist/x, "true"]
+  - name: a program that does not exist
+    args: [flock, f, nosuchprog]
+  - name: close and no fork
+    args: [flock, -o, -F, f, "true"]
+  - name: a lock of fcntl
+    args: [flock, --fcntl, f, "true"]
+  - name: a start in hex
+    args: [flock, --start, "0x10", f, "true"]
+  - name: a length of zero
+    args: [flock, --length, "0", f, "false"]
+  - name: a bad start
+    args: [flock, --start, x, f, "true"]
+  - name: a negative start
+    args: [flock, --start, "-5", f, "true"]
+  - name: a negative length
+    args: [flock, --length, "-1", f, "true"]
+  - name: a start too large
+    args: [flock, --start, "99999999999999999999", f, "true"]
+  - name: -c with no command
+    args: [flock, f, -c]
+  - name: -c with two commands
+    args: [flock, f, -c, a, b]
+  - name: --command with two commands
+    args: [flock, f, --command, a, b]
+  - name: -c before the file
+    args: [flock, -c, "true", f]
+  - name: the flags end at the file
+    args: [flock, f, "true", -x]
+  - name: an unknown flag
+    args: [flock, --bogus]
+  - name: an unknown letter
+    args: [flock, -z, f, "true"]
+  - name: an ambiguous flag
+    args: [flock, --no, f, "true"]
+  - name: an abbreviated flag
+    args: [flock, --non, f, "true"]
+  - name: a timeout without a value
+    args: [flock, -w]
+  - name: a bool flag with a value
+    args: [flock, --verbose=1, f, "true"]
+  - name: double dash
+    args: [flock, --, f, "true"]

@@ -1,0 +1,109 @@
+# The cases of the applet tsort (D51). internal/cmd/appletgolden records the
+# answers of GNU tsort to them in golden/tsort.yaml.
+cases:
+  - name: a chain
+    args: [tsort]
+    stdin: "a b\nb c\na d\n"
+  - name: a file
+    args: [tsort, f]
+    files: [{path: f, data: "a b\nb c\na d\n"}]
+  - name: the standard input as -
+    args: [tsort, "-"]
+    stdin: "x y\n"
+  - name: empty input
+    args: [tsort]
+    stdin: ""
+  - name: blanks between tokens
+    args: [tsort]
+    stdin: "  a\tb\n\n c  d  \n"
+  - name: pairs over lines
+    args: [tsort]
+    stdin: "a\nb c\nd"
+  - name: a token paired with itself
+    args: [tsort]
+    stdin: "a a\nb a\n"
+  - name: repeated pairs
+    args: [tsort]
+    stdin: "a b\na b\nb c\n"
+  - name: many starts in byte order
+    args: [tsort]
+    stdin: "z 1\ny 2\nx 3\nB 4\na 5\n"
+  - name: successors last added first
+    args: [tsort]
+    stdin: "r a\nr b\nr c\nr d\n"
+  - name: a diamond
+    args: [tsort]
+    stdin: "a b\na c\nb d\nc d\nd e\n"
+  - name: a loop of two
+    args: [tsort]
+    stdin: "b a\na b\n"
+  - name: a loop of two in a file
+    args: [tsort, cy]
+    files: [{path: cy, data: "a b\nb a\n"}]
+  - name: a loop after a start
+    args: [tsort]
+    stdin: "x y\ny z\nz y\n"
+  - name: two loops
+    args: [tsort]
+    stdin: "z y\ny z\na b\nb a\n"
+  - name: loops that share a token
+    args: [tsort]
+    stdin: "a b\nb c\nc a\nc d\nd e\ne c\n"
+  - name: a loop found from inside
+    args: [tsort]
+    stdin: "a b\nb c\nc b\nc a\n"
+  - name: loops of two that share a token
+    args: [tsort]
+    stdin: "q r\nr q\nr s\ns r\n"
+  - name: a loop of two and a loop of three
+    args: [tsort]
+    stdin: "a b\nb a\nb c\nc d\nd b\n"
+  - name: a loop with a way in
+    args: [tsort]
+    stdin: "1 2\n2 3\n3 1\n0 1\n"
+  - name: a loop of four
+    args: [tsort]
+    stdin: "d c\nc b\nb a\na d\n"
+  - name: a loop and a separate pair
+    args: [tsort]
+    stdin: "c d\na b\nb c\nd a\ne f\n"
+  - name: a loop with repeated pairs
+    args: [tsort]
+    stdin: "a b\na b\nb a\n"
+  - name: a large graph with loops
+    args: [tsort]
+    stdin: "a b\nb c\nc d\nd a\nc e\ne f\nf c\ng h\nh g\nb g\nx a\ny x\nf y\n"
+  - name: the w flag does nothing
+    args: [tsort, -w]
+    stdin: "a b\nb a\nc d\nd c\n"
+  - name: a loop in a file with a name that needs quotes
+    args: [tsort, "c d"]
+    files: [{path: c d, data: "a b\nb a\n"}]
+  - name: an odd number of tokens
+    args: [tsort]
+    stdin: "a b c\n"
+  - name: an odd number of tokens in a file
+    args: [tsort, "o d"]
+    files: [{path: o d, data: "a"}]
+  - name: other spaces are not separators
+    args: [tsort]
+    stdin: "a\vb\fc\rd\n"
+  - name: bytes past ASCII
+    args: [tsort]
+    stdin: "é b\nb a\n"
+  - name: NUL bytes
+    args: [tsort]
+    stdin: "a\x00b c\n"
+  - name: a missing file
+    args: [tsort, nofile]
+  - name: a directory
+    args: [tsort, .]
+  - name: an extra operand
+    args: [tsort, f, g]
+  - name: an unknown flag
+    args: [tsort, -x]
+  - name: an unknown long flag
+    args: [tsort, --w]
+  - name: operands after --
+    args: [tsort, --, "-"]
+    stdin: "a b\n"

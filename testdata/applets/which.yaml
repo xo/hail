@@ -1,0 +1,86 @@
+# The cases of the applet which (D51). internal/cmd/appletgolden records the
+# answers of GNU which to them in golden/which.yaml. The recorder runs the
+# reference with the PATH of the host, so these cases name commands by a
+# path with a slash, and only commands that exist: the message for a missing
+# command names PATH. The unit tests cover the search of PATH. A usage error
+# makes GNU which write its help, which is under the GPL, so no case here
+# has one.
+cases:
+  - name: a relative path
+    args: [which, ./bin/x]
+    files: &tree
+      - {path: bin, dir: true}
+      - {path: bin/x, data: "#!/bin/sh\n", mode: "755"}
+      - {path: bin/y, data: "y\n", mode: "644"}
+      - {path: sub, dir: true}
+      - {path: sub/x, data: "#!/bin/sh\n", mode: "755"}
+      - {path: sub/z, data: "#!/bin/sh\n", mode: "700"}
+  - name: a path without a leading dot
+    args: [which, bin/x]
+    files: *tree
+  - name: a path that is cleaned
+    args: [which, sub/../bin/x, .//bin//x, ./sub/./x]
+    files: *tree
+  - name: a file that only the owner runs
+    args: [which, sub/z]
+    files: *tree
+  - name: several commands
+    args: [which, bin/x, sub/x]
+    files: *tree
+  - name: all matches
+    args: [which, -a, ./bin/x]
+    files: *tree
+  - name: show-dot on a path with a dot
+    args: [which, --show-dot, ./bin/x, sub/x]
+    files: *tree
+  - name: an option after the operand
+    args: [which, ./bin/x, --all]
+    files: *tree
+  - name: double dash
+    args: [which, --, ./bin/x]
+    files: *tree
+  - name: an alias
+    args: [which, -i, ll]
+    stdin: "alias ll='./bin/x -l'\n"
+    files: *tree
+  - name: an alias with spaces
+    args: [which, --read-alias, ll]
+    stdin: "alias  ll='./bin/x -l'\n  alias ll='./sub/x'\n"
+    files: *tree
+  - name: an alias without the word alias
+    args: [which, -i, ll]
+    stdin: "alias -- ll='nope'\nll='./sub/x'\n"
+    files: *tree
+  - name: an alias to a missing command
+    args: [which, -i, ll]
+    stdin: "alias ll='nope -l'\n"
+    files: *tree
+  - name: an alias and a path
+    args: [which, -i, ll, ./bin/x]
+    stdin: "alias ll='./sub/x'\n"
+    files: *tree
+  - name: skip-alias
+    args: [which, -i, --skip-alias, ./bin/x]
+    stdin: "alias ll='./sub/x'\n"
+    files: *tree
+  - name: functions
+    args: [which, --read-functions, foo, bar, ./bin/x]
+    stdin: "foo () \n{ \n    x -v\n}\nbar () \n{ \n    echo\n}\n"
+    files: *tree
+  - name: skip-functions
+    args: [which, --read-functions, --skip-functions, ./bin/x]
+    stdin: "foo () \n{ \n    x -v\n}\n"
+    files: *tree
+  - name: missing commands with a slash
+    args: [which, ./nope, sub/nope, /nonexistent/nope, bin/y, ./sub/../bin/y, a/b/c, bin/x]
+    files: *tree
+  - name: a folder is not a command
+    args: [which, ./sub]
+    files: *tree
+  - name: skip-dot skips a relative folder
+    args: [which, --skip-dot, ./bin/x]
+    files: *tree
+  - name: an alias to a missing path
+    args: [which, -i, ll]
+    stdin: "alias ll='./nope -l'\n"
+    files: *tree

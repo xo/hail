@@ -1,0 +1,146 @@
+# The cases of the applet touch (D51). internal/cmd/appletgolden records
+# the answers of GNU touch to them in golden/touch.yaml. The tree of a
+# golden file holds no times, so the unit tests in applets/touch test the
+# times that touch sets.
+cases:
+  - name: a new file
+    args: [touch, f]
+  - name: a file that exists
+    args: [touch, f]
+    files:
+      - {path: f, data: "x"}
+  - name: many files
+    args: [touch, a, b, c]
+  - name: no create
+    args: [touch, -c, f, g]
+    files:
+      - {path: g, data: "x"}
+  - name: no dereference of a missing file
+    args: [touch, -h, f]
+  - name: no dereference of a dangling link
+    args: [touch, -h, l]
+    files:
+      - {path: l, link: nowhere}
+  - name: a dangling link
+    args: [touch, l]
+    files:
+      - {path: l, link: nowhere}
+  - name: a directory
+    args: [touch, d, d/]
+    files:
+      - {path: d, dir: true}
+  - name: a slash after a missing name
+    args: [touch, f/]
+  - name: a slash after a file
+    args: [touch, f/]
+    files:
+      - {path: f, data: "x"}
+  - name: a missing folder
+    args: [touch, d/x/y]
+    files:
+      - {path: d, dir: true}
+  - name: a file under a file
+    args: [touch, f/x]
+    files:
+      - {path: f, data: "x"}
+  - name: a folder without write permission
+    args: [touch, d/x]
+    files:
+      - {path: d, dir: true, mode: "555"}
+  - name: a date
+    args: [touch, -d, "2001-02-03 04:05:06", f]
+  - name: a date that is not valid
+    args: [touch, -d, foo, f]
+  - name: a stamp
+    args: [touch, -t, "200102030405.06", f]
+  - name: a stamp with a short year
+    args: [touch, -t, "0102030405", f]
+  - name: a stamp without a year
+    args: [touch, -t, "02030405", f]
+  - name: a leap second
+    args: [touch, -t, "200012312359.60", f]
+  - name: a stamp that is too short
+    args: [touch, -t, "2001", f]
+  - name: a stamp with a bad month
+    args: [touch, -t, "200113030405", f]
+  - name: a stamp with odd digits
+    args: [touch, -t, "2001020304059", f]
+  - name: a stamp with one digit of seconds
+    args: [touch, -t, "200102030405.6", f]
+  - name: a reference file
+    args: [touch, -r, g, f]
+    files:
+      - {path: g, data: "x"}
+  - name: a reference file that is missing
+    args: [touch, -r, nowhere, f]
+  - name: a reference file and a date
+    args: [touch, -r, g, -d, "+1 day", f]
+    files:
+      - {path: g, data: "x"}
+  - name: a stamp and a date
+    args: [touch, -t, "200101010000", -d, "2001-01-01", f]
+  - name: a stamp and a reference file
+    args: [touch, -r, g, -t, "200101010000", f]
+    files:
+      - {path: g, data: "x"}
+  - name: access time
+    args: [touch, -a, --time=mtime, f]
+  - name: a time word that is not valid
+    args: [touch, --time=foo, f]
+  - name: an abbreviated time word
+    args: [touch, --time=acc, f]
+  - name: an ambiguous time word
+    args: [touch, --time=m, f]
+  - name: the f flag
+    args: [touch, -f, f]
+  - name: no operand
+    args: [touch]
+  - name: no operand after a date
+    args: [touch, -d, "2001-01-01"]
+  - name: the standard output
+    args: [touch, "-"]
+  # W122: _POSIX2_VERSION and TZ.
+  - name: an old time operand under POSIX 1992
+    args: [touch, "0102030499", f]
+    env: [_POSIX2_VERSION=199209, TZ=UTC0]
+  - name: an old time operand in C.UTF-8
+    args: [touch, "0102030499", f]
+    env: [_POSIX2_VERSION=199209, TZ=UTC0, LC_ALL=C.UTF-8]
+  - name: an old time operand with a year before 69 is a file
+    args: [touch, "0102030468", f]
+    env: [_POSIX2_VERSION=199209]
+  - name: an old time operand that is not a date is a file
+    args: [touch, "0230030499", f]
+    env: [_POSIX2_VERSION=199209]
+  - name: an old time operand alone is a file
+    args: [touch, "0102030499"]
+    env: [_POSIX2_VERSION=199209]
+  - name: an old time operand after -- 
+    args: [touch, --, "0102030499", f]
+    env: [_POSIX2_VERSION=199209, TZ=UTC0]
+  - name: an old time operand with -d is a file
+    args: [touch, -d, "2001-01-01", "0102030499", f]
+    env: [_POSIX2_VERSION=199209]
+  - name: an old time operand under POSIX 2001 is a file
+    args: [touch, "0102030499", f]
+    env: [_POSIX2_VERSION=200112]
+  - name: an old time operand under POSIX 2008 is a file
+    args: [touch, "0102030499", f]
+  - name: -d in a zone by name
+    args: [touch, -d, "2001-02-03 04:05:06", f]
+    env: [TZ=Asia/Tokyo]
+  - name: -d in a POSIX zone
+    args: [touch, -d, "2001-02-03 04:05:06", f]
+    env: [TZ=EST5EDT]
+  - name: -d in an empty zone
+    args: [touch, -d, "2001-02-03 04:05:06", f]
+    env: [TZ=]
+  - name: -d in a missing zone
+    args: [touch, -d, "2001-02-03 04:05:06", f]
+    env: [TZ=Foo/Bar]
+  - name: -d with a TZ in the date
+    args: [touch, -d, 'TZ="Asia/Tokyo" 2001-02-03 04:05:06', f]
+    env: [TZ=UTC0]
+  - name: -d with a bad date in C.UTF-8
+    args: [touch, -d, bogus, f]
+    env: [LC_ALL=C.UTF-8]

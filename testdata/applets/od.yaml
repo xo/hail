@@ -1,0 +1,339 @@
+# The cases of the applet od (D51). internal/cmd/appletgolden records the
+# answers of GNU od to them in golden/od.yaml.
+cases:
+  - name: the default format
+    args: [od, f]
+    files:
+      - {path: f, data: "hello world\n\0\x01\x7f"}
+  - name: the standard input
+    args: [od]
+    stdin: "abc"
+  - name: empty input
+    args: [od]
+  - name: characters
+    args: [od, -c]
+    stdin: "hello\tworld\n\0\x01\x07\x08\x0b\x0c\r\x1b\x7f"
+  - name: high bytes as characters
+    args: [od, -c, f]
+    files:
+      - {path: f, data64: "gP/+wQ=="}
+  - name: named characters
+    args: [od, -a]
+    stdin: "hello world\n\0\x01\x1f\x7f"
+  - name: named characters of high bytes
+    args: [od, -a, f]
+    files:
+      - {path: f, data64: "gP/+wQ=="}
+  - name: hexadecimal bytes
+    args: [od, -t, x1, f]
+    files:
+      - {path: f, data: "hello world\n\0\x01\x7f"}
+  - name: hexadecimal bytes with characters
+    args: [od, -tx1z, f]
+    files:
+      - {path: f, data: "hello world\n\0\x01\x7fxyz"}
+  - name: every integer format
+    args: [od, -to1, -tu1, -td1, -tx1, f]
+    files:
+      - {path: f, data64: "AAF/gP8gYQ=="}
+  - name: 2 byte units
+    args: [od, -to2, -tu2, -td2, -tx2, f]
+    files:
+      - {path: f, data64: "AAF/gP8gYYD/"}
+  - name: 4 byte units
+    args: [od, -to4, -tu4, -td4, -tx4, f]
+    files:
+      - {path: f, data64: "AAF/gP8gYYD///9/AAAAgA=="}
+  - name: 8 byte units
+    args: [od, -to8, -tu8, -td8, -tx8, f]
+    files:
+      - {path: f, data64: "AAF/gP8gYYD///////////////////9/AAAAAAAAAIA="}
+  - name: sizes by letter
+    args: [od, -tdC, -tdS, -tdI, -tdL, f]
+    files:
+      - {path: f, data: "abcdefghijklmnop"}
+  - name: default sizes
+    args: [od, -td, -to, -tu, -tx, -N, "8", f]
+    files:
+      - {path: f, data: "abcdefghijklmnop"}
+  - name: the old letters
+    args: [od, -b, -d, -i, -l, -o, -s, -x, f]
+    files:
+      - {path: f, data: "abcdefghijklmnop"}
+  - name: the hidden old letters
+    args: [od, -B, -D, -h, -H, -I, -L, -O, -X, f]
+    files:
+      - {path: f, data: "abcdefghijklmnop"}
+  - name: floats
+    args: [od, -tf4, f]
+    files:
+      - {path: f, data64: "AACAP83MzD0AJHRJa3PrTAAAAIAAAIB/AADAfwCWGEs="}
+  - name: doubles
+    args: [od, -tf8, f]
+    files:
+      - {path: f, data64: "AAAAAAAA8D+amZmZmZm5PwAAAACAhC5BAAAAVDRvnUEAgOA3ecMwQQAAAAAAAPB/"}
+  - name: doubles of 15 to 17 digits
+    args: [od, -tfD, f]
+    files:
+      - {path: f, data64: "AACAPyQsiyMAAMAQAAAAAAAAAAAAAPg/GC1EVPshCUA="}
+  - name: float letters and old float letters
+    args: [od, -f, -e, -F, -tfF, f]
+    files:
+      - {path: f, data64: "AACAPyQsiyMAAMAQAAAAAAAAAAAAAPg/GC1EVPshCUA="}
+  - name: half and brain floats
+    args: [od, -tfH, -tfB, -tf2, f]
+    files:
+      - {path: f, data64: "AACAPyQsiyMAAMAQAAAAAAAA+D8YLURU+yEJQAB8APw="}
+  - name: long doubles
+    args: [od, -tfL, f]
+    files:
+      - {path: f, data64: "AAAAAAAAAID/PwAAAAAAAAAAAAAAAAAAAMD/PwAAAAAAAM3MzMzMzMzM+z8AAAAAAAAAAAAAAAAAAACA/38AAAAAAAAAAAAAAAAAAMD/fwAAAAAAAA=="}
+  - name: long doubles by size
+    args: [od, -tf16, -N, "16", f]
+    files:
+      - {path: f, data64: "AAAAAAAAAID/PwAAAAAAAA=="}
+  - name: bytes and doubles line up
+    args: [od, -tx1, -tf8, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghabcdefghxyz"}
+  - name: named characters and words line up
+    args: [od, -ta, -tx, -N, "4", f]
+    files:
+      - {path: f, data: "abcdefgh"}
+  - name: two formats with z
+    args: [od, -td4z, -tx1z, f]
+    files:
+      - {path: f, data: "0123456789abcdefXYZ"}
+  - name: repeated lines
+    args: [od, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghabcdefghabcdefghabcdefghxyz"}
+  - name: repeated lines at the end
+    args: [od, -tx1, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghabcdefgh"}
+  - name: repeated lines with -v
+    args: [od, -v, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghabcdefghxyz"}
+  - name: repeated lines with output-duplicates
+    args: [od, --output-duplicates, -tx1, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghabcdefghxyz"}
+  - name: decimal addresses
+    args: [od, -Ad, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghijklmnopabcdefghxyz"}
+  - name: hexadecimal addresses
+    args: [od, -A, x, -tx1, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghijklmnopabcdefghxyz"}
+  - name: no addresses
+    args: [od, -An, -tx1, -tc, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghijklmnopabcdefghxyz"}
+  - name: the long radix flag
+    args: [od, --address-radix=o, f]
+    files:
+      - {path: f, data: "ab"}
+  - name: a bad radix
+    args: [od, -A, z, f]
+  - name: a long radix
+    args: [od, -A, dd, f]
+  - name: skip and limit
+    args: [od, -j, "3", -N, "4", -c, f]
+    files:
+      - {path: f, data: "hello world"}
+  - name: skip in hexadecimal
+    args: [od, -j, "0x10", -tx1, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghijklmnopabcdefghxyz"}
+  - name: skip in octal
+    args: [od, -j, "010", -c, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghijklmnop"}
+  - name: skip with a suffix
+    args: [od, --skip-bytes=1b, -c, f]
+    files:
+      - {path: f, data: "abc"}
+  - name: limit with suffixes
+    args: [od, -N, 1kB, -tx1, -An, f]
+    files:
+      - {path: f, data: "abc"}
+  - name: limit zero
+    args: [od, -j, "2", -N, "0", f]
+    files:
+      - {path: f, data: "abc"}
+  - name: skip past the end
+    args: [od, -j, "100", f]
+    files:
+      - {path: f, data: "abc"}
+  - name: skip across files
+    args: [od, -j, "5", -c, a, b]
+    files:
+      - {path: a, data: "0123"}
+      - {path: b, data: "abcdef"}
+  - name: a bad suffix
+    args: [od, -N, 3x, f]
+  - name: a suffix B alone
+    args: [od, -N, 1B, f]
+  - name: a suffix Ki
+    args: [od, -N, 1Ki, f]
+  - name: a hexadecimal prefix without digits
+    args: [od, -N, 0x, f]
+  - name: a negative limit
+    args: [od, -N, "-1", f]
+  - name: a skip too large
+    args: [od, -j, "99999999999999999999999", f]
+  - name: a limit that overflows with its suffix
+    args: [od, -N, 99999999999999999E, f]
+  - name: width 4
+    args: [od, -w4, -tx1, f]
+    files:
+      - {path: f, data: "hello world\n\0\x01\x7f"}
+  - name: width without a value
+    args: [od, -w, -tx1, f]
+    files:
+      - {path: f, data: "hello world\n\0\x01\x7fhello world\n\0\x01\x7f"}
+  - name: the long width without a value
+    args: [od, --width, -tx1, f]
+    files:
+      - {path: f, data: "hello world\n\0\x01\x7fhello world\n\0\x01\x7f"}
+  - name: width that does not fit the units
+    args: [od, -w5, -tx2, f]
+    files:
+      - {path: f, data: "abcdefgh"}
+  - name: width zero
+    args: [od, -w0, f]
+  - name: width with a separate word is a file
+    args: [od, -w, "8", f]
+    files:
+      - {path: f, data: "abcdefghij"}
+  - name: big endian
+    args: [od, --endian=big, -tx2, -tx4, f]
+    files:
+      - {path: f, data: "abcdefghxyz"}
+  - name: little endian
+    args: [od, --endian=little, -tx2, f]
+    files:
+      - {path: f, data: "abcdefghxyz"}
+  - name: a bad endian
+    args: [od, --endian=foo, f]
+  - name: strings
+    args: [od, -S, "3", f]
+    files:
+      - {path: f, data: "ab\0abcd\0xyz12\0q\n\0tab\there\0end"}
+  - name: strings of 2 with decimal addresses
+    args: [od, -S2, -Ad, f]
+    files:
+      - {path: f, data: "ab\0abcd\0xyz12\0q\n\0tab\there\0end"}
+  - name: strings by default
+    args: [od, --strings, f]
+    files:
+      - {path: f, data: "ab\0abcd\0xyz12\0q\n\0tab\there\0end"}
+  - name: strings of 0
+    args: [od, -S0, f]
+    files:
+      - {path: f, data: "ab\0abcd\0xyz12\0q\n\0tab\there\0end"}
+  - name: strings with a type
+    args: [od, -S, "4", -tx1, f]
+  - name: strings with a bad length
+    args: [od, -S, x, f]
+  - name: an integral type of 5 bytes
+    args: [od, -t, x5, f]
+  - name: a floating point type of 10 bytes
+    args: [od, -t, f10, f]
+  - name: a bad type character
+    args: [od, -t, y, f]
+  - name: a bad character after a type
+    args: [od, -t, x1q, f]
+  - name: a bad size letter
+    args: [od, -t, dX, f]
+  - name: z alone
+    args: [od, -t, z, f]
+  - name: an offset operand
+    args: [od, f, "+10"]
+    files:
+      - {path: f, data: "abcdefghabcdefghijklmnopabcdefghxyz"}
+  - name: an offset operand without a plus
+    args: [od, f, "10"]
+    files:
+      - {path: f, data: "abcdefghabcdefghijklmnopabcdefghxyz"}
+  - name: a decimal offset operand
+    args: [od, -c, f, "10."]
+    files:
+      - {path: f, data: "abcdefghabcdefghijklmnopabcdefghxyz"}
+  - name: a hexadecimal offset operand
+    args: [od, -x, f, "0x10"]
+    files:
+      - {path: f, data: "abcdefghabcdefghijklmnopabcdefghxyz"}
+  - name: an offset operand in blocks
+    args: [od, f, "+1b"]
+    files:
+      - {path: f, data: "abc"}
+  - name: an offset operand alone
+    args: [od, "+1"]
+    stdin: "abcdefgh"
+  - name: an offset operand that is not a number
+    args: [od, f, "+x"]
+    files:
+      - {path: f, data: "abc"}
+  - name: a number operand alone is a file
+    args: [od, "1"]
+    stdin: "abc"
+  - name: a flag of POSIX turns off the offset operand
+    args: [od, -tx1, f, "0x10"]
+    files:
+      - {path: f, data: "abcdefghabcdefghijklmnopabcdefghxyz"}
+  - name: three operands are files
+    args: [od, f, "10", "20"]
+    files:
+      - {path: f, data: "abcdefghabcdefghijklmnopabcdefghxyz"}
+  - name: traditional with a label
+    args: [od, --traditional, f, "10", "20"]
+    files:
+      - {path: f, data: "abcdefghabcdefghijklmnopabcdefghxyz"}
+  - name: traditional with a label and two formats
+    args: [od, --traditional, -Ad, -c, f, "10", "20"]
+    files:
+      - {path: f, data: "abcdefghabcdefghijklmnopabcdefghxyz"}
+  - name: traditional with too many files
+    args: [od, --traditional, f, "1", "x"]
+  - name: files and the standard input
+    args: [od, -c, a, "-", b]
+    stdin: "IN"
+    files:
+      - {path: a, data: "0123"}
+      - {path: b, data: "xy"}
+  - name: a missing file
+    args: [od, nofile]
+  - name: a missing file that needs quotes
+    args: [od, "x y"]
+  - name: a directory
+    args: [od, .]
+  - name: an ambiguous flag
+    args: [od, --s, f]
+  - name: a missing value
+    args: [od, --read-bytes]
+  - name: an unknown flag
+    args: [od, -u]
+  - name: a bool flag with a value
+    args: [od, --traditional=1]
+  - name: an empty file
+    args: [od, e]
+    files:
+      - {path: e, data: ""}
+  - name: a missing file before a file
+    args: [od, -c, nofile, a]
+    files:
+      - {path: a, data: "ab"}
+  - name: only missing files
+    args: [od, nofile, nofile2]
+  # W122: the locale.
+  - name: characters in C.UTF-8
+    args: [od, -c]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "aé日b\n"
+  - name: a bad width in C.UTF-8
+    args: [od, -w, "it's é"]
+    env: [LC_ALL=C.UTF-8]

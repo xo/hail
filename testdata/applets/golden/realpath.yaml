@@ -1,0 +1,916 @@
+# The answers of realpath (GNU coreutils) 9.12 to the cases in testdata/applets/realpath.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: realpath (GNU coreutils) 9.12
+cases:
+- name: files
+  stdout: |
+    /w/f
+    /w/f
+    /w/d
+    /w/f
+    /w/f
+    /w
+    /w
+    /w/f
+    /w/d
+  stderr: ""
+  status: 0
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: a missing last element
+  stdout: |
+    /w/nofile
+    /w/d/nofile
+    /w/nowhere
+  stderr: ""
+  status: 0
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: a missing middle element
+  stdout: ""
+  stderr: "realpath: no/file: No such file or directory\n"
+  status: 1
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: a loop
+  stdout: ""
+  stderr: "realpath: loop: Too many levels of symbolic links\n"
+  status: 1
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: existing
+  stdout: |
+    /w/f
+    /w/d
+  stderr: "realpath: nofile: No such file or directory\nrealpath: dangle: No such file or directory\n"
+  status: 1
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: missing
+  stdout: |
+    /w/no/such/file
+    /w/nowhere
+    /w/f/x
+    /w/loop
+    /w/f
+  stderr: ""
+  status: 0
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: a file with a slash
+  stdout: ""
+  stderr: "realpath: f/: Not a directory\nrealpath: d/g/x: Not a directory\n"
+  status: 1
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: quiet
+  stdout: |
+    /w/f
+  stderr: ""
+  status: 1
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: logical
+  stdout: |
+    /w
+    /w/f
+  stderr: ""
+  status: 0
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: physical
+  stdout: |
+    /w/d
+  stderr: ""
+  status: 0
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: no symlinks
+  stdout: |
+    /w/l
+    /w
+    /w/dangle
+    /w/nofile
+  stderr: ""
+  status: 0
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: no symlinks and existing
+  stdout: |
+    /w/l
+  stderr: "realpath: nofile: No such file or directory\n"
+  status: 1
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: strip
+  stdout: |
+    /w/ld/g
+  stderr: ""
+  status: 0
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: relative to
+  stdout: |
+    ../f
+    g
+    e
+    .
+  stderr: ""
+  status: 0
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: relative to a link
+  stdout: |
+    e
+  stderr: ""
+  status: 0
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: relative to a missing directory
+  stdout: |
+    ../f
+  stderr: ""
+  status: 0
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: relative to a missing directory with -m
+  stdout: |
+    ../../f
+  stderr: ""
+  status: 0
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: relative base
+  stdout: |
+    /w/f
+    g
+    e
+    .
+  stderr: ""
+  status: 0
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: relative base and relative to
+  stdout: |
+    ../g
+    /w/f
+    x
+  stderr: ""
+  status: 0
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: relative to outside the base
+  stdout: |
+    /w/d/g
+    /w/d/e
+  stderr: ""
+  status: 0
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: zero
+  stdout: /w/f /w/d 
+  stderr: ""
+  status: 0
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: an empty name
+  stdout: ""
+  stderr: "realpath: '': No such file or directory\n"
+  status: 1
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: no operand
+  stdout: ""
+  stderr: "realpath: missing operand\nTry 'realpath --help' for more information.\n"
+  status: 1
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: an unknown flag
+  stdout: ""
+  stderr: "realpath: invalid option -- 'x'\nTry 'realpath --help' for more information.\n"
+  status: 1
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: a missing argument
+  stdout: ""
+  stderr: "realpath: option '--relative-to' requires an argument\nTry 'realpath --help' for more information.\n"
+  status: 1
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: names that need quotes
+  stdout: |
+    /w/a b
+    /w/it's
+  stderr: ""
+  status: 0
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f
+- name: the name of the program in a message
+  stdout: |
+    /w/nofile
+  stderr: ""
+  status: 0
+  files:
+  - path: chain
+    link: l
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/g
+    mode: "644"
+  - path: d/up
+    link: ..
+  - path: dangle
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lde
+    link: d/e
+  - path: loop
+    link: loop
+  - path: rel
+    link: ../w/f

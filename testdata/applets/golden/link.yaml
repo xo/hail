@@ -1,0 +1,176 @@
+# The answers of link (GNU coreutils) 9.12 to the cases in testdata/applets/link.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: link (GNU coreutils) 9.12
+cases:
+- name: a link
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      data
+    mode: "644"
+  - path: g
+    data: |
+      data
+    mode: "644"
+- name: a link into a directory
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/g
+    data: x
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+- name: a link to a symbolic link
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: h
+    link: f
+  - path: l
+    link: f
+- name: a link to a dangling symbolic link
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: h
+    link: nowhere
+  - path: l
+    link: nowhere
+- name: the new name exists
+  stdout: ""
+  stderr: "link: cannot create link 'g' to 'f': File exists\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: g
+    data: "y"
+    mode: "644"
+- name: a missing file
+  stdout: ""
+  stderr: "link: cannot create link 'x' to 'nofile': No such file or directory\n"
+  status: 1
+- name: a directory
+  stdout: ""
+  stderr: "link: cannot create link 'e' to 'd': Operation not permitted\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: the new name is a directory
+  stdout: ""
+  stderr: "link: cannot create link 'd/' to 'f': File exists\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f
+    data: x
+    mode: "644"
+- name: a slash after a new name
+  stdout: ""
+  stderr: "link: cannot create link 'new/' to 'f': No such file or directory\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a slash after a file
+  stdout: ""
+  stderr: "link: cannot create link 'new' to 'f/': Not a directory\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a slash after a directory
+  stdout: ""
+  stderr: "link: cannot create link 'new' to 'd/': Operation not permitted\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a missing directory
+  stdout: ""
+  stderr: "link: cannot create link 'nodir/x' to 'f': No such file or directory\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a directory that cannot be written
+  stdout: ""
+  stderr: "link: cannot create link 'ro/g' to 'f': Permission denied\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: ro
+    dir: true
+    mode: "555"
+- name: names that need quotes
+  stdout: ""
+  stderr: "link: cannot create link \"it's\" to 'a b': No such file or directory\n"
+  status: 1
+- name: no operand
+  stdout: ""
+  stderr: "link: missing operand\nTry 'link --help' for more information.\n"
+  status: 1
+- name: one operand
+  stdout: ""
+  stderr: "link: missing operand after 'f'\nTry 'link --help' for more information.\n"
+  status: 1
+- name: an extra operand
+  stdout: ""
+  stderr: "link: extra operand 'h'\nTry 'link --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "link: invalid option -- 'x'\nTry 'link --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "link: unrecognized option '--bogus'\nTry 'link --help' for more information.\n"
+  status: 1
+- name: the end of the flags
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: -f
+    data: x
+    mode: "644"
+  - path: -g
+    data: x
+    mode: "644"
+- name: a flag after an operand
+  stdout: ""
+  stderr: "link: invalid option -- 'x'\nTry 'link --help' for more information.\n"
+  status: 1
+- name: an empty name
+  stdout: ""
+  stderr: "link: cannot create link 'g' to '': No such file or directory\n"
+  status: 1
+- name: the name of the program in a message
+  stdout: ""
+  stderr: "link: missing operand after 'f'\nTry '/usr/bin/link --help' for more information.\n"
+  status: 1

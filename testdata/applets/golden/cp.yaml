@@ -1,0 +1,796 @@
+# The answers of cp (GNU coreutils) 9.12 to the cases in testdata/applets/cp.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: cp (GNU coreutils) 9.12
+cases:
+- name: a copy
+  stdout: "'a' -> 'b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "644"
+- name: a copy keeps the mode less the umask
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "757"
+  - path: b
+    data: a
+    mode: "755"
+- name: a copy over a file keeps its mode
+  stdout: "'a' -> 'b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "755"
+  - path: b
+    data: a
+    mode: "600"
+- name: a copy over a write-protected file
+  stdout: "'a' -> 'b'\n"
+  stderr: "cp: cannot create regular file 'b': Permission denied\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "444"
+- name: force over a write-protected file
+  stdout: "'a' -> 'b'\nremoved 'b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "644"
+- name: remove the destination
+  stdout: |
+    removed 'b'
+    'a' -> 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "644"
+- name: preserve the mode
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "757"
+  - path: b
+    data: a
+    mode: "757"
+- name: preserve with -p
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "4750"
+  - path: b
+    data: a
+    mode: "4750"
+- name: no preserve of the mode
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "757"
+  - path: b
+    data: a
+    mode: "644"
+- name: a bad preserve word
+  stdout: ""
+  stderr: "cp: invalid argument 'foo' for '--preserve'\nValid arguments are:\n  - 'mode'\n  - 'timestamps'\n  - 'ownership'\n  - 'links'\n  - 'context'\n  - 'xattr'\n  - 'all'\nTry 'cp --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a missing file
+  stdout: ""
+  stderr: "cp: cannot stat 'nosuch': No such file or directory\n"
+  status: 1
+- name: no operand
+  stdout: ""
+  stderr: "cp: missing file operand\nTry 'cp --help' for more information.\n"
+  status: 1
+- name: one operand
+  stdout: ""
+  stderr: "cp: missing destination file operand after 'a'\nTry 'cp --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a directory without -r
+  stdout: ""
+  stderr: "cp: -r not specified; omitting directory 'd'\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a directory with a slash without -r
+  stdout: ""
+  stderr: "cp: -r not specified; omitting directory 'd/'\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a tree
+  stdout: "'d' -> 'x'\n'd/e' -> 'x/e'\n'd/e/f' -> 'x/e/f'\n'd/g' -> 'x/g'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "750"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/f
+    data: f
+    mode: "644"
+  - path: d/g
+    data: g
+    mode: "644"
+  - path: x
+    dir: true
+    mode: "750"
+  - path: x/e
+    dir: true
+    mode: "755"
+  - path: x/e/f
+    data: f
+    mode: "644"
+  - path: x/g
+    data: g
+    mode: "644"
+- name: a tree into a directory
+  stdout: "'d' -> 'x/d'\n'd/f' -> 'x/d/f'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: f
+    mode: "644"
+  - path: x
+    dir: true
+    mode: "755"
+  - path: x/d
+    dir: true
+    mode: "755"
+  - path: x/d/f
+    data: f
+    mode: "644"
+- name: a tree over a tree
+  stdout: "'d/f' -> 'x/d/f'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: f
+    mode: "644"
+  - path: x
+    dir: true
+    mode: "755"
+  - path: x/d
+    dir: true
+    mode: "700"
+  - path: x/d/f
+    data: f
+    mode: "644"
+  - path: x/d/g
+    data: g
+    mode: "644"
+- name: a tree with -T
+  stdout: "'d/f' -> 'x/f'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: f
+    mode: "644"
+  - path: x
+    dir: true
+    mode: "755"
+  - path: x/f
+    data: f
+    mode: "644"
+- name: a tree into itself
+  stdout: ""
+  stderr: "cp: cannot copy a directory, 'd', into itself, 'd/e/d'\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/d
+    dir: true
+    mode: "755"
+  - path: d/e/d/e
+    dir: true
+    mode: "755"
+- name: a tree onto itself
+  stdout: ""
+  stderr: "cp: cannot copy a directory, 'd', into itself, 'd/d'\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/d
+    dir: true
+    mode: "755"
+- name: a tree over a file
+  stdout: ""
+  stderr: "cp: cannot overwrite non-directory 'a' with directory 'd'\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: a file over a directory
+  stdout: ""
+  stderr: "cp: cannot overwrite directory 'd' with non-directory 'a'\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: into a directory
+  stdout: "'a' -> 'd/a'\n'b' -> 'd/b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "644"
+  - path: d/b
+    data: b
+    mode: "644"
+- name: many files and no directory
+  stdout: ""
+  stderr: "cp: target 'c': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: a directory among files
+  stdout: "'a' -> 'e/a'\n"
+  stderr: "cp: -r not specified; omitting directory 'd'\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/a
+    data: a
+    mode: "644"
+- name: the same file
+  stdout: ""
+  stderr: "cp: 'a' and 'a' are the same file\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: the same file by another path
+  stdout: ""
+  stderr: "cp: 'a' and './a' are the same file\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: the same file with a backup
+  stdout: ""
+  stderr: "cp: 'a' and 'a' are the same file\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a link is followed
+  stdout: "'l' -> 'm'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: l
+    link: a
+  - path: m
+    data: a
+    mode: "644"
+- name: a link with -P
+  stdout: "'l' -> 'm'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: l
+    link: a
+  - path: m
+    link: a
+- name: a link with -d over a file
+  stdout: |
+    removed 'b'
+    'l' -> 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    link: a
+  - path: l
+    link: a
+- name: a link in a tree
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/l
+    link: ../a
+  - path: x
+    dir: true
+    mode: "755"
+  - path: x/l
+    link: ../a
+- name: a link in a tree with -L
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/l
+    link: ../a
+  - path: x
+    dir: true
+    mode: "755"
+  - path: x/l
+    data: a
+    mode: "644"
+- name: a link on the command line with -H
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: f
+    mode: "644"
+  - path: l
+    link: d
+  - path: x
+    dir: true
+    mode: "755"
+  - path: x/f
+    data: f
+    mode: "644"
+- name: a link to a directory with -r
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: l
+    link: d
+  - path: x
+    link: d
+- name: a link to the target
+  stdout: ""
+  stderr: "cp: 'l' and 'a' are the same file\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: l
+    link: a
+- name: a copy through a link in the target
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "644"
+  - path: l
+    link: b
+- name: archive
+  stdout: "'d' -> 'x'\n'd/f' -> 'x/f'\n'd/l' -> 'x/l'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "750"
+  - path: d/f
+    data: f
+    mode: "600"
+  - path: d/l
+    link: f
+  - path: x
+    dir: true
+    mode: "750"
+  - path: x/f
+    data: f
+    mode: "600"
+  - path: x/l
+    link: f
+- name: hard links
+  stdout: "'a' -> 'b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "644"
+- name: a hard link over a file
+  stdout: "'a' -> 'b'\n"
+  stderr: "cp: cannot create hard link 'b' to 'a': File exists\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: a hard link over a file with force
+  stdout: "'a' -> 'b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "644"
+- name: symbolic links
+  stdout: "'a' -> 'b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    link: a
+- name: a symbolic link over a file
+  stdout: "'a' -> 'b'\n"
+  stderr: "cp: cannot create symbolic link 'b' to 'a': File exists\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: a relative symbolic link in another directory
+  stdout: ""
+  stderr: "cp: d/b: can make relative symbolic links only in current directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: no clobber
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: update none fail
+  stdout: ""
+  stderr: "cp: not replacing 'b'\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: a backup and no clobber
+  stdout: ""
+  stderr: "cp: --backup is mutually exclusive with -n or --update=none-fail\nTry 'cp --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: interactive no
+  stdout: ""
+  stderr: "cp: overwrite 'b'? "
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: interactive yes
+  stdout: "'a' -> 'b'\n"
+  stderr: "cp: overwrite 'b'? "
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "644"
+- name: a backup
+  stdout: "'a' -> 'b' (backup: 'b~')\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "644"
+  - path: b~
+    data: b
+    mode: "644"
+- name: a numbered backup
+  stdout: "'a' -> 'b' (backup: 'b.~1~')\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "644"
+  - path: b.~1~
+    data: b
+    mode: "644"
+- name: a bad backup word
+  stdout: ""
+  stderr: "cp: invalid argument 'foo' for 'backup type'\nValid arguments are:\n  - 'none', 'off'\n  - 'simple', 'never'\n  - 'existing', 'nil'\n  - 'numbered', 't'\nTry 'cp --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: parents
+  stdout: |
+    d -> x/d
+    d/e -> x/d/e
+    'd/e/f' -> 'x/d/e/f'
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "750"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/f
+    data: f
+    mode: "644"
+  - path: x
+    dir: true
+    mode: "755"
+  - path: x/d
+    dir: true
+    mode: "750"
+  - path: x/d/e
+    dir: true
+    mode: "755"
+  - path: x/d/e/f
+    data: f
+    mode: "644"
+- name: parents without a directory
+  stdout: ""
+  stderr: "cp: with --parents, the destination must be a directory\nTry 'cp --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: attributes only
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "750"
+  - path: b
+    mode: "750"
+- name: a target directory
+  stdout: "'a' -> 'd/a'\n'b' -> 'd/b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "644"
+  - path: d/b
+    data: b
+    mode: "644"
+- name: a missing target directory
+  stdout: ""
+  stderr: "cp: target directory 'nosuch': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a target directory and no target directory
+  stdout: ""
+  stderr: "cp: cannot combine --target-directory (-t) and --no-target-directory (-T)\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: no target directory with three operands
+  stdout: ""
+  stderr: "cp: extra operand 'c'\nTry 'cp --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: strip trailing slashes
+  stdout: "'d/' -> 'x'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: x
+    dir: true
+    mode: "755"
+- name: a missing directory of the target
+  stdout: ""
+  stderr: "cp: cannot create regular file 'nosuch/b': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a bad sparse word
+  stdout: ""
+  stderr: "cp: invalid argument 'foo' for '--sparse'\nValid arguments are:\n  - 'never'\n  - 'auto'\n  - 'always'\nTry 'cp --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: reflink never
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "644"
+- name: an unknown option
+  stdout: ""
+  stderr: "cp: unrecognized option '--nosuch'\nTry 'cp --help' for more information.\n"
+  status: 1

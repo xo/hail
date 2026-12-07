@@ -1,0 +1,36 @@
+# The answers of mesg from util-linux 2.42.4 to the cases in testdata/applets/mesg.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: mesg from util-linux 2.42.4
+cases:
+- name: no terminal
+  stdout: ""
+  stderr: ""
+  status: 2
+- name: no terminal, verbose
+  stdout: ""
+  stderr: "mesg: no tty\n"
+  status: 2
+- name: y without a terminal
+  stdout: ""
+  stderr: ""
+  status: 2
+- name: a bad argument without a terminal
+  stdout: ""
+  stderr: ""
+  status: 2
+- name: an unknown flag
+  stdout: ""
+  stderr: "mesg: unrecognized option '--bogus'\nTry 'mesg --help' for more information.\n"
+  status: 1
+- name: an unknown letter
+  stdout: ""
+  stderr: "mesg: invalid option -- 'z'\nTry 'mesg --help' for more information.\n"
+  status: 1
+- name: a bool flag with a value
+  stdout: ""
+  stderr: "mesg: option '--verbose' doesn't allow an argument\nTry 'mesg --help' for more information.\n"
+  status: 1
+- name: an abbreviated flag
+  stdout: ""
+  stderr: "mesg: no tty\n"
+  status: 2

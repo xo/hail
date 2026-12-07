@@ -247,7 +247,7 @@ func (s *Shell) matchRegex(text, re string) (bool, error) {
 		s.errorf("[[: invalid regular expression `%s': %s", re, err.Error())
 		return false, &condStatus{status: 2}
 	}
-	m := r.FindStringSubmatchIndex(text)
+	m := r.Find(text)
 	var groups []string
 	for i := 0; i+1 < len(m); i += 2 {
 		if m[i] < 0 {

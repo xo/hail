@@ -1,0 +1,260 @@
+# The cases of the applet date (D51). internal/cmd/appletgolden records the
+# answers of GNU date to them in golden/date.yaml. Every case sets TZ and
+# gives a fixed time, so that the answers do not depend on the clock or the
+# host.
+cases:
+  - name: a time stamp
+    args: [date, -d, "@0"]
+    env: [TZ=UTC]
+  - name: a time stamp with a fraction and a format
+    args: [date, -d, "@1.5", "+%s %N"]
+    env: [TZ=UTC]
+  - name: a negative time stamp
+    args: [date, -d, "@-1.5", "+%s.%N %F %T"]
+    env: [TZ=UTC]
+  - name: a date and a time in a zone
+    args: [date, -d, "2020-01-02 03:04:05"]
+    env: [TZ=America/New_York]
+  - name: ISO 8601 with a zone in the text
+    args: [date, -d, "2020-01-02T03:04:05.5+0130", "+%F %T.%N %z"]
+    env: [TZ=Asia/Kolkata]
+  - name: a POSIX TZ string with summer time
+    args: [date, -d, "2020-07-01 12:00", "+%F %T %Z %z"]
+    env: ["TZ=AAA5BBB,M3.2.0,M11.1.0"]
+  - name: a TZ in the text
+    args: [date, -d, 'TZ="Asia/Tokyo" 2020-01-02 03:04', "+%F %T %Z"]
+    env: [TZ=UTC]
+  - name: an empty TZ
+    args: [date, -d, "@0", "+%Z %z"]
+    env: [TZ=]
+  - name: utc
+    args: [date, -u, -d, "@0", "+%Z %z %c"]
+    env: [TZ=Asia/Tokyo]
+  - name: universal as an abbreviation
+    args: [date, --uni, -d, "@0", "+%Z"]
+    env: [TZ=Asia/Tokyo]
+  - name: names of months and days
+    args: [date, -d, "Jan 2, 2020 3pm", "+%a %A %b %B %h %p %P"]
+    env: [TZ=UTC]
+  - name: relative items after a date
+    args: [date, -d, "2020-01-31 +1 month 2 days ago 3 hours", "+%F %T"]
+    env: [TZ=UTC]
+  - name: a day of the week after a date
+    args: [date, -d, "sun 2020-01-01", "+%F %a"]
+    env: [TZ=UTC]
+  - name: a time zone by its name
+    args: [date, -d, "2020-01-01 12:00 EST", "+%F %T %z"]
+    env: [TZ=UTC]
+  - name: a military time zone
+    args: [date, -d, "2020-01-01 12:00 N", "+%F %T"]
+    env: [TZ=UTC]
+  - name: a zone with an offset
+    args: [date, -d, "2020-01-01 12:00 UTC+3:30", "+%F %T"]
+    env: [TZ=UTC]
+  - name: a comment in the text
+    args: [date, -d, "2020-01-02 (a comment) 03:04", "+%F %T"]
+    env: [TZ=UTC]
+  - name: a date of eight digits and a time of four
+    args: [date, -d, "20200102 1530", "+%F %T"]
+    env: [TZ=UTC]
+  - name: two digit years
+    args: [date, -d, "1/2/69", "+%F"]
+    env: [TZ=UTC]
+  - name: the largest year
+    args: [date, -d, "2147485547-12-31", "+%Y %C %y"]
+    env: [TZ=UTC]
+  - name: a year that is too large
+    args: [date, -d, "2147485548-01-01"]
+    env: [TZ=UTC]
+  - name: a time stamp out of range
+    args: [date, -d, "@67768036191676800"]
+    env: [TZ=UTC]
+  - name: an invalid date
+    args: [date, -d, foo]
+    env: [TZ=UTC]
+  - name: an invalid date that needs quotes
+    args: [date, -d, "it's\nhere"]
+    env: [TZ=UTC]
+  - name: February 30
+    args: [date, -d, "2020-02-30"]
+    env: [TZ=UTC]
+  - name: a time in the gap of summer time
+    args: [date, -d, "2020-03-08 02:30"]
+    env: [TZ=America/New_York]
+  - name: a local zone that does not hold
+    args: [date, -d, "2020-07-01 12:00 EST"]
+    env: [TZ=America/New_York]
+  - name: 13pm
+    args: [date, -d, "13pm"]
+    env: [TZ=UTC]
+  - name: every conversion
+    args: [date, -d, "2006-01-02 03:04:05.012345678", "+%a %A %b %B %c %C %d %D %e %F %g %G %h %H %I %j %k %l %m %M %n %N %p %P %q %r %R %s %S %t %T %u %U %V %w %W %x %X %y %Y %z %:z %::z %:::z %Z %%"]
+    env: [TZ=America/New_York]
+  - name: flags and widths
+    args: [date, -d, "2006-01-02 03:04:05.012345678", "+%10Y|%-d|%_m|%^a|%#Z|%#a|%+6Y|%05e|%-:z|%_z|%10z|%_10:z|%3:::z|%3N|%-3N|%_N|%12N|%_12F|%+12F|%10T|%010x|%-j|%1j"]
+    env: [TZ=America/New_York]
+  - name: conversions that are not valid
+    args: [date, -d, "@0", "+%Q|%10Q|%5%|%5%d|%E%d|%10:Qx|%::::z|%Ox|%Ea|%Ob|%5EY|%"]
+    env: [TZ=UTC]
+  - name: an offset with seconds
+    args: [date, -d, "@0", "+%z %:z %::z %:::z %Z"]
+    env: [TZ=XYZ-5:45:30]
+  - name: a large year
+    args: [date, -d, "12345-06-07", "+%Y|%C|%y|%G|%F|%+4Y|%c"]
+    env: [TZ=UTC]
+  - name: a wide field
+    args: [date, -d, "@0", "+%40Y|%-40Y|%_40d"]
+    env: [TZ=UTC]
+  - name: a width that is too large
+    args: [date, -d, "@0", "+%1000000000000000000000Y"]
+    env: [TZ=UTC]
+  - name: an empty format
+    args: [date, -d, "@0", "+"]
+    env: [TZ=UTC]
+  - name: ISO 8601 by default
+    args: [date, -d, "@0", -I]
+    env: [TZ=Asia/Kolkata]
+  - name: ISO 8601 in every precision
+    args: [date, -d, "@0", -Ihours, --iso-8601=minutes, -Iseconds]
+    env: [TZ=Asia/Kolkata]
+  - name: ISO 8601 in nanoseconds
+    args: [date, -d, "@0.5", -Ins]
+    env: [TZ=Asia/Kolkata]
+  - name: ISO 8601 with an abbreviation
+    args: [date, -d, "@0", --iso=se]
+    env: [TZ=UTC]
+  - name: ISO 8601 with a bad precision
+    args: [date, -d, "@0", -Ifoo]
+    env: [TZ=UTC]
+  - name: RFC 3339
+    args: [date, -d, "@0.25", --rfc-3339=ns]
+    env: [TZ=America/New_York]
+  - name: RFC 3339 needs a precision
+    args: [date, -d, "@0", --rfc-3339]
+    env: [TZ=UTC]
+  - name: RFC 3339 with an ambiguous precision
+    args: [date, -d, "@0", --rfc-3339=]
+    env: [TZ=UTC]
+  - name: RFC 5322
+    args: [date, -d, "@0", -R]
+    env: [TZ=Asia/Kolkata]
+  - name: RFC 5322 under another name
+    args: [date, -d, "@0", --rfc-2822]
+    env: [TZ=UTC]
+  - name: the last format flag wins
+    args: [date, -d, "@0", -I, -R]
+    env: [TZ=UTC]
+  - name: two output formats
+    args: [date, -d, "@0", -R, "+%s"]
+    env: [TZ=UTC]
+  - name: a reference file
+    args: [date, -r, "x y", "+%s"]
+    env: [TZ=UTC]
+    files:
+      - {path: "x y", data: "a\n"}
+    skip: "the in-memory file system and the host give the file other times"
+  - name: a missing reference file
+    args: [date, -r, "no file"]
+    env: [TZ=UTC]
+  - name: the resolution
+    args: [date, --resolution]
+    env: [TZ=UTC]
+  - name: the resolution in a format
+    args: [date, --resolution, "+%F %s.%N"]
+    env: [TZ=UTC]
+  - name: dates from a file
+    args: [date, -f, dates, "+%F %T"]
+    env: [TZ=UTC]
+    files:
+      - {path: dates, data: "@0\nfoo\n2020-01-01 12:00\n@86400"}
+  - name: dates from the standard input
+    args: [date, -f, "-", "+%s"]
+    env: [TZ=UTC]
+    stdin: "@1\n@67768036191676800\n@2\n"
+  - name: a missing file of dates
+    args: [date, -f, nofile]
+    env: [TZ=UTC]
+  - name: two options that give dates
+    args: [date, -d, "@0", -f, x]
+    env: [TZ=UTC]
+  - name: set and print together
+    args: [date, -s, "@0", -d, "@0"]
+    env: [TZ=UTC]
+  - name: set
+    args: [date, -s, "@0"]
+    env: [TZ=UTC]
+  - name: set an invalid date
+    args: [date, -s, foo]
+    env: [TZ=UTC]
+  - name: set with an operand
+    args: [date, "0101000070.30"]
+    env: [TZ=UTC]
+  - name: an invalid operand to set
+    args: [date, "13010000"]
+    env: [TZ=UTC]
+  - name: an operand without a plus after -d
+    args: [date, -d, "@0", foo]
+    env: [TZ=UTC]
+  - name: an extra operand
+    args: [date, a, b]
+    env: [TZ=UTC]
+  - name: a missing argument
+    args: [date, --date]
+    env: [TZ=UTC]
+  - name: a missing short argument
+    args: [date, -d]
+    env: [TZ=UTC]
+  - name: an unknown flag
+    args: [date, --foo]
+    env: [TZ=UTC]
+  - name: an unknown short flag
+    args: [date, -x]
+    env: [TZ=UTC]
+  - name: an ambiguous flag
+    args: [date, --d]
+    env: [TZ=UTC]
+  - name: a flag that takes no value
+    args: [date, --rfc-email=x, -d, "@0"]
+    env: [TZ=UTC]
+  - name: the name of the program in a message
+    args: [/usr/bin/date, -d, foo]
+    env: [TZ=UTC]
+  # W122: the locale and the zone.
+  - name: the formats of the locale in C.UTF-8
+    args: [date, -d, "@0", "+%c|%x|%X|%p|%r|%a|%A|%b|%B|%h|%Ec|%Ex|%EX|%Od"]
+    env: [LC_ALL=C.UTF-8, TZ=UTC0]
+  - name: the formats of the locale in LC_TIME of C.UTF-8
+    args: [date, -d, "@0", "+%c|%x|%X|%p"]
+    env: [LC_ALL=, LC_TIME=C.UTF-8, TZ=UTC0]
+  - name: the default format in C.UTF-8
+    args: [date, -d, "@0"]
+    env: [LC_ALL=C.UTF-8, TZ=UTC0]
+  - name: a bad date in C.UTF-8
+    args: [date, -d, "it's é"]
+    env: [LC_ALL=C.UTF-8]
+  - name: a bad date with quotes in C
+    args: [date, -d, "it's é"]
+  - name: a missing zone of TZ
+    args: [date, -d, "@0", "+%F %T %Z %z"]
+    env: [TZ=Foo/Bar]
+  - name: a missing zone of TZ with an offset
+    args: [date, -d, "@0", "+%F %T %Z %z"]
+    env: [TZ=Foo/Bar-3]
+  - name: an empty TZ with a format of the zone
+    args: [date, -d, "@0", "+%F %T %Z %z"]
+    env: [TZ=]
+  - name: a POSIX TZ in summer
+    args: [date, -d, "@1000000000", "+%F %T %Z %z"]
+    env: ["TZ=EST5EDT,M3.2.0,M11.1.0"]
+  - name: a POSIX TZ in angle brackets
+    args: [date, -d, "@0", "+%F %T %Z %z"]
+    env: [TZ=<-0330>3:30]
+  - name: a zone by name after a colon
+    args: [date, -d, "@0", "+%F %T %Z %z"]
+    env: [TZ=:Asia/Tokyo]
+  - name: a zone in the date beside TZ
+    args: [date, -d, 'TZ="Asia/Kolkata" 2001-02-03 04:05', "+%F %T %Z %z"]
+    env: [TZ=Asia/Tokyo]
+  - name: a missing zone in the date
+    args: [date, -d, 'TZ="Foo/Bar" 2001-02-03 04:05', "+%F %T %Z %z"]
+    env: [TZ=UTC0]

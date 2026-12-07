@@ -1,0 +1,35 @@
+# The cases of the applet killall (D51). internal/cmd/appletgolden records
+# the answers of killall of psmisc to them in golden/killall.yaml. No case
+# here matches a process, so no case sends a signal. killall_test.go checks
+# real matches with a /proc in memory and a fake part Signals. A usage error
+# makes killall write its help, which is under the GPL, so no case here has
+# one.
+cases:
+  - name: the list of signals
+    args: [killall, -l]
+  - name: a name that no process has
+    args: [killall, nosuchprocess]
+  - name: two names that no process has
+    args: [killall, nosuch1, -s, "0", nosuch2]
+  - name: quiet
+    args: [killall, -q, nosuchprocess]
+  - name: an unknown signal
+    args: [killall, -s, x, y]
+  - name: a signal by number
+    args: [killall, "-9", nosuchprocess]
+  - name: a signal by name
+    args: [killall, -HUP, nosuchprocess]
+  - name: an unknown user
+    args: [killall, -u, nosuchuser, x]
+  - name: a path that does not exist
+    args: [killall, /nosuch/program]
+  - name: a regular expression
+    args: [killall, -r, "nosuch.*x", -v]
+  - name: older than
+    args: [killall, -o, 5s, nosuchprocess]
+  - name: younger than, in weeks
+    args: [killall, -y, 2w, nosuchprocess]
+  - name: a long name
+    args: [killall, -e, nosuchprocessname_long]
+  - name: every flag that changes no match
+    args: [killall, -I, -g, -w, -v, nosuchprocess]

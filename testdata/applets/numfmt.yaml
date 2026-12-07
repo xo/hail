@@ -1,0 +1,378 @@
+# The cases of the applet numfmt (D51). internal/cmd/appletgolden records the
+# answers of GNU numfmt to them in golden/numfmt.yaml.
+cases:
+  - name: "to si"
+    args: ["numfmt", "--to=si", "1000", "999", "1001", "9999", "10000", "99999", "999999", "1000000", "123456789", "1", "0", "--", "-1500"]
+  - name: "to iec"
+    args: ["numfmt", "--to=iec", "1000", "1023", "1024", "1025", "2048", "10240", "102400", "1048576", "999999999999"]
+  - name: "to iec-i"
+    args: ["numfmt", "--to=iec-i", "1000", "1024", "4096", "1048576"]
+  - name: "to auto is not a unit of --to"
+    args: ["numfmt", "--to=auto", "1000"]
+  - name: "an ambiguous unit of --to"
+    args: ["numfmt", "--to=i", "1"]
+  - name: "an abbreviation of a unit"
+    args: ["numfmt", "--to=s", "1500"]
+  - name: "from si"
+    args: ["numfmt", "--from=si", "1K", "1k", "1M", "1.5G", "1T", "1P", "1E"]
+  - name: "from si too large to print"
+    args: ["numfmt", "--from=si", "1Z"]
+  - name: "from iec"
+    args: ["numfmt", "--from=iec", "1K", "1k", "1M", "1.5G"]
+  - name: "from iec-i without i"
+    args: ["numfmt", "--from=iec-i", "1Ki", "1Mi", "1K"]
+  - name: "from auto"
+    args: ["numfmt", "--from=auto", "1K", "1Ki", "1k", "1ki", "1M", "1Mi"]
+  - name: "from si with an i"
+    args: ["numfmt", "--from=si", "1Ki"]
+  - name: "a unit without --from"
+    args: ["numfmt", "1K"]
+  - name: "not a number"
+    args: ["numfmt", "abc"]
+  - name: "an exponent is a bad suffix"
+    args: ["numfmt", "1e3"]
+  - name: "a bad suffix"
+    args: ["numfmt", "12a"]
+  - name: "a bad letter of a unit"
+    args: ["numfmt", "--from=si", "5m"]
+  - name: "two units"
+    args: ["numfmt", "--from=si", "3KK"]
+  - name: "a bad byte after Ki"
+    args: ["numfmt", "--from=auto", "3Kix"]
+  - name: "missing i with another byte"
+    args: ["numfmt", "--from=iec-i", "3Mx"]
+  - name: "the input precision"
+    args: ["numfmt", "1.5", "1.50", "007", "0.10", "00.0", "--", "-1.5", "-0", "-0.0"]
+  - name: "a negative number needs --"
+    args: ["numfmt", "-1"]
+  - name: "white space in an operand"
+    args: ["numfmt", " 12 ", "12 34"]
+  - name: "an empty operand"
+    args: ["numfmt", ""]
+  - name: "forms of numbers"
+    args: ["numfmt", ".5", "--", "-.5"]
+  - name: "a point without digits"
+    args: ["numfmt", "5."]
+  - name: "a plus sign"
+    args: ["numfmt", "+5"]
+  - name: "rounding to si by default"
+    args: ["numfmt", "--to=si", "1500", "1499", "1450", "1449", "1950", "9950", "9949", "99500", "999500", "--", "-1450", "-1550", "-9999"]
+  - name: "round up"
+    args: ["numfmt", "--to=si", "--round=up", "1001", "1100", "--", "-1001"]
+  - name: "round down"
+    args: ["numfmt", "--to=si", "--round=down", "1999", "999999", "9999", "--", "-1999"]
+  - name: "round towards zero"
+    args: ["numfmt", "--to=si", "--round=towards-zero", "1999", "--", "-1999", "-0.01"]
+  - name: "round nearest"
+    args: ["numfmt", "--to=si", "--round=nearest", "1450", "1550", "1050", "1150", "1.25", "1.35", "1.45", "2.5", "--", "-1450", "-1050"]
+  - name: "a bad method of --round"
+    args: ["numfmt", "--round=foo", "1"]
+  - name: "round from si input"
+    args: ["numfmt", "--from=si", "--round=nearest", "1.5k", "1.0005k", "1.0015k"]
+  - name: "values under 1000 with --to"
+    args: ["numfmt", "--to=si", "1.234", "12.5", "999.9", "999.99", "0.5", "0.05", "1.5", "2.5", "9.96", "--", "-0.5", "-1.234", "-0.04"]
+  - name: "format with zeros"
+    args: ["numfmt", "--format=%08.2f", "3.14159"]
+  - name: "format precision rounds from zero"
+    args: ["numfmt", "--format=%.2f", "3.14159", "3.145", "3.144", "--", "-3.141"]
+  - name: "format precision with nearest"
+    args: ["numfmt", "--format=%.1f", "--round=nearest", "3.14159", "3.15", "3.25"]
+  - name: "format precision 0"
+    args: ["numfmt", "--format=%.0f", "3.5", "2.5"]
+  - name: "format without precision"
+    args: ["numfmt", "--format=%f", "3.14159", "3"]
+  - name: "format width"
+    args: ["numfmt", "--format=%10f", "3"]
+  - name: "format left"
+    args: ["numfmt", "--format=[%-10f]", "3"]
+  - name: "format with si"
+    args: ["numfmt", "--format=%5.1f", "--to=si", "12345"]
+  - name: "format precision with si"
+    args: ["numfmt", "--to=si", "--format=%.5f", "12345", "1234567", "1234567890"]
+  - name: "format precision 0 with si"
+    args: ["numfmt", "--to=si", "--format=%.0f", "1234", "1.5", "2.5", "12345", "999999"]
+  - name: "format precision under 1000"
+    args: ["numfmt", "--to=si", "--format=%.2f", "1.234", "999.999"]
+  - name: "format precision with iec"
+    args: ["numfmt", "--to=iec", "--format=%.5f", "1536", "1600", "1048576000"]
+  - name: "format conversion e"
+    args: ["numfmt", "--format=%e", "3"]
+  - name: "format with two directives"
+    args: ["numfmt", "--format=%f%f", "3"]
+  - name: "format without a directive"
+    args: ["numfmt", "--format=abc", "3"]
+  - name: "format with percent signs"
+    args: ["numfmt", "--format=%%", "3"]
+  - name: "format with a percent before"
+    args: ["numfmt", "--format=%%%f", "3"]
+  - name: "format with percent signs after"
+    args: ["numfmt", "--format=%f%%", "3"]
+  - name: "format text with percents before"
+    args: ["numfmt", "--format=ab%%cd%f", "3"]
+  - name: "format zeros and a negative"
+    args: ["numfmt", "--format=%010f", "--", "-3"]
+  - name: "format flag plus"
+    args: ["numfmt", "--format=%+f", "3"]
+  - name: "format flag space"
+    args: ["numfmt", "--format=% f", "3"]
+  - name: "format flags in many orders"
+    args: ["numfmt", "--format=%0'-5f", "--format=%' 5f", "3"]
+  - name: "format bad flags"
+    args: ["numfmt", "--format=%-+5f", "3"]
+  - name: "format bad precision"
+    args: ["numfmt", "--format=%.-1f", "3"]
+  - name: "format precision too large"
+    args: ["numfmt", "--format=%.30f", "3"]
+  - name: "format precision too large for the value"
+    args: ["numfmt", "--format=%.18f", "12345"]
+  - name: "format ends in percent"
+    args: ["numfmt", "--format=%5", "3"]
+  - name: "format with two points"
+    args: ["numfmt", "--format=%5.2.1f", "3"]
+  - name: "format left with zeros"
+    args: ["numfmt", "--format=%-05f", "3"]
+  - name: "format zeros with si"
+    args: ["numfmt", "--to=si", "--format=%010.3f", "1234567", "--", "-1000"]
+  - name: "format zeros and a suffix"
+    args: ["numfmt", "--format=%08f", "--suffix=B", "3"]
+  - name: "format width and padding"
+    args: ["numfmt", "--format=%5f", "--padding=10", "3"]
+  - name: "padding"
+    args: ["numfmt", "--padding=5", "3", "12345678"]
+  - name: "padding on the left"
+    args: ["numfmt", "--padding=-5", "3"]
+  - name: "padding 0"
+    args: ["numfmt", "--padding=0", "3"]
+  - name: "padding not a number"
+    args: ["numfmt", "--padding=abc", "3"]
+  - name: "padding and a negative number"
+    args: ["numfmt", "--to=si", "--padding=8", "1000", "--", "-1000"]
+  - name: "padding inside the format"
+    args: ["numfmt", "--to=si", "--format=<%f>", "--padding=8", "1000"]
+  - name: "suffix"
+    args: ["numfmt", "--suffix=B", "3", "3B", "3K", "4"]
+  - name: "suffix with from"
+    args: ["numfmt", "--suffix=B", "--from=si", "3KB", "3K", "3BK"]
+  - name: "suffix with to"
+    args: ["numfmt", "--suffix=B", "--to=si", "3000"]
+  - name: "suffix with format width"
+    args: ["numfmt", "--suffix=B", "--format=%10f", "--to=si", "3000"]
+  - name: "suffix with padding"
+    args: ["numfmt", "--suffix=B", "--padding=10", "3000"]
+  - name: "unit separator"
+    args: ["numfmt", "--unit-separator= ", "--to=si", "3000"]
+  - name: "unit separator in input"
+    args: ["numfmt", "--unit-separator=_", "--from=si", "3_K", "3K", "3__K"]
+  - name: "unit separator and suffix"
+    args: ["numfmt", "--unit-separator=:", "--from=si", "--suffix=B", "3:B", "3:K:B"]
+  - name: "a long unit separator"
+    args: ["numfmt", "--unit-separator=ab", "--from=si", "3abK", "3ab"]
+  - name: "invalid warn"
+    args: ["numfmt", "--invalid=warn", "3", "3K", "4"]
+  - name: "invalid fail"
+    args: ["numfmt", "--invalid=fail", "3", "3K", "4"]
+  - name: "invalid ignore"
+    args: ["numfmt", "--invalid=ignore", "3", "3K", "4"]
+  - name: "invalid bad mode"
+    args: ["numfmt", "--invalid=foo", "3"]
+  - name: "invalid abbreviation"
+    args: ["numfmt", "--invalid=w", "3", "x"]
+  - name: "fields"
+    args: ["numfmt", "--to=si"]
+    stdin: "1000 2000 3000\n4000 5000 6000\n"
+  - name: "field 2"
+    args: ["numfmt", "--to=si", "--field=2"]
+    stdin: "1000 2000 3000\n4000 5000 6000\n"
+  - name: "fields from 2"
+    args: ["numfmt", "--to=si", "--field=2-"]
+    stdin: "1000 2000 3000\n4000 5000 6000\n"
+  - name: "fields to 2"
+    args: ["numfmt", "--to=si", "--field=-2"]
+    stdin: "1000 2000 3000\n4000 5000 6000\n"
+  - name: "every field"
+    args: ["numfmt", "--to=si", "--field=-"]
+    stdin: "1000 2000 3000\n"
+  - name: "a list of fields"
+    args: ["numfmt", "--to=si", "--field=1,3"]
+    stdin: "1000 2000 3000\n"
+  - name: "a field past the end"
+    args: ["numfmt", "--to=si", "--field=5"]
+    stdin: "1000 2000 3000\n"
+  - name: "field 0"
+    args: ["numfmt", "--to=si", "--field=0"]
+    stdin: "1\n"
+  - name: "field not a number"
+    args: ["numfmt", "--to=si", "--field=a"]
+    stdin: "1\n"
+  - name: "a decreasing range of fields"
+    args: ["numfmt", "--to=si", "--field=3-2"]
+    stdin: "1\n"
+  - name: "a field too large"
+    args: ["numfmt", "--field=99999999999999999999"]
+    stdin: "1\n"
+  - name: "two lists of fields"
+    args: ["numfmt", "--field=1", "--field=2"]
+    stdin: "1\n"
+  - name: "fields that overlap"
+    args: ["numfmt", "--field=1-2,2-3", "--from-unit=1000"]
+    stdin: "1 2 3 4 5 6\n"
+  - name: "a dash in a list"
+    args: ["numfmt", "--field=3,-", "--from-unit=2"]
+    stdin: "1 2 3\n"
+  - name: "white space between fields"
+    args: ["numfmt", "--to=si", "--field=-"]
+    stdin: "  1000   2000\t\t3000  \n"
+  - name: "white space with field 1"
+    args: ["numfmt", "--to=si"]
+    stdin: "  1000   2000\t\t3000  \n"
+  - name: "padding to the field"
+    args: ["numfmt", "--to=si", "--field=2"]
+    stdin: "a  12345\nx\t12345\nx 12345 y\n"
+  - name: "padding of field 1"
+    args: ["numfmt", "--to=si"]
+    stdin: "  12345 x\n12345 x\n"
+  - name: "a field wider than its text"
+    args: ["numfmt", "--from-unit=1000", "--field=2"]
+    stdin: "x  1 y\n"
+  - name: "invalid numbers with warn"
+    args: ["numfmt", "--to=si", "--invalid=warn"]
+    stdin: "a 1000\nb 2000\n"
+  - name: "invalid numbers with fail"
+    args: ["numfmt", "--to=si", "--invalid=fail", "--field=-"]
+    stdin: "x\ta\n1\t\n"
+  - name: "abort on the first invalid number"
+    args: ["numfmt", "--to=si"]
+    stdin: "1000\n\n2000\n"
+  - name: "a last line without a newline"
+    args: ["numfmt", "--to=si", "--invalid=warn"]
+    stdin: "1000\n\n2000"
+  - name: "header"
+    args: ["numfmt", "--to=si", "--header", "--field=-"]
+    stdin: "h1 h2\n1000 2000\n"
+  - name: "header of 2 lines"
+    args: ["numfmt", "--to=si", "--header=2", "--field=-"]
+    stdin: "h1 h2\nh3\n1000 2000\n"
+  - name: "a header longer than the input"
+    args: ["numfmt", "--header=5", "--to=si"]
+    stdin: "h\ng\n"
+  - name: "header 0"
+    args: ["numfmt", "--to=si", "--header=0"]
+    stdin: "1\n"
+  - name: "header not a number"
+    args: ["numfmt", "--to=si", "--header=a"]
+    stdin: "1\n"
+  - name: "header with a plus"
+    args: ["numfmt", "--to=si", "--header=+1"]
+    stdin: "h\n1000\n"
+  - name: "delimiter"
+    args: ["numfmt", "--to=si", "-d:", "--field=2"]
+    stdin: "1000:2000:3000\n"
+  - name: "a long delimiter"
+    args: ["numfmt", "--to=si", "-d::"]
+    stdin: "1\n"
+  - name: "an empty field with a delimiter"
+    args: ["numfmt", "--to=si", "-d:", "--field=-"]
+    stdin: "1000::3000\n"
+  - name: "an empty field ignored"
+    args: ["numfmt", "--to=si", "-d:", "--field=-", "--invalid=ignore"]
+    stdin: "1000::3000\n"
+  - name: "white space with a delimiter"
+    args: ["numfmt", "--to=si", "-d,", "--field=-"]
+    stdin: " 1000, 2000 ,3000\t\n"
+  - name: "white space inside a field"
+    args: ["numfmt", "-d,", "--from=auto", "--suffix=B", "--unit-separator=:"]
+    stdin: "2.5 K\n2.5K \n2.5 \n2.5 x\n2.5Ki \n2.5K i\n2.5B \n"
+  - name: "zero terminated"
+    args: ["numfmt", "--to=si", "-z"]
+    stdin: "1000\u00002000\u0000"
+  - name: "zero terminated with newlines"
+    args: ["numfmt", "--to=si", "-z", "--field=-"]
+    stdin: "1000 2000\n3000\u0000"
+  - name: "zero terminated header"
+    args: ["numfmt", "-z", "--header=2", "--to=si"]
+    stdin: "h\u0000g\u00001000\u0000"
+  - name: "zero terminated operands"
+    args: ["numfmt", "-z", "--to=si", "1000", "2000"]
+  - name: "a NUL byte in a line"
+    args: ["numfmt", "--to=si", "--field=1"]
+    stdin: "1000\u0000x 2000\n"
+  - name: "other white space"
+    args: ["numfmt", "--to=si", "--field=-"]
+    stdin: "1000\u000b2000\r3000\f4000\n"
+  - name: "no input"
+    args: ["numfmt", "--to=si"]
+    stdin: ""
+  - name: "debug without a conversion"
+    args: ["numfmt", "--debug", "1000"]
+  - name: "debug a rejected suffix"
+    args: ["numfmt", "--debug", "--to=si", "1K"]
+  - name: "debug format padding"
+    args: ["numfmt", "--debug", "--padding=5", "--format=%5f", "1"]
+  - name: "debug grouping"
+    args: ["numfmt", "--debug", "--grouping", "1"]
+  - name: "debug header with operands"
+    args: ["numfmt", "--debug", "--header", "1"]
+  - name: "debug invalid"
+    args: ["numfmt", "--debug", "--invalid=warn", "a"]
+  - name: "debug invalid ignored"
+    args: ["numfmt", "--debug", "--invalid=ignore", "a"]
+  - name: "debug a large value"
+    args: ["numfmt", "--debug", "--to=si", "12345678901234567890", "1.1234567890123456789"]
+  - name: "debug unit separator"
+    args: ["numfmt", "--debug", "--unit-separator=x", "1"]
+  - name: "grouping with to"
+    args: ["numfmt", "--grouping", "--to=si", "1"]
+  - name: "grouping with format"
+    args: ["numfmt", "--format=%'f", "--grouping", "1"]
+  - name: "grouping flag in format"
+    args: ["numfmt", "--format=%'10f", "3000"]
+  - name: "to-unit"
+    args: ["numfmt", "--to-unit=1000", "5000000"]
+  - name: "to-unit with iec"
+    args: ["numfmt", "--to-unit=1024", "--to=iec", "5000000000"]
+  - name: "from-unit"
+    args: ["numfmt", "--from-unit=1024", "5"]
+  - name: "from-unit with a unit"
+    args: ["numfmt", "--from-unit=1K", "5", "--from-unit=1Ki"]
+  - name: "from-unit 0"
+    args: ["numfmt", "--from-unit=0", "5"]
+  - name: "from-unit bad"
+    args: ["numfmt", "--from-unit=1KB", "5"]
+  - name: "from-unit too large"
+    args: ["numfmt", "--from-unit=1Z", "5"]
+  - name: "from-unit of a unit alone"
+    args: ["numfmt", "--from-unit=Ki", "1"]
+  - name: "to-unit rounds"
+    args: ["numfmt", "--to-unit=3", "10"]
+  - name: "to-unit with a precision"
+    args: ["numfmt", "--to-unit=3", "--format=%.3f", "10"]
+  - name: "from-unit keeps the precision"
+    args: ["numfmt", "--from-unit=2", "1.5", "1.25"]
+  - name: "to-unit keeps the precision"
+    args: ["numfmt", "--to-unit=2", "3", "3.5"]
+  - name: "from si keeps no precision"
+    args: ["numfmt", "--from=si", "1.25K", "1.5", "0.5K", "1.2345K", "0.0001K"]
+  - name: "too large to print"
+    args: ["numfmt", "99999999999999999999"]
+  - name: "just small enough to print"
+    args: ["numfmt", "9999999999999999999", "--", "-9999999999999999999"]
+  - name: "too large with a precision"
+    args: ["numfmt", "9999999999999999999.9"]
+  - name: "a precision too long"
+    args: ["numfmt", "1.0000000000000000001"]
+  - name: "a long precision"
+    args: ["numfmt", "123456789.123456789", "1.000000000000000001"]
+  - name: "too large to convert"
+    args: ["numfmt", "--to=si", "1000000000000000000000000000000000"]
+  - name: "too large for Q"
+    args: ["numfmt", "--to=si", "999999999999999999999999999999999"]
+  - name: "larger than Q after rounding"
+    args: ["numfmt", "--to=si", "999500000000000000000000000000000"]
+  - name: "too many digits after the point"
+    args: ["numfmt", "1.1234567890123456789012345678901234"]
+  - name: "an ambiguous long flag"
+    args: ["numfmt", "--f=1", "1"]
+  - name: "an unknown flag"
+    args: ["numfmt", "--foo", "1"]
+  - name: "a bool flag with a value"
+    args: ["numfmt", "--grouping=1", "1"]

@@ -1,0 +1,91 @@
+# The cases of the applet chrt (D51). internal/cmd/appletgolden records the
+# answers of chrt of util-linux to them in golden/chrt.yaml. The recorder
+# does not run as root, so a real-time policy fails. No case shows the
+# policy of a process, which differs between hosts. The process 99999999
+# does not exist on any host. The unit tests of the applet show and set
+# policies on a fake host.
+cases:
+  - name: no operand
+    args: [chrt]
+  - name: a priority without a program
+    args: [chrt, "1"]
+  - name: an unknown option
+    args: [chrt, -x]
+  - name: an unknown long option
+    args: [chrt, --x]
+  - name: the ranges of the priorities
+    args: [chrt, -m]
+  - name: the ranges with the long option
+    args: [chrt, --max]
+  - name: the ranges with an operand
+    args: [chrt, -m, "1"]
+  - name: SCHED_BATCH
+    args: [chrt, -b, "0", printf, ok]
+  - name: SCHED_IDLE
+    args: [chrt, -i, "0", printf, ok]
+  - name: SCHED_OTHER
+    args: [chrt, -o, "0", printf, ok]
+  - name: SCHED_OTHER without a priority
+    args: [chrt, -o, printf, ok]
+  - name: SCHED_BATCH with only a program
+    args: [chrt, -b, "0"]
+  - name: SCHED_EXT
+    args: [chrt, -e, "0", printf, ok]
+  - name: the status of the program
+    args: [chrt, -b, "0", "false"]
+  - name: SCHED_FIFO as a normal user
+    args: [chrt, -f, "10", "true"]
+  - name: SCHED_RR as a normal user
+    args: [chrt, -r, "10", "true"]
+  - name: the default policy as a normal user
+    args: [chrt, "10", "true"]
+  - name: a priority out of range for SCHED_BATCH
+    args: [chrt, -b, "5", "true"]
+  - name: a priority out of range for SCHED_FIFO
+    args: [chrt, -f, "100", "true"]
+  - name: a priority of zero for SCHED_RR
+    args: [chrt, -R, "0", "true"]
+  - name: a missing priority for SCHED_FIFO
+    args: [chrt, -f, x, "true"]
+  - name: a priority with a suffix
+    args: [chrt, -f, 5x, "true"]
+  - name: a priority that overflows
+    args: [chrt, -r, "99999999999", "true"]
+  - name: SCHED_DEADLINE without times
+    args: [chrt, -d, "0", "true"]
+  - name: SCHED_DEADLINE with a runtime only
+    args: [chrt, -d, -T, "1000000", "0", "true"]
+  - name: SCHED_DEADLINE with every time
+    args: [chrt, -d, -T, "1000000", -P, "2000000", -D, "1500000", "0", "true"]
+  - name: a bad runtime
+    args: [chrt, -T, x, -o, "0", "true"]
+  - name: a bad period
+    args: [chrt, -P, x, -o, "0", "true"]
+  - name: a runtime with another policy
+    args: [chrt, -o, -T, "5", "0", printf, ok]
+  - name: the last policy wins
+    args: [chrt, -f, -b, "0", printf, ok]
+  - name: reset on fork with SCHED_BATCH
+    args: [chrt, -R, -b, "0", printf, ok]
+  - name: verbose with a program
+    args: [chrt, -v, -b, "0", printf, ok]
+  - name: all tasks with a program
+    args: [chrt, -a, -b, "0", "true"]
+  - name: a program that is not found
+    args: [chrt, -i, "0", no-such-program, y]
+  - name: a missing pid
+    args: [chrt, -p]
+  - name: a bad pid
+    args: [chrt, -p, "1", x]
+  - name: a bad priority with a pid
+    args: [chrt, -p, x, "1"]
+  - name: a process that does not exist
+    args: [chrt, -p, "99999999"]
+  - name: a priority for a process that does not exist
+    args: [chrt, -b, -p, "0", "99999999"]
+  - name: a priority out of range with a pid
+    args: [chrt, -p, "0", "99999999"]
+  - name: a policy and one operand with -p
+    args: [chrt, -b, -p, "0"]
+  - name: the options after the program are its own
+    args: [chrt, -b, "0", printf, -x]

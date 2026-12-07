@@ -1,0 +1,24 @@
+# The answers of pmap from procps-ng 4.0.7 to the cases in testdata/applets/pmap.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: pmap from procps-ng 4.0.7
+cases:
+- name: a process that does not exist
+  stdout: ""
+  stderr: ""
+  status: 42
+- name: two processes that do not exist
+  stdout: ""
+  stderr: ""
+  status: 42
+- name: a process that does not exist, quiet
+  stdout: ""
+  stderr: ""
+  status: 42
+- name: a process that does not exist, extended
+  stdout: ""
+  stderr: ""
+  status: 42
+- name: the extended and the device formats
+  stdout: ""
+  stderr: "pmap: options -c, -C, -d, -n, -N, -x, -X are mutually exclusive\n"
+  status: 1

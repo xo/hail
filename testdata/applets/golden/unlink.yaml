@@ -1,0 +1,106 @@
+# The answers of unlink (GNU coreutils) 9.12 to the cases in testdata/applets/unlink.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: unlink (GNU coreutils) 9.12
+cases:
+- name: a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: g
+    data: "y"
+    mode: "644"
+- name: a symbolic link
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a dangling symbolic link
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a missing file
+  stdout: ""
+  stderr: "unlink: cannot unlink 'nofile': No such file or directory\n"
+  status: 1
+- name: a directory
+  stdout: ""
+  stderr: "unlink: cannot unlink 'd': Is a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a slash after a directory
+  stdout: ""
+  stderr: "unlink: cannot unlink 'd/': Is a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a slash after a file
+  stdout: ""
+  stderr: "unlink: cannot unlink 'f/': Not a directory\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a slash after a link to a directory
+  stdout: ""
+  stderr: "unlink: cannot unlink 'l/': Not a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: l
+    link: d
+- name: a file that cannot be written
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a file under a file
+  stdout: ""
+  stderr: "unlink: cannot unlink 'f/x': Not a directory\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a name that needs quotes
+  stdout: ""
+  stderr: "unlink: cannot unlink 'a b': No such file or directory\n"
+  status: 1
+- name: an empty name
+  stdout: ""
+  stderr: "unlink: cannot unlink '': No such file or directory\n"
+  status: 1
+- name: no operand
+  stdout: ""
+  stderr: "unlink: missing operand\nTry 'unlink --help' for more information.\n"
+  status: 1
+- name: an extra operand
+  stdout: ""
+  stderr: "unlink: extra operand 'b'\nTry 'unlink --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "unlink: invalid option -- 'x'\nTry 'unlink --help' for more information.\n"
+  status: 1
+- name: an abbreviation of help with a value
+  stdout: ""
+  stderr: "unlink: option '--help' doesn't allow an argument\nTry 'unlink --help' for more information.\n"
+  status: 1
+- name: the end of the flags
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: the name of the program in a message
+  stdout: ""
+  stderr: "unlink: missing operand\nTry '/usr/bin/unlink --help' for more information.\n"
+  status: 1

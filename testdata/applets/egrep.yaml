@@ -1,0 +1,13 @@
+# The cases of the applet egrep (D51). internal/cmd/appletgolden records the
+# answers of GNU egrep to them in golden/egrep.yaml.
+cases:
+  - name: an extended pattern
+    args: [egrep, "o|x", a]
+    files:
+      - {path: a, data: "one\ntwo\nsix\nabc\n"}
+  - name: a usage error names grep
+    args: [egrep, --foo, x]
+  - name: an error names grep
+    args: [egrep, x, nope]
+  - name: a conflict with -F
+    args: [egrep, -F, x, nope]

@@ -1,0 +1,76 @@
+# The cases of the applet unexpand (D51). internal/cmd/appletgolden records
+# the answers of GNU unexpand to them in golden/unexpand.yaml.
+cases:
+  - name: leading blanks
+    args: [unexpand]
+    stdin: "        a        b\n"
+  - name: all blanks
+    args: [unexpand, -a]
+    stdin: "        a        b\n"
+  - name: one space before a stop stays
+    args: [unexpand, -a]
+    stdin: "abcdefg b\n"
+  - name: two spaces before a stop
+    args: [unexpand, -a, f]
+    files:
+      - {path: f, data: "abcdef  b\n"}
+  - name: spaces and a tab
+    args: [unexpand]
+    stdin: "    \ta\n \t a\n\t  \t\n"
+  - name: a list of stops
+    args: [unexpand, -t, "2"]
+    stdin: "  a   b\n"
+  - name: first only
+    args: [unexpand, -t, "2", --first-only]
+    stdin: "    a   b\n"
+  - name: first only after all
+    args: [unexpand, -a, --first-only]
+    stdin: "        a       b\n"
+  - name: past the last stop
+    args: [unexpand, -t, "2,5"]
+    stdin: "a       b       c\n        x\n"
+  - name: an extension
+    args: [unexpand, -t, "2,5,/4"]
+    stdin: "          x\n"
+  - name: an increment
+    args: [unexpand, -t, "2,5,+4"]
+    stdin: "          x\n"
+  - name: a backspace
+    args: [unexpand, -a]
+    stdin: "ab\b      x\n"
+  - name: blanks before a newline
+    args: [unexpand, -t4]
+    stdin: "   \n    \n"
+  - name: blanks at the end without a newline
+    args: [unexpand, -t4]
+    stdin: "    "
+  - name: a space after a held space
+    args: [unexpand, -t4]
+    stdin: "abc  x\n"
+  - name: a tab after spaces in the middle
+    args: [unexpand, -a]
+    stdin: "a  \t b\n"
+  - name: a tab past the last stop
+    args: [unexpand, -a, -t, "2,4"]
+    stdin: "abcdefgh\tx\n"
+  - name: characters of UTF-8
+    args: [unexpand, -a, -t4]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "é   x\n中  x\n"
+  - name: characters of UTF-8 in the C locale
+    args: [unexpand, -a, -t4]
+    stdin: "é   x\n"
+  - name: the old form
+    args: [unexpand, -4]
+    stdin: "    a\n"
+  - name: tab size zero
+    args: [unexpand, -t, "0"]
+  - name: an invalid character
+    args: [unexpand, -t, x]
+  - name: a missing file
+    args: [unexpand, nofile]
+  - name: an unknown flag
+    args: [unexpand, -x]
+  - name: an abbreviation
+    args: [unexpand, --fi]
+    stdin: "        a        b\n"

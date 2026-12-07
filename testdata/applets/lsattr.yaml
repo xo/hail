@@ -1,0 +1,58 @@
+# The cases of the applet lsattr (D51). internal/cmd/appletgolden records
+# the answers of lsattr of e2fsprogs to them in golden/lsattr.yaml.
+cases:
+  - name: a file
+    args: [lsattr, f]
+    files:
+      - {path: f, data: "x"}
+  - name: long names
+    args: [lsattr, -l, f]
+    files:
+      - {path: f, data: "x"}
+  - name: a directory
+    args: [lsattr, a]
+    files:
+      - {path: a, dir: true}
+      - {path: a/b, dir: true}
+      - {path: a/b/c, dir: true}
+      - {path: a/f, data: "x"}
+      - {path: a/b/g, data: "x"}
+      - {path: a/.h, data: "x"}
+  - name: a directory itself
+    args: [lsattr, -d, a, a/b]
+    files:
+      - {path: a, dir: true}
+      - {path: a/b, dir: true}
+  - name: recursive
+    args: [lsattr, -R, a]
+    files:
+      - {path: a, dir: true}
+      - {path: a/b, dir: true}
+      - {path: a/b/c, dir: true}
+      - {path: a/f, data: "x"}
+      - {path: a/b/g, data: "x"}
+      - {path: a/.h, data: "x"}
+  - name: all
+    args: [lsattr, -a, a]
+    files:
+      - {path: a, dir: true}
+      - {path: a/f, data: "x"}
+      - {path: a/.h, data: "x"}
+  - name: no operand
+    args: [lsattr]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+  - name: a link
+    args: [lsattr, l]
+    files:
+      - {path: f, data: "x"}
+      - {path: l, link: f}
+  - name: a missing file
+    args: [lsattr, nowhere, f]
+    files:
+      - {path: f, data: "x"}
+  - name: the version
+    args: [lsattr, -v, f]
+    files:
+      - {path: f, data: "x"}

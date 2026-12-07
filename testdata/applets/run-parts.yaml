@@ -1,0 +1,96 @@
+# The cases of the applet run-parts (D51). internal/cmd/appletgolden records
+# the answers of run-parts of debianutils to them in golden/run-parts.yaml.
+# A program in a file system in memory cannot run, so these cases list the
+# programs. The unit tests run them through a runner in memory.
+cases:
+  - name: test
+    args: [run-parts, --test, d]
+    files: &tree
+      - {path: d, dir: true}
+      - {path: d/a, data: "#!/bin/sh\n", mode: "755"}
+      - {path: d/b.sh, data: "#!/bin/sh\n", mode: "755"}
+      - {path: d/c_d, data: "#!/bin/sh\n", mode: "755"}
+      - {path: d/9-x, data: "#!/bin/sh\n", mode: "755"}
+      - {path: d/.hid, data: "#!/bin/sh\n", mode: "755"}
+      - {path: d/e f, data: "#!/bin/sh\n", mode: "755"}
+      - {path: d/g~, data: "#!/bin/sh\n", mode: "755"}
+      - {path: d/Z, data: "#!/bin/sh\n", mode: "755"}
+      - {path: d/ok-1, data: "#!/bin/sh\n", mode: "755"}
+      - {path: d/-a, data: "#!/bin/sh\n", mode: "755"}
+      - {path: d/noexec, data: "#!/bin/sh\n", mode: "644"}
+      - {path: d/sub, dir: true}
+      - {path: e, dir: true}
+      - {path: e/a, data: "#!/bin/sh\n", mode: "755"}
+      - {path: e/b, data: "#!/bin/sh\n", mode: "755"}
+      - {path: e/0, data: "#!/bin/sh\n", mode: "700"}
+  - name: list
+    args: [run-parts, --list, d]
+    files: *tree
+  - name: reverse
+    args: [run-parts, --reverse, --test, d]
+    files: *tree
+  - name: a regular expression
+    args: [run-parts, "--regex=^[a-c].*", --test, d]
+    files: *tree
+  - name: a regular expression that matches dots
+    args: [run-parts, --regex, "\\.", --list, d]
+    files: *tree
+  - name: two folders merge by name
+    args: [run-parts, --test, e, d]
+    files: *tree
+  - name: two folders in reverse
+    args: [run-parts, --reverse, --test, d, e]
+    files: *tree
+  - name: a folder with a slash
+    args: [run-parts, --test, e/]
+    files: *tree
+  - name: a missing folder
+    args: [run-parts, --test, nope, e]
+    files: *tree
+  - name: a file as a folder
+    args: [run-parts, --test, e/a]
+    files: *tree
+  - name: an umask
+    args: [run-parts, -u, "077", --test, e]
+    files: *tree
+  - name: a bad umask
+    args: [run-parts, -u, "8", --test, e]
+    files: *tree
+  - name: list and test
+    args: [run-parts, --list, --test, e]
+  - name: no folder
+    args: [run-parts]
+  - name: an unknown option
+    args: [run-parts, --foo]
+  - name: an unknown short option
+    args: [run-parts, -x, e]
+  - name: a missing argument
+    args: [run-parts, --arg]
+  - name: lsbsysinit
+    args: [run-parts, --lsbsysinit, --test, l]
+    files:
+      - {path: l, dir: true}
+      - {path: l/a, data: "x\n", mode: "755"}
+      - {path: l/Z, data: "x\n", mode: "755"}
+      - {path: l/Ab, data: "x\n", mode: "755"}
+      - {path: l/ab-1, data: "x\n", mode: "755"}
+      - {path: l/_ab-c, data: "x\n", mode: "755"}
+      - {path: l/ab.c-d, data: "x\n", mode: "755"}
+      - {path: l/ab_c, data: "x\n", mode: "755"}
+      - {path: l/a.b, data: "x\n", mode: "755"}
+      - {path: l/x-Y, data: "x\n", mode: "755"}
+      - {path: l/a-b-c, data: "x\n", mode: "755"}
+      - {path: "l/1", data: "x\n", mode: "755"}
+      - {path: l/a-, data: "x\n", mode: "755"}
+      - {path: l/-a, data: "x\n", mode: "755"}
+      - {path: l/a.dpkg-new, data: "x\n", mode: "755"}
+      - {path: l/ab.dpkg-old, data: "x\n", mode: "755"}
+      - {path: l/ab.dpkg-bak, data: "x\n", mode: "755"}
+      - {path: l/ab-c.d, data: "x\n", mode: "755"}
+      - {path: l/_a, data: "x\n", mode: "755"}
+      - {path: l/b_, data: "x\n", mode: "755"}
+      - {path: l/.a-b, data: "x\n", mode: "755"}
+      - {path: l/a.b-c.d, data: "x\n", mode: "755"}
+      - {path: l/a__b, data: "x\n", mode: "755"}
+      - {path: l/0_-, data: "x\n", mode: "755"}
+      - {path: l/ab.ucf-new, data: "x\n", mode: "755"}

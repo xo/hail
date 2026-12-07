@@ -1,0 +1,79 @@
+# The answers of sync (GNU coreutils) 9.12 to the cases in testdata/applets/sync.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: sync (GNU coreutils) 9.12
+cases:
+- name: the whole system
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f
+    data: x
+    mode: "644"
+- name: data
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: file systems
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: file systems without a file
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: data without a file
+  stdout: ""
+  stderr: "sync: --data needs at least one argument\n"
+  status: 1
+- name: data and file systems
+  stdout: ""
+  stderr: "sync: cannot specify both --data and --file-system\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a missing file
+  stdout: ""
+  stderr: "sync: error opening 'nofile': No such file or directory\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: the long flags
+  stdout: ""
+  stderr: "sync: cannot specify both --data and --file-system\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: an unknown flag
+  stdout: ""
+  stderr: "sync: invalid option -- 'x'\nTry 'sync --help' for more information.\n"
+  status: 1
+- name: a name that needs quotes
+  stdout: ""
+  stderr: "sync: error opening 'a b': No such file or directory\n"
+  status: 1
+- name: the name of the program in a message
+  stdout: ""
+  stderr: "sync: error opening 'nofile': No such file or directory\n"
+  status: 1

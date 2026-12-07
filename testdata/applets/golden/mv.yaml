@@ -1,0 +1,948 @@
+# The answers of mv (GNU coreutils) 9.12 to the cases in testdata/applets/mv.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: mv (GNU coreutils) 9.12
+cases:
+- name: a rename
+  stdout: |
+    renamed 'a' -> 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: a
+    mode: "644"
+- name: a rename over a file
+  stdout: |
+    renamed 'a' -> 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: a
+    mode: "644"
+- name: a missing file
+  stdout: ""
+  stderr: "mv: cannot stat 'nosuch': No such file or directory\n"
+  status: 1
+- name: no operand
+  stdout: ""
+  stderr: "mv: missing file operand\nTry 'mv --help' for more information.\n"
+  status: 1
+- name: one operand
+  stdout: ""
+  stderr: "mv: missing destination file operand after 'a'\nTry 'mv --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: into a directory
+  stdout: |
+    renamed 'a' -> 'd/a'
+    renamed 'b' -> 'd/b'
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "644"
+  - path: d/b
+    data: b
+    mode: "644"
+- name: into a directory with a slash
+  stdout: |
+    renamed 'a' -> 'd/a'
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "644"
+- name: many files and no directory
+  stdout: ""
+  stderr: "mv: target 'c': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+  - path: c
+    data: c
+    mode: "644"
+- name: many files and a missing directory
+  stdout: ""
+  stderr: "mv: target 'nosuch': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: a missing file among many
+  stdout: |
+    renamed 'a' -> 'd/a'
+    renamed 'b' -> 'd/b'
+  stderr: "mv: cannot stat 'nosuch': No such file or directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "644"
+  - path: d/b
+    data: b
+    mode: "644"
+- name: a directory
+  stdout: |
+    renamed 'd' -> 'e'
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/f
+    data: f
+    mode: "644"
+- name: a directory into a directory
+  stdout: |
+    renamed 'd' -> 'e/d'
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/d
+    dir: true
+    mode: "755"
+  - path: e/d/f
+    data: f
+    mode: "644"
+- name: a directory over a full directory
+  stdout: ""
+  stderr: "mv: cannot overwrite 'e/d': Directory not empty\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/d
+    dir: true
+    mode: "755"
+  - path: e/d/f
+    data: f
+    mode: "644"
+- name: a directory over an empty directory
+  stdout: |
+    renamed 'd' -> 'e'
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/f
+    data: f
+    mode: "644"
+- name: a directory over a full directory with -T
+  stdout: ""
+  stderr: "mv: cannot overwrite 'e': Directory not empty\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/f
+    data: f
+    mode: "644"
+- name: a file over a directory
+  stdout: ""
+  stderr: "mv: cannot overwrite directory 'd' with non-directory 'a'\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: a directory over a file
+  stdout: ""
+  stderr: "mv: cannot overwrite non-directory 'a' with directory 'd'\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: a directory over a file in a directory
+  stdout: ""
+  stderr: "mv: cannot overwrite non-directory 'e/d' with directory 'd'\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/d
+    data: x
+    mode: "644"
+- name: a directory into itself
+  stdout: ""
+  stderr: "mv: cannot move 'd' to a subdirectory of itself, 'd/e/d'\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+- name: a directory onto itself
+  stdout: ""
+  stderr: "mv: cannot move 'd' to a subdirectory of itself, 'd/d'\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a directory onto itself with -T
+  stdout: ""
+  stderr: "mv: 'd' and 'd' are the same file\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a directory with a slash onto itself
+  stdout: ""
+  stderr: "mv: cannot move 'd/' to a subdirectory of itself, 'd/d'\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: the same file
+  stdout: ""
+  stderr: "mv: 'a' and 'a' are the same file\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: the same file by another path
+  stdout: ""
+  stderr: "mv: 'a' and './a' are the same file\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: the same file with a backup
+  stdout: ""
+  stderr: "mv: 'a' and 'a' are the same file\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a link to the target
+  stdout: ""
+  stderr: "mv: 'l' and 'a' are the same file\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: l
+    link: a
+- name: a link to the target in another directory
+  stdout: ""
+  stderr: "mv: 'd/l' and 'a' are the same file\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/l
+    link: ../a
+- name: a link to the target with a backup
+  stdout: "renamed 'l' -> 'a' (backup: 'a~')\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    link: a
+  - path: a~
+    data: a
+    mode: "644"
+- name: a file over a link to it
+  stdout: |
+    renamed 'a' -> 'l'
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    data: a
+    mode: "644"
+- name: a link
+  stdout: |
+    renamed 'l' -> 'd/l'
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/l
+    link: a
+- name: a slash after a file
+  stdout: ""
+  stderr: "mv: cannot stat 'a/': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a slash after a link to a file
+  stdout: ""
+  stderr: "mv: cannot stat 'l/': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: l
+    link: a
+- name: a slash after a link to a directory
+  stdout: ""
+  stderr: "mv: cannot move 'l/' to 'b': Not a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: l
+    link: d
+- name: a slash after a directory
+  stdout: |
+    renamed 'd/' -> 'e'
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    dir: true
+    mode: "755"
+- name: strip trailing slashes
+  stdout: |
+    renamed 'd' -> 'e'
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    dir: true
+    mode: "755"
+- name: strip trailing slashes from a link
+  stdout: ""
+  stderr: "mv: cannot move 'l' to 'm': Not a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: l
+    link: d
+- name: a target directory
+  stdout: |
+    renamed 'a' -> 'd/a'
+    renamed 'b' -> 'd/b'
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "644"
+  - path: d/b
+    data: b
+    mode: "644"
+- name: a missing target directory
+  stdout: ""
+  stderr: "mv: target directory 'nosuch': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a target directory that is a file
+  stdout: ""
+  stderr: "mv: target directory 'f': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: f
+    data: f
+    mode: "644"
+- name: two target directories
+  stdout: ""
+  stderr: "mv: multiple target directories specified\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+- name: a target directory and no target directory
+  stdout: ""
+  stderr: "mv: cannot combine --target-directory (-t) and --no-target-directory (-T)\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: no target directory with three operands
+  stdout: ""
+  stderr: "mv: extra operand 'c'\nTry 'mv --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: no target directory with one operand
+  stdout: ""
+  stderr: "mv: missing destination file operand after 'a'\nTry 'mv --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a target directory with no file
+  stdout: ""
+  stderr: "mv: missing file operand\nTry 'mv --help' for more information.\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: no clobber
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: update none
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: update none fail
+  stdout: ""
+  stderr: "mv: not replacing 'b'\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: update none fail then force
+  stdout: ""
+  stderr: "mv: not replacing 'b'\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: no clobber then update none fail
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: no clobber then force
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: a
+    mode: "644"
+- name: force then no clobber
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: no clobber then update all
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: update none then interactive
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: no clobber of a missing target
+  stdout: |
+    renamed 'a' -> 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: a
+    mode: "644"
+- name: a bad update word
+  stdout: ""
+  stderr: "mv: invalid argument 'foo' for '--update'\nValid arguments are:\n  - 'all'\n  - 'none'\n  - 'none-fail'\n  - 'older'\nTry 'mv --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: an update word by prefix
+  stdout: |
+    renamed 'a' -> 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: a
+    mode: "644"
+- name: interactive no
+  stdout: ""
+  stderr: "mv: overwrite 'b'? "
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: interactive yes
+  stdout: |
+    renamed 'a' -> 'b'
+  stderr: "mv: overwrite 'b'? "
+  status: 0
+  files:
+  - path: b
+    data: a
+    mode: "644"
+- name: interactive at the end of the input
+  stdout: ""
+  stderr: "mv: overwrite 'b'? "
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: interactive with no target
+  stdout: |
+    renamed 'a' -> 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: a
+    mode: "644"
+- name: no clobber then interactive
+  stdout: ""
+  stderr: "mv: overwrite 'b'? "
+  status: 0
+  files:
+  - path: b
+    data: a
+    mode: "644"
+- name: interactive then no clobber
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: a write-protected target
+  stdout: |
+    renamed 'a' -> 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: a
+    mode: "644"
+- name: a backup
+  stdout: "renamed 'a' -> 'b' (backup: 'b~')\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: a
+    mode: "644"
+  - path: b~
+    data: b
+    mode: "644"
+- name: a backup with no target
+  stdout: |
+    renamed 'a' -> 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: a
+    mode: "644"
+- name: a numbered backup
+  stdout: "renamed 'a' -> 'b' (backup: 'b.~2~')\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: a
+    mode: "644"
+  - path: b.~1~
+    data: "1"
+    mode: "644"
+  - path: b.~2~
+    data: b
+    mode: "644"
+- name: a backup with a suffix
+  stdout: "renamed 'a' -> 'b' (backup: 'b.old')\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: a
+    mode: "644"
+  - path: b.old
+    data: b
+    mode: "644"
+- name: a backup of a directory
+  stdout: "renamed 'd' -> 'e' (backup: 'e~')\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e~
+    dir: true
+    mode: "755"
+- name: a bad backup word
+  stdout: ""
+  stderr: "mv: invalid argument 'foo' for 'backup type'\nValid arguments are:\n  - 'none', 'off'\n  - 'simple', 'never'\n  - 'existing', 'nil'\n  - 'numbered', 't'\nTry 'mv --help' for more information.\n"
+  status: 1
+  files:
+  - path: b
+    data: a
+    mode: "644"
+- name: a backup and no clobber
+  stdout: ""
+  stderr: "mv: cannot combine --backup with --exchange, -n, or --update=none-fail\nTry 'mv --help' for more information.\n"
+  status: 1
+  files:
+  - path: b
+    data: a
+    mode: "644"
+- name: a backup and update none
+  stdout: ""
+  stderr: "mv: cannot combine --backup with --exchange, -n, or --update=none-fail\nTry 'mv --help' for more information.\n"
+  status: 1
+  files:
+  - path: b
+    data: a
+    mode: "644"
+- name: a backup and exchange
+  stdout: ""
+  stderr: "mv: cannot combine --backup with --exchange, -n, or --update=none-fail\nTry 'mv --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a backup and update older
+  stdout: |
+    renamed 'a' -> 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: a
+    mode: "644"
+- name: exchange
+  stdout: |
+    exchanged 'a' <-> 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: b
+    mode: "644"
+  - path: b
+    data: a
+    mode: "644"
+- name: exchange a file and a directory
+  stdout: |
+    exchanged 'a' <-> 'd'
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/f
+    data: f
+    mode: "644"
+  - path: d
+    data: a
+    mode: "644"
+- name: exchange with a missing target
+  stdout: ""
+  stderr: "mv: cannot exchange 'a' and 'b': Unknown error -1\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: exchange with a missing file
+  stdout: ""
+  stderr: "mv: cannot stat 'nosuch': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: exchange into a directory
+  stdout: |
+    exchanged 'a' <-> 'd/a'
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "644"
+- name: exchange with no clobber
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: exchange the same file
+  stdout: ""
+  stderr: "mv: 'a' and 'a' are the same file\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: no copy
+  stdout: |
+    renamed 'a' -> 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: a
+    mode: "644"
+- name: permission denied
+  stdout: ""
+  stderr: "mv: cannot move 'a' to 'd/a': Permission denied\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "555"
+- name: a missing directory of the target
+  stdout: ""
+  stderr: "mv: cannot move 'a' to 'nosuch/b': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: an unknown option
+  stdout: ""
+  stderr: "mv: unrecognized option '--nosuch'\nTry 'mv --help' for more information.\n"
+  status: 1
+- name: a missing value of -t
+  stdout: ""
+  stderr: "mv: option requires an argument -- 't'\nTry 'mv --help' for more information.\n"
+  status: 1
+- name: a slash after a missing target
+  stdout: ""
+  stderr: "mv: cannot move 'a' to 'b/': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a slash after a target that is a file
+  stdout: ""
+  stderr: "mv: cannot stat 'b/': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: a directory to a missing target with a slash
+  stdout: |
+    renamed 'd' -> 'e/'
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    dir: true
+    mode: "755"
+- name: a link to a directory into a directory
+  stdout: |
+    renamed 'a' -> 'l/a'
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "644"
+  - path: l
+    link: d
+- name: the context option
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: a
+    mode: "644"
+- name: no clobber of the same file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: update none fail on the same file
+  stdout: ""
+  stderr: "mv: not replacing 'a'\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: interactive on a directory over a file
+  stdout: ""
+  stderr: "mv: overwrite 'f'? mv: cannot overwrite non-directory 'f' with directory 'd'\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f
+    data: f
+    mode: "644"

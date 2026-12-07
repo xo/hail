@@ -1,0 +1,684 @@
+# The answers of install (GNU coreutils) 9.12 to the cases in testdata/applets/install.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: install (GNU coreutils) 9.12
+cases:
+- name: a copy
+  stdout: "'a' -> 'b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "755"
+- name: a copy over a file
+  stdout: |
+    removed 'b'
+    'a' -> 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "755"
+- name: a copy over a write-protected file
+  stdout: |
+    removed 'b'
+    'a' -> 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "755"
+- name: a copy over a link
+  stdout: |
+    removed 'l'
+    'b' -> 'l'
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+  - path: l
+    data: b
+    mode: "755"
+- name: a copy through a link to a directory
+  stdout: "'a' -> 'l/a'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "755"
+  - path: l
+    link: d
+- name: a mode
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "600"
+- name: a symbolic mode
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "666"
+- name: a symbolic mode from the user
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "770"
+- name: a mode with special bits
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "4755"
+- name: a sticky mode
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "1777"
+- name: a bad mode
+  stdout: ""
+  stderr: "install: invalid mode '9'\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: the default mode ignores the umask
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "600"
+  - path: b
+    data: a
+    mode: "755"
+- name: into a directory
+  stdout: "'a' -> 'd/a'\n'b' -> 'd/b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "755"
+  - path: d/b
+    data: b
+    mode: "755"
+- name: many files and no directory
+  stdout: ""
+  stderr: "install: target 'c': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: no operand
+  stdout: ""
+  stderr: "install: missing file operand\nTry 'install --help' for more information.\n"
+  status: 1
+- name: one operand
+  stdout: ""
+  stderr: "install: missing destination file operand after 'a'\nTry 'install --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a missing file
+  stdout: ""
+  stderr: "install: cannot stat 'nosuch': No such file or directory\n"
+  status: 1
+- name: a directory
+  stdout: ""
+  stderr: "install: omitting directory 'd'\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a directory among files
+  stdout: "'a' -> 'e/a'\n"
+  stderr: "install: omitting directory 'd'\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/a
+    data: a
+    mode: "755"
+- name: the same file
+  stdout: ""
+  stderr: "install: 'a' and 'a' are the same file\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: the same file by another path
+  stdout: ""
+  stderr: "install: 'a' and './a' are the same file\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a missing directory of the target
+  stdout: "'a' -> 'nosuch/b'\n"
+  stderr: "install: cannot create regular file 'nosuch/b': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: directories
+  stdout: "install: creating directory 'p'\ninstall: creating directory 'p/q'\ninstall: creating directory 'r'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: p
+    dir: true
+    mode: "755"
+  - path: p/q
+    dir: true
+    mode: "755"
+  - path: r
+    dir: true
+    mode: "755"
+- name: directories with a mode
+  stdout: "install: creating directory 'p'\ninstall: creating directory 'p/q'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: p
+    dir: true
+    mode: "755"
+  - path: p/q
+    dir: true
+    mode: "700"
+- name: directories with a symbolic mode
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: p
+    dir: true
+    mode: "2777"
+- name: directories under a umask
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: p
+    dir: true
+    mode: "755"
+  - path: p/q
+    dir: true
+    mode: "755"
+- name: directories with a mode under a umask
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: p
+    dir: true
+    mode: "755"
+  - path: p/q
+    dir: true
+    mode: "555"
+- name: a directory that exists
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a directory that exists with a mode
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "750"
+- name: a directory that is a file
+  stdout: ""
+  stderr: "install: cannot create directory 'a': File exists\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a directory under a file
+  stdout: ""
+  stderr: "install: cannot create directory 'a': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: directories with no operand
+  stdout: ""
+  stderr: "install: missing file operand\nTry 'install --help' for more information.\n"
+  status: 1
+- name: leading directories
+  stdout: "install: creating directory 's'\ninstall: creating directory 's/t'\n'a' -> 's/t/u'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/t
+    dir: true
+    mode: "755"
+  - path: s/t/u
+    data: a
+    mode: "755"
+- name: leading directories under a umask
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "600"
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/t
+    data: a
+    mode: "755"
+- name: leading directories of a target directory
+  stdout: "install: creating directory 'n'\ninstall: creating directory 'n/m'\n'a' -> 'n/m/a'\n'b' -> 'n/m/b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+  - path: "n"
+    dir: true
+    mode: "755"
+  - path: n/m
+    dir: true
+    mode: "755"
+  - path: n/m/a
+    data: a
+    mode: "755"
+  - path: n/m/b
+    data: b
+    mode: "755"
+- name: leading directories that exist
+  stdout: "'a' -> 'd/b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/b
+    data: a
+    mode: "755"
+- name: leading directories under a file
+  stdout: ""
+  stderr: "install: cannot create directory 'f': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: f
+    data: f
+    mode: "644"
+- name: a target directory
+  stdout: "'a' -> 'd/a'\n'b' -> 'd/b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "755"
+  - path: d/b
+    data: b
+    mode: "755"
+- name: a missing target directory
+  stdout: ""
+  stderr: "install: failed to access 'nosuch': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a target directory that is a file
+  stdout: ""
+  stderr: "install: failed to access 'f': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: f
+    data: f
+    mode: "644"
+- name: two target directories
+  stdout: ""
+  stderr: "install: multiple target directories specified\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+- name: a target directory and no target directory
+  stdout: ""
+  stderr: "install: cannot combine --target-directory (-t) and --no-target-directory (-T)\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: no target directory over a directory
+  stdout: ""
+  stderr: "install: cannot overwrite directory 'd' with non-directory 'a'\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: no target directory with three operands
+  stdout: ""
+  stderr: "install: extra operand 'c'\nTry 'install --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: directories and a target directory
+  stdout: ""
+  stderr: "install: target directory not allowed when installing a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a backup
+  stdout: "'a' -> 'b' (backup: 'b~')\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "755"
+  - path: b~
+    data: b
+    mode: "644"
+- name: a backup with a suffix
+  stdout: "'a' -> 'b' (backup: 'b.x')\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "755"
+  - path: b.x
+    data: b
+    mode: "644"
+- name: a numbered backup
+  stdout: "'a' -> 'b' (backup: 'b.~1~')\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "755"
+  - path: b.~1~
+    data: b
+    mode: "644"
+- name: a bad backup word
+  stdout: ""
+  stderr: "install: invalid argument 'foo' for 'backup type'\nValid arguments are:\n  - 'none', 'off'\n  - 'simple', 'never'\n  - 'existing', 'nil'\n  - 'numbered', 't'\nTry 'install --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: compare the same file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "755"
+- name: compare another mode
+  stdout: |
+    removed 'b'
+    'a' -> 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "755"
+- name: compare other data
+  stdout: |
+    removed 'b'
+    'a' -> 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "755"
+- name: compare with a mode
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "644"
+- name: compare with a special mode
+  stdout: |
+    removed 'b'
+    'a' -> 'b'
+  stderr: "install: the --compare (-C) option is ignored when you specify a mode with non-permission bits\n"
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "4755"
+- name: compare a missing target
+  stdout: "'a' -> 'b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "755"
+- name: the option c
+  stdout: "'a' -> 'b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "755"
+- name: an unknown user
+  stdout: ""
+  stderr: "install: invalid user 'nosuchuser'\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: an unknown group
+  stdout: ""
+  stderr: "install: invalid group 'nosuchgroup'\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: an unknown user for directories
+  stdout: ""
+  stderr: "install: invalid user 'nosuchuser'\n"
+  status: 1
+- name: a user with a colon
+  stdout: ""
+  stderr: "install: invalid user 'a:b'\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a missing strip program
+  stdout: ""
+  stderr: "install: cannot run strip program '/nosuch/strip': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: an unknown option
+  stdout: ""
+  stderr: "install: unrecognized option '--nosuch'\nTry 'install --help' for more information.\n"
+  status: 1
+- name: a missing value of -m
+  stdout: ""
+  stderr: "install: option requires an argument -- 'm'\nTry 'install --help' for more information.\n"
+  status: 1

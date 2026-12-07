@@ -1,0 +1,548 @@
+# The cases of the applet patch (D51, W106). internal/cmd/appletgolden
+# records the answers of GNU patch to them in golden/patch.yaml. GNU patch
+# asks its questions on the terminal, and the recorder runs it without one,
+# so each question takes the default answer.
+cases:
+  - name: a hunk that applies
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files: &f
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: two hunks
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,4 @@\n 1\n+A\n 2\n 3\n@@ -7,3 +8,2 @@\n 7\n-8\n 9\n"
+    files: *f
+  - name: an offset of more lines
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 4\n-5\n+X\n 6\n"
+    files: *f
+  - name: an offset of one line
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -3,3 +3,3 @@\n 4\n-5\n+X\n 6\n"
+    files: *f
+  - name: a negative offset
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -6,3 +6,3 @@\n 2\n-3\n+X\n 4\n"
+    files: *f
+  - name: the nearer of two places, after first
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -5,3 +5,3 @@\n A\n-B\n+Y\n C\n"
+    files:
+      - {path: f, data: "x\nA\nB\nC\nx\nx\nx\nA\nB\nC\nx\n"}
+  - name: fuzz of one line
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -2,7 +2,7 @@\n 2\n 3\n 4\n-5\n+X\n 6\n 7\n Q\n"
+    files: *f
+  - name: fuzz of two lines
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -2,7 +2,7 @@\n 2\n Q\n 4\n-5\n+X\n 6\n 7\n 8\n"
+    files: *f
+  - name: fuzz and an offset
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,7 +1,7 @@\n Q\n 3\n 4\n-5\n+X\n 6\n 7\n 8\n"
+    files: *f
+  - name: fuzz of three lines fails
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -2,7 +2,7 @@\n 2\n 3\n Q\n-5\n+X\n 6\n 7\n 8\n"
+    files: *f
+  - name: fuzz of three lines with -F 3
+    args: [patch, -F, "3"]
+    stdin: "--- f\n+++ f\n@@ -2,7 +2,7 @@\n 2\n 3\n Q\n-5\n+X\n 6\n 7\n 8\n"
+    files: *f
+  - name: no fuzz with -F0
+    args: [patch, --fuzz=0]
+    stdin: "--- f\n+++ f\n@@ -2,7 +2,7 @@\n 2\n 3\n 4\n-5\n+X\n 6\n 7\n Q\n"
+    files: *f
+  - name: a hunk at the start of the file
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,4 +1,4 @@\n-1\n+X\n 2\n 3\n 4\n"
+    files:
+      - {path: f, data: "0\n1\n2\n3\n4\n5\n"}
+  - name: a hunk at the end of the file
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n 3\n-4\n+X\n"
+    files:
+      - {path: f, data: "1\n1\n2\n3\n4\n"}
+  - name: a hunk at the end with fuzz
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n 3\n-4\n+X\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n"}
+  - name: a failed hunk and one that applies
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-Q\n+X\n 3\n@@ -7,3 +7,3 @@\n 7\n-8\n+Y\n 9\n"
+    files: *f
+  - name: the line of a failed hunk after added lines
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,2 +1,4 @@\n 1\n+A\n+B\n 2\n@@ -6,3 +8,3 @@\n R\n-R\n+Y\n R\n"
+    files: *f
+  - name: hunks out of order
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -2,5 +2,5 @@\n 2\n 3\n-4\n+X\n 5\n 6\n@@ -3,3 +3,3 @@\n 3\n-4\n+Y\n 5\n"
+    files: *f
+  - name: hunks that share context
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -2,5 +2,5 @@\n 2\n 3\n-4\n+X\n 5\n 6\n@@ -4,5 +4,5 @@\n 4\n 5\n-6\n+Y\n 7\n 8\n"
+    files: *f
+  - name: a hunk found later after one out of order
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -6,3 +6,3 @@\n 6\n-7\n+X\n 8\n@@ -3,3 +3,3 @@\n 7\n-8\n+Y\n 9\n"
+    files: *f
+  - name: a reversed patch
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3\n"
+    files: &r
+      - {path: f, data: "1\nX\n3\n"}
+  - name: a reversed patch with -N
+    args: [patch, -N]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3\n"
+    files: *r
+  - name: a reversed patch with -f
+    args: [patch, -f]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3\n"
+    files: *r
+  - name: a reversed patch with -s
+    args: [patch, -s]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3\n"
+    files: *r
+  - name: reverse with -R
+    args: [patch, -R]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3\n"
+    files: *r
+  - name: an unreversed patch with -R
+    args: [patch, --reverse]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-X\n+2\n 3\n"
+    files: *r
+  - name: an unreversed patch with -R and -N
+    args: [patch, -R, --forward]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-X\n+2\n 3\n"
+    files: *r
+  - name: only the first hunk shows a reversed patch
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3\n@@ -7,3 +7,3 @@\n 7\n-Y\n+8\n 9\n"
+    files: *f
+  - name: a reversed patch found with less fuzz
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,7 +1,7 @@\n a\n b\n 3\n-4\n+X\n 5\n c\n d\n"
+    files:
+      - {path: f, data: "a\nb\n3\nX\n5\nc\nd\nz\nz\n3\n4\n5\nz\nz\n"}
+  - name: a reversed patch of two hunks
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-X\n+2\n 3\n@@ -7,3 +7,3 @@\n 7\n-Y\n+8\n 9\n"
+    files: *f
+  - name: the offset of a hunk holds the offsets before it
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -3 +3 @@\n-d\n+Y\n@@ -5,0 +6 @@\n+X1\n@@ -7 +8 @@\n-a\n+Y\n"
+    files:
+      - {path: f, data: "d\nd\nY\nb\nc\nX1\nb\nY\na\na\nc\n"}
+  - name: a hunk that only adds lines at its old place
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -2,4 +2,5 @@\n a\n b\n+X\n c\n d\n@@ -7,4 +8,5 @@\n a\n a\n+Y\n d\n b\n"
+    files:
+      - {path: f, data: "W\nb\nW\nc\nd\nb\na\na\nd\nb\nZ\nc\n"}
+  - name: no search back past an applied hunk
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -13 +12,0 @@\n-a\n@@ -16 +14,0 @@\n-a\n"
+    files:
+      - {path: f, data: "c\nd\nc\nb\nd\nc\nc\nb\nd\nb\nb\na\nc\nb\n"}
+  - name: a hunk at the end may not go back before the last hunk
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,2 @@\n c\n-a\n d\n@@ -6,2 +5 @@\n a\n-d\n"
+    files:
+      - {path: f, data: "c\nZ\na\nW\nd\nc\na\nd\n"}
+  - name: lines after a last line without newline
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1 +1,2 @@\n+X1\n a\n@@ -5 +6,3 @@\n a\n+X2\n+X3\n"
+    files:
+      - {path: f, data: "d\nd\na"}
+  - name: context past the end of a file without newline
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -2,2 +2,3 @@\n c\n+Y\n d\n"
+    files:
+      - {path: f, data: "a\nd"}
+  - name: dry run
+    args: [patch, --dry-run]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3\n@@ -7,3 +7,3 @@\n 7\n-Q\n+Y\n 9\n"
+    files: *f
+  - name: silent
+    args: [patch, -s]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 4\n@@ -7,3 +7,3 @@\n 7\n-Q\n+Y\n 9\n"
+    files: *f
+  - name: quiet and a missing file
+    args: [patch, --quiet]
+    stdin: "--- e\n+++ e\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3\n"
+    files: *f
+  - name: no backup if mismatch
+    args: [patch, --no-backup-if-mismatch]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 4\n-5\n+X\n 6\n@@ -7,3 +7,3 @@\n 7\n-Q\n+Y\n 9\n"
+    files: *f
+  - name: backup if mismatch
+    args: [patch, --backup-if-mismatch]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 4\n-5\n+X\n 6\n"
+    files: *f
+  - name: an old backup is replaced
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 4\n-5\n+X\n 6\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: f.orig, data: "old\n"}
+      - {path: f.rej, data: "old\n"}
+  - name: the same file twice
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-Q\n+X\n 3\n--- f\n+++ f\n@@ -5,3 +5,3 @@\n 4\n-5\n+Y\n 6\n--- f\n+++ f\n@@ -7,3 +7,3 @@\n 7\n-R\n+Z\n 9\n"
+    files: *f
+  - name: strip with -p1
+    args: [patch, -p1]
+    stdin: "diff --git a/d/f b/d/f\nindex 1234567..89abcde 100644\n--- a/d/f\n+++ b/d/f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n"
+    files: &d
+      - {path: d, dir: true}
+      - {path: d/f, data: "1\n2\n"}
+      - {path: f, data: "1\n2\n"}
+  - name: no -p takes the base name
+    args: [patch]
+    stdin: "--- a/d/f\n+++ b/d/f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n"
+    files: *d
+  - name: strip with -p0
+    args: [patch, -p0]
+    stdin: "--- d/f\n+++ d/f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n"
+    files: *d
+  - name: strip too much
+    args: [patch, --strip=3]
+    stdin: "--- a/d/f\n+++ b/d/f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n"
+    files: *d
+  - name: a missing file with -p
+    args: [patch, -p1]
+    stdin: "From: someone\nSubject: a change\n\nsome text\n--- a/x/f\n+++ b/x/f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n--- a/f\n+++ b/f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n"
+    files: *d
+  - name: a missing file with -f
+    args: [patch, -f]
+    stdin: "--- e\n+++ e\n@@ -1 +1 @@\n-1\n+2\n"
+  - name: the best of two names that exist
+    args: [patch, -p0]
+    stdin: "--- abc/f\n+++ d/ff\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n--- abc/ff\n+++ d/fg\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n--- a/f\n+++ b/f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n--- x/f\n+++ f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n"
+    files:
+      - {path: abc, dir: true}
+      - {path: d, dir: true}
+      - {path: a, dir: true}
+      - {path: b, dir: true}
+      - {path: x, dir: true}
+      - {path: abc/f, data: "1\n2\n"}
+      - {path: abc/ff, data: "1\n2\n"}
+      - {path: d/ff, data: "1\n2\n"}
+      - {path: d/fg, data: "1\n2\n"}
+      - {path: a/f, data: "1\n2\n"}
+      - {path: b/f, data: "1\n2\n"}
+      - {path: x/f, data: "1\n2\n"}
+      - {path: f, data: "1\n2\n"}
+  - name: the name that exists
+    args: [patch]
+    stdin: "--- f.orig\n+++ f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n"
+    files:
+      - {path: f.orig, data: "1\n2\n"}
+  - name: create a file
+    args: [patch, -p1]
+    stdin: "--- /dev/null\n+++ b/x/y/f\n@@ -0,0 +1,2 @@\n+1\n+2\n"
+  - name: create a file without /dev/null
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -0,0 +1 @@\n+new\n"
+  - name: create into an empty file
+    args: [patch]
+    stdin: "--- /dev/null\n+++ f\n@@ -0,0 +1 @@\n+new\n"
+    files:
+      - {path: f, data: ""}
+  - name: create a file that exists
+    args: [patch]
+    stdin: "--- /dev/null\n+++ f\n@@ -0,0 +1,2 @@\n+1\n+2\n"
+    files: &one
+      - {path: f, data: "1\n"}
+  - name: create a file that exists with -f
+    args: [patch, -f]
+    stdin: "--- /dev/null\n+++ f\n@@ -0,0 +1,2 @@\n+1\n+2\n"
+    files: *one
+  - name: create a file that exists with -N
+    args: [patch, -N]
+    stdin: "--- /dev/null\n+++ f\n@@ -0,0 +1,2 @@\n+1\n+2\n"
+    files: *one
+  - name: create the best name
+    args: [patch, -p0]
+    stdin: "--- e\n+++ f\n@@ -0,0 +1 @@\n+1\n--- x/e\n+++ g\n@@ -0,0 +1 @@\n+1\n--- d/e\n+++ x/f\n@@ -0,0 +1 @@\n+1\n--- d/x/e\n+++ y/f\n@@ -0,0 +1 @@\n+1\n"
+    files:
+      - {path: d, dir: true}
+  - name: create with a mode from the umask
+    args: [patch]
+    umask: "027"
+    stdin: "--- /dev/null\n+++ f\n@@ -0,0 +1 @@\n+new\n"
+  - name: delete a file
+    args: [patch, -p0]
+    stdin: "--- d/e/f\n+++ /dev/null\n@@ -1 +0,0 @@\n-1\n"
+    files:
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/e/f, data: "1\n"}
+  - name: delete a file beside another
+    args: [patch, -p0]
+    stdin: "--- d/e/f\n+++ /dev/null\n@@ -1 +0,0 @@\n-1\n"
+    files:
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/e/f, data: "1\n"}
+      - {path: d/g, data: "1\n"}
+  - name: delete a file whose content differs
+    args: [patch]
+    stdin: "--- f\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-1\n-2\n"
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: delete a file that does not exist
+    args: [patch]
+    stdin: "--- e\n+++ /dev/null\n@@ -1 +0,0 @@\n-1\n"
+  - name: delete a file that does not exist with -f
+    args: [patch, -f]
+    stdin: "--- e\n+++ e\n@@ -1 +0,0 @@\n-1\n"
+  - name: empty a file
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,2 +0,0 @@\n-1\n-2\n"
+    files: &two
+      - {path: f, data: "1\n2\n"}
+  - name: remove an empty file with -E
+    args: [patch, -E]
+    stdin: "--- f\n+++ f\n@@ -1,2 +0,0 @@\n-1\n-2\n"
+    files: *two
+  - name: reverse a creation
+    args: [patch, -R, -p0]
+    stdin: "--- /dev/null\n+++ d/e/f\n@@ -0,0 +1 @@\n+1\n"
+    files:
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/e/f, data: "1\n"}
+  - name: dry run of a creation and a deletion
+    args: [patch, --dry-run]
+    stdin: "--- /dev/null\n+++ g\n@@ -0,0 +1 @@\n+1\n--- f\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-1\n-2\n"
+    files: *two
+  - name: an absolute name
+    args: [patch, -p0]
+    stdin: "--- /etc/f\n+++ /etc/f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n"
+    files: *two
+  - name: an absolute name without -p
+    args: [patch]
+    stdin: "--- /etc/f\n+++ /etc/f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n"
+    files: *two
+  - name: an absolute name stripped
+    args: [patch, -p1]
+    stdin: "--- /etc/f\n+++ /etc/f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n"
+    files: *two
+  - name: names with dot dot
+    args: [patch, -p0]
+    stdin: "--- d/../f\n+++ d/../f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n--- f\n+++ ../g\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n--- ../g\n+++ f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n--- x/../f\n+++ y/../g\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n"
+    files: &dd
+      - {path: d, dir: true}
+      - {path: f, data: "1\n2\n"}
+  - name: names with dot dot that exist or not
+    args: [patch, -p0]
+    stdin: "--- d/../f\n+++ d/../e\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n--- d/../e\n+++ e\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n--- d/../e\n+++ /dev/null\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n--- d/../f\n+++ /dev/null\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n"
+    files: *dd
+  - name: a creation with dot dot
+    args: [patch, -p1]
+    stdin: "--- /dev/null\n+++ b/../g\n@@ -0,0 +1 @@\n+1\n"
+    files: *dd
+  - name: no newline at the end
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,2 +1,2 @@\n 1\n-2\n+2\n\\ No newline at end of file\n"
+    files: *two
+  - name: add a newline at the end
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,2 +1,3 @@\n 1\n-2\n\\ No newline at end of file\n+2\n+x\n\\ No newline at end of file\n"
+    files:
+      - {path: f, data: "1\n2"}
+  - name: a line without newline does not match one with
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,2 +1,2 @@\n 1\n-2\n+X\n"
+    files:
+      - {path: f, data: "1\n2"}
+  - name: context without newline in the file
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,2 +1,2 @@\n-1\n+X\n 2\n"
+    files:
+      - {path: f, data: "1\n2"}
+  - name: ignore white space
+    args: [patch, -l]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n a b\n-2\n+X\n 3\n"
+    files:
+      - {path: f, data: "a  b\n2\n3"}
+  - name: ignore white space at the ends
+    args: [patch, --ignore-whitespace]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3\n"
+    files:
+      - {path: f, data: "1  \n2\n 3\n"}
+  - name: white space that is missing
+    args: [patch, -l]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n ab\n- 2\n+X\n 3\n"
+    files:
+      - {path: f, data: "a b\n2\n3\n"}
+  - name: lines that end in CR LF
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\r\n-2\r\n+X\r\n 3\r\n"
+    files: &crlf
+      - {path: f, data: "1\r\n2\r\n3\r\n"}
+  - name: a patch that ends in CR LF
+    args: [patch]
+    stdin: "--- f\r\n+++ f\r\n@@ -1,3 +1,3 @@\r\n 1\r\n-2\r\n+X\r\n 3\r\n"
+    files: *f
+  - name: different line endings
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3\n"
+    files: *crlf
+  - name: different line endings after stripping
+    args: [patch]
+    stdin: "--- f\r\n+++ f\r\n@@ -1,3 +1,3 @@\r\n 1\r\n-2\r\n+X\r\n 3\r\n"
+    files: *crlf
+  - name: a function after the hunk header and empty lines
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@ func\n 1\n\n-3\n+X\n"
+    files:
+      - {path: f, data: "1\n\n3\n"}
+  - name: a hunk cut short at the end
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n"
+    files: *f
+  - name: a hunk cut short that cannot be filled
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,1 +1,3 @@\n 1\n+a\n"
+    files: *f
+  - name: an empty hunk at the end
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n"
+    files: *f
+  - name: extra lines after a hunk
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,2 +1,2 @@\n 1\n-2\n+X\n+Y\n 3\n"
+    files: *f
+  - name: a malformed hunk
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-2\nX\n 3\n"
+    files: *f
+  - name: a malformed second hunk
+    args: [patch]
+    stdin: "--- g\n+++ g\n@@ -1 +1 @@\n-1\n+2\n--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3\n@@ -7,3 +7,3 @@\n 7\nQ\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: g, data: "1\n"}
+  - name: too many old lines
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,1 +1,2 @@\n-1\n-2\n+a\n+b\n"
+    files: *f
+  - name: too many new lines
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,2 +1,2 @@\n 1\n+a\n 2\n"
+    files: *f
+  - name: a hunk header without a number
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -x +1 @@\n 1\n"
+    files: *f
+  - name: a hunk header without its end
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3\n 1\n"
+    files: *f
+  - name: a patch that ends in the middle of a line
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3"
+    files: *f
+  - name: an empty patch
+    args: [patch]
+    files: *f
+  - name: only garbage
+    args: [patch]
+    stdin: "hello\nworld\n"
+    files: *f
+  - name: names in the headers with times
+    args: [patch, -p1]
+    stdin: "--- a/f\t2020-01-01 00:00:00.000000000 +0000\n+++ b/f\t2020-01-02 00:00:00.000000000 +0000\n@@ -1,3 +1,3 @@\n 1\n-Q\n+X\n 3\n"
+    files: *f
+  - name: names in the headers with times and -R
+    args: [patch, -p1, -R]
+    stdin: "--- a/f\t2020-01-01 00:00:00.000000000 +0000\n+++ b/f\t2020-01-02 00:00:00.000000000 +0000\n@@ -1,3 +1,3 @@\n 1\n-Q\n+X\n 3\n"
+    files: *f
+  - name: names with spaces
+    args: [patch, -p0]
+    stdin: "--- a b\t2020\n+++ a b\t2020\n@@ -1,3 +1,3 @@\n 1\n-Q\n+X\n 3\n--- a b c\n+++ a b c\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3\n"
+    files:
+      - {path: a b, data: "1\n2\n3\n"}
+      - {path: a, data: "1\n2\n3\n"}
+  - name: a quoted name
+    args: [patch, -p0]
+    stdin: "--- \"a\\040b\"\n+++ \"a\\tb\"\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3\n"
+    files:
+      - {path: a b, data: "1\n2\n3\n"}
+  - name: the file named on the command line
+    args: [patch, f, p]
+    files:
+      - {path: f, data: "1\n2\n"}
+      - {path: p, data: "--- x\n+++ x\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n"}
+  - name: the patch from -i
+    args: [patch, -i, p]
+    files: &p
+      - {path: f, data: "1\n2\n"}
+      - {path: p, data: "--- f\n+++ f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n"}
+  - name: a missing patch file
+    args: [patch, -i, nope]
+    files: *p
+  - name: a directory
+    args: [patch, -d, sub, -i, p]
+    files:
+      - {path: sub, dir: true}
+      - {path: sub/f, data: "1\n2\n"}
+      - {path: sub/p, data: "--- f\n+++ f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n"}
+  - name: a missing directory
+    args: [patch, -d, nod, -i, p]
+    files: *p
+  - name: a file that is a directory
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n"
+    files:
+      - {path: f, dir: true}
+  - name: a file that is a link
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n"
+    files:
+      - {path: g, data: "1\n2\n"}
+      - {path: f, link: g}
+  - name: a file that is read only
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n"
+    files:
+      - {path: f, data: "1\n2\n", mode: "444"}
+  - name: the mode of the file stays
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n"
+    files:
+      - {path: f, data: "1\n2\n", mode: "751"}
+  - name: a missing file named on the command line
+    args: [patch, nofile, p]
+    files: *p
+  - name: unified and get are taken
+    args: [patch, -u, -g, "1"]
+    stdin: "--- f\n+++ f\n@@ -1,2 +1,2 @@\n 1\n-2\n+3\n"
+    files: *two
+  - name: an extra operand
+    args: [patch, f, p, q]
+    files: *p
+  - name: a missing argument
+    args: [patch, -p]
+  - name: a strip count that is not a number
+    args: [patch, -px]
+    files: *p
+  - name: a negative strip count
+    args: [patch, -p, "-1"]
+    files: *p
+  - name: a fuzz that is not a number
+    args: [patch, -F, x]
+    files: *p
+  - name: an unknown option
+    args: [patch, --bogus]
+  - name: an unknown short option
+    args: [patch, -X]
+  - name: version
+    args: [patch, --version]
+    skip: "the version of hail differs from the version of GNU after the first line"
+  - name: help
+    args: [patch, --help]
+    skip: "the help of hail has its own words (D53)"

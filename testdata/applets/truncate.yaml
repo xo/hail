@@ -1,0 +1,239 @@
+# The cases of the applet truncate (D51). internal/cmd/appletgolden records
+# the answers of GNU truncate to them in golden/truncate.yaml.
+cases:
+  - name: a size
+    args: [truncate, -s, "4", f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: a larger size
+    args: [truncate, -s, "13", f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: a new file
+    args: [truncate, -s, "3", new]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: no create
+    args: [truncate, -c, -s, "3", new, f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: extend by
+    args: [truncate, -s, "+2", f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: reduce by
+    args: [truncate, -s, "-3", f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: reduce by more than the size
+    args: [truncate, -s, "-30", f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: at most
+    args: [truncate, -s, "<4", f, r]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: at least
+    args: [truncate, -s, ">4", f, r]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: round down
+    args: [truncate, -s, "/4", f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: round up
+    args: [truncate, -s, "%4", f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: division by zero
+    args: [truncate, -s, "/0", f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: a suffix
+    args: [truncate, -s, "1K", new]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: a decimal suffix
+    args: [truncate, -s, "1KB", new]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: a binary suffix
+    args: [truncate, -s, "1KiB", new]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: a lower case suffix
+    args: [truncate, -s, "1k", new]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: a suffix that truncate does not take
+    args: [truncate, -s, "1b", new]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: a suffix alone
+    args: [truncate, -s, "K", new]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: a size that is too large
+    args: [truncate, -s, "10Q", f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: a number that is too large
+    args: [truncate, -s, "99999999999999999999", f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: an invalid size
+    args: [truncate, -s, x, f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: an empty size
+    args: [truncate, -s, "", f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: white space before a size
+    args: [truncate, -s, " 5", f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: two signs
+    args: [truncate, -s, "+-5", f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: a sign after a modifier
+    args: [truncate, -s, "<+5", f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: a reference
+    args: [truncate, -r, r, f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: a reference and a relative size
+    args: [truncate, -r, r, -s, "+2", f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: a reference and a size
+    args: [truncate, -r, r, -s, "5", f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: a missing reference
+    args: [truncate, -r, nofile, f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: io blocks without a size
+    args: [truncate, -o, -r, r, f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: neither size nor reference
+    args: [truncate, f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: no operand
+    args: [truncate, -s, "5"]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: a directory
+    args: [truncate, -s, "5", d]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: a missing directory
+    args: [truncate, -s, "5", nodir/x]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: the long flags
+    args: [truncate, --no-create, --size=2, f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: an unknown flag
+    args: [truncate, -x]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: a name that needs quotes
+    args: [truncate, -s, "1", "a b", "it's"]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: the name of the program in a message
+    args: [/usr/bin/truncate, f]
+    files:
+      - {path: f, data: "0123456789"}
+      - {path: r, data: "abc"}
+      - {path: d, dir: true}
+  - name: a file that cannot be written
+    args: [truncate, -s, "1", ro]
+    files:
+      - {path: ro, data: "abc", mode: "444"}
+  - name: io blocks
+    args: [truncate, -o, -s, "1", f]
+    files:
+      - {path: f, data: "0123456789"}

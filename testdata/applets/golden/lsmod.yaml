@@ -1,0 +1,20 @@
+# The answers of kmod version 34.4 to the cases in testdata/applets/lsmod.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: kmod version 34.4
+cases:
+- name: an operand
+  stdout: ""
+  stderr: "lsmod: ERROR: too many arguments provided.\n"
+  status: 1
+- name: an operand after the flags
+  stdout: ""
+  stderr: "lsmod: ERROR: too many arguments provided.\n"
+  status: 1
+- name: an unknown short option
+  stdout: ""
+  stderr: "lsmod: invalid option -- 'x'\n"
+  status: 1
+- name: an unknown long option
+  stdout: ""
+  stderr: "lsmod: unrecognized option '--bogus'\n"
+  status: 1

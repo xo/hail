@@ -1,0 +1,6616 @@
+# The answers of ls (GNU coreutils) 9.12 to the cases in testdata/applets/ls.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: ls (GNU coreutils) 9.12
+cases:
+- name: the working directory
+  stdout: |
+    a
+    b
+    d
+  stderr: ""
+  status: 0
+  files:
+  - path: .hidden
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: an empty directory
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: all and almost all
+  stdout: |
+    d:
+    .x
+    y
+    
+    d:
+    .x
+    y
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/.x
+    mode: "644"
+  - path: d/y
+    mode: "644"
+- name: almost all then all
+  stdout: |
+    .
+    ..
+    .x
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/.x
+    mode: "644"
+- name: files and directories on the command line
+  stdout: |
+    f
+    g
+    
+    d:
+    in
+    
+    e:
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    mode: "644"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    mode: "644"
+  - path: g
+    mode: "644"
+- name: a missing file is serious
+  stdout: |
+    f
+  stderr: "ls: cannot access 'nofile': No such file or directory\nls: cannot access 'x y': No such file or directory\n"
+  status: 2
+  files:
+  - path: f
+    mode: "644"
+- name: a missing file and a directory
+  stdout: |
+    d:
+    in
+  stderr: "ls: cannot access 'nofile': No such file or directory\n"
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    mode: "644"
+- name: one directory has no header
+  stdout: |
+    in
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    mode: "644"
+- name: -d lists the directory itself
+  stdout: |
+    .
+    d
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    mode: "644"
+- name: -d with no operand
+  stdout: |
+    .
+  stderr: ""
+  status: 0
+- name: columns for a width
+  stdout: |
+    a      ffffff	   k
+    bb     ggggggg	   l
+    ccc    hhhhhhhh    mm
+    dddd   iiiiiiiii   nnn
+    eeeee  jjjjjjjjjj
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: rows for a width
+  stdout: |
+    a	   bb
+    ccc	   dddd
+    eeeee	   ffffff
+    ggggggg    hhhhhhhh
+    iiiiiiiii  jjjjjjjjjj
+    k	   l
+    mm	   nnn
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: columns without tabs
+  stdout: |
+    a      ffffff      k
+    bb     ggggggg     l
+    ccc    hhhhhhhh    mm
+    dddd   iiiiiiiii   nnn
+    eeeee  jjjjjjjjjj
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: columns with tab stops every 4
+  stdout: |
+    a	   ffffff	   k
+    bb	   ggggggg	   l
+    ccc    hhhhhhhh    mm
+    dddd   iiiiiiiii   nnn
+    eeeee  jjjjjjjjjj
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: columns of any width
+  stdout: |
+    a  bb  ccc  dddd  eeeee  ffffff  ggggggg  hhhhhhhh  iiiiiiiii  jjjjjjjjjj  k  l  mm  nnn
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: COLUMNS gives the width
+  stdout: |
+    a    dddd    ggggggg	jjjjjjjjjj  mm
+    bb   eeeee   hhhhhhhh	k	    nnn
+    ccc  ffffff  iiiiiiiii	l
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: a bad COLUMNS is ignored
+  stdout: |
+    a   ccc   eeeee   ggggggg   iiiiiiiii	k  mm
+    bb  dddd  ffffff  hhhhhhhh  jjjjjjjjjj	l  nnn
+  stderr: "ls: ignoring invalid width in environment variable COLUMNS: 'x'\n"
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: a bad COLUMNS is not read for one column
+  stdout: |
+    a
+    bb
+    ccc
+    dddd
+    eeeee
+    ffffff
+    ggggggg
+    hhhhhhhh
+    iiiiiiiii
+    jjjjjjjjjj
+    k
+    l
+    mm
+    nnn
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: TABSIZE gives the tab stops
+  stdout: |
+    a	   ffffff	   k
+    bb	   ggggggg	   l
+    ccc    hhhhhhhh    mm
+    dddd   iiiiiiiii   nnn
+    eeeee  jjjjjjjjjj
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: a bad TABSIZE is ignored
+  stdout: |
+    a	   bb
+    ccc	   dddd
+    eeeee	   ffffff
+    ggggggg    hhhhhhhh
+    iiiiiiiii  jjjjjjjjjj
+    k	   l
+    mm	   nnn
+  stderr: "ls: ignoring invalid tab size in environment variable TABSIZE: 'x'\n"
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: -w wins over COLUMNS
+  stdout: |
+    a	 hhhhhhhh
+    bb	 iiiiiiiii
+    ccc	 jjjjjjjjjj
+    dddd	 k
+    eeeee	 l
+    ffffff	 mm
+    ggggggg  nnn
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: widths in hex, octal and binary
+  stdout: |
+    a  b  c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c
+    mode: "644"
+- name: a width that fits exactly
+  stdout: |
+    a  b  c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c
+    mode: "644"
+- name: a width one short
+  stdout: |
+    a  c
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c
+    mode: "644"
+- name: a huge width is no limit
+  stdout: |
+    a  bb  ccc  dddd  eeeee  ffffff  ggggggg  hhhhhhhh  iiiiiiiii  jjjjjjjjjj  k  l  mm  nnn
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: a bad width
+  stdout: ""
+  stderr: "ls: invalid line width: 'x'\n"
+  status: 2
+- name: a negative width
+  stdout: ""
+  stderr: "ls: invalid line width: '-1'\n"
+  status: 2
+- name: a width with a suffix
+  stdout: ""
+  stderr: "ls: invalid line width: '5k'\n"
+  status: 2
+- name: a bad tab size
+  stdout: ""
+  stderr: "ls: invalid tab size: 'x'\n"
+  status: 2
+- name: an octal tab size with an 8
+  stdout: ""
+  stderr: "ls: invalid tab size: '08'\n"
+  status: 2
+- name: a tab size too large
+  stdout: ""
+  stderr: "ls: invalid tab size: '99999999999999999999': Value too large for defined data type\n"
+  status: 2
+- name: commas for a width
+  stdout: |
+    a, bb, ccc, dddd, eeeee,
+    ffffff, ggggggg, hhhhhhhh,
+    iiiiiiiii, jjjjjjjjjj, k, l,
+    mm, nnn
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: commas at the edge of the width
+  stdout: |
+    a, bb, ccc, dddd, eeeee,
+    ffffff, nnn
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: commas with the last name at the edge
+  stdout: |
+    a, bb, ccc
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: one per line
+  stdout: |
+    a
+    bb
+    ccc
+    dddd
+    eeeee
+    ffffff
+    ggggggg
+    hhhhhhhh
+    iiiiiiiii
+    jjjjjjjjjj
+    k
+    l
+    mm
+    nnn
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: -1 does not undo -l
+  stdout: "-rw-r--r-- 1 0  a\n-rw-r--r-- 1 0  bb\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: -l after -1
+  stdout: "-rw-r--r-- 1 0  a\n-rw-r--r-- 1 0  bb\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: --format words
+  stdout: |
+    a, bb, ccc, dddd, eeeee,
+    ffffff, ggggggg, hhhhhhhh,
+    iiiiiiiii, jjjjjjjjjj, k, l,
+    mm, nnn
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: --format=single-column and vertical
+  stdout: |
+    a
+    bb
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: a bad --format
+  stdout: ""
+  stderr: "ls: invalid argument 'bogus' for '--format'\nValid arguments are:\n  - 'verbose', 'long'\n  - 'commas'\n  - 'horizontal', 'across'\n  - 'vertical'\n  - 'single-column'\nTry 'ls --help' for more information.\n"
+  status: 1
+- name: an ambiguous --format
+  stdout: ""
+  stderr: "ls: ambiguous argument 'v' for '--format'\nValid arguments are:\n  - 'verbose', 'long'\n  - 'commas'\n  - 'horizontal', 'across'\n  - 'vertical'\n  - 'single-column'\nTry 'ls --help' for more information.\n"
+  status: 1
+- name: the long format without owner, group and time
+  stdout: "total 8\n-rw-r--r-- 1 70  big\ndrwxr-xr-x 2 60  d\n-rw-r--r-- 1  6  f\nlrwxrwxrwx 1  1  l -> f\n-rwxr-xr-x 1  0  x\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: big
+    data: 0123456789012345678901234567890123456789012345678901234567890123456789
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    mode: "644"
+  - path: f
+    data: |
+      hello
+    mode: "644"
+  - path: l
+    link: f
+  - path: x
+    mode: "755"
+- name: long with -o and -G
+  stdout: "total 4\n-rw-r--r-- 1 ken 6  f\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      hello
+    mode: "644"
+- name: the modes of special bits
+  stdout: "total 0\n-rw-r----- 1  0  rw\n-rwxr-sr-x 1  0  sg\ndrwxrwxrwt 2 40  st\ndrwxrwx--T 2 40  stnx\n-rwsr-xr-x 1  0  su\n-rwSr--r-- 1  0  sunx\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: rw
+    mode: "640"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1777"
+  - path: stnx
+    dir: true
+    mode: "1770"
+  - path: su
+    mode: "4755"
+  - path: sunx
+    mode: "4644"
+- name: long with sizes in blocks
+  stdout: "total 4\n4 -rw-r--r-- 1 1  a\n0 -rw-r--r-- 1 0  b\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "644"
+  - path: b
+    mode: "644"
+- name: human sizes
+  stdout: "total 4.0K\n4.0K -rw-r--r-- 1 70  a\n   0 -rw-r--r-- 1  0  e\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: 0123456789012345678901234567890123456789012345678901234567890123456789
+    mode: "644"
+  - path: e
+    mode: "644"
+- name: sizes in powers of 1000
+  stdout: "total 4.1k\n4.1k -rw-r--r-- 1 1  a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "644"
+- name: a block size with a suffix
+  stdout: "total 4K\n4K -rw-r--r-- 1 1K  a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "644"
+- name: a block size of one byte
+  stdout: |
+    4096 a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "644"
+- name: -k gives way to --block-size
+  stdout: |
+    4096 a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "644"
+- name: -k gives way to -h
+  stdout: |
+    4.0K a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "644"
+- name: an abbreviation of human-readable
+  stdout: |
+    4.0K a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "644"
+- name: a bad block size
+  stdout: ""
+  stderr: "ls: invalid --block-size argument 'x'\n"
+  status: 2
+- name: a block size of zero
+  stdout: ""
+  stderr: "ls: invalid --block-size argument '0'\n"
+  status: 2
+- name: a block size too large
+  stdout: ""
+  stderr: "ls: --block-size argument '1Y' too large\n"
+  status: 2
+- name: a bad suffix of a block size
+  stdout: ""
+  stderr: "ls: invalid suffix in --block-size argument '1KQ'\n"
+  status: 2
+- name: BLOCK_SIZE scales the sizes of -l
+  stdout: "total 4\n4 -rw-r--r-- 1 1  a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "644"
+- name: BLOCKSIZE scales only the blocks
+  stdout: "total 4096\n4096 -rw-r--r-- 1 1  a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "644"
+- name: BLOCK_SIZE takes an abbreviation of human-readable
+  stdout: "-rw-r--r-- 1 1.5K  a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+- name: LS_BLOCK_SIZE takes an abbreviation of si
+  stdout: "-rw-r--r-- 1 1.5k  a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+- name: LS_BLOCK_SIZE wins and a bad one is a byte
+  stdout: |
+    4096 a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "644"
+- name: POSIXLY_CORRECT counts blocks of 512
+  stdout: |
+    8 a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "644"
+- name: sizes in columns
+  stdout: |
+    total 4
+    4 a  0 b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "644"
+  - path: b
+    mode: "644"
+- name: sizes with commas
+  stdout: |
+    total 4
+    4 a, 0 b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "644"
+  - path: b
+    mode: "644"
+- name: the total of a directory
+  stdout: |
+    4 a
+    
+    d:
+    total 8
+    4 b
+    4 c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/b
+    data: x
+    mode: "644"
+  - path: d/c
+    data: x
+    mode: "644"
+- name: indicators of -F
+  stdout: |
+    d/
+    dang@
+    f
+    l@
+    ld@
+    lx@
+    x*
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dang
+    link: nowhere
+  - path: f
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lx
+    link: x
+  - path: x
+    mode: "755"
+- name: indicators of -p
+  stdout: |
+    d/
+    dang
+    f
+    l
+    ld
+    lx
+    x
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dang
+    link: nowhere
+  - path: f
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lx
+    link: x
+  - path: x
+    mode: "755"
+- name: indicators of --file-type
+  stdout: |
+    d/
+    dang@
+    f
+    l@
+    ld@
+    lx@
+    x
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dang
+    link: nowhere
+  - path: f
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lx
+    link: x
+  - path: x
+    mode: "755"
+- name: --indicator-style=classify
+  stdout: |
+    d/
+    dang@
+    f
+    l@
+    ld@
+    lx@
+    x*
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dang
+    link: nowhere
+  - path: f
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lx
+    link: x
+  - path: x
+    mode: "755"
+- name: --indicator-style=none after -F
+  stdout: |
+    d
+    dang
+    f
+    l
+    ld
+    lx
+    x
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dang
+    link: nowhere
+  - path: f
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lx
+    link: x
+  - path: x
+    mode: "755"
+- name: --classify=never and auto
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dang
+    link: nowhere
+  - path: f
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lx
+    link: x
+  - path: x
+    mode: "755"
+- name: -F does not follow a link to a directory
+  stdout: |
+    ld@
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dang
+    link: nowhere
+  - path: f
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lx
+    link: x
+  - path: x
+    mode: "755"
+- name: a link to a directory with a slash is followed
+  stdout: |
+    in
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    mode: "644"
+  - path: ld
+    link: d
+- name: the indicators of -l follow the link
+  stdout: "total 0\ndrwxr-xr-x 2 40  d/\nlrwxrwxrwx 1  7  dang -> nowhere\n-rw-r--r-- 1  0  f\nlrwxrwxrwx 1  1  l -> f\nlrwxrwxrwx 1  1  ld -> d/\nlrwxrwxrwx 1  1  lx -> x*\n-rwxr-xr-x 1  0  x*\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dang
+    link: nowhere
+  - path: f
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lx
+    link: x
+  - path: x
+    mode: "755"
+- name: -lp shows no kind of a link
+  stdout: "total 0\ndrwxr-xr-x 2 40  d/\nlrwxrwxrwx 1  7  dang -> nowhere\n-rw-r--r-- 1  0  f\nlrwxrwxrwx 1  1  l -> f\nlrwxrwxrwx 1  1  ld -> d\nlrwxrwxrwx 1  1  lx -> x\n-rwxr-xr-x 1  0  x\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dang
+    link: nowhere
+  - path: f
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lx
+    link: x
+  - path: x
+    mode: "755"
+- name: a bad --classify
+  stdout: ""
+  stderr: "ls: invalid argument 'bogus' for '--classify'\nValid arguments are:\n  - 'always', 'yes', 'force'\n  - 'never', 'no', 'none'\n  - 'auto', 'tty', 'if-tty'\nTry 'ls --help' for more information.\n"
+  status: 1
+- name: an empty --classify
+  stdout: ""
+  stderr: "ls: ambiguous argument '' for '--classify'\nValid arguments are:\n  - 'always', 'yes', 'force'\n  - 'never', 'no', 'none'\n  - 'auto', 'tty', 'if-tty'\nTry 'ls --help' for more information.\n"
+  status: 1
+- name: -F in a cluster
+  stdout: |
+    ld@
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: dang
+    link: nowhere
+  - path: f
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+  - path: lx
+    link: x
+  - path: x
+    mode: "755"
+- name: a link to a directory on the command line is followed
+  stdout: |
+    in
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    mode: "644"
+  - path: ld
+    link: d
+- name: -l does not follow a link to a directory
+  stdout: |
+    lrwxrwxrwx 1 1  ld -> d
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    mode: "644"
+  - path: ld
+    link: d
+- name: --dereference-command-line-symlink-to-dir with -l
+  stdout: "total 0\n-rw-r--r-- 1 0  in\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    mode: "644"
+  - path: ld
+    link: d
+- name: -H follows the links of the command line
+  stdout: "-rw-r--r-- 1  3  l\n\nld:\ntotal 0\n-rw-r--r-- 1 0  in\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    mode: "644"
+  - path: f
+    data: abc
+    mode: "644"
+  - path: l
+    link: f
+  - path: ld
+    link: d
+- name: -L follows every link
+  stdout: "total 8\nl????????? ? ? ? dang\n-rw-r--r-- 1 3  f\n-rw-r--r-- 1 3  l\n"
+  stderr: "ls: cannot access 'dang': No such file or directory\n"
+  status: 1
+  files:
+  - path: dang
+    link: nowhere
+  - path: f
+    data: abc
+    mode: "644"
+  - path: l
+    link: f
+- name: -L on a dangling link of the command line
+  stdout: |
+    f
+  stderr: "ls: cannot access 'dang': No such file or directory\n"
+  status: 2
+  files:
+  - path: dang
+    link: nowhere
+  - path: f
+    mode: "644"
+- name: -H on a loop
+  stdout: ""
+  stderr: "ls: cannot access 'loop1': Too many levels of symbolic links\n"
+  status: 2
+  files:
+  - path: loop1
+    link: loop2
+  - path: loop2
+    link: loop1
+- name: a loop without -L is a link
+  stdout: |
+    loop1
+  stderr: ""
+  status: 0
+  files:
+  - path: loop1
+    link: loop2
+  - path: loop2
+    link: loop1
+- name: recursive
+  stdout: |
+    .:
+    a
+    top
+    
+    ./a:
+    b
+    d
+    g
+    
+    ./a/b:
+    c
+    
+    ./a/b/c:
+    f
+    
+    ./a/d:
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    dir: true
+    mode: "755"
+  - path: a/b/c/f
+    mode: "644"
+  - path: a/d
+    dir: true
+    mode: "755"
+  - path: a/g
+    mode: "644"
+  - path: top
+    mode: "644"
+- name: recursive with a slash
+  stdout: |
+    a/:
+    b
+    d
+    g
+    
+    a/b:
+    c
+    
+    a/b/c:
+    f
+    
+    a/d:
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    dir: true
+    mode: "755"
+  - path: a/b/c/f
+    mode: "644"
+  - path: a/d
+    dir: true
+    mode: "755"
+  - path: a/g
+    mode: "644"
+  - path: top
+    mode: "644"
+- name: recursive and long
+  stdout: "a:\ntotal 0\ndrwxr-xr-x 3 60  b\ndrwxr-xr-x 2 40  d\n-rw-r--r-- 1  0  g\n\na/b:\ntotal 0\ndrwxr-xr-x 2 60  c\n\na/b/c:\ntotal 0\n-rw-r--r-- 1 0  f\n\na/d:\ntotal 0\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    dir: true
+    mode: "755"
+  - path: a/b/c/f
+    mode: "644"
+  - path: a/d
+    dir: true
+    mode: "755"
+  - path: a/g
+    mode: "644"
+  - path: top
+    mode: "644"
+- name: recursive on a file
+  stdout: |
+    top
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    dir: true
+    mode: "755"
+  - path: a/b/c/f
+    mode: "644"
+  - path: a/d
+    dir: true
+    mode: "755"
+  - path: a/g
+    mode: "644"
+  - path: top
+    mode: "644"
+- name: recursive with -d
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    dir: true
+    mode: "755"
+  - path: a/b/c/f
+    mode: "644"
+  - path: a/d
+    dir: true
+    mode: "755"
+  - path: a/g
+    mode: "644"
+  - path: top
+    mode: "644"
+- name: recursive with -a does not go into . and ..
+  stdout: |
+    a/b:
+    .
+    ..
+    c
+    
+    a/b/c:
+    .
+    ..
+    f
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    dir: true
+    mode: "755"
+  - path: a/b/c/f
+    mode: "644"
+  - path: a/d
+    dir: true
+    mode: "755"
+  - path: a/g
+    mode: "644"
+  - path: top
+    mode: "644"
+- name: recursive with -L finds a loop
+  stdout: |
+    a:
+    b
+    f
+    
+    a/b:
+    up
+  stderr: "ls: a/b/up: not listing already-listed directory\n"
+  status: 2
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/up
+    link: ..
+  - path: a/f
+    mode: "644"
+- name: recursive with -L lists a directory twice when it is no loop
+  stdout: |
+    a:
+    x
+    y
+    
+    a/x:
+    f
+    
+    a/y:
+    f
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/x
+    link: ../b
+  - path: a/y
+    link: ../b
+  - path: b
+    dir: true
+    mode: "755"
+  - path: b/f
+    mode: "644"
+- name: sort by name in the C locale
+  stdout: |
+    1
+    B
+    _z
+    a
+    é
+  stderr: ""
+  status: 0
+  files:
+  - path: "1"
+    mode: "644"
+  - path: B
+    mode: "644"
+  - path: _z
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: reverse
+  stdout: |
+    nnn
+    mm
+    l
+    k
+    jjjjjjjjjj
+    iiiiiiiii
+    hhhhhhhh
+    ggggggg
+    ffffff
+    eeeee
+    dddd
+    ccc
+    bb
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: sort by extension
+  stdout: |
+    c
+    .
+    ..
+    e.
+    b.a
+    .bashrc
+    .x.c
+    a.c
+    d.tar.gz
+  stderr: ""
+  status: 0
+  files:
+  - path: .bashrc
+    mode: "644"
+  - path: .x.c
+    mode: "644"
+  - path: a.c
+    mode: "644"
+  - path: b.a
+    mode: "644"
+  - path: c
+    mode: "644"
+  - path: d.tar.gz
+    mode: "644"
+  - path: e.
+    mode: "644"
+- name: sort by extension in reverse
+  stdout: |
+    d.tar.gz
+    a.c
+    b.a
+    e.
+    c
+  stderr: ""
+  status: 0
+  files:
+  - path: .bashrc
+    mode: "644"
+  - path: .x.c
+    mode: "644"
+  - path: a.c
+    mode: "644"
+  - path: b.a
+    mode: "644"
+  - path: c
+    mode: "644"
+  - path: d.tar.gz
+    mode: "644"
+  - path: e.
+    mode: "644"
+- name: sort by size
+  stdout: |
+    big
+    mid
+    mid2
+    small
+    none
+  stderr: ""
+  status: 0
+  files:
+  - path: big
+    data: xxxxxxxxxx
+    mode: "644"
+  - path: mid
+    data: xxxxx
+    mode: "644"
+  - path: mid2
+    data: xxxxx
+    mode: "644"
+  - path: none
+    mode: "644"
+  - path: small
+    data: x
+    mode: "644"
+- name: sort by size in reverse
+  stdout: |
+    none
+    small
+    mid2
+    mid
+    big
+  stderr: ""
+  status: 0
+  files:
+  - path: big
+    data: xxxxxxxxxx
+    mode: "644"
+  - path: mid
+    data: xxxxx
+    mode: "644"
+  - path: mid2
+    data: xxxxx
+    mode: "644"
+  - path: none
+    mode: "644"
+  - path: small
+    data: x
+    mode: "644"
+- name: --sort=size after -t
+  stdout: |
+    big
+    mid
+    mid2
+    small
+    none
+  stderr: ""
+  status: 0
+  files:
+  - path: big
+    data: xxxxxxxxxx
+    mode: "644"
+  - path: mid
+    data: xxxxx
+    mode: "644"
+  - path: mid2
+    data: xxxxx
+    mode: "644"
+  - path: none
+    mode: "644"
+  - path: small
+    data: x
+    mode: "644"
+- name: sort by version
+  stdout: |
+    a1
+    a2
+    a10
+    a10.tar.gz
+    b~
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: .a
+    mode: "644"
+  - path: a1
+    mode: "644"
+  - path: a10
+    mode: "644"
+  - path: a10.tar.gz
+    mode: "644"
+  - path: a2
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: b~
+    mode: "644"
+- name: sort by version with all
+  stdout: |
+    .
+    ..
+    .a
+    a1
+    a2
+    a10
+    a10.tar.gz
+    b~
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: .a
+    mode: "644"
+  - path: a1
+    mode: "644"
+  - path: a10
+    mode: "644"
+  - path: a10.tar.gz
+    mode: "644"
+  - path: a2
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: b~
+    mode: "644"
+- name: sort by width
+  stdout: |
+    a
+    k
+    l
+    bb
+    mm
+    ccc
+    nnn
+    dddd
+    eeeee
+    ffffff
+    ggggggg
+    hhhhhhhh
+    iiiiiiiii
+    jjjjjjjjjj
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: no sort keeps the order of the directory
+  stdout: |
+    d
+    a
+    c
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c
+    dir: true
+    mode: "755"
+  - path: d
+    dir: true
+    mode: "755"
+- name: no sort ignores -r and the directories first
+  stdout: |
+    d
+    a
+    c
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c
+    dir: true
+    mode: "755"
+  - path: d
+    dir: true
+    mode: "755"
+- name: no sort keeps the order of the operands
+  stdout: |
+    a
+    b
+    
+    c:
+    
+    d:
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c
+    dir: true
+    mode: "755"
+  - path: d
+    dir: true
+    mode: "755"
+- name: -f is -a -U
+  stdout: |
+    .
+    ..
+    d
+    a
+    c
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c
+    dir: true
+    mode: "755"
+  - path: d
+    dir: true
+    mode: "755"
+- name: -A after -f
+  stdout: |
+    d
+    a
+    c
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c
+    dir: true
+    mode: "755"
+  - path: d
+    dir: true
+    mode: "755"
+- name: a sort after -f
+  stdout: |
+    .
+    ..
+    a
+    b
+    c
+    d
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c
+    dir: true
+    mode: "755"
+  - path: d
+    dir: true
+    mode: "755"
+- name: the directories first
+  stdout: |
+    c
+    d
+    ld
+    a
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c
+    dir: true
+    mode: "755"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: ld
+    link: d
+- name: the directories first in reverse
+  stdout: |
+    d
+    c
+    b
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c
+    dir: true
+    mode: "755"
+  - path: d
+    dir: true
+    mode: "755"
+- name: -c with -l sorts by name
+  stdout: "total 0\n-rw-r--r-- 1 0  first\n-rw-r--r-- 1 0  second\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: first
+    mode: "644"
+  - path: second
+    mode: "644"
+- name: -U after -c
+  stdout: |
+    d
+    a
+    c
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c
+    dir: true
+    mode: "755"
+  - path: d
+    dir: true
+    mode: "755"
+- name: --sort=name after -u
+  stdout: |
+    a
+    b
+    c
+    d
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c
+    dir: true
+    mode: "755"
+  - path: d
+    dir: true
+    mode: "755"
+- name: a bad --sort
+  stdout: ""
+  stderr: "ls: invalid argument 'bogus' for '--sort'\nValid arguments are:\n  - 'none'\n  - 'size'\n  - 'time'\n  - 'version'\n  - 'extension'\n  - 'name'\n  - 'width'\nTry 'ls --help' for more information.\n"
+  status: 1
+- name: a bad --time
+  stdout: ""
+  stderr: "ls: invalid argument 'bogus' for '--time'\nValid arguments are:\n  - 'atime', 'access', 'use'\n  - 'ctime', 'status'\n  - 'mtime', 'modification'\n  - 'birth', 'creation'\nTry 'ls --help' for more information.\n"
+  status: 1
+- name: an ambiguous --time
+  stdout: ""
+  stderr: "ls: ambiguous argument 'c' for '--time'\nValid arguments are:\n  - 'atime', 'access', 'use'\n  - 'ctime', 'status'\n  - 'mtime', 'modification'\n  - 'birth', 'creation'\nTry 'ls --help' for more information.\n"
+  status: 1
+- name: --hide
+  stdout: "[x\nb\nc~\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: .x
+    mode: "644"
+  - path: "[x"
+    mode: "644"
+  - path: a.o
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c~
+    mode: "644"
+- name: -a undoes --hide
+  stdout: |
+    .
+    ..
+    .x
+    [x
+    a.o
+    b
+    c~
+  stderr: ""
+  status: 0
+  files:
+  - path: .x
+    mode: "644"
+  - path: "[x"
+    mode: "644"
+  - path: a.o
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c~
+    mode: "644"
+- name: -I applies with -a
+  stdout: |
+    .
+    ..
+    .x
+    [x
+    c~
+  stderr: ""
+  status: 0
+  files:
+  - path: .x
+    mode: "644"
+  - path: "[x"
+    mode: "644"
+  - path: a.o
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c~
+    mode: "644"
+- name: a pattern does not match a leading point
+  stdout: |
+    .
+    ..
+    .x
+  stderr: ""
+  status: 0
+  files:
+  - path: .x
+    mode: "644"
+  - path: "[x"
+    mode: "644"
+  - path: a.o
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c~
+    mode: "644"
+- name: -B hides backups
+  stdout: |
+    .
+    ..
+    .x
+    [x
+    a.o
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: .x
+    mode: "644"
+  - path: "[x"
+    mode: "644"
+  - path: a.o
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c~
+    mode: "644"
+- name: -B keeps a backup on the command line
+  stdout: |
+    c~
+  stderr: ""
+  status: 0
+  files:
+  - path: .x
+    mode: "644"
+  - path: "[x"
+    mode: "644"
+  - path: a.o
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c~
+    mode: "644"
+- name: a bracket that does not close
+  stdout: |
+    a.o
+    b
+    c~
+  stderr: ""
+  status: 0
+  files:
+  - path: .x
+    mode: "644"
+  - path: "[x"
+    mode: "644"
+  - path: a.o
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c~
+    mode: "644"
+- name: names that need quotes
+  stdout: "#c\n$x\n*\n-dash\n=eq\na\x01\na b\na:b\na=b\na~\nback\\s\nboth'\"\nc,d\nesc\x1b\nh#\nit's\nplain\nq\"\nx?y\nx!\n{b}\n~h\n\x7f\né\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "#c"
+    mode: "644"
+  - path: $x
+    mode: "644"
+  - path: "*"
+    mode: "644"
+  - path: -dash
+    mode: "644"
+  - path: =eq
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: a b
+    mode: "644"
+  - path: a:b
+    mode: "644"
+  - path: a=b
+    mode: "644"
+  - path: a~
+    mode: "644"
+  - path: "back\\s"
+    mode: "644"
+  - path: both'"
+    mode: "644"
+  - path: c,d
+    mode: "644"
+  - path: esc
+    mode: "644"
+  - path: "h#"
+    mode: "644"
+  - path: it's
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: q"
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+  - path: x!
+    mode: "644"
+  - path: "{b}"
+    mode: "644"
+  - path: ~h
+    mode: "644"
+  - path: 
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: the style literal
+  stdout: "#c\n$x\n*\n-dash\n=eq\na\x01\na b\na:b\na=b\na~\nback\\s\nboth'\"\nc,d\nesc\x1b\nh#\nit's\nplain\nq\"\nx?y\nx!\n{b}\n~h\n\x7f\né\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "#c"
+    mode: "644"
+  - path: $x
+    mode: "644"
+  - path: "*"
+    mode: "644"
+  - path: -dash
+    mode: "644"
+  - path: =eq
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: a b
+    mode: "644"
+  - path: a:b
+    mode: "644"
+  - path: a=b
+    mode: "644"
+  - path: a~
+    mode: "644"
+  - path: "back\\s"
+    mode: "644"
+  - path: both'"
+    mode: "644"
+  - path: c,d
+    mode: "644"
+  - path: esc
+    mode: "644"
+  - path: "h#"
+    mode: "644"
+  - path: it's
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: q"
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+  - path: x!
+    mode: "644"
+  - path: "{b}"
+    mode: "644"
+  - path: ~h
+    mode: "644"
+  - path: 
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: the style shell
+  stdout: "'#c'\n'$x'\n'*'\n-dash\n'=eq'\na\x01\n'a b'\na:b\n'a=b'\na~\n'back\\s'\n'both'\\''\"'\nc,d\nesc\x1b\nh#\n\"it's\"\nplain\n'q\"'\n'x?y'\n'x!'\n{b}\n'~h'\n\x7f\né\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "#c"
+    mode: "644"
+  - path: $x
+    mode: "644"
+  - path: "*"
+    mode: "644"
+  - path: -dash
+    mode: "644"
+  - path: =eq
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: a b
+    mode: "644"
+  - path: a:b
+    mode: "644"
+  - path: a=b
+    mode: "644"
+  - path: a~
+    mode: "644"
+  - path: "back\\s"
+    mode: "644"
+  - path: both'"
+    mode: "644"
+  - path: c,d
+    mode: "644"
+  - path: esc
+    mode: "644"
+  - path: "h#"
+    mode: "644"
+  - path: it's
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: q"
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+  - path: x!
+    mode: "644"
+  - path: "{b}"
+    mode: "644"
+  - path: ~h
+    mode: "644"
+  - path: 
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: the style shell-always
+  stdout: "'#c'\n'$x'\n'*'\n'-dash'\n'=eq'\n'a\x01'\n'a b'\n'a:b'\n'a=b'\n'a~'\n'back\\s'\n'both'\\''\"'\n'c,d'\n'esc\x1b'\n'h#'\n\"it's\"\n'plain'\n'q\"'\n'x?y'\n'x!'\n'{b}'\n'~h'\n'\x7f'\n'é'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "#c"
+    mode: "644"
+  - path: $x
+    mode: "644"
+  - path: "*"
+    mode: "644"
+  - path: -dash
+    mode: "644"
+  - path: =eq
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: a b
+    mode: "644"
+  - path: a:b
+    mode: "644"
+  - path: a=b
+    mode: "644"
+  - path: a~
+    mode: "644"
+  - path: "back\\s"
+    mode: "644"
+  - path: both'"
+    mode: "644"
+  - path: c,d
+    mode: "644"
+  - path: esc
+    mode: "644"
+  - path: "h#"
+    mode: "644"
+  - path: it's
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: q"
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+  - path: x!
+    mode: "644"
+  - path: "{b}"
+    mode: "644"
+  - path: ~h
+    mode: "644"
+  - path: 
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: the style shell-escape
+  stdout: "'#c'\n'$x'\n'*'\n-dash\n'=eq'\n'a'$'\\001'\n'a b'\na:b\n'a=b'\na~\n'back\\s'\n'both'\\''\"'\nc,d\n'esc'$'\\033'\nh#\n\"it's\"\nplain\n'q\"'\n'x'$'\\n''y'\n'x!'\n{b}\n'~h'\n''$'\\177'\n''$'\\303\\251'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "#c"
+    mode: "644"
+  - path: $x
+    mode: "644"
+  - path: "*"
+    mode: "644"
+  - path: -dash
+    mode: "644"
+  - path: =eq
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: a b
+    mode: "644"
+  - path: a:b
+    mode: "644"
+  - path: a=b
+    mode: "644"
+  - path: a~
+    mode: "644"
+  - path: "back\\s"
+    mode: "644"
+  - path: both'"
+    mode: "644"
+  - path: c,d
+    mode: "644"
+  - path: esc
+    mode: "644"
+  - path: "h#"
+    mode: "644"
+  - path: it's
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: q"
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+  - path: x!
+    mode: "644"
+  - path: "{b}"
+    mode: "644"
+  - path: ~h
+    mode: "644"
+  - path: 
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: the style shell-escape-always
+  stdout: "'#c'\n'$x'\n'*'\n'-dash'\n'=eq'\n'a'$'\\001'\n'a b'\n'a:b'\n'a=b'\n'a~'\n'back\\s'\n'both'\\''\"'\n'c,d'\n'esc'$'\\033'\n'h#'\n\"it's\"\n'plain'\n'q\"'\n'x'$'\\n''y'\n'x!'\n'{b}'\n'~h'\n''$'\\177'\n''$'\\303\\251'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "#c"
+    mode: "644"
+  - path: $x
+    mode: "644"
+  - path: "*"
+    mode: "644"
+  - path: -dash
+    mode: "644"
+  - path: =eq
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: a b
+    mode: "644"
+  - path: a:b
+    mode: "644"
+  - path: a=b
+    mode: "644"
+  - path: a~
+    mode: "644"
+  - path: "back\\s"
+    mode: "644"
+  - path: both'"
+    mode: "644"
+  - path: c,d
+    mode: "644"
+  - path: esc
+    mode: "644"
+  - path: "h#"
+    mode: "644"
+  - path: it's
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: q"
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+  - path: x!
+    mode: "644"
+  - path: "{b}"
+    mode: "644"
+  - path: ~h
+    mode: "644"
+  - path: 
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: the style c
+  stdout: "\"#c\"\n\"$x\"\n\"*\"\n\"-dash\"\n\"=eq\"\n\"a\\001\"\n\"a b\"\n\"a:b\"\n\"a=b\"\n\"a~\"\n\"back\\\\s\"\n\"both'\\\"\"\n\"c,d\"\n\"esc\\033\"\n\"h#\"\n\"it's\"\n\"plain\"\n\"q\\\"\"\n\"x\\ny\"\n\"x!\"\n\"{b}\"\n\"~h\"\n\"\\177\"\n\"\\303\\251\"\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "#c"
+    mode: "644"
+  - path: $x
+    mode: "644"
+  - path: "*"
+    mode: "644"
+  - path: -dash
+    mode: "644"
+  - path: =eq
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: a b
+    mode: "644"
+  - path: a:b
+    mode: "644"
+  - path: a=b
+    mode: "644"
+  - path: a~
+    mode: "644"
+  - path: "back\\s"
+    mode: "644"
+  - path: both'"
+    mode: "644"
+  - path: c,d
+    mode: "644"
+  - path: esc
+    mode: "644"
+  - path: "h#"
+    mode: "644"
+  - path: it's
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: q"
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+  - path: x!
+    mode: "644"
+  - path: "{b}"
+    mode: "644"
+  - path: ~h
+    mode: "644"
+  - path: 
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: the style c-maybe
+  stdout: "#c\n$x\n*\n-dash\n=eq\n\"a\\001\"\na b\na:b\na=b\na~\nback\\s\n\"both'\\\"\"\nc,d\n\"esc\\033\"\nh#\nit's\nplain\n\"q\\\"\"\n\"x\\ny\"\nx!\n{b}\n~h\n\"\\177\"\n\"\\303\\251\"\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "#c"
+    mode: "644"
+  - path: $x
+    mode: "644"
+  - path: "*"
+    mode: "644"
+  - path: -dash
+    mode: "644"
+  - path: =eq
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: a b
+    mode: "644"
+  - path: a:b
+    mode: "644"
+  - path: a=b
+    mode: "644"
+  - path: a~
+    mode: "644"
+  - path: "back\\s"
+    mode: "644"
+  - path: both'"
+    mode: "644"
+  - path: c,d
+    mode: "644"
+  - path: esc
+    mode: "644"
+  - path: "h#"
+    mode: "644"
+  - path: it's
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: q"
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+  - path: x!
+    mode: "644"
+  - path: "{b}"
+    mode: "644"
+  - path: ~h
+    mode: "644"
+  - path: 
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: the style escape
+  stdout: "#c\n$x\n*\n-dash\n=eq\na\\001\na\\ b\na:b\na=b\na~\nback\\\\s\nboth'\"\nc,d\nesc\\033\nh#\nit's\nplain\nq\"\nx\\ny\nx!\n{b}\n~h\n\\177\n\\303\\251\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "#c"
+    mode: "644"
+  - path: $x
+    mode: "644"
+  - path: "*"
+    mode: "644"
+  - path: -dash
+    mode: "644"
+  - path: =eq
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: a b
+    mode: "644"
+  - path: a:b
+    mode: "644"
+  - path: a=b
+    mode: "644"
+  - path: a~
+    mode: "644"
+  - path: "back\\s"
+    mode: "644"
+  - path: both'"
+    mode: "644"
+  - path: c,d
+    mode: "644"
+  - path: esc
+    mode: "644"
+  - path: "h#"
+    mode: "644"
+  - path: it's
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: q"
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+  - path: x!
+    mode: "644"
+  - path: "{b}"
+    mode: "644"
+  - path: ~h
+    mode: "644"
+  - path: 
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: the style locale
+  stdout: "'#c'\n'$x'\n'*'\n'-dash'\n'=eq'\n'a\\001'\n'a b'\n'a:b'\n'a=b'\n'a~'\n'back\\\\s'\n'both\\'\"'\n'c,d'\n'esc\\033'\n'h#'\n'it\\'s'\n'plain'\n'q\"'\n'x\\ny'\n'x!'\n'{b}'\n'~h'\n'\\177'\n'\\303\\251'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "#c"
+    mode: "644"
+  - path: $x
+    mode: "644"
+  - path: "*"
+    mode: "644"
+  - path: -dash
+    mode: "644"
+  - path: =eq
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: a b
+    mode: "644"
+  - path: a:b
+    mode: "644"
+  - path: a=b
+    mode: "644"
+  - path: a~
+    mode: "644"
+  - path: "back\\s"
+    mode: "644"
+  - path: both'"
+    mode: "644"
+  - path: c,d
+    mode: "644"
+  - path: esc
+    mode: "644"
+  - path: "h#"
+    mode: "644"
+  - path: it's
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: q"
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+  - path: x!
+    mode: "644"
+  - path: "{b}"
+    mode: "644"
+  - path: ~h
+    mode: "644"
+  - path: 
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: the style clocale
+  stdout: "\"#c\"\n\"$x\"\n\"*\"\n\"-dash\"\n\"=eq\"\n\"a\\001\"\n\"a b\"\n\"a:b\"\n\"a=b\"\n\"a~\"\n\"back\\\\s\"\n\"both'\\\"\"\n\"c,d\"\n\"esc\\033\"\n\"h#\"\n\"it's\"\n\"plain\"\n\"q\\\"\"\n\"x\\ny\"\n\"x!\"\n\"{b}\"\n\"~h\"\n\"\\177\"\n\"\\303\\251\"\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "#c"
+    mode: "644"
+  - path: $x
+    mode: "644"
+  - path: "*"
+    mode: "644"
+  - path: -dash
+    mode: "644"
+  - path: =eq
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: a b
+    mode: "644"
+  - path: a:b
+    mode: "644"
+  - path: a=b
+    mode: "644"
+  - path: a~
+    mode: "644"
+  - path: "back\\s"
+    mode: "644"
+  - path: both'"
+    mode: "644"
+  - path: c,d
+    mode: "644"
+  - path: esc
+    mode: "644"
+  - path: "h#"
+    mode: "644"
+  - path: it's
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: q"
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+  - path: x!
+    mode: "644"
+  - path: "{b}"
+    mode: "644"
+  - path: ~h
+    mode: "644"
+  - path: 
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: -q
+  stdout: "#c\n$x\n*\n-dash\n=eq\na?\na b\na:b\na=b\na~\nback\\s\nboth'\"\nc,d\nesc?\nh#\nit's\nplain\nq\"\nx?y\nx!\n{b}\n~h\n?\n??\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "#c"
+    mode: "644"
+  - path: $x
+    mode: "644"
+  - path: "*"
+    mode: "644"
+  - path: -dash
+    mode: "644"
+  - path: =eq
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: a b
+    mode: "644"
+  - path: a:b
+    mode: "644"
+  - path: a=b
+    mode: "644"
+  - path: a~
+    mode: "644"
+  - path: "back\\s"
+    mode: "644"
+  - path: both'"
+    mode: "644"
+  - path: c,d
+    mode: "644"
+  - path: esc
+    mode: "644"
+  - path: "h#"
+    mode: "644"
+  - path: it's
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: q"
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+  - path: x!
+    mode: "644"
+  - path: "{b}"
+    mode: "644"
+  - path: ~h
+    mode: "644"
+  - path: 
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: -q with the style shell
+  stdout: "'#c'\n'$x'\n'*'\n-dash\n'=eq'\na?\n'a b'\na:b\n'a=b'\na~\n'back\\s'\n'both'\\''\"'\nc,d\nesc?\nh#\n\"it's\"\nplain\n'q\"'\n'x?y'\n'x!'\n{b}\n'~h'\n?\n??\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "#c"
+    mode: "644"
+  - path: $x
+    mode: "644"
+  - path: "*"
+    mode: "644"
+  - path: -dash
+    mode: "644"
+  - path: =eq
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: a b
+    mode: "644"
+  - path: a:b
+    mode: "644"
+  - path: a=b
+    mode: "644"
+  - path: a~
+    mode: "644"
+  - path: "back\\s"
+    mode: "644"
+  - path: both'"
+    mode: "644"
+  - path: c,d
+    mode: "644"
+  - path: esc
+    mode: "644"
+  - path: "h#"
+    mode: "644"
+  - path: it's
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: q"
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+  - path: x!
+    mode: "644"
+  - path: "{b}"
+    mode: "644"
+  - path: ~h
+    mode: "644"
+  - path: 
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: --show-control-chars
+  stdout: "#c\n$x\n*\n-dash\n=eq\na\x01\na b\na:b\na=b\na~\nback\\s\nboth'\"\nc,d\nesc\x1b\nh#\nit's\nplain\nq\"\nx\ny\nx!\n{b}\n~h\n\x7f\né\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "#c"
+    mode: "644"
+  - path: $x
+    mode: "644"
+  - path: "*"
+    mode: "644"
+  - path: -dash
+    mode: "644"
+  - path: =eq
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: a b
+    mode: "644"
+  - path: a:b
+    mode: "644"
+  - path: a=b
+    mode: "644"
+  - path: a~
+    mode: "644"
+  - path: "back\\s"
+    mode: "644"
+  - path: both'"
+    mode: "644"
+  - path: c,d
+    mode: "644"
+  - path: esc
+    mode: "644"
+  - path: "h#"
+    mode: "644"
+  - path: it's
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: q"
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+  - path: x!
+    mode: "644"
+  - path: "{b}"
+    mode: "644"
+  - path: ~h
+    mode: "644"
+  - path: 
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: -q then --show-control-chars
+  stdout: "#c\n$x\n*\n-dash\n=eq\na\x01\na b\na:b\na=b\na~\nback\\s\nboth'\"\nc,d\nesc\x1b\nh#\nit's\nplain\nq\"\nx\ny\nx!\n{b}\n~h\n\x7f\né\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "#c"
+    mode: "644"
+  - path: $x
+    mode: "644"
+  - path: "*"
+    mode: "644"
+  - path: -dash
+    mode: "644"
+  - path: =eq
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: a b
+    mode: "644"
+  - path: a:b
+    mode: "644"
+  - path: a=b
+    mode: "644"
+  - path: a~
+    mode: "644"
+  - path: "back\\s"
+    mode: "644"
+  - path: both'"
+    mode: "644"
+  - path: c,d
+    mode: "644"
+  - path: esc
+    mode: "644"
+  - path: "h#"
+    mode: "644"
+  - path: it's
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: q"
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+  - path: x!
+    mode: "644"
+  - path: "{b}"
+    mode: "644"
+  - path: ~h
+    mode: "644"
+  - path: 
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: -b
+  stdout: "#c\n$x\n*\n-dash\n=eq\na\\001\na\\ b\na:b\na=b\na~\nback\\\\s\nboth'\"\nc,d\nesc\\033\nh#\nit's\nplain\nq\"\nx\\ny\nx!\n{b}\n~h\n\\177\n\\303\\251\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "#c"
+    mode: "644"
+  - path: $x
+    mode: "644"
+  - path: "*"
+    mode: "644"
+  - path: -dash
+    mode: "644"
+  - path: =eq
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: a b
+    mode: "644"
+  - path: a:b
+    mode: "644"
+  - path: a=b
+    mode: "644"
+  - path: a~
+    mode: "644"
+  - path: "back\\s"
+    mode: "644"
+  - path: both'"
+    mode: "644"
+  - path: c,d
+    mode: "644"
+  - path: esc
+    mode: "644"
+  - path: "h#"
+    mode: "644"
+  - path: it's
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: q"
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+  - path: x!
+    mode: "644"
+  - path: "{b}"
+    mode: "644"
+  - path: ~h
+    mode: "644"
+  - path: 
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: -Q
+  stdout: "\"#c\"\n\"$x\"\n\"*\"\n\"-dash\"\n\"=eq\"\n\"a\\001\"\n\"a b\"\n\"a:b\"\n\"a=b\"\n\"a~\"\n\"back\\\\s\"\n\"both'\\\"\"\n\"c,d\"\n\"esc\\033\"\n\"h#\"\n\"it's\"\n\"plain\"\n\"q\\\"\"\n\"x\\ny\"\n\"x!\"\n\"{b}\"\n\"~h\"\n\"\\177\"\n\"\\303\\251\"\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "#c"
+    mode: "644"
+  - path: $x
+    mode: "644"
+  - path: "*"
+    mode: "644"
+  - path: -dash
+    mode: "644"
+  - path: =eq
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: a b
+    mode: "644"
+  - path: a:b
+    mode: "644"
+  - path: a=b
+    mode: "644"
+  - path: a~
+    mode: "644"
+  - path: "back\\s"
+    mode: "644"
+  - path: both'"
+    mode: "644"
+  - path: c,d
+    mode: "644"
+  - path: esc
+    mode: "644"
+  - path: "h#"
+    mode: "644"
+  - path: it's
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: q"
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+  - path: x!
+    mode: "644"
+  - path: "{b}"
+    mode: "644"
+  - path: ~h
+    mode: "644"
+  - path: 
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: -N after -Q
+  stdout: "#c\n$x\n*\n-dash\n=eq\na\x01\na b\na:b\na=b\na~\nback\\s\nboth'\"\nc,d\nesc\x1b\nh#\nit's\nplain\nq\"\nx?y\nx!\n{b}\n~h\n\x7f\né\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "#c"
+    mode: "644"
+  - path: $x
+    mode: "644"
+  - path: "*"
+    mode: "644"
+  - path: -dash
+    mode: "644"
+  - path: =eq
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: a b
+    mode: "644"
+  - path: a:b
+    mode: "644"
+  - path: a=b
+    mode: "644"
+  - path: a~
+    mode: "644"
+  - path: "back\\s"
+    mode: "644"
+  - path: both'"
+    mode: "644"
+  - path: c,d
+    mode: "644"
+  - path: esc
+    mode: "644"
+  - path: "h#"
+    mode: "644"
+  - path: it's
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: q"
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+  - path: x!
+    mode: "644"
+  - path: "{b}"
+    mode: "644"
+  - path: ~h
+    mode: "644"
+  - path: 
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: QUOTING_STYLE
+  stdout: "\"#c\"\n\"$x\"\n\"*\"\n\"-dash\"\n\"=eq\"\n\"a\\001\"\n\"a b\"\n\"a:b\"\n\"a=b\"\n\"a~\"\n\"back\\\\s\"\n\"both'\\\"\"\n\"c,d\"\n\"esc\\033\"\n\"h#\"\n\"it's\"\n\"plain\"\n\"q\\\"\"\n\"x\\ny\"\n\"x!\"\n\"{b}\"\n\"~h\"\n\"\\177\"\n\"\\303\\251\"\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "#c"
+    mode: "644"
+  - path: $x
+    mode: "644"
+  - path: "*"
+    mode: "644"
+  - path: -dash
+    mode: "644"
+  - path: =eq
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: a b
+    mode: "644"
+  - path: a:b
+    mode: "644"
+  - path: a=b
+    mode: "644"
+  - path: a~
+    mode: "644"
+  - path: "back\\s"
+    mode: "644"
+  - path: both'"
+    mode: "644"
+  - path: c,d
+    mode: "644"
+  - path: esc
+    mode: "644"
+  - path: "h#"
+    mode: "644"
+  - path: it's
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: q"
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+  - path: x!
+    mode: "644"
+  - path: "{b}"
+    mode: "644"
+  - path: ~h
+    mode: "644"
+  - path: 
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: a bad QUOTING_STYLE
+  stdout: |
+    a b
+  stderr: "ls: ignoring invalid value of environment variable QUOTING_STYLE: 'bogus'\n"
+  status: 0
+  files:
+  - path: a b
+    mode: "644"
+- name: a flag wins over QUOTING_STYLE
+  stdout: |
+    a b
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    mode: "644"
+- name: an abbreviation of a quoting style
+  stdout: ""
+  stderr: "ls: ambiguous argument 'sh' for '--quoting-style'\nValid arguments are:\n  - 'literal'\n  - 'shell'\n  - 'shell-always'\n  - 'shell-escape'\n  - 'shell-escape-always'\n  - 'c'\n  - 'c-maybe'\n  - 'escape'\n  - 'locale'\n  - 'clocale'\nTry 'ls --help' for more information.\n"
+  status: 1
+- name: a bad quoting style
+  stdout: ""
+  stderr: "ls: invalid argument 'bogus' for '--quoting-style'\nValid arguments are:\n  - 'literal'\n  - 'shell'\n  - 'shell-always'\n  - 'shell-escape'\n  - 'shell-escape-always'\n  - 'c'\n  - 'c-maybe'\n  - 'escape'\n  - 'locale'\n  - 'clocale'\nTry 'ls --help' for more information.\n"
+  status: 1
+- name: quotes in UTF-8
+  stdout: "'a'$'\\001'\né\n中\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: é
+    mode: "644"
+  - path: 中
+    mode: "644"
+- name: the style locale in UTF-8
+  stdout: "‘it\\’s’\n‘é’\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: it’s
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: -q in UTF-8
+  stdout: |
+    a?
+    é
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: é
+    mode: "644"
+- name: wide names in columns
+  stdout: |
+    0中中  2abc
+    1é     3
+  stderr: ""
+  status: 0
+  files:
+  - path: 0中中
+    mode: "644"
+  - path: 1é
+    mode: "644"
+  - path: 2abc
+    mode: "644"
+  - path: "3"
+    mode: "644"
+- name: names in quotes align in columns
+  stdout: "'a b'   plain   zed\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: zed
+    mode: "644"
+- name: names in quotes align across
+  stdout: "'a b'   plain   zed\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: zed
+    mode: "644"
+- name: names in quotes align in the long format
+  stdout: "total 0\n-rw-r--r-- 1 0   plain\n-rw-r--r-- 1 0  \"q\\\"x\"\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: plain
+    mode: "644"
+  - path: q"x
+    mode: "644"
+- name: names in quotes do not align one per line
+  stdout: "'a b'\nplain\nzed\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: zed
+    mode: "644"
+- name: names in quotes do not align with commas
+  stdout: "'a b', plain, zed\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: zed
+    mode: "644"
+- name: names in quotes do not align for any width
+  stdout: "'a b'  plain  zed\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: zed
+    mode: "644"
+- name: names in quotes align after the sizes
+  stdout: |
+    total 0
+    0 'a b'  0  plain  0  zed
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    mode: "644"
+  - path: plain
+    mode: "644"
+  - path: zed
+    mode: "644"
+- name: a header in quotes
+  stdout: |
+    a b:
+    x
+    
+    c:
+    y
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    dir: true
+    mode: "755"
+  - path: a b/x
+    mode: "644"
+  - path: c
+    dir: true
+    mode: "755"
+  - path: c/y
+    mode: "644"
+- name: the default colors with TERM
+  stdout: |
+    arch.tar
+    [0m[01;36mbroken[0m
+    [01;34mdir[0m
+    [01;32mexe.sh[0m
+    [01;36ml.tar[0m
+    [01;36mldir[0m
+    [01;36mlnk[0m
+    [34;42mow[0m
+    plain
+    [30;43msg[0m
+    [37;44mst[0m
+    [37;41msu[0m
+    [30;42mtw[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: no colors for an unknown TERM
+  stdout: |
+    arch.tar
+    broken
+    dir
+    exe.sh
+    l.tar
+    ldir
+    lnk
+    ow
+    plain
+    sg
+    st
+    su
+    tw
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: COLORTERM gives colors
+  stdout: |
+    arch.tar
+    [0m[01;36mbroken[0m
+    [01;34mdir[0m
+    [01;32mexe.sh[0m
+    [01;36ml.tar[0m
+    [01;36mldir[0m
+    [01;36mlnk[0m
+    [34;42mow[0m
+    plain
+    [30;43msg[0m
+    [37;44mst[0m
+    [37;41msu[0m
+    [30;42mtw[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: --color without a value is always
+  stdout: |
+    [0m[01;34mdir[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: --color=never and auto
+  stdout: |
+    dir
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: LS_COLORS in columns
+  stdout: |
+    [0m[31march.tar[0m  [01;32mexe.sh[0m  lnk    [30;43msg[0m  [30;42mtw[0m
+    broken    [31ml.tar[0m   [34;42mow[0m     [37;44mst[0m
+    [01;34mdir[0m       [01;34mldir[0m    plain  [37;41msu[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: LS_COLORS in the long format
+  stdout: "total 0\n-rw-r--r-- 1  0  \x1b[0m\x1b[31march.tar\x1b[0m\nlrwxrwxrwx 1  7  broken -> nothere\ndrwxr-xr-x 2 40  \x1b[01;34mdir\x1b[0m\n-rwxr-xr-x 1  0  \x1b[01;32mexe.sh\x1b[0m\nlrwxrwxrwx 1  5  \x1b[31ml.tar\x1b[0m -> plain\nlrwxrwxrwx 1  3  \x1b[01;34mldir\x1b[0m -> \x1b[01;34mdir\x1b[0m\nlrwxrwxrwx 1  5  lnk -> plain\ndrwxrwxrwx 2 40  \x1b[34;42mow\x1b[0m\n-rw-r--r-- 1  0  plain\n-rwxr-sr-x 1  0  \x1b[30;43msg\x1b[0m\ndrwxr-xr-t 2 40  \x1b[37;44mst\x1b[0m\n-rwsr-xr-x 1  0  \x1b[37;41msu\x1b[0m\ndrwxrwxrwt 2 40  \x1b[30;42mtw\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: the color of the normal text
+  stdout: |
+    [0m[33march.tar[0m  [33m[m[01;32mexe.sh[0m  [33m[m[01;36mlnk[0m    [33m[m[30;43msg[0m  [33m[m[30;42mtw[0m
+    [33m[m[01;36mbroken[0m    [33m[m[01;36ml.tar[0m   [33m[m[34;42mow[0m     [33m[m[37;44mst[0m
+    [33m[m[01;34mdir[0m       [33m[m[01;36mldir[0m    [33mplain[0m  [33m[m[37;41msu[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: the color of the normal text in the long format
+  stdout: "total 0\n\x1b[0m\x1b[33m-rw-r--r-- 1  0  \x1b[m\x1b[35march.tar\x1b[0m\n\x1b[33mlrwxrwxrwx 1  7  \x1b[m\x1b[01;36mbroken\x1b[0m -> nothere\x1b[0m\n\x1b[33mdrwxr-xr-x 2 40  \x1b[m\x1b[01;34mdir\x1b[0m\n\x1b[33m-rwxr-xr-x 1  0  \x1b[m\x1b[01;32mexe.sh\x1b[0m\n\x1b[33mlrwxrwxrwx 1  5  \x1b[m\x1b[01;36ml.tar\x1b[0m -> plain\x1b[0m\n\x1b[33mlrwxrwxrwx 1  3  \x1b[m\x1b[01;36mldir\x1b[0m -> dir\x1b[0m\n\x1b[33mlrwxrwxrwx 1  5  \x1b[m\x1b[01;36mlnk\x1b[0m -> plain\x1b[0m\n\x1b[33mdrwxrwxrwx 2 40  \x1b[m\x1b[34;42mow\x1b[0m\n\x1b[33m-rw-r--r-- 1  0  \x1b[m\x1b[35mplain\x1b[0m\n\x1b[33m-rwxr-sr-x 1  0  \x1b[m\x1b[30;43msg\x1b[0m\n\x1b[33mdrwxr-xr-t 2 40  \x1b[m\x1b[37;44mst\x1b[0m\n\x1b[33m-rwsr-xr-x 1  0  \x1b[m\x1b[37;41msu\x1b[0m\n\x1b[33mdrwxrwxrwt 2 40  \x1b[m\x1b[30;42mtw\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: the end sequence
+  stdout: |
+    arch.tar
+    EE[01;36mbrokenEE
+    [01;34mdirEE
+    [01;32mexe.shEE
+    [01;36ml.tarEE
+    [01;36mldirEE
+    [01;36mlnkEE
+    [34;42mowEE
+    plain
+    [30;43msgEE
+    [37;44mstEE
+    [37;41msuEE
+    [30;42mtwEE
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: the reset sequence
+  stdout: |
+    arch.tar
+    [9m[01;36mbroken[9m
+    [01;34mdir[9m
+    [01;32mexe.sh[9m
+    [01;36ml.tar[9m
+    [01;36mldir[9m
+    [01;36mlnk[9m
+    [34;42mow[9m
+    plain
+    [30;43msg[9m
+    [37;44mst[9m
+    [37;41msu[9m
+    [30;42mtw[9m
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: the left and right sequences
+  stdout: "total 0\n-rw-r--r-- 1  0  arch.tar\nlrwxrwxrwx 1  7  L0RL01;36RbrokenL0R -> nothere\ndrwxr-xr-x 2 40  L01;34RdirL0R\n-rwxr-xr-x 1  0  L01;32Rexe.shL0R\nlrwxrwxrwx 1  5  L01;36Rl.tarL0R -> plain\nlrwxrwxrwx 1  3  L01;36RldirL0R -> dir\nlrwxrwxrwx 1  5  L01;36RlnkL0R -> plain\ndrwxrwxrwx 2 40  L34;42RowL0R\n-rw-r--r-- 1  0  plain\n-rwxr-sr-x 1  0  L30;43RsgL0R\ndrwxr-xr-t 2 40  L37;44RstL0R\n-rwsr-xr-x 1  0  L37;41RsuL0R\ndrwxrwxrwt 2 40  L30;42RtwL0R\nLR"
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: orphans and missing files
+  stdout: "total 0\n-rw-r--r-- 1  0  arch.tar\nlrwxrwxrwx 1  7  \x1b[0m\x1b[01;31mbroken\x1b[0m -> \x1b[05mnothere\x1b[0m\ndrwxr-xr-x 2 40  \x1b[01;34mdir\x1b[0m\n-rwxr-xr-x 1  0  \x1b[01;32mexe.sh\x1b[0m\nlrwxrwxrwx 1  5  \x1b[01;36ml.tar\x1b[0m -> plain\nlrwxrwxrwx 1  3  \x1b[01;36mldir\x1b[0m -> \x1b[01;34mdir\x1b[0m\nlrwxrwxrwx 1  5  \x1b[01;36mlnk\x1b[0m -> plain\ndrwxrwxrwx 2 40  \x1b[34;42mow\x1b[0m\n-rw-r--r-- 1  0  plain\n-rwxr-sr-x 1  0  \x1b[30;43msg\x1b[0m\ndrwxr-xr-t 2 40  \x1b[37;44mst\x1b[0m\n-rwsr-xr-x 1  0  \x1b[37;41msu\x1b[0m\ndrwxrwxrwt 2 40  \x1b[30;42mtw\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: missing files with links as their targets
+  stdout: "total 0\n-rw-r--r-- 1  0  arch.tar\nlrwxrwxrwx 1  7  \x1b[0m\x1b[31mbroken\x1b[0m -> \x1b[31mnothere\x1b[0m\ndrwxr-xr-x 2 40  \x1b[01;34mdir\x1b[0m\n-rwxr-xr-x 1  0  \x1b[01;32mexe.sh\x1b[0m\nlrwxrwxrwx 1  5  l.tar -> plain\nlrwxrwxrwx 1  3  \x1b[01;34mldir\x1b[0m -> \x1b[01;34mdir\x1b[0m\nlrwxrwxrwx 1  5  lnk -> plain\ndrwxrwxrwx 2 40  \x1b[34;42mow\x1b[0m\n-rw-r--r-- 1  0  plain\n-rwxr-sr-x 1  0  \x1b[30;43msg\x1b[0m\ndrwxr-xr-t 2 40  \x1b[37;44mst\x1b[0m\n-rwsr-xr-x 1  0  \x1b[37;41msu\x1b[0m\ndrwxrwxrwt 2 40  \x1b[30;42mtw\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: missing files without orphans
+  stdout: "total 0\n-rw-r--r-- 1  0  arch.tar\nlrwxrwxrwx 1  7  \x1b[0m\x1b[01;36mbroken\x1b[0m -> \x1b[05mnothere\x1b[0m\ndrwxr-xr-x 2 40  \x1b[01;34mdir\x1b[0m\n-rwxr-xr-x 1  0  \x1b[01;32mexe.sh\x1b[0m\nlrwxrwxrwx 1  5  \x1b[01;36ml.tar\x1b[0m -> plain\nlrwxrwxrwx 1  3  \x1b[01;36mldir\x1b[0m -> \x1b[01;34mdir\x1b[0m\nlrwxrwxrwx 1  5  \x1b[01;36mlnk\x1b[0m -> plain\ndrwxrwxrwx 2 40  \x1b[34;42mow\x1b[0m\n-rw-r--r-- 1  0  plain\n-rwxr-sr-x 1  0  \x1b[30;43msg\x1b[0m\ndrwxr-xr-t 2 40  \x1b[37;44mst\x1b[0m\n-rwsr-xr-x 1  0  \x1b[37;41msu\x1b[0m\ndrwxrwxrwt 2 40  \x1b[30;42mtw\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: colors and indicators
+  stdout: |
+    [0m[35march.tar[0m
+    [01;36mbroken[0m@
+    [01;34mdir[0m/
+    [01;32mexe.sh[0m*
+    [01;36ml.tar[0m@
+    [01;36mldir[0m@
+    [01;36mlnk[0m@
+    [34;42mow[0m/
+    [35mplain[0m
+    [30;43msg[0m*
+    [37;44mst[0m/
+    [37;41msu[0m*
+    [30;42mtw[0m/
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: colors and indicators in the long format
+  stdout: "total 0\n-rw-r--r-- 1  0  \x1b[0m\x1b[35march.tar\x1b[0m\nlrwxrwxrwx 1  7  \x1b[01;36mbroken\x1b[0m -> nothere\ndrwxr-xr-x 2 40  \x1b[01;34mdir\x1b[0m/\n-rwxr-xr-x 1  0  \x1b[01;32mexe.sh\x1b[0m*\nlrwxrwxrwx 1  5  \x1b[01;36ml.tar\x1b[0m -> \x1b[35mplain\x1b[0m\nlrwxrwxrwx 1  3  \x1b[01;36mldir\x1b[0m -> \x1b[01;34mdir\x1b[0m/\nlrwxrwxrwx 1  5  \x1b[01;36mlnk\x1b[0m -> \x1b[35mplain\x1b[0m\ndrwxrwxrwx 2 40  \x1b[34;42mow\x1b[0m/\n-rw-r--r-- 1  0  \x1b[35mplain\x1b[0m\n-rwxr-sr-x 1  0  \x1b[30;43msg\x1b[0m*\ndrwxr-xr-t 2 40  \x1b[37;44mst\x1b[0m/\n-rwsr-xr-x 1  0  \x1b[37;41msu\x1b[0m*\ndrwxrwxrwt 2 40  \x1b[30;42mtw\x1b[0m/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: colors and slashes in the long format
+  stdout: "total 0\n-rw-r--r-- 1  0  arch.tar\nlrwxrwxrwx 1  7  \x1b[0m\x1b[31mbroken\x1b[0m -> \x1b[31mnothere\x1b[0m\ndrwxr-xr-x 2 40  \x1b[01;34mdir\x1b[0m/\n-rwxr-xr-x 1  0  \x1b[01;32mexe.sh\x1b[0m\nlrwxrwxrwx 1  5  \x1b[01;36ml.tar\x1b[0m -> plain\nlrwxrwxrwx 1  3  \x1b[01;36mldir\x1b[0m -> \x1b[01;34mdir\x1b[0m/\nlrwxrwxrwx 1  5  \x1b[01;36mlnk\x1b[0m -> plain\ndrwxrwxrwx 2 40  \x1b[34;42mow\x1b[0m/\n-rw-r--r-- 1  0  plain\n-rwxr-sr-x 1  0  \x1b[30;43msg\x1b[0m\ndrwxr-xr-t 2 40  \x1b[37;44mst\x1b[0m/\n-rwsr-xr-x 1  0  \x1b[37;41msu\x1b[0m\ndrwxrwxrwt 2 40  \x1b[30;42mtw\x1b[0m/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: colors use no tabs
+  stdout: |
+    [0m[35march.tar[0m  [01;36mbroken[0m
+    [01;34mdir[0m       [01;32mexe.sh[0m
+    [01;36ml.tar[0m     [01;36mldir[0m
+    [01;36mlnk[0m       [34;42mow[0m
+    [35mplain[0m     [30;43msg[0m
+    [37;44mst[0m        [37;41msu[0m
+    [30;42mtw[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: colors with commas
+  stdout: |
+    [0m[35march.tar[0m, [01;36mbroken[0m, [01;34mdir[0m, [01;32mexe.sh[0m, [01;36ml.tar[0m, [01;36mldir[0m, [01;36mlnk[0m, [34;42mow[0m, [35mplain[0m, [30;43msg[0m, [37;44mst[0m, [37;41msu[0m, [30;42mtw[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: colors that are 00 fall through
+  stdout: |
+    arch.tar
+    [0m[01;36mbroken[0m
+    [01;34mdir[0m
+    [33mexe.sh[0m
+    [01;36ml.tar[0m
+    [01;36mldir[0m
+    [01;36mlnk[0m
+    [01;34mow[0m
+    plain
+    [30;43msg[0m
+    [37;44mst[0m
+    su
+    [37;44mtw[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: the color of a directory that is 00
+  stdout: |
+    [0m[00mdir[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: links with several names
+  stdout: |
+    h1
+  stderr: ""
+  status: 0
+  files:
+  - path: h1
+    mode: "644"
+- name: suffixes ignore the case
+  stdout: |
+    [0m[31ma.TAR[0m
+    [31mb.tar[0m
+    [31mc.Tar[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: a.TAR
+    mode: "644"
+  - path: b.tar
+    mode: "644"
+  - path: c.Tar
+    mode: "644"
+- name: suffixes count the case when two differ in case
+  stdout: |
+    [0m[36ma.TAR[0m
+    [31mb.tar[0m
+    c.Tar
+  stderr: ""
+  status: 0
+  files:
+  - path: a.TAR
+    mode: "644"
+  - path: b.tar
+    mode: "644"
+  - path: c.Tar
+    mode: "644"
+- name: the last suffix wins
+  stdout: |
+    [0m[31mx.tar.gz[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: x.tar.gz
+    mode: "644"
+- name: escapes in LS_COLORS
+  stdout: |
+    [0m[31m.[0m
+    [?mx.gz[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: x.gz
+    mode: "755"
+- name: an unknown prefix of LS_COLORS
+  stdout: |
+    .
+  stderr: "ls: unrecognized prefix: 'zz'\nls: unparsable value for LS_COLORS environment variable\n"
+  status: 0
+- name: a bad value of LS_COLORS
+  stdout: |
+    .
+  stderr: "ls: unrecognized prefix: 'di'\nls: unparsable value for LS_COLORS environment variable\n"
+  status: 0
+- name: an item without a value in LS_COLORS
+  stdout: |
+    .
+  stderr: "ls: unparsable value for LS_COLORS environment variable\n"
+  status: 0
+- name: a suffix without a value in LS_COLORS
+  stdout: |
+    .
+  stderr: "ls: unparsable value for LS_COLORS environment variable\n"
+  status: 0
+- name: colons in LS_COLORS
+  stdout: |
+    [0m[31m.[0m
+  stderr: ""
+  status: 0
+- name: empty sequences in LS_COLORS still color
+  stdout: |
+    [0m[march.tar[0m
+    [mbroken[0m
+    [mdir[0m
+    [01;32mexe.sh[0m
+    [ml.tar[0m
+    [mldir[0m
+    [mlnk[0m
+    [34;42mow[0m
+    plain
+    [30;43msg[0m
+    [37;44mst[0m
+    [37;41msu[0m
+    [30;42mtw[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: an empty fi with the color of the normal text
+  stdout: |
+    [0m[33m[m[march.tar[0m
+    [33m[m[01;36mbroken[0m
+    [33m[m[01;34mdir[0m
+    [33m[m[01;32mexe.sh[0m
+    [33m[m[01;36ml.tar[0m
+    [33m[m[01;36mldir[0m
+    [33m[m[01;36mlnk[0m
+    [33m[m[34;42mow[0m
+    [33m[m[mplain[0m
+    [33m[m[30;43msg[0m
+    [33m[m[37;44mst[0m
+    [33m[m[37;41msu[0m
+    [33m[m[30;42mtw[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: an empty suffix matches every file
+  stdout: |
+    [0m[march.tar[0m
+    [01;36mbroken[0m
+    [01;34mdir[0m
+    [32mexe.sh[0m
+    [01;36ml.tar[0m
+    [01;36mldir[0m
+    [01;36mlnk[0m
+    [34;42mow[0m
+    [mplain[0m
+    [30;43msg[0m
+    [37;44mst[0m
+    [37;41msu[0m
+    [30;42mtw[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: the target of a link takes an empty or
+  stdout: "total 0\n-rw-r--r-- 1  0  arch.tar\nlrwxrwxrwx 1  7  \x1b[0m\x1b[01;36mbroken\x1b[0m -> \x1b[mnothere\x1b[0m\ndrwxr-xr-x 2 40  \x1b[01;34mdir\x1b[0m\n-rwxr-xr-x 1  0  \x1b[01;32mexe.sh\x1b[0m\nlrwxrwxrwx 1  5  \x1b[01;36ml.tar\x1b[0m -> \x1b[mplain\x1b[0m\nlrwxrwxrwx 1  3  \x1b[01;36mldir\x1b[0m -> \x1b[mdir\x1b[0m\nlrwxrwxrwx 1  5  \x1b[01;36mlnk\x1b[0m -> \x1b[mplain\x1b[0m\ndrwxrwxrwx 2 40  \x1b[34;42mow\x1b[0m\n-rw-r--r-- 1  0  plain\n-rwxr-sr-x 1  0  \x1b[30;43msg\x1b[0m\ndrwxr-xr-t 2 40  \x1b[37;44mst\x1b[0m\n-rwsr-xr-x 1  0  \x1b[37;41msu\x1b[0m\ndrwxrwxrwt 2 40  \x1b[30;42mtw\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: the target of a link takes or when ls does not read its kind
+  stdout: "total 0\n-rw-r--r-- 1  0  arch.tar\nlrwxrwxrwx 1  7  \x1b[0m\x1b[01;36mbroken\x1b[0m -> \x1b[0mnothere\x1b[0m\ndrwxr-xr-x 2 40  \x1b[01;34mdir\x1b[0m\n-rwxr-xr-x 1  0  \x1b[01;32mexe.sh\x1b[0m\nlrwxrwxrwx 1  5  \x1b[01;36ml.tar\x1b[0m -> \x1b[0mplain\x1b[0m\nlrwxrwxrwx 1  3  \x1b[01;36mldir\x1b[0m -> \x1b[0mdir\x1b[0m\nlrwxrwxrwx 1  5  \x1b[01;36mlnk\x1b[0m -> \x1b[0mplain\x1b[0m\ndrwxrwxrwx 2 40  \x1b[34;42mow\x1b[0m\n-rw-r--r-- 1  0  plain\n-rwxr-sr-x 1  0  \x1b[30;43msg\x1b[0m\ndrwxr-xr-t 2 40  \x1b[37;44mst\x1b[0m\n-rwsr-xr-x 1  0  \x1b[37;41msu\x1b[0m\ndrwxrwxrwt 2 40  \x1b[30;42mtw\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: a missing file takes or when mi is 0
+  stdout: "total 0\n-rw-r--r-- 1  0  arch.tar\nlrwxrwxrwx 1  7  \x1b[0m\x1b[31mbroken\x1b[0m -> \x1b[31mnothere\x1b[0m\ndrwxr-xr-x 2 40  \x1b[01;34mdir\x1b[0m\n-rwxr-xr-x 1  0  \x1b[01;32mexe.sh\x1b[0m\nlrwxrwxrwx 1  5  \x1b[01;36ml.tar\x1b[0m -> plain\nlrwxrwxrwx 1  3  \x1b[01;36mldir\x1b[0m -> \x1b[01;34mdir\x1b[0m\nlrwxrwxrwx 1  5  \x1b[01;36mlnk\x1b[0m -> plain\ndrwxrwxrwx 2 40  \x1b[34;42mow\x1b[0m\n-rw-r--r-- 1  0  plain\n-rwxr-sr-x 1  0  \x1b[30;43msg\x1b[0m\ndrwxr-xr-t 2 40  \x1b[37;44mst\x1b[0m\n-rwsr-xr-x 1  0  \x1b[37;41msu\x1b[0m\ndrwxrwxrwt 2 40  \x1b[30;42mtw\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: an empty ln with an orphan
+  stdout: "total 0\n-rw-r--r-- 1  0  arch.tar\nlrwxrwxrwx 1  7  \x1b[0m\x1b[31mbroken\x1b[0m -> \x1b[31mnothere\x1b[0m\ndrwxr-xr-x 2 40  \x1b[01;34mdir\x1b[0m\n-rwxr-xr-x 1  0  \x1b[01;32mexe.sh\x1b[0m\nlrwxrwxrwx 1  5  \x1b[ml.tar\x1b[0m -> plain\nlrwxrwxrwx 1  3  \x1b[mldir\x1b[0m -> \x1b[01;34mdir\x1b[0m\nlrwxrwxrwx 1  5  \x1b[mlnk\x1b[0m -> plain\ndrwxrwxrwx 2 40  \x1b[34;42mow\x1b[0m\n-rw-r--r-- 1  0  plain\n-rwxr-sr-x 1  0  \x1b[30;43msg\x1b[0m\ndrwxr-xr-t 2 40  \x1b[37;44mst\x1b[0m\n-rwsr-xr-x 1  0  \x1b[37;41msu\x1b[0m\ndrwxrwxrwt 2 40  \x1b[30;42mtw\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: escapes with many digits in LS_COLORS
+  stdout: |
+    [0m[Bm.[0m
+    [Amx.gz[0m
+    [	my.gz[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: x.gz
+    mode: "644"
+  - path: y.gz
+    mode: "644"
+- name: the sequence that clears a line
+  stdout: |
+    [0m[35mlongname[0mCL
+  stderr: ""
+  status: 0
+  files:
+  - path: longname
+    mode: "644"
+- name: a bad --color
+  stdout: ""
+  stderr: "ls: invalid argument 'bogus' for '--color'\nValid arguments are:\n  - 'always', 'yes', 'force'\n  - 'never', 'no', 'none'\n  - 'auto', 'tty', 'if-tty'\nTry 'ls --help' for more information.\n"
+  status: 1
+- name: an empty --color
+  stdout: ""
+  stderr: "ls: ambiguous argument '' for '--color'\nValid arguments are:\n  - 'always', 'yes', 'force'\n  - 'never', 'no', 'none'\n  - 'auto', 'tty', 'if-tty'\nTry 'ls --help' for more information.\n"
+  status: 1
+- name: the context is unknown
+  stdout: |
+    ? f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: the context in the long format
+  stdout: "-rw-r--r-- 1 ? 0  f\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: the context in columns
+  stdout: |
+    total 4
+    0 ? f  4 ? g
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+  - path: g
+    data: x
+    mode: "644"
+- name: lines that end with NUL
+  stdout: |-
+    d f x
+    y 
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    mode: "644"
+  - path: f
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+- name: NUL in the long format and a header
+  stdout: "-rw-r--r-- 1  0  f\x00\nd:\ntotal 0\x00-rw-r--r-- 1 0  in\x00"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    mode: "644"
+  - path: f
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+- name: -C after --zero
+  stdout: |-
+    f 
+    d:
+    in 
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    mode: "644"
+  - path: f
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+- name: --zero after -C
+  stdout: |-
+    f 
+    d:
+    in 
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    mode: "644"
+  - path: f
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+- name: --hyperlink=never
+  stdout: |
+    f
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    mode: "644"
+  - path: f
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+- name: --hyperlink=auto
+  stdout: |
+    f
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    mode: "644"
+  - path: f
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+- name: a bad --hyperlink
+  stdout: ""
+  stderr: "ls: invalid argument 'bogus' for '--hyperlink'\nValid arguments are:\n  - 'always', 'yes', 'force'\n  - 'never', 'no', 'none'\n  - 'auto', 'tty', 'if-tty'\nTry 'ls --help' for more information.\n"
+  status: 1
+- name: dired
+  stdout: "  -rw-r--r-- 1  0  f\n\n  d:\n  total 0\n  -rw-r--r-- 1 0  in\n//DIRED// 19 20 55 57\n//SUBDIRED// 24 25\n//DIRED-OPTIONS// --quoting-style=literal\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    mode: "644"
+  - path: f
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+- name: dired recursive with quotes
+  stdout: "  \"d\":\n  total 0\n  -rw-r--r-- 1 0  \"in\"\n//DIRED// 35 39\n//SUBDIRED// 2 5\n//DIRED-OPTIONS// --quoting-style=c\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    mode: "644"
+  - path: f
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+- name: dired without a name
+  stdout: "  total 0\n//DIRED-OPTIONS// --quoting-style=literal\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    dir: true
+    mode: "755"
+- name: -C undoes dired
+  stdout: |
+    f
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    mode: "644"
+  - path: f
+    mode: "644"
+  - path: |-
+      x
+      y
+    mode: "644"
+- name: a bad time style
+  stdout: ""
+  stderr: "ls: invalid argument 'bogus' for 'time style'\nValid arguments are:\n  - [posix-]full-iso\n  - [posix-]long-iso\n  - [posix-]iso\n  - [posix-]locale\n  - +FORMAT (e.g., +%H:%M) for a 'date'-style format\nTry 'ls --help' for more information.\n"
+  status: 2
+- name: an ambiguous time style
+  stdout: ""
+  stderr: "ls: ambiguous argument 'l' for 'time style'\nValid arguments are:\n  - [posix-]full-iso\n  - [posix-]long-iso\n  - [posix-]iso\n  - [posix-]locale\n  - +FORMAT (e.g., +%H:%M) for a 'date'-style format\nTry 'ls --help' for more information.\n"
+  status: 2
+- name: an empty time style
+  stdout: ""
+  stderr: "ls: ambiguous argument '' for 'time style'\nValid arguments are:\n  - [posix-]full-iso\n  - [posix-]long-iso\n  - [posix-]iso\n  - [posix-]locale\n  - +FORMAT (e.g., +%H:%M) for a 'date'-style format\nTry 'ls --help' for more information.\n"
+  status: 2
+- name: a time style with two newlines
+  stdout: ""
+  stderr: "ls: invalid time style format 'a\\nb\\nc'\n"
+  status: 2
+- name: a bad time style without -l
+  stdout: |
+    .
+  stderr: ""
+  status: 0
+- name: a bad TIME_STYLE
+  stdout: ""
+  stderr: "ls: invalid argument 'bogus' for 'time style'\nValid arguments are:\n  - [posix-]full-iso\n  - [posix-]long-iso\n  - [posix-]iso\n  - [posix-]locale\n  - +FORMAT (e.g., +%H:%M) for a 'date'-style format\nTry 'ls --help' for more information.\n"
+  status: 2
+- name: a bad TIME_STYLE without -l
+  stdout: |
+    .
+  stderr: ""
+  status: 0
+- name: "posix- in the C locale is the style locale"
+  stdout: ""
+  stderr: "ls: cannot access 'nofile': No such file or directory\n"
+  status: 2
+- name: an unknown short flag
+  stdout: ""
+  stderr: "ls: invalid option -- 'z'\nTry 'ls --help' for more information.\n"
+  status: 2
+- name: an unknown long flag
+  stdout: ""
+  stderr: "ls: unrecognized option '--bogus'\nTry 'ls --help' for more information.\n"
+  status: 2
+- name: an ambiguous long flag
+  stdout: ""
+  stderr: "ls: option '--d' is ambiguous; possibilities: '--directory' '--dired' '--dereference-command-line' '--dereference-command-line-symlink-to-dir' '--dereference'\nTry 'ls --help' for more information.\n"
+  status: 2
+- name: another ambiguous long flag
+  stdout: ""
+  stderr: "ls: option '--h' is ambiguous; possibilities: '--human-readable' '--hide-control-chars' '--hide' '--hyperlink' '--help'\nTry 'ls --help' for more information.\n"
+  status: 2
+- name: a long flag without its argument
+  stdout: ""
+  stderr: "ls: option '--block-size' requires an argument\nTry 'ls --help' for more information.\n"
+  status: 2
+- name: a short flag without its argument
+  stdout: ""
+  stderr: "ls: option requires an argument -- 'w'\nTry 'ls --help' for more information.\n"
+  status: 2
+- name: a bool flag with a value
+  stdout: ""
+  stderr: "ls: option '--all' doesn't allow an argument\nTry 'ls --help' for more information.\n"
+  status: 2
+- name: the name of the program in a message
+  stdout: ""
+  stderr: "/usr/bin/ls: invalid option -- 'z'\nTry '/usr/bin/ls --help' for more information.\n"
+  status: 2
+- name: a terminal with --color=auto and TERM=xterm
+  stdout: |
+    arch.tar  [0m[01;36mbroken[0m  [01;34mdir[0m  [01;32mexe.sh[0m  [01;36ml.tar[0m  [01;36mldir[0m  [01;36mlnk[0m  [34;42mow[0m  plain  [30;43msg[0m  [37;44mst[0m  [37;41msu[0m  [30;42mtw[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: a terminal with --color=auto and TERM=xterm-256color
+  stdout: |
+    arch.tar  [0m[01;36mbroken[0m  [01;34mdir[0m  [01;32mexe.sh[0m  [01;36ml.tar[0m  [01;36mldir[0m  [01;36mlnk[0m  [34;42mow[0m  plain  [30;43msg[0m  [37;44mst[0m  [37;41msu[0m  [30;42mtw[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: a terminal with --color=auto and TERM=dumb
+  stdout: |
+    arch.tar  broken  dir  exe.sh  l.tar  ldir  lnk  ow  plain  sg	st  su	tw
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: a terminal with --color=auto and no TERM
+  stdout: |
+    arch.tar  broken  dir  exe.sh  l.tar  ldir  lnk  ow  plain  sg	st  su	tw
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: a terminal with --color=auto and an unknown TERM
+  stdout: |
+    arch.tar  broken  dir  exe.sh  l.tar  ldir  lnk  ow  plain  sg	st  su	tw
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: a terminal with --color=auto and COLORTERM
+  stdout: |
+    arch.tar  [0m[01;36mbroken[0m  [01;34mdir[0m  [01;32mexe.sh[0m  [01;36ml.tar[0m  [01;36mldir[0m  [01;36mlnk[0m  [34;42mow[0m  plain  [30;43msg[0m  [37;44mst[0m  [37;41msu[0m  [30;42mtw[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: a terminal with --color=auto and an empty COLORTERM
+  stdout: |
+    arch.tar  broken  dir  exe.sh  l.tar  ldir  lnk  ow  plain  sg	st  su	tw
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: a terminal with --color=auto and LS_COLORS
+  stdout: |
+    [0m[31march.tar[0m  [01;36mbroken[0m  [01;34mdir[0m  [01;32mexe.sh[0m  [01;36ml.tar[0m  [01;36mldir[0m  [01;36mlnk[0m  [34;42mow[0m  plain  [30;43msg[0m  [37;44mst[0m  [37;41msu[0m  [30;42mtw[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: a terminal with --color=auto and an empty LS_COLORS
+  stdout: |
+    arch.tar  broken  dir  exe.sh  l.tar  ldir  lnk  ow  plain  sg	st  su	tw
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: a terminal with --color=auto, an empty LS_COLORS and TERM=dumb
+  stdout: |
+    arch.tar  broken  dir  exe.sh  l.tar  ldir  lnk  ow  plain  sg	st  su	tw
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: a terminal with --color=auto and NO_COLOR
+  stdout: |
+    arch.tar  [0m[01;36mbroken[0m  [01;34mdir[0m  [01;32mexe.sh[0m  [01;36ml.tar[0m  [01;36mldir[0m  [01;36mlnk[0m  [34;42mow[0m  plain  [30;43msg[0m  [37;44mst[0m  [37;41msu[0m  [30;42mtw[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: a terminal without --color and TERM=xterm
+  stdout: |
+    arch.tar  broken  dir  exe.sh  l.tar  ldir  lnk  ow  plain  sg	st  su	tw
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: a terminal with --color and TERM=xterm
+  stdout: |
+    arch.tar  [0m[01;36mbroken[0m  [01;34mdir[0m  [01;32mexe.sh[0m  [01;36ml.tar[0m  [01;36mldir[0m  [01;36mlnk[0m  [34;42mow[0m  plain  [30;43msg[0m  [37;44mst[0m  [37;41msu[0m  [30;42mtw[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: a terminal with -l and --color=auto
+  stdout: "total 0\n-rw-r--r-- 1  0  arch.tar\nlrwxrwxrwx 1  7  \x1b[0m\x1b[01;36mbroken\x1b[0m -> nothere\ndrwxr-xr-x 2 40  \x1b[01;34mdir\x1b[0m\n-rwxr-xr-x 1  0  \x1b[01;32mexe.sh\x1b[0m\nlrwxrwxrwx 1  5  \x1b[01;36ml.tar\x1b[0m -> plain\nlrwxrwxrwx 1  3  \x1b[01;36mldir\x1b[0m -> dir\nlrwxrwxrwx 1  5  \x1b[01;36mlnk\x1b[0m -> plain\ndrwxrwxrwx 2 40  \x1b[34;42mow\x1b[0m\n-rw-r--r-- 1  0  plain\n-rwxr-sr-x 1  0  \x1b[30;43msg\x1b[0m\ndrwxr-xr-t 2 40  \x1b[37;44mst\x1b[0m\n-rwsr-xr-x 1  0  \x1b[37;41msu\x1b[0m\ndrwxrwxrwt 2 40  \x1b[30;42mtw\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: arch.tar
+    mode: "644"
+  - path: broken
+    link: nothere
+  - path: dir
+    dir: true
+    mode: "755"
+  - path: exe.sh
+    mode: "755"
+  - path: l.tar
+    link: plain
+  - path: ldir
+    link: dir
+  - path: lnk
+    link: plain
+  - path: ow
+    dir: true
+    mode: "777"
+  - path: plain
+    mode: "644"
+  - path: sg
+    mode: "2755"
+  - path: st
+    dir: true
+    mode: "1755"
+  - path: su
+    mode: "4755"
+  - path: tw
+    dir: true
+    mode: "1777"
+- name: columns on a terminal of 80 columns
+  stdout: |
+    file01	file04	file07	file10	file13	file16	file19	file22	file25	file28
+    file02	file05	file08	file11	file14	file17	file20	file23	file26	file29
+    file03	file06	file09	file12	file15	file18	file21	file24	file27	file30
+  stderr: ""
+  status: 0
+  files:
+  - path: file01
+    mode: "644"
+  - path: file02
+    mode: "644"
+  - path: file03
+    mode: "644"
+  - path: file04
+    mode: "644"
+  - path: file05
+    mode: "644"
+  - path: file06
+    mode: "644"
+  - path: file07
+    mode: "644"
+  - path: file08
+    mode: "644"
+  - path: file09
+    mode: "644"
+  - path: file10
+    mode: "644"
+  - path: file11
+    mode: "644"
+  - path: file12
+    mode: "644"
+  - path: file13
+    mode: "644"
+  - path: file14
+    mode: "644"
+  - path: file15
+    mode: "644"
+  - path: file16
+    mode: "644"
+  - path: file17
+    mode: "644"
+  - path: file18
+    mode: "644"
+  - path: file19
+    mode: "644"
+  - path: file20
+    mode: "644"
+  - path: file21
+    mode: "644"
+  - path: file22
+    mode: "644"
+  - path: file23
+    mode: "644"
+  - path: file24
+    mode: "644"
+  - path: file25
+    mode: "644"
+  - path: file26
+    mode: "644"
+  - path: file27
+    mode: "644"
+  - path: file28
+    mode: "644"
+  - path: file29
+    mode: "644"
+  - path: file30
+    mode: "644"
+- name: columns on a terminal of 40 columns
+  stdout: |
+    file01	file07	file13	file19	file25
+    file02	file08	file14	file20	file26
+    file03	file09	file15	file21	file27
+    file04	file10	file16	file22	file28
+    file05	file11	file17	file23	file29
+    file06	file12	file18	file24	file30
+  stderr: ""
+  status: 0
+  files:
+  - path: file01
+    mode: "644"
+  - path: file02
+    mode: "644"
+  - path: file03
+    mode: "644"
+  - path: file04
+    mode: "644"
+  - path: file05
+    mode: "644"
+  - path: file06
+    mode: "644"
+  - path: file07
+    mode: "644"
+  - path: file08
+    mode: "644"
+  - path: file09
+    mode: "644"
+  - path: file10
+    mode: "644"
+  - path: file11
+    mode: "644"
+  - path: file12
+    mode: "644"
+  - path: file13
+    mode: "644"
+  - path: file14
+    mode: "644"
+  - path: file15
+    mode: "644"
+  - path: file16
+    mode: "644"
+  - path: file17
+    mode: "644"
+  - path: file18
+    mode: "644"
+  - path: file19
+    mode: "644"
+  - path: file20
+    mode: "644"
+  - path: file21
+    mode: "644"
+  - path: file22
+    mode: "644"
+  - path: file23
+    mode: "644"
+  - path: file24
+    mode: "644"
+  - path: file25
+    mode: "644"
+  - path: file26
+    mode: "644"
+  - path: file27
+    mode: "644"
+  - path: file28
+    mode: "644"
+  - path: file29
+    mode: "644"
+  - path: file30
+    mode: "644"
+- name: columns on a terminal of 40 columns with COLUMNS
+  stdout: |
+    file01	file07	file13	file19	file25
+    file02	file08	file14	file20	file26
+    file03	file09	file15	file21	file27
+    file04	file10	file16	file22	file28
+    file05	file11	file17	file23	file29
+    file06	file12	file18	file24	file30
+  stderr: ""
+  status: 0
+  files:
+  - path: file01
+    mode: "644"
+  - path: file02
+    mode: "644"
+  - path: file03
+    mode: "644"
+  - path: file04
+    mode: "644"
+  - path: file05
+    mode: "644"
+  - path: file06
+    mode: "644"
+  - path: file07
+    mode: "644"
+  - path: file08
+    mode: "644"
+  - path: file09
+    mode: "644"
+  - path: file10
+    mode: "644"
+  - path: file11
+    mode: "644"
+  - path: file12
+    mode: "644"
+  - path: file13
+    mode: "644"
+  - path: file14
+    mode: "644"
+  - path: file15
+    mode: "644"
+  - path: file16
+    mode: "644"
+  - path: file17
+    mode: "644"
+  - path: file18
+    mode: "644"
+  - path: file19
+    mode: "644"
+  - path: file20
+    mode: "644"
+  - path: file21
+    mode: "644"
+  - path: file22
+    mode: "644"
+  - path: file23
+    mode: "644"
+  - path: file24
+    mode: "644"
+  - path: file25
+    mode: "644"
+  - path: file26
+    mode: "644"
+  - path: file27
+    mode: "644"
+  - path: file28
+    mode: "644"
+  - path: file29
+    mode: "644"
+  - path: file30
+    mode: "644"
+- name: columns on a terminal with -w
+  stdout: |
+    file01	file06	file11	file16	file21	file26
+    file02	file07	file12	file17	file22	file27
+    file03	file08	file13	file18	file23	file28
+    file04	file09	file14	file19	file24	file29
+    file05	file10	file15	file20	file25	file30
+  stderr: ""
+  status: 0
+  files:
+  - path: file01
+    mode: "644"
+  - path: file02
+    mode: "644"
+  - path: file03
+    mode: "644"
+  - path: file04
+    mode: "644"
+  - path: file05
+    mode: "644"
+  - path: file06
+    mode: "644"
+  - path: file07
+    mode: "644"
+  - path: file08
+    mode: "644"
+  - path: file09
+    mode: "644"
+  - path: file10
+    mode: "644"
+  - path: file11
+    mode: "644"
+  - path: file12
+    mode: "644"
+  - path: file13
+    mode: "644"
+  - path: file14
+    mode: "644"
+  - path: file15
+    mode: "644"
+  - path: file16
+    mode: "644"
+  - path: file17
+    mode: "644"
+  - path: file18
+    mode: "644"
+  - path: file19
+    mode: "644"
+  - path: file20
+    mode: "644"
+  - path: file21
+    mode: "644"
+  - path: file22
+    mode: "644"
+  - path: file23
+    mode: "644"
+  - path: file24
+    mode: "644"
+  - path: file25
+    mode: "644"
+  - path: file26
+    mode: "644"
+  - path: file27
+    mode: "644"
+  - path: file28
+    mode: "644"
+  - path: file29
+    mode: "644"
+  - path: file30
+    mode: "644"
+- name: -1 on a terminal
+  stdout: |
+    file01
+    file02
+    file03
+    file04
+    file05
+    file06
+    file07
+    file08
+    file09
+    file10
+    file11
+    file12
+    file13
+    file14
+    file15
+    file16
+    file17
+    file18
+    file19
+    file20
+    file21
+    file22
+    file23
+    file24
+    file25
+    file26
+    file27
+    file28
+    file29
+    file30
+  stderr: ""
+  status: 0
+  files:
+  - path: file01
+    mode: "644"
+  - path: file02
+    mode: "644"
+  - path: file03
+    mode: "644"
+  - path: file04
+    mode: "644"
+  - path: file05
+    mode: "644"
+  - path: file06
+    mode: "644"
+  - path: file07
+    mode: "644"
+  - path: file08
+    mode: "644"
+  - path: file09
+    mode: "644"
+  - path: file10
+    mode: "644"
+  - path: file11
+    mode: "644"
+  - path: file12
+    mode: "644"
+  - path: file13
+    mode: "644"
+  - path: file14
+    mode: "644"
+  - path: file15
+    mode: "644"
+  - path: file16
+    mode: "644"
+  - path: file17
+    mode: "644"
+  - path: file18
+    mode: "644"
+  - path: file19
+    mode: "644"
+  - path: file20
+    mode: "644"
+  - path: file21
+    mode: "644"
+  - path: file22
+    mode: "644"
+  - path: file23
+    mode: "644"
+  - path: file24
+    mode: "644"
+  - path: file25
+    mode: "644"
+  - path: file26
+    mode: "644"
+  - path: file27
+    mode: "644"
+  - path: file28
+    mode: "644"
+  - path: file29
+    mode: "644"
+  - path: file30
+    mode: "644"
+- name: a name that needs quotes on a terminal
+  stdout: "'a b'  'c'$'\\001''d'   e\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    mode: "644"
+  - path: cd
+    mode: "644"
+  - path: e
+    mode: "644"
+- name: a name that needs quotes on a terminal with -N
+  stdout: |
+    a b  c?d  e
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    mode: "644"
+  - path: cd
+    mode: "644"
+  - path: e
+    mode: "644"
+- name: TIME_STYLE with a format for recent files and one for old files
+  stdout: "-rw-r--r-- 1 0 old a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+- name: TIME_STYLE with an empty format for old files
+  stdout: "-rw-r--r-- 1 0  a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+- name: TIME_STYLE with three formats
+  stdout: ""
+  stderr: "ls: invalid time style format 'a\\nb\\nc'\n"
+  status: 2
+  files:
+  - path: a
+    mode: "644"
+- name: an empty TIME_STYLE
+  stdout: ""
+  stderr: "ls: ambiguous argument '' for 'time style'\nValid arguments are:\n  - [posix-]full-iso\n  - [posix-]long-iso\n  - [posix-]iso\n  - [posix-]locale\n  - +FORMAT (e.g., +%H:%M) for a 'date'-style format\nTry 'ls --help' for more information.\n"
+  status: 2
+  files:
+  - path: a
+    mode: "644"
+- name: an ambiguous TIME_STYLE
+  stdout: ""
+  stderr: "ls: ambiguous argument 'l' for 'time style'\nValid arguments are:\n  - [posix-]full-iso\n  - [posix-]long-iso\n  - [posix-]iso\n  - [posix-]locale\n  - +FORMAT (e.g., +%H:%M) for a 'date'-style format\nTry 'ls --help' for more information.\n"
+  status: 2
+  files:
+  - path: a
+    mode: "644"
+- name: "TIME_STYLE posix- with a format in C.UTF-8"
+  stdout: "-rw-r--r-- 1 0 % a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+- name: "TIME_STYLE posix- with a format in LC_TIME of C.UTF-8"
+  stdout: "-rw-r--r-- 1 0 % a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+- name: "TIME_STYLE posix- with a format in LANG of C.UTF-8"
+  stdout: "-rw-r--r-- 1 0 % a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+- name: a bad TIME_STYLE in C.UTF-8
+  stdout: ""
+  stderr: "ls: invalid argument ‘bogus’ for ‘time style’\nValid arguments are:\n  - [posix-]full-iso\n  - [posix-]long-iso\n  - [posix-]iso\n  - [posix-]locale\n  - +FORMAT (e.g., +%H:%M) for a 'date'-style format\nTry 'ls --help' for more information.\n"
+  status: 2
+  files:
+  - path: a
+    mode: "644"
+- name: --time-style wins over TIME_STYLE
+  stdout: "-rw-r--r-- 1 0 flag a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+- name: TIME_STYLE with the zone of TZ by name
+  stdout: "-rw-r--r-- 1 0 JST +0900 a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+- name: TIME_STYLE with the zone of TZ by name after a colon
+  stdout: "-rw-r--r-- 1 0 IST +0530 a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+- name: TIME_STYLE with the zone of a POSIX TZ
+  stdout: "-rw-r--r-- 1 0 +0330 +0330 a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+- name: TIME_STYLE with the zone of a POSIX TZ west of UTC
+  stdout: "-rw-r--r-- 1 0 ABC -0500 a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+- name: TIME_STYLE with an empty TZ
+  stdout: "-rw-r--r-- 1 0 UTC +0000 a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+- name: TIME_STYLE with a missing zone
+  stdout: "-rw-r--r-- 1 0 Foo +0000 a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+- name: an empty QUOTING_STYLE
+  stdout: |
+    a b
+  stderr: "ls: ignoring invalid value of environment variable QUOTING_STYLE: ''\n"
+  status: 0
+  files:
+  - path: a b
+    mode: "644"
+- name: a bad QUOTING_STYLE gives the style of a terminal
+  stdout: "'a b'\n"
+  stderr: "ls: ignoring invalid value of environment variable QUOTING_STYLE: 'bogus'\n"
+  status: 0
+  files:
+  - path: a b
+    mode: "644"
+- name: QUOTING_STYLE on a terminal
+  stdout: "\"a b\"\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    mode: "644"
+- name: QUOTING_STYLE locale in C.UTF-8
+  stdout: |
+    ‘a b’
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    mode: "644"
+- name: LS_BLOCK_SIZE in hexadecimal
+  stdout: "256 -rw-r--r-- 1 7  a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+- name: LS_BLOCK_SIZE in octal
+  stdout: "-rw-r--r-- 1 13  a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+- name: LS_BLOCK_SIZE with a bad suffix keeps its number
+  stdout: "-rw-r--r-- 1 50  a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+- name: LS_BLOCK_SIZE without a number is the default
+  stdout: "-rw-r--r-- 1 1  a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+- name: LS_BLOCK_SIZE too large is the largest block
+  stdout: "-rw-r--r-- 1 1  a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+- name: LS_BLOCK_SIZE of a suffix too large
+  stdout: "-rw-r--r-- 1 1  a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+- name: an empty LS_BLOCK_SIZE hides BLOCK_SIZE
+  stdout: "-rw-r--r-- 1 1  a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+- name: an empty BLOCK_SIZE hides BLOCKSIZE
+  stdout: "-rw-r--r-- 1 1  a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+- name: a suffix as LS_BLOCK_SIZE
+  stdout: "-rw-r--r-- 1 1KiB  a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+- name: POSIXLY_CORRECT with a bad LS_BLOCK_SIZE
+  stdout: "-rw-r--r-- 1 1  a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+- name: a bad COLUMNS on a terminal
+  stdout: |
+    a    dddd    ggggggg	jjjjjjjjjj  mm
+    bb   eeeee   hhhhhhhh	k	    nnn
+    ccc  ffffff  iiiiiiiii	l
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: TABSIZE on a terminal
+  stdout: |
+    a	 dddd	 ggggggg	jjjjjjjjjj	mm
+    bb	 eeeee	 hhhhhhhh	k			nnn
+    ccc  ffffff  iiiiiiiii	l
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: TABSIZE of zero on a terminal
+  stdout: |
+    a    dddd    ggggggg    jjjjjjjjjj  mm
+    bb   eeeee   hhhhhhhh   k           nnn
+    ccc  ffffff  iiiiiiiii  l
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: COLUMNS for -x
+  stdout: |
+    a	   bb
+    ccc	   dddd
+    eeeee	   ffffff
+    ggggggg    hhhhhhhh
+    iiiiiiiii  jjjjjjjjjj
+    k	   l
+    mm	   nnn
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: COLUMNS for -m
+  stdout: |
+    a, bb, ccc, dddd,
+    eeeee, ffffff,
+    ggggggg, hhhhhhhh,
+    iiiiiiiii,
+    jjjjjjjjjj, k, l,
+    mm, nnn
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: COLUMNS of zero
+  stdout: |
+    a  bb  ccc  dddd  eeeee  ffffff  ggggggg  hhhhhhhh  iiiiiiiii  jjjjjjjjjj  k  l  mm  nnn
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: COLUMNS too large
+  stdout: |
+    a  bb  ccc  dddd  eeeee  ffffff  ggggggg  hhhhhhhh  iiiiiiiii  jjjjjjjjjj  k  l  mm  nnn
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: COLUMNS in hexadecimal
+  stdout: |
+    a	 hhhhhhhh
+    bb	 iiiiiiiii
+    ccc	 jjjjjjjjjj
+    dddd	 k
+    eeeee	 l
+    ffffff	 mm
+    ggggggg  nnn
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: bb
+    mode: "644"
+  - path: ccc
+    mode: "644"
+  - path: dddd
+    mode: "644"
+  - path: eeeee
+    mode: "644"
+  - path: ffffff
+    mode: "644"
+  - path: ggggggg
+    mode: "644"
+  - path: hhhhhhhh
+    mode: "644"
+  - path: iiiiiiiii
+    mode: "644"
+  - path: jjjjjjjjjj
+    mode: "644"
+  - path: k
+    mode: "644"
+  - path: l
+    mode: "644"
+  - path: mm
+    mode: "644"
+  - path: nnn
+    mode: "644"
+- name: wide names in columns in C.UTF-8 with COLUMNS
+  stdout: |
+    ab  z  été  日本語
+  stderr: ""
+  status: 0
+  files:
+  - path: ab
+    mode: "644"
+  - path: z
+    mode: "644"
+  - path: été
+    mode: "644"
+  - path: 日本語
+    mode: "644"
+- name: wide names in columns in the C locale with COLUMNS
+  stdout: |
+    ab  z  été  日本語
+  stderr: ""
+  status: 0
+  files:
+  - path: ab
+    mode: "644"
+  - path: z
+    mode: "644"
+  - path: été
+    mode: "644"
+  - path: 日本語
+    mode: "644"
+- name: the order of names in C.UTF-8
+  stdout: |
+    B
+    _c
+    a
+    e
+    é
+  stderr: ""
+  status: 0
+  files:
+  - path: B
+    mode: "644"
+  - path: _c
+    mode: "644"
+  - path: a
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: é
+    mode: "644"

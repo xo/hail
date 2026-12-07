@@ -1,0 +1,60 @@
+# The cases of the applet mktemp (D51). internal/cmd/appletgolden records
+# the answers of GNU mktemp to them in golden/mktemp.yaml. A name that
+# mktemp makes is random, so no case makes a file. The unit tests in
+# applets/mktemp test the names and the files.
+cases:
+  - name: too few X's
+    args: [mktemp, fooXX]
+  - name: an empty template
+    args: [mktemp, ""]
+  - name: a slash with t
+    args: [mktemp, -t, a/bXXX]
+  - name: a suffix and too few X's
+    args: [mktemp, --suffix=x, fooX]
+  - name: a suffix with a slash
+    args: [mktemp, --suffix=a/b, fooXXX]
+  - name: a slash after the X's
+    args: [mktemp, XXXXXX/]
+  - name: a suffix after a template that does not end in X
+    args: [mktemp, --suffix=.c, XXXy]
+  - name: too many templates
+    args: [mktemp, aXXX, bXXX]
+  - name: a missing folder
+    args: [mktemp, nodir/XXX]
+  - name: a missing folder with quiet
+    args: [mktemp, -q, nodir/XXX]
+  - name: a missing folder for a directory
+    args: [mktemp, -d, nodir/XXX]
+  - name: a tmpdir that is missing
+    args: [mktemp, -p, nodir, XXX]
+  - name: a tmpdir and a slash
+    args: [mktemp, -p, ., a/XXX]
+  - name: a tmpdir and an absolute template
+    args: [mktemp, -p, ., /fooXXX]
+  - name: TMPDIR that is missing
+    args: [mktemp]
+    env: [TMPDIR=nodir]
+  - name: TMPDIR that is missing with t
+    args: [mktemp, -t, fooXXX]
+    env: [TMPDIR=nodir]
+  - name: quiet hides a template error
+    args: [mktemp, -q, fooXX]
+  # W122: the quotes of the messages in each locale.
+  - name: too few X in C.UTF-8
+    args: [mktemp, "it's é"]
+    env: [LC_ALL=C.UTF-8]
+  - name: too few X with quotes in C
+    args: [mktemp, "it's é"]
+  - name: a suffix with a slash in C.UTF-8
+    args: [mktemp, --suffix=/x, "aXXX"]
+    env: [LC_ALL=C.UTF-8]
+  - name: a template with a slash in C.UTF-8
+    args: [mktemp, -t, "a/it's éXXX"]
+    env: [LC_ALL=C.UTF-8]
+  - name: an absolute template with --tmpdir in C
+    args: [mktemp, -p, /x, "/it's éXXX"]
+  - name: a template in a missing folder in C.UTF-8
+    args: [mktemp, "nod/it's éXXX"]
+    env: [LC_ALL=C.UTF-8]
+  - name: a template in a missing folder in C
+    args: [mktemp, "nod/it's éXXX"]

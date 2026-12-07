@@ -1,0 +1,62 @@
+# The answers of hd from util-linux 2.42.4 to the cases in testdata/applets/hd.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: hd from util-linux 2.42.4
+cases:
+- name: the standard input
+  stdout: |
+    00000000  68 65 6c 6c 6f 20 77 6f  72 6c 64 0a 00 01 7f     |hello world....|
+    0000000f
+  stderr: ""
+  status: 0
+- name: a file
+  stdout: |
+    00000000  61 62 63 64 65 66 67 68  61 62 63 64 65 66 67 68  |abcdefghabcdefgh|
+    *
+    00000020  61 62 63 64 65 66 67 68  78 79 7a                 |abcdefghxyz|
+    0000002b
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghabcdefghabcdefghabcdefghabcdefghxyz
+    mode: "644"
+- name: empty input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: hd with another format
+  stdout: |
+    0000000    6261    6463    6665    6867    6261    6463    6665    6867
+    0000010    7978    007a                                                
+    0000013
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghabcdefghxyz
+    mode: "644"
+- name: hd with -C
+  stdout: |
+    00000000  61 62 63 64 65 66 67 68  61 62 63 64 65 66 67 68  |abcdefghabcdefgh|
+    00000010  78 79 7a                                          |xyz|
+    00000013
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghabcdefghxyz
+    mode: "644"
+- name: skip and length
+  stdout: |
+    00000002  63 64 65 66 67                                    |cdefg|
+    00000007
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abcdefghabcdefghxyz
+    mode: "644"
+- name: a missing file
+  stdout: ""
+  stderr: "hd: nofile: No such file or directory\nhd: all input file arguments failed\n"
+  status: 1

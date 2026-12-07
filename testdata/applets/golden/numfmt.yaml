@@ -1,0 +1,902 @@
+# The answers of numfmt (GNU coreutils) 9.12 to the cases in testdata/applets/numfmt.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: numfmt (GNU coreutils) 9.12
+cases:
+- name: to si
+  stdout: |
+    1.0k
+    999
+    1.1k
+    10k
+    10k
+    100k
+    1.0M
+    1.0M
+    124M
+    1
+    0
+    -1.5k
+  stderr: ""
+  status: 0
+- name: to iec
+  stdout: |
+    1000
+    1023
+    1.0K
+    1.1K
+    2.0K
+    10K
+    100K
+    1.0M
+    932G
+  stderr: ""
+  status: 0
+- name: to iec-i
+  stdout: |
+    1000
+    1.0Ki
+    4.0Ki
+    1.0Mi
+  stderr: ""
+  status: 0
+- name: to auto is not a unit of --to
+  stdout: ""
+  stderr: "numfmt: invalid argument 'auto' for '--to'\nValid arguments are:\n  - 'none'\n  - 'si'\n  - 'iec'\n  - 'iec-i'\nTry 'numfmt --help' for more information.\n"
+  status: 1
+- name: an ambiguous unit of --to
+  stdout: ""
+  stderr: "numfmt: ambiguous argument 'i' for '--to'\nValid arguments are:\n  - 'none'\n  - 'si'\n  - 'iec'\n  - 'iec-i'\nTry 'numfmt --help' for more information.\n"
+  status: 1
+- name: an abbreviation of a unit
+  stdout: |
+    1.5k
+  stderr: ""
+  status: 0
+- name: from si
+  stdout: |
+    1000
+    1000
+    1000000
+    1500000000
+    1000000000000
+    1000000000000000
+    1000000000000000000
+  stderr: ""
+  status: 0
+- name: from si too large to print
+  stdout: ""
+  stderr: "numfmt: value too large to be printed: '1e+21' (consider using --to)\n"
+  status: 2
+- name: from iec
+  stdout: |
+    1024
+    1024
+    1048576
+    1610612736
+  stderr: ""
+  status: 0
+- name: from iec-i without i
+  stdout: |
+    1024
+    1048576
+  stderr: "numfmt: missing 'i' suffix in input: '1K' (e.g Ki/Mi/Gi)\n"
+  status: 2
+- name: from auto
+  stdout: |
+    1000
+    1024
+    1000
+    1024
+    1000000
+    1048576
+  stderr: ""
+  status: 0
+- name: from si with an i
+  stdout: ""
+  stderr: "numfmt: invalid suffix in input '1Ki': 'i'\n"
+  status: 2
+- name: a unit without --from
+  stdout: ""
+  stderr: "numfmt: rejecting suffix in input: '1K' (consider using --from)\n"
+  status: 2
+- name: not a number
+  stdout: ""
+  stderr: "numfmt: invalid number: 'abc'\n"
+  status: 2
+- name: an exponent is a bad suffix
+  stdout: ""
+  stderr: "numfmt: invalid suffix in input: '1e3'\n"
+  status: 2
+- name: a bad suffix
+  stdout: ""
+  stderr: "numfmt: invalid suffix in input: '12a'\n"
+  status: 2
+- name: a bad letter of a unit
+  stdout: ""
+  stderr: "numfmt: invalid suffix in input: '5m'\n"
+  status: 2
+- name: two units
+  stdout: ""
+  stderr: "numfmt: invalid suffix in input '3KK': 'K'\n"
+  status: 2
+- name: a bad byte after Ki
+  stdout: ""
+  stderr: "numfmt: invalid suffix in input '3Kix': 'x'\n"
+  status: 2
+- name: missing i with another byte
+  stdout: ""
+  stderr: "numfmt: missing 'i' suffix in input: '3Mx' (e.g Ki/Mi/Gi)\n"
+  status: 2
+- name: the input precision
+  stdout: |
+    1.5
+    1.50
+    7
+    0.10
+    0.0
+    -1.5
+    0
+    0.0
+  stderr: ""
+  status: 0
+- name: a negative number needs --
+  stdout: ""
+  stderr: "numfmt: invalid option -- '1'\nTry 'numfmt --help' for more information.\n"
+  status: 1
+- name: white space in an operand
+  stdout: " 12 \n12 34\n"
+  stderr: ""
+  status: 0
+- name: an empty operand
+  stdout: ""
+  stderr: "numfmt: invalid number: ''\n"
+  status: 2
+- name: forms of numbers
+  stdout: |
+    0.5
+    -0.5
+  stderr: ""
+  status: 0
+- name: a point without digits
+  stdout: ""
+  stderr: "numfmt: invalid number: '5.'\n"
+  status: 2
+- name: a plus sign
+  stdout: ""
+  stderr: "numfmt: invalid number: '+5'\n"
+  status: 2
+- name: rounding to si by default
+  stdout: |
+    1.5k
+    1.5k
+    1.5k
+    1.5k
+    2.0k
+    10k
+    10k
+    100k
+    1.0M
+    -1.5k
+    -1.6k
+    -10k
+  stderr: ""
+  status: 0
+- name: round up
+  stdout: |
+    1.1k
+    1.1k
+    -1.0k
+  stderr: ""
+  status: 0
+- name: round down
+  stdout: |
+    1.9k
+    999k
+    9.9k
+    -2.0k
+  stderr: ""
+  status: 0
+- name: round towards zero
+  stdout: |
+    1.9k
+    -1.9k
+    0
+  stderr: ""
+  status: 0
+- name: round nearest
+  stdout: |
+    1.5k
+    1.6k
+    1.1k
+    1.2k
+    1
+    1
+    2
+    2
+    -1.5k
+    -1.1k
+  stderr: ""
+  status: 0
+- name: a bad method of --round
+  stdout: ""
+  stderr: "numfmt: invalid argument 'foo' for '--round'\nValid arguments are:\n  - 'up'\n  - 'down'\n  - 'from-zero'\n  - 'towards-zero'\n  - 'nearest'\nTry 'numfmt --help' for more information.\n"
+  status: 1
+- name: round from si input
+  stdout: |
+    1500
+    1001
+    1002
+  stderr: ""
+  status: 0
+- name: values under 1000 with --to
+  stdout: |
+    1
+    13
+    1.0k
+    1.0k
+    0
+    0
+    2
+    2
+    10
+    -0
+    -1
+    -0
+  stderr: ""
+  status: 0
+- name: format with zeros
+  stdout: |
+    00003.15
+  stderr: ""
+  status: 0
+- name: format precision rounds from zero
+  stdout: |
+    3.15
+    3.15
+    3.15
+    -3.15
+  stderr: ""
+  status: 0
+- name: format precision with nearest
+  stdout: |
+    3.1
+    3.2
+    3.3
+  stderr: ""
+  status: 0
+- name: format precision 0
+  stdout: |
+    4
+    3
+  stderr: ""
+  status: 0
+- name: format without precision
+  stdout: |
+    3.14159
+    3
+  stderr: ""
+  status: 0
+- name: format width
+  stdout: "         3\n"
+  stderr: ""
+  status: 0
+- name: format left
+  stdout: "[3         ]\n"
+  stderr: ""
+  status: 0
+- name: format with si
+  stdout: |
+    12.4k
+  stderr: ""
+  status: 0
+- name: format precision with si
+  stdout: |
+    12.34500k
+    1.23457M
+    1.23457G
+  stderr: ""
+  status: 0
+- name: format precision 0 with si
+  stdout: |
+    2k
+    2
+    3
+    13k
+    1M
+  stderr: ""
+  status: 0
+- name: format precision under 1000
+  stdout: |
+    2.00
+    1.00k
+  stderr: ""
+  status: 0
+- name: format precision with iec
+  stdout: |
+    1.50000K
+    1.56300K
+    1000.00000M
+  stderr: ""
+  status: 0
+- name: format conversion e
+  stdout: ""
+  stderr: "numfmt: invalid format '%e', directive must be %[0]['][-][N][.][N]f\n"
+  status: 1
+- name: format with two directives
+  stdout: ""
+  stderr: "numfmt: format '%f%f' has too many % directives\n"
+  status: 1
+- name: format without a directive
+  stdout: ""
+  stderr: "numfmt: format 'abc' has no % directive\n"
+  status: 1
+- name: format with percent signs
+  stdout: ""
+  stderr: "numfmt: format '%%' has no % directive\n"
+  status: 1
+- name: format with a percent before
+  stdout: "%3\n"
+  stderr: ""
+  status: 0
+- name: format with percent signs after
+  stdout: |
+    3%%
+  stderr: ""
+  status: 0
+- name: format text with percents before
+  stdout: |
+    ab%%c3
+  stderr: ""
+  status: 0
+- name: format zeros and a negative
+  stdout: |
+    -000000003
+  stderr: ""
+  status: 0
+- name: format flag plus
+  stdout: ""
+  stderr: "numfmt: invalid format '%+f', directive must be %[0]['][-][N][.][N]f\n"
+  status: 1
+- name: format flag space
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+- name: format flags in many orders
+  stdout: "    3\n"
+  stderr: ""
+  status: 0
+- name: format bad flags
+  stdout: ""
+  stderr: "numfmt: invalid format '%-+5f', directive must be %[0]['][-][N][.][N]f\n"
+  status: 1
+- name: format bad precision
+  stdout: ""
+  stderr: "numfmt: invalid precision in format '%.-1f'\n"
+  status: 1
+- name: format precision too large
+  stdout: ""
+  stderr: "numfmt: value/precision too large to be printed: '3/30' (consider using --to)\n"
+  status: 2
+- name: format precision too large for the value
+  stdout: ""
+  stderr: "numfmt: value/precision too large to be printed: '12345/18' (consider using --to)\n"
+  status: 2
+- name: format ends in percent
+  stdout: ""
+  stderr: "numfmt: format '%5' ends in %\n"
+  status: 1
+- name: format with two points
+  stdout: ""
+  stderr: "numfmt: invalid format '%5.2.1f', directive must be %[0]['][-][N][.][N]f\n"
+  status: 1
+- name: format left with zeros
+  stdout: ""
+  stdout64: MyAgICAK
+  stderr: ""
+  status: 0
+- name: format zeros with si
+  stdout: |
+    000001.235M
+    -00001.000k
+  stderr: ""
+  status: 0
+- name: format zeros and a suffix
+  stdout: |
+    00000003B
+  stderr: ""
+  status: 0
+- name: format width and padding
+  stdout: "    3\n"
+  stderr: ""
+  status: 0
+- name: padding
+  stdout: "    3\n12345678\n"
+  stderr: ""
+  status: 0
+- name: padding on the left
+  stdout: ""
+  stdout64: MyAgICAK
+  stderr: ""
+  status: 0
+- name: padding 0
+  stdout: ""
+  stderr: "numfmt: invalid padding value '0'\n"
+  status: 1
+- name: padding not a number
+  stdout: ""
+  stderr: "numfmt: invalid padding value 'abc'\n"
+  status: 1
+- name: padding and a negative number
+  stdout: "    1.0k\n   -1.0k\n"
+  stderr: ""
+  status: 0
+- name: padding inside the format
+  stdout: |
+    <    1.0k>
+  stderr: ""
+  status: 0
+- name: suffix
+  stdout: |
+    3B
+    3B
+  stderr: "numfmt: rejecting suffix in input: '3K' (consider using --from)\n"
+  status: 2
+- name: suffix with from
+  stdout: |
+    3000B
+    3000B
+  stderr: "numfmt: invalid suffix in input: '3BK'\n"
+  status: 2
+- name: suffix with to
+  stdout: |
+    3.0kB
+  stderr: ""
+  status: 0
+- name: suffix with format width
+  stdout: "     3.0kB\n"
+  stderr: ""
+  status: 0
+- name: suffix with padding
+  stdout: "     3000B\n"
+  stderr: ""
+  status: 0
+- name: unit separator
+  stdout: |
+    3.0 k
+  stderr: ""
+  status: 0
+- name: unit separator in input
+  stdout: |
+    3000
+    3000
+  stderr: "numfmt: invalid suffix in input: '3__K'\n"
+  status: 2
+- name: unit separator and suffix
+  stdout: |
+    3B
+  stderr: "numfmt: invalid suffix in input '3:K:': ':'\n"
+  status: 2
+- name: a long unit separator
+  stdout: |
+    3000
+    3
+  stderr: ""
+  status: 0
+- name: invalid warn
+  stdout: |
+    3
+    3K
+    4
+  stderr: "numfmt: rejecting suffix in input: '3K' (consider using --from)\n"
+  status: 0
+- name: invalid fail
+  stdout: |
+    3
+    3K
+    4
+  stderr: "numfmt: rejecting suffix in input: '3K' (consider using --from)\n"
+  status: 2
+- name: invalid ignore
+  stdout: |
+    3
+    3K
+    4
+  stderr: ""
+  status: 0
+- name: invalid bad mode
+  stdout: ""
+  stderr: "numfmt: invalid argument 'foo' for '--invalid'\nValid arguments are:\n  - 'abort'\n  - 'fail'\n  - 'warn'\n  - 'ignore'\nTry 'numfmt --help' for more information.\n"
+  status: 1
+- name: invalid abbreviation
+  stdout: |
+    3
+    x
+  stderr: "numfmt: invalid number: 'x'\n"
+  status: 0
+- name: fields
+  stdout: |
+    1.0k 2000 3000
+    4.0k 5000 6000
+  stderr: ""
+  status: 0
+- name: field 2
+  stdout: |
+    1000 2.0k 3000
+    4000 5.0k 6000
+  stderr: ""
+  status: 0
+- name: fields from 2
+  stdout: |
+    1000 2.0k 3.0k
+    4000 5.0k 6.0k
+  stderr: ""
+  status: 0
+- name: fields to 2
+  stdout: |
+    1.0k 2.0k 3000
+    4.0k 5.0k 6000
+  stderr: ""
+  status: 0
+- name: every field
+  stdout: |
+    1.0k 2.0k 3.0k
+  stderr: ""
+  status: 0
+- name: a list of fields
+  stdout: |
+    1.0k 2000 3.0k
+  stderr: ""
+  status: 0
+- name: a field past the end
+  stdout: |
+    1000 2000 3000
+  stderr: ""
+  status: 0
+- name: field 0
+  stdout: ""
+  stderr: "numfmt: fields are numbered from 1\nTry 'numfmt --help' for more information.\n"
+  status: 1
+- name: field not a number
+  stdout: ""
+  stderr: "numfmt: invalid field value 'a'\nTry 'numfmt --help' for more information.\n"
+  status: 1
+- name: a decreasing range of fields
+  stdout: ""
+  stderr: "numfmt: invalid decreasing range\nTry 'numfmt --help' for more information.\n"
+  status: 1
+- name: a field too large
+  stdout: ""
+  stderr: "numfmt: field number '99999999999999999999' is too large\nTry 'numfmt --help' for more information.\n"
+  status: 1
+- name: two lists of fields
+  stdout: ""
+  stderr: "numfmt: multiple field specifications\n"
+  status: 1
+- name: fields that overlap
+  stdout: |
+    1000 2000 3000 4 5 6
+  stderr: ""
+  status: 0
+- name: a dash in a list
+  stdout: |
+    2 4 6
+  stderr: ""
+  status: 0
+- name: white space between fields
+  stdout: "  1.0k   2.0k  3.0k "
+  stderr: "numfmt: invalid number: ''\n"
+  status: 2
+- name: white space with field 1
+  stdout: "  1.0k   2000 \t3000  \n"
+  stderr: ""
+  status: 0
+- name: padding to the field
+  stdout: |
+    a    13k
+    x   13k
+    x   13k y
+  stderr: ""
+  status: 0
+- name: padding of field 1
+  stdout: "    13k x\n13k x\n"
+  stderr: ""
+  status: 0
+- name: a field wider than its text
+  stdout: |
+    x 1000 y
+  stderr: ""
+  status: 0
+- name: invalid numbers with warn
+  stdout: |
+    a 1000
+    b 2000
+  stderr: "numfmt: invalid number: 'a'\nnumfmt: invalid number: 'b'\n"
+  status: 0
+- name: invalid numbers with fail
+  stdout: |
+    x a
+    1 
+  stderr: "numfmt: invalid number: 'x'\nnumfmt: invalid number: 'a'\nnumfmt: invalid number: ''\n"
+  status: 2
+- name: abort on the first invalid number
+  stdout: |
+    1.0k
+  stderr: "numfmt: invalid number: ''\n"
+  status: 2
+- name: a last line without a newline
+  stdout: |-
+    1.0k
+    
+    2.0k
+  stderr: "numfmt: invalid number: ''\n"
+  status: 0
+- name: header
+  stdout: |
+    h1 h2
+    1.0k 2.0k
+  stderr: ""
+  status: 0
+- name: header of 2 lines
+  stdout: |
+    h1 h2
+    h3
+    1.0k 2.0k
+  stderr: ""
+  status: 0
+- name: a header longer than the input
+  stdout: |
+    h
+    g
+  stderr: ""
+  status: 0
+- name: header 0
+  stdout: ""
+  stderr: "numfmt: invalid header value '0'\n"
+  status: 1
+- name: header not a number
+  stdout: ""
+  stderr: "numfmt: invalid header value 'a'\n"
+  status: 1
+- name: header with a plus
+  stdout: |
+    h
+    1.0k
+  stderr: ""
+  status: 0
+- name: delimiter
+  stdout: |
+    1000:2.0k:3000
+  stderr: ""
+  status: 0
+- name: a long delimiter
+  stdout: ""
+  stderr: "numfmt: the delimiter must be a single character\n"
+  status: 1
+- name: an empty field with a delimiter
+  stdout: "1.0k:"
+  stderr: "numfmt: invalid number: ''\n"
+  status: 2
+- name: an empty field ignored
+  stdout: |
+    1.0k::3.0k
+  stderr: ""
+  status: 0
+- name: white space with a delimiter
+  stdout: |
+    1.0k,2.0k,3.0k
+  stderr: ""
+  status: 0
+- name: white space inside a field
+  stdout: |
+    2500B
+    2500B
+    2.5B
+  stderr: "numfmt: invalid suffix in input: '2.5 x'\n"
+  status: 2
+- name: zero terminated
+  stdout: 1.0k 2.0k 
+  stderr: ""
+  status: 0
+- name: zero terminated with newlines
+  stdout: 1.0k 2.0k 3.0k 
+  stderr: ""
+  status: 0
+- name: zero terminated header
+  stdout: hg1.0k 
+  stderr: ""
+  status: 0
+- name: zero terminated operands
+  stdout: 1.0k 2.0k 
+  stderr: ""
+  status: 0
+- name: a NUL byte in a line
+  stdout: |
+    1.0k
+  stderr: ""
+  status: 0
+- name: other white space
+  stdout: ""
+  stderr: "numfmt: invalid suffix in input: '1000\\v2000\\r3000\\f4000'\n"
+  status: 2
+- name: no input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: debug without a conversion
+  stdout: |
+    1000
+  stderr: "numfmt: no conversion option specified\n"
+  status: 0
+- name: debug a rejected suffix
+  stdout: ""
+  stderr: "numfmt: rejecting suffix in input: '1K' (consider using --from)\n"
+  status: 2
+- name: debug format padding
+  stdout: "    1\n"
+  stderr: "numfmt: --format padding overriding --padding\n"
+  status: 0
+- name: debug grouping
+  stdout: |
+    1
+  stderr: "numfmt: grouping has no effect in this locale\n"
+  status: 0
+- name: debug header with operands
+  stdout: |
+    1
+  stderr: "numfmt: no conversion option specified\nnumfmt: --header ignored with command-line input\n"
+  status: 0
+- name: debug invalid
+  stdout: |
+    a
+  stderr: "numfmt: no conversion option specified\nnumfmt: invalid number: 'a'\nnumfmt: failed to convert some of the input numbers\n"
+  status: 0
+- name: debug invalid ignored
+  stdout: |
+    a
+  stderr: "numfmt: no conversion option specified\nnumfmt: failed to convert some of the input numbers\n"
+  status: 0
+- name: debug a large value
+  stdout: |
+    13E
+    1
+  stderr: "numfmt: large input value '12345678901234567890': possible precision loss\nnumfmt: large input value '1.1234567890123456789': possible precision loss\n"
+  status: 0
+- name: debug unit separator
+  stdout: |
+    1
+  stderr: "numfmt: no conversion option specified\nnumfmt: field delimiters have higher precedence than unit separators\n"
+  status: 0
+- name: grouping with to
+  stdout: ""
+  stderr: "numfmt: grouping cannot be combined with --to\n"
+  status: 1
+- name: grouping with format
+  stdout: ""
+  stderr: "numfmt: --grouping cannot be combined with --format\n"
+  status: 1
+- name: grouping flag in format
+  stdout: "      3000\n"
+  stderr: ""
+  status: 0
+- name: to-unit
+  stdout: |
+    5000
+  stderr: ""
+  status: 0
+- name: to-unit with iec
+  stdout: |
+    4.7M
+  stderr: ""
+  status: 0
+- name: from-unit
+  stdout: |
+    5120
+  stderr: ""
+  status: 0
+- name: from-unit with a unit
+  stdout: |
+    5120
+  stderr: ""
+  status: 0
+- name: from-unit 0
+  stdout: ""
+  stderr: "numfmt: invalid unit size: '0'\n"
+  status: 1
+- name: from-unit bad
+  stdout: ""
+  stderr: "numfmt: invalid unit size: '1KB'\n"
+  status: 1
+- name: from-unit too large
+  stdout: ""
+  stderr: "numfmt: invalid unit size: '1Z'\n"
+  status: 1
+- name: from-unit of a unit alone
+  stdout: |
+    1024
+  stderr: ""
+  status: 0
+- name: to-unit rounds
+  stdout: |
+    4
+  stderr: ""
+  status: 0
+- name: to-unit with a precision
+  stdout: |
+    3.334
+  stderr: ""
+  status: 0
+- name: from-unit keeps the precision
+  stdout: |
+    3.0
+    2.50
+  stderr: ""
+  status: 0
+- name: to-unit keeps the precision
+  stdout: |
+    2
+    1.8
+  stderr: ""
+  status: 0
+- name: from si keeps no precision
+  stdout: |
+    1250
+    1.5
+    500
+    1235
+    1
+  stderr: ""
+  status: 0
+- name: too large to print
+  stdout: ""
+  stderr: "numfmt: value too large to be printed: '1e+20' (consider using --to)\n"
+  status: 2
+- name: just small enough to print
+  stdout: |
+    9999999999999999999
+    -9999999999999999999
+  stderr: ""
+  status: 0
+- name: too large with a precision
+  stdout: ""
+  stderr: "numfmt: value/precision too large to be printed: '1e+19/1' (consider using --to)\n"
+  status: 2
+- name: a precision too long
+  stdout: ""
+  stderr: "numfmt: value/precision too large to be printed: '1/19' (consider using --to)\n"
+  status: 2
+- name: a long precision
+  stdout: |
+    123456789.123456789
+    1.000000000000000001
+  stderr: ""
+  status: 0
+- name: too large to convert
+  stdout: ""
+  stderr: "numfmt: value too large to be converted: '1000000000000000000000000000000000'\n"
+  status: 2
+- name: too large for Q
+  stdout: ""
+  stderr: "numfmt: value too large to be printed: '1e+33' (cannot handle values > 999Q)\n"
+  status: 2
+- name: larger than Q after rounding
+  stdout: |
+    1.0(error)
+  stderr: ""
+  status: 0
+- name: too many digits after the point
+  stdout: ""
+  stderr: "numfmt: value too large to be converted: '1.1234567890123456789012345678901234'\n"
+  status: 2
+- name: an ambiguous long flag
+  stdout: ""
+  stderr: "numfmt: option '--f=1' is ambiguous; possibilities: '--from' '--from-unit' '--field' '--format'\nTry 'numfmt --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "numfmt: unrecognized option '--foo'\nTry 'numfmt --help' for more information.\n"
+  status: 1
+- name: a bool flag with a value
+  stdout: ""
+  stderr: "numfmt: option '--grouping' doesn't allow an argument\nTry 'numfmt --help' for more information.\n"
+  status: 1

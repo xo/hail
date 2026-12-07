@@ -1,0 +1,167 @@
+# The cases of the applet comm (D51). internal/cmd/appletgolden records the
+# answers of GNU comm to them in golden/comm.yaml.
+cases:
+  - name: two files
+    args: [comm, x, y]
+    files: &f
+      - {path: x, data: "a\nb\nd\n"}
+      - {path: y, data: "b\nc\nd\ne\n"}
+      - {path: u, data: "b\na\n"}
+      - {path: nn, data: "a\nb"}
+      - {path: dd, data: "b\nb\nc\n"}
+      - {path: d3, data: "a\nb\nb\nb\n"}
+      - {path: empty, data: ""}
+  - name: hide the first column
+    args: [comm, -1, x, y]
+    files: *f
+  - name: hide the second column
+    args: [comm, -2, x, y]
+    files: *f
+  - name: hide the third column
+    args: [comm, -3, x, y]
+    files: *f
+  - name: hide two columns
+    args: [comm, -12, x, y]
+    files: *f
+  - name: hide the first and the third columns
+    args: [comm, -1, -3, x, y]
+    files: *f
+  - name: hide every column
+    args: [comm, -123, x, y]
+    files: *f
+  - name: a total
+    args: [comm, --total, x, y]
+    files: *f
+  - name: a total with hidden columns
+    args: [comm, -12, --total, x, y]
+    files: *f
+  - name: a total with a delimiter
+    args: [comm, --total, --output-delimiter=:, x, y]
+    files: *f
+  - name: an output delimiter
+    args: [comm, --output-delimiter=::, x, y]
+    files: *f
+  - name: an empty output delimiter
+    args: [comm, --output-delimiter=, x, y]
+    files: *f
+  - name: an output delimiter with a hidden column
+    args: [comm, -1, --output-delimiter=:, x, y]
+    files: *f
+  - name: the same output delimiter twice
+    args: [comm, --output-delimiter=a, --output-delimiter=a, x, y]
+    files: *f
+  - name: two output delimiters
+    args: [comm, --output-delimiter=a, --output-delimiter=b, x, y]
+    files: *f
+  - name: an abbreviated flag
+    args: [comm, "--o=:", x, y]
+    files: *f
+  - name: no final newline
+    args: [comm, nn, y]
+    files: *f
+  - name: repeated lines
+    args: [comm, dd, d3]
+    files: *f
+  - name: an empty file
+    args: [comm, empty, x]
+    files: *f
+  - name: an empty second file
+    args: [comm, x, empty]
+    files: *f
+  - name: the standard input
+    args: [comm, "-", y]
+    stdin: "a\nc\n"
+    files: *f
+  - name: the standard input second
+    args: [comm, x, "-"]
+    stdin: "a\nc\n"
+    files: *f
+  - name: an unsorted file
+    args: [comm, u, x]
+    files: *f
+  - name: an unsorted second file
+    args: [comm, x, u]
+    files: *f
+  - name: an unsorted file with check
+    args: [comm, --check-order, u, x]
+    files: *f
+  - name: an unsorted file with check and a hidden column
+    args: [comm, --check-order, -12, u, x]
+    files: *f
+  - name: an unsorted file without check
+    args: [comm, --nocheck-order, u, x]
+    files: *f
+  - name: the last check flag wins
+    args: [comm, --nocheck-order, --check-order, u, x]
+    files: *f
+  - name: unsorted files with every line paired
+    args: [comm, u, u]
+    files: *f
+  - name: an unsorted pair before a line not paired
+    args: [comm, f1, f2]
+    files:
+      - {path: f1, data: "b\na\nz\n"}
+      - {path: f2, data: "b\nx\n"}
+  - name: an unsorted pair at the end
+    args: [comm, f1, f2]
+    files:
+      - {path: f1, data: "b\na\n"}
+      - {path: f2, data: "b\nc\n"}
+  - name: an unsorted pair before a sorted end
+    args: [comm, f1, f2]
+    files:
+      - {path: f1, data: "b\na\nc\n"}
+      - {path: f2, data: "b\n"}
+  - name: an unsorted pair in the second file
+    args: [comm, f1, f2]
+    files:
+      - {path: f1, data: "b\n"}
+      - {path: f2, data: "b\na\n"}
+  - name: an unsorted line after a line not paired
+    args: [comm, f1, f2]
+    files:
+      - {path: f1, data: "a\nc\nb\n"}
+      - {path: f2, data: "x\n"}
+  - name: two unsorted lines in one file
+    args: [comm, f1, f2]
+    files:
+      - {path: f1, data: "a\nc\nb\nd\nc\n"}
+      - {path: f2, data: "x\n"}
+  - name: lines that end with NUL
+    args: [comm, -z, x, y]
+    files: *f
+  - name: lines that end with NUL and a total
+    args: [comm, -z, --total, z1, z2]
+    files:
+      - {path: z1, data: "a\x00c\x00"}
+      - {path: z2, data: "b\x00c\x00"}
+  - name: bytes past ASCII
+    args: [comm, f1, f2]
+    env: [LC_ALL=C.UTF-8]
+    files:
+      - {path: f1, data: "a\né\n"}
+      - {path: f2, data: "b\né\nz\n"}
+  - name: no operand
+    args: [comm]
+  - name: one operand
+    args: [comm, x]
+  - name: an extra operand
+    args: [comm, x, y, z]
+  - name: a missing file
+    args: [comm, nofile, y]
+    files: *f
+  - name: a missing second file
+    args: [comm, x, nofile]
+    files: *f
+  - name: a name that needs quotes
+    args: [comm, x, "a b"]
+    files: *f
+  - name: a directory
+    args: [comm, ., y]
+    files: *f
+  - name: an unknown flag
+    args: [comm, -x]
+  - name: a value for a flag that takes none
+    args: [comm, --total=1, x, y]
+  - name: a missing value
+    args: [comm, x, y, --output-delimiter]

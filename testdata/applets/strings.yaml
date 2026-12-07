@@ -1,0 +1,154 @@
+# The cases of the applet strings (D51). internal/cmd/appletgolden records
+# the answers of GNU strings to them in golden/strings.yaml.
+cases:
+  - name: a file
+    args: [strings, b]
+    files: &f
+      - {path: b, data64: "YWIAYWJjZABoZWxsbyB3b3JsZAF4eXoxMglxCmxvbmdlcnN0cmluZ4D/aGV5IHlvdQo="}
+      - {path: u16, data: "h\x00e\x00l\x00l\x00o\x00\x00\x00x\x00"}
+      - {path: u16b, data: "\x00h\x00e\x00l\x00l\x00o"}
+      - {path: u32, data: "a\x00\x00\x00b\x00\x00\x00c\x00\x00\x00d\x00\x00\x00\x00\x00\x00\x00"}
+      - {path: u32b, data: "\x00\x00\x00a\x00\x00\x00b\x00\x00\x00c\x00\x00\x00d"}
+      - {path: s8, data64: "YWJjZH9lZmdoAICBgoM="}
+      - {path: u8, data64: "YWLDqWNkAHjigqx5encAw6nDqQBjYWbDAA=="}
+      - {path: l2, data: "a\x00b\x00c\x00d\x00\x00\x01e\x00f\x00"}
+      - {path: empty, data: ""}
+  - name: the standard input
+    args: [strings]
+    stdin: "ab\x00abcdef\x00xyz\n"
+  - name: the standard input with names
+    args: [strings, -f]
+    stdin: "abcdef"
+  - name: a minimum length
+    args: [strings, -n, "3", b]
+    files: *f
+  - name: a minimum length as a number flag
+    args: [strings, "-12", b]
+    files: *f
+  - name: a minimum length as a long flag
+    args: [strings, --bytes=5, b]
+    files: *f
+  - name: a minimum length of one
+    args: [strings, -n1]
+    stdin: "a\x00b\x01cd\n"
+  - name: a huge minimum length
+    args: [strings, -n, "2147483648", b]
+    files: *f
+  - name: names of files
+    args: [strings, -f, b, b]
+    files: *f
+  - name: hex offsets
+    args: [strings, -t, x, b]
+    files: *f
+  - name: octal offsets
+    args: [strings, --radix=o, b]
+    files: *f
+  - name: decimal offsets
+    args: [strings, -td, b]
+    files: *f
+  - name: the octal flag
+    args: [strings, -o, b]
+    files: *f
+  - name: the octal flag after hex
+    args: [strings, -tx, -o, b]
+    files: *f
+  - name: names and offsets
+    args: [strings, -f, -t, x, b]
+    files: *f
+  - name: all white space
+    args: [strings, -w, b]
+    files: *f
+  - name: all white space and a separator
+    args: [strings, -w, -s, "", b]
+    files: *f
+  - name: a separator
+    args: [strings, -s, ",", b]
+    files: *f
+  - name: a long separator
+    args: [strings, --output-separator=--, b]
+    files: *f
+  - name: all and data
+    args: [strings, -a, --data, b]
+    files: *f
+  - name: a target
+    args: [strings, -T, foo, b]
+    files: *f
+  - name: eight bits
+    args: [strings, -e, S, s8]
+    files: *f
+  - name: eight bits in a longer file
+    args: [strings, -eS, b]
+    files: *f
+  - name: seven bits
+    args: [strings, --encoding=s, s8]
+    files: *f
+  - name: sixteen bits little endian
+    args: [strings, -el, u16]
+    files: *f
+  - name: sixteen bits big endian
+    args: [strings, -eb, u16b]
+    files: *f
+  - name: sixteen bits with offsets
+    args: [strings, -el, -t, x, l2]
+    files: *f
+  - name: thirty two bits little endian
+    args: [strings, -eL, u32]
+    files: *f
+  - name: thirty two bits big endian
+    args: [strings, -eB, -td, u32b]
+    files: *f
+  - name: unicode default
+    args: [strings, -U, d, u8]
+    files: *f
+  - name: unicode invalid
+    args: [strings, --unicode=invalid, u8]
+    files: *f
+  - name: unicode in the locale
+    args: [strings, -U, l, u8]
+    files: *f
+  - name: unicode as hex
+    args: [strings, -U, x, u8]
+    files: *f
+  - name: unicode as hex with a short minimum
+    args: [strings, -n, "2", --unicode=hex, u8]
+    files: *f
+  - name: unicode as escapes
+    args: [strings, -U, e, u8]
+    files: *f
+  - name: unicode highlighted
+    args: [strings, -U, h, u8]
+    files: *f
+  - name: a bad unicode mode
+    args: [strings, -U, q, u8]
+    files: *f
+  - name: an empty file
+    args: [strings, empty]
+    files: *f
+  - name: a missing file
+    args: [strings, nofile, b]
+    files: *f
+  - name: a directory
+    args: [strings, .]
+  - name: a minimum of zero
+    args: [strings, -n, "0", b]
+    files: *f
+  - name: a bad minimum
+    args: [strings, -n, x, b]
+    files: *f
+  - name: a negative minimum
+    args: [strings, -n, "-1", b]
+    files: *f
+  - name: a minimum past 64 bits
+    args: [strings, -n, "99999999999999999999", b]
+    files: *f
+  - name: a bad radix
+    args: [strings, -t, z, b]
+    files: *f
+    skip: "binutils writes its usage, which is under the GPL (D53)"
+  - name: a bad encoding
+    args: [strings, -e, x, b]
+    files: *f
+    skip: "binutils writes its usage, which is under the GPL (D53)"
+  - name: an unknown flag
+    args: [strings, -x]
+    skip: "binutils writes its usage, which is under the GPL (D53)"

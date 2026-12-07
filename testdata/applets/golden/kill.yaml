@@ -1,0 +1,285 @@
+# The answers of kill from util-linux 2.42.4 (with: sigqueue, pidfd, pidfdino) to the cases in testdata/applets/kill.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: "kill from util-linux 2.42.4 (with: sigqueue, pidfd, pidfdino)"
+cases:
+- name: no arguments
+  stdout: ""
+  stderr: "kill: not enough arguments\n"
+  status: 1
+- name: the list
+  stdout: |
+    HUP
+    INT
+    QUIT
+    ILL
+    TRAP
+    ABRT
+    IOT
+    BUS
+    FPE
+    KILL
+    USR1
+    SEGV
+    USR2
+    PIPE
+    ALRM
+    TERM
+    STKFLT
+    CHLD
+    CLD
+    CONT
+    STOP
+    TSTP
+    TTIN
+    TTOU
+    URG
+    XCPU
+    XFSZ
+    VTALRM
+    PROF
+    WINCH
+    IO
+    POLL
+    PWR
+    SYS
+    RT<N>
+    RTMIN+<N>
+    RTMAX-<N>
+  stderr: ""
+  status: 0
+- name: the table
+  stdout: " 1 HUP     \n 2 INT     \n 3 QUIT    \n 4 ILL     \n 5 TRAP    \n 6 ABRT    \n 6 IOT     \n 7 BUS     \n 8 FPE     \n 9 KILL    \n10 USR1    \n11 SEGV    \n12 USR2    \n13 PIPE    \n14 ALRM    \n15 TERM    \n16 STKFLT  \n17 CHLD    \n17 CLD     \n18 CONT    \n19 STOP    \n20 TSTP    \n21 TTIN    \n22 TTOU    \n23 URG     \n24 XCPU    \n25 XFSZ    \n26 VTALRM  \n27 PROF    \n28 WINCH   \n29 IO      \n29 POLL    \n30 PWR     \n31 SYS     \n34 RTMIN   \n64 RTMAX   \n"
+  stderr: ""
+  status: 0
+- name: the table with an argument
+  stdout: " 1 HUP     \n 2 INT     \n 3 QUIT    \n 4 ILL     \n 5 TRAP    \n 6 ABRT    \n 6 IOT     \n 7 BUS     \n 8 FPE     \n 9 KILL    \n10 USR1    \n11 SEGV    \n12 USR2    \n13 PIPE    \n14 ALRM    \n15 TERM    \n16 STKFLT  \n17 CHLD    \n17 CLD     \n18 CONT    \n19 STOP    \n20 TSTP    \n21 TTIN    \n22 TTOU    \n23 URG     \n24 XCPU    \n25 XFSZ    \n26 VTALRM  \n27 PROF    \n28 WINCH   \n29 IO      \n29 POLL    \n30 PWR     \n31 SYS     \n34 RTMIN   \n64 RTMAX   \n"
+  stderr: ""
+  status: 0
+- name: the table after the list
+  stdout: " 1 HUP     \n 2 INT     \n 3 QUIT    \n 4 ILL     \n 5 TRAP    \n 6 ABRT    \n 6 IOT     \n 7 BUS     \n 8 FPE     \n 9 KILL    \n10 USR1    \n11 SEGV    \n12 USR2    \n13 PIPE    \n14 ALRM    \n15 TERM    \n16 STKFLT  \n17 CHLD    \n17 CLD     \n18 CONT    \n19 STOP    \n20 TSTP    \n21 TTIN    \n22 TTOU    \n23 URG     \n24 XCPU    \n25 XFSZ    \n26 VTALRM  \n27 PROF    \n28 WINCH   \n29 IO      \n29 POLL    \n30 PWR     \n31 SYS     \n34 RTMIN   \n64 RTMAX   \n"
+  stderr: ""
+  status: 0
+- name: a number to a name
+  stdout: |
+    TERM
+  stderr: ""
+  status: 0
+- name: a name to a name
+  stdout: |
+    TERM
+  stderr: ""
+  status: 0
+- name: a name in lower case
+  stdout: |
+    TERM
+  stderr: ""
+  status: 0
+- name: a status to a name
+  stdout: |
+    TERM
+  stderr: ""
+  status: 0
+- name: the status 128
+  stdout: |
+    0
+  stderr: ""
+  status: 0
+- name: a status too large
+  stdout: ""
+  stderr: "kill: unknown signal: 255\n"
+  status: 1
+- name: the signal 0
+  stdout: |
+    0
+  stderr: ""
+  status: 0
+- name: a real-time signal
+  stdout: |
+    RT30
+  stderr: ""
+  status: 0
+- name: RTMIN plus one
+  stdout: |
+    RT1
+  stderr: ""
+  status: 0
+- name: RT1
+  stdout: |
+    RT1
+  stderr: ""
+  status: 0
+- name: RTMAX less one
+  stdout: |
+    RT29
+  stderr: ""
+  status: 0
+- name: an unknown name
+  stdout: ""
+  stderr: "kill: unknown signal: x\n"
+  status: 1
+- name: an unknown number
+  stdout: ""
+  stderr: "kill: unknown signal: 99\n"
+  status: 1
+- name: a mask
+  stdout: |
+    HUP
+    INT
+  stderr: ""
+  status: 0
+- name: a mask after an equals sign
+  stdout: |
+    HUP
+    QUIT
+  stderr: ""
+  status: 0
+- name: an empty mask
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a mask without digits
+  stdout: ""
+  stderr: "kill: invalid sigmask format: 0x\n"
+  status: 1
+- name: a mask too large
+  stdout: ""
+  stderr: "kill: invalid sigmask format: 0xffffffffffffffffff\n"
+  status: 1
+- name: a mask in upper case
+  stdout: ""
+  stderr: "kill: unknown signal: 0X3\n"
+  status: 1
+- name: an empty name after an equals sign
+  stdout: ""
+  stderr: "kill: unknown signal: \n"
+  status: 1
+- name: two names to list
+  stdout: ""
+  stderr: "kill: too many arguments\n"
+  status: 1
+- name: a name that -l takes
+  stdout: ""
+  stderr: "kill: unknown signal: -0\n"
+  status: 1
+- name: an unknown signal for -s
+  stdout: ""
+  stderr: "kill: unknown signal x; valid signals:\n 1 HUP     \n 2 INT     \n 3 QUIT    \n 4 ILL     \n 5 TRAP    \n 6 ABRT    \n 6 IOT     \n 7 BUS     \n 8 FPE     \n 9 KILL    \n10 USR1    \n11 SEGV    \n12 USR2    \n13 PIPE    \n14 ALRM    \n15 TERM    \n16 STKFLT  \n17 CHLD    \n17 CLD     \n18 CONT    \n19 STOP    \n20 TSTP    \n21 TTIN    \n22 TTOU    \n23 URG     \n24 XCPU    \n25 XFSZ    \n26 VTALRM  \n27 PROF    \n28 WINCH   \n29 IO      \n29 POLL    \n30 PWR     \n31 SYS     \n34 RTMIN   \n64 RTMAX   \n"
+  status: 1
+- name: -s without a signal
+  stdout: ""
+  stderr: "kill: not enough arguments\n"
+  status: 1
+- name: a signal number too large
+  stdout: ""
+  stderr: "kill: invalid signal name or number: 9999999999\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "kill: invalid signal name or number: -bogus\n"
+  status: 1
+- name: an unknown letter
+  stdout: ""
+  stderr: "kill: invalid signal name or number: z\n"
+  status: 1
+- name: an abbreviated flag
+  stdout: ""
+  stderr: "kill: invalid signal name or number: -ver\n"
+  status: 1
+- name: a process that does not exist
+  stdout: ""
+  stderr: "kill: sending signal to 99999999 failed: No such process\n"
+  status: 1
+- name: the signal 0 to a process that does not exist
+  stdout: ""
+  stderr: "kill: sending signal to 99999999 failed: No such process\n"
+  status: 1
+- name: a signal by name
+  stdout: ""
+  stderr: "kill: sending signal to 99999999 failed: No such process\n"
+  status: 1
+- name: a signal by a name in lower case
+  stdout: ""
+  stderr: "kill: sending signal to 99999999 failed: No such process\n"
+  status: 1
+- name: a signal by -s
+  stdout: ""
+  stderr: "kill: sending signal to 99999999 failed: No such process\n"
+  status: 1
+- name: the last -s wins
+  stdout: |
+    sending signal 1 to pid 99999999
+  stderr: "kill: sending signal to 99999999 failed: No such process\n"
+  status: 1
+- name: verbose
+  stdout: |
+    sending signal 15 to pid 99999999
+  stderr: "kill: sending signal to 99999999 failed: No such process\n"
+  status: 1
+- name: verbose after the signal
+  stdout: |
+    sending signal 0 to pid 99999999
+  stderr: "kill: sending signal to 99999999 failed: No such process\n"
+  status: 1
+- name: a second signal is a process group
+  stdout: ""
+  stderr: "kill: sending signal to -9 failed: No such process\nkill: sending signal to 99999999 failed: No such process\n"
+  status: 1
+- name: a process group that does not exist
+  stdout: ""
+  stderr: "kill: sending signal to -99999999 failed: No such process\n"
+  status: 1
+- name: a name that no process has
+  stdout: ""
+  stderr: "kill: cannot find process \"nosuchprocessname\"\n"
+  status: 1
+- name: a hex number is a name
+  stdout: ""
+  stderr: "kill: cannot find process \"0x10\"\n"
+  status: 1
+- name: a number with letters is a name
+  stdout: ""
+  stderr: "kill: cannot find process \"-1abc\"\n"
+  status: 1
+- name: a number too large is a name
+  stdout: ""
+  stderr: "kill: cannot find process \"4294967297\"\n"
+  status: 1
+- name: print an ID
+  stdout: |
+    99999999
+  stderr: ""
+  status: 0
+- name: print and a name that no process has
+  stdout: |
+    99999999
+  stderr: "kill: cannot find process \"nosuchprocessname\"\n"
+  status: 64
+- name: print and a signal
+  stdout: ""
+  stderr: "kill: --pid and --signal are mutually exclusive\n"
+  status: 1
+- name: the flags end at the first process
+  stdout: |
+    99999999
+  stderr: "kill: cannot find process \"--verbose\"\n"
+  status: 64
+- name: a queue without a value
+  stdout: ""
+  stderr: "kill: option '-q' requires an argument\n"
+  status: 1
+- name: a bad value of the queue
+  stdout: ""
+  stderr: "kill: argument error: '1x'\n"
+  status: 1
+- name: a bad timeout
+  stdout: ""
+  stderr: "kill: argument error: 'x'\n"
+  status: 1
+- name: an unknown follow-up signal
+  stdout: ""
+  stderr: "kill: unknown signal FOO; valid signals:\n 1 HUP     \n 2 INT     \n 3 QUIT    \n 4 ILL     \n 5 TRAP    \n 6 ABRT    \n 6 IOT     \n 7 BUS     \n 8 FPE     \n 9 KILL    \n10 USR1    \n11 SEGV    \n12 USR2    \n13 PIPE    \n14 ALRM    \n15 TERM    \n16 STKFLT  \n17 CHLD    \n17 CLD     \n18 CONT    \n19 STOP    \n20 TSTP    \n21 TTIN    \n22 TTOU    \n23 URG     \n24 XCPU    \n25 XFSZ    \n26 VTALRM  \n27 PROF    \n28 WINCH   \n29 IO      \n29 POLL    \n30 PWR     \n31 SYS     \n34 RTMIN   \n64 RTMAX   \n"
+  status: 1
+- name: double dash and nothing
+  stdout: ""
+  stderr: "kill: not enough arguments\n"
+  status: 1

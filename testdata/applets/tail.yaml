@@ -1,0 +1,326 @@
+# The cases of the applet tail (D51). internal/cmd/appletgolden records the
+# answers of GNU tail to them in golden/tail.yaml.
+cases:
+  - name: ten lines of the standard input
+    args: [tail]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"
+  - name: ten lines of a file
+    args: [tail, f]
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12"}
+  - name: two lines
+    args: [tail, -n2, f]
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5"}
+  - name: two lines of the standard input without a newline
+    args: [tail, -n2]
+    stdin: "1\n2\n3\n4\n5"
+  - name: two lines with a newline
+    args: [tail, -n, "2", f]
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n"}
+  - name: lines from line two on
+    args: [tail, -n, "+2", f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: lines from line two on of the standard input
+    args: [tail, --lines=+2]
+    stdin: "1\n2\n3"
+  - name: lines from line zero on
+    args: [tail, -n+0, f]
+    files:
+      - {path: f, data: "1\n2\n"}
+  - name: a minus sign on a count
+    args: [tail, -n, "-2", f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: a space before a plus sign
+    args: [tail, -n, " +2", f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: a minus sign before a plus sign
+    args: [tail, -n, "-+2", f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: a plus sign before a minus sign
+    args: [tail, -n, "+-2", f]
+  - name: three bytes
+    args: [tail, -c3, f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: three bytes of the standard input
+    args: [tail, -c3]
+    stdin: "1\n2\n3\n"
+  - name: bytes from byte three on
+    args: [tail, -c, "+3", f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: bytes from byte three on of the standard input
+    args: [tail, --bytes=+3]
+    stdin: "1\n2\n3\n"
+  - name: more bytes than the file has
+    args: [tail, -c100, f]
+    files:
+      - {path: f, data: "abc"}
+  - name: more lines than the file has
+    args: [tail, -n100, f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: a huge count of lines
+    args: [tail, -n, "99999999999999999999", f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: a huge count of bytes from the start
+    args: [tail, -c, "+99999999999999999999", f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: zero lines does not open the files
+    args: [tail, -n0, nofile]
+  - name: zero bytes does not open a directory
+    args: [tail, -c0, d]
+    files:
+      - {path: d, dir: true}
+  - name: the last of -n and -c wins
+    args: [tail, -n2, -c3, f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: the last of -c and -n wins
+    args: [tail, -c3, -n1, f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: a suffix
+    args: [tail, -c, 1b, f]
+    files:
+      - {path: f, data: "x"}
+  - name: NUL ends lines
+    args: [tail, -z, -n2, f]
+    files:
+      - {path: f, data: "a\x00b\x00c"}
+  - name: NUL ends lines from the start
+    args: [tail, --zero-terminated, -n+2, f]
+    files:
+      - {path: f, data: "a\x00b\nc\x00"}
+  - name: two files have headers
+    args: [tail, -n1, f, g]
+    files:
+      - {path: f, data: "a\nb"}
+      - {path: g, data: "1\n2\n"}
+  - name: quiet
+    args: [tail, -q, f, g]
+    files:
+      - {path: f, data: "a\n"}
+      - {path: g, data: "1\n"}
+  - name: verbose
+    args: [tail, -v, -n1]
+    stdin: "a\nb\n"
+  - name: a missing file among files
+    args: [tail, -n1, nofile, f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: a directory among files
+    args: [tail, -v, d, f]
+    files:
+      - {path: d, dir: true}
+      - {path: f, data: "a\n"}
+  - name: a name that needs quotes
+    args: [tail, "x y", "a'b"]
+  - name: a long last line
+    args: [tail, -n1, f]
+    files:
+      - {path: f, data: "short\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+  - name: empty lines
+    args: [tail, -n2, f]
+    files:
+      - {path: f, data: "a\n\n\n"}
+  - name: NUL bytes
+    args: [tail, -c4, f]
+    files:
+      - {path: f, data: "a\x00b\x00c\x00"}
+  - name: empty input
+    args: [tail]
+  - name: the old form
+    args: [tail, -2, f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: the old form with a plus sign
+    args: [tail, +2, f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: the old form with bytes
+    args: [tail, -3c, f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: the old form with bytes from the start
+    args: [tail, +3c]
+    stdin: "1\n2\n3\n"
+  - name: the old form with blocks
+    args: [tail, -1b, f]
+    files:
+      - {path: f, data: "abc"}
+  - name: the old form with l
+    args: [tail, -1l, f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: the old form without digits
+    args: [tail, -l, f]
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: the old form plus alone
+    args: [tail, +]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"
+  - name: the old form plus with c
+    args: [tail, +c, f]
+    files:
+      - {path: f, data: "0123456789abc"}
+  - name: -c alone is not the old form
+    args: [tail, -c, f]
+  - name: the old form and the end of the flags
+    args: [tail, -1, --, f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: the old form and the standard input
+    args: [tail, -1, -]
+    stdin: "a\nb\n"
+  - name: the old form with two files
+    args: [tail, -1, f, g]
+  - name: the old form and a flag
+    args: [tail, -1, -v, f]
+  - name: the old form with a plus sign and two files
+    args: [tail, +2, f, g]
+    files:
+      - {path: f, data: "a\nb\n"}
+      - {path: g, data: "c\nd\n"}
+  - name: the old form with a bad letter
+    args: [tail, -2r, f]
+  - name: the old form with a plus sign and a bad letter
+    args: [tail, +2x, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: the old form with letters in the wrong order
+    args: [tail, -2cl, f]
+  - name: the old form with a huge count
+    args: [tail, -99999999999999999999, f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: POSIXLY_CORRECT keeps the old form
+    args: [tail, +2, f]
+    env: [POSIXLY_CORRECT=1]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: a digit after a flag
+    args: [tail, -c, "2", -3, f]
+  - name: a digit after an operand
+    args: [tail, f, -2]
+  - name: an unknown letter after -
+    args: [tail, -k, f]
+  - name: a bad count of lines
+    args: [tail, -n, x]
+  - name: a bad count of bytes
+    args: [tail, --bytes=1x]
+  - name: an empty count
+    args: [tail, -n, ""]
+  - name: retry without follow
+    args: [tail, --retry, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: a PID without follow
+    args: [tail, --pid=1, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: a bad PID
+    args: [tail, --pid=x, f]
+  - name: a negative PID
+    args: [tail, --pid=-1, f]
+  - name: a PID too large
+    args: [tail, --pid=2147483648, f]
+  - name: a bad interval
+    args: [tail, -s, x, f]
+  - name: a negative interval
+    args: [tail, -s, "-1", f]
+  - name: an interval that is not a number
+    args: [tail, -s, nan, f]
+  - name: a fraction of a second
+    args: [tail, -s, "0.5", f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: a bad count of unchanged checks
+    args: [tail, --max-unchanged-stats=1k, f]
+  - name: a negative count of unchanged checks
+    args: [tail, --max-unchanged-stats=-1, f]
+  - name: a huge count of unchanged checks
+    args: [tail, --max-unchanged-stats=99999999999999999999, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: a bad way to follow
+    args: [tail, --follow=foo, f]
+  - name: debug without follow
+    args: [tail, --debug, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: a missing value
+    args: [tail, -n]
+  - name: a missing value of a long flag
+    args: [tail, --pid]
+  - name: an unknown long flag
+    args: [tail, --foo]
+  - name: an ambiguous long flag
+    args: [tail, --s]
+  - name: another ambiguous long flag
+    args: [tail, --v]
+  - name: a value for a flag that takes none
+    args: [tail, --retry=1]
+  - name: an abbreviation
+    args: [tail, --li, "1", f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: presume an input pipe
+    args: [tail, ---presume-input-pipe, -n1, f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: an empty way to follow
+    args: [tail, --follow=, f]
+  - name: a way to follow in UTF-8
+    args: [tail, --follow=x, f]
+    env: [LC_ALL=C.UTF-8]
+  # W122: _POSIX2_VERSION and POSIXLY_CORRECT.
+  - name: +N under POSIX 1992
+    args: [tail, "+3", f]
+    env: [_POSIX2_VERSION=199209]
+    files: &six
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n"}
+  - name: +N under POSIX 2001 is a file
+    args: [tail, "+3", f]
+    env: [_POSIX2_VERSION=200112]
+    files: *six
+  - name: +Nc under POSIX 2001 is a file
+    args: [tail, "+3c", f]
+    env: [_POSIX2_VERSION=200808]
+    files: *six
+  - name: +N under POSIX 2008
+    args: [tail, "+3", f]
+    env: [_POSIX2_VERSION=200809]
+    files: *six
+  - name: -N under POSIX 2001
+    args: [tail, "-2", f]
+    env: [_POSIX2_VERSION=200112]
+    files: *six
+  - name: a _POSIX2_VERSION after spaces and a sign
+    args: [tail, "+3", f]
+    env: ["_POSIX2_VERSION= +200112"]
+    files: *six
+  - name: a _POSIX2_VERSION that is not a number
+    args: [tail, "+3", f]
+    env: ["_POSIX2_VERSION=200112 "]
+    files: *six
+  - name: a _POSIX2_VERSION too large
+    args: [tail, "+3", f]
+    env: [_POSIX2_VERSION=99999999999999999999]
+    files: *six
+  - name: a negative _POSIX2_VERSION
+    args: [tail, "+3", f]
+    env: [_POSIX2_VERSION=-200112]
+    files: *six
+  - name: +N under POSIXLY_CORRECT
+    args: [tail, "+3", f]
+    env: [POSIXLY_CORRECT=1]
+    files: *six

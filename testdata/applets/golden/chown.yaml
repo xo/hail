@@ -1,0 +1,213 @@
+# The answers of chown (GNU coreutils) 9.12 to the cases in testdata/applets/chown.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: chown (GNU coreutils) 9.12
+cases:
+- name: an empty spec
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: an empty spec with verbose
+  stdout: |
+    ownership of 'f' retained
+    ownership of 'd' retained
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f
+    data: x
+    mode: "644"
+- name: a colon alone
+  stdout: |
+    ownership of 'f' retained
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a recursive walk
+  stdout: |
+    ownership of 'd/l' retained
+    ownership of 'd/e/b' retained
+    ownership of 'd/e' retained
+    ownership of 'd/a' retained
+    ownership of 'd' retained
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/b
+    data: "y"
+    mode: "644"
+  - path: d/l
+    link: a
+- name: a recursive walk that follows links
+  stdout: |
+    ownership of 'd/l' retained
+    ownership of 'd/a' retained
+    ownership of 'd' retained
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/l
+    link: ../f
+  - path: f
+    data: x
+    mode: "644"
+- name: a link itself
+  stdout: |
+    ownership of 'l' retained
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+- name: a dangling link
+  stdout: ""
+  stderr: "chown: cannot dereference 'dangle': No such file or directory\n"
+  status: 1
+  files:
+  - path: dangle
+    link: nowhere
+- name: a dangling link itself
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: dangle
+    link: nowhere
+- name: the owner of a reference file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f
+    data: x
+    mode: "644"
+- name: a reference file that is missing
+  stdout: ""
+  stderr: "chown: failed to get attributes of 'nowhere': No such file or directory\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a missing file
+  stdout: ""
+  stderr: "chown: cannot access 'nowhere': No such file or directory\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a missing file with silent
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: an unknown user
+  stdout: ""
+  stderr: "chown: invalid user: 'nosuchuser'\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: an unknown group
+  stdout: ""
+  stderr: "chown: invalid group: ':nosuchgroup'\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: an unknown user before a group
+  stdout: ""
+  stderr: "chown: invalid user: 'nosuchuser:nosuchgroup'\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: an ID that is too large
+  stdout: ""
+  stderr: "chown: invalid user: '4294967295'\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a plus before a name
+  stdout: ""
+  stderr: "chown: invalid user: '+nosuchuser'\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a number in hexadecimal
+  stdout: ""
+  stderr: "chown: invalid user: '0x10'\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: two colons
+  stdout: ""
+  stderr: "chown: invalid group: ':nosuchgroup:x'\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: no operand
+  stdout: ""
+  stderr: "chown: missing operand\nTry 'chown --help' for more information.\n"
+  status: 1
+- name: no file
+  stdout: ""
+  stderr: "chown: missing operand after ''\nTry 'chown --help' for more information.\n"
+  status: 1
+- name: recursive dereference without H or L
+  stdout: ""
+  stderr: "chown: -R --dereference requires either -H or -L\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: an unknown from
+  stdout: ""
+  stderr: "chown: invalid user: 'nosuchuser'\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"

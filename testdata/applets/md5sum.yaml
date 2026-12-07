@@ -1,0 +1,274 @@
+# The cases of the applet md5sum (D51). internal/cmd/appletgolden records the
+# answers of GNU md5sum to them in golden/md5sum.yaml. The cases of the other
+# commands of applets/sum are smaller, because they share the code.
+cases:
+  - name: the standard input
+    args: [md5sum]
+    stdin: "abc"
+  - name: files and the standard input
+    args: [md5sum, a, e, "-"]
+    stdin: "abc"
+    files:
+      - {path: a, data: "abc"}
+      - {path: e, data: ""}
+  - name: binary mode
+    args: [md5sum, -b, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: text mode after binary
+    args: [md5sum, -b, -t, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: the long binary flag
+    args: [md5sum, --binary, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: tag
+    args: [md5sum, --tag, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: tag and binary
+    args: [md5sum, --tag, -b, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: tag and text
+    args: [md5sum, -b, -t, --tag, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: names to escape
+    args: [md5sum, "b\\c", "n\nl"]
+    files:
+      - {path: "b\\c", data: "x"}
+      - {path: "n\nl", data: "x"}
+  - name: names to escape with a tag
+    args: [md5sum, --tag, "b\\c", "n\nl"]
+    files:
+      - {path: "b\\c", data: "x"}
+      - {path: "n\nl", data: "x"}
+  - name: zero ends lines with NUL and does not escape
+    args: [md5sum, -z, a, "n\nl"]
+    files:
+      - {path: a, data: "abc"}
+      - {path: "n\nl", data: "x"}
+  - name: zero with a tag
+    args: [md5sum, --tag, --zero, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: a missing file and a directory
+    args: [md5sum, nofile, d, a]
+    files:
+      - {path: a, data: "abc"}
+      - {path: d, dir: true}
+  - name: a missing file that needs quotes
+    args: [md5sum, "x y"]
+  - name: NUL bytes and high bytes
+    args: [md5sum]
+    stdin: "\0\x01\x80\xff\n"
+  - name: quiet without check
+    args: [md5sum, --quiet, a]
+  - name: the last of quiet and warn names the flag
+    args: [md5sum, --quiet, --warn, a]
+  - name: warn and quiet without check
+    args: [md5sum, --warn, --quiet, a]
+  - name: status without check
+    args: [md5sum, --strict, --status, a]
+  - name: strict without check
+    args: [md5sum, --strict, a]
+  - name: ignore missing without check
+    args: [md5sum, --ignore-missing, --strict, a]
+  - name: check and zero
+    args: [md5sum, -c, -z, --tag, a]
+  - name: check and tag
+    args: [md5sum, -c, --tag, -t, a]
+  - name: check and text
+    args: [md5sum, -c, -t, a]
+  - name: check and binary
+    args: [md5sum, -c, -b, a]
+  - name: check
+    args: [md5sum, -c, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: "b\\c", data: "x"}
+      - {path: "n\nl", data: "x"}
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  a\n\\9dd4e461268c8034f5c8564e155c67a6  b\\\\c\n\\9dd4e461268c8034f5c8564e155c67a6  n\\nl\n"}
+  - name: check a tagged line
+    args: [md5sum, --check, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "MD5 (a) = 900150983cd24fb0d6963f7d28e17f72\n"}
+  - name: check a mismatch
+    args: [md5sum, -c, sums]
+    files:
+      - {path: a, data: "abd"}
+      - {path: b, data: "x"}
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  a\n9dd4e461268c8034f5c8564e155c67a6  b\n"}
+  - name: check two mismatches
+    args: [md5sum, -c, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: b, data: "zzz"}
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  a\n900150983cd24fb0d6963f7d28e17f72  b\n900150983cd24fb0d6963f7d28e17f72  b\n"}
+  - name: check quiet
+    args: [md5sum, -c, --quiet, sums]
+    files:
+      - {path: a, data: "abd"}
+      - {path: b, data: "x"}
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  a\n9dd4e461268c8034f5c8564e155c67a6  b\n"}
+  - name: check status
+    args: [md5sum, -c, --status, sums]
+    files:
+      - {path: a, data: "abd"}
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  a\n"}
+  - name: check status with a missing file
+    args: [md5sum, -c, --status, sums]
+    files:
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  nope\n"}
+  - name: check quiet with a missing file
+    args: [md5sum, -c, --quiet, sums]
+    files:
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  nope\n"}
+  - name: check a mix
+    args: [md5sum, -c, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  missing\ngarbage line\n900150983cd24fb0d6963f7d28e17f72  a\n"}
+  - name: check a mix with warn
+    args: [md5sum, -c, -w, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  missing\ngarbage line\n900150983cd24fb0d6963f7d28e17f72  a\n"}
+  - name: check a mix strict
+    args: [md5sum, -c, --strict, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "garbage\n900150983cd24fb0d6963f7d28e17f72  a\n"}
+  - name: check a mix ignore missing
+    args: [md5sum, -c, --ignore-missing, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  missing\ngarbage line\n900150983cd24fb0d6963f7d28e17f72  a\n"}
+  - name: check ignore missing with no file verified
+    args: [md5sum, -c, --ignore-missing, sums]
+    files:
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  missing\n"}
+  - name: check ignore missing with status
+    args: [md5sum, -c, --ignore-missing, --status, sums]
+    files:
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  missing\n"}
+  - name: check warn then status
+    args: [md5sum, -c, -w, --status, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "bad\n900150983cd24fb0d6963f7d28e17f72  a\n"}
+  - name: check warn then quiet
+    args: [md5sum, -c, -w, --quiet, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "bad\n900150983cd24fb0d6963f7d28e17f72  a\n"}
+  - name: check no lines
+    args: [md5sum, -c, sums]
+    files:
+      - {path: sums, data: "garbage\n"}
+  - name: check no lines with status
+    args: [md5sum, -c, --status, sums]
+    files:
+      - {path: sums, data: "garbage\n"}
+  - name: check only empty lines
+    args: [md5sum, -c, sums]
+    files:
+      - {path: sums, data: "\n\n"}
+  - name: check skips empty lines and comments
+    args: [md5sum, -c, -w, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "\n# a comment\n900150983cd24fb0d6963f7d28e17f72  a\n\n"}
+  - name: check a directory in the list
+    args: [md5sum, -c, sums]
+    files:
+      - {path: d, dir: true}
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  d\n"}
+  - name: check a missing list
+    args: [md5sum, -c, nofile]
+  - name: check a directory as the list
+    args: [md5sum, -c, d]
+    files:
+      - {path: d, dir: true}
+  - name: check the standard input
+    args: [md5sum, -c]
+    stdin: "900150983cd24fb0d6963f7d28e17f72  a\n"
+    files:
+      - {path: a, data: "abc"}
+  - name: check the standard input by name
+    args: [md5sum, -c, "-"]
+    stdin: "900150983cd24fb0d6963f7d28e17f72  a\n"
+    files:
+      - {path: a, data: "abc"}
+  - name: check a line that names the standard input
+    args: [md5sum, -c, sums]
+    stdin: "abc"
+    files:
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  -\n"}
+  - name: check two lists
+    args: [md5sum, -c, s1, s2]
+    files:
+      - {path: a, data: "abc"}
+      - {path: b, data: "zzz"}
+      - {path: s1, data: "900150983cd24fb0d6963f7d28e17f72  a\n900150983cd24fb0d6963f7d28e17f72  b\n"}
+      - {path: s2, data: "garbage\n900150983cd24fb0d6963f7d28e17f72  a\n"}
+  - name: check the forms of lines
+    args: [md5sum, -c, -w, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: "x y", data: "abc"}
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72 *a\n900150983CD24FB0D6963F7D28E17F72  a\n900150983cd24fb0d6963f7d28e17f72 a\n900150983cd24fb0d6963f7d28e17f72  x y\n900150983cd24fb0d6963f7d28e17f720  a\nMD5 (a) = 900150983cd24fb0d6963f7d28e17f72\nMD5 (a)= 900150983cd24fb0d6963f7d28e17f72\nSHA1 (a) = 900150983cd24fb0d6963f7d28e17f72\nMD5(a) = 900150983cd24fb0d6963f7d28e17f72\n MD5 (a) = 900150983cd24fb0d6963f7d28e17f72\n  900150983cd24fb0d6963f7d28e17f72  a\n900150983cd24fb0d6963f7d28e17f72  a\r\n"}
+  - name: check a line without a newline
+    args: [md5sum, -c, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  a"}
+  - name: check a line with a NUL
+    args: [md5sum, -c, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  a\0junk\n"}
+  - name: check escapes
+    args: [md5sum, -c, -w, sums]
+    files:
+      - {path: "b\\c", data: "x"}
+      - {path: sums, data: "\\9dd4e461268c8034f5c8564e155c67a6  b\\\\c\n\\9dd4e461268c8034f5c8564e155c67a6  b\\c\n9dd4e461268c8034f5c8564e155c67a6  b\\c\n\\9dd4e461268c8034f5c8564e155c67a6  b\\nc\n\\9dd4e461268c8034f5c8564e155c67a6  b\\tc\n\\MD5 (b\\\\c) = 9dd4e461268c8034f5c8564e155c67a6\n\\9dd4e461268c8034f5c8564e155c67a6  b\\\n"}
+  - name: check the reversed form
+    args: [md5sum, -c, -w, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: " a", data: "abc"}
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72 a\n900150983cd24fb0d6963f7d28e17f72  a\n900150983cd24fb0d6963f7d28e17f72 *a\n"}
+  - name: check the mode form refuses the reversed form
+    args: [md5sum, -c, -w, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  a\n900150983cd24fb0d6963f7d28e17f72 a\n"}
+  - name: check a tagged line does not set the form
+    args: [md5sum, -c, -w, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "MD5 (a) = 900150983cd24fb0d6963f7d28e17f72\n900150983cd24fb0d6963f7d28e17f72 a\n"}
+  - name: check odd separators
+    args: [md5sum, -c, -w, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72\t a\n900150983cd24fb0d6963f7d28e17f72  \n900150983cd24fb0d6963f7d28e17f72\n"}
+  - name: check odd tagged lines
+    args: [md5sum, -c, -w, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "MD5 (a) = 900150983cd24fb0d6963f7d28e17f7\nMD5 () = 900150983cd24fb0d6963f7d28e17f72\nMD5 (a) = \nMD5 (a) b) = 900150983cd24fb0d6963f7d28e17f72\n"}
+  - name: an ambiguous flag
+    args: [md5sum, --s, a]
+  - name: another ambiguous flag
+    args: [md5sum, --t, a]
+  - name: an unknown flag
+    args: [md5sum, --base64, a]
+  - name: a bool flag with a value
+    args: [md5sum, --tag=1, a]
+  - name: the name of the program in a message
+    args: [/usr/bin/md5sum, -x]

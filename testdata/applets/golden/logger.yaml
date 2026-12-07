@@ -1,0 +1,125 @@
+# The answers of logger from util-linux 2.42.4 to the cases in testdata/applets/logger.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: logger from util-linux 2.42.4
+cases:
+- name: a message that is not sent
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: lines that are not sent
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: an unknown priority
+  stdout: ""
+  stderr: "logger: unknown priority name: bogus\n"
+  status: 1
+- name: an unknown level
+  stdout: ""
+  stderr: "logger: unknown priority name: bogus\n"
+  status: 1
+- name: an unknown facility
+  stdout: ""
+  stderr: "logger: unknown facility name: ntp\n"
+  status: 1
+- name: no facility
+  stdout: ""
+  stderr: "logger: unknown facility name: \n"
+  status: 1
+- name: no level
+  stdout: ""
+  stderr: "logger: unknown priority name: \n"
+  status: 1
+- name: a level too large
+  stdout: ""
+  stderr: "logger: unknown priority name: 8\n"
+  status: 1
+- name: a facility that is not a multiple of 8
+  stdout: ""
+  stderr: "logger: unknown facility name: 3\n"
+  status: 1
+- name: a level with letters
+  stdout: ""
+  stderr: "logger: unknown priority name: 3x\n"
+  status: 1
+- name: a star for a level
+  stdout: ""
+  stderr: "logger: unknown priority name: *\n"
+  status: 1
+- name: a bad id
+  stdout: ""
+  stderr: "logger: failed to parse id: 'x'\n"
+  status: 1
+- name: a bad size
+  stdout: ""
+  stderr: "logger: failed to parse message size: 'x': Invalid argument\n"
+  status: 1
+- name: a size with a suffix
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a file that does not exist
+  stdout: ""
+  stderr: "logger: file nofile: No such file or directory\n"
+  status: 1
+- name: a file and a message
+  stdout: ""
+  stderr: "logger: --file <file> and <message> are mutually exclusive; file is ignored\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      q
+    mode: "644"
+- name: a bad structured data ID
+  stdout: ""
+  stderr: "logger: invalid structured data ID: 'x'\n"
+  status: 1
+- name: a parameter without quotes
+  stdout: ""
+  stderr: "logger: invalid structured data parameter: 'x=y'\n"
+  status: 1
+- name: a parameter without an ID
+  stdout: ""
+  stderr: "logger: --sd-id was not specified for --sd-param a=\"b\"\n"
+  status: 1
+- name: a message ID with a space
+  stdout: ""
+  stderr: "logger: --msgid cannot contain space\n"
+  status: 1
+- name: an unknown part of rfc5424
+  stdout: ""
+  stderr: "logger: ignoring unknown option argument: bad\n"
+  status: 0
+- name: a socket that does not exist
+  stdout: ""
+  stderr: "logger: socket /nonexist: No such file or directory\n"
+  status: 1
+- name: a socket that does not exist, quietly
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a bad value of socket-errors
+  stdout: ""
+  stderr: "logger: invalid argument: x: using automatic errors\nlogger: socket /nonexist: No such file or directory\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "logger: unrecognized option '--bogus'\nTry 'logger --help' for more information.\n"
+  status: 1
+- name: an unknown letter
+  stdout: ""
+  stderr: "logger: invalid option -- 'z'\nTry 'logger --help' for more information.\n"
+  status: 1
+- name: a priority without a value
+  stdout: ""
+  stderr: "logger: option requires an argument -- 'p'\nTry 'logger --help' for more information.\n"
+  status: 1
+- name: an ambiguous flag
+  stdout: ""
+  stderr: "logger: option '--s' is ambiguous; possibilities: '--stderr' '--socket' '--socket-errors' '--server' '--size' '--skip-empty' '--sd-id' '--sd-param'\nTry 'logger --help' for more information.\n"
+  status: 1
+- name: a bool flag with a value
+  stdout: ""
+  stderr: "logger: option '--no-act' doesn't allow an argument\nTry 'logger --help' for more information.\n"
+  status: 1

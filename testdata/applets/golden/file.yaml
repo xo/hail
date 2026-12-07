@@ -1,0 +1,1213 @@
+# The answers of file-5.48 to the cases in testdata/applets/file.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: file-5.48
+cases:
+- name: kinds of files
+  stdout: "a:      ASCII text\nempty:  empty\nd:      directory\nla:     symbolic link to a\nlb:     broken symbolic link to nope\nnofile: cannot open `nofile' (No such file or directory)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: empty
+    mode: "644"
+  - path: la
+    link: a
+  - path: lb
+    link: nope
+- name: brief
+  stdout: |
+    ASCII text
+    directory
+    cannot open `nofile' (No such file or directory)
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: brief twice with one file
+  stdout: |
+    ASCII text
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: brief twice with two files
+  stdout: "a: ASCII text\na: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: brief three times
+  stdout: |
+    ASCII text
+    ASCII text
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: mime
+  stdout: "a:      text/plain; charset=us-ascii\nempty:  inode/x-empty; charset=binary\nd:      inode/directory; charset=binary\nla:     inode/symlink; charset=binary\nlb:     inode/symlink\nnofile: cannot open `nofile' (No such file or directory)\ng.gz:   application/gzip; charset=binary\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: empty
+    mode: "644"
+  - path: g.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+  - path: la
+    link: a
+  - path: lb
+    link: nope
+- name: mime type
+  stdout: "a:      text/plain\nempty:  inode/x-empty\nd:      inode/directory\nla:     inode/symlink\nlb:     inode/symlink\nnofile: cannot open `nofile' (No such file or directory)\ng.gz:   application/gzip\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: empty
+    mode: "644"
+  - path: g.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+  - path: la
+    link: a
+  - path: lb
+    link: nope
+- name: mime encoding
+  stdout: "a:      us-ascii\nu:      utf-8\nempty:  binary\nd:      binary\nla:     binary\nnofile: cannot open `nofile' (No such file or directory)\ng.gz:   binary\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: empty
+    mode: "644"
+  - path: g.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+  - path: la
+    link: a
+  - path: u
+    data: |
+      café
+    mode: "644"
+- name: the encoding of a broken link is an error
+  stdout: "lb: ERROR: (null)\na:  us-ascii\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: lb
+    link: nope
+- name: mime type and encoding are -i
+  stdout: "a: text/plain; charset=us-ascii\nd: inode/directory; charset=binary\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: apple
+  stdout: "a:      UNKNUNKN\nempty:  UNKNUNKN\nla:     UNKNUNKN\nlb:     broken symbolic link to nope\nnofile: cannot open `nofile' (No such file or directory)\ng.gz:   UNKNUNKN\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: g.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+  - path: la
+    link: a
+  - path: lb
+    link: nope
+- name: apple of a directory is an error
+  stdout: "d: ERROR: cannot read `d' (Is a directory)\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: extension
+  stdout: "a:      ???\nempty:  ???\nla:     ???\nlb:     broken symbolic link to nope\nnofile: cannot open `nofile' (No such file or directory)\ng.gz:   gz/tgz/tpz/ipk/vbox-extpack/svgz/blend/dia/gnucash/rdata/xoj\np.png:  png\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: g.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+  - path: la
+    link: a
+  - path: lb
+    link: nope
+  - path: p.png
+    data64: iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAYAAADwdn+X
+    mode: "644"
+- name: extension of a directory is an error
+  stdout: "d: ERROR: cannot read `d' (Is a directory)\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: no padding
+  stdout: "a: ASCII text\nlonger-name: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: longer-name
+    data: |
+      hello
+    mode: "644"
+- name: a separator
+  stdout: |
+    a =>           ASCII text
+    longer-name => ASCII text
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: longer-name
+    data: |
+      hello
+    mode: "644"
+- name: an empty separator
+  stdout: |
+    a ASCII text
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: print0
+  stdout: "0:           cannot open `0' (No such file or directory)\na:           ASCII text\nlonger-name: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: longer-name
+    data: |
+      hello
+    mode: "644"
+- name: print0 twice
+  stdout: "0:           cannot open `0' (No such file or directory)\na:           ASCII text\nlonger-name: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: longer-name
+    data: |
+      hello
+    mode: "644"
+- name: print0 with brief
+  stdout: |
+    ASCII text
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: no buffer
+  stdout: "a:           ASCII text\nlonger-name: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: longer-name
+    data: |
+      hello
+    mode: "644"
+- name: dereference
+  stdout: "la: ASCII text\nlb: cannot open `lb' (No such file or directory)\nld: directory\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: la
+    link: a
+  - path: lb
+    link: nope
+  - path: ld
+    link: d
+- name: no dereference after dereference
+  stdout: "la: symbolic link to a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: la
+    link: a
+- name: POSIXLY_CORRECT follows links
+  stdout: "la: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: la
+    link: a
+- name: POSIXLY_CORRECT and no dereference
+  stdout: "la: symbolic link to a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: la
+    link: a
+- name: a link to a directory
+  stdout: "ld: symbolic link to d\nd/: directory\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: ld
+    link: d
+- name: a link to a link
+  stdout: "l2: symbolic link to l1\nl3: broken symbolic link to lx\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: l1
+    link: a
+  - path: l2
+    link: l1
+  - path: l3
+    link: lx
+- name: a link to an absolute path
+  stdout: "la: broken symbolic link to /nonexistent/x\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: la
+    link: /nonexistent/x
+- name: errors
+  stdout: "a:      ASCII text\nlb:     ERROR: broken symbolic link to nope (No such file or directory)\nnofile: ERROR: cannot stat `nofile' (No such file or directory)\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: lb
+    link: nope
+- name: errors with mime
+  stdout: "lb:     inode/symlink\nnofile: ERROR: cannot stat `nofile' (No such file or directory)\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: lb
+    link: nope
+- name: a file in a missing directory
+  stdout: "nodir/x: cannot open `nodir/x' (No such file or directory)\na/x:     cannot open `a/x' (Not a directory)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the standard input
+  stdout: "/dev/stdin: ASCII text\n"
+  stderr: ""
+  status: 0
+- name: the standard input empty
+  stdout: "/dev/stdin: empty\n"
+  stderr: ""
+  status: 0
+- name: the standard input padded
+  stdout: "/dev/stdin:           POSIX shell script, ASCII text executable\nlonger-name: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: longer-name
+    data: |
+      hello
+    mode: "644"
+- name: the standard input as mime
+  stdout: "/dev/stdin: application/json; charset=us-ascii\n"
+  stderr: ""
+  status: 0
+- name: no operand
+  stdout: ""
+  stderr: "Usage: file [-bcCdEhikLlNnprsSvzZ0] [--apple] [--extension] [--mime-encoding]\n            [--mime-type] [-e <testname>] [-F <separator>]  [-f <namefile>]\n            [-m <magicfiles>] [-P <parameter=value>] [--exclude-quiet]\n            <file> ...\n       file -C [-m <magicfiles>]\n       file [--help]\n"
+  status: 1
+- name: no operand with flags
+  stdout: ""
+  stderr: "Usage: file [-bcCdEhikLlNnprsSvzZ0] [--apple] [--extension] [--mime-encoding]\n            [--mime-type] [-e <testname>] [-F <separator>]  [-f <namefile>]\n            [-m <magicfiles>] [-P <parameter=value>] [--exclude-quiet]\n            <file> ...\n       file -C [-m <magicfiles>]\n       file [--help]\n"
+  status: 1
+- name: an unknown short flag
+  stdout: ""
+  stderr: "file: invalid option -- 'y'\nUsage: file [-bcCdEhikLlNnprsSvzZ0] [--apple] [--extension] [--mime-encoding]\n            [--mime-type] [-e <testname>] [-F <separator>]  [-f <namefile>]\n            [-m <magicfiles>] [-P <parameter=value>] [--exclude-quiet]\n            <file> ...\n       file -C [-m <magicfiles>]\n       file [--help]\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "file: unrecognized option '--bogus'\nUsage: file [-bcCdEhikLlNnprsSvzZ0] [--apple] [--extension] [--mime-encoding]\n            [--mime-type] [-e <testname>] [-F <separator>]  [-f <namefile>]\n            [-m <magicfiles>] [-P <parameter=value>] [--exclude-quiet]\n            <file> ...\n       file -C [-m <magicfiles>]\n       file [--help]\n"
+  status: 1
+- name: an unknown long flag with a value
+  stdout: ""
+  stderr: "file: unrecognized option '--bogus=1'\nUsage: file [-bcCdEhikLlNnprsSvzZ0] [--apple] [--extension] [--mime-encoding]\n            [--mime-type] [-e <testname>] [-F <separator>]  [-f <namefile>]\n            [-m <magicfiles>] [-P <parameter=value>] [--exclude-quiet]\n            <file> ...\n       file -C [-m <magicfiles>]\n       file [--help]\n"
+  status: 1
+- name: a missing argument
+  stdout: ""
+  stderr: "file: option requires an argument -- 'F'\nUsage: file [-bcCdEhikLlNnprsSvzZ0] [--apple] [--extension] [--mime-encoding]\n            [--mime-type] [-e <testname>] [-F <separator>]  [-f <namefile>]\n            [-m <magicfiles>] [-P <parameter=value>] [--exclude-quiet]\n            <file> ...\n       file -C [-m <magicfiles>]\n       file [--help]\n"
+  status: 1
+- name: a missing argument of a long flag
+  stdout: ""
+  stderr: "file: option '--separator' requires an argument\nUsage: file [-bcCdEhikLlNnprsSvzZ0] [--apple] [--extension] [--mime-encoding]\n            [--mime-type] [-e <testname>] [-F <separator>]  [-f <namefile>]\n            [-m <magicfiles>] [-P <parameter=value>] [--exclude-quiet]\n            <file> ...\n       file -C [-m <magicfiles>]\n       file [--help]\n"
+  status: 1
+- name: a bool flag with a value
+  stdout: ""
+  stderr: "file: option '--brief' doesn't allow an argument\nUsage: file [-bcCdEhikLlNnprsSvzZ0] [--apple] [--extension] [--mime-encoding]\n            [--mime-type] [-e <testname>] [-F <separator>]  [-f <namefile>]\n            [-m <magicfiles>] [-P <parameter=value>] [--exclude-quiet]\n            <file> ...\n       file -C [-m <magicfiles>]\n       file [--help]\n"
+  status: 1
+- name: an ambiguous flag
+  stdout: ""
+  stderr: "file: option '--no-' is ambiguous; possibilities: '--no-dereference' '--no-buffer' '--no-pad' '--no-sandbox'\nUsage: file [-bcCdEhikLlNnprsSvzZ0] [--apple] [--extension] [--mime-encoding]\n            [--mime-type] [-e <testname>] [-F <separator>]  [-f <namefile>]\n            [-m <magicfiles>] [-P <parameter=value>] [--exclude-quiet]\n            <file> ...\n       file -C [-m <magicfiles>]\n       file [--help]\n"
+  status: 1
+- name: an ambiguous flag of exclude
+  stdout: ""
+  stderr: "file: option '--ex' is ambiguous; possibilities: '--exclude' '--exclude-quiet' '--extension'\nUsage: file [-bcCdEhikLlNnprsSvzZ0] [--apple] [--extension] [--mime-encoding]\n            [--mime-type] [-e <testname>] [-F <separator>]  [-f <namefile>]\n            [-m <magicfiles>] [-P <parameter=value>] [--exclude-quiet]\n            <file> ...\n       file -C [-m <magicfiles>]\n       file [--help]\n"
+  status: 1
+- name: an ambiguous flag of uncompress
+  stdout: ""
+  stderr: "file: option '--un' is ambiguous; possibilities: '--uncompress' '--uncompress-noreport'\nUsage: file [-bcCdEhikLlNnprsSvzZ0] [--apple] [--extension] [--mime-encoding]\n            [--mime-type] [-e <testname>] [-F <separator>]  [-f <namefile>]\n            [-m <magicfiles>] [-P <parameter=value>] [--exclude-quiet]\n            <file> ...\n       file -C [-m <magicfiles>]\n       file [--help]\n"
+  status: 1
+- name: an abbreviation
+  stdout: |
+    ASCII text
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the name of the program in a message
+  stdout: ""
+  stderr: "/usr/bin/file: unrecognized option '--bogus'\nUsage: file [-bcCdEhikLlNnprsSvzZ0] [--apple] [--extension] [--mime-encoding]\n            [--mime-type] [-e <testname>] [-F <separator>]  [-f <namefile>]\n            [-m <magicfiles>] [-P <parameter=value>] [--exclude-quiet]\n            <file> ...\n       file -C [-m <magicfiles>]\n       file [--help]\n"
+  status: 1
+- name: an unknown test
+  stdout: ""
+  stderr: "Usage: file [-bcCdEhikLlNnprsSvzZ0] [--apple] [--extension] [--mime-encoding]\n            [--mime-type] [-e <testname>] [-F <separator>]  [-f <namefile>]\n            [-m <magicfiles>] [-P <parameter=value>] [--exclude-quiet]\n            <file> ...\n       file -C [-m <magicfiles>]\n       file [--help]\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: an unknown test with quiet
+  stdout: "a: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: exclude the rules
+  stdout: "s.sh: ASCII text\ng.gz: data\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: g.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+  - path: s.sh
+    data: "#!/bin/sh\necho hi\n"
+    mode: "644"
+- name: exclude the text tests
+  stdout: "a: data\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: exclude text
+  stdout: "a: data\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: exclude json
+  stdout: "j: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: j
+    data: "{\"a\": [1, 2]}\n"
+    mode: "644"
+- name: exclude csv
+  stdout: "c: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      a,b,c
+      1,2,3
+      4,5,6
+    mode: "644"
+- name: exclude tokens
+  stdout: "a: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: exclude compress
+  stdout: "g.gz: gzip compressed data, from Unix, original size modulo 2^32 6\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: g.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+- name: exclude elf
+  stdout: "e: ELF 64-bit LSB executable, x86-64, version 1 (SYSV)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    data: ELF          >     @     @                   @ 8   @     
+    mode: "644"
+- name: an unknown param
+  stdout: ""
+  stderr: "file: Unknown param foo=1\n"
+  status: 1
+- name: a param without a value
+  stdout: ""
+  stderr: "file: Unknown param bytes\n"
+  status: 1
+- name: a param out of bounds
+  stdout: ""
+  stderr: "file: Out of bounds value 99999 for indir\n"
+  status: 1
+- name: a negative param
+  stdout: ""
+  stderr: "file: Out of bounds value -1 for bytes\n"
+  status: 1
+- name: a param that overflows
+  stdout: ""
+  stderr: "file: Out of bounds value -1 for bytes (Numerical result out of range)\n"
+  status: 1
+- name: a short param name
+  stdout: "a: ASCII text, with no line terminators\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: an empty param name
+  stdout: "a: ASCII text, with no line terminators\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: no bytes
+  stdout: "a: empty\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: a bad number of bytes
+  stdout: "a: empty\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: other params change nothing
+  stdout: "a: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: keep going
+  stdout: "g.gz: gzip compressed data, from Unix\\012- , original size modulo 2^32 6\\012- data\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: g.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+- name: keep going raw
+  stdout: "g.gz: gzip compressed data, from Unix\n- , original size modulo 2^32 6\n- data\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: g.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+- name: uncompress gzip
+  stdout: "g.gz: ASCII text (gzip compressed data, from Unix, original size modulo 2^32 6)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: g.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+- name: uncompress bzip2
+  stdout: "b.bz2: ASCII text (bzip2 compressed data, block size = 900k)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: b.bz2
+    data64: QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi
+    mode: "644"
+- name: uncompress xz
+  stdout: "x.xz: ASCII text (XZ compressed data, checksum CRC64)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: x.xz
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla
+    mode: "644"
+- name: uncompress lzma
+  stdout: "x.lzma: ASCII text (LZMA compressed data, streamed)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: x.lzma
+    data64: XQAAgAD//////////wA0GUnujd09Ot///90SAAA=
+    mode: "644"
+- name: uncompress with mime
+  stdout: "g.gz: text/plain; charset=us-ascii compressed-encoding=application/gzip; charset=binary\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: g.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+- name: uncompress with mime type
+  stdout: "g.gz: text/plain\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: g.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+- name: uncompress with mime encoding
+  stdout: "g.gz: us-ascii\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: g.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+- name: names that need escapes
+  stdout: "c\\303\\251:         ASCII text\n\\303\\251t\\303\\251: ASCII text\na:                 ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      x
+    mode: "644"
+  - path: cé
+    data: |
+      x
+    mode: "644"
+  - path: été
+    data: |
+      x
+    mode: "644"
+- name: names that need escapes in UTF-8
+  stdout: "cé:   ASCII text\n世界: ASCII text\na:    ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      x
+    mode: "644"
+  - path: cé
+    data: |
+      x
+    mode: "644"
+  - path: 世界
+    data: |
+      x
+    mode: "644"
+- name: names that need escapes raw
+  stdout: "cé: ASCII text\na:         ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      x
+    mode: "644"
+  - path: cé
+    data: |
+      x
+    mode: "644"
+- name: names that need escapes raw in UTF-8
+  stdout: "cé:   ASCII text\n世界: ASCII text\na:    ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      x
+    mode: "644"
+  - path: cé
+    data: |
+      x
+    mode: "644"
+  - path: 世界
+    data: |
+      x
+    mode: "644"
+- name: text in UTF-8
+  stdout: "la:   broken symbolic link to té\nutf8: Unicode text, UTF-8 text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: la
+    link: té
+  - path: utf8
+    data: |
+      café
+    mode: "644"
+- name: uncompress without a report
+  stdout: "g.gz:  ASCII text\nb.bz2: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: b.bz2
+    data64: QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi
+    mode: "644"
+  - path: g.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+- name: compressed files without uncompress
+  stdout: "b.bz2:  bzip2 compressed data, block size = 900k\nx.xz:   XZ compressed data, checksum CRC64\nx.lzma: LZMA compressed data, streamed\nx.zst:  Zstandard compressed data (v0.8+), Dictionary ID: None\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: b.bz2
+    data64: QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi
+    mode: "644"
+  - path: x.lzma
+    data64: XQAAgAD//////////wA0GUnujd09Ot///90SAAA=
+    mode: "644"
+  - path: x.xz
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla
+    mode: "644"
+  - path: x.zst
+    data64: KLUv/QRYMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: kinds of content
+  stdout: "e:      ELF 64-bit LSB executable, x86-64, version 1 (SYSV)\np.png:  PNG image data, 16 x 8, 8-bit/color RGBA, non-interlaced\ng.gif:  GIF image data, version 89a, 3 x 2\nz.zip:  Zip archive data, made by v2.0 UNIX, extract using at least v2.0, last modified Jan 01 2020 00:00:00, uncompressed size 3, method=store\nt.tar:  POSIX tar archive\npdf:    PDF document, version 1.4\ns.sh:   POSIX shell script, ASCII text executable\nj:      JSON text data\nc:      CSV ASCII text\nh.html: HTML document, ASCII text\nsrc.c:  C source, ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      a,b,c
+      1,2,3
+      4,5,6
+    mode: "644"
+  - path: e
+    data: ELF          >     @     @                   @ 8   @     
+    mode: "644"
+  - path: g.gif
+    data: GIF89a     ;
+    mode: "644"
+  - path: h.html
+    data: |
+      <!DOCTYPE html>
+      <html><body>x</body></html>
+    mode: "644"
+  - path: j
+    data: "{\"a\": [1, 2]}\n"
+    mode: "644"
+  - path: p.png
+    data64: iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAYAAADwdn+X
+    mode: "644"
+  - path: pdf
+    data: "%PDF-1.4\n%âã\n1 0 obj\n<<>>\nendobj\n"
+    mode: "644"
+  - path: s.sh
+    data: "#!/bin/sh\necho hi\n"
+    mode: "644"
+  - path: src.c
+    data: "#include <stdio.h>\nint main(void) { return 0; }\n"
+    mode: "644"
+  - path: t.tar
+    data: |-
+      a.txt                                                                                               0000644 0000000 0000000 00000000003 00000000000 007253  0                                                                                                    ustar 00u                               g                                                                                                                                                                                                                      hi
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
+    mode: "644"
+  - path: z.zip
+    data64: UEsDBBQAAAAAAAAAIVB6em/tAwAAAAMAAAAFAAAAYS50eHRoaQpQSwECFAMUAAAAAAAAACFQenpv7QMAAAADAAAABQAAAAAAAAAAAAAAgAEAAAAAYS50eHRQSwUGAAAAAAEAAQAzAAAAJgAAAAAA
+    mode: "644"
+- name: kinds of content as mime
+  stdout: "e:     application/x-executable; charset=binary\np.png: image/png; charset=binary\ng.gif: image/gif; charset=binary\nz.zip: application/zip; charset=binary\ns.sh:  text/x-shellscript; charset=us-ascii\nj:     application/json; charset=us-ascii\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    data: ELF          >     @     @                   @ 8   @     
+    mode: "644"
+  - path: g.gif
+    data: GIF89a     ;
+    mode: "644"
+  - path: j
+    data: "{\"a\": [1, 2]}\n"
+    mode: "644"
+  - path: p.png
+    data64: iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAYAAADwdn+X
+    mode: "644"
+  - path: s.sh
+    data: "#!/bin/sh\necho hi\n"
+    mode: "644"
+  - path: z.zip
+    data64: UEsDBBQAAAAAAAAAIVB6em/tAwAAAAMAAAAFAAAAYS50eHRoaQpQSwECFAMUAAAAAAAAACFQenpv7QMAAAADAAAABQAAAAAAAAAAAAAAgAEAAAAAYS50eHRQSwUGAAAAAAEAAQAzAAAAJgAAAAAA
+    mode: "644"
+- name: kinds of text
+  stdout: "crlf:   ASCII text, with CRLF line terminators\ncr:     ASCII text, with CR line terminators\nnoeol:  ASCII text, with no line terminators\nlong:   ASCII text\nutf8:   Unicode text, UTF-8 text\nlatin1: ISO-8859 text\nnul:    data\nbom:    Unicode text, UTF-8 (with BOM) text\nesc:    ASCII text, with escape sequences\nctl:    data\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: bom
+    data: |
+      ﻿hello
+    mode: "644"
+  - path: cr
+    data64: YQ1iDQ==
+    mode: "644"
+  - path: crlf
+    data64: YQ0KYg0K
+    mode: "644"
+  - path: ctl
+    data: |
+      ab
+    mode: "644"
+  - path: esc
+    data: |
+      a[1mb
+    mode: "644"
+  - path: latin1
+    data64: Y2Fm6QpkZWo=
+    mode: "644"
+  - path: long
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "644"
+  - path: noeol
+    data: abc
+    mode: "644"
+  - path: nul
+    data: |
+      a b
+    mode: "644"
+  - path: utf8
+    data: |
+      café 世界
+    mode: "644"
+- name: mime of kinds of text
+  stdout: "utf8:   text/plain; charset=utf-8\nlatin1: text/plain; charset=iso-8859-1\nnul:    application/octet-stream; charset=binary\nbom:    text/plain; charset=utf-8\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: bom
+    data: |
+      ﻿hello
+    mode: "644"
+  - path: latin1
+    data64: Y2Fm6QpkZWo=
+    mode: "644"
+  - path: nul
+    data: |
+      a b
+    mode: "644"
+  - path: utf8
+    data: |
+      café 世界
+    mode: "644"
+- name: a link with a target that needs escapes
+  stdout: "la: broken symbolic link to t\\303\\251\\001\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: la
+    link: té
+- name: a link with a target that needs escapes raw
+  stdout: "la: broken symbolic link to té\x01\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: la
+    link: té
+- name: an empty name
+  stdout: |
+    cannot open `' (No such file or directory)
+  stderr: ""
+  status: 0
+- name: an empty name and another
+  stdout: ":  cannot open `' (No such file or directory)\na: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      x
+    mode: "644"
+- name: files from a list
+  stdout: "a:           ASCII text\nlonger-name: POSIX shell script, ASCII text executable\nnofile:      cannot open `nofile' (No such file or directory)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: list
+    data: |
+      a
+      longer-name
+      nofile
+    mode: "644"
+  - path: longer-name
+    data: "#!/bin/sh\n"
+    mode: "644"
+- name: files from a list and operands
+  stdout: "a: ASCII text\nx: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: list
+    data: |
+      a
+    mode: "644"
+  - path: x
+    data: |
+      hello
+    mode: "644"
+- name: files from a list without a final newline
+  stdout: "a:     ASCII text\nempty: empty\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: list
+    data: |-
+      a
+      empty
+    mode: "644"
+- name: files from a list with an empty line
+  stdout: "a: ASCII text\n:  cannot open `' (No such file or directory)\na: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: list
+    data: |
+      a
+      
+      a
+    mode: "644"
+- name: flags after the list do not apply to it
+  stdout: "a: ASCII text\nASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: list
+    data: |
+      a
+    mode: "644"
+  - path: x
+    data: |
+      hello
+    mode: "644"
+- name: flags before the list apply to it
+  stdout: |
+    ASCII text
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: list
+    data: |
+      a
+    mode: "644"
+- name: files from a list without buffer
+  stdout: "a: ASCII text\nlonger-name: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: list
+    data: |
+      a
+      longer-name
+    mode: "644"
+  - path: longer-name
+    data: |
+      hello
+    mode: "644"
+- name: files from the standard input
+  stdout: "a: ASCII text\nd: directory\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: files from a missing list
+  stdout: ""
+  stderr: "file: Cannot open `nolist' (No such file or directory)\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: files from two lists
+  stdout: "a: ASCII text\nlonger-name: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: l1
+    data: |
+      a
+    mode: "644"
+  - path: l2
+    data: |
+      longer-name
+    mode: "644"
+  - path: longer-name
+    data: |
+      hello
+    mode: "644"
+- name: an error in a list skips the operands
+  stdout: "lb: ERROR: (null)\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: lb
+    link: nope
+  - path: list
+    data: |
+      lb
+    mode: "644"
+- name: a list that is a directory
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: special files with -s
+  stdout: "a:     ASCII text\nempty: empty\nd:     directory\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: empty
+    mode: "644"
+- name: ignored flags
+  stdout: "a: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the version
+  stdout: |
+    file-5.48
+    magic file from /usr/share/file/misc/magic
+    seccomp support included
+    Landlock support included
+  stderr: ""
+  status: 0
+- name: flags after an operand
+  stdout: |
+    ASCII text
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: POSIXLY_CORRECT stops at the first operand
+  stdout: "a:  ASCII text\n-b: cannot open `-b' (No such file or directory)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the end of the flags
+  stdout: "-b: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: -b
+    data: |
+      hello
+    mode: "644"

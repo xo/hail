@@ -1,0 +1,35 @@
+# The cases of the applet printenv (D51). internal/cmd/appletgolden records
+# the answers of GNU printenv to them in golden/printenv.yaml. The cases name
+# their variables, because the environment of the reference also holds PATH.
+cases:
+  - name: one variable
+    args: [printenv, A]
+    env: [A=1]
+  - name: two variables and an empty one
+    args: [printenv, B, A, E]
+    env: [A=1, B=two words, E=]
+  - name: a missing variable
+    args: [printenv, A, NOPE, B]
+    env: [A=1, B=2]
+  - name: a name with an equals sign
+    args: [printenv, A=1]
+    env: [A=1]
+  - name: the flag null
+    args: [printenv, -0, A, B]
+    env: [A=1, "B=x\ny"]
+  - name: null as a long flag
+    args: [printenv, --null, A]
+    env: [A=1]
+  - name: a value with an equals sign
+    args: [printenv, A]
+    env: ["A=b=c"]
+  - name: the locale variable
+    args: [printenv, LC_ALL]
+  - name: an unknown flag
+    args: [printenv, -x]
+  - name: an unknown long flag
+    args: [printenv, --nul=1]
+  - name: a bool flag with a value
+    args: [printenv, --null=1, A]
+  - name: an empty name
+    args: [printenv, ""]

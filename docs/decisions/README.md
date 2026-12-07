@@ -76,3 +76,4 @@ number means a decision of hail.
 | [D54](D054-each-applet-also-builds-as-a-standalone-binary-from-applets-cmd.md) | Each applet also builds as a standalone binary from applets/cmd | Proposed |
 | [D55](D055-every-applet-has-a-fuzz-target-and-every-run-holds-the-same-properties.md) | Every applet has a fuzz target, and every run holds the same properties | Proposed |
 | [D56](D056-an-applet-gives-no-user-more-than-the-gnu-program-and-bash-give.md) | An applet gives no user more than the GNU program and bash give | Proposed |
+| [D57](D057-a-wrapper-that-runs-as-a-whole-process-sets-the-attribute-on-itself-and-then-executes-its-program.md) | A wrapper that runs as a whole process sets the attribute on itself and then executes its program | Decided |

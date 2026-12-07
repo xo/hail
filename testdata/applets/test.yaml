@@ -1,0 +1,681 @@
+# The cases of the applet test (D51). internal/cmd/appletgolden records the
+# answers of GNU test to them in golden/test.yaml. The cases of [ are in [.yaml.
+cases:
+  - name: 'no argument'
+    args: ['test']
+  - name: 'a word'
+    args: ['test', 'a']
+  - name: 'an empty word'
+    args: ['test', '']
+  - name: '-n alone'
+    args: ['test', '-n']
+  - name: '-z of empty'
+    args: ['test', '-z', '']
+  - name: '-z of a word'
+    args: ['test', '-z', 'a']
+  - name: '-n of empty'
+    args: ['test', '-n', '']
+  - name: 'equal strings'
+    args: ['test', 'a', '=', 'a']
+  - name: 'double equal'
+    args: ['test', 'a', '==', 'b']
+  - name: 'not equal'
+    args: ['test', 'a', '!=', 'b']
+  - name: 'less than'
+    args: ['test', 'a', '<', 'b']
+  - name: 'greater than'
+    args: ['test', 'a', '>', 'b']
+  - name: 'integers'
+    args: ['test', '1', '-eq', '01']
+  - name: 'integer -ne'
+    args: ['test', '1', '-ne', '2']
+  - name: 'integer -lt'
+    args: ['test', '-1', '-lt', '+2']
+  - name: 'integer -le'
+    args: ['test', '3', '-le', '3']
+  - name: 'integer -gt'
+    args: ['test', '99999999999999999999', '-gt', '1']
+  - name: 'integer -ge'
+    args: ['test', '-99999999999999999999', '-ge', '-99999999999999999998']
+  - name: 'integers with blanks'
+    args: ['test', ' 1 ', '-eq', '	1']
+  - name: 'negative zero'
+    args: ['test', '-0', '-eq', '0']
+  - name: 'a bad integer on the right'
+    args: ['test', '1', '-eq', 'x']
+  - name: 'a bad integer on the left'
+    args: ['test', 'x', '-eq', '1']
+  - name: 'an empty integer'
+    args: ['test', '', '-eq', '1']
+  - name: 'a sign alone'
+    args: ['test', '+', '-eq', '0']
+  - name: 'two signs'
+    args: ['test', '--1', '-eq', '0']
+  - name: 'an integer with a word after it'
+    args: ['test', '1', '-eq', '1 x']
+  - name: 'a missing argument after a binary operator'
+    args: ['test', '1', '-lt']
+  - name: '-f alone is a word'
+    args: ['test', '-f']
+  - name: 'a binary operator expected'
+    args: ['test', '-x', 'a', 'b']
+  - name: 'two words'
+    args: ['test', 'a', 'b']
+  - name: 'four words'
+    args: ['test', 'a', 'b', 'c', 'd']
+  - name: 'parentheses'
+    args: ['test', '(', 'a', ')']
+  - name: 'an open parenthesis'
+    args: ['test', '(', 'a']
+  - name: 'negation'
+    args: ['test', '!', 'a']
+  - name: 'a bare negation'
+    args: ['test', '!']
+  - name: 'double negation'
+    args: ['test', '!', '!', 'a']
+  - name: 'and and or'
+    args: ['test', 'a', '-a', 'b', '-o', '']
+  - name: 'negation binds to the term'
+    args: ['test', '!', 'a', '-o', 'b']
+  - name: '-a needs an argument'
+    args: ['test', 'a', '-a']
+  - name: '-o needs an argument'
+    args: ['test', 'a', '-o']
+  - name: '--help is a word'
+    args: ['test', '--help']
+  - name: 'an unknown unary operator'
+    args: ['test', '-y', 'a']
+  - name: '-a is not a unary operator'
+    args: ['test', '-a', '/']
+  - name: 'an unknown binary operator'
+    args: ['test', '1', '-bogus', '2']
+  - name: 'a long dash word'
+    args: ['test', '-bogus', 'a']
+  - name: 'an extra equal'
+    args: ['test', 'a', '=', 'b', '=', 'c']
+  - name: 'a close parenthesis alone'
+    args: ['test', ')']
+  - name: 'empty parentheses'
+    args: ['test', '(', ')']
+  - name: 'parentheses around two words'
+    args: ['test', '(', 'a', 'b', ')']
+  - name: 'parentheses and -a'
+    args: ['test', '(', 'a', ')', '-a', 'b']
+  - name: 'a missing close parenthesis'
+    args: ['test', '(', 'a', '-a', 'b']
+  - name: 'a word where ) is expected'
+    args: ['test', '(', 'a', '=', 'a', 'x', 'y']
+  - name: 'nested parentheses'
+    args: ['test', '(', '(', 'a', ')', ')']
+  - name: 'an extra argument'
+    args: ['test', '!', '(', 'a', ')', 'extra']
+  - name: 'operators as operands'
+    args: ['test', '!', '=', '!']
+  - name: 'a parenthesis as an operand'
+    args: ['test', '(', '=', '(']
+  - name: '-n as an operand'
+    args: ['test', '-n', '=', '-n']
+  - name: '-l on the left'
+    args: ['test', '-l', 'abc', '-eq', '3']
+  - name: '-l on both sides'
+    args: ['test', '-l', 'ab', '-eq', '-l', 'cde']
+  - name: '-l in a longer expression'
+    args: ['test', '1', '-eq', '1', '-a', '-l', 'ab', '-gt', '1']
+  - name: '-l on the right of an integer'
+    args: ['test', '2', '-eq', '-l', 'ab']
+  - name: '-l alone on the right'
+    args: ['test', '2', '-eq', '-l']
+  - name: '-l with a string operator'
+    args: ['test', '-l', 'ab', '=', 'ab']
+  - name: '-l on the right of a string operator'
+    args: ['test', '-l', '=', '-l', 'ab']
+  - name: '-l with -nt'
+    args: ['test', '-l', 'ab', '-nt', 'x']
+  - name: '-l on the right of -ot'
+    args: ['test', 'x', '-ot', '-l', 'y']
+  - name: '-l as a unary operator'
+    args: ['test', '-l', 'a']
+  - name: '-t of a bad integer'
+    args: ['test', '-t', 'x']
+  - name: '-t of the standard input'
+    args: ['test', '-t', '0']
+  - name: '-t of 5'
+    args: ['test', '-t', '5']
+  - name: '-e f'
+    args: [test, '-e', 'f']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-e nofile'
+    args: [test, '-e', 'nofile']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-f f'
+    args: [test, '-f', 'f']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-f d'
+    args: [test, '-f', 'd']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-f l'
+    args: [test, '-f', 'l']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-d d'
+    args: [test, '-d', 'd']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-d f'
+    args: [test, '-d', 'f']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-s f'
+    args: [test, '-s', 'f']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-s e'
+    args: [test, '-s', 'e']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-h l'
+    args: [test, '-h', 'l']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-L dl'
+    args: [test, '-L', 'dl']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-h f'
+    args: [test, '-h', 'f']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-e dl'
+    args: [test, '-e', 'dl']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-x x'
+    args: [test, '-x', 'x']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-x f'
+    args: [test, '-x', 'f']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-x d'
+    args: [test, '-x', 'd']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-r f'
+    args: [test, '-r', 'f']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-w f'
+    args: [test, '-w', 'f']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-r ro'
+    args: [test, '-r', 'ro']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-w ro'
+    args: [test, '-w', 'ro']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-r nofile'
+    args: [test, '-r', 'nofile']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-u su'
+    args: [test, '-u', 'su']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-u f'
+    args: [test, '-u', 'f']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-g sg'
+    args: [test, '-g', 'sg']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-k st'
+    args: [test, '-k', 'st']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-k d'
+    args: [test, '-k', 'd']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-p f'
+    args: [test, '-p', 'f']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-S f'
+    args: [test, '-S', 'f']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-b f'
+    args: [test, '-b', 'f']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-c f'
+    args: [test, '-c', 'f']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-O f'
+    args: [test, '-O', 'f']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-G f'
+    args: [test, '-G', 'f']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-N nofile'
+    args: [test, '-N', 'nofile']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-nt with a missing right file'
+    args: ['test', 'f', '-nt', 'nofile']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-nt with a missing left file'
+    args: ['test', 'nofile', '-nt', 'f']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-ot with a missing left file'
+    args: ['test', 'nofile', '-ot', 'f']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-ot with a missing right file'
+    args: ['test', 'f', '-ot', 'nofile']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-ef of a link'
+    args: ['test', 'l', '-ef', 'f']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-ef of two files'
+    args: ['test', 'f', '-ef', 'e']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: '-ef of a missing file'
+    args: ['test', 'f', '-ef', 'nofile']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: 'a file test in an expression'
+    args: ['test', '-d', 'd', '-a', '!', '-f', 'd']
+    files:
+      - {path: f, data: "x"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: l, link: f}
+      - {path: dl, link: nofile}
+      - {path: x, data: "", mode: "755"}
+      - {path: ro, data: "", mode: "444"}
+      - {path: su, data: "", mode: "4755"}
+      - {path: sg, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1777"}
+  - name: the name of the program in a message
+    args: [/usr/bin/test, 1, -eq, x]
+  - name: quotes in UTF-8
+    args: [test, 1, -eq, x]
+    env: [LC_ALL=C.UTF-8]

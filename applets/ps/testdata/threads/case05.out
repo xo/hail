@@ -1,0 +1,5 @@
+UID          PID    SPID    PPID  C STIME TTY          TIME CMD
+root           3       3       1  0 21:02 ?        00:00:00 sleep 1000
+root           4       4       1  0 21:02 ?        00:00:00 python3 thr.py
+root           4       6       1  0 21:02 ?        00:00:00 python3 thr.py
+root           4       7       1  0 21:02 ?        00:00:00 python3 thr.py

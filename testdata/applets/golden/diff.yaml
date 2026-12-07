@@ -1,0 +1,5052 @@
+# The answers of diff (GNU diffutils) 3.12 to the cases in testdata/applets/diff.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: diff (GNU diffutils) 3.12
+cases:
+- name: the same files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: b
+    data: |
+      1
+      2
+      3
+    mode: "644"
+- name: a change in the normal format
+  stdout: |
+    2c2
+    < 2
+    ---
+    > X
+    4d3
+    < 4
+    5a5
+    > Y
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+      5
+    mode: "644"
+  - path: b
+    data: |
+      1
+      X
+      3
+      5
+      Y
+    mode: "644"
+- name: adds and deletes
+  stdout: |
+    0a1
+    > w
+    3,4c4,6
+    < c
+    < d
+    ---
+    > x
+    > y
+    > z
+    6,7d7
+    < f
+    < g
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      b
+      c
+      d
+      e
+      f
+      g
+    mode: "644"
+  - path: b
+    data: |
+      w
+      a
+      b
+      x
+      y
+      z
+      e
+    mode: "644"
+- name: an empty first file
+  stdout: |
+    0a1,2
+    > 1
+    > 2
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    mode: "644"
+  - path: b
+    data: |
+      1
+      2
+    mode: "644"
+- name: an empty second file
+  stdout: |
+    1,2d0
+    < 1
+    < 2
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+    mode: "644"
+  - path: b
+    mode: "644"
+- name: no newline at the end of one file
+  stdout: "2c2\n< b\n---\n> b\n\\ No newline at end of file\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      b
+    mode: "644"
+  - path: b
+    data: |-
+      a
+      b
+    mode: "644"
+- name: no newline at the end of both files
+  stdout: "2c2\n< b\n\\ No newline at end of file\n---\n> c\n\\ No newline at end of file\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |-
+      a
+      b
+    mode: "644"
+  - path: b
+    data: |-
+      a
+      c
+    mode: "644"
+- name: the choice among equal scripts, runs of equal lines
+  stdout: |
+    1a2
+    > F
+    4d4
+    < e
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      x
+      y
+      z
+      e
+      e
+      e
+      w
+    mode: "644"
+  - path: b
+    data: |
+      x
+      F
+      y
+      z
+      e
+      e
+      w
+    mode: "644"
+- name: the choice among equal scripts, a run that slides to a change
+  stdout: |
+    3c3
+    < a
+    ---
+    > c
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      b
+      a
+      b
+      a
+      b
+      c
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+      c
+      b
+      a
+      b
+      c
+    mode: "644"
+- name: the choice among equal scripts, repeated letters
+  stdout: |
+    9a10
+    > f
+    14d14
+    < e
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      c
+      d
+      a
+      b
+      b
+      c
+      a
+      a
+      c
+      e
+      b
+      a
+      a
+      e
+      e
+      e
+      a
+      b
+      b
+      c
+    mode: "644"
+  - path: b
+    data: |
+      c
+      d
+      a
+      b
+      b
+      c
+      a
+      a
+      c
+      f
+      e
+      b
+      a
+      a
+      e
+      e
+      a
+      b
+      b
+      c
+    mode: "644"
+- name: the choice among equal scripts, lines found in one file only
+  stdout: |
+    1,6d0
+    < c
+    < a
+    < a
+    < a
+    < a
+    < c
+    8,17d1
+    < a
+    < a
+    < c
+    < a
+    < b
+    < b
+    < c
+    < c
+    < b
+    < a
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      c
+      a
+      a
+      a
+      a
+      c
+      b
+      a
+      a
+      c
+      a
+      b
+      b
+      c
+      c
+      b
+      a
+    mode: "644"
+  - path: b
+    data: |
+      b
+    mode: "644"
+- name: the choice among equal scripts, two alphabets
+  stdout: |
+    3,10d2
+    < b
+    < a
+    < a
+    < b
+    < a
+    < a
+    < b
+    < a
+    13,16d4
+    < b
+    < a
+    < a
+    < a
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      b
+      a
+      b
+      a
+      a
+      b
+      a
+      a
+      b
+      a
+      a
+      b
+      b
+      a
+      a
+      a
+      b
+    mode: "644"
+  - path: b
+    data: |
+      b
+      a
+      a
+      b
+      b
+    mode: "644"
+- name: the choice among equal scripts, many changes
+  stdout: |
+    1,4c1
+    < e
+    < c
+    < e
+    < e
+    ---
+    > b
+    6c3
+    < a
+    ---
+    > f
+    8d4
+    < a
+    9a6,7
+    > b
+    > f
+    10a9,10
+    > d
+    > f
+    14,17d13
+    < a
+    < b
+    < f
+    < b
+    18a15
+    > e
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      e
+      c
+      e
+      e
+      d
+      a
+      d
+      a
+      d
+      a
+      c
+      a
+      e
+      a
+      b
+      f
+      b
+      f
+      e
+      b
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      f
+      d
+      d
+      b
+      f
+      a
+      d
+      f
+      c
+      a
+      e
+      f
+      e
+      e
+      b
+    mode: "644"
+- name: unified
+  stdout: "--- old\n+++ new\n@@ -1,15 +1,15 @@\n 1\n 2\n-3\n+X\n 4\n 5\n 6\n 7\n 8\n-9\n 10\n 11\n 12\n+Y\n 13\n 14\n 15\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+      10
+      11
+      12
+      13
+      14
+      15
+    mode: "644"
+  - path: b
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      10
+      11
+      12
+      Y
+      13
+      14
+      15
+    mode: "644"
+- name: unified with one line of context
+  stdout: "--- old\n+++ new\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n@@ -8,3 +8,2 @@\n 8\n-9\n 10\n@@ -12,2 +11,3 @@\n 12\n+Y\n 13\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+      10
+      11
+      12
+      13
+      14
+      15
+    mode: "644"
+  - path: b
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      10
+      11
+      12
+      Y
+      13
+      14
+      15
+    mode: "644"
+- name: unified with no context
+  stdout: "--- old\n+++ new\n@@ -1,0 +2 @@\n+X\n@@ -3 +3,0 @@\n-c\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: b
+    data: |
+      a
+      X
+      b
+    mode: "644"
+- name: unified with a long flag and a value
+  stdout: "--- old\n+++ new\n@@ -3,5 +3,5 @@\n 3\n 4\n-5\n+X\n 6\n 7\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: b
+    data: |
+      1
+      2
+      3
+      4
+      X
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: unified with an empty file
+  stdout: "--- old\n+++ new\n@@ -0,0 +1,2 @@\n+x\n+y\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    mode: "644"
+  - path: b
+    data: |
+      x
+      y
+    mode: "644"
+- name: unified without a newline at the end
+  stdout: "--- old\n+++ new\n@@ -1,2 +1,2 @@\n a\n-b\n\\ No newline at end of file\n+c\n\\ No newline at end of file\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |-
+      a
+      b
+    mode: "644"
+  - path: b
+    data: |-
+      a
+      c
+    mode: "644"
+- name: unified context lines change the choice
+  stdout: "--- old\n+++ new\n@@ -1,5 +1,7 @@\n-a\n d\n a\n+a\n+a\n d\n d\n+b\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      d
+      a
+      d
+      d
+    mode: "644"
+  - path: b
+    data: |
+      d
+      a
+      a
+      a
+      d
+      d
+      b
+    mode: "644"
+- name: context
+  stdout: "*** old\n--- new\n***************\n*** 1,15 ****\n  1\n  2\n! 3\n  4\n  5\n  6\n  7\n  8\n- 9\n  10\n  11\n  12\n  13\n  14\n  15\n--- 1,15 ----\n  1\n  2\n! X\n  4\n  5\n  6\n  7\n  8\n  10\n  11\n  12\n+ Y\n  13\n  14\n  15\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+      10
+      11
+      12
+      13
+      14
+      15
+    mode: "644"
+  - path: b
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      10
+      11
+      12
+      Y
+      13
+      14
+      15
+    mode: "644"
+- name: context with one line
+  stdout: "*** old\n--- new\n***************\n*** 2,4 ****\n  2\n! 3\n  4\n--- 2,4 ----\n  2\n! X\n  4\n***************\n*** 8,10 ****\n  8\n- 9\n  10\n--- 8,9 ----\n***************\n*** 12,13 ****\n--- 11,13 ----\n  12\n+ Y\n  13\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+      10
+      11
+      12
+      13
+      14
+      15
+    mode: "644"
+  - path: b
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      10
+      11
+      12
+      Y
+      13
+      14
+      15
+    mode: "644"
+- name: context with no lines
+  stdout: "*** old\n--- new\n***************\n*** 1 ****\n--- 2 ----\n+ X\n***************\n*** 3 ****\n- c\n--- 3 ----\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: b
+    data: |
+      a
+      X
+      b
+    mode: "644"
+- name: context with an empty file
+  stdout: "*** old\n--- new\n***************\n*** 1,3 ****\n- 1\n- 2\n- 3\n--- 0 ----\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: b
+    mode: "644"
+- name: context without a newline at the end
+  stdout: "*** old\n--- new\n***************\n*** 1,2 ****\n  a\n! b\n\\ No newline at end of file\n--- 1,2 ----\n  a\n! c\n\\ No newline at end of file\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |-
+      a
+      b
+    mode: "644"
+  - path: b
+    data: |-
+      a
+      c
+    mode: "644"
+- name: the old form of the number of context lines
+  stdout: "--- old\n+++ new\n@@ -3,5 +3,5 @@\n 3\n 4\n-5\n+X\n 6\n 7\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: b
+    data: |
+      1
+      2
+      3
+      4
+      X
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: the old form beside -U
+  stdout: "--- old\n+++ new\n@@ -2,7 +2,7 @@\n 2\n 3\n 4\n-5\n+X\n 6\n 7\n 8\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: b
+    data: |
+      1
+      2
+      3
+      4
+      X
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: -u and a larger -U
+  stdout: "--- old\n+++ new\n@@ -1,11 +1,11 @@\n 1\n 2\n 3\n 4\n 5\n-6\n+X\n 7\n 8\n 9\n 10\n 11\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+      10
+      11
+    mode: "644"
+  - path: b
+    data: |
+      1
+      2
+      3
+      4
+      5
+      X
+      7
+      8
+      9
+      10
+      11
+    mode: "644"
+- name: brief
+  stdout: |
+    Files a and b differ
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+  - path: b
+    data: |
+      2
+    mode: "644"
+- name: brief and the same
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+  - path: b
+    data: |
+      1
+    mode: "644"
+- name: report identical files
+  stdout: |
+    Files a and b are identical
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+  - path: b
+    data: |
+      1
+    mode: "644"
+- name: report identical with a file and itself
+  stdout: |
+    Files a and a are identical
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+- name: report identical and files that differ
+  stdout: |
+    1c1
+    < 1
+    ---
+    > 2
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+  - path: b
+    data: |
+      2
+    mode: "644"
+- name: binary files that differ
+  stdout: |
+    Binary files a and b differ
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a b
+    mode: "644"
+  - path: b
+    data: |
+      a c
+    mode: "644"
+- name: binary files that are the same
+  stdout: |
+    Files a and b are identical
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      a b
+    mode: "644"
+  - path: b
+    data: |
+      a b
+    mode: "644"
+- name: a binary file and a text file
+  stdout: |
+    Binary files a and b differ
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a b
+    mode: "644"
+  - path: b
+    data: |
+      text
+    mode: "644"
+- name: binary files with brief
+  stdout: |
+    Files a and b differ
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a b
+    mode: "644"
+  - path: b
+    data: |
+      a c
+    mode: "644"
+- name: binary files as text
+  stdout: |
+    1c1
+    < a b
+    ---
+    > a c
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a b
+    mode: "644"
+  - path: b
+    data: |
+      a c
+    mode: "644"
+- name: ignore case
+  stdout: |
+    3c3
+    < x
+    ---
+    > y
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      Hello
+      World
+      x
+    mode: "644"
+  - path: b
+    data: |
+      hello
+      WORLD
+      y
+    mode: "644"
+- name: ignore all space
+  stdout: |
+    4c4
+    < f
+    ---
+    > g
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a b
+        c
+      d e
+      f
+    mode: "644"
+  - path: b
+    data: |
+      ab
+      c  
+      d	e
+      g
+    mode: "644"
+- name: ignore space change
+  stdout: |
+    5c5
+    < ab
+    ---
+    > a b
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a b
+        c
+      d e
+      f 
+      ab
+    mode: "644"
+  - path: b
+    data: |
+      a  b
+       c
+      d	e
+      f
+      a b
+    mode: "644"
+- name: ignore space change and the newline at the end
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "644"
+- name: ignore trailing space
+  stdout: |
+    3c3
+    <  c
+    ---
+    > c
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a 
+      b	
+       c
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+      c
+    mode: "644"
+- name: ignore tab expansion
+  stdout: |
+    3c3
+    <  x
+    ---
+    > x
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data64: CWEKYWIJYwogeAo=
+    mode: "644"
+  - path: b
+    data: "        a\nab      c\nx\n"
+    mode: "644"
+- name: ignore blank lines
+  stdout: |
+    4a4
+    > X
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      
+      b
+      c
+      d
+      e
+      f
+      g
+      h
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+      c
+      X
+      d
+      e
+      f
+      
+      g
+      h
+    mode: "644"
+- name: ignore blank lines in unified
+  stdout: "--- old\n+++ new\n@@ -1,7 +1,7 @@\n a\n-\n b\n c\n+X\n d\n e\n f\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      
+      b
+      c
+      d
+      e
+      f
+      g
+      h
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+      c
+      X
+      d
+      e
+      f
+      
+      g
+      h
+    mode: "644"
+- name: ignore blank lines in unified with one line
+  stdout: "--- old\n+++ new\n@@ -1,5 +1,5 @@\n a\n-\n b\n c\n+X\n d\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      
+      b
+      c
+      d
+      e
+      f
+      g
+      h
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+      c
+      X
+      d
+      e
+      f
+      
+      g
+      h
+    mode: "644"
+- name: ignore blank lines only
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      a
+      
+      b
+    mode: "644"
+  - path: b
+    data: |+
+      a
+      b
+
+    mode: "644"
+- name: a line of spaces is not blank without -b
+  stdout: |
+    2,3d1
+    <  
+    < 	
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      x
+       
+      	
+      y
+    mode: "644"
+  - path: b
+    data: |
+      x
+      y
+    mode: "644"
+- name: a line of spaces is blank with -b
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      x
+       
+      	
+      y
+    mode: "644"
+  - path: b
+    data: |
+      x
+      y
+    mode: "644"
+- name: ignore matching lines
+  stdout: |
+    4c4
+    < c
+    ---
+    > d
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      1
+      b
+      c
+    mode: "644"
+  - path: b
+    data: |
+      a
+      2
+      b
+      d
+    mode: "644"
+- name: ignore matching lines in unified
+  stdout: "--- old\n+++ new\n@@ -1,8 +1,8 @@\n-# one\n+# two\n a\n b\n c\n d\n e\n f\n-g\n+G\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: "# one\na\nb\nc\nd\ne\nf\ng\n"
+    mode: "644"
+  - path: b
+    data: "# two\na\nb\nc\nd\ne\nf\nG\n"
+    mode: "644"
+- name: a bad expression for -I
+  stdout: ""
+  stderr: "diff: '[': Invalid regular expression\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: b
+    data: |
+      b
+    mode: "644"
+- name: strip trailing carriage returns
+  stdout: |
+    3c3
+    < c
+    ---
+    > d
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data64: YQ0KYg0KYw0K
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+      d
+    mode: "644"
+- name: carriage returns count without the flag
+  stdout: ""
+  stdout64: MWMxCjwgYQ0KLS0tCj4gYQo=
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data64: YQ0KYgo=
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+    mode: "644"
+- name: labels in the normal format do nothing
+  stdout: |
+    1c1
+    < a
+    ---
+    > b
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: b
+    data: |
+      b
+    mode: "644"
+- name: too many labels
+  stdout: ""
+  stderr: "diff: too many file label options\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: b
+    data: |
+      b
+    mode: "644"
+- name: an ed script
+  stdout: |
+    6a
+    g
+    h
+    .
+    4d
+    2c
+    B
+    .
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      b
+      c
+      d
+      e
+      f
+    mode: "644"
+  - path: b
+    data: |
+      a
+      B
+      c
+      e
+      f
+      g
+      h
+    mode: "644"
+- name: an ed script with lines that are a dot
+  stdout: |
+    5a
+    ..
+    .
+    s/.//
+    4c
+    ..
+    .
+    s/.//
+    a
+    X
+    .
+    2d
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      .
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+      .
+      X
+      d
+      .
+    mode: "644"
+- name: an ed script without a newline at the end
+  stdout: |
+    2c
+    c
+    .
+  stderr: "diff: a: No newline at end of file\n\ndiff: b: No newline at end of file\n\n"
+  status: 2
+  files:
+  - path: a
+    data: |-
+      a
+      b
+    mode: "644"
+  - path: b
+    data: |-
+      a
+      c
+    mode: "644"
+- name: a forward ed script
+  stdout: |
+    c2
+    B
+    .
+    d4
+    a6
+    g
+    h
+    .
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      b
+      c
+      d
+      e
+      f
+    mode: "644"
+  - path: b
+    data: |
+      a
+      B
+      c
+      e
+      f
+      g
+      h
+    mode: "644"
+- name: the format of RCS
+  stdout: |
+    d2 1
+    a2 1
+    B
+    d4 1
+    a6 2
+    g
+    h
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      b
+      c
+      d
+      e
+      f
+    mode: "644"
+  - path: b
+    data: |
+      a
+      B
+      c
+      e
+      f
+      g
+      h
+    mode: "644"
+- name: the format of RCS without a newline at the end
+  stdout: |-
+    d2 1
+    a2 1
+    c
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |-
+      a
+      b
+    mode: "644"
+  - path: b
+    data: |-
+      a
+      c
+    mode: "644"
+- name: side by side
+  stdout: |
+    abc							      |	abd
+    	x						      |		y
+    same								same
+    longlonglonglonglonglonglonglonglonglong line here	      |	longlonglonglonglonglonglonglonglonglong line HERE
+    del							      |	ins
+    							      >	more
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      abc
+      	x
+      same
+      longlonglonglonglonglonglonglonglonglong line here
+      del
+    mode: "644"
+  - path: b
+    data: |
+      abd
+      	y
+      same
+      longlonglonglonglonglonglonglonglonglong line HERE
+      ins
+      more
+    mode: "644"
+- name: side by side with a width of 40
+  stdout: |
+    abc		   |	abd
+    	x	   |		y
+    same			same
+    longlonglonglong   |	longlonglonglong
+    del		   |	ins
+    		   >	more
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      abc
+      	x
+      same
+      longlonglonglonglonglonglonglonglonglong line here
+      del
+    mode: "644"
+  - path: b
+    data: |
+      abd
+      	y
+      same
+      longlonglonglonglonglonglonglonglonglong line HERE
+      ins
+      more
+    mode: "644"
+- name: side by side with a width of 41
+  stdout: |
+    abc		    |	abd
+    	x	    |		y
+    same			same
+    longlonglonglongl   |	longlonglonglongl
+    del		    |	ins
+    		    >	more
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      abc
+      	x
+      same
+      longlonglonglonglonglonglonglonglonglong line here
+      del
+    mode: "644"
+  - path: b
+    data: |
+      abd
+      	y
+      same
+      longlonglonglonglonglonglonglonglonglong line HERE
+      ins
+      more
+    mode: "644"
+- name: side by side without the common lines
+  stdout: |
+    abc	      |	abd
+    	x     |		y
+    longlonglongl |	longlonglongl
+    del	      |	ins
+    	      >	more
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      abc
+      	x
+      same
+      longlonglonglonglonglonglonglonglonglong line here
+      del
+    mode: "644"
+  - path: b
+    data: |
+      abd
+      	y
+      same
+      longlonglonglonglonglonglonglonglonglong line HERE
+      ins
+      more
+    mode: "644"
+- name: side by side with the left column
+  stdout: |
+    abc	      |	abd
+    	x     |		y
+    same	      (
+    longlonglongl |	longlonglongl
+    del	      |	ins
+    	      >	more
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      abc
+      	x
+      same
+      longlonglonglonglonglonglonglonglonglong line here
+      del
+    mode: "644"
+  - path: b
+    data: |
+      abd
+      	y
+      same
+      longlonglonglonglonglonglonglonglonglong line HERE
+      ins
+      more
+    mode: "644"
+- name: side by side with tabs expanded
+  stdout: |
+    abc           |  abd
+            x     |          y
+    same             same
+    longlonglongl |  longlonglongl
+    del           |  ins
+                  >  more
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      abc
+      	x
+      same
+      longlonglonglonglonglonglonglonglonglong line here
+      del
+    mode: "644"
+  - path: b
+    data: |
+      abd
+      	y
+      same
+      longlonglonglonglonglonglonglonglonglong line HERE
+      ins
+      more
+    mode: "644"
+- name: side by side with deleted lines and control characters
+  stdout: |
+    a		a
+    .	      <
+    b		b
+    c	      |	.
+    	      >	X
+    d		d
+    xyz	      |	.
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      .
+      b
+      c
+      d
+      xyz
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+      .
+      X
+      d
+      .
+    mode: "644"
+- name: side by side with a small width
+  stdout: "  |  \n     \n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      abc
+      same
+    mode: "644"
+  - path: b
+    data: |
+      abd
+      same
+    mode: "644"
+- name: side by side and a tab size
+  stdout: |
+    a	b		  |	a	c
+    same			same
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a	b
+      same
+    mode: "644"
+  - path: b
+    data: |
+      a	c
+      same
+    mode: "644"
+- name: expand tabs
+  stdout: "--- old\n+++ new\n@@ -1,4 +1,4 @@\n-a       b\n+a       c\n \n-x\n+y\n         q\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a	b
+      
+      x
+      	q
+    mode: "644"
+  - path: b
+    data: |
+      a	c
+      
+      y
+      	q
+    mode: "644"
+- name: initial tab
+  stdout: |
+    1c1
+    <	a	b
+    ---
+    >	a	c
+    3c3
+    <	x
+    ---
+    >	y
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a	b
+      
+      x
+      	q
+    mode: "644"
+  - path: b
+    data: |
+      a	c
+      
+      y
+      	q
+    mode: "644"
+- name: initial tab in unified
+  stdout: "--- old\n+++ new\n@@ -1,4 +1,4 @@\n-\ta\tb\n+\ta\tc\n\t\n-\tx\n+\ty\n\t\tq\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a	b
+      
+      x
+      	q
+    mode: "644"
+  - path: b
+    data: |
+      a	c
+      
+      y
+      	q
+    mode: "644"
+- name: initial tab in context
+  stdout: "*** old\n--- new\n***************\n*** 1,4 ****\n!\ta\tb\n \t\n!\tx\n \t\tq\n--- 1,4 ----\n!\ta\tc\n \t\n!\ty\n \t\tq\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a	b
+      
+      x
+      	q
+    mode: "644"
+  - path: b
+    data: |
+      a	c
+      
+      y
+      	q
+    mode: "644"
+- name: expand tabs with a tab size
+  stdout: "*** old\n--- new\n***************\n*** 1,4 ****\n! a   b\n  \n! x\n      q\n--- 1,4 ----\n! a   c\n  \n! y\n      q\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a	b
+      
+      x
+      	q
+    mode: "644"
+  - path: b
+    data: |
+      a	c
+      
+      y
+      	q
+    mode: "644"
+- name: suppress the blank before empty lines
+  stdout: "--- old\n+++ new\n@@ -1,4 +1,4 @@\n-a\tb\n+a\tc\n\n-x\n+y\n \tq\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a	b
+      
+      x
+      	q
+    mode: "644"
+  - path: b
+    data: |
+      a	c
+      
+      y
+      	q
+    mode: "644"
+- name: suppress the blank in the normal format
+  stdout: |
+    1,2c1
+    <	a
+    <
+    ---
+    >	b
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |+
+      a
+
+    mode: "644"
+  - path: b
+    data: |
+      b
+    mode: "644"
+- name: show the function of C
+  stdout: "--- old\n+++ new\n@@ -5,3 +5,3 @@ int main_function_with_a_very_long_name_\n   x4\n-  x5\n+  X5\n   x6\n@@ -11,2 +11,2 @@ _other\n  w\n- q\n+ Q\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      int main_function_with_a_very_long_name_indeed(void)   
+        x1
+        x2
+        x3
+        x4
+        x5
+        x6
+      _other  
+       y
+       z
+       w
+       q
+    mode: "644"
+  - path: b
+    data: |
+      int main_function_with_a_very_long_name_indeed(void)   
+        x1
+        x2
+        x3
+        x4
+        X5
+        x6
+      _other  
+       y
+       z
+       w
+       Q
+    mode: "644"
+- name: show the function in context
+  stdout: "*** old\n--- new\n*************** int f(void)\n*** 4,6 ****\n    b;\n!   c;\n    d;\n--- 4,6 ----\n    b;\n!   C;\n    d;\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      int f(void)
+      {
+        a;
+        b;
+        c;
+        d;
+      }
+    mode: "644"
+  - path: b
+    data: |
+      int f(void)
+      {
+        a;
+        b;
+        C;
+        d;
+      }
+    mode: "644"
+- name: show a function line
+  stdout: "--- old\n+++ new\n@@ -2,3 +2,3 @@ _one\n 1\n-2\n+X\n 3\n@@ -8,2 +8,2 @@ _two\n 6\n-7\n+Y\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      _one
+      1
+      2
+      3
+      4
+      _two
+      5
+      6
+      7
+    mode: "644"
+  - path: b
+    data: |
+      _one
+      1
+      X
+      3
+      4
+      _two
+      5
+      6
+      Y
+    mode: "644"
+- name: color never
+  stdout: |
+    1c1
+    < a
+    ---
+    > b
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: b
+    data: |
+      b
+    mode: "644"
+- name: a bad color
+  stdout: ""
+  stderr: "diff: invalid color 'bad'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+- name: a file and a directory
+  stdout: |
+    1c1
+    < 1
+    ---
+    > 2
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      2
+    mode: "644"
+- name: a directory and a file
+  stdout: |
+    1c1
+    < 2
+    ---
+    > 1
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      2
+    mode: "644"
+- name: a directory without the file
+  stdout: ""
+  stderr: "diff: d/a: No such file or directory\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: the standard input and a directory
+  stdout: ""
+  stderr: "diff: cannot compare '-' to a directory\n"
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: the standard input
+  stdout: |
+    2c2
+    < 2
+    ---
+    > 3
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      3
+    mode: "644"
+- name: directories
+  stdout: "File da/e is a regular empty file while file db/e is a directory\ndiff da/f db/f\n1c1\n< 1\n---\n> 2\nFile da/fa is a regular file while file db/fa is a directory\nOnly in da: ob\nOnly in da: only\nCommon subdirectories: da/s2 and db/s2\nCommon subdirectories: da/sub and db/sub\nOnly in db: zz\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/e
+    mode: "644"
+  - path: da/f
+    data: |
+      1
+    mode: "644"
+  - path: da/fa
+    data: |
+      a
+    mode: "644"
+  - path: da/ob
+    data: |
+      b
+    mode: "644"
+  - path: da/only
+    dir: true
+    mode: "755"
+  - path: da/only/k
+    data: |
+      k
+    mode: "644"
+  - path: da/s2
+    dir: true
+    mode: "755"
+  - path: da/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: da/same
+    data: |
+      same
+    mode: "644"
+  - path: da/sub
+    dir: true
+    mode: "755"
+  - path: da/sub/g
+    data: |
+      x
+    mode: "644"
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/e
+    dir: true
+    mode: "755"
+  - path: db/f
+    data: |
+      2
+    mode: "644"
+  - path: db/fa
+    dir: true
+    mode: "755"
+  - path: db/s2
+    dir: true
+    mode: "755"
+  - path: db/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: db/same
+    data: |
+      same
+    mode: "644"
+  - path: db/sub
+    dir: true
+    mode: "755"
+  - path: db/sub/g
+    data: |
+      y
+    mode: "644"
+  - path: db/zz
+    data: |
+      z
+    mode: "644"
+- name: directories, recursive
+  stdout: "File da/e is a regular empty file while file db/e is a directory\ndiff -r da/f db/f\n1c1\n< 1\n---\n> 2\nFile da/fa is a regular file while file db/fa is a directory\nOnly in da: ob\nOnly in da: only\ndiff -r da/sub/g db/sub/g\n1c1\n< x\n---\n> y\nOnly in db: zz\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/e
+    mode: "644"
+  - path: da/f
+    data: |
+      1
+    mode: "644"
+  - path: da/fa
+    data: |
+      a
+    mode: "644"
+  - path: da/ob
+    data: |
+      b
+    mode: "644"
+  - path: da/only
+    dir: true
+    mode: "755"
+  - path: da/only/k
+    data: |
+      k
+    mode: "644"
+  - path: da/s2
+    dir: true
+    mode: "755"
+  - path: da/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: da/same
+    data: |
+      same
+    mode: "644"
+  - path: da/sub
+    dir: true
+    mode: "755"
+  - path: da/sub/g
+    data: |
+      x
+    mode: "644"
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/e
+    dir: true
+    mode: "755"
+  - path: db/f
+    data: |
+      2
+    mode: "644"
+  - path: db/fa
+    dir: true
+    mode: "755"
+  - path: db/s2
+    dir: true
+    mode: "755"
+  - path: db/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: db/same
+    data: |
+      same
+    mode: "644"
+  - path: db/sub
+    dir: true
+    mode: "755"
+  - path: db/sub/g
+    data: |
+      y
+    mode: "644"
+  - path: db/zz
+    data: |
+      z
+    mode: "644"
+- name: directories, recursive and unified
+  stdout: "File A is a regular empty file while file B is a directory\ndiff -ru -L A -L B A B\n--- A\n+++ B\n@@ -1 +1 @@\n-1\n+2\nFile A is a regular file while file B is a directory\nOnly in da: ob\nOnly in da: only\ndiff -ru -L A -L B A B\n--- A\n+++ B\n@@ -1 +1 @@\n-x\n+y\nOnly in db: zz\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/e
+    mode: "644"
+  - path: da/f
+    data: |
+      1
+    mode: "644"
+  - path: da/fa
+    data: |
+      a
+    mode: "644"
+  - path: da/ob
+    data: |
+      b
+    mode: "644"
+  - path: da/only
+    dir: true
+    mode: "755"
+  - path: da/only/k
+    data: |
+      k
+    mode: "644"
+  - path: da/s2
+    dir: true
+    mode: "755"
+  - path: da/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: da/same
+    data: |
+      same
+    mode: "644"
+  - path: da/sub
+    dir: true
+    mode: "755"
+  - path: da/sub/g
+    data: |
+      x
+    mode: "644"
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/e
+    dir: true
+    mode: "755"
+  - path: db/f
+    data: |
+      2
+    mode: "644"
+  - path: db/fa
+    dir: true
+    mode: "755"
+  - path: db/s2
+    dir: true
+    mode: "755"
+  - path: db/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: db/same
+    data: |
+      same
+    mode: "644"
+  - path: db/sub
+    dir: true
+    mode: "755"
+  - path: db/sub/g
+    data: |
+      y
+    mode: "644"
+  - path: db/zz
+    data: |
+      z
+    mode: "644"
+- name: directories, recursive and brief
+  stdout: "File da/e is a regular empty file while file db/e is a directory\nFiles da/f and db/f differ\nFile da/fa is a regular file while file db/fa is a directory\nOnly in da: ob\nOnly in da: only\nFiles da/sub/g and db/sub/g differ\nOnly in db: zz\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/e
+    mode: "644"
+  - path: da/f
+    data: |
+      1
+    mode: "644"
+  - path: da/fa
+    data: |
+      a
+    mode: "644"
+  - path: da/ob
+    data: |
+      b
+    mode: "644"
+  - path: da/only
+    dir: true
+    mode: "755"
+  - path: da/only/k
+    data: |
+      k
+    mode: "644"
+  - path: da/s2
+    dir: true
+    mode: "755"
+  - path: da/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: da/same
+    data: |
+      same
+    mode: "644"
+  - path: da/sub
+    dir: true
+    mode: "755"
+  - path: da/sub/g
+    data: |
+      x
+    mode: "644"
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/e
+    dir: true
+    mode: "755"
+  - path: db/f
+    data: |
+      2
+    mode: "644"
+  - path: db/fa
+    dir: true
+    mode: "755"
+  - path: db/s2
+    dir: true
+    mode: "755"
+  - path: db/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: db/same
+    data: |
+      same
+    mode: "644"
+  - path: db/sub
+    dir: true
+    mode: "755"
+  - path: db/sub/g
+    data: |
+      y
+    mode: "644"
+  - path: db/zz
+    data: |
+      z
+    mode: "644"
+- name: directories, new files
+  stdout: |
+    File da/e is a regular empty file while file db/e is a directory
+    Files da/f and db/f differ
+    File da/fa is a regular file while file db/fa is a directory
+    Files da/ob and db/ob differ
+    Files da/only/k and db/only/k differ
+    Files da/sub/g and db/sub/g differ
+    Files da/zz and db/zz differ
+  stderr: ""
+  status: 1
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/e
+    mode: "644"
+  - path: da/f
+    data: |
+      1
+    mode: "644"
+  - path: da/fa
+    data: |
+      a
+    mode: "644"
+  - path: da/ob
+    data: |
+      b
+    mode: "644"
+  - path: da/only
+    dir: true
+    mode: "755"
+  - path: da/only/k
+    data: |
+      k
+    mode: "644"
+  - path: da/s2
+    dir: true
+    mode: "755"
+  - path: da/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: da/same
+    data: |
+      same
+    mode: "644"
+  - path: da/sub
+    dir: true
+    mode: "755"
+  - path: da/sub/g
+    data: |
+      x
+    mode: "644"
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/e
+    dir: true
+    mode: "755"
+  - path: db/f
+    data: |
+      2
+    mode: "644"
+  - path: db/fa
+    dir: true
+    mode: "755"
+  - path: db/s2
+    dir: true
+    mode: "755"
+  - path: db/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: db/same
+    data: |
+      same
+    mode: "644"
+  - path: db/sub
+    dir: true
+    mode: "755"
+  - path: db/sub/g
+    data: |
+      y
+    mode: "644"
+  - path: db/zz
+    data: |
+      z
+    mode: "644"
+- name: directories, new files in the normal format
+  stdout: |
+    File da/e is a regular empty file while file db/e is a directory
+    diff -r -N da/f db/f
+    1c1
+    < 1
+    ---
+    > 2
+    File da/fa is a regular file while file db/fa is a directory
+    diff -r -N da/ob db/ob
+    1d0
+    < b
+    diff -r -N da/only/k db/only/k
+    1d0
+    < k
+    diff -r -N da/sub/g db/sub/g
+    1c1
+    < x
+    ---
+    > y
+    diff -r -N da/zz db/zz
+    0a1
+    > z
+  stderr: ""
+  status: 1
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/e
+    mode: "644"
+  - path: da/f
+    data: |
+      1
+    mode: "644"
+  - path: da/fa
+    data: |
+      a
+    mode: "644"
+  - path: da/ob
+    data: |
+      b
+    mode: "644"
+  - path: da/only
+    dir: true
+    mode: "755"
+  - path: da/only/k
+    data: |
+      k
+    mode: "644"
+  - path: da/s2
+    dir: true
+    mode: "755"
+  - path: da/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: da/same
+    data: |
+      same
+    mode: "644"
+  - path: da/sub
+    dir: true
+    mode: "755"
+  - path: da/sub/g
+    data: |
+      x
+    mode: "644"
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/e
+    dir: true
+    mode: "755"
+  - path: db/f
+    data: |
+      2
+    mode: "644"
+  - path: db/fa
+    dir: true
+    mode: "755"
+  - path: db/s2
+    dir: true
+    mode: "755"
+  - path: db/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: db/same
+    data: |
+      same
+    mode: "644"
+  - path: db/sub
+    dir: true
+    mode: "755"
+  - path: db/sub/g
+    data: |
+      y
+    mode: "644"
+  - path: db/zz
+    data: |
+      z
+    mode: "644"
+- name: directories, unidirectional new files
+  stdout: "File da/e is a regular empty file while file db/e is a directory\ndiff -rP da/f db/f\n1c1\n< 1\n---\n> 2\nFile da/fa is a regular file while file db/fa is a directory\nOnly in da: ob\nOnly in da: only\ndiff -rP da/sub/g db/sub/g\n1c1\n< x\n---\n> y\ndiff -rP da/zz db/zz\n0a1\n> z\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/e
+    mode: "644"
+  - path: da/f
+    data: |
+      1
+    mode: "644"
+  - path: da/fa
+    data: |
+      a
+    mode: "644"
+  - path: da/ob
+    data: |
+      b
+    mode: "644"
+  - path: da/only
+    dir: true
+    mode: "755"
+  - path: da/only/k
+    data: |
+      k
+    mode: "644"
+  - path: da/s2
+    dir: true
+    mode: "755"
+  - path: da/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: da/same
+    data: |
+      same
+    mode: "644"
+  - path: da/sub
+    dir: true
+    mode: "755"
+  - path: da/sub/g
+    data: |
+      x
+    mode: "644"
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/e
+    dir: true
+    mode: "755"
+  - path: db/f
+    data: |
+      2
+    mode: "644"
+  - path: db/fa
+    dir: true
+    mode: "755"
+  - path: db/s2
+    dir: true
+    mode: "755"
+  - path: db/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: db/same
+    data: |
+      same
+    mode: "644"
+  - path: db/sub
+    dir: true
+    mode: "755"
+  - path: db/sub/g
+    data: |
+      y
+    mode: "644"
+  - path: db/zz
+    data: |
+      z
+    mode: "644"
+- name: directories, report identical
+  stdout: "File da/e is a regular empty file while file db/e is a directory\ndiff -rs da/f db/f\n1c1\n< 1\n---\n> 2\nFile da/fa is a regular file while file db/fa is a directory\nOnly in da: ob\nOnly in da: only\nFiles da/s2/k and db/s2/k are identical\nFiles da/same and db/same are identical\ndiff -rs da/sub/g db/sub/g\n1c1\n< x\n---\n> y\nOnly in db: zz\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/e
+    mode: "644"
+  - path: da/f
+    data: |
+      1
+    mode: "644"
+  - path: da/fa
+    data: |
+      a
+    mode: "644"
+  - path: da/ob
+    data: |
+      b
+    mode: "644"
+  - path: da/only
+    dir: true
+    mode: "755"
+  - path: da/only/k
+    data: |
+      k
+    mode: "644"
+  - path: da/s2
+    dir: true
+    mode: "755"
+  - path: da/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: da/same
+    data: |
+      same
+    mode: "644"
+  - path: da/sub
+    dir: true
+    mode: "755"
+  - path: da/sub/g
+    data: |
+      x
+    mode: "644"
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/e
+    dir: true
+    mode: "755"
+  - path: db/f
+    data: |
+      2
+    mode: "644"
+  - path: db/fa
+    dir: true
+    mode: "755"
+  - path: db/s2
+    dir: true
+    mode: "755"
+  - path: db/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: db/same
+    data: |
+      same
+    mode: "644"
+  - path: db/sub
+    dir: true
+    mode: "755"
+  - path: db/sub/g
+    data: |
+      y
+    mode: "644"
+  - path: db/zz
+    data: |
+      z
+    mode: "644"
+- name: directories, exclude
+  stdout: "File da/e is a regular empty file while file db/e is a directory\nOnly in da: ob\nOnly in da: only\ndiff -r -x 'f*' '--exclude=s2' da/sub/g db/sub/g\n1c1\n< x\n---\n> y\nOnly in db: zz\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/e
+    mode: "644"
+  - path: da/f
+    data: |
+      1
+    mode: "644"
+  - path: da/fa
+    data: |
+      a
+    mode: "644"
+  - path: da/ob
+    data: |
+      b
+    mode: "644"
+  - path: da/only
+    dir: true
+    mode: "755"
+  - path: da/only/k
+    data: |
+      k
+    mode: "644"
+  - path: da/s2
+    dir: true
+    mode: "755"
+  - path: da/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: da/same
+    data: |
+      same
+    mode: "644"
+  - path: da/sub
+    dir: true
+    mode: "755"
+  - path: da/sub/g
+    data: |
+      x
+    mode: "644"
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/e
+    dir: true
+    mode: "755"
+  - path: db/f
+    data: |
+      2
+    mode: "644"
+  - path: db/fa
+    dir: true
+    mode: "755"
+  - path: db/s2
+    dir: true
+    mode: "755"
+  - path: db/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: db/same
+    data: |
+      same
+    mode: "644"
+  - path: db/sub
+    dir: true
+    mode: "755"
+  - path: db/sub/g
+    data: |
+      y
+    mode: "644"
+  - path: db/zz
+    data: |
+      z
+    mode: "644"
+- name: directories, exclude from a file
+  stdout: |
+    diff -r -X ex da/t db/t
+    1c1
+    < 1
+    ---
+    > 2
+  stderr: ""
+  status: 1
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/f
+    data: |
+      1
+    mode: "644"
+  - path: da/s
+    data: |
+      1
+    mode: "644"
+  - path: da/t
+    data: |
+      1
+    mode: "644"
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/f
+    data: |
+      2
+    mode: "644"
+  - path: db/s
+    data: |
+      2
+    mode: "644"
+  - path: db/t
+    data: |
+      2
+    mode: "644"
+  - path: ex
+    data: |
+      s*
+      f
+    mode: "644"
+- name: directories, starting file
+  stdout: "Common subdirectories: da/s2 and db/s2\nCommon subdirectories: da/sub and db/sub\nOnly in db: zz\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/e
+    mode: "644"
+  - path: da/f
+    data: |
+      1
+    mode: "644"
+  - path: da/fa
+    data: |
+      a
+    mode: "644"
+  - path: da/ob
+    data: |
+      b
+    mode: "644"
+  - path: da/only
+    dir: true
+    mode: "755"
+  - path: da/only/k
+    data: |
+      k
+    mode: "644"
+  - path: da/s2
+    dir: true
+    mode: "755"
+  - path: da/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: da/same
+    data: |
+      same
+    mode: "644"
+  - path: da/sub
+    dir: true
+    mode: "755"
+  - path: da/sub/g
+    data: |
+      x
+    mode: "644"
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/e
+    dir: true
+    mode: "755"
+  - path: db/f
+    data: |
+      2
+    mode: "644"
+  - path: db/fa
+    dir: true
+    mode: "755"
+  - path: db/s2
+    dir: true
+    mode: "755"
+  - path: db/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: db/same
+    data: |
+      same
+    mode: "644"
+  - path: db/sub
+    dir: true
+    mode: "755"
+  - path: db/sub/g
+    data: |
+      y
+    mode: "644"
+  - path: db/zz
+    data: |
+      z
+    mode: "644"
+- name: directories with a slash
+  stdout: "File da/e is a regular empty file while file db/e is a directory\ndiff da/f db/f\n1c1\n< 1\n---\n> 2\nFile da/fa is a regular file while file db/fa is a directory\nOnly in da/: ob\nOnly in da/: only\nCommon subdirectories: da/s2 and db/s2\nCommon subdirectories: da/sub and db/sub\nOnly in db: zz\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/e
+    mode: "644"
+  - path: da/f
+    data: |
+      1
+    mode: "644"
+  - path: da/fa
+    data: |
+      a
+    mode: "644"
+  - path: da/ob
+    data: |
+      b
+    mode: "644"
+  - path: da/only
+    dir: true
+    mode: "755"
+  - path: da/only/k
+    data: |
+      k
+    mode: "644"
+  - path: da/s2
+    dir: true
+    mode: "755"
+  - path: da/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: da/same
+    data: |
+      same
+    mode: "644"
+  - path: da/sub
+    dir: true
+    mode: "755"
+  - path: da/sub/g
+    data: |
+      x
+    mode: "644"
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/e
+    dir: true
+    mode: "755"
+  - path: db/f
+    data: |
+      2
+    mode: "644"
+  - path: db/fa
+    dir: true
+    mode: "755"
+  - path: db/s2
+    dir: true
+    mode: "755"
+  - path: db/s2/k
+    data: |
+      x
+    mode: "644"
+  - path: db/same
+    data: |
+      same
+    mode: "644"
+  - path: db/sub
+    dir: true
+    mode: "755"
+  - path: db/sub/g
+    data: |
+      y
+    mode: "644"
+  - path: db/zz
+    data: |
+      z
+    mode: "644"
+- name: directories, the flags in the line of each pair
+  stdout: "diff -r -b '--label=x' -Ly -U2 x y\n--- x\n+++ y\n@@ -1 +1 @@\n-1\n+2\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/f
+    data: |
+      1
+    mode: "644"
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/f
+    data: |
+      2
+    mode: "644"
+- name: directories, a name that needs quotes in the flags
+  stdout: |
+    diff -r -L 'x y' --label "it's" "x y" it's
+    1c1
+    < 1
+    ---
+    > 2
+  stderr: ""
+  status: 1
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/f
+    data: |
+      1
+    mode: "644"
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/f
+    data: |
+      2
+    mode: "644"
+- name: directories, binary files
+  stdout: |
+    Binary files da/f and db/f differ
+  stderr: ""
+  status: 1
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/f
+    data: |
+      a b
+    mode: "644"
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/f
+    data: |
+      a c
+    mode: "644"
+- name: directories, ignore the case of names
+  stdout: |
+    diff --ignore-file-name-case ca/a cb/A
+    1c1
+    < 1
+    ---
+    > 2
+    diff --ignore-file-name-case ca/B cb/b
+    1c1
+    < 1
+    ---
+    > 2
+  stderr: ""
+  status: 1
+  files:
+  - path: ca
+    dir: true
+    mode: "755"
+  - path: ca/B
+    data: |
+      1
+    mode: "644"
+  - path: ca/a
+    data: |
+      1
+    mode: "644"
+  - path: cb
+    dir: true
+    mode: "755"
+  - path: cb/A
+    data: |
+      2
+    mode: "644"
+  - path: cb/b
+    data: |
+      2
+    mode: "644"
+- name: directories, the case of names counts
+  stdout: "Only in cb: A\nOnly in ca: B\nOnly in ca: a\nOnly in cb: b\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: ca
+    dir: true
+    mode: "755"
+  - path: ca/B
+    data: |
+      1
+    mode: "644"
+  - path: ca/a
+    data: |
+      1
+    mode: "644"
+  - path: cb
+    dir: true
+    mode: "755"
+  - path: cb/A
+    data: |
+      2
+    mode: "644"
+  - path: cb/b
+    data: |
+      2
+    mode: "644"
+- name: directories, a symbolic link
+  stdout: |
+    diff -r da/l db/l
+    1c1
+    < 1
+    ---
+    > 2
+  stderr: ""
+  status: 1
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/l
+    link: t
+  - path: da/t
+    data: |
+      1
+    mode: "644"
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/l
+    data: |
+      2
+    mode: "644"
+  - path: db/t
+    data: |
+      1
+    mode: "644"
+- name: directories, a symbolic link without dereference
+  stdout: |
+    File da/l is a symbolic link while file db/l is a regular file
+  stderr: ""
+  status: 1
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/l
+    link: t
+  - path: da/t
+    data: |
+      1
+    mode: "644"
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/l
+    data: |
+      2
+    mode: "644"
+  - path: db/t
+    data: |
+      1
+    mode: "644"
+- name: directories, symbolic links that differ
+  stdout: |
+    Symbolic links 'da/l' -> 't' and 'db/l' -> 'u' differ
+  stderr: ""
+  status: 1
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/l
+    link: t
+  - path: da/m
+    link: t
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/l
+    link: u
+  - path: db/m
+    link: t
+- name: directories, a dangling link
+  stdout: ""
+  stderr: "diff: da/l: No such file or directory\n"
+  status: 2
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/l
+    link: nowhere
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/l
+    data: |
+      x
+    mode: "644"
+- name: from file
+  stdout: |
+    1c1
+    < 1
+    ---
+    > 2
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+  - path: b
+    data: |
+      2
+    mode: "644"
+  - path: c
+    data: |
+      1
+    mode: "644"
+- name: to file
+  stdout: |
+    1c1
+    < 2
+    ---
+    > 1
+    1c1
+    < 3
+    ---
+    > 1
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+  - path: b
+    data: |
+      2
+    mode: "644"
+  - path: c
+    data: |
+      3
+    mode: "644"
+- name: from file and to file
+  stdout: ""
+  stderr: "diff: --from-file and --to-file both specified\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+  - path: b
+    data: |
+      2
+    mode: "644"
+- name: new file at the top
+  stdout: |
+    0a1,2
+    > 1
+    > 2
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+    mode: "644"
+- name: new file at the top, second
+  stdout: |
+    1,2d0
+    < 1
+    < 2
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+    mode: "644"
+- name: new file and two missing files
+  stdout: ""
+  stderr: "diff: missing: No such file or directory\ndiff: missing2: No such file or directory\n"
+  status: 2
+- name: unidirectional new file
+  stdout: |
+    0a1
+    > 1
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+- name: unidirectional new file, second missing
+  stdout: ""
+  stderr: "diff: missing: No such file or directory\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+- name: a missing file
+  stdout: ""
+  stderr: "diff: missing: No such file or directory\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+- name: a name that needs quotes
+  stdout: ""
+  stderr: "diff: 'x y': No such file or directory\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+- name: a missing operand
+  stdout: ""
+  stderr: "diff: missing operand after 'a'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+- name: no operands
+  stdout: ""
+  stderr: "diff: missing operand after 'diff'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+- name: an extra operand
+  stdout: ""
+  stderr: "diff: extra operand 'c'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+- name: conflicting styles
+  stdout: ""
+  stderr: "diff: conflicting output style options\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+- name: conflicting styles, normal
+  stdout: ""
+  stderr: "diff: conflicting output style options\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+- name: brief beats the style
+  stdout: |
+    Files a and b differ
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+  - path: b
+    data: |
+      2
+    mode: "644"
+- name: a bad context length
+  stdout: ""
+  stderr: "diff: invalid context length 'x'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+- name: a negative context length
+  stdout: ""
+  stderr: "diff: invalid context length '-1'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+- name: a bad context length in a long flag
+  stdout: ""
+  stderr: "diff: invalid context length 'x'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+- name: a bad width
+  stdout: ""
+  stderr: "diff: invalid width '0'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+- name: a bad tab size
+  stdout: ""
+  stderr: "diff: invalid tabsize 'x'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+- name: a bad horizon
+  stdout: ""
+  stderr: "diff: invalid horizon length 'x'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+- name: an unknown flag
+  stdout: ""
+  stderr: "diff: invalid option -- 'k'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+- name: an unknown long flag
+  stdout: ""
+  stderr: "diff: unrecognized option '--foo'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+- name: an ambiguous long flag
+  stdout: ""
+  stderr: "diff: option '--ig' is ambiguous; possibilities: '--ignore-all-space' '--ignore-blank-lines' '--ignore-case' '--ignore-file-name-case' '--ignore-matching-lines' '--ignore-space-change' '--ignore-tab-expansion' '--ignore-trailing-space'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+- name: a missing value
+  stdout: ""
+  stderr: "diff: option requires an argument -- 'U'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+- name: horizon lines
+  stdout: |
+    1d0
+    < a
+    3a3,4
+    > a
+    > a
+    5a7
+    > b
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      d
+      a
+      d
+      d
+    mode: "644"
+  - path: b
+    data: |
+      d
+      a
+      a
+      a
+      d
+      d
+      b
+    mode: "644"
+- name: minimal
+  stdout: |
+    1,3d0
+    < b
+    < b
+    < b
+    5,7d1
+    < b
+    < b
+    < b
+    9c3,6
+    < b
+    ---
+    > a
+    > a
+    > a
+    > a
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      b
+      b
+      b
+      a
+      b
+      b
+      b
+      a
+      b
+      b
+      a
+    mode: "644"
+  - path: b
+    data: |
+      a
+      a
+      a
+      a
+      a
+      a
+      b
+      a
+    mode: "644"
+- name: not minimal
+  stdout: |
+    1,7d0
+    < b
+    < b
+    < b
+    < a
+    < b
+    < b
+    < b
+    9c2,6
+    < b
+    ---
+    > a
+    > a
+    > a
+    > a
+    > a
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      b
+      b
+      b
+      a
+      b
+      b
+      b
+      a
+      b
+      b
+      a
+    mode: "644"
+  - path: b
+    data: |
+      a
+      a
+      a
+      a
+      a
+      a
+      b
+      a
+    mode: "644"
+- name: a long line
+  stdout: |
+    1c1
+    < xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx1
+    ---
+    > xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx2
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx1
+    mode: "644"
+  - path: b
+    data: |
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx2
+    mode: "644"
+- name: side by side without a newline at the end
+  stdout: "a\ta\nb     \\\tb\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |-
+      a
+      b
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+    mode: "644"
+- name: brief with ignored white space
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      a  b
+    mode: "644"
+  - path: b
+    data: |
+      a b
+    mode: "644"
+- name: ignore case applies to -I
+  stdout: |
+    2c2
+    < X1
+    ---
+    > X2
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      X1
+      b
+    mode: "644"
+  - path: b
+    data: |
+      a
+      X2
+      b
+    mode: "644"
+- name: an ed script that deletes everything
+  stdout: |
+    1,3d
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: b
+    mode: "644"
+- name: the standard input twice
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: to file that is a directory
+  stdout: ""
+  stderr: "diff: d/: No such file or directory\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+  - path: b
+    data: |
+      2
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      1
+    mode: "644"
+  - path: d/b
+    data: |
+      3
+    mode: "644"
+- name: identical directories
+  stdout: |
+    Files da/f and db/f are identical
+  stderr: ""
+  status: 0
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/f
+    data: |
+      1
+    mode: "644"
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/f
+    data: |
+      1
+    mode: "644"
+- name: directories, a new subdirectory
+  stdout: "diff -rNu -L A -L B A B\n--- A\n+++ B\n@@ -1 +0,0 @@\n-1\ndiff -rNu -L A -L B A B\n--- A\n+++ B\n@@ -1 +0,0 @@\n-2\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: da
+    dir: true
+    mode: "755"
+  - path: da/sub
+    dir: true
+    mode: "755"
+  - path: da/sub/deep
+    dir: true
+    mode: "755"
+  - path: da/sub/deep/f
+    data: |
+      1
+    mode: "644"
+  - path: da/sub/g
+    data: |
+      2
+    mode: "644"
+  - path: db
+    dir: true
+    mode: "755"
+- name: context with insertions only
+  stdout: "*** old\n--- new\n***************\n*** 1,3 ****\n--- 1,4 ----\n  1\n  2\n+ x\n  3\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: b
+    data: |
+      1
+      2
+      x
+      3
+    mode: "644"
+- name: unified with two hunks that touch
+  stdout: "--- old\n+++ new\n@@ -1,6 +1,6 @@\n 1\n-2\n+X\n 3\n 4\n-5\n+Y\n 6\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+    mode: "644"
+  - path: b
+    data: |
+      1
+      X
+      3
+      4
+      Y
+      6
+      7
+    mode: "644"
+- name: unified with two hunks one line apart
+  stdout: "--- old\n+++ new\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3\n@@ -5,3 +5,3 @@\n 5\n-6\n+Y\n 7\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+    mode: "644"
+  - path: b
+    data: |
+      1
+      X
+      3
+      4
+      5
+      Y
+      7
+    mode: "644"
+- name: help
+  stdout: "Usage: diff [OPTION]... FILES\nCompare FILES line by line.\n\nMandatory arguments to long options are mandatory for short options too.\n      --normal                  output a normal diff (the default)\n  -q, --brief                   report only when files differ\n  -s, --report-identical-files  report when two files are the same\n  -c, -C NUM, --context[=NUM]   output NUM (default 3) lines of copied context\n  -u, -U NUM, --unified[=NUM]   output NUM (default 3) lines of unified context\n  -e, --ed                      output an ed script\n  -n, --rcs                     output an RCS format diff\n  -y, --side-by-side            output in two columns\n  -W, --width=NUM               output at most NUM (default 130) print columns\n      --left-column             output only the left column of common lines\n      --suppress-common-lines   do not output common lines\n\n  -p, --show-c-function         show which C function each change is in\n  -F, --show-function-line=RE   show the most recent line matching RE\n      --label LABEL             use LABEL instead of file name and timestamp\n                                  (can be repeated)\n\n  -t, --expand-tabs             expand tabs to spaces in output\n  -T, --initial-tab             make tabs line up by prepending a tab\n      --tabsize=NUM             tab stops every NUM (default 8) print columns\n      --suppress-blank-empty    suppress space or tab before empty output lines\n  -l, --paginate                pass output through 'pr' to paginate it\n\n  -r, --recursive                 recursively compare any subdirectories found\n      --no-dereference            don't follow symbolic links\n  -N, --new-file                  treat absent files as empty\n      --unidirectional-new-file   treat absent first files as empty\n      --ignore-file-name-case     ignore case when comparing file names\n      --no-ignore-file-name-case  consider case when comparing file names\n  -x, --exclude=PAT               exclude files that match PAT\n  -X, --exclude-from=FILE         exclude files that match any pattern in FILE\n  -S, --starting-file=FILE        start with FILE when comparing directories\n      --from-file=FILE1           compare FILE1 to all operands;\n                                    FILE1 can be a directory\n      --to-file=FILE2             compare all operands to FILE2;\n                                    FILE2 can be a directory\n\n  -i, --ignore-case               ignore case differences in file contents\n  -E, --ignore-tab-expansion      ignore changes due to tab expansion\n  -Z, --ignore-trailing-space     ignore white space at line end\n  -b, --ignore-space-change       ignore changes in the amount of white space\n  -w, --ignore-all-space          ignore all white space\n  -B, --ignore-blank-lines        ignore changes where lines are all blank\n  -I, --ignore-matching-lines=RE  ignore changes where all lines match RE\n\n  -a, --text                      treat all files as text\n      --strip-trailing-cr         strip trailing carriage return on input\n\n  -D, --ifdef=NAME                output merged file with '#ifdef NAME' diffs\n      --GTYPE-group-format=GFMT   format GTYPE input groups with GFMT\n      --line-format=LFMT          format all input lines with LFMT\n      --LTYPE-line-format=LFMT    format LTYPE input lines with LFMT\n    These format options provide fine-grained control over the output\n      of diff, generalizing -D/--ifdef.\n    LTYPE is 'old', 'new', or 'unchanged'.  GTYPE is LTYPE or 'changed'.\n    GFMT (only) may contain:\n      %<  lines from FILE1\n      %>  lines from FILE2\n      %=  lines common to FILE1 and FILE2\n      %[-][WIDTH][.[PREC]]{doxX}LETTER  printf-style spec for LETTER\n        LETTERs are as follows for new group, lower case for old group:\n          F  first line number\n          L  last line number\n          N  number of lines = L-F+1\n          E  F-1\n          M  L+1\n      %(A=B?T:E)  if A equals B then T else E\n    LFMT (only) may contain:\n      %L  contents of line\n      %l  contents of line, excluding any trailing newline\n      %[-][WIDTH][.[PREC]]{doxX}n  printf-style spec for input line number\n    Both GFMT and LFMT may contain:\n      %%  %\n      %c'C'  the single character C\n      %c'\\OOO'  the character with octal code OOO\n      C    the character C (other characters represent themselves)\n\n  -d, --minimal            try hard to find a smaller set of changes\n      --horizon-lines=NUM  keep NUM lines of the common prefix and suffix\n      --speed-large-files  assume large files and many scattered small changes\n      --color[=WHEN]       color output; WHEN is 'never', 'always', or 'auto';\n                             plain --color means --color='auto'\n      --palette=PALETTE    the colors to use when --color is active; PALETTE is\n                             a colon-separated list of terminfo capabilities\n\n      --help               display this help and exit\n  -v, --version            output version information and exit\n\nFILES are 'FILE1 FILE2' or 'DIR1 DIR2' or 'DIR FILE' or 'FILE DIR'.\nIf --from-file or --to-file is given, there are no restrictions on FILE(s).\nIf a FILE is '-', read standard input.\nExit status is 0 if inputs are the same, 1 if different, 2 if trouble.\n\nReport bugs to: bug-diffutils@gnu.org\nGNU diffutils home page: <https://www.gnu.org/software/diffutils/>\nGeneral help using GNU software: <https://www.gnu.org/gethelp/>\n"
+  stderr: ""
+  status: 0
+- name: to file that is a directory, with directories
+  stdout: "diff '--to-file=d' e/a d/a\n1c1\n< 5\n---\n> 1\nOnly in d: b\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      1
+    mode: "644"
+  - path: d/b
+    data: |
+      3
+    mode: "644"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/a
+    data: |
+      5
+    mode: "644"
+- name: side by side, lines without a newline
+  stdout: |
+    c     /	b
+    d     <
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      c
+      d
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: side by side, an incomplete line on the left
+  stdout: "b     \\\tc\n      >\td\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: b
+    mode: "644"
+  - path: b
+    data: |
+      c
+      d
+    mode: "644"
+- name: color always, normal
+  stdout: |
+    [36m1a2[0m
+    [32m> X[0m
+    [36m3d3[0m
+    [31m< c[0m
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: b
+    data: |
+      a
+      X
+      b
+    mode: "644"
+- name: color always, unified
+  stdout: "\x1b[1m--- old\x1b[0m\n\x1b[1m+++ new\x1b[0m\n\x1b[36m@@ -1,3 +1,3 @@\x1b[0m\n a\n\x1b[32m+X\x1b[0m\n b\n\x1b[31m-c\x1b[0m\n\\ No newline at end of file\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |-
+      a
+      b
+      c
+    mode: "644"
+  - path: b
+    data: |
+      a
+      X
+      b
+    mode: "644"
+- name: color always, context
+  stdout: "\x1b[1m*** old\x1b[0m\n\x1b[1m--- new\x1b[0m\n***************\n\x1b[36m*** 1,3 ****\x1b[0m\n\x1b[31m  a\x1b[0m\n\x1b[31m  b\x1b[0m\n\x1b[31m- c\x1b[0m\n\x1b[36m--- 1,3 ----\x1b[0m\n\x1b[32m  a\x1b[0m\n\x1b[32m+ X\x1b[0m\n\x1b[32m  b\x1b[0m\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: b
+    data: |
+      a
+      X
+      b
+    mode: "644"
+- name: color always, side by side
+  stdout: |
+    a	a
+    [32m      >	X
+    [0mb	b
+    c     |	d
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: b
+    data: |
+      a
+      X
+      b
+      d
+    mode: "644"
+- name: color auto without a terminal
+  stdout: |
+    1c1
+    < a
+    ---
+    > b
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: b
+    data: |
+      b
+    mode: "644"
+- name: color auto on a terminal
+  stdout: "\x1b[1m--- old\x1b[0m\n\x1b[1m+++ new\x1b[0m\n\x1b[36m@@ -1,4 +1,5 @@\x1b[0m\n 1\n\x1b[31m-2\x1b[0m\n\x1b[32m+x\x1b[0m\n 3\n 4\n\x1b[32m+y\x1b[0m\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: color on a terminal
+  stdout: "\x1b[1m--- old\x1b[0m\n\x1b[1m+++ new\x1b[0m\n\x1b[36m@@ -1,4 +1,5 @@\x1b[0m\n 1\n\x1b[31m-2\x1b[0m\n\x1b[32m+x\x1b[0m\n 3\n 4\n\x1b[32m+y\x1b[0m\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: color auto on a terminal without TERM
+  stdout: "\x1b[1m--- old\x1b[0m\n\x1b[1m+++ new\x1b[0m\n\x1b[36m@@ -1,4 +1,5 @@\x1b[0m\n 1\n\x1b[31m-2\x1b[0m\n\x1b[32m+x\x1b[0m\n 3\n 4\n\x1b[32m+y\x1b[0m\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: color auto on a terminal with an empty TERM
+  stdout: "\x1b[1m--- old\x1b[0m\n\x1b[1m+++ new\x1b[0m\n\x1b[36m@@ -1,4 +1,5 @@\x1b[0m\n 1\n\x1b[31m-2\x1b[0m\n\x1b[32m+x\x1b[0m\n 3\n 4\n\x1b[32m+y\x1b[0m\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: color auto on a dumb terminal
+  stdout: "--- old\n+++ new\n@@ -1,4 +1,5 @@\n 1\n-2\n+x\n 3\n 4\n+y\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: color auto on a terminal without colors
+  stdout: "\x1b[1m--- old\x1b[0m\n\x1b[1m+++ new\x1b[0m\n\x1b[36m@@ -1,4 +1,5 @@\x1b[0m\n 1\n\x1b[31m-2\x1b[0m\n\x1b[32m+x\x1b[0m\n 3\n 4\n\x1b[32m+y\x1b[0m\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: color auto on an unknown terminal
+  stdout: "\x1b[1m--- old\x1b[0m\n\x1b[1m+++ new\x1b[0m\n\x1b[36m@@ -1,4 +1,5 @@\x1b[0m\n 1\n\x1b[31m-2\x1b[0m\n\x1b[32m+x\x1b[0m\n 3\n 4\n\x1b[32m+y\x1b[0m\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: color auto on a terminal with NO_COLOR
+  stdout: "\x1b[1m--- old\x1b[0m\n\x1b[1m+++ new\x1b[0m\n\x1b[36m@@ -1,4 +1,5 @@\x1b[0m\n 1\n\x1b[31m-2\x1b[0m\n\x1b[32m+x\x1b[0m\n 3\n 4\n\x1b[32m+y\x1b[0m\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: no color on a terminal
+  stdout: "--- old\n+++ new\n@@ -1,4 +1,5 @@\n 1\n-2\n+x\n 3\n 4\n+y\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: color never on a terminal
+  stdout: "--- old\n+++ new\n@@ -1,4 +1,5 @@\n 1\n-2\n+x\n 3\n 4\n+y\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: color always on a dumb terminal
+  stdout: "\x1b[1m--- old\x1b[0m\n\x1b[1m+++ new\x1b[0m\n\x1b[36m@@ -1,4 +1,5 @@\x1b[0m\n 1\n\x1b[31m-2\x1b[0m\n\x1b[32m+x\x1b[0m\n 3\n 4\n\x1b[32m+y\x1b[0m\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: the color yes
+  stdout: ""
+  stderr: "diff: invalid color 'yes'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: the color force
+  stdout: ""
+  stderr: "diff: invalid color 'force'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: the color none
+  stdout: ""
+  stderr: "diff: invalid color 'none'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: the color no
+  stdout: ""
+  stderr: "diff: invalid color 'no'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: the color tty
+  stdout: ""
+  stderr: "diff: invalid color 'tty'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: the color empty
+  stdout: ""
+  stderr: "diff: invalid color ''\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette
+  stdout: "\x1b[4m--- old\x1b[0m\n\x1b[4m+++ new\x1b[0m\n\x1b[33m@@ -1,4 +1,5 @@\x1b[0m\n 1\n\x1b[34m-2\x1b[0m\n\x1b[35m+x\x1b[0m\n 3\n 4\n\x1b[35m+y\x1b[0m\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette, normal
+  stdout: |
+    [33m2c2[0m
+    [34m< 2[0m
+    ---
+    [35m> x[0m
+    [33m4a5[0m
+    [35m> y[0m
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette, context
+  stdout: "\x1b[4m*** old\x1b[0m\n\x1b[4m--- new\x1b[0m\n***************\n\x1b[33m*** 1,4 ****\x1b[0m\n\x1b[34m  1\x1b[0m\n\x1b[34m! 2\x1b[0m\n\x1b[34m  3\x1b[0m\n\x1b[34m  4\x1b[0m\n\x1b[33m--- 1,5 ----\x1b[0m\n\x1b[35m  1\x1b[0m\n\x1b[35m! x\x1b[0m\n\x1b[35m  3\x1b[0m\n\x1b[35m  4\x1b[0m\n\x1b[35m+ y\x1b[0m\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette, side by side
+  stdout: |-
+    1		1
+    2	      |	x
+    3		3
+    4		4
+    [35m	      >	y
+    [0m
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette on a terminal
+  stdout: "\x1b[1m--- old\x1b[0m\n\x1b[1m+++ new\x1b[0m\n\x1b[36m@@ -1,4 +1,5 @@\x1b[0m\n 1\n\x1b[31m-2\x1b[0m\n\x1b[35m+x\x1b[0m\n 3\n 4\n\x1b[35m+y\x1b[0m\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette without color
+  stdout: "--- old\n+++ new\n@@ -1,4 +1,5 @@\n 1\n-2\n+x\n 3\n 4\n+y\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette with a reset
+  stdout: "\x1b[4m--- old\x1b[7m\n\x1b[4m+++ new\x1b[7m\n\x1b[36m@@ -1,4 +1,5 @@\x1b[7m\n 1\n\x1b[31m-2\x1b[7m\n\x1b[32m+x\x1b[7m\n 3\n 4\n\x1b[32m+y\x1b[7m\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette with the text around a code
+  stdout: "<4>--- old<0>\n<4>+++ new<0>\n<36>@@ -1,4 +1,5 @@<0>\n 1\n<31>-2<0>\n<32>+x<0>\n 3\n 4\n<32>+y<0>\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette with an empty value
+  stdout: "\x1b[m--- old\x1b[0m\n\x1b[m+++ new\x1b[0m\n\x1b[36m@@ -1,4 +1,5 @@\x1b[0m\n 1\n\x1b[31m-2\x1b[0m\n\x1b[5m+x\x1b[0m\n 3\n 4\n\x1b[5m+y\x1b[0m\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: an empty palette
+  stdout: "\x1b[1m--- old\x1b[0m\n\x1b[1m+++ new\x1b[0m\n\x1b[36m@@ -1,4 +1,5 @@\x1b[0m\n 1\n\x1b[31m-2\x1b[0m\n\x1b[32m+x\x1b[0m\n 3\n 4\n\x1b[32m+y\x1b[0m\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette of colons
+  stdout: "\x1b[4m--- old\x1b[0m\n\x1b[4m+++ new\x1b[0m\n\x1b[36m@@ -1,4 +1,5 @@\x1b[0m\n 1\n\x1b[31m-2\x1b[0m\n\x1b[32m+x\x1b[0m\n 3\n 4\n\x1b[32m+y\x1b[0m\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette that names a key twice
+  stdout: "\x1b[2m--- old\x1b[0m\n\x1b[2m+++ new\x1b[0m\n\x1b[36m@@ -1,4 +1,5 @@\x1b[0m\n 1\n\x1b[31m-2\x1b[0m\n\x1b[32m+x\x1b[0m\n 3\n 4\n\x1b[32m+y\x1b[0m\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: two palettes
+  stdout: "\x1b[1m--- old\x1b[0m\n\x1b[1m+++ new\x1b[0m\n\x1b[36m@@ -1,4 +1,5 @@\x1b[0m\n 1\n\x1b[31m-2\x1b[0m\n\x1b[35m+x\x1b[0m\n 3\n 4\n\x1b[35m+y\x1b[0m\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette with an entry of ls
+  stdout: "\x1b[1m--- old\x1b[0m\n\x1b[1m+++ new\x1b[0m\n\x1b[36m@@ -1,4 +1,5 @@\x1b[0m\n 1\n\x1b[31m-2\x1b[0m\n\x1b[35m+x\x1b[0m\n 3\n 4\n\x1b[35m+y\x1b[0m\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette with escapes
+  stdout: ""
+  stdout64: G1sbRQcgf1xeOj05bS0tLSBvbGQbWzBtChtbG0UHIH9cXjo9OW0rKysgbmV3G1swbQobW2E9Ym1AQCAtMSw0ICsxLDUgQEAbWzBtCiAxChtbQgCcQW0tMhtbMG0KG1t/PwABG20reBtbMG0KIDMKIDQKG1t/PwABG20reRtbMG0K
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette with an unknown key
+  stdout: "--- old\n+++ new\n@@ -1,4 +1,5 @@\n 1\n-2\n+x\n 3\n 4\n+y\n"
+  stderr: "diff: unrecognized prefix: zz\ndiff: unparsable value for --palette\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette with a capital key
+  stdout: "--- old\n+++ new\n@@ -1,4 +1,5 @@\n 1\n-2\n+x\n 3\n 4\n+y\n"
+  stderr: "diff: unrecognized prefix: HD\ndiff: unparsable value for --palette\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette of ls
+  stdout: "--- old\n+++ new\n@@ -1,4 +1,5 @@\n 1\n-2\n+x\n 3\n 4\n+y\n"
+  stderr: "diff: unrecognized prefix: mt\ndiff: unparsable value for --palette\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette without a value
+  stdout: "--- old\n+++ new\n@@ -1,4 +1,5 @@\n 1\n-2\n+x\n 3\n 4\n+y\n"
+  stderr: "diff: unparsable value for --palette\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette of one letter
+  stdout: "--- old\n+++ new\n@@ -1,4 +1,5 @@\n 1\n-2\n+x\n 3\n 4\n+y\n"
+  stderr: "diff: unparsable value for --palette\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette without a key
+  stdout: "--- old\n+++ new\n@@ -1,4 +1,5 @@\n 1\n-2\n+x\n 3\n 4\n+y\n"
+  stderr: "diff: unparsable value for --palette\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette with a long key
+  stdout: "--- old\n+++ new\n@@ -1,4 +1,5 @@\n 1\n-2\n+x\n 3\n 4\n+y\n"
+  stderr: "diff: unparsable value for --palette\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette with a key of a letter and a sign
+  stdout: "--- old\n+++ new\n@@ -1,4 +1,5 @@\n 1\n-2\n+x\n 3\n 4\n+y\n"
+  stderr: "diff: unparsable value for --palette\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette with a bad caret
+  stdout: "--- old\n+++ new\n@@ -1,4 +1,5 @@\n 1\n-2\n+x\n 3\n 4\n+y\n"
+  stderr: "diff: unrecognized prefix: hd\ndiff: unparsable value for --palette\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette with a caret at the end
+  stdout: "--- old\n+++ new\n@@ -1,4 +1,5 @@\n 1\n-2\n+x\n 3\n 4\n+y\n"
+  stderr: "diff: unrecognized prefix: hd\ndiff: unparsable value for --palette\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette with a backslash at the end
+  stdout: "--- old\n+++ new\n@@ -1,4 +1,5 @@\n 1\n-2\n+x\n 3\n 4\n+y\n"
+  stderr: "diff: unrecognized prefix: hd\ndiff: unparsable value for --palette\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a bad palette and color never
+  stdout: |
+    2c2
+    < 2
+    ---
+    > x
+    4a5
+    > y
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a bad palette and color auto on a pipe
+  stdout: |
+    2c2
+    < 2
+    ---
+    > x
+    4a5
+    > y
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a bad palette and identical files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a bad palette and brief
+  stdout: |
+    Files a and b differ
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a bad palette and an ed script
+  stdout: |
+    4a
+    y
+    .
+    2c
+    x
+    .
+  stderr: "diff: unrecognized prefix: zz\ndiff: unparsable value for --palette\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a bad palette and identical files side by side
+  stdout: |
+    1	1
+    2	2
+    3	3
+    4	4
+  stderr: "diff: unrecognized prefix: zz\ndiff: unparsable value for --palette\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: b
+    data: |
+      1
+      x
+      3
+      4
+      y
+    mode: "644"
+- name: a palette and folders
+  stdout: "Only in d1: only\ndiff '--color=always' '--palette=hd=4:ln=33' -r -u -L old -L new old new\n\x1b[4m--- old\x1b[0m\n\x1b[4m+++ new\x1b[0m\n\x1b[33m@@ -1 +1 @@\x1b[0m\n\x1b[31m-1\x1b[0m\n\x1b[32m+2\x1b[0m\ndiff '--color=always' '--palette=hd=4:ln=33' -r -u -L old -L new old new\n\x1b[4m--- old\x1b[0m\n\x1b[4m+++ new\x1b[0m\n\x1b[33m@@ -1 +1 @@\x1b[0m\n\x1b[31m-1\x1b[0m\n\x1b[32m+3\x1b[0m\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d1
+    dir: true
+    mode: "755"
+  - path: d1/only
+    data: |
+      x
+    mode: "644"
+  - path: d1/same
+    data: |
+      1
+    mode: "644"
+  - path: d1/z
+    data: |
+      1
+    mode: "644"
+  - path: d2
+    dir: true
+    mode: "755"
+  - path: d2/same
+    data: |
+      2
+    mode: "644"
+  - path: d2/z
+    data: |
+      3
+    mode: "644"
+- name: a bad palette and folders
+  stdout: "Only in d1: only\ndiff '--color=always' '--palette=zz=4' -r d1/same d2/same\n1c1\n< 1\n---\n> 2\ndiff '--color=always' '--palette=zz=4' -r d1/z d2/z\n\x1b[36m1c1\x1b[0m\n\x1b[31m< 1\x1b[0m\n---\n\x1b[32m> 3\x1b[0m\n"
+  stderr: "diff: unrecognized prefix: zz\ndiff: unparsable value for --palette\n"
+  status: 1
+  files:
+  - path: d1
+    dir: true
+    mode: "755"
+  - path: d1/only
+    data: |
+      x
+    mode: "644"
+  - path: d1/same
+    data: |
+      1
+    mode: "644"
+  - path: d1/z
+    data: |
+      1
+    mode: "644"
+  - path: d2
+    dir: true
+    mode: "755"
+  - path: d2/same
+    data: |
+      2
+    mode: "644"
+  - path: d2/z
+    data: |
+      3
+    mode: "644"
+- name: a palette with a bad entry and folders
+  stdout: "Only in d1: only\ndiff '--color=always' '--palette=ad=35:hd=4:de=^!' -r -u -L old -L new old new\n--- old\n+++ new\n@@ -1 +1 @@\n-1\n+2\ndiff '--color=always' '--palette=ad=35:hd=4:de=^!' -r -u -L old -L new old new\n\x1b[4m--- old\x1b[0m\n\x1b[4m+++ new\x1b[0m\n\x1b[36m@@ -1 +1 @@\x1b[0m\n\x1b[31m-1\x1b[0m\n\x1b[35m+3\x1b[0m\n"
+  stderr: "diff: unrecognized prefix: de\ndiff: unparsable value for --palette\n"
+  status: 1
+  files:
+  - path: d1
+    dir: true
+    mode: "755"
+  - path: d1/only
+    data: |
+      x
+    mode: "644"
+  - path: d1/same
+    data: |
+      1
+    mode: "644"
+  - path: d1/z
+    data: |
+      1
+    mode: "644"
+  - path: d2
+    dir: true
+    mode: "755"
+  - path: d2/same
+    data: |
+      2
+    mode: "644"
+  - path: d2/z
+    data: |
+      3
+    mode: "644"

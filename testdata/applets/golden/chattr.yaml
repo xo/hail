@@ -1,0 +1,83 @@
+# The answers of Usage: /usr/bin/chattr [-RVf] [-+=aAcCdDeijPsStTuFx] [-p project] [-v version] files... to the cases in testdata/applets/chattr.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: "Usage: /usr/bin/chattr [-RVf] [-+=aAcCdDeijPsStTuFx] [-p project] [-v version] files..."
+cases:
+- name: add a flag
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a flag that tmpfs does not keep
+  stdout: ""
+  stderr: "chattr: Operation not supported while setting flags on f\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a flag that needs root
+  stdout: ""
+  stderr: "chattr: Operation not permitted while setting flags on f\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: silent
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a link
+  stdout: ""
+  stderr: "chattr: Operation not supported while reading flags on l\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+- name: a missing file
+  stdout: ""
+  stderr: "chattr: No such file or directory while trying to stat nowhere\n"
+  status: 1
+- name: recursive
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/g
+    data: x
+    mode: "644"
+  - path: a/f
+    data: x
+    mode: "644"
+- name: remove a flag that is not set
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: the version
+  stdout: ""
+  stderr: "chattr: Inappropriate ioctl for device while setting version on f\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"

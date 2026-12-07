@@ -1,0 +1,156 @@
+# The answers of ps from procps-ng 4.0.7 to the cases in testdata/applets/ps.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: ps from procps-ng 4.0.7
+cases:
+- name: a process that does not exist
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a command that does not run
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: an empty header for each column
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a quick selection that finds nothing
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a quick selection after another selection
+  stdout: ""
+  stderr: |
+    q/-q/--quick-pid cannot be combined with other selection options.
+  status: 1
+- name: a session that does not exist
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a parent that does not exist
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: threads of a process that does not exist
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: threads with SPID of a process that does not exist
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: threads after a process that does not exist
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: threads in the BSD style of a process that does not exist
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: threads and BSD threads after a process that does not exist
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a bogus width from COLUMNS
+  stdout: ""
+  stderr: |
+    your 5x24 screen size is bogus. expect trouble
+  status: 1
+- name: a bogus width from COLUMNS on a terminal
+  stdout: ""
+  stderr: |
+    your 5x30 screen size is bogus. expect trouble
+  status: 1
+- name: a bogus width from COLUMNS with LINES on a terminal
+  stdout: ""
+  stderr: |
+    your 5x7 screen size is bogus. expect trouble
+  status: 1
+- name: a bogus width of a terminal
+  stdout: ""
+  stderr: |
+    your 6x30 screen size is bogus. expect trouble
+  status: 1
+- name: the list of the columns
+  stdout: "%cpu         %CPU    \n%mem         %MEM    \n_left        LLLLLLLL\n_left2       L2L2L2L2\n_right       RRRRRRRR\n_right2      R2R2R2R2\n_unlimited   U       \n_unlimited2  U2      \nag_id        AGID    \nag_nice      AGNI    \nargs         COMMAND \natime        TIME    \nblocked      BLOCKED \nbsdstart     START   \nbsdtime      TIME    \nc            C       \ncaught       CAUGHT  \ncgname       CGNAME  \ncgroup       CGROUP  \ncgroupns     CGROUPNS\nclass        CLS     \ncls          CLS     \ncmd          CMD     \ncomm         COMMAND \ncommand      COMMAND \ncontext      CONTEXT \ncp           CP      \ncpu          CPU     \ncpuid        CPUID   \ncputime      TIME    \ncputimes     TIME    \ncuc          %CUC    \ncuu          %CUU    \ndocker       DOCKER  \ndrs          DRS     \ndsiz         DSIZ    \negid         EGID    \negroup       EGROUP  \neip          EIP     \nenviron      ENVIRONM\nesp          ESP     \netime        ELAPSED \netimes       ELAPSED \neuid         EUID    \neuser        EUSER   \nexe          EXE     \nf            F       \nfds          FDS     \nfgid         FGID    \nfgroup       FGROUP  \nflag         F       \nflags        F       \nfname        COMMAND \nfsgid        FSGID   \nfsgroup      FSGROUP \nfsuid        FSUID   \nfsuser       FSUSER  \nfuid         FUID    \nfuser        FUSER   \ngid          GID     \ngroup        GROUP   \nhtprv        HTPRV   \nhtshr        HTSHR   \nignored      IGNORED \nintpri       PRI     \nipcns        IPCNS   \nlabel        LABEL   \nlastcpu      C       \nlim          LIM     \nlongtname    TTY     \nlsession     SESSION \nlstart       STARTED \nluid         LUID    \nlwp          LWP     \nlxc          LXC     \nm_drs        DRS     \nm_size       SIZE    \nm_trs        TRS     \nmachine      MACHINE \nmaj_flt      MAJFL   \nmajflt       MAJFLT  \nmin_flt      MINFL   \nminflt       MINFLT  \nmntns        MNTNS   \nnetns        NETNS   \nni           NI      \nnice         NI      \nnlwp         NLWP    \nnuma         NUMA    \noom          OOM     \noomadj       OOMADJ  \nopri         PRI     \nouid         OWNER   \npagein       PAGEIN  \npcap         PCAP    \npcaps        PCAPS   \npcpu         %CPU    \npending      PENDING \npgid         PGID    \npgrp         PGRP    \npid          PID     \npidns        PIDNS   \npmem         %MEM    \npolicy       POL     \nppid         PPID    \npri          PRI     \npri_api      API     \npri_bar      BAR     \npri_baz      BAZ     \npri_foo      FOO     \npriority     PRI     \npsr          PSR     \npss          PSS     \nrbytes       RBYTES  \nrchars       RCHARS  \nrgid         RGID    \nrgroup       RGROUP  \nrops         ROPS    \nrss          RSS     \nrssize       RSS     \nrsz          RSZ     \nrtprio       RTPRIO  \nruid         RUID    \nruser        RUSER   \ns            S       \nsched        SCH     \nseat         SEAT    \nsess         SESS    \nsession      SESS    \nsgi_p        P       \nsgi_rss      RSS     \nsgid         SGID    \nsgroup       SGROUP  \nsid          SID     \nsig          PENDING \nsig_block    BLOCKED \nsig_catch    CATCHED \nsig_ignore   IGNORED \nsig_pend     SIGNAL  \nsigcatch     CAUGHT  \nsigignore    IGNORED \nsigmask      BLOCKED \nsize         SIZE    \nslice        SLICE   \nspid         SPID    \nstackp       STACKP  \nstart        STARTED \nstart_stack  STACKP  \nstart_time   START   \nstat         STAT    \nstate        S       \nstime        STIME   \nsuid         SUID    \nsupgid       SUPGID  \nsupgrp       SUPGRP  \nsuser        SUSER   \nsvgid        SVGID   \nsvgroup      SVGROUP \nsvuid        SVUID   \nsvuser       SVUSER  \nsz           SZ      \ntgid         TGID    \nthcount      THCNT   \ntid          TID     \ntime         TIME    \ntimens       TIMENS  \ntimes        TIME    \ntname        TTY     \ntpgid        TPGID   \ntrs          TRS     \ntrss         TRSS    \ntsig         PENDING \ntsiz         TSIZ    \ntt           TT      \ntty          TT      \ntty4         TTY     \ntty8         TTY     \nucmd         CMD     \nucomm        COMMAND \nuid          UID     \nuid_hack     UID     \nuname        USER    \nunit         UNIT    \nuser         USER    \nuserns       USERNS  \nuss          USS     \nutil         C       \nutsns        UTSNS   \nuunit        UUNIT   \nvsize        VSZ     \nvsz          VSZ     \nwbytes       WBYTES  \nwcbytes      WCBYTES \nwchan        WCHAN   \nwchars       WCHARS  \nwname        WCHAN   \nwops         WOPS    \nzone         ZONE    \n"
+  stderr: ""
+  status: 0
+- name: a list of p alone in place of -e
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a list of p alone in place of x
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a list of --pid alone in place of -A
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a list of p alone in place of a and x read with dashes
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a list of p alone in place of x read with dashes, with m
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a process ID in hexadecimal
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a number after -g is a session
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a quick selection after -e
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a quick selection before a
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a quick selection twice
+  stdout: ""
+  stderr: |
+    q/-q/--quick-pid can only be used once.
+  status: 1
+- name: a list after a quick selection
+  stdout: ""
+  stderr: |
+    q/-q/--quick-pid cannot be combined with other selection options.
+  status: 1
+- name: T after a quick selection
+  stdout: ""
+  stderr: |
+    q/-q/--quick-pid cannot be combined with other selection options.
+  status: 1
+- name: a quick selection with a tree
+  stdout: ""
+  stderr: |
+    q/-q/--quick-pid cannot be used together with forest type listings.
+  status: 1
+- name: a quick selection with -H
+  stdout: ""
+  stderr: |
+    q/-q/--quick-pid cannot be used together with forest type listings.
+  status: 1
+- name: a quick selection with a sort
+  stdout: ""
+  stderr: |
+    q/-q,--quick-pid cannot be used together with sort options.
+  status: 1
+- name: a quick selection with a negation
+  stdout: ""
+  stderr: |
+    q/-q/--quick-pid cannot be used together with negation switches.
+  status: 1
+- name: the date format of -D
+  stdout: "                 STARTED\n"
+  stderr: ""
+  status: 1
+- name: the column size
+  stdout: " SIZE\n"
+  stderr: ""
+  status: 1

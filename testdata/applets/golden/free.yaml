@@ -1,0 +1,36 @@
+# The answers of free from procps-ng 4.0.7 to the cases in testdata/applets/free.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: free from procps-ng 4.0.7
+cases:
+- name: bad seconds
+  stdout: ""
+  stderr: "free: seconds argument failed: 'x': Invalid argument\n"
+  status: 1
+- name: seconds of zero
+  stdout: ""
+  stderr: "free: seconds argument `0' is not positive number\n"
+  status: 1
+- name: negative seconds
+  stdout: ""
+  stderr: "free: seconds argument `-1' is not positive number\n"
+  status: 1
+- name: seconds with an exponent
+  stdout: ""
+  stderr: "free: seconds argument failed: '1e0': Invalid argument\n"
+  status: 1
+- name: a bad count
+  stdout: ""
+  stderr: "free: failed to parse count argument: 'x'\n"
+  status: 1
+- name: a count with letters
+  stdout: ""
+  stderr: "free: failed to parse count argument: '1x'\n"
+  status: 1
+- name: a count of zero
+  stdout: ""
+  stderr: "free: failed to parse count argument: '0': Numerical result out of range\n"
+  status: 1
+- name: a negative count
+  stdout: ""
+  stderr: "free: failed to parse count argument: '-2': Numerical result out of range\n"
+  status: 1

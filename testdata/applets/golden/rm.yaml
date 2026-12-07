@@ -1,0 +1,229 @@
+# The answers of rm (GNU coreutils) 9.12 to the cases in testdata/applets/rm.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: rm (GNU coreutils) 9.12
+cases:
+- name: a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: g
+    data: "y"
+    mode: "644"
+- name: many files with verbose
+  stdout: |
+    removed 'f'
+    removed 'g'
+    removed 'l'
+  stderr: ""
+  status: 0
+- name: a missing file
+  stdout: ""
+  stderr: "rm: cannot remove 'nowhere': No such file or directory\n"
+  status: 1
+- name: a missing file with force
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: force without an operand
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: no operand
+  stdout: ""
+  stderr: "rm: missing operand\nTry 'rm --help' for more information.\n"
+  status: 1
+- name: a directory
+  stdout: ""
+  stderr: "rm: cannot remove 'd': Is a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: an empty directory with d
+  stdout: |
+    removed directory 'd'
+  stderr: "rm: cannot remove 'e': Directory not empty\n"
+  status: 1
+  files:
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/x
+    data: x
+    mode: "644"
+- name: a tree
+  stdout: |
+    removed 'd/l'
+    removed directory 'd/e/c'
+    removed 'd/e/b'
+    removed directory 'd/e'
+    removed 'd/a'
+    removed directory 'd'
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    data: z
+    mode: "644"
+- name: a link to a directory with a slash
+  stdout: ""
+  stderr: "rm: cannot remove 'l/': Not a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: l
+    link: d
+- name: a link to a directory
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+- name: dot and dot dot
+  stdout: ""
+  stderr: "rm: refusing to remove '.' or '..' directory: skipping '.'\nrm: refusing to remove '.' or '..' directory: skipping '..'\nrm: refusing to remove '.' or '..' directory: skipping 'd/.'\nrm: refusing to remove '.' or '..' directory: skipping 'd/..'\nrm: refusing to remove '.' or '..' directory: skipping 'd/./'\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: the root
+  stdout: ""
+  stderr: "rm: it is dangerous to operate recursively on '/'\nrm: use --no-preserve-root to override this failsafe\n"
+  status: 1
+- name: the root through a path
+  stdout: ""
+  stderr: "rm: it is dangerous to operate recursively on '//' (same as '/')\nrm: use --no-preserve-root to override this failsafe\nrm: refusing to remove '.' or '..' directory: skipping '/.'\n"
+  status: 1
+- name: a file with a slash
+  stdout: ""
+  stderr: "rm: cannot remove 'f/': Not a directory\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a directory with a slash
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: interactive yes and no
+  stdout: ""
+  stderr: "rm: remove regular file 'f'? rm: remove regular empty file 'g'? rm: remove regular file 'e'? "
+  status: 0
+  files:
+  - path: g
+    mode: "644"
+- name: interactive tree
+  stdout: ""
+  stderr: "rm: descend into directory 'd'? rm: remove symbolic link 'd/l'? rm: remove regular file 'd/a'? rm: remove directory 'd'? rm: cannot remove 'd': Directory not empty\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+- name: interactive and the end of the input
+  stdout: ""
+  stderr: "rm: remove regular file 'f'? "
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: interactive once with many files
+  stdout: ""
+  stderr: "rm: remove 4 arguments? "
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "644"
+  - path: b
+    data: x
+    mode: "644"
+  - path: c
+    data: x
+    mode: "644"
+  - path: d
+    data: x
+    mode: "644"
+- name: interactive once with three files
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: interactive once recursive
+  stdout: ""
+  stderr: "rm: remove 1 argument recursively? "
+  status: 0
+- name: interactive never
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: interactive word that is not valid
+  stdout: ""
+  stderr: "rm: invalid argument 'sometimes' for '--interactive'\nValid arguments are:\n  - 'never', 'no', 'none'\n  - 'once'\n  - 'always', 'yes'\nTry 'rm --help' for more information.\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: force after interactive
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: interactive after force
+  stdout: ""
+  stderr: "rm: remove regular file 'f'? "
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a write-protected file
+  stdout: ""
+  stderr: "rm: remove write-protected regular file 'f'? "
+  status: 0
+- name: a write-protected file without a terminal
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: preserve root all
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: preserve root with a bad word
+  stdout: ""
+  stderr: "rm: unrecognized --preserve-root argument: 'some'\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a file under a file
+  stdout: ""
+  stderr: "rm: cannot remove 'f/x': Not a directory\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: recursive with a missing file
+  stdout: ""
+  stderr: "rm: cannot remove 'nowhere': No such file or directory\n"
+  status: 1
+- name: one file system
+  stdout: ""
+  stderr: ""
+  status: 0

@@ -1,0 +1,41 @@
+-e
+-ef
+-el
+-ely
+-eF
+-ej
+-ejf
+-elc
+aux
+ax
+axj
+axl
+axv
+axs
+-eH
+axf
+-ef --forest
+-e -o pid,ppid,pgid,sid,tpgid,tty,stat,nlwp,ni,pri,opri,cls,rtprio,f,s,wchan
+-e -o pid,vsz,rss,sz,trs,drs,majflt,minflt,pmem,psr
+-e -o pid,uid,user,ruser,euser,group,gid,egroup
+-e -o pid,stime,start_time,start,bsdstart,lstart
+-e -o pid,pending,blocked,ignored,caught
+-e -o pid=,comm=
+-eo pid:3,comm:4,args:10,user:3
+-e --sort=-pid
+-e --sort=comm,-pid -o pid,comm
+-e --sort=ppid,pid -o pid,ppid
+-eO tty
+-p 1,3
+--ppid 1 -o pid,ppid
+-C sleep -o pid,args
+-s 1 -o pid,sid
+-u root -o pid,user
+-N -C sleep -o pid,comm
+--no-headers -C sleep
+-q 2,3
+-e -o pid,args=
+-e -o pid,tty,args --cols 20
+-e -o pid,comm --cols 9
+-e ww
+-e w -o pid,args --cols 20

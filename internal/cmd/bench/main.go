@@ -23,6 +23,11 @@
 // shell, so that the peak memory holds little of the memory of bench
 // (internal/cmd/bench/helper). bench builds it with the go command.
 //
+// --applets measures the applets instead: the Go build and the TinyGo
+// build of each one, from applets/cmd, against the program that it follows
+// (W123). The cases are in appletcases.go, and the inputs that they read
+// are generated from a seed under --data.
+//
 // --cases runs the script of each YAML case once under each shell instead,
 // and prints the peak memory and the time of the whole run.
 //
@@ -49,6 +54,10 @@ import (
 	"github.com/xo/ox/otx"
 )
 
+// defaultAppletData is the folder of the inputs of --applets. It is on
+// disk, as /tmp is often memory.
+const defaultAppletData = "/var/tmp/hail-bench"
+
 // defaultBash53 is where CONTRIBUTING.md builds the pinned bash 5.3.
 const defaultBash53 = "/var/tmp/hail-bash/bash-5.3/install/bin/bash"
 
@@ -72,7 +81,12 @@ func main() {
 			String("run", "run only the scripts whose name holds this text").
 			Duration("timeout", "the time limit of one run", ox.Default("2m")).
 			Bool("cases", "run the scripts of the YAML cases, and print their memory").
-			Int("jobs", "how many YAML cases run at once, with --cases", ox.Default(max(1, runtime.NumCPU()/2))),
+			Int("jobs", "how many YAML cases run at once, with --cases", ox.Default(max(1, runtime.NumCPU()/2))).
+			Bool("applets", "measure the applets against their references instead of the shells").
+			String("data", "the folder of the inputs and the builds, with --applets", ox.Default(defaultAppletData)).
+			Float64("scale", "multiply the size of each input, with --applets", ox.Default(1)).
+			Bool("no-tinygo", "do not build and measure the TinyGo builds, with --applets").
+			Bool("reuse", "keep the TinyGo builds of an earlier run, with --applets"),
 		ox.Exec(run),
 	)
 }
@@ -89,6 +103,17 @@ type shell struct {
 func run(ctx context.Context) error {
 	// No process that a run started outlives the program.
 	defer compat.KillLeftovers()
+	if otx.Get[bool](ctx, "applets") {
+		dir, err := os.MkdirTemp("", "hail-bench-")
+		if err != nil {
+			return fmt.Errorf("making a directory: %w", err)
+		}
+		defer os.RemoveAll(dir)
+		if err := buildHelper(dir); err != nil {
+			return err
+		}
+		return runApplets(ctx)
+	}
 	shells, err := findShells(ctx)
 	if err != nil {
 		return err

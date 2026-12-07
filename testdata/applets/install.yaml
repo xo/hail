@@ -1,0 +1,267 @@
+# The cases of the applet install (D51). internal/cmd/appletgolden records
+# the answers of GNU install to them in golden/install.yaml.
+cases:
+  - name: a copy
+    args: [install, -v, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: a copy over a file
+    args: [install, -v, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a copy over a write-protected file
+    args: [install, -v, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b", mode: "0444"}
+  - name: a copy over a link
+    args: [install, -v, b, l]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+      - {path: l, link: a}
+  - name: a copy through a link to a directory
+    args: [install, -v, a, l]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: l, link: d}
+  - name: a mode
+    args: [install, -m, "600", a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: a symbolic mode
+    args: [install, -m, +rw, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: a symbolic mode from the user
+    args: [install, -m, "u=rwx,g=u", a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: a mode with special bits
+    args: [install, -m, "4755", a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: a sticky mode
+    args: [install, -m, "1777", a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: a bad mode
+    args: [install, -m, "9", a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: the default mode ignores the umask
+    args: [install, a, b]
+    umask: "077"
+    files:
+      - {path: a, data: "a"}
+  - name: into a directory
+    args: [install, -v, a, b, d]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+      - {path: d, dir: true}
+  - name: many files and no directory
+    args: [install, a, b, c]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: no operand
+    args: [install]
+  - name: one operand
+    args: [install, a]
+    files:
+      - {path: a, data: "a"}
+  - name: a missing file
+    args: [install, nosuch, b]
+  - name: a directory
+    args: [install, d, b]
+    files:
+      - {path: d, dir: true}
+  - name: a directory among files
+    args: [install, -v, a, d, e]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+  - name: the same file
+    args: [install, a, a]
+    files:
+      - {path: a, data: "a"}
+  - name: the same file by another path
+    args: [install, a, ./a]
+    files:
+      - {path: a, data: "a"}
+  - name: a missing directory of the target
+    args: [install, -v, a, nosuch/b]
+    files:
+      - {path: a, data: "a"}
+  - name: directories
+    args: [install, -v, -d, p/q, r]
+  - name: directories with a mode
+    args: [install, -v, -d, -m, "700", p/q]
+  - name: directories with a symbolic mode
+    args: [install, -d, -m, "g+s,+rwx", p]
+  - name: directories under a umask
+    args: [install, -d, p/q]
+    umask: "077"
+  - name: directories with a mode under a umask
+    args: [install, -d, -m, "555", p/q]
+    umask: "077"
+  - name: a directory that exists
+    args: [install, -v, -d, d]
+    files:
+      - {path: d, dir: true, mode: "0700"}
+  - name: a directory that exists with a mode
+    args: [install, -d, -m, "750", d]
+    files:
+      - {path: d, dir: true}
+  - name: a directory that is a file
+    args: [install, -d, a]
+    files:
+      - {path: a, data: "a"}
+  - name: a directory under a file
+    args: [install, -d, a/b]
+    files:
+      - {path: a, data: "a"}
+  - name: directories with no operand
+    args: [install, -d]
+  - name: leading directories
+    args: [install, -vD, a, s/t/u]
+    files:
+      - {path: a, data: "a"}
+  - name: leading directories under a umask
+    args: [install, -D, a, s/t]
+    umask: "077"
+    files:
+      - {path: a, data: "a"}
+  - name: leading directories of a target directory
+    args: [install, -vD, -t, n/m, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: leading directories that exist
+    args: [install, -vD, a, d/b]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+  - name: leading directories under a file
+    args: [install, -D, a, f/b]
+    files:
+      - {path: a, data: "a"}
+      - {path: f, data: "f"}
+  - name: a target directory
+    args: [install, -v, -t, d, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+      - {path: d, dir: true}
+  - name: a missing target directory
+    args: [install, -t, nosuch, a]
+    files:
+      - {path: a, data: "a"}
+  - name: a target directory that is a file
+    args: [install, -t, f, a]
+    files:
+      - {path: a, data: "a"}
+      - {path: f, data: "f"}
+  - name: two target directories
+    args: [install, -t, d, -t, e, a]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+  - name: a target directory and no target directory
+    args: [install, -t, d, -T, a]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+  - name: no target directory over a directory
+    args: [install, -T, a, d]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+  - name: no target directory with three operands
+    args: [install, -T, a, b, c]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: directories and a target directory
+    args: [install, -d, -t, d, a]
+    files:
+      - {path: d, dir: true}
+  - name: a backup
+    args: [install, -vb, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a backup with a suffix
+    args: [install, -v, -S, .x, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a numbered backup
+    args: [install, -v, --backup=numbered, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a bad backup word
+    args: [install, --backup=foo, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: compare the same file
+    args: [install, -vC, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "a", mode: "0755"}
+  - name: compare another mode
+    args: [install, -vC, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "a", mode: "0644"}
+  - name: compare other data
+    args: [install, -vC, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b", mode: "0755"}
+  - name: compare with a mode
+    args: [install, -vC, -m, "644", a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "a", mode: "0644"}
+  - name: compare with a special mode
+    args: [install, -vC, -m, "4755", a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "a", mode: "4755"}
+  - name: compare a missing target
+    args: [install, -vC, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: the option c
+    args: [install, -cv, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: an unknown user
+    args: [install, -o, nosuchuser, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: an unknown group
+    args: [install, -g, nosuchgroup, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: an unknown user for directories
+    args: [install, -d, -o, nosuchuser, d]
+  - name: a user with a colon
+    args: [install, -o, "a:b", a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: a missing strip program
+    args: [install, -s, --strip-program=/nosuch/strip, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: an unknown option
+    args: [install, --nosuch, a, b]
+  - name: a missing value of -m
+    args: [install, -m]

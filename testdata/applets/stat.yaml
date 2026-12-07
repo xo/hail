@@ -1,0 +1,125 @@
+# The cases of the applet stat (D51). internal/cmd/appletgolden records the
+# answers of GNU stat to them in golden/stat.yaml. The owners, the times,
+# the devices, the inodes and the mount points differ from host to host, so
+# no case shows them. The unit tests in applets/stat test them.
+cases:
+  - name: the kinds of files
+    args: [stat, -c, "%n|%s|%b|%B|%o|%F|%a|%A|%f|%h|%t|%T", f, e, d, l, p, d/s]
+    files:
+      - {path: f, data: "hello"}
+      - {path: e, data: ""}
+      - {path: d, dir: true}
+      - {path: d/s, dir: true, mode: "1777"}
+      - {path: l, link: f}
+      - {path: p, data: "x", mode: "4755"}
+  - name: a link followed
+    args: [stat, -L, -c, "%n|%s|%F|%N", l]
+    files:
+      - {path: f, data: "hello"}
+      - {path: l, link: f}
+  - name: quoted names
+    args: [stat, -c, "%N", l, "a b", "a'b"]
+    files:
+      - {path: "a b", data: "x"}
+      - {path: "a'b", data: "x"}
+      - {path: l, link: "a b"}
+  - name: widths and flags
+    args: [stat, -c, "%5n|%-5s|%05s|%.3s|%#a|%-#6a|%+s|% s|%10F|%.3F|%04a", f]
+    files:
+      - {path: f, data: "xy"}
+  - name: directives that are not valid
+    args: [stat, -c, "%k|%Q|%H|%Hx|%.-1s|%", f]
+    files:
+      - {path: f, data: "xy"}
+  - name: printf
+    args: [stat, --printf, "a\\tb\\n\\x41\\101\\q|%n\\n", f]
+    files:
+      - {path: f, data: "xy"}
+  - name: printf with a backslash at the end
+    args: [stat, --printf, "%s\\", f]
+    files:
+      - {path: f, data: "xy"}
+  - name: a format adds a newline
+    args: [stat, -c, "%s%%", f, f]
+    files:
+      - {path: f, data: "xy"}
+  - name: a missing file
+    args: [stat, -c, "%n", nowhere, f]
+    files:
+      - {path: f, data: "xy"}
+  - name: no operand
+    args: [stat]
+  - name: the size of directories
+    args: [stat, -c, "%n %s %h", d, d/e]
+    files:
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/a, data: "x"}
+      - {path: d/long-name-of-a-file, data: "x"}
+  - name: the blocks of a large file
+    args: [stat, -c, "%s %b", f]
+    files:
+      - {path: f, data: "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789"}
+  - name: the type of the file system
+    args: [stat, -f, -c, "%n|%T|%t|%s|%S|%l", .]
+  - name: a missing file system
+    args: [stat, -f, nowhere]
+  - name: cached
+    args: [stat, --cached=never, -c, "%n", f]
+    files:
+      - {path: f, data: "x"}
+  - name: cached with a bad word
+    args: [stat, --cached=x, -c, "%n", f]
+    files:
+      - {path: f, data: "x"}
+  # W122: the locale.
+  - name: the quoted name in C.UTF-8
+    args: [stat, -c, "%N", "é b", "l é"]
+    env: [LC_ALL=C.UTF-8]
+    files: &utf8
+      - {path: "é b", data: ""}
+      - {path: "l é", link: "é b"}
+  - name: the quoted name in C
+    args: [stat, -c, "%N", "é b", "l é"]
+    files: *utf8
+  - name: the quoted name in LC_CTYPE of C.UTF-8
+    args: [stat, -c, "%N", "l é"]
+    env: [LC_ALL=, LC_CTYPE=C.UTF-8]
+    files: *utf8
+  - name: the quoted name with QUOTING_STYLE
+    args: [stat, -c, "%N", "l é"]
+    env: [QUOTING_STYLE=c]
+    files: *utf8
+  - name: the quoted name with QUOTING_STYLE locale in C.UTF-8
+    args: [stat, -c, "%N", "l é"]
+    env: [LC_ALL=C.UTF-8, QUOTING_STYLE=locale]
+    files: *utf8
+  - name: a bad QUOTING_STYLE
+    args: [stat, -c, "%N", "l é"]
+    env: [QUOTING_STYLE=bogus]
+    files: *utf8
+  - name: a missing file in C.UTF-8
+    args: [stat, "it's é"]
+    env: [LC_ALL=C.UTF-8]
+  - name: the quoted name in the style escape
+    args: [stat, -c, "%N", "é b"]
+    env: [QUOTING_STYLE=escape]
+    files: *utf8
+  - name: the quoted name in the style shell-always
+    args: [stat, -c, "%N", "l é"]
+    env: [LC_ALL=C.UTF-8, QUOTING_STYLE=shell-always]
+    files: *utf8
+  - name: a bad QUOTING_STYLE without %N
+    args: [stat, -c, "%n", "l é"]
+    env: [QUOTING_STYLE=bogus]
+    files: *utf8
+  - name: an empty QUOTING_STYLE
+    args: [stat, -c, "%N", "l é", "é b"]
+    env: [QUOTING_STYLE=]
+    files: *utf8
+  - name: "%n does not quote the name"
+    args: [stat, -c, "%n", "l é"]
+    files: *utf8
+  - name: no %N for a file system
+    args: [stat, -f, -c, "%N|%n", "é b"]
+    files: *utf8

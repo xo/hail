@@ -1,0 +1,759 @@
+# The cases of the applet dmesg (D51). internal/cmd/appletgolden records
+# the answers of dmesg of util-linux to them in golden/dmesg.yaml. Each case
+# reads a file in the format of syslog(2) with -F, because the buffer of the
+# kernel differs from host to host. A case that clears the buffer or sets
+# the level of the console would act on the host, and a date depends on the
+# time at which the host started, so dmesg_test.go checks those with a
+# kernel and a clock that are fakes. No case asks for the help, which is
+# under the GPL.
+cases:
+  - name: the messages
+    args: ["dmesg", "-F", "k"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: the delta
+    args: ["dmesg", "-F", "k", "-d"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: the delta without the time
+    args: ["dmesg", "-F", "k", "-d", "-t"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: no time
+    args: ["dmesg", "-F", "k", "-t"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: the kernel
+    args: ["dmesg", "-F", "k", "-k"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: the programs
+    args: ["dmesg", "-F", "k", "-u"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: the kernel and the programs
+    args: ["dmesg", "-F", "k", "-u", "-k"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a facility
+    args: ["dmesg", "-F", "k", "-f", "kern"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: two facilities
+    args: ["dmesg", "-F", "k", "-f", "daemon,user"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a facility by number
+    args: ["dmesg", "-F", "k", "--facility", "3"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a facility and a later one
+    args: ["dmesg", "-F", "k", "-f", "user", "-u"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a level
+    args: ["dmesg", "-F", "k", "-l", "err"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: two levels
+    args: ["dmesg", "-F", "k", "-l", "emerg,debug"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a level and the levels before it
+    args: ["dmesg", "-F", "k", "-l", "warn+"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a level and the levels after it
+    args: ["dmesg", "-F", "k", "--level", "+info"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a level by number
+    args: ["dmesg", "-F", "k", "-l", "7"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: decoded
+    args: ["dmesg", "-F", "k", "-x"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: decoded without the time
+    args: ["dmesg", "-F", "k", "-x", "-t"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: decoded with the delta
+    args: ["dmesg", "-F", "k", "-x", "-d"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: decoded at one level with the delta
+    args: ["dmesg", "-F", "k", "-x", "-l", "emerg", "-d"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: raw
+    args: ["dmesg", "-F", "k", "-r"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: the time format delta
+    args: ["dmesg", "-F", "k", "--time-format=delta"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: the time format notime
+    args: ["dmesg", "-F", "k", "--time-format", "notime"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: the time format raw
+    args: ["dmesg", "-F", "k", "--time-format=raw"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: no time and a date
+    args: ["dmesg", "-F", "k", "-t", "-T"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a date and no time
+    args: ["dmesg", "-F", "k", "-T", "-t"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: no escapes
+    args: ["dmesg", "-F", "k", "--noescape"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: no pager and colors never
+    args: ["dmesg", "-F", "k", "-P", "--color=never"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: colors by default
+    args: ["dmesg", "-F", "k", "-L"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a buffer size
+    args: ["dmesg", "-F", "k", "-s", "0"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: follow a file
+    args: ["dmesg", "-F", "k", "-w"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: odd lines
+    args: ["dmesg", "-F", "k"]
+    files:
+      - path: k
+        data: "<6>[    2.000000] a\n<6>[    1.500000] b\n<6>[123456.5] c\n<6>[x] d\n<6>[    4.000000]tab\tend\x01ctl\x7f.\n<6>[    7.000000] \n<6>[ 1]nodot\n"
+  - name: odd lines, decoded with the delta
+    args: ["dmesg", "-F", "k", "-x", "-d"]
+    files:
+      - path: k
+        data: "<6>[    2.000000] a\n<6>[    1.500000] b\n<6>[123456.5] c\n<6>[x] d\n<6>[    4.000000]tab\tend\x01ctl\x7f.\n<6>[    7.000000] \n<6>[ 1]nodot\n"
+  - name: odd lines, raw
+    args: ["dmesg", "-F", "k", "-r"]
+    files:
+      - path: k
+        data: "<6>[    2.000000] a\n<6>[    1.500000] b\n<6>[123456.5] c\n<6>[x] d\n<6>[    4.000000]tab\tend\x01ctl\x7f.\n<6>[    7.000000] \n<6>[ 1]nodot\n"
+  - name: odd lines, without escapes
+    args: ["dmesg", "-F", "k", "--noescape"]
+    files:
+      - path: k
+        data: "<6>[    2.000000] a\n<6>[    1.500000] b\n<6>[123456.5] c\n<6>[x] d\n<6>[    4.000000]tab\tend\x01ctl\x7f.\n<6>[    7.000000] \n<6>[ 1]nodot\n"
+  - name: a first line without a priority
+    args: ["dmesg", "-F", "k", "-x"]
+    files:
+      - path: k
+        data: "first\n<6>[ 1.0] a\n"
+  - name: a first line without a priority, at a level
+    args: ["dmesg", "-F", "k", "-l", "info"]
+    files:
+      - path: k
+        data: "first\n<6>[ 1.0] a\n"
+  - name: a wide time and a next line
+    args: ["dmesg", "-F", "k"]
+    files:
+      - path: k
+        data: "<6>[123456.000005] wide\ncont\n<6>[    1.000000] x\n"
+  - name: a wide time with the delta
+    args: ["dmesg", "-F", "k", "-d"]
+    files:
+      - path: k
+        data: "<6>[123456.000005] wide\ncont\n<6>[    1.000000] x\n"
+  - name: all the facilities
+    args: ["dmesg", "-F", "k", "-x"]
+    files:
+      - path: k
+        data: "<13>[ 8.0] f1\n<21>[ 16.0] f2\n<29>[ 24.0] f3\n<37>[ 32.0] f4\n<45>[ 40.0] f5\n<53>[ 48.0] f6\n<61>[ 56.0] f7\n<69>[ 64.0] f8\n<77>[ 72.0] f9\n<85>[ 80.0] f10\n<93>[ 88.0] f11\n<101>[ 96.0] f12\n<109>[ 104.0] f13\n<117>[ 112.0] f14\n<125>[ 120.0] f15\n<133>[ 128.0] f16\n<141>[ 136.0] f17\n<149>[ 144.0] f18\n<157>[ 152.0] f19\n<165>[ 160.0] f20\n<173>[ 168.0] f21\n<181>[ 176.0] f22\n<189>[ 184.0] f23\n<197>[ 192.0] f24\n"
+  - name: no newline at the end
+    args: ["dmesg", "-F", "k"]
+    files:
+      - path: k
+        data: "<6>[ 1.0] noeol"
+  - name: the last of two files
+    args: ["dmesg", "-F", "other", "-F", "k"]
+    files:
+      - path: k
+        data: "<6>[ 1.0] last\n"
+      - path: other
+        data: "<6>[ 1.0] first\n"
+  - name: an empty file
+    args: ["dmesg", "-F", "k"]
+    files:
+      - path: k
+        data: ""
+  - name: a file that does not exist
+    args: ["dmesg", "-F", "nofile"]
+  - name: an unknown time format
+    args: ["dmesg", "-F", "k", "--time-format=x"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: two time formats
+    args: ["dmesg", "-F", "k", "--time-format=ctime,iso"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: an unknown level
+    args: ["dmesg", "-F", "k", "-l", "x"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a level that is too large
+    args: ["dmesg", "-F", "k", "-l", "8"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a level as a word
+    args: ["dmesg", "-F", "k", "-l", "warning"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: an empty level
+    args: ["dmesg", "-F", "k", "-l", ",err"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: an unknown facility
+    args: ["dmesg", "-F", "k", "-f", "x"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a facility that is too large
+    args: ["dmesg", "-F", "k", "-f", "24"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: an unknown facility in a list
+    args: ["dmesg", "-F", "k", "--decode", "--facility", "kern,bogus"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: an empty facility
+    args: ["dmesg", "-F", "k", "-f", "kern,,user"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: an unknown console level
+    args: ["dmesg", "-F", "k", "-n", "x"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a console level of 0
+    args: ["dmesg", "-F", "k", "-n", "0"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a console level of 9
+    args: ["dmesg", "-F", "k", "-n", "9"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a bad buffer size
+    args: ["dmesg", "-F", "k", "-s", "x"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a negative buffer size
+    args: ["dmesg", "-F", "k", "-s", "-1"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a buffer size that is too large
+    args: ["dmesg", "-F", "k", "-s", "99999999999999999999"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a bad color mode
+    args: ["dmesg", "-F", "k", "--color=bogus"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: raw and decoded
+    args: ["dmesg", "-F", "k", "-r", "-x"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: no time and raw
+    args: ["dmesg", "-F", "k", "-tr"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: the delta and raw
+    args: ["dmesg", "-F", "k", "-dr"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a date and raw
+    args: ["dmesg", "-F", "k", "-T", "-r"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: raw and a level
+    args: ["dmesg", "-F", "k", "-r", "-l", "err"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: raw and a facility
+    args: ["dmesg", "-F", "k", "-r", "-f", "user"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: clear and console off
+    args: ["dmesg", "-F", "k", "-C", "-D"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: read and clear, and a console level
+    args: ["dmesg", "-F", "k", "-c", "-n", "1"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: console off and on
+    args: ["dmesg", "-F", "k", "-D", "-E"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a prefix on each line
+    args: ["dmesg", "-F", "k", "-p"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a prefix and raw
+    args: ["dmesg", "-F", "k", "-p", "-r"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: an operand
+    args: ["dmesg", "-F", "k", "a"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: two operands
+    args: ["dmesg", "-F", "k", "a", "b"]
+    files:
+      - path: k
+        data: "<6>[    0.000000] Linux version 6.1\n<4>[    1.500000] warn here\n<14>[   12.345678] user msg\nplain line\n<3>[   13.000000] err line\n<7>no time\n<30>[   14.250000] daemon info\n[   15.000000] time only\n<0>[  100.000001] emerg\n"
+  - name: a level without a value
+    args: ["dmesg", "--level"]
+  - name: a time format without a value
+    args: ["dmesg", "--time-format"]
+  - name: an unknown option
+    args: ["dmesg", "-j"]
+  # The colors (W122). The file c holds a message of each level, names of
+  # subsystems, the word segfault and lines that go on a message before.
+  - name: colors always
+    args: [dmesg, -F, c, --color=always]
+    files: &colors
+      - path: c
+        data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+  - name: colors always with the delta
+    args: [dmesg, -F, c, --color=always, -d]
+    files: *colors
+  - name: colors always without the time
+    args: [dmesg, -F, c, --color=always, -t]
+    files: *colors
+  - name: colors always with the delta without the time
+    args: [dmesg, -F, c, --color=always, -d, -t]
+    files: *colors
+  - name: colors always decoded
+    args: [dmesg, -F, c, --color=always, -x]
+    files: *colors
+  - name: colors always with a filter
+    args: [dmesg, -F, c, --color=always, -l, "err,warn"]
+    files: *colors
+  - name: colors always without escapes
+    args: [dmesg, -F, c, --color=always, --noescape]
+    files: *colors
+  - name: the subsystem and segfault
+    args: [dmesg, -F, s, --color=always, -t]
+    files: &subsys
+      - path: s
+        data: "<3>[    3.000000] a:b: c\n<3>[    3.000000] x:\ty\n<3>[    3.000000] x:  y\n<6>[    3.000000] err segfault at here: x\n<3>[    3.000000] my: segfault at here\n<3>[    3.000000] segfault at\n<3>[    3.000000] a segfault  at\n<3>[    3.000000] x: \n<3>[    3.000000] x:\n<3>[    3.000000] x:  \n<6>[    3.000000] segfault at\n<6>[    3.000000] app: xx segfault at y\n<6>[    3.000000] app: segfault\n<7>[    3.000000] a: segfault at\n<5>[    3.000000] a: segfault at\n<4>[    3.000000] a: segfault at\n<14>[    3.000000] a: segfault at\n<6>[    3.000000] a: b\nsegfault at\n<6>[    3.000000] a: segfault at\nb: c\n<6>[    3.000000] a: Segfault at\n<6>[    3.000000]  x: y\n<6>[    3.000000] x : y\n<6>[    3.000000] a\nb: c\n<3>[    3.000000] a\nb\n<6>[    3.000000] x: \x01y\n"
+  - name: the subsystem and segfault with the time
+    args: [dmesg, -F, s, --color=always]
+    files: *subsys
+  - name: a message without a level in colors
+    args: [dmesg, -F, n, --color=always, -x]
+    files:
+      - path: n
+        data: "[    1.000000] nopri: x\n<6>[    3.000000] a\nb: c\n<0>[    3.000000] em: x\n<3>[    3.000000] a\nb\n"
+  - name: colors on a terminal
+    args: [dmesg, -F, c, -P]
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+    files: *colors
+  - name: colors on a terminal of 256 colors
+    args: [dmesg, -F, c, -P]
+    env: [TERM=xterm-256color]
+    terminal: {stdout: true}
+    files: *colors
+  - name: colors auto on a terminal
+    args: [dmesg, -F, c, -P, -L]
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+    files: *colors
+  - name: colors on a terminal without TERM
+    args: [dmesg, -F, c, -P]
+    terminal: {stdout: true}
+    files: *colors
+  - name: colors on a dumb terminal
+    args: [dmesg, -F, c, -P]
+    env: [TERM=dumb]
+    terminal: {stdout: true}
+    files: *colors
+  - name: colors on a terminal without colors
+    args: [dmesg, -F, c, -P]
+    env: [TERM=vt100]
+    terminal: {stdout: true}
+    files: *colors
+  - name: colors on an unknown terminal
+    args: [dmesg, -F, c, -P]
+    env: [TERM=nosuchterminal]
+    terminal: {stdout: true}
+    files: *colors
+  - name: colors on a terminal with NO_COLOR
+    args: [dmesg, -F, c, -P]
+    env: [TERM=xterm, NO_COLOR=1]
+    terminal: {stdout: true}
+    files: *colors
+  - name: colors on a terminal with an empty NO_COLOR
+    args: [dmesg, -F, c, -P]
+    env: [TERM=xterm, NO_COLOR=]
+    terminal: {stdout: true}
+    files: *colors
+  - name: colors auto on a terminal with NO_COLOR
+    args: [dmesg, -F, c, -P, --color=auto]
+    env: [TERM=xterm, NO_COLOR=1]
+    terminal: {stdout: true}
+    files: *colors
+  - name: colors never on a terminal
+    args: [dmesg, -F, c, -P, --color=never]
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+    files: *colors
+  - name: colors always on a terminal without colors
+    args: [dmesg, -F, c, -P, --color=always]
+    env: [TERM=vt100]
+    terminal: {stdout: true}
+    files: *colors
+  - name: colors auto on a pipe
+    args: [dmesg, -F, c, --color=auto]
+    env: [TERM=xterm]
+    files: *colors
+  - name: colors and raw
+    args: [dmesg, -F, c, --color=always, -r]
+    files: *colors
+  - name: raw and colors
+    args: [dmesg, -F, c, -r, -L]
+    files: *colors
+  - name: colors never and raw
+    args: [dmesg, -F, c, --color=never, -r]
+    files: *colors
+  - name: colors, the delta and raw
+    args: [dmesg, -F, c, -d, -L, -r]
+    files: *colors
+  - name: colors, no time and raw
+    args: [dmesg, -F, c, -t, -L, -r]
+    files: *colors
+  - name: dmesg.disable turns the colors off
+    args: [dmesg, -F, c, -P]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg]
+    terminal: {stdout: true}
+    files:
+      - {path: c, data: "<3>[    3.000000] usb 1-1: err msg\n"}
+      - {path: cfg, dir: true}
+      - {path: cfg/terminal-colors.d, dir: true}
+      - {path: cfg/terminal-colors.d/dmesg.disable, data: ""}
+  - name: dmesg.disable and colors auto
+    args: [dmesg, -F, c, -P, --color=auto]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg]
+    terminal: {stdout: true}
+    files:
+      - {path: c, data: "<3>[    3.000000] usb 1-1: err msg\n"}
+      - {path: cfg, dir: true}
+      - {path: cfg/terminal-colors.d, dir: true}
+      - {path: cfg/terminal-colors.d/dmesg.disable, data: ""}
+  - name: dmesg.enable wins over disable
+    args: [dmesg, -F, c, -P]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg]
+    terminal: {stdout: true}
+    files:
+      - {path: c, data: "<3>[    3.000000] usb 1-1: err msg\n"}
+      - {path: cfg, dir: true}
+      - {path: cfg/terminal-colors.d, dir: true}
+      - {path: cfg/terminal-colors.d/disable, data: ""}
+      - {path: cfg/terminal-colors.d/dmesg.enable, data: ""}
+  - name: dmesg.enable and NO_COLOR
+    args: [dmesg, -F, c, -P]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg, NO_COLOR=1]
+    terminal: {stdout: true}
+    files:
+      - {path: c, data: "<3>[    3.000000] usb 1-1: err msg\n"}
+      - {path: cfg, dir: true}
+      - {path: cfg/terminal-colors.d, dir: true}
+      - {path: cfg/terminal-colors.d/dmesg.enable, data: ""}
+  - name: a disable file in HOME
+    args: [dmesg, -F, c, -P]
+    env: [TERM=xterm, HOME=/w]
+    terminal: {stdout: true}
+    files:
+      - {path: c, data: "<3>[    3.000000] usb 1-1: err msg\n"}
+      - {path: .config, dir: true}
+      - {path: .config/terminal-colors.d, dir: true}
+      - {path: .config/terminal-colors.d/dmesg@xterm.disable, data: ""}
+  - name: a scheme
+    args: [dmesg, -F, c, --color=always, -d]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files:
+      - path: c
+        data: "<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n"
+      - {path: cfg, dir: true}
+      - {path: cfg/terminal-colors.d, dir: true}
+      - path: cfg/terminal-colors.d/dmesg.scheme
+        data: "# a comment\nsubsys blue\ntime 1;35\ntimebreak red\nalert lightgreen\ncrit cyan\nerr  magenta\nwarn\treverse\nsegfault 4\n"
+  - name: a scheme with names that are not known
+    args: [dmesg, -F, c, --color=always]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files:
+      - path: c
+        data: "<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n"
+      - {path: cfg, dir: true}
+      - {path: cfg/terminal-colors.d, dir: true}
+      - path: cfg/terminal-colors.d/dmesg.scheme
+        data: "subsys nosuchcolor\ntime\nerr 1;x\nwarn green extra\nemerg red\ncrit\n"
+  - name: a scheme for another program
+    args: [dmesg, -F, c, --color=always]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files:
+      - path: c
+        data: "<3>[    3.000000] usb 1-1: err msg\n"
+      - {path: cfg, dir: true}
+      - {path: cfg/terminal-colors.d, dir: true}
+      - {path: cfg/terminal-colors.d/cal.scheme, data: "err blue\n"}
+  - name: a scheme for every program
+    args: [dmesg, -F, c, --color=always]
+    env: [XDG_CONFIG_HOME=/w/cfg, TERM=xterm]
+    files:
+      - path: c
+        data: "<3>[    3.000000] usb 1-1: err msg\n"
+      - {path: cfg, dir: true}
+      - {path: cfg/terminal-colors.d, dir: true}
+      - {path: cfg/terminal-colors.d/scheme, data: "err blue\n"}
+      - {path: cfg/terminal-colors.d/@xterm.scheme, data: "time red\n"}
+  - name: a scheme that stops at a bad name
+    args: [dmesg, -F, c, --color=always]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files:
+      - path: c
+        data: "<3>[    3.000000] usb 1-1: err msg\n<3>[    4.000000] usb 1-1: err msg\n"
+      - {path: cfg, dir: true}
+      - {path: cfg/terminal-colors.d, dir: true}
+      - {path: cfg/terminal-colors.d/dmesg.scheme, data: "time 35\nerr 1;36\nfoo nosuch\nsubsys red\n"}
+  - name: a scheme that stops at a bad name without the time
+    args: [dmesg, -F, c, --color=always, -t]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files:
+      - path: c
+        data: "<3>[    3.000000] usb 1-1: err msg\n<3>[    4.000000] usb 1-1: err msg\n"
+      - {path: cfg, dir: true}
+      - {path: cfg/terminal-colors.d, dir: true}
+      - {path: cfg/terminal-colors.d/dmesg.scheme, data: "subsys 35\nerr 1;36\nfoo nosuch\n"}
+  - name: a scheme with two lines of a color
+    args: [dmesg, -F, c, --color=always, -t]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files:
+      - path: c
+        data: "<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] warn msg\n"
+      - {path: cfg, dir: true}
+      - {path: cfg/terminal-colors.d, dir: true}
+      - {path: cfg/terminal-colors.d/dmesg.scheme, data: "warn green\nwarn red\n"}
+  - name: a scheme of escapes
+    args: [dmesg, -F, c, --color=always, -t]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files:
+      - path: c
+        data: "<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] warn msg\n"
+      - {path: cfg, dir: true}
+      - {path: cfg/terminal-colors.d, dir: true}
+      - {path: cfg/terminal-colors.d/dmesg.scheme, data: "warn \\e[7m\\_\\?\\x\nerr \\\\1\nsubsys\t4\n"}
+  # Relative times (-e) and -H. A time break writes a date, so these cases
+  # drop the time with -t, or keep only the delta. dmesg_test.go checks the
+  # dates with a clock that is a fake. A case with a pager sets PATH for the
+  # harness, which finds cat in bin and runs sh -c with a shell of the test.
+  # The recorder runs the reference with the PATH of the host.
+  - name: reltime with no time
+    args: [dmesg, -F, r, -e, -t]
+    files: &rel
+      - path: r
+        data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+  - name: reltime, delta and no time
+    args: [dmesg, -F, r, -e, -d, -t]
+    files: *rel
+  - name: no time, reltime and delta
+    args: [dmesg, -F, r, -t, -e, -d]
+    files: *rel
+  - name: the time format reltime with no time
+    args: [dmesg, -F, r, --time-format=reltime, -t]
+    files: *rel
+  - name: reltime and the time format notime
+    args: [dmesg, -F, r, -e, --time-format=notime]
+    files: *rel
+  - name: reltime and raw
+    args: [dmesg, -F, r, -e, -r]
+    files: *rel
+  - name: human and raw
+    args: [dmesg, -F, r, -H, -r]
+    files: *rel
+  - name: raw and human
+    args: [dmesg, -F, r, -r, -H]
+    files: *rel
+  - name: the delta and the time format delta
+    args: [dmesg, -F, r, -d, --time-format=delta]
+    files: *rel
+  - name: the time format delta and the delta
+    args: [dmesg, -F, r, --time-format=delta, -d]
+    files: *rel
+  - name: the delta twice
+    args: [dmesg, -F, r, -d, -d, -x]
+    files: *rel
+  - name: raw and the delta
+    args: [dmesg, -F, r, --time-format=raw, -d]
+    files: *rel
+  - name: human on a pipe
+    args: [dmesg, -F, r, -H, -t]
+    env: [TERM=xterm, PATH=/w/bin, PAGER=cat -n]
+    files: &pg
+      - path: r
+        data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+      - {path: bin, dir: true}
+      - {path: bin/cat, data: "", mode: "755"}
+  - name: human on a terminal through a pager
+    args: [dmesg, -F, r, -H, -t]
+    env: [TERM=xterm, PATH=/w/bin, PAGER=cat -n]
+    terminal: {stdout: true}
+    files: *pg
+  - name: human on a terminal through a pager in quotes
+    args: [dmesg, -F, r, -H, -t, -x]
+    env: [TERM=xterm, PATH=/w/bin, "PAGER='cat' \"-n\""]
+    terminal: {stdout: true}
+    files: *pg
+  - name: human on a terminal with the pager cat
+    args: [dmesg, -F, r, -H, -t]
+    env: [TERM=xterm, PATH=/w/bin, PAGER=cat]
+    terminal: {stdout: true}
+    files: *pg
+  - name: human on a terminal with an empty PAGER
+    args: [dmesg, -F, r, -H, -t]
+    env: [TERM=xterm, PATH=/w/bin, PAGER=]
+    terminal: {stdout: true}
+    files: *pg
+  - name: human on a terminal with a pager that is not found
+    args: [dmesg, -F, r, -H, -t]
+    env: [TERM=xterm, PATH=/w/bin, PAGER=nosuchpager -x]
+    terminal: {stdout: true}
+    files: *pg
+  - name: human on a terminal with a pager that holds a semicolon
+    args: [dmesg, -F, r, -H, -t]
+    env: [TERM=xterm, PATH=/w/bin, "PAGER=cat -n; cat"]
+    terminal: {stdout: true}
+    files: *pg
+  - name: human on a terminal with -P
+    args: [dmesg, -F, r, -H, -t, -P]
+    env: [TERM=xterm, PATH=/w/bin, PAGER=cat -n]
+    terminal: {stdout: true}
+    files: *pg
+  - name: human on a terminal with --nopager
+    args: [dmesg, -F, r, --nopager, -H, -t]
+    env: [TERM=xterm, PATH=/w/bin, PAGER=cat -n]
+    terminal: {stdout: true}
+    files: *pg
+  - name: reltime on a terminal starts no pager
+    args: [dmesg, -F, r, -e, -t]
+    env: [TERM=xterm, PATH=/w/bin, PAGER=cat -n]
+    terminal: {stdout: true}
+    files: *pg
+  - name: human colors despite NO_COLOR
+    args: [dmesg, -F, r, -H, -t, -P]
+    env: [TERM=xterm, NO_COLOR=1]
+    terminal: {stdout: true}
+    files: *rel
+  - name: human after colors never
+    args: [dmesg, -F, r, --color=never, -H, -t, -P]
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+    files: *rel
+  - name: colors never after human
+    args: [dmesg, -F, r, -H, --color=never, -t, -P]
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+    files: *rel
+  - name: human on a terminal without colors
+    args: [dmesg, -F, r, -H, -t, -P]
+    env: [TERM=dumb]
+    terminal: {stdout: true}
+    files: *rel
+  - name: human despite a file that disables the colors
+    args: [dmesg, -F, r, -H, -t, -P]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg]
+    terminal: {stdout: true}
+    files:
+      - path: r
+        data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+      - {path: cfg, dir: true}
+      - {path: cfg/terminal-colors.d, dir: true}
+      - {path: cfg/terminal-colors.d/dmesg.disable, data: ""}
+  - name: the delta of reltime with colors
+    args: [dmesg, -F, r, -e, -d, -t, --color=always]
+    files: *rel
+  - name: human on a terminal with a pager that cannot run
+    args: [dmesg, -F, r, -H, -t]
+    env: [TERM=xterm, PATH=/w/bin, PAGER=./bin/nox -n]
+    terminal: {stdout: true}
+    files:
+      - path: r
+        data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+      - {path: bin, dir: true}
+      - {path: bin/nox, data: "", mode: "644"}

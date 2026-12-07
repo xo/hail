@@ -1,0 +1,476 @@
+# The cases of the applet seq (D51). internal/cmd/appletgolden records the
+# answers of GNU seq to them in golden/seq.yaml.
+cases:
+  - name: "seq 3"
+    args: ["seq", "3"]
+  - name: "seq 2 5"
+    args: ["seq", "2", "5"]
+  - name: "seq 1 2 10"
+    args: ["seq", "1", "2", "10"]
+  - name: "seq 0.1 0.1 0.5"
+    args: ["seq", "0.1", "0.1", "0.5"]
+  - name: "seq 1 0.5 3"
+    args: ["seq", "1", "0.5", "3"]
+  - name: "seq 1.0 3"
+    args: ["seq", "1.0", "3"]
+  - name: "seq 1 3.00"
+    args: ["seq", "1", "3.00"]
+  - name: "seq 1e2 1e2 3e2"
+    args: ["seq", "1e2", "1e2", "3e2"]
+  - name: "seq 1e0 3"
+    args: ["seq", "1e0", "3"]
+  - name: "seq 0.5e1 7"
+    args: ["seq", "0.5e1", "7"]
+  - name: "seq -s , 1 4"
+    args: ["seq", "-s", ",", "1", "4"]
+  - name: "seq -s '' 1 4"
+    args: ["seq", "-s", "", "1", "4"]
+  - name: "seq -f %03g 1 3"
+    args: ["seq", "-f", "%03g", "1", "3"]
+  - name: "seq -f %.2f 1 3"
+    args: ["seq", "-f", "%.2f", "1", "3"]
+  - name: "seq -f x%gx 1 3"
+    args: ["seq", "-f", "x%gx", "1", "3"]
+  - name: "seq 5 1"
+    args: ["seq", "5", "1"]
+  - name: "seq 1 -1 -2"
+    args: ["seq", "1", "-1", "-2"]
+  - name: "seq 10 -3 1"
+    args: ["seq", "10", "-3", "1"]
+  - name: "seq 0x10 0x12"
+    args: ["seq", "0x10", "0x12"]
+  - name: "seq 1 0x0.8 2"
+    args: ["seq", "1", "0x0.8", "2"]
+  - name: "seq nan"
+    args: ["seq", "nan"]
+  - name: "seq 1 0 3"
+    args: ["seq", "1", "0", "3"]
+  - name: "seq -- -1 1"
+    args: ["seq", "--", "-1", "1"]
+  - name: "seq 1.5 0.1 1.8"
+    args: ["seq", "1.5", "0.1", "1.8"]
+  - name: "seq 0 0.1 0.3"
+    args: ["seq", "0", "0.1", "0.3"]
+  - name: "seq 1 1e-1 1.3"
+    args: ["seq", "1", "1e-1", "1.3"]
+  - name: "seq 99999999999999999999 100000000000000000001"
+    args: ["seq", "99999999999999999999", "100000000000000000001"]
+  - name: "seq 9223372036854775807 9223372036854775809"
+    args: ["seq", "9223372036854775807", "9223372036854775809"]
+  - name: "seq 1.000000000000000000001 1.000000000000000000003"
+    args: ["seq", "1.000000000000000000001", "1.000000000000000000003"]
+  - name: "seq -w 8 12"
+    args: ["seq", "-w", "8", "12"]
+  - name: "seq -w 1 0.5 3"
+    args: ["seq", "-w", "1", "0.5", "3"]
+  - name: "seq -w -5 5"
+    args: ["seq", "-w", "-5", "5"]
+  - name: "seq -w 0.5 1.25 3"
+    args: ["seq", "-w", "0.5", "1.25", "3"]
+  - name: "seq -w 1 10"
+    args: ["seq", "-w", "1", "10"]
+  - name: "seq -w 1.5 10"
+    args: ["seq", "-w", "1.5", "10"]
+  - name: "seq -w 1 1.5 10"
+    args: ["seq", "-w", "1", "1.5", "10"]
+  - name: "seq -w 10 -3 1"
+    args: ["seq", "-w", "10", "-3", "1"]
+  - name: "seq -w -10 3 1"
+    args: ["seq", "-w", "-10", "3", "1"]
+  - name: "seq -w 1e1 12"
+    args: ["seq", "-w", "1e1", "12"]
+  - name: "seq -w 1 1e1"
+    args: ["seq", "-w", "1", "1e1"]
+  - name: "seq -w 0.1 0.05 0.2"
+    args: ["seq", "-w", "0.1", "0.05", "0.2"]
+  - name: "seq -w 1 -0.5 -1"
+    args: ["seq", "-w", "1", "-0.5", "-1"]
+  - name: "seq -w -1 0.5 1"
+    args: ["seq", "-w", "-1", "0.5", "1"]
+  - name: "seq -w -0.5 0.5 1"
+    args: ["seq", "-w", "-0.5", "0.5", "1"]
+  - name: "seq -w 5 1"
+    args: ["seq", "-w", "5", "1"]
+  - name: "seq -w 1 0x2 5"
+    args: ["seq", "-w", "1", "0x2", "5"]
+  - name: "seq -w -f %g 1 3"
+    args: ["seq", "-w", "-f", "%g", "1", "3"]
+  - name: "seq 1e20 1e20 3e20"
+    args: ["seq", "1e20", "1e20", "3e20"]
+  - name: "seq 1e-20 1e-20 3e-20"
+    args: ["seq", "1e-20", "1e-20", "3e-20"]
+  - name: "seq 1.5e3 2e3"
+    args: ["seq", "1.5e3", "2e3"]
+  - name: "seq 1 1.0e0 3"
+    args: ["seq", "1", "1.0e0", "3"]
+  - name: "seq -w 001 3"
+    args: ["seq", "-w", "001", "3"]
+  - name: "seq -w 1 003"
+    args: ["seq", "-w", "1", "003"]
+  - name: "seq -w +1 3"
+    args: ["seq", "-w", "+1", "3"]
+  - name: "seq 1 .5 2"
+    args: ["seq", "1", ".5", "2"]
+  - name: "seq 1. 3"
+    args: ["seq", "1.", "3"]
+  - name: "seq .5 2"
+    args: ["seq", ".5", "2"]
+  - name: "seq -w .5 2"
+    args: ["seq", "-w", ".5", "2"]
+  - name: "seq -w 1. 3"
+    args: ["seq", "-w", "1.", "3"]
+  - name: "seq 0 0.000001 0.000003"
+    args: ["seq", "0", "0.000001", "0.000003"]
+  - name: "seq 0.1 0.1 0.9"
+    args: ["seq", "0.1", "0.1", "0.9"]
+  - name: "seq 1.1 1.1 3.4"
+    args: ["seq", "1.1", "1.1", "3.4"]
+  - name: "seq 0 0.01 0.03"
+    args: ["seq", "0", "0.01", "0.03"]
+  - name: "seq -w 1 3.00"
+    args: ["seq", "-w", "1", "3.00"]
+  - name: "seq -w 1 3.0"
+    args: ["seq", "-w", "1", "3.0"]
+  - name: "seq -w 0.5 1 2.000"
+    args: ["seq", "-w", "0.5", "1", "2.000"]
+  - name: "seq -w 1 1e0"
+    args: ["seq", "-w", "1", "1e0"]
+  - name: "seq -w 1 10e-1"
+    args: ["seq", "-w", "1", "10e-1"]
+  - name: "seq -w 1 0.3e1"
+    args: ["seq", "-w", "1", "0.3e1"]
+  - name: "seq -w 0.1 1e-1 2e-1"
+    args: ["seq", "-w", "0.1", "1e-1", "2e-1"]
+  - name: "seq -w 1 1.00e1"
+    args: ["seq", "-w", "1", "1.00e1"]
+  - name: "seq -w 1e-1 0.1 0.3"
+    args: ["seq", "-w", "1e-1", "0.1", "0.3"]
+  - name: "seq -w 05e-1 0.1 0.6"
+    args: ["seq", "-w", "05e-1", "0.1", "0.6"]
+  - name: "seq -w 1 -05"
+    args: ["seq", "-w", "1", "-05"]
+  - name: "seq -w -05 1"
+    args: ["seq", "-w", "-05", "1"]
+  - name: "seq -w -1 -003 -7"
+    args: ["seq", "-w", "-1", "-003", "-7"]
+  - name: "seq -w ' 1' 3"
+    args: ["seq", "-w", " 1", "3"]
+  - name: "seq -w 1 ' 12'"
+    args: ["seq", "-w", "1", " 12"]
+  - name: "seq -w 1.e1 12"
+    args: ["seq", "-w", "1.e1", "12"]
+  - name: "seq -w 1 1.e1"
+    args: ["seq", "-w", "1", "1.e1"]
+  - name: "seq -w .5e1 7"
+    args: ["seq", "-w", ".5e1", "7"]
+  - name: "seq -w -.5 1"
+    args: ["seq", "-w", "-.5", "1"]
+  - name: "seq -w 1 +12"
+    args: ["seq", "-w", "1", "+12"]
+  - name: "seq -w 1 -.5e1 -5"
+    args: ["seq", "-w", "1", "-.5e1", "-5"]
+  - name: "seq -w -0.5e1 1"
+    args: ["seq", "-w", "-0.5e1", "1"]
+  - name: "seq -w -.25e1 1"
+    args: ["seq", "-w", "-.25e1", "1"]
+  - name: "seq -w -.5e2 1"
+    args: ["seq", "-w", "-.5e2", "1"]
+  - name: "seq -w -1.5e1 1"
+    args: ["seq", "-w", "-1.5e1", "1"]
+  - name: "seq -w -15e-1 1"
+    args: ["seq", "-w", "-15e-1", "1"]
+  - name: "seq -w -.5e-1 0.01 0"
+    args: ["seq", "-w", "-.5e-1", "0.01", "0"]
+  - name: "seq -w .5e-1 0.01 0.06"
+    args: ["seq", "-w", ".5e-1", "0.01", "0.06"]
+  - name: "seq -w 5e-2 0.01 0.06"
+    args: ["seq", "-w", "5e-2", "0.01", "0.06"]
+  - name: "seq -w 5.e-2 0.01 0.06"
+    args: ["seq", "-w", "5.e-2", "0.01", "0.06"]
+  - name: "seq -s , 99999999999999999999 100000000000000000001"
+    args: ["seq", "-s", ",", "99999999999999999999", "100000000000000000001"]
+  - name: "seq -f %g 99999999999999999999 100000000000000000001"
+    args: ["seq", "-f", "%g", "99999999999999999999", "100000000000000000001"]
+  - name: "seq 18446744073709551614 18446744073709551616"
+    args: ["seq", "18446744073709551614", "18446744073709551616"]
+  - name: "seq 99999999999999999999 200 100000000000000000399"
+    args: ["seq", "99999999999999999999", "200", "100000000000000000399"]
+  - name: "seq 99999999999999999999 201 100000000000000000400"
+    args: ["seq", "99999999999999999999", "201", "100000000000000000400"]
+  - name: "seq 1 1000000000000000000000000 3000000000000000000000000"
+    args: ["seq", "1", "1000000000000000000000000", "3000000000000000000000000"]
+  - name: "seq 0 3"
+    args: ["seq", "0", "3"]
+  - name: "seq 00 3"
+    args: ["seq", "00", "3"]
+  - name: "seq -0 2"
+    args: ["seq", "-0", "2"]
+  - name: "seq 10 1 9"
+    args: ["seq", "10", "1", "9"]
+  - name: "no operands"
+    args: ["seq"]
+  - name: "seq x"
+    args: ["seq", "x"]
+  - name: "seq 1 x"
+    args: ["seq", "1", "x"]
+  - name: "seq 1 2 3 4"
+    args: ["seq", "1", "2", "3", "4"]
+  - name: "seq 1 0.0 3"
+    args: ["seq", "1", "0.0", "3"]
+  - name: "seq 1 -0 3"
+    args: ["seq", "1", "-0", "3"]
+  - name: "seq 1 nan 2"
+    args: ["seq", "1", "nan", "2"]
+  - name: "seq -f %d 1 3"
+    args: ["seq", "-f", "%d", "1", "3"]
+  - name: "seq -f abc 1 3"
+    args: ["seq", "-f", "abc", "1", "3"]
+  - name: "seq -f %g%g 1 3"
+    args: ["seq", "-f", "%g%g", "1", "3"]
+  - name: "seq -f %%%g 1 3"
+    args: ["seq", "-f", "%%%g", "1", "3"]
+  - name: "seq -f %% 1 3"
+    args: ["seq", "-f", "%%", "1", "3"]
+  - name: "seq -f %5.2e 1 3"
+    args: ["seq", "-f", "%5.2e", "1", "3"]
+  - name: "seq -f %-5gx 1 3"
+    args: ["seq", "-f", "%-5gx", "1", "3"]
+  - name: "seq -f %+g 1 3"
+    args: ["seq", "-f", "%+g", "1", "3"]
+  - name: "seq -f %#g 1 3"
+    args: ["seq", "-f", "%#g", "1", "3"]
+  - name: "seq -f '% g' 1 3"
+    args: ["seq", "-f", "% g", "1", "3"]
+  - name: "seq -f %a 1 3"
+    args: ["seq", "-f", "%a", "1", "3"]
+  - name: "seq -f %A 1 3"
+    args: ["seq", "-f", "%A", "1", "3"]
+  - name: "seq -f %E 1 3"
+    args: ["seq", "-f", "%E", "1", "3"]
+  - name: "seq -f %G 1 3"
+    args: ["seq", "-f", "%G", "1", "3"]
+  - name: "seq -f %F 1 3"
+    args: ["seq", "-f", "%F", "1", "3"]
+  - name: "seq -f %Lg 1 3"
+    args: ["seq", "-f", "%Lg", "1", "3"]
+  - name: "seq -f %lg 1 3"
+    args: ["seq", "-f", "%lg", "1", "3"]
+  - name: "seq -f %*g 1 3"
+    args: ["seq", "-f", "%*g", "1", "3"]
+  - name: "seq -f %.g 1 3"
+    args: ["seq", "-f", "%.g", "1", "3"]
+  - name: "seq -f %10.3f 1 3"
+    args: ["seq", "-f", "%10.3f", "1", "3"]
+  - name: "seq -f %g% 1 3"
+    args: ["seq", "-f", "%g%", "1", "3"]
+  - name: "seq -f %q 1 3"
+    args: ["seq", "-f", "%q", "1", "3"]
+  - name: "seq -f \"%'g\" 1 3"
+    args: ["seq", "-f", "%'g", "1", "3"]
+  - name: "seq --format=%g 1 2"
+    args: ["seq", "--format=%g", "1", "2"]
+  - name: "seq --separator=: 1 3"
+    args: ["seq", "--separator=:", "1", "3"]
+  - name: "seq --equal-width 8 10"
+    args: ["seq", "--equal-width", "8", "10"]
+  - name: "seq --equal 9 10"
+    args: ["seq", "--equal", "9", "10"]
+  - name: "seq -s"
+    args: ["seq", "-s"]
+  - name: "seq -f"
+    args: ["seq", "-f"]
+  - name: "seq 1e 3"
+    args: ["seq", "1e", "3"]
+  - name: "seq 1e5000 2"
+    args: ["seq", "1e5000", "2"]
+  - name: "seq 0x 3"
+    args: ["seq", "0x", "3"]
+  - name: "seq ' 1' 3"
+    args: ["seq", " 1", "3"]
+  - name: "seq '1 ' 3"
+    args: ["seq", "1 ", "3"]
+  - name: "seq '' 3"
+    args: ["seq", "", "3"]
+  - name: "seq 1,5 3"
+    args: ["seq", "1,5", "3"]
+  - name: "seq -f %.3a 1 3"
+    args: ["seq", "-f", "%.3a", "1", "3"]
+  - name: "seq -f %.0a 1 3"
+    args: ["seq", "-f", "%.0a", "1", "3"]
+  - name: "seq -f %a 0.1 0.1 0.3"
+    args: ["seq", "-f", "%a", "0.1", "0.1", "0.3"]
+  - name: "seq 1 -1"
+    args: ["seq", "1", "-1"]
+  - name: "seq 0 0.1 1"
+    args: ["seq", "0", "0.1", "1"]
+  - name: "seq 0 0.3 1.2"
+    args: ["seq", "0", "0.3", "1.2"]
+  - name: "seq 1E1 12"
+    args: ["seq", "1E1", "12"]
+  - name: "seq 0X1p3 9"
+    args: ["seq", "0X1p3", "9"]
+  - name: "seq INF 1"
+    args: ["seq", "INF", "1"]
+  - name: "seq 1 inf 3"
+    args: ["seq", "1", "inf", "3"]
+  - name: "seq 0.1 0.2 1"
+    args: ["seq", "0.1", "0.2", "1"]
+  - name: "seq -1 -0.5 0"
+    args: ["seq", "-1", "-0.5", "0"]
+  - name: "seq -0 0.5 1"
+    args: ["seq", "-0", "0.5", "1"]
+  - name: "seq -0.0 1"
+    args: ["seq", "-0.0", "1"]
+  - name: "seq 1 1 1"
+    args: ["seq", "1", "1", "1"]
+  - name: "seq 3 -1 -0"
+    args: ["seq", "3", "-1", "-0"]
+  - name: "seq -s ab 1 3"
+    args: ["seq", "-s", "ab", "1", "3"]
+  - name: "seq -s '\\n' 1 2"
+    args: ["seq", "-s", "\\n", "1", "2"]
+  - name: "seq 1 0.1 1.30000000000000000001"
+    args: ["seq", "1", "0.1", "1.30000000000000000001"]
+  - name: "seq 1.1 0.1 1.5"
+    args: ["seq", "1.1", "0.1", "1.5"]
+  - name: "seq 10 0.3 11.5"
+    args: ["seq", "10", "0.3", "11.5"]
+  - name: "seq -f %.30f 0.1 0.1 0.2"
+    args: ["seq", "-f", "%.30f", "0.1", "0.1", "0.2"]
+  - name: "seq -f %.25g 0.1 0.1 0.2"
+    args: ["seq", "-f", "%.25g", "0.1", "0.1", "0.2"]
+  - name: "seq -f %e 1e300 1e300 3e300"
+    args: ["seq", "-f", "%e", "1e300", "1e300", "3e300"]
+  - name: "seq -f %g 1e4000 1e4000 2e4000"
+    args: ["seq", "-f", "%g", "1e4000", "1e4000", "2e4000"]
+  - name: "seq 4e4000 1"
+    args: ["seq", "4e4000", "1"]
+  - name: "seq -1 1"
+    args: ["seq", "-1", "1"]
+  - name: "seq -.5 1"
+    args: ["seq", "-.5", "1"]
+  - name: "seq -w -1 1"
+    args: ["seq", "-w", "-1", "1"]
+  - name: "seq -1 -w 1"
+    args: ["seq", "-1", "-w", "1"]
+  - name: "seq 1 -w 3"
+    args: ["seq", "1", "-w", "3"]
+  - name: "seq -s, 1 3"
+    args: ["seq", "-s,", "1", "3"]
+  - name: "seq -s , -1 1"
+    args: ["seq", "-s", ",", "-1", "1"]
+  - name: "seq -x 1"
+    args: ["seq", "-x", "1"]
+  - name: "seq -1x 2"
+    args: ["seq", "-1x", "2"]
+  - name: "seq -1 -s , 1"
+    args: ["seq", "-1", "-s", ",", "1"]
+  - name: "seq --fo=%g 1 2"
+    args: ["seq", "--fo=%g", "1", "2"]
+  - name: "seq -e 1"
+    args: ["seq", "-e", "1"]
+  - name: "seq -E1 2"
+    args: ["seq", "-E1", "2"]
+  - name: "seq -0x1 1"
+    args: ["seq", "-0x1", "1"]
+  - name: "seq -f %d x"
+    args: ["seq", "-f", "%d", "x"]
+  - name: "seq -w -f %g x"
+    args: ["seq", "-w", "-f", "%g", "x"]
+  - name: "seq -f %d"
+    args: ["seq", "-f", "%d"]
+  - name: "seq -w -f %g"
+    args: ["seq", "-w", "-f", "%g"]
+  - name: "seq -f %d -w 1"
+    args: ["seq", "-f", "%d", "-w", "1"]
+  - name: "seq -w -f %d 1"
+    args: ["seq", "-w", "-f", "%d", "1"]
+  - name: "seq x 0 1"
+    args: ["seq", "x", "0", "1"]
+  - name: "seq 1 0 x"
+    args: ["seq", "1", "0", "x"]
+  - name: "seq nan 0 x"
+    args: ["seq", "nan", "0", "x"]
+  - name: "seq 0 0"
+    args: ["seq", "0", "0"]
+  - name: "seq -f abc%"
+    args: ["seq", "-f", "abc%"]
+  - name: "seq -f %5"
+    args: ["seq", "-f", "%5"]
+  - name: "seq -f %- 1"
+    args: ["seq", "-f", "%-", "1"]
+  - name: "seq -f %.5 1"
+    args: ["seq", "-f", "%.5", "1"]
+  - name: "seq -f %0-5g| 1 2.5 9"
+    args: ["seq", "-f", "%0-5g|", "1", "2.5", "9"]
+  - name: "seq -f %05g 1 2.5 9"
+    args: ["seq", "-f", "%05g", "1", "2.5", "9"]
+  - name: "seq -f %-05g| 1 2.5 9"
+    args: ["seq", "-f", "%-05g|", "1", "2.5", "9"]
+  - name: "seq -f '%+ g' 1 2.5 9"
+    args: ["seq", "-f", "%+ g", "1", "2.5", "9"]
+  - name: "seq -f %#.0f 1 2.5 9"
+    args: ["seq", "-f", "%#.0f", "1", "2.5", "9"]
+  - name: "seq -f %#.0e 1 2.5 9"
+    args: ["seq", "-f", "%#.0e", "1", "2.5", "9"]
+  - name: "seq -f %#x 1 3"
+    args: ["seq", "-f", "%#x", "1", "3"]
+  - name: "seq -f %LLg 1 3"
+    args: ["seq", "-f", "%LLg", "1", "3"]
+  - name: "seq -f %5.Lf 1 2.5 9"
+    args: ["seq", "-f", "%5.Lf", "1", "2.5", "9"]
+  - name: "seq -f a%%b%gc%% 1 3"
+    args: ["seq", "-f", "a%%b%gc%%", "1", "3"]
+  - name: "seq -f %.50f 1 2.5 9"
+    args: ["seq", "-f", "%.50f", "1", "2.5", "9"]
+  - name: "seq -f %08.3e 1 2.5 9"
+    args: ["seq", "-f", "%08.3e", "1", "2.5", "9"]
+  - name: "seq -f %-+8.2f| 1 2.5 9"
+    args: ["seq", "-f", "%-+8.2f|", "1", "2.5", "9"]
+  - name: "seq -f %#.3g 1 2.5 9"
+    args: ["seq", "-f", "%#.3g", "1", "2.5", "9"]
+  - name: "seq -f %.0g 1 2.5 9"
+    args: ["seq", "-f", "%.0g", "1", "2.5", "9"]
+  - name: "seq -f %010a 1 2.5 9"
+    args: ["seq", "-f", "%010a", "1", "2.5", "9"]
+  - name: "seq -f %-10A| 1 2.5 9"
+    args: ["seq", "-f", "%-10A|", "1", "2.5", "9"]
+  - name: "seq -f %+a 1 2.5 9"
+    args: ["seq", "-f", "%+a", "1", "2.5", "9"]
+  - name: "seq -f %#a 1 2.5 9"
+    args: ["seq", "-f", "%#a", "1", "2.5", "9"]
+  - name: "seq -f %.1a 1 2.5 9"
+    args: ["seq", "-f", "%.1a", "1", "2.5", "9"]
+  - name: "seq -f %.2a 1 2.5 9"
+    args: ["seq", "-f", "%.2a", "1", "2.5", "9"]
+  - name: "seq -ws, 1 3"
+    args: ["seq", "-ws,", "1", "3"]
+  - name: "seq -sw 1 3"
+    args: ["seq", "-sw", "1", "3"]
+  - name: "seq --sep , 1 3"
+    args: ["seq", "--sep", ",", "1", "3"]
+  - name: "seq -w -s , -1 1"
+    args: ["seq", "-w", "-s", ",", "-1", "1"]
+  - name: "seq 1 -- 3"
+    args: ["seq", "1", "--", "3"]
+  - name: "seq --"
+    args: ["seq", "--"]
+  - name: "seq -- 3"
+    args: ["seq", "--", "3"]
+  - name: "seq 0.000001 0.000001 0.000005"
+    args: ["seq", "0.000001", "0.000001", "0.000005"]
+  - name: "seq 0.1 0.01 0.15"
+    args: ["seq", "0.1", "0.01", "0.15"]
+  - name: "seq -1.5 0.25 -0.75"
+    args: ["seq", "-1.5", "0.25", "-0.75"]
+  - name: "seq 1e-3 1e-3 5e-3"
+    args: ["seq", "1e-3", "1e-3", "5e-3"]
+  - name: "seq -f %.2e 1e-310 1e-310 3e-310"
+    args: ["seq", "-f", "%.2e", "1e-310", "1e-310", "3e-310"]
+  - name: "seq -f %g 1e-4940 1e-4940 3e-4940"
+    args: ["seq", "-f", "%g", "1e-4940", "1e-4940", "3e-4940"]
+  - name: "seq 1 0.000000001 1.000000005"
+    args: ["seq", "1", "0.000000001", "1.000000005"]
+  - name: "seq --help"
+    args: ["seq", "--help"]
+    skip: "the help of hail has its own words (D53)"

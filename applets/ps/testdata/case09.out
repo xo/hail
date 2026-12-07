@@ -1,0 +1,8 @@
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root           1  0.0  0.0   9012  5864 ?        S<   14:13   0:00 sh ./inner.sh .
+root           2  0.0  0.0   3048  2044 ?        S<   14:13   0:00 sleep 100
+root           3  0.0  0.0   3048  2044 ?        S<   14:13   0:00 sleep 101
+root           4  0.0  0.0   9012  1788 ?        S<   14:13   0:00 sh ./inner.sh .
+root           5  0.0  0.0   3048  2044 ?        S<s  14:13   0:00 sleep 103
+root           6  0.0  0.0   3048  2048 ?        S<   14:13   0:00 sleep 104
+root           7  0.0  0.0   3048  2052 ?        S<   14:13   0:00 sleep 102

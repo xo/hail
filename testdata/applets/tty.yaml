@@ -1,0 +1,16 @@
+# The cases of the applet tty (D51). internal/cmd/appletgolden records the
+# answers of GNU tty to them in golden/tty.yaml. The standard input of a case
+# is never a terminal.
+cases:
+  - name: not a terminal
+    args: [tty]
+  - name: silent
+    args: [tty, -s]
+  - name: quiet
+    args: [tty, --quiet]
+  - name: an extra operand
+    args: [tty, x]
+  - name: an unknown flag
+    args: [tty, -x]
+  - name: an ambiguous flag
+    args: [tty, --s=1]

@@ -1,0 +1,40 @@
+# The answers of /usr/bin/nologin: unrecognized option '--version' to the cases in testdata/applets/nologin.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: "/usr/bin/nologin: unrecognized option '--version'"
+cases:
+- name: no arguments
+  stdout: |
+    This account is currently not available.
+  stderr: ""
+  status: 1
+- name: a command as su gives it
+  stdout: |
+    This account is currently not available.
+  stderr: ""
+  status: 1
+- name: the flags of a shell
+  stdout: |
+    This account is currently not available.
+  stderr: ""
+  status: 1
+- name: operands
+  stdout: |
+    This account is currently not available.
+  stderr: ""
+  status: 1
+- name: a missing command
+  stdout: ""
+  stderr: "nologin: option requires an argument -- 'c'\nTry 'nologin --help' for more information.\n"
+  status: 1
+- name: a missing file
+  stdout: ""
+  stderr: "nologin: option '--rcfile' requires an argument\nTry 'nologin --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "nologin: invalid option -- 's'\nTry 'nologin --help' for more information.\n"
+  status: 1
+- name: an ambiguous flag
+  stdout: ""
+  stderr: "nologin: option '--n' is ambiguous; possibilities: '--noprofile' '--norc'\nTry 'nologin --help' for more information.\n"
+  status: 1

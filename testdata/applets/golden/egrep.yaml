@@ -1,0 +1,31 @@
+# The answers of grep (GNU grep) 3.12-modified to the cases in testdata/applets/egrep.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: grep (GNU grep) 3.12-modified
+cases:
+- name: an extended pattern
+  stdout: |
+    one
+    two
+    six
+  stderr: "egrep: warning: egrep is obsolescent; using grep -E\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      six
+      abc
+    mode: "644"
+- name: a usage error names grep
+  stdout: ""
+  stderr: "egrep: warning: egrep is obsolescent; using grep -E\ngrep: unrecognized option '--foo'\nUsage: grep [OPTION]... PATTERNS [FILE]...\nTry 'grep --help' for more information.\n"
+  status: 2
+- name: an error names grep
+  stdout: ""
+  stderr: "egrep: warning: egrep is obsolescent; using grep -E\ngrep: nope: No such file or directory\n"
+  status: 2
+- name: a conflict with -F
+  stdout: ""
+  stderr: "egrep: warning: egrep is obsolescent; using grep -E\ngrep: conflicting matchers specified\n"
+  status: 2

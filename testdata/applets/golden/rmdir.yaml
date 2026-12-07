@@ -1,0 +1,216 @@
+# The answers of rmdir (GNU coreutils) 9.12 to the cases in testdata/applets/rmdir.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: rmdir (GNU coreutils) 9.12
+cases:
+- name: an empty directory
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    dir: true
+    mode: "755"
+- name: many directories
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a directory that is not empty
+  stdout: ""
+  stderr: "rmdir: failed to remove 'd': Directory not empty\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    mode: "644"
+- name: a missing directory
+  stdout: ""
+  stderr: "rmdir: failed to remove 'nodir': No such file or directory\n"
+  status: 1
+- name: a file
+  stdout: ""
+  stderr: "rmdir: failed to remove 'f': Not a directory\n"
+  status: 1
+  files:
+  - path: f
+    mode: "644"
+- name: a link to a directory
+  stdout: ""
+  stderr: "rmdir: failed to remove 'l': Not a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: l
+    link: d
+- name: a link to a directory with a slash
+  stdout: ""
+  stderr: "rmdir: failed to remove 'l/': Symbolic link not followed\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: l
+    link: d
+- name: a slash at the end
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: dot at the end
+  stdout: ""
+  stderr: "rmdir: failed to remove 'd/.': Invalid argument\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: dot dot at the end
+  stdout: ""
+  stderr: "rmdir: failed to remove 'd/e/..': Directory not empty\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+- name: dot
+  stdout: ""
+  stderr: "rmdir: failed to remove '.': Invalid argument\n"
+  status: 1
+- name: parents
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: parents with slashes
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: parents that are not empty
+  stdout: ""
+  stderr: "rmdir: failed to remove directory 'a': Directory not empty\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/x
+    mode: "644"
+- name: parents verbose
+  stdout: "rmdir: removing directory, 'a/b/c'\nrmdir: removing directory, 'a/b'\nrmdir: removing directory, 'a'\n"
+  stderr: ""
+  status: 0
+- name: parents verbose that are not empty
+  stdout: "rmdir: removing directory, 'a/b'\nrmdir: removing directory, 'a'\n"
+  stderr: "rmdir: failed to remove directory 'a': Directory not empty\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/x
+    mode: "644"
+- name: verbose
+  stdout: "rmdir: removing directory, 'x/y'\nrmdir: removing directory, 'x'\nrmdir: removing directory, 'nodir'\n"
+  stderr: "rmdir: failed to remove 'nodir': No such file or directory\n"
+  status: 1
+- name: ignore a directory that is not empty
+  stdout: ""
+  stderr: "rmdir: failed to remove 'nodir': No such file or directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    mode: "644"
+- name: ignore with parents
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/x
+    mode: "644"
+- name: ignore with parents verbose
+  stdout: "rmdir: removing directory, 'a/b/c'\nrmdir: removing directory, 'a/b'\nrmdir: removing directory, 'a'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/x
+    mode: "644"
+- name: ignore a file
+  stdout: ""
+  stderr: "rmdir: failed to remove 'f': Not a directory\n"
+  status: 1
+  files:
+  - path: f
+    mode: "644"
+- name: a directory that cannot be written
+  stdout: ""
+  stderr: "rmdir: failed to remove 'ro/d': No such file or directory\n"
+  status: 1
+  files:
+  - path: ro
+    dir: true
+    mode: "555"
+- name: a directory under a file
+  stdout: ""
+  stderr: "rmdir: failed to remove 'f/d': Not a directory\n"
+  status: 1
+  files:
+  - path: f
+    mode: "644"
+- name: parents with a missing parent at the end
+  stdout: ""
+  stderr: "rmdir: failed to remove 'd/e': No such file or directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: an empty name
+  stdout: ""
+  stderr: "rmdir: failed to remove '': No such file or directory\n"
+  status: 1
+- name: no operand
+  stdout: ""
+  stderr: "rmdir: missing operand\nTry 'rmdir --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "rmdir: invalid option -- 'x'\nTry 'rmdir --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "rmdir: unrecognized option '--bogus'\nTry 'rmdir --help' for more information.\n"
+  status: 1
+- name: an abbreviation
+  stdout: "rmdir: removing directory, 'd'\n"
+  stderr: ""
+  status: 0
+- name: the long flags
+  stdout: "rmdir: removing directory, 'a/b'\nrmdir: removing directory, 'a'\n"
+  stderr: ""
+  status: 0
+- name: a flag after an operand
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a name that needs quotes
+  stdout: "rmdir: removing directory, 'a b'\nrmdir: removing directory, \"c'd\"\n"
+  stderr: "rmdir: failed to remove \"c'd\": No such file or directory\n"
+  status: 1
+- name: the name of the program in a message
+  stdout: ""
+  stderr: "rmdir: failed to remove 'nodir': No such file or directory\n"
+  status: 1

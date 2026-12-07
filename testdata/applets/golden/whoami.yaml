@@ -1,0 +1,16 @@
+# The answers of whoami (GNU coreutils) 9.12 to the cases in testdata/applets/whoami.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: whoami (GNU coreutils) 9.12
+cases:
+- name: an extra operand
+  stdout: ""
+  stderr: "whoami: extra operand 'x'\nTry 'whoami --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "whoami: invalid option -- 'x'\nTry 'whoami --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "whoami: unrecognized option '--foo'\nTry 'whoami --help' for more information.\n"
+  status: 1

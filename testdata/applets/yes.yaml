@@ -1,0 +1,16 @@
+# The cases of the applet yes (D51). internal/cmd/appletgolden records the
+# answers of GNU yes to them in golden/yes.yaml. yes writes without end, so
+# only the cases that end are here. yes_test.go tests the output.
+cases:
+  - name: an unknown short flag
+    args: [yes, -n]
+  - name: an unknown long flag
+    args: [yes, --foo]
+  - name: an unknown long flag with a value
+    args: [yes, --foo=bar]
+  - name: an unknown flag after an operand
+    args: [yes, a, -x]
+  - name: a value for a flag that takes none
+    args: [yes, --help=x]
+  - name: the name of the program in a message
+    args: [/usr/bin/yes, -z]

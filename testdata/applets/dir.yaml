@@ -1,0 +1,44 @@
+# The cases of the applet dir (D51). internal/cmd/appletgolden records the
+# answers of GNU dir to them in golden/dir.yaml. dir is ls -C -b.
+cases:
+  - name: columns and escapes
+    args: [dir, -w, "30"]
+    files: &names
+      - {path: "a b", data: ""}
+      - {path: "x\ny", data: ""}
+      - {path: "it's", data: ""}
+      - {path: plain, data: ""}
+      - {path: d, dir: true}
+      - {path: d/in, data: ""}
+  - name: a flag after the defaults
+    args: [dir, -1, -N]
+    files: *names
+  - name: the long format
+    args: [dir, -lgG, --time-style=+, d]
+    files: *names
+  - name: an unknown flag
+    args: [dir, -z]
+  - name: a missing file
+    args: [dir, nofile]
+  - name: QUOTING_STYLE wins over the escapes
+    args: [dir]
+    env: [QUOTING_STYLE=c]
+    files: *names
+  - name: NUL ends the names without escapes
+    args: [dir, --zero]
+    env: [QUOTING_STYLE=c]
+    files: *names
+  - name: a bad QUOTING_STYLE gives the escapes of dir
+    args: [dir, "a b"]
+    env: [QUOTING_STYLE=bogus]
+    files: &spaced
+      - {path: "a b", data: ""}
+  - name: an empty QUOTING_STYLE gives the escapes of dir
+    args: [dir, "a b"]
+    env: [QUOTING_STYLE=]
+    files: *spaced
+  - name: dir on a terminal with COLUMNS
+    args: [dir]
+    env: [COLUMNS=100]
+    terminal: {stdout: true, cols: 30}
+    files: *names

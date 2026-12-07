@@ -1,0 +1,236 @@
+# The cases of the applet hexdump (D51). internal/cmd/appletgolden records
+# the answers of hexdump of util-linux to them in golden/hexdump.yaml.
+cases:
+  - name: the default format
+    args: [hexdump, f]
+    files:
+      - {path: f, data: "hello world\n\0\x01\x7f"}
+  - name: the standard input
+    args: [hexdump]
+    stdin: "abc"
+  - name: empty input
+    args: [hexdump]
+  - name: empty input canonical
+    args: [hexdump, -C]
+  - name: one byte octal
+    args: [hexdump, -b, f]
+    files:
+      - {path: f, data: "hello world\n\0\x01\x7f"}
+  - name: one byte hexadecimal
+    args: [hexdump, -X, f]
+    files:
+      - {path: f, data: "hello world\n\0\x01\x7fabcdefghabcdefgh"}
+  - name: one byte characters
+    args: [hexdump, -c, f]
+    files:
+      - {path: f, data64: "aGVsbG8JCgABBwgLDA0bf4D/"}
+  - name: canonical
+    args: [hexdump, -C, f]
+    files:
+      - {path: f, data64: "aGVsbG8gd29ybGQKAAF/gP9hYmM="}
+  - name: the long canonical flag
+    args: [hexdump, --canonical, f]
+    files:
+      - {path: f, data: "abc"}
+  - name: two byte decimal
+    args: [hexdump, -d, f]
+    files:
+      - {path: f, data: "hello world\n\0\x01\x7f"}
+  - name: two byte octal
+    args: [hexdump, -o, f]
+    files:
+      - {path: f, data: "hello world\n\0\x01\x7f"}
+  - name: two byte hexadecimal
+    args: [hexdump, -x, f]
+    files:
+      - {path: f, data: "hello world\n\0\x01\x7f"}
+  - name: two formats
+    args: [hexdump, -b, -c, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghxyz"}
+  - name: canonical and hexadecimal
+    args: [hexdump, -C, -x, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghxyz"}
+  - name: repeated lines
+    args: [hexdump, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghabcdefghabcdefghabcdefghxyz"}
+  - name: repeated lines canonical
+    args: [hexdump, -C, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghabcdefghabcdefghabcdefghxyz"}
+  - name: repeated lines with -v
+    args: [hexdump, -v, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghabcdefghxyz"}
+  - name: skip and length
+    args: [hexdump, -s, "4", -n, "6", -C, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghxyz"}
+  - name: skip in hexadecimal
+    args: [hexdump, -s, "0x10", -C, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghxyz"}
+  - name: skip in octal
+    args: [hexdump, -s, "010", -C, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghxyz"}
+  - name: skip with a sign and a space
+    args: [hexdump, --skip, " +5", -C, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghxyz"}
+  - name: skip past the end
+    args: [hexdump, -s, 1K, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghxyz"}
+  - name: skip with suffixes
+    args: [hexdump, -s, 1KiB, f]
+    files:
+      - {path: f, data: "abc"}
+  - name: length with a suffix
+    args: [hexdump, --length, 1M, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghxyz"}
+  - name: skip and length across files
+    args: [hexdump, -s, "5", -n, "3", a, b]
+    files:
+      - {path: a, data: "0123"}
+      - {path: b, data: "abcdef"}
+  - name: a bad skip
+    args: [hexdump, -s, x, f]
+  - name: a skip with a block suffix
+    args: [hexdump, -s, 2b, f]
+  - name: a skip too large
+    args: [hexdump, -s, "99999999999999999999999", f]
+  - name: a negative length
+    args: [hexdump, -n, "-1", f]
+  - name: an empty length
+    args: [hexdump, -n, "", f]
+  - name: a missing file and a file
+    args: [hexdump, nofile, f]
+    files:
+      - {path: f, data: "abc"}
+  - name: only missing files
+    args: [hexdump, nofile, "x y"]
+  - name: a directory
+    args: [hexdump, .]
+  - name: a format with addresses
+    args: [hexdump, -e, '"%_ad: " 4/1 "%02x " "\n"', f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghxyz"}
+  - name: two formats with names
+    args: [hexdump, -e, '4/1 "%3_u"', -e, '"\n"', f]
+    files:
+      - {path: f, data: "hello world\n\0\x01\x7f\x20"}
+  - name: escapes without a width
+    args: [hexdump, -e, '16/1 "%_c"', -e, '"\n"', f]
+    files:
+      - {path: f, data: "hello world\n\0\x01\x7f"}
+  - name: hexadecimal of 4 bytes by default
+    args: [hexdump, -e, '"%x\n"', f]
+    files:
+      - {path: f, data: "hello world\n\0\x01\x7f"}
+  - name: signed decimal
+    args: [hexdump, -e, '1/4 "%d" "\n"', f]
+    files:
+      - {path: f, data64: "aGVsbG8gd29ybGQKAAF/gP8="}
+  - name: doubles
+    args: [hexdump, -e, '1/8 "%e\n"', f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghxyz"}
+  - name: floats with a precision
+    args: [hexdump, -n, "8", -e, '1/4 "%10.3f" "\n"', f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghxyz"}
+  - name: g of floats
+    args: [hexdump, -e, '1/4 "%g|%G|%#g" "\n"', f]
+    files:
+      - {path: f, data64: "AACAP83MzD0AJHRJa3PrTA=="}
+  - name: strings by byte count
+    args: [hexdump, -e, '1/3 "%s|" "\n"', f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghxyz"}
+  - name: strings by precision
+    args: [hexdump, -e, '"%5.3s|" "\n"', f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghxyz"}
+  - name: strings without a count
+    args: [hexdump, -e, '"%s"', f]
+  - name: a bad conversion
+    args: [hexdump, -e, '"%q"', f]
+  - name: a format without a string
+    args: [hexdump, -e, 4/1, f]
+  - name: a string without its end
+    args: [hexdump, -e, '"abc', f]
+  - name: a byte count with two conversions
+    args: [hexdump, -e, '2/1 "%x %x"', f]
+  - name: a bad iteration count
+    args: [hexdump, -e, 'x "%x"', f]
+  - name: a byte count alone
+    args: [hexdump, -e, '/2 "%x" "\n"', f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghxyz"}
+  - name: a bad byte count for an escape
+    args: [hexdump, -e, '1/2 "%3_c"', f]
+  - name: hexadecimal addresses and the end address
+    args: [hexdump, -e, '"%5_ax|" 4/1 " %02X" "\n"', -e, '"%_Ad\n"', f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghxyz"}
+  - name: characters
+    args: [hexdump, -e, '1/1 "%c"', f]
+    files:
+      - {path: f, data: "abcdefg"}
+  - name: left alignment
+    args: [hexdump, -e, '4/1 "%-4x|" "\n"', f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghxyz"}
+  - name: signs and zeros
+    args: [hexdump, -e, '2/2 "%+06d" "\n"', f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghxyz"}
+  - name: the alternate form of octal
+    args: [hexdump, -n, "3", -e, '1/1 "%#o," "\n"', f]
+    files:
+      - {path: f, data: "abcdefg"}
+  - name: three in a row
+    args: [hexdump, -e, '3/1 "%02x " "\n"', f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghxyz"}
+  - name: printable characters
+    args: [hexdump, -e, '5/1 "%_p"', -e, '"\n"', f]
+    files:
+      - {path: f, data64: "AX/DqSA="}
+  - name: escapes in brackets
+    args: [hexdump, -e, '4/1 "[%_c]"', -e, '"\n"', f]
+    files:
+      - {path: f, data64: "YQF/gA=="}
+  - name: names with a width
+    args: [hexdump, -e, '2/1 "[%5_u]"', -e, '"\n"', f]
+    files:
+      - {path: f, data: "a\x01"}
+  - name: every address radix
+    args: [hexdump, -e, '"%_ao %_ax %_ad|" 2/1 "%x" "\n"', f]
+    files:
+      - {path: f, data: "abcdefghij"}
+  - name: a format file
+    args: [hexdump, -f, fmt, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghxyz"}
+      - {path: fmt, data: "\"%_ad\" 4/1 \" %02x\" \"\\n\"\n# comment\n\n"}
+  - name: a missing format file
+    args: [hexdump, -f, nofmt, f]
+  - name: color
+    args: [hexdump, -L, -C, f]
+    files:
+      - {path: f, data: "abc"}
+  - name: color never
+    args: [hexdump, --color=never, -C, f]
+    files:
+      - {path: f, data: "abc"}
+  - name: a bad color
+    args: [hexdump, --color=bad, f]
+  - name: an unknown flag
+    args: [hexdump, -z]
+  - name: a missing value
+    args: [hexdump, -e]

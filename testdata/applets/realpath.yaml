@@ -1,0 +1,408 @@
+# The cases of the applet realpath (D51). internal/cmd/appletgolden records
+# the answers of GNU realpath to them in golden/realpath.yaml.
+cases:
+  - name: files
+    args: [realpath, f, l, ld, chain, rel, d/up, ., d/../f, lde/..]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: a missing last element
+    args: [realpath, nofile, d/nofile, dangle]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: a missing middle element
+    args: [realpath, no/file]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: a loop
+    args: [realpath, loop]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: existing
+    args: [realpath, -e, nofile, dangle, f, d/]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: missing
+    args: [realpath, -m, no/such/file, dangle, f/x, loop, ../w/f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: a file with a slash
+    args: [realpath, f/, d/g/x]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: quiet
+    args: [realpath, -q, no/file, f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: logical
+    args: [realpath, -L, lde/.., d/up/f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: physical
+    args: [realpath, -LP, lde/..]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: no symlinks
+    args: [realpath, -s, l, lde/.., dangle, nofile]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: no symlinks and existing
+    args: [realpath, -se, l, nofile]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: strip
+    args: [realpath, --strip, ld/g]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: relative to
+    args: [realpath, --relative-to=d, f, d/g, d/e, d]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: relative to a link
+    args: [realpath, --relative-to=ld, d/e]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: relative to a missing directory
+    args: [realpath, --relative-to=nodir, f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: relative to a missing directory with -m
+    args: [realpath, -m, --relative-to=no/dir, f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: relative base
+    args: [realpath, --relative-base=d, f, d/g, d/e, d]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: relative base and relative to
+    args: [realpath, --relative-base=d, --relative-to=d/e, d/g, f, d/e/x]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: relative to outside the base
+    args: [realpath, --relative-base=d/e, --relative-to=d, d/g, d/e]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: zero
+    args: [realpath, -z, f, d]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: an empty name
+    args: [realpath, ""]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: no operand
+    args: [realpath]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: an unknown flag
+    args: [realpath, -x]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: a missing argument
+    args: [realpath, --relative-to]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: names that need quotes
+    args: [realpath, "a b", "it's"]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: the name of the program in a message
+    args: [/usr/bin/realpath, nofile]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}

@@ -1,0 +1,71 @@
+# The cases of the applet ionice (D51). internal/cmd/appletgolden records the
+# answers of ionice of util-linux to them in golden/ionice.yaml. The
+# recorder does not run as root, so the class realtime fails. A case that
+# shows a class shows one that the case sets. The class of the recorder
+# differs between hosts, so no case shows it. The process 99999999 does not
+# exist on any host.
+cases:
+  - name: the class idle
+    args: [ionice, -c, "3", ionice]
+  - name: the class best-effort with a priority
+    args: [ionice, -c, "2", -n, "7", ionice]
+  - name: the class best-effort with the default priority
+    args: [ionice, -c, "2", ionice]
+  - name: a priority alone
+    args: [ionice, -n, "3", ionice]
+  - name: the class none
+    args: [ionice, -c, "0", ionice]
+  - name: the class by its name
+    args: [ionice, -c, idle, ionice]
+  - name: the class by its name in capitals
+    args: [ionice, -c, IDLE, ionice]
+  - name: best-effort by its name
+    args: [ionice, -c, best-effort, -n, "2", ionice]
+  - name: the class realtime as a normal user
+    args: [ionice, -c, "1", "true"]
+  - name: realtime by its name
+    args: [ionice, -c, realtime, "true"]
+  - name: realtime with a priority
+    args: [ionice, -c, "1", -n, "3", "true"]
+  - name: realtime ignored
+    args: [ionice, -t, -c, "1", printf, ok]
+  - name: an unknown class
+    args: [ionice, -c, x, "true"]
+  - name: a class out of range
+    args: [ionice, -c, "4", "true"]
+  - name: a bad priority
+    args: [ionice, -n, x, "true"]
+  - name: a priority with the class idle
+    args: [ionice, -c, "3", -n, "2", ionice]
+  - name: a priority with the class none
+    args: [ionice, -c, "0", -n, "5", ionice]
+  - name: the long options
+    args: [ionice, --class=2, --classdata=6, ionice]
+  - name: the status of the program
+    args: [ionice, -c, "3", "false"]
+  - name: a class without a program
+    args: [ionice, -c, "2"]
+  - name: a program that is not found
+    args: [ionice, -c, "3", no-such-program]
+  - name: a program without a class
+    args: [ionice, no-such-program]
+  - name: a missing pid
+    args: [ionice, -p]
+  - name: a bad pid
+    args: [ionice, -p, x]
+  - name: a process that does not exist
+    args: [ionice, -p, "99999999"]
+  - name: a group that does not exist
+    args: [ionice, -P, "99999999"]
+  - name: a user without processes
+    args: [ionice, -u, "99999"]
+  - name: a class for a process that does not exist
+    args: [ionice, -c, "3", -p, "99999999"]
+  - name: a failure ignored for a process
+    args: [ionice, -t, -c, "2", -n, "3", -p, "99999999"]
+  - name: an unknown option
+    args: [ionice, -x]
+  - name: an unknown long option
+    args: [ionice, --x]
+  - name: the options after the program are its own
+    args: [ionice, -c, "3", printf, -c]

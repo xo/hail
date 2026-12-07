@@ -1,0 +1,121 @@
+# The cases of the applet unix2dos (D51). internal/cmd/appletgolden records
+# the answers of unix2dos of dos2unix 7.5.7 to them in golden/unix2dos.yaml.
+cases:
+  - name: the standard input
+    args: [unix2dos]
+    stdin: "a\nb\r\nc"
+  - name: the standard input with -v
+    args: [unix2dos, -v]
+    stdin: "a\nb\r\nc\n"
+  - name: a file in place
+    args: [unix2dos, -v, f]
+    files:
+      - {path: f, data: "a\nb\r\n\r\r\nc\r"}
+  - name: mac mode
+    args: [unix2dos, -v, -c, mac, f]
+    files:
+      - {path: f, data: "a\nb\r\nc\rd"}
+  - name: a new line for each line break
+    args: [unix2dos, -l, f]
+    files:
+      - {path: f, data: "a\nb\r\n"}
+  - name: a new line in mac mode
+    args: [unix2dos, -l, -c, mac, f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: add a line break at the end
+    args: [unix2dos, -e, -v, f, g, h]
+    files:
+      - {path: f, data: "a\nb"}
+      - {path: g, data: ""}
+      - {path: h, data: "a\r"}
+  - name: add a line break in mac mode
+    args: [unix2dos, -e, -c, mac, f, g]
+    files:
+      - {path: f, data: "a"}
+      - {path: g, data: "a\n"}
+  - name: a new file
+    args: [unix2dos, -n, f, out]
+    files:
+      - {path: f, data: "a\n", mode: "600"}
+  - name: a new file in mac mode
+    args: [unix2dos, -c, mac, -n, f, out]
+    files:
+      - {path: f, data: "a\n"}
+  - name: to the standard output
+    args: [unix2dos, -O, f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: a missing file
+    args: [unix2dos, nofile]
+  - name: a binary file
+    args: [unix2dos, f]
+    files:
+      - {path: f, data: "a\nb\0c\n"}
+  - name: a binary standard input
+    args: [unix2dos]
+    stdin: "a\nbcd\0e\n"
+  - name: keep a UTF-8 BOM by default
+    args: [unix2dos, -v, f]
+    files:
+      - {path: f, data64: "77u/YQ0KYg0K"}
+  - name: remove a UTF-8 BOM
+    args: [unix2dos, -r, f]
+    files:
+      - {path: f, data64: "77u/YQ0KYg0K"}
+  - name: add a BOM
+    args: [unix2dos, -m, -v, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: UTF-16LE to UTF-8
+    args: [unix2dos, -v, f]
+    env: [LC_ALL=C.UTF-8]
+    files:
+      - {path: f, data64: "//5hAA0ACgDpAAoA"}
+  - name: UTF-16LE that ASCII cannot hold
+    args: [unix2dos, f]
+    files:
+      - {path: f, data64: "//5hAA0ACgDpAAoA"}
+  - name: keep UTF-16 and add a BOM
+    args: [unix2dos, -u, -m, -v, f]
+    files:
+      - {path: f, data64: "//5hAA0ACgA="}
+  - name: info
+    args: [unix2dos, -i, a, b]
+    files:
+      - {path: a, data: "a\r\nb\nc\rd"}
+      - {path: b, data64: "77u/YQ0KYg0K"}
+  - name: info of the files to convert
+    args: [unix2dos, -ic, a, b, c]
+    files:
+      - {path: a, data: "a\r\nb\n"}
+      - {path: b, data: "b\r\n"}
+      - {path: c, data: "\0\n"}
+  - name: info of the files to convert in mac mode
+    args: [unix2dos, -c, mac, -ic, a, b]
+    files:
+      - {path: a, data: "a\n"}
+      - {path: b, data: "b\r"}
+  - name: the code page 437
+    args: [unix2dos, -iso, f]
+    files:
+      - {path: f, data64: "gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8NCg=="}
+  - name: the code page 863
+    args: [unix2dos, -863, f]
+    files:
+      - {path: f, data64: "gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8NCg=="}
+  - name: the code page 1252
+    args: [unix2dos, -1252, f]
+    files:
+      - {path: f, data64: "gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8NCg=="}
+  - name: seven bits
+    args: [unix2dos, -7, f]
+    files:
+      - {path: f, data64: "Y2Fm6Q0K"}
+  - name: a symbolic link
+    args: [unix2dos, l, -F, l]
+    files:
+      - {path: t, data: "a\n"}
+      - {path: l, link: t}
+  - name: a wrong mode
+    args: [unix2dos, -c, foo, f]

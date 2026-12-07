@@ -1,0 +1,322 @@
+# The cases of the applet split (D51). internal/cmd/appletgolden records the
+# answers of GNU split to them in golden/split.yaml.
+cases:
+  - name: the default of 1000 lines
+    args: [split, f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: lines of the standard input
+    args: [split, -l, "2"]
+    stdin: "1\n2\n3\n4\n5\n"
+    files:
+      - {path: keep, data: ""}
+  - name: lines with a prefix
+    args: [split, --lines=2, f, p-]
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5"}
+  - name: the old option of digits
+    args: [split, "-2", f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: two old options of digits
+    args: [split, "-1", "-2", f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: digits in a cluster
+    args: [split, "-1x2", f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: digits and lines
+    args: [split, "-2", -l, "1", f]
+    files:
+      - {path: f, data: "1\n"}
+  - name: zero digits
+    args: [split, "-0", f]
+    files:
+      - {path: f, data: "1\n"}
+  - name: bytes
+    args: [split, -b, "4", f]
+    files:
+      - {path: f, data: "1\n22\n333\n4444\n55555\n"}
+  - name: bytes with a suffix
+    args: [split, -b, 1K, f]
+    files:
+      - {path: f, data: "abc"}
+  - name: line bytes
+    args: [split, -C, "5", --verbose, f, c]
+    files:
+      - {path: f, data: "1\n22\n333\n4444\n55555\n"}
+  - name: line bytes that cut long lines
+    args: [split, -C, "3", f]
+    files:
+      - {path: f, data: "1\n22\n333\n4444\n55555\n"}
+  - name: line bytes join the rest of a long line
+    args: [split, -C, "4", f]
+    files:
+      - {path: f, data: "aaaaa\nb\naaaaaa\nb\n"}
+  - name: chunks of bytes
+    args: [split, -n, "3", f]
+    files:
+      - {path: f, data: "1\n22\n333\n4444\n55555\n"}
+  - name: chunks of bytes that do not divide
+    args: [split, -n, "4", f]
+    files:
+      - {path: f, data: "0123456789"}
+  - name: chunks of bytes from the standard input
+    args: [split, -n, "3"]
+    stdin: "1\n2\n3\n4\n5\n6\n"
+    files:
+      - {path: keep, data: ""}
+  - name: one chunk to the standard output
+    args: [split, -n, 2/3, f]
+    files:
+      - {path: f, data: "1\n22\n333\n4444\n55555\n"}
+  - name: more chunks than bytes
+    args: [split, -n, "4", f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: more chunks than bytes without empty files
+    args: [split, -e, -n, "4", f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: chunks of an empty file
+    args: [split, -n, "3", f]
+    files:
+      - {path: f, data: ""}
+  - name: chunks of lines
+    args: [split, -n, l/3, f, l]
+    files:
+      - {path: f, data: "1\n22\n333\n4444\n55555\n"}
+  - name: chunks of lines where a line spans chunks
+    args: [split, -n, l/4, f, l]
+    files:
+      - {path: f, data: "abcdefghijklmnopqrst\nx\ny\n"}
+  - name: chunks of lines without empty files
+    args: [split, -e, -n, l/4, f, e]
+    files:
+      - {path: f, data: "abcdefghijklmnopqrst\nx\ny\n"}
+  - name: chunks of lines at the bounds
+    args: [split, -n, l/4, f]
+    files:
+      - {path: f, data: "\nb\nd\nf\nh\nj\n"}
+  - name: one chunk of lines to the standard output
+    args: [split, -n, l/2/3, f]
+    files:
+      - {path: f, data: "1\n22\n333\n4444\n55555\n"}
+  - name: an empty chunk of lines to the standard output
+    args: [split, -n, l/3/4, f]
+    files:
+      - {path: f, data: "abcdefghijklmnopqrst\nx\ny\n"}
+  - name: chunks of lines from the standard input
+    args: [split, -n, l/3]
+    stdin: "1\n2\n3\n4\n5\n6\n"
+    files:
+      - {path: keep, data: ""}
+  - name: round robin
+    args: [split, -n, r/3, f, r]
+    files:
+      - {path: f, data: "1\n22\n333\n4444\n55555\n"}
+  - name: round robin to the standard output
+    args: [split, -n, r/2/3, f]
+    files:
+      - {path: f, data: "1\n22\n333\n4444\n55555"}
+  - name: round robin without empty files
+    args: [split, -e, -u, -n, r/3, --verbose]
+    stdin: "a\n"
+    files:
+      - {path: keep, data: ""}
+  - name: a separator
+    args: [split, -t, "3", -l, "1", f]
+    files:
+      - {path: f, data: "1\n22\n3333\n"}
+  - name: a NUL separator
+    args: [split, -t, '\0', -l, "1", f]
+    files:
+      - {path: f, data: "a\x00b\x00c"}
+  - name: the same separator twice
+    args: [split, -t, ":", -t, ":", -l, "1", f]
+    files:
+      - {path: f, data: "a:b"}
+  - name: two separators
+    args: [split, -t, a, -t, b, f]
+  - name: a separator of two characters
+    args: [split, -t, ab, f]
+  - name: a separator of a backslash and a letter
+    args: [split, -t, '\n', f]
+  - name: an empty separator
+    args: [split, -t, "", f]
+  - name: numeric suffixes
+    args: [split, -d, -l, "1", f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: numeric suffixes from a value
+    args: [split, --numeric-suffixes=08, -l, "1", f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: hexadecimal suffixes
+    args: [split, -x, -l, "1", f]
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n"}
+  - name: hexadecimal suffixes from a value
+    args: [split, --hex-suffixes=19, -l, "1", f]
+    files:
+      - {path: f, data: "1\n2\n"}
+  - name: -x then -d
+    args: [split, -x, -d, -l, "1", f]
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n"}
+  - name: a suffix length
+    args: [split, -a, "4", -l, "2", f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: a suffix length of 0 is the default
+    args: [split, -a, "0", f]
+    files:
+      - {path: f, data: "1\n"}
+  - name: suffixes exhausted
+    args: [split, -a, "1", -l, "1", f]
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n"}
+  - name: numeric suffixes exhausted from a value
+    args: [split, -a, "1", --numeric-suffixes=8, -l, "1", f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: numeric suffixes grow
+    args: [split, -d, -l, "1"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n"
+    files:
+      - {path: keep, data: ""}
+  - name: numeric suffixes from a value do not grow
+    args: [split, --numeric-suffixes=98, -l, "1", f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: chunks need a longer suffix
+    args: [split, -d, -a, "1", -n, "11", f]
+    files:
+      - {path: f, data: "1\n"}
+  - name: chunks make the suffix longer
+    args: [split, -d, -n, "101", -e, f]
+    files:
+      - {path: f, data: "ab"}
+  - name: a start value too large for the suffix
+    args: [split, -a, "3", --numeric-suffixes=1000, -n, "1", f]
+  - name: a start value with zeros
+    args: [split, -a, "3", --numeric-suffixes=00012, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: a bad numeric start value
+    args: [split, --numeric-suffixes=1a, f]
+  - name: a bad hexadecimal start value
+    args: [split, --hex-suffixes=1A, f]
+  - name: a negative start value
+    args: [split, --numeric-suffixes=-1, f]
+  - name: an additional suffix
+    args: [split, --additional-suffix=.txt, -d, -a, "3", --verbose, f, p]
+    files:
+      - {path: f, data: "a\n"}
+  - name: an additional suffix with a slash
+    args: [split, --additional-suffix=a/b, f]
+  - name: names that need quotes
+    args: [split, --verbose, f, "it's "]
+    files:
+      - {path: f, data: "a\n"}
+  - name: two ways to split
+    args: [split, -b, "1", -l, "1", f]
+  - name: the same way twice
+    args: [split, -l, "2", -l, "3", f]
+  - name: chunks and lines
+    args: [split, -n, "2", -l, "2", f]
+  - name: zero bytes
+    args: [split, -b, "0", f]
+  - name: zero lines
+    args: [split, -l, "0", f]
+  - name: zero line bytes
+    args: [split, -C, "0", f]
+  - name: zero chunks
+    args: [split, -n, "0", f]
+  - name: bad bytes
+    args: [split, -b, 1x, f]
+  - name: bytes with a suffix of B
+    args: [split, -b, 1B, f]
+  - name: lines with a suffix
+    args: [split, -l, 1K, f]
+  - name: negative lines
+    args: [split, -l, "-1", f]
+  - name: huge numbers
+    args: [split, -b, "99999999999999999999", -a, "3", f]
+    files:
+      - {path: f, data: "abc\n"}
+  - name: a huge suffix length
+    args: [split, -a, "99999999999999999999", f]
+  - name: a bad suffix length
+    args: [split, -a, x, f]
+  - name: bad chunks
+    args: [split, -n, x/2, f]
+  - name: a bad count of chunks
+    args: [split, -n, 1/x, f]
+  - name: a chunk number too large
+    args: [split, -n, 3/2, f]
+  - name: chunk number zero
+    args: [split, -n, l/0/2, f]
+  - name: zero chunks of round robin
+    args: [split, -n, r/3/0, f]
+  - name: three parts of chunks
+    args: [split, -n, 2/2/2, f]
+  - name: an empty count of chunks
+    args: [split, -n, l/, f]
+  - name: chunks with spaces and plus
+    args: [split, -n, "l/ +2", f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: a missing file
+    args: [split, nofile]
+  - name: a directory
+    args: [split, d]
+    files:
+      - {path: d, dir: true}
+  - name: chunks of a directory
+    args: [split, -n, "2", d]
+    files:
+      - {path: d, dir: true}
+  - name: an output over the input
+    args: [split, -l, "1", xaa]
+    files:
+      - {path: xaa, data: "a\nb\n"}
+  - name: an output that is a directory
+    args: [split, -l, "1", f]
+    files:
+      - {path: f, data: "a\nb\n"}
+      - {path: xab, dir: true}
+  - name: an output in a missing directory
+    args: [split, -l, "1", f, "x y/"]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: an extra operand
+    args: [split, a, b, c]
+  - name: an unknown flag
+    args: [split, -k]
+  - name: a missing value
+    args: [split, -l]
+  - name: an ambiguous flag
+    args: [split, --n, "2"]
+  - name: an abbreviation
+    args: [split, --elide, --numb=2, f]
+    files:
+      - {path: f, data: "ab"}
+  - name: a filter with a chunk to the standard output
+    args: [split, --filter=cat, -n, 1/2, f]
+  - name: empty input makes no file
+    args: [split, -b, "2", f]
+    files:
+      - {path: f, data: ""}
+  - name: a line without a newline at the end
+    args: [split, -l, "1", f]
+    files:
+      - {path: f, data: "a\nb"}
+  - name: a long line
+    args: [split, -l, "1", -C, "1"]
+  - name: a filter
+    args: [split, --filter, "cat; echo $FILE", -l, "1", --verbose, f]
+    files:
+      - {path: f, data: "1\n2\n"}
+    skip: "needs a shell"

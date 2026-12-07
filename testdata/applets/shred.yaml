@@ -1,0 +1,68 @@
+# The cases of the applet shred (D51). internal/cmd/appletgolden records
+# the answers of GNU shred to them in golden/shred.yaml. Random data and the
+# order of the patterns differ from run to run, so a case that keeps a file
+# writes only zeros, with -n 0 -z.
+cases:
+  - name: zeros
+    args: [shred, -v, -n, "0", -z, f]
+    files:
+      - {path: f, data: "hello"}
+  - name: zeros with exact
+    args: [shred, -x, -n, "0", -z, f]
+    files:
+      - {path: f, data: "hello"}
+  - name: zeros with a size
+    args: [shred, -s, "10", -n, "0", -z, f]
+    files:
+      - {path: f, data: "hello"}
+  - name: zeros on an empty file
+    args: [shred, -n, "0", -z, f]
+    files:
+      - {path: f, data: ""}
+  - name: the passes
+    args: [shred, -v, -u, f]
+    files:
+      - {path: f, data: "hello"}
+  - name: one pass and zeros
+    args: [shred, -v, -u, -n, "1", -z, f]
+    files:
+      - {path: f, data: "hello"}
+  - name: remove with wipe
+    args: [shred, -v, -n, "0", --remove=wipe, abc]
+    files:
+      - {path: abc, data: "hello"}
+      - {path: "000", data: "x"}
+  - name: remove with unlink
+    args: [shred, -v, -n, "0", --remove=unlink, d/abc]
+    files:
+      - {path: d, dir: true}
+      - {path: d/abc, data: "hello"}
+  - name: u in a folder
+    args: [shred, -vu, -n, "0", d/ab]
+    files:
+      - {path: d, dir: true}
+      - {path: d/ab, data: "hello"}
+  - name: a missing file
+    args: [shred, nowhere]
+  - name: a directory
+    args: [shred, d]
+    files:
+      - {path: d, dir: true}
+  - name: no operand
+    args: [shred]
+  - name: passes that are not valid
+    args: [shred, -n, x, f]
+    files:
+      - {path: f, data: "hello"}
+  - name: a size that is not valid
+    args: [shred, -s, 10x, f]
+    files:
+      - {path: f, data: "hello"}
+  - name: a remove word that is not valid
+    args: [shred, --remove=foo, f]
+    files:
+      - {path: f, data: "hello"}
+  - name: a file without write permission
+    args: [shred, -n, "0", -z, f]
+    files:
+      - {path: f, data: "hello", mode: "444"}

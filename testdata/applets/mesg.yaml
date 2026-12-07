@@ -1,0 +1,20 @@
+# The cases of the applet mesg (D51). internal/cmd/appletgolden records the
+# answers of mesg of util-linux to them in golden/mesg.yaml. No case has a
+# terminal, so mesg_test.go checks a terminal with a fake part Terms.
+cases:
+  - name: no terminal
+    args: [mesg]
+  - name: no terminal, verbose
+    args: [mesg, -v]
+  - name: y without a terminal
+    args: [mesg, y]
+  - name: a bad argument without a terminal
+    args: [mesg, x]
+  - name: an unknown flag
+    args: [mesg, --bogus]
+  - name: an unknown letter
+    args: [mesg, -z]
+  - name: a bool flag with a value
+    args: [mesg, --verbose=1]
+  - name: an abbreviated flag
+    args: [mesg, --verb]

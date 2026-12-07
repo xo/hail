@@ -1,0 +1,70 @@
+# The cases of the applet basename (D51). internal/cmd/appletgolden records
+# the answers of GNU basename to them in golden/basename.yaml.
+cases:
+  - name: a path
+    args: [basename, /usr/bin/sort]
+  - name: a name with a suffix
+    args: [basename, include/stdio.h, .h]
+  - name: a suffix that is the whole name
+    args: [basename, .h, .h]
+  - name: a suffix longer than the name
+    args: [basename, a.c, c.c.c]
+  - name: a suffix that does not match
+    args: [basename, a.c, .h]
+  - name: the root
+    args: [basename, /]
+  - name: two slashes
+    args: [basename, //]
+  - name: many slashes
+    args: [basename, ///]
+  - name: slashes at the end
+    args: [basename, ///a///]
+  - name: a slash at the end and a suffix
+    args: [basename, a/b.c/, .c]
+  - name: an empty name
+    args: [basename, -a, "", a]
+  - name: an empty suffix
+    args: [basename, a.c, ""]
+  - name: no operand
+    args: [basename]
+  - name: an extra operand
+    args: [basename, a, b, c]
+  - name: multiple
+    args: [basename, -a, a/b, c/d/, e]
+  - name: multiple with no operand
+    args: [basename, -a]
+  - name: a suffix flag
+    args: [basename, -s, .c, x/a.c, b.c, .c]
+  - name: a suffix flag joined
+    args: [basename, -s.c, a.c]
+  - name: the long suffix flag
+    args: [basename, --suffix=.c, a.c, b.c]
+  - name: an abbreviated long flag
+    args: [basename, --suf, .c, a.c]
+  - name: zero
+    args: [basename, -z, a/b, c]
+  - name: zero and multiple
+    args: [basename, -az, a/b, c]
+  - name: the long flags
+    args: [basename, --multiple, --zero, a, b]
+  - name: a missing argument
+    args: [basename, -s]
+  - name: a missing argument of a long flag
+    args: [basename, --suffix]
+  - name: an unknown flag
+    args: [basename, -x, a]
+  - name: an unknown long flag
+    args: [basename, --bogus, a]
+  - name: the end of the flags
+    args: [basename, --, -a]
+  - name: a name with a newline
+    args: [basename, "a/b\nc"]
+  - name: the last suffix flag wins
+    args: [basename, -s, .c, -s, .h, a.h, b.c]
+  - name: POSIXLY_CORRECT stops at the first operand
+    args: [basename, a/b, -a]
+    env: [POSIXLY_CORRECT=1]
+  - name: flags after an operand
+    args: [basename, a/b, -a, c]
+  - name: the name of the program in a message
+    args: [/usr/bin/basename]

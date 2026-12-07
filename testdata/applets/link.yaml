@@ -1,0 +1,80 @@
+# The cases of the applet link (D51). internal/cmd/appletgolden records the
+# answers of GNU link to them in golden/link.yaml.
+cases:
+  - name: a link
+    args: [link, f, g]
+    files:
+      - {path: f, data: "data\n"}
+  - name: a link into a directory
+    args: [link, f, d/g]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+  - name: a link to a symbolic link
+    args: [link, l, h]
+    files:
+      - {path: f, data: "x"}
+      - {path: l, link: f}
+  - name: a link to a dangling symbolic link
+    args: [link, l, h]
+    files:
+      - {path: l, link: nowhere}
+  - name: the new name exists
+    args: [link, f, g]
+    files:
+      - {path: f, data: "x"}
+      - {path: g, data: "y"}
+  - name: a missing file
+    args: [link, nofile, x]
+  - name: a directory
+    args: [link, d, e]
+    files:
+      - {path: d, dir: true}
+  - name: the new name is a directory
+    args: [link, f, d/]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+  - name: a slash after a new name
+    args: [link, f, new/]
+    files:
+      - {path: f, data: "x"}
+  - name: a slash after a file
+    args: [link, f/, new]
+    files:
+      - {path: f, data: "x"}
+  - name: a slash after a directory
+    args: [link, d/, new]
+    files:
+      - {path: d, dir: true}
+  - name: a missing directory
+    args: [link, f, nodir/x]
+    files:
+      - {path: f, data: "x"}
+  - name: a directory that cannot be written
+    args: [link, f, ro/g]
+    files:
+      - {path: f, data: "x"}
+      - {path: ro, dir: true, mode: "555"}
+  - name: names that need quotes
+    args: [link, "a b", "it's"]
+  - name: no operand
+    args: [link]
+  - name: one operand
+    args: [link, f]
+  - name: an extra operand
+    args: [link, f, g, h]
+  - name: an unknown flag
+    args: [link, -x, f, g]
+  - name: an unknown long flag
+    args: [link, --bogus]
+  - name: the end of the flags
+    args: [link, --, -f, -g]
+    files:
+      - {path: -f, data: "x"}
+  - name: a flag after an operand
+    args: [link, f, -x]
+  - name: an empty name
+    args: [link, "", g]
+  - name: the name of the program in a message
+    args: [/usr/bin/link, f]

@@ -1,0 +1,62 @@
+# The cases of the applet unlink (D51). internal/cmd/appletgolden records the
+# answers of GNU unlink to them in golden/unlink.yaml.
+cases:
+  - name: a file
+    args: [unlink, f]
+    files:
+      - {path: f, data: "x"}
+      - {path: g, data: "y"}
+  - name: a symbolic link
+    args: [unlink, l]
+    files:
+      - {path: f, data: "x"}
+      - {path: l, link: f}
+  - name: a dangling symbolic link
+    args: [unlink, l]
+    files:
+      - {path: l, link: nowhere}
+  - name: a missing file
+    args: [unlink, nofile]
+  - name: a directory
+    args: [unlink, d]
+    files:
+      - {path: d, dir: true}
+  - name: a slash after a directory
+    args: [unlink, d/]
+    files:
+      - {path: d, dir: true}
+  - name: a slash after a file
+    args: [unlink, f/]
+    files:
+      - {path: f, data: "x"}
+  - name: a slash after a link to a directory
+    args: [unlink, l/]
+    files:
+      - {path: d, dir: true}
+      - {path: l, link: d}
+  - name: a file that cannot be written
+    args: [unlink, f]
+    files:
+      - {path: f, data: "x", mode: "444"}
+  - name: a file under a file
+    args: [unlink, f/x]
+    files:
+      - {path: f, data: "x"}
+  - name: a name that needs quotes
+    args: [unlink, "a b"]
+  - name: an empty name
+    args: [unlink, ""]
+  - name: no operand
+    args: [unlink]
+  - name: an extra operand
+    args: [unlink, a, b]
+  - name: an unknown flag
+    args: [unlink, -x]
+  - name: an abbreviation of help with a value
+    args: [unlink, --he=x]
+  - name: the end of the flags
+    args: [unlink, --, -x]
+    files:
+      - {path: -x, data: "x"}
+  - name: the name of the program in a message
+    args: [/usr/bin/unlink]

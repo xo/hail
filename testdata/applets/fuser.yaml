@@ -1,0 +1,34 @@
+# The cases of the applet fuser (D51). internal/cmd/appletgolden records the
+# answers of fuser of psmisc to them in golden/fuser.yaml. No process of the
+# host uses a file of a case, so the cases find no process. fuser_test.go
+# checks real uses with a /proc in memory. A usage error makes fuser write
+# its help, which is under the GPL, so no case here has one.
+cases:
+  - name: a file that does not exist
+    args: [fuser, nofile]
+  - name: a file that no process uses
+    args: [fuser, f]
+    files:
+      - path: f
+  - name: a file that no process uses, with all
+    args: [fuser, -a, f]
+    files:
+      - path: f
+  - name: a file that no process uses, verbose
+    args: [fuser, -v, f]
+    files:
+      - path: f
+  - name: two files that do not exist
+    args: [fuser, -u, nofile, nofile2]
+  - name: the list of signals
+    args: [fuser, -l]
+  - name: a port that is not a number
+    args: [fuser, -n, tcp, x]
+  - name: a file that is not a mount point
+    args: [fuser, -M, f]
+    files:
+      - path: f
+  - name: a signal and kill, on a file that no process uses
+    args: [fuser, -k, -HUP, f]
+    files:
+      - path: f

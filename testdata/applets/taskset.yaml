@@ -1,0 +1,83 @@
+# The cases of the applet taskset (D51). internal/cmd/appletgolden records
+# the answers of taskset of util-linux to them in golden/taskset.yaml. The
+# number of processors and the process IDs differ between hosts, so no case
+# shows an affinity, and no case fails to set one. The process 99999999
+# does not exist on any host. The unit tests of the applet show and set
+# affinities on a fake host.
+cases:
+  - name: no operand
+    args: [taskset]
+  - name: a mask without a program
+    args: [taskset, "1"]
+  - name: an unknown option
+    args: [taskset, -x]
+  - name: an unknown long option
+    args: [taskset, --x]
+  - name: a mask
+    args: [taskset, "1", printf, ok]
+  - name: a mask with 0x
+    args: [taskset, "0x1", printf, ok]
+  - name: a mask with a comma
+    args: [taskset, "1,0", printf, ok]
+  - name: a long mask
+    args: [taskset, ffffffffffffffffffffffffffffff, printf, ok]
+  - name: the status of the program
+    args: [taskset, "1", "false"]
+  - name: a bad mask
+    args: [taskset, x, "true"]
+  - name: a bad mask with 0x
+    args: [taskset, 0xg, "true"]
+  - name: a mask with a space
+    args: [taskset, " 1", "true"]
+  - name: a list
+    args: [taskset, -c, "0", printf, ok]
+  - name: a list with ranges
+    args: [taskset, -c, "0-0,0", printf, ok]
+  - name: a list with a step
+    args: [taskset, -c, "0-1:1", printf, ok]
+  - name: a list with a leading zero
+    args: [taskset, -c, "00", printf, ok]
+  - name: a bad list
+    args: [taskset, -c, x, "true"]
+  - name: a reversed range
+    args: [taskset, -c, "1-0", "true"]
+  - name: an empty list
+    args: [taskset, -c, "", "true"]
+  - name: a list with a trailing comma
+    args: [taskset, -c, "0,", "true"]
+  - name: a list with a leading comma
+    args: [taskset, -c, ",0", "true"]
+  - name: a step of zero
+    args: [taskset, -c, "0-3:0", "true"]
+  - name: an empty step
+    args: [taskset, -c, "0-3:", "true"]
+  - name: an open range
+    args: [taskset, -c, "0-", "true"]
+  - name: a mask as a list
+    args: [taskset, -c, "0x3", "true"]
+  - name: a list with a space
+    args: [taskset, -c, " 0", "true"]
+  - name: a list without a program
+    args: [taskset, -c]
+  - name: a program that is not found
+    args: [taskset, "1", no-such-program]
+  - name: a program after --
+    args: [taskset, -c, "0", --, printf, ok]
+  - name: a missing pid
+    args: [taskset, -p]
+  - name: a bad pid
+    args: [taskset, -p, x]
+  - name: a process that does not exist
+    args: [taskset, -p, "99999999"]
+  - name: a mask for a process that does not exist
+    args: [taskset, -p, ff, "99999999"]
+  - name: a list for a process that does not exist
+    args: [taskset, -pc, "0", "99999999"]
+  - name: too many operands with a pid
+    args: [taskset, -p, "1", "2", "3"]
+  - name: all tasks without a pid
+    args: [taskset, -a]
+  - name: a bad mask with a pid
+    args: [taskset, -p, x, "99999999"]
+  - name: the options after the program are its own
+    args: [taskset, "1", printf, -c]

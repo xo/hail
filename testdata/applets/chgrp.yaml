@@ -1,0 +1,37 @@
+# The cases of the applet chgrp (D51). internal/cmd/appletgolden records
+# the answers of GNU chgrp to them in golden/chgrp.yaml. A name of a group
+# differs from host to host, so no case prints one, and no case changes a
+# group. The unit tests in applets/chown test those.
+cases:
+  - name: an empty group
+    args: [chgrp, -v, "", f]
+    files:
+      - {path: f, data: "x"}
+  - name: the group of a reference file
+    args: [chgrp, -c, --reference=f, f, d]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+  - name: a recursive walk
+    args: [chgrp, -R, "", d]
+    files:
+      - {path: d, dir: true}
+      - {path: d/a, data: "x"}
+  - name: an unknown group
+    args: [chgrp, nosuchgroup, f]
+    files:
+      - {path: f, data: "x"}
+  - name: a number that is too large
+    args: [chgrp, "4294967295", f]
+    files:
+      - {path: f, data: "x"}
+  - name: a missing file
+    args: [chgrp, "", nowhere]
+  - name: no operand
+    args: [chgrp]
+  - name: no file
+    args: [chgrp, nosuchgroup]
+  - name: no from flag
+    args: [chgrp, --from=x, "", f]
+    files:
+      - {path: f, data: "x"}

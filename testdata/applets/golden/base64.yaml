@@ -1,0 +1,292 @@
+# The answers of base64 (GNU coreutils) 9.12 to the cases in testdata/applets/base64.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: base64 (GNU coreutils) 9.12
+cases:
+- name: encode the standard input
+  stdout: |
+    aGVsbG8K
+  stderr: ""
+  status: 0
+- name: encode empty input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: encode a file
+  stdout: |
+    YWJj
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abc
+    mode: "644"
+- name: encode the standard input by name
+  stdout: |
+    YWI=
+  stderr: ""
+  status: 0
+- name: encode NUL bytes and high bytes
+  stdout: |
+    AAF/woDDvw==
+  stderr: ""
+  status: 0
+- name: wrap at 76 columns
+  stdout: |
+    VGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJy
+    b3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveC4=
+  stderr: ""
+  status: 0
+- name: wrap at 4 columns, a multiple of the output
+  stdout: |
+    YWJj
+  stderr: ""
+  status: 0
+- name: wrap at 3 columns
+  stdout: |
+    YWJ
+    jZG
+    VmZ
+    2hp
+    ag=
+    =
+  stderr: ""
+  status: 0
+- name: no wrap
+  stdout: VGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4gVGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZy4=
+  stderr: ""
+  status: 0
+- name: no wrap of empty input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: the long wrap flag
+  stdout: |
+    YWJjZ
+    GVmCg
+    ==
+  stderr: ""
+  status: 0
+- name: an abbreviation of wrap
+  stdout: |
+    YWJjZG
+    VmCg==
+  stderr: ""
+  status: 0
+- name: the last wrap wins
+  stdout: |
+    YW
+    Jj
+  stderr: ""
+  status: 0
+- name: a wrap with a sign and spaces
+  stdout: |
+    YWJ
+    jZG
+    Vm
+  stderr: ""
+  status: 0
+- name: a wrap with a leading zero
+  stdout: |
+    YWJjZGVmZ2
+    hpag==
+  stderr: ""
+  status: 0
+- name: a wrap past the largest number
+  stdout: MTIzNDU2Nzg5MA==
+  stderr: ""
+  status: 0
+- name: the largest wrap
+  stdout: |
+    YWI=
+  stderr: ""
+  status: 0
+- name: a bad wrap
+  stdout: ""
+  stderr: "base64: invalid wrap size: 'x'\n"
+  status: 1
+- name: a negative wrap
+  stdout: ""
+  stderr: "base64: invalid wrap size: '-1'\n"
+  status: 1
+- name: an empty wrap
+  stdout: ""
+  stderr: "base64: invalid wrap size: ''\n"
+  status: 1
+- name: a wrap with a suffix
+  stdout: ""
+  stderr: "base64: invalid wrap size: '1k'\n"
+  status: 1
+- name: a hexadecimal wrap
+  stdout: ""
+  stderr: "base64: invalid wrap size: '0x10'\n"
+  status: 1
+- name: a wrap without its value
+  stdout: ""
+  stderr: "base64: option requires an argument -- 'w'\nTry 'base64 --help' for more information.\n"
+  status: 1
+- name: decode
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+- name: decode the long flag
+  stdout: abc
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: YWJj
+    mode: "644"
+- name: decode lines
+  stdout: abcdef
+  stderr: ""
+  status: 0
+- name: decode without padding
+  stdout: hello
+  stderr: ""
+  status: 0
+- name: decode one padding
+  stdout: hello
+  stderr: ""
+  status: 0
+- name: decode two quanta with padding
+  stdout: hellohello
+  stderr: ""
+  status: 0
+- name: decode too much padding
+  stdout: hello
+  stderr: "base64: invalid input\n"
+  status: 1
+- name: decode a padding that does not end a quantum
+  stdout: h
+  stderr: "base64: invalid input\n"
+  status: 1
+- name: decode unused bits that are not zero
+  stdout: h
+  stderr: "base64: invalid input\n"
+  status: 1
+- name: decode unused bits that are not zero without padding
+  stdout: he
+  stderr: "base64: invalid input\n"
+  status: 1
+- name: decode one character
+  stdout: ""
+  stderr: "base64: invalid input\n"
+  status: 1
+- name: decode a lone character at the end
+  stdout: hel
+  stderr: "base64: invalid input\n"
+  status: 1
+- name: decode a space
+  stdout: hel
+  stderr: "base64: invalid input\n"
+  status: 1
+- name: decode a carriage return
+  stdout: hel
+  stderr: "base64: invalid input\n"
+  status: 1
+- name: decode a padding at the start
+  stdout: ""
+  stderr: "base64: invalid input\n"
+  status: 1
+- name: decode a padding inside a quantum
+  stdout: i
+  stderr: "base64: invalid input\n"
+  status: 1
+- name: decode only newlines
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: decode a URL alphabet
+  stdout: ""
+  stderr: "base64: invalid input\n"
+  status: 1
+- name: decode high bytes
+  stdout: ""
+  stdout64: AAF/gP8=
+  stderr: ""
+  status: 0
+- name: ignore garbage
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+- name: ignore garbage long flag
+  stdout: abc
+  stderr: ""
+  status: 0
+- name: ignore garbage keeps padding
+  stdout: a
+  stderr: "base64: invalid input\n"
+  status: 1
+- name: ignore garbage without decode
+  stdout: |
+    YWI=
+  stderr: ""
+  status: 0
+- name: wrap is ignored when decoding
+  stdout: ab
+  stderr: ""
+  status: 0
+- name: a missing file
+  stdout: ""
+  stderr: "base64: nofile: No such file or directory\n"
+  status: 1
+- name: a missing file that needs quotes
+  stdout: ""
+  stderr: "base64: 'x y': No such file or directory\n"
+  status: 1
+- name: a directory
+  stdout: ""
+  stderr: "base64: read error: Is a directory\n"
+  status: 1
+- name: a directory to decode
+  stdout: ""
+  stderr: "base64: read error: Is a directory\n"
+  status: 1
+- name: an extra operand
+  stdout: ""
+  stderr: "base64: extra operand 'b'\nTry 'base64 --help' for more information.\n"
+  status: 1
+- name: an extra operand with a dash
+  stdout: ""
+  stderr: "base64: extra operand '-'\nTry 'base64 --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "base64: invalid option -- 'x'\nTry 'base64 --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "base64: unrecognized option '--foo'\nTry 'base64 --help' for more information.\n"
+  status: 1
+- name: a bool flag with a value
+  stdout: ""
+  stderr: "base64: option '--decode' doesn't allow an argument\nTry 'base64 --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation
+  stdout: ab
+  stderr: ""
+  status: 0
+- name: the name of the program in a message
+  stdout: ""
+  stderr: "/usr/bin/base64: invalid option -- 'x'\nTry '/usr/bin/base64 --help' for more information.\n"
+  status: 1
+- name: flags after the operand
+  stdout: ab
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      YWI=
+    mode: "644"
+- name: the end of the flags
+  stdout: |
+    YWI=
+  stderr: ""
+  status: 0
+  files:
+  - path: -d
+    data: ab
+    mode: "644"

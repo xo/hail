@@ -1,0 +1,7 @@
+F   UID     PID    PPID PRI  NI    VSZ   RSS WCHAN  STAT TTY        TIME COMMAND
+0     0       3       1   -   -   7012  2600 -      -    ?          0:00 sleep 1000
+0     0       -       -  12  -8      -     - hrtime S<   -          0:00 -
+0     0       4       1   -   - 166176 10920 -      -    ?          0:00 python3 thr.py
+0     0       -       -  12  -8      -     - futex_ S<l  -          0:00 -
+1     0       -       -  12  -8      -     - futex_ S<l  -          0:00 -
+1     0       -       -  12  -8      -     - futex_ S<l  -          0:00 -

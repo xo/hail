@@ -1,0 +1,257 @@
+# The answers of xargs (GNU findutils) 4.11.0-modified to the cases in testdata/applets/xargs.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: xargs (GNU findutils) 4.11.0-modified
+cases:
+- name: echo by default
+  stdout: |
+    a b c d
+  stderr: ""
+  status: 0
+- name: one argument each
+  stdout: |
+    a
+    b
+    c
+    d
+  stderr: ""
+  status: 0
+- name: lines
+  stdout: |
+    a b
+    c d
+    e
+  stderr: ""
+  status: 0
+- name: a trailing blank joins lines
+  stdout: |
+    a b c d
+    e
+  stderr: ""
+  status: 0
+- name: empty lines do not count
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: replace
+  stdout: |
+    xay a
+    xby b
+  stderr: ""
+  status: 0
+- name: replace keeps inner blanks
+  stdout: "[a  b ]\n[c]\n"
+  stderr: ""
+  status: 0
+- name: replace reads quotes
+  stdout: "[a b c]\n"
+  stderr: ""
+  status: 0
+- name: replace with -i
+  stdout: "[a b]\n[c]\n"
+  stderr: ""
+  status: 0
+- name: quotes and backslashes
+  stdout: |
+    a b
+    c d
+    e f
+  stderr: ""
+  status: 0
+- name: a backslash before a newline
+  stdout: |
+    a
+    b
+    c
+  stderr: ""
+  status: 0
+- name: an unmatched single quote
+  stdout: ""
+  stderr: "xargs: unmatched single quote; by default quotes are special to xargs unless you use the -0 option\n"
+  status: 1
+- name: an unmatched double quote
+  stdout: ""
+  stderr: "xargs: unmatched double quote; by default quotes are special to xargs unless you use the -0 option\n"
+  status: 1
+- name: an unmatched quote after items
+  stdout: |
+    x
+    y
+  stderr: "xargs: unmatched single quote; by default quotes are special to xargs unless you use the -0 option\n"
+  status: 1
+- name: "null"
+  stdout: |
+    a
+    b c
+  stderr: ""
+  status: 0
+- name: null with no end
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: delimiter
+  stdout: |
+    a
+    b
+    c
+  stderr: ""
+  status: 0
+- name: delimiter escape
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: delimiter in octal
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: an invalid delimiter
+  stdout: ""
+  stderr: "xargs: Invalid input delimiter specification ab: the delimiter must be either a single character or an escape sequence starting with \\.\n"
+  status: 1
+- name: no input runs once
+  stdout: |
+    hi
+  stderr: ""
+  status: 0
+- name: no run if empty
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: verbose
+  stdout: |
+    a b
+  stderr: |
+    echo a b
+  status: 0
+- name: verbose quotes
+  stdout: |+
+    a b
+
+  stderr: "echo 'a b'$'\\n'\n"
+  status: 0
+- name: verbose quotes a quote
+  stdout: |
+    it's
+  stderr: |
+    echo "it's"
+  status: 0
+- name: a failing command
+  stdout: ""
+  stderr: ""
+  status: 123
+- name: a missing command
+  stdout: ""
+  stderr: "xargs: failed to run command 'nonexist': No such file or directory\n"
+  status: 127
+- name: an end item
+  stdout: |
+    a b c
+  stderr: ""
+  status: 0
+- name: an end item with -e
+  stdout: |
+    a b
+  stderr: ""
+  status: 0
+- name: max chars
+  stdout: |
+    a b
+    c d
+    e
+  stderr: ""
+  status: 0
+- name: max chars with exit
+  stdout: ""
+  stderr: "xargs: argument line too long\n"
+  status: 1
+- name: an argument too long
+  stdout: ""
+  stderr: "xargs: argument line too long\n"
+  status: 1
+- name: max chars of zero
+  stdout: ""
+  stderr: "xargs: value 0 for -s option should be >= 1\nxargs: cannot fit single argument within argument list size limit\n"
+  status: 1
+- name: max args of zero
+  stdout: ""
+  stderr: "xargs: value 0 for -n option should be >= 1\nTry 'xargs --help' for more information.\n"
+  status: 1
+- name: an invalid max procs
+  stdout: ""
+  stderr: "xargs: invalid number \"x\" for -P option\nTry 'xargs --help' for more information.\n"
+  status: 1
+- name: max args then lines
+  stdout: |
+    a b c
+  stderr: "xargs: warning: options --max-args and -L are mutually exclusive, ignoring previous --max-args value\n"
+  status: 0
+- name: lines then max args
+  stdout: |
+    a b
+    c
+  stderr: "xargs: warning: options --max-lines and --max-args/-n are mutually exclusive, ignoring previous --max-lines value\n"
+  status: 0
+- name: max args then replace
+  stdout: |
+    a
+  stderr: "xargs: warning: options --max-args and --replace/-I/-i are mutually exclusive, ignoring previous --max-args value\n"
+  status: 0
+- name: max lines with no value
+  stdout: |
+    a b
+    c d
+    e
+  stderr: ""
+  status: 0
+- name: max lines with a value
+  stdout: |
+    a b
+    c
+  stderr: ""
+  status: 0
+- name: an argument file
+  stdout: |
+    a b
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a b
+    mode: "644"
+- name: a missing argument file
+  stdout: ""
+  stderr: "xargs: Cannot open input file 'nope': No such file or directory\n"
+  status: 1
+- name: the program gets no input
+  stdout: a-b-
+  stderr: ""
+  status: 0
+- name: options of the program
+  stdout: "-- -n one\n"
+  stderr: ""
+  status: 0
+- name: the end of the options
+  stdout: a
+  stderr: ""
+  status: 0
+- name: parallel
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: process slot variable
+  stdout: |
+    0
+  stderr: ""
+  status: 123
+- name: initial arguments
+  stdout: "[x][a][b]"
+  stderr: ""
+  status: 0

@@ -1,0 +1,102 @@
+# The cases of the applet chown (D51). internal/cmd/appletgolden records
+# the answers of GNU chown to them in golden/chown.yaml. A name of a user or
+# a group differs from host to host, so no case prints one, and no case
+# changes an owner, which needs root. The unit tests in applets/chown test
+# the names, the changes and the messages that name an owner.
+cases:
+  - name: an empty spec
+    args: [chown, "", f]
+    files:
+      - {path: f, data: "x"}
+  - name: an empty spec with verbose
+    args: [chown, -v, "", f, d]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+  - name: a colon alone
+    args: [chown, -v, ":", f]
+    files:
+      - {path: f, data: "x"}
+  - name: a recursive walk
+    args: [chown, -Rv, "", d]
+    files:
+      - {path: d, dir: true}
+      - {path: d/a, data: "x"}
+      - {path: d/e, dir: true}
+      - {path: d/e/b, data: "y"}
+      - {path: d/l, link: a}
+  - name: a recursive walk that follows links
+    args: [chown, -RLv, "", d]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/a, data: "x"}
+      - {path: d/l, link: ../f}
+  - name: a link itself
+    args: [chown, -hv, "", l]
+    files:
+      - {path: f, data: "x"}
+      - {path: l, link: f}
+  - name: a dangling link
+    args: [chown, "", dangle]
+    files:
+      - {path: dangle, link: nowhere}
+  - name: a dangling link itself
+    args: [chown, -h, "", dangle]
+    files:
+      - {path: dangle, link: nowhere}
+  - name: the owner of a reference file
+    args: [chown, -c, --reference=f, f, d]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+  - name: a reference file that is missing
+    args: [chown, --reference=nowhere, f]
+    files:
+      - {path: f, data: "x"}
+  - name: a missing file
+    args: [chown, "", nowhere, f]
+    files:
+      - {path: f, data: "x"}
+  - name: a missing file with silent
+    args: [chown, -f, "", nowhere]
+  - name: an unknown user
+    args: [chown, nosuchuser, f]
+    files:
+      - {path: f, data: "x"}
+  - name: an unknown group
+    args: [chown, ":nosuchgroup", f]
+    files:
+      - {path: f, data: "x"}
+  - name: an unknown user before a group
+    args: [chown, "nosuchuser:nosuchgroup", f]
+    files:
+      - {path: f, data: "x"}
+  - name: an ID that is too large
+    args: [chown, "4294967295", f]
+    files:
+      - {path: f, data: "x"}
+  - name: a plus before a name
+    args: [chown, "+nosuchuser", f]
+    files:
+      - {path: f, data: "x"}
+  - name: a number in hexadecimal
+    args: [chown, "0x10", f]
+    files:
+      - {path: f, data: "x"}
+  - name: two colons
+    args: [chown, ":nosuchgroup:x", f]
+    files:
+      - {path: f, data: "x"}
+  - name: no operand
+    args: [chown]
+  - name: no file
+    args: [chown, ""]
+  - name: recursive dereference without H or L
+    args: [chown, -R, --dereference, "", f]
+    files:
+      - {path: f, data: "x"}
+  - name: an unknown from
+    args: [chown, --from=nosuchuser, "", f]
+    files:
+      - {path: f, data: "x"}

@@ -1,0 +1,107 @@
+# The cases of the applet uuidgen (D51). internal/cmd/appletgolden records
+# the answers of uuidgen of util-linux to them in golden/uuidgen.yaml. Only
+# the UUIDs of versions 3 and 5 are the same on every run. The unit tests
+# check the form of the others.
+cases:
+  - name: md5 in the dns namespace
+    args: [uuidgen, -m, -n, "@dns", -N, example.com]
+  - name: sha1 in the url namespace
+    args: [uuidgen, -s, -n, "@url", -N, "http://x"]
+  - name: md5 in the oid namespace
+    args: [uuidgen, --md5, --namespace=@oid, --name=a]
+  - name: sha1 in the x500 namespace
+    args: [uuidgen, --sha1, --namespace, "@x500", --name, a]
+  - name: a namespace given as a UUID
+    args: [uuidgen, -s, -n, 6ba7b810-9dad-11d1-80b4-00c04fd430c8, -N, a]
+  - name: a namespace in capitals
+    args: [uuidgen, -m, -n, 6BA7B810-9DAD-11D1-80B4-00C04FD430C8, -N, a]
+  - name: an empty name
+    args: [uuidgen, -m, -n, "@dns", -N, ""]
+  - name: a name in hexadecimal
+    args: [uuidgen, -x, -m, -n, "@dns", -N, "6162"]
+  - name: a name in mixed-case hexadecimal
+    args: [uuidgen, -x, -s, -n, "@dns", -N, AbCd]
+  - name: an empty name in hexadecimal
+    args: [uuidgen, -x, -m, -n, "@dns", -N, ""]
+  - name: a name that is not hexadecimal
+    args: [uuidgen, -x, -m, -n, "@dns", -N, zz]
+  - name: hexadecimal of odd length
+    args: [uuidgen, -x, -m, -n, "@dns", -N, "616"]
+  - name: hexadecimal is read before the namespace
+    args: [uuidgen, -x, -m, -n, "@foo", -N, zz]
+  - name: the last namespace wins
+    args: [uuidgen, -n, "@dns", -n, "@url", -m, -N, a]
+  - name: an option given twice
+    args: [uuidgen, -m, -m, -n, "@dns", -N, a]
+  - name: an unknown alias
+    args: [uuidgen, -m, -n, "@foo", -N, a]
+  - name: an alias in capitals
+    args: [uuidgen, -s, -n, "@DNS", -N, a]
+  - name: a namespace that is not a UUID
+    args: [uuidgen, -m, -n, bad, -N, a]
+  - name: a UUID in braces
+    args: [uuidgen, -m, -n, "{6ba7b810-9dad-11d1-80b4-00c04fd430c8}", -N, a]
+  - name: a name without a namespace
+    args: [uuidgen, -m, -N, a]
+  - name: a name alone
+    args: [uuidgen, -N, a]
+  - name: a namespace without a name
+    args: [uuidgen, -m, -n, "@dns"]
+  - name: a bad namespace without a name
+    args: [uuidgen, -n, "@foo"]
+  - name: a namespace without a hash
+    args: [uuidgen, -n, "@dns", -N, a]
+  - name: md5 without a namespace
+    args: [uuidgen, -m]
+  - name: sha1 without a namespace
+    args: [uuidgen, -s]
+  - name: md5 and sha1
+    args: [uuidgen, -m, -s, -n, "@dns", -N, a]
+  - name: three kinds report the first two
+    args: [uuidgen, -m, -s, -r]
+  - name: random and time
+    args: [uuidgen, -r, -t]
+  - name: time and version 6
+    args: [uuidgen, -t, -6]
+  - name: version 6 and version 7
+    args: [uuidgen, -6, -7]
+  - name: random and version 7
+    args: [uuidgen, --random, --time-v7]
+  - name: sha1 and version 7
+    args: [uuidgen, -s, -7]
+  - name: count and md5
+    args: [uuidgen, -C, "2", -m]
+  - name: md5 and count
+    args: [uuidgen, -m, -C, "2"]
+  - name: sha1 and count
+    args: [uuidgen, -s, -C, "2", -n, "@dns", -N, a]
+  - name: a count of zero
+    args: [uuidgen, -C, "0"]
+  - name: a bad count
+    args: [uuidgen, -C, x]
+  - name: a bad count before md5
+    args: [uuidgen, -C, x, -m]
+  - name: md5 before a bad count
+    args: [uuidgen, -m, -C, x]
+  - name: a count in hexadecimal
+    args: [uuidgen, -C, "0x10"]
+  - name: a negative count
+    args: [uuidgen, -C, "-1"]
+  - name: a count too large
+    args: [uuidgen, -C, "4294967296"]
+  - name: an empty count
+    args: [uuidgen, -C, ""]
+  - name: a count with a trailing space
+    args: [uuidgen, -C, "2 "]
+  - name: a count with a suffix
+    args: [uuidgen, -C, 2k]
+  - name: an ambiguous option
+    args: [uuidgen, --he]
+  - name: an unknown option
+    args: [uuidgen, -z]
+  - name: a missing count
+    args: [uuidgen, -C]
+  - name: a missing name
+    args: [uuidgen, -m, -n, "@dns", -N]
+  - name: md5 with a long option and a value
+    args: [uuidgen, --md5=x]

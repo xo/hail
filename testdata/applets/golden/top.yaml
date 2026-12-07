@@ -1,0 +1,190 @@
+# The answers of top from procps-ng 4.0.7 to the cases in testdata/applets/top.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: top from procps-ng 4.0.7
+cases:
+- name: a bad count of frames
+  stdout: ""
+  stderr: "top: bad iterations argument 'x'\n"
+  status: 1
+- name: a count of 0 frames
+  stdout: ""
+  stderr: "top: bad iterations argument '0'\n"
+  status: 1
+- name: a bad delay
+  stdout: ""
+  stderr: "top: bad delay interval 'x'\n"
+  status: 1
+- name: a negative delay
+  stdout: ""
+  stderr: "top: -d requires positive argument\n"
+  status: 1
+- name: a bad process ID
+  stdout: ""
+  stderr: "top: bad pid 'x'\n"
+  status: 1
+- name: a bad width
+  stdout: ""
+  stderr: "top: bad width arg 'x'\n"
+  status: 1
+- name: a field that does not exist
+  stdout: ""
+  stderr: "top: unrecognized field name 'hail_no_such_field'\n"
+  status: 1
+- name: a bad unit of memory
+  stdout: ""
+  stderr: "top: bad memory scaling arg 'x'\n"
+  status: 1
+- name: an operand
+  stdout: ""
+  stderr: "top: unknown option 'hail_operand'\n"
+  status: 1
+- name: a user that does not exist
+  stdout: ""
+  stderr: "top: Invalid user\n"
+  status: 1
+- name: a toprc that is not one
+  stdout: ""
+  stderr: "top: incompatible rcfile, you should delete '/w/.config/procps/toprc'\n"
+  status: 1
+  files:
+  - path: .config
+    dir: true
+    mode: "755"
+  - path: .config/procps
+    dir: true
+    mode: "755"
+  - path: .config/procps/toprc
+    data: |
+      garbage
+    mode: "644"
+- name: an empty toprc
+  stdout: ""
+  stderr: "top: incompatible rcfile, you should delete '/w/.config/procps/toprc'\n"
+  status: 1
+  files:
+  - path: .config
+    dir: true
+    mode: "755"
+  - path: .config/procps
+    dir: true
+    mode: "755"
+  - path: .config/procps/toprc
+    mode: "644"
+- name: a bad toprc before help
+  stdout: ""
+  stderr: "top: incompatible rcfile, you should delete '/w/.config/procps/toprc'\n"
+  status: 1
+  files:
+  - path: .config
+    dir: true
+    mode: "755"
+  - path: .config/procps
+    dir: true
+    mode: "755"
+  - path: .config/procps/toprc
+    data: |
+      garbage
+    mode: "644"
+- name: a bad toprc before a bad option
+  stdout: ""
+  stderr: "top: incompatible rcfile, you should delete '/w/.config/procps/toprc'\n"
+  status: 1
+  files:
+  - path: .config
+    dir: true
+    mode: "755"
+  - path: .config/procps
+    dir: true
+    mode: "755"
+  - path: .config/procps/toprc
+    data: |
+      garbage
+    mode: "644"
+- name: a bad toprc in XDG_CONFIG_HOME
+  stdout: ""
+  stderr: "top: incompatible rcfile, you should delete '/w/cfg/procps/toprc'\n"
+  status: 1
+  files:
+  - path: cfg
+    dir: true
+    mode: "755"
+  - path: cfg/procps
+    dir: true
+    mode: "755"
+  - path: cfg/procps/toprc
+    data: |
+      garbage
+    mode: "644"
+- name: a bad old toprc
+  stdout: ""
+  stderr: "top: incompatible rcfile, you should delete '/w/.toprc'\n"
+  status: 1
+  files:
+  - path: .toprc
+    data: |
+      garbage
+    mode: "644"
+- name: a toprc without windows
+  stdout: ""
+  stderr: "top: window entry #1 corrupt, please delete '/w/.config/procps/toprc'\n"
+  status: 1
+  files:
+  - path: .config
+    dir: true
+    mode: "755"
+  - path: .config/procps
+    dir: true
+    mode: "755"
+  - path: .config/procps/toprc
+    data: |
+      top's Config File (Linux processes with windows)
+      Id:n, Mode_altscr=0, Mode_irixps=1, Delay_time=3.0, Curwin=0
+    mode: "644"
+- name: a toprc of a newer top
+  stdout: ""
+  stderr: "top: incompatible rcfile, you should delete '/w/.config/procps/toprc'\n"
+  status: 1
+  files:
+  - path: .config
+    dir: true
+    mode: "755"
+  - path: .config/procps
+    dir: true
+    mode: "755"
+  - path: .config/procps/toprc
+    data: |
+      top's Config File (Linux processes with windows)
+      Id:z, Mode_altscr=0, Mode_irixps=1, Delay_time=3.0, Curwin=0
+    mode: "644"
+- name: a toprc with a delay of 0
+  stdout: ""
+  stderr: "top: incompatible rcfile, you should delete '/w/.config/procps/toprc'\n"
+  status: 1
+  files:
+  - path: .config
+    dir: true
+    mode: "755"
+  - path: .config/procps
+    dir: true
+    mode: "755"
+  - path: .config/procps/toprc
+    data: |
+      top's Config File (Linux processes with windows)
+      Id:n, Mode_altscr=0, Mode_irixps=1, Delay_time=0, Curwin=0
+    mode: "644"
+- name: a toprc with a bad window
+  stdout: ""
+  stderr: "top: incompatible rcfile, you should delete '/w/.config/procps/toprc'\n"
+  status: 1
+  files:
+  - path: .config
+    dir: true
+    mode: "755"
+  - path: .config/procps
+    dir: true
+    mode: "755"
+  - path: .config/procps/toprc
+    data: |
+      top's Config File (Linux processes with windows)
+      Id:n, Mode_altscr=0, Mode_irixps=1, Delay_time=3.0, Curwin=4
+    mode: "644"

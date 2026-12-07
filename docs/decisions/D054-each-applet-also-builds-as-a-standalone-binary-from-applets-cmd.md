@@ -36,7 +36,8 @@ maintainer accepts or changes it.
   and every run of it in a test goes through `contrib/contain.sh` (rule
   15).
 - It holds no shell and no starter. It reads no option of hail, such as
-  `--hail-starter` (D48).
+  `--hail-starter` (D48). A wrapper in it sets the attribute on its own
+  process and then executes its program (D57).
 - It does not change D48. A standalone `cp` on `PATH` is not hail, so hail
   starts it as an external program.
 

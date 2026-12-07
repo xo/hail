@@ -1,0 +1,22 @@
+# The cases of the applet pidof (D51). internal/cmd/appletgolden records the
+# answers of pidof of procps-ng to them in golden/pidof.yaml. The processes
+# differ from host to host, so a case here finds no process. pidof_test.go
+# checks real processes with a /proc in memory. A usage error makes pidof
+# write its help, which is under the GPL, so no case here has one.
+cases:
+  - name: no program
+    args: [pidof]
+  - name: a program that no process runs
+    args: [pidof, nosuchprogram]
+  - name: two programs that no process runs
+    args: [pidof, -s, nosuchprogram, nosuch2]
+  - name: a path that no process runs
+    args: [pidof, /nosuch/program]
+  - name: quiet
+    args: [pidof, -q, nosuchprogram]
+  - name: a bad omitted process
+    args: [pidof, -o, x, nosuchprogram]
+  - name: an omitted process of zero
+    args: [pidof, -o, "0", nosuchprogram]
+  - name: every flag
+    args: [pidof, -c, -w, -x, -t, -S, ",", -o, "%PPID", nosuchprogram]

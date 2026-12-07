@@ -6,6 +6,8 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+
+	"github.com/xo/hail/internal/sigdie"
 )
 
 // leaveSignal gives the signal sig back the action that the runtime gives
@@ -21,7 +23,7 @@ func leaveSignal(sig syscall.Signal, wasIgnored bool) {
 	switch sig {
 	case syscall.SIGTSTP, syscall.SIGTTIN, syscall.SIGTTOU, syscall.SIGCONT:
 		// The runtime puts no handler on these as it starts.
-		sigDefault(int(sig))
+		sigdie.Default(int(sig))
 		return
 	}
 	// signal.Notify puts the handler of Go back, and signal.Stop keeps it.

@@ -1,0 +1,50 @@
+# The answers of hostname (GNU inetutils) 2.8 to the cases in testdata/applets/hostname.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: hostname (GNU inetutils) 2.8
+cases:
+- name: the NIS domain
+  stdout: |
+    (none)
+  stderr: ""
+  status: 0
+- name: set a name
+  stdout: ""
+  stderr: "hostname: sethostname: Operation not permitted\n"
+  status: 1
+- name: set a name from a file
+  stdout: ""
+  stderr: "hostname: sethostname: Operation not permitted\n"
+  status: 1
+  files:
+  - path: name
+    data: |
+      newname
+    mode: "644"
+- name: set a name from a missing file
+  stdout: ""
+  stderr: "hostname: fopen: No such file or directory\n"
+  status: 1
+- name: a missing argument
+  stdout: ""
+  stderr: "hostname: option requires an argument -- 'F'\nTry 'hostname --help' or 'hostname --usage' for more information.\n"
+  status: 64
+- name: an unknown flag
+  stdout: ""
+  stderr: "hostname: invalid option -- 'A'\nTry 'hostname --help' or 'hostname --usage' for more information.\n"
+  status: 64
+- name: an unknown long flag
+  stdout: ""
+  stderr: "hostname: unrecognized option '--fo'\nTry 'hostname --help' or 'hostname --usage' for more information.\n"
+  status: 64
+- name: an ambiguous flag
+  stdout: ""
+  stderr: "hostname: option '--f' is ambiguous; possibilities: '--file' '--fqdn'\nTry 'hostname --help' or 'hostname --usage' for more information.\n"
+  status: 64
+- name: a flag that takes no value
+  stdout: ""
+  stderr: "hostname: option '--short' doesn't allow an argument\nTry 'hostname --help' or 'hostname --usage' for more information.\n"
+  status: 64
+- name: the line of usage
+  stdout: "Usage: hostname [-adfisy?V] [-F FILE] [--aliases] [--domain] [--fqdn] [--long]\n            [--file=FILE] [--ip-addresses] [--short] [--yp] [--nis] [--help]\n            [--usage] [--version] [NAME]\n"
+  stderr: ""
+  status: 0

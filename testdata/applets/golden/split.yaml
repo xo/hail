@@ -1,0 +1,1848 @@
+# The answers of split (GNU coreutils) 9.12 to the cases in testdata/applets/split.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: split (GNU coreutils) 9.12
+cases:
+- name: the default of 1000 lines
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: xaa
+    data: |
+      1
+      2
+      3
+    mode: "644"
+- name: lines of the standard input
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+  - path: xaa
+    data: |
+      1
+      2
+    mode: "644"
+  - path: xab
+    data: |
+      3
+      4
+    mode: "644"
+  - path: xac
+    data: |
+      5
+    mode: "644"
+- name: lines with a prefix
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |-
+      1
+      2
+      3
+      4
+      5
+    mode: "644"
+  - path: p-aa
+    data: |
+      1
+      2
+    mode: "644"
+  - path: p-ab
+    data: |
+      3
+      4
+    mode: "644"
+  - path: p-ac
+    data: "5"
+    mode: "644"
+- name: the old option of digits
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: xaa
+    data: |
+      1
+      2
+    mode: "644"
+  - path: xab
+    data: |
+      3
+    mode: "644"
+- name: two old options of digits
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: xaa
+    data: |
+      1
+      2
+    mode: "644"
+  - path: xab
+    data: |
+      3
+    mode: "644"
+- name: digits in a cluster
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: x00
+    data: |
+      1
+      2
+      3
+    mode: "644"
+- name: digits and lines
+  stdout: ""
+  stderr: "split: cannot split in more than one way\nTry 'split --help' for more information.\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+    mode: "644"
+- name: zero digits
+  stdout: ""
+  stderr: "split: invalid number of lines: '0'\nTry 'split --help' for more information.\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+    mode: "644"
+- name: bytes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      22
+      333
+      4444
+      55555
+    mode: "644"
+  - path: xaa
+    data: |-
+      1
+      22
+    mode: "644"
+  - path: xab
+    data: |-
+      
+      333
+    mode: "644"
+  - path: xac
+    data: |-
+      
+      444
+    mode: "644"
+  - path: xad
+    data: |-
+      4
+      55
+    mode: "644"
+  - path: xae
+    data: |
+      555
+    mode: "644"
+- name: bytes with a suffix
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abc
+    mode: "644"
+  - path: xaa
+    data: abc
+    mode: "644"
+- name: line bytes
+  stdout: |
+    creating file 'caa'
+    creating file 'cab'
+    creating file 'cac'
+    creating file 'cad'
+    creating file 'cae'
+  stderr: ""
+  status: 0
+  files:
+  - path: caa
+    data: |
+      1
+      22
+    mode: "644"
+  - path: cab
+    data: |
+      333
+    mode: "644"
+  - path: cac
+    data: |
+      4444
+    mode: "644"
+  - path: cad
+    data: "55555"
+    mode: "644"
+  - path: cae
+    data64: Cg==
+    mode: "644"
+  - path: f
+    data: |
+      1
+      22
+      333
+      4444
+      55555
+    mode: "644"
+- name: line bytes that cut long lines
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      22
+      333
+      4444
+      55555
+    mode: "644"
+  - path: xaa
+    data: |
+      1
+    mode: "644"
+  - path: xab
+    data: |
+      22
+    mode: "644"
+  - path: xac
+    data: "333"
+    mode: "644"
+  - path: xad
+    data64: Cg==
+    mode: "644"
+  - path: xae
+    data: "444"
+    mode: "644"
+  - path: xaf
+    data: |
+      4
+    mode: "644"
+  - path: xag
+    data: "555"
+    mode: "644"
+  - path: xah
+    data: |
+      55
+    mode: "644"
+- name: line bytes join the rest of a long line
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      aaaaa
+      b
+      aaaaaa
+      b
+    mode: "644"
+  - path: xaa
+    data: aaaa
+    mode: "644"
+  - path: xab
+    data: |
+      a
+      b
+    mode: "644"
+  - path: xac
+    data: aaaa
+    mode: "644"
+  - path: xad
+    data: |
+      aa
+    mode: "644"
+  - path: xae
+    data: |
+      b
+    mode: "644"
+- name: chunks of bytes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      22
+      333
+      4444
+      55555
+    mode: "644"
+  - path: xaa
+    data: |-
+      1
+      22
+      33
+    mode: "644"
+  - path: xab
+    data: |
+      3
+      4444
+    mode: "644"
+  - path: xac
+    data: |
+      55555
+    mode: "644"
+- name: chunks of bytes that do not divide
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: 0123456789
+    mode: "644"
+  - path: xaa
+    data: "012"
+    mode: "644"
+  - path: xab
+    data: "345"
+    mode: "644"
+  - path: xac
+    data: "67"
+    mode: "644"
+  - path: xad
+    data: "89"
+    mode: "644"
+- name: chunks of bytes from the standard input
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+  - path: xaa
+    data: |
+      1
+      2
+    mode: "644"
+  - path: xab
+    data: |
+      3
+      4
+    mode: "644"
+  - path: xac
+    data: |
+      5
+      6
+    mode: "644"
+- name: one chunk to the standard output
+  stdout: |
+    3
+    4444
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      22
+      333
+      4444
+      55555
+    mode: "644"
+- name: more chunks than bytes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+  - path: xaa
+    data: a
+    mode: "644"
+  - path: xab
+    data64: Cg==
+    mode: "644"
+  - path: xac
+    mode: "644"
+  - path: xad
+    mode: "644"
+- name: more chunks than bytes without empty files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+  - path: xaa
+    data: a
+    mode: "644"
+  - path: xab
+    data64: Cg==
+    mode: "644"
+- name: chunks of an empty file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+  - path: xaa
+    mode: "644"
+  - path: xab
+    mode: "644"
+  - path: xac
+    mode: "644"
+- name: chunks of lines
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      22
+      333
+      4444
+      55555
+    mode: "644"
+  - path: laa
+    data: |
+      1
+      22
+      333
+    mode: "644"
+  - path: lab
+    data: |
+      4444
+    mode: "644"
+  - path: lac
+    data: |
+      55555
+    mode: "644"
+- name: chunks of lines where a line spans chunks
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      abcdefghijklmnopqrst
+      x
+      y
+    mode: "644"
+  - path: laa
+    data: |
+      abcdefghijklmnopqrst
+    mode: "644"
+  - path: lab
+    mode: "644"
+  - path: lac
+    mode: "644"
+  - path: lad
+    data: |
+      x
+      y
+    mode: "644"
+- name: chunks of lines without empty files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: eaa
+    data: |
+      abcdefghijklmnopqrst
+    mode: "644"
+  - path: eab
+    data: |
+      x
+      y
+    mode: "644"
+  - path: f
+    data: |
+      abcdefghijklmnopqrst
+      x
+      y
+    mode: "644"
+- name: chunks of lines at the bounds
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      
+      b
+      d
+      f
+      h
+      j
+    mode: "644"
+  - path: xaa
+    data: |
+      
+      b
+    mode: "644"
+  - path: xab
+    data: |
+      d
+      f
+    mode: "644"
+  - path: xac
+    data: |
+      h
+    mode: "644"
+  - path: xad
+    data: |
+      j
+    mode: "644"
+- name: one chunk of lines to the standard output
+  stdout: |
+    4444
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      22
+      333
+      4444
+      55555
+    mode: "644"
+- name: an empty chunk of lines to the standard output
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      abcdefghijklmnopqrst
+      x
+      y
+    mode: "644"
+- name: chunks of lines from the standard input
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+  - path: xaa
+    data: |
+      1
+      2
+    mode: "644"
+  - path: xab
+    data: |
+      3
+      4
+    mode: "644"
+  - path: xac
+    data: |
+      5
+      6
+    mode: "644"
+- name: round robin
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      22
+      333
+      4444
+      55555
+    mode: "644"
+  - path: raa
+    data: |
+      1
+      4444
+    mode: "644"
+  - path: rab
+    data: |
+      22
+      55555
+    mode: "644"
+  - path: rac
+    data: |
+      333
+    mode: "644"
+- name: round robin to the standard output
+  stdout: |-
+    22
+    55555
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |-
+      1
+      22
+      333
+      4444
+      55555
+    mode: "644"
+- name: round robin without empty files
+  stdout: |
+    creating file 'xaa'
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+  - path: xaa
+    data: |
+      a
+    mode: "644"
+- name: a separator
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      22
+      3333
+    mode: "644"
+  - path: xaa
+    data: |-
+      1
+      22
+      3
+    mode: "644"
+  - path: xab
+    data: "3"
+    mode: "644"
+  - path: xac
+    data: "3"
+    mode: "644"
+  - path: xad
+    data: "3"
+    mode: "644"
+  - path: xae
+    data64: Cg==
+    mode: "644"
+- name: a NUL separator
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: a b c
+    mode: "644"
+  - path: xaa
+    data: a 
+    mode: "644"
+  - path: xab
+    data: b 
+    mode: "644"
+  - path: xac
+    data: c
+    mode: "644"
+- name: the same separator twice
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: a:b
+    mode: "644"
+  - path: xaa
+    data: "a:"
+    mode: "644"
+  - path: xab
+    data: b
+    mode: "644"
+- name: two separators
+  stdout: ""
+  stderr: "split: multiple separator characters specified\n"
+  status: 1
+- name: a separator of two characters
+  stdout: ""
+  stderr: "split: multi-character separator 'ab'\n"
+  status: 1
+- name: a separator of a backslash and a letter
+  stdout: ""
+  stderr: "split: multi-character separator '\\\\n'\n"
+  status: 1
+- name: an empty separator
+  stdout: ""
+  stderr: "split: empty record separator\n"
+  status: 1
+- name: numeric suffixes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: x00
+    data: |
+      1
+    mode: "644"
+  - path: x01
+    data: |
+      2
+    mode: "644"
+  - path: x02
+    data: |
+      3
+    mode: "644"
+- name: numeric suffixes from a value
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: x08
+    data: |
+      1
+    mode: "644"
+  - path: x09
+    data: |
+      2
+    mode: "644"
+  - path: x10
+    data: |
+      3
+    mode: "644"
+- name: hexadecimal suffixes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+      10
+      11
+      12
+      13
+      14
+      15
+      16
+      17
+    mode: "644"
+  - path: x00
+    data: |
+      1
+    mode: "644"
+  - path: x01
+    data: |
+      2
+    mode: "644"
+  - path: x02
+    data: |
+      3
+    mode: "644"
+  - path: x03
+    data: |
+      4
+    mode: "644"
+  - path: x04
+    data: |
+      5
+    mode: "644"
+  - path: x05
+    data: |
+      6
+    mode: "644"
+  - path: x06
+    data: |
+      7
+    mode: "644"
+  - path: x07
+    data: |
+      8
+    mode: "644"
+  - path: x08
+    data: |
+      9
+    mode: "644"
+  - path: x09
+    data: |
+      10
+    mode: "644"
+  - path: x0a
+    data: |
+      11
+    mode: "644"
+  - path: x0b
+    data: |
+      12
+    mode: "644"
+  - path: x0c
+    data: |
+      13
+    mode: "644"
+  - path: x0d
+    data: |
+      14
+    mode: "644"
+  - path: x0e
+    data: |
+      15
+    mode: "644"
+  - path: x0f
+    data: |
+      16
+    mode: "644"
+  - path: x10
+    data: |
+      17
+    mode: "644"
+- name: hexadecimal suffixes from a value
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+    mode: "644"
+  - path: x19
+    data: |
+      1
+    mode: "644"
+  - path: x1a
+    data: |
+      2
+    mode: "644"
+- name: -x then -d
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+      10
+      11
+    mode: "644"
+  - path: x00
+    data: |
+      1
+    mode: "644"
+  - path: x01
+    data: |
+      2
+    mode: "644"
+  - path: x02
+    data: |
+      3
+    mode: "644"
+  - path: x03
+    data: |
+      4
+    mode: "644"
+  - path: x04
+    data: |
+      5
+    mode: "644"
+  - path: x05
+    data: |
+      6
+    mode: "644"
+  - path: x06
+    data: |
+      7
+    mode: "644"
+  - path: x07
+    data: |
+      8
+    mode: "644"
+  - path: x08
+    data: |
+      9
+    mode: "644"
+  - path: x09
+    data: |
+      10
+    mode: "644"
+  - path: x10
+    data: |
+      11
+    mode: "644"
+- name: a suffix length
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: xaaaa
+    data: |
+      1
+      2
+    mode: "644"
+  - path: xaaab
+    data: |
+      3
+    mode: "644"
+- name: a suffix length of 0 is the default
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+    mode: "644"
+  - path: xaa
+    data: |
+      1
+    mode: "644"
+- name: suffixes exhausted
+  stdout: ""
+  stderr: "split: output file suffixes exhausted\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+      10
+      11
+      12
+      13
+      14
+      15
+      16
+      17
+      18
+      19
+      20
+      21
+      22
+      23
+      24
+      25
+      26
+      27
+      28
+    mode: "644"
+  - path: xa
+    data: |
+      1
+    mode: "644"
+  - path: xb
+    data: |
+      2
+    mode: "644"
+  - path: xc
+    data: |
+      3
+    mode: "644"
+  - path: xd
+    data: |
+      4
+    mode: "644"
+  - path: xe
+    data: |
+      5
+    mode: "644"
+  - path: xf
+    data: |
+      6
+    mode: "644"
+  - path: xg
+    data: |
+      7
+    mode: "644"
+  - path: xh
+    data: |
+      8
+    mode: "644"
+  - path: xi
+    data: |
+      9
+    mode: "644"
+  - path: xj
+    data: |
+      10
+    mode: "644"
+  - path: xk
+    data: |
+      11
+    mode: "644"
+  - path: xl
+    data: |
+      12
+    mode: "644"
+  - path: xm
+    data: |
+      13
+    mode: "644"
+  - path: xn
+    data: |
+      14
+    mode: "644"
+  - path: xo
+    data: |
+      15
+    mode: "644"
+  - path: xp
+    data: |
+      16
+    mode: "644"
+  - path: xq
+    data: |
+      17
+    mode: "644"
+  - path: xr
+    data: |
+      18
+    mode: "644"
+  - path: xs
+    data: |
+      19
+    mode: "644"
+  - path: xt
+    data: |
+      20
+    mode: "644"
+  - path: xu
+    data: |
+      21
+    mode: "644"
+  - path: xv
+    data: |
+      22
+    mode: "644"
+  - path: xw
+    data: |
+      23
+    mode: "644"
+  - path: xx
+    data: |
+      24
+    mode: "644"
+  - path: xy
+    data: |
+      25
+    mode: "644"
+  - path: xz
+    data: |
+      26
+    mode: "644"
+- name: numeric suffixes exhausted from a value
+  stdout: ""
+  stderr: "split: output file suffixes exhausted\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: x8
+    data: |
+      1
+    mode: "644"
+  - path: x9
+    data: |
+      2
+    mode: "644"
+- name: numeric suffixes grow
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+  - path: x00
+    data: |
+      1
+    mode: "644"
+  - path: x01
+    data: |
+      2
+    mode: "644"
+  - path: x02
+    data: |
+      3
+    mode: "644"
+  - path: x03
+    data: |
+      4
+    mode: "644"
+  - path: x04
+    data: |
+      5
+    mode: "644"
+  - path: x05
+    data: |
+      6
+    mode: "644"
+  - path: x06
+    data: |
+      7
+    mode: "644"
+  - path: x07
+    data: |
+      8
+    mode: "644"
+  - path: x08
+    data: |
+      9
+    mode: "644"
+  - path: x09
+    data: |
+      10
+    mode: "644"
+  - path: x10
+    data: |
+      11
+    mode: "644"
+  - path: x11
+    data: |
+      12
+    mode: "644"
+  - path: x12
+    data: |
+      13
+    mode: "644"
+  - path: x13
+    data: |
+      14
+    mode: "644"
+  - path: x14
+    data: |
+      15
+    mode: "644"
+  - path: x15
+    data: |
+      16
+    mode: "644"
+  - path: x16
+    data: |
+      17
+    mode: "644"
+  - path: x17
+    data: |
+      18
+    mode: "644"
+  - path: x18
+    data: |
+      19
+    mode: "644"
+  - path: x19
+    data: |
+      20
+    mode: "644"
+  - path: x20
+    data: |
+      21
+    mode: "644"
+  - path: x21
+    data: |
+      22
+    mode: "644"
+  - path: x22
+    data: |
+      23
+    mode: "644"
+  - path: x23
+    data: |
+      24
+    mode: "644"
+  - path: x24
+    data: |
+      25
+    mode: "644"
+  - path: x25
+    data: |
+      26
+    mode: "644"
+  - path: x26
+    data: |
+      27
+    mode: "644"
+  - path: x27
+    data: |
+      28
+    mode: "644"
+  - path: x28
+    data: |
+      29
+    mode: "644"
+  - path: x29
+    data: |
+      30
+    mode: "644"
+  - path: x30
+    data: |
+      31
+    mode: "644"
+  - path: x31
+    data: |
+      32
+    mode: "644"
+  - path: x32
+    data: |
+      33
+    mode: "644"
+  - path: x33
+    data: |
+      34
+    mode: "644"
+  - path: x34
+    data: |
+      35
+    mode: "644"
+  - path: x35
+    data: |
+      36
+    mode: "644"
+  - path: x36
+    data: |
+      37
+    mode: "644"
+  - path: x37
+    data: |
+      38
+    mode: "644"
+  - path: x38
+    data: |
+      39
+    mode: "644"
+  - path: x39
+    data: |
+      40
+    mode: "644"
+  - path: x40
+    data: |
+      41
+    mode: "644"
+  - path: x41
+    data: |
+      42
+    mode: "644"
+  - path: x42
+    data: |
+      43
+    mode: "644"
+  - path: x43
+    data: |
+      44
+    mode: "644"
+  - path: x44
+    data: |
+      45
+    mode: "644"
+  - path: x45
+    data: |
+      46
+    mode: "644"
+  - path: x46
+    data: |
+      47
+    mode: "644"
+  - path: x47
+    data: |
+      48
+    mode: "644"
+  - path: x48
+    data: |
+      49
+    mode: "644"
+  - path: x49
+    data: |
+      50
+    mode: "644"
+  - path: x50
+    data: |
+      51
+    mode: "644"
+  - path: x51
+    data: |
+      52
+    mode: "644"
+  - path: x52
+    data: |
+      53
+    mode: "644"
+  - path: x53
+    data: |
+      54
+    mode: "644"
+  - path: x54
+    data: |
+      55
+    mode: "644"
+  - path: x55
+    data: |
+      56
+    mode: "644"
+  - path: x56
+    data: |
+      57
+    mode: "644"
+  - path: x57
+    data: |
+      58
+    mode: "644"
+  - path: x58
+    data: |
+      59
+    mode: "644"
+  - path: x59
+    data: |
+      60
+    mode: "644"
+  - path: x60
+    data: |
+      61
+    mode: "644"
+  - path: x61
+    data: |
+      62
+    mode: "644"
+  - path: x62
+    data: |
+      63
+    mode: "644"
+  - path: x63
+    data: |
+      64
+    mode: "644"
+  - path: x64
+    data: |
+      65
+    mode: "644"
+  - path: x65
+    data: |
+      66
+    mode: "644"
+  - path: x66
+    data: |
+      67
+    mode: "644"
+  - path: x67
+    data: |
+      68
+    mode: "644"
+  - path: x68
+    data: |
+      69
+    mode: "644"
+  - path: x69
+    data: |
+      70
+    mode: "644"
+  - path: x70
+    data: |
+      71
+    mode: "644"
+  - path: x71
+    data: |
+      72
+    mode: "644"
+  - path: x72
+    data: |
+      73
+    mode: "644"
+  - path: x73
+    data: |
+      74
+    mode: "644"
+  - path: x74
+    data: |
+      75
+    mode: "644"
+  - path: x75
+    data: |
+      76
+    mode: "644"
+  - path: x76
+    data: |
+      77
+    mode: "644"
+  - path: x77
+    data: |
+      78
+    mode: "644"
+  - path: x78
+    data: |
+      79
+    mode: "644"
+  - path: x79
+    data: |
+      80
+    mode: "644"
+  - path: x80
+    data: |
+      81
+    mode: "644"
+  - path: x81
+    data: |
+      82
+    mode: "644"
+  - path: x82
+    data: |
+      83
+    mode: "644"
+  - path: x83
+    data: |
+      84
+    mode: "644"
+  - path: x84
+    data: |
+      85
+    mode: "644"
+  - path: x85
+    data: |
+      86
+    mode: "644"
+  - path: x86
+    data: |
+      87
+    mode: "644"
+  - path: x87
+    data: |
+      88
+    mode: "644"
+  - path: x88
+    data: |
+      89
+    mode: "644"
+  - path: x89
+    data: |
+      90
+    mode: "644"
+  - path: x9000
+    data: |
+      91
+    mode: "644"
+  - path: x9001
+    data: |
+      92
+    mode: "644"
+- name: numeric suffixes from a value do not grow
+  stdout: ""
+  stderr: "split: output file suffixes exhausted\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: x98
+    data: |
+      1
+    mode: "644"
+  - path: x99
+    data: |
+      2
+    mode: "644"
+- name: chunks need a longer suffix
+  stdout: ""
+  stderr: "split: the suffix length needs to be at least 2\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+    mode: "644"
+- name: chunks make the suffix longer
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: ab
+    mode: "644"
+  - path: x000
+    data: a
+    mode: "644"
+  - path: x001
+    data: b
+    mode: "644"
+- name: a start value too large for the suffix
+  stdout: ""
+  stderr: "split: numerical suffix start value is too large for the suffix length\nTry 'split --help' for more information.\n"
+  status: 1
+- name: a start value with zeros
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+  - path: x012
+    data: |
+      a
+    mode: "644"
+- name: a bad numeric start value
+  stdout: ""
+  stderr: "split: '1a': invalid start value for numerical suffix\nTry 'split --help' for more information.\n"
+  status: 1
+- name: a bad hexadecimal start value
+  stdout: ""
+  stderr: "split: '1A': invalid start value for hexadecimal suffix\nTry 'split --help' for more information.\n"
+  status: 1
+- name: a negative start value
+  stdout: ""
+  stderr: "split: '-1': invalid start value for numerical suffix\nTry 'split --help' for more information.\n"
+  status: 1
+- name: an additional suffix
+  stdout: |
+    creating file 'p000.txt'
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+  - path: p000.txt
+    data: |
+      a
+    mode: "644"
+- name: an additional suffix with a slash
+  stdout: ""
+  stderr: "split: invalid suffix 'a/b', contains directory separator\nTry 'split --help' for more information.\n"
+  status: 1
+- name: names that need quotes
+  stdout: |
+    creating file "it's aa"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+  - path: it's aa
+    data: |
+      a
+    mode: "644"
+- name: two ways to split
+  stdout: ""
+  stderr: "split: cannot split in more than one way\nTry 'split --help' for more information.\n"
+  status: 1
+- name: the same way twice
+  stdout: ""
+  stderr: "split: cannot split in more than one way\nTry 'split --help' for more information.\n"
+  status: 1
+- name: chunks and lines
+  stdout: ""
+  stderr: "split: cannot split in more than one way\nTry 'split --help' for more information.\n"
+  status: 1
+- name: zero bytes
+  stdout: ""
+  stderr: "split: invalid number of bytes: '0'\n"
+  status: 1
+- name: zero lines
+  stdout: ""
+  stderr: "split: invalid number of lines: '0'\n"
+  status: 1
+- name: zero line bytes
+  stdout: ""
+  stderr: "split: invalid number of lines: '0'\n"
+  status: 1
+- name: zero chunks
+  stdout: ""
+  stderr: "split: invalid number of chunks: '0'\n"
+  status: 1
+- name: bad bytes
+  stdout: ""
+  stderr: "split: invalid number of bytes: '1x'\n"
+  status: 1
+- name: bytes with a suffix of B
+  stdout: ""
+  stderr: "split: invalid number of bytes: '1B'\n"
+  status: 1
+- name: lines with a suffix
+  stdout: ""
+  stderr: "split: invalid number of lines: '1K'\n"
+  status: 1
+- name: negative lines
+  stdout: ""
+  stderr: "split: invalid number of lines: '-1'\n"
+  status: 1
+- name: huge numbers
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      abc
+    mode: "644"
+  - path: xaaa
+    data: |
+      abc
+    mode: "644"
+- name: a huge suffix length
+  stdout: ""
+  stderr: "split: invalid suffix length: '99999999999999999999': Value too large for defined data type\n"
+  status: 1
+- name: a bad suffix length
+  stdout: ""
+  stderr: "split: invalid suffix length: 'x'\n"
+  status: 1
+- name: bad chunks
+  stdout: ""
+  stderr: "split: invalid number of chunks: 'x/2'\n"
+  status: 1
+- name: a bad count of chunks
+  stdout: ""
+  stderr: "split: invalid number of chunks: 'x'\n"
+  status: 1
+- name: a chunk number too large
+  stdout: ""
+  stderr: "split: invalid chunk number: '3'\n"
+  status: 1
+- name: chunk number zero
+  stdout: ""
+  stderr: "split: invalid chunk number: '0'\n"
+  status: 1
+- name: zero chunks of round robin
+  stdout: ""
+  stderr: "split: invalid number of chunks: '0'\n"
+  status: 1
+- name: three parts of chunks
+  stdout: ""
+  stderr: "split: invalid number of chunks: '2/2'\n"
+  status: 1
+- name: an empty count of chunks
+  stdout: ""
+  stderr: "split: invalid number of chunks: ''\n"
+  status: 1
+- name: chunks with spaces and plus
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+  - path: xaa
+    data: |
+      a
+    mode: "644"
+  - path: xab
+    data: |
+      b
+    mode: "644"
+- name: a missing file
+  stdout: ""
+  stderr: "split: cannot open 'nofile' for reading: No such file or directory\n"
+  status: 1
+- name: a directory
+  stdout: ""
+  stderr: "split: d: Is a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: chunks of a directory
+  stdout: ""
+  stderr: "split: d: cannot determine file size: Is a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: an output over the input
+  stdout: ""
+  stderr: "split: 'xaa' would overwrite input; aborting\n"
+  status: 1
+  files:
+  - path: xaa
+    data: |
+      a
+      b
+    mode: "644"
+- name: an output that is a directory
+  stdout: ""
+  stderr: "split: xab: Is a directory\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+  - path: xaa
+    data: |
+      a
+    mode: "644"
+  - path: xab
+    dir: true
+    mode: "755"
+- name: an output in a missing directory
+  stdout: ""
+  stderr: "split: 'x y/aa': No such file or directory\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+- name: an extra operand
+  stdout: ""
+  stderr: "split: extra operand 'c'\nTry 'split --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "split: invalid option -- 'k'\nTry 'split --help' for more information.\n"
+  status: 1
+- name: a missing value
+  stdout: ""
+  stderr: "split: option requires an argument -- 'l'\nTry 'split --help' for more information.\n"
+  status: 1
+- name: an ambiguous flag
+  stdout: ""
+  stderr: "split: option '--n' is ambiguous; possibilities: '--number' '--numeric-suffixes'\nTry 'split --help' for more information.\n"
+  status: 1
+- name: an abbreviation
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: ab
+    mode: "644"
+  - path: xaa
+    data: a
+    mode: "644"
+  - path: xab
+    data: b
+    mode: "644"
+- name: a filter with a chunk to the standard output
+  stdout: ""
+  stderr: "split: --filter does not process a chunk extracted to standard output\nTry 'split --help' for more information.\n"
+  status: 1
+- name: empty input makes no file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: a line without a newline at the end
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |-
+      a
+      b
+    mode: "644"
+  - path: xaa
+    data: |
+      a
+    mode: "644"
+  - path: xab
+    data: b
+    mode: "644"
+- name: a long line
+  stdout: ""
+  stderr: "split: cannot split in more than one way\nTry 'split --help' for more information.\n"
+  status: 1
+- name: a filter
+  stdout: |
+    1
+    xaa
+    2
+    xab
+    executing with FILE=xaa
+    executing with FILE=xab
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+    mode: "644"

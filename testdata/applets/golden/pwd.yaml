@@ -1,0 +1,75 @@
+# The answers of pwd (GNU coreutils) 9.12 to the cases in testdata/applets/pwd.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: pwd (GNU coreutils) 9.12
+cases:
+- name: no flag
+  stdout: |
+    /w
+  stderr: ""
+  status: 0
+- name: -L without PWD
+  stdout: |
+    /w
+  stderr: ""
+  status: 0
+- name: -L with PWD
+  stdout: |
+    /w
+  stderr: ""
+  status: 0
+- name: -L with a PWD that names another directory
+  stdout: |
+    /w
+  stderr: ""
+  status: 0
+- name: -L with a relative PWD
+  stdout: |
+    /w
+  stderr: ""
+  status: 0
+- name: -P
+  stdout: |
+    /w
+  stderr: ""
+  status: 0
+- name: the last flag wins
+  stdout: |
+    /w
+  stderr: ""
+  status: 0
+- name: long flags
+  stdout: |
+    /w
+  stderr: ""
+  status: 0
+- name: an abbreviation
+  stdout: |
+    /w
+  stderr: ""
+  status: 0
+- name: operands are ignored
+  stdout: |
+    /w
+  stderr: "pwd: ignoring non-option arguments\n"
+  status: 0
+- name: an unknown flag
+  stdout: ""
+  stderr: "pwd: invalid option -- 'x'\nTry 'pwd --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "pwd: unrecognized option '--foo'\nTry 'pwd --help' for more information.\n"
+  status: 1
+- name: a bool flag with a value
+  stdout: ""
+  stderr: "pwd: option '--logical' doesn't allow an argument\nTry 'pwd --help' for more information.\n"
+  status: 1
+- name: POSIXLY_CORRECT
+  stdout: |
+    /w
+  stderr: ""
+  status: 0
+- name: the name of the program in a message
+  stdout: ""
+  stderr: "/usr/bin/pwd: invalid option -- 'x'\nTry '/usr/bin/pwd --help' for more information.\n"
+  status: 1

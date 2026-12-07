@@ -1,0 +1,32 @@
+# The answers of grep (GNU grep) 3.12-modified to the cases in testdata/applets/fgrep.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: grep (GNU grep) 3.12-modified
+cases:
+- name: a fixed string
+  stdout: |
+    a.c
+  stderr: "fgrep: warning: fgrep is obsolescent; using grep -F\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      abc
+      a.c
+    mode: "644"
+- name: two fixed strings
+  stdout: |
+    a.c
+    x
+  stderr: "fgrep: warning: fgrep is obsolescent; using grep -F\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      abc
+      a.c
+      x
+    mode: "644"
+- name: no pattern
+  stdout: ""
+  stderr: "fgrep: warning: fgrep is obsolescent; using grep -F\nUsage: grep [OPTION]... PATTERNS [FILE]...\nTry 'grep --help' for more information.\n"
+  status: 2

@@ -1,0 +1,73 @@
+# The answers of setsid from util-linux 2.42.4 to the cases in testdata/applets/setsid.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: setsid from util-linux 2.42.4
+cases:
+- name: no operand
+  stdout: ""
+  stderr: "setsid: no command specified\nTry 'setsid --help' for more information.\n"
+  status: 1
+- name: an unknown option
+  stdout: ""
+  stderr: "setsid: invalid option -- 'x'\nTry 'setsid --help' for more information.\n"
+  status: 1
+- name: an unknown long option
+  stdout: ""
+  stderr: "setsid: unrecognized option '--x'\nTry 'setsid --help' for more information.\n"
+  status: 1
+- name: a bool option with a value
+  stdout: ""
+  stderr: "setsid: option '--wait' doesn't allow an argument\nTry 'setsid --help' for more information.\n"
+  status: 1
+- name: a program that is not found
+  stdout: ""
+  stderr: "setsid: failed to execute no-such-program: No such file or directory\n"
+  status: 127
+- name: a missing program in a folder
+  stdout: ""
+  stderr: "setsid: failed to execute ./no-such-program: No such file or directory\n"
+  status: 127
+- name: an empty name
+  stdout: ""
+  stderr: "setsid: failed to execute : No such file or directory\n"
+  status: 127
+- name: a name that needs quoting
+  stdout: ""
+  stderr: "setsid: failed to execute a b: No such file or directory\n"
+  status: 127
+- name: the program runs
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: the status of the program
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: the long options
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: grouped short options
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: abbreviations
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: a controlling terminal without a terminal
+  stdout: ""
+  stderr: "setsid: failed to set the controlling terminal: Inappropriate ioctl for device\n"
+  status: 1
+- name: the end of the options
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: the options after the program are its own
+  stdout: -x
+  stderr: ""
+  status: 0
+- name: the input passes to the program
+  stdout: |
+    in
+  stderr: ""
+  status: 0

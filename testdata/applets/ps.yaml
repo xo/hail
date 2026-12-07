@@ -1,0 +1,83 @@
+# The cases of the applet ps (D51). internal/cmd/appletgolden records the
+# answers of ps of procps-ng to them in golden/ps.yaml. The processes of a
+# host change, and the width of a column of process IDs follows the host,
+# so these cases select no process and show no header. They hold only
+# errors that do not print the help of procps. ps_test.go checks the
+# listings with a /proc in memory.
+cases:
+  - name: a process that does not exist
+    args: [ps, --no-headers, -p, "4194303"]
+  - name: a command that does not run
+    args: [ps, -C, hail_no_such_command, -o, pid=]
+  - name: an empty header for each column
+    args: [ps, -p, "4194303", -o, pid=, -o, comm=]
+  - name: a quick selection that finds nothing
+    args: [ps, -q, "4194303", -o, pid=]
+  - name: a quick selection after another selection
+    args: [ps, -p, "1", -q, "2"]
+  - name: a session that does not exist
+    args: [ps, --no-headers, --sid, "4194303"]
+  - name: a parent that does not exist
+    args: [ps, --no-headers, --ppid, "4194303"]
+  - name: threads of a process that does not exist
+    args: [ps, -L, --no-headers, -p, "4194303"]
+  - name: threads with SPID of a process that does not exist
+    args: [ps, -T, --no-headers, -p, "4194303", -o, spid=]
+  - name: threads after a process that does not exist
+    args: [ps, -m, --no-headers, -p, "4194303"]
+  - name: threads in the BSD style of a process that does not exist
+    args: [ps, H, --no-headers, -p, "4194303", -o, tid=]
+  - name: threads and BSD threads after a process that does not exist
+    args: [ps, -T, m, --no-headers, -p, "4194303"]
+  - name: a bogus width from COLUMNS
+    args: [ps, --no-headers, -p, "4194303"]
+    env: [COLUMNS=5]
+  - name: a bogus width from COLUMNS on a terminal
+    args: [ps, --no-headers, -p, "4194303"]
+    env: [COLUMNS=5]
+    terminal: {stdout: true, rows: 30, cols: 100}
+  - name: a bogus width from COLUMNS with LINES on a terminal
+    args: [ps, --no-headers, -p, "4194303"]
+    env: [COLUMNS=5, LINES=7]
+    terminal: {stdout: true, rows: 30, cols: 100}
+  - name: a bogus width of a terminal
+    args: [ps, --no-headers, -p, "4194303"]
+    terminal: {stdout: true, rows: 30, cols: 6}
+  - name: the list of the columns
+    args: [ps, L]
+  - name: a list of p alone in place of -e
+    args: [ps, -e, -p, "4194303", -o, pid=]
+  - name: a list of p alone in place of x
+    args: [ps, x, p, "4194303", -o, pid=]
+  - name: a list of --pid alone in place of -A
+    args: [ps, --pid=4194303, -A, -o, pid=]
+  - name: a list of p alone in place of a and x read with dashes
+    args: [ps, -aux, -p, "4194303", --no-headers]
+  - name: a list of p alone in place of x read with dashes, with m
+    args: [ps, -mx, -p, "4194303", --no-headers]
+  - name: a process ID in hexadecimal
+    args: [ps, -p, "0x3fffff", --no-headers]
+  - name: a number after -g is a session
+    args: [ps, -g, "4194303", --no-headers]
+  - name: a quick selection after -e
+    args: [ps, -e, -q, "4194303", -o, pid=]
+  - name: a quick selection before a
+    args: [ps, -q, "4194303", a, -o, pid=]
+  - name: a quick selection twice
+    args: [ps, -q, "4194303", -q, "4194302"]
+  - name: a list after a quick selection
+    args: [ps, -q, "4194303", -u, "0"]
+  - name: T after a quick selection
+    args: [ps, -q, "4194303", T]
+  - name: a quick selection with a tree
+    args: [ps, -q, "4194303", --forest]
+  - name: a quick selection with -H
+    args: [ps, -q, "4194303", -H]
+  - name: a quick selection with a sort
+    args: [ps, -q, "4194303", --sort=pid]
+  - name: a quick selection with a negation
+    args: [ps, -N, -q, "4194303"]
+  - name: the date format of -D
+    args: [ps, -D, "%F", -p, "4194303", -o, lstart]
+  - name: the column size
+    args: [ps, -p, "4194303", -o, size]

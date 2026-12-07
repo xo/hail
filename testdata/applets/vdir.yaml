@@ -1,0 +1,41 @@
+# The cases of the applet vdir (D51). internal/cmd/appletgolden records the
+# answers of GNU vdir to them in golden/vdir.yaml. vdir is ls -l -b.
+cases:
+  - name: the long format with escapes
+    args: [vdir, -gG, --time-style=+]
+    files: &names
+      - {path: "a b", data: ""}
+      - {path: "x\ny", data: ""}
+      - {path: "it's", data: ""}
+      - {path: plain, data: ""}
+      - {path: d, dir: true}
+      - {path: d/in, data: ""}
+  - name: a flag after the defaults
+    args: [vdir, -1, -N]
+    files: *names
+  - name: columns after the defaults
+    args: [vdir, -C, -w, "30"]
+    files: *names
+  - name: an unknown flag
+    args: [vdir, -z]
+  - name: a missing file
+    args: [vdir, nofile]
+  - name: QUOTING_STYLE wins over the escapes
+    args: [vdir, -1]
+    env: [QUOTING_STYLE=c]
+    files: *names
+  - name: NUL ends the names one per line
+    args: [vdir, --zero]
+    files: *names
+  - name: -l before -1 keeps the long format
+    args: [vdir, -l, -1, -gG, --time-style=+, d]
+    files: *names
+  - name: a bad QUOTING_STYLE gives the escapes of vdir
+    args: [vdir, -gG, --time-style=+, "a b"]
+    env: [QUOTING_STYLE=bogus]
+    files: &spaced
+      - {path: "a b", data: ""}
+  - name: TIME_STYLE gives the times of vdir
+    args: [vdir, -gG, "a b"]
+    env: ["TIME_STYLE=+recent\nold"]
+    files: *spaced

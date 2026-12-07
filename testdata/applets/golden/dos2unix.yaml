@@ -1,0 +1,1071 @@
+# The answers of dos2unix 7.5.7 (2026-08-27) to the cases in testdata/applets/dos2unix.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: dos2unix 7.5.7 (2026-08-27)
+cases:
+- name: the standard input
+  stdout: |-
+    a
+    b
+    c
+  stderr: ""
+  status: 0
+- name: the standard input with -v
+  stdout: |
+    a
+    b
+    c
+  stderr: "dos2unix: Converted 2 out of 3 line breaks.\n"
+  status: 0
+- name: a file in place
+  stdout: ""
+  stderr: "dos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+- name: two files with -v
+  stdout: ""
+  stderr: "dos2unix: Converted 1 out of 2 line breaks.\ndos2unix: converting file f to Unix format...\ndos2unix: Converted 0 out of 1 line breaks.\ndos2unix: converting file g to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |-
+      a
+      b
+      c
+    mode: "644"
+  - path: g
+    data: |
+      x
+    mode: "644"
+- name: a lone CR stays
+  stdout: ""
+  stderr: "dos2unix: Converted 1 out of 1 line breaks.\ndos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: YQ1iDQpjDQ==
+    mode: "644"
+- name: mac mode
+  stdout: ""
+  stderr: "dos2unix: Converted 3 out of 4 line breaks.\ndos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: YQpiDQpjCgoNCmQK
+    mode: "644"
+- name: mac mode with --convmode
+  stdout: ""
+  stderr: "dos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |-
+      a
+      b
+      c
+    mode: "644"
+- name: ascii after mac
+  stdout: ""
+  stderr: "dos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: YQpiDQo=
+    mode: "644"
+- name: a new line for each line break
+  stdout: ""
+  stderr: "dos2unix: Converted 2 out of 3 line breaks.\ndos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |+
+      a
+      
+      b
+      
+
+    mode: "644"
+- name: a new line in mac mode
+  stdout: ""
+  stderr: "dos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |+
+      a
+      
+      b
+
+    mode: "644"
+- name: add a line break at the end
+  stdout: ""
+  stderr: "dos2unix: Added line break to last line.\ndos2unix: Converted 1 out of 1 line breaks.\ndos2unix: converting file f to Unix format...\ndos2unix: Converted 0 out of 0 line breaks.\ndos2unix: converting file g to Unix format...\ndos2unix: Added line break to last line.\ndos2unix: Converted 0 out of 0 line breaks.\ndos2unix: converting file h to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+  - path: g
+    mode: "644"
+  - path: h
+    data64: YQ0K
+    mode: "644"
+- name: add a line break in mac mode
+  stdout: ""
+  stderr: "dos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: no line break at the end after -e
+  stdout: ""
+  stderr: "dos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |-
+      a
+      b
+    mode: "644"
+- name: keep the date
+  stdout: ""
+  stderr: "dos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: a new file
+  stdout: ""
+  stderr: "dos2unix: converting file f to file out in Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: YQ0KYg0K
+    mode: "640"
+  - path: out
+    data: |
+      a
+      b
+    mode: "640"
+- name: a new file and then an old file
+  stdout: ""
+  stderr: "dos2unix: converting file f to file out in Unix format...\ndos2unix: converting file g to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: YQ0K
+    mode: "644"
+  - path: g
+    data: |
+      b
+    mode: "644"
+  - path: out
+    data: |
+      a
+    mode: "644"
+- name: a new file without its output
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data64: YQ0K
+    mode: "644"
+- name: a new file pairs with the argument before it
+  stdout: ""
+  stderr: "dos2unix: -v: No such file or directory\ndos2unix: Skipping -v, not a regular file.\n"
+  status: 2
+  files:
+  - path: f
+    data64: YQ0K
+    mode: "644"
+- name: a new file onto itself
+  stdout: ""
+  stderr: "dos2unix: converting file f to file f in Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: a new file in a missing folder
+  stdout: ""
+  stderr: "dos2unix: Failed to open temporary output file: No such file or directory\ndos2unix: problems converting file f to file nodir/out\n"
+  status: 2
+  files:
+  - path: f
+    data64: YQ0K
+    mode: "644"
+- name: a new file from a missing file
+  stdout: ""
+  stderr: "dos2unix: nofile: No such file or directory\ndos2unix: Skipping nofile, not a regular file.\n"
+  status: 2
+- name: to the standard output
+  stdout: |
+    a
+    b
+  stderr: "dos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: YQ0KYg0K
+    mode: "644"
+- name: to the standard output with -v
+  stdout: |
+    a
+    b
+  stderr: "dos2unix: Converted 1 out of 1 line breaks.\ndos2unix: converting file f to Unix format...\ndos2unix: Converted 1 out of 1 line breaks.\ndos2unix: converting file g to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: YQ0K
+    mode: "644"
+  - path: g
+    data64: Yg0K
+    mode: "644"
+- name: a missing file
+  stdout: ""
+  stderr: "dos2unix: nofile: No such file or directory\ndos2unix: Skipping nofile, not a regular file.\n"
+  status: 2
+- name: a missing file with -q
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a folder
+  stdout: ""
+  stderr: "dos2unix: Skipping d, not a regular file.\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a folder with -f
+  stdout: ""
+  stderr: "dos2unix: Skipping d, not a regular file.\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a read-only file keeps its mode
+  stdout: ""
+  stderr: "dos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "444"
+- name: a file keeps its mode
+  stdout: ""
+  stderr: "dos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "751"
+- name: a name with a space
+  stdout: ""
+  stderr: "dos2unix: converting file x y to Unix format...\n"
+  status: 0
+  files:
+  - path: x y
+    data: |
+      a
+    mode: "644"
+- name: an option after a file acts on the files after it
+  stdout: ""
+  stderr: "dos2unix: converting file f to Unix format...\ndos2unix: Converted 1 out of 1 line breaks.\ndos2unix: converting file g to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+  - path: g
+    data: |
+      a
+    mode: "644"
+- name: the end of the options
+  stdout: ""
+  stderr: "dos2unix: converting file -v to Unix format...\n"
+  status: 0
+  files:
+  - path: -v
+    data: |
+      a
+    mode: "644"
+- name: a binary file
+  stdout: ""
+  stderr: "dos2unix: Binary symbol 0x00 found at line 3\ndos2unix: Skipping binary file f\n"
+  status: 0
+  files:
+  - path: f
+    data64: YQ0KYg0KYwBkDQo=
+    mode: "644"
+- name: a binary file with -v
+  stdout: ""
+  stderr: "dos2unix: Binary symbol 0x01 found at line 1\ndos2unix: Skipping binary file f\n"
+  status: 0
+  files:
+  - path: f
+    data64: YQFiDQo=
+    mode: "644"
+- name: control characters
+  stdout: ""
+  stderr: "dos2unix: Binary symbol 0x0B found at line 1\ndos2unix: Skipping binary file a\ndos2unix: Binary symbol 0x1A found at line 1\ndos2unix: Skipping binary file b\ndos2unix: Binary symbol 0x1B found at line 1\ndos2unix: Skipping binary file c\ndos2unix: converting file d to Unix format...\ndos2unix: Binary symbol 0x1F found at line 1\ndos2unix: Skipping binary file e\n"
+  status: 0
+  files:
+  - path: a
+    data64: YQsNCg==
+    mode: "644"
+  - path: b
+    data64: YRoNCg==
+    mode: "644"
+  - path: c
+    data64: YRsNCg==
+    mode: "644"
+  - path: d
+    data: |
+      a	
+    mode: "644"
+  - path: e
+    data64: YR8NCg==
+    mode: "644"
+- name: a binary file with -f
+  stdout: ""
+  stderr: "dos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b c
+    mode: "644"
+- name: a binary file with -f and then -s
+  stdout: ""
+  stderr: "dos2unix: Binary symbol 0x00 found at line 1\ndos2unix: Skipping binary file f\n"
+  status: 0
+  files:
+  - path: f
+    data64: YQANCg==
+    mode: "644"
+- name: a binary file with --error-binary
+  stdout: ""
+  stderr: "dos2unix: Binary symbol 0x01 found at line 1\ndos2unix: Skipping binary file f\n"
+  status: 1
+  files:
+  - path: f
+    data64: YQENCg==
+    mode: "644"
+- name: a binary file with --error-binary and -q
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data64: YQENCg==
+    mode: "644"
+- name: --no-error-binary
+  stdout: ""
+  stderr: "dos2unix: Binary symbol 0x01 found at line 1\ndos2unix: Skipping binary file f\n"
+  status: 0
+  files:
+  - path: f
+    data64: YQENCg==
+    mode: "644"
+- name: a binary standard input
+  stdout: |-
+    a
+    bc
+  stderr: "dos2unix: Binary symbol 0x00 found at line 2\ndos2unix: Skipping binary file stdin\n"
+  status: 1
+- name: a binary file to the standard output
+  stdout: |-
+    a
+    bc
+  stderr: "dos2unix: Binary symbol 0x00 found at line 2\ndos2unix: Skipping binary file f\n"
+  status: 0
+  files:
+  - path: f
+    data64: YQ0KYmNkAGUNCg==
+    mode: "644"
+- name: the binary line in mac mode
+  stdout: ""
+  stderr: "dos2unix: Binary symbol 0x00 found at line 2\ndos2unix: Skipping binary file f\n"
+  status: 0
+  files:
+  - path: f
+    data64: YQ1iDQpjAA==
+    mode: "644"
+- name: remove a UTF-8 BOM
+  stdout: ""
+  stderr: "dos2unix: Input file f has UTF-8 BOM.\ndos2unix: Converted 2 out of 2 line breaks.\ndos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+- name: keep a UTF-8 BOM
+  stdout: ""
+  stderr: "dos2unix: Input file f has UTF-8 BOM.\ndos2unix: Writing UTF-8 BOM.\ndos2unix: Converted 2 out of 2 line breaks.\ndos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      ﻿a
+      b
+    mode: "644"
+- name: add a BOM
+  stdout: ""
+  stderr: "dos2unix: Writing UTF-8 BOM.\ndos2unix: Converted 1 out of 1 line breaks.\ndos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      ﻿a
+    mode: "644"
+- name: remove after keep
+  stdout: ""
+  stderr: "dos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+- name: a GB18030 BOM
+  stdout: ""
+  stderr: "dos2unix: Input file f has GB18030 BOM.\ndos2unix: Converted 1 out of 1 line breaks.\ndos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: UTF-16LE to ASCII
+  stdout: ""
+  stderr: "dos2unix: Input file f has UTF-16LE BOM.\ndos2unix: Converted 1 out of 1 line breaks.\ndos2unix: converting UTF-16LE file f to ANSI_X3.4-1968 Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: UTF-16LE that ASCII cannot hold
+  stdout: ""
+  stderr: "dos2unix: Invalid or incomplete multibyte or wide character\ndos2unix: Skipping UTF-16 file f, an UTF-16 conversion error occurred on line 3.\n"
+  status: 1
+  files:
+  - path: f
+    data64: //5hAA0ACgDpAAoA
+    mode: "644"
+- name: UTF-16LE to UTF-8
+  stdout: ""
+  stderr: "dos2unix: Input file f has UTF-16LE BOM.\ndos2unix: Converted 1 out of 2 line breaks.\ndos2unix: converting UTF-16LE file f to UTF-8 Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      é
+    mode: "644"
+- name: UTF-16LE to UTF-8 with its BOM
+  stdout: ""
+  stderr: "dos2unix: converting UTF-16LE file f to UTF-8 Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      ﻿a
+      é
+    mode: "644"
+- name: keep UTF-16
+  stdout: ""
+  stderr: "dos2unix: Input file f has UTF-16LE BOM.\ndos2unix: Converted 1 out of 2 line breaks.\ndos2unix: converting UTF-16LE file f to UTF-16LE Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: YQAKAOkACgA=
+    mode: "644"
+- name: keep UTF-16 and its BOM
+  stdout: ""
+  stderr: "dos2unix: Input file f has UTF-16LE BOM.\ndos2unix: Writing UTF-16LE BOM.\ndos2unix: Converted 1 out of 1 line breaks.\ndos2unix: converting UTF-16LE file f to UTF-16LE Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: //5hAAoA
+    mode: "644"
+- name: UTF-16BE
+  stdout: ""
+  stderr: "dos2unix: Input file f has UTF-16BE BOM.\ndos2unix: Converted 1 out of 1 line breaks.\ndos2unix: converting UTF-16BE file f to ANSI_X3.4-1968 Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: assume UTF-16LE
+  stdout: ""
+  stderr: "dos2unix: Assuming UTF-16LE encoding.\ndos2unix: Converted 1 out of 1 line breaks.\ndos2unix: converting UTF-16LE file f to ANSI_X3.4-1968 Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: assume UTF-16BE
+  stdout: ""
+  stderr: "dos2unix: converting UTF-16BE file f to ANSI_X3.4-1968 Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: assume the wrong UTF-16
+  stdout: ""
+  stderr: "dos2unix: Invalid or incomplete multibyte or wide character\ndos2unix: Skipping UTF-16 file f, an UTF-16 conversion error occurred on line 1.\n"
+  status: 1
+  files:
+  - path: f
+    data64: AGEADQAK
+    mode: "644"
+- name: assume UTF-16LE and keep it with a BOM
+  stdout: ""
+  stderr: "dos2unix: Assuming UTF-16LE encoding.\ndos2unix: Writing UTF-16LE BOM.\ndos2unix: Converted 1 out of 1 line breaks.\ndos2unix: converting UTF-16LE file f to UTF-16LE Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: //5hAAoA
+    mode: "644"
+- name: a surrogate pair
+  stdout: ""
+  stderr: "dos2unix: converting UTF-16LE file f to UTF-8 Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      😀
+    mode: "644"
+- name: a lone low surrogate
+  stdout: ""
+  stderr: "dos2unix: error: Invalid surrogate pair. Missing high surrogate.\ndos2unix: Skipping UTF-16 file f, an UTF-16 conversion error occurred on line 2.\n"
+  status: 1
+  files:
+  - path: f
+    data64: //4A3goA
+    mode: "644"
+- name: an odd byte at the end of UTF-16
+  stdout: ""
+  stderr: "dos2unix: converting UTF-16LE file f to UTF-8 Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: a
+    mode: "644"
+- name: a binary UTF-16 file
+  stdout: ""
+  stderr: "dos2unix: Binary symbol 0x0001 found at line 1\ndos2unix: Skipping binary file f\n"
+  status: 0
+  files:
+  - path: f
+    data64: //5hAAEACgA=
+    mode: "644"
+- name: info
+  stdout: "       1       1       1  no_bom    text    a\n       2       0       0  UTF-8     text    b\n       0       1       0  no_bom    binary  c\n       0       0       0  no_bom    text    d\n       1       1       0  UTF-16LE  text    e\n       1       0       0  UTF-16BE  text    f\n       1       0       0  GB18030   text    g\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data64: YQ0KYgpjDWQ=
+    mode: "644"
+  - path: b
+    data64: 77u/YQ0KYg0K
+    mode: "644"
+  - path: c
+    data: |
+      a b
+    mode: "644"
+  - path: d
+    mode: "644"
+  - path: e
+    data64: //5hAA0ACgDpAAoA
+    mode: "644"
+  - path: f
+    data64: /v8AYQANAAo=
+    mode: "644"
+  - path: g
+    data64: hDGVM2ENCg==
+    mode: "644"
+- name: info with every letter
+  stdout: "     DOS    UNIX     MAC  BOM       TXTBIN LASTLN  FILE\n       1       1       1  no_bom    text   noeol   a\n       2       0       0  UTF-8     text   dos     b\n       0       1       0  no_bom    binary unix    c\n       0       0       1  no_bom    text   mac     d\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data64: YQ0KYgpjDWQ=
+    mode: "644"
+  - path: b
+    data64: 77u/YQ0KYg0K
+    mode: "644"
+  - path: c
+    data: |
+      a b
+    mode: "644"
+  - path: d
+    data64: eA0=
+    mode: "644"
+- name: info with one letter each
+  stdout: "       1  a\n       1       1  a\n       1       1       1  a\n       1       1       1  no_bom    a\n       1       1       1  no_bom    text    a\n       1       1       1  no_bom    text   noeol   a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data64: YQ0KYgpjDWQ=
+    mode: "644"
+- name: info with a header
+  stdout: "     DOS    UNIX     MAC  BOM       TXTBIN  FILE\n       1       0       0  no_bom    text    a\n       0       1       0  no_bom    text    b\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data64: YQ0K
+    mode: "644"
+  - path: b
+    data: |
+      b
+    mode: "644"
+- name: info with a header and some letters
+  stdout: "     DOS    UNIX  FILE\n       1       0  a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data64: YQ0K
+    mode: "644"
+- name: info of the files to convert
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data64: YQ0K
+    mode: "644"
+  - path: b
+    data: |
+      b
+    mode: "644"
+  - path: c
+    data64: AA0K
+    mode: "644"
+- name: info of the files to convert in mac mode
+  stdout: |
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data64: YQ0K
+    mode: "644"
+  - path: b
+    data64: Yg0=
+    mode: "644"
+- name: info of the files to convert with a header
+  stdout: |
+    FILE
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data64: YQ0K
+    mode: "644"
+- name: info of the files to convert with columns
+  stdout: "  no_bom   dos     a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data64: YQ0K
+    mode: "644"
+  - path: b
+    data: |
+      b
+    mode: "644"
+- name: info ending with a NUL
+  stdout: "       1       0       0  no_bom    text    a\x00       0       1       0  no_bom    text    b\x00"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data64: YQ0K
+    mode: "644"
+  - path: b
+    data: |
+      b
+    mode: "644"
+- name: info without the path
+  stdout: "       1       0       0  no_bom    text    a\n       0       1       0  no_bom    text    b\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data64: YQ0K
+    mode: "644"
+  - path: d/b
+    data: |
+      b
+    mode: "644"
+- name: info with an empty flag
+  stdout: "       1       0       0  no_bom    text    a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data64: YQ0K
+    mode: "644"
+- name: info of a missing file and a folder
+  stdout: "       1       0       0  no_bom    text    a\n"
+  stderr: "dos2unix: nofile: No such file or directory\ndos2unix: Skipping nofile, not a regular file.\ndos2unix: Skipping d, not a regular file.\n"
+  status: 2
+  files:
+  - path: a
+    data64: YQ0K
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: info of the standard input
+  stdout: "       1       1       0  no_bom    text  \n"
+  stderr: ""
+  status: 0
+- name: info with a wrong flag
+  stdout: ""
+  stderr: "dos2unix: wrong flag 'z' for option -i or --info\n"
+  status: 1
+- name: info with an equals sign
+  stdout: ""
+  stderr: "dos2unix: wrong flag '=' for option -i or --info\n"
+  status: 1
+- name: info with -q
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: info and then a new file
+  stdout: ""
+  stderr: "dos2unix: converting file f to file out in Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: YQ0K
+    mode: "644"
+  - path: out
+    data: |
+      a
+    mode: "644"
+- name: the code page 437
+  stdout: ""
+  stderr: "dos2unix: active code page: 0\ndos2unix: using code page 437.\ndos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: x/zp4uTg5efq6+jv7uzExcnmxvT28vv5/9bcoqOlLi7h7fP68dGqur8urL28oau7Li4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLt8uLi4utS4uLi4uLi4uLi6xLi4uLvcusC63Li6yLqAK
+    mode: "644"
+- name: the code page 437 for two files
+  stdout: ""
+  stderr: "dos2unix: active code page: 0\ndos2unix: using code page 437.\ndos2unix: converting file f to Unix format...\ndos2unix: using code page 437.\ndos2unix: converting file g to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+  - path: g
+    data: |
+      b
+    mode: "644"
+- name: the code page 850
+  stdout: ""
+  stderr: "dos2unix: using code page 850.\ndos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: x/zp4uTg5efq6+jv7uzExcnmxvT28vv5/9bc+KPY1y7h7fP68dGqur+urL28oau7Li4uLi7BwsCpLi4uLqKlLi4uLi4uLuPDLi4uLi4uLqTw0MrLyC7Nzs8uLi4upswu09/U0vXVtf7e2tvZ/d2vtK2xLr62p/e4sKi3ubOyLqAK
+    mode: "644"
+- name: the code page 860
+  stdout: ""
+  stderr: "dos2unix: using code page 860.\ndos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: x/zp4uPgwefqyujN1OzDwsnAyPT18tr5zNXcoqPZLtPh7fP68dGqur/SrL28oau7Li4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLt8uLi4utS4uLi4uLi4uLi6xLi4uLvcusC63Li6yLqAK
+    mode: "644"
+- name: the code page 863
+  stdout: ""
+  stderr: "dos2unix: using code page 863.\ndos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: x/zp4sLgtufq6+jv7i7Ap8nIyvTLz/v5pNTcoqPZ2y6mtPP6qLizr84urL28vqu7Li4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLt8uLi4utS4uLi4uLi4uLi6xLi4uLvcusC63Li6yLqAK
+    mode: "644"
+- name: the code page 865
+  stdout: ""
+  stderr: "dos2unix: using code page 865.\ndos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: x/zp4uTg5efq6+jv7uzExcnmxvT28vv5/9bc+KPYLi7h7fP68dGqur8urL28oaukLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLt8uLi4utS4uLi4uLi4uLi6xLi4uLvcusC63Li6yLqAK
+    mode: "644"
+- name: the code page 1252
+  stdout: ""
+  stderr: "dos2unix: using code page 1252.\ndos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: Li4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi6goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8K
+    mode: "644"
+- name: -iso after a code page
+  stdout: ""
+  stderr: "dos2unix: active code page: 0\ndos2unix: using code page 437.\ndos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      caf.
+    mode: "644"
+- name: a code page after ascii
+  stdout: ""
+  stderr: "dos2unix: using code page 1252.\ndos2unix: Converted 1 out of 1 line breaks.\ndos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: Y2Fm6Qo=
+    mode: "644"
+- name: ascii after a code page
+  stdout: ""
+  stderr: "dos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: Y2Fm6Qo=
+    mode: "644"
+- name: seven bits
+  stdout: ""
+  stderr: "dos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      caf 
+    mode: "644"
+- name: seven bits with -c
+  stdout: ""
+  stderr: "dos2unix: converting file f to Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data: "                                                                                                                                \n"
+    mode: "644"
+- name: -c without a mode
+  stdout: ""
+  stderr: "dos2unix: option '-c' requires an argument\n"
+  status: 1
+- name: --convmode without a mode
+  stdout: ""
+  stderr: "dos2unix: option '--convmode' requires an argument\n"
+  status: 1
+- name: a wrong mode
+  stdout: ""
+  stderr: "dos2unix: invalid foo conversion mode specified\n"
+  status: 1
+- name: a wrong mode after a file
+  stdout: ""
+  stderr: "dos2unix: nofile: No such file or directory\ndos2unix: Skipping nofile, not a regular file.\ndos2unix: converting file f to Unix format...\ndos2unix: invalid bad conversion mode specified\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: a symbolic link is skipped
+  stdout: ""
+  stderr: "dos2unix: Skipping symbolic link l.\n"
+  status: 0
+  files:
+  - path: l
+    link: t
+  - path: t
+    data64: YQ0K
+    mode: "644"
+- name: follow a symbolic link
+  stdout: ""
+  stderr: "dos2unix: converting file l to Unix format...\n"
+  status: 0
+  files:
+  - path: l
+    link: t
+  - path: t
+    data: |
+      a
+    mode: "644"
+- name: follow a chain of symbolic links
+  stdout: ""
+  stderr: "dos2unix: converting file l2 to Unix format...\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/t
+    data: |
+      a
+    mode: "600"
+  - path: l
+    link: d/t
+  - path: l2
+    link: l
+- name: replace a symbolic link
+  stdout: ""
+  stderr: "dos2unix: converting file l to Unix format...\n"
+  status: 0
+  files:
+  - path: l
+    data: |
+      a
+    mode: "644"
+  - path: t
+    data64: YQ0K
+    mode: "644"
+- name: skip after follow
+  stdout: ""
+  stderr: "dos2unix: Skipping symbolic link l.\n"
+  status: 0
+  files:
+  - path: l
+    link: t
+  - path: t
+    data64: YQ0K
+    mode: "644"
+- name: a dangling symbolic link
+  stdout: ""
+  stderr: "dos2unix: Skipping symbolic link l.\ndos2unix: l: No such file or directory\ndos2unix: Skipping symbolic link l, target is not a regular file.\ndos2unix: l: No such file or directory\ndos2unix: Skipping symbolic link l, target is not a regular file.\n"
+  status: 2
+  files:
+  - path: l
+    link: nothing
+- name: a symbolic link to a folder
+  stdout: ""
+  stderr: "dos2unix: Skipping symbolic link l, target is not a regular file.\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: l
+    link: d
+- name: a new file from a symbolic link
+  stdout: ""
+  stderr: "dos2unix: converting file l to file out in Unix format...\n"
+  status: 0
+  files:
+  - path: l
+    link: t
+  - path: out
+    data: |
+      a
+    mode: "644"
+  - path: t
+    data64: YQ0K
+    mode: "644"
+- name: a new file onto a symbolic link
+  stdout: ""
+  stderr: "dos2unix: Skipping f, output file l is a symbolic link.\n"
+  status: 0
+  files:
+  - path: f
+    data64: YQ0K
+    mode: "644"
+  - path: l
+    link: t
+  - path: t
+    data: |
+      x
+    mode: "644"
+- name: a new file onto a followed symbolic link
+  stdout: ""
+  stderr: "dos2unix: converting file f to file l in Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: YQ0K
+    mode: "644"
+  - path: l
+    link: t
+  - path: t
+    data: |
+      a
+    mode: "644"
+- name: a new file onto a replaced symbolic link
+  stdout: ""
+  stderr: "dos2unix: converting file f to file l in Unix format...\n"
+  status: 0
+  files:
+  - path: f
+    data64: YQ0K
+    mode: "644"
+  - path: l
+    data: |
+      a
+    mode: "644"
+  - path: t
+    data: |
+      x
+    mode: "644"
+- name: info of a symbolic link
+  stdout: "       1       0       0  no_bom    text    l\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    link: t
+  - path: t
+    data64: YQ0K
+    mode: "644"
+- name: a symbolic link to the standard output
+  stdout: |
+    a
+  stderr: "dos2unix: converting file l to Unix format...\n"
+  status: 0
+  files:
+  - path: l
+    link: t
+  - path: t
+    data64: YQ0K
+    mode: "644"
+- name: the name of the program in a message
+  stdout: ""
+  stderr: "dos2unix: nofile: No such file or directory\ndos2unix: Skipping nofile, not a regular file.\n"
+  status: 2
+- name: a wrong mode stops the run before --help
+  stdout: ""
+  stderr: "dos2unix: invalid bad conversion mode specified\n"
+  status: 1

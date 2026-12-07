@@ -1,0 +1,470 @@
+# The cases of the applet csplit (D51). internal/cmd/appletgolden records the
+# answers of GNU csplit to them in golden/csplit.yaml.
+cases:
+  - name: a line number
+    args: [csplit, f, '4']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a line number repeated
+    args: [csplit, f, '4', '{2}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a line number repeated past the end
+    args: [csplit, f, '4', '{3}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a line number repeated for ever
+    args: [csplit, f, '4', '{*}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a line number repeated is a multiple
+    args: [csplit, f, '2', '5', '{1}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a line number past the end
+    args: [csplit, f, '13']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: the last line number
+    args: [csplit, f, '12']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: line number zero
+    args: [csplit, f, '0']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: line number plus zero
+    args: [csplit, f, '+0']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a smaller line number
+    args: [csplit, f, '5', '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: the same line number
+    args: [csplit, f, '5', '5']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a line number after a repetition
+    args: [csplit, f, '4', '{2}', '6']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a smaller line number after an expression
+    args: [csplit, f, '4', '/x/', '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a line number with a plus
+    args: [csplit, f, '+2']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a bad line number
+    args: [csplit, f, '3x']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a huge line number
+    args: [csplit, f, '99999999999999999999']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: an expression
+    args: [csplit, f, '/3/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: an expression at the first line
+    args: [csplit, f, '/1/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: an expression with a negative offset
+    args: [csplit, f, '/3/-1']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: an expression with an offset
+    args: [csplit, f, '/3/+2']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: an offset without a sign
+    args: [csplit, f, '/3/5']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: an offset with a space
+    args: [csplit, f, '/3/ +1']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: an expression with a slash
+    args: [csplit, f, '/a/b/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: an expression repeated for ever
+    args: [csplit, f, '/1/', '{*}', '5']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: an expression repeated
+    args: [csplit, f, '/[0-9]/', '{3}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: an expression repeated past the end
+    args: [csplit, f, '/5/', '{1}', '2']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: an expression not found
+    args: [csplit, f, '/x/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: an expression not found for ever
+    args: [csplit, f, '/x/', '{*}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a skip
+    args: [csplit, f, '%3%']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a skip and an expression
+    args: [csplit, f, '%3%', '/6/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a skip with an offset
+    args: [csplit, f, '%3%-1', '/6/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a skip not found
+    args: [csplit, f, '%x%']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a skip not found for ever
+    args: [csplit, f, '%x%', '{*}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a skip repeated
+    args: [csplit, f, '%1%', '{2}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a skip repeated for ever drops the rest
+    args: [csplit, f, '4', '/8/', '%10%', '{*}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a skip then a line number
+    args: [csplit, f, '%5%', '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: the next search starts after the match
+    args: [csplit, f, '/2/', '/2/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a search after a line number
+    args: [csplit, f, '3', '/3/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a search after a skip
+    args: [csplit, f, '%3%', '/3/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a search after a negative offset
+    args: [csplit, f, '/3/-1', '/3/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a search after a negative offset finds a later line
+    args: [csplit, f, '/3/-1', '/2/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a search after an offset
+    args: [csplit, f, '/3/+2', '/5/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a line number before the cut
+    args: [csplit, f, '/5/', '4']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a line number before the cut then a search
+    args: [csplit, f, '/5/', '3', '/6/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a negative offset before the start
+    args: [csplit, f, '3', '/3/-1']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a negative offset before the first line
+    args: [csplit, f, '/9/-20']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: an offset past the end
+    args: [csplit, f, '/11/+3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: an offset to the end
+    args: [csplit, f, '/12/+1']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: an offset just to the end
+    args: [csplit, f, '/11/+2']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: an anchored expression
+    args: [csplit, f, '/^3$/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: an expression with a back reference
+    args: [csplit, f, '/\(1\)\1/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a star at the start of an expression
+    args: [csplit, f, '%*3%']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a class in an expression
+    args: [csplit, f, '/[[:alpha:]]/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a bad expression
+    args: [csplit, f, '/\(/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: an unmatched brace
+    args: [csplit, f, '/a\{1/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a missing delimiter
+    args: [csplit, f, '/3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a bad offset
+    args: [csplit, f, '/3/x']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: an offset without digits
+    args: [csplit, f, '/3/+']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a huge offset
+    args: [csplit, f, '/3/+99999999999999999999']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a bad repeat count
+    args: [csplit, f, '/3/', '{x}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: an empty repeat count
+    args: [csplit, f, '/3/', '{}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a repeat count without a brace
+    args: [csplit, f, '/3/', '{2']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a repeat count first
+    args: [csplit, f, '{2}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: two repeat counts
+    args: [csplit, f, '/3/', '{1}', '{2}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a huge repeat count
+    args: [csplit, f, '3', '{99999999999999999999}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a repeat count of zero
+    args: [csplit, f, '3', '{0}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a repeat count with a plus
+    args: [csplit, f, '/3/', '{+1}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: keep files
+    args: [csplit, '-k', f, '4', '{3}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: keep files after a match not found
+    args: [csplit, '-k', f, '/x/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: elide empty files
+    args: [csplit, '-z', f, '/1/', '{*}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: elide the same line number
+    args: [csplit, '-z', f, '5', '5']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: elide an empty end
+    args: [csplit, '-z', f, '/12/+1']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: suppress matched lines
+    args: [csplit, '--suppress-matched', f, '/3/+1', '/7/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: suppress matched line numbers
+    args: [csplit, '--suppress-matched', f, '3', '{2}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: suppress after a skip
+    args: [csplit, '--suppress-matched', f, '%3%', '/9/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: suppress with a negative offset
+    args: [csplit, '--suppress-matched', f, '/3/-1']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: suppress the same line number
+    args: [csplit, '--suppress-matched', f, '2', '2']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: suppress and elide
+    args: [csplit, '--suppress-matched', '-z', f, '/1/', '{*}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: quiet
+    args: [csplit, '-s', f, '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: silent
+    args: [csplit, '--silent', f, '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: quiet with --q
+    args: [csplit, '--q', f, '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a prefix
+    args: [csplit, '-f', 'p-', f, '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a prefix in a missing directory
+    args: [csplit, '-f', 'a/', f, '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: digits
+    args: [csplit, '-n', '3', f, '/3/']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: zero digits
+    args: [csplit, '-n', '0', f, '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: bad digits
+    args: [csplit, '-n', 'x', f, '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: huge digits
+    args: [csplit, '-n', '2147483648', f, '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a suffix format
+    args: [csplit, '-b', '%03d.txt', f, '3', '6']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a suffix format in hexadecimal
+    args: [csplit, '-b', '%x', '-z', f, '1', '{11}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a suffix format in upper case
+    args: [csplit, '-b', '%#X', f, '/1/', '{*}']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a suffix format in octal
+    args: [csplit, '-b', '%#o', f, '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a suffix format to the left
+    args: [csplit, '-b', '%-3d', f, '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a suffix format with a precision
+    args: [csplit, '-b', '%5.3x', f, '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a suffix format with zero and a precision
+    args: [csplit, '-b', '%05.2d', f, '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a suffix format with a quote flag
+    args: [csplit, '-b', '%''d', f, '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a suffix format with a percent
+    args: [csplit, '-b', '%%%i', f, '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a suffix format with two conversions
+    args: [csplit, '-b', '%d%d', f, '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a suffix format with a string
+    args: [csplit, '-b', '%s', f, '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a suffix format with a plus
+    args: [csplit, '-b', '%+d', f, '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a suffix format with a length
+    args: [csplit, '-b', '%ld', f, '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a suffix format without a conversion
+    args: [csplit, '-b', '%5', f, '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: a suffix format without a percent
+    args: [csplit, '-b', 'abc', f, '3']
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+  - name: the standard input
+    args: [csplit, -, "2"]
+    stdin: "a\nb"
+    files:
+      - {path: keep, data: ""}
+  - name: an empty standard input
+    args: [csplit, -, "1"]
+    files:
+      - {path: keep, data: ""}
+  - name: elide the first piece of the standard input
+    args: [csplit, -z, -, "1"]
+    stdin: "a\n"
+    files:
+      - {path: keep, data: ""}
+  - name: a line with a NUL and no newline at the end
+    args: [csplit, -, /z/]
+    stdin: "x\0y\nz\nlast"
+    files:
+      - {path: keep, data: ""}
+  - name: an expression at the last line without a newline
+    args: [csplit, -, /d$/]
+    stdin: "ab\ncd"
+    files:
+      - {path: keep, data: ""}
+  - name: a missing file
+    args: [csplit, nofile, x]
+  - name: a directory
+    args: [csplit, d, "3"]
+    files:
+      - {path: d, dir: true}
+  - name: a directory and a skip
+    args: [csplit, d, "%x%"]
+    files:
+      - {path: d, dir: true}
+  - name: no operand
+    args: [csplit]
+  - name: no pattern
+    args: [csplit, f]
+  - name: a pattern that is not a pattern
+    args: [csplit, f, nofile]
+    files:
+      - {path: f, data: "a\n"}
+  - name: a name that needs quotes
+    args: [csplit, "it's", "1"]
+  - name: an ambiguous flag
+    args: [csplit, --s, f, "1"]
+  - name: an unknown flag
+    args: [csplit, -x, f, "1"]
+  - name: a missing value
+    args: [csplit, f, "1", -n]
+  - name: POSIXLY_CORRECT keeps a flag after the file
+    args: [csplit, f, -k, "1"]
+    env: [POSIXLY_CORRECT=1]
+    files:
+      - {path: f, data: "a\n"}
+  - name: a negative line number after --
+    args: [csplit, --, f, "-3"]
+    files:
+      - {path: f, data: "a\n"}

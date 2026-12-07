@@ -1,0 +1,2078 @@
+# The answers of find (GNU findutils) 4.11.0-modified to the cases in testdata/applets/find.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: find (GNU findutils) 4.11.0-modified
+cases:
+- name: a missing starting point
+  stdout: ""
+  stderr: "find: 'nope': No such file or directory\n"
+  status: 1
+- name: a tree
+  stdout: |
+    a
+    a/b
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: the working directory
+  stdout: |
+    .
+    ./a
+    ./a/b
+    ./a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: two starting points
+  stdout: |
+    a/b
+    a/b/c
+    a
+    a/b
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: a trailing slash
+  stdout: |
+    a/
+    a/b
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: name
+  stdout: |
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: name with a glob
+  stdout: |
+    a/b
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: name in either case
+  stdout: |
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: path
+  stdout: |
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: type
+  stdout: |
+    a
+    a/b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: a list of types
+  stdout: |
+    a
+    a/b
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: an unknown type
+  stdout: ""
+  stderr: "find: Unknown argument to -type: x\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: type of a link
+  stdout: |
+    s/l
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/l
+    link: ../a/b/c
+- name: follow links
+  stdout: |
+    s/l
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/l
+    link: ../a/b/c
+- name: follow the starting points
+  stdout: |
+    s/l
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/l
+    link: ../a/b/c
+- name: xtype
+  stdout: |
+    s/l
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/l
+    link: ../a/b/c
+- name: lname
+  stdout: |
+    s/l
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/l
+    link: ../a/b/c
+- name: printf of a link
+  stdout: |
+    s d d 
+    s/l l f ../a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/l
+    link: ../a/b/c
+- name: maxdepth
+  stdout: |
+    a
+    a/b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: maxdepth zero
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: mindepth
+  stdout: |
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: an invalid maxdepth
+  stdout: ""
+  stderr: "find: Expected a positive decimal integer argument to -maxdepth, but got 'x'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: a negative mindepth
+  stdout: ""
+  stderr: "find: Expected a positive decimal integer argument to -mindepth, but got '-1'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: depth
+  stdout: |
+    a/b/c
+    a/b
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: prune
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: quit
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: print after quit
+  stdout: |
+    a
+    a/b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: not
+  stdout: |
+    a
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: not as a word
+  stdout: |
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: or
+  stdout: |
+    a
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: and
+  stdout: |
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: parentheses
+  stdout: |
+    a/b
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: comma
+  stdout: |
+    a/b
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: empty
+  stdout: |
+    e
+    z
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: z
+    mode: "644"
+- name: size in bytes
+  stdout: |
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: size less than
+  stdout: |
+    z
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+  - path: z
+    mode: "644"
+- name: size more than
+  stdout: |
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: an invalid size
+  stdout: ""
+  stderr: "find: invalid -size type `x'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: an invalid size number
+  stdout: ""
+  stderr: "find: Invalid argument `+k' to -size\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: mtime
+  stdout: |
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: an invalid mtime
+  stdout: ""
+  stderr: "find: invalid argument `x' to `-mtime'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: newer than a missing file
+  stdout: ""
+  stderr: "find: 'nope': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: perm exact
+  stdout: |
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: perm all
+  stdout: |
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: perm any
+  stdout: |
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: perm not
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: an invalid perm
+  stdout: ""
+  stderr: "find: invalid file mode '9'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: regex
+  stdout: |
+    a/b
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: regex alternation
+  stdout: |
+    a
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: regex of the whole path
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: regex extended
+  stdout: |
+    a/b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: regex in either case
+  stdout: |
+    a/b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: an unknown regextype
+  stdout: ""
+  stderr: "find: Unknown regular expression type 'foo'; valid types are 'findutils-default', 'awk', 'ed', 'egrep', 'emacs', 'gnu-awk', 'grep', 'posix-awk', 'posix-basic', 'posix-egrep', 'posix-extended', 'posix-minimal-basic', 'sed'.\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: printf
+  stdout: |
+    a|a|.||a|0|d
+    a/b|b|a|b|a|1|d
+    a/b/c|c|a/b|b/c|a|2|f
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: printf of a file
+  stdout: |
+    3|644|-rw-r--r--|    3|c  |	|%|A
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: print0
+  stdout: a a/b a/b/c 
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: fprint
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+  - path: out
+    data: |
+      a
+      a/b
+      a/b/c
+    mode: "644"
+- name: exec
+  stdout: |
+    X a
+    X a/b
+    X a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: exec in a word
+  stdout: "[a/b/c]\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: exec plus
+  stdout: |
+    X a a/b a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: exec is a test
+  stdout: |
+    a
+    a/b
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: exec plus fails
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: execdir
+  stdout: |
+    ./a
+    ./b
+    ./c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: execdir plus
+  stdout: |
+    ./b
+    ./c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: exec a missing program
+  stdout: ""
+  stderr: "find: 'nonexist': No such file or directory\n"
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: exec with no end
+  stdout: ""
+  stderr: "find: missing argument to `-exec'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: exec plus not at the end
+  stdout: ""
+  stderr: "find: missing argument to `-exec'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: ok says no
+  stdout: ""
+  stderr: "< echo ... a/b/c > ? "
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: ok says yes
+  stdout: |
+    a/b/c
+  stderr: "< echo ... a/b/c > ? "
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: delete
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+- name: delete a directory that is not empty
+  stdout: ""
+  stderr: "find: cannot delete 'a/b': Directory not empty\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: missing argument
+  stdout: ""
+  stderr: "find: missing argument to `-name'\n"
+  status: 1
+- name: an unknown predicate
+  stdout: ""
+  stderr: "find: unknown predicate `-foo'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: an open parenthesis
+  stdout: ""
+  stderr: "find: invalid expression; expected to find a ')' but didn't see one. Perhaps you need an extra predicate after '('\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: empty parentheses
+  stdout: ""
+  stderr: "find: invalid expression; empty parentheses are not allowed.\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: too many close parentheses
+  stdout: ""
+  stderr: "find: you have too many ')'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: a close parenthesis is a path
+  stdout: ""
+  stderr: "find: ')': No such file or directory\n"
+  status: 1
+- name: or at the end
+  stdout: ""
+  stderr: "find: expected an expression after '-o'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: or at the start
+  stdout: ""
+  stderr: "find: invalid expression; you have used a binary operator '-o' with nothing before it.\n"
+  status: 1
+- name: not at the end
+  stdout: ""
+  stderr: "find: expected an expression after '!'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: and at the end
+  stdout: ""
+  stderr: "find: expected an expression after '-a'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: a path after the expression
+  stdout: ""
+  stderr: "find: paths must precede expression: `b'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: true and false
+  stdout: |
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: newer than a date long ago
+  stdout: |
+    a
+    a/b
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: newer than a date to come
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: newer by the access time than a date
+  stdout: |
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: newer than a date that is not one
+  stdout: ""
+  stderr: "find: I cannot figure out how to interpret 'xyz' as a date or time\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: newer with no argument
+  stdout: ""
+  stderr: "find: The '-newermt' test needs to be followed by an argument\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: newer by mm than a missing file
+  stdout: ""
+  stderr: "find: 'nope': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: newer than itself
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: newer by the change time than itself
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: newer with a short name
+  stdout: ""
+  stderr: "find: unknown predicate `-newerm'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: newer with a long name
+  stdout: ""
+  stderr: "find: unknown predicate `-newermtx'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: newer by t
+  stdout: ""
+  stderr: "find: invalid predicate `-newertm'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: newer by an unknown letter
+  stdout: ""
+  stderr: "find: invalid predicate `-newerxm'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: newer by the birth time
+  stdout: ""
+  stderr: "find: This system does not provide a way to find the birth time of a file.\nfind: invalid predicate `-newerBt'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: newer than the birth time of a file
+  stdout: ""
+  stderr: "find: This system does not provide a way to find the birth time of a file.\nfind: invalid predicate `-newermB'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: used with no argument
+  stdout: ""
+  stderr: "find: missing argument to `-used'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: used with a bad argument
+  stdout: ""
+  stderr: "find: Invalid argument x to -used\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: used with a bad sign
+  stdout: ""
+  stderr: "find: Invalid argument +x to -used\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: starting points from a file
+  stdout: |
+    a
+    a/b
+    c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    data: |
+      hi
+    mode: "644"
+  - path: c
+    data: |
+      hi
+    mode: "644"
+  - path: l
+    data: a c 
+    mode: "644"
+- name: starting points with an empty name
+  stdout: |
+    a
+    b
+  stderr: "find: 'l':2: invalid zero-length file name\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hi
+    mode: "644"
+  - path: b
+    data: |
+      hi
+    mode: "644"
+  - path: l
+    data: a  b
+    mode: "644"
+- name: starting points from an empty file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hi
+    mode: "644"
+  - path: l
+    mode: "644"
+- name: starting points from a missing file
+  stdout: ""
+  stderr: "find: cannot open 'nope' for reading: No such file or directory\n"
+  status: 1
+- name: starting points from a directory
+  stdout: ""
+  stderr: "find: 'a': read error: Is a directory\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: starting points from the standard input
+  stdout: |
+    a/b
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    data: |
+      hi
+    mode: "644"
+  - path: b
+    data: |
+      hi
+    mode: "644"
+- name: starting points from the standard input with ok
+  stdout: ""
+  stderr: "find: when -ok or -okdir is in use, the option -files0-from cannot also read from standard input\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hi
+    mode: "644"
+- name: starting points from a file and operands
+  stdout: ""
+  stderr: "find: extra operand 'a'\nfind: file operands cannot be combined with -files0-from\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hi
+    mode: "644"
+  - path: l
+    data: a 
+    mode: "644"
+- name: starting points from two files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hi
+    mode: "644"
+  - path: l
+    data: a 
+    mode: "644"
+  - path: m
+    mode: "644"
+- name: starting points with no argument
+  stdout: ""
+  stderr: "find: missing argument to `-files0-from'\n"
+  status: 1
+- name: a missing starting point from a file
+  stdout: |
+    a
+  stderr: "find: 'nope': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hi
+    mode: "644"
+  - path: l
+    data: nope a
+    mode: "644"
+- name: a global option after a test
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: a global option after a test with warn
+  stdout: ""
+  stderr: "find: warning: you have specified the global option -maxdepth after the argument -name, but global options are not positional, i.e., -maxdepth affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\n"
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: global options after a test with warn
+  stdout: |
+    a/b/c
+    a/b
+    a
+  stderr: "find: warning: you have specified the global option -depth after the argument -name, but global options are not positional, i.e., -depth affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\nfind: warning: you have specified the global option -d after the argument -name, but global options are not positional, i.e., -d affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\nfind: warning: the -d option is deprecated; please use -depth instead, because the latter is a POSIX-compliant feature.\nfind: warning: you have specified the global option -mindepth after the argument -name, but global options are not positional, i.e., -mindepth affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\nfind: warning: you have specified the global option -noleaf after the argument -name, but global options are not positional, i.e., -noleaf affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\nfind: warning: you have specified the global option -xdev after the argument -name, but global options are not positional, i.e., -xdev affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\nfind: warning: you have specified the global option -mount after the argument -name, but global options are not positional, i.e., -mount affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\nfind: warning: you have specified the global option -ignore_readdir_race after the argument -name, but global options are not positional, i.e., -ignore_readdir_race affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\nfind: warning: you have specified the global option -noignore_readdir_race after the argument -name, but global options are not positional, i.e., -noignore_readdir_race affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\n"
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: a global option after nowarn
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: a global option after parentheses with warn
+  stdout: |
+    a
+    a/b
+  stderr: "find: warning: you have specified the global option -maxdepth after the argument (, but global options are not positional, i.e., -maxdepth affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\n"
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: a global option after not with warn
+  stdout: ""
+  stderr: "find: warning: you have specified the global option -maxdepth after the argument !, but global options are not positional, i.e., -maxdepth affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\n"
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: a global option after print with warn
+  stdout: |
+    a
+  stderr: "find: warning: you have specified the global option -maxdepth after the argument -print, but global options are not positional, i.e., -maxdepth affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\n"
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: a global option after a comma with warn
+  stdout: |
+    a
+    a/b
+  stderr: "find: warning: you have specified the global option -maxdepth after the argument -name, but global options are not positional, i.e., -maxdepth affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\n"
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: files0-from after a test with warn
+  stdout: |
+    c
+  stderr: "find: warning: you have specified the global option -files0-from after the argument -name, but global options are not positional, i.e., -files0-from affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.\n"
+  status: 0
+  files:
+  - path: c
+    data: |
+      hi
+    mode: "644"
+  - path: l
+    data: c 
+    mode: "644"
+- name: a name with a slash with warn
+  stdout: ""
+  stderr: "find: warning: '-name' matches against basenames only, but the given pattern contains a directory separator ('/'), thus the expression will evaluate to false all the time.  Did you mean '-wholename'?\n"
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: a name with a slash
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: an iname with a slash with warn
+  stdout: ""
+  stderr: "find: warning: '-iname' matches against basenames only, but the given pattern contains a directory separator ('/'), thus the expression will evaluate to false all the time.  Did you mean '-iwholename'?\n"
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: a name of a slash with warn
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: an lname with a slash with warn
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: d with warn
+  stdout: |
+    a/b/c
+    a/b
+    a
+  stderr: "find: warning: the -d option is deprecated; please use -depth instead, because the latter is a POSIX-compliant feature.\n"
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: sparseness
+  stdout: |
+    1365.33|   1365.33|1.4e+03|1365.33 |+1.37e+03|1365.33
+    1|         1|1|1       |+1|1.00000
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    data: |
+      hi
+    mode: "644"
+  - path: e
+    mode: "644"
+- name: a context
+  stdout: "[]\n"
+  stderr: "find: getfilecon failed: 'a/b/c': Operation not supported\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: the context test
+  stdout: ""
+  stderr: "find: invalid predicate -context: SELinux is not enabled.\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: the context test with no argument
+  stdout: ""
+  stderr: "find: missing argument to `-context'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: the fstype test with no argument
+  stdout: ""
+  stderr: "find: missing argument to `-fstype'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
+- name: the zone of TZ by name in -printf
+  stdout: |
+    +0900 JST +0900
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: the zone of a POSIX TZ in -printf
+  stdout: |
+    +0545 +0545
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: the zone of an empty TZ in -printf
+  stdout: |
+    +0000 UTC
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: the zone of a missing TZ in -printf
+  stdout: |
+    +0000 Foo
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: -newermt with a zone in the date
+  stdout: |
+    f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"

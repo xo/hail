@@ -1,0 +1,174 @@
+# The answers of factor (GNU coreutils) 9.12 to the cases in testdata/applets/factor.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: factor (GNU coreutils) 9.12
+cases:
+- name: one number
+  stdout: "12: 2 2 3\n"
+  stderr: ""
+  status: 0
+- name: one
+  stdout: |
+    1:
+  stderr: ""
+  status: 0
+- name: zero
+  stdout: |
+    0:
+  stderr: ""
+  status: 0
+- name: a prime
+  stdout: "2147483647: 2147483647\n"
+  stderr: ""
+  status: 0
+- name: several numbers
+  stdout: "2: 2\n3: 3\n4: 2 2\n5: 5\n6: 2 3\n7: 7\n8: 2 2 2\n9: 3 3\n10: 2 5\n"
+  stderr: ""
+  status: 0
+- name: exponents
+  stdout: "12: 2^2 3\n1024: 2^10\n360: 2^3 3^2 5\n7: 7\n"
+  stderr: ""
+  status: 0
+- name: exponents spelled out
+  stdout: "8: 2^3\n"
+  stderr: ""
+  status: 0
+- name: exponents abbreviated
+  stdout: "72: 2^3 3^2\n"
+  stderr: ""
+  status: 0
+- name: the largest number of 64 bits
+  stdout: "18446744073709551615: 3 5 17 257 641 65537 6700417\n"
+  stderr: ""
+  status: 0
+- name: two to the 64
+  stdout: "18446744073709551616: 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2\n"
+  stderr: ""
+  status: 0
+- name: two to the 64 with exponents
+  stdout: "18446744073709551616: 2^64\n"
+  stderr: ""
+  status: 0
+- name: a large prime of 64 bits
+  stdout: "18446744073709551557: 18446744073709551557\n"
+  stderr: ""
+  status: 0
+- name: a square of a prime of 64 bits
+  stdout: "18446744030759878681: 4294967291 4294967291\n"
+  stderr: ""
+  status: 0
+- name: two primes near a billion
+  stdout: "1000000016000000063: 1000000007 1000000009\n"
+  stderr: ""
+  status: 0
+- name: a square of a prime of 31 bits
+  stdout: "4611686014132420609: 2147483647 2147483647\n"
+  stderr: ""
+  status: 0
+- name: a prime of 127 bits
+  stdout: "170141183460469231731687303715884105727: 170141183460469231731687303715884105727\n"
+  stderr: ""
+  status: 0
+- name: a big number
+  stdout: "123456789012345678901234567890: 2 3 3 3 5 7 13 31 37 211 241 2161 3607 3803 2906161\n"
+  stderr: ""
+  status: 0
+- name: a power of ten
+  stdout: "1000000000000000000000000000000000000: 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5\n"
+  stderr: ""
+  status: 0
+- name: a big number with exponents
+  stdout: "1000000000000000000000000000000000000: 2^36 5^36\n"
+  stderr: ""
+  status: 0
+- name: project euler
+  stdout: "600851475143: 71 839 1471 6857\n"
+  stderr: ""
+  status: 0
+- name: two to the 53 and one
+  stdout: "9007199254740993: 3 107 28059810762433\n"
+  stderr: ""
+  status: 0
+- name: a negative number
+  stdout: ""
+  stderr: "factor: invalid option -- '1'\nTry 'factor --help' for more information.\n"
+  status: 1
+- name: a negative number after two dashes
+  stdout: ""
+  stderr: "factor: '-1' is not a valid positive integer\n"
+  status: 1
+- name: not a number
+  stdout: ""
+  stderr: "factor: 'x' is not a valid positive integer\n"
+  status: 1
+- name: a fraction
+  stdout: ""
+  stderr: "factor: '1.5' is not a valid positive integer\n"
+  status: 1
+- name: hexadecimal
+  stdout: ""
+  stderr: "factor: '0x12' is not a valid positive integer\n"
+  status: 1
+- name: an empty operand
+  stdout: ""
+  stderr: "factor: '' is not a valid positive integer\n"
+  status: 1
+- name: a plus sign
+  stdout: "12: 2 2 3\n"
+  stderr: ""
+  status: 0
+- name: a leading zero
+  stdout: "12: 2 2 3\n"
+  stderr: ""
+  status: 0
+- name: leading white space
+  stdout: ""
+  stderr: "factor: ' \\t12' is not a valid positive integer\n"
+  status: 1
+- name: trailing white space
+  stdout: ""
+  stderr: "factor: '12 ' is not a valid positive integer\n"
+  status: 1
+- name: two plus signs
+  stdout: ""
+  stderr: "factor: '++12' is not a valid positive integer\n"
+  status: 1
+- name: a bad number among good ones
+  stdout: "4: 2 2\n6: 2 3\n"
+  stderr: "factor: 'x' is not a valid positive integer\n"
+  status: 1
+- name: two dashes alone
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: the standard input
+  stdout: "12: 2 2 3\n7: 7\n"
+  stderr: ""
+  status: 0
+- name: words of the standard input
+  stdout: "12: 2 2 3\n7: 7\n8: 2 2 2\n9: 3 3\n"
+  stderr: ""
+  status: 0
+- name: standard input without a newline
+  stdout: "12: 2 2 3\n"
+  stderr: ""
+  status: 0
+- name: bad words of the standard input
+  stdout: "1:\n3: 3\n4: 2 2\n"
+  stderr: "factor: '-2' is not a valid positive integer\nfactor: 'x' is not a valid positive integer\n"
+  status: 1
+- name: empty standard input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: standard input with exponents
+  stdout: "64: 2^6\n81: 3^4\n"
+  stderr: ""
+  status: 0
+- name: an unknown option
+  stdout: ""
+  stderr: "factor: invalid option -- 'x'\nTry 'factor --help' for more information.\n"
+  status: 1
+- name: the help
+  stdout: "Usage: factor [OPTION] [NUMBER]...\nPrint the prime factors of each specified integer NUMBER.  If none\nare specified on the command line, read them from standard input.\n\n  -h, --exponents\n         print repeated factors in form p^e unless e is 1\n      --help\n         display this help and exit\n      --version\n         output version information and exit\n\nReport bugs to: <bug-coreutils@gnu.org>.\nGNU coreutils home page: <https://www.gnu.org/software/coreutils/>\nGeneral help using GNU software: <https://www.gnu.org/gethelp/>\nFull documentation <https://www.gnu.org/software/coreutils/factor>\nor available locally via: info '(coreutils) factor invocation'\n"
+  stderr: ""
+  status: 0

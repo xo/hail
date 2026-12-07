@@ -1,0 +1,220 @@
+# The cases of the applet nl (D51). internal/cmd/appletgolden records the
+# answers of GNU nl to them in golden/nl.yaml.
+cases:
+  - name: the standard input
+    args: [nl]
+    stdin: "a\n\nb\n"
+  - name: no final newline
+    args: [nl]
+    stdin: "a\nb"
+  - name: empty input
+    args: [nl]
+    stdin: ""
+  - name: a file
+    args: [nl, f]
+    files: &f
+      - {path: f, data: "a\n\nb\n"}
+      - {path: s, data: "\\:\\:\\:\nh1\n\\:\\:\nb1\n\nb2\n\\:\nf1\n\\:\\:\\:\nh2\n\\:\\:\nb3\n"}
+      - {path: bl, data: "\n\n\n\na\n\n\n"}
+      - {path: one, data: "a\n"}
+  - name: two files go on with the numbers
+    args: [nl, f, "-", f]
+    stdin: "s\n"
+    files: *f
+  - name: number all lines
+    args: [nl, -ba, f]
+    files: *f
+  - name: number no line
+    args: [nl, -bn, f]
+    files: *f
+  - name: trailing text after a style
+    args: [nl, -bax, f]
+    files: *f
+  - name: a plain pattern
+    args: [nl, -bpb]
+    stdin: "a\nb\nab\n"
+  - name: an empty pattern
+    args: [nl, -bp, f]
+    files: *f
+  - name: a pattern with a regular expression
+    args: [nl, "-bp^a.*b$"]
+    stdin: "a\nb\nab\n"
+  - name: a bad regular expression
+    args: [nl, '-bp\(']
+  - name: a pattern and a NUL byte
+    args: [nl, -bpb]
+    stdin: "a\0b\nc\n"
+  - name: sections
+    args: [nl, s]
+    files: *f
+  - name: sections with every line numbered
+    args: [nl, -ha, -ba, -fa, s]
+    files: *f
+  - name: no renumber
+    args: [nl, -p, s]
+    files: *f
+  - name: long names of the styles
+    args: [nl, --header-numbering=t, --footer-numbering=a, --body-numbering=n, s]
+    files: *f
+  - name: a body after a body resets the number
+    args: [nl]
+    stdin: "\\:\\:\nb\n\\:\\:\nb\n\\:\nf\n\\:\\:\nb\n"
+  - name: a delimiter at the end without a newline
+    args: [nl]
+    stdin: "a\n\\:\\:"
+  - name: a delimiter inside a line
+    args: [nl]
+    stdin: "x\\:\n\\:\\:x\n"
+  - name: a delimiter of two characters
+    args: [nl, -dXY]
+    stdin: "XYXY\nb\nXY\nf\n\\:\\:\nc\n"
+  - name: a delimiter of one character
+    args: [nl, -d, X]
+    stdin: "X:X:\nb\nX\nX:\nf\n"
+  - name: a delimiter of three characters
+    args: [nl, -dabc]
+    stdin: "abc\nb\nabcabc\nc\n"
+  - name: an empty delimiter
+    args: [nl, -d, "", s]
+    files: *f
+  - name: a delimiter of one character in UTF-8
+    args: [nl, -d, "é"]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "é:\nb\né\n"
+  - name: a delimiter of two bytes in the C locale
+    args: [nl, -d, "é"]
+    stdin: "é:\nb\né\n"
+  - name: width and separator
+    args: [nl, -w3, "-s:", f]
+    files: *f
+  - name: an empty separator
+    args: [nl, -s, "", f]
+    files: *f
+  - name: a separator of two bytes in UTF-8
+    args: [nl, -s, "é", f]
+    env: [LC_ALL=C.UTF-8]
+    files: *f
+  - name: left justified
+    args: [nl, -nln, f]
+    files: *f
+  - name: right justified with zeros
+    args: [nl, -n, rz, f]
+    files: *f
+  - name: a negative number with zeros
+    args: [nl, -n, rz, -v, "-5", f]
+    files: *f
+  - name: a negative number left justified
+    args: [nl, --number-format=ln, -v, "-5", f]
+    files: *f
+  - name: a number wider than the width
+    args: [nl, -n, rz, -w2, -v, "123", f]
+    files: *f
+  - name: start and increment
+    args: [nl, -v5, -i2, f]
+    files: *f
+  - name: an increment of zero
+    args: [nl, -i0, f]
+    files: *f
+  - name: a negative increment
+    args: [nl, -i, "-1", f]
+    files: *f
+  - name: a start with spaces and a sign
+    args: [nl, -v, " +5", one]
+    files: *f
+  - name: join blank lines
+    args: [nl, -ba, -l2, bl]
+    files: *f
+  - name: join three blank lines
+    args: [nl, -ba, --join-blank-lines=3, bl]
+    files: *f
+  - name: join zero blank lines
+    args: [nl, -ba, -l0, bl]
+    files: *f
+  - name: join blank lines across a section
+    args: [nl, -ba, -l2]
+    stdin: "\n\\:\\:\n\n"
+  - name: join blank lines across files
+    args: [nl, -ba, -l2, "-", "-"]
+    stdin: "\n"
+  - name: join a huge number of blank lines
+    args: [nl, -ba, -l, "99999999999999999999", bl]
+    files: *f
+  - name: the largest start
+    args: [nl, -v, "9223372036854775807", one]
+    files: *f
+  - name: an overflow of the line number
+    args: [nl, -v, "9223372036854775807", f]
+    files: *f
+  - name: an overflow with an increment
+    args: [nl, -i, "9223372036854775807", f]
+    files: *f
+  - name: the smallest start counting down
+    args: [nl, -v, "-9223372036854775808", -i, "-1", f]
+    files: *f
+  - name: the largest start counting down
+    args: [nl, -v, "9223372036854775807", -i, "-1", f]
+    files: *f
+  - name: NUL bytes
+    args: [nl]
+    stdin: "a\x00b\n\n"
+  - name: a missing file
+    args: [nl, nofile, f]
+    files: *f
+  - name: a name that needs quotes
+    args: [nl, "a b"]
+  - name: a directory
+    args: [nl, ., f]
+    files: *f
+  - name: a bad body style
+    args: [nl, -bx]
+  - name: an empty body style
+    args: [nl, -b, ""]
+  - name: a bad header style
+    args: [nl, -hx]
+  - name: a bad footer style
+    args: [nl, --footer-numbering=x]
+  - name: a bad format
+    args: [nl, -nxx]
+  - name: an abbreviated format
+    args: [nl, -n, r]
+  - name: a bad width
+    args: [nl, -w, x]
+  - name: a width of zero
+    args: [nl, -w0]
+  - name: a negative width
+    args: [nl, -w, "-1"]
+  - name: a width too large for an int
+    args: [nl, -w, "2147483648"]
+  - name: a huge width
+    args: [nl, -w, "99999999999999999999"]
+  - name: a width with spaces and a sign
+    args: [nl, -w, " +3", one]
+    files: *f
+  - name: a bad start
+    args: [nl, -v, 5k]
+  - name: an empty start
+    args: [nl, -v, ""]
+  - name: a start too large
+    args: [nl, -v, "9223372036854775808"]
+  - name: a bad increment
+    args: [nl, -i, x]
+  - name: an increment too small
+    args: [nl, -i, "-9223372036854775809"]
+  - name: a bad count of blank lines
+    args: [nl, -l, x]
+  - name: a negative count of blank lines
+    args: [nl, -l, "-1"]
+  - name: a huge negative count of blank lines
+    args: [nl, -l, "-99999999999999999999"]
+  - name: an unknown flag
+    args: [nl, -x]
+  - name: a missing value
+    args: [nl, -b]
+  - name: an ambiguous flag
+    args: [nl, --number]
+  - name: another ambiguous flag
+    args: [nl, --s]
+  - name: an ambiguous flag beside help
+    args: [nl, --he]
+  - name: a value for a flag that takes none
+    args: [nl, --no-renumber=1]

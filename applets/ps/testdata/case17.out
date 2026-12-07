@@ -1,0 +1,8 @@
+UID          PID    PPID  C STIME TTY          TIME CMD
+root           1       0  0 14:13 ?        00:00:00 sh ./inner.sh .
+root           2       1  0 14:13 ?        00:00:00  \_ sleep 100
+root           3       1  0 14:13 ?        00:00:00  \_ sleep 101
+root           4       1  0 14:13 ?        00:00:00  \_ sh ./inner.sh .
+root           7       4  0 14:13 ?        00:00:00  |   \_ sleep 102
+root           5       1  0 14:13 ?        00:00:00  \_ sleep 103
+root           6       1  0 14:13 ?        00:00:00  \_ sleep 104

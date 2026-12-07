@@ -1,0 +1,34 @@
+# The cases of the applet sleep (D51). internal/cmd/appletgolden records the
+# answers of GNU sleep to them in golden/sleep.yaml. Each case sleeps for no
+# more than a moment. sleep_test.go checks the sum of the times.
+cases:
+  - name: zero
+    args: [sleep, "0"]
+  - name: zero with each suffix
+    args: [sleep, 0s, 0m, 0h, 0d]
+  - name: fractions
+    args: [sleep, "0.01", ".01", 1e-2, 0x0.1p-8]
+  - name: spaces and a sign before the number
+    args: [sleep, " 0", "+0"]
+  - name: a missing operand
+    args: [sleep]
+  - name: an invalid interval
+    args: [sleep, x]
+  - name: two invalid intervals
+    args: [sleep, x, "0", 1x]
+  - name: a space after the number
+    args: [sleep, "0 "]
+  - name: a suffix in upper case
+    args: [sleep, 0S]
+  - name: two suffixes
+    args: [sleep, 1ss]
+  - name: a comma
+    args: [sleep, "1,5"]
+  - name: not a number
+    args: [sleep, nan]
+  - name: a negative number
+    args: [sleep, --, "-1"]
+  - name: a negative number as a flag
+    args: [sleep, "-1"]
+  - name: an unknown long flag
+    args: [sleep, --x]

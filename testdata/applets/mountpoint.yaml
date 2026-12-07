@@ -1,0 +1,41 @@
+# The cases of the applet mountpoint (D51). internal/cmd/appletgolden
+# records the answers of mountpoint of util-linux to them in
+# golden/mountpoint.yaml. The device numbers differ from host to host, so
+# no case shows them.
+cases:
+  - name: the working directory
+    args: [mountpoint, .]
+  - name: the root
+    args: [mountpoint, /]
+  - name: a directory
+    args: [mountpoint, d]
+    files:
+      - {path: d, dir: true}
+  - name: a file
+    args: [mountpoint, f]
+    files:
+      - {path: f, data: "x"}
+  - name: a missing file
+    args: [mountpoint, nowhere]
+  - name: quiet
+    args: [mountpoint, -q, .]
+  - name: quiet on the root
+    args: [mountpoint, -q, /]
+  - name: a device number that is not a mount point
+    args: [mountpoint, -d, .]
+  - name: a file that is not a block device
+    args: [mountpoint, -x, f]
+    files:
+      - {path: f, data: "x"}
+  - name: a link to the root
+    args: [mountpoint, l]
+    files:
+      - {path: l, link: /}
+  - name: a link to the root not followed
+    args: [mountpoint, --nofollow, l]
+    files:
+      - {path: l, link: /}
+  - name: no operand
+    args: [mountpoint]
+  - name: two operands
+    args: [mountpoint, a, b]

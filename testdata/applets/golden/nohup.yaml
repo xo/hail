@@ -1,0 +1,100 @@
+# The answers of nohup (GNU coreutils) 9.12 to the cases in testdata/applets/nohup.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: nohup (GNU coreutils) 9.12
+cases:
+- name: no operand
+  stdout: ""
+  stderr: "nohup: missing operand\nTry 'nohup --help' for more information.\n"
+  status: 125
+- name: only the end of the options
+  stdout: ""
+  stderr: "nohup: missing operand\nTry 'nohup --help' for more information.\n"
+  status: 125
+- name: an unknown short option
+  stdout: ""
+  stderr: "nohup: invalid option -- 'x'\nTry 'nohup --help' for more information.\n"
+  status: 125
+- name: an unknown long option
+  stdout: ""
+  stderr: "nohup: unrecognized option '--x'\nTry 'nohup --help' for more information.\n"
+  status: 125
+- name: help needs its whole name or a prefix
+  stdout: ""
+  stderr: "nohup: invalid option -- 'h'\nTry 'nohup --help' for more information.\n"
+  status: 125
+- name: a program that is not found
+  stdout: ""
+  stderr: "nohup: failed to run command 'no-such-program': No such file or directory\n"
+  status: 127
+- name: a program that is not found after --
+  stdout: ""
+  stderr: "nohup: failed to run command '-x': No such file or directory\n"
+  status: 127
+- name: a missing program in a folder
+  stdout: ""
+  stderr: "nohup: failed to run command './no-such-program': No such file or directory\n"
+  status: 127
+- name: a name that needs quoting
+  stdout: ""
+  stderr: "nohup: failed to run command 'a b': No such file or directory\n"
+  status: 127
+- name: an empty name
+  stdout: ""
+  stderr: "nohup: failed to run command '': No such file or directory\n"
+  status: 127
+- name: the program runs
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: the status of the program
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: the output of the program
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: the options after the program are its own
+  stdout: -x
+  stderr: ""
+  status: 0
+- name: the end of the options before the program
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: the input passes to the program
+  stdout: |
+    in
+  stderr: ""
+  status: 0
+- name: a missing operand under POSIXLY_CORRECT
+  stdout: ""
+  stderr: "nohup: missing operand\nTry 'nohup --help' for more information.\n"
+  status: 127
+- name: an unknown option under POSIXLY_CORRECT
+  stdout: ""
+  stderr: "nohup: invalid option -- 'x'\nTry 'nohup --help' for more information.\n"
+  status: 127
+- name: a program that is not found under POSIXLY_CORRECT
+  stdout: ""
+  stderr: "nohup: failed to run command 'no-such-program': No such file or directory\n"
+  status: 127
+- name: nohup.out stays as it is
+  stdout: x
+  stderr: ""
+  status: 0
+  files:
+  - path: nohup.out
+    data: |
+      old
+    mode: "644"
+- name: a missing command in C.UTF-8
+  stdout: ""
+  stderr: "nohup: failed to run command \"it's é\": No such file or directory\n"
+  status: 127
+- name: a missing command with quotes in C
+  stdout: ""
+  stderr: "nohup: failed to run command 'it'\\''s '$'\\303\\251': No such file or directory\n"
+  status: 127

@@ -1,0 +1,229 @@
+# The answers of time (GNU Time) 1.10 to the cases in testdata/applets/time.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: time (GNU Time) 1.10
+cases:
+- name: no operand
+  stdout: ""
+  stderr: "time: missing program to run\nTry 'time --help' for more information.\n"
+  status: 125
+- name: no program after the flags
+  stdout: ""
+  stderr: "time: missing program to run\nTry 'time --help' for more information.\n"
+  status: 125
+- name: -f without its argument
+  stdout: ""
+  stderr: "time: option requires an argument -- 'f'\nTry 'time --help' for more information.\n"
+  status: 125
+- name: -o without its argument
+  stdout: ""
+  stderr: "time: option requires an argument -- 'o'\nTry 'time --help' for more information.\n"
+  status: 125
+- name: a bad short flag
+  stdout: ""
+  stderr: "time: invalid option -- 'z'\nTry 'time --help' for more information.\n"
+  status: 125
+- name: a bad long flag
+  stdout: ""
+  stderr: "time: unrecognized option '--bogus'\nTry 'time --help' for more information.\n"
+  status: 125
+- name: an ambiguous long flag
+  stdout: ""
+  stderr: "time: option '--ver' is ambiguous; possibilities: '--verbose' '--version'\nTry 'time --help' for more information.\n"
+  status: 125
+- name: a long flag with an argument it does not take
+  stdout: ""
+  stderr: "time: option '--quiet' doesn't allow an argument\nTry 'time --help' for more information.\n"
+  status: 125
+- name: the status and the command
+  stdout: ""
+  stderr: |
+    0 true
+  status: 0
+- name: a status that is not zero
+  stdout: ""
+  stderr: |
+    Command exited with non-zero status 1
+    1 false
+  status: 1
+- name: -q leaves out the status line
+  stdout: ""
+  stderr: |
+    1
+  status: 1
+- name: --quiet
+  stdout: ""
+  stderr: |
+    1
+  status: 1
+- name: the output of the program
+  stdout: |
+    a b
+  stderr: |
+    echo a b
+  status: 0
+- name: the input of the program
+  stdout: |
+    one
+    two
+  stderr: |
+    done
+  status: 0
+- name: the flags stop at the program
+  stdout: |
+    -f x
+  stderr: |
+    echo -f x
+  status: 0
+- name: the flags stop after --
+  stdout: |
+    -q
+  stderr: |
+    echo -q
+  status: 0
+- name: the program has a status of 1
+  stdout: ""
+  stderr: |
+    Command exited with non-zero status 1
+    1
+  status: 1
+- name: the program has a status of 2
+  stdout: ""
+  stderr: "test: missing argument after '-eq'\nCommand exited with non-zero status 2\n2\n"
+  status: 2
+- name: escapes
+  stdout: ""
+  stderr: "[0]\t[%]\n[\\]\n"
+  status: 0
+- name: an unknown escape
+  stdout: ""
+  stderr: "a?\\qb\n"
+  status: 0
+- name: a backslash at the end
+  stdout: ""
+  stderr: "a?\\\n"
+  status: 0
+- name: an unknown resource
+  stdout: ""
+  stderr: |
+    a?zb
+  status: 0
+- name: a percent sign at the end
+  stdout: ""
+  stderr: |
+    a?
+  status: 0
+- name: "%n"
+  stdout: ""
+  stderr: |
+    a?nb
+  status: 0
+- name: an empty format
+  stdout: ""
+  stderr: |+
+    Command exited with non-zero status 1
+
+  status: 1
+- name: the format from TIME
+  stdout: |
+    hi
+  stderr: |
+    echo hi:0
+  status: 0
+- name: an empty TIME
+  stdout: ""
+  stderr: |+
+    Command exited with non-zero status 1
+
+  status: 1
+- name: -f wins over TIME
+  stdout: ""
+  stderr: |
+    f 0
+  status: 0
+- name: the last -f wins
+  stdout: ""
+  stderr: |
+    two
+  status: 0
+- name: -f after -p wins
+  stdout: ""
+  stderr: |
+    Command exited with non-zero status 1
+    1
+  status: 1
+- name: a format that looks like that of -p
+  stdout: ""
+  stderr: |
+    Command exited with non-zero status 1
+    real
+  status: 1
+- name: a missing program
+  stdout: ""
+  stderr: "time: cannot run nosuchprog: No such file or directory\nCommand exited with non-zero status 127\n127 nosuchprog a\n"
+  status: 127
+- name: a missing program with -q
+  stdout: ""
+  stderr: "time: cannot run nosuchprog: No such file or directory\n127\n"
+  status: 127
+- name: a missing program by path
+  stdout: ""
+  stderr: "time: cannot run ./nosuchprog: No such file or directory\nCommand exited with non-zero status 127\n127\n"
+  status: 127
+- name: the report in a file
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: out
+    data: |
+      Command exited with non-zero status 1
+      1 false
+    mode: "644"
+- name: the report in a file with --output
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: out
+    data: |
+      0
+    mode: "644"
+- name: -o writes over the file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: out
+    data: |
+      new
+    mode: "644"
+- name: -a adds to the file
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: out
+    data: |
+      old
+      Command exited with non-zero status 1
+      new
+    mode: "644"
+- name: -a without -o
+  stdout: ""
+  stderr: |
+    0
+  status: 0
+- name: a file that cannot be opened
+  stdout: ""
+  stderr: "time: nodir/out: No such file or directory\n"
+  status: 125
+- name: a missing program and a file
+  stdout: ""
+  stderr: "time: cannot run nosuchprog: No such file or directory\n"
+  status: 127
+  files:
+  - path: out
+    data: |
+      Command exited with non-zero status 127
+      127
+    mode: "644"

@@ -1,0 +1,65 @@
+# The cases of the applet chroot (D51). internal/cmd/appletgolden records the
+# answers of GNU chroot to them in golden/chroot.yaml. The recorder does not
+# run as root, so chroot(2) fails. A root that is missing or is not a
+# folder fails before the permission. The cases that need root are not
+# here.
+cases:
+  - name: no operand
+    args: [chroot]
+  - name: an unknown option
+    args: [chroot, -x]
+  - name: an unknown long option
+    args: [chroot, --x]
+  - name: a missing value of --userspec
+    args: [chroot, --userspec]
+  - name: a missing value of --groups
+    args: [chroot, --groups]
+  - name: a bool option with a value
+    args: [chroot, --skip-chdir=1, /, "true"]
+  - name: the root as a normal user
+    args: [chroot, /, "true"]
+  - name: the root without a program
+    args: [chroot, /]
+  - name: a folder as a normal user
+    args: [chroot, d, "true"]
+    files:
+      - path: d
+        dir: true
+  - name: a missing folder
+    args: [chroot, no-such-folder, "true"]
+  - name: a file
+    args: [chroot, f, "true"]
+    files:
+      - path: f
+        data: "x\n"
+  - name: a missing folder in a path
+    args: [chroot, no/such/folder, "true"]
+  - name: a name that needs quoting
+    args: [chroot, "a b", "true"]
+  - name: an empty root
+    args: [chroot, "", "true"]
+  - name: skip-chdir with another folder
+    args: [chroot, --skip-chdir, d, "true"]
+    files:
+      - path: d
+        dir: true
+  - name: skip-chdir with the root
+    args: [chroot, --skip-chdir, /, "true"]
+  - name: skip-chdir with a missing folder
+    args: [chroot, --skip-chdir, no-such-folder, "true"]
+  - name: a numeric userspec
+    args: [chroot, --userspec=0:0, /, "true"]
+  - name: groups as numbers
+    args: [chroot, "--groups=0,1", /, "true"]
+  - name: an empty list of groups
+    args: [chroot, --groups=, /, "true"]
+  - name: the options after the root are the program's
+    args: [chroot, /, "true", -x]
+  - name: an abbreviation of --userspec
+    args: [chroot, --user=0, /, "true"]
+  # W122: the quotes of the messages in each locale.
+  - name: a missing root in C.UTF-8
+    args: [chroot, "it's é"]
+    env: [LC_ALL=C.UTF-8]
+  - name: a missing root with quotes in C
+    args: [chroot, "it's é"]

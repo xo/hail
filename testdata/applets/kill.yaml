@@ -1,0 +1,118 @@
+# The cases of the applet kill (D51). internal/cmd/appletgolden records the
+# answers of kill of util-linux to them in golden/kill.yaml. The processes
+# differ from host to host, so the cases only name a process ID above the
+# largest one of Linux, 99999999, or a name that no process has. kill_test.go
+# checks real processes with a fake part Signals and a /proc in memory.
+cases:
+  - name: no arguments
+    args: [kill]
+  - name: the list
+    args: [kill, -l]
+  - name: the table
+    args: [kill, -L]
+  - name: the table with an argument
+    args: [kill, -L, "2"]
+  - name: the table after the list
+    args: [kill, -L, -l]
+  - name: a number to a name
+    args: [kill, -l, "15"]
+  - name: a name to a name
+    args: [kill, -l, TERM]
+  - name: a name in lower case
+    args: [kill, -l, sigterm]
+  - name: a status to a name
+    args: [kill, -l, "143"]
+  - name: the status 128
+    args: [kill, -l, "128"]
+  - name: a status too large
+    args: [kill, -l, "255"]
+  - name: the signal 0
+    args: [kill, -l, "0"]
+  - name: a real-time signal
+    args: [kill, -l, "64"]
+  - name: RTMIN plus one
+    args: [kill, -l, RTMIN+1]
+  - name: RT1
+    args: [kill, -l, rt1]
+  - name: RTMAX less one
+    args: [kill, -l, RTMAX-1]
+  - name: an unknown name
+    args: [kill, -l, x]
+  - name: an unknown number
+    args: [kill, -l, "99"]
+  - name: a mask
+    args: [kill, -l, "0x3"]
+  - name: a mask after an equals sign
+    args: [kill, --list=0x5]
+  - name: an empty mask
+    args: [kill, -l, "0x0"]
+  - name: a mask without digits
+    args: [kill, -l, "0x"]
+  - name: a mask too large
+    args: [kill, -l, "0xffffffffffffffffff"]
+  - name: a mask in upper case
+    args: [kill, -l, "0X3"]
+  - name: an empty name after an equals sign
+    args: [kill, -l=]
+  - name: two names to list
+    args: [kill, -l, "1", "2"]
+  - name: a name that -l takes
+    args: [kill, -l, "-0"]
+  - name: an unknown signal for -s
+    args: [kill, -s, x, "1"]
+  - name: -s without a signal
+    args: [kill, -s]
+  - name: a signal number too large
+    args: [kill, "-9999999999"]
+  - name: an unknown flag
+    args: [kill, --bogus, "1"]
+  - name: an unknown letter
+    args: [kill, -z, "1"]
+  - name: an abbreviated flag
+    args: [kill, --ver, "1"]
+  - name: a process that does not exist
+    args: [kill, "99999999"]
+  - name: the signal 0 to a process that does not exist
+    args: [kill, "-0", "99999999"]
+  - name: a signal by name
+    args: [kill, -SIGKILL, "99999999"]
+  - name: a signal by a name in lower case
+    args: [kill, -sigkill, "99999999"]
+  - name: a signal by -s
+    args: [kill, -s, HUP, "99999999"]
+  - name: the last -s wins
+    args: [kill, -s, "9", -s, "1", --verbose, "99999999"]
+  - name: verbose
+    args: [kill, --verbose, "99999999"]
+  - name: verbose after the signal
+    args: [kill, -a, "-0", --verbose, "99999999"]
+  - name: a second signal is a process group
+    args: [kill, "-0", "-9", "99999999"]
+  - name: a process group that does not exist
+    args: [kill, -s, "0", --, "-99999999"]
+  - name: a name that no process has
+    args: [kill, nosuchprocessname]
+  - name: a hex number is a name
+    args: [kill, "0x10"]
+  - name: a number with letters is a name
+    args: [kill, --, "-1abc"]
+  - name: a number too large is a name
+    args: [kill, "4294967297"]
+  - name: print an ID
+    args: [kill, -p, "99999999"]
+  - name: print and a name that no process has
+    args: [kill, -p, "99999999", nosuchprocessname]
+  - name: print and a signal
+    args: [kill, -9, -p, "99999999"]
+  - name: the flags end at the first process
+    args: [kill, --pid, "99999999", --verbose]
+  - name: a queue without a value
+    args: [kill, -q]
+  - name: a bad value of the queue
+    args: [kill, -q, 1x, "99999999"]
+  - name: a bad timeout
+    args: [kill, --timeout, x, KILL, "99999999"]
+  - name: an unknown follow-up signal
+    args: [kill, --timeout, "10", FOO, "99999999"]
+  - name: double dash and nothing
+    args: [kill, --]

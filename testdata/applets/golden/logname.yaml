@@ -1,0 +1,16 @@
+# The answers of logname (GNU coreutils) 9.12 to the cases in testdata/applets/logname.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: logname (GNU coreutils) 9.12
+cases:
+- name: an extra operand
+  stdout: ""
+  stderr: "logname: extra operand 'x'\nTry 'logname --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "logname: invalid option -- 'x'\nTry 'logname --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "logname: unrecognized option '--foo'\nTry 'logname --help' for more information.\n"
+  status: 1

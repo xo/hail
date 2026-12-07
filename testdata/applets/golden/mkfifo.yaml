@@ -1,0 +1,133 @@
+# The answers of mkfifo (GNU coreutils) 9.12 to the cases in testdata/applets/mkfifo.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: mkfifo (GNU coreutils) 9.12
+cases:
+- name: a pipe
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: p
+    data: (p---------)
+    mode: "644"
+- name: many pipes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: p
+    data: (p---------)
+    mode: "644"
+  - path: q
+    data: (p---------)
+    mode: "644"
+- name: the umask
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: p
+    data: (p---------)
+    mode: "640"
+- name: a mode in octal
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: p
+    data: (p---------)
+    mode: "600"
+- name: a symbolic mode
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: p
+    data: (p---------)
+    mode: "777"
+- name: a mode that adds
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: p
+    data: (p---------)
+    mode: "777"
+- name: the long mode flag
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: p
+    data: (p---------)
+    mode: "640"
+- name: a mode with special bits
+  stdout: ""
+  stderr: "mkfifo: mode must specify only file permission bits\n"
+  status: 1
+- name: a mode in octal with special bits
+  stdout: ""
+  stderr: "mkfifo: mode must specify only file permission bits\n"
+  status: 1
+- name: an invalid mode
+  stdout: ""
+  stderr: "mkfifo: invalid mode\n"
+  status: 1
+- name: the file exists
+  stdout: ""
+  stderr: "mkfifo: cannot create fifo 'f': File exists\n"
+  status: 1
+  files:
+  - path: f
+    mode: "644"
+  - path: p
+    data: (p---------)
+    mode: "644"
+- name: a missing directory
+  stdout: ""
+  stderr: "mkfifo: cannot create fifo 'nodir/p': No such file or directory\n"
+  status: 1
+- name: a directory that cannot be written
+  stdout: ""
+  stderr: "mkfifo: cannot create fifo 'ro/p': Permission denied\n"
+  status: 1
+  files:
+  - path: ro
+    dir: true
+    mode: "555"
+- name: an empty name
+  stdout: ""
+  stderr: "mkfifo: cannot create fifo '': No such file or directory\n"
+  status: 1
+- name: no operand
+  stdout: ""
+  stderr: "mkfifo: missing operand\nTry 'mkfifo --help' for more information.\n"
+  status: 1
+- name: the security context flag
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: p
+    data: (p---------)
+    mode: "644"
+- name: an unknown flag
+  stdout: ""
+  stderr: "mkfifo: invalid option -- 'x'\nTry 'mkfifo --help' for more information.\n"
+  status: 1
+- name: a missing argument
+  stdout: ""
+  stderr: "mkfifo: option requires an argument -- 'm'\nTry 'mkfifo --help' for more information.\n"
+  status: 1
+- name: a name that needs quotes
+  stdout: ""
+  stderr: "mkfifo: cannot create fifo 'a b': File exists\n"
+  status: 1
+  files:
+  - path: a b
+    data: (p---------)
+    mode: "644"
+- name: the name of the program in a message
+  stdout: ""
+  stderr: "mkfifo: missing operand\nTry '/usr/bin/mkfifo --help' for more information.\n"
+  status: 1

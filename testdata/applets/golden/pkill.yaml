@@ -1,0 +1,53 @@
+# The answers of pkill from procps-ng 4.0.7 to the cases in testdata/applets/pkill.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: pkill from procps-ng 4.0.7
+cases:
+- name: no criteria
+  stdout: ""
+  stderr: "pkill: no matching criteria specified\nTry `pkill --help' for more information.\n"
+  status: 2
+- name: a signal and no criteria
+  stdout: ""
+  stderr: "pkill: no matching criteria specified\nTry `pkill --help' for more information.\n"
+  status: 2
+- name: two patterns
+  stdout: ""
+  stderr: "pkill: only one pattern can be provided\nTry `pkill --help' for more information.\n"
+  status: 2
+- name: a bad pattern
+  stdout: ""
+  stderr: "pkill: regex error: Unmatched ( or \\(\n"
+  status: 2
+- name: no match
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: no match, counted
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: no match, with a signal by name
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: no match, with a signal in lower case
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: no match, with --signal
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a long name
+  stdout: ""
+  stderr: "pkill: pattern that searches for process name longer than 15 characters will result in zero matches\nTry `pkill -f' option to match against the complete command line.\n"
+  status: 1
+- name: a process that does not exist
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: an unknown user
+  stdout: ""
+  stderr: "pkill: invalid user name: nosuchuser\n"
+  status: 2

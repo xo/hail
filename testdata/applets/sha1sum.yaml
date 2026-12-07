@@ -1,0 +1,30 @@
+# The cases of the applet sha1sum (D51). internal/cmd/appletgolden records the
+# answers of GNU sha1sum to them in golden/sha1sum.yaml. md5sum.yaml holds most of
+# the cases of the shared code.
+cases:
+  - name: the standard input
+    args: [sha1sum]
+    stdin: "abc"
+  - name: empty input
+    args: [sha1sum]
+  - name: files
+    args: [sha1sum, a, "-", nofile]
+    stdin: "x"
+    files:
+      - {path: a, data: "abc"}
+  - name: tag
+    args: [sha1sum, --tag, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: binary
+    args: [sha1sum, -b, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: check
+    args: [sha1sum, -c, -w, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: b, data: "x"}
+      - {path: sums, data: "garbage\nMD5 (a) = 900150983cd24fb0d6963f7d28e17f72\nSHA1 (a) = a9993e364706816aba3e25717850c26c9cd0d89d\na9993e364706816aba3e25717850c26c9cd0d89d  a\na9993e364706816aba3e25717850c26c9cd0d89d  b\n11f6ad8ec52a2984abaafd7c3b516503785c2072 *b\n"}
+  - name: an unknown flag
+    args: [sha1sum, -l, "8"]

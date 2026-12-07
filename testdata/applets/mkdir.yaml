@@ -1,0 +1,130 @@
+# The cases of the applet mkdir (D51). internal/cmd/appletgolden records
+# the answers of GNU mkdir to them in golden/mkdir.yaml.
+cases:
+  - name: a directory
+    args: [mkdir, d]
+    files:
+      - {path: f, data: ""}
+  - name: many directories
+    args: [mkdir, d, e]
+    files:
+      - {path: f, data: ""}
+  - name: the directory exists
+    args: [mkdir, d]
+    files:
+      - {path: d, dir: true}
+  - name: a file exists
+    args: [mkdir, f]
+    files:
+      - {path: f, data: ""}
+  - name: a missing parent
+    args: [mkdir, a/b]
+  - name: a parent that is a file
+    args: [mkdir, f/b]
+    files:
+      - {path: f, data: ""}
+  - name: parents
+    args: [mkdir, -p, a/b/c]
+  - name: parents that exist
+    args: [mkdir, -p, a/b, a]
+    files:
+      - {path: a, dir: true}
+      - {path: a/b, dir: true}
+  - name: parents with a file in the way
+    args: [mkdir, -p, f/b/c]
+    files:
+      - {path: f, data: ""}
+  - name: parents with the last one a file
+    args: [mkdir, -p, f]
+    files:
+      - {path: f, data: ""}
+  - name: parents with slashes
+    args: [mkdir, -p, a//b///c/]
+  - name: parents with dot and dot dot
+    args: [mkdir, -p, a/./b/../c]
+  - name: parents through a link
+    args: [mkdir, -p, l/x]
+    files:
+      - {path: d, dir: true}
+      - {path: l, link: d}
+  - name: parents through a dangling link
+    args: [mkdir, -p, l/x]
+    files:
+      - {path: l, link: nowhere}
+  - name: a dangling link
+    args: [mkdir, l]
+    files:
+      - {path: l, link: nowhere}
+  - name: verbose
+    args: [mkdir, -v, d, e]
+  - name: verbose parents
+    args: [mkdir, -pv, a/b/c]
+    files:
+      - {path: a, dir: true}
+  - name: a mode in octal
+    args: [mkdir, -m, "700", d]
+  - name: a mode with special bits
+    args: [mkdir, -m, "2750", d]
+  - name: a symbolic mode
+    args: [mkdir, -m, "u=rwx,g=rx,o=", d]
+  - name: a mode that takes away
+    args: [mkdir, -m, -w, d]
+  - name: a mode with set-group-ID
+    args: [mkdir, -m, g+s, d]
+  - name: a mode and parents
+    args: [mkdir, -p, -m, "700", a/b]
+  - name: the long mode flag
+    args: [mkdir, --mode=500, d]
+  - name: the umask
+    args: [mkdir, d]
+    umask: "077"
+  - name: the umask with parents
+    args: [mkdir, -p, a/b]
+    umask: "277"
+  - name: an invalid mode
+    args: [mkdir, -m, xyz, d]
+  - name: an invalid number
+    args: [mkdir, -m, "8", d]
+  - name: a directory that cannot be written
+    args: [mkdir, ro/d]
+    files:
+      - {path: ro, dir: true, mode: "555"}
+  - name: parents in a directory that cannot be written
+    args: [mkdir, -p, ro/d/e]
+    files:
+      - {path: ro, dir: true, mode: "555"}
+  - name: dot
+    args: [mkdir, .]
+  - name: dot with parents
+    args: [mkdir, -p, .]
+  - name: an empty name
+    args: [mkdir, ""]
+  - name: an empty name with parents
+    args: [mkdir, -p, ""]
+  - name: no operand
+    args: [mkdir]
+  - name: a missing argument
+    args: [mkdir, -m]
+  - name: an unknown flag
+    args: [mkdir, -x, d]
+  - name: an unknown long flag
+    args: [mkdir, --bogus]
+  - name: a flag after an operand
+    args: [mkdir, a/b, -p]
+  - name: names that need quotes
+    args: [mkdir, -v, "a b", "it's"]
+  - name: the security context flag
+    args: [mkdir, -Z, d]
+  - name: the name of the program in a message
+    args: [/usr/bin/mkdir, f]
+    files:
+      - {path: f, data: ""}
+  # W122: the quotes of the messages in each locale.
+  - name: a missing parent in C.UTF-8
+    args: [mkdir, "nod/it's é"]
+    env: [LC_ALL=C.UTF-8]
+  - name: a missing parent with quotes in C
+    args: [mkdir, "nod/it's é"]
+  - name: a bad mode in C.UTF-8
+    args: [mkdir, -m, "it's é", x]
+    env: [LC_ALL=C.UTF-8]

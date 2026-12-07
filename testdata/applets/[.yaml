@@ -1,0 +1,26 @@
+# The cases of the applet [ (D51). internal/cmd/appletgolden records the
+# answers of GNU [ to them in golden/[.yaml.
+cases:
+  - name: 'no argument'
+    args: ['[']
+  - name: 'only the bracket'
+    args: ['[', ']']
+  - name: 'a word'
+    args: ['[', 'a', ']']
+  - name: 'a missing bracket'
+    args: ['[', 'a']
+  - name: 'help and a bracket'
+    args: ['[', '--help', ']']
+  - name: 'version and more'
+    args: ['[', '--version', 'x']
+  - name: 'an expression'
+    args: ['[', '1', '-lt', '2', '-a', 'x', ']']
+  - name: 'a syntax error'
+    args: ['[', '1', '-lt', ']']
+  - name: 'a bracket inside'
+    args: ['[', ']', '=', ']', ']']
+  - name: 'a missing bracket in UTF-8'
+    args: ['[', 'a']
+    env: [LC_ALL=C.UTF-8]
+  - name: the name of the program in a message
+    args: ['/usr/bin/[', x]

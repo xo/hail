@@ -1,0 +1,476 @@
+# The cases of the applet dos2unix (D51). internal/cmd/appletgolden records
+# the answers of dos2unix 7.5.7 to them in golden/dos2unix.yaml.
+cases:
+  - name: the standard input
+    args: [dos2unix]
+    stdin: "a\r\nb\r\nc"
+  - name: the standard input with -v
+    args: [dos2unix, -v]
+    stdin: "a\r\nb\nc\r\n"
+  - name: a file in place
+    args: [dos2unix, f]
+    files:
+      - {path: f, data: "a\r\nb\r\n"}
+  - name: two files with -v
+    args: [dos2unix, -v, f, g]
+    files:
+      - {path: f, data: "a\r\nb\nc"}
+      - {path: g, data: "x\n"}
+  - name: a lone CR stays
+    args: [dos2unix, -v, f]
+    files:
+      - {path: f, data: "a\rb\r\r\nc\r"}
+  - name: mac mode
+    args: [dos2unix, -v, -c, mac, f]
+    files:
+      - {path: f, data: "a\rb\r\nc\n\r\r\nd\r"}
+  - name: mac mode with --convmode
+    args: [dos2unix, --convmode, mac, f]
+    files:
+      - {path: f, data: "a\rb\rc"}
+  - name: ascii after mac
+    args: [dos2unix, -c, mac, -c, ascii, f]
+    files:
+      - {path: f, data: "a\rb\r\n"}
+  - name: a new line for each line break
+    args: [dos2unix, -l, -v, f]
+    files:
+      - {path: f, data: "a\r\nb\n\r\n"}
+  - name: a new line in mac mode
+    args: [dos2unix, -l, -c, mac, f]
+    files:
+      - {path: f, data: "a\rb\r"}
+  - name: add a line break at the end
+    args: [dos2unix, -e, -v, f, g, h]
+    files:
+      - {path: f, data: "a\r\nb"}
+      - {path: g, data: ""}
+      - {path: h, data: "a\r"}
+  - name: add a line break in mac mode
+    args: [dos2unix, -e, -c, mac, f]
+    files:
+      - {path: f, data: "a"}
+  - name: no line break at the end after -e
+    args: [dos2unix, -e, --no-add-eol, f]
+    files:
+      - {path: f, data: "a\r\nb"}
+  - name: keep the date
+    args: [dos2unix, -k, f]
+    files:
+      - {path: f, data: "a\r\n"}
+  - name: a new file
+    args: [dos2unix, -n, f, out]
+    files:
+      - {path: f, data: "a\r\nb\r\n", mode: "640"}
+  - name: a new file and then an old file
+    args: [dos2unix, -n, f, out, -o, g]
+    files:
+      - {path: f, data: "a\r\n"}
+      - {path: g, data: "b\r\n"}
+  - name: a new file without its output
+    args: [dos2unix, -n, f]
+    files:
+      - {path: f, data: "a\r\n"}
+  - name: a new file pairs with the argument before it
+    args: [dos2unix, -n, f, -v, out]
+    files:
+      - {path: f, data: "a\r\n"}
+  - name: a new file onto itself
+    args: [dos2unix, -n, f, f]
+    files:
+      - {path: f, data: "a\r\n"}
+  - name: a new file in a missing folder
+    args: [dos2unix, -n, f, nodir/out]
+    files:
+      - {path: f, data: "a\r\n"}
+  - name: a new file from a missing file
+    args: [dos2unix, -n, nofile, out]
+  - name: to the standard output
+    args: [dos2unix, -O, f]
+    files:
+      - {path: f, data: "a\r\nb\r\n"}
+  - name: to the standard output with -v
+    args: [dos2unix, -v, -O, f, g]
+    files:
+      - {path: f, data: "a\r\n"}
+      - {path: g, data: "b\r\n"}
+  - name: a missing file
+    args: [dos2unix, nofile]
+  - name: a missing file with -q
+    args: [dos2unix, -q, nofile]
+  - name: a folder
+    args: [dos2unix, d]
+    files:
+      - {path: d, dir: true}
+  - name: a folder with -f
+    args: [dos2unix, -f, d]
+    files:
+      - {path: d, dir: true}
+  - name: a read-only file keeps its mode
+    args: [dos2unix, f]
+    files:
+      - {path: f, data: "a\r\n", mode: "444"}
+  - name: a file keeps its mode
+    args: [dos2unix, f]
+    files:
+      - {path: f, data: "a\r\n", mode: "751"}
+  - name: a name with a space
+    args: [dos2unix, "x y"]
+    files:
+      - {path: "x y", data: "a\r\n"}
+  - name: an option after a file acts on the files after it
+    args: [dos2unix, f, -v, g]
+    files:
+      - {path: f, data: "a\r\n"}
+      - {path: g, data: "a\r\n"}
+  - name: the end of the options
+    args: [dos2unix, --, -v]
+    files:
+      - {path: -v, data: "a\r\n"}
+  - name: a binary file
+    args: [dos2unix, f]
+    files:
+      - {path: f, data: "a\r\nb\r\nc\0d\r\n"}
+  - name: a binary file with -v
+    args: [dos2unix, -v, f]
+    files:
+      - {path: f, data: "a\x01b\r\n"}
+  - name: control characters
+    args: [dos2unix, a, b, c, d, e]
+    files:
+      - {path: a, data: "a\x0b\r\n"}
+      - {path: b, data: "a\x1a\r\n"}
+      - {path: c, data: "a\x1b\r\n"}
+      - {path: d, data: "a\f\t\x7f\r\n"}
+      - {path: e, data: "a\x1f\r\n"}
+  - name: a binary file with -f
+    args: [dos2unix, -f, f]
+    files:
+      - {path: f, data: "a\r\nb\0c\r\n"}
+  - name: a binary file with -f and then -s
+    args: [dos2unix, -f, -s, f]
+    files:
+      - {path: f, data: "a\0\r\n"}
+  - name: a binary file with --error-binary
+    args: [dos2unix, --error-binary, f]
+    files:
+      - {path: f, data: "a\x01\r\n"}
+  - name: a binary file with --error-binary and -q
+    args: [dos2unix, --error-binary, -q, f]
+    files:
+      - {path: f, data: "a\x01\r\n"}
+  - name: --no-error-binary
+    args: [dos2unix, --error-binary, --no-error-binary, f]
+    files:
+      - {path: f, data: "a\x01\r\n"}
+  - name: a binary standard input
+    args: [dos2unix]
+    stdin: "a\r\nbcd\0e\r\n"
+  - name: a binary file to the standard output
+    args: [dos2unix, -O, f]
+    files:
+      - {path: f, data: "a\r\nbcd\0e\r\n"}
+  - name: the binary line in mac mode
+    args: [dos2unix, -c, mac, f]
+    files:
+      - {path: f, data: "a\rb\r\nc\0"}
+  - name: remove a UTF-8 BOM
+    args: [dos2unix, -v, f]
+    files:
+      - {path: f, data64: "77u/YQ0KYg0K"}
+  - name: keep a UTF-8 BOM
+    args: [dos2unix, -v, -b, f]
+    files:
+      - {path: f, data64: "77u/YQ0KYg0K"}
+  - name: add a BOM
+    args: [dos2unix, -v, -m, f]
+    files:
+      - {path: f, data: "a\r\n"}
+  - name: remove after keep
+    args: [dos2unix, -b, -r, f]
+    files:
+      - {path: f, data64: "77u/YQ0KYg0K"}
+  - name: a GB18030 BOM
+    args: [dos2unix, -v, f]
+    files:
+      - {path: f, data64: "hDGVM2ENCg=="}
+  - name: UTF-16LE to ASCII
+    args: [dos2unix, -v, f]
+    files:
+      - {path: f, data64: "//5hAA0ACgA="}
+  - name: UTF-16LE that ASCII cannot hold
+    args: [dos2unix, f]
+    files:
+      - {path: f, data64: "//5hAA0ACgDpAAoA"}
+  - name: UTF-16LE to UTF-8
+    args: [dos2unix, -v, f]
+    env: [LC_ALL=C.UTF-8]
+    files:
+      - {path: f, data64: "//5hAA0ACgDpAAoA"}
+  - name: UTF-16LE to UTF-8 with its BOM
+    args: [dos2unix, -b, f]
+    env: [LC_ALL=C.UTF-8]
+    files:
+      - {path: f, data64: "//5hAA0ACgDpAAoA"}
+  - name: keep UTF-16
+    args: [dos2unix, -v, -u, f]
+    files:
+      - {path: f, data64: "//5hAA0ACgDpAAoA"}
+  - name: keep UTF-16 and its BOM
+    args: [dos2unix, -v, -b, -u, f]
+    files:
+      - {path: f, data64: "//5hAA0ACgA="}
+  - name: UTF-16BE
+    args: [dos2unix, -v, f]
+    files:
+      - {path: f, data64: "/v8AYQANAAo="}
+  - name: assume UTF-16LE
+    args: [dos2unix, -v, -ul, f]
+    files:
+      - {path: f, data64: "YQANAAoA"}
+  - name: assume UTF-16BE
+    args: [dos2unix, -ub, f]
+    files:
+      - {path: f, data64: "AGEADQAK"}
+  - name: assume the wrong UTF-16
+    args: [dos2unix, -ul, f]
+    files:
+      - {path: f, data64: "AGEADQAK"}
+  - name: assume UTF-16LE and keep it with a BOM
+    args: [dos2unix, -v, -m, -ul, -u, f]
+    files:
+      - {path: f, data64: "YQANAAoA"}
+  - name: a surrogate pair
+    args: [dos2unix, f]
+    env: [LC_ALL=C.UTF-8]
+    files:
+      - {path: f, data64: "//492ADeDQAKAA=="}
+  - name: a lone low surrogate
+    args: [dos2unix, f]
+    env: [LC_ALL=C.UTF-8]
+    files:
+      - {path: f, data64: "//4A3goA"}
+  - name: an odd byte at the end of UTF-16
+    args: [dos2unix, f]
+    env: [LC_ALL=C.UTF-8]
+    files:
+      - {path: f, data64: "//5hAAo="}
+  - name: a binary UTF-16 file
+    args: [dos2unix, f]
+    files:
+      - {path: f, data64: "//5hAAEACgA="}
+  - name: info
+    args: [dos2unix, -i, a, b, c, d, e, f, g]
+    files:
+      - {path: a, data: "a\r\nb\nc\rd"}
+      - {path: b, data64: "77u/YQ0KYg0K"}
+      - {path: c, data: "a\0b\n"}
+      - {path: d, data: ""}
+      - {path: e, data64: "//5hAA0ACgDpAAoA"}
+      - {path: f, data64: "/v8AYQANAAo="}
+      - {path: g, data64: "hDGVM2ENCg=="}
+  - name: info with every letter
+    args: [dos2unix, --info=dumbteh, a, b, c, d]
+    files:
+      - {path: a, data: "a\r\nb\nc\rd"}
+      - {path: b, data64: "77u/YQ0KYg0K"}
+      - {path: c, data: "a\0b\n"}
+      - {path: d, data: "x\r"}
+  - name: info with one letter each
+    args: [dos2unix, -id, a, -iu, a, -im, a, -ib, a, -it, a, -ie, a]
+    files:
+      - {path: a, data: "a\r\nb\nc\rd"}
+  - name: info with a header
+    args: [dos2unix, -ih, a, b]
+    files:
+      - {path: a, data: "a\r\n"}
+      - {path: b, data: "b\n"}
+  - name: info with a header and some letters
+    args: [dos2unix, -iduh, a]
+    files:
+      - {path: a, data: "a\r\n"}
+  - name: info of the files to convert
+    args: [dos2unix, -ic, a, b, c]
+    files:
+      - {path: a, data: "a\r\n"}
+      - {path: b, data: "b\n"}
+      - {path: c, data: "\0\r\n"}
+  - name: info of the files to convert in mac mode
+    args: [dos2unix, -c, mac, -ic, a, b]
+    files:
+      - {path: a, data: "a\r\n"}
+      - {path: b, data: "b\r"}
+  - name: info of the files to convert with a header
+    args: [dos2unix, -ich, a]
+    files:
+      - {path: a, data: "a\r\n"}
+  - name: info of the files to convert with columns
+    args: [dos2unix, --info=bce, a, b]
+    files:
+      - {path: a, data: "a\r\n"}
+      - {path: b, data: "b\n"}
+  - name: info ending with a NUL
+    args: [dos2unix, -i0, a, b]
+    files:
+      - {path: a, data: "a\r\n"}
+      - {path: b, data: "b\n"}
+  - name: info without the path
+    args: [dos2unix, -ip, d/a, d/b]
+    files:
+      - {path: d, dir: true}
+      - {path: d/a, data: "a\r\n"}
+      - {path: d/b, data: "b\n"}
+  - name: info with an empty flag
+    args: [dos2unix, --info=, a]
+    files:
+      - {path: a, data: "a\r\n"}
+  - name: info of a missing file and a folder
+    args: [dos2unix, -i, nofile, d, a]
+    files:
+      - {path: d, dir: true}
+      - {path: a, data: "a\r\n"}
+  - name: info of the standard input
+    args: [dos2unix, -i]
+    stdin: "a\r\nb\n"
+  - name: info with a wrong flag
+    args: [dos2unix, -iz, a]
+  - name: info with an equals sign
+    args: [dos2unix, -i=d, a]
+  - name: info with -q
+    args: [dos2unix, -q, -i, nofile]
+  - name: info and then a new file
+    args: [dos2unix, -i, -n, f, out]
+    files:
+      - {path: f, data: "a\r\n"}
+  - name: the code page 437
+    args: [dos2unix, -iso, f]
+    files:
+      - {path: f, data64: "gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8NCg=="}
+  - name: the code page 437 for two files
+    args: [dos2unix, -c, iso, f, g]
+    files:
+      - {path: f, data: "a\r\n"}
+      - {path: g, data: "b\r\n"}
+  - name: the code page 850
+    args: [dos2unix, -850, f]
+    files:
+      - {path: f, data64: "gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8NCg=="}
+  - name: the code page 860
+    args: [dos2unix, -860, f]
+    files:
+      - {path: f, data64: "gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8NCg=="}
+  - name: the code page 863
+    args: [dos2unix, -863, f]
+    files:
+      - {path: f, data64: "gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8NCg=="}
+  - name: the code page 865
+    args: [dos2unix, -865, f]
+    files:
+      - {path: f, data64: "gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8NCg=="}
+  - name: the code page 1252
+    args: [dos2unix, -1252, f]
+    files:
+      - {path: f, data64: "gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8NCg=="}
+  - name: -iso after a code page
+    args: [dos2unix, -1252, -iso, f]
+    files:
+      - {path: f, data64: "Y2Fm6Q0K"}
+  - name: a code page after ascii
+    args: [dos2unix, -v, -c, ascii, -1252, f]
+    files:
+      - {path: f, data64: "Y2Fm6Q0K"}
+  - name: ascii after a code page
+    args: [dos2unix, -1252, -ascii, f]
+    files:
+      - {path: f, data64: "Y2Fm6Q0K"}
+  - name: seven bits
+    args: [dos2unix, -7, f]
+    files:
+      - {path: f, data64: "Y2Fm6Q0K"}
+  - name: seven bits with -c
+    args: [dos2unix, -c, 7bit, f]
+    files:
+      - {path: f, data64: "gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8NCg=="}
+  - name: -c without a mode
+    args: [dos2unix, -c]
+  - name: --convmode without a mode
+    args: [dos2unix, --convmode]
+  - name: a wrong mode
+    args: [dos2unix, -c, foo, f]
+  - name: a wrong mode after a file
+    args: [dos2unix, nofile, f, -c, bad]
+    files:
+      - {path: f, data: "a\r\n"}
+  - name: a symbolic link is skipped
+    args: [dos2unix, l]
+    files:
+      - {path: t, data: "a\r\n"}
+      - {path: l, link: t}
+  - name: follow a symbolic link
+    args: [dos2unix, -F, l]
+    files:
+      - {path: t, data: "a\r\n"}
+      - {path: l, link: t}
+  - name: follow a chain of symbolic links
+    args: [dos2unix, -F, l2]
+    files:
+      - {path: d, dir: true}
+      - {path: d/t, data: "a\r\n", mode: "600"}
+      - {path: l, link: d/t}
+      - {path: l2, link: l}
+  - name: replace a symbolic link
+    args: [dos2unix, -R, l]
+    files:
+      - {path: t, data: "a\r\n"}
+      - {path: l, link: t}
+  - name: skip after follow
+    args: [dos2unix, -F, -S, l]
+    files:
+      - {path: t, data: "a\r\n"}
+      - {path: l, link: t}
+  - name: a dangling symbolic link
+    args: [dos2unix, l, -F, l, -R, l]
+    files:
+      - {path: l, link: nothing}
+  - name: a symbolic link to a folder
+    args: [dos2unix, -F, l]
+    files:
+      - {path: d, dir: true}
+      - {path: l, link: d}
+  - name: a new file from a symbolic link
+    args: [dos2unix, -n, l, out]
+    files:
+      - {path: t, data: "a\r\n"}
+      - {path: l, link: t}
+  - name: a new file onto a symbolic link
+    args: [dos2unix, -n, f, l]
+    files:
+      - {path: f, data: "a\r\n"}
+      - {path: t, data: "x\n"}
+      - {path: l, link: t}
+  - name: a new file onto a followed symbolic link
+    args: [dos2unix, -F, -n, f, l]
+    files:
+      - {path: f, data: "a\r\n"}
+      - {path: t, data: "x\n"}
+      - {path: l, link: t}
+  - name: a new file onto a replaced symbolic link
+    args: [dos2unix, -R, -n, f, l]
+    files:
+      - {path: f, data: "a\r\n"}
+      - {path: t, data: "x\n"}
+      - {path: l, link: t}
+  - name: info of a symbolic link
+    args: [dos2unix, -i, l]
+    files:
+      - {path: t, data: "a\r\n"}
+      - {path: l, link: t}
+  - name: a symbolic link to the standard output
+    args: [dos2unix, -O, l]
+    files:
+      - {path: t, data: "a\r\n"}
+      - {path: l, link: t}
+  - name: the name of the program in a message
+    args: [/usr/bin/dos2unix, nofile]
+  - name: a wrong mode stops the run before --help
+    args: [dos2unix, -c, bad, --help]

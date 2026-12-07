@@ -1,0 +1,200 @@
+# The cases of the applet unshare (D51). internal/cmd/appletgolden records the
+# answers of unshare of util-linux to them in golden/unshare.yaml. The recorder
+# does not run as root, so a namespace other than a user namespace fails
+# without a user namespace. The host lets a user make a user namespace. The
+# programs run in memory, so no case prints the IDs in a namespace. The unit
+# tests of the applet run real programs in namespaces.
+cases:
+  - name: an unknown option
+    args: ["unshare", "-x"]
+  - name: an unknown long option
+    args: ["unshare", "--foo"]
+  - name: a missing value of -S
+    args: ["unshare", "-S"]
+  - name: a missing value of --root
+    args: ["unshare", "--root"]
+  - name: a missing value of -w
+    args: ["unshare", "-w"]
+  - name: an ambiguous abbreviation of m
+    args: ["unshare", "--m", "true"]
+  - name: an ambiguous abbreviation of map
+    args: ["unshare", "--map", "true"]
+  - name: an ambiguous abbreviation of map-u
+    args: ["unshare", "--map-u", "0", "true"]
+  - name: an ambiguous abbreviation of u
+    args: ["unshare", "--u", "true"]
+  - name: an ambiguous abbreviation of k
+    args: ["unshare", "--k", "true"]
+  - name: an ambiguous abbreviation of f
+    args: ["unshare", "--f", "true"]
+  - name: an ambiguous abbreviation of s
+    args: ["unshare", "--s", "x", "true"]
+  - name: an ambiguous abbreviation of p
+    args: ["unshare", "--p", "true"]
+  - name: a value after -m in the same word
+    args: ["unshare", "-m=x", "true"]
+  - name: no namespace
+    args: ["unshare", "true"]
+  - name: the status of the program
+    args: ["unshare", "false"]
+  - name: the status of the program with fork
+    args: ["unshare", "-rf", "false"]
+  - name: the output of the program
+    args: ["unshare", "-r", "echo", "hi"]
+  - name: the options of the program
+    args: ["unshare", "-r", "echo", "-n", "-r"]
+  - name: a missing program
+    args: ["unshare", "-r", "no-such-program"]
+  - name: an empty program
+    args: ["unshare", "-r", ""]
+  - name: a program after the end of the options
+    args: ["unshare", "-r", "--", "no-such-program"]
+  - name: the shell without a program
+    args: ["unshare"]
+    env: ["SHELL=true"]
+  - name: a missing shell
+    args: ["unshare", "-r"]
+    env: ["SHELL=no-such-shell"]
+  - name: a mount namespace as a normal user
+    args: ["unshare", "-m", "true"]
+  - name: a UTS namespace as a normal user
+    args: ["unshare", "-u", "true"]
+  - name: an IPC namespace as a normal user
+    args: ["unshare", "-i", "true"]
+  - name: a network namespace as a normal user
+    args: ["unshare", "-n", "true"]
+  - name: a PID namespace as a normal user
+    args: ["unshare", "-p", "true"]
+  - name: a cgroup namespace as a normal user
+    args: ["unshare", "-C", "true"]
+  - name: a time namespace as a normal user
+    args: ["unshare", "-T", "true"]
+  - name: long names of the namespaces as a normal user
+    args: ["unshare", "--mount", "--uts", "true"]
+  - name: a user namespace
+    args: ["unshare", "-U", "true"]
+  - name: a user namespace with long names
+    args: ["unshare", "--user", "--map-root-user", "true"]
+  - name: map root
+    args: ["unshare", "-r", "true"]
+  - name: map root with every namespace
+    args: ["unshare", "-rmuinpCT", "true"]
+  - name: a PID namespace with fork
+    args: ["unshare", "-rpf", "true"]
+  - name: a PID namespace with kill-child
+    args: ["unshare", "-rp", "--kill-child", "true"]
+  - name: kill-child with a signal
+    args: ["unshare", "-r", "--kill-child=TERM", "true"]
+  - name: kill-child with a signal in lower case
+    args: ["unshare", "-r", "--kill-child=sighup", "true"]
+  - name: kill-child with an unknown signal
+    args: ["unshare", "-r", "--kill-child=FOO", "true"]
+  - name: kill-child with a number
+    args: ["unshare", "-r", "--kill-child=9", "true"]
+  - name: map the current user
+    args: ["unshare", "-c", "true"]
+  - name: map-user
+    args: ["unshare", "--map-user=5", "true"]
+  - name: map-user as a name
+    args: ["unshare", "--map-user=root", "true"]
+  - name: map-group
+    args: ["unshare", "--map-group=5", "true"]
+  - name: a bad map-user
+    args: ["unshare", "--map-user=foo", "true"]
+  - name: a bad map-group
+    args: ["unshare", "--map-group=foo", "true"]
+  - name: map-user -1
+    args: ["unshare", "--map-user=-1", "true"]
+  - name: map-user 4294967295
+    args: ["unshare", "--map-user=4294967295", "true"]
+  - name: map-user 4294967294
+    args: ["unshare", "--map-user=4294967294", "true"]
+  - name: setuid without a map
+    args: ["unshare", "-U", "-S", "0", "true"]
+  - name: setuid with a map
+    args: ["unshare", "-r", "-S", "0", "true"]
+  - name: setuid to an ID without a map
+    args: ["unshare", "-r", "-S", "5", "true"]
+  - name: setgid when setgroups is denied
+    args: ["unshare", "-r", "-G", "0", "true"]
+  - name: setuid and setgid
+    args: ["unshare", "-r", "-S", "0", "-G", "0", "true"]
+  - name: a bad setuid
+    args: ["unshare", "-S", "x", "true"]
+  - name: setuid -1
+    args: ["unshare", "-S", "-1", "true"]
+  - name: setuid that wraps
+    args: ["unshare", "-r", "-S", "4294967296", "true"]
+  - name: a bad setgid
+    args: ["unshare", "-G", "x", "true"]
+  - name: setgroups allow with map root
+    args: ["unshare", "-r", "--setgroups", "allow", "true"]
+  - name: setgroups allow with map-group
+    args: ["unshare", "--map-group=0", "--setgroups=allow", "true"]
+  - name: setgroups allow with map-current-user
+    args: ["unshare", "-c", "--setgroups=allow", "true"]
+  - name: setgroups deny in a user namespace
+    args: ["unshare", "-U", "--setgroups", "deny", "true"]
+  - name: setgroups allow in a user namespace
+    args: ["unshare", "-U", "--setgroups", "allow", "true"]
+  - name: setgroups deny with map root
+    args: ["unshare", "-r", "--setgroups=deny", "true"]
+  - name: a bad setgroups
+    args: ["unshare", "--setgroups", "foo", "true"]
+  - name: setgroups without a user namespace
+    args: ["unshare", "--setgroups=deny", "true"]
+  - name: propagation private
+    args: ["unshare", "-rm", "--propagation", "private", "true"]
+  - name: propagation unchanged
+    args: ["unshare", "-rm", "--propagation", "unchanged", "true"]
+  - name: propagation without a mount namespace
+    args: ["unshare", "-r", "--propagation", "slave", "true"]
+  - name: a bad propagation
+    args: ["unshare", "-r", "--propagation", "foo", "true"]
+  - name: propagation slave
+    args: ["unshare", "-rm", "--propagation", "slave", "true"]
+  - name: propagation shared
+    args: ["unshare", "-rm", "--propagation=shared", "true"]
+  - name: mount-proc without a PID namespace
+    args: ["unshare", "-r", "--mount-proc", "true"]
+  - name: mount-proc in a PID namespace without fork
+    args: ["unshare", "-rp", "--mount-proc", "true"]
+  - name: mount-proc at a directory without fork
+    args: ["unshare", "-rp", "--mount-proc=/tmp", "true"]
+  - name: mount-proc without a user namespace
+    args: ["unshare", "--mount-proc", "true"]
+  - name: monotonic without a time namespace
+    args: ["unshare", "-r", "--monotonic", "5", "true"]
+  - name: boottime without a time namespace
+    args: ["unshare", "-r", "--boottime", "5", "true"]
+  - name: a missing root
+    args: ["unshare", "-r", "--root", "no-such-folder", "true"]
+  - name: a root that is a file
+    args: ["unshare", "-r", "--root", "f", "true"]
+    files:
+      - path: f
+        data: "x\n"
+  - name: an empty root
+    args: ["unshare", "-r", "--root", "", "true"]
+  - name: a root without a user namespace
+    args: ["unshare", "--root", "/", "true"]
+  - name: a missing directory
+    args: ["unshare", "-r", "--wd", "no-such-folder", "true"]
+  - name: a directory that is a file
+    args: ["unshare", "-r", "-w", "f", "true"]
+    files:
+      - path: f
+        data: "x\n"
+  - name: an empty directory
+    args: ["unshare", "-r", "--wd", "", "true"]
+  - name: a directory without namespaces
+    args: ["unshare", "--wd", "d", "true"]
+    files:
+      - path: d
+        dir: true
+  - name: a missing directory in a new root
+    args: ["unshare", "-r", "--root", "/", "--wd", "/no-such-folder", "true"]
+  - name: keep-caps
+    args: ["unshare", "-r", "--keep-caps", "true"]
+  - name: a namespace before the root
+    args: ["unshare", "-m", "--root", "/", "true"]

@@ -1,0 +1,160 @@
+# The answers of pgrep from procps-ng 4.0.7 to the cases in testdata/applets/pgrep.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: pgrep from procps-ng 4.0.7
+cases:
+- name: no criteria
+  stdout: ""
+  stderr: "pgrep: no matching criteria specified\nTry `pgrep --help' for more information.\n"
+  status: 2
+- name: a delimiter and no criteria
+  stdout: ""
+  stderr: "pgrep: no matching criteria specified\nTry `pgrep --help' for more information.\n"
+  status: 2
+- name: two patterns
+  stdout: ""
+  stderr: "pgrep: only one pattern can be provided\nTry `pgrep --help' for more information.\n"
+  status: 2
+- name: a bad pattern
+  stdout: ""
+  stderr: "pgrep: regex error: Unmatched ( or \\(\n"
+  status: 2
+- name: a bad bracket
+  stdout: ""
+  stderr: "pgrep: regex error: Unmatched [, [^, [:, [., or [=\n"
+  status: 2
+- name: no match
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: no match, counted
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: a long name
+  stdout: ""
+  stderr: "pgrep: pattern that searches for process name longer than 15 characters will result in zero matches\nTry `pgrep -f' option to match against the complete command line.\n"
+  status: 1
+- name: a long name, counted
+  stdout: |
+    0
+  stderr: "pgrep: pattern that searches for process name longer than 15 characters will result in zero matches\nTry `pgrep -f' option to match against the complete command line.\n"
+  status: 1
+- name: an exact name
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: an unknown user
+  stdout: ""
+  stderr: "pgrep: invalid user name: nosuchuser\n"
+  status: 2
+- name: an unknown real user
+  stdout: ""
+  stderr: "pgrep: invalid user name: nosuchuser\n"
+  status: 2
+- name: an unknown group
+  stdout: ""
+  stderr: "pgrep: invalid group name: nosuchgroup\n"
+  status: 2
+- name: a bad process group
+  stdout: ""
+  stderr: "pgrep: invalid process group: x\n"
+  status: 2
+- name: a bad parent
+  stdout: ""
+  stderr: "pgrep: not a number: x\n"
+  status: 2
+- name: a bad session
+  stdout: ""
+  stderr: "pgrep: invalid session id: x\n"
+  status: 2
+- name: a bad process
+  stdout: ""
+  stderr: "pgrep: not a number: x\n"
+  status: 2
+- name: a process that does not exist
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a process that does not exist, counted
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: a list with empty items
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a process too large
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a parent that does not exist
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a terminal that does not exist
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a state that no process has
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: older with letters
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a pid file that does not exist
+  stdout: ""
+  stderr: "pgrep: Unable to open pidfile: No such file or directory\n"
+  status: 1
+- name: an empty pid file
+  stdout: ""
+  stderr: "pgrep: pidfile not valid\nTry `pgrep --help' for more information.\n"
+  status: 1
+  files:
+  - path: pf
+    mode: "644"
+- name: a pid file of a process that does not exist
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: pf
+    data: |
+      99999999
+    mode: "644"
+- name: a pid file that is not locked
+  stdout: ""
+  stderr: "pgrep: Locking check for pidfile failed: Success\n"
+  status: 1
+  files:
+  - path: pf
+    data: |
+      99999999
+    mode: "644"
+- name: -L without -F
+  stdout: ""
+  stderr: "pgrep: -L without -F makes no sense\nTry `pgrep --help' for more information.\n"
+  status: 2
+- name: the signal, taken
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: quiet
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a bad list of namespaces
+  stdout: ""
+  stderr: ""
+  status: 2
+- name: an environment that no process has
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a control group that no process has
+  stdout: ""
+  stderr: ""
+  status: 1

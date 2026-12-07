@@ -1,0 +1,137 @@
+# The cases of the applet stty (D51). internal/cmd/appletgolden records the
+# answers of GNU stty to them in golden/stty.yaml. No case has a terminal,
+# so most cases end at the standard input. stty_test.go checks a terminal
+# with a fake part Terms.
+cases:
+  - name: no terminal
+    args: [stty]
+  - name: all without a terminal
+    args: [stty, -a]
+  - name: save without a terminal
+    args: [stty, -g]
+  - name: a setting without a terminal
+    args: [stty, -echo]
+  - name: a speed without a terminal
+    args: [stty, "12345"]
+  - name: rows with a bad number, before the terminal
+    args: [stty, rows, x]
+  - name: an unknown setting
+    args: [stty, foo]
+  - name: an unknown setting with a dash
+    args: [stty, -foo]
+  - name: a dash alone
+    args: [stty, "-"]
+  - name: a missing control character
+    args: [stty, intr]
+  - name: a control character of two letters
+    args: [stty, intr, ab]
+  - name: a control character past 255
+    args: [stty, intr, "256"]
+  - name: a control character in octal past 255
+    args: [stty, intr, "0400"]
+  - name: a bad octal control character
+    args: [stty, intr, "08"]
+  - name: a control character that is a flag
+    args: [stty, intr, -x]
+  - name: the end of the flags as a control character
+    args: [stty, intr, --]
+  - name: a missing number of rows
+    args: [stty, rows]
+  - name: a missing speed
+    args: [stty, ispeed]
+  - name: min past 255
+    args: [stty, min, "256"]
+  - name: min below 0
+    args: [stty, min, "-1"]
+  - name: an empty min
+    args: [stty, min, ""]
+  - name: time with a bad number
+    args: [stty, time, 1e]
+  - name: a line discipline past 255
+    args: [stty, line, "300"]
+  - name: a line discipline past 64 bits
+    args: [stty, line, "99999999999999999999"]
+  - name: a bad line discipline
+    args: [stty, line, x]
+  - name: all and save
+    args: [stty, -a, -g]
+  - name: all and save in one argument
+    args: [stty, -ga]
+  - name: save and all as long flags
+    args: [stty, --save, --all]
+  - name: all and a setting
+    args: [stty, -a, intr, ^C]
+  - name: a setting and save
+    args: [stty, sane, -g]
+  - name: all with an unknown letter
+    args: [stty, -ax]
+  - name: an unknown letter before all
+    args: [stty, -xa]
+  - name: all and drain
+    args: [stty, -a, drain]
+  - name: save and size
+    args: [stty, -g, size]
+  - name: a missing device
+    args: [stty, -F]
+  - name: a missing long device
+    args: [stty, --file]
+  - name: a device that does not exist
+    args: [stty, -F, nofile]
+  - name: a device that is a file
+    args: [stty, --file=f, -a]
+    files:
+      - {path: f, data: "x\n"}
+  - name: a device in one argument
+    args: [stty, -aFf]
+    files:
+      - {path: f, data: "x\n"}
+  - name: an abbreviated device
+    args: [stty, --fi, f]
+    files:
+      - {path: f, data: "x\n"}
+  - name: two devices
+    args: [stty, -F, a, -F, b]
+  - name: two devices after a bad setting
+    args: [stty, foo, -F, a, -F, b]
+  - name: a bad setting beside a device that does not exist
+    args: [stty, -F, nofile, foo]
+  - name: an unknown long flag
+    args: [stty, --bogus]
+  - name: a long flag with a value
+    args: [stty, --all=1]
+  - name: help with a value
+    args: [stty, --help=x]
+  - name: an abbreviated flag
+    args: [stty, --al]
+  - name: the end of the flags first
+    args: [stty, --, foo]
+  - name: the end of the flags after a setting
+    args: [stty, intr, ^C, --]
+  - name: modes that take no dash
+    args: [stty, -cs8]
+  - name: a combination that takes no dash
+    args: [stty, -sane]
+  - name: size with a dash
+    args: [stty, -size]
+  - name: rows with a dash
+    args: [stty, -rows, "3"]
+  - name: a control character with a dash
+    args: [stty, -intr, a]
+  - name: a bad speed
+    args: [stty, 9600x]
+  - name: a speed in hexadecimal
+    args: [stty, "0x100"]
+  - name: a speed past the limit
+    args: [stty, "4294967295"]
+  - name: a speed below 0
+    args: [stty, "-9600"]
+  - name: a speed in exponent form
+    args: [stty, 1e3]
+  - name: a saved form that is short
+    args: [stty, "500:5:bf:8a3b"]
+  - name: a saved form with a bad digit
+    args: [stty, "2502:5:f00bf:8a3bg:3:1c:7f:15:4:0:1:0:11:13:1a:0:12:f:17:16:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0"]
+  - name: a saved form with a character past 255
+    args: [stty, "2502:5:f00bf:8a3b:3:1c:7f:15:4:0:1:0:11:13:1a:0:12:f:17:16:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:100"]
+  - name: a good saved form without a terminal
+    args: [stty, "0x2502:5:f00bf:8A3B:3:1c:7f:15:4:0:1:0:11:13:1a:0:12:f:17:16:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0"]

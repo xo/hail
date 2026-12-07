@@ -1,0 +1,223 @@
+# The cases of the applet cksum (D51). internal/cmd/appletgolden records the
+# answers of GNU cksum to them in golden/cksum.yaml. Go has no SM3, so no
+# case runs cksum -a sm3.
+cases:
+  - name: the standard input
+    args: [cksum]
+    stdin: "abc"
+  - name: empty input
+    args: [cksum]
+  - name: files
+    args: [cksum, a, e, "-"]
+    stdin: "abc"
+    files:
+      - {path: a, data: "abc"}
+      - {path: e, data: ""}
+  - name: a long file
+    args: [cksum]
+    stdin: "The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog.\n"
+  - name: high bytes
+    args: [cksum]
+    stdin: "\xff\xfe\x80\0"
+  - name: crc32b
+    args: [cksum, -a, crc32b, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: bsd and sysv
+    args: [cksum, -a, bsd, a, e]
+    files:
+      - {path: a, data: "abc"}
+      - {path: e, data: ""}
+  - name: sysv
+    args: [cksum, --algorithm=sysv, a, e]
+    files:
+      - {path: a, data: "abc"}
+      - {path: e, data: ""}
+  - name: md5
+    args: [cksum, -a, md5, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: md5 untagged
+    args: [cksum, -a, md5, --untagged, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: md5 untagged binary
+    args: [cksum, -a, md5, --untagged, -b, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: md5 binary stays tagged
+    args: [cksum, -a, md5, --binary, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: md5 text untagged
+    args: [cksum, -a, md5, --text, --untagged, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: text needs untagged
+    args: [cksum, -t, a]
+  - name: tag after untagged
+    args: [cksum, -a, md5, --untagged, --tag, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: sha1, sha224, sha256, sha384 and sha512
+    args: [cksum, -a, sha1, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: sha512
+    args: [cksum, -a, sha512, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: sha2 needs a length
+    args: [cksum, -a, sha2, a]
+  - name: sha2 256
+    args: [cksum, -a, sha2, -l, "256", a]
+    files:
+      - {path: a, data: "abc"}
+  - name: sha2 384 untagged
+    args: [cksum, -a, sha2, -l, "384", --untagged, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: sha2 a bad length
+    args: [cksum, -a, sha2, -l, "100", a]
+  - name: sha3 needs a length
+    args: [cksum, -a, sha3, a]
+  - name: sha3 of each length
+    args: [cksum, -a, sha3, -l, "224", a]
+    files:
+      - {path: a, data: "abc"}
+  - name: sha3 512
+    args: [cksum, -a, sha3, -l, "512", a]
+    files:
+      - {path: a, data: "abc"}
+  - name: sha3 a bad length
+    args: [cksum, -a, sha3, -l, "128", a]
+  - name: blake2b
+    args: [cksum, -a, blake2b, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: blake2b 128
+    args: [cksum, -a, blake2b, -l, "128", a]
+    files:
+      - {path: a, data: "abc"}
+  - name: blake2b a length too large
+    args: [cksum, -a, blake2b, -l, "520", a]
+  - name: a length for md5
+    args: [cksum, -a, md5, -l, "128", a]
+  - name: a length for crc
+    args: [cksum, -l, "8", a]
+  - name: base64
+    args: [cksum, -a, sha1, --base64, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: base64 untagged
+    args: [cksum, -a, sha1, --base64, --untagged, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: base64 of crc
+    args: [cksum, --base64, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: raw md5
+    args: [cksum, -a, md5, --raw, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: raw crc
+    args: [cksum, --raw]
+    stdin: "abc"
+  - name: raw bsd
+    args: [cksum, -a, bsd, --raw]
+    stdin: "abc"
+  - name: raw sysv
+    args: [cksum, -a, sysv, --raw]
+    stdin: "abc"
+  - name: raw crc32b
+    args: [cksum, -a, crc32b, --raw]
+    stdin: "abc"
+  - name: raw with two files
+    args: [cksum, --raw, a, e]
+  - name: raw and base64
+    args: [cksum, --base64, --raw, -a, md5, a]
+  - name: zero
+    args: [cksum, -z, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: zero with md5
+    args: [cksum, -a, md5, -z, "b\\c"]
+    files:
+      - {path: "b\\c", data: "x"}
+  - name: names to escape
+    args: [cksum, -a, md5, "b\\c", "n\nl"]
+    files:
+      - {path: "b\\c", data: "x"}
+      - {path: "n\nl", data: "x"}
+  - name: names that crc does not escape
+    args: [cksum, "b\\c", "n\nl"]
+    files:
+      - {path: "b\\c", data: "x"}
+      - {path: "n\nl", data: "x"}
+  - name: a bad algorithm
+    args: [cksum, -a, foo, a]
+  - name: an abbreviated algorithm
+    args: [cksum, -a, sy, a]
+  - name: a missing file and a directory
+    args: [cksum, nofile, d, a]
+    files:
+      - {path: a, data: "abc"}
+      - {path: d, dir: true}
+  - name: check every tag
+    args: [cksum, -c, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "MD5 (a) = 900150983cd24fb0d6963f7d28e17f72\nSHA1 (a) = a9993e364706816aba3e25717850c26c9cd0d89d\nSHA384 (a) = cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7\nSHA3-224 (a) = e642824c3f8cf24ad09234ee7d3c766fc9a3a5168d0c94ad73b46fdf\nSHA1 (a) = qZk+NkcGgWq6PiVxeFDCbJzQ2J0=\nBLAKE2b-128 (a) = cf4ab791c62b8d2b2109c90275287816\n"}
+  - name: check untagged lines need an algorithm
+    args: [cksum, -c, -w, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  a\n"}
+  - name: check untagged lines with an algorithm
+    args: [cksum, -a, md5, -c, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  a\nkAFQmDzST7DWlj99KOF/cg==  a\nMD5 (a) = 900150983cd24fb0d6963f7d28e17f72\nSHA1 (a) = a9993e364706816aba3e25717850c26c9cd0d89d\n"}
+  - name: check sha2 untagged
+    args: [cksum, -a, sha2, -c, -w, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  a\nSHA384 (a) = cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7\nSHA1 (a) = a9993e364706816aba3e25717850c26c9cd0d89d\n"}
+  - name: check blake2b untagged
+    args: [cksum, -a, blake2b, -c, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "cf4ab791c62b8d2b2109c90275287816  a\nbddd813c634239723171ef3fee98579b94964e3bb1cb3e427262c8c068d52319  a\n"}
+  - name: check crc
+    args: [cksum, -a, crc, -c, -z, sums]
+  - name: check a mismatch
+    args: [cksum, -c, sums]
+    files:
+      - {path: a, data: "abd"}
+      - {path: sums, data: "MD5 (a) = 900150983cd24fb0d6963f7d28e17f72\n"}
+  - name: check with tag
+    args: [cksum, -a, md5, -c, --tag, sums]
+  - name: check with untagged
+    args: [cksum, -a, md5, -c, --untagged, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  a\n"}
+  - name: check with raw
+    args: [cksum, -c, --raw, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: sums, data: "MD5 (a) = 900150983cd24fb0d6963f7d28e17f72\n"}
+  - name: check with zero
+    args: [cksum, -c, -z, sums]
+  - name: check with text
+    args: [cksum, -c, -t, sums]
+  - name: quiet without check
+    args: [cksum, --quiet, a]
+  - name: an ambiguous flag
+    args: [cksum, --s, a]
+  - name: another ambiguous flag
+    args: [cksum, --t, a]
+  - name: debug
+    args: [cksum, --debug, a]
+    skip: "GNU names the instructions of the processor that it uses"

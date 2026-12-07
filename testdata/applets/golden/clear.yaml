@@ -1,0 +1,30 @@
+# The answers of /usr/bin/clear: invalid option -- '-' to the cases in testdata/applets/clear.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: "/usr/bin/clear: invalid option -- '-'"
+cases:
+- name: no TERM
+  stdout: ""
+  stderr: |
+    TERM environment variable not set.
+  status: 1
+- name: no TERM, keeping the scrollback
+  stdout: ""
+  stderr: |
+    TERM environment variable not set.
+  status: 1
+- name: an empty TERM
+  stdout: ""
+  stderr: "'': unknown terminal type.\n"
+  status: 1
+- name: an unknown TERM
+  stdout: ""
+  stderr: "'bogus': unknown terminal type.\n"
+  status: 1
+- name: an unknown terminal for -T
+  stdout: ""
+  stderr: "'bogus': unknown terminal type.\n"
+  status: 1
+- name: an unknown terminal for -T and a TERM
+  stdout: ""
+  stderr: "'nosuchterm': unknown terminal type.\n"
+  status: 1

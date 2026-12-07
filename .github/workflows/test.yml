@@ -65,6 +65,7 @@ jobs:
         run: |
           go build ./...
           go build -o "hail$(go env GOEXE)" .
+          go build -tags applets -o "hail-applets$(go env GOEXE)" .
 
       # CGO_ENABLED=0 above keeps runtime/cgo out. This step fails when a
       # change brings it back, such as a step or a script that turns cgo on
@@ -146,18 +147,30 @@ jobs:
       - name: Build
         run: |
           tinygo build -stack-size=8MB -o hail .
+          tinygo build -tags applets,noasm -stack-size=8MB -o /dev/null .
+
+      # each applet builds as a binary of its own with TinyGo too (D54,
+      # W107). Go builds them in the test of each system. The decoder of
+      # zstd in klauspost/compress builds under TinyGo only with the tag
+      # noasm, which the applet file needs (W121). Only klauspost/compress
+      # reads the tag, so every build of TinyGo here passes it
+      - name: Build the standalone applets
+        run: |
+          ls -d applets/cmd/*/ | xargs -P "$(nproc)" -I{} tinygo build -tags noasm -stack-size=8MB -o /dev/null ./{}
 
       - name: Start a systemd user manager
         uses: ./.github/actions/user-systemd
 
       # under TinyGo each goroutine is a thread, and the tests of interp
-      # start more than the 1024 tasks that contain.sh allows by default
+      # start more than the 1024 tasks that contain.sh allows by default.
+      # The tag noasm gives applets/file and applets/all the decoder of
+      # zstd, as in the build of the standalone applets
       - name: Test
         env:
           HAIL_TASKS: '8192'
           HAIL_MEMORY: 8G
         run: |
-          contrib/contain.sh tinygo test -stack-size=8MB $(go list ./... | grep -v /internal/)
+          contrib/contain.sh tinygo test -tags noasm -stack-size=8MB $(go list ./... | grep -v /internal/)
           (cd pattern && ../contrib/contain.sh tinygo test -stack-size=8MB ./...)
 
   # The build with the tag gnubash, which holds the texts of the help of

@@ -1,0 +1,285 @@
+# The cases of the applet expr (D51). internal/cmd/appletgolden records the
+# answers of GNU expr to them in golden/expr.yaml.
+cases:
+  - name: "no operand"
+    args: ["expr"]
+  - name: "help with another argument"
+    args: ["expr", "--help", "x"]
+  - name: "an option with a value is a string"
+    args: ["expr", "--help=x"]
+  - name: "an unknown long option is a string"
+    args: ["expr", "--x"]
+  - name: "a short option is a string"
+    args: ["expr", "-h"]
+  - name: "the end of the options is skipped"
+    args: ["expr", "--", "1", "+", "1"]
+  - name: "the end of the options alone"
+    args: ["expr", "--"]
+  - name: "a second end of the options is a string"
+    args: ["expr", "--", "--"]
+  - name: "a string"
+    args: ["expr", "abc"]
+  - name: "an empty string"
+    args: ["expr", ""]
+  - name: "zero"
+    args: ["expr", "0"]
+  - name: "minus zero"
+    args: ["expr", "-0"]
+  - name: "zeros"
+    args: ["expr", "00"]
+  - name: "a dash"
+    args: ["expr", "-"]
+  - name: "sum"
+    args: ["expr", "1", "+", "2"]
+  - name: "large integers"
+    args: ["expr", "99999999999999999999", "+", "1"]
+  - name: "large product"
+    args: ["expr", "9223372036854775807", "*", "9223372036854775807"]
+  - name: "leading zeros"
+    args: ["expr", "007", "+", "1"]
+  - name: "negative"
+    args: ["expr", "-1", "+", "1"]
+  - name: "a plus sign is no integer"
+    args: ["expr", "+1", "+", "1"]
+  - name: "a space is no integer"
+    args: ["expr", " 1", "+", "1"]
+  - name: "non-integer argument"
+    args: ["expr", "a", "+", "1"]
+  - name: "division"
+    args: ["expr", "-5", "/", "2"]
+  - name: "remainder"
+    args: ["expr", "-5", "%", "2"]
+  - name: "remainder of a negative divisor"
+    args: ["expr", "7", "%", "-3"]
+  - name: "quotient of negatives"
+    args: ["expr", "-5", "/", "-2"]
+  - name: "division by zero"
+    args: ["expr", "5", "/", "0"]
+  - name: "remainder by zero"
+    args: ["expr", "5", "%", "0"]
+  - name: "precedence"
+    args: ["expr", "2", "+", "3", "*", "4"]
+  - name: "left to right"
+    args: ["expr", "1", "-", "2", "-", "3"]
+  - name: "division left to right"
+    args: ["expr", "8", "/", "2", "/", "2"]
+  - name: "parentheses"
+    args: ["expr", "(", "1", "+", "2", ")", "*", "3"]
+  - name: "nested parentheses"
+    args: ["expr", "(", "(", "1", ")", ")"]
+  - name: "numeric comparison"
+    args: ["expr", "10", "<", "9"]
+  - name: "string comparison"
+    args: ["expr", "10", "<", "9a"]
+  - name: "equal numbers"
+    args: ["expr", "1", "=", "01"]
+  - name: "double equals"
+    args: ["expr", "a", "==", "a"]
+  - name: "not equal"
+    args: ["expr", "1", "!=", "2"]
+  - name: "less or equal"
+    args: ["expr", "1", "<=", "1"]
+  - name: "greater or equal"
+    args: ["expr", "a", ">=", "b"]
+  - name: "greater bytes"
+    args: ["expr", "a", ">", "B"]
+  - name: "comparisons chain"
+    args: ["expr", "1", "<", "2", "<", "3"]
+  - name: "large comparison"
+    args: ["expr", "18446744073709551616", "<", "18446744073709551617"]
+  - name: "or takes the left"
+    args: ["expr", "3", "|", "4"]
+  - name: "or takes the right"
+    args: ["expr", "", "|", "a"]
+  - name: "or of two nulls"
+    args: ["expr", "0", "|", ""]
+  - name: "or of null and zero"
+    args: ["expr", "", "|", "0"]
+  - name: "and of values"
+    args: ["expr", "3", "&", "4"]
+  - name: "and with zero"
+    args: ["expr", "3", "&", "0"]
+  - name: "and with minus zeros"
+    args: ["expr", "-00", "&", "1"]
+  - name: "or does not compute the right"
+    args: ["expr", "1", "|", "1", "/", "0"]
+  - name: "and does not compute the right"
+    args: ["expr", "0", "&", "1", "/", "0"]
+  - name: "or computes a right that counts"
+    args: ["expr", "0", "|", "1", "/", "0"]
+  - name: "or does not compile the right"
+    args: ["expr", "1", "|", "a", ":", "\\("]
+  - name: "or still reads the syntax of the right"
+    args: ["expr", "1", "|", "length"]
+  - name: "precedence of or and and"
+    args: ["expr", "1", "|", "2", "&", "0"]
+  - name: "match length"
+    args: ["expr", "abc", ":", "a."]
+  - name: "match group"
+    args: ["expr", "abc", ":", "a\\(.\\)"]
+  - name: "the match is anchored"
+    args: ["expr", "abc", ":", "b"]
+  - name: "an unset group"
+    args: ["expr", "abc", ":", "\\(x\\)*"]
+  - name: "a group that does not take part"
+    args: ["expr", "abc", ":", "\\(b\\)*a"]
+  - name: "an empty group"
+    args: ["expr", "", ":", "\\(\\)"]
+  - name: "match keyword"
+    args: ["expr", "match", "abc", "ab"]
+  - name: "match as an operand"
+    args: ["expr", "match", ":", "m"]
+  - name: "alternation"
+    args: ["expr", "abc", ":", "a\\|b"]
+  - name: "plus"
+    args: ["expr", "aaa", ":", "a\\+"]
+  - name: "question mark"
+    args: ["expr", "aaa", ":", "a\\?"]
+  - name: "interval"
+    args: ["expr", "abc", ":", "a\\{,2\\}"]
+  - name: "braces without a backslash are literal"
+    args: ["expr", "a{1", ":", "a{1"]
+  - name: "caret is an anchor"
+    args: ["expr", "^a", ":", "^a"]
+  - name: "caret later is literal"
+    args: ["expr", "b^a", ":", ".*^a"]
+  - name: "dollar"
+    args: ["expr", "abc", ":", "c$"]
+  - name: "a leading star is literal"
+    args: ["expr", "*a", ":", "*a"]
+  - name: "a leading interval is literal"
+    args: ["expr", "{1}", ":", "\\{1\\}"]
+  - name: "an interval after a literal brace"
+    args: ["expr", "{1}}", ":", "\\{1\\}\\{2\\}"]
+  - name: "an interval after a caret is literal"
+    args: ["expr", "{1}", ":", "^\\{1\\}"]
+  - name: "a backward range is empty"
+    args: ["expr", "a", ":", "[b-a]"]
+  - name: "a back reference"
+    args: ["expr", "abab", ":", "\\(ab\\)\\1"]
+  - name: "word escapes"
+    args: ["expr", "a b", ":", "a\\Wb"]
+  - name: "buffer anchors"
+    args: ["expr", "ab", ":", "\\`ab\\'"]
+  - name: "word boundary"
+    args: ["expr", "ab", ":", "a\\b"]
+  - name: "dot matches a new line"
+    args: ["expr", "a\nb", ":", "a.b"]
+  - name: "dollar before a new line"
+    args: ["expr", "a\nb", ":", "a$"]
+  - name: "colon chains"
+    args: ["expr", "a", ":", "a", ":", "1"]
+  - name: "a colon result in a sum"
+    args: ["expr", "12", ":", "1", "+", "1"]
+  - name: "a group result is a string"
+    args: ["expr", "abc", ":", "a\\(b\\)", "+", "1"]
+  - name: "unmatched group"
+    args: ["expr", "abc", ":", "\\("]
+  - name: "unmatched brace"
+    args: ["expr", "abc", ":", "a\\{1"]
+  - name: "invalid class"
+    args: ["expr", "a", ":", "[[:foo:]]"]
+  - name: "unmatched bracket"
+    args: ["expr", "a", ":", "[a"]
+  - name: "trailing backslash"
+    args: ["expr", "a", ":", "x\\"]
+  - name: "invalid back reference"
+    args: ["expr", "a", ":", "\\(a\\)\\2"]
+  - name: "invalid interval"
+    args: ["expr", "a", ":", "a\\{1,0\\}"]
+  - name: "too big"
+    args: ["expr", "a", ":", "a\\{32768\\}"]
+  - name: "substr"
+    args: ["expr", "substr", "abcdef", "2", "3"]
+  - name: "substr from zero"
+    args: ["expr", "substr", "abc", "0", "1"]
+  - name: "substr from a string"
+    args: ["expr", "substr", "abc", "a", "1"]
+  - name: "substr of a negative length"
+    args: ["expr", "substr", "abc", "2", "-1"]
+  - name: "substr past the end"
+    args: ["expr", "substr", "abc", "3", "5"]
+  - name: "substr of a large length"
+    args: ["expr", "substr", "abc", "1", "99999999999999999999"]
+  - name: "substr from a large place"
+    args: ["expr", "substr", "abc", "99999999999999999999", "1"]
+  - name: "index"
+    args: ["expr", "index", "abcd", "cb"]
+  - name: "index of nothing"
+    args: ["expr", "index", "abc", ""]
+  - name: "length"
+    args: ["expr", "length", "abc"]
+  - name: "length of nothing"
+    args: ["expr", "length", ""]
+  - name: "length of a plus"
+    args: ["expr", "length", "+", "length"]
+  - name: "plus quotes a keyword"
+    args: ["expr", "+", "match"]
+  - name: "plus quotes a plus"
+    args: ["expr", "+", "+"]
+  - name: "plus quotes a parenthesis"
+    args: ["expr", "+", "("]
+  - name: "an operator alone is a string"
+    args: ["expr", "*"]
+  - name: "equals of equals"
+    args: ["expr", "=", "=", "="]
+  - name: "a parenthesis that is quoted"
+    args: ["expr", "(", "+", ")", ")"]
+  - name: "missing argument"
+    args: ["expr", "1", "+"]
+  - name: "missing argument after plus"
+    args: ["expr", "+"]
+  - name: "missing argument after length"
+    args: ["expr", "length"]
+  - name: "length of length"
+    args: ["expr", "length", "length"]
+  - name: "missing argument after match"
+    args: ["expr", "match"]
+  - name: "missing argument after index"
+    args: ["expr", "index"]
+  - name: "missing argument of substr"
+    args: ["expr", "substr", "abc", "1"]
+  - name: "missing argument after a parenthesis"
+    args: ["expr", "("]
+  - name: "missing argument after or"
+    args: ["expr", "(", "1", "|"]
+  - name: "expecting a parenthesis after"
+    args: ["expr", "(", "1"]
+  - name: "expecting a parenthesis instead"
+    args: ["expr", "(", "1", "2"]
+  - name: "unexpected parenthesis"
+    args: ["expr", ")"]
+  - name: "empty parentheses"
+    args: ["expr", "(", ")"]
+  - name: "unexpected argument"
+    args: ["expr", "1", "2"]
+  - name: "unexpected argument after parentheses"
+    args: ["expr", "(", "1", ")", "2"]
+  - name: "unexpected argument after length"
+    args: ["expr", "length", "1", "2"]
+  - name: "unexpected argument after index"
+    args: ["expr", "index", "abc", "b", "c"]
+  - name: "a non-integer operator argument"
+    args: ["expr", "1", "+", "*"]
+  - name: "length in UTF-8"
+    args: ["expr", "length", "héllo"]
+    env: [LC_ALL=C.UTF-8]
+  - name: "length in the C locale"
+    args: ["expr", "length", "héllo"]
+  - name: "substr in UTF-8"
+    args: ["expr", "substr", "héllo", "2", "2"]
+    env: [LC_ALL=C.UTF-8]
+  - name: "index in UTF-8"
+    args: ["expr", "index", "héllo", "l"]
+    env: [LC_ALL=C.UTF-8]
+  - name: "dot in UTF-8"
+    args: ["expr", "héllo", ":", "h.l"]
+    env: [LC_ALL=C.UTF-8]
+  - name: "group in UTF-8"
+    args: ["expr", "héllo", ":", "\\(h.\\)"]
+    env: [LC_ALL=C.UTF-8]
+  - name: "dot in the C locale"
+    args: ["expr", "héllo", ":", "h.l"]
+  - name: "class in UTF-8"
+    args: ["expr", "Éb", ":", "[[:upper:]]"]
+    env: [LC_ALL=C.UTF-8]

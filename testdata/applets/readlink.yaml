@@ -1,0 +1,500 @@
+# The cases of the applet readlink (D51). internal/cmd/appletgolden records
+# the answers of GNU readlink to them in golden/readlink.yaml.
+cases:
+  - name: a link
+    args: [readlink, l]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: a link to a directory
+    args: [readlink, ld]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: a dangling link
+    args: [readlink, dangle]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: not a link
+    args: [readlink, f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: not a link verbose
+    args: [readlink, -v, f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: a missing file
+    args: [readlink, nofile]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: a missing file verbose
+    args: [readlink, -v, nofile, l]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: POSIXLY_CORRECT is verbose
+    args: [readlink, f]
+    env: [POSIXLY_CORRECT=1]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: quiet under POSIXLY_CORRECT
+    args: [readlink, -q, f]
+    env: [POSIXLY_CORRECT=1]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: many links
+    args: [readlink, l, ld, chain]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: no newline
+    args: [readlink, -n, l]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: no newline with many
+    args: [readlink, -n, l, ld]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: zero
+    args: [readlink, -z, l, ld]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: canonicalize
+    args: [readlink, -f, l, ld, chain, rel, d/up, ., d/../f, d/e/..]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: canonicalize a missing last element
+    args: [readlink, -f, nofile, d/nofile]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: canonicalize a missing middle element
+    args: [readlink, -f, no/file]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: canonicalize a dangling link
+    args: [readlink, -f, dangle]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: canonicalize a loop
+    args: [readlink, -fv, loop]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: canonicalize existing
+    args: [readlink, -e, l, nofile, dangle, d/]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: canonicalize existing verbose
+    args: [readlink, -ev, nofile, dangle, f/, d/g/]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: canonicalize missing
+    args: [readlink, -m, no/such/file, dangle, f/x, loop, ../w/f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: canonicalize a file with a slash
+    args: [readlink, -f, f/, d/g/x]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: canonicalize verbose errors
+    args: [readlink, -fv, no/file, f/x]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: canonicalize slashes
+    args: [readlink, -f, "d//e/", ./f, "lde/../g"]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: canonicalize an empty name
+    args: [readlink, -fv, ""]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: an empty name
+    args: [readlink, -v, ""]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: no operand
+    args: [readlink]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: an unknown flag
+    args: [readlink, -x]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: the long flags
+    args: [readlink, --canonicalize-existing, --no-newline, --verbose, l]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: an ambiguous long flag
+    args: [readlink, --canon, l]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: the last canonicalize flag wins
+    args: [readlink, -e, -m, no/file]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: a name that needs quotes
+    args: [readlink, -v, "a b"]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}
+  - name: the name of the program in a message
+    args: [/usr/bin/readlink, -v, nofile]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/g, data: ""}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: lde, link: d/e}
+      - {path: dangle, link: nowhere}
+      - {path: loop, link: loop}
+      - {path: rel, link: ../w/f}
+      - {path: chain, link: l}
+      - {path: d/up, link: ..}

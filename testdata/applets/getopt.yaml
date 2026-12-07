@@ -1,0 +1,195 @@
+# The cases of the applet getopt (D51). internal/cmd/appletgolden records
+# the answers of getopt of util-linux to them in golden/getopt.yaml.
+cases:
+  - name: the old form
+    args: [getopt, "ab:c::", -a, -b, x, -cy, z, w]
+  - name: the old form keeps words with spaces apart
+    args: [getopt, a, -a, "x y"]
+  - name: the old form stops at --
+    args: [getopt, a, --, -a, x]
+  - name: the old form ignores a leading plus
+    args: [getopt, "+a", x, -a]
+  - name: the old form with an empty optstring
+    args: [getopt, ""]
+  - name: the old form under POSIXLY_CORRECT
+    args: [getopt, a, x, -a]
+    env: [POSIXLY_CORRECT=1]
+  - name: the old form under GETOPT_COMPATIBLE
+    args: [getopt, -o, ab, --, -a, x, -b]
+    env: [GETOPT_COMPATIBLE=1]
+  - name: short and long options
+    args: [getopt, -o, "ab:c::", -l, "foo,bar:,baz::", --, -a, --foo, --bar=1, --baz, --baz=2, x]
+  - name: an optstring after --
+    args: [getopt, --, "a", -a, x]
+  - name: an optstring after options
+    args: [getopt, -q, "ab", -ba, x, -a]
+  - name: options in a group
+    args: [getopt, -o, ab, --, -ba, -a, -b]
+  - name: operands move to the end
+    args: [getopt, -o, a, --, x, -a, y]
+  - name: a plus stops at the first operand
+    args: [getopt, -o, "+a", --, -a, x, -a]
+  - name: a minus keeps operands in order
+    args: [getopt, -o, "-a", --, x, -a, --, -a, y]
+  - name: POSIXLY_CORRECT stops at the first operand
+    args: [getopt, -o, a, --, x, -a]
+    env: [POSIXLY_CORRECT=1]
+  - name: POSIXLY_CORRECT makes a leading minus an option
+    args: [getopt, -o, "-a", --, -a-]
+    env: [POSIXLY_CORRECT=1]
+  - name: a minus after a plus is an option
+    args: [getopt, -o, "+-a", --, -a-]
+  - name: a minus alone is an operand
+    args: [getopt, -o, a, --, "-", -a]
+  - name: options after -- are operands
+    args: [getopt, -o, ab, --, -ab, --, -a]
+  - name: an empty operand
+    args: [getopt, -o, a, --, ""]
+  - name: a quote in an operand
+    args: [getopt, -o, a, --, "it's"]
+  - name: a newline in an operand
+    args: [getopt, -o, a, --, "a\nb"]
+  - name: quoting for tcsh
+    args: [getopt, -s, tcsh, -o, a, --, "a b", "a!b", "a\nb", "a\tb", "it's"]
+  - name: quoting for csh
+    args: [getopt, --shell=csh, -o, a, --, "!x", "a\rb\vc\fd"]
+  - name: quoting for sh keeps the bang
+    args: [getopt, -s, sh, -o, a, --, "!x"]
+  - name: an unknown shell
+    args: [getopt, -s, foo, -o, a]
+  - name: no quotes
+    args: [getopt, -u, -o, "a:", --, -a, "x y", ""]
+  - name: an optional argument that is missing
+    args: [getopt, -o, "a::", --, -a, x, -ab]
+  - name: an optional long argument that is missing
+    args: [getopt, -o, a, -l, "foo::", --, --foo, x]
+  - name: an empty long argument
+    args: [getopt, -o, a, -l, "foo:", --, --foo=, x]
+  - name: a required argument takes an option
+    args: [getopt, -o, "a:", --, -a, -x]
+  - name: a required argument takes --
+    args: [getopt, -o, "a:", --, -a, --]
+  - name: a long argument takes an option
+    args: [getopt, -o, a, -l, "foo:", --, --foo, -x]
+  - name: an unknown short option
+    args: [getopt, -o, a, --, -x]
+  - name: an unknown long option
+    args: [getopt, -o, a, --, --foo]
+  - name: an unknown long option with a value
+    args: [getopt, -o, a, -l, foo, --, --bar=1]
+  - name: three dashes
+    args: [getopt, -o, a, -l, foo, --, ---foo]
+  - name: a missing short argument
+    args: [getopt, -o, "a:", --, -a]
+  - name: a missing long argument
+    args: [getopt, -o, a, -l, "foo:", --, --foo]
+  - name: a value for a long option without one
+    args: [getopt, -o, a, -l, foo, --, --foo=1]
+  - name: a value for an abbreviation
+    args: [getopt, -o, a, -l, foo, --, --fo=1]
+  - name: an ambiguous abbreviation
+    args: [getopt, -l, "foo,food", -o, "", --, --fo]
+  - name: an ambiguous abbreviation with a value
+    args: [getopt, -o, a, -l, "foo,food", --, --fo=1]
+  - name: an exact match is not ambiguous
+    args: [getopt, -o, a, -l, "fo,foo", --, --fo]
+  - name: a long option named twice
+    args: [getopt, -o, a, -l, "foo,foo", --, --fo]
+  - name: a name of one letter
+    args: [getopt, -o, a, -l, "foo,f", --, --f]
+  - name: an equals sign alone matches every long option
+    args: [getopt, -o, a, -l, foo, --, --=x]
+  - name: an equals sign with no long options
+    args: [getopt, -o, a, -l, "", --, --=]
+  - name: the name in messages
+    args: [getopt, -n, prog, -o, "a:", --, -a]
+  - name: an empty name
+    args: [getopt, -n, "", -o, a, --, -x]
+  - name: quiet
+    args: [getopt, -q, -o, "a:", --, -a]
+  - name: a colon turns off the messages
+    args: [getopt, -o, ":a:", --, -a, -x]
+  - name: quiet output
+    args: [getopt, -Q, -o, "a:", --, -a, b]
+  - name: quiet output with an error
+    args: [getopt, -Q, -o, a, --, -x]
+  - name: unknown options stay
+    args: [getopt, -U, -o, a, --, -x, -a, --foo, y]
+  - name: unknown options take the next operand
+    args: [getopt, -U, -o, a, --, y, w, -x, z]
+  - name: an unknown option inside a group
+    args: [getopt, -U, -o, ab, --, -axb, y]
+  - name: unknown with a missing argument
+    args: [getopt, -U, -o, "a:", --, -a]
+  - name: unknown long options
+    args: [getopt, -U, -l, "foo:,bar", -o, a, --, --foo, --bar=1, --baz]
+  - name: alternative long options
+    args: [getopt, -a, -o, a, -l, "foo:", --, -foo, x, -fo=y]
+  - name: alternative falls back to short options
+    args: [getopt, -a, -o, b, -l, foo, --, -bx, -b]
+  - name: alternative prefers a long option
+    args: [getopt, -a, -o, ab, -l, abc, --, -ab]
+  - name: alternative and an ambiguous word
+    args: [getopt, -a, -o, ab, -l, "abc,abd", --, -ab]
+  - name: alternative and an unknown word
+    args: [getopt, -a, -o, a, -l, foo, --, -fo, -x, -bar=1]
+  - name: alternative and a value that is not allowed
+    args: [getopt, -a, -o, a, -l, foo, --, -foo=1]
+  - name: alternative and a missing value
+    args: [getopt, -a, -o, a, -l, "foo:", --, -foo]
+  - name: long options from several -l
+    args: [getopt, --long=foo, --long, bar, -o, "", --, --foo, --bar]
+  - name: long options split by spaces
+    args: [getopt, -l, "foo, bar baz", -o, "", --, --bar, --baz]
+  - name: empty long options
+    args: [getopt, -l, "foo,,bar", -o, "", --, --bar]
+  - name: three colons
+    args: [getopt, -l, "foo:::", -o, "", --, --foo]
+  - name: a leading colon in a long option
+    args: [getopt, -l, ":foo", -o, "", --, --foo]
+  - name: the last -o wins
+    args: [getopt, -o, a, -l, foo, -o, b, --, -a, -b]
+  - name: own options stop at the first operand
+    args: [getopt, -o, a, x, -o, b]
+  - name: own options stop at the first operand under POSIXLY_CORRECT
+    args: [getopt, -o, a, x, -o, b]
+    env: [POSIXLY_CORRECT=1]
+  - name: an optstring taken from the operands
+    args: [getopt, -q, x, -o, a, --, -a]
+  - name: abbreviations of own options
+    args: [getopt, --opt, a, --l, foo, --, -a, --foo]
+  - name: alternative by abbreviation
+    args: [getopt, --a, x]
+  - name: the test option
+    args: [getopt, -T]
+  - name: the test option with operands
+    args: [getopt, -q, -T, x]
+  - name: no arguments
+    args: [getopt]
+  - name: no optstring
+    args: [getopt, -q]
+  - name: only --
+    args: [getopt, --]
+  - name: an empty -o
+    args: [getopt, -o, ""]
+  - name: no parameters
+    args: [getopt, -o, a, --]
+  - name: an unknown own option
+    args: [getopt, -z]
+  - name: an unknown own long option
+    args: [getopt, --foo]
+  - name: a missing -o
+    args: [getopt, -o]
+  - name: a missing --name
+    args: [getopt, --n]
+  - name: a missing --shell
+    args: [getopt, --s]
+  - name: an unknown shell by its long name
+    args: [getopt, --shell=SH]
+  - name: an ambiguous own option
+    args: [getopt, --qu]
+  - name: an ambiguous unquoted or unknown
+    args: [getopt, --u]
+  - name: POSIXLY_CORRECT drops unknown options
+    args: [getopt, -U, -o, "ab:", --, -a, -x, y, --bar=1]
+    env: [POSIXLY_CORRECT=1]

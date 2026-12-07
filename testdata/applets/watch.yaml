@@ -1,0 +1,31 @@
+# The cases of the applet watch (D51). internal/cmd/appletgolden records
+# the answers of watch of procps-ng to them in golden/watch.yaml. watch of
+# procps needs a terminal to run a command, so these cases hold only
+# errors of the arguments that do not print the help of procps.
+# watch_test.go drives the runs with a fake clock and a fake runner.
+cases:
+  - name: an interval that is not a number
+    args: [watch, -n, x, "true"]
+  - name: an interval with an exponent
+    args: [watch, -n, 1e3, "true"]
+  - name: a hexadecimal interval
+    args: [watch, --interval=0x10, "true"]
+  - name: a bad count of equal runs
+    args: [watch, -q, x, "true"]
+  - name: a WATCH_INTERVAL that is not a number
+    args: [watch, "true"]
+    env: [WATCH_INTERVAL=x]
+  - name: an empty WATCH_INTERVAL
+    args: [watch, -n, x, "true"]
+    env: [WATCH_INTERVAL=]
+  - name: a bad WATCH_INTERVAL before help
+    args: [watch, -h]
+    env: [WATCH_INTERVAL=1e3]
+  - name: a bad WATCH_INTERVAL before a bad option
+    args: [watch, --bogus]
+    env: [WATCH_INTERVAL=0x1]
+  - name: a WATCH_INTERVAL of blanks and a bad interval
+    args: [watch, -n, x, "true"]
+    env: ["WATCH_INTERVAL= "]
+  - name: an empty interval
+    args: [watch, -n, "", "true"]

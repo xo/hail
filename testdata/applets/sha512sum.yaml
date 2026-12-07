@@ -1,0 +1,30 @@
+# The cases of the applet sha512sum (D51). internal/cmd/appletgolden records the
+# answers of GNU sha512sum to them in golden/sha512sum.yaml. md5sum.yaml holds most of
+# the cases of the shared code.
+cases:
+  - name: the standard input
+    args: [sha512sum]
+    stdin: "abc"
+  - name: empty input
+    args: [sha512sum]
+  - name: files
+    args: [sha512sum, a, "-", nofile]
+    stdin: "x"
+    files:
+      - {path: a, data: "abc"}
+  - name: tag
+    args: [sha512sum, --tag, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: binary
+    args: [sha512sum, -b, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: check
+    args: [sha512sum, -c, -w, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: b, data: "x"}
+      - {path: sums, data: "garbage\nMD5 (a) = 900150983cd24fb0d6963f7d28e17f72\nSHA512 (a) = ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f\nddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f  a\nddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f  b\na4abd4448c49562d828115d13a1fccea927f52b4d5459297f8b43e42da89238bc13626e43dcb38ddb082488927ec904fb42057443983e88585179d50551afe62 *b\n"}
+  - name: an unknown flag
+    args: [sha512sum, -l, "8"]

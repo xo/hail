@@ -1,0 +1,863 @@
+# The answers of Debian run-parts program, version 5.24 to the cases in testdata/applets/run-parts.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: Debian run-parts program, version 5.24
+cases:
+- name: test
+  stdout: |
+    d/-a
+    d/9-x
+    d/Z
+    d/a
+    d/c_d
+    d/ok-1
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/-a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/.hid
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/9-x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/Z
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/b.sh
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/c_d
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/e f
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/g~
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/noexec
+    data: "#!/bin/sh\n"
+    mode: "644"
+  - path: d/ok-1
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/0
+    data: "#!/bin/sh\n"
+    mode: "700"
+  - path: e/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: e/b
+    data: "#!/bin/sh\n"
+    mode: "755"
+- name: list
+  stdout: |
+    d/-a
+    d/9-x
+    d/Z
+    d/a
+    d/c_d
+    d/noexec
+    d/ok-1
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/-a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/.hid
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/9-x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/Z
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/b.sh
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/c_d
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/e f
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/g~
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/noexec
+    data: "#!/bin/sh\n"
+    mode: "644"
+  - path: d/ok-1
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/0
+    data: "#!/bin/sh\n"
+    mode: "700"
+  - path: e/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: e/b
+    data: "#!/bin/sh\n"
+    mode: "755"
+- name: reverse
+  stdout: |
+    d/ok-1
+    d/c_d
+    d/a
+    d/Z
+    d/9-x
+    d/-a
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/-a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/.hid
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/9-x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/Z
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/b.sh
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/c_d
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/e f
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/g~
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/noexec
+    data: "#!/bin/sh\n"
+    mode: "644"
+  - path: d/ok-1
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/0
+    data: "#!/bin/sh\n"
+    mode: "700"
+  - path: e/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: e/b
+    data: "#!/bin/sh\n"
+    mode: "755"
+- name: a regular expression
+  stdout: |
+    d/a
+    d/b.sh
+    d/c_d
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/-a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/.hid
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/9-x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/Z
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/b.sh
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/c_d
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/e f
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/g~
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/noexec
+    data: "#!/bin/sh\n"
+    mode: "644"
+  - path: d/ok-1
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/0
+    data: "#!/bin/sh\n"
+    mode: "700"
+  - path: e/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: e/b
+    data: "#!/bin/sh\n"
+    mode: "755"
+- name: a regular expression that matches dots
+  stdout: |
+    d/.hid
+    d/b.sh
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/-a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/.hid
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/9-x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/Z
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/b.sh
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/c_d
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/e f
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/g~
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/noexec
+    data: "#!/bin/sh\n"
+    mode: "644"
+  - path: d/ok-1
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/0
+    data: "#!/bin/sh\n"
+    mode: "700"
+  - path: e/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: e/b
+    data: "#!/bin/sh\n"
+    mode: "755"
+- name: two folders merge by name
+  stdout: |
+    d/-a
+    e/0
+    d/9-x
+    d/Z
+    e/a
+    e/b
+    d/c_d
+    d/ok-1
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/-a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/.hid
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/9-x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/Z
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/b.sh
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/c_d
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/e f
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/g~
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/noexec
+    data: "#!/bin/sh\n"
+    mode: "644"
+  - path: d/ok-1
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/0
+    data: "#!/bin/sh\n"
+    mode: "700"
+  - path: e/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: e/b
+    data: "#!/bin/sh\n"
+    mode: "755"
+- name: two folders in reverse
+  stdout: |
+    d/ok-1
+    d/c_d
+    e/b
+    d/a
+    d/Z
+    d/9-x
+    e/0
+    d/-a
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/-a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/.hid
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/9-x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/Z
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/b.sh
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/c_d
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/e f
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/g~
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/noexec
+    data: "#!/bin/sh\n"
+    mode: "644"
+  - path: d/ok-1
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/0
+    data: "#!/bin/sh\n"
+    mode: "700"
+  - path: e/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: e/b
+    data: "#!/bin/sh\n"
+    mode: "755"
+- name: a folder with a slash
+  stdout: |
+    e//0
+    e//a
+    e//b
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/-a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/.hid
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/9-x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/Z
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/b.sh
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/c_d
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/e f
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/g~
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/noexec
+    data: "#!/bin/sh\n"
+    mode: "644"
+  - path: d/ok-1
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/0
+    data: "#!/bin/sh\n"
+    mode: "700"
+  - path: e/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: e/b
+    data: "#!/bin/sh\n"
+    mode: "755"
+- name: a missing folder
+  stdout: |
+    e/0
+    e/a
+    e/b
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/-a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/.hid
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/9-x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/Z
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/b.sh
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/c_d
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/e f
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/g~
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/noexec
+    data: "#!/bin/sh\n"
+    mode: "644"
+  - path: d/ok-1
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/0
+    data: "#!/bin/sh\n"
+    mode: "700"
+  - path: e/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: e/b
+    data: "#!/bin/sh\n"
+    mode: "755"
+- name: a file as a folder
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/-a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/.hid
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/9-x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/Z
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/b.sh
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/c_d
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/e f
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/g~
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/noexec
+    data: "#!/bin/sh\n"
+    mode: "644"
+  - path: d/ok-1
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/0
+    data: "#!/bin/sh\n"
+    mode: "700"
+  - path: e/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: e/b
+    data: "#!/bin/sh\n"
+    mode: "755"
+- name: an umask
+  stdout: |
+    e/0
+    e/a
+    e/b
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/-a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/.hid
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/9-x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/Z
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/b.sh
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/c_d
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/e f
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/g~
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/noexec
+    data: "#!/bin/sh\n"
+    mode: "644"
+  - path: d/ok-1
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/0
+    data: "#!/bin/sh\n"
+    mode: "700"
+  - path: e/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: e/b
+    data: "#!/bin/sh\n"
+    mode: "755"
+- name: a bad umask
+  stdout: ""
+  stderr: "run-parts: bad umask value\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/-a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/.hid
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/9-x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/Z
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/b.sh
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/c_d
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/e f
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/g~
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/noexec
+    data: "#!/bin/sh\n"
+    mode: "644"
+  - path: d/ok-1
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/0
+    data: "#!/bin/sh\n"
+    mode: "700"
+  - path: e/a
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: e/b
+    data: "#!/bin/sh\n"
+    mode: "755"
+- name: list and test
+  stdout: ""
+  stderr: "run-parts: --list and --test can not be used together\nTry `run-parts --help' for more information.\n"
+  status: 1
+- name: no folder
+  stdout: ""
+  stderr: "run-parts: missing operand\nTry `run-parts --help' for more information.\n"
+  status: 1
+- name: an unknown option
+  stdout: ""
+  stderr: "run-parts: unrecognized option '--foo'\nTry `run-parts --help' for more information.\n"
+  status: 1
+- name: an unknown short option
+  stdout: ""
+  stderr: "run-parts: invalid option -- 'x'\nTry `run-parts --help' for more information.\n"
+  status: 1
+- name: a missing argument
+  stdout: ""
+  stderr: "run-parts: option '--arg' requires an argument\nTry `run-parts --help' for more information.\n"
+  status: 1
+- name: lsbsysinit
+  stdout: |
+    l/.a-b
+    l/0_-
+    l/1
+    l/_ab-c
+    l/a
+    l/a-
+    l/a-b-c
+    l/a__b
+    l/ab-1
+    l/ab.c-d
+    l/ab.dpkg-bak
+    l/ab.ucf-new
+    l/ab_c
+    l/b_
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    dir: true
+    mode: "755"
+  - path: l/-a
+    data: |
+      x
+    mode: "755"
+  - path: l/.a-b
+    data: |
+      x
+    mode: "755"
+  - path: l/0_-
+    data: |
+      x
+    mode: "755"
+  - path: l/1
+    data: |
+      x
+    mode: "755"
+  - path: l/Ab
+    data: |
+      x
+    mode: "755"
+  - path: l/Z
+    data: |
+      x
+    mode: "755"
+  - path: l/_a
+    data: |
+      x
+    mode: "755"
+  - path: l/_ab-c
+    data: |
+      x
+    mode: "755"
+  - path: l/a
+    data: |
+      x
+    mode: "755"
+  - path: l/a-
+    data: |
+      x
+    mode: "755"
+  - path: l/a-b-c
+    data: |
+      x
+    mode: "755"
+  - path: l/a.b
+    data: |
+      x
+    mode: "755"
+  - path: l/a.b-c.d
+    data: |
+      x
+    mode: "755"
+  - path: l/a.dpkg-new
+    data: |
+      x
+    mode: "755"
+  - path: l/a__b
+    data: |
+      x
+    mode: "755"
+  - path: l/ab-1
+    data: |
+      x
+    mode: "755"
+  - path: l/ab-c.d
+    data: |
+      x
+    mode: "755"
+  - path: l/ab.c-d
+    data: |
+      x
+    mode: "755"
+  - path: l/ab.dpkg-bak
+    data: |
+      x
+    mode: "755"
+  - path: l/ab.dpkg-old
+    data: |
+      x
+    mode: "755"
+  - path: l/ab.ucf-new
+    data: |
+      x
+    mode: "755"
+  - path: l/ab_c
+    data: |
+      x
+    mode: "755"
+  - path: l/b_
+    data: |
+      x
+    mode: "755"
+  - path: l/x-Y
+    data: |
+      x
+    mode: "755"

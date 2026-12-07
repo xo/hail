@@ -1,0 +1,170 @@
+# The answers of timeout (GNU coreutils) 9.12 to the cases in testdata/applets/timeout.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: timeout (GNU coreutils) 9.12
+cases:
+- name: no operand
+  stdout: ""
+  stderr: |
+    Try 'timeout --help' for more information.
+  status: 125
+- name: no program
+  stdout: ""
+  stderr: |
+    Try 'timeout --help' for more information.
+  status: 125
+- name: a bad interval
+  stdout: ""
+  stderr: "timeout: invalid time interval 'x'\nTry 'timeout --help' for more information.\n"
+  status: 125
+- name: an interval with a bad suffix
+  stdout: ""
+  stderr: "timeout: invalid time interval '1x'\nTry 'timeout --help' for more information.\n"
+  status: 125
+- name: an interval that is not a number
+  stdout: ""
+  stderr: "timeout: invalid time interval 'nan'\nTry 'timeout --help' for more information.\n"
+  status: 125
+- name: an interval with a comma
+  stdout: ""
+  stderr: "timeout: invalid time interval '1,5'\nTry 'timeout --help' for more information.\n"
+  status: 125
+- name: an interval with an empty exponent
+  stdout: ""
+  stderr: "timeout: invalid time interval '1e'\nTry 'timeout --help' for more information.\n"
+  status: 125
+- name: a negative interval is a flag
+  stdout: ""
+  stderr: "timeout: invalid option -- '1'\nTry 'timeout --help' for more information.\n"
+  status: 125
+- name: a negative interval after --
+  stdout: ""
+  stderr: "timeout: invalid time interval '-1'\nTry 'timeout --help' for more information.\n"
+  status: 125
+- name: zero turns the limit off
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: forms of an interval
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: an interval in minutes
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: an interval in days
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a huge interval
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: an infinite interval
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: the status of the program
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: the output of the program
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: the status 124 of the program
+  stdout: ""
+  stderr: ""
+  status: 124
+- name: the time runs out
+  stdout: ""
+  stderr: ""
+  status: 124
+- name: the time runs out with an exponent
+  stdout: ""
+  stderr: ""
+  status: 124
+- name: the time runs out with a suffix
+  stdout: ""
+  stderr: ""
+  status: 124
+- name: preserve the status
+  stdout: ""
+  stderr: ""
+  status: 143
+- name: another signal
+  stdout: ""
+  stderr: ""
+  status: 124
+- name: a signal with SIG
+  stdout: ""
+  stderr: ""
+  status: 124
+- name: a signal in lower case
+  stdout: ""
+  stderr: ""
+  status: 124
+- name: a signal by number
+  stdout: ""
+  stderr: ""
+  status: 124
+- name: KILL
+  stdout: ""
+  stderr: ""
+  status: 137
+  signal: 9
+- name: verbose
+  stdout: ""
+  stderr: "timeout: sending signal TERM to command 'sleep'\n"
+  status: 124
+- name: verbose with KILL
+  stdout: ""
+  stderr: "timeout: sending signal KILL to command 'sleep'\n"
+  status: 137
+  signal: 9
+- name: a bad signal
+  stdout: ""
+  stderr: "timeout: 'FOO': invalid signal\nTry 'timeout --help' for more information.\n"
+  status: 125
+- name: signal 0
+  stdout: ""
+  stderr: ""
+  status: 124
+- name: kill after a time
+  stdout: ""
+  stderr: ""
+  status: 124
+- name: a bad kill interval
+  stdout: ""
+  stderr: "timeout: invalid time interval 'x'\nTry 'timeout --help' for more information.\n"
+  status: 125
+- name: kill-after as an abbreviation
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: foreground
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: foreground and the time runs out
+  stdout: ""
+  stderr: ""
+  status: 124
+- name: a program that is not found
+  stdout: ""
+  stderr: "timeout: failed to run command 'nofile': No such file or directory\n"
+  status: 127
+- name: an unknown flag
+  stdout: ""
+  stderr: "timeout: invalid option -- 'x'\nTry 'timeout --help' for more information.\n"
+  status: 125
+- name: flags stop at the first operand
+  stdout: -v
+  stderr: ""
+  status: 0
+- name: the name of the program in a message
+  stdout: ""
+  stderr: "timeout: invalid time interval 'x'\nTry '/usr/bin/timeout --help' for more information.\n"
+  status: 125

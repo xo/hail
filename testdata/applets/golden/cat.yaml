@@ -1,0 +1,155 @@
+# The answers of cat (GNU coreutils) 9.12 to the cases in testdata/applets/cat.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: cat (GNU coreutils) 9.12
+cases:
+- name: the standard input
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: files and the standard input
+  stdout: |-
+    one
+    in
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+    mode: "644"
+  - path: b
+    data: two
+    mode: "644"
+- name: show all
+  stdout: |
+    a$
+    $
+    $
+    ^Ib^AM-BM-^@M-CM-?^?$
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      
+      
+      	bÿ
+    mode: "644"
+- name: number the lines that are not empty and squeeze across files
+  stdout: "     1\ta\n\n     2\t\tb\n\n     3\ta\n\n     4\t\tb\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |+
+      a
+      
+      
+      	b
+
+    mode: "644"
+- name: number goes on across files
+  stdout: "     1\txa\n     2\t\n     3\tb\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      
+      b
+    mode: "644"
+- name: -e and -t
+  stdout: |
+    ^Ia^[$
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      	a
+    mode: "644"
+- name: a directory and a missing file
+  stdout: |
+    ok
+  stderr: "cat: .: Is a directory\ncat: nofile: No such file or directory\ncat: 'x y': No such file or directory\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      ok
+    mode: "644"
+- name: an ambiguous long flag
+  stdout: ""
+  stderr: "cat: option '--show' is ambiguous; possibilities: '--show-nonprinting' '--show-ends' '--show-tabs' '--show-all'\nTry 'cat --help' for more information.\n"
+  status: 1
+- name: an unknown long flag with a value
+  stdout: ""
+  stderr: "cat: unrecognized option '--foo=bar'\nTry 'cat --help' for more information.\n"
+  status: 1
+- name: an unknown short flag
+  stdout: ""
+  stderr: "cat: invalid option -- 'z'\nTry 'cat --help' for more information.\n"
+  status: 1
+- name: a bool flag with a value
+  stdout: ""
+  stderr: "cat: option '--number' doesn't allow an argument\nTry 'cat --help' for more information.\n"
+  status: 1
+- name: an abbreviation
+  stdout: "     1\ta\n\n     2\tb\n"
+  stderr: ""
+  status: 0
+- name: flags after an operand
+  stdout: "     1\ta\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: the end of the flags
+  stdout: |
+    dash
+  stderr: ""
+  status: 0
+  files:
+  - path: -n
+    data: |
+      dash
+    mode: "644"
+- name: POSIXLY_CORRECT stops at the first operand
+  stdout: |
+    a
+  stderr: "cat: -n: No such file or directory\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: the name of the program in a message
+  stdout: ""
+  stderr: "cat: nofile: No such file or directory\n"
+  status: 1
+- name: a name that needs quotes in UTF-8
+  stdout: ""
+  stderr: "cat: 'a'$'\\n''b': No such file or directory\ncat: é: No such file or directory\n"
+  status: 1
+- name: a short flag has no long form
+  stdout: ""
+  stderr: "cat: unrecognized option '--e'\nTry 'cat --help' for more information.\n"
+  status: 1
+- name: a missing argument of an abbreviated long flag is not possible in cat, but an unknown one after a cluster is
+  stdout: ""
+  stderr: "cat: invalid option -- 'z'\nTry 'cat --help' for more information.\n"
+  status: 1
+- name: -u is ignored
+  stdout: |
+    u
+  stderr: ""
+  status: 0

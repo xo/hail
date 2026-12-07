@@ -1,0 +1,68 @@
+# The cases of the applet echo (D51). internal/cmd/appletgolden records the
+# answers of GNU echo to them in golden/echo.yaml.
+cases:
+  - name: no argument
+    args: [echo]
+  - name: words
+    args: [echo, a, "b  c", ""]
+  - name: -n
+    args: [echo, -n, a]
+  - name: escapes are off by default
+    args: [echo, 'a\tb\n']
+  - name: -e reads escapes
+    args: [echo, -e, 'a\tb\nc\\d\a\b\f\r\v\e']
+  - name: -E after -e turns escapes off
+    args: [echo, -e, -E, 'x\ty']
+  - name: -e after -E turns escapes on
+    args: [echo, -E, -e, 'x\ty']
+  - name: flags in one word
+    args: [echo, -neE, 'a\tb']
+  - name: a word with another letter is not a flag
+    args: [echo, -nx, a]
+  - name: a dash alone is not a flag
+    args: [echo, -, a]
+  - name: the end of the flags is printed
+    args: [echo, --, -n]
+  - name: flags after a word are printed
+    args: [echo, a, -n]
+  - name: help with another argument is printed
+    args: [echo, --help, a]
+  - name: an abbreviation of version is printed
+    args: [echo, --vers]
+  - name: \c ends the output
+    args: [echo, -e, 'a\cb', c]
+  - name: octal escapes
+    args: [echo, -e, '\0101\101\1018\08\0\0777\9']
+  - name: hex escapes
+    args: [echo, -e, '\x41\x414\x4g\x\xZ']
+  - name: a backslash at the end and an unknown escape
+    args: [echo, -e, '\q', 'a\']
+  - name: NUL from an escape
+    args: [echo, -e, 'a\0b']
+  - name: no unicode escapes
+    args: [echo, -e, 'A\U00000041']
+  - name: POSIXLY_CORRECT reads escapes
+    args: [echo, 'a\tb\c', x]
+    env: [POSIXLY_CORRECT=1]
+  - name: POSIXLY_CORRECT takes -n first
+    args: [echo, -n, -e, 'a\tb']
+    env: [POSIXLY_CORRECT=1]
+  - name: POSIXLY_CORRECT ignores -E
+    args: [echo, -n, -E, 'a\tb']
+    env: [POSIXLY_CORRECT=1]
+  - name: POSIXLY_CORRECT takes no flag when -n is not first
+    args: [echo, -e, 'a\tb']
+    env: [POSIXLY_CORRECT=1]
+  - name: POSIXLY_CORRECT takes no combined flag first
+    args: [echo, -nE, a]
+    env: [POSIXLY_CORRECT=1]
+  - name: POSIXLY_CORRECT prints help
+    args: [echo, --help]
+    env: [POSIXLY_CORRECT=1]
+  - name: POSIXLY_CORRECT with -n alone
+    args: [echo, -n]
+    env: [POSIXLY_CORRECT=1]
+  - name: bytes above 127 pass as they are
+    args: [echo, "\xff\xc3\xa9"]
+  - name: the name of the program does not matter
+    args: [/usr/bin/echo, -e, 'x\ny']

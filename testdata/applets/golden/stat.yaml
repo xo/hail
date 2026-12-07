@@ -1,0 +1,286 @@
+# The answers of stat (GNU coreutils) 9.12 to the cases in testdata/applets/stat.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: stat (GNU coreutils) 9.12
+cases:
+- name: the kinds of files
+  stdout: |
+    f|5|8|512|4096|regular file|644|-rw-r--r--|81a4|1|0|0
+    e|0|0|512|4096|regular empty file|644|-rw-r--r--|81a4|1|0|0
+    d|60|0|512|4096|directory|755|drwxr-xr-x|41ed|3|0|0
+    l|1|0|512|4096|symbolic link|777|lrwxrwxrwx|a1ff|1|0|0
+    p|1|8|512|4096|regular file|4755|-rwsr-xr-x|89ed|1|0|0
+    d/s|40|0|512|4096|directory|1777|drwxrwxrwt|43ff|2|0|0
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/s
+    dir: true
+    mode: "1777"
+  - path: e
+    mode: "644"
+  - path: f
+    data: hello
+    mode: "644"
+  - path: l
+    link: f
+  - path: p
+    data: x
+    mode: "4755"
+- name: a link followed
+  stdout: |
+    l|5|regular file|l
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: hello
+    mode: "644"
+  - path: l
+    link: f
+- name: quoted names
+  stdout: |
+    l -> 'a b'
+    'a b'
+    "a'b"
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    data: x
+    mode: "644"
+  - path: a'b
+    data: x
+    mode: "644"
+  - path: l
+    link: a b
+- name: widths and flags
+  stdout: "    f|2    |00002|002|0644|0644  |2|2|regular file|reg|0644\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: xy
+    mode: "644"
+- name: directives that are not valid
+  stdout: |
+    ?|?|?|?x|?1s|%
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: xy
+    mode: "644"
+- name: printf
+  stdout: |
+    a	b
+    AAq|f
+  stderr: "stat: warning: unrecognized escape '\\q'\n"
+  status: 0
+  files:
+  - path: f
+    data: xy
+    mode: "644"
+- name: printf with a backslash at the end
+  stdout: "2\\"
+  stderr: "stat: warning: backslash at end of format\n"
+  status: 0
+  files:
+  - path: f
+    data: xy
+    mode: "644"
+- name: a format adds a newline
+  stdout: |
+    2%
+    2%
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: xy
+    mode: "644"
+- name: a missing file
+  stdout: |
+    f
+  stderr: "stat: cannot statx 'nowhere': No such file or directory\n"
+  status: 1
+  files:
+  - path: f
+    data: xy
+    mode: "644"
+- name: no operand
+  stdout: ""
+  stderr: "stat: missing operand\nTry 'stat --help' for more information.\n"
+  status: 1
+- name: the size of directories
+  stdout: |
+    d 100 3
+    d/e 40 2
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/long-name-of-a-file
+    data: x
+    mode: "644"
+- name: the blocks of a large file
+  stdout: |
+    100 8
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: 0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789
+    mode: "644"
+- name: the type of the file system
+  stdout: |
+    .|tmpfs|1021994|4096|4096|255
+  stderr: ""
+  status: 0
+- name: a missing file system
+  stdout: ""
+  stderr: "stat: cannot read file system information for 'nowhere': No such file or directory\n"
+  status: 1
+- name: cached
+  stdout: |
+    f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: cached with a bad word
+  stdout: ""
+  stderr: "stat: invalid argument 'x' for '--cached'\nValid arguments are:\n  - 'default'\n  - 'never'\n  - 'always'\nTry 'stat --help' for more information.\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: the quoted name in C.UTF-8
+  stdout: "'é b'\n'l é' -> 'é b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: l é
+    link: é b
+  - path: é b
+    mode: "644"
+- name: the quoted name in C
+  stdout: "''$'\\303\\251'' b'\n'l '$'\\303\\251' -> ''$'\\303\\251'' b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: l é
+    link: é b
+  - path: é b
+    mode: "644"
+- name: the quoted name in LC_CTYPE of C.UTF-8
+  stdout: "'l é' -> 'é b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: l é
+    link: é b
+  - path: é b
+    mode: "644"
+- name: the quoted name with QUOTING_STYLE
+  stdout: "\"l \\303\\251\" -> \"\\303\\251 b\"\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: l é
+    link: é b
+  - path: é b
+    mode: "644"
+- name: the quoted name with QUOTING_STYLE locale in C.UTF-8
+  stdout: |
+    ‘l é’ -> ‘é b’
+  stderr: ""
+  status: 0
+  files:
+  - path: l é
+    link: é b
+  - path: é b
+    mode: "644"
+- name: a bad QUOTING_STYLE
+  stdout: "'l '$'\\303\\251' -> ''$'\\303\\251'' b'\n"
+  stderr: "stat: ignoring invalid value of environment variable QUOTING_STYLE: 'bogus'\n"
+  status: 0
+  files:
+  - path: l é
+    link: é b
+  - path: é b
+    mode: "644"
+- name: a missing file in C.UTF-8
+  stdout: ""
+  stderr: "stat: cannot statx \"it's é\": No such file or directory\n"
+  status: 1
+- name: the quoted name in the style escape
+  stdout: "\\303\\251 b\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: l é
+    link: é b
+  - path: é b
+    mode: "644"
+- name: the quoted name in the style shell-always
+  stdout: "'l é' -> 'é b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: l é
+    link: é b
+  - path: é b
+    mode: "644"
+- name: a bad QUOTING_STYLE without %N
+  stdout: |
+    l é
+  stderr: ""
+  status: 0
+  files:
+  - path: l é
+    link: é b
+  - path: é b
+    mode: "644"
+- name: an empty QUOTING_STYLE
+  stdout: "'l '$'\\303\\251' -> ''$'\\303\\251'' b'\n''$'\\303\\251'' b'\n"
+  stderr: "stat: ignoring invalid value of environment variable QUOTING_STYLE: ''\n"
+  status: 0
+  files:
+  - path: l é
+    link: é b
+  - path: é b
+    mode: "644"
+- name: "%n does not quote the name"
+  stdout: |
+    l é
+  stderr: ""
+  status: 0
+  files:
+  - path: l é
+    link: é b
+  - path: é b
+    mode: "644"
+- name: no %N for a file system
+  stdout: |
+    ?|é b
+  stderr: ""
+  status: 0
+  files:
+  - path: l é
+    link: é b
+  - path: é b
+    mode: "644"

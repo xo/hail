@@ -1,0 +1,522 @@
+# The cases of the applet file (D51, W120). internal/cmd/appletgolden
+# records the answers of file 5.48 to them in golden/file.yaml. file on the
+# host runs in a sandbox that refuses to decode with -z, so the cases of -z
+# and -Z add -S, and the applet decodes in its own process.
+cases:
+  - name: kinds of files
+    args: [file, a, empty, d, la, lb, nofile]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: empty, data: ""}
+      - {path: d, dir: true}
+      - {path: la, link: a}
+      - {path: lb, link: nope}
+  - name: brief
+    args: [file, -b, a, d, nofile]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: d, dir: true}
+  - name: brief twice with one file
+    args: [file, -bb, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: brief twice with two files
+    args: [file, -bb, a, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: brief three times
+    args: [file, -bbb, a, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: mime
+    args: [file, -i, a, empty, d, la, lb, nofile, g.gz]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: empty, data: ""}
+      - {path: d, dir: true}
+      - {path: la, link: a}
+      - {path: lb, link: nope}
+      - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
+  - name: mime type
+    args: [file, --mime-type, a, empty, d, la, lb, nofile, g.gz]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: empty, data: ""}
+      - {path: d, dir: true}
+      - {path: la, link: a}
+      - {path: lb, link: nope}
+      - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
+  - name: mime encoding
+    args: [file, --mime-encoding, a, u, empty, d, la, nofile, g.gz]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: u, data: "café\n"}
+      - {path: empty, data: ""}
+      - {path: d, dir: true}
+      - {path: la, link: a}
+      - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
+  - name: the encoding of a broken link is an error
+    args: [file, --mime-encoding, lb, a]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: lb, link: nope}
+  - name: mime type and encoding are -i
+    args: [file, --mime-type, --mime-encoding, a, d]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: d, dir: true}
+  - name: apple
+    args: [file, --apple, a, empty, la, lb, nofile, g.gz]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: empty, data: ""}
+      - {path: la, link: a}
+      - {path: lb, link: nope}
+      - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
+  - name: apple of a directory is an error
+    args: [file, --apple, d]
+    files:
+      - {path: d, dir: true}
+  - name: extension
+    args: [file, --extension, a, empty, la, lb, nofile, g.gz, p.png]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: empty, data: ""}
+      - {path: la, link: a}
+      - {path: lb, link: nope}
+      - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
+      - {path: p.png, data64: "iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAYAAADwdn+X"}
+  - name: extension of a directory is an error
+    args: [file, --extension, d]
+    files:
+      - {path: d, dir: true}
+  - name: no padding
+    args: [file, -N, a, longer-name]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: longer-name, data: "hello\n"}
+  - name: a separator
+    args: [file, -F, " =>", a, longer-name]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: longer-name, data: "hello\n"}
+  - name: an empty separator
+    args: [file, --separator=, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: print0
+    args: [file, -0, a, longer-name]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: longer-name, data: "hello\n"}
+  - name: print0 twice
+    args: [file, -00, a, longer-name]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: longer-name, data: "hello\n"}
+  - name: print0 with brief
+    args: [file, -0b, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: no buffer
+    args: [file, -n, a, longer-name]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: longer-name, data: "hello\n"}
+  - name: dereference
+    args: [file, -L, la, lb, ld]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: d, dir: true}
+      - {path: la, link: a}
+      - {path: lb, link: nope}
+      - {path: ld, link: d}
+  - name: no dereference after dereference
+    args: [file, -L, -h, la]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: la, link: a}
+  - name: POSIXLY_CORRECT follows links
+    args: [file, la]
+    env: [POSIXLY_CORRECT=1]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: la, link: a}
+  - name: POSIXLY_CORRECT and no dereference
+    args: [file, -h, la]
+    env: [POSIXLY_CORRECT=1]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: la, link: a}
+  - name: a link to a directory
+    args: [file, ld, d/]
+    files:
+      - {path: d, dir: true}
+      - {path: ld, link: d}
+  - name: a link to a link
+    args: [file, l2, l3]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: l1, link: a}
+      - {path: l2, link: l1}
+      - {path: l3, link: lx}
+  - name: a link to an absolute path
+    args: [file, la]
+    files:
+      - {path: la, link: /nonexistent/x}
+  - name: errors
+    args: [file, -E, a, lb, nofile]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: lb, link: nope}
+  - name: errors with mime
+    args: [file, -E, -i, lb, nofile]
+    files:
+      - {path: lb, link: nope}
+  - name: a file in a missing directory
+    args: [file, nodir/x, a/x]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: the standard input
+    args: [file, -]
+    stdin: "hello\n"
+  - name: the standard input empty
+    args: [file, -]
+  - name: the standard input padded
+    args: [file, -, longer-name]
+    stdin: "#!/bin/sh\necho hi\n"
+    files:
+      - {path: longer-name, data: "hello\n"}
+  - name: the standard input as mime
+    args: [file, -i, -]
+    stdin: "{\"a\": 1}\n"
+  - name: no operand
+    args: [file]
+  - name: no operand with flags
+    args: [file, -b]
+  - name: an unknown short flag
+    args: [file, -y, a]
+  - name: an unknown long flag
+    args: [file, --bogus, a]
+  - name: an unknown long flag with a value
+    args: [file, --bogus=1, a]
+  - name: a missing argument
+    args: [file, -F]
+  - name: a missing argument of a long flag
+    args: [file, a, --separator]
+  - name: a bool flag with a value
+    args: [file, --brief=1, a]
+  - name: an ambiguous flag
+    args: [file, --no-, a]
+  - name: an ambiguous flag of exclude
+    args: [file, --ex, soft, a]
+  - name: an ambiguous flag of uncompress
+    args: [file, --un, a]
+  - name: an abbreviation
+    args: [file, --bri, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: the name of the program in a message
+    args: [/usr/bin/file, --bogus]
+  - name: an unknown test
+    args: [file, -e, nope, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: an unknown test with quiet
+    args: [file, --exclude-quiet, nope, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: exclude the rules
+    args: [file, -e, soft, s.sh, g.gz]
+    files:
+      - {path: s.sh, data: "#!/bin/sh\necho hi\n"}
+      - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
+  - name: exclude the text tests
+    args: [file, -e, ascii, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: exclude text
+    args: [file, -e, text, -e, encoding, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: exclude json
+    args: [file, -e, json, j]
+    files:
+      - {path: j, data: "{\"a\": [1, 2]}\n"}
+  - name: exclude csv
+    args: [file, -e, csv, c]
+    files:
+      - {path: c, data: "a,b,c\n1,2,3\n4,5,6\n"}
+  - name: exclude tokens
+    args: [file, -e, tokens, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: exclude compress
+    args: [file, -e, compress, g.gz]
+    files:
+      - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
+  - name: exclude elf
+    args: [file, -e, elf, e]
+    files:
+      - {path: e, data64: "f0VMRgIBAQAAAAAAAAAAAAIAPgABAAAAABBAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAEAAOAAAAEAAAAAAAA=="}
+  - name: an unknown param
+    args: [file, -P, foo=1, a]
+  - name: a param without a value
+    args: [file, -P, bytes, a]
+  - name: a param out of bounds
+    args: [file, -P, indir=99999, a]
+  - name: a negative param
+    args: [file, -P, bytes=-1, a]
+  - name: a param that overflows
+    args: [file, -P, bytes=99999999999999999999, a]
+  - name: a short param name
+    args: [file, -P, b=3, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: an empty param name
+    args: [file, -P, "=3", a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: no bytes
+    args: [file, -P, bytes=0, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: a bad number of bytes
+    args: [file, -P, bytes=x, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: other params change nothing
+    args: [file, -P, elf_notes=1, -P, regex=1, -P, name=5, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: keep going
+    args: [file, -k, g.gz]
+    files:
+      - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
+  - name: keep going raw
+    args: [file, -k, -r, g.gz]
+    files:
+      - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
+  - name: uncompress gzip
+    args: [file, -S, -z, g.gz]
+    files:
+      - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
+  - name: uncompress bzip2
+    args: [file, -S, -z, b.bz2]
+    files:
+      - {path: b.bz2, data64: "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+  - name: uncompress xz
+    args: [file, -S, -z, x.xz]
+    files:
+      - {path: x.xz, data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+  - name: uncompress lzma
+    args: [file, -S, -z, x.lzma]
+    files:
+      - {path: x.lzma, data64: "XQAAgAD//////////wA0GUnujd09Ot///90SAAA="}
+  - name: uncompress with mime
+    args: [file, -S, -z, -i, g.gz]
+    skip: "magic gives no compressed-encoding in the MIME form of -z"
+    files:
+      - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
+  - name: uncompress with mime type
+    args: [file, -S, -z, --mime-type, g.gz]
+    files:
+      - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
+  - name: uncompress with mime encoding
+    args: [file, -S, -z, --mime-encoding, g.gz]
+    files:
+      - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
+  - name: names that need escapes
+    args: [file, "c\u00e9", "\u00e9t\u00e9", a]
+    files:
+      - {path: "c\u00e9", data: "x\n"}
+      - {path: "\u00e9t\u00e9", data: "x\n"}
+      - {path: a, data: "x\n"}
+  - name: names that need escapes in UTF-8
+    args: [file, "c\u00e9", "\u4e16\u754c", a]
+    env: [LC_ALL=C.UTF-8]
+    files:
+      - {path: "c\u00e9", data: "x\n"}
+      - {path: "\u4e16\u754c", data: "x\n"}
+      - {path: a, data: "x\n"}
+  - name: names that need escapes raw
+    args: [file, -r, "c\u00e9", a]
+    files:
+      - {path: "c\u00e9", data: "x\n"}
+      - {path: a, data: "x\n"}
+  - name: names that need escapes raw in UTF-8
+    args: [file, -r, "c\u00e9", "\u4e16\u754c", a]
+    env: [LC_ALL=C.UTF-8]
+    files:
+      - {path: "c\u00e9", data: "x\n"}
+      - {path: "\u4e16\u754c", data: "x\n"}
+      - {path: a, data: "x\n"}
+  - name: text in UTF-8
+    args: [file, la, utf8]
+    env: [LC_ALL=C.UTF-8]
+    files:
+      - {path: la, link: "t\u00e9"}
+      - {path: utf8, data: "caf\u00e9\n"}
+  - name: uncompress without a report
+    args: [file, -S, -Z, g.gz, b.bz2]
+    skip: "magic v0.10.0 gives WithUncompressNoReport for -Z"
+    files:
+      - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
+      - {path: b.bz2, data64: "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+  - name: compressed files without uncompress
+    args: [file, b.bz2, x.xz, x.lzma, x.zst]
+    files:
+      - {path: b.bz2, data64: "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+      - {path: x.xz, data64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+      - {path: x.lzma, data64: "XQAAgAD//////////wA0GUnujd09Ot///90SAAA="}
+      - {path: x.zst, data64: "KLUv/QRYMQAAaGVsbG8KU4i9kQ=="}
+  - name: kinds of content
+    args: [file, e, p.png, g.gif, z.zip, t.tar, pdf, s.sh, j, c, h.html, src.c]
+    files:
+      - {path: e, data64: "f0VMRgIBAQAAAAAAAAAAAAIAPgABAAAAABBAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAEAAOAAAAEAAAAAAAA=="}
+      - {path: p.png, data64: "iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAYAAADwdn+X"}
+      - {path: g.gif, data64: "R0lGODlhAwACAAAAADs="}
+      - {path: z.zip, data64: "UEsDBBQAAAAAAAAAIVB6em/tAwAAAAMAAAAFAAAAYS50eHRoaQpQSwECFAMUAAAAAAAAACFQenpv7QMAAAADAAAABQAAAAAAAAAAAAAAgAEAAAAAYS50eHRQSwUGAAAAAAEAAQAzAAAAJgAAAAAA"}
+      - {path: t.tar, data64: "YS50eHQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAwMDA2NDQAMDAwMDAwMAAwMDAwMDAwADAwMDAwMDAwMDAzADAwMDAwMDAwMDAwADAwNzI1MwAgMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB1c3RhcgAwMHUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABoaQoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}
+      - {path: pdf, data: "%PDF-1.4\n%âã\n1 0 obj\n<<>>\nendobj\n"}
+      - {path: s.sh, data: "#!/bin/sh\necho hi\n"}
+      - {path: j, data: "{\"a\": [1, 2]}\n"}
+      - {path: c, data: "a,b,c\n1,2,3\n4,5,6\n"}
+      - {path: h.html, data: "<!DOCTYPE html>\n<html><body>x</body></html>\n"}
+      - {path: src.c, data: "#include <stdio.h>\nint main(void) { return 0; }\n"}
+  - name: kinds of content as mime
+    args: [file, -i, e, p.png, g.gif, z.zip, s.sh, j]
+    files:
+      - {path: e, data64: "f0VMRgIBAQAAAAAAAAAAAAIAPgABAAAAABBAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAEAAOAAAAEAAAAAAAA=="}
+      - {path: p.png, data64: "iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAYAAADwdn+X"}
+      - {path: g.gif, data64: "R0lGODlhAwACAAAAADs="}
+      - {path: z.zip, data64: "UEsDBBQAAAAAAAAAIVB6em/tAwAAAAMAAAAFAAAAYS50eHRoaQpQSwECFAMUAAAAAAAAACFQenpv7QMAAAADAAAABQAAAAAAAAAAAAAAgAEAAAAAYS50eHRQSwUGAAAAAAEAAQAzAAAAJgAAAAAA"}
+      - {path: s.sh, data: "#!/bin/sh\necho hi\n"}
+      - {path: j, data: "{\"a\": [1, 2]}\n"}
+  - name: kinds of text
+    args: [file, crlf, cr, noeol, long, utf8, latin1, nul, bom, esc, ctl]
+    files:
+      - {path: crlf, data: "a\r\nb\r\n"}
+      - {path: cr, data: "a\rb\r"}
+      - {path: noeol, data: "abc"}
+      - {path: long, data: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"}
+      - {path: utf8, data: "café 世界\n"}
+      - {path: latin1, data64: "Y2Fm6QpkZWo=" }
+      - {path: nul, data: "a\0b\n"}
+      - {path: bom, data: "﻿hello\n"}
+      - {path: esc, data: "a\x1b[1mb\n"}
+      - {path: ctl, data: "a\x01\x02\x03\x04\x05b\n"}
+  - name: mime of kinds of text
+    args: [file, -i, utf8, latin1, nul, bom]
+    files:
+      - {path: utf8, data: "café 世界\n"}
+      - {path: latin1, data64: "Y2Fm6QpkZWo=" }
+      - {path: nul, data: "a\0b\n"}
+      - {path: bom, data: "﻿hello\n"}
+  - name: a link with a target that needs escapes
+    args: [file, la]
+    files:
+      - {path: la, link: "té\x01"}
+  - name: a link with a target that needs escapes raw
+    args: [file, -r, la]
+    files:
+      - {path: la, link: "té\x01"}
+  - name: an empty name
+    args: [file, ""]
+  - name: an empty name and another
+    args: [file, "", a]
+    files:
+      - {path: a, data: "x\n"}
+  - name: files from a list
+    args: [file, -f, list]
+    files:
+      - {path: list, data: "a\nlonger-name\nnofile\n"}
+      - {path: a, data: "hello\n"}
+      - {path: longer-name, data: "#!/bin/sh\n"}
+  - name: files from a list and operands
+    args: [file, -f, list, x]
+    files:
+      - {path: list, data: "a\n"}
+      - {path: a, data: "hello\n"}
+      - {path: x, data: "hello\n"}
+  - name: files from a list without a final newline
+    args: [file, -f, list]
+    files:
+      - {path: list, data: "a\nempty"}
+      - {path: a, data: "hello\n"}
+      - {path: empty, data: ""}
+  - name: files from a list with an empty line
+    args: [file, -f, list]
+    files:
+      - {path: list, data: "a\n\na\n"}
+      - {path: a, data: "hello\n"}
+  - name: flags after the list do not apply to it
+    args: [file, -f, list, -b, x]
+    files:
+      - {path: list, data: "a\n"}
+      - {path: a, data: "hello\n"}
+      - {path: x, data: "hello\n"}
+  - name: flags before the list apply to it
+    args: [file, -b, -f, list]
+    files:
+      - {path: list, data: "a\n"}
+      - {path: a, data: "hello\n"}
+  - name: files from a list without buffer
+    args: [file, -n, -f, list]
+    files:
+      - {path: list, data: "a\nlonger-name\n"}
+      - {path: a, data: "hello\n"}
+      - {path: longer-name, data: "hello\n"}
+  - name: files from the standard input
+    args: [file, -f, -]
+    stdin: "a\nd\n"
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: d, dir: true}
+  - name: files from a missing list
+    args: [file, -f, nolist, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: files from two lists
+    args: [file, -f, l1, -f, l2]
+    files:
+      - {path: l1, data: "a\n"}
+      - {path: l2, data: "longer-name\n"}
+      - {path: a, data: "hello\n"}
+      - {path: longer-name, data: "hello\n"}
+  - name: an error in a list skips the operands
+    args: [file, --mime-encoding, -f, list, a]
+    files:
+      - {path: list, data: "lb\n"}
+      - {path: lb, link: nope}
+      - {path: a, data: "hello\n"}
+  - name: a list that is a directory
+    args: [file, -f, d]
+    files:
+      - {path: d, dir: true}
+  - name: special files with -s
+    args: [file, -s, a, empty, d]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: empty, data: ""}
+      - {path: d, dir: true}
+  - name: ignored flags
+    args: [file, -p, -S, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: the version
+    args: [file, -v]
+    skip: "the second line names the path of the magic file on the host"
+  - name: flags after an operand
+    args: [file, a, -b]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: POSIXLY_CORRECT stops at the first operand
+    args: [file, a, -b]
+    env: [POSIXLY_CORRECT=1]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: the end of the flags
+    args: [file, --, -b]
+    files:
+      - {path: -b, data: "hello\n"}

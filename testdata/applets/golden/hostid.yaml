@@ -1,0 +1,16 @@
+# The answers of hostid (GNU coreutils) 9.12 to the cases in testdata/applets/hostid.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: hostid (GNU coreutils) 9.12
+cases:
+- name: an extra operand
+  stdout: ""
+  stderr: "hostid: extra operand 'x'\nTry 'hostid --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "hostid: invalid option -- 'x'\nTry 'hostid --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "hostid: unrecognized option '--foo'\nTry 'hostid --help' for more information.\n"
+  status: 1

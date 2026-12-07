@@ -1,0 +1,26 @@
+# The cases of the applet vmstat (D51). internal/cmd/appletgolden records
+# the answers of vmstat of procps-ng to them in golden/vmstat.yaml. The
+# counters of a host change, so these cases hold only errors that do not
+# print the help of procps. vmstat_test.go checks the reports with a /proc
+# in memory.
+cases:
+  - name: a bad unit
+    args: [vmstat, -S, x]
+  - name: a bad long unit
+    args: [vmstat, --unit=G]
+  - name: a bad delay
+    args: [vmstat, x]
+  - name: a delay of 0
+    args: [vmstat, "0"]
+  - name: a bad count
+    args: [vmstat, "1", x]
+  - name: a delay past the limit
+    args: [vmstat, "99999999999999999999"]
+  - name: a partition that does not exist
+    args: [vmstat, -p, hail_no_such_disk]
+  - name: a partition under /dev that does not exist
+    args: [vmstat, --partition=/dev/hail_no_such_disk]
+  # W122: procps writes quotes of ASCII in every locale.
+  - name: a bad delay in C.UTF-8
+    args: [vmstat, "it's é"]
+    env: [LC_ALL=C.UTF-8]

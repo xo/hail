@@ -1,0 +1,849 @@
+# The cases of the applet grep (D51). internal/cmd/appletgolden records the
+# answers of GNU grep to them in golden/grep.yaml.
+cases:
+  - name: "no argument"
+    args: ["grep"]
+  - name: "a pattern"
+    args: ["grep", "t", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "line numbers"
+    args: ["grep", "-n", "t", "a", "b"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+      - {path: "b", data: "alpha\nbeta\n"}
+  - name: "count"
+    args: ["grep", "-c", "e", "a", "b"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+      - {path: "b", data: "alpha\nbeta\n"}
+  - name: "context"
+    args: ["grep", "-C1", "-n", "four", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "after context joins groups"
+    args: ["grep", "-A1", "o", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "before context"
+    args: ["grep", "-B1", "-n", "e", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "group separator"
+    args: ["grep", "-A1", "-e", "^1$", "-e", "^5$", "n"]
+    files:
+      - {path: "n", data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n"}
+  - name: "no group separator"
+    args: ["grep", "--no-group-separator", "-A1", "-e", "^1$", "-e", "^5$", "n"]
+    files:
+      - {path: "n", data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n"}
+  - name: "another group separator"
+    args: ["grep", "--group-separator=XX", "-A1", "-e", "^1$", "-e", "^5$", "n"]
+    files:
+      - {path: "n", data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n"}
+  - name: "digits are context"
+    args: ["grep", "-2", "^50$", "n"]
+    files:
+      - {path: "n", data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n"}
+  - name: "digits in one word join"
+    args: ["grep", "-12", "^50$", "n"]
+    files:
+      - {path: "n", data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n"}
+  - name: "digits of two words do not join"
+    args: ["grep", "-1", "-2", "^50$", "n"]
+    files:
+      - {path: "n", data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n"}
+  - name: "digits around a flag"
+    args: ["grep", "-1n2", "^50$", "n"]
+    files:
+      - {path: "n", data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n"}
+  - name: "context after digits"
+    args: ["grep", "-2", "-C1", "^50$", "n"]
+    files:
+      - {path: "n", data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n"}
+  - name: "digits after context"
+    args: ["grep", "-C1", "-2", "^50$", "n"]
+    files:
+      - {path: "n", data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n"}
+  - name: "after context wins over digits"
+    args: ["grep", "-A3", "-1", "^50$", "n"]
+    files:
+      - {path: "n", data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n"}
+  - name: "files with matches"
+    args: ["grep", "-l", "e", "a", "b", "nope"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+      - {path: "b", data: "alpha\nbeta\n"}
+  - name: "files without match and the status"
+    args: ["grep", "-L", "e", "a", "b"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+      - {path: "b", data: "alpha\nbeta\n"}
+  - name: "files without match"
+    args: ["grep", "-L", "zzz", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "quiet ignores errors after a match"
+    args: ["grep", "-q", "e", "nope", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "no messages"
+    args: ["grep", "-s", "e", "nope"]
+  - name: "a missing file"
+    args: ["grep", "e", "nope"]
+  - name: "binary file"
+    args: ["grep", "match", "bin"]
+    files:
+      - {path: "bin", data: "text\nmatch\u0000here\nmatch two\n"}
+  - name: "count in a binary file"
+    args: ["grep", "-c", "match", "bin"]
+    files:
+      - {path: "bin", data: "text\nmatch\u0000here\nmatch two\n"}
+  - name: "text"
+    args: ["grep", "-a", "match", "bin"]
+    files:
+      - {path: "bin", data: "text\nmatch\u0000here\nmatch two\n"}
+  - name: "binary file with -l"
+    args: ["grep", "-l", "match", "bin"]
+    files:
+      - {path: "bin", data: "text\nmatch\u0000here\nmatch two\n"}
+  - name: "binary file with -o"
+    args: ["grep", "-o", "match", "bin"]
+    files:
+      - {path: "bin", data: "text\nmatch\u0000here\nmatch two\n"}
+  - name: "binary file with -v"
+    args: ["grep", "-v", "zzz", "bin"]
+    files:
+      - {path: "bin", data: "text\nmatch\u0000here\nmatch two\n"}
+  - name: "without-match"
+    args: ["grep", "-I", "match", "bin"]
+    files:
+      - {path: "bin", data: "text\nmatch\u0000here\nmatch two\n"}
+  - name: "without-match count"
+    args: ["grep", "-I", "-c", "match", "bin"]
+    files:
+      - {path: "bin", data: "text\nmatch\u0000here\nmatch two\n"}
+  - name: "binary-files text"
+    args: ["grep", "--binary-files=text", "match", "bin"]
+    files:
+      - {path: "bin", data: "text\nmatch\u0000here\nmatch two\n"}
+  - name: "an unknown binary-files type"
+    args: ["grep", "--binary-files=foo", "x", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "a NUL ends a line in a binary file"
+    args: ["grep", "-c", "", "bz"]
+    files:
+      - {path: "bz", data: "x\u0000\n"}
+  - name: "lines before a NUL"
+    args: ["grep", "m", "b2"]
+    files:
+      - {path: "b2", data: "m1\nm2\n\u0000\nm3\n"}
+  - name: "count around a NUL"
+    args: ["grep", "-c", "m", "b2"]
+    files:
+      - {path: "b2", data: "m1\nm2\n\u0000\nm3\n"}
+  - name: "null data"
+    args: ["grep", "-z", "a", "z"]
+    files:
+      - {path: "z", data: "a\u0000b\u0000ab\u0000"}
+  - name: "only matching"
+    args: ["grep", "-o", "e.", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "only matching with offsets"
+    args: ["grep", "-ob", "e", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "byte offsets"
+    args: ["grep", "-bn", "e", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "recursive"
+    args: ["grep", "-r", "match", "d"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/sub, dir: true}
+      - {path: "d/f", data: "x match\n"}
+      - {path: "d/sub/g", data: "match y\n"}
+  - name: "a directory"
+    args: ["grep", "match", "d"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/sub, dir: true}
+      - {path: "d/f", data: "x match\n"}
+      - {path: "d/sub/g", data: "match y\n"}
+  - name: "recursive with no file name"
+    args: ["grep", "-rh", "match", "d"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/sub, dir: true}
+      - {path: "d/f", data: "x match\n"}
+      - {path: "d/sub/g", data: "match y\n"}
+  - name: "recursive in the working directory"
+    args: ["grep", "-r", "match"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/sub, dir: true}
+      - {path: "d/f", data: "x match\n"}
+      - {path: "d/sub/g", data: "match y\n"}
+  - name: "recursive in dot"
+    args: ["grep", "-r", "match", "."]
+    files:
+      - {path: d, dir: true}
+      - {path: d/sub, dir: true}
+      - {path: "d/f", data: "x match\n"}
+      - {path: "d/sub/g", data: "match y\n"}
+  - name: "recursive on a file"
+    args: ["grep", "-r", "match", "d/f"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/sub, dir: true}
+      - {path: "d/f", data: "x match\n"}
+      - {path: "d/sub/g", data: "match y\n"}
+  - name: "recursive with include"
+    args: ["grep", "-r", "--include=g", "match", "d"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/sub, dir: true}
+      - {path: "d/f", data: "x match\n"}
+      - {path: "d/sub/g", data: "match y\n"}
+  - name: "recursive with exclude"
+    args: ["grep", "-r", "--exclude=g", "match", "d"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/sub, dir: true}
+      - {path: "d/f", data: "x match\n"}
+      - {path: "d/sub/g", data: "match y\n"}
+  - name: "recursive with exclude-dir"
+    args: ["grep", "-r", "--exclude-dir=sub", "match", "d"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/sub, dir: true}
+      - {path: "d/f", data: "x match\n"}
+      - {path: "d/sub/g", data: "match y\n"}
+  - name: "exclude-dir on the operand"
+    args: ["grep", "-r", "--exclude-dir=d", "match", "d"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/sub, dir: true}
+      - {path: "d/f", data: "x match\n"}
+      - {path: "d/sub/g", data: "match y\n"}
+  - name: "exclude on a file operand"
+    args: ["grep", "--exclude=a", "e", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "include on a file operand"
+    args: ["grep", "--include=x", "e", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "skip directories"
+    args: ["grep", "-d", "skip", "match", "d", "d/f"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/sub, dir: true}
+      - {path: "d/f", data: "x match\n"}
+      - {path: "d/sub/g", data: "match y\n"}
+  - name: "recurse directories"
+    args: ["grep", "-d", "recurse", "match", "d"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/sub, dir: true}
+      - {path: "d/f", data: "x match\n"}
+      - {path: "d/sub/g", data: "match y\n"}
+  - name: "an invalid directories action"
+    args: ["grep", "-d", "foo", "x", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "an invalid devices action"
+    args: ["grep", "-D", "foo", "x", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "initial tab"
+    args: ["grep", "-T", "-n", "e", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "initial tab with name and offset"
+    args: ["grep", "-T", "-H", "-n", "-b", "e", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "initial tab with a name only"
+    args: ["grep", "-T", "-H", "e", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "initial tab with a wide file"
+    args: ["grep", "-T", "-n", "^1[05]$", "n"]
+    files:
+      - {path: "n", data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n"}
+  - name: "initial tab on the standard input"
+    args: ["grep", "-T", "-n", "two"]
+    stdin: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"
+  - name: "null after names"
+    args: ["grep", "-Z", "-l", "e", "a", "b"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+      - {path: "b", data: "alpha\nbeta\n"}
+  - name: "null with count"
+    args: ["grep", "-c", "-Z", "e", "a", "b"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+      - {path: "b", data: "alpha\nbeta\n"}
+  - name: "null with lines"
+    args: ["grep", "-Z", "-n", "e", "a", "b"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+      - {path: "b", data: "alpha\nbeta\n"}
+  - name: "max count with context"
+    args: ["grep", "-m1", "-A1", "e", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "max count prints the context after"
+    args: ["grep", "-m2", "-A2", "o", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "max count and count"
+    args: ["grep", "-m2", "-c", "e", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "max count zero"
+    args: ["grep", "-m", "0", "o", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "a negative max count"
+    args: ["grep", "-m", "-1", "o", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "an invalid max count"
+    args: ["grep", "-m", "x", "y", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "invert count"
+    args: ["grep", "-v", "-c", "e", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "line regexp"
+    args: ["grep", "-x", "two", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "word regexp"
+    args: ["grep", "-w", "tw", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "words"
+    args: ["grep", "-w", "foo", "words"]
+    files:
+      - {path: "words", data: "foo bar\nfoobar\nbar_foo\nfoo-bar\n"}
+  - name: "words with -o"
+    args: ["grep", "-ow", "foo", "words"]
+    files:
+      - {path: "words", data: "foo bar\nfoobar\nbar_foo\nfoo-bar\n"}
+  - name: "fixed words"
+    args: ["grep", "-wF", "foo", "words"]
+    files:
+      - {path: "words", data: "foo bar\nfoobar\nbar_foo\nfoo-bar\n"}
+  - name: "an empty word"
+    args: ["grep", "-w", "", "ws"]
+    files:
+      - {path: "ws", data: "a  b\n\n"}
+  - name: "an empty word matches no word"
+    args: ["grep", "-c", "-w", "", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "an empty line"
+    args: ["grep", "-x", "-e", "", "ws"]
+    files:
+      - {path: "ws", data: "a  b\n\n"}
+  - name: "two patterns"
+    args: ["grep", "-e", "one", "-e", "two", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "patterns in one word"
+    args: ["grep", "one\nsix", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "with file name"
+    args: ["grep", "-H", "o", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "label"
+    args: ["grep", "--label=X", "-H", "o"]
+    stdin: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"
+  - name: "standard input name"
+    args: ["grep", "-H", "o", "-"]
+    stdin: "alpha\nbeta\n"
+  - name: "invert only matching"
+    args: ["grep", "-o", "-v", "e", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "perl"
+    args: ["grep", "-P", "x", "a"]
+    skip: "hail has no Perl patterns, and the reference has them"
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "an empty pattern"
+    args: ["grep", "", "b"]
+    files:
+      - {path: "b", data: "alpha\nbeta\n"}
+  - name: "an empty pattern among others"
+    args: ["grep", "-e", "x", "-e", "", "b"]
+    files:
+      - {path: "b", data: "alpha\nbeta\n"}
+  - name: "an empty pattern inverted"
+    args: ["grep", "-e", "", "-v", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "an empty pattern file"
+    args: ["grep", "-f", "empty", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+      - {path: "empty", data: ""}
+  - name: "an empty pattern file inverted"
+    args: ["grep", "-v", "-f", "empty", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+      - {path: "empty", data: ""}
+  - name: "a pattern file of an empty line"
+    args: ["grep", "-f", "empty1", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+      - {path: "empty1", data: "\n"}
+  - name: "a pattern file"
+    args: ["grep", "-f", "pats", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+      - {path: "pats", data: "one\nsix\n"}
+  - name: "a missing pattern file"
+    args: ["grep", "-f", "nope", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "only matching with two patterns"
+    args: ["grep", "-o", "-e", "on", "-e", "ne", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "only matching an empty match"
+    args: ["grep", "-o", "", "b"]
+    files:
+      - {path: "b", data: "alpha\nbeta\n"}
+  - name: "only matching a star"
+    args: ["grep", "-o", "b*", "b"]
+    files:
+      - {path: "b", data: "alpha\nbeta\n"}
+  - name: "only matching with case"
+    args: ["grep", "-o", "-i", "O.", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "count of an empty file"
+    args: ["grep", "-c", "", "empty"]
+    files:
+      - {path: "empty", data: ""}
+  - name: "files with matches and count"
+    args: ["grep", "-l", "-c", "e", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "files without match with null"
+    args: ["grep", "-L", "-Z", "zzz", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "invert files with matches"
+    args: ["grep", "-v", "-l", "x", "a", "b"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+      - {path: "b", data: "alpha\nbeta\n"}
+  - name: "a last line with no newline"
+    args: ["grep", "e", "nonl"]
+    files:
+      - {path: "nonl", data: "last e"}
+  - name: "ignore case"
+    args: ["grep", "-i", "hello", "case"]
+    files:
+      - {path: "case", data: "Hello\nhello\nHELLO\nhelp\n"}
+  - name: "y is ignore case"
+    args: ["grep", "-y", "hello", "case"]
+    files:
+      - {path: "case", data: "Hello\nhello\nHELLO\nhelp\n"}
+  - name: "no ignore case"
+    args: ["grep", "-i", "--no-ignore-case", "hello", "case"]
+    files:
+      - {path: "case", data: "Hello\nhello\nHELLO\nhelp\n"}
+  - name: "conflicting matchers"
+    args: ["grep", "-E", "-F", "x", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "conflicting perl"
+    args: ["grep", "-P", "-E", "x", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "the same matcher twice"
+    args: ["grep", "-E", "-E", "o|x", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "an invalid matcher"
+    args: ["grep", "-X", "x", "x", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "the matcher egrep"
+    args: ["grep", "-X", "egrep", "o|x", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "an invalid context"
+    args: ["grep", "-A", "x", "y", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "a negative context"
+    args: ["grep", "-A", "-1", "x", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "context with no value"
+    args: ["grep", "--context", "x", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "a missing value"
+    args: ["grep", "-e"]
+  - name: "an unknown flag"
+    args: ["grep", "--foo", "x", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "basic interval"
+    args: ["grep", "a\\{2\\}", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "basic braces are literal"
+    args: ["grep", "a{1", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "basic leading interval"
+    args: ["grep", "\\{1\\}", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "basic leading star"
+    args: ["grep", "*a", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "basic plus"
+    args: ["grep", "ab\\+", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "basic literal plus"
+    args: ["grep", "a+b", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "basic back reference"
+    args: ["grep", "\\(ab\\)\\1", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "basic alternation"
+    args: ["grep", "-x", "aa\\|x", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "extended alternation"
+    args: ["grep", "-E", "-x", "aa|x", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "extended back reference"
+    args: ["grep", "-E", "(ab)\\1", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "extended braces with no interval"
+    args: ["grep", "-E", "a{1", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "extended leading star"
+    args: ["grep", "-E", "*a", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "extended parentheses"
+    args: ["grep", "-E", "\\(x\\)", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "extended close alone"
+    args: ["grep", "-E", "x)", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "fixed strings"
+    args: ["grep", "-F", "a+b", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "fixed strings with a backslash"
+    args: ["grep", "-F", "x\\y", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "stray backslash"
+    args: ["grep", "a\\x", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "character class syntax"
+    args: ["grep", "[:space:]", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "unmatched bracket"
+    args: ["grep", "[", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "unmatched group"
+    args: ["grep", "\\(", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "extended unmatched group"
+    args: ["grep", "-E", "(", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "invalid back reference"
+    args: ["grep", "\\(a\\)\\2", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "invalid range"
+    args: ["grep", "[b-a]", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "trailing backslash"
+    args: ["grep", "a\\", "re"]
+    files:
+      - {path: "re", data: "aa\nab\nabab\na{1\n{1}\n*a\na+b\nab+\n(x)\nx\\y\n"}
+  - name: "color"
+    args: ["grep", "--color=always", "-n", "-H", "e", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "color of context"
+    args: ["grep", "--color=always", "-A1", "-n", "four", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "color inverted"
+    args: ["grep", "--color=always", "-v", "-n", "e", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "color only matching"
+    args: ["grep", "--color=always", "-o", "e", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "color count"
+    args: ["grep", "--color=always", "-c", "e", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "color names"
+    args: ["grep", "--color=always", "-l", "e", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "color with tab"
+    args: ["grep", "--color=always", "-b", "-T", "e", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "colors from the environment"
+    args: ["grep", "--color=always", "-H", "-n", "e", "a", "b"]
+    env: ["GREP_COLORS=mt=01;32:fn=34:se=33:ln=31"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+      - {path: "b", data: "alpha\nbeta\n"}
+  - name: "colors with no erase"
+    args: ["grep", "--color=always", "tw", "a"]
+    env: ["GREP_COLORS=ne"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "colors of lines"
+    args: ["grep", "--color=always", "-A1", "tw", "a"]
+    env: ["GREP_COLORS=sl=1:cx=2"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "colors of matches in context"
+    args: ["grep", "--color=always", "-v", "-A1", "tw", "a"]
+    env: ["GREP_COLORS=mc=01;33"]
+    files:
+      - {path: "a", data: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}
+  - name: "the color of GREP_COLOR"
+    args: ["grep", "--color=always", "e", "b"]
+    env: ["GREP_COLOR=4"]
+    files:
+      - {path: "b", data: "alpha\nbeta\n"}
+  - name: "color never"
+    args: ["grep", "--color=never", "e", "b"]
+    files:
+      - {path: "b", data: "alpha\nbeta\n"}
+  - name: "color auto off a terminal"
+    args: ["grep", "--color", "e", "b"]
+    files:
+      - {path: "b", data: "alpha\nbeta\n"}
+  - name: "color in UTF-8"
+    args: ["grep", "--color=always", "é", "-"]
+    stdin: "café été\n"
+    env: ["LC_ALL=C.UTF-8"]
+  - name: "dot in UTF-8"
+    args: ["grep", "-o", "f.", "-"]
+    stdin: "café\n"
+    env: ["LC_ALL=C.UTF-8"]
+  - name: "dot in the C locale"
+    args: ["grep", "-c", "^caf.$", "-"]
+    stdin: "café\n"
+  - name: "case in UTF-8"
+    args: ["grep", "-i", "ÉTÉ", "-"]
+    stdin: "café été\n"
+    env: ["LC_ALL=C.UTF-8"]
+  - name: auto colors a terminal
+    args: [grep, --color=auto, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: auto colors a terminal of an unknown type
+    args: [grep, --color=auto, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: [TERM=nosuchterminal]
+    terminal: {stdout: true}
+  - name: auto does not color a terminal without TERM
+    args: [grep, --color=auto, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    terminal: {stdout: true}
+  - name: auto colors a terminal with an empty TERM
+    args: [grep, --color=auto, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: [TERM=]
+    terminal: {stdout: true}
+  - name: auto does not color a dumb terminal
+    args: [grep, --color=auto, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: [TERM=dumb]
+    terminal: {stdout: true}
+  - name: auto ignores NO_COLOR
+    args: [grep, --color=auto, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: [TERM=xterm, NO_COLOR=1]
+    terminal: {stdout: true}
+  - name: auto does not color a pipe
+    args: [grep, --color=auto, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: [TERM=xterm]
+  - name: no color option does not color a terminal
+    args: [grep, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: --color alone colors a terminal
+    args: [grep, --color, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: auto with GREP_COLORS on a terminal
+    args: [grep, --color=auto, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: [TERM=xterm, "GREP_COLORS=mt=01;32"]
+    terminal: {stdout: true}
+  - name: auto with GREP_COLORS ne on a terminal
+    args: [grep, --color=auto, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: [TERM=xterm, GREP_COLORS=ne]
+    terminal: {stdout: true}
+  - name: auto with GREP_COLOR on a terminal
+    args: [grep, --color=auto, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: [TERM=xterm, "GREP_COLOR=01;32"]
+    terminal: {stdout: true}
+  - name: auto with GREP_COLOR and GREP_COLORS on a terminal
+    args: [grep, --color=auto, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: [TERM=xterm, "GREP_COLOR=01;32", "GREP_COLORS=mt=01;33"]
+    terminal: {stdout: true}
+  - name: GREP_COLOR warns on a pipe without colors
+    args: [grep, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: ["GREP_COLOR=01;32"]
+  - name: GREP_COLOR with --color=always
+    args: [grep, --color=always, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: ["GREP_COLOR=01;32"]
+  - name: an empty GREP_COLOR
+    args: [grep, --color=always, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: [GREP_COLOR=]
+  - name: auto with a file name and a line number on a terminal
+    args: [grep, --color=auto, -Hn, foo, -]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: auto with context on a terminal
+    args: [grep, --color=auto, -C1, baz]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: auto with -v on a terminal
+    args: [grep, --color=auto, -v, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: auto with -o on a terminal
+    args: [grep, --color=auto, -o, o]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: auto on a terminal on stderr only
+    args: [grep, --color=auto, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: [TERM=xterm]
+    terminal: {stderr: true}
+  - name: GREP_COLOR with GREP_COLORS ms
+    args: [grep, --color=always, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: ["GREP_COLOR=4", "GREP_COLORS=ms=33"]
+  - name: GREP_COLOR with GREP_COLORS mc
+    args: [grep, --color=always, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: ["GREP_COLOR=4", "GREP_COLORS=mc=33"]
+  - name: GREP_COLOR with GREP_COLORS ms and mc
+    args: [grep, --color=always, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: ["GREP_COLOR=4", "GREP_COLORS=ms=1:mc=2"]
+  - name: GREP_COLOR with an empty GREP_COLORS mt
+    args: [grep, --color=always, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: ["GREP_COLOR=4", "GREP_COLORS=mt="]
+  - name: GREP_COLOR with GREP_COLORS sl
+    args: [grep, --color=always, foo]
+    stdin: "foo bar\nbaz\nfoo\n"
+    env: ["GREP_COLOR=4", "GREP_COLORS=sl=1"]
+  - name: a bad value stops GREP_COLORS
+    args: [grep, --color=always, -Hn, foo, a]
+    env: ["GREP_COLORS=ln=33:fn=1;x:se=34"]
+    files: &gc
+      - {path: a, data: "foo bar\nbaz\nfoo\n"}
+  - name: a bad value of an unknown key stops GREP_COLORS
+    args: [grep, --color=always, -Hn, foo, a]
+    env: ["GREP_COLORS=zz=x:ln=33"]
+    files: *gc
+  - name: a bad value of ne stops GREP_COLORS
+    args: [grep, --color=always, -Hn, foo, a]
+    env: ["GREP_COLORS=ne=x:ln=33"]
+    files: *gc
+  - name: a second = stops GREP_COLORS
+    args: [grep, --color=always, -Hn, foo, a]
+    env: ["GREP_COLORS=ln=31:fn=33=4:se=34"]
+    files: *gc
+  - name: an empty name stops GREP_COLORS
+    args: [grep, --color=always, -Hn, foo, a]
+    env: ["GREP_COLORS==33:ln=33"]
+    files: *gc
+  - name: GREP_COLORS skips a key without a value
+    args: [grep, --color=always, -Hn, foo, a]
+    env: ["GREP_COLORS=fn:ln=31:mt"]
+    files: *gc
+  - name: GREP_COLORS takes ne and rv with a value
+    args: [grep, --color=always, -v, -A1, foo, a]
+    env: ["GREP_COLORS=ne=1:rv=:sl=1:cx=2"]
+    files: *gc
+  - name: a bad GREP_COLOR is ignored
+    args: [grep, --color=always, foo, a]
+    env: ["GREP_COLOR=1;x"]
+    files: *gc
+  - name: GREP_COLOR with a space
+    args: [grep, --color=always, foo, a]
+    env: ["GREP_COLOR=4 "]
+    files: *gc
+  - name: a group separator between files
+    args: [grep, --color=always, -A1, foo, a, b]
+    files: &gs
+      - {path: a, data: "foo\nx\nfoo\n"}
+      - {path: b, data: "foo\ny\n"}
+  - name: group separators with no context
+    args: [grep, -A0, foo, a, b]
+    files: *gs
+  - name: group separators with -C0
+    args: [grep, -C0, -n, foo, a, b]
+    files: *gs
+  - name: no group separators without context
+    args: [grep, foo, a, b]
+    files: *gs

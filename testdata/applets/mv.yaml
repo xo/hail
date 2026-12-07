@@ -1,0 +1,445 @@
+# The cases of the applet mv (D51). internal/cmd/appletgolden records the
+# answers of GNU mv to them in golden/mv.yaml.
+cases:
+  - name: a rename
+    args: [mv, -v, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: a rename over a file
+    args: [mv, -v, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a missing file
+    args: [mv, nosuch, b]
+  - name: no operand
+    args: [mv]
+  - name: one operand
+    args: [mv, a]
+    files:
+      - {path: a, data: "a"}
+  - name: into a directory
+    args: [mv, -v, a, b, d]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+      - {path: d, dir: true}
+  - name: into a directory with a slash
+    args: [mv, -v, a, d/]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+  - name: many files and no directory
+    args: [mv, a, b, c]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+      - {path: c, data: "c"}
+  - name: many files and a missing directory
+    args: [mv, a, b, nosuch]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a missing file among many
+    args: [mv, -v, a, nosuch, b, d]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+      - {path: d, dir: true}
+  - name: a directory
+    args: [mv, -v, d, e]
+    files:
+      - {path: d, dir: true}
+      - {path: d/f, data: "f"}
+  - name: a directory into a directory
+    args: [mv, -v, d, e]
+    files:
+      - {path: d, dir: true}
+      - {path: d/f, data: "f"}
+      - {path: e, dir: true}
+  - name: a directory over a full directory
+    args: [mv, d, e]
+    files:
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+      - {path: e/d, dir: true}
+      - {path: e/d/f, data: "f"}
+  - name: a directory over an empty directory
+    args: [mv, -vT, d, e]
+    files:
+      - {path: d, dir: true}
+      - {path: d/f, data: "f"}
+      - {path: e, dir: true}
+  - name: a directory over a full directory with -T
+    args: [mv, -T, d, e]
+    files:
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+      - {path: e/f, data: "f"}
+  - name: a file over a directory
+    args: [mv, -T, a, d]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+  - name: a directory over a file
+    args: [mv, -T, d, a]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+  - name: a directory over a file in a directory
+    args: [mv, d, e]
+    files:
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+      - {path: e/d, data: "x"}
+  - name: a directory into itself
+    args: [mv, d, d/e]
+    files:
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+  - name: a directory onto itself
+    args: [mv, d, d]
+    files:
+      - {path: d, dir: true}
+  - name: a directory onto itself with -T
+    args: [mv, -T, d, d]
+    files:
+      - {path: d, dir: true}
+  - name: a directory with a slash onto itself
+    args: [mv, d/, d]
+    files:
+      - {path: d, dir: true}
+  - name: the same file
+    args: [mv, a, a]
+    files:
+      - {path: a, data: "a"}
+  - name: the same file by another path
+    args: [mv, a, ./a]
+    files:
+      - {path: a, data: "a"}
+  - name: the same file with a backup
+    args: [mv, -b, a, a]
+    files:
+      - {path: a, data: "a"}
+  - name: a link to the target
+    args: [mv, l, a]
+    files:
+      - {path: a, data: "a"}
+      - {path: l, link: a}
+  - name: a link to the target in another directory
+    args: [mv, d/l, a]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: d/l, link: ../a}
+  - name: a link to the target with a backup
+    args: [mv, -bv, l, a]
+    files:
+      - {path: a, data: "a"}
+      - {path: l, link: a}
+  - name: a file over a link to it
+    args: [mv, -v, a, l]
+    files:
+      - {path: a, data: "a"}
+      - {path: l, link: a}
+  - name: a link
+    args: [mv, -v, l, d]
+    files:
+      - {path: a, data: "a"}
+      - {path: l, link: a}
+      - {path: d, dir: true}
+  - name: a slash after a file
+    args: [mv, a/, b]
+    files:
+      - {path: a, data: "a"}
+  - name: a slash after a link to a file
+    args: [mv, l/, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: l, link: a}
+  - name: a slash after a link to a directory
+    args: [mv, l/, b]
+    files:
+      - {path: d, dir: true}
+      - {path: l, link: d}
+  - name: a slash after a directory
+    args: [mv, -v, d/, e]
+    files:
+      - {path: d, dir: true}
+  - name: strip trailing slashes
+    args: [mv, -v, --strip-trailing-slashes, d/, e/]
+    files:
+      - {path: d, dir: true}
+  - name: strip trailing slashes from a link
+    args: [mv, -v, --strip-trailing-slashes, l/, m]
+    files:
+      - {path: d, dir: true}
+      - {path: l, link: d}
+  - name: a target directory
+    args: [mv, -v, -t, d, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+      - {path: d, dir: true}
+  - name: a missing target directory
+    args: [mv, -t, nosuch, a]
+    files:
+      - {path: a, data: "a"}
+  - name: a target directory that is a file
+    args: [mv, -t, f, a]
+    files:
+      - {path: a, data: "a"}
+      - {path: f, data: "f"}
+  - name: two target directories
+    args: [mv, -t, d, -t, e, a]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+  - name: a target directory and no target directory
+    args: [mv, -t, d, -T, a]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+  - name: no target directory with three operands
+    args: [mv, -T, a, b, c]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: no target directory with one operand
+    args: [mv, -T, a]
+    files:
+      - {path: a, data: "a"}
+  - name: a target directory with no file
+    args: [mv, -t, d]
+    files:
+      - {path: d, dir: true}
+  - name: no clobber
+    args: [mv, -nv, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: update none
+    args: [mv, -v, --update=none, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: update none fail
+    args: [mv, -v, --update=none-fail, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: update none fail then force
+    args: [mv, --update=none-fail, -f, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: no clobber then update none fail
+    args: [mv, -n, --update=none-fail, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: no clobber then force
+    args: [mv, -n, -f, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: force then no clobber
+    args: [mv, -f, -n, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: no clobber then update all
+    args: [mv, -n, --update=all, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: update none then interactive
+    args: [mv, --update=none, -i, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: no clobber of a missing target
+    args: [mv, -nv, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: a bad update word
+    args: [mv, --update=foo, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: an update word by prefix
+    args: [mv, -v, --update=a, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: interactive no
+    args: [mv, -i, a, b]
+    stdin: "n\n"
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: interactive yes
+    args: [mv, -iv, a, b]
+    stdin: "y\n"
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: interactive at the end of the input
+    args: [mv, -i, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: interactive with no target
+    args: [mv, -iv, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: no clobber then interactive
+    args: [mv, -n, -i, a, b]
+    stdin: "y\n"
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: interactive then no clobber
+    args: [mv, -i, -n, a, b]
+    stdin: "y\n"
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a write-protected target
+    args: [mv, -v, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b", mode: "0444"}
+  - name: a backup
+    args: [mv, -bv, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a backup with no target
+    args: [mv, -bv, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: a numbered backup
+    args: [mv, -v, --backup=numbered, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+      - {path: b.~1~, data: "1"}
+  - name: a backup with a suffix
+    args: [mv, -v, -S, .old, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a backup of a directory
+    args: [mv, -bvT, d, e]
+    files:
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+  - name: a bad backup word
+    args: [mv, --backup=foo, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: a backup and no clobber
+    args: [mv, -bn, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: a backup and update none
+    args: [mv, -b, --update=none, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: a backup and exchange
+    args: [mv, -b, --exchange, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: a backup and update older
+    args: [mv, -bv, --update=older, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: exchange
+    args: [mv, -v, --exchange, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: exchange a file and a directory
+    args: [mv, -v, --exchange, -T, a, d]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: d/f, data: "f"}
+  - name: exchange with a missing target
+    args: [mv, --exchange, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: exchange with a missing file
+    args: [mv, --exchange, nosuch, a]
+    files:
+      - {path: a, data: "a"}
+  - name: exchange into a directory
+    args: [mv, -v, --exchange, a, d]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: d/a, data: "x"}
+  - name: exchange with no clobber
+    args: [mv, -v, --exchange, -n, a, b]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: exchange the same file
+    args: [mv, --exchange, a, a]
+    files:
+      - {path: a, data: "a"}
+  - name: no copy
+    args: [mv, -v, --no-copy, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: permission denied
+    args: [mv, a, d/]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true, mode: "0555"}
+  - name: a missing directory of the target
+    args: [mv, a, nosuch/b]
+    files:
+      - {path: a, data: "a"}
+  - name: an unknown option
+    args: [mv, --nosuch, a, b]
+  - name: a missing value of -t
+    args: [mv, -t]
+  - name: a slash after a missing target
+    args: [mv, a, b/]
+    files:
+      - {path: a, data: "a"}
+  - name: a slash after a target that is a file
+    args: [mv, a, b/]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a directory to a missing target with a slash
+    args: [mv, -v, d, e/]
+    files:
+      - {path: d, dir: true}
+  - name: a link to a directory into a directory
+    args: [mv, -v, a, l]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: l, link: d}
+  - name: the context option
+    args: [mv, -Z, a, b]
+    files:
+      - {path: a, data: "a"}
+  - name: no clobber of the same file
+    args: [mv, -n, a, a]
+    files:
+      - {path: a, data: "a"}
+  - name: update none fail on the same file
+    args: [mv, --update=none-fail, a, a]
+    files:
+      - {path: a, data: "a"}
+  - name: interactive on a directory over a file
+    args: [mv, -i, d, f]
+    stdin: "y\n"
+    files:
+      - {path: d, dir: true}
+      - {path: f, data: "f"}

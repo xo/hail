@@ -968,7 +968,7 @@ The models agreed on which parts need an engine of their own:
 | Part | Engine |
 | --- | --- |
 | Globbing and extglob | Hand written. hail reads directories with `os.ReadDir`. A pattern does not become a regular expression for `regexp`. |
-| `[[ =~ ]]` | Go's `regexp` has no back references. bash uses the ERE of the C library. Astra and DeepSeek said that a small engine with back references is needed. Gemini said to start with `regexp`. |
+| `[[ =~ ]]` | Go's `regexp` has no back references. bash uses the ERE of the C library. Astra and DeepSeek said that a small engine with back references is needed. Gemini said to start with `regexp`. The package `regex` of W93 is that engine, and `=~` uses it. |
 | Arithmetic | Hand written, with bash's order of operators and 64-bit integers that wrap. |
 | `printf` | Hand written. `fmt` does not give `%b`, `%q`, `-v` or the reuse of the format for more arguments. |
 | Locale | The C locale only, at first. TinyGo has no `strcoll`. |

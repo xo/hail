@@ -1,0 +1,5 @@
+slabinfo - version: 2.1
+# name            <active_objs> <num_objs> <objsize> <objperslab> <pagesperslab> : tunables <limit> <batchcount> <sharedfactor> : slabdata <active_slabs> <num_slabs> <sharedavail>
+ext4_inode_cache   12345  13000   1176   27    8 : tunables    0    0    0 : slabdata    481    481      0
+dentry            220000 230000    192   21    1 : tunables    0    0    0 : slabdata  10952  10952      0
+a_very_long_slab_cache_name_here     10     20     64   64    1 : tunables    0    0    0 : slabdata      1      1      0

@@ -1,0 +1,7 @@
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root           3  0.0  0.0   7012  2600 ?        -    21:02   0:00 sleep 1000
+root           -  0.0    -      -     - -        S<   21:02   0:00 -
+root           4  0.0  0.0 166176 10920 ?        -    21:02   0:00 python3 thr.py
+root           -  0.0    -      -     - -        S<l  21:02   0:00 -
+root           -  0.0    -      -     - -        S<l  21:02   0:00 -
+root           -  0.0    -      -     - -        S<l  21:02   0:00 -

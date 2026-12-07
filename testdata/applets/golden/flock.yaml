@@ -1,0 +1,290 @@
+# The answers of flock from util-linux 2.42.4 to the cases in testdata/applets/flock.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: flock from util-linux 2.42.4
+cases:
+- name: no arguments
+  stdout: ""
+  stderr: "flock: not enough arguments\nTry 'flock --help' for more information.\n"
+  status: 64
+- name: a flag and no operand
+  stdout: ""
+  stderr: "flock: requires file descriptor, file or directory\n"
+  status: 64
+- name: a word for a descriptor
+  stdout: ""
+  stderr: "flock: bad file descriptor: 'x'\n"
+  status: 64
+- name: a descriptor too large
+  stdout: ""
+  stderr: "flock: bad file descriptor: '99999999999': Numerical result out of range\n"
+  status: 64
+- name: a negative descriptor
+  stdout: ""
+  stderr: "flock: -1: Bad file descriptor\n"
+  status: 65
+- name: a descriptor that is not open
+  stdout: ""
+  stderr: "flock: 7: Bad file descriptor\n"
+  status: 65
+- name: a new file and true
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f
+    mode: "644"
+- name: a file that exists and false
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      x
+    mode: "644"
+- name: a shared lock
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: a shared and then an exclusive lock
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: an exclusive lock by -e
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: an unlock
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: no wait
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: no wait by --nb
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: a timeout
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: a timeout of zero
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: a timeout in hex
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: a timeout with an exponent
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: a bad timeout
+  stdout: ""
+  stderr: "flock: invalid timeout: 'x'\n"
+  status: 64
+- name: an empty timeout
+  stdout: ""
+  stderr: "flock: invalid timeout: ''\n"
+  status: 64
+- name: a timeout with two points
+  stdout: ""
+  stderr: "flock: invalid timeout: '1.5.3'\n"
+  status: 64
+- name: a negative timeout
+  stdout: ""
+  stderr: "flock: cannot set up timer: Invalid argument\n"
+  status: 71
+  files:
+  - path: f
+    mode: "644"
+- name: an infinite timeout
+  stdout: ""
+  stderr: "flock: cannot set up timer: Invalid argument\n"
+  status: 71
+  files:
+  - path: f
+    mode: "644"
+- name: a timeout that is not a number
+  stdout: ""
+  stderr: "flock: cannot set up timer: Invalid argument\n"
+  status: 71
+  files:
+  - path: f
+    mode: "644"
+- name: a conflict status
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: a bad conflict status
+  stdout: ""
+  stderr: "flock: invalid exit code: 'x'\n"
+  status: 64
+- name: a conflict status with letters
+  stdout: ""
+  stderr: "flock: invalid exit code: '1x'\n"
+  status: 64
+- name: a conflict status too large
+  stdout: ""
+  stderr: "flock: exit code out of range (expected 0 to 255)\n"
+  status: 64
+- name: a negative conflict status
+  stdout: ""
+  stderr: "flock: exit code out of range (expected 0 to 255)\n"
+  status: 64
+- name: a folder
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a file in a folder that does not exist
+  stdout: ""
+  stderr: "flock: cannot open lock file nonexist/x: No such file or directory\n"
+  status: 66
+- name: a program that does not exist
+  stdout: ""
+  stderr: "flock: failed to execute nosuchprog: No such file or directory\n"
+  status: 69
+  files:
+  - path: f
+    mode: "644"
+- name: close and no fork
+  stdout: ""
+  stderr: "flock: the --no-fork and --close options are incompatible\n"
+  status: 64
+- name: a lock of fcntl
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: a start in hex
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: a length of zero
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    mode: "644"
+- name: a bad start
+  stdout: ""
+  stderr: "flock: invalid as start offset: 'x': Invalid argument\n"
+  status: 64
+- name: a negative start
+  stdout: ""
+  stderr: "flock: invalid as start offset: '-5': Invalid argument\n"
+  status: 64
+- name: a negative length
+  stdout: ""
+  stderr: "flock: invalid as length of lock range: '-1': Invalid argument\n"
+  status: 64
+- name: a start too large
+  stdout: ""
+  stderr: "flock: invalid as start offset: '99999999999999999999': Numerical result out of range\n"
+  status: 64
+- name: -c with no command
+  stdout: ""
+  stderr: "flock: -c requires exactly one command argument\n"
+  status: 64
+- name: -c with two commands
+  stdout: ""
+  stderr: "flock: -c requires exactly one command argument\n"
+  status: 64
+- name: --command with two commands
+  stdout: ""
+  stderr: "flock: --command requires exactly one command argument\n"
+  status: 64
+- name: -c before the file
+  stdout: ""
+  stderr: "flock: invalid option -- 'c'\nTry 'flock --help' for more information.\n"
+  status: 64
+- name: the flags end at the file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: an unknown flag
+  stdout: ""
+  stderr: "flock: unrecognized option '--bogus'\nTry 'flock --help' for more information.\n"
+  status: 64
+- name: an unknown letter
+  stdout: ""
+  stderr: "flock: invalid option -- 'z'\nTry 'flock --help' for more information.\n"
+  status: 64
+- name: an ambiguous flag
+  stdout: ""
+  stderr: "flock: option '--no' is ambiguous; possibilities: '--nonblocking' '--no-fork'\nTry 'flock --help' for more information.\n"
+  status: 64
+- name: an abbreviated flag
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: a timeout without a value
+  stdout: ""
+  stderr: "flock: option requires an argument -- 'w'\nTry 'flock --help' for more information.\n"
+  status: 64
+- name: a bool flag with a value
+  stdout: ""
+  stderr: "flock: option '--verbose' doesn't allow an argument\nTry 'flock --help' for more information.\n"
+  status: 64
+- name: double dash
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"

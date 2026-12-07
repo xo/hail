@@ -1,0 +1,63 @@
+# The answers of killall (PSmisc) 23.7 to the cases in testdata/applets/killall.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: killall (PSmisc) 23.7
+cases:
+- name: the list of signals
+  stdout: |
+    HUP INT QUIT ILL TRAP ABRT BUS FPE KILL USR1 SEGV USR2 PIPE ALRM TERM STKFLT
+    CHLD CONT STOP TSTP TTIN TTOU URG XCPU XFSZ VTALRM PROF WINCH POLL PWR SYS
+  stderr: ""
+  status: 0
+- name: a name that no process has
+  stdout: ""
+  stderr: "nosuchprocess: no process found\n"
+  status: 1
+- name: two names that no process has
+  stdout: ""
+  stderr: "nosuch1: no process found\nnosuch2: no process found\n"
+  status: 1
+- name: quiet
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: an unknown signal
+  stdout: ""
+  stderr: "x: unknown signal; killall -l lists signals.\n"
+  status: 1
+- name: a signal by number
+  stdout: ""
+  stderr: "nosuchprocess: no process found\n"
+  status: 1
+- name: a signal by name
+  stdout: ""
+  stderr: "nosuchprocess: no process found\n"
+  status: 1
+- name: an unknown user
+  stdout: ""
+  stderr: |
+    Cannot find user nosuchuser
+  status: 1
+- name: a path that does not exist
+  stdout: ""
+  stderr: "/nosuch/program: No such file or directory\n"
+  status: 1
+- name: a regular expression
+  stdout: ""
+  stderr: "nosuch.*x: no process found\n"
+  status: 1
+- name: older than
+  stdout: ""
+  stderr: "nosuchprocess: no process found\n"
+  status: 1
+- name: younger than, in weeks
+  stdout: ""
+  stderr: "nosuchprocess: no process found\n"
+  status: 1
+- name: a long name
+  stdout: ""
+  stderr: "nosuchprocessname_long: no process found\n"
+  status: 1
+- name: every flag that changes no match
+  stdout: ""
+  stderr: "nosuchprocess: no process found\n"
+  status: 1

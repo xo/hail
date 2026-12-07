@@ -1,0 +1,216 @@
+# The cases of the applet tr (D51). internal/cmd/appletgolden records the
+# answers of GNU tr to them in golden/tr.yaml.
+cases:
+  - name: a range to a range
+    args: [tr, a-z, A-Z]
+    stdin: "hello world\n"
+  - name: delete
+    args: [tr, -d, l]
+    stdin: "hello\n"
+  - name: squeeze
+    args: [tr, -s, "el "]
+    stdin: "heello  world\n"
+  - name: complement and translate
+    args: [tr, -c, el, x]
+    stdin: "hello"
+  - name: complement and delete
+    args: [tr, -cd, el]
+    stdin: "hello\n"
+  - name: uppercase C is complement
+    args: [tr, -Cd, el]
+    stdin: "hello\n"
+  - name: delete and squeeze
+    args: [tr, -ds, l, o]
+    stdin: "hellooo\n"
+  - name: a short set2 is extended
+    args: [tr, abc, x]
+    stdin: "abcd\n"
+  - name: truncate set1
+    args: [tr, -t, abc, x]
+    stdin: "abcd\n"
+  - name: a long set2
+    args: [tr, a, xyz]
+    stdin: "abc\n"
+  - name: translate and squeeze
+    args: [tr, -s, ab, xy]
+    stdin: "aabbcc\n"
+  - name: classes lower to upper
+    args: [tr, "[:lower:]", "[:upper:]"]
+    stdin: "Hello World 123\n"
+  - name: classes upper to lower
+    args: [tr, "[:upper:]", "[:lower:]"]
+    stdin: "Hello World 123\n"
+  - name: a class and more after it
+    args: [tr, "[:upper:]", "[:lower:]a"]
+    stdin: "ABC\n"
+  - name: every class deleted in turn
+    args: [tr, -d, "[:alnum:][:punct:]"]
+    stdin: "a1 ,.!\t\x01\x7fZ\n"
+  - name: delete blank and cntrl
+    args: [tr, -d, "[:blank:][:cntrl:]"]
+    stdin: "a b\tc\x01\x7f\n"
+  - name: squeeze space
+    args: [tr, -s, "[:space:]"]
+    stdin: "a  \n\n\tb\v\vc\n"
+  - name: graph print digit xdigit alpha
+    args: [tr, "[:digit:][:xdigit:]", "_"]
+    stdin: "0123456789abcdefABCDEFg\n"
+  - name: delete graph
+    args: [tr, -d, "[:graph:]"]
+    stdin: "a b~c\n"
+  - name: delete print
+    args: [tr, -cd, "[:print:]"]
+    stdin: "a\x01b\x7f c\n"
+  - name: delete alpha
+    args: [tr, -d, "[:alpha:]"]
+    stdin: "aZ1\n"
+  - name: a repeat that fills
+    args: [tr, a-z, "[x*]"]
+    stdin: "hello\n"
+  - name: a repeat with a count
+    args: [tr, a-z, "[x*3]y"]
+    stdin: "abcdef\n"
+  - name: a repeat in octal
+    args: [tr, a-z, "[x*010]y"]
+    stdin: "ghijkl\n"
+  - name: a repeat in the middle
+    args: [tr, a-e, "1[x*]5"]
+    stdin: "abcde\n"
+  - name: a huge repeat count
+    args: [tr, a-c, "[x*999999999999]"]
+    stdin: "abcd\n"
+  - name: an equivalence class
+    args: [tr, "[=l=]", x]
+    stdin: "hello\n"
+  - name: escapes
+    args: [tr, '\a\b\f\n\r\t\v\\', abfnrtvs]
+    stdin: "\a\b\f\n\r\t\v\\"
+  - name: octal escapes
+    args: [tr, '\141\0\12', 'zN-']
+    stdin: "abc\x00\n"
+  - name: an ambiguous octal escape
+    args: [tr, '\400', xy]
+    stdin: " 0\n"
+  - name: a backslash at the end
+    args: [tr, 'a\', xy]
+    stdin: "a\\b\n"
+  - name: another escape
+    args: [tr, '\q', x]
+    stdin: "q\n"
+  - name: a dash at the end
+    args: [tr, a-, x]
+    stdin: "a-b\n"
+  - name: a dash at the start
+    args: [tr, --, -a, x]
+    stdin: "a-b\n"
+  - name: an escaped dash
+    args: [tr, 'a\-c', xyz]
+    stdin: "abc-\n"
+  - name: a bracket that is not a construct
+    args: [tr, "[a", xy]
+    stdin: "[ab\n"
+  - name: empty brackets of a class
+    args: [tr, "[::]", xyzw]
+    stdin: "[:]\n"
+  - name: bytes past ASCII
+    args: [tr, '\200-\377', x]
+    stdin: "a\xe9\xff\n"
+  - name: UTF-8 is bytes
+    args: [tr, "é", e]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "héllo\n"
+  - name: complement and truncate with a class
+    args: [tr, -ct, a, "[:upper:]"]
+    stdin: "abc\n"
+  - name: an empty set1
+    args: [tr, "", x]
+    stdin: "abc\n"
+  - name: NUL bytes
+    args: [tr, '\0', x]
+    stdin: "a\x00b\n"
+  - name: no input
+    args: [tr, a, b]
+  - name: reverse range
+    args: [tr, z-a, b]
+  - name: reverse range with a byte that does not print
+    args: [tr, 'a-\n', x]
+  - name: no operand
+    args: [tr]
+  - name: one operand when translating
+    args: [tr, a]
+  - name: two operands when deleting
+    args: [tr, -d, a, b]
+  - name: three operands
+    args: [tr, a, b, c]
+  - name: three operands when squeezing
+    args: [tr, -s, a, b, c]
+  - name: one operand when deleting and squeezing
+    args: [tr, -ds, a]
+  - name: no operand with a flag
+    args: [tr, -c]
+  - name: a class other than upper and lower in string2
+    args: [tr, "[:lower:]", "[:digit:]"]
+  - name: a class that is not aligned
+    args: [tr, a, "[:lower:]"]
+  - name: a class against a range
+    args: [tr, a-z, "[:upper:]"]
+  - name: digit against upper
+    args: [tr, "[:digit:]", "[:upper:]"]
+  - name: an invalid class
+    args: [tr, "[:foo:]", a]
+  - name: a long equivalence class
+    args: [tr, "[=ab=]", a]
+  - name: an equivalence class in string2
+    args: [tr, a, "[=a=]"]
+  - name: a repeat in string1
+    args: [tr, "[x*]", a]
+  - name: a repeat in string1 when deleting
+    args: [tr, -d, "[x*]"]
+  - name: two repeats in string2
+    args: [tr, a, "[x*][y*]"]
+  - name: a bad repeat count
+    args: [tr, a, "[x*z]"]
+  - name: a bad octal repeat count
+    args: [tr, a, "[x*08]"]
+  - name: a repeat count too large
+    args: [tr, a, "[x*99999999999999999999]"]
+  - name: complement with a class at the end of string2
+    args: [tr, -c, "[:lower:]", "[:upper:]"]
+  - name: an empty string2
+    args: [tr, ab, ""]
+  - name: an empty string2 with complement
+    args: [tr, -c, a, ""]
+  - name: an empty string2 with truncate
+    args: [tr, -t, ab, ""]
+    stdin: "abc\n"
+  - name: an unknown flag
+    args: [tr, -x]
+  - name: an abbreviation
+    args: [tr, --del, a]
+    stdin: "abc\n"
+  - name: empty brackets of an equivalence class
+    args: [tr, "[==]", x]
+  - name: reverse range in UTF-8
+    args: [tr, z-a, x]
+    env: [LC_ALL=C.UTF-8]
+  - name: a class name missing in UTF-8
+    args: [tr, "[::]", x]
+    env: [LC_ALL=C.UTF-8]
+  - name: an invalid class in UTF-8
+    args: [tr, "[:foo:]", x]
+    env: [LC_ALL=C.UTF-8]
+  # W122: the locale.
+  - name: a class of letters in C.UTF-8
+    args: [tr, "[:alpha:]", x]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "aé日b\n"
+  - name: upper to lower in C.UTF-8
+    args: [tr, "[:upper:]", "[:lower:]"]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "AÉb\n"
+  - name: a bad class in C.UTF-8
+    args: [tr, "[:bogus:]", x]
+    env: [LC_ALL=C.UTF-8]
+  - name: a range in reverse in C.UTF-8
+    args: [tr, z-a, x]
+    env: [LC_ALL=C.UTF-8]

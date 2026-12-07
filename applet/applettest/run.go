@@ -1,0 +1,271 @@
+package applettest
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"io"
+	"io/fs"
+	"path"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/xo/hail/applet"
+	"github.com/xo/hail/vfs"
+)
+
+// Golden runs each case of the applet cmd in memory, and compares what it
+// gives with the answers of the reference. It fails when a case has no
+// answer: record the answers with internal/cmd/appletgolden.
+func Golden(t *testing.T, cmd *applet.Command) {
+	t.Helper()
+	GoldenFile(t, cmd, cmd.Name)
+}
+
+// GoldenFile is [Golden] for the cases of the file of the name name, for an
+// applet whose cases share a file with another, as [ shares test.
+func GoldenFile(t *testing.T, cmd *applet.Command, name string) {
+	t.Helper()
+	GoldenRunner(t, cmd, name, nil)
+}
+
+// GoldenRunner is [GoldenFile] for a wrapper, such as env, whose program
+// runs through the runner runner, such as [Programs].
+func GoldenRunner(t *testing.T, cmd *applet.Command, name string, runner applet.Runner) {
+	t.Helper()
+	r, err := root()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases, err := ReadCases(r, name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	goldens, err := ReadGoldens(r, name)
+	if err != nil {
+		t.Fatalf("%v: record the answers with go run ./internal/cmd/appletgolden %s", err, name)
+	}
+	answers := make(map[string]Answer)
+	for _, a := range goldens.Cases {
+		answers[a.Name] = a
+	}
+	for _, c := range cases.Cases {
+		t.Run(c.Name, func(t *testing.T) {
+			want, ok := answers[c.Name]
+			if !ok {
+				t.Fatalf("no answer: record the answers with go run ./internal/cmd/appletgolden %s", name)
+			}
+			if c.Skip != "" {
+				t.Skip(c.Skip)
+			}
+			got, err := RunWith(cmd, &c, runner)
+			if err != nil {
+				t.Fatal(err)
+			}
+			Compare(t, &c, got, &want)
+		})
+	}
+}
+
+// Compare fails the test t where the answer got differs from the answer
+// want of the case c.
+func Compare(t *testing.T, c *Case, got, want *Answer) {
+	t.Helper()
+	if got.Stdout != want.Stdout {
+		t.Errorf("%v\nstdout = %q\nwant     %q", c.Args, got.Stdout, want.Stdout)
+	}
+	if got.Stderr != want.Stderr {
+		t.Errorf("%v\nstderr = %q\nwant     %q", c.Args, got.Stderr, want.Stderr)
+	}
+	if got.Status != want.Status || got.Signal != want.Signal {
+		t.Errorf("%v\nstatus = %d (signal %d), want %d (signal %d)", c.Args, got.Status, got.Signal, want.Status, want.Signal)
+	}
+	if g, w := treeText(got.Files), treeText(want.Files); g != w {
+		t.Errorf("%v\nfiles after the run:\n%s\nwant:\n%s", c.Args, g, w)
+	}
+}
+
+// treeText returns the tree files as text, one file on each line.
+func treeText(files []File) string {
+	var b strings.Builder
+	for _, f := range files {
+		switch {
+		case f.Dir:
+			fmt.Fprintf(&b, "%s/ %s\n", f.Path, f.Mode)
+		case f.Link != "":
+			fmt.Fprintf(&b, "%s -> %s\n", f.Path, f.Link)
+		default:
+			fmt.Fprintf(&b, "%s %s %q\n", f.Path, f.Mode, f.Data)
+		}
+	}
+	return b.String()
+}
+
+// timeout bounds each run in memory, so that an applet that hangs fails its
+// case and does not stop the test.
+const timeout = 20 * time.Second
+
+// Run runs the case c of the applet cmd in a file system in memory, and
+// returns what it gave.
+func Run(cmd *applet.Command, c *Case) (*Answer, error) {
+	return RunWith(cmd, c, nil)
+}
+
+// RunWith is [Run] with the runner runner in the invocation.
+func RunWith(cmd *applet.Command, c *Case, runner applet.Runner) (*Answer, error) {
+	umask, err := c.UmaskMode()
+	if err != nil {
+		return nil, err
+	}
+	mem := vfs.NewMem()
+	work := strings.TrimPrefix(Dir, "/")
+	if err := mem.Mkdir(work, 0o755); err != nil {
+		return nil, err
+	}
+	if err := MakeTree(mem, work, c.Files, umask); err != nil {
+		return nil, fmt.Errorf("case %q: %w", c.Name, err)
+	}
+	var stdout, stderr, term bytes.Buffer
+	inv := &applet.Invocation{
+		Args:   c.Args,
+		Stdin:  strings.NewReader(c.Stdin),
+		Stdout: &stdout,
+		Stderr: &stderr,
+		FS:     System(mem),
+		Dir:    Dir,
+		Env:    applet.Environ(c.Environ()),
+		Umask:  umask,
+		Host:   applet.SystemHost(),
+		Applet: cmd.Name,
+		Direct: path.Base(c.Args[0]) == cmd.Name,
+		Runner: runner,
+	}
+	if t := c.Terminal; t != nil {
+		// Each descriptor on the terminal writes to one buffer, and only
+		// those descriptors are the terminal.
+		var files []any
+		if t.Stdin {
+			files = append(files, inv.Stdin)
+		}
+		if t.Stdout {
+			inv.Stdout = &term
+		}
+		if t.Stderr {
+			inv.Stderr = &term
+		}
+		if t.Stdout || t.Stderr {
+			files = append(files, &term)
+		}
+		inv.Host.Terms = NewTerms(t.Size(), files...)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	done := make(chan applet.Result, 1)
+	go func() {
+		done <- cmd.Run(ctx, inv)
+	}()
+	var res applet.Result
+	select {
+	case res = <-done:
+	case <-time.After(timeout + time.Second):
+		return nil, fmt.Errorf("case %q: the applet did not end in %v", c.Name, timeout)
+	}
+	files, err := ReadTree(mem, work, len(c.Files) > 0)
+	if err != nil {
+		return nil, err
+	}
+	out, errText := stdout.String(), stderr.String()
+	switch t := c.Terminal; {
+	case t != nil && t.Stdout:
+		out = term.String()
+	case t != nil && t.Stderr:
+		errText = term.String()
+	}
+	return &Answer{
+		Name:   c.Name,
+		Stdout: out,
+		Stderr: errText,
+		Status: res.Status,
+		Signal: int(res.Signal),
+		Files:  files,
+	}, nil
+}
+
+// MakeTree makes the files files under the folder dir of the file system
+// fsys, with the umask umask.
+func MakeTree(fsys fs.FS, dir string, files []File, umask fs.FileMode) error {
+	for _, f := range files {
+		name := path.Join(dir, f.Path)
+		mode, err := f.FileMode(umask)
+		if err != nil {
+			return err
+		}
+		switch {
+		case f.Dir:
+			err = vfs.Mkdir(fsys, name, mode)
+		case f.Link != "":
+			err = vfs.Symlink(fsys, f.Link, name)
+		default:
+			var w vfs.File
+			w, err = vfs.OpenFile(fsys, name, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, mode)
+			if err == nil {
+				_, err = io.WriteString(w, f.Data)
+				if cerr := w.Close(); err == nil {
+					err = cerr
+				}
+			}
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// ReadTree returns the tree under the folder dir of the file system fsys,
+// in the order of the names. It returns nil when the tree is empty and
+// always is false, so that a case without files records no tree.
+func ReadTree(fsys fs.FS, dir string, always bool) ([]File, error) {
+	var files []File
+	err := fs.WalkDir(fsys, dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if p == dir {
+			return nil
+		}
+		rel := strings.TrimPrefix(p, dir+"/")
+		fi, err := fs.Lstat(fsys, p)
+		if err != nil {
+			return err
+		}
+		f := File{Path: rel, Mode: ModeText(fi.Mode())}
+		switch {
+		case fi.IsDir():
+			f.Dir = true
+		case fi.Mode()&fs.ModeSymlink != 0:
+			f.Mode = ""
+			if f.Link, err = fs.ReadLink(fsys, p); err != nil {
+				return err
+			}
+		case fi.Mode().IsRegular():
+			buf, err := fs.ReadFile(fsys, p)
+			if err != nil {
+				return err
+			}
+			f.Data = string(buf)
+		default:
+			f.Data = "(" + fi.Mode().Type().String() + ")"
+		}
+		files = append(files, f)
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	if len(files) == 0 && !always {
+		return nil, nil
+	}
+	return files, nil
+}

@@ -1,0 +1,28 @@
+# The cases of the applet hd (D51). internal/cmd/appletgolden records the
+# answers of hexdump of util-linux, run under the name hd, in golden/hd.yaml.
+# The host has no hd on PATH: record with a link named hd to hexdump first
+# on PATH.
+cases:
+  - name: the standard input
+    args: [hd]
+    stdin: "hello world\n\0\x01\x7f"
+  - name: a file
+    args: [hd, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghabcdefghabcdefghabcdefghxyz"}
+  - name: empty input
+    args: [hd]
+  - name: hd with another format
+    args: [hd, -x, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghxyz"}
+  - name: hd with -C
+    args: [hd, -C, f]
+    files:
+      - {path: f, data: "abcdefghabcdefghxyz"}
+  - name: skip and length
+    args: [hd, -s, "2", -n, "5", f]
+    files:
+      - {path: f, data: "abcdefghabcdefghxyz"}
+  - name: a missing file
+    args: [hd, nofile]

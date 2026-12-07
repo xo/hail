@@ -1,0 +1,654 @@
+# The answers of expr (GNU coreutils) 9.12 to the cases in testdata/applets/expr.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: expr (GNU coreutils) 9.12
+cases:
+- name: no operand
+  stdout: ""
+  stderr: "expr: missing operand\nTry 'expr --help' for more information.\n"
+  status: 2
+- name: help with another argument
+  stdout: ""
+  stderr: "expr: syntax error: unexpected argument 'x'\n"
+  status: 2
+- name: an option with a value is a string
+  stdout: |
+    --help=x
+  stderr: ""
+  status: 0
+- name: an unknown long option is a string
+  stdout: |
+    --x
+  stderr: ""
+  status: 0
+- name: a short option is a string
+  stdout: |
+    -h
+  stderr: ""
+  status: 0
+- name: the end of the options is skipped
+  stdout: |
+    2
+  stderr: ""
+  status: 0
+- name: the end of the options alone
+  stdout: ""
+  stderr: "expr: missing operand\nTry 'expr --help' for more information.\n"
+  status: 2
+- name: a second end of the options is a string
+  stdout: |
+    --
+  stderr: ""
+  status: 0
+- name: a string
+  stdout: |
+    abc
+  stderr: ""
+  status: 0
+- name: an empty string
+  stdout: ""
+  stdout64: Cg==
+  stderr: ""
+  status: 1
+- name: zero
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: minus zero
+  stdout: |
+    -0
+  stderr: ""
+  status: 1
+- name: zeros
+  stdout: |
+    00
+  stderr: ""
+  status: 1
+- name: a dash
+  stdout: |
+    -
+  stderr: ""
+  status: 0
+- name: sum
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+- name: large integers
+  stdout: "100000000000000000000\n"
+  stderr: ""
+  status: 0
+- name: large product
+  stdout: "85070591730234615847396907784232501249\n"
+  stderr: ""
+  status: 0
+- name: leading zeros
+  stdout: |
+    8
+  stderr: ""
+  status: 0
+- name: negative
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: a plus sign is no integer
+  stdout: ""
+  stderr: "expr: non-integer argument\n"
+  status: 2
+- name: a space is no integer
+  stdout: ""
+  stderr: "expr: non-integer argument\n"
+  status: 2
+- name: non-integer argument
+  stdout: ""
+  stderr: "expr: non-integer argument\n"
+  status: 2
+- name: division
+  stdout: |
+    -2
+  stderr: ""
+  status: 0
+- name: remainder
+  stdout: |
+    -1
+  stderr: ""
+  status: 0
+- name: remainder of a negative divisor
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: quotient of negatives
+  stdout: |
+    2
+  stderr: ""
+  status: 0
+- name: division by zero
+  stdout: ""
+  stderr: "expr: division by zero\n"
+  status: 2
+- name: remainder by zero
+  stdout: ""
+  stderr: "expr: division by zero\n"
+  status: 2
+- name: precedence
+  stdout: |
+    14
+  stderr: ""
+  status: 0
+- name: left to right
+  stdout: |
+    -4
+  stderr: ""
+  status: 0
+- name: division left to right
+  stdout: |
+    2
+  stderr: ""
+  status: 0
+- name: parentheses
+  stdout: |
+    9
+  stderr: ""
+  status: 0
+- name: nested parentheses
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: numeric comparison
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: string comparison
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: equal numbers
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: double equals
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: not equal
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: less or equal
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: greater or equal
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: greater bytes
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: comparisons chain
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: large comparison
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: or takes the left
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+- name: or takes the right
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+- name: or of two nulls
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: or of null and zero
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: and of values
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+- name: and with zero
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: and with minus zeros
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: or does not compute the right
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: and does not compute the right
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: or computes a right that counts
+  stdout: ""
+  stderr: "expr: division by zero\n"
+  status: 2
+- name: or does not compile the right
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: or still reads the syntax of the right
+  stdout: ""
+  stderr: "expr: syntax error: missing argument after 'length'\n"
+  status: 2
+- name: precedence of or and and
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: match length
+  stdout: |
+    2
+  stderr: ""
+  status: 0
+- name: match group
+  stdout: |
+    b
+  stderr: ""
+  status: 0
+- name: the match is anchored
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: an unset group
+  stdout: ""
+  stdout64: Cg==
+  stderr: ""
+  status: 1
+- name: a group that does not take part
+  stdout: ""
+  stdout64: Cg==
+  stderr: ""
+  status: 1
+- name: an empty group
+  stdout: ""
+  stdout64: Cg==
+  stderr: ""
+  status: 1
+- name: match keyword
+  stdout: |
+    2
+  stderr: ""
+  status: 0
+- name: match as an operand
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: alternation
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: plus
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+- name: question mark
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: interval
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: braces without a backslash are literal
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+- name: caret is an anchor
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: caret later is literal
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+- name: dollar
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: a leading star is literal
+  stdout: |
+    2
+  stderr: ""
+  status: 0
+- name: a leading interval is literal
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+- name: an interval after a literal brace
+  stdout: |
+    4
+  stderr: ""
+  status: 0
+- name: an interval after a caret is literal
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+- name: a backward range is empty
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: a back reference
+  stdout: |
+    ab
+  stderr: ""
+  status: 0
+- name: word escapes
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+- name: buffer anchors
+  stdout: |
+    2
+  stderr: ""
+  status: 0
+- name: word boundary
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: dot matches a new line
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+- name: dollar before a new line
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: colon chains
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: a colon result in a sum
+  stdout: |
+    2
+  stderr: ""
+  status: 0
+- name: a group result is a string
+  stdout: ""
+  stderr: "expr: non-integer argument\n"
+  status: 2
+- name: unmatched group
+  stdout: ""
+  stderr: "expr: Unmatched ( or \\(\n"
+  status: 2
+- name: unmatched brace
+  stdout: ""
+  stderr: "expr: Unmatched \\{\n"
+  status: 2
+- name: invalid class
+  stdout: ""
+  stderr: "expr: Invalid character class name\n"
+  status: 2
+- name: unmatched bracket
+  stdout: ""
+  stderr: "expr: Unmatched [, [^, [:, [., or [=\n"
+  status: 2
+- name: trailing backslash
+  stdout: ""
+  stderr: "expr: Trailing backslash\n"
+  status: 2
+- name: invalid back reference
+  stdout: ""
+  stderr: "expr: Invalid back reference\n"
+  status: 2
+- name: invalid interval
+  stdout: ""
+  stderr: "expr: Invalid content of \\{\\}\n"
+  status: 2
+- name: too big
+  stdout: ""
+  stderr: "expr: Regular expression too big\n"
+  status: 2
+- name: substr
+  stdout: |
+    bcd
+  stderr: ""
+  status: 0
+- name: substr from zero
+  stdout: ""
+  stdout64: Cg==
+  stderr: ""
+  status: 1
+- name: substr from a string
+  stdout: ""
+  stdout64: Cg==
+  stderr: ""
+  status: 1
+- name: substr of a negative length
+  stdout: ""
+  stdout64: Cg==
+  stderr: ""
+  status: 1
+- name: substr past the end
+  stdout: |
+    c
+  stderr: ""
+  status: 0
+- name: substr of a large length
+  stdout: |
+    abc
+  stderr: ""
+  status: 0
+- name: substr from a large place
+  stdout: ""
+  stdout64: Cg==
+  stderr: ""
+  status: 1
+- name: index
+  stdout: |
+    2
+  stderr: ""
+  status: 0
+- name: index of nothing
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: length
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+- name: length of nothing
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: length of a plus
+  stdout: |
+    6
+  stderr: ""
+  status: 0
+- name: plus quotes a keyword
+  stdout: |
+    match
+  stderr: ""
+  status: 0
+- name: plus quotes a plus
+  stdout: |
+    +
+  stderr: ""
+  status: 0
+- name: plus quotes a parenthesis
+  stdout: |
+    (
+  stderr: ""
+  status: 0
+- name: an operator alone is a string
+  stdout: "*\n"
+  stderr: ""
+  status: 0
+- name: equals of equals
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: a parenthesis that is quoted
+  stdout: |
+    )
+  stderr: ""
+  status: 0
+- name: missing argument
+  stdout: ""
+  stderr: "expr: syntax error: missing argument after '+'\n"
+  status: 2
+- name: missing argument after plus
+  stdout: ""
+  stderr: "expr: syntax error: missing argument after '+'\n"
+  status: 2
+- name: missing argument after length
+  stdout: ""
+  stderr: "expr: syntax error: missing argument after 'length'\n"
+  status: 2
+- name: length of length
+  stdout: ""
+  stderr: "expr: syntax error: missing argument after 'length'\n"
+  status: 2
+- name: missing argument after match
+  stdout: ""
+  stderr: "expr: syntax error: missing argument after 'match'\n"
+  status: 2
+- name: missing argument after index
+  stdout: ""
+  stderr: "expr: syntax error: missing argument after 'index'\n"
+  status: 2
+- name: missing argument of substr
+  stdout: ""
+  stderr: "expr: syntax error: missing argument after '1'\n"
+  status: 2
+- name: missing argument after a parenthesis
+  stdout: ""
+  stderr: "expr: syntax error: missing argument after '('\n"
+  status: 2
+- name: missing argument after or
+  stdout: ""
+  stderr: "expr: syntax error: missing argument after '|'\n"
+  status: 2
+- name: expecting a parenthesis after
+  stdout: ""
+  stderr: "expr: syntax error: expecting ')' after '1'\n"
+  status: 2
+- name: expecting a parenthesis instead
+  stdout: ""
+  stderr: "expr: syntax error: expecting ')' instead of '2'\n"
+  status: 2
+- name: unexpected parenthesis
+  stdout: ""
+  stderr: "expr: syntax error: unexpected ')'\n"
+  status: 2
+- name: empty parentheses
+  stdout: ""
+  stderr: "expr: syntax error: unexpected ')'\n"
+  status: 2
+- name: unexpected argument
+  stdout: ""
+  stderr: "expr: syntax error: unexpected argument '2'\n"
+  status: 2
+- name: unexpected argument after parentheses
+  stdout: ""
+  stderr: "expr: syntax error: unexpected argument '2'\n"
+  status: 2
+- name: unexpected argument after length
+  stdout: ""
+  stderr: "expr: syntax error: unexpected argument '2'\n"
+  status: 2
+- name: unexpected argument after index
+  stdout: ""
+  stderr: "expr: syntax error: unexpected argument 'c'\n"
+  status: 2
+- name: a non-integer operator argument
+  stdout: ""
+  stderr: "expr: non-integer argument\n"
+  status: 2
+- name: length in UTF-8
+  stdout: |
+    5
+  stderr: ""
+  status: 0
+- name: length in the C locale
+  stdout: |
+    6
+  stderr: ""
+  status: 0
+- name: substr in UTF-8
+  stdout: |
+    él
+  stderr: ""
+  status: 0
+- name: index in UTF-8
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+- name: dot in UTF-8
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+- name: group in UTF-8
+  stdout: |
+    hé
+  stderr: ""
+  status: 0
+- name: dot in the C locale
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: class in UTF-8
+  stdout: |
+    1
+  stderr: ""
+  status: 0

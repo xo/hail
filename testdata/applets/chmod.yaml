@@ -1,0 +1,508 @@
+# The cases of the applet chmod (D51). internal/cmd/appletgolden records
+# the answers of GNU chmod to them in golden/chmod.yaml.
+cases:
+  - name: an octal mode
+    args: [chmod, "700", f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: a symbolic mode
+    args: [chmod, "u+x,g-r", f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: many files
+    args: [chmod, "600", f, d/g]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: a mode that looks like a flag
+    args: [chmod, -w, f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: a mode that looks like a flag after the files
+    args: [chmod, f, -x]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: two modes that look like flags
+    args: [chmod, -w, -x, f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: a mode after the end of the flags
+    args: [chmod, --, -w, f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: the umask blocks a change
+    args: [chmod, -w, f, d/g]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: the umask blocks a change quietly
+    args: [chmod, -f, -w, f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: the umask blocks no change
+    args: [chmod, "+x", f]
+    umask: "000"
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: verbose
+    args: [chmod, -v, "644", f, d/g]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: changes
+    args: [chmod, -c, "644", f, d/g]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: verbose with special bits
+    args: [chmod, -v, "u+s,g+s,+t", f, d]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: a link
+    args: [chmod, "600", l]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: a link verbose
+    args: [chmod, -v, "600", l]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: a dangling link
+    args: [chmod, "600", dangle]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: a link with no dereference
+    args: [chmod, -h, "600", l]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: recursive
+    args: [chmod, -R, "go-rwx", d]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: recursive verbose
+    args: [chmod, -Rv, "u+x", d]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: recursive changes
+    args: [chmod, -Rc, "u=rwx", d]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: recursive through a link
+    args: [chmod, -R, "o-rx", ld]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: recursive through a link with -P
+    args: [chmod, -RP, "o-rx", ld]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: recursive with -L
+    args: [chmod, -RL, "o-w", d]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: recursive with X
+    args: [chmod, -R, "a+X", d]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: a missing file
+    args: [chmod, "644", nofile, f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: a missing file quietly
+    args: [chmod, -f, "644", nofile, f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: a reference
+    args: [chmod, --reference=d/e/h, f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: a reference and files
+    args: [chmod, --reference=d/e/h, f, d/g]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: a missing reference
+    args: [chmod, --reference=nofile, f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: an invalid mode
+    args: [chmod, xyz, f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: an invalid mode that looks like a flag
+    args: [chmod, -wz, f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: a number that is too large
+    args: [chmod, "77777", f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: no mode
+    args: [chmod]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: no file
+    args: [chmod, "644"]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: a file under a file
+    args: [chmod, "644", f/x]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: preserve root
+    args: [chmod, -R, --preserve-root, "755", /]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: copy a class
+    args: [chmod, "g=u,o=g", d/e/h]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: octal on a directory with set-group-ID
+    args: [chmod, "2755", d]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: an unknown flag
+    args: [chmod, -Q, "644", f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: an unknown long flag
+    args: [chmod, --bogus, "644", f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: a name that needs quotes
+    args: [chmod, -v, "644", "a b"]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}
+  - name: the name of the program in a message
+    args: [/usr/bin/chmod, "644", nofile]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/g, data: "y"}
+      - {path: d/e, dir: true}
+      - {path: d/e/h, data: "z", mode: "600"}
+      - {path: d/l, link: ../f}
+      - {path: l, link: f}
+      - {path: ld, link: d}
+      - {path: dangle, link: nowhere}

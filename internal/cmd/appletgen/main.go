@@ -1,0 +1,371 @@
+// Command appletgen writes the files of the applets that the manifest
+// applets/manifest.yaml implies (D50, D54):
+//
+//   - applet/known.go, the table of every name that the project knows, with
+//     the reference of each, for the version and for the fast path of D48.
+//   - applets/all/<name>.go, one file for each applet that has a package,
+//     which adds the applet to the registry behind its build tags.
+//   - applets/cmd/<name>/main.go, the standalone binary of each applet that
+//     has a package.
+//
+// A row of the manifest has a package when the applet is written. Run it
+// from the root of the repository after a change to the manifest:
+//
+//	go run ./internal/cmd/appletgen
+//
+// The test of this package fails when a file on the disk differs from what
+// appletgen writes. appletgen is not part of hail (rule 13 of AGENTS.md).
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"go/format"
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"unicode"
+
+	"github.com/goccy/go-yaml"
+)
+
+func main() {
+	if err := run("."); err != nil {
+		fmt.Fprintf(os.Stderr, "appletgen: %v\n", err)
+		os.Exit(1)
+	}
+}
+
+// run writes the files under the root of the repository root, and removes
+// the generated files that the manifest no longer implies.
+func run(root string) error {
+	files, err := generate(root)
+	if err != nil {
+		return err
+	}
+	stale, err := staleFiles(root, files)
+	if err != nil {
+		return err
+	}
+	for _, name := range stale {
+		if err := os.Remove(filepath.Join(root, name)); err != nil {
+			return err
+		}
+		// a folder of applets/cmd that is empty now goes too
+		_ = os.Remove(filepath.Dir(filepath.Join(root, name)))
+	}
+	for _, name := range slices.Sorted(maps.Keys(files)) {
+		p := filepath.Join(root, name)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			return err
+		}
+		if old, err := os.ReadFile(p); err == nil && bytes.Equal(old, files[name]) {
+			continue
+		}
+		if err := os.WriteFile(p, files[name], 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// manifest is the part of applets/manifest.yaml that appletgen reads.
+type manifest struct {
+	References map[string]reference `yaml:"references"`
+	Applets    []row                `yaml:"applets"`
+}
+
+// reference is a program that an applet follows (D51).
+type reference struct {
+	Program string `yaml:"program"`
+	Release string `yaml:"release"`
+}
+
+// row is one name of the manifest.
+type row struct {
+	Name      string `yaml:"name"`
+	Tier      string `yaml:"tier"`
+	Reference string `yaml:"reference"`
+	// Package is the folder under applets/ that holds the applet, when it
+	// is written. A family, such as sum for md5sum and sha1sum, shares one.
+	Package string `yaml:"package"`
+}
+
+// shells are the names that start a shell, which are never applets (D48).
+var shells = []string{"bash", "hail", "rbash", "sh"}
+
+// known reports whether the row r names an applet that the project knows:
+// a name of a tier that can be an applet.
+func (r row) known() bool {
+	switch r.Tier {
+	case "Builtin", "1", "2", "3", "Wrapper":
+		return !slices.Contains(shells, r.Name)
+	}
+	return false
+}
+
+// readManifest reads applets/manifest.yaml under root.
+func readManifest(root string) (*manifest, error) {
+	buf, err := os.ReadFile(filepath.Join(root, "applets", "manifest.yaml"))
+	if err != nil {
+		return nil, err
+	}
+	var m manifest
+	if err := yaml.Unmarshal(buf, &m); err != nil {
+		return nil, fmt.Errorf("reading the manifest: %w", err)
+	}
+	return &m, nil
+}
+
+// generate returns every file that the manifest under root implies, by its
+// path from root.
+func generate(root string) (map[string][]byte, error) {
+	m, err := readManifest(root)
+	if err != nil {
+		return nil, err
+	}
+	files := make(map[string][]byte)
+	known, err := knownFile(m)
+	if err != nil {
+		return nil, err
+	}
+	files[filepath.Join("applet", "known.go")] = known
+	for _, r := range m.Applets {
+		if r.Package == "" {
+			continue
+		}
+		if !r.known() {
+			return nil, fmt.Errorf("%s has a package and its tier %s is not an applet", r.Name, r.Tier)
+		}
+		if !validDir(r.Name) {
+			// [ cannot be a folder of a Go import path. The binary test
+			// answers as [ under that name (D54). A build of hail still
+			// registers [, under the tag of its package, so that a link
+			// named [ runs it (D48).
+			o, ok := oddNames[r.Name]
+			if !ok {
+				return nil, fmt.Errorf("%s cannot be a folder, and has no entry in oddNames", r.Name)
+			}
+			all, err := gofmt(allFileAs(r, Tag(r.Package), o.ident))
+			if err != nil {
+				return nil, err
+			}
+			files[filepath.Join("applets", "all", o.file+".go")] = all
+			continue
+		}
+		all, err := gofmt(allFile(r))
+		if err != nil {
+			return nil, err
+		}
+		files[filepath.Join("applets", "all", r.Name+".go")] = all
+		cmd, err := gofmt(cmdFile(r))
+		if err != nil {
+			return nil, err
+		}
+		files[filepath.Join("applets", "cmd", r.Name, "main.go")] = cmd
+	}
+	return files, nil
+}
+
+// header starts every file that appletgen writes.
+const header = "// Code generated by internal/cmd/appletgen from applets/manifest.yaml. DO NOT EDIT.\n\n"
+
+// knownFile returns applet/known.go.
+func knownFile(m *manifest) ([]byte, error) {
+	var b strings.Builder
+	b.WriteString(header)
+	b.WriteString("package applet\n\n")
+	b.WriteString("// known holds every name that the project knows as an applet, with its\n")
+	b.WriteString("// reference (D48, D53). A build holds the names of the applets that it\n")
+	b.WriteString("// lacks too, so that a link of such a name fails, and does not start a\n")
+	b.WriteString("// shell. hail, sh, bash and rbash are never in it.\n")
+	b.WriteString("var known = map[string]Info{\n")
+	for _, r := range m.Applets {
+		if !r.known() {
+			continue
+		}
+		ref := m.References[r.Reference]
+		fmt.Fprintf(&b, "\t%q: {Program: %q, Release: %q, Line: %q},\n", r.Name, ref.Program, ref.Release, versionLine(r, ref))
+	}
+	b.WriteString("}\n")
+	return gofmt(b.String())
+}
+
+// versionLine returns the first line of the version of the reference ref
+// of the row r, as the reference prints it. It returns "" for a reference
+// whose line appletgen does not know yet.
+func versionLine(r row, ref reference) string {
+	switch {
+	case r.Reference == "binutils":
+		// binutils names the program and the package in its own way
+		return fmt.Sprintf("GNU %s (GNU Binutils) %s", r.Name, ref.Release)
+	case r.Reference == "patch":
+		// GNU patch names itself only once
+		return fmt.Sprintf("%s %s", ref.Program, ref.Release)
+	case r.Reference == "time":
+		// GNU time names itself with a capital T
+		return fmt.Sprintf("time (GNU Time) %s", ref.Release)
+	case strings.HasPrefix(ref.Program, "GNU "):
+		return fmt.Sprintf("%s (%s) %s", r.Name, ref.Program, ref.Release)
+	case r.Reference == "file":
+		return fmt.Sprintf("file-%s", ref.Release)
+	case r.Reference == "xz":
+		// every name of xz prints the name xz
+		return fmt.Sprintf("xz (%s) %s", ref.Program, ref.Release)
+	case r.Reference == "util-linux" || r.Reference == "procps-ng":
+		return fmt.Sprintf("%s from %s %s", r.Name, ref.Program, ref.Release)
+	case r.Reference == "run-parts":
+		return fmt.Sprintf("Debian run-parts program, version %s", ref.Release)
+	case r.Reference == "psmisc":
+		return fmt.Sprintf("%s (PSmisc) %s", r.Name, ref.Release)
+	case r.Reference == "kmod":
+		return fmt.Sprintf("kmod version %s", ref.Release)
+	case r.Reference == "iproute2":
+		// every name of the family of ip prints the name ip, and ip adds
+		// the release of libbpf of the host, which the manifest does not
+		// pin.
+		return fmt.Sprintf("ip utility, iproute2-%s", ref.Release)
+	case r.Reference == "dos2unix":
+		// dos2unix adds the date of its release, which the manifest does
+		// not pin.
+		return fmt.Sprintf("%s %s", r.Name, ref.Release)
+	case r.Reference == "tree":
+		// tree adds its years and its authors, which the manifest does
+		// not pin.
+		return fmt.Sprintf("tree v%s", ref.Release)
+	case r.Reference == "ncurses":
+		// ncurses adds the date of its patch, which the manifest does
+		// not pin.
+		return fmt.Sprintf("ncurses %s", ref.Release)
+	}
+	return ""
+}
+
+// oddNames gives the file of applets/all and the variable of each applet
+// name that cannot be a folder of a Go import path.
+var oddNames = map[string]struct{ file, ident string }{
+	"[": {file: "bracket", ident: "Bracket"},
+}
+
+// allFile returns applets/all/<name>.go for the row r.
+func allFile(r row) string {
+	return allFileAs(r, Tag(r.Name), Ident(r.Name))
+}
+
+// allFileAs returns the file of applets/all that adds the variable ident
+// of the package of the row r, behind the tag tag.
+func allFileAs(r row, tag, ident string) string {
+	return header + fmt.Sprintf(`//go:build %s || applets
+
+package all
+
+import "github.com/xo/hail/applets/%s"
+
+func init() {
+	add(%s.%s)
+}
+`, tag, r.Package, r.Package, ident)
+}
+
+// cmdFile returns applets/cmd/<name>/main.go for the row r.
+func cmdFile(r row) string {
+	return header + fmt.Sprintf(`// Command %s is the applet %s of hail as a binary of its own (D54).
+package main
+
+import (
+	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/%s"
+)
+
+func main() {
+	applet.Main(%s.%s)
+}
+`, r.Name, r.Name, r.Package, r.Package, Ident(r.Name))
+}
+
+// Tag returns the build tag of the applet name, such as applet_cp or
+// applet_run_parts (D50).
+func Tag(name string) string {
+	return "applet_" + strings.Map(func(c rune) rune {
+		if c == '-' || c == '.' {
+			return '_'
+		}
+		return c
+	}, name)
+}
+
+// Ident returns the name of the variable of the applet name in its
+// package: the name with its first letter and each letter after "-" or "."
+// in upper case, such as Cat, Md5sum and RunParts.
+func Ident(name string) string {
+	var b strings.Builder
+	up := true
+	for _, c := range name {
+		if c == '-' || c == '.' {
+			up = true
+			continue
+		}
+		if up {
+			c = unicode.ToUpper(c)
+			up = false
+		}
+		b.WriteRune(c)
+	}
+	return b.String()
+}
+
+// validDir reports whether name can be a folder of a Go import path.
+func validDir(name string) bool {
+	for _, c := range name {
+		if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-' || c == '.' || c == '_') {
+			return false
+		}
+	}
+	return name != ""
+}
+
+// gofmt formats the Go source src.
+func gofmt(src string) ([]byte, error) {
+	buf, err := format.Source([]byte(src))
+	if err != nil {
+		return nil, fmt.Errorf("formatting %q: %w", src, err)
+	}
+	return buf, nil
+}
+
+// staleFiles returns the generated files under applets/all and applets/cmd
+// that files does not hold.
+func staleFiles(root string, files map[string][]byte) ([]string, error) {
+	var stale []string
+	for _, dir := range []string{filepath.Join("applets", "all"), filepath.Join("applets", "cmd")} {
+		err := filepath.WalkDir(filepath.Join(root, dir), func(p string, d os.DirEntry, err error) error {
+			if os.IsNotExist(err) {
+				return filepath.SkipDir
+			}
+			if err != nil || d.IsDir() {
+				return err
+			}
+			rel, err := filepath.Rel(root, p)
+			if err != nil {
+				return err
+			}
+			if _, ok := files[rel]; ok {
+				return nil
+			}
+			buf, err := os.ReadFile(p)
+			if err != nil {
+				return err
+			}
+			if bytes.HasPrefix(buf, []byte(header)) {
+				stale = append(stale, rel)
+			}
+			return nil
+		})
+		if err != nil {
+			return nil, err
+		}
+	}
+	return stale, nil
+}

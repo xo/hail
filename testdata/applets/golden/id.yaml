@@ -1,0 +1,48 @@
+# The answers of id (GNU coreutils) 9.12 to the cases in testdata/applets/id.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: id (GNU coreutils) 9.12
+cases:
+- name: more than one choice
+  stdout: ""
+  stderr: "id: cannot print \"only\" of more than one choice\n"
+  status: 1
+- name: a name without a choice
+  stdout: ""
+  stderr: "id: printing only names or real IDs requires -u, -g, or -G\n"
+  status: 1
+- name: real without a choice
+  stdout: ""
+  stderr: "id: printing only names or real IDs requires -u, -g, or -G\n"
+  status: 1
+- name: zero in the default format
+  stdout: ""
+  stderr: "id: option --zero not permitted in default format\n"
+  status: 1
+- name: the security context
+  stdout: ""
+  stderr: "id: --context (-Z) works only on an SELinux-enabled kernel\n"
+  status: 1
+- name: a user that does not exist
+  stdout: ""
+  stderr: "id: 'hail-no-such-user': no such user\n"
+  status: 1
+- name: a number that is no user
+  stdout: ""
+  stderr: "id: '4000000001': no such user\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "id: invalid option -- 'x'\nTry 'id --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "id: unrecognized option '--foo'\nTry 'id --help' for more information.\n"
+  status: 1
+- name: an ambiguous flag
+  stdout: ""
+  stderr: "id: option '--gr' is ambiguous; possibilities: '--group' '--groups'\nTry 'id --help' for more information.\n"
+  status: 1
+- name: a flag that takes no value
+  stdout: ""
+  stderr: "id: option '--user' doesn't allow an argument\nTry 'id --help' for more information.\n"
+  status: 1

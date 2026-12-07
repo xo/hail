@@ -1,0 +1,46 @@
+# The cases of the applet renice (D51). internal/cmd/appletgolden records
+# the answers of renice of util-linux to them in golden/renice.yaml. A
+# change of a real process acts on the host, so the cases only name
+# processes, groups and users that do not exist. renice_test.go changes
+# processes of a fake host.
+cases:
+  - name: a process that does not exist
+    args: [renice, "5", "99999999"]
+  - name: a process that does not exist, with -p
+    args: [renice, "5", -p, "99999999"]
+  - name: a process that does not exist, with -n
+    args: [renice, -n, "5", --pid, "99999999"]
+  - name: a process that does not exist, relative
+    args: [renice, --relative, "1", "99999999"]
+  - name: a negative priority
+    args: [renice, "-5", "99999999"]
+  - name: a priority with a plus
+    args: [renice, "+5", "99999999"]
+  - name: a group that does not exist
+    args: [renice, "5", -g, "99999999"]
+  - name: a bad group
+    args: [renice, "5", --pgrp, x]
+  - name: a user that does not exist
+    args: [renice, "5", -u, nosuchuser]
+  - name: a bad process
+    args: [renice, "5", x]
+  - name: a process and a user that do not exist
+    args: [renice, "5", -p, "99999999", -u, nosuchuser]
+  - name: a flag at the end
+    args: [renice, "5", -p]
+  - name: a bad priority
+    args: [renice, x, "1"]
+  - name: a relative bad priority
+    args: [renice, --relative, x, "1"]
+  - name: two flags -n
+    args: [renice, -n, -n, "1"]
+  - name: a double dash
+    args: [renice, --, "5", "99999999"]
+  - name: no arguments
+    args: [renice]
+  - name: a priority alone
+    args: [renice, "5"]
+  - name: -n alone
+    args: [renice, -n]
+  - name: --relative alone
+    args: [renice, --relative]

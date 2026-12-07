@@ -1,0 +1,355 @@
+# The answers of mkdir (GNU coreutils) 9.12 to the cases in testdata/applets/mkdir.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: mkdir (GNU coreutils) 9.12
+cases:
+- name: a directory
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f
+    mode: "644"
+- name: many directories
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    mode: "644"
+- name: the directory exists
+  stdout: ""
+  stderr: "mkdir: cannot create directory 'd': File exists\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a file exists
+  stdout: ""
+  stderr: "mkdir: cannot create directory 'f': File exists\n"
+  status: 1
+  files:
+  - path: f
+    mode: "644"
+- name: a missing parent
+  stdout: ""
+  stderr: "mkdir: cannot create directory 'a/b': No such file or directory\n"
+  status: 1
+- name: a parent that is a file
+  stdout: ""
+  stderr: "mkdir: cannot create directory 'f/b': Not a directory\n"
+  status: 1
+  files:
+  - path: f
+    mode: "644"
+- name: parents
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    dir: true
+    mode: "755"
+- name: parents that exist
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+- name: parents with a file in the way
+  stdout: ""
+  stderr: "mkdir: cannot create directory 'f': Not a directory\n"
+  status: 1
+  files:
+  - path: f
+    mode: "644"
+- name: parents with the last one a file
+  stdout: ""
+  stderr: "mkdir: cannot create directory 'f': File exists\n"
+  status: 1
+  files:
+  - path: f
+    mode: "644"
+- name: parents with slashes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    dir: true
+    mode: "755"
+- name: parents with dot and dot dot
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/c
+    dir: true
+    mode: "755"
+- name: parents through a link
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    dir: true
+    mode: "755"
+  - path: l
+    link: d
+- name: parents through a dangling link
+  stdout: ""
+  stderr: "mkdir: cannot create directory 'l': File exists\n"
+  status: 1
+  files:
+  - path: l
+    link: nowhere
+- name: a dangling link
+  stdout: ""
+  stderr: "mkdir: cannot create directory 'l': File exists\n"
+  status: 1
+  files:
+  - path: l
+    link: nowhere
+- name: verbose
+  stdout: "mkdir: created directory 'd'\nmkdir: created directory 'e'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+- name: verbose parents
+  stdout: "mkdir: created directory 'a/b'\nmkdir: created directory 'a/b/c'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    dir: true
+    mode: "755"
+- name: a mode in octal
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "700"
+- name: a mode with special bits
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "2750"
+- name: a symbolic mode
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "750"
+- name: a mode that takes away
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "577"
+- name: a mode with set-group-ID
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "2777"
+- name: a mode and parents
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "700"
+- name: the long mode flag
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "500"
+- name: the umask
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "700"
+- name: the umask with parents
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "700"
+  - path: a/b
+    dir: true
+    mode: "500"
+- name: an invalid mode
+  stdout: ""
+  stderr: "mkdir: invalid mode 'xyz'\n"
+  status: 1
+- name: an invalid number
+  stdout: ""
+  stderr: "mkdir: invalid mode '8'\n"
+  status: 1
+- name: a directory that cannot be written
+  stdout: ""
+  stderr: "mkdir: cannot create directory 'ro/d': Permission denied\n"
+  status: 1
+  files:
+  - path: ro
+    dir: true
+    mode: "555"
+- name: parents in a directory that cannot be written
+  stdout: ""
+  stderr: "mkdir: cannot create directory 'ro/d': Permission denied\n"
+  status: 1
+  files:
+  - path: ro
+    dir: true
+    mode: "555"
+- name: dot
+  stdout: ""
+  stderr: "mkdir: cannot create directory '.': File exists\n"
+  status: 1
+- name: dot with parents
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: an empty name
+  stdout: ""
+  stderr: "mkdir: cannot create directory '': No such file or directory\n"
+  status: 1
+- name: an empty name with parents
+  stdout: ""
+  stderr: "mkdir: cannot create directory '': No such file or directory\n"
+  status: 1
+- name: no operand
+  stdout: ""
+  stderr: "mkdir: missing operand\nTry 'mkdir --help' for more information.\n"
+  status: 1
+- name: a missing argument
+  stdout: ""
+  stderr: "mkdir: option requires an argument -- 'm'\nTry 'mkdir --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "mkdir: invalid option -- 'x'\nTry 'mkdir --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "mkdir: unrecognized option '--bogus'\nTry 'mkdir --help' for more information.\n"
+  status: 1
+- name: a flag after an operand
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+- name: names that need quotes
+  stdout: "mkdir: created directory 'a b'\nmkdir: created directory \"it's\"\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    dir: true
+    mode: "755"
+  - path: it's
+    dir: true
+    mode: "755"
+- name: the security context flag
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: the name of the program in a message
+  stdout: ""
+  stderr: "mkdir: cannot create directory 'f': File exists\n"
+  status: 1
+  files:
+  - path: f
+    mode: "644"
+- name: a missing parent in C.UTF-8
+  stdout: ""
+  stderr: "mkdir: cannot create directory ‘nod/it's é’: No such file or directory\n"
+  status: 1
+- name: a missing parent with quotes in C
+  stdout: ""
+  stderr: "mkdir: cannot create directory 'nod/it\\'s \\303\\251': No such file or directory\n"
+  status: 1
+- name: a bad mode in C.UTF-8
+  stdout: ""
+  stderr: "mkdir: invalid mode ‘it's é’\n"
+  status: 1

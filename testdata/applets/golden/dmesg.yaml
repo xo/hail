@@ -1,0 +1,2022 @@
+# The answers of dmesg from util-linux 2.42.4 to the cases in testdata/applets/dmesg.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: dmesg from util-linux 2.42.4
+cases:
+- name: the messages
+  stdout: "[    0.000000] Linux version 6.1\n[    1.500000] warn here\n[   12.345678] user msg\n               plain line\n[   13.000000] err line\n[    0.000000] no time\n[   14.250000] daemon info\n               [   15.000000] time only\n[  100.000001] emerg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: the delta
+  stdout: "[    0.000000 <    0.000000>] Linux version 6.1\n[    1.500000 <    0.000000>] warn here\n[   12.345678 <   10.845678>] user msg\n                              plain line\n[   13.000000 <    0.654322>] err line\n[    0.000000 <  -13.000000>] no time\n[   14.250000 <    0.000000>] daemon info\n                              [   15.000000] time only\n[  100.000001 <   85.750001>] emerg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: the delta without the time
+  stdout: "[<    0.000000>] Linux version 6.1\n[<    0.000000>] warn here\n[<   10.845678>] user msg\n                 plain line\n[<    0.654322>] err line\n[<  -13.000000>] no time\n[<    0.000000>] daemon info\n                 [   15.000000] time only\n[<   85.750001>] emerg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: no time
+  stdout: |
+    Linux version 6.1
+    warn here
+    user msg
+    plain line
+    err line
+    no time
+    daemon info
+    [   15.000000] time only
+    emerg
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: the kernel
+  stdout: "[    0.000000] Linux version 6.1\n[    1.500000] warn here\n[   13.000000] err line\n[    0.000000] no time\n[  100.000001] emerg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: the programs
+  stdout: "[   12.345678] user msg\n               plain line\n[   14.250000] daemon info\n               [   15.000000] time only\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: the kernel and the programs
+  stdout: "[    0.000000] Linux version 6.1\n[    1.500000] warn here\n[   12.345678] user msg\n               plain line\n[   13.000000] err line\n[    0.000000] no time\n[   14.250000] daemon info\n               [   15.000000] time only\n[  100.000001] emerg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a facility
+  stdout: "[    0.000000] Linux version 6.1\n[    1.500000] warn here\n[   13.000000] err line\n[    0.000000] no time\n[  100.000001] emerg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: two facilities
+  stdout: "[   12.345678] user msg\n               plain line\n[   14.250000] daemon info\n               [   15.000000] time only\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a facility by number
+  stdout: "[   14.250000] daemon info\n               [   15.000000] time only\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a facility and a later one
+  stdout: "[   12.345678] user msg\n               plain line\n[   14.250000] daemon info\n               [   15.000000] time only\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a level
+  stdout: "[   13.000000] err line\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: two levels
+  stdout: "[    0.000000] no time\n[  100.000001] emerg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a level and the levels before it
+  stdout: "[    1.500000] warn here\n[   13.000000] err line\n[  100.000001] emerg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a level and the levels after it
+  stdout: "[    0.000000] Linux version 6.1\n[   12.345678] user msg\n               plain line\n[    0.000000] no time\n[   14.250000] daemon info\n               [   15.000000] time only\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a level by number
+  stdout: "[    0.000000] no time\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: decoded
+  stdout: "kern  :info  : [    0.000000] Linux version 6.1\nkern  :warn  : [    1.500000] warn here\nuser  :info  : [   12.345678] user msg\n                              plain line\nkern  :err   : [   13.000000] err line\nkern  :debug : [    0.000000] no time\ndaemon:info  : [   14.250000] daemon info\n                              [   15.000000] time only\nkern  :emerg : [  100.000001] emerg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: decoded without the time
+  stdout: "kern  :info  : Linux version 6.1\nkern  :warn  : warn here\nuser  :info  : user msg\n               plain line\nkern  :err   : err line\nkern  :debug : no time\ndaemon:info  : daemon info\n               [   15.000000] time only\nkern  :emerg : emerg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: decoded with the delta
+  stdout: "kern  :info  : [    0.000000 <    0.000000>] Linux version 6.1\nkern  :warn  : [    1.500000 <    0.000000>] warn here\nuser  :info  : [   12.345678 <   10.845678>] user msg\n                                             plain line\nkern  :err   : [   13.000000 <    0.654322>] err line\nkern  :debug : [    0.000000 <  -13.000000>] no time\ndaemon:info  : [   14.250000 <    0.000000>] daemon info\n                                             [   15.000000] time only\nkern  :emerg : [  100.000001 <   85.750001>] emerg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: decoded at one level with the delta
+  stdout: "kern  :emerg : [  100.000001 <   85.750001>] emerg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: raw
+  stdout: |
+    <6>[    0.000000] Linux version 6.1
+    <4>[    1.500000] warn here
+    <14>[   12.345678] user msg
+    plain line
+    <3>[   13.000000] err line
+    <7>no time
+    <30>[   14.250000] daemon info
+    [   15.000000] time only
+    <0>[  100.000001] emerg
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: the time format delta
+  stdout: "[<    0.000000>] Linux version 6.1\n[<    0.000000>] warn here\n[<   10.845678>] user msg\n                 plain line\n[<    0.654322>] err line\n[<  -13.000000>] no time\n[<    0.000000>] daemon info\n                 [   15.000000] time only\n[<   85.750001>] emerg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: the time format notime
+  stdout: |
+    Linux version 6.1
+    warn here
+    user msg
+    plain line
+    err line
+    no time
+    daemon info
+    [   15.000000] time only
+    emerg
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: the time format raw
+  stdout: "[    0.000000] Linux version 6.1\n[    1.500000] warn here\n[   12.345678] user msg\n               plain line\n[   13.000000] err line\n[    0.000000] no time\n[   14.250000] daemon info\n               [   15.000000] time only\n[  100.000001] emerg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: no time and a date
+  stdout: |
+    Linux version 6.1
+    warn here
+    user msg
+    plain line
+    err line
+    no time
+    daemon info
+    [   15.000000] time only
+    emerg
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a date and no time
+  stdout: |
+    Linux version 6.1
+    warn here
+    user msg
+    plain line
+    err line
+    no time
+    daemon info
+    [   15.000000] time only
+    emerg
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: no escapes
+  stdout: "[    0.000000] Linux version 6.1\n[    1.500000] warn here\n[   12.345678] user msg\n               plain line\n[   13.000000] err line\n[    0.000000] no time\n[   14.250000] daemon info\n               [   15.000000] time only\n[  100.000001] emerg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: no pager and colors never
+  stdout: "[    0.000000] Linux version 6.1\n[    1.500000] warn here\n[   12.345678] user msg\n               plain line\n[   13.000000] err line\n[    0.000000] no time\n[   14.250000] daemon info\n               [   15.000000] time only\n[  100.000001] emerg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: colors by default
+  stdout: "[    0.000000] Linux version 6.1\n[    1.500000] warn here\n[   12.345678] user msg\n               plain line\n[   13.000000] err line\n[    0.000000] no time\n[   14.250000] daemon info\n               [   15.000000] time only\n[  100.000001] emerg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a buffer size
+  stdout: "[    0.000000] Linux version 6.1\n[    1.500000] warn here\n[   12.345678] user msg\n               plain line\n[   13.000000] err line\n[    0.000000] no time\n[   14.250000] daemon info\n               [   15.000000] time only\n[  100.000001] emerg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: follow a file
+  stdout: "[    0.000000] Linux version 6.1\n[    1.500000] warn here\n[   12.345678] user msg\n               plain line\n[   13.000000] err line\n[    0.000000] no time\n[   14.250000] daemon info\n               [   15.000000] time only\n[  100.000001] emerg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: odd lines
+  stdout: "[    2.000000] a\n[    1.500000] b\n[123456.000005] c\n[    0.000000] [x] d\n[    4.000000] tab\tend\\x01ctl\\x7f.\n\n[    1.000000] nodot\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    2.000000] a
+      <6>[    1.500000] b
+      <6>[123456.5] c
+      <6>[x] d
+      <6>[    4.000000]tab	endctl.
+      <6>[    7.000000] 
+      <6>[ 1]nodot
+    mode: "644"
+- name: odd lines, decoded with the delta
+  stdout: "kern  :info  : [    2.000000 <    0.000000>] a\nkern  :info  : [    1.500000 <   -0.500000>] b\nkern  :info  : [123456.000005 <123454.500005>] c\nkern  :info  : [    0.000000 <-123456.000005>] [x] d\nkern  :info  : [    4.000000 <    0.000000>] tab\tend\\x01ctl\\x7f.\n\nkern  :info  : [    1.000000 <   -3.000000>] nodot\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    2.000000] a
+      <6>[    1.500000] b
+      <6>[123456.5] c
+      <6>[x] d
+      <6>[    4.000000]tab	endctl.
+      <6>[    7.000000] 
+      <6>[ 1]nodot
+    mode: "644"
+- name: odd lines, raw
+  stdout: "<6>[    2.000000] a\n<6>[    1.500000] b\n<6>[123456.5] c\n<6>[x] d\n<6>[    4.000000]tab\tend\\x01ctl\\x7f.\n<6>[    7.000000] \n<6>[ 1]nodot\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    2.000000] a
+      <6>[    1.500000] b
+      <6>[123456.5] c
+      <6>[x] d
+      <6>[    4.000000]tab	endctl.
+      <6>[    7.000000] 
+      <6>[ 1]nodot
+    mode: "644"
+- name: odd lines, without escapes
+  stdout: "[    2.000000] a\n[    1.500000] b\n[123456.000005] c\n[    0.000000] [x] d\n[    4.000000] tab\tend\x01ctl\x7f.\n\n[    1.000000] nodot\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[    2.000000] a
+      <6>[    1.500000] b
+      <6>[123456.5] c
+      <6>[x] d
+      <6>[    4.000000]tab	endctl.
+      <6>[    7.000000] 
+      <6>[ 1]nodot
+    mode: "644"
+- name: a first line without a priority
+  stdout: "[    0.000000] first\nkern  :info  : [    1.000000] a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      first
+      <6>[ 1.0] a
+    mode: "644"
+- name: a first line without a priority, at a level
+  stdout: "[    1.000000] a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      first
+      <6>[ 1.0] a
+    mode: "644"
+- name: a wide time and a next line
+  stdout: "[123456.000005] wide\n                cont\n[    1.000000] x\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[123456.000005] wide
+      cont
+      <6>[    1.000000] x
+    mode: "644"
+- name: a wide time with the delta
+  stdout: "[123456.000005 <    0.000000>] wide\n                               cont\n[    1.000000 <-123455.000005>] x\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[123456.000005] wide
+      cont
+      <6>[    1.000000] x
+    mode: "644"
+- name: all the facilities
+  stdout: "user  :notice: [    8.000000] f1\nmail  :notice: [   16.000000] f2\ndaemon:notice: [   24.000000] f3\nauth  :notice: [   32.000000] f4\nsyslog:notice: [   40.000000] f5\nlpr   :notice: [   48.000000] f6\nnews  :notice: [   56.000000] f7\nuucp  :notice: [   64.000000] f8\ncron  :notice: [   72.000000] f9\nauthpriv:notice: [   80.000000] f10\nftp   :notice: [   88.000000] f11\nres0  :notice: [   96.000000] f12\nres1  :notice: [  104.000000] f13\nres2  :notice: [  112.000000] f14\nres3  :notice: [  120.000000] f15\nlocal0:notice: [  128.000000] f16\nlocal1:notice: [  136.000000] f17\nlocal2:notice: [  144.000000] f18\nlocal3:notice: [  152.000000] f19\nlocal4:notice: [  160.000000] f20\nlocal5:notice: [  168.000000] f21\nlocal6:notice: [  176.000000] f22\nlocal7:notice: [  184.000000] f23\n[  192.000000] f24\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <13>[ 8.0] f1
+      <21>[ 16.0] f2
+      <29>[ 24.0] f3
+      <37>[ 32.0] f4
+      <45>[ 40.0] f5
+      <53>[ 48.0] f6
+      <61>[ 56.0] f7
+      <69>[ 64.0] f8
+      <77>[ 72.0] f9
+      <85>[ 80.0] f10
+      <93>[ 88.0] f11
+      <101>[ 96.0] f12
+      <109>[ 104.0] f13
+      <117>[ 112.0] f14
+      <125>[ 120.0] f15
+      <133>[ 128.0] f16
+      <141>[ 136.0] f17
+      <149>[ 144.0] f18
+      <157>[ 152.0] f19
+      <165>[ 160.0] f20
+      <173>[ 168.0] f21
+      <181>[ 176.0] f22
+      <189>[ 184.0] f23
+      <197>[ 192.0] f24
+    mode: "644"
+- name: no newline at the end
+  stdout: "[    1.000000] noeol\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: <6>[ 1.0] noeol
+    mode: "644"
+- name: the last of two files
+  stdout: "[    1.000000] last\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      <6>[ 1.0] last
+    mode: "644"
+  - path: other
+    data: |
+      <6>[ 1.0] first
+    mode: "644"
+- name: an empty file
+  stdout: ""
+  stderr: "dmesg: cannot mmap: k: Invalid argument\n"
+  status: 1
+  files:
+  - path: k
+    mode: "644"
+- name: a file that does not exist
+  stdout: ""
+  stderr: "dmesg: cannot open nofile: No such file or directory\n"
+  status: 1
+- name: an unknown time format
+  stdout: ""
+  stderr: "dmesg: unknown time format: x\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: two time formats
+  stdout: ""
+  stderr: "dmesg: unknown time format: ctime,iso\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: an unknown level
+  stdout: ""
+  stderr: "dmesg: unknown level 'x'\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a level that is too large
+  stdout: ""
+  stderr: "dmesg: unknown level '8'\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a level as a word
+  stdout: ""
+  stderr: "dmesg: unknown level 'warning'\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: an empty level
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: an unknown facility
+  stdout: ""
+  stderr: "dmesg: unknown facility 'x'\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a facility that is too large
+  stdout: ""
+  stderr: "dmesg: unknown facility '24'\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: an unknown facility in a list
+  stdout: ""
+  stderr: "dmesg: unknown facility 'bogus'\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: an empty facility
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: an unknown console level
+  stdout: ""
+  stderr: "dmesg: unknown level 'x'\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a console level of 0
+  stdout: ""
+  stderr: "dmesg: unknown level '0'\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a console level of 9
+  stdout: ""
+  stderr: "dmesg: unknown level '9'\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a bad buffer size
+  stdout: ""
+  stderr: "dmesg: invalid buffer size argument: 'x'\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a negative buffer size
+  stdout: ""
+  stderr: "dmesg: invalid buffer size argument: '-1': Numerical result out of range\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a buffer size that is too large
+  stdout: ""
+  stderr: "dmesg: invalid buffer size argument: '99999999999999999999': Numerical result out of range\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a bad color mode
+  stdout: ""
+  stderr: "dmesg: unsupported color mode: bogus\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: raw and decoded
+  stdout: ""
+  stderr: "dmesg: options --raw and --decode cannot be combined\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: no time and raw
+  stdout: ""
+  stderr: "dmesg: options --notime and --raw cannot be combined\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: the delta and raw
+  stdout: ""
+  stderr: "dmesg: options --show-delta and --raw cannot be combined\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a date and raw
+  stdout: ""
+  stderr: "dmesg: options --ctime and --raw cannot be combined\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: raw and a level
+  stdout: ""
+  stderr: "dmesg: --raw can be used together with --level or --facility only when reading messages from /dev/kmsg\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: raw and a facility
+  stdout: ""
+  stderr: "dmesg: --raw can be used together with --level or --facility only when reading messages from /dev/kmsg\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: clear and console off
+  stdout: ""
+  stderr: "dmesg: options --clear and --console-off cannot be combined\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: read and clear, and a console level
+  stdout: ""
+  stderr: "dmesg: options --read-clear and --console-level cannot be combined\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: console off and on
+  stdout: ""
+  stderr: "dmesg: options --console-off and --console-on cannot be combined\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a prefix on each line
+  stdout: ""
+  stderr: "dmesg: only kmsg supports multi-line messages\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a prefix and raw
+  stdout: ""
+  stderr: "dmesg: only kmsg supports multi-line messages\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: an operand
+  stdout: ""
+  stderr: "dmesg: bad usage\nTry 'dmesg --help' for more information.\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: two operands
+  stdout: ""
+  stderr: "dmesg: bad usage\nTry 'dmesg --help' for more information.\n"
+  status: 1
+  files:
+  - path: k
+    data: |
+      <6>[    0.000000] Linux version 6.1
+      <4>[    1.500000] warn here
+      <14>[   12.345678] user msg
+      plain line
+      <3>[   13.000000] err line
+      <7>no time
+      <30>[   14.250000] daemon info
+      [   15.000000] time only
+      <0>[  100.000001] emerg
+    mode: "644"
+- name: a level without a value
+  stdout: ""
+  stderr: "dmesg: option '--level' requires an argument\nTry 'dmesg --help' for more information.\n"
+  status: 1
+- name: a time format without a value
+  stdout: ""
+  stderr: "dmesg: option '--time-format' requires an argument\nTry 'dmesg --help' for more information.\n"
+  status: 1
+- name: an unknown option
+  stdout: ""
+  stderr: "dmesg: invalid option -- 'j'\nTry 'dmesg --help' for more information.\n"
+  status: 1
+- name: colors always
+  stdout: "\x1b[32m[    0.000000] \x1b[0memerg msg\n\x1b[32m[    1.000000] \x1b[0m\x1b[7m\x1b[31malert msg\x1b[0m\n\x1b[32m[    2.000000] \x1b[0m\x1b[33mcrit: \x1b[0m\x1b[1m\x1b[31mmsg\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33musb 1-1: \x1b[0m\x1b[31merr msg\x1b[0m\n\x1b[32m[    4.000000] \x1b[0m\x1b[33mACPI: \x1b[0m\x1b[1mwarn msg\x1b[0m\n\x1b[32m[    5.000000] \x1b[0mnotice msg\n\x1b[32m[    6.000000] \x1b[0m\x1b[33mapp[123]: \x1b[0m\x1b[2m\x1b[31msegfault at 0 ip\x1b[0m\n\x1b[32m[    7.000000] \x1b[0m\x1b[33mdebug: \x1b[0mx\n\x1b[32m[    8.000000] \x1b[0m\x1b[33muser: \x1b[0my\n               plain line\n\x1b[32m[    0.000000] \x1b[0m\x1b[33mno time: \x1b[0m\x1b[31me\n               [    9.000000] time only\x1b[0m\n\x1b[32m[   10.000000] \x1b[0m\x1b[33ma: \x1b[0mb: c\n\x1b[32m[   11.000000] \x1b[0mnoquote:x\n\x1b[32m[   12.000000] \x1b[0m\x1b[33mspaced word: \x1b[0mx\n\x1b[32m[   13.000000] \x1b[0m:lead\n\x1b[32m[   14.000000] \x1b[0m\x1b[31muser err\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors always with the delta
+  stdout: "\x1b[32m[    0.000000 <    0.000000>] \x1b[0memerg msg\n\x1b[32m[    1.000000 <    0.000000>] \x1b[0m\x1b[7m\x1b[31malert msg\x1b[0m\n\x1b[32m[    2.000000 <    1.000000>] \x1b[0m\x1b[33mcrit: \x1b[0m\x1b[1m\x1b[31mmsg\x1b[0m\n\x1b[32m[    3.000000 <    1.000000>] \x1b[0m\x1b[33musb 1-1: \x1b[0m\x1b[31merr msg\x1b[0m\n\x1b[32m[    4.000000 <    1.000000>] \x1b[0m\x1b[33mACPI: \x1b[0m\x1b[1mwarn msg\x1b[0m\n\x1b[32m[    5.000000 <    1.000000>] \x1b[0mnotice msg\n\x1b[32m[    6.000000 <    1.000000>] \x1b[0m\x1b[33mapp[123]: \x1b[0m\x1b[2m\x1b[31msegfault at 0 ip\x1b[0m\n\x1b[32m[    7.000000 <    1.000000>] \x1b[0m\x1b[33mdebug: \x1b[0mx\n\x1b[32m[    8.000000 <    1.000000>] \x1b[0m\x1b[33muser: \x1b[0my\n                              plain line\n\x1b[32m[    0.000000 <   -8.000000>] \x1b[0m\x1b[33mno time: \x1b[0m\x1b[31me\n                              [    9.000000] time only\x1b[0m\n\x1b[32m[   10.000000 <    0.000000>] \x1b[0m\x1b[33ma: \x1b[0mb: c\n\x1b[32m[   11.000000 <    1.000000>] \x1b[0mnoquote:x\n\x1b[32m[   12.000000 <    1.000000>] \x1b[0m\x1b[33mspaced word: \x1b[0mx\n\x1b[32m[   13.000000 <    1.000000>] \x1b[0m:lead\n\x1b[32m[   14.000000 <    1.000000>] \x1b[0m\x1b[31muser err\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors always without the time
+  stdout: "emerg msg\n\x1b[7m\x1b[31malert msg\x1b[0m\n\x1b[33mcrit: \x1b[0m\x1b[1m\x1b[31mmsg\x1b[0m\n\x1b[33musb 1-1: \x1b[0m\x1b[31merr msg\x1b[0m\n\x1b[33mACPI: \x1b[0m\x1b[1mwarn msg\x1b[0m\nnotice msg\n\x1b[33mapp[123]: \x1b[0m\x1b[2m\x1b[31msegfault at 0 ip\x1b[0m\n\x1b[33mdebug: \x1b[0mx\n\x1b[33muser: \x1b[0my\nplain line\n\x1b[33mno time: \x1b[0m\x1b[31me\n[    9.000000] time only\x1b[0m\n\x1b[33ma: \x1b[0mb: c\nnoquote:x\n\x1b[33mspaced word: \x1b[0mx\n:lead\n\x1b[31muser err\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors always with the delta without the time
+  stdout: "\x1b[32m[<    0.000000>] \x1b[0memerg msg\n\x1b[32m[<    0.000000>] \x1b[0m\x1b[7m\x1b[31malert msg\x1b[0m\n\x1b[32m[<    1.000000>] \x1b[0m\x1b[33mcrit: \x1b[0m\x1b[1m\x1b[31mmsg\x1b[0m\n\x1b[32m[<    1.000000>] \x1b[0m\x1b[33musb 1-1: \x1b[0m\x1b[31merr msg\x1b[0m\n\x1b[32m[<    1.000000>] \x1b[0m\x1b[33mACPI: \x1b[0m\x1b[1mwarn msg\x1b[0m\n\x1b[32m[<    1.000000>] \x1b[0mnotice msg\n\x1b[32m[<    1.000000>] \x1b[0m\x1b[33mapp[123]: \x1b[0m\x1b[2m\x1b[31msegfault at 0 ip\x1b[0m\n\x1b[32m[<    1.000000>] \x1b[0m\x1b[33mdebug: \x1b[0mx\n\x1b[32m[<    1.000000>] \x1b[0m\x1b[33muser: \x1b[0my\n                 plain line\n\x1b[32m[<   -8.000000>] \x1b[0m\x1b[33mno time: \x1b[0m\x1b[31me\n                 [    9.000000] time only\x1b[0m\n\x1b[32m[<    0.000000>] \x1b[0m\x1b[33ma: \x1b[0mb: c\n\x1b[32m[<    1.000000>] \x1b[0mnoquote:x\n\x1b[32m[<    1.000000>] \x1b[0m\x1b[33mspaced word: \x1b[0mx\n\x1b[32m[<    1.000000>] \x1b[0m:lead\n\x1b[32m[<    1.000000>] \x1b[0m\x1b[31muser err\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors always decoded
+  stdout: "kern  :emerg : \x1b[32m[    0.000000] \x1b[0memerg msg\nkern  :alert : \x1b[32m[    1.000000] \x1b[0m\x1b[7m\x1b[31malert msg\x1b[0m\nkern  :crit  : \x1b[32m[    2.000000] \x1b[0m\x1b[33mcrit: \x1b[0m\x1b[1m\x1b[31mmsg\x1b[0m\nkern  :err   : \x1b[32m[    3.000000] \x1b[0m\x1b[33musb 1-1: \x1b[0m\x1b[31merr msg\x1b[0m\nkern  :warn  : \x1b[32m[    4.000000] \x1b[0m\x1b[33mACPI: \x1b[0m\x1b[1mwarn msg\x1b[0m\nkern  :notice: \x1b[32m[    5.000000] \x1b[0mnotice msg\nkern  :info  : \x1b[32m[    6.000000] \x1b[0m\x1b[33mapp[123]: \x1b[0m\x1b[2m\x1b[31msegfault at 0 ip\x1b[0m\nkern  :debug : \x1b[32m[    7.000000] \x1b[0m\x1b[33mdebug: \x1b[0mx\nuser  :info  : \x1b[32m[    8.000000] \x1b[0m\x1b[33muser: \x1b[0my\n                              plain line\nkern  :err   : \x1b[32m[    0.000000] \x1b[0m\x1b[33mno time: \x1b[0m\x1b[31me\n                              [    9.000000] time only\x1b[0m\nkern  :info  : \x1b[32m[   10.000000] \x1b[0m\x1b[33ma: \x1b[0mb: c\nkern  :info  : \x1b[32m[   11.000000] \x1b[0mnoquote:x\nkern  :info  : \x1b[32m[   12.000000] \x1b[0m\x1b[33mspaced word: \x1b[0mx\nkern  :info  : \x1b[32m[   13.000000] \x1b[0m:lead\nuser  :err   : \x1b[32m[   14.000000] \x1b[0m\x1b[31muser err\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors always with a filter
+  stdout: "\x1b[32m[    3.000000] \x1b[0m\x1b[33musb 1-1: \x1b[0m\x1b[31merr msg\x1b[0m\n\x1b[32m[    4.000000] \x1b[0m\x1b[33mACPI: \x1b[0m\x1b[1mwarn msg\x1b[0m\n\x1b[32m[    0.000000] \x1b[0m\x1b[33mno time: \x1b[0m\x1b[31me\n               [    9.000000] time only\x1b[0m\n\x1b[32m[   14.000000] \x1b[0m\x1b[31muser err\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors always without escapes
+  stdout: "\x1b[32m[    0.000000] \x1b[0memerg msg\n\x1b[32m[    1.000000] \x1b[0m\x1b[7m\x1b[31malert msg\x1b[0m\n\x1b[32m[    2.000000] \x1b[0m\x1b[33mcrit: \x1b[0m\x1b[1m\x1b[31mmsg\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33musb 1-1: \x1b[0m\x1b[31merr msg\x1b[0m\n\x1b[32m[    4.000000] \x1b[0m\x1b[33mACPI: \x1b[0m\x1b[1mwarn msg\x1b[0m\n\x1b[32m[    5.000000] \x1b[0mnotice msg\n\x1b[32m[    6.000000] \x1b[0m\x1b[33mapp[123]: \x1b[0m\x1b[2m\x1b[31msegfault at 0 ip\x1b[0m\n\x1b[32m[    7.000000] \x1b[0m\x1b[33mdebug: \x1b[0mx\n\x1b[32m[    8.000000] \x1b[0m\x1b[33muser: \x1b[0my\n               plain line\n\x1b[32m[    0.000000] \x1b[0m\x1b[33mno time: \x1b[0m\x1b[31me\n               [    9.000000] time only\x1b[0m\n\x1b[32m[   10.000000] \x1b[0m\x1b[33ma: \x1b[0mb: c\n\x1b[32m[   11.000000] \x1b[0mnoquote:x\n\x1b[32m[   12.000000] \x1b[0m\x1b[33mspaced word: \x1b[0mx\n\x1b[32m[   13.000000] \x1b[0m:lead\n\x1b[32m[   14.000000] \x1b[0m\x1b[31muser err\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: the subsystem and segfault
+  stdout: "\x1b[33ma:b: \x1b[0m\x1b[31mc\x1b[0m\n\x1b[33mx:\t\x1b[0m\x1b[31my\x1b[0m\n\x1b[33mx: \x1b[0m\x1b[31m y\x1b[0m\n\x1b[33merr segfault at here: \x1b[0mx\n\x1b[33mmy: \x1b[0m\x1b[31msegfault at here\x1b[0m\n\x1b[31msegfault at\x1b[0m\n\x1b[31ma segfault  at\x1b[0m\n\x1b[31mx: \x1b[0m\n\x1b[31mx:\x1b[0m\n\x1b[33mx: \x1b[0m\x1b[31m \x1b[0m\n\x1b[2m\x1b[31msegfault at\x1b[0m\n\x1b[33mapp: \x1b[0m\x1b[2m\x1b[31mxx segfault at y\x1b[0m\n\x1b[33mapp: \x1b[0msegfault\n\x1b[33ma: \x1b[0m\x1b[2m\x1b[31msegfault at\x1b[0m\n\x1b[33ma: \x1b[0m\x1b[2m\x1b[31msegfault at\x1b[0m\n\x1b[33ma: \x1b[0m\x1b[1msegfault at\x1b[0m\n\x1b[33ma: \x1b[0m\x1b[2m\x1b[31msegfault at\x1b[0m\n\x1b[33ma: \x1b[0m\x1b[2m\x1b[31mb\nsegfault at\x1b[0m\n\x1b[33ma: \x1b[0m\x1b[2m\x1b[31msegfault at\nb: c\x1b[0m\n\x1b[33ma: \x1b[0mSegfault at\n\x1b[33m x: \x1b[0my\n\x1b[33mx : \x1b[0my\n\x1b[33ma\nb: \x1b[0mc\n\x1b[31ma\nb\x1b[0m\n\x1b[33mx: \x1b[0m\\x01y\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    data: "<3>[    3.000000] a:b: c\n<3>[    3.000000] x:\ty\n<3>[    3.000000] x:  y\n<6>[    3.000000] err segfault at here: x\n<3>[    3.000000] my: segfault at here\n<3>[    3.000000] segfault at\n<3>[    3.000000] a segfault  at\n<3>[    3.000000] x: \n<3>[    3.000000] x:\n<3>[    3.000000] x:  \n<6>[    3.000000] segfault at\n<6>[    3.000000] app: xx segfault at y\n<6>[    3.000000] app: segfault\n<7>[    3.000000] a: segfault at\n<5>[    3.000000] a: segfault at\n<4>[    3.000000] a: segfault at\n<14>[    3.000000] a: segfault at\n<6>[    3.000000] a: b\nsegfault at\n<6>[    3.000000] a: segfault at\nb: c\n<6>[    3.000000] a: Segfault at\n<6>[    3.000000]  x: y\n<6>[    3.000000] x : y\n<6>[    3.000000] a\nb: c\n<3>[    3.000000] a\nb\n<6>[    3.000000] x: \x01y\n"
+    mode: "644"
+- name: the subsystem and segfault with the time
+  stdout: "\x1b[32m[    3.000000] \x1b[0m\x1b[33ma:b: \x1b[0m\x1b[31mc\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33mx:\t\x1b[0m\x1b[31my\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33mx: \x1b[0m\x1b[31m y\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33merr segfault at here: \x1b[0mx\n\x1b[32m[    3.000000] \x1b[0m\x1b[33mmy: \x1b[0m\x1b[31msegfault at here\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[31msegfault at\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[31ma segfault  at\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[31mx: \x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[31mx:\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33mx: \x1b[0m\x1b[31m \x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[2m\x1b[31msegfault at\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33mapp: \x1b[0m\x1b[2m\x1b[31mxx segfault at y\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33mapp: \x1b[0msegfault\n\x1b[32m[    3.000000] \x1b[0m\x1b[33ma: \x1b[0m\x1b[2m\x1b[31msegfault at\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33ma: \x1b[0m\x1b[2m\x1b[31msegfault at\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33ma: \x1b[0m\x1b[1msegfault at\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33ma: \x1b[0m\x1b[2m\x1b[31msegfault at\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33ma: \x1b[0m\x1b[2m\x1b[31mb\n               segfault at\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33ma: \x1b[0m\x1b[2m\x1b[31msegfault at\n               b: c\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33ma: \x1b[0mSegfault at\n\x1b[32m[    3.000000] \x1b[0m\x1b[33m x: \x1b[0my\n\x1b[32m[    3.000000] \x1b[0m\x1b[33mx : \x1b[0my\n\x1b[32m[    3.000000] \x1b[0m\x1b[33ma\n               b: \x1b[0mc\n\x1b[32m[    3.000000] \x1b[0m\x1b[31ma\n               b\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33mx: \x1b[0m\\x01y\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    data: "<3>[    3.000000] a:b: c\n<3>[    3.000000] x:\ty\n<3>[    3.000000] x:  y\n<6>[    3.000000] err segfault at here: x\n<3>[    3.000000] my: segfault at here\n<3>[    3.000000] segfault at\n<3>[    3.000000] a segfault  at\n<3>[    3.000000] x: \n<3>[    3.000000] x:\n<3>[    3.000000] x:  \n<6>[    3.000000] segfault at\n<6>[    3.000000] app: xx segfault at y\n<6>[    3.000000] app: segfault\n<7>[    3.000000] a: segfault at\n<5>[    3.000000] a: segfault at\n<4>[    3.000000] a: segfault at\n<14>[    3.000000] a: segfault at\n<6>[    3.000000] a: b\nsegfault at\n<6>[    3.000000] a: segfault at\nb: c\n<6>[    3.000000] a: Segfault at\n<6>[    3.000000]  x: y\n<6>[    3.000000] x : y\n<6>[    3.000000] a\nb: c\n<3>[    3.000000] a\nb\n<6>[    3.000000] x: \x01y\n"
+    mode: "644"
+- name: a message without a level in colors
+  stdout: "\x1b[32m[    1.000000] \x1b[0m\x1b[33mnopri: \x1b[0mx\nkern  :info  : \x1b[32m[    3.000000] \x1b[0m\x1b[33ma\n                              b: \x1b[0mc\nkern  :emerg : \x1b[32m[    3.000000] \x1b[0m\x1b[33mem: \x1b[0mx\nkern  :err   : \x1b[32m[    3.000000] \x1b[0m\x1b[31ma\n                              b\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "n"
+    data: "[    1.000000] nopri: x\n<6>[    3.000000] a\nb: c\n<0>[    3.000000] em: x\n<3>[    3.000000] a\nb\n"
+    mode: "644"
+- name: colors on a terminal
+  stdout: "\x1b[32m[    0.000000] \x1b[0memerg msg\n\x1b[32m[    1.000000] \x1b[0m\x1b[7m\x1b[31malert msg\x1b[0m\n\x1b[32m[    2.000000] \x1b[0m\x1b[33mcrit: \x1b[0m\x1b[1m\x1b[31mmsg\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33musb 1-1: \x1b[0m\x1b[31merr msg\x1b[0m\n\x1b[32m[    4.000000] \x1b[0m\x1b[33mACPI: \x1b[0m\x1b[1mwarn msg\x1b[0m\n\x1b[32m[    5.000000] \x1b[0mnotice msg\n\x1b[32m[    6.000000] \x1b[0m\x1b[33mapp[123]: \x1b[0m\x1b[2m\x1b[31msegfault at 0 ip\x1b[0m\n\x1b[32m[    7.000000] \x1b[0m\x1b[33mdebug: \x1b[0mx\n\x1b[32m[    8.000000] \x1b[0m\x1b[33muser: \x1b[0my\n               plain line\n\x1b[32m[    0.000000] \x1b[0m\x1b[33mno time: \x1b[0m\x1b[31me\n               [    9.000000] time only\x1b[0m\n\x1b[32m[   10.000000] \x1b[0m\x1b[33ma: \x1b[0mb: c\n\x1b[32m[   11.000000] \x1b[0mnoquote:x\n\x1b[32m[   12.000000] \x1b[0m\x1b[33mspaced word: \x1b[0mx\n\x1b[32m[   13.000000] \x1b[0m:lead\n\x1b[32m[   14.000000] \x1b[0m\x1b[31muser err\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors on a terminal of 256 colors
+  stdout: "\x1b[32m[    0.000000] \x1b[0memerg msg\n\x1b[32m[    1.000000] \x1b[0m\x1b[7m\x1b[31malert msg\x1b[0m\n\x1b[32m[    2.000000] \x1b[0m\x1b[33mcrit: \x1b[0m\x1b[1m\x1b[31mmsg\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33musb 1-1: \x1b[0m\x1b[31merr msg\x1b[0m\n\x1b[32m[    4.000000] \x1b[0m\x1b[33mACPI: \x1b[0m\x1b[1mwarn msg\x1b[0m\n\x1b[32m[    5.000000] \x1b[0mnotice msg\n\x1b[32m[    6.000000] \x1b[0m\x1b[33mapp[123]: \x1b[0m\x1b[2m\x1b[31msegfault at 0 ip\x1b[0m\n\x1b[32m[    7.000000] \x1b[0m\x1b[33mdebug: \x1b[0mx\n\x1b[32m[    8.000000] \x1b[0m\x1b[33muser: \x1b[0my\n               plain line\n\x1b[32m[    0.000000] \x1b[0m\x1b[33mno time: \x1b[0m\x1b[31me\n               [    9.000000] time only\x1b[0m\n\x1b[32m[   10.000000] \x1b[0m\x1b[33ma: \x1b[0mb: c\n\x1b[32m[   11.000000] \x1b[0mnoquote:x\n\x1b[32m[   12.000000] \x1b[0m\x1b[33mspaced word: \x1b[0mx\n\x1b[32m[   13.000000] \x1b[0m:lead\n\x1b[32m[   14.000000] \x1b[0m\x1b[31muser err\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors auto on a terminal
+  stdout: "\x1b[32m[    0.000000] \x1b[0memerg msg\n\x1b[32m[    1.000000] \x1b[0m\x1b[7m\x1b[31malert msg\x1b[0m\n\x1b[32m[    2.000000] \x1b[0m\x1b[33mcrit: \x1b[0m\x1b[1m\x1b[31mmsg\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33musb 1-1: \x1b[0m\x1b[31merr msg\x1b[0m\n\x1b[32m[    4.000000] \x1b[0m\x1b[33mACPI: \x1b[0m\x1b[1mwarn msg\x1b[0m\n\x1b[32m[    5.000000] \x1b[0mnotice msg\n\x1b[32m[    6.000000] \x1b[0m\x1b[33mapp[123]: \x1b[0m\x1b[2m\x1b[31msegfault at 0 ip\x1b[0m\n\x1b[32m[    7.000000] \x1b[0m\x1b[33mdebug: \x1b[0mx\n\x1b[32m[    8.000000] \x1b[0m\x1b[33muser: \x1b[0my\n               plain line\n\x1b[32m[    0.000000] \x1b[0m\x1b[33mno time: \x1b[0m\x1b[31me\n               [    9.000000] time only\x1b[0m\n\x1b[32m[   10.000000] \x1b[0m\x1b[33ma: \x1b[0mb: c\n\x1b[32m[   11.000000] \x1b[0mnoquote:x\n\x1b[32m[   12.000000] \x1b[0m\x1b[33mspaced word: \x1b[0mx\n\x1b[32m[   13.000000] \x1b[0m:lead\n\x1b[32m[   14.000000] \x1b[0m\x1b[31muser err\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors on a terminal without TERM
+  stdout: "[    0.000000] emerg msg\n[    1.000000] alert msg\n[    2.000000] crit: msg\n[    3.000000] usb 1-1: err msg\n[    4.000000] ACPI: warn msg\n[    5.000000] notice msg\n[    6.000000] app[123]: segfault at 0 ip\n[    7.000000] debug: x\n[    8.000000] user: y\n               plain line\n[    0.000000] no time: e\n               [    9.000000] time only\n[   10.000000] a: b: c\n[   11.000000] noquote:x\n[   12.000000] spaced word: x\n[   13.000000] :lead\n[   14.000000] user err\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors on a dumb terminal
+  stdout: "[    0.000000] emerg msg\n[    1.000000] alert msg\n[    2.000000] crit: msg\n[    3.000000] usb 1-1: err msg\n[    4.000000] ACPI: warn msg\n[    5.000000] notice msg\n[    6.000000] app[123]: segfault at 0 ip\n[    7.000000] debug: x\n[    8.000000] user: y\n               plain line\n[    0.000000] no time: e\n               [    9.000000] time only\n[   10.000000] a: b: c\n[   11.000000] noquote:x\n[   12.000000] spaced word: x\n[   13.000000] :lead\n[   14.000000] user err\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors on a terminal without colors
+  stdout: "[    0.000000] emerg msg\n[    1.000000] alert msg\n[    2.000000] crit: msg\n[    3.000000] usb 1-1: err msg\n[    4.000000] ACPI: warn msg\n[    5.000000] notice msg\n[    6.000000] app[123]: segfault at 0 ip\n[    7.000000] debug: x\n[    8.000000] user: y\n               plain line\n[    0.000000] no time: e\n               [    9.000000] time only\n[   10.000000] a: b: c\n[   11.000000] noquote:x\n[   12.000000] spaced word: x\n[   13.000000] :lead\n[   14.000000] user err\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors on an unknown terminal
+  stdout: "[    0.000000] emerg msg\n[    1.000000] alert msg\n[    2.000000] crit: msg\n[    3.000000] usb 1-1: err msg\n[    4.000000] ACPI: warn msg\n[    5.000000] notice msg\n[    6.000000] app[123]: segfault at 0 ip\n[    7.000000] debug: x\n[    8.000000] user: y\n               plain line\n[    0.000000] no time: e\n               [    9.000000] time only\n[   10.000000] a: b: c\n[   11.000000] noquote:x\n[   12.000000] spaced word: x\n[   13.000000] :lead\n[   14.000000] user err\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors on a terminal with NO_COLOR
+  stdout: "[    0.000000] emerg msg\n[    1.000000] alert msg\n[    2.000000] crit: msg\n[    3.000000] usb 1-1: err msg\n[    4.000000] ACPI: warn msg\n[    5.000000] notice msg\n[    6.000000] app[123]: segfault at 0 ip\n[    7.000000] debug: x\n[    8.000000] user: y\n               plain line\n[    0.000000] no time: e\n               [    9.000000] time only\n[   10.000000] a: b: c\n[   11.000000] noquote:x\n[   12.000000] spaced word: x\n[   13.000000] :lead\n[   14.000000] user err\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors on a terminal with an empty NO_COLOR
+  stdout: "[    0.000000] emerg msg\n[    1.000000] alert msg\n[    2.000000] crit: msg\n[    3.000000] usb 1-1: err msg\n[    4.000000] ACPI: warn msg\n[    5.000000] notice msg\n[    6.000000] app[123]: segfault at 0 ip\n[    7.000000] debug: x\n[    8.000000] user: y\n               plain line\n[    0.000000] no time: e\n               [    9.000000] time only\n[   10.000000] a: b: c\n[   11.000000] noquote:x\n[   12.000000] spaced word: x\n[   13.000000] :lead\n[   14.000000] user err\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors auto on a terminal with NO_COLOR
+  stdout: "\x1b[32m[    0.000000] \x1b[0memerg msg\n\x1b[32m[    1.000000] \x1b[0m\x1b[7m\x1b[31malert msg\x1b[0m\n\x1b[32m[    2.000000] \x1b[0m\x1b[33mcrit: \x1b[0m\x1b[1m\x1b[31mmsg\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33musb 1-1: \x1b[0m\x1b[31merr msg\x1b[0m\n\x1b[32m[    4.000000] \x1b[0m\x1b[33mACPI: \x1b[0m\x1b[1mwarn msg\x1b[0m\n\x1b[32m[    5.000000] \x1b[0mnotice msg\n\x1b[32m[    6.000000] \x1b[0m\x1b[33mapp[123]: \x1b[0m\x1b[2m\x1b[31msegfault at 0 ip\x1b[0m\n\x1b[32m[    7.000000] \x1b[0m\x1b[33mdebug: \x1b[0mx\n\x1b[32m[    8.000000] \x1b[0m\x1b[33muser: \x1b[0my\n               plain line\n\x1b[32m[    0.000000] \x1b[0m\x1b[33mno time: \x1b[0m\x1b[31me\n               [    9.000000] time only\x1b[0m\n\x1b[32m[   10.000000] \x1b[0m\x1b[33ma: \x1b[0mb: c\n\x1b[32m[   11.000000] \x1b[0mnoquote:x\n\x1b[32m[   12.000000] \x1b[0m\x1b[33mspaced word: \x1b[0mx\n\x1b[32m[   13.000000] \x1b[0m:lead\n\x1b[32m[   14.000000] \x1b[0m\x1b[31muser err\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors never on a terminal
+  stdout: "[    0.000000] emerg msg\n[    1.000000] alert msg\n[    2.000000] crit: msg\n[    3.000000] usb 1-1: err msg\n[    4.000000] ACPI: warn msg\n[    5.000000] notice msg\n[    6.000000] app[123]: segfault at 0 ip\n[    7.000000] debug: x\n[    8.000000] user: y\n               plain line\n[    0.000000] no time: e\n               [    9.000000] time only\n[   10.000000] a: b: c\n[   11.000000] noquote:x\n[   12.000000] spaced word: x\n[   13.000000] :lead\n[   14.000000] user err\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors always on a terminal without colors
+  stdout: "\x1b[32m[    0.000000] \x1b[0memerg msg\n\x1b[32m[    1.000000] \x1b[0m\x1b[7m\x1b[31malert msg\x1b[0m\n\x1b[32m[    2.000000] \x1b[0m\x1b[33mcrit: \x1b[0m\x1b[1m\x1b[31mmsg\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33musb 1-1: \x1b[0m\x1b[31merr msg\x1b[0m\n\x1b[32m[    4.000000] \x1b[0m\x1b[33mACPI: \x1b[0m\x1b[1mwarn msg\x1b[0m\n\x1b[32m[    5.000000] \x1b[0mnotice msg\n\x1b[32m[    6.000000] \x1b[0m\x1b[33mapp[123]: \x1b[0m\x1b[2m\x1b[31msegfault at 0 ip\x1b[0m\n\x1b[32m[    7.000000] \x1b[0m\x1b[33mdebug: \x1b[0mx\n\x1b[32m[    8.000000] \x1b[0m\x1b[33muser: \x1b[0my\n               plain line\n\x1b[32m[    0.000000] \x1b[0m\x1b[33mno time: \x1b[0m\x1b[31me\n               [    9.000000] time only\x1b[0m\n\x1b[32m[   10.000000] \x1b[0m\x1b[33ma: \x1b[0mb: c\n\x1b[32m[   11.000000] \x1b[0mnoquote:x\n\x1b[32m[   12.000000] \x1b[0m\x1b[33mspaced word: \x1b[0mx\n\x1b[32m[   13.000000] \x1b[0m:lead\n\x1b[32m[   14.000000] \x1b[0m\x1b[31muser err\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors auto on a pipe
+  stdout: "[    0.000000] emerg msg\n[    1.000000] alert msg\n[    2.000000] crit: msg\n[    3.000000] usb 1-1: err msg\n[    4.000000] ACPI: warn msg\n[    5.000000] notice msg\n[    6.000000] app[123]: segfault at 0 ip\n[    7.000000] debug: x\n[    8.000000] user: y\n               plain line\n[    0.000000] no time: e\n               [    9.000000] time only\n[   10.000000] a: b: c\n[   11.000000] noquote:x\n[   12.000000] spaced word: x\n[   13.000000] :lead\n[   14.000000] user err\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors and raw
+  stdout: ""
+  stderr: "dmesg: options --color and --raw cannot be combined\n"
+  status: 1
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: raw and colors
+  stdout: ""
+  stderr: "dmesg: options --raw and --color cannot be combined\n"
+  status: 1
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors never and raw
+  stdout: ""
+  stderr: "dmesg: options --color and --raw cannot be combined\n"
+  status: 1
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors, the delta and raw
+  stdout: ""
+  stderr: "dmesg: options --color and --raw cannot be combined\n"
+  status: 1
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: colors, no time and raw
+  stdout: ""
+  stderr: "dmesg: options --color and --raw cannot be combined\n"
+  status: 1
+  files:
+  - path: c
+    data: "<0>[    0.000000] emerg msg\n<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<5>[    5.000000] notice msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n<7>[    7.000000] debug: x\n<14>[    8.000000] user: y\nplain line\n<3>no time: e\n[    9.000000] time only\n<6>[   10.000000] a: b: c\n<6>[   11.000000] noquote:x\n<6>[   12.000000] spaced word: x\n<6>[   13.000000] :lead\n<11>[   14.000000] user err\n"
+    mode: "644"
+- name: dmesg.disable turns the colors off
+  stdout: "[    3.000000] usb 1-1: err msg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<3>[    3.000000] usb 1-1: err msg\n"
+    mode: "644"
+  - path: cfg
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d/dmesg.disable
+    mode: "644"
+- name: dmesg.disable and colors auto
+  stdout: "\x1b[32m[    3.000000] \x1b[0m\x1b[33musb 1-1: \x1b[0m\x1b[31merr msg\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<3>[    3.000000] usb 1-1: err msg\n"
+    mode: "644"
+  - path: cfg
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d/dmesg.disable
+    mode: "644"
+- name: dmesg.enable wins over disable
+  stdout: "\x1b[32m[    3.000000] \x1b[0m\x1b[33musb 1-1: \x1b[0m\x1b[31merr msg\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<3>[    3.000000] usb 1-1: err msg\n"
+    mode: "644"
+  - path: cfg
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d/disable
+    mode: "644"
+  - path: cfg/terminal-colors.d/dmesg.enable
+    mode: "644"
+- name: dmesg.enable and NO_COLOR
+  stdout: "[    3.000000] usb 1-1: err msg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<3>[    3.000000] usb 1-1: err msg\n"
+    mode: "644"
+  - path: cfg
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d/dmesg.enable
+    mode: "644"
+- name: a disable file in HOME
+  stdout: "[    3.000000] usb 1-1: err msg\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: .config
+    dir: true
+    mode: "755"
+  - path: .config/terminal-colors.d
+    dir: true
+    mode: "755"
+  - path: .config/terminal-colors.d/dmesg@xterm.disable
+    mode: "644"
+  - path: c
+    data: "<3>[    3.000000] usb 1-1: err msg\n"
+    mode: "644"
+- name: a scheme
+  stdout: "\x1b[1;35m[    1.000000 <    0.000000>] \x1b[0m\x1b[1;32malert msg\x1b[0m\n\x1b[1;35m[    2.000000 <    1.000000>] \x1b[0m\x1b[34mcrit: \x1b[0m\x1b[36mmsg\x1b[0m\n\x1b[1;35m[    3.000000 <    1.000000>] \x1b[0m\x1b[34musb 1-1: \x1b[0m\x1b[35merr msg\x1b[0m\n\x1b[1;35m[    4.000000 <    1.000000>] \x1b[0m\x1b[34mACPI: \x1b[0m\x1b[1mwarn msg\x1b[0m\n\x1b[1;35m[    6.000000 <    2.000000>] \x1b[0m\x1b[34mapp[123]: \x1b[0m\x1b[4msegfault at 0 ip\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n"
+    mode: "644"
+  - path: cfg
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d/dmesg.scheme
+    data: "# a comment\nsubsys blue\ntime 1;35\ntimebreak red\nalert lightgreen\ncrit cyan\nerr  magenta\nwarn\treverse\nsegfault 4\n"
+    mode: "644"
+- name: a scheme with names that are not known
+  stdout: "\x1b[32m[    1.000000] \x1b[0m\x1b[7m\x1b[31malert msg\x1b[0m\n\x1b[32m[    2.000000] \x1b[0m\x1b[33mcrit: \x1b[0m\x1b[1m\x1b[31mmsg\x1b[0m\n\x1b[32m[    3.000000] \x1b[0m\x1b[33musb 1-1: \x1b[0m\x1b[31merr msg\x1b[0m\n\x1b[32m[    4.000000] \x1b[0m\x1b[33mACPI: \x1b[0m\x1b[1mwarn msg\x1b[0m\n\x1b[32m[    6.000000] \x1b[0m\x1b[33mapp[123]: \x1b[0m\x1b[2m\x1b[31msegfault at 0 ip\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<1>[    1.000000] alert msg\n<2>[    2.000000] crit: msg\n<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] ACPI: warn msg\n<6>[    6.000000] app[123]: segfault at 0 ip\n"
+    mode: "644"
+  - path: cfg
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d/dmesg.scheme
+    data: |
+      subsys nosuchcolor
+      time
+      err 1;x
+      warn green extra
+      emerg red
+      crit
+    mode: "644"
+- name: a scheme for another program
+  stdout: "\x1b[32m[    3.000000] \x1b[0m\x1b[33musb 1-1: \x1b[0m\x1b[31merr msg\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<3>[    3.000000] usb 1-1: err msg\n"
+    mode: "644"
+  - path: cfg
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d/cal.scheme
+    data: |
+      err blue
+    mode: "644"
+- name: a scheme for every program
+  stdout: "\x1b[31m[    3.000000] \x1b[0m\x1b[33musb 1-1: \x1b[0m\x1b[31merr msg\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<3>[    3.000000] usb 1-1: err msg\n"
+    mode: "644"
+  - path: cfg
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d/@xterm.scheme
+    data: |
+      time red
+    mode: "644"
+  - path: cfg/terminal-colors.d/scheme
+    data: |
+      err blue
+    mode: "644"
+- name: a scheme that stops at a bad name
+  stdout: "\x1b[32m[    3.000000] \x1b[0m\x1b[33musb 1-1: \x1b[0m\x1b[1;36merr msg\x1b[0m\n\x1b[35m[    4.000000] \x1b[0m\x1b[33musb 1-1: \x1b[0m\x1b[1;36merr msg\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<3>[    3.000000] usb 1-1: err msg\n<3>[    4.000000] usb 1-1: err msg\n"
+    mode: "644"
+  - path: cfg
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d/dmesg.scheme
+    data: |
+      time 35
+      err 1;36
+      foo nosuch
+      subsys red
+    mode: "644"
+- name: a scheme that stops at a bad name without the time
+  stdout: "\x1b[33musb 1-1: \x1b[0m\x1b[1;36merr msg\x1b[0m\n\x1b[35musb 1-1: \x1b[0m\x1b[1;36merr msg\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<3>[    3.000000] usb 1-1: err msg\n<3>[    4.000000] usb 1-1: err msg\n"
+    mode: "644"
+  - path: cfg
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d/dmesg.scheme
+    data: |
+      subsys 35
+      err 1;36
+      foo nosuch
+    mode: "644"
+- name: a scheme with two lines of a color
+  stdout: "\x1b[33musb 1-1: \x1b[0m\x1b[31merr msg\x1b[0m\n\x1b[31mwarn msg\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] warn msg\n"
+    mode: "644"
+  - path: cfg
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d/dmesg.scheme
+    data: |
+      warn green
+      warn red
+    mode: "644"
+- name: a scheme of escapes
+  stdout: "\x1b[33musb 1-1: \x1b[0m\x1b[\\1merr msg\x1b[0m\n\x1b[\x1b[7m ?\\xmwarn msg\x1b[0m\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: "<3>[    3.000000] usb 1-1: err msg\n<4>[    4.000000] warn msg\n"
+    mode: "644"
+  - path: cfg
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d/dmesg.scheme
+    data: "warn \\e[7m\\_\\?\\x\nerr \\\\1\nsubsys\t4\n"
+    mode: "644"
+- name: reltime with no time
+  stdout: "usb: a\nnext line\nb\nc\nd\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: reltime, delta and no time
+  stdout: "[<    0.000000>] usb: a\n                 next line\n[<    0.000000>] b\n[<   68.500000>] c\n[<    1.000000>] d\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: no time, reltime and delta
+  stdout: "[<    0.000000>] usb: a\n                 next line\n[<    0.000000>] b\n[<   68.500000>] c\n[<    1.000000>] d\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: the time format reltime with no time
+  stdout: "usb: a\nnext line\nb\nc\nd\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: reltime and the time format notime
+  stdout: "usb: a\nnext line\nb\nc\nd\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: reltime and raw
+  stdout: ""
+  stderr: "dmesg: options --reltime and --raw cannot be combined\n"
+  status: 1
+  files:
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: human and raw
+  stdout: ""
+  stderr: "dmesg: options --human and --raw cannot be combined\n"
+  status: 1
+  files:
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: raw and human
+  stdout: ""
+  stderr: "dmesg: options --raw and --human cannot be combined\n"
+  status: 1
+  files:
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: the delta and the time format delta
+  stdout: "[    0.000000 <    0.000000>] [<    0.000000>] usb: a\n                 next line\n[    1.500000 <    0.000000>] [<    0.000000>] b\n[   70.000000 <   68.500000>] [<   68.500000>] c\n[   71.000000 <    1.000000>] [<    1.000000>] d\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: the time format delta and the delta
+  stdout: "[<    0.000000>] [    0.000000 <    0.000000>] usb: a\n                              next line\n[<    0.000000>] [    1.500000 <    0.000000>] b\n[<   68.500000>] [   70.000000 <   68.500000>] c\n[<    1.000000>] [   71.000000 <    1.000000>] d\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: the delta twice
+  stdout: "kern  :info  : [    0.000000 <    0.000000>] usb: a\n                                             next line\nkern  :warn  : [    1.500000 <    0.000000>] b\nkern  :err   : [   70.000000 <   68.500000>] c\nkern  :emerg : [   71.000000 <    1.000000>] d\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: raw and the delta
+  stdout: "[    0.000000] [    0.000000 <    0.000000>] usb: a\n                              next line\n[    1.500000] [    1.500000 <    0.000000>] b\n[   70.000000] [   70.000000 <   68.500000>] c\n[   71.000000] [   71.000000 <    1.000000>] d\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: human on a pipe
+  stdout: "usb: a\nnext line\nb\nc\nd\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/cat
+    mode: "755"
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: human on a terminal through a pager
+  stdout: "     1\t\x1b[33musb: \x1b[0ma\n     2\tnext line\n     3\t\x1b[1mb\x1b[0m\n     4\t\x1b[31mc\x1b[0m\n     5\td\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/cat
+    mode: "755"
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: human on a terminal through a pager in quotes
+  stdout: "kern  :info  : \x1b[33musb: \x1b[0ma\n               next line\nkern  :warn  : \x1b[1mb\x1b[0m\nkern  :err   : \x1b[31mc\x1b[0m\nkern  :emerg : d\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/cat
+    mode: "755"
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: human on a terminal with the pager cat
+  stdout: "\x1b[33musb: \x1b[0ma\nnext line\n\x1b[1mb\x1b[0m\n\x1b[31mc\x1b[0m\nd\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/cat
+    mode: "755"
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: human on a terminal with an empty PAGER
+  stdout: "\x1b[33musb: \x1b[0ma\nnext line\n\x1b[1mb\x1b[0m\n\x1b[31mc\x1b[0m\nd\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/cat
+    mode: "755"
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: human on a terminal with a pager that is not found
+  stdout: "\x1b[33musb: \x1b[0ma\nnext line\n\x1b[1mb\x1b[0m\n\x1b[31mc\x1b[0m\nd\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/cat
+    mode: "755"
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: human on a terminal with a pager that holds a semicolon
+  stdout: "     1\t\x1b[33musb: \x1b[0ma\n     2\tnext line\n     3\t\x1b[1mb\x1b[0m\n     4\t\x1b[31mc\x1b[0m\n     5\td\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/cat
+    mode: "755"
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: human on a terminal with -P
+  stdout: "\x1b[33musb: \x1b[0ma\nnext line\n\x1b[1mb\x1b[0m\n\x1b[31mc\x1b[0m\nd\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/cat
+    mode: "755"
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: human on a terminal with --nopager
+  stdout: "\x1b[33musb: \x1b[0ma\nnext line\n\x1b[1mb\x1b[0m\n\x1b[31mc\x1b[0m\nd\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/cat
+    mode: "755"
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: reltime on a terminal starts no pager
+  stdout: "\x1b[33musb: \x1b[0ma\nnext line\n\x1b[1mb\x1b[0m\n\x1b[31mc\x1b[0m\nd\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/cat
+    mode: "755"
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: human colors despite NO_COLOR
+  stdout: "\x1b[33musb: \x1b[0ma\nnext line\n\x1b[1mb\x1b[0m\n\x1b[31mc\x1b[0m\nd\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: human after colors never
+  stdout: "\x1b[33musb: \x1b[0ma\nnext line\n\x1b[1mb\x1b[0m\n\x1b[31mc\x1b[0m\nd\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: colors never after human
+  stdout: "usb: a\nnext line\nb\nc\nd\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: human on a terminal without colors
+  stdout: "usb: a\nnext line\nb\nc\nd\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: human despite a file that disables the colors
+  stdout: "\x1b[33musb: \x1b[0ma\nnext line\n\x1b[1mb\x1b[0m\n\x1b[31mc\x1b[0m\nd\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: cfg
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d
+    dir: true
+    mode: "755"
+  - path: cfg/terminal-colors.d/dmesg.disable
+    mode: "644"
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: the delta of reltime with colors
+  stdout: "\x1b[32m[<    0.000000>] \x1b[0m\x1b[33musb: \x1b[0ma\n                 next line\n\x1b[32m[<    0.000000>] \x1b[0m\x1b[1mb\x1b[0m\n\x1b[32m[<   68.500000>] \x1b[0m\x1b[31mc\x1b[0m\n\x1b[32m[<    1.000000>] \x1b[0md\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"
+- name: human on a terminal with a pager that cannot run
+  stdout: "\x1b[33musb: \x1b[0ma\nnext line\n\x1b[1mb\x1b[0m\n\x1b[31mc\x1b[0m\nd\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/nox
+    mode: "644"
+  - path: r
+    data: "<6>[    0.000000] usb: a\nnext line\n<4>[    1.500000] b\n<3>[   70.000000] c\n<0>[   71.000000] d\n"
+    mode: "644"

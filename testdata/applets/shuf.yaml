@@ -1,0 +1,210 @@
+# The cases of the applet shuf (D51). internal/cmd/appletgolden records the
+# answers of GNU shuf to them in golden/shuf.yaml. Each case reads a fixed
+# random source, so that the order is the same each time.
+cases:
+  - name: lines of a file
+    args: [shuf, --random-source=r, l]
+    files: &f
+      - {path: r, data64: "d2rU1VwIQ5l4KL/EKlVKVciEsLkSnS/oHCzlto/YSgMfgoWQiAbi6IOy/pQO09aDs92jLWhnOEOwDvfk3VkC+MTfzOYHrkZeO1Zh74aLP63+IDdhzABGc0P2xIj4WOYC8911oseaI29kv0WOC5f9Np/sW1NqZYUf4c3/vlyTgnJctswnpz7M2ou5en/PdSPo2jN/J29fUOh3l3rvJfZOEPGhDjtQINTL0llyx2EOPsVxfUtM0Hay3CGnv/rqBGyhGSKPjrPq3s7Aq5H5AoTP92X/xo8lLJhjW+SbwLZRLjhH7LDWFqqYjeDUs3ahp12swnIRw7KQVbJX/d1V3kicYfW5Lc7QbcAeOwtxM4+jysw1E4fhggwd0zxSoVCAu/vV+ukcKmEFbXNuG7wuh54PcKwJBnwxF0q9ghhGJKHW+o/rLJ+I0S4qpg6i5iQ4of9iMjg053fjK7HVEOeUxr0r6gHVTMRQ3UsL8UUxpatiqRnaGKHzxRDHP1WzijxPWpX6AvqtdOps1q94RTjLqWrX3Evz8PyD9PPok1IOzzP4e+MqzRz95Lj9ZyQOeYpdcB54clwW37CpA+C9X0nTZuPjq0vEhdRQIXFei6kWYIsW11+RXj8LWgeO9cNaMyocj02L585Zqr9DKKVh7E/RY7yE7gfE78+GSi9h1fHs73DIw8LHEjtAszvQsCcH5JKOHFxBFRYBqk99XQZI073zBXmg2XgOio2KiXBo+HAQkiMevHGgC73nA79ItT43DnLBvcoOPzAOQesfCQraCu5kr5d6uwRh4g1xd3yK"}
+      - {path: inc, data64: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w=="}
+      - {path: ff, data64: "/////////////////////////////////////////////////////////////////////////////////////w=="}
+      - {path: z, data64: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}
+      - {path: one, data: "a"}
+      - {path: empty, data: ""}
+      - {path: l, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n"}
+      - {path: nn, data: "a\nb\nc"}
+  - name: lines of the standard input
+    args: [shuf, --random-source=r]
+    stdin: "a\nb\nc\nd\ne\nf\ng\n"
+    files: *f
+  - name: a count of lines of a file
+    args: [shuf, -n, "3", --random-source=r, l]
+    files: *f
+  - name: a count of lines of the standard input
+    args: [shuf, -n, "3", --random-source=r]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n"
+    files: *f
+  - name: a count equal to the lines of the standard input
+    args: [shuf, -n, "5", --random-source=r]
+    stdin: "1\n2\n3\n4\n5\n"
+    files: *f
+  - name: a count past the lines of the standard input
+    args: [shuf, --head-count=6, --random-source=r]
+    stdin: "1\n2\n3\n4\n5\n"
+    files: *f
+  - name: a count past the lines of a file
+    args: [shuf, -n, "99", --random-source=r, l]
+    files: *f
+  - name: the smallest of two counts
+    args: [shuf, -n, "3", -n, "1", --random-source=r, l]
+    files: *f
+  - name: a count of zero
+    args: [shuf, -n, "0", --random-source=r, l]
+    files: *f
+  - name: a huge count
+    args: [shuf, -n, "99999999999999999999", --random-source=r, l]
+    files: *f
+  - name: no final newline
+    args: [shuf, --random-source=r, nn]
+    files: *f
+  - name: an empty file
+    args: [shuf, --random-source=r, empty]
+    files: *f
+  - name: an empty standard input with a count
+    args: [shuf, -n, "2", --random-source=r]
+    stdin: ""
+    files: *f
+  - name: the standard input as -
+    args: [shuf, --random-source=r, "-"]
+    stdin: "a\nb\nc\n"
+    files: *f
+  - name: echo
+    args: [shuf, -e, --random-source=r, a, b, c, d, e]
+    files: *f
+  - name: echo with a count
+    args: [shuf, --echo, -n, "2", --random-source=r, a, b, c, d, e]
+    files: *f
+  - name: echo with no operand
+    args: [shuf, -e, --random-source=r]
+    files: *f
+  - name: a range
+    args: [shuf, -i, "1-10", --random-source=r]
+    files: *f
+  - name: a range with a count
+    args: [shuf, --input-range=1-100, -n, "5", --random-source=r]
+    files: *f
+  - name: a range with spaces
+    args: [shuf, -i, " 1- 3", --random-source=r]
+    files: *f
+  - name: a range of one
+    args: [shuf, -i, "3-3", --random-source=r]
+    files: *f
+  - name: an empty range
+    args: [shuf, -i, "4-3", --random-source=r]
+    files: *f
+  - name: a huge range with a count
+    args: [shuf, -i, "0-18446744073709551614", -n, "2", --random-source=r]
+    files: *f
+  - name: a large range with a count
+    args: [shuf, -i, "1000000-9000000000", -n, "4", --random-source=r]
+    files: *f
+  - name: an ordered source
+    args: [shuf, -i, "1-10", --random-source=inc]
+    files: *f
+  - name: a source of zeros
+    args: [shuf, -i, "1-10", --random-source=z]
+    files: *f
+  - name: a source of one byte
+    args: [shuf, -i, "1-3", --random-source=one]
+    files: *f
+  - name: repeat
+    args: [shuf, -r, -n, "8", --random-source=r, l]
+    files: *f
+  - name: repeat a range
+    args: [shuf, --repeat, -n, "5", -i, "1-3", --random-source=inc]
+    files: *f
+  - name: repeat echo
+    args: [shuf, -r, -n, "6", -e, --random-source=r, a, b]
+    files: *f
+  - name: repeat the standard input
+    args: [shuf, -r, -n, "3", --random-source=r]
+    stdin: "a\nb\nc\nd\n"
+    files: *f
+  - name: repeat a huge range
+    args: [shuf, -r, -n, "4", -i, "0-9223372036854775808", --random-source=r]
+    files: *f
+  - name: repeat no lines
+    args: [shuf, -r, -n, "2", --random-source=r, empty]
+    files: *f
+  - name: repeat no operand
+    args: [shuf, -r, -n, "2", -e, --random-source=r]
+    files: *f
+  - name: repeat a count of zero
+    args: [shuf, -r, -n, "0", -e, --random-source=r]
+    files: *f
+  - name: lines that end with NUL
+    args: [shuf, -z, --random-source=r]
+    stdin: "a\nb\x00c\x00d\x00e"
+    files: *f
+  - name: an output file
+    args: [shuf, -o, out, -i, "1-5", --random-source=r]
+    files: *f
+  - name: an output file that is the input
+    args: [shuf, -o, l, --random-source=r, l]
+    files: *f
+  - name: the same output file twice
+    args: [shuf, -o, out, -o, out, -i, "1-2", --random-source=r]
+    files: *f
+  - name: two output files
+    args: [shuf, -o, a, -o, b, -i, "1-2", --random-source=r]
+    files: *f
+  - name: an output file in a missing folder
+    args: [shuf, -o, nodir/x, -i, "1-2", --random-source=r]
+    files: *f
+  - name: a random source that ends
+    args: [shuf, -i, "1-10", --random-source=ff]
+    files: *f
+  - name: an empty random source
+    args: [shuf, -i, "1-10", --random-source=empty]
+    files: *f
+  - name: a random source that ends in UTF-8
+    args: [shuf, -i, "1-10", --random-source=empty]
+    env: [LC_ALL=C.UTF-8]
+    files: *f
+  - name: a random source that ends while repeating
+    args: [shuf, -r, -n, "10", -i, "1-1000", --random-source=one]
+    files: *f
+  - name: a random source that ends while sampling
+    args: [shuf, -n, "2", --random-source=one]
+    stdin: "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl\nm\nn\n"
+    files: *f
+  - name: a missing random source
+    args: [shuf, -i, "1-3", --random-source=nofile]
+  - name: the same random source twice
+    args: [shuf, -i, "1-3", --random-source=z, --random-source=z]
+    files: *f
+  - name: two random sources
+    args: [shuf, -i, "1-3", --random-source=z, --random-source=r]
+    files: *f
+  - name: a missing file
+    args: [shuf, --random-source=z, nofile]
+    files: *f
+  - name: a directory
+    args: [shuf, --random-source=z, .]
+    files: *f
+  - name: an extra operand
+    args: [shuf, l, l]
+    files: *f
+  - name: an operand with a range
+    args: [shuf, -i, "1-3", l]
+    files: *f
+  - name: echo and a range
+    args: [shuf, -e, -i, "1-3"]
+  - name: two ranges
+    args: [shuf, -i, "1-3", -i, "1-3"]
+  - name: a range backwards
+    args: [shuf, -i, "5-3"]
+  - name: a bad range
+    args: [shuf, -i, x]
+  - name: a range without an end
+    args: [shuf, -i, "1-"]
+  - name: a range without a start
+    args: [shuf, -i, "-5"]
+  - name: a range of three numbers
+    args: [shuf, -i, "1-2-3"]
+  - name: a range past 64 bits
+    args: [shuf, -i, "1-99999999999999999999"]
+  - name: a range of every number
+    args: [shuf, -i, "0-18446744073709551615"]
+  - name: a bad count
+    args: [shuf, -n, x]
+  - name: a negative count
+    args: [shuf, -n, "-1"]
+  - name: an unknown flag
+    args: [shuf, -x]
+  - name: a missing count
+    args: [shuf, -n]
+  - name: an ambiguous flag
+    args: [shuf, --r]
+  - name: another ambiguous flag
+    args: [shuf, --h]

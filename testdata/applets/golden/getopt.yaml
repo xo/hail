@@ -1,0 +1,376 @@
+# The answers of getopt from util-linux 2.42.4 to the cases in testdata/applets/getopt.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: getopt from util-linux 2.42.4
+cases:
+- name: the old form
+  stdout: " -a -b x -c y -- z w\n"
+  stderr: ""
+  status: 0
+- name: the old form keeps words with spaces apart
+  stdout: " -a -- x y\n"
+  stderr: ""
+  status: 0
+- name: the old form stops at --
+  stdout: " -- -a x\n"
+  stderr: ""
+  status: 0
+- name: the old form ignores a leading plus
+  stdout: " -a -- x\n"
+  stderr: ""
+  status: 0
+- name: the old form with an empty optstring
+  stdout: " --\n"
+  stderr: ""
+  status: 0
+- name: the old form under POSIXLY_CORRECT
+  stdout: " -- x -a\n"
+  stderr: ""
+  status: 0
+- name: the old form under GETOPT_COMPATIBLE
+  stdout: " -- ab -a x -b\n"
+  stderr: ""
+  status: 0
+- name: short and long options
+  stdout: " -a --foo --bar '1' --baz '' --baz '2' -- 'x'\n"
+  stderr: ""
+  status: 0
+- name: an optstring after --
+  stdout: " -a -- 'x'\n"
+  stderr: ""
+  status: 0
+- name: an optstring after options
+  stdout: " -b -a -a -- 'x'\n"
+  stderr: ""
+  status: 0
+- name: options in a group
+  stdout: " -b -a -a -b --\n"
+  stderr: ""
+  status: 0
+- name: operands move to the end
+  stdout: " -a -- 'x' 'y'\n"
+  stderr: ""
+  status: 0
+- name: a plus stops at the first operand
+  stdout: " -a -- 'x' '-a'\n"
+  stderr: ""
+  status: 0
+- name: a minus keeps operands in order
+  stdout: " 'x' -a -- '-a' 'y'\n"
+  stderr: ""
+  status: 0
+- name: POSIXLY_CORRECT stops at the first operand
+  stdout: " -- 'x' '-a'\n"
+  stderr: ""
+  status: 0
+- name: POSIXLY_CORRECT makes a leading minus an option
+  stdout: " -a -- --\n"
+  stderr: ""
+  status: 0
+- name: a minus after a plus is an option
+  stdout: " -a -- --\n"
+  stderr: ""
+  status: 0
+- name: a minus alone is an operand
+  stdout: " -a -- '-'\n"
+  stderr: ""
+  status: 0
+- name: "options after -- are operands"
+  stdout: " -a -b -- '-a'\n"
+  stderr: ""
+  status: 0
+- name: an empty operand
+  stdout: " -- ''\n"
+  stderr: ""
+  status: 0
+- name: a quote in an operand
+  stdout: " -- 'it'\\''s'\n"
+  stderr: ""
+  status: 0
+- name: a newline in an operand
+  stdout: " -- 'a\nb'\n"
+  stderr: ""
+  status: 0
+- name: quoting for tcsh
+  stdout: " -- 'a'\\ 'b' 'a'\\!'b' 'a\\nb' 'a'\\\t'b' 'it'\\''s'\n"
+  stderr: ""
+  status: 0
+- name: quoting for csh
+  stdout: " -- ''\\!'x' 'a'\\\r'b'\\\v'c'\\\f'd'\n"
+  stderr: ""
+  status: 0
+- name: quoting for sh keeps the bang
+  stdout: " -- '!x'\n"
+  stderr: ""
+  status: 0
+- name: an unknown shell
+  stdout: ""
+  stderr: "getopt: unknown shell after -s or --shell argument\nTry 'getopt --help' for more information.\n"
+  status: 2
+- name: no quotes
+  stdout: " -a x y -- \n"
+  stderr: ""
+  status: 0
+- name: an optional argument that is missing
+  stdout: " -a '' -a 'b' -- 'x'\n"
+  stderr: ""
+  status: 0
+- name: an optional long argument that is missing
+  stdout: " --foo '' -- 'x'\n"
+  stderr: ""
+  status: 0
+- name: an empty long argument
+  stdout: " --foo '' -- 'x'\n"
+  stderr: ""
+  status: 0
+- name: a required argument takes an option
+  stdout: " -a '-x' --\n"
+  stderr: ""
+  status: 0
+- name: a required argument takes --
+  stdout: " -a '--' --\n"
+  stderr: ""
+  status: 0
+- name: a long argument takes an option
+  stdout: " --foo '-x' --\n"
+  stderr: ""
+  status: 0
+- name: an unknown short option
+  stdout: " --\n"
+  stderr: "getopt: invalid option -- 'x'\n"
+  status: 1
+- name: an unknown long option
+  stdout: " --\n"
+  stderr: "getopt: unrecognized option '--foo'\n"
+  status: 1
+- name: an unknown long option with a value
+  stdout: " --\n"
+  stderr: "getopt: unrecognized option '--bar=1'\n"
+  status: 1
+- name: three dashes
+  stdout: " --\n"
+  stderr: "getopt: unrecognized option '---foo'\n"
+  status: 1
+- name: a missing short argument
+  stdout: " --\n"
+  stderr: "getopt: option requires an argument -- 'a'\n"
+  status: 1
+- name: a missing long argument
+  stdout: " --\n"
+  stderr: "getopt: option '--foo' requires an argument\n"
+  status: 1
+- name: a value for a long option without one
+  stdout: " --\n"
+  stderr: "getopt: option '--foo' doesn't allow an argument\n"
+  status: 1
+- name: a value for an abbreviation
+  stdout: " --\n"
+  stderr: "getopt: option '--foo' doesn't allow an argument\n"
+  status: 1
+- name: an ambiguous abbreviation
+  stdout: " --\n"
+  stderr: "getopt: option '--fo' is ambiguous; possibilities: '--foo' '--food'\n"
+  status: 1
+- name: an ambiguous abbreviation with a value
+  stdout: " --\n"
+  stderr: "getopt: option '--fo=1' is ambiguous; possibilities: '--foo' '--food'\n"
+  status: 1
+- name: an exact match is not ambiguous
+  stdout: " --fo --\n"
+  stderr: ""
+  status: 0
+- name: a long option named twice
+  stdout: " --\n"
+  stderr: "getopt: option '--fo' is ambiguous; possibilities: '--foo' '--foo'\n"
+  status: 1
+- name: a name of one letter
+  stdout: " --f --\n"
+  stderr: ""
+  status: 0
+- name: an equals sign alone matches every long option
+  stdout: " --\n"
+  stderr: "getopt: option '--foo' doesn't allow an argument\n"
+  status: 1
+- name: an equals sign with no long options
+  stdout: " --\n"
+  stderr: "getopt: unrecognized option '--='\n"
+  status: 1
+- name: the name in messages
+  stdout: " --\n"
+  stderr: "prog: option requires an argument -- 'a'\n"
+  status: 1
+- name: an empty name
+  stdout: " --\n"
+  stderr: ": invalid option -- 'x'\n"
+  status: 1
+- name: quiet
+  stdout: " --\n"
+  stderr: ""
+  status: 1
+- name: a colon turns off the messages
+  stdout: " -a '-x' --\n"
+  stderr: ""
+  status: 0
+- name: quiet output
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: quiet output with an error
+  stdout: ""
+  stderr: "getopt: invalid option -- 'x'\n"
+  status: 1
+- name: unknown options stay
+  stdout: " '-x' -a '--foo' 'y' --\n"
+  stderr: ""
+  status: 1
+- name: unknown options take the next operand
+  stdout: " '-x' 'z' -- 'y' 'w'\n"
+  stderr: ""
+  status: 1
+- name: an unknown option inside a group
+  stdout: " -a 'getopt' -b -- 'y'\n"
+  stderr: ""
+  status: 1
+- name: unknown with a missing argument
+  stdout: " '-a' --\n"
+  stderr: ""
+  status: 1
+- name: unknown long options
+  stdout: " --foo '--bar=1' '--baz' --\n"
+  stderr: ""
+  status: 1
+- name: alternative long options
+  stdout: " --foo 'x' --foo 'y' --\n"
+  stderr: ""
+  status: 0
+- name: alternative falls back to short options
+  stdout: " -b -b --\n"
+  stderr: "getopt: invalid option -- 'x'\n"
+  status: 1
+- name: alternative prefers a long option
+  stdout: " --abc --\n"
+  stderr: ""
+  status: 0
+- name: alternative and an ambiguous word
+  stdout: " --\n"
+  stderr: "getopt: option '-ab' is ambiguous; possibilities: '-abc' '-abd'\n"
+  status: 1
+- name: alternative and an unknown word
+  stdout: " --foo --\n"
+  stderr: "getopt: unrecognized option '-x'\ngetopt: unrecognized option '-bar=1'\n"
+  status: 1
+- name: alternative and a value that is not allowed
+  stdout: " --\n"
+  stderr: "getopt: option '-foo' doesn't allow an argument\n"
+  status: 1
+- name: alternative and a missing value
+  stdout: " --\n"
+  stderr: "getopt: option '-foo' requires an argument\n"
+  status: 1
+- name: long options from several -l
+  stdout: " --foo --bar --\n"
+  stderr: ""
+  status: 0
+- name: long options split by spaces
+  stdout: " --bar --baz --\n"
+  stderr: ""
+  status: 0
+- name: empty long options
+  stdout: " --bar --\n"
+  stderr: ""
+  status: 0
+- name: three colons
+  stdout: " --foo: '' --\n"
+  stderr: ""
+  status: 0
+- name: a leading colon in a long option
+  stdout: " --\n"
+  stderr: "getopt: unrecognized option '--foo'\n"
+  status: 1
+- name: the last -o wins
+  stdout: " -b --\n"
+  stderr: "getopt: invalid option -- 'a'\n"
+  status: 1
+- name: own options stop at the first operand
+  stdout: " -- 'x' 'b'\n"
+  stderr: "getopt: invalid option -- 'o'\n"
+  status: 1
+- name: own options stop at the first operand under POSIXLY_CORRECT
+  stdout: " -- 'x' '-o' 'b'\n"
+  stderr: ""
+  status: 0
+- name: an optstring taken from the operands
+  stdout: " -- 'a' '-a'\n"
+  stderr: ""
+  status: 1
+- name: abbreviations of own options
+  stdout: " -a --foo --\n"
+  stderr: ""
+  status: 0
+- name: alternative by abbreviation
+  stdout: " --\n"
+  stderr: ""
+  status: 0
+- name: the test option
+  stdout: ""
+  stderr: ""
+  status: 4
+- name: the test option with operands
+  stdout: ""
+  stderr: ""
+  status: 4
+- name: no arguments
+  stdout: ""
+  stderr: "getopt: missing optstring argument\nTry 'getopt --help' for more information.\n"
+  status: 2
+- name: no optstring
+  stdout: ""
+  stderr: "getopt: missing optstring argument\nTry 'getopt --help' for more information.\n"
+  status: 2
+- name: only --
+  stdout: ""
+  stderr: "getopt: missing optstring argument\nTry 'getopt --help' for more information.\n"
+  status: 2
+- name: an empty -o
+  stdout: " --\n"
+  stderr: ""
+  status: 0
+- name: no parameters
+  stdout: " --\n"
+  stderr: ""
+  status: 0
+- name: an unknown own option
+  stdout: ""
+  stderr: "getopt: invalid option -- 'z'\nTry 'getopt --help' for more information.\n"
+  status: 2
+- name: an unknown own long option
+  stdout: ""
+  stderr: "getopt: unrecognized option '--foo'\nTry 'getopt --help' for more information.\n"
+  status: 2
+- name: a missing -o
+  stdout: ""
+  stderr: "getopt: option requires an argument -- 'o'\nTry 'getopt --help' for more information.\n"
+  status: 2
+- name: a missing --name
+  stdout: ""
+  stderr: "getopt: option '--name' requires an argument\nTry 'getopt --help' for more information.\n"
+  status: 2
+- name: a missing --shell
+  stdout: ""
+  stderr: "getopt: option '--shell' requires an argument\nTry 'getopt --help' for more information.\n"
+  status: 2
+- name: an unknown shell by its long name
+  stdout: ""
+  stderr: "getopt: unknown shell after -s or --shell argument\nTry 'getopt --help' for more information.\n"
+  status: 2
+- name: an ambiguous own option
+  stdout: ""
+  stderr: "getopt: option '--qu' is ambiguous; possibilities: '--quiet' '--quiet-output'\nTry 'getopt --help' for more information.\n"
+  status: 2
+- name: an ambiguous unquoted or unknown
+  stdout: ""
+  stderr: "getopt: option '--u' is ambiguous; possibilities: '--unquoted' '--unknown'\nTry 'getopt --help' for more information.\n"
+  status: 2
+- name: POSIXLY_CORRECT drops unknown options
+  stdout: " -a -- 'y' '--bar=1'\n"
+  stderr: ""
+  status: 1

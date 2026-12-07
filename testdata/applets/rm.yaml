@@ -1,0 +1,156 @@
+# The cases of the applet rm (D51). internal/cmd/appletgolden records the
+# answers of GNU rm to them in golden/rm.yaml.
+cases:
+  - name: a file
+    args: [rm, f]
+    files:
+      - {path: f, data: "x"}
+      - {path: g, data: "y"}
+  - name: many files with verbose
+    args: [rm, -v, f, g, l]
+    files:
+      - {path: f, data: "x"}
+      - {path: g, data: "y"}
+      - {path: l, link: f}
+  - name: a missing file
+    args: [rm, nowhere, f]
+    files:
+      - {path: f, data: "x"}
+  - name: a missing file with force
+    args: [rm, -f, nowhere]
+  - name: force without an operand
+    args: [rm, -f]
+  - name: no operand
+    args: [rm]
+  - name: a directory
+    args: [rm, d]
+    files:
+      - {path: d, dir: true}
+  - name: an empty directory with d
+    args: [rm, -dv, d, e]
+    files:
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+      - {path: e/x, data: "x"}
+  - name: a tree
+    args: [rm, -rv, d]
+    files:
+      - {path: d, dir: true}
+      - {path: d/a, data: "x"}
+      - {path: d/e, dir: true}
+      - {path: d/e/b, data: "y"}
+      - {path: d/e/c, dir: true}
+      - {path: d/l, link: /nowhere}
+      - {path: keep, data: "z"}
+  - name: a link to a directory with a slash
+    args: [rm, -r, l/]
+    files:
+      - {path: d, dir: true}
+      - {path: d/a, data: "x"}
+      - {path: l, link: d}
+  - name: a link to a directory
+    args: [rm, -r, l]
+    files:
+      - {path: d, dir: true}
+      - {path: d/a, data: "x"}
+      - {path: l, link: d}
+  - name: dot and dot dot
+    args: [rm, -r, ., .., d/., d/.., d/./]
+    files:
+      - {path: d, dir: true}
+  - name: the root
+    args: [rm, -r, /]
+  - name: the root through a path
+    args: [rm, -r, //, /.]
+  - name: a file with a slash
+    args: [rm, f/]
+    files:
+      - {path: f, data: "x"}
+  - name: a directory with a slash
+    args: [rm, -r, d/]
+    files:
+      - {path: d, dir: true}
+      - {path: d/x, data: "x"}
+  - name: interactive yes and no
+    args: [rm, -i, f, g, e]
+    stdin: "y\nn\nyes\n"
+    files:
+      - {path: f, data: "x"}
+      - {path: g, data: ""}
+      - {path: e, data: "z"}
+  - name: interactive tree
+    args: [rm, -ri, d]
+    stdin: "y\ny\nn\ny\n"
+    files:
+      - {path: d, dir: true}
+      - {path: d/a, data: "x"}
+      - {path: d/l, link: a}
+  - name: interactive and the end of the input
+    args: [rm, -i, f]
+    files:
+      - {path: f, data: "x"}
+  - name: interactive once with many files
+    args: [rm, -I, a, b, c, d]
+    stdin: "n\n"
+    files:
+      - {path: a, data: "x"}
+      - {path: b, data: "x"}
+      - {path: c, data: "x"}
+      - {path: d, data: "x"}
+  - name: interactive once with three files
+    args: [rm, -I, a, b, c]
+    files:
+      - {path: a, data: "x"}
+      - {path: b, data: "x"}
+      - {path: c, data: "x"}
+  - name: interactive once recursive
+    args: [rm, -rI, d]
+    stdin: "y\n"
+    files:
+      - {path: d, dir: true}
+      - {path: d/a, data: "x"}
+  - name: interactive never
+    args: [rm, --interactive=never, f]
+    files:
+      - {path: f, data: "x"}
+  - name: interactive word that is not valid
+    args: [rm, --interactive=sometimes, f]
+    files:
+      - {path: f, data: "x"}
+  - name: force after interactive
+    args: [rm, -i, -f, f]
+    files:
+      - {path: f, data: "x"}
+  - name: interactive after force
+    args: [rm, -f, -i, f]
+    stdin: "n\n"
+    files:
+      - {path: f, data: "x"}
+  - name: a write-protected file
+    args: [rm, -i, f]
+    stdin: "y\n"
+    files:
+      - {path: f, data: "x", mode: "444"}
+  - name: a write-protected file without a terminal
+    args: [rm, f]
+    files:
+      - {path: f, data: "x", mode: "444"}
+  - name: preserve root all
+    args: [rm, -r, --preserve-root=all, d]
+    files:
+      - {path: d, dir: true}
+  - name: preserve root with a bad word
+    args: [rm, -r, --preserve-root=some, d]
+    files:
+      - {path: d, dir: true}
+  - name: a file under a file
+    args: [rm, f/x]
+    files:
+      - {path: f, data: "x"}
+  - name: recursive with a missing file
+    args: [rm, -r, nowhere]
+  - name: one file system
+    args: [rm, -r, --one-file-system, d]
+    files:
+      - {path: d, dir: true}
+      - {path: d/x, data: "x"}

@@ -45,6 +45,17 @@ const (
 	stepExec
 	stepSession
 	stepCtty
+	stepMaps
+	stepUnshare
+	stepMount
+	stepRoot
+	stepGroups
+	stepGID
+	stepUID
+	stepCaps
+	stepPdeathsig
+	stepProcPropagation
+	stepProcMount
 )
 
 // child holds everything that the child reads or writes after the fork. The
@@ -83,6 +94,22 @@ type child struct {
 	// report is what the child writes to the error pipe: the errno, then the
 	// step.
 	report [2]uint32
+
+	// ns holds the namespaces of the child (ns.go), with what the child
+	// needs of them.
+	ns *Namespaces
+	// syncR and syncW are the ends of the pipe on which the child waits
+	// until the parent wrote the maps of its user namespace, or -1.
+	syncR, syncW int
+	syncBuf      [1]byte
+	none, slash  *byte
+	root         *byte
+	lastCap      int
+	capHdr       unix.CapUserHeader
+	capData      [2]unix.CapUserData
+
+	// procDir is MountProc of ns, and procName is "proc", or nil.
+	procDir, procName *byte
 }
 
 // start starts the child with clone, and waits on the error pipe until the
@@ -102,6 +129,21 @@ func start(path string, argv []string, attr *Attr) (*Process, error) {
 	runtime.KeepAlive(attr.Files)
 	if err != nil {
 		return nil, err
+	}
+	if c.syncW >= 0 {
+		// The child waits until the maps hold. Without them it would
+		// run as the overflow ID.
+		err := writeMaps(pid, c.ns)
+		if err == nil {
+			_, err = syscall.Write(c.syncW, []byte{0})
+		}
+		_ = syscall.Close(c.syncW)
+		if err != nil {
+			_ = syscall.Close(rd)
+			_ = syscall.Kill(pid, syscall.SIGKILL)
+			reap(pid)
+			return nil, &NSError{Step: NSMaps, Err: err}
+		}
 	}
 	var rep [2]uint32
 	n, err := readFull(rd, (*[8]byte)(unsafe.Pointer(&rep))[:])
@@ -140,8 +182,8 @@ func newChild(path string, argv []string, attr *Attr) (*child, error) {
 		return nil, fmt.Errorf("converting the environment: %w", err)
 	}
 	var dirp *byte
-	if attr.Dir != "" {
-		if dirp, err = syscall.BytePtrFromString(attr.Dir); err != nil {
+	if dir := childDir(attr); dir != "" {
+		if dirp, err = syscall.BytePtrFromString(dir); err != nil {
 			return nil, fmt.Errorf("converting the directory: %w", err)
 		}
 	}
@@ -163,7 +205,7 @@ func newChild(path string, argv []string, attr *Attr) (*child, error) {
 			fds[i] = int(f.Fd())
 		}
 	}
-	return &child{
+	c := &child{
 		path:       pathp,
 		argv:       argvp,
 		env:        envp,
@@ -177,7 +219,29 @@ func newChild(path string, argv []string, attr *Attr) (*child, error) {
 		setctty:    attr.Setctty,
 		ignore:     ignore,
 		dflSigs:    dflSigs,
-	}, nil
+		syncR:      -1,
+		syncW:      -1,
+	}
+	if ns := attr.Namespaces; ns != nil {
+		c.ns = ns
+		c.none, _ = syscall.BytePtrFromString("none")
+		c.slash, _ = syscall.BytePtrFromString("/")
+		if ns.Root != "" {
+			if c.root, err = syscall.BytePtrFromString(ns.Root); err != nil {
+				return nil, fmt.Errorf("converting the root: %w", err)
+			}
+		}
+		if ns.MountProc != "" {
+			if c.procDir, err = syscall.BytePtrFromString(ns.MountProc); err != nil {
+				return nil, fmt.Errorf("converting the directory of proc: %w", err)
+			}
+			c.procName, _ = syscall.BytePtrFromString("proc")
+		}
+		if ns.KeepCaps {
+			c.lastCap = lastCap()
+		}
+	}
+	return c, nil
 }
 
 // needsIgnore reports false: the spawner itself makes the child ignore the
@@ -208,9 +272,22 @@ func (c *child) fork() (int, int, error) {
 		return 0, 0, fmt.Errorf("making the error pipe: %w", err)
 	}
 	c.pipe = p[1]
+	var flags uintptr
+	if c.ns != nil {
+		flags = c.ns.Clone
+		if len(c.ns.UIDMap) > 0 || len(c.ns.GIDMap) > 0 {
+			var sp [2]int
+			if err := syscall.Pipe2(sp[:], syscall.O_CLOEXEC); err != nil {
+				_ = syscall.Close(p[0])
+				_ = syscall.Close(p[1])
+				return 0, 0, fmt.Errorf("making the pipe of the maps: %w", err)
+			}
+			c.syncR, c.syncW = sp[0], sp[1]
+		}
+	}
 	all := sigset{^uint32(0), ^uint32(0)}
 	sigprocmask(unix.SIG_SETMASK, &all, &c.mask)
-	r, _, errno := syscall.RawSyscall6(syscall.SYS_CLONE, uintptr(syscall.SIGCHLD), 0, 0, 0, 0, 0)
+	r, _, errno := syscall.RawSyscall6(syscall.SYS_CLONE, uintptr(syscall.SIGCHLD)|flags, 0, 0, 0, 0, 0)
 	if errno == 0 && r == 0 {
 		c.run()
 	}
@@ -231,8 +308,17 @@ func (c *child) fork() (int, int, error) {
 	}
 	sigprocmask(unix.SIG_SETMASK, &c.mask, nil)
 	_ = syscall.Close(p[1])
+	if c.syncR >= 0 {
+		_ = syscall.Close(c.syncR)
+	}
 	if errno != 0 {
 		_ = syscall.Close(p[0])
+		if c.syncW >= 0 {
+			_ = syscall.Close(c.syncW)
+		}
+		if flags != 0 {
+			return 0, 0, &NSError{Step: NSUnshare, Err: errno}
+		}
 		return 0, 0, fmt.Errorf("forking: %w", errno)
 	}
 	return int(r), p[0], nil
@@ -243,6 +329,14 @@ func (c *child) fork() (int, int, error) {
 // threads of hail did not come with the fork, and a lock that one of them
 // held stays held. It ends in execve, or in fail.
 func (c *child) run() {
+	if c.syncR >= 0 {
+		// The parent writes one byte when the maps hold, and ends the
+		// child when they do not.
+		n, _, e := syscall.RawSyscall(syscall.SYS_READ, uintptr(c.syncR), uintptr(unsafe.Pointer(&c.syncBuf[0])), 1)
+		if e != 0 || n != 1 {
+			c.fail(stepMaps, syscall.EINVAL)
+		}
+	}
 	if c.setsid {
 		if _, _, e := syscall.RawSyscall(syscall.SYS_SETSID, 0, 0, 0); e != 0 {
 			c.fail(stepSession, e)
@@ -263,6 +357,9 @@ func (c *child) run() {
 			}
 		}
 	}
+	if c.ns != nil {
+		c.enter()
+	}
 	c.setDescriptors()
 	if c.setctty {
 		if _, _, e := syscall.RawSyscall(syscall.SYS_IOCTL, 0, syscall.TIOCSCTTY, 1); e != 0 {
@@ -281,6 +378,75 @@ func (c *child) run() {
 		uintptr(unsafe.Pointer(&c.argv[0])),
 		uintptr(unsafe.Pointer(&c.env[0])))
 	c.fail(stepExec, e)
+}
+
+// enter takes the namespaces of c.ns, and sets what the child sets inside
+// them, in the order of unshare of util-linux.
+func (c *child) enter() {
+	ns := c.ns
+	if ns.Unshare != 0 {
+		if _, _, e := syscall.RawSyscall(unix.SYS_UNSHARE, ns.Unshare, 0, 0); e != 0 {
+			c.fail(stepUnshare, e)
+		}
+	}
+	prop := ns.Propagation
+	if prop == 0 && ns.Unshare&unix.CLONE_NEWNS != 0 {
+		prop = unix.MS_REC | unix.MS_PRIVATE
+	}
+	if prop != 0 && (ns.Unshare|ns.Clone)&unix.CLONE_NEWNS != 0 {
+		if _, _, e := syscall.RawSyscall6(unix.SYS_MOUNT, uintptr(unsafe.Pointer(c.none)), uintptr(unsafe.Pointer(c.slash)), 0, prop, 0, 0); e != 0 {
+			c.fail(stepMount, e)
+		}
+	}
+	if c.root != nil {
+		if _, _, e := syscall.RawSyscall(unix.SYS_CHROOT, uintptr(unsafe.Pointer(c.root)), 0, 0); e != 0 {
+			c.fail(stepRoot, e)
+		}
+	}
+	if c.procDir != nil {
+		// The change of the propagation of the root changed that of a
+		// proc that is mounted, unless the root moved or the change was
+		// not to private. A directory with no mount gives EINVAL.
+		if c.root == nil && prop != unix.MS_REC|unix.MS_PRIVATE {
+			if _, _, e := syscall.RawSyscall6(unix.SYS_MOUNT, uintptr(unsafe.Pointer(c.none)), uintptr(unsafe.Pointer(c.procDir)), 0, unix.MS_REC|unix.MS_PRIVATE, 0, 0); e != 0 && e != syscall.EINVAL {
+				c.fail(stepProcPropagation, e)
+			}
+		}
+		if _, _, e := syscall.RawSyscall6(unix.SYS_MOUNT, uintptr(unsafe.Pointer(c.procName)), uintptr(unsafe.Pointer(c.procDir)), uintptr(unsafe.Pointer(c.procName)), unix.MS_NOSUID|unix.MS_NOEXEC|unix.MS_NODEV, 0, 0); e != 0 {
+			c.fail(stepProcMount, e)
+		}
+	}
+	if ns.SetGID {
+		if _, _, e := syscall.RawSyscall(sysSetgroups, 0, 0, 0); e != 0 {
+			c.fail(stepGroups, e)
+		}
+		if _, _, e := syscall.RawSyscall(sysSetgid, uintptr(ns.GID), 0, 0); e != 0 {
+			c.fail(stepGID, e)
+		}
+	}
+	if ns.SetUID {
+		if _, _, e := syscall.RawSyscall(sysSetuid, uintptr(ns.UID), 0, 0); e != 0 {
+			c.fail(stepUID, e)
+		}
+	}
+	if ns.KeepCaps {
+		c.capHdr.Version = unix.LINUX_CAPABILITY_VERSION_3
+		if _, _, e := syscall.RawSyscall(unix.SYS_CAPGET, uintptr(unsafe.Pointer(&c.capHdr)), uintptr(unsafe.Pointer(&c.capData[0])), 0); e != 0 {
+			c.fail(stepCaps, e)
+		}
+		c.capData[0].Inheritable, c.capData[1].Inheritable = c.capData[0].Permitted, c.capData[1].Permitted
+		if _, _, e := syscall.RawSyscall(unix.SYS_CAPSET, uintptr(unsafe.Pointer(&c.capHdr)), uintptr(unsafe.Pointer(&c.capData[0])), 0); e != 0 {
+			c.fail(stepCaps, e)
+		}
+		for n := 0; n <= c.lastCap; n++ {
+			_, _, _ = syscall.RawSyscall6(unix.SYS_PRCTL, unix.PR_CAP_AMBIENT, unix.PR_CAP_AMBIENT_RAISE, uintptr(n), 0, 0, 0)
+		}
+	}
+	if ns.Pdeathsig != 0 {
+		if _, _, e := syscall.RawSyscall(unix.SYS_PRCTL, unix.PR_SET_PDEATHSIG, uintptr(ns.Pdeathsig), 0); e != 0 {
+			c.fail(stepPdeathsig, e)
+		}
+	}
 }
 
 // setDescriptors gives the child the descriptors of fds, in two passes.
@@ -390,6 +556,9 @@ func (c *child) err(path, dir string, s step, e syscall.Errno) error {
 	case stepDescriptors:
 		return fmt.Errorf("setting the descriptors of the child: %w", e)
 	case stepDir:
+		if c.ns != nil {
+			return &NSError{Step: NSDir, Err: e}
+		}
 		return &fs.PathError{Op: "chdir", Path: dir, Err: e}
 	case stepExec:
 		return &fs.PathError{Op: "fork/exec", Path: path, Err: e}
@@ -397,6 +566,28 @@ func (c *child) err(path, dir string, s step, e syscall.Errno) error {
 		return fmt.Errorf("starting a new session for the child: %w", e)
 	case stepCtty:
 		return fmt.Errorf("giving the child its controlling terminal: %w", e)
+	case stepMaps:
+		return &NSError{Step: NSMaps, Err: e}
+	case stepUnshare:
+		return &NSError{Step: NSUnshare, Err: e}
+	case stepMount:
+		return &NSError{Step: NSMount, Err: e}
+	case stepRoot:
+		return &NSError{Step: NSRoot, Err: e}
+	case stepGroups:
+		return &NSError{Step: NSGroups, Err: e}
+	case stepGID:
+		return &NSError{Step: NSGID, Err: e}
+	case stepUID:
+		return &NSError{Step: NSUID, Err: e}
+	case stepCaps:
+		return &NSError{Step: NSCaps, Err: e}
+	case stepPdeathsig:
+		return &NSError{Step: NSPdeathsig, Err: e}
+	case stepProcPropagation:
+		return &NSError{Step: NSProcPropagation, Err: e}
+	case stepProcMount:
+		return &NSError{Step: NSProcMount, Err: e}
 	}
 	return fmt.Errorf("starting the child: unknown step %d: %w", s, e)
 }
@@ -452,4 +643,48 @@ func wait4(pid, options int) (syscall.WaitStatus, error) {
 // old when old is not nil.
 func sigprocmask(how int, set, old *sigset) {
 	_, _, _ = syscall.RawSyscall6(syscall.SYS_RT_SIGPROCMASK, uintptr(how), uintptr(unsafe.Pointer(set)), uintptr(unsafe.Pointer(old)), sigsetSize, 0, 0)
+}
+
+// writeMaps writes the maps of the user namespace of ns for the child pid,
+// and denies setgroups(2) first unless ns allows it.
+func writeMaps(pid int, ns *Namespaces) error {
+	dir := fmt.Sprintf("/proc/%d/", pid)
+	if len(ns.UIDMap) > 0 {
+		if err := writeProc(dir+"uid_map", mapText(ns.UIDMap)); err != nil {
+			return err
+		}
+	}
+	if len(ns.GIDMap) > 0 {
+		if !ns.Setgroups {
+			if err := writeProc(dir+"setgroups", "deny"); err != nil && !errors.Is(err, syscall.ENOENT) {
+				return err
+			}
+		}
+		if err := writeProc(dir+"gid_map", mapText(ns.GIDMap)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// mapText writes the map m as uid_map takes it.
+func mapText(m []IDMap) string {
+	var s string
+	for _, r := range m {
+		s += fmt.Sprintf("%d %d %d\n", r.Inner, r.Outer, r.Count)
+	}
+	return s
+}
+
+// writeProc writes data to the file of /proc at path in one write.
+func writeProc(path, data string) error {
+	fd, err := syscall.Open(path, syscall.O_WRONLY|syscall.O_CLOEXEC, 0)
+	if err != nil {
+		return err
+	}
+	_, err = syscall.Write(fd, []byte(data))
+	if cerr := syscall.Close(fd); err == nil {
+		err = cerr
+	}
+	return err
 }

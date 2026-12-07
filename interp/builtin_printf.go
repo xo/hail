@@ -15,6 +15,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/xo/hail/expand"
+	"github.com/xo/hail/internal/cformat"
 	"github.com/xo/hail/syntax"
 )
 
@@ -464,14 +465,14 @@ func (p *printer) spec(f string) (int, bool) {
 			return i, false
 		}
 	}
-	spec := convSpec{flags: flags, width: width, hasWidth: hasWidth, prec: prec, hasPrec: hasPrec}
+	spec := cformat.Spec{Flags: flags, Width: width, HasWidth: hasWidth, Prec: prec, HasPrec: hasPrec}
 	switch conv {
 	case 'd', 'i':
-		p.pad(spec, formatInt(spec, p.intArg()))
+		p.pad(spec, cformat.Int(spec, p.intArg()))
 	case 'o', 'u', 'x', 'X':
-		p.pad(spec, formatUint(spec, conv, p.uintArg()))
+		p.pad(spec, cformat.Uint(spec, conv, p.uintArg()))
 	case 'e', 'E', 'f', 'F', 'g', 'G', 'a', 'A':
-		p.pad(spec, formatFloat(spec, conv, p.floatArg()))
+		p.pad(spec, cformat.Float(spec, conv, p.floatArg()))
 	case 'c', 'C':
 		a, _ := p.arg()
 		switch {
@@ -486,10 +487,10 @@ func (p *printer) spec(f string) (int, bool) {
 	case 's', 'S':
 		a, _ := p.arg()
 		if (long || conv == 'S') && p.utf8 {
-			if spec.hasPrec {
+			if spec.HasPrec {
 				n := 0
 				for j := range a {
-					if n == spec.prec {
+					if n == spec.Prec {
 						a = a[:j]
 						break
 					}
@@ -512,7 +513,7 @@ func (p *printer) spec(f string) (int, bool) {
 		if conv == 'Q' {
 			a = precise(spec, a)
 		}
-		q := printfQuote(a, spec.has('#'), p.utf8)
+		q := printfQuote(a, spec.Has('#'), p.utf8)
 		if conv == 'q' {
 			q = precise(spec, q)
 		}
@@ -564,27 +565,14 @@ func (p *printer) spec(f string) (int, bool) {
 	return i, true
 }
 
-// convSpec holds the flags, the width and the precision of a conversion.
-type convSpec struct {
-	flags       string
-	width, prec int
-	hasWidth    bool
-	hasPrec     bool
-}
-
-// has reports whether the spec has the flag c.
-func (c convSpec) has(flag byte) bool {
-	return strings.IndexByte(c.flags, flag) >= 0
-}
-
 // padChars writes text, padded with spaces to the width of the spec, in
 // characters, as printwidestr of bash does for %ls and %lc.
-func (p *printer) padChars(spec convSpec, text string) {
+func (p *printer) padChars(spec cformat.Spec, text string) {
 	fill := ""
-	if n := utf8.RuneCountInString(text); spec.width > n {
-		fill = strings.Repeat(" ", spec.width-n)
+	if n := utf8.RuneCountInString(text); spec.Width > n {
+		fill = strings.Repeat(" ", spec.Width-n)
 	}
-	if spec.has('-') {
+	if spec.Has('-') {
 		p.out.WriteString(text + fill)
 		return
 	}
@@ -593,9 +581,9 @@ func (p *printer) padChars(spec convSpec, text string) {
 
 // pad writes text, padded with spaces to the width of the spec. A width
 // counts bytes, as in the C locale.
-func (p *printer) pad(spec convSpec, text string) {
-	if n := spec.width - len(text); spec.hasWidth && n > 0 {
-		if spec.has('-') {
+func (p *printer) pad(spec cformat.Spec, text string) {
+	if n := spec.Width - len(text); spec.HasWidth && n > 0 {
+		if spec.Has('-') {
 			p.out.WriteString(text + strings.Repeat(" ", n))
 			return
 		}
@@ -606,9 +594,9 @@ func (p *printer) pad(spec convSpec, text string) {
 }
 
 // precise cuts text to the precision of the spec, in bytes.
-func precise(spec convSpec, text string) string {
-	if spec.hasPrec && spec.prec < len(text) {
-		return text[:spec.prec]
+func precise(spec cformat.Spec, text string) string {
+	if spec.HasPrec && spec.Prec < len(text) {
+		return text[:spec.Prec]
 	}
 	return text
 }
@@ -835,7 +823,7 @@ func (p *printer) floatArg() float64 {
 		return float64(n)
 	}
 	t := strings.TrimLeft(a, " \t\n\v\f\r")
-	end := floatPrefix(t)
+	end := cformat.FloatPrefix(t)
 	if end == 0 {
 		p.errorf("%s: invalid number", a)
 		p.status = 1
@@ -854,271 +842,7 @@ func (p *printer) floatArg() float64 {
 	return v
 }
 
-// floatPrefix returns the length of the number at the start of t, as
-// strtod reads it: a decimal or hex number with an exponent, inf, or nan.
-func floatPrefix(t string) int {
-	i := 0
-	if i < len(t) && (t[i] == '+' || t[i] == '-') {
-		i++
-	}
-	lower := strings.ToLower(t[i:])
-	for _, word := range []string{"infinity", "inf", "nan"} {
-		if strings.HasPrefix(lower, word) {
-			return i + len(word)
-		}
-	}
-	base := 10
-	if strings.HasPrefix(lower, "0x") {
-		base = 16
-		i += 2
-	}
-	start := i
-	for i < len(t) && isDigitOf(t[i], base) {
-		i++
-	}
-	if i < len(t) && t[i] == '.' {
-		i++
-		for i < len(t) && isDigitOf(t[i], base) {
-			i++
-		}
-	}
-	if i == start || i == start+1 && t[start] == '.' {
-		if base == 16 {
-			return start - 1
-		}
-		return 0
-	}
-	exp := byte('e')
-	if base == 16 {
-		exp = 'p'
-	}
-	if i < len(t) && (t[i]|0x20) == exp {
-		j := i + 1
-		if j < len(t) && (t[j] == '+' || t[j] == '-') {
-			j++
-		}
-		k := j
-		for k < len(t) && t[k] >= '0' && t[k] <= '9' {
-			k++
-		}
-		if k > j {
-			i = k
-		}
-	}
-	return i
-}
-
 // formatInt formats n as %d does in C.
-func formatInt(spec convSpec, n int64) string {
-	if spec.hasPrec && spec.prec == 0 && n == 0 {
-		return signOf(spec, false)
-	}
-	digits := strconv.FormatUint(uint64(n), 10)
-	neg := n < 0
-	if neg {
-		digits = strconv.FormatUint(-uint64(n), 10)
-	}
-	return zeroPad(spec, signOf(spec, neg), digits)
-}
-
-// signOf returns the sign that a number takes: "-" for a negative number,
-// and "+" or " " with the flags + and space.
-func signOf(spec convSpec, neg bool) string {
-	switch {
-	case neg:
-		return "-"
-	case spec.has('+'):
-		return "+"
-	case spec.has(' '):
-		return " "
-	}
-	return ""
-}
-
-// zeroPad pads the digits of a number to its precision with zeros, or to
-// its width with the flag 0, after its sign or prefix.
-func zeroPad(spec convSpec, prefix, digits string) string {
-	if spec.hasPrec && len(digits) < spec.prec {
-		digits = strings.Repeat("0", spec.prec-len(digits)) + digits
-	}
-	if spec.has('0') && !spec.has('-') && !spec.hasPrec && spec.hasWidth {
-		if n := spec.width - len(prefix) - len(digits); n > 0 {
-			digits = strings.Repeat("0", n) + digits
-		}
-	}
-	return prefix + digits
-}
-
-// formatUint formats n as %o, %u, %x or %X does in C.
-func formatUint(spec convSpec, conv byte, n uint64) string {
-	if spec.hasPrec && spec.prec == 0 && n == 0 {
-		if conv == 'o' && spec.has('#') {
-			return "0"
-		}
-		return ""
-	}
-	var digits, prefix string
-	switch conv {
-	case 'o':
-		digits = strconv.FormatUint(n, 8)
-		if spec.has('#') && digits[0] != '0' && (!spec.hasPrec || spec.prec <= len(digits)) {
-			digits = "0" + digits
-		}
-	case 'u':
-		digits = strconv.FormatUint(n, 10)
-	case 'x', 'X':
-		digits = strconv.FormatUint(n, 16)
-		if spec.has('#') && n != 0 {
-			prefix = "0x"
-		}
-		if conv == 'X' {
-			digits, prefix = strings.ToUpper(digits), strings.ToUpper(prefix)
-		}
-	}
-	return zeroPad(spec, prefix, digits)
-}
-
-// formatFloat formats v as a conversion of a floating point number does
-// in C.
-func formatFloat(spec convSpec, conv byte, v float64) string {
-	upper := conv == 'E' || conv == 'F' || conv == 'G' || conv == 'A'
-	neg := math.Signbit(v)
-	sign := signOf(spec, neg)
-	if math.IsInf(v, 0) || math.IsNaN(v) {
-		text := "inf"
-		if math.IsNaN(v) {
-			text = "nan"
-		}
-		if upper {
-			text = strings.ToUpper(text)
-		}
-		return sign + text
-	}
-	a := math.Abs(v)
-	prec := 6
-	if spec.hasPrec {
-		prec = spec.prec
-	}
-	var body string
-	switch conv | 0x20 {
-	case 'f':
-		body = strconv.FormatFloat(a, 'f', prec, 64)
-		if spec.has('#') && prec == 0 {
-			body += "."
-		}
-	case 'e':
-		body = formatExp(a, prec, spec.has('#'))
-	case 'g':
-		body = formatG(a, prec, spec.has('#'))
-	case 'a':
-		body = formatHexFloat(a, spec)
-	}
-	if upper {
-		body = strings.ToUpper(body)
-	}
-	if spec.has('0') && !spec.has('-') && spec.hasWidth {
-		if n := spec.width - len(sign) - len(body); n > 0 {
-			prefix := ""
-			if conv|0x20 == 'a' {
-				prefix, body = body[:2], body[2:]
-			}
-			body = prefix + strings.Repeat("0", n) + body
-		}
-	}
-	return sign + body
-}
-
-// formatExp formats a as %e does in C, with at least two digits in the
-// exponent.
-func formatExp(a float64, prec int, alt bool) string {
-	body := strconv.FormatFloat(a, 'e', prec, 64)
-	if alt && prec == 0 {
-		mant, exp, _ := strings.Cut(body, "e")
-		body = mant + ".e" + exp
-	}
-	return body
-}
-
-// formatG formats a as %g does in C: as %e when the exponent is below -4
-// or not below the precision, and as %f otherwise, without the zeros at
-// the end unless alt is true.
-func formatG(a float64, prec int, alt bool) string {
-	if prec == 0 {
-		prec = 1
-	}
-	exp := 0
-	if a != 0 {
-		e := strconv.FormatFloat(a, 'e', prec-1, 64)
-		_, es, _ := strings.Cut(e, "e")
-		exp, _ = strconv.Atoi(es)
-	}
-	var body string
-	if exp < -4 || exp >= prec {
-		body = strconv.FormatFloat(a, 'e', prec-1, 64)
-		if !alt {
-			mant, e, _ := strings.Cut(body, "e")
-			body = trimZeros(mant) + "e" + e
-		} else if !strings.Contains(body, ".") {
-			mant, e, _ := strings.Cut(body, "e")
-			body = mant + ".e" + e
-		}
-		return body
-	}
-	body = strconv.FormatFloat(a, 'f', prec-1-exp, 64)
-	if !alt {
-		return trimZeros(body)
-	}
-	if !strings.Contains(body, ".") {
-		body += "."
-	}
-	return body
-}
-
-// trimZeros removes the zeros at the end of the fraction of a number, and
-// the point when nothing follows it.
-func trimZeros(s string) string {
-	if !strings.Contains(s, ".") {
-		return s
-	}
-	s = strings.TrimRight(s, "0")
-	return strings.TrimSuffix(s, ".")
-}
-
-// formatHexFloat formats a as %a does in bash, whose numbers are the long
-// double of x86: the first hex digit holds the top four bits of the
-// mantissa, from 8 to f.
-func formatHexFloat(a float64, spec convSpec) string {
-	if a == 0 {
-		if spec.hasPrec && spec.prec > 0 {
-			return "0x0." + strings.Repeat("0", spec.prec) + "p+0"
-		}
-		return "0x0p+0"
-	}
-	frac, exp := math.Frexp(a)
-	// frac is in [0.5, 1). Its first hex digit holds four bits, from 8 to
-	// f, and the exponent counts the other ones.
-	mant := uint64(math.Ldexp(frac, 64))
-	exp -= 4
-	digits := strconv.FormatUint(mant, 16)
-	first, rest := digits[:1], strings.TrimRight(digits[1:], "0")
-	if spec.hasPrec {
-		if spec.prec < len(rest) {
-			rest = rest[:spec.prec]
-		} else {
-			rest += strings.Repeat("0", spec.prec-len(rest))
-		}
-	}
-	body := "0x" + first
-	if rest != "" || spec.has('#') {
-		body += "." + rest
-	}
-	sign := "+"
-	if exp < 0 {
-		sign, exp = "-", -exp
-	}
-	return body + "p" + sign + strconv.Itoa(exp)
-}
-
 // printfB expands the escapes of an argument of %b, as echo -e does, with
 // an octal number after \ or \0. It returns whether the text held \c,
 // which ends the output of printf.

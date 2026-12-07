@@ -1,0 +1,94 @@
+# The cases of the applet nice (D51). internal/cmd/appletgolden records the
+# answers of GNU nice to them in golden/nice.yaml. The recorder does not run
+# as root, so a lower niceness fails with a warning, and the program runs.
+# No case prints the niceness, which differs between hosts. The unit tests
+# of the applet print it from a fake /proc.
+cases:
+  - name: a program with the default adjustment
+    args: [nice, printf, ok]
+  - name: the status of the program
+    args: [nice, "false"]
+  - name: an adjustment
+    args: [nice, -n, "5", printf, ok]
+  - name: an adjustment in the same word
+    args: [nice, -n5, printf, ok]
+  - name: the long option
+    args: [nice, --adjustment=3, printf, ok]
+  - name: an abbreviation of the long option
+    args: [nice, --adj, "3", printf, ok]
+  - name: the old form
+    args: [nice, "-5", printf, ok]
+  - name: the old form with a plus
+    args: [nice, "-+5", printf, ok]
+  - name: a negative old form
+    args: [nice, "--5", printf, ok]
+  - name: a negative adjustment
+    args: [nice, -n, "-5", printf, ok]
+  - name: a huge negative adjustment
+    args: [nice, -n, "-100", printf, ok]
+  - name: a huge adjustment
+    args: [nice, -n, "100", printf, ok]
+  - name: an adjustment that overflows
+    args: [nice, -n, "99999999999999999999", printf, ok]
+  - name: an adjustment of zero
+    args: [nice, -n, "0", printf, ok]
+  - name: an adjustment of minus zero
+    args: [nice, -n, "-0", printf, ok]
+  - name: an adjustment with a plus
+    args: [nice, -n, "+3", printf, ok]
+  - name: an adjustment with a leading space
+    args: [nice, -n, " 3", printf, ok]
+  - name: an adjustment with a leading zero
+    args: [nice, -n, "05", printf, ok]
+  - name: the last adjustment wins
+    args: [nice, -n, "-1", -n, "2", printf, ok]
+  - name: an old form and then -n
+    args: [nice, "-10", -n, "2", printf, ok]
+  - name: -n and then an old form
+    args: [nice, -n, "-2", "-10", printf, ok]
+  - name: a bad adjustment
+    args: [nice, -n, x, printf, ok]
+  - name: an adjustment with a suffix
+    args: [nice, -n, 3x, printf, ok]
+  - name: an empty adjustment
+    args: [nice, -n, "", printf, ok]
+  - name: an empty long adjustment
+    args: [nice, --adjustment=, printf, ok]
+  - name: a hexadecimal adjustment
+    args: [nice, -n, "0x5", printf, ok]
+  - name: a fraction
+    args: [nice, -n, "1.5", printf, ok]
+  - name: an adjustment with a trailing space
+    args: [nice, -n, "3 ", printf, ok]
+  - name: an old form with a suffix
+    args: [nice, -1x, printf, ok]
+  - name: a negative old form with a suffix
+    args: [nice, --5x, printf, ok]
+  - name: an adjustment without a program
+    args: [nice, -n, "5"]
+  - name: an old form without a program
+    args: [nice, "-5"]
+  - name: a missing value
+    args: [nice, -n]
+  - name: a missing long value
+    args: [nice, --adjustment]
+  - name: an unknown option
+    args: [nice, -x]
+  - name: an unknown long option
+    args: [nice, --x]
+  - name: a program that is not found
+    args: [nice, no-such-program]
+  - name: a name that needs quoting
+    args: [nice, "a b"]
+  - name: an old form after --
+    args: [nice, --, "-5", printf, ok]
+  - name: the end of the options after an adjustment
+    args: [nice, -n, "5", --, printf, ok]
+  - name: the options after the program are its own
+    args: [nice, printf, "-n"]
+  - name: the input passes to the program
+    args: [nice, cat]
+    stdin: "in\n"
+  - name: an unknown option under POSIXLY_CORRECT
+    args: [nice, -x]
+    env: [POSIXLY_CORRECT=1]

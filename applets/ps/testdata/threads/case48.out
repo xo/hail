@@ -1,0 +1,4 @@
+      3       3 ?        S<     0:00 sleep 1000
+      4       4 ?        S<l    0:00 python3 thr.py
+      4       6 ?        S<l    0:00 python3 thr.py
+      4       7 ?        S<l    0:00 python3 thr.py

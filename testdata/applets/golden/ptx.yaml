@@ -1,0 +1,945 @@
+# The answers of ptx (GNU coreutils) 9.12 to the cases in testdata/applets/ptx.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: ptx (GNU coreutils) 9.12
+cases:
+- name: the standard input
+  stdout: "                                       A second line here, with commas.\n   lazy dog.                           The quick brown fox jumps over the\n                           The quick   brown fox jumps over the lazy dog.\n            A second line here, with   commas.\n       brown fox jumps over the lazy   dog.                       The quick\n                     The quick brown   fox jumps over the lazy dog.\n                       A second line   here, with commas.\n                 The quick brown fox   jumps over the lazy dog.\n      quick brown fox jumps over the   lazy dog.                        The\n                            A second   line here, with commas.\n           The quick brown fox jumps   over the lazy dog.\n   lazy dog.                     The   quick brown fox jumps over the\n                                   A   second line here, with commas.\n      The quick brown fox jumps over   the lazy dog.\n                 A second line here,   with commas.\n"
+  stderr: ""
+  status: 0
+- name: a file
+  stdout: "                                       A second line here, with commas.\n   lazy dog.                           The quick brown fox jumps over the\n                           The quick   brown fox jumps over the lazy dog.\n            A second line here, with   commas.\n       brown fox jumps over the lazy   dog.                       The quick\n                     The quick brown   fox jumps over the lazy dog.\n                       A second line   here, with commas.\n                 The quick brown fox   jumps over the lazy dog.\n      quick brown fox jumps over the   lazy dog.                        The\n                            A second   line here, with commas.\n           The quick brown fox jumps   over the lazy dog.\n   lazy dog.                     The   quick brown fox jumps over the\n                                   A   second line here, with commas.\n      The quick brown fox jumps over   the lazy dog.\n                 A second line here,   with commas.\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      The quick brown fox jumps over the lazy dog.
+      A second line here, with commas.
+    mode: "644"
+- name: sentences that run over lines
+  stdout: "                                       And a \"quoted.\"\n                                       One sentence runs over two lines.\n                                       Then another one!\n                                 And   a \"quoted.\"\n                                Then   another one!\n                                       end\n          One sentence runs over two   lines.\n                        Then another   one!\n                   One sentence runs   over two lines.\n                             And a \"   quoted.\"\n                        One sentence   runs over two lines.\n                                 One   sentence runs over two lines.\n              One sentence runs over   two lines.\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      One sentence runs
+      over two lines.  Then	another one!  And a "quoted."  end
+    mode: "644"
+- name: a long sentence is cut on both sides
+  stdout: "   long sentence that did not/         In the beginning there was a very\n          In the beginning there was   a very long sentence that did not/\n      /sentence that did not end for   a long time and went on and on/\n    /time and went on and on without   a stop or a pause of any kind at/\n         on and on without a stop or   a pause of any kind at all     /went\n      stop or a pause of any kind at   all                    /on without a\n        /did not end for a long time   and went on and on without a stop/\n    /end for a long time and went on   and on without a stop or a pause/\n     on without a stop or a pause of   any kind at all         /went on and\n       a stop or a pause of any kind   at all                   /on without\n   sentence that did not/     In the   beginning there was a very long\n      /was a very long sentence that   did not end for a long time and/\n    /very long sentence that did not   end for a long time and went on/\n     /long sentence that did not end   for a long time and went on and on/\n            a stop or a pause of any   kind at all       /on and on without\n     /the beginning there was a very   long sentence that did not end for/\n    /sentence that did not end for a   long time and went on and on/\n      /a very long sentence that did   not end for a long time and went/\n        on without a stop or a pause   of any kind at all      /went on and\n       /end for a long time and went   on and on without a stop or a/\n    /for a long time and went on and   on without a stop or a pause of/\n      /went on and on without a stop   or a pause of any kind at all\n       on and on without a stop or a   pause of any kind at all       /went\n    /beginning there was a very long   sentence that did not end for a/\n       /and went on and on without a   stop or a pause of any kind at all\n     /there was a very long sentence   that did not end for a long time/\n   long sentence that did/        In   the beginning there was a very\n   that did/        In the beginning   there was a very long sentence\n        /that did not end for a long   time and went on and on without a/\n        In the beginning there was a   very long sentence that did not/\n   not/       In the beginning there   was a very long sentence that did\n    /did not end for a long time and   went on and on without a stop or a/\n     /a long time and went on and on   without a stop or a pause of any/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      In the beginning there was a very long sentence that did not end for a long time and went on and on without a stop or a pause of any kind at all
+    mode: "644"
+- name: digits and underscores are not part of a word
+  stdout: "                                       abc123 def_g h\n                              abc123   def_g h\n                         abc123 def_   g h\n                        abc123 def_g   h\n"
+  stderr: ""
+  status: 0
+- name: empty input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: input with no words
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: input without a final newline
+  stdout: "                          no newline   at the end\n                   no newline at the   end\n                                  no   newline at the end\n                                       no newline at the end\n                       no newline at   the end\n"
+  stderr: ""
+  status: 0
+- name: white space prints as a space
+  stdout: "                             x y z w   q\n                               x y z   w q\n                                       x y z w q\n                                   x   y z w q\n                                 x y   z w q\n"
+  stderr: ""
+  status: 0
+- name: bytes that are not letters
+  stdout: "                               café   a\x00b \x7fdel\n                            café a\x00   b \x7fdel\n                                       café a\x00b \x7fdel\n                         café a\x00b \x7f   del\n"
+  stderr: ""
+  status: 0
+- name: -A
+  stdout: "f:2:  .                                A second line here, with commas\nf:1:  the lazy dog.                    The quick brown fox jumps over\nf:1:  dog.                 The quick   brown fox jumps over the lazy\nf:2:        A second line here, with   commas.\nf:1:         fox jumps over the lazy   dog.                 /quick brown\nf:1:                 The quick brown   fox jumps over the lazy dog.\nf:2:                   A second line   here, with commas.\nf:1:             The quick brown fox   jumps over the lazy dog.\nf:1:        brown fox jumps over the   lazy dog.               The quick\nf:2:                        A second   line here, with commas.\nf:1:       The quick brown fox jumps   over the lazy dog.\nf:1:  lazy dog.                  The   quick brown fox jumps over the\nf:2:                               A   second line here, with commas.\nf:1:      quick brown fox jumps over   the lazy dog.                 The\nf:2:             A second line here,   with commas.\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      The quick brown fox jumps over the lazy dog.
+      A second line here, with commas.
+    mode: "644"
+- name: -A on the standard input
+  stdout: ":1:                                   alpha beta gamma\n:1:                           alpha   beta gamma\n:2:                      alpha beta   gamma\n"
+  stderr: ""
+  status: 0
+- name: -A with a dash for the standard input
+  stdout: ":1:                                   alpha beta gamma\n:1:                           alpha   beta gamma\n:2:                      alpha beta   gamma\n"
+  stderr: ""
+  status: 0
+- name: -A makes room for one line more
+  stdout: "f:9:                      q\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      
+      
+      
+      
+      
+      
+      
+      
+      q
+    mode: "644"
+- name: -A on two files
+  stdout: "f:1:                                   alpha beta gamma\nf:1:                           alpha   beta gamma\ng:1:                                   delta  epsilon zeta\ng:3:                           delta   epsilon zeta\nf:2:                      alpha beta   gamma\ng:3:                  delta  epsilon   zeta\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      alpha beta
+      gamma
+    mode: "644"
+  - path: g
+    data: |
+      delta
+      
+      epsilon zeta
+    mode: "644"
+- name: -A -R
+  stdout: "                                    alpha beta gamma delta epsilon         f:1\n                            alpha   beta gamma delta epsilon               f:1\n                 alpha beta gamma   delta epsilon                          f:2\n           alpha beta gamma delta   epsilon                                f:2\n                       alpha beta   gamma delta epsilon                    f:2\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      alpha beta
+      gamma delta epsilon
+    mode: "644"
+- name: -G
+  stdout: |
+    .xx "" "" "A second line, here!" ""
+    .xx "" "" "The quick brown fox." ""
+    .xx "" "The quick" "brown fox." ""
+    .xx "" "The quick brown" "fox." ""
+    .xx "" "A second line," "here!" ""
+    .xx "" "A second" "line, here!" ""
+    .xx "" "The" "quick brown fox." ""
+    .xx "" "A" "second line, here!" ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      The quick brown fox.
+      A second line, here!
+    mode: "644"
+- name: -G takes an output file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      one two
+    mode: "644"
+  - path: out
+    data: |
+      .xx "" "" "one two" ""
+      .xx "" "one" "two" ""
+    mode: "644"
+- name: -G with an extra operand truncates the output file first
+  stdout: ""
+  stderr: "ptx: extra operand 'extra'\nTry 'ptx --help' for more information.\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      one two
+    mode: "644"
+  - path: out
+    mode: "644"
+- name: -G with an output file in a missing directory
+  stdout: ""
+  stderr: "ptx: nodir/out: No such file or directory\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      one two
+    mode: "644"
+- name: -G -w
+  stdout: |
+    .xx "" "" "alpha/" ""
+    .xx "" "alpha" "beta/" ""
+    .xx "" "/gamma" "delta/" ""
+    .xx "" "/delta" "epsilon/" ""
+    .xx "" "/zeta" "eta/" ""
+    .xx "" "/beta" "gamma/" ""
+    .xx "" "/eta" "theta" ""
+    .xx "" "/epsilon" "zeta/" ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      alpha beta gamma delta epsilon zeta eta theta
+    mode: "644"
+- name: -O
+  stdout: |
+    .xx "here" "" "a ""quoted"" word and more words" ""
+    .xx "" "a ""quoted"" word" "and more words here" ""
+    .xx "" "a ""quoted"" word and more words" "here" ""
+    .xx "" "a ""quoted"" word and" "more words here" ""
+    .xx "" "a """ "quoted"" word and more words here" ""
+    .xx "" "a ""quoted""" "word and more words here" ""
+    .xx "" "a ""quoted"" word and more" "words here" ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a "quoted" word and more words here
+    mode: "644"
+- name: -T
+  stdout: "\\xx {}{}{a}{\"b \\$\\%\\&\\#\\_$\\{$$\\}$\\backslash{} c~^ and more}{}\n\\xx {}{a\"b \\$\\%\\&\\#\\_$\\{$$\\}$\\backslash{} c~^}{and}{ more}{}\n\\xx {}{a\"}{b}{ \\$\\%\\&\\#\\_$\\{$$\\}$\\backslash{} c~^ and more}{}\n\\xx {}{a\"b \\$\\%\\&\\#\\_$\\{$$\\}$\\backslash{}}{c}{~^ and more}{}\n\\xx {}{a\"b \\$\\%\\&\\#\\_$\\{$$\\}$\\backslash{} c~^ and}{more}{}{}\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: "a\"b $%&#_{}\\ c~^ and more\n"
+    mode: "644"
+- name: the last of -O and -T wins
+  stdout: |
+    .xx "" "" "one two" ""
+    .xx "" "one" "two" ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      one two
+    mode: "644"
+- name: --format=tex
+  stdout: "\\xx {}{}{one}{ two}{}\n\\xx {}{one}{two}{}{}\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      one two
+    mode: "644"
+- name: --format with an abbreviation
+  stdout: |
+    .xx "" "" "one two" ""
+    .xx "" "one" "two" ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      one two
+    mode: "644"
+- name: --format with a bad value
+  stdout: ""
+  stderr: "ptx: invalid argument 'x' for '--format'\nValid arguments are:\n  - 'roff'\n  - 'tex'\nTry 'ptx --help' for more information.\n"
+  status: 1
+- name: --format with an empty value is ambiguous
+  stdout: ""
+  stderr: "ptx: ambiguous argument '' for '--format'\nValid arguments are:\n  - 'roff'\n  - 'tex'\nTry 'ptx --help' for more information.\n"
+  status: 1
+- name: -M
+  stdout: |
+    .idx "" "" "one two" ""
+    .idx "" "one" "two" ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      one two
+    mode: "644"
+- name: -M with TeX
+  stdout: "\\idx {}{}{one}{ two}{}\n\\idx {}{one}{two}{}{}\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      one two
+    mode: "644"
+- name: -F
+  stdout: "                       In the...\n        ...there was   a very long...\n              In the   beginning...\n             ...that   did not end...\n          ...did not   end soon\n       ...was a very   long sentence...\n         ...that did   not end soon\n      ...a very long   sentence that...\n         did not end   soon         ...that\n         ...sentence   that did not...\n   there...       In   the beginning\n        ...beginning   there was a...\n      ...there was a   very long...\n            ...there   was a very...\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      In the beginning there was a very long sentence that did not end soon
+    mode: "644"
+- name: -F with escapes
+  stdout: "   there wasA\t         In the beginning\n         A\tthere was   a very longA\t\n   wasA\t      In the   beginning there\n     A\tsentence that   did not end soon\n      A\tthat did not   end soon\n        A\twas a very   long sentenceA\t\n          A\tthat did   not end soon\n       A\ta very long   sentence thatA\t\n         did not end   soon          A\tthat\n     A\tlong sentence   that did not endA\t\n   thereA\t        In   the beginning\n     A\tthe beginning   there was a veryA\t\n       A\tthere was a   very longA\t\n             A\tthere   was a very longA\t\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      In the beginning there was a very long sentence that did not end soon
+    mode: "644"
+- name: "-F with \\c ends the mark"
+  stdout: "   there wasab         In the beginning\n         abthere was   a very longab\n   wasab      In the   beginning there\n     absentence that   did not end soon\n      abthat did not   end soon\n        abwas a very   long sentenceab\n          abthat did   not end soon\n       aba very long   sentence thatab\n         did not end   soon          abthat\n     ablong sentence   that did not endab\n   thereab        In   the beginning\n     abthe beginning   there was a veryab\n       abthere was a   very longab\n             abthere   was a very longab\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      In the beginning there was a very long sentence that did not end soon
+    mode: "644"
+- name: an empty -F marks no cut
+  stdout: "   there was a         In the beginning\n   that    there was   a very long sentence\n   a very     In the   beginning there was\n       sentence that   did not end soon\n        that did not   end soon    sentence\n    there was a very   long sentence that\n   sentence that did   not end soon    long\n     was a very long   sentence that did\n    that did not end   soon        sentence\n       long sentence   that did not end\n   was a very     In   the beginning there\n    In the beginning   there was a very\n         there was a   very long sentence\n     beginning there   was a very long\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      In the beginning there was a very long sentence that did not end soon
+    mode: "644"
+- name: -w
+  stdout: "   fox jumps/          The quick brown\n           The quick   brown fox jumps/\n       over the lazy   dog.      /fox jumps\n     The quick brown   fox jumps over the/\n    /quick brown fox   jumps over the/\n      jumps over the   lazy dog.       /fox\n    /brown fox jumps   over the lazy dog.\n   jumps/        The   quick brown fox\n     /fox jumps over   the lazy dog.\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      The quick brown fox jumps over the lazy dog.
+    mode: "644"
+- name: -w in octal and in hex
+  stdout: "  fox jumps/          The quick brown\n  over/    The quick  brown fox jumps\n       over the lazy  dog.      /fox jumps\n     The quick brown  fox jumps over the/\n    /quick brown fox  jumps over the/\n      jumps over the  lazy dog.       /fox\n    /brown fox jumps  over the lazy dog.\n  jumps over/    The  quick brown fox\n     /fox jumps over  the lazy dog.\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      The quick brown fox jumps over the lazy dog.
+    mode: "644"
+- name: -w with white space and a sign
+  stdout: "   brown/         The quick\n      The quick   brown fox/\n       the lazy   dog.      /over\n         /brown   fox jumps/\n     /brown fox   jumps over/\n      /over the   lazy dog.\n     /fox jumps   over the lazy/\n   fox/     The   quick brown\n    /jumps over   the lazy dog.\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      The quick brown fox jumps over the lazy dog.
+    mode: "644"
+- name: a very small -w
+  stdout: "      aaa/\n   /   bab/\n   /   c/\n   /   d\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      aaa bab c?d
+    mode: "644"
+- name: -w that is not a number
+  stdout: ""
+  stderr: "ptx: invalid line width: 'x'\n"
+  status: 1
+- name: -w 0
+  stdout: ""
+  stderr: "ptx: invalid line width: '0'\n"
+  status: 1
+- name: -w below 0
+  stdout: ""
+  stderr: "ptx: invalid line width: '-5'\n"
+  status: 1
+- name: -w that overflows
+  stdout: ""
+  stderr: "ptx: invalid line width: '99999999999999999999'\n"
+  status: 1
+- name: -w with a suffix
+  stdout: ""
+  stderr: "ptx: invalid line width: '5k'\n"
+  status: 1
+- name: a bad -w comes before a later bad flag
+  stdout: ""
+  stderr: "ptx: invalid line width: 'x'\n"
+  status: 1
+- name: -g
+  stdout: "      lazy dog.                           The quick brown fox jumps over the\n                           The quick      brown fox jumps over the lazy dog.\n             fox jumps over the lazy      dog.                 The quick brown\n                     The quick brown      fox jumps over the lazy dog.\n                 The quick brown fox      jumps over the lazy dog.\n            brown fox jumps over the      lazy dog.                  The quick\n           The quick brown fox jumps      over the lazy dog.\n      lazy dog.                  The      quick brown fox jumps over the\n          quick brown fox jumps over      the lazy dog.                    The\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      The quick brown fox jumps over the lazy dog.
+    mode: "644"
+- name: -g that is not a number
+  stdout: ""
+  stderr: "ptx: invalid gap width: 'x'\n"
+  status: 1
+- name: -g 0
+  stdout: ""
+  stderr: "ptx: invalid gap width: '0'\n"
+  status: 1
+- name: -t
+  stdout: "   runs far away.                                    The quick brown fox jumps over the lazy dog and\n       The quick brown fox jumps over the lazy dog   and runs far away.\n          fox jumps over the lazy dog and runs far   away.                                 /quick brown\n   away.                                 The quick   brown fox jumps over the lazy dog and runs far\n           The quick brown fox jumps over the lazy   dog and runs far away.\n        brown fox jumps over the lazy dog and runs   far away.                                The quick\n                                   The quick brown   fox jumps over the lazy dog and runs far away.\n                               The quick brown fox   jumps over the lazy dog and runs far away.\n                The quick brown fox jumps over the   lazy dog and runs far away.\n                         The quick brown fox jumps   over the lazy dog and runs far away.\n   far away.                                   The   quick brown fox jumps over the lazy dog and runs\n       quick brown fox jumps over the lazy dog and   runs far away.                                 The\n                    The quick brown fox jumps over   the lazy dog and runs far away.\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      The quick brown fox jumps over the lazy dog and runs far away.
+    mode: "644"
+- name: -w wins over -t
+  stdout: "   brown/         The quick\n      /lazy dog   and runs far/\n       runs far   away.      /and\n      The quick   brown fox/\n      /the lazy   dog and runs/\n      /and runs   far away.\n         /brown   fox jumps/\n     /brown fox   jumps over/\n      /over the   lazy dog and/\n     /fox jumps   over the lazy/\n   fox/     The   quick brown\n       /dog and   runs far away/\n    /jumps over   the lazy dog/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      The quick brown fox jumps over the lazy dog and runs far away.
+    mode: "644"
+- name: -f
+  stdout: "                              banana   Apple cherry apple Banana\n                 banana Apple cherry   apple Banana\n                                       banana Apple cherry apple Banana\n           banana Apple cherry apple   Banana\n                        banana Apple   cherry apple Banana\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      banana Apple cherry apple Banana
+    mode: "644"
+- name: without -f upper case sorts first
+  stdout: "                              banana   Apple cherry apple Banana\n           banana Apple cherry apple   Banana\n                 banana Apple cherry   apple Banana\n                                       banana Apple cherry apple Banana\n                        banana Apple   cherry apple Banana\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      banana Apple cherry apple Banana
+    mode: "644"
+- name: -i
+  stdout: "           the cat and the dog and a   bird\n                                 the   cat and the dog and a bird\n                     the cat and the   dog and a bird\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      the cat and the dog and a bird
+    mode: "644"
+  - path: ign
+    data: |
+      the
+      and
+      a
+    mode: "644"
+- name: -o
+  stdout: "           the cat and the dog and a   bird\n                                 the   cat and the dog and a bird\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      the cat and the dog and a bird
+    mode: "644"
+  - path: only
+    data: |-
+      cat
+      bird
+      fish
+    mode: "644"
+- name: -o with -f
+  stdout: "           the Cat and the dog and a   BIRD\n                                 the   Cat and the dog and a BIRD\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      the Cat and the dog and a BIRD
+    mode: "644"
+  - path: only
+    data: |
+      cat
+      bird
+    mode: "644"
+- name: an empty -o keeps every word
+  stdout: "                                       one two\n                                 one   two\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      one two
+    mode: "644"
+  - path: only
+    mode: "644"
+- name: -i and -o at once
+  stdout: "                     the cat and the   dog and a bird\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      the cat and the dog and a bird
+    mode: "644"
+  - path: ign
+    data: |
+      cat
+    mode: "644"
+  - path: only
+    data: |
+      cat
+      dog
+    mode: "644"
+- name: -b
+  stdout: "                                       a,b c d e1f\n                                  a,   b c d e1f\n                                 a,b   c d e1f\n                               a,b c   d e1f\n                             a,b c d   e1f\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: brk
+    data: " ,\n"
+    mode: "644"
+- name: -b with -G breaks at white space too
+  stdout: |
+    .xx "" "" "a,b c" ""
+    .xx "" "a," "b c" ""
+    .xx "" "a,b" "c" ""
+    .xx "" "" "d e1f" ""
+    .xx "" "d" "e1f" ""
+  stderr: ""
+  status: 0
+  files:
+  - path: brk
+    data: ","
+    mode: "644"
+- name: -r
+  stdout: |
+    r1                                    alpha beta
+    r1                            alpha   beta
+                                  gamma   delta
+    r4                                    epsilon zeta
+                                          gamma delta
+    r4                          epsilon   zeta
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      r1 alpha beta
+        gamma delta
+      r3
+      r4 epsilon zeta
+    mode: "644"
+- name: -r -O
+  stdout: |
+    .xx "" "" "alpha beta" "" "r1"
+    .xx "" "alpha" "beta" "" "r1"
+    .xx "" "gamma" "delta" "" "r22"
+    .xx "" "" "gamma delta" "" "r22"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      r1 alpha beta
+      r22 gamma delta
+    mode: "644"
+- name: -r -R
+  stdout: "                                    alpha beta                             r1\n                            alpha   beta                                   r1\n                            gamma   delta                                  r22\n                                    gamma delta                            r22\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      r1 alpha beta
+      r22 gamma delta
+    mode: "644"
+- name: -r with an empty line
+  stdout: ""
+  stderr: "ptx: error: regular expression has a match of length zero: '\\n'\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      r1 alpha beta
+      
+      r2 x
+    mode: "644"
+- name: -r -S
+  stdout: |
+    .xx "" "" "alpha." "" "r1"
+    .xx "" "" "beta r22 gamma." "" "r1"
+    .xx "" "" "delta" "" "r22"
+    .xx "" "beta r22" "gamma." "" "r22"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      r1 alpha. beta
+      r22 gamma. delta
+    mode: "644"
+- name: -A -r
+  stdout: |
+    .xx "" "" "alpha beta" "" "f:1"
+    .xx "" "alpha" "beta" "" "f:1"
+    .xx "" "gamma" "delta" "" "f:2"
+    .xx "" "" "gamma delta" "" "f:2"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      r1 alpha beta
+      r22 gamma delta
+    mode: "644"
+- name: -S
+  stdout: |
+    .xx "" "four" "five" ""
+    .xx "" "" "four five" ""
+    .xx "" "" "one two;" ""
+    .xx "" "" "three:" ""
+    .xx "" "one" "two;" ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: "one two; three: four five\n"
+    mode: "644"
+- name: -S with a newline escape
+  stdout: |
+    .xx "" "three" "four" ""
+    .xx "" "" "one two" ""
+    .xx "" "" "three four" ""
+    .xx "" "one" "two" ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      one two
+      three four
+    mode: "644"
+- name: an empty -S makes the file one sentence
+  stdout: |
+    .xx "" "" "One.  Two.  Three." ""
+    .xx "" "One.  Two." "Three." ""
+    .xx "" "One." "Two.  Three." ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      One.  Two.  Three.
+    mode: "644"
+- name: -S that matches at the start of a sentence
+  stdout: "                                       ax\n                                       b x\n                                       c\n                                   b   x\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      axb xc
+    mode: "644"
+- name: -S with $ matches at each newline
+  stdout: "                       ab cd ef gh\n                  ab   cd ef gh\n               ab cd   ef gh\n            ab cd ef   gh\n                        ij\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      ab cd
+      ef gh
+      ij
+    mode: "644"
+- name: -S with $ alone has a match of length zero at a newline
+  stdout: ""
+  stderr: "ptx: error: regular expression has a match of length zero: '$'\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      ab cd
+      ef gh
+    mode: "644"
+- name: -S with ^ matches after each newline
+  stdout: |
+    .xx "" "hree four five" "S" ""
+    .xx "" "one two" "T" ""
+    .xx "" "hree four" "five S" ""
+    .xx "" "hree" "four five S" ""
+    .xx "" "" "hree four five S" ""
+    .xx "" "" "ix" ""
+    .xx "" "" "one two T" ""
+    .xx "" "one" "two T" ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      one two
+      Three four
+      five
+      Six
+    mode: "644"
+- name: a sentence that starts with its end
+  stdout: ""
+  stderr: "ptx: error: regular expression has a match of length zero: '[.?!][]\"\\')}]*\\\\($\\\\|\\t\\\\|  \\\\)[ \\t\\n]*'\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      word.  .  b
+    mode: "644"
+- name: -W
+  stdout: |
+    .xx "" "" "abc123 Def x_y" ""
+    .xx "" "abc123 D" "ef x_y" ""
+    .xx "" "abc123 Def" "x_y" ""
+    .xx "" "abc123 Def x_" "y" ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      abc123 Def x_y
+    mode: "644"
+- name: -W in the syntax of Emacs
+  stdout: |
+    .xx "" "aaa b" "ab+ c?d x{2} cd" ""
+    .xx "" "" "aaa bab+ c?d x{2} cd" ""
+    .xx "" "aaa ba" "b+ c?d x{2} cd" ""
+    .xx "" "aaa bab+ c?d x{2}" "cd" ""
+    .xx "" "aaa bab+ c?" "d x{2} cd" ""
+    .xx "" "aaa bab+ c?d" "x{2} cd" ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      aaa bab+ c?d x{2} cd
+    mode: "644"
+- name: -W with no classes in a bracket
+  stdout: |
+    .xx "" "aaa [[:alpha" ":]] ab" ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      aaa [[:alpha:]] ab
+    mode: "644"
+- name: "-W with a back reference and \\w"
+  stdout: |
+    .xx "" "" "aab cdd eef ghi" ""
+    .xx "" "aab c" "dd eef ghi" ""
+    .xx "" "aab cdd" "eef ghi" ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      aab cdd eef ghi
+    mode: "644"
+- name: -W with a tab escape
+  stdout: |
+    .xx "" "" "a b c d" ""
+    .xx "" "a b" "c d" ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a b	c d
+    mode: "644"
+- name: -W with ^ matches after each newline
+  stdout: |
+    .xx "" "" "ab cd ef gh ij" ""
+    .xx "" "ab" "cd ef gh ij" ""
+    .xx "" "ab cd" "ef gh ij" ""
+    .xx "" "ab cd ef" "gh ij" ""
+    .xx "" "ab cd ef gh" "ij" ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      ab cd
+      ef gh
+      ij
+    mode: "644"
+- name: -W with $ matches before each newline
+  stdout: "                  ab   cd ef gh ij\n            ab cd ef   gh ij\n         ab cd ef gh   ij\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      ab cd
+      ef gh
+      ij
+    mode: "644"
+- name: -W with ^. matches at the cursor and after each newline
+  stdout: "                  ab    cd ef gh ij\n            ab cd ef    gh ij\n                       ab cd ef gh ij\n                   a   b cd ef gh ij\n                  ab   cd ef gh ij\n                ab c   d ef gh ij\n               ab cd   ef gh ij\n             ab cd e   f gh ij\n            ab cd ef   gh ij\n          ab cd ef g   h ij\n         ab cd ef gh   ij\n       ab cd ef gh i   j\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      ab cd
+      ef gh
+      ij
+    mode: "644"
+- name: -W with .$ and -f
+  stdout: "                Ab c   D ef gH ij\n          Ab cD ef g   H ij\n       Ab cD ef gH i   j\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      Ab cD
+      ef gH
+      ij
+    mode: "644"
+- name: -W with a dot that does not match a newline
+  stdout: |
+    .xx "" "a b" "axb" ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b axb
+    mode: "644"
+- name: -W that matches an empty string
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      ab cd
+    mode: "644"
+- name: -W with -f
+  stdout: |
+    .xx "" "" "AB ab Ab" ""
+    .xx "" "AB" "ab Ab" ""
+    .xx "" "AB ab" "Ab" ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      AB ab Ab
+    mode: "644"
+- name: -T with -W keeps the word apart
+  stdout: "\\xx {}{}{one}{ two}{}\n\\xx {}{one}{two}{}{}\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      one two
+    mode: "644"
+- name: a bad -W
+  stdout: ""
+  stderr: "ptx: Unmatched ( or \\( (for regexp '\\\\(a')\n"
+  status: 1
+- name: a bad back reference in -W
+  stdout: ""
+  stderr: "ptx: Invalid back reference (for regexp '\\\\1')\n"
+  status: 1
+- name: a bad bracket in -S
+  stdout: ""
+  stderr: "ptx: Unmatched [, [^, [:, [., or [= (for regexp '[a')\n"
+  status: 1
+- name: a lone bracket in -W
+  stdout: ""
+  stderr: "ptx: Invalid regular expression (for regexp '[')\n"
+  status: 1
+- name: a missing file
+  stdout: ""
+  stderr: "ptx: nofile: No such file or directory\n"
+  status: 1
+- name: a missing file stops before the next one
+  stdout: ""
+  stderr: "ptx: nofile: No such file or directory\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      one
+    mode: "644"
+  - path: g
+    data: |
+      two
+    mode: "644"
+- name: a directory
+  stdout: ""
+  stderr: "ptx: .: Is a directory\n"
+  status: 1
+- name: a missing -i file
+  stdout: ""
+  stderr: "ptx: nofile: No such file or directory\n"
+  status: 1
+- name: a missing -b file
+  stdout: ""
+  stderr: "ptx: nofile: No such file or directory\n"
+  status: 1
+- name: a name that needs quotes
+  stdout: ""
+  stderr: "ptx: 'x y': No such file or directory\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "ptx: invalid option -- 'x'\nTry 'ptx --help' for more information.\n"
+  status: 1
+- name: a missing argument
+  stdout: ""
+  stderr: "ptx: option requires an argument -- 'w'\nTry 'ptx --help' for more information.\n"
+  status: 1
+- name: an ambiguous long flag
+  stdout: ""
+  stderr: "ptx: option '--r' is ambiguous; possibilities: '--references' '--right-side-refs'\nTry 'ptx --help' for more information.\n"
+  status: 1
+- name: another ambiguous long flag
+  stdout: ""
+  stderr: "ptx: option '--w' is ambiguous; possibilities: '--width' '--word-regexp'\nTry 'ptx --help' for more information.\n"
+  status: 1
+- name: an abbreviation of a long flag
+  stdout: "f:1:              one two/\nf:1:    one two   three\nf:1:        one   two three\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      one two three
+    mode: "644"
+- name: a bool flag with a value
+  stdout: ""
+  stderr: "ptx: option '--references' doesn't allow an argument\nTry 'ptx --help' for more information.\n"
+  status: 1
+- name: flags after an operand
+  stdout: |
+    .xx "" "" "one two" ""
+    .xx "" "one" "two" ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      one two
+    mode: "644"
+- name: the end of the flags
+  stdout: "                                       dash\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: -O
+    data: |
+      dash
+    mode: "644"

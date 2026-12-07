@@ -1,0 +1,81 @@
+# The answers of mountpoint from util-linux 2.42.4 to the cases in testdata/applets/mountpoint.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: mountpoint from util-linux 2.42.4
+cases:
+- name: the working directory
+  stdout: |
+    . is not a mountpoint
+  stderr: ""
+  status: 32
+- name: the root
+  stdout: |
+    / is a mountpoint
+  stderr: ""
+  status: 0
+- name: a directory
+  stdout: |
+    d is not a mountpoint
+  stderr: ""
+  status: 32
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a file
+  stdout: |
+    f is not a mountpoint
+  stderr: ""
+  status: 32
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a missing file
+  stdout: ""
+  stderr: "mountpoint: nowhere: No such file or directory\n"
+  status: 1
+- name: quiet
+  stdout: ""
+  stderr: ""
+  status: 32
+- name: quiet on the root
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a device number that is not a mount point
+  stdout: |
+    . is not a mountpoint
+  stderr: ""
+  status: 32
+- name: a file that is not a block device
+  stdout: ""
+  stderr: "mountpoint: f: not a block device\n"
+  status: 32
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a link to the root
+  stdout: |
+    l is a mountpoint
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    link: /
+- name: a link to the root not followed
+  stdout: |
+    l is not a mountpoint
+  stderr: ""
+  status: 32
+  files:
+  - path: l
+    link: /
+- name: no operand
+  stdout: ""
+  stderr: "mountpoint: bad usage\nTry 'mountpoint --help' for more information.\n"
+  status: 1
+- name: two operands
+  stdout: ""
+  stderr: "mountpoint: bad usage\nTry 'mountpoint --help' for more information.\n"
+  status: 1

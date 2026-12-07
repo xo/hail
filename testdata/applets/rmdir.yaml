@@ -1,0 +1,149 @@
+# The cases of the applet rmdir (D51). internal/cmd/appletgolden records
+# the answers of GNU rmdir to them in golden/rmdir.yaml.
+cases:
+  - name: an empty directory
+    args: [rmdir, d]
+    files:
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+  - name: many directories
+    args: [rmdir, d, e]
+    files:
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+  - name: a directory that is not empty
+    args: [rmdir, d, e]
+    files:
+      - {path: d, dir: true}
+      - {path: d/f, data: ""}
+      - {path: e, dir: true}
+  - name: a missing directory
+    args: [rmdir, nodir]
+  - name: a file
+    args: [rmdir, f]
+    files:
+      - {path: f, data: ""}
+  - name: a link to a directory
+    args: [rmdir, l]
+    files:
+      - {path: d, dir: true}
+      - {path: l, link: d}
+  - name: a link to a directory with a slash
+    args: [rmdir, l/]
+    files:
+      - {path: d, dir: true}
+      - {path: l, link: d}
+  - name: a slash at the end
+    args: [rmdir, d/]
+    files:
+      - {path: d, dir: true}
+  - name: dot at the end
+    args: [rmdir, d/.]
+    files:
+      - {path: d, dir: true}
+  - name: dot dot at the end
+    args: [rmdir, d/e/..]
+    files:
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+  - name: dot
+    args: [rmdir, .]
+  - name: parents
+    args: [rmdir, -p, a/b/c]
+    files:
+      - {path: a, dir: true}
+      - {path: a/b, dir: true}
+      - {path: a/b/c, dir: true}
+  - name: parents with slashes
+    args: [rmdir, -p, a//b/c//]
+    files:
+      - {path: a, dir: true}
+      - {path: a/b, dir: true}
+      - {path: a/b/c, dir: true}
+  - name: parents that are not empty
+    args: [rmdir, -p, a/b/c]
+    files:
+      - {path: a, dir: true}
+      - {path: a/x, data: ""}
+      - {path: a/b, dir: true}
+      - {path: a/b/c, dir: true}
+  - name: parents verbose
+    args: [rmdir, -pv, a/b/c]
+    files:
+      - {path: a, dir: true}
+      - {path: a/b, dir: true}
+      - {path: a/b/c, dir: true}
+  - name: parents verbose that are not empty
+    args: [rmdir, -pv, a/b]
+    files:
+      - {path: a, dir: true}
+      - {path: a/x, data: ""}
+      - {path: a/b, dir: true}
+  - name: verbose
+    args: [rmdir, -v, x/y, x, nodir]
+    files:
+      - {path: x, dir: true}
+      - {path: x/y, dir: true}
+  - name: ignore a directory that is not empty
+    args: [rmdir, --ignore-fail-on-non-empty, d, nodir]
+    files:
+      - {path: d, dir: true}
+      - {path: d/f, data: ""}
+  - name: ignore with parents
+    args: [rmdir, -p, --ignore-fail-on-non-empty, a/b/c]
+    files:
+      - {path: a, dir: true}
+      - {path: a/x, data: ""}
+      - {path: a/b, dir: true}
+      - {path: a/b/c, dir: true}
+  - name: ignore with parents verbose
+    args: [rmdir, -pv, --ignore-fail-on-non-empty, a/b/c]
+    files:
+      - {path: a, dir: true}
+      - {path: a/x, data: ""}
+      - {path: a/b, dir: true}
+      - {path: a/b/c, dir: true}
+  - name: ignore a file
+    args: [rmdir, --ignore-fail-on-non-empty, f]
+    files:
+      - {path: f, data: ""}
+  - name: a directory that cannot be written
+    args: [rmdir, ro/d]
+    files:
+      - {path: ro, dir: true, mode: "555"}
+  - name: a directory under a file
+    args: [rmdir, f/d]
+    files:
+      - {path: f, data: ""}
+  - name: parents with a missing parent at the end
+    args: [rmdir, -p, d/e]
+    files:
+      - {path: d, dir: true}
+  - name: an empty name
+    args: [rmdir, ""]
+  - name: no operand
+    args: [rmdir]
+  - name: an unknown flag
+    args: [rmdir, -x]
+  - name: an unknown long flag
+    args: [rmdir, --bogus]
+  - name: an abbreviation
+    args: [rmdir, --verb, d]
+    files:
+      - {path: d, dir: true}
+  - name: the long flags
+    args: [rmdir, --parents, --verbose, a/b]
+    files:
+      - {path: a, dir: true}
+      - {path: a/b, dir: true}
+  - name: a flag after an operand
+    args: [rmdir, a/b, -p]
+    files:
+      - {path: a, dir: true}
+      - {path: a/b, dir: true}
+  - name: a name that needs quotes
+    args: [rmdir, -v, "a b", "c'd"]
+    files:
+      - {path: a b, dir: true}
+  - name: the name of the program in a message
+    args: [/usr/bin/rmdir, nodir]

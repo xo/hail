@@ -1,0 +1,3 @@
+    PID     LWP NLWP    SPID     TID    TGID COMMAND
+      3       3    1       3       3       3 sleep
+      4       4    3       4       4       4 python3

@@ -1,0 +1,177 @@
+# The answers of nice (GNU coreutils) 9.12 to the cases in testdata/applets/nice.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: nice (GNU coreutils) 9.12
+cases:
+- name: a program with the default adjustment
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: the status of the program
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: an adjustment
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: an adjustment in the same word
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: the long option
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: an abbreviation of the long option
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: the old form
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: the old form with a plus
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: a negative old form
+  stdout: ok
+  stderr: "nice: cannot set niceness: Permission denied\n"
+  status: 0
+- name: a negative adjustment
+  stdout: ok
+  stderr: "nice: cannot set niceness: Permission denied\n"
+  status: 0
+- name: a huge negative adjustment
+  stdout: ok
+  stderr: "nice: cannot set niceness: Permission denied\n"
+  status: 0
+- name: a huge adjustment
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: an adjustment that overflows
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: an adjustment of zero
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: an adjustment of minus zero
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: an adjustment with a plus
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: an adjustment with a leading space
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: an adjustment with a leading zero
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: the last adjustment wins
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: an old form and then -n
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: -n and then an old form
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: a bad adjustment
+  stdout: ""
+  stderr: "nice: invalid adjustment 'x'\n"
+  status: 125
+- name: an adjustment with a suffix
+  stdout: ""
+  stderr: "nice: invalid adjustment '3x'\n"
+  status: 125
+- name: an empty adjustment
+  stdout: ""
+  stderr: "nice: invalid adjustment ''\n"
+  status: 125
+- name: an empty long adjustment
+  stdout: ""
+  stderr: "nice: invalid adjustment ''\n"
+  status: 125
+- name: a hexadecimal adjustment
+  stdout: ""
+  stderr: "nice: invalid adjustment '0x5'\n"
+  status: 125
+- name: a fraction
+  stdout: ""
+  stderr: "nice: invalid adjustment '1.5'\n"
+  status: 125
+- name: an adjustment with a trailing space
+  stdout: ""
+  stderr: "nice: invalid adjustment '3 '\n"
+  status: 125
+- name: an old form with a suffix
+  stdout: ""
+  stderr: "nice: invalid adjustment '1x'\n"
+  status: 125
+- name: a negative old form with a suffix
+  stdout: ""
+  stderr: "nice: invalid adjustment '-5x'\n"
+  status: 125
+- name: an adjustment without a program
+  stdout: ""
+  stderr: "nice: a command must be given with an adjustment\nTry 'nice --help' for more information.\n"
+  status: 125
+- name: an old form without a program
+  stdout: ""
+  stderr: "nice: a command must be given with an adjustment\nTry 'nice --help' for more information.\n"
+  status: 125
+- name: a missing value
+  stdout: ""
+  stderr: "nice: option requires an argument -- 'n'\nTry 'nice --help' for more information.\n"
+  status: 125
+- name: a missing long value
+  stdout: ""
+  stderr: "nice: option '--adjustment' requires an argument\nTry 'nice --help' for more information.\n"
+  status: 125
+- name: an unknown option
+  stdout: ""
+  stderr: "nice: invalid option -- 'x'\nTry 'nice --help' for more information.\n"
+  status: 125
+- name: an unknown long option
+  stdout: ""
+  stderr: "nice: unrecognized option '--x'\nTry 'nice --help' for more information.\n"
+  status: 125
+- name: a program that is not found
+  stdout: ""
+  stderr: "nice: 'no-such-program': No such file or directory\n"
+  status: 127
+- name: a name that needs quoting
+  stdout: ""
+  stderr: "nice: 'a b': No such file or directory\n"
+  status: 127
+- name: an old form after --
+  stdout: ""
+  stderr: "nice: '-5': No such file or directory\n"
+  status: 127
+- name: the end of the options after an adjustment
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: the options after the program are its own
+  stdout: -n
+  stderr: ""
+  status: 0
+- name: the input passes to the program
+  stdout: |
+    in
+  stderr: ""
+  status: 0
+- name: an unknown option under POSIXLY_CORRECT
+  stdout: ""
+  stderr: "nice: invalid option -- 'x'\nTry 'nice --help' for more information.\n"
+  status: 125

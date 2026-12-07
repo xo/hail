@@ -1,0 +1,41 @@
+# The cases of the applet setsid (D51). internal/cmd/appletgolden records the
+# answers of setsid of util-linux to them in golden/setsid.yaml. Without
+# --wait, setsid of util-linux returns at once when it leads its process
+# group, which depends on how it was started. So each case that runs a
+# program waits for it.
+cases:
+  - name: no operand
+    args: [setsid]
+  - name: an unknown option
+    args: [setsid, -x]
+  - name: an unknown long option
+    args: [setsid, --x]
+  - name: a bool option with a value
+    args: [setsid, --wait=1, "true"]
+  - name: a program that is not found
+    args: [setsid, -w, no-such-program]
+  - name: a missing program in a folder
+    args: [setsid, -w, ./no-such-program]
+  - name: an empty name
+    args: [setsid, -w, ""]
+  - name: a name that needs quoting
+    args: [setsid, -w, "a b"]
+  - name: the program runs
+    args: [setsid, -w, printf, ok]
+  - name: the status of the program
+    args: [setsid, -w, "false"]
+  - name: the long options
+    args: [setsid, --wait, --fork, "false"]
+  - name: grouped short options
+    args: [setsid, -fw, printf, ok]
+  - name: abbreviations
+    args: [setsid, --wa, --fo, printf, ok]
+  - name: a controlling terminal without a terminal
+    args: [setsid, -c, -w, "true"]
+  - name: the end of the options
+    args: [setsid, -w, --, printf, ok]
+  - name: the options after the program are its own
+    args: [setsid, -w, printf, -x]
+  - name: the input passes to the program
+    args: [setsid, -w, cat]
+    stdin: "in\n"

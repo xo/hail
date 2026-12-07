@@ -1,0 +1,485 @@
+# The cases of the applet cal (D51). internal/cmd/appletgolden records the
+# answers of cal of util-linux to them in golden/cal.yaml. Each case names
+# its month or year, so that the answers do not depend on the clock.
+cases:
+  - name: a month
+    args: [cal, "2", "2024"]
+  - name: a month of four weeks
+    args: [cal, "2", "2015"]
+  - name: a day, a month and a year
+    args: [cal, "15", "1", "2024"]
+  - name: a month by its name
+    args: [cal, march, "2024"]
+  - name: a month by a short name in upper case
+    args: [cal, JAN, "2024"]
+  - name: a year
+    args: [cal, "2024"]
+  - name: the whole year
+    args: [cal, -y, "6", "2023"]
+  - name: twelve months
+    args: [cal, -Y, "11", "2024"]
+  - name: three months
+    args: [cal, -3, "1", "2024"]
+  - name: months
+    args: [cal, -n, "4", "1", "2024"]
+  - name: months that span the month
+    args: [cal, -S, -n, "4", "5", "2024"]
+  - name: columns
+    args: [cal, -c, "2", -n, "5", "11", "2024"]
+  - name: Monday first
+    args: [cal, -m, "12", "2024"]
+  - name: day of the year
+    args: [cal, -j, "2", "2024"]
+  - name: day of the year for three months
+    args: [cal, -j3, "1", "2024"]
+  - name: day of the year for a whole year
+    args: [cal, -jy, "1752"]
+  - name: US week numbers
+    args: [cal, -w, "12", "2024"]
+  - name: ISO week numbers
+    args: [cal, -wm, "12", "2024"]
+  - name: week numbers for three months
+    args: [cal, -w3, "1", "2024"]
+  - name: week numbers for a year
+    args: [cal, -wy, "2021"]
+  - name: a marked week
+    args: [cal, --week=5, "1", "2024"]
+  - name: the reform of 1752
+    args: [cal, "9", "1752"]
+  - name: the reform with days of the year
+    args: [cal, -j, "9", "1752"]
+  - name: a leap year of the Julian calendar
+    args: [cal, "2", "1700"]
+  - name: the Gregorian calendar
+    args: [cal, --reform=gregorian, "9", "1752"]
+  - name: the Julian calendar
+    args: [cal, --reform, julian, "2", "1900"]
+  - name: iso
+    args: [cal, --iso, "9", "1752"]
+  - name: vertical
+    args: [cal, -v, "2", "2024"]
+  - name: vertical with week numbers
+    args: [cal, -vw, "1", "2024"]
+  - name: vertical for two months
+    args: [cal, -v, -n, "2", "1", "2024"]
+  - name: vertical for three months
+    args: [cal, -v3, "1", "2024"]
+  - name: a time stamp
+    args: [cal, "@0"]
+    env: [TZ=UTC]
+  - name: one month of a year
+    args: [cal, -1, "1", "2024"]
+  - name: a large year
+    args: [cal, "1", "10000"]
+  - name: a bad month
+    args: [cal, "13", "2024"]
+  - name: a bad year
+    args: [cal, "0"]
+  - name: a bad year after a month
+    args: [cal, "1", "0"]
+  - name: a bad day
+    args: [cal, "32", "1", "2024"]
+  - name: a day after the end of the month
+    args: [cal, "30", "2", "2024"]
+  - name: an unknown month name
+    args: [cal, foo, "2024"]
+  - name: an unknown word
+    args: [cal, x]
+  - name: too many operands
+    args: [cal, "1", "2", "3", "4"]
+  - name: a bad count of months
+    args: [cal, -n, x]
+  - name: bad columns
+    args: [cal, -c, x, "1", "2024"]
+  - name: a bad reform
+    args: [cal, --reform, x, "1", "2024"]
+  - name: a bad week
+    args: [cal, --week=60, "1", "2024"]
+  - name: an unknown flag
+    args: [cal, -x]
+  - name: week number with a year picks the month
+    args: [cal, --week=10, "2021"]
+  - name: week number in ISO mode
+    args: [cal, -m, --week=10, "2021"]
+  - name: ISO week 53 of the year before
+    args: [cal, -m, --week=53, "2010"]
+  - name: ISO week that the year lacks
+    args: [cal, -m, --week=54, "2021"]
+  - name: US week past the end of the year
+    args: [cal, --week=54, "2021"]
+  - name: week number with three months
+    args: [cal, --week=10, -3, "2021"]
+  - name: week number with a month keeps the month
+    args: [cal, --week=10, "3", "2021"]
+  - name: colors always mark the day
+    args: [cal, --color=always, "15", "3", "2024"]
+  - name: colors always mark the day of a date
+    args: [cal, --color=always, 2024-03-15]
+  - name: colors always mark the day of the year
+    args: [cal, --color=always, -j, "5", "1", "2024"]
+  - name: colors always mark the day in a column
+    args: [cal, --color=always, -v, "15", "3", "2024"]
+  - name: colors always mark the day and the week
+    args: [cal, --color=always, --week=11, "15", "3", "2024"]
+  - name: colors always mark the week in a year
+    args: [cal, --color=always, --week=9, "2024"]
+  - name: colors always mark the week in a year in columns
+    args: [cal, --color=always, -v, --week=9, "2024"]
+  - name: colors always mark the week of the days of the year in columns
+    args: [cal, --color=always, -v, -j, --week=3, "1", "2024"]
+  - name: colors always mark a week of one digit in columns
+    args: [cal, --color=always, -v, --week=3, "1", "2021"]
+  - name: colors always mark the week of ISO weeks
+    args: [cal, --color=always, -m, --week=1, "2021"]
+  - name: colors always in a month without the day
+    args: [cal, --color=always, "3", "2024"]
+  - name: colors never
+    args: [cal, --color=never, "15", "3", "2024"]
+  - name: colors without a value on a pipe
+    args: [cal, --color, "15", "3", "2024"]
+  - name: an unknown color mode
+    args: [cal, --color=sometimes, "3", "2024"]
+  - name: an empty color mode
+    args: [cal, --color=, "3", "2024"]
+  - name: the day on a terminal
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: the day on a terminal of 256 colors
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=xterm-256color]
+    terminal: {stdout: true}
+  - name: the day on a terminal without TERM
+    args: [cal, "15", "3", "2024"]
+    terminal: {stdout: true}
+  - name: the day on a dumb terminal
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=dumb]
+    terminal: {stdout: true}
+  - name: the day on a terminal without colors
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=vt100]
+    terminal: {stdout: true}
+  - name: the day on an unknown terminal
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=nosuchterminal]
+    terminal: {stdout: true}
+  - name: the day on a terminal with NO_COLOR
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=xterm, NO_COLOR=1]
+    terminal: {stdout: true}
+  - name: the day on a terminal with an empty NO_COLOR
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=xterm, NO_COLOR=]
+    terminal: {stdout: true}
+  - name: the day on a terminal with NO_COLOR and --color=auto
+    args: [cal, --color=auto, "15", "3", "2024"]
+    env: [TERM=xterm, NO_COLOR=1]
+    terminal: {stdout: true}
+  - name: the day on a terminal with --color=never
+    args: [cal, --color=never, "15", "3", "2024"]
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: the day on a terminal of no colors with --color=always
+    args: [cal, --color=always, "15", "3", "2024"]
+    env: [TERM=vt100]
+    terminal: {stdout: true}
+  - name: a month on a terminal
+    args: [cal, "3", "2024"]
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: a year on a terminal
+    args: [cal, "2024"]
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+  - name: a year on a narrow terminal
+    args: [cal, "2024"]
+    env: [TERM=xterm]
+    terminal: {stdout: true, cols: 40}
+  - name: cal.disable turns the colors off
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg]
+    terminal: {stdout: true}
+    files:
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/cal.disable", data: ""}
+  - name: disable turns the colors off
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg]
+    terminal: {stdout: true}
+    files:
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/disable", data: ""}
+  - name: cal@xterm.disable turns the colors off
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg]
+    terminal: {stdout: true}
+    files:
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/cal@xterm.disable", data: ""}
+  - name: cal@vt100.disable is for another terminal
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg]
+    terminal: {stdout: true}
+    files:
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/cal@vt100.disable", data: ""}
+  - name: a file @xterm.disable turns the colors off
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg]
+    terminal: {stdout: true}
+    files:
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/@xterm.disable", data: ""}
+  - name: ls.disable is for another program
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg]
+    terminal: {stdout: true}
+    files:
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/ls.disable", data: ""}
+  - name: cal.enable wins over disable
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg]
+    terminal: {stdout: true}
+    files:
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/disable", data: ""}
+      - {path: "cfg/terminal-colors.d/cal.enable", data: ""}
+  - name: cal.enable wins over a file @xterm.disable
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg]
+    terminal: {stdout: true}
+    files:
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/cal.enable", data: ""}
+      - {path: "cfg/terminal-colors.d/@xterm.disable", data: ""}
+  - name: cal@xterm.enable wins over cal.disable
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg]
+    terminal: {stdout: true}
+    files:
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/cal.disable", data: ""}
+      - {path: "cfg/terminal-colors.d/cal@xterm.enable", data: ""}
+  - name: --color=auto ignores cal.disable
+    args: [cal, --color=auto, "15", "3", "2024"]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg]
+    terminal: {stdout: true}
+    files:
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/cal.disable", data: ""}
+  - name: --color=always ignores cal.disable
+    args: [cal, --color=always, "15", "3", "2024"]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg]
+    terminal: {stdout: true}
+    files:
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/cal.disable", data: ""}
+  - name: a scheme of numbers
+    args: [cal, --week=11, "15", "3", "2024"]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg]
+    terminal: {stdout: true}
+    files:
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/cal.scheme", data: "today 1;31\nweeknumber 4\n"}
+  - name: a scheme of names
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg]
+    terminal: {stdout: true}
+    files:
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/cal.scheme", data: "today red\n"}
+  - name: a scheme with a bad value
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg]
+    terminal: {stdout: true}
+    files:
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/cal.scheme", data: "today x1\n"}
+  - name: a scheme of another program
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg]
+    terminal: {stdout: true}
+    files:
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/ls.scheme", data: "today red\n"}
+  - name: cal.disable under HOME
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=xterm, HOME=/w/home]
+    terminal: {stdout: true}
+    files:
+      - {path: "home", dir: true}
+      - {path: "home/.config", dir: true}
+      - {path: "home/.config/terminal-colors.d", dir: true}
+      - {path: "home/.config/terminal-colors.d/cal.disable", data: ""}
+  - name: a year on a terminal of 42 columns
+    args: [cal, "2024"]
+    terminal: {stdout: true, cols: 42}
+  - name: a year on a terminal of 43 columns
+    args: [cal, "2024"]
+    terminal: {stdout: true, cols: 43}
+  - name: a year on a terminal of 65 columns
+    args: [cal, "2024"]
+    terminal: {stdout: true, cols: 65}
+  - name: a year on a terminal of 66 columns
+    args: [cal, "2024"]
+    terminal: {stdout: true, cols: 66}
+  - name: a year with weeks on a terminal of 43 columns
+    args: [cal, -w, "2024"]
+    terminal: {stdout: true, cols: 43}
+  - name: days of the year on a terminal of 56 columns
+    args: [cal, -j, "2024"]
+    terminal: {stdout: true, cols: 56}
+  - name: days of the year on a terminal of 57 columns
+    args: [cal, -j, "2024"]
+    terminal: {stdout: true, cols: 57}
+  - name: three months on a terminal of 41 columns
+    args: [cal, -3, "2", "2024"]
+    terminal: {stdout: true, cols: 41}
+  - name: three months on a terminal of 42 columns
+    args: [cal, -3, "2", "2024"]
+    terminal: {stdout: true, cols: 42}
+  - name: columns auto on a terminal of 89 columns
+    args: [cal, --columns=auto, "2024"]
+    terminal: {stdout: true, cols: 89}
+  - name: columns auto on a terminal of 20 columns
+    args: [cal, --columns=auto, "2024"]
+    terminal: {stdout: true, cols: 20}
+  - name: columns auto on a pipe
+    args: [cal, --columns=auto, -j, "2024"]
+  - name: four columns on a narrow terminal
+    args: [cal, --columns=4, "2024"]
+    terminal: {stdout: true, cols: 30}
+  - name: a year in columns on a terminal of 40 columns
+    args: [cal, -v, "2024"]
+    terminal: {stdout: true, cols: 40}
+  - name: a year in columns on a terminal of 41 columns
+    args: [cal, -v, "2024"]
+    terminal: {stdout: true, cols: 41}
+  - name: days of the year in columns on a terminal of 55 columns
+    args: [cal, -v, -j, "2024"]
+    terminal: {stdout: true, cols: 55}
+  - name: a year in columns on a pipe
+    args: [cal, -v, "2024"]
+  - name: a year in two columns
+    args: [cal, -v, --columns=2, "2024"]
+  - name: days of a year in four columns
+    args: [cal, -v, -j, --columns=4, "2024"]
+  - name: six months in columns with weeks
+    args: [cal, -v, -w, -n, "6", "1", "2024"]
+  # The colors header, workday and weekend of a scheme (W122).
+  - name: a scheme of titles and days
+    args: [cal, --color=always, "15", "3", "2024"]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files: &days
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/cal.scheme", data: "header red\nworkday green\nweekend blue\n"}
+  - name: a scheme of days with weeks
+    args: [cal, --color=always, -w, "15", "3", "2024"]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files: *days
+  - name: a scheme of days from Monday with weeks
+    args: [cal, --color=always, -m, -w, "15", "3", "2024"]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files: *days
+  - name: a scheme of days with a marked week
+    args: [cal, --color=always, --week=11, "15", "3", "2024"]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files: *days
+  - name: a scheme of days with today on a Sunday
+    args: [cal, --color=always, "3", "3", "2024"]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files: *days
+  - name: a scheme of days of the year
+    args: [cal, --color=always, -j, "15", "3", "2024"]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files: *days
+  - name: a scheme of days in columns
+    args: [cal, --color=always, -v, "15", "3", "2024"]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files: *days
+  - name: a scheme of days of the year in columns
+    args: [cal, --color=always, -v, -j, "15", "3", "2024"]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files: *days
+  - name: a scheme of days in three months
+    args: [cal, --color=always, -3, "15", "3", "2024"]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files: *days
+  - name: a scheme of days in three months with weeks
+    args: [cal, --color=always, -3, -w, "15", "3", "2024"]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files: *days
+  - name: a scheme of days in three months in columns with weeks
+    args: [cal, --color=always, -v, -3, -w, "15", "3", "2024"]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files: *days
+  - name: a scheme of days in a year
+    args: [cal, --color=always, "2024"]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files: *days
+  - name: a scheme of days in a year in columns
+    args: [cal, --color=always, -v, "2024"]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files: *days
+  - name: a scheme of days in September 1752
+    args: [cal, --color=always, "9", "1752"]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files: *days
+  - name: a scheme of days on a terminal
+    args: [cal, "15", "3", "2024"]
+    env: [TERM=xterm, XDG_CONFIG_HOME=/w/cfg]
+    terminal: {stdout: true}
+    files: *days
+  - name: a scheme of workdays alone
+    args: [cal, --color=always, -m, "15", "3", "2024"]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files:
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/cal.scheme", data: "workday 4\ntoday 1;33\n"}
+  - name: a scheme that stops at a bad name
+    args: [cal, --color=always, "15", "3", "2024"]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files:
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/cal.scheme", data: "# titles\n  header   lightred extra\nweekend\nweekend nosuch\nworkday green\n"}
+  - name: a scheme with escapes and a tab
+    args: [cal, --color=always, "15", "3", "2024"]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files:
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/cal.scheme", data: "header \\e[1m\\_\nworkday\tgreen\nweekend 4\nweekend 7\ntoday \\x\n"}
+  - name: a scheme that stops at a bad name in columns
+    args: [cal, --color=always, -v, "15", "3", "2024"]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files:
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/cal.scheme", data: "header 35\nweekend 4\nfoo nosuch\n"}
+  - name: a scheme that stops at a bad name without titles
+    args: [cal, --color=always, --week=11, "15", "3", "2024"]
+    env: [XDG_CONFIG_HOME=/w/cfg]
+    files:
+      - {path: "cfg", dir: true}
+      - {path: "cfg/terminal-colors.d", dir: true}
+      - {path: "cfg/terminal-colors.d/cal.scheme", data: "today 1\nweeknumber 35\nfoo nosuch\n"}

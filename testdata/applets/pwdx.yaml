@@ -1,0 +1,26 @@
+# The cases of the applet pwdx (D51). internal/cmd/appletgolden records the
+# answers of pwdx of procps-ng to them in golden/pwdx.yaml. The working
+# folder of a process depends on the host, so the unit tests cover it with
+# a /proc in memory. A usage error makes pwdx write its help, which is under
+# the GPL, so no case here has one.
+cases:
+  - name: a word
+    args: [pwdx, x]
+  - name: a number with letters
+    args: [pwdx, 12abc]
+  - name: a negative number
+    args: [pwdx, --, "-1"]
+  - name: zero
+    args: [pwdx, "0"]
+  - name: a bad path under proc
+    args: [pwdx, /proc/x]
+  - name: an empty path under proc
+    args: [pwdx, /proc/]
+  - name: a number too large for a process
+    args: [pwdx, "4294967297"]
+  - name: a leading space
+    args: [pwdx, " 4294967297"]
+  - name: a plus sign
+    args: [pwdx, "+4294967297"]
+  - name: a missing process, then a bad one
+    args: [pwdx, "4294967297", x, "4294967298"]

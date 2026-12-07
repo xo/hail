@@ -14,7 +14,9 @@
 # With a systemd user manager, the command runs in a scope with TasksMax and
 # MemoryMax. Without one, it runs with a lower limit of processes
 # (ulimit -u), which counts every process of the user and does not limit
-# memory. HAIL_TASKS and HAIL_MEMORY change the limits.
+# memory. HAIL_TASKS and HAIL_MEMORY change the limits. When AGENT_SLICE
+# names a slice, the scope goes in that slice, so that the limits of the
+# slice also apply. Otherwise systemd puts it in app.slice.
 #
 # Without --expand-environment=no, systemd-run expands $ in the arguments, so
 # that $$ arrives as $. A systemd older than 254 does not know the flag, and
@@ -31,7 +33,7 @@ memory=${HAIL_MEMORY:-4G}
 
 if command -v systemd-run > /dev/null && systemd-run --user --scope --quiet --expand-environment=no true 2> /dev/null; then
 	exec systemd-run --user --scope --quiet --expand-environment=no \
-		-p TasksMax="$tasks" -p MemoryMax="$memory" -p MemorySwapMax=0 \
+		${AGENT_SLICE:+--slice="$AGENT_SLICE"} -p TasksMax="$tasks" -p MemoryMax="$memory" -p MemorySwapMax=0 \
 		--setenv=HAIL_CONTAINED=scope -- "$@"
 fi
 n=$(ps -U "$(id -u)" -o pid= | wc -l)

@@ -47,6 +47,9 @@ type row struct {
 	Reference string   `yaml:"reference"`
 	Suites    []string `yaml:"suites"`
 	Reason    string   `yaml:"reason"`
+	// Package is the folder under applets/ that holds the applet, when it
+	// is written (D50).
+	Package string `yaml:"package"`
 }
 
 // tiers are the tiers of D47.
@@ -58,6 +61,10 @@ var reserved = []string{"all", "cmd", "internal"}
 
 // lists are the releases whose names the manifest covers.
 var lists = []string{"coreutils", "busybox"}
+
+// other is the list of a name that neither release has, which the
+// maintainer chose as an applet, such as file.
+const other = "other"
 
 // readManifest reads manifest.yaml.
 func readManifest(t *testing.T) *manifest {
@@ -115,8 +122,8 @@ func TestTheManifestIsConsistent(t *testing.T) {
 			t.Errorf("%s: no list", r.Name)
 		}
 		for _, l := range r.Lists {
-			if !slices.Contains(lists, l) {
-				t.Errorf("%s: list %q is not one of %v", r.Name, l, lists)
+			if !slices.Contains(lists, l) && l != other {
+				t.Errorf("%s: list %q is not one of %v or %s", r.Name, l, lists, other)
 			}
 		}
 		switch {
@@ -134,6 +141,14 @@ func TestTheManifestIsConsistent(t *testing.T) {
 		for _, s := range r.Suites {
 			if _, ok := m.Suites[s]; !ok {
 				t.Errorf("%s: no suite %q", r.Name, s)
+			}
+		}
+		if r.Package != "" {
+			if slices.Contains(reserved, r.Package) {
+				t.Errorf("%s: the package %s is a reserved folder", r.Name, r.Package)
+			}
+			if _, err := os.Stat(r.Package); err != nil {
+				t.Errorf("%s: no package %s under applets/", r.Name, r.Package)
 			}
 		}
 	}

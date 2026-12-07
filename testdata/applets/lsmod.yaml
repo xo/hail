@@ -1,0 +1,13 @@
+# The cases of the applet lsmod (D51). internal/cmd/appletgolden records the
+# answers of lsmod of kmod to them in golden/lsmod.yaml. The modules differ
+# from host to host, so only the errors are here. lsmod_test.go checks the
+# list with a /proc/modules in memory.
+cases:
+  - name: an operand
+    args: [lsmod, a]
+  - name: an operand after the flags
+    args: [lsmod, --, a]
+  - name: an unknown short option
+    args: [lsmod, -x]
+  - name: an unknown long option
+    args: [lsmod, --bogus]

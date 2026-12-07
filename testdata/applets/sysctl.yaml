@@ -1,0 +1,34 @@
+# The cases of the applet sysctl (D51). internal/cmd/appletgolden records the
+# answers of sysctl of procps-ng to them in golden/sysctl.yaml. The cases run
+# on a file system in memory, which has no /proc/sys, so they only name
+# parameters that do not exist. sysctl_test.go checks real parameters with a
+# /proc/sys in memory. A usage error makes sysctl write its help, which is
+# under the GPL, so no case here has one.
+cases:
+  - name: a parameter that does not exist
+    args: [sysctl, no.such]
+  - name: a parameter that does not exist, ignored
+    args: [sysctl, -e, no.such]
+  - name: a parameter with slashes that does not exist
+    args: [sysctl, no/such.key]
+  - name: a setting of a parameter that does not exist
+    args: [sysctl, no.such=1]
+  - name: a write without a value
+    args: [sysctl, -w, kernel.ostype]
+  - name: no parameter
+    args: [sysctl, -x]
+  - name: a file that does not exist
+    args: [sysctl, -p, /nonexist]
+  - name: a file of settings
+    args: [sysctl, -p, conf]
+    files:
+      - path: conf
+        data: "# a comment\n; another\n\nno.such = 1\nbad line\n-no.other = 2\n"
+  - name: a file of settings, ignored
+    args: [sysctl, -e, -p, conf]
+    files:
+      - path: conf
+        data: "no.such = 1\n"
+  - name: a file on the standard input
+    args: [sysctl, -p, "-"]
+    stdin: "no.such=3\n"

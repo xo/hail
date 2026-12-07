@@ -1,0 +1,55 @@
+# The cases of the applet ipcrm (D51). internal/cmd/appletgolden records the
+# answers of ipcrm of util-linux to them in golden/ipcrm.yaml. No case
+# removes an object: each names an ID or a key that no host has, or fails
+# before it acts. ipcrm_test.go removes objects of a fake host.
+cases:
+  - name: no arguments
+    args: [ipcrm]
+  - name: an unknown flag
+    args: [ipcrm, --bogus]
+  - name: an unknown letter
+    args: [ipcrm, -z]
+  - name: a missing id
+    args: [ipcrm, -q]
+  - name: a missing name
+    args: [ipcrm, --posix-shmem]
+  - name: an id that is not a number
+    args: [ipcrm, -q, x]
+  - name: an id past the limit
+    args: [ipcrm, -m, "2147483648"]
+  - name: a key that is not a number
+    args: [ipcrm, -Q, zz]
+  - name: a key past 32 bits
+    args: [ipcrm, -S, "0x1ffffffff"]
+  - name: an id that no queue has
+    args: [ipcrm, -q, "2147483647"]
+  - name: an id that no segment has, verbose
+    args: [ipcrm, -v, -m, "2147483647"]
+  - name: an id that no set of semaphores has
+    args: [ipcrm, --semaphore-id=2147483647]
+  - name: a key that no queue has
+    args: [ipcrm, -Q, "0x7e57ab1e"]
+  - name: a key that no segment has, verbose
+    args: [ipcrm, -v, -M, "0x7e57ab1e"]
+  - name: a key in decimal that no set has
+    args: [ipcrm, -S, "2119674654"]
+  - name: an unknown kind of the old form
+    args: [ipcrm, foo, "1"]
+  - name: the old form without an id
+    args: [ipcrm, shm]
+  - name: the old form with a bad id
+    args: [ipcrm, msg, x]
+  - name: the old form with ids that no set has
+    args: [ipcrm, sem, "2147483647", "2147483646"]
+  - name: an operand after a flag
+    args: [ipcrm, -q, "2147483647", extra]
+  - name: an ambiguous flag
+    args: [ipcrm, --queue, "1"]
+  - name: a POSIX segment that does not exist
+    args: [ipcrm, --posix-shmem, hail_no_such_object]
+  - name: a POSIX semaphore that does not exist, verbose
+    args: [ipcrm, -v, --posix-semaphore, hail_no_such_object]
+  - name: a POSIX queue without a slash
+    args: [ipcrm, --posix-mqueue, hail_no_such_object]
+  - name: a verbose flag with a value
+    args: [ipcrm, --verbose=1]

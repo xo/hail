@@ -1,0 +1,40 @@
+# The answers of vmstat from procps-ng 4.0.7 to the cases in testdata/applets/vmstat.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: vmstat from procps-ng 4.0.7
+cases:
+- name: a bad unit
+  stdout: ""
+  stderr: "vmstat: -S requires k, K, m or M (default is KiB)\n"
+  status: 1
+- name: a bad long unit
+  stdout: ""
+  stderr: "vmstat: -S requires k, K, m or M (default is KiB)\n"
+  status: 1
+- name: a bad delay
+  stdout: ""
+  stderr: "vmstat: failed to parse argument: 'x'\n"
+  status: 1
+- name: a delay of 0
+  stdout: ""
+  stderr: "vmstat: delay must be positive integer\n"
+  status: 1
+- name: a bad count
+  stdout: ""
+  stderr: "vmstat: failed to parse argument: 'x'\n"
+  status: 1
+- name: a delay past the limit
+  stdout: ""
+  stderr: "vmstat: failed to parse argument: '99999999999999999999': Numerical result out of range\n"
+  status: 1
+- name: a partition that does not exist
+  stdout: ""
+  stderr: "vmstat: Disk/Partition hail_no_such_disk not found\n"
+  status: 1
+- name: a partition under /dev that does not exist
+  stdout: ""
+  stderr: "vmstat: Disk/Partition hail_no_such_disk not found\n"
+  status: 1
+- name: a bad delay in C.UTF-8
+  stdout: ""
+  stderr: "vmstat: failed to parse argument: 'it's é'\n"
+  status: 1

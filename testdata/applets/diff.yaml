@@ -1,0 +1,983 @@
+# The cases of the applet diff (D51). internal/cmd/appletgolden records the
+# answers of GNU diff to them in golden/diff.yaml. The cases of -u and -c
+# give labels, because the headers otherwise hold the times of the files.
+cases:
+  - name: the same files
+    args: [diff, a, b]
+    files:
+      - {path: a, data: "1\n2\n3\n"}
+      - {path: b, data: "1\n2\n3\n"}
+  - name: a change in the normal format
+    args: [diff, a, b]
+    files:
+      - {path: a, data: "1\n2\n3\n4\n5\n"}
+      - {path: b, data: "1\nX\n3\n5\nY\n"}
+  - name: adds and deletes
+    args: [diff, a, b]
+    files:
+      - {path: a, data: "a\nb\nc\nd\ne\nf\ng\n"}
+      - {path: b, data: "w\na\nb\nx\ny\nz\ne\n"}
+  - name: an empty first file
+    args: [diff, a, b]
+    files:
+      - {path: a, data: ""}
+      - {path: b, data: "1\n2\n"}
+  - name: an empty second file
+    args: [diff, a, b]
+    files:
+      - {path: a, data: "1\n2\n"}
+      - {path: b, data: ""}
+  - name: no newline at the end of one file
+    args: [diff, a, b]
+    files:
+      - {path: a, data: "a\nb\n"}
+      - {path: b, data: "a\nb"}
+  - name: no newline at the end of both files
+    args: [diff, a, b]
+    files:
+      - {path: a, data: "a\nb"}
+      - {path: b, data: "a\nc"}
+  - name: the choice among equal scripts, runs of equal lines
+    args: [diff, a, b]
+    files:
+      - {path: a, data: "x\ny\nz\ne\ne\ne\nw\n"}
+      - {path: b, data: "x\nF\ny\nz\ne\ne\nw\n"}
+  - name: the choice among equal scripts, a run that slides to a change
+    args: [diff, a, b]
+    files:
+      - {path: a, data: "a\nb\na\nb\na\nb\nc\n"}
+      - {path: b, data: "a\nb\nc\nb\na\nb\nc\n"}
+  - name: the choice among equal scripts, repeated letters
+    args: [diff, a, b]
+    files:
+      - {path: a, data: "c\nd\na\nb\nb\nc\na\na\nc\ne\nb\na\na\ne\ne\ne\na\nb\nb\nc\n"}
+      - {path: b, data: "c\nd\na\nb\nb\nc\na\na\nc\nf\ne\nb\na\na\ne\ne\na\nb\nb\nc\n"}
+  - name: the choice among equal scripts, lines found in one file only
+    args: [diff, a, b]
+    files:
+      - {path: a, data: "c\na\na\na\na\nc\nb\na\na\nc\na\nb\nb\nc\nc\nb\na\n"}
+      - {path: b, data: "b\n"}
+  - name: the choice among equal scripts, two alphabets
+    args: [diff, a, b]
+    files:
+      - {path: a, data: "b\na\nb\na\na\nb\na\na\nb\na\na\nb\nb\na\na\na\nb\n"}
+      - {path: b, data: "b\na\na\nb\nb\n"}
+  - name: the choice among equal scripts, many changes
+    args: [diff, a, b]
+    files:
+      - {path: a, data: "e\nc\ne\ne\nd\na\nd\na\nd\na\nc\na\ne\na\nb\nf\nb\nf\ne\nb\n"}
+      - {path: b, data: "b\nd\nf\nd\nd\nb\nf\na\nd\nf\nc\na\ne\nf\ne\ne\nb\n"}
+  - name: unified
+    args: [diff, -u, --label, old, --label, new, a, b]
+    files:
+      - {path: a, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n"}
+      - {path: b, data: "1\n2\nX\n4\n5\n6\n7\n8\n10\n11\n12\nY\n13\n14\n15\n"}
+  - name: unified with one line of context
+    args: [diff, -U1, --label, old, --label, new, a, b]
+    files:
+      - {path: a, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n"}
+      - {path: b, data: "1\n2\nX\n4\n5\n6\n7\n8\n10\n11\n12\nY\n13\n14\n15\n"}
+  - name: unified with no context
+    args: [diff, -U, "0", -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "a\nb\nc\n"}
+      - {path: b, data: "a\nX\nb\n"}
+  - name: unified with a long flag and a value
+    args: [diff, --unified=2, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: b, data: "1\n2\n3\n4\nX\n6\n7\n8\n9\n"}
+  - name: unified with an empty file
+    args: [diff, -u, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: ""}
+      - {path: b, data: "x\ny\n"}
+  - name: unified without a newline at the end
+    args: [diff, -u, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "a\nb"}
+      - {path: b, data: "a\nc"}
+  - name: unified context lines change the choice
+    args: [diff, -u, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "a\nd\na\nd\nd\n"}
+      - {path: b, data: "d\na\na\na\nd\nd\nb\n"}
+  - name: context
+    args: [diff, -c, --label, old, --label, new, a, b]
+    files:
+      - {path: a, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n"}
+      - {path: b, data: "1\n2\nX\n4\n5\n6\n7\n8\n10\n11\n12\nY\n13\n14\n15\n"}
+  - name: context with one line
+    args: [diff, -C1, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n"}
+      - {path: b, data: "1\n2\nX\n4\n5\n6\n7\n8\n10\n11\n12\nY\n13\n14\n15\n"}
+  - name: context with no lines
+    args: [diff, -C, "0", -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "a\nb\nc\n"}
+      - {path: b, data: "a\nX\nb\n"}
+  - name: context with an empty file
+    args: [diff, --context, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "1\n2\n3\n"}
+      - {path: b, data: ""}
+  - name: context without a newline at the end
+    args: [diff, --context=1, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "a\nb"}
+      - {path: b, data: "a\nc"}
+  - name: the old form of the number of context lines
+    args: [diff, -2u, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: b, data: "1\n2\n3\n4\nX\n6\n7\n8\n9\n"}
+  - name: the old form beside -U
+    args: [diff, -u, "-1", -U0, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: b, data: "1\n2\n3\n4\nX\n6\n7\n8\n9\n"}
+  - name: -u and a larger -U
+    args: [diff, -U5, -u, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n"}
+      - {path: b, data: "1\n2\n3\n4\n5\nX\n7\n8\n9\n10\n11\n"}
+  - name: brief
+    args: [diff, -q, a, b, ]
+    files:
+      - {path: a, data: "1\n"}
+      - {path: b, data: "2\n"}
+  - name: brief and the same
+    args: [diff, --brief, a, b]
+    files:
+      - {path: a, data: "1\n"}
+      - {path: b, data: "1\n"}
+  - name: report identical files
+    args: [diff, -s, a, b]
+    files:
+      - {path: a, data: "1\n"}
+      - {path: b, data: "1\n"}
+  - name: report identical with a file and itself
+    args: [diff, -s, a, a]
+    files:
+      - {path: a, data: "1\n"}
+  - name: report identical and files that differ
+    args: [diff, --report-identical-files, a, b]
+    files:
+      - {path: a, data: "1\n"}
+      - {path: b, data: "2\n"}
+  - name: binary files that differ
+    args: [diff, a, b]
+    files:
+      - {path: a, data: "a\0b\n"}
+      - {path: b, data: "a\0c\n"}
+  - name: binary files that are the same
+    args: [diff, -s, a, b]
+    files:
+      - {path: a, data: "a\0b\n"}
+      - {path: b, data: "a\0b\n"}
+  - name: a binary file and a text file
+    args: [diff, a, b]
+    files:
+      - {path: a, data: "a\0b\n"}
+      - {path: b, data: "text\n"}
+  - name: binary files with brief
+    args: [diff, -q, a, b]
+    files:
+      - {path: a, data: "a\0b\n"}
+      - {path: b, data: "a\0c\n"}
+  - name: binary files as text
+    args: [diff, -a, a, b]
+    files:
+      - {path: a, data: "a\0b\n"}
+      - {path: b, data: "a\0c\n"}
+  - name: ignore case
+    args: [diff, -i, a, b]
+    files:
+      - {path: a, data: "Hello\nWorld\nx\n"}
+      - {path: b, data: "hello\nWORLD\ny\n"}
+  - name: ignore all space
+    args: [diff, -w, a, b]
+    files:
+      - {path: a, data: "a b\n  c\nd e\nf\n"}
+      - {path: b, data: "ab\nc  \nd\te\ng\n"}
+  - name: ignore space change
+    args: [diff, -b, a, b]
+    files:
+      - {path: a, data: "a b\n  c\nd e\nf \nab\n"}
+      - {path: b, data: "a  b\n c\nd\te\nf\na b\n"}
+  - name: ignore space change and the newline at the end
+    args: [diff, -b, a, b]
+    files:
+      - {path: a, data: "a\n"}
+      - {path: b, data: "a"}
+  - name: ignore trailing space
+    args: [diff, -Z, a, b]
+    files:
+      - {path: a, data: "a \nb\t\n c\n"}
+      - {path: b, data: "a\nb\nc\n"}
+  - name: ignore tab expansion
+    args: [diff, -E, a, b]
+    files:
+      - {path: a, data: "\ta\nab\tc\n x\n"}
+      - {path: b, data: "        a\nab      c\nx\n"}
+  - name: ignore blank lines
+    args: [diff, -B, a, b]
+    files:
+      - {path: a, data: "a\n\nb\nc\nd\ne\nf\ng\nh\n"}
+      - {path: b, data: "a\nb\nc\nX\nd\ne\nf\n\ng\nh\n"}
+  - name: ignore blank lines in unified
+    args: [diff, -B, -u, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "a\n\nb\nc\nd\ne\nf\ng\nh\n"}
+      - {path: b, data: "a\nb\nc\nX\nd\ne\nf\n\ng\nh\n"}
+  - name: ignore blank lines in unified with one line
+    args: [diff, -B, -U1, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "a\n\nb\nc\nd\ne\nf\ng\nh\n"}
+      - {path: b, data: "a\nb\nc\nX\nd\ne\nf\n\ng\nh\n"}
+  - name: ignore blank lines only
+    args: [diff, -B, a, b]
+    files:
+      - {path: a, data: "a\n\nb\n"}
+      - {path: b, data: "a\nb\n\n"}
+  - name: a line of spaces is not blank without -b
+    args: [diff, -B, a, b]
+    files:
+      - {path: a, data: "x\n \n\t\ny\n"}
+      - {path: b, data: "x\ny\n"}
+  - name: a line of spaces is blank with -b
+    args: [diff, -B, -b, a, b]
+    files:
+      - {path: a, data: "x\n \n\t\ny\n"}
+      - {path: b, data: "x\ny\n"}
+  - name: ignore matching lines
+    args: [diff, -I, "^[0-9]", a, b]
+    files:
+      - {path: a, data: "a\n1\nb\nc\n"}
+      - {path: b, data: "a\n2\nb\nd\n"}
+  - name: ignore matching lines in unified
+    args: [diff, --ignore-matching-lines=^#, -u, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "# one\na\nb\nc\nd\ne\nf\ng\n"}
+      - {path: b, data: "# two\na\nb\nc\nd\ne\nf\nG\n"}
+  - name: a bad expression for -I
+    args: [diff, -I, "[", a, b]
+    files:
+      - {path: a, data: "a\n"}
+      - {path: b, data: "b\n"}
+  - name: strip trailing carriage returns
+    args: [diff, --strip-trailing-cr, a, b]
+    files:
+      - {path: a, data: "a\r\nb\r\nc\r\n"}
+      - {path: b, data: "a\nb\nd\n"}
+  - name: carriage returns count without the flag
+    args: [diff, a, b]
+    files:
+      - {path: a, data: "a\r\nb\n"}
+      - {path: b, data: "a\nb\n"}
+  - name: labels in the normal format do nothing
+    args: [diff, --label, x, a, b]
+    files:
+      - {path: a, data: "a\n"}
+      - {path: b, data: "b\n"}
+  - name: too many labels
+    args: [diff, -L, x, -L, y, -L, z, a, b]
+    files:
+      - {path: a, data: "a\n"}
+      - {path: b, data: "b\n"}
+  - name: an ed script
+    args: [diff, -e, a, b]
+    files:
+      - {path: a, data: "a\nb\nc\nd\ne\nf\n"}
+      - {path: b, data: "a\nB\nc\ne\nf\ng\nh\n"}
+  - name: an ed script with lines that are a dot
+    args: [diff, --ed, a, b]
+    files:
+      - {path: a, data: "a\n.\nb\nc\nd\n"}
+      - {path: b, data: "a\nb\n.\nX\nd\n.\n"}
+  - name: an ed script without a newline at the end
+    args: [diff, -e, a, b]
+    files:
+      - {path: a, data: "a\nb"}
+      - {path: b, data: "a\nc"}
+  - name: a forward ed script
+    args: [diff, -f, a, b]
+    files:
+      - {path: a, data: "a\nb\nc\nd\ne\nf\n"}
+      - {path: b, data: "a\nB\nc\ne\nf\ng\nh\n"}
+  - name: the format of RCS
+    args: [diff, -n, a, b]
+    files:
+      - {path: a, data: "a\nb\nc\nd\ne\nf\n"}
+      - {path: b, data: "a\nB\nc\ne\nf\ng\nh\n"}
+  - name: the format of RCS without a newline at the end
+    args: [diff, --rcs, a, b]
+    files:
+      - {path: a, data: "a\nb"}
+      - {path: b, data: "a\nc"}
+  - name: side by side
+    args: [diff, -y, a, b]
+    files:
+      - {path: a, data: "abc\n\tx\nsame\nlonglonglonglonglonglonglonglonglonglong line here\ndel\n"}
+      - {path: b, data: "abd\n\ty\nsame\nlonglonglonglonglonglonglonglonglonglong line HERE\nins\nmore\n"}
+  - name: side by side with a width of 40
+    args: [diff, -y, -W, "40", a, b]
+    files:
+      - {path: a, data: "abc\n\tx\nsame\nlonglonglonglonglonglonglonglonglonglong line here\ndel\n"}
+      - {path: b, data: "abd\n\ty\nsame\nlonglonglonglonglonglonglonglonglonglong line HERE\nins\nmore\n"}
+  - name: side by side with a width of 41
+    args: [diff, --side-by-side, --width=41, a, b]
+    files:
+      - {path: a, data: "abc\n\tx\nsame\nlonglonglonglonglonglonglonglonglonglong line here\ndel\n"}
+      - {path: b, data: "abd\n\ty\nsame\nlonglonglonglonglonglonglonglonglonglong line HERE\nins\nmore\n"}
+  - name: side by side without the common lines
+    args: [diff, -y, --suppress-common-lines, -W, "30", a, b]
+    files:
+      - {path: a, data: "abc\n\tx\nsame\nlonglonglonglonglonglonglonglonglonglong line here\ndel\n"}
+      - {path: b, data: "abd\n\ty\nsame\nlonglonglonglonglonglonglonglonglonglong line HERE\nins\nmore\n"}
+  - name: side by side with the left column
+    args: [diff, -y, --left-column, -W, "30", a, b]
+    files:
+      - {path: a, data: "abc\n\tx\nsame\nlonglonglonglonglonglonglonglonglonglong line here\ndel\n"}
+      - {path: b, data: "abd\n\ty\nsame\nlonglonglonglonglonglonglonglonglonglong line HERE\nins\nmore\n"}
+  - name: side by side with tabs expanded
+    args: [diff, -y, -t, -W, "30", a, b]
+    files:
+      - {path: a, data: "abc\n\tx\nsame\nlonglonglonglonglonglonglonglonglonglong line here\ndel\n"}
+      - {path: b, data: "abd\n\ty\nsame\nlonglonglonglonglonglonglonglonglonglong line HERE\nins\nmore\n"}
+  - name: side by side with deleted lines and control characters
+    args: [diff, -y, -W, "30", a, b]
+    files:
+      - {path: a, data: "a\n.\nb\nc\nd\nx\x01y\x7fz\n"}
+      - {path: b, data: "a\nb\n.\nX\nd\n.\n"}
+  - name: side by side with a small width
+    args: [diff, -y, -W, "5", a, b]
+    files:
+      - {path: a, data: "abc\nsame\n"}
+      - {path: b, data: "abd\nsame\n"}
+  - name: side by side and a tab size
+    args: [diff, -y, --tabsize=4, -W, "30", a, b]
+    files:
+      - {path: a, data: "a\tb\nsame\n"}
+      - {path: b, data: "a\tc\nsame\n"}
+  - name: expand tabs
+    args: [diff, -t, -u, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "a\tb\n\nx\n\tq\n"}
+      - {path: b, data: "a\tc\n\ny\n\tq\n"}
+  - name: initial tab
+    args: [diff, -T, a, b]
+    files:
+      - {path: a, data: "a\tb\n\nx\n\tq\n"}
+      - {path: b, data: "a\tc\n\ny\n\tq\n"}
+  - name: initial tab in unified
+    args: [diff, -T, -u, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "a\tb\n\nx\n\tq\n"}
+      - {path: b, data: "a\tc\n\ny\n\tq\n"}
+  - name: initial tab in context
+    args: [diff, -T, -c, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "a\tb\n\nx\n\tq\n"}
+      - {path: b, data: "a\tc\n\ny\n\tq\n"}
+  - name: expand tabs with a tab size
+    args: [diff, -t, --tabsize=4, -c, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "a\tb\n\nx\n\tq\n"}
+      - {path: b, data: "a\tc\n\ny\n\tq\n"}
+  - name: suppress the blank before empty lines
+    args: [diff, --suppress-blank-empty, -u, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "a\tb\n\nx\n\tq\n"}
+      - {path: b, data: "a\tc\n\ny\n\tq\n"}
+  - name: suppress the blank in the normal format
+    args: [diff, --suppress-blank-empty, -T, a, b]
+    files:
+      - {path: a, data: "a\n\n"}
+      - {path: b, data: "b\n"}
+  - name: show the function of C
+    args: [diff, -p, -U1, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "int main_function_with_a_very_long_name_indeed(void)   \n  x1\n  x2\n  x3\n  x4\n  x5\n  x6\n_other  \n y\n z\n w\n q\n"}
+      - {path: b, data: "int main_function_with_a_very_long_name_indeed(void)   \n  x1\n  x2\n  x3\n  x4\n  X5\n  x6\n_other  \n y\n z\n w\n Q\n"}
+  - name: show the function in context
+    args: [diff, -p, -C1, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "int f(void)\n{\n  a;\n  b;\n  c;\n  d;\n}\n"}
+      - {path: b, data: "int f(void)\n{\n  a;\n  b;\n  C;\n  d;\n}\n"}
+  - name: show a function line
+    args: [diff, -F, "^_", -U1, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "_one\n1\n2\n3\n4\n_two\n5\n6\n7\n"}
+      - {path: b, data: "_one\n1\nX\n3\n4\n_two\n5\n6\nY\n"}
+  - name: color never
+    args: [diff, --color=never, a, b]
+    files:
+      - {path: a, data: "a\n"}
+      - {path: b, data: "b\n"}
+  - name: a bad color
+    args: [diff, --color=bad, a, b]
+  - name: a file and a directory
+    args: [diff, a, d]
+    files:
+      - {path: d, dir: true}
+      - {path: a, data: "1\n"}
+      - {path: d/a, data: "2\n"}
+  - name: a directory and a file
+    args: [diff, d, a]
+    files:
+      - {path: d, dir: true}
+      - {path: a, data: "1\n"}
+      - {path: d/a, data: "2\n"}
+  - name: a directory without the file
+    args: [diff, a, d]
+    files:
+      - {path: a, data: "1\n"}
+      - {path: d, dir: true}
+  - name: the standard input and a directory
+    args: [diff, "-", d]
+    files:
+      - {path: d, dir: true}
+  - name: the standard input
+    args: [diff, "-", a]
+    stdin: "1\n2\n"
+    files:
+      - {path: a, data: "1\n3\n"}
+  - name: directories
+    args: [diff, da, db]
+    files: &tree
+      - {path: da, dir: true}
+      - {path: db, dir: true}
+      - {path: da/sub, dir: true}
+      - {path: db/sub, dir: true}
+      - {path: da/only, dir: true}
+      - {path: db/s2, dir: true}
+      - {path: da/s2, dir: true}
+      - {path: da/f, data: "1\n"}
+      - {path: db/f, data: "2\n"}
+      - {path: da/sub/g, data: "x\n"}
+      - {path: db/sub/g, data: "y\n"}
+      - {path: da/same, data: "same\n"}
+      - {path: db/same, data: "same\n"}
+      - {path: da/fa, data: "a\n"}
+      - {path: db/fa, dir: true}
+      - {path: da/e, data: ""}
+      - {path: db/e, dir: true}
+      - {path: da/ob, data: "b\n"}
+      - {path: db/zz, data: "z\n"}
+      - {path: da/only/k, data: "k\n"}
+      - {path: db/s2/k, data: "x\n"}
+      - {path: da/s2/k, data: "x\n"}
+  - name: directories, recursive
+    args: [diff, -r, da, db]
+    files: *tree
+  - name: directories, recursive and unified
+    args: [diff, -ru, -L, A, -L, B, da, db]
+    files: *tree
+  - name: directories, recursive and brief
+    args: [diff, -rq, da, db]
+    files: *tree
+  - name: directories, new files
+    args: [diff, -rN, --brief, da, db]
+    files: *tree
+  - name: directories, new files in the normal format
+    args: [diff, -r, -N, da, db]
+    files: *tree
+  - name: directories, unidirectional new files
+    args: [diff, -rP, da, db]
+    files: *tree
+  - name: directories, report identical
+    args: [diff, -rs, da, db]
+    files: *tree
+  - name: directories, exclude
+    args: [diff, -r, -x, "f*", --exclude=s2, da, db]
+    files: *tree
+  - name: directories, exclude from a file
+    args: [diff, -r, -X, ex, da, db]
+    files:
+      - {path: da, dir: true}
+      - {path: db, dir: true}
+      - {path: ex, data: "s*\nf\n"}
+      - {path: da/f, data: "1\n"}
+      - {path: db/f, data: "2\n"}
+      - {path: da/s, data: "1\n"}
+      - {path: db/s, data: "2\n"}
+      - {path: da/t, data: "1\n"}
+      - {path: db/t, data: "2\n"}
+  - name: directories, starting file
+    args: [diff, -S, s, da, db]
+    files: *tree
+  - name: directories with a slash
+    args: [diff, da/, db]
+    files: *tree
+  - name: directories, the flags in the line of each pair
+    args: [diff, -r, -b, "--label=x", -Ly, -U2, da, db]
+    files:
+      - {path: da, dir: true}
+      - {path: db, dir: true}
+      - {path: da/f, data: "1\n"}
+      - {path: db/f, data: "2\n"}
+  - name: directories, a name that needs quotes in the flags
+    args: [diff, -r, -L, "x y", --label, "it's", da, db]
+    files:
+      - {path: da, dir: true}
+      - {path: db, dir: true}
+      - {path: da/f, data: "1\n"}
+      - {path: db/f, data: "2\n"}
+  - name: directories, binary files
+    args: [diff, -r, da, db]
+    files:
+      - {path: da, dir: true}
+      - {path: db, dir: true}
+      - {path: da/f, data: "a\0b\n"}
+      - {path: db/f, data: "a\0c\n"}
+  - name: directories, ignore the case of names
+    args: [diff, --ignore-file-name-case, ca, cb]
+    files:
+      - {path: ca, dir: true}
+      - {path: cb, dir: true}
+      - {path: ca/B, data: "1\n"}
+      - {path: ca/a, data: "1\n"}
+      - {path: cb/b, data: "2\n"}
+      - {path: cb/A, data: "2\n"}
+  - name: directories, the case of names counts
+    args: [diff, ca, cb]
+    files:
+      - {path: ca, dir: true}
+      - {path: cb, dir: true}
+      - {path: ca/B, data: "1\n"}
+      - {path: ca/a, data: "1\n"}
+      - {path: cb/b, data: "2\n"}
+      - {path: cb/A, data: "2\n"}
+  - name: directories, a symbolic link
+    args: [diff, -r, da, db]
+    files:
+      - {path: da, dir: true}
+      - {path: db, dir: true}
+      - {path: da/l, link: t}
+      - {path: da/t, data: "1\n"}
+      - {path: db/l, data: "2\n"}
+      - {path: db/t, data: "1\n"}
+  - name: directories, a symbolic link without dereference
+    args: [diff, -r, --no-dereference, da, db]
+    files:
+      - {path: da, dir: true}
+      - {path: db, dir: true}
+      - {path: da/l, link: t}
+      - {path: da/t, data: "1\n"}
+      - {path: db/l, data: "2\n"}
+      - {path: db/t, data: "1\n"}
+  - name: directories, symbolic links that differ
+    args: [diff, -r, --no-dereference, da, db]
+    files:
+      - {path: da, dir: true}
+      - {path: db, dir: true}
+      - {path: da/l, link: t}
+      - {path: db/l, link: u}
+      - {path: da/m, link: t}
+      - {path: db/m, link: t}
+  - name: directories, a dangling link
+    args: [diff, -r, da, db]
+    files:
+      - {path: da, dir: true}
+      - {path: db, dir: true}
+      - {path: da/l, link: nowhere}
+      - {path: db/l, data: "x\n"}
+  - name: from file
+    args: [diff, --from-file=a, b, c]
+    files:
+      - {path: a, data: "1\n"}
+      - {path: b, data: "2\n"}
+      - {path: c, data: "1\n"}
+  - name: to file
+    args: [diff, --to-file, a, b, c]
+    files:
+      - {path: a, data: "1\n"}
+      - {path: b, data: "2\n"}
+      - {path: c, data: "3\n"}
+  - name: from file and to file
+    args: [diff, --from-file=a, --to-file=b]
+    files:
+      - {path: a, data: "1\n"}
+      - {path: b, data: "2\n"}
+  - name: new file at the top
+    args: [diff, -N, missing, a]
+    files:
+      - {path: a, data: "1\n2\n"}
+  - name: new file at the top, second
+    args: [diff, -N, a, missing]
+    files:
+      - {path: a, data: "1\n2\n"}
+  - name: new file and two missing files
+    args: [diff, -N, missing, missing2]
+  - name: unidirectional new file
+    args: [diff, -P, missing, a]
+    files:
+      - {path: a, data: "1\n"}
+  - name: unidirectional new file, second missing
+    args: [diff, -P, a, missing]
+    files:
+      - {path: a, data: "1\n"}
+  - name: a missing file
+    args: [diff, missing, a]
+    files:
+      - {path: a, data: "1\n"}
+  - name: a name that needs quotes
+    args: [diff, "x y", a]
+    files:
+      - {path: a, data: "1\n"}
+  - name: a missing operand
+    args: [diff, a]
+  - name: no operands
+    args: [diff]
+  - name: an extra operand
+    args: [diff, a, b, c]
+  - name: conflicting styles
+    args: [diff, -c, -u, a, b]
+  - name: conflicting styles, normal
+    args: [diff, --normal, -e, a, b]
+  - name: brief beats the style
+    args: [diff, -q, -u, a, b]
+    files:
+      - {path: a, data: "1\n"}
+      - {path: b, data: "2\n"}
+  - name: a bad context length
+    args: [diff, -C, x, a, b]
+  - name: a negative context length
+    args: [diff, -U, "-1", a, b]
+  - name: a bad context length in a long flag
+    args: [diff, --context=x, a, b]
+  - name: a bad width
+    args: [diff, -W, "0", a, b]
+  - name: a bad tab size
+    args: [diff, --tabsize=x, a, b]
+  - name: a bad horizon
+    args: [diff, --horizon-lines=x, a, b]
+  - name: an unknown flag
+    args: [diff, -k, a, b]
+  - name: an unknown long flag
+    args: [diff, --foo, a, b]
+  - name: an ambiguous long flag
+    args: [diff, --ig, a, b]
+  - name: a missing value
+    args: [diff, a, b, -U]
+  - name: horizon lines
+    args: [diff, --horizon-lines=3, a, b]
+    files:
+      - {path: a, data: "a\nd\na\nd\nd\n"}
+      - {path: b, data: "d\na\na\na\nd\nd\nb\n"}
+  - name: minimal
+    args: [diff, -d, a, b]
+    files:
+      - {path: a, data: "b\nb\nb\na\nb\nb\nb\na\nb\nb\na\n"}
+      - {path: b, data: "a\na\na\na\na\na\nb\na\n"}
+  - name: not minimal
+    args: [diff, a, b]
+    skip: "GNU diff gives up the shortest script here, with a heuristic that the applet does not have"
+    files:
+      - {path: a, data: "b\nb\nb\na\nb\nb\nb\na\nb\nb\na\n"}
+      - {path: b, data: "a\na\na\na\na\na\nb\na\n"}
+  - name: a long line
+    args: [diff, a, b]
+    files:
+      - {path: a, data: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx1\n"}
+      - {path: b, data: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx2\n"}
+  - name: side by side without a newline at the end
+    args: [diff, -y, -W, "20", a, b]
+    files:
+      - {path: a, data: "a\nb"}
+      - {path: b, data: "a\nb\n"}
+  - name: brief with ignored white space
+    args: [diff, -q, -b, a, b]
+    files:
+      - {path: a, data: "a  b\n"}
+      - {path: b, data: "a b\n"}
+  - name: ignore case applies to -I
+    args: [diff, -i, -I, "^x", a, b]
+    files:
+      - {path: a, data: "a\nX1\nb\n"}
+      - {path: b, data: "a\nX2\nb\n"}
+  - name: an ed script that deletes everything
+    args: [diff, -e, a, b]
+    files:
+      - {path: a, data: "1\n2\n3\n"}
+      - {path: b, data: ""}
+  - name: the standard input twice
+    args: [diff, "-", "-"]
+    stdin: "1\n"
+  - name: to file that is a directory
+    args: [diff, --to-file=d/, a, b]
+    skip: "GNU diff 3.12 does not find a relative directory of --to-file beside operands that are files, and the applet compares a with d/a"
+    files:
+      - {path: a, data: "1\n"}
+      - {path: b, data: "2\n"}
+      - {path: d, dir: true}
+      - {path: d/a, data: "1\n"}
+      - {path: d/b, data: "3\n"}
+  - name: identical directories
+    args: [diff, -rs, da, db]
+    files:
+      - {path: da, dir: true}
+      - {path: db, dir: true}
+      - {path: da/f, data: "1\n"}
+      - {path: db/f, data: "1\n"}
+  - name: directories, a new subdirectory
+    args: [diff, -rNu, -L, A, -L, B, da, db]
+    files:
+      - {path: da, dir: true}
+      - {path: db, dir: true}
+      - {path: da/sub, dir: true}
+      - {path: da/sub/deep, dir: true}
+      - {path: da/sub/deep/f, data: "1\n"}
+      - {path: da/sub/g, data: "2\n"}
+  - name: context with insertions only
+    args: [diff, -c, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "1\n2\n3\n"}
+      - {path: b, data: "1\n2\nx\n3\n"}
+  - name: unified with two hunks that touch
+    args: [diff, -U1, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "1\n2\n3\n4\n5\n6\n7\n"}
+      - {path: b, data: "1\nX\n3\n4\nY\n6\n7\n"}
+  - name: unified with two hunks one line apart
+    args: [diff, -U1, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "1\n2\n3\n4\n5\n6\n7\n"}
+      - {path: b, data: "1\nX\n3\n4\n5\nY\n7\n"}
+  - name: help
+    args: [diff, --help]
+    skip: "the help is in the words of hail"
+  - name: to file that is a directory, with directories
+    args: [diff, --to-file=d, e]
+    files:
+      - {path: d, dir: true}
+      - {path: d/a, data: "1\n"}
+      - {path: d/b, data: "3\n"}
+      - {path: e, dir: true}
+      - {path: e/a, data: "5\n"}
+  - name: side by side, lines without a newline
+    args: [diff, -y, -W, "20", a, b]
+    files:
+      - {path: a, data: "c\nd\n"}
+      - {path: b, data: "b"}
+  - name: side by side, an incomplete line on the left
+    args: [diff, -y, -W, "20", a, b]
+    files:
+      - {path: a, data: "b"}
+      - {path: b, data: "c\nd\n"}
+  - name: color always, normal
+    args: [diff, --color=always, a, b]
+    files:
+      - {path: a, data: "a\nb\nc\n"}
+      - {path: b, data: "a\nX\nb\n"}
+  - name: color always, unified
+    args: [diff, --color=always, -u, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "a\nb\nc"}
+      - {path: b, data: "a\nX\nb\n"}
+  - name: color always, context
+    args: [diff, --color=always, -c, -L, old, -L, new, a, b]
+    files:
+      - {path: a, data: "a\nb\nc\n"}
+      - {path: b, data: "a\nX\nb\n"}
+  - name: color always, side by side
+    args: [diff, --color=always, -y, -W, "20", a, b]
+    files:
+      - {path: a, data: "a\nb\nc\n"}
+      - {path: b, data: "a\nX\nb\nd\n"}
+  - name: color auto without a terminal
+    args: [diff, --color, a, b]
+    files:
+      - {path: a, data: "a\n"}
+      - {path: b, data: "b\n"}
+  # The colors on a terminal and --palette (W122).
+  - name: color auto on a terminal
+    args: [diff, --color=auto, -u, -L, old, -L, new, a, b]
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+    files: &pf
+      - {path: a, data: "1\n2\n3\n4\n"}
+      - {path: b, data: "1\nx\n3\n4\ny\n"}
+  - name: color on a terminal
+    args: [diff, --color, -u, -L, old, -L, new, a, b]
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+    files: *pf
+  - name: color auto on a terminal without TERM
+    args: [diff, --color=auto, -u, -L, old, -L, new, a, b]
+    terminal: {stdout: true}
+    files: *pf
+  - name: color auto on a terminal with an empty TERM
+    args: [diff, --color=auto, -u, -L, old, -L, new, a, b]
+    env: [TERM=]
+    terminal: {stdout: true}
+    files: *pf
+  - name: color auto on a dumb terminal
+    args: [diff, --color=auto, -u, -L, old, -L, new, a, b]
+    env: [TERM=dumb]
+    terminal: {stdout: true}
+    files: *pf
+  - name: color auto on a terminal without colors
+    args: [diff, --color=auto, -u, -L, old, -L, new, a, b]
+    env: [TERM=vt100]
+    terminal: {stdout: true}
+    files: *pf
+  - name: color auto on an unknown terminal
+    args: [diff, --color=auto, -u, -L, old, -L, new, a, b]
+    env: [TERM=nosuchterminal]
+    terminal: {stdout: true}
+    files: *pf
+  - name: color auto on a terminal with NO_COLOR
+    args: [diff, --color=auto, -u, -L, old, -L, new, a, b]
+    env: [TERM=xterm, NO_COLOR=1]
+    terminal: {stdout: true}
+    files: *pf
+  - name: no color on a terminal
+    args: [diff, -u, -L, old, -L, new, a, b]
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+    files: *pf
+  - name: color never on a terminal
+    args: [diff, --color=never, -u, -L, old, -L, new, a, b]
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+    files: *pf
+  - name: color always on a dumb terminal
+    args: [diff, --color=always, -u, -L, old, -L, new, a, b]
+    env: [TERM=dumb]
+    terminal: {stdout: true}
+    files: *pf
+  - name: the color yes
+    args: [diff, "--color=yes", a, b]
+    files: *pf
+  - name: the color force
+    args: [diff, "--color=force", a, b]
+    files: *pf
+  - name: the color none
+    args: [diff, "--color=none", a, b]
+    files: *pf
+  - name: the color no
+    args: [diff, "--color=no", a, b]
+    files: *pf
+  - name: the color tty
+    args: [diff, "--color=tty", a, b]
+    files: *pf
+  - name: the color empty
+    args: [diff, "--color=", a, b]
+    files: *pf
+  - name: a palette
+    args: [diff, --color=always, "--palette=hd=4:ad=35:de=34:ln=33", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a palette, normal
+    args: [diff, --color=always, "--palette=hd=4:ad=35:de=34:ln=33", a, b]
+    files: *pf
+  - name: a palette, context
+    args: [diff, --color=always, "--palette=hd=4:ad=35:de=34:ln=33", -c, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a palette, side by side
+    args: [diff, --color=always, "--palette=hd=4:ad=35:de=34:ln=33", -y, -W, 30, a, b]
+    files: *pf
+  - name: a palette on a terminal
+    args: [diff, --color, "--palette=ad=35", -u, -L, old, -L, new, a, b]
+    env: [TERM=xterm]
+    terminal: {stdout: true}
+    files: *pf
+  - name: a palette without color
+    args: [diff, "--palette=hd=4", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a palette with a reset
+    args: [diff, --color=always, "--palette=rs=7:hd=4", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a palette with the text around a code
+    args: [diff, --color=always, "--palette=lc=<:rc=>:ec=E:hd=4", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a palette with an empty value
+    args: [diff, --color=always, "--palette=hd=:ad=5", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: an empty palette
+    args: [diff, --color=always, "--palette=", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a palette of colons
+    args: [diff, --color=always, "--palette=::hd=4:", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a palette that names a key twice
+    args: [diff, --color=always, "--palette=hd=1:hd=2", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: two palettes
+    args: [diff, --color=always, "--palette=hd=4", "--palette=ad=35", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a palette with an entry of ls
+    args: [diff, --color=always, "--palette=*.c=1:ad=35", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a palette with escapes
+    args: [diff, --color=always, "--palette=hd=\\e\\E\\a\\_\\?\\\\\\^\\:\\=\\9:ad=^?^@^a^[:de=\\x4142\\x\\1234\\101:ln=a=b", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a palette with an unknown key
+    args: [diff, --color=always, "--palette=zz=4", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a palette with a capital key
+    args: [diff, --color=always, "--palette=HD=4", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a palette of ls
+    args: [diff, --color=always, "--palette=mt=4", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a palette without a value
+    args: [diff, --color=always, "--palette=hd", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a palette of one letter
+    args: [diff, --color=always, "--palette=h", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a palette without a key
+    args: [diff, --color=always, "--palette==4", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a palette with a long key
+    args: [diff, --color=always, "--palette=hdx=1", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a palette with a key of a letter and a sign
+    args: [diff, --color=always, "--palette=a=1", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a palette with a bad caret
+    args: [diff, --color=always, "--palette=hd=^!", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a palette with a caret at the end
+    args: [diff, --color=always, "--palette=hd=1^", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a palette with a backslash at the end
+    args: [diff, --color=always, "--palette=hd=1\\", -u, -L, old, -L, new, a, b]
+    files: *pf
+  - name: a bad palette and color never
+    args: [diff, --color=never, "--palette=zz=4", a, b]
+    files: *pf
+  - name: a bad palette and color auto on a pipe
+    args: [diff, --color=auto, "--palette=zz=4", a, b]
+    files: *pf
+  - name: a bad palette and identical files
+    args: [diff, --color=always, "--palette=zz=4", a, a]
+    files: *pf
+  - name: a bad palette and brief
+    args: [diff, --color=always, "--palette=zz=4", -q, a, b]
+    files: *pf
+  - name: a bad palette and an ed script
+    args: [diff, --color=always, "--palette=zz=4", -e, a, b]
+    files: *pf
+  - name: a bad palette and identical files side by side
+    args: [diff, --color=always, "--palette=zz=4", -y, -W, 20, a, a]
+    files: *pf
+  - name: a palette and folders
+    args: [diff, --color=always, "--palette=hd=4:ln=33", -r, -u, -L, old, -L, new, d1, d2]
+    files: &pdirs
+      - {path: d1, dir: true}
+      - {path: d2, dir: true}
+      - {path: d1/only, data: "x\n"}
+      - {path: d1/same, data: "1\n"}
+      - {path: d2/same, data: "2\n"}
+      - {path: d1/z, data: "1\n"}
+      - {path: d2/z, data: "3\n"}
+  - name: a bad palette and folders
+    args: [diff, --color=always, "--palette=zz=4", -r, d1, d2]
+    files: *pdirs
+  - name: a palette with a bad entry and folders
+    args: [diff, --color=always, "--palette=ad=35:hd=4:de=^!", -r, -u, -L, old, -L, new, d1, d2]
+    files: *pdirs

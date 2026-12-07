@@ -1,0 +1,109 @@
+# The cases of the applet expand (D51). internal/cmd/appletgolden records
+# the answers of GNU expand to them in golden/expand.yaml.
+cases:
+  - name: the default stops
+    args: [expand]
+    stdin: "a\tb\tc\n\tx\n12345678\ty\n"
+  - name: every four columns
+    args: [expand, -t4, f]
+    files:
+      - {path: f, data: "a\tb\tc\n"}
+  - name: a list of stops
+    args: [expand, -t, "2,5"]
+    stdin: "a\tb\tc\td\n"
+  - name: a list with an extension
+    args: [expand, -t, "2,5,/3"]
+    stdin: "a\tb\tc\td\te\n"
+  - name: a list with an increment
+    args: [expand, -t, "2,5,+3"]
+    stdin: "a\tb\tc\td\te\n"
+  - name: an extension alone
+    args: [expand, -t, /3]
+    stdin: "a\tb\n"
+  - name: an increment alone
+    args: [expand, -t, "+3"]
+    stdin: "a\tb\n"
+  - name: blanks separate the list
+    args: [expand, -t, " 2 4"]
+    stdin: "a\tb\tc\n"
+  - name: two lists
+    args: [expand, -t, "2", -t, "5"]
+    stdin: "a\tb\tc\n"
+  - name: an empty item
+    args: [expand, -t, "2,,3"]
+    stdin: "a\tb\tc\n"
+  - name: an empty list
+    args: [expand, -t, ""]
+    stdin: "a\tb\n"
+  - name: zero as an extension
+    args: [expand, -t, /0]
+    stdin: "a\tb\n"
+  - name: two signs
+    args: [expand, -t, "++3"]
+    stdin: "a\tb\tc\n"
+  - name: initial tabs only
+    args: [expand, -i, -t4]
+    stdin: "\t\ta\tb\n  \tc\td\n"
+  - name: initial tabs with a list
+    args: [expand, -i, -t, "3,6"]
+    stdin: "\t\ta\tb\n"
+  - name: tabs past the last stop
+    args: [expand, -t, "3,6"]
+    stdin: "\t\t\ta\n"
+  - name: a backspace
+    args: [expand]
+    stdin: "ab\bc\td\n"
+  - name: a last line without a newline
+    args: [expand, -t2]
+    stdin: "a\tb"
+  - name: wide characters in UTF-8
+    args: [expand, -t4]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "é\tx\n中\tx\n"
+  - name: characters of UTF-8 in the C locale
+    args: [expand, -t4]
+    stdin: "é\tx\n中\tx\n"
+  - name: the old form
+    args: [expand, -4]
+    stdin: "a\tb\n"
+  - name: the old form with a list
+    args: [expand, "-4,8"]
+    stdin: "a\tb\tc\n"
+  - name: tab size zero
+    args: [expand, -t, "0"]
+  - name: a zero in a list
+    args: [expand, -t, "2,0"]
+  - name: stops not ascending
+    args: [expand, -t, "5,3"]
+  - name: equal stops
+    args: [expand, -t, "2,2"]
+  - name: an invalid character
+    args: [expand, -t, x]
+  - name: an invalid character in a list
+    args: [expand, -t, "2,x,3"]
+  - name: a minus sign
+    args: [expand, -t, "-3"]
+  - name: a slash after digits
+    args: [expand, -t, 3/]
+  - name: an extension before the last value
+    args: [expand, -t, "/3,4"]
+  - name: an increment before the last value
+    args: [expand, -t, "+3,4"]
+  - name: an extension and an increment
+    args: [expand, -t, "2,/3,+4"]
+  - name: a stop too large
+    args: [expand, -t, "9223372036854775808"]
+  - name: a stop too large in a list
+    args: [expand, -t, "2,99999999999999999999"]
+  - name: a missing file
+    args: [expand, nofile, f]
+    files:
+      - {path: f, data: "\ta\n"}
+  - name: a directory
+    args: [expand, .]
+  - name: an unknown flag
+    args: [expand, -x]
+  - name: a missing value
+    args: [expand, -t]
+  - name: a value for a flag that takes none
+    args: [expand, --initial=1]

@@ -1,0 +1,10 @@
+# The cases of the applet logname (D51). internal/cmd/appletgolden records
+# the answers of GNU logname to them in golden/logname.yaml. The user
+# differs from host to host, so these cases cover the errors.
+cases:
+  - name: an extra operand
+    args: [logname, x]
+  - name: an unknown flag
+    args: [logname, -x]
+  - name: an unknown long flag
+    args: [logname, --foo]

@@ -1,0 +1,76 @@
+# The answers of ipcs from util-linux 2.42.4 to the cases in testdata/applets/ipcs.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: ipcs from util-linux 2.42.4
+cases:
+- name: an unknown flag
+  stdout: ""
+  stderr: "ipcs: unrecognized option '--bogus'\nTry 'ipcs --help' for more information.\n"
+  status: 1
+- name: an unknown letter
+  stdout: ""
+  stderr: "ipcs: invalid option -- 'z'\nTry 'ipcs --help' for more information.\n"
+  status: 1
+- name: a missing id
+  stdout: ""
+  stderr: "ipcs: option requires an argument -- 'i'\nTry 'ipcs --help' for more information.\n"
+  status: 1
+- name: a missing long id
+  stdout: ""
+  stderr: "ipcs: option '--id' requires an argument\nTry 'ipcs --help' for more information.\n"
+  status: 1
+- name: an id that is not a number
+  stdout: ""
+  stderr: "ipcs: failed to parse id argument: 'x'\n"
+  status: 1
+- name: an id in hexadecimal
+  stdout: ""
+  stderr: "ipcs: failed to parse id argument: '0x10'\n"
+  status: 1
+- name: an id past the limit
+  stdout: ""
+  stderr: "ipcs: failed to parse id argument: '2147483648': Numerical result out of range\n"
+  status: 1
+- name: an id without a kind
+  stdout: ""
+  stderr: "ipcs: when using an ID, a single resource must be specified\n"
+  status: 1
+- name: an id with two kinds
+  stdout: ""
+  stderr: "ipcs: when using an ID, a single resource must be specified\n"
+  status: 1
+- name: an id with all
+  stdout: ""
+  stderr: "ipcs: when using an ID, a single resource must be specified\n"
+  status: 1
+- name: an id below 0 without a kind
+  stdout: ""
+  stderr: "ipcs: when using an ID, a single resource must be specified\n"
+  status: 1
+- name: a bad id before the kinds
+  stdout: ""
+  stderr: "ipcs: failed to parse id argument: 'x'\n"
+  status: 1
+- name: an id that no set of semaphores has
+  stdout: ""
+  stderr: "ipcs: id 2147483647 not found\n"
+  status: 0
+- name: an id that no segment has
+  stdout: ""
+  stderr: "ipcs: id 2147483647 not found\n"
+  status: 0
+- name: an ambiguous flag
+  stdout: ""
+  stderr: "ipcs: option '--s' is ambiguous; possibilities: '--shmems' '--semaphores' '--summary'\nTry 'ipcs --help' for more information.\n"
+  status: 1
+- name: an ambiguous flag of help
+  stdout: ""
+  stderr: "ipcs: option '--h' is ambiguous; possibilities: '--human' '--help'\nTry 'ipcs --help' for more information.\n"
+  status: 1
+- name: a bool flag with a value
+  stdout: ""
+  stderr: "ipcs: option '--bytes' doesn't allow an argument\nTry 'ipcs --help' for more information.\n"
+  status: 1
+- name: time with a value
+  stdout: ""
+  stderr: "ipcs: option '--time' doesn't allow an argument\nTry 'ipcs --help' for more information.\n"
+  status: 1

@@ -27,7 +27,7 @@ func start(path string, argv []string, attr *Attr) (*Process, error) {
 		Path: path,
 		Args: argv,
 		Env:  env,
-		Dir:  attr.Dir,
+		Dir:  childDir(attr),
 	}
 	setFiles(cmd, attr.Files)
 	sys, err := sysProcAttr(attr)
@@ -36,7 +36,7 @@ func start(path string, argv []string, attr *Attr) (*Process, error) {
 	}
 	cmd.SysProcAttr = sys
 	if err := cmd.Start(); err != nil {
-		return nil, err
+		return nil, nsError(attr.Namespaces, err)
 	}
 	return &Process{Pid: cmd.Process.Pid, sys: sysProcess{cmd: cmd}}, nil
 }

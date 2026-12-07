@@ -65,7 +65,7 @@ missing.
 | Jobs | A job of `&` runs on a goroutine with a made-up process ID, or under a keeper (D29), which holds a real process ID and a process group and passes each signal on to hail. | A way to stop, continue and end an applet when its job gets a signal. |
 | Processes | `proc` starts every child. The starter, a copy of hail, sets the umask, the limits and the signal actions of a child (D6, D24). | Attributes for `nice`, `chroot`, `setsid`, the CPU affinity and the personality, so that a wrapper such as `nice` can give them to its program. |
 | Help and flags | ox parses the command line of hail, with abbreviations of long flags and optional values. `ox/_tools/oximport` reads the flags of programs such as `cp`, `du`, `tar`, `kubectl` and `podman`, and writes ox programs with the same flags. | The changes to ox in W85, such as flags with a short name only and the old numeric options. |
-| Regular expressions | `=~` turns a POSIX ERE into the syntax of the package `regexp` of Go (`interp/regex.go`). It has no back references. | An engine for POSIX BRE and ERE with back references, for `grep`, `expr`, `csplit`, `nl` and `find -regex` (W93). |
+| Regular expressions | On 2026-12-06, `=~` turned a POSIX ERE into the syntax of the package `regexp` of Go (`interp/regex.go`), with no back references. The package `regex` of W93 now gives POSIX BRE and ERE with back references to `=~` and to the applets. | An engine for POSIX BRE and ERE with back references, for `grep`, `expr`, `csplit`, `nl` and `find -regex` (W93). |
 | Text and time | `printf`, `test`, `echo` and `strftime` are in `interp`. The module `pattern` matches globs (D40). Locales C, UTF-8 and Big5 are known (D41). | These pieces as packages that an applet can import, outside `interp`. |
 | Main | `main.go` is the package `main` at the root of the module. It reads the name of the binary for `bash`, `sh` and `rbash` (D19). | A fast path for the name of an applet, and a package that another module can import to build hail with guests (W86). |
 
@@ -128,11 +128,14 @@ The two lists share 93 names, so 456 names are candidates.
 [applets/manifest.yaml](../applets/manifest.yaml) gives each one its tier,
 its reason, its reference and its suites. On 2026-12-06 it held 43 names of
 tier 1, 77 of tier 2, 35 of tier 3, 15 wrappers, 7 builtins, 55 for later,
-and 224 out. Where two programs of a command are common, the reference is
+and 224 out. Later that day the maintainer moved `uuencode`, `uudecode` and
+`iptunnel` to later, because few systems use them now. Where two programs of a command are common, the reference is
 the program that Arch Linux installs (D51). So four programs of coreutils
 follow another reference, because Arch installs another program under
 their names: `groups` follows shadow, `hostname` GNU inetutils, `kill`
-util-linux, and `uptime` procps-ng. `applets/manifest_test.go`
+util-linux, and `uptime` procps-ng. The maintainer added `file` later that day, in
+the list `other` of names that neither release has (W120).
+`applets/manifest_test.go`
 fails on a name of either release with no row, when the variables
 `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched sources.
 
@@ -160,7 +163,7 @@ and `cut -c`, and the patch is not the reference.
 | `nproc`, `arch`, `uname`, `tty`, `whoami`, `sync` | 1 | One system call each. `tty` names the terminal of the real descriptor behind the virtual one. |
 | `logname`, `hostid` | 2 | They follow `getlogin` and `gethostid` of glibc: `/proc/self/loginuid`, `/etc/hostid` and the address of the host. |
 | `env`, `timeout` | Wrapper | Without a program, `env` is tier 1. With one, both run the program through the dispatch of D48, so an applet runs in hail. `timeout` ends it with status 124. |
-| `nice`, `nohup`, `chroot` | Wrapper | A priority, an ignored SIGHUP and a root directory belong to a process. The program runs through the starter with the attribute, even when it is an applet. |
+| `nice`, `nohup`, `chroot` | Wrapper | A priority, an ignored SIGHUP and a root directory belong to a process. In the shell, the program runs through the starter with the attribute, even when it is an applet. In a whole process, the wrapper sets the attribute on itself and executes the program (D57). |
 | `stdbuf` | Out | It works through `LD_PRELOAD` of `libstdbuf.so` into a C program. A Go program cannot do that, and the real `stdbuf` needs the library from coreutils. |
 | `seq` | 2 | GNU computes with `long double`. Go has `float64`, so large values and long fractions need care. |
 | `nl`, `tac` | 2 | `nl -b p` and `tac -r` take a regular expression, and wait for W93. |
@@ -177,7 +180,7 @@ and `cut -c`, and the patch is not the reference.
 | `id`, `groups` | 2 | Pure Go reads `/etc/passwd` and `/etc/group`. NSS modules, such as LDAP, are not read, and an embedded image rarely has them. |
 | `stat`, `du`, `mktemp`, `shuf` | 2 | `stat` needs `statx` for the time of birth, and `stat -f` the statistics of a file system. `du` counts hard links once. `shuf` is random, so tests fix the source. |
 | `df` | 3 | The mount table, bind mounts, `--output`, and the rounding of `-h`. |
-| `ls`, `dir`, `vdir`, `dircolors` | 3 | Columns, quoting styles, colors, times, and `LS_COLORS`. The license of the database of `dircolors` needs a look before hail copies it. |
+| `ls`, `dir`, `vdir`, `dircolors` | 3 | Columns, quoting styles, colors, times, and `LS_COLORS`. The database of `dircolors` is under the GNU all-permissive license, and hail keeps its notice in `applets/internal/colordb`. |
 | `cp`, `mv`, `install` | 3 | Sparse files, reflinks, hard links, owners, times, extended attributes, `--backup`, the same file twice, and `mv` across file systems. `install -s` runs `strip`. |
 | `sort` | 3 | Keys, numeric modes, stability, `-S` and temporary files. The order of glibc in a locale other than C has no copy in Go. `sort` starts with the C locale only, and says so. |
 | `date` | 3 | The grammar of `-d`, the extensions of GNU to `strftime`, and the time zones. Names of months in locales other than C stay out at first. |
@@ -206,7 +209,7 @@ of coreutils are not repeated.
 | `grep`, `egrep`, `fgrep` | 3 | Needs the engine of W93, `-r`, context, binary files and the exit statuses. |
 | `diff` | 3 | The same edits are not the same output. The choice among equal edits follows GNU diffutils. |
 | `find`, `xargs` | 3 | `find` walks and evaluates a fixed expression. `-exec` and `xargs` run programs through the dispatch of D48. |
-| `strings`, `hexdump`, `hd`, `xxd`, `uuencode`, `uudecode`, `dos2unix`, `unix2dos`, `tree`, `getopt`, `which`, `run-parts`, `mountpoint`, `flock`, `logger`, `mesg`, `cal` | 2 | Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each. |
+| `strings`, `hexdump`, `hd`, `xxd`, `dos2unix`, `unix2dos`, `tree`, `getopt`, `which`, `run-parts`, `mountpoint`, `flock`, `logger`, `mesg`, `cal` | 2 | Small programs with one reference each: binutils, util-linux, vim, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each. |
 | `gunzip`, `zcat`, `bunzip2`, `bzcat` | 2 | Go decompresses both formats, and the output is the same bytes. |
 | `gzip` | 3 | The compressed bytes of Go differ from those of GNU gzip. A script that compares checksums of `.gz` files sees it. |
 | `tar` | 3 | GNU tar formats, `--transform`, sparse files, and the safety of extraction. |
@@ -215,9 +218,10 @@ of coreutils are not repeated.
 | `ps`, `top`, `vmstat`, `watch` | 3 | `ps` has three syntaxes of options and many formats. `top` and `watch` draw the screen. |
 | `pgrep`, `pkill`, `pidof`, `killall`, `free`, `fuser`, `sysctl`, `dmesg`, `lsmod`, `chattr`, `lsattr`, `ipcs`, `ipcrm`, `renice`, `clear`, `reset`, `time` | 2 | Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program. |
 | `setsid`, `chrt`, `taskset`, `ionice`, `setarch`, `linux32`, `linux64` | Wrapper | Each sets an attribute of a process for the program that it runs. |
-| `ip`, `ipaddr`, `iplink`, `iproute`, `iprule`, `iptunnel` | 3 | Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`. |
+| `ip`, `ipaddr`, `iplink`, `iproute`, `iprule` | 3 | Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`. |
 | `ping`, `ping6`, `nslookup`, `wget`, `nc` | Later | Each has its own output format and a network to test against. `nc` has two incompatible families, and follows openbsd-netcat, which Arch Linux installs. `ping` follows iputils (D51). |
-| `ifconfig`, `route`, `arp`, `netstat`, `nameif` | Later | net-tools, which iproute2 replaced. |
+| `ifconfig`, `route`, `arp`, `netstat`, `nameif`, `iptunnel` | Later | net-tools, which iproute2 replaced. |
+| `uuencode`, `uudecode` | Later | Few systems use them now. |
 | `blkid`, `findfs`, `losetup`, `lsblk`, `mount`, `umount` | Later | `mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks. |
 | `init`, `linuxrc`, `runlevel`, `getty`, `login`, `su`, `sulogin`, `passwd`, `chpasswd`, `cryptpw`, `mkpasswd`, `adduser`, `addgroup`, `deluser`, `delgroup` | Out | Login, users and the first process. A fault there locks a system. |
 | `crond`, `crontab`, `syslogd`, `klogd`, `logread`, `httpd`, `ftpd`, `telnetd`, `tftpd`, `dnsd`, `inetd`, `tcpsvd`, `udpsvd`, `udhcpc`, `udhcpd`, `dhcprelay`, `dumpleases`, `zcip`, `fakeidentd`, `lpd`, `acpid`, `inotifyd`, `watchdog`, `ifplugd` | Out | Daemons. They run once, for a long time, so the shell saves nothing. |
@@ -240,7 +244,8 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `pmap`, `pwdx` | 2 | Each reads `/proc` and has one format of procps-ng. |
 | `uuidgen` | 2 | Random UUIDs with the options and the format of util-linux. |
 | `ipneigh` | 3 | Part of the family of `ip`. |
-| `nsenter`, `unshare`, `setpriv` | Wrapper | Each sets namespaces or privileges of a process for the program that it runs. |
+| `unshare`, `setpriv` | Wrapper | Each sets namespaces or privileges of a process for the program that it runs. `unshare` starts its program as a child with the clone flags (D57). |
+| `nsenter` | Later | `setns` fails in a process with more than one thread, and Go has no `setns` between the fork and `execve` (D57). |
 | `add-shell`, `remove-shell` | Later | They edit `/etc/shells`, a file of the system, as debianutils does. |
 | `getfattr`, `setfattr` | Later | Extended attributes, which W84 adds to vfs. The format of the attr package. |
 | `iostat`, `mpstat` | Later | The formats of sysstat, and the statistics of the kernel over time. |
@@ -336,6 +341,41 @@ These flags of GNU patch are out for now, because neither toybox nor
 BusyBox has them: `-b`, `-o`, `-r`, `-B`, `-V`, `-z`, `-Y`, `-t`, `-T`,
 `-Z`, `-e`, `-n`, `-c`, `--merge`, `--posix` and `--set-time`. W106 can
 add one when a case needs it.
+
+### file
+
+The maintainer decided on 2026-12-06 that `file` is an applet, built on
+`github.com/xo/magic`. That module is a pure Go port of libmagic 5.48, the
+library of `file`, with the rules of `file` compiled in. Its own repository
+and the peer session `magic` maintain it. A change that the applet needs in
+it goes to that repository, by rule 7 of AGENTS.md. The reference is file
+5.48, under the BSD license, and the applet gives its messages, flags and
+statuses (W120).
+
+On the same day the maintainer chose how the work splits:
+
+- The command line of file(1) is in the applet, with ox, as for every
+  applet. That covers the flags, `-f`, `-F`, `-0`, `-N`, `-n`, the padding
+  of the names, the messages and the statuses. magic does not port the
+  command line, and its root module keeps no dependency.
+- magic proposes to its maintainer a small interface for the kind of a
+  file: `Lstat`, `Stat`, `Access`, `ReadLink` and `Open`, with the mode,
+  the device numbers and the inode. The applet gives it the files of vfs
+  (D49). magic also gives, as the
+  result, the text that file(1) prints for a file that it cannot open.
+- magic fixes its build for wasip2 and a fault of its package `cfb` under
+  TinyGo, gives options for `-Z` and `-E`, and runs TinyGo in its CI.
+
+magic adds about 1 MB to a stripped binary of Go, and its rules take about
+10 MB of memory after the first use, as the magic session measured on
+2026-12-06. The rules cannot be cut down.
+
+The maintainer also said that the formats of compression that Go lacks can
+have applets: `unxz`, `xzcat`, `unlzma`, `lzcat` and `unzstd`, and others
+that a maintainer chooses. The packages of magic only decode for its
+detection, so the applets use the pure Go modules that magic uses,
+`github.com/ulikunitz/xz` and `github.com/klauspost/compress/zstd`, which
+read a stream in bounded memory (W121).
 
 ## How hail finds an applet
 
@@ -815,6 +855,49 @@ D51 holds the rules.
   Windows. A case that needs a part that a system lacks, such as `chown` on
   Windows, says so in the case, and is skipped there. No OpenBSD VM exists
   yet, and W105 adds one.
+
+### What an applet reads beyond its flags
+
+On 2026-12-06 the maintainer asked that the tests show what the reference
+does on a terminal, such as the colors of `ls`. GPT-6 Astra and Gemini 3.1
+Pro listed what each command reads beyond its flags. The parent checked the
+main points on the host, on a pseudo-terminal of 40 columns. W122 holds the
+work. An applet reads these inputs:
+
+- Whether each descriptor is a terminal, and the size of that terminal.
+  Columns, quoting and `--color=auto` depend on stdout. `tty`, `stty` and
+  the prompts of `rm` depend on stdin.
+- The variables of its reference, such as `LS_COLORS`, `GREP_COLORS`,
+  `TERM`, `COLORTERM`, `COLUMNS`, `TABSIZE`, `TIME_STYLE`, `TZ`,
+  `QUOTING_STYLE`, the variables of block sizes, `POSIXLY_CORRECT`,
+  `SIMPLE_BACKUP_SUFFIX`, `VERSION_CONTROL`, `TMPDIR`, `PS_FORMAT` and
+  `WATCH_INTERVAL`. Unset and empty are different values.
+- The variables that add options before the command line: `GZIP`, `BZIP2`,
+  `XZ_DEFAULTS`, `XZ_OPT`, `TAR_OPTIONS`, `TIME` and `GETOPT_COMPATIBLE`.
+- The locale: `LC_ALL`, then each `LC_*`, then `LANG`. hail gives the C
+  locale and a UTF-8 locale, and no other.
+- The time zone, from `TZ` or `/etc/localtime`, through vfs. When vfs has
+  no file for a zone name, the applet takes the zone from the database
+  that Go builds into the binary, `time/tzdata`. The maintainer decided
+  this on 2026-12-07, for Windows and for containers without zone files.
+  It adds about 400 KB to a binary.
+- Files of configuration, through vfs: the `terminal-colors.d` of
+  util-linux, the `toprc` of top, `sysctl.conf` and `sysctl.d`, the magic
+  files of file, and the terminfo database.
+
+The checks on the host gave these facts:
+
+| Program | On a terminal |
+| --- | --- |
+| `ls` | No color without `--color`. With `--color=auto`, it colors when `LS_COLORS` is set, even when it is empty. When `LS_COLORS` is unset, it colors only for a `TERM` that the database of dircolors names, or when `COLORTERM` is set. It ignores `NO_COLOR`. |
+| `grep` | `--color=auto` colors unless `TERM` is `dumb`. It ignores `NO_COLOR`. `GREP_COLOR` gives a warning that it is deprecated. |
+| `diff` | No color without `--color`. `--color=auto` colors. |
+| `cal` | Colors the current day by default. `NO_COLOR`, `TERM=dumb`, `--color=never` and the file `cal.disable` in `terminal-colors.d` turn it off. |
+| `xxd` | Colors by default. `NO_COLOR` and `TERM=dumb` turn it off. |
+| `tree` | Colors when `LS_COLORS` or `TREE_COLORS` is set. `NO_COLOR` turns it off, and `CLICOLOR_FORCE` colors a pipe. |
+| `ip` | Colors without `-c`, unless `NO_COLOR` is set. This is the default that the build of the host chose. `-c` colors a pipe too. `-c=auto` colors and ignores `NO_COLOR`. `COLORFGBG` with a light background gives colors that are not bold. |
+
+`NO_COLOR` is not a rule of GNU. Each applet follows its own reference.
 
 ## Fuzzing
 

@@ -1,0 +1,271 @@
+# The answers of stty (GNU coreutils) 9.12 to the cases in testdata/applets/stty.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: stty (GNU coreutils) 9.12
+cases:
+- name: no terminal
+  stdout: ""
+  stderr: "stty: 'standard input': Inappropriate ioctl for device\n"
+  status: 1
+- name: all without a terminal
+  stdout: ""
+  stderr: "stty: 'standard input': Inappropriate ioctl for device\n"
+  status: 1
+- name: save without a terminal
+  stdout: ""
+  stderr: "stty: 'standard input': Inappropriate ioctl for device\n"
+  status: 1
+- name: a setting without a terminal
+  stdout: ""
+  stderr: "stty: 'standard input': Inappropriate ioctl for device\n"
+  status: 1
+- name: a speed without a terminal
+  stdout: ""
+  stderr: "stty: 'standard input': Inappropriate ioctl for device\n"
+  status: 1
+- name: rows with a bad number, before the terminal
+  stdout: ""
+  stderr: "stty: 'standard input': Inappropriate ioctl for device\n"
+  status: 1
+- name: an unknown setting
+  stdout: ""
+  stderr: "stty: invalid argument 'foo'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: an unknown setting with a dash
+  stdout: ""
+  stderr: "stty: invalid argument '-foo'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: a dash alone
+  stdout: ""
+  stderr: "stty: invalid argument '-'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: a missing control character
+  stdout: ""
+  stderr: "stty: missing argument to 'intr'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: a control character of two letters
+  stdout: ""
+  stderr: "stty: invalid integer argument: 'ab'\n"
+  status: 1
+- name: a control character past 255
+  stdout: ""
+  stderr: "stty: invalid integer argument: '256': Value too large for defined data type\n"
+  status: 1
+- name: a control character in octal past 255
+  stdout: ""
+  stderr: "stty: invalid integer argument: '0400': Value too large for defined data type\n"
+  status: 1
+- name: a bad octal control character
+  stdout: ""
+  stderr: "stty: invalid integer argument: '08'\n"
+  status: 1
+- name: a control character that is a flag
+  stdout: ""
+  stderr: "stty: invalid integer argument: '-x'\n"
+  status: 1
+- name: the end of the flags as a control character
+  stdout: ""
+  stderr: "stty: invalid integer argument: '--'\n"
+  status: 1
+- name: a missing number of rows
+  stdout: ""
+  stderr: "stty: missing argument to 'rows'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: a missing speed
+  stdout: ""
+  stderr: "stty: missing argument to 'ispeed'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: min past 255
+  stdout: ""
+  stderr: "stty: invalid integer argument: '256': Value too large for defined data type\n"
+  status: 1
+- name: min below 0
+  stdout: ""
+  stderr: "stty: invalid integer argument: '-1'\n"
+  status: 1
+- name: an empty min
+  stdout: ""
+  stderr: "stty: invalid integer argument: ''\n"
+  status: 1
+- name: time with a bad number
+  stdout: ""
+  stderr: "stty: invalid integer argument: '1e'\n"
+  status: 1
+- name: a line discipline past 255
+  stdout: ""
+  stderr: "stty: invalid line discipline '300': Value too large for defined data type\nstty: 'standard input': Inappropriate ioctl for device\n"
+  status: 1
+- name: a line discipline past 64 bits
+  stdout: ""
+  stderr: "stty: invalid integer argument: '99999999999999999999': Value too large for defined data type\n"
+  status: 1
+- name: a bad line discipline
+  stdout: ""
+  stderr: "stty: invalid integer argument: 'x'\n"
+  status: 1
+- name: all and save
+  stdout: ""
+  stderr: "stty: the options for verbose and stty-readable output styles are\nmutually exclusive\n"
+  status: 1
+- name: all and save in one argument
+  stdout: ""
+  stderr: "stty: the options for verbose and stty-readable output styles are\nmutually exclusive\n"
+  status: 1
+- name: save and all as long flags
+  stdout: ""
+  stderr: "stty: the options for verbose and stty-readable output styles are\nmutually exclusive\n"
+  status: 1
+- name: all and a setting
+  stdout: ""
+  stderr: "stty: when specifying an output style, modes may not be set\n"
+  status: 1
+- name: a setting and save
+  stdout: ""
+  stderr: "stty: when specifying an output style, modes may not be set\n"
+  status: 1
+- name: all with an unknown letter
+  stdout: ""
+  stderr: "stty: when specifying an output style, modes may not be set\n"
+  status: 1
+- name: an unknown letter before all
+  stdout: ""
+  stderr: "stty: invalid argument '-xa'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: all and drain
+  stdout: ""
+  stderr: "stty: 'standard input': Inappropriate ioctl for device\n"
+  status: 1
+- name: save and size
+  stdout: ""
+  stderr: "stty: when specifying an output style, modes may not be set\n"
+  status: 1
+- name: a missing device
+  stdout: ""
+  stderr: "stty: invalid argument '-F'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: a missing long device
+  stdout: ""
+  stderr: "stty: invalid argument '--file'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: a device that does not exist
+  stdout: ""
+  stderr: "stty: nofile: No such file or directory\n"
+  status: 1
+- name: a device that is a file
+  stdout: ""
+  stderr: "stty: f: Inappropriate ioctl for device\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      x
+    mode: "644"
+- name: a device in one argument
+  stdout: ""
+  stderr: "stty: f: Inappropriate ioctl for device\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      x
+    mode: "644"
+- name: an abbreviated device
+  stdout: ""
+  stderr: "stty: f: Inappropriate ioctl for device\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      x
+    mode: "644"
+- name: two devices
+  stdout: ""
+  stderr: "stty: only one device may be specified\n"
+  status: 1
+- name: two devices after a bad setting
+  stdout: ""
+  stderr: "stty: only one device may be specified\n"
+  status: 1
+- name: a bad setting beside a device that does not exist
+  stdout: ""
+  stderr: "stty: invalid argument 'foo'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "stty: invalid argument '--bogus'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: a long flag with a value
+  stdout: ""
+  stderr: "stty: invalid argument '--all=1'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: help with a value
+  stdout: ""
+  stderr: "stty: invalid argument '--help=x'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: an abbreviated flag
+  stdout: ""
+  stderr: "stty: 'standard input': Inappropriate ioctl for device\n"
+  status: 1
+- name: the end of the flags first
+  stdout: ""
+  stderr: "stty: 'standard input': Inappropriate ioctl for device\n"
+  status: 1
+- name: the end of the flags after a setting
+  stdout: ""
+  stderr: "stty: invalid argument '--'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: modes that take no dash
+  stdout: ""
+  stderr: "stty: invalid argument '-cs8'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: a combination that takes no dash
+  stdout: ""
+  stderr: "stty: invalid argument '-sane'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: size with a dash
+  stdout: ""
+  stderr: "stty: invalid argument '-size'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: rows with a dash
+  stdout: ""
+  stderr: "stty: invalid argument '-rows'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: a control character with a dash
+  stdout: ""
+  stderr: "stty: invalid argument '-intr'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: a bad speed
+  stdout: ""
+  stderr: "stty: invalid argument '9600x'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: a speed in hexadecimal
+  stdout: ""
+  stderr: "stty: invalid argument '0x100'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: a speed past the limit
+  stdout: ""
+  stderr: "stty: invalid argument '4294967295'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: a speed below 0
+  stdout: ""
+  stderr: "stty: invalid argument '-9600'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: a speed in exponent form
+  stdout: ""
+  stderr: "stty: invalid argument '1e3'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: a saved form that is short
+  stdout: ""
+  stderr: "stty: invalid argument '500:5:bf:8a3b'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: a saved form with a bad digit
+  stdout: ""
+  stderr: "stty: invalid argument '2502:5:f00bf:8a3bg:3:1c:7f:15:4:0:1:0:11:13:1a:0:12:f:17:16:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: a saved form with a character past 255
+  stdout: ""
+  stderr: "stty: invalid argument '2502:5:f00bf:8a3b:3:1c:7f:15:4:0:1:0:11:13:1a:0:12:f:17:16:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:100'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: a good saved form without a terminal
+  stdout: ""
+  stderr: "stty: 'standard input': Inappropriate ioctl for device\n"
+  status: 1

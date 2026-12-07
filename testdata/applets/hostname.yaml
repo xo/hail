@@ -1,0 +1,29 @@
+# The cases of the applet hostname (D51). internal/cmd/appletgolden records
+# the answers of the hostname of GNU inetutils to them in
+# golden/hostname.yaml. The name of the host differs from host to host, so
+# these cases cover the errors, and the NIS domain, which is unset on most
+# hosts. hostname_test.go checks the names on a fixed host.
+cases:
+  - name: the NIS domain
+    args: [hostname, -y]
+  - name: set a name
+    args: [hostname, newname]
+  - name: set a name from a file
+    args: [hostname, -F, name]
+    files:
+      - {path: name, data: "newname\n"}
+  - name: set a name from a missing file
+    args: [hostname, -F, nofile]
+  - name: a missing argument
+    args: [hostname, -F]
+  - name: an unknown flag
+    args: [hostname, -A]
+  - name: an unknown long flag
+    args: [hostname, --fo]
+  - name: an ambiguous flag
+    args: [hostname, --f]
+  - name: a flag that takes no value
+    args: [hostname, --short=1]
+  - name: the line of usage
+    args: [hostname, --usage]
+    skip: "argp writes its own line of usage, and hail writes a short one"

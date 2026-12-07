@@ -1917,6 +1917,13 @@ on the allowed list. Run it on `applet` and `applets` in CI. Move the parts
 of `interp` that applets reuse, such as `printf`, `test` and `strftime`,
 into packages that both can import.
 
+On 2026-12-07 the package `applet`, its entry point `applet.Main`,
+`internal/cmd/appletgen` and the list of known names are in place, and
+every applet of the manifest that is not of the tier Out or Later uses
+them. The parts of `interp` that the applets share moved to
+`internal/cformat`, `internal/errtext`, `internal/sigdie` and
+`applets/internal/date`. The analyzer of D49 and D56 is not written yet.
+
 ## W82. Dispatch by the identity of the file
 
 Do D48 in `runExternal` and `lookPathIn` of `interp/command.go`: record the
@@ -1947,6 +1954,16 @@ root or a confined shell runs every applet as a copy of hail, whatever the
 option says (D48). Test each default, and a script run as root. Test `type`, `command -v`,
 `hash`, `exec`, `command -p` and a GNU `cp` installed over a link, against
 bash.
+
+On 2026-12-07 the main function runs an applet before the starter (D48).
+A link with the name of a known applet runs that applet as a whole
+process, with every argument, and hail reads none of its own options. The
+first argument `--applet=NAME` runs the applet `NAME` with the arguments
+after it. A known name that the build lacks fails with status 127. A build
+with `-tags applets` holds every applet, and a build of hail registers `[`
+under the tag of its package. The rest of this entry is still to do: the
+dispatch in `runExternal`, the check of the parent of a starter, the pipe
+of the starter, and the options of `shopt`.
 
 ## W83. Applets as jobs: signals, stops, statuses and panics
 
@@ -2007,6 +2024,14 @@ the suites of D42 again with a build that holds every applet, with links to
 it first on `PATH` (D51). Add a fuzz test that compares an applet with
 the reference on Linux.
 
+On 2026-12-07 every applet has its cases under `testdata/applets`, with
+the answers of its reference that `internal/cmd/appletgolden` recorded.
+`go test` runs each case on the file system in memory. A case can name a
+terminal, a locale and a time zone (W122), and the modes of its files keep
+the setuid, setgid and sticky bits. Still to do: the run of each case
+through a link to hail on a real directory, the runs of the suites of the
+references, and the fuzz test against the reference.
+
 ## W88. Measure the size, the start and the memory of applets
 
 Extend `internal/cmd/bench` to record, for Go and for TinyGo: the size of
@@ -2064,12 +2089,21 @@ comes from TRE, into a module of its own, as D40 made `pattern`. Then let
 Then write `expr`, `csplit`, and the parts of `nl` and `tac` that wait for
 it.
 
+The engine is the package `regex`. On 2026-12-06 the maintainer decided that
+it is a package of the main module, with no module and no tag of its own,
+so that `go install` of hail needs no `replace` line. `=~`, `grep`, `expr`
+and `find -regex` use it.
+
 ## W94. ls, dir, vdir and dircolors
 
 Columns for the width of the terminal, the quoting styles, `--color` and
 `LS_COLORS`, the formats of time, `-l` with users and groups, and sorting in
 the C locale. Find out the license of the database of `dircolors` before
 hail copies it.
+
+The database is under the GNU all-permissive license: copying, with or
+without changes, is allowed if the notice stays. `applets/internal/colordb`
+holds it with its notice.
 
 ## W95. cp, mv and install
 
@@ -2164,6 +2198,11 @@ and `internal`. Make the binary `test` answer as `[` when its
 generator writes. Build every binary with Go and with TinyGo in CI, and run
 the golden cases of D51 through each, inside `contrib/contain.sh`. Give
 W88 the size of each binary.
+
+On 2026-12-07 `internal/cmd/appletgen` writes a folder under
+`applets/cmd` for each of the 177 applets, and CI builds each one with
+TinyGo, with the tag `noasm`. Still to do: the run of the golden cases
+through each binary, and the size of each binary for W88.
 
 ## W108. The fuzz harness and a fuzz target for each applet
 
@@ -2305,3 +2344,166 @@ page. Report it to a maintainer before the work that links it in. The
 browser runs no process, so the copy of hail of D52 does not apply there.
 usql makes the changes that it needs in its own repository (rule 7 of
 AGENTS.md).
+
+## W120. The applet file on xo/magic
+
+Write the applet `file` on `github.com/xo/magic`, which the maintainer
+chose on 2026-12-06. The reference is file 5.48. The command line of
+file(1) is in `applets/file`, with ox: the flags, `-f`, `-F`, `-0`, `-N`,
+`-n`, the padding of the names, the messages and the statuses. magic adds
+the interface for the kind of a file and the text of a file that cannot be
+opened, which the maintainer asked for on the same day ("file" in
+APPLETS.md). Until it ships, the applet detects the bytes of each file with
+`magic.Detect` and names a directory, a link and a special file itself.
+Then it moves to the interface. Record the answers of file 5.48 with
+`internal/cmd/appletgolden`, and measure what magic adds for W88.
+
+On 2026-12-07 the applet `file` detects with `magic.Detect`, as this
+entry says until magic ships its interface. It moves to that interface
+when magic v0.10.0 ships.
+
+## W121. The applets of compression that Go lacks
+
+The maintainer said on 2026-12-06 that the formats of compression that Go
+lacks can have applets: `unxz`, `xzcat`, `unlzma`, `lzcat` and `unzstd`,
+and others that a maintainer chooses. They use `github.com/ulikunitz/xz`
+and `github.com/klauspost/compress/zstd`, the pure Go modules that
+`github.com/xo/magic` uses, and not the packages of magic, which only decode
+for its detection. klauspost/compress builds with TinyGo only with the tag
+`noasm`, so the build of each such applet adds that tag under TinyGo. A
+decompressor gives its applet when it streams the exact bytes in bounded
+memory. A compressor, such as `xz` or `zstd`, gives its applet only when its
+bytes match the reference, as for `gzip` (D47). Move each row out of the
+tier "Later" as its applet lands.
+
+On 2026-12-07 `unxz`, `xzcat`, `unlzma` and `lzcat` are applets of the
+tier 2. `xz` stays in the tier Later until its bytes match the
+reference. No zstd applet is in the manifest yet.
+
+## W122. The inputs of an applet beyond its flags
+
+The maintainer asked on 2026-12-06 that the tests check what the reference
+does on a terminal, in a UTF-8 locale, with a time zone and with its files
+of configuration. "What an applet reads beyond its flags" in APPLETS.md
+lists the inputs and the facts checked on the host. Three parts:
+
+1. The framework. `inv.IsTerminal` knows only a real `*os.File`, so a test
+   cannot say that stdout is a terminal. Make it ask `Host.Terms`, so that
+   a fake gives a terminal and its size for each descriptor. Give the
+   applets the locale (C or UTF-8, by category), the time zone through vfs,
+   and a helper that adds the options of a variable such as `GZIP` before
+   the command line. The parts 1 and 2 were done on 2026-12-07. A zone name that vfs
+   lacks comes from `time/tzdata`, which the maintainer chose on that day.
+2. The tests. A case gets fields for a terminal on stdin, stdout or stderr
+   with its rows and columns, and for the locale and `TZ`. The recorder
+   runs the reference on a pseudo-terminal of that size, with `onlcr` and
+   `echo` off, and stderr on its own pipe. The harness gives the applet a
+   fake terminal of the same size. A golden file keeps the escape sequences
+   as they are.
+3. An audit of every applet against its reference, family by family: the
+   colors of `ls`, `grep`, `diff`, `cal`, `xxd`, `dmesg`, `ip` and `tree`,
+   the columns of `ls` on a terminal, the variables of each reference, and
+   the files of configuration. `cal` and `xxd` color by default on a
+   terminal and the applets do not yet.
+
+Part 3 was done on 2026-12-07. The colors of `ls`, `grep`, `diff`,
+`cal`, `xxd`, `dmesg`, `ip` and `tree`, the variables of each reference
+(such as `BLOCK_SIZE`, `POSIXLY_CORRECT`, `TZ` and the locale) and the
+files of configuration (such as the toprc of `top`) were checked against
+the references, with cases for each.
+
+## W123. Benchmarks of the applets
+
+The maintainer asked on 2026-12-06 that every applet where it makes sense
+is measured against its reference when the applets are written, and made
+faster in the obvious cases. A benchmark runs an applet and its reference
+on the same large inputs, such as `sort`, `grep`, `wc`, `cut`, `tr`, `md5sum`,
+`gzip`, `tar` and `find` on files of 100 MB and trees of 100000 files. It
+records the time, the memory and the speed of each, under Go and TinyGo.
+`internal/cmd/bench` (W17) measures hail against bash and brush, and can
+take this work. An applet that is many times slower than its reference gets
+a profile and a fix. `tac -r`, whose time grew with the square of its
+input, is one such case.
+
+On 2026-12-07, `internal/cmd/bench --applets` measured about 170 cases of
+the applets against GNU, on text files of 100 MB, random data of 100 MB
+and a tree of 100000 files. CONTRIBUTING.md tells how to run it. The
+fixes of that day:
+
+- `grep -F -f` with 100 strings took 80 times as long as GNU grep. The
+  package regex now finds a list of plain strings with the automaton of
+  Aho and Corasick, and grep is faster than GNU on that case.
+- The package regex also finds one plain string, with or without `-i` and
+  `-w`, without a matcher. `grep -i` and `grep -w` took 14 and 24 times
+  as long as GNU, and now take about the same time.
+- `sort` with keys found each key again in each comparison, and used a
+  stable sort when it did not need one. It now finds the keys once, and
+  reads each number of `-g` once. `sort -g` went from 19 times the time
+  of GNU to the same time, and `sort -k3,3n` from 14 times to 6. `sort`
+  and `sort -u` with no key went from 8 times to 4.
+- `cmp` compared the files one byte at a time, and took 21 times as long
+  as GNU cmp. It now skips the equal bytes that its buffers hold, and is
+  faster than GNU cmp.
+- `numfmt` filled a buffer of 4 KB four times for each number, and took
+  29 times as long as GNU. It now takes about 9 times as long.
+- `tar -c` read `/etc/passwd` and `/etc/group` again for each file. It
+  now reads them once for each user and group.
+- `cat -n`, `tr`, `strings`, `od`, `cut`, `seq`, `cksum`, `base64 -d`
+  and `base32 -d` worked one byte or one number at a time through a slow
+  path. Each of them now takes from 1 to 3 times the time of GNU.
+- `wc` under TinyGo took 14 times as long as GNU. It now takes the same
+  time.
+- `tac` read a whole file into memory. It now reads a regular file from
+  the end in blocks, as GNU tac does. `bunzip2 -c` held the whole output
+  in memory. It now writes it a piece at a time, as bzip2 does, also
+  after an error.
+- A second round on the same day changed how files are walked, copied
+  and sorted. The entries of a `vfs.Dir` now give the kind of file that
+  readdir gives, and call lstat only for Info. `find` takes that kind
+  when no test needs more, and calls lstat in the open folder when one
+  does. `ls -R` no longer calls lstat. `find tree` went from 10 times the
+  time of GNU to 1.5, `ls -R` from 6.5 to 2.3, and `du` from 1.8 to 1.3.
+  `cat` and `cp` copy a file to a file with copy_file_range on Linux,
+  through `vfs.CopyFileRange`, as GNU does. `cat` now takes the time of
+  GNU, and `cp` of a large file under TinyGo went from 17 times to 1.2.
+  `bunzip2` without `-c` writes its file a piece at a time, and its peak
+  memory on 100 MB went from 409 MB to 17 MB. `sort` keeps the first 16
+  bytes of the first key, or its number, beside each line, sorts on up
+  to 8 threads as `--parallel` allows, and holds 512 MiB before it uses
+  temporary files. `sort` went from 4.4 times the time of GNU to 1.2,
+  and `sort -k3,3n` from 6.5 to 1.1.
+- A third round on the same day changed `diff`, `fmt`, `tac -r`, `cut -b`,
+  `head -n -N`, `shuf` and `factor`. Each number below is the time of
+  hail under Go, then under TinyGo, as a share of the time of GNU.
+  `diff` hashes its lines into classes, takes out the lines that only one
+  file holds, and stops its search at a limit of cost, as the manual of
+  GNU diff tells. Its output is the same as that of GNU diff on the bench.
+  `diff` went from 8.8 and 22.6 to 1.4 and 3.1, and its peak memory from
+  1.1 GB to 680 MB. `fmt` cuts a paragraph into pieces of 998 words or
+  5000 bytes, as GNU fmt does, and went from 6.9 and 54.9 to 1.6 and 3.5.
+  `tac -r` reads the separator in the syntax of Emacs, as GNU tac does,
+  and tries a match only at a byte that can start one. It went from 5.3
+  and 9.4 to 0.5 and 0.8. `cut -b` writes each range of bytes in one
+  piece, and went from 4.2 and 5.1 to 1.1 and 1.8. `head -n -N` went from
+  3.5 and 7.2 to 1.5 and 2.7. `shuf` reads its input into one buffer and
+  holds a permutation in an array, and went from 3.5 and 4.7 to 1.7 and
+  2.8. `factor` factors a number below 2^64 with no `math/big` and no
+  division, and went from 3.4 and 6.8 to 0.8 and 0.9.
+
+These cases are still slow, and need more than a small fix:
+
+- `numfmt` computes each number with `math/big`, as the long double of
+  GNU needs.
+- `grep` with a back reference runs a matcher at each place of the text.
+  It takes about 12 times as long as GNU.
+- `cksum` takes 41 ms, and GNU cksum takes 5 ms, as it uses an
+  instruction of the CPU for the CRC.
+- `unxz`, `xzcat` and `lzcat` take about 3.5 times as long as xz. The time
+  is in the decoder of the module `github.com/ulikunitz/xz`.
+- `fmt` puts one word less than GNU fmt in some pieces near 5000 bytes,
+  and the rule of GNU there is not known. On 10 MB of words, about 5600
+  of 148000 lines differ. A first line of over 5000 bytes with `-c` or
+  `-t` also differs, as GNU fmt drops a word there.
+- `tree` calls lstat on the whole path of every file, and takes 1.6
+  times as long as GNU tree. It needs the walk of `find`.
+

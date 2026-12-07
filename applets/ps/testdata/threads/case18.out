@@ -1,0 +1,7 @@
+    PID TTY      STAT   TIME COMMAND
+      3 ?        -      0:00 sleep 1000
+      - -        S<     0:00 -
+      4 ?        -      0:00 python3 thr.py
+      - -        S<l    0:00 -
+      - -        S<l    0:00 -
+      - -        S<l    0:00 -

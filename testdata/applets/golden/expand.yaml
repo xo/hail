@@ -1,0 +1,196 @@
+# The answers of expand (GNU coreutils) 9.12 to the cases in testdata/applets/expand.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: expand (GNU coreutils) 9.12
+cases:
+- name: the default stops
+  stdout: |
+    a       b       c
+            x
+    12345678        y
+  stderr: ""
+  status: 0
+- name: every four columns
+  stdout: |
+    a   b   c
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a	b	c
+    mode: "644"
+- name: a list of stops
+  stdout: |
+    a b  c d
+  stderr: ""
+  status: 0
+- name: a list with an extension
+  stdout: |
+    a b  c   d  e
+  stderr: ""
+  status: 0
+- name: a list with an increment
+  stdout: |
+    a b  c  d  e
+  stderr: ""
+  status: 0
+- name: an extension alone
+  stdout: |
+    a  b
+  stderr: ""
+  status: 0
+- name: an increment alone
+  stdout: |
+    a  b
+  stderr: ""
+  status: 0
+- name: blanks separate the list
+  stdout: |
+    a b c
+  stderr: ""
+  status: 0
+- name: two lists
+  stdout: |
+    a b  c
+  stderr: ""
+  status: 0
+- name: an empty item
+  stdout: |
+    a b c
+  stderr: ""
+  status: 0
+- name: an empty list
+  stdout: |
+    a       b
+  stderr: ""
+  status: 0
+- name: zero as an extension
+  stdout: |
+    a       b
+  stderr: ""
+  status: 0
+- name: two signs
+  stdout: |
+    a  b  c
+  stderr: ""
+  status: 0
+- name: initial tabs only
+  stdout: "        a\tb\n    c\td\n"
+  stderr: ""
+  status: 0
+- name: initial tabs with a list
+  stdout: "      a\tb\n"
+  stderr: ""
+  status: 0
+- name: tabs past the last stop
+  stdout: "       a\n"
+  stderr: ""
+  status: 0
+- name: a backspace
+  stdout: |
+    abc      d
+  stderr: ""
+  status: 0
+- name: a last line without a newline
+  stdout: a b
+  stderr: ""
+  status: 0
+- name: wide characters in UTF-8
+  stdout: |
+    é   x
+    中  x
+  stderr: ""
+  status: 0
+- name: characters of UTF-8 in the C locale
+  stdout: |
+    é  x
+    中 x
+  stderr: ""
+  status: 0
+- name: the old form
+  stdout: |
+    a   b
+  stderr: ""
+  status: 0
+- name: the old form with a list
+  stdout: |
+    a   b   c
+  stderr: ""
+  status: 0
+- name: tab size zero
+  stdout: ""
+  stderr: "expand: tab size cannot be 0\n"
+  status: 1
+- name: a zero in a list
+  stdout: ""
+  stderr: "expand: tab size cannot be 0\n"
+  status: 1
+- name: stops not ascending
+  stdout: ""
+  stderr: "expand: tab sizes must be ascending\n"
+  status: 1
+- name: equal stops
+  stdout: ""
+  stderr: "expand: tab sizes must be ascending\n"
+  status: 1
+- name: an invalid character
+  stdout: ""
+  stderr: "expand: tab size contains invalid character(s): 'x'\n"
+  status: 1
+- name: an invalid character in a list
+  stdout: ""
+  stderr: "expand: tab size contains invalid character(s): 'x,3'\n"
+  status: 1
+- name: a minus sign
+  stdout: ""
+  stderr: "expand: tab size contains invalid character(s): '-3'\n"
+  status: 1
+- name: a slash after digits
+  stdout: ""
+  stderr: "expand: '/' specifier not at start of number: '/'\n"
+  status: 1
+- name: an extension before the last value
+  stdout: ""
+  stderr: "expand: '/' specifier only allowed with the last value\n"
+  status: 1
+- name: an increment before the last value
+  stdout: ""
+  stderr: "expand: '+' specifier only allowed with the last value\n"
+  status: 1
+- name: an extension and an increment
+  stdout: ""
+  stderr: "expand: '/' specifier is mutually exclusive with '+'\n"
+  status: 1
+- name: a stop too large
+  stdout: ""
+  stderr: "expand: tab stop is too large '9223372036854775808'\n"
+  status: 1
+- name: a stop too large in a list
+  stdout: ""
+  stderr: "expand: tab stop is too large '99999999999999999999'\n"
+  status: 1
+- name: a missing file
+  stdout: "        a\n"
+  stderr: "expand: nofile: No such file or directory\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      	a
+    mode: "644"
+- name: a directory
+  stdout: ""
+  stderr: "expand: .: Is a directory\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "expand: invalid option -- 'x'\nTry 'expand --help' for more information.\n"
+  status: 1
+- name: a missing value
+  stdout: ""
+  stderr: "expand: option requires an argument -- 't'\nTry 'expand --help' for more information.\n"
+  status: 1
+- name: a value for a flag that takes none
+  stdout: ""
+  stderr: "expand: option '--initial' doesn't allow an argument\nTry 'expand --help' for more information.\n"
+  status: 1

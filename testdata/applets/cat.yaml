@@ -1,0 +1,69 @@
+# The cases of the applet cat (D51). internal/cmd/appletgolden records the
+# answers of GNU cat to them in golden/cat.yaml.
+cases:
+  - name: the standard input
+    args: [cat]
+    stdin: "a\nb\n"
+  - name: files and the standard input
+    args: [cat, a, -, b]
+    stdin: "in\n"
+    files:
+      - {path: a, data: "one\n"}
+      - {path: b, data: "two"}
+  - name: show all
+    args: [cat, -A, f]
+    files:
+      - {path: f, data: "a\n\n\n\tb\x01\x80\xff\x7f\n"}
+  - name: number the lines that are not empty and squeeze across files
+    args: [cat, -bs, f, f]
+    files:
+      - {path: f, data: "a\n\n\n\tb\n\n"}
+  - name: number goes on across files
+    args: [cat, -n, -, f]
+    stdin: "x"
+    files:
+      - {path: f, data: "a\n\nb\n"}
+  - name: -e and -t
+    args: [cat, -et, f]
+    files:
+      - {path: f, data: "\ta\x1b\n"}
+  - name: a directory and a missing file
+    args: [cat, ., nofile, "x y", f]
+    files:
+      - {path: f, data: "ok\n"}
+  - name: an ambiguous long flag
+    args: [cat, --show, f]
+  - name: an unknown long flag with a value
+    args: [cat, --foo=bar]
+  - name: an unknown short flag
+    args: [cat, -nz]
+  - name: a bool flag with a value
+    args: [cat, --number=1]
+  - name: an abbreviation
+    args: [cat, --number-n]
+    stdin: "a\n\nb\n"
+  - name: flags after an operand
+    args: [cat, f, -n]
+    files:
+      - {path: f, data: "a\n"}
+  - name: the end of the flags
+    args: [cat, --, -n]
+    files:
+      - {path: -n, data: "dash\n"}
+  - name: POSIXLY_CORRECT stops at the first operand
+    args: [cat, f, -n]
+    env: [POSIXLY_CORRECT=1]
+    files:
+      - {path: f, data: "a\n"}
+  - name: the name of the program in a message
+    args: [/usr/bin/cat, nofile]
+  - name: a name that needs quotes in UTF-8
+    args: [cat, "a\nb", "é"]
+    env: [LC_ALL=C.UTF-8]
+  - name: a short flag has no long form
+    args: [cat, --e]
+  - name: a missing argument of an abbreviated long flag is not possible in cat, but an unknown one after a cluster is
+    args: [cat, -nAz]
+  - name: -u is ignored
+    args: [cat, -u]
+    stdin: "u\n"

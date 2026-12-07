@@ -1,0 +1,36 @@
+# The answers of pidof from procps-ng 4.0.7 to the cases in testdata/applets/pidof.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: pidof from procps-ng 4.0.7
+cases:
+- name: no program
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a program that no process runs
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: two programs that no process runs
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a path that no process runs
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: quiet
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a bad omitted process
+  stdout: ""
+  stderr: "pidof: illegal omit pid value (x)!\n\n"
+  status: 1
+- name: an omitted process of zero
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: every flag
+  stdout: ""
+  stderr: ""
+  status: 1

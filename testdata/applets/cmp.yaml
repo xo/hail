@@ -1,0 +1,149 @@
+# The cases of the applet cmp (D51). internal/cmd/appletgolden records the
+# answers of GNU cmp to them in golden/cmp.yaml.
+cases:
+  - name: files that differ
+    args: [cmp, c1, c2]
+    files: &c
+      - {path: c1, data: "abc\ndef\n"}
+      - {path: c2, data: "abc\ndxf\n"}
+      - {path: c3, data: "abc\n"}
+      - {path: empty, data: ""}
+  - name: the same file
+    args: [cmp, c1, c1]
+    files: *c
+  - name: a shorter second file
+    args: [cmp, c1, c3]
+    files: *c
+  - name: a shorter first file
+    args: [cmp, c3, c1]
+    files: *c
+  - name: quiet
+    args: [cmp, -s, c1, c2]
+    files: *c
+  - name: quiet and a shorter file
+    args: [cmp, --quiet, c1, c3]
+    files: *c
+  - name: verbose
+    args: [cmp, -l, c1, c2]
+    files: *c
+  - name: print bytes
+    args: [cmp, -b, c1, c2]
+    files: *c
+  - name: verbose and print bytes
+    args: [cmp, -lb, c1, c2]
+    files: *c
+  - name: verbose and a shorter file
+    args: [cmp, -l, c1, c3]
+    files: *c
+  - name: print bytes that do not print
+    args: [cmp, -lb, b1, b2]
+    files: &b
+      - {path: b1, data: "a\x01\xff\x7f\n"}
+      - {path: b2, data: "a\x02\x80\x00\n"}
+  - name: print chars
+    args: [cmp, --print-chars, b1, b2]
+    files: *b
+  - name: skip bytes
+    args: [cmp, -i, "4", c1, c2]
+    files: *c
+  - name: skip bytes of each file
+    args: [cmp, -i, "4:4", c1, c2]
+    files: *c
+  - name: skip bytes as operands
+    args: [cmp, c1, c2, "4", "4"]
+    files: *c
+  - name: skip bytes of the first file as an operand
+    args: [cmp, c1, c3, "4"]
+    files: *c
+  - name: skip with a suffix
+    args: [cmp, -i, 1k, c1, c2]
+    files: *c
+  - name: skip a huge number
+    args: [cmp, -i, "99999999999999999999", c1, c2]
+    files: *c
+  - name: a limit
+    args: [cmp, -n, "5", c1, c2]
+    files: *c
+  - name: a limit and verbose
+    args: [cmp, -l, -n, "3", c1, c2]
+    files: *c
+  - name: the standard input
+    args: [cmp, c1]
+    stdin: "abc\ndxf\n"
+    files: *c
+  - name: the standard input as the second file
+    args: [cmp, c1, "-"]
+    stdin: "abc\n"
+    files: *c
+  - name: the standard input twice
+    args: [cmp, "-", "-"]
+    stdin: "abc\n"
+  - name: an empty file
+    args: [cmp, empty, c1]
+    files: *c
+  - name: an empty second file
+    args: [cmp, c1, empty]
+    files: *c
+  - name: the width of the offsets
+    args: [cmp, -l, s1, s2]
+    files:
+      - {path: s1, data: "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789aaaa\n"}
+      - {path: s2, data: "x123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789aaab\n"}
+  - name: an EOF in UTF-8
+    args: [cmp, c1, c3]
+    env: [LC_ALL=C.UTF-8]
+    files: *c
+  - name: a missing file
+    args: [cmp, nofile, c1]
+    files: *c
+  - name: a missing file and quiet
+    args: [cmp, -s, nofile, c1]
+    files: *c
+  - name: a name that needs quotes
+    args: [cmp, "a b", c1]
+    files: *c
+  - name: a directory
+    args: [cmp, ., c1]
+    files: *c
+  - name: a directory with itself
+    args: [cmp, ., .]
+  - name: a file with itself at other offsets
+    args: [cmp, -i, "1:2", c1, c1]
+    files: *c
+  - name: a shorter file without a final newline
+    args: [cmp, n1, c1]
+    files:
+      - {path: n1, data: "abc\nde"}
+      - {path: c1, data: "abc\ndef\n"}
+  - name: a shorter file without a newline
+    args: [cmp, n2, c1]
+    files:
+      - {path: n2, data: "ab"}
+      - {path: c1, data: "abc\ndef\n"}
+  - name: no operand
+    args: [cmp]
+  - name: no operand after a flag
+    args: [cmp, -s]
+  - name: an extra operand
+    args: [cmp, c1, c2, "1", "2", "3"]
+  - name: a bad skip
+    args: [cmp, -i, x, c1, c2]
+  - name: a bad second skip
+    args: [cmp, -i, "1:2:3", c1, c2]
+  - name: an empty second skip
+    args: [cmp, -i, "1:", c1, c2]
+  - name: a bad skip operand
+    args: [cmp, c1, c2, x]
+  - name: a bad limit
+    args: [cmp, -n, x, c1, c2]
+  - name: a negative limit
+    args: [cmp, -n, "-1", c1, c2]
+  - name: an unknown flag
+    args: [cmp, -x, c1, c2]
+  - name: an ambiguous flag
+    args: [cmp, --print, c1, c2]
+  - name: a value for a flag that takes none
+    args: [cmp, --quiet=1, c1, c2]
+  - name: version in short form
+    args: [cmp, -v]
+    skip: "the version of hail differs from the version of GNU after the first line"

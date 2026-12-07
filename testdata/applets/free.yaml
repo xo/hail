@@ -1,0 +1,22 @@
+# The cases of the applet free (D51). internal/cmd/appletgolden records the
+# answers of free of procps-ng to them in golden/free.yaml. The memory
+# differs from host to host, so a case here fails. free_test.go checks the
+# reports with a /proc/meminfo in memory. A usage error makes free write its
+# help, which is under the GPL, so no case here has one.
+cases:
+  - name: bad seconds
+    args: [free, -s, x]
+  - name: seconds of zero
+    args: [free, -s, "0"]
+  - name: negative seconds
+    args: [free, -s, "-1"]
+  - name: seconds with an exponent
+    args: [free, -s, 1e0]
+  - name: a bad count
+    args: [free, -c, x]
+  - name: a count with letters
+    args: [free, -c, 1x]
+  - name: a count of zero
+    args: [free, -c, "0"]
+  - name: a negative count
+    args: [free, --count=-2]

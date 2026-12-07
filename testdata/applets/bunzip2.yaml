@@ -1,0 +1,159 @@
+# The cases of the applet bunzip2 (D51). internal/cmd/appletgolden records
+# the answers of bzip2 1.0.8 to them in golden/bunzip2.yaml.
+cases:
+  - name: "a file"
+    args: ["bunzip2", "-c", "a.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+  - name: "the standard input"
+    args: ["bunzip2"]
+    stdin64: "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"
+  - name: "a dash"
+    args: ["bunzip2", "-"]
+    stdin64: "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"
+  - name: "two streams"
+    args: ["bunzip2", "-c", "m.bz2"]
+    files:
+      - {"path": "m.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDiQlpoOTFBWSZTWQpYBpUAAALBgAAQBASQgCAAIhhoMAToGF3JFOFCQClgGlQ="}
+  - name: "two files"
+    args: ["bunzip2", "-c", "a.bz2", "b.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+      - {"path": "b.bz2", "data64": "QlpoOTFBWSZTWQpYBpUAAALBgAAQBASQgCAAIhhoMAToGF3JFOFCQClgGlQ="}
+  - name: "an empty file"
+    args: ["bunzip2", "-c", "e.bz2"]
+    files:
+      - {"path": "e.bz2", "data64": "QlpoORdyRThQkAAAAAA="}
+  - name: "a larger file"
+    args: ["bunzip2", "-c", "s.bz2"]
+    files:
+      - {"path": "s.bz2", "data64": "QlpoOTFBWSZTWVba4zgAB6DIAEAQf+BgH7wAAAAAAAAAAAAAvoAAGBBqADAQAQEAEBABAQAQEAEBABAQABI1Uqj/9VT3vVVBA0DQIGgaBVPyJ4/VKoIGgaBmqf/6qUb9VP8qqO+9/fo72rxv9iACyQFDoHweB4HwdAoSAsgAxwAMcgAxGgN3ZAUOgfB4HgfB0ChICyADHAAtxIDEAFkgKHQPg8DwPg6BQkBZABjgAU4dAxABZICh0D4PA8D4OgUJAWQAY4AHzg8DEAFkgKHQPg8DwPg6BQkBZABjgAecD4MQAWSAodA+DwPA+DoFCQFkAGOAB1wFDEAFkgKHQPg8DwPg6BQkBZABjgAS4BZiACyQFDoHweB4HwdAoSAsgAxwAIcAYxABZICh0D4PA8D4OgUJAWQAY4AHHABiACyQFDoHweB4HwdAoSAsgAxwALfkgMQAWSAodA+DwPA+DoFCQFkAGOABjkAGIALJAUOgfB4HgfB0ChICyADHAAtxIDEAFk6Bu7vQPg8DwPg6BQkBZABjgAU4dAxABZICh0D4PA8D4OgUJAWQAY4AHzg8DEAFkgKHQPg8DwPg6BQkBZABjgAecD4MQAWSAodA+DwPA+DoFCQFkAGOAB1wFDEAFkgKHQPg8DwPg6BQkBZABjgAS4BZiACyQFDoHweB4HwdAoSAsgAxwAIcAYxABZICh0D4PA8D4OgUJAWQAY4AHHABiACyQFDoHweB4HwdAoSAsgAxwAKfjoGIALJAUOgfB4HgfB0ChICyADHAA+cHgYgAskBQ6B8HgeB8HQKEgLIAMcADzgfBiACyQFDoHweB4HwdAoSAsgAxwAOuAoYgAskBQ6B8HgeB8HQKEgLIAMcACXALMQAWSAodA+DwPA+DoFCQFkAGOABDgDGIALJAUOgfB4HgfB0ChICyADHAA44AMQAWSAodA+DwPA+DoFCQFkAGOABn7MzMzMYjgAxABZICh0D4PA8D4OgUJAWQAY4ALOSAYgAskBQ6B8HgeB8HQKEgLIAMWSAodA+DwPA+DoFCQFkAGOOADEAKqqqqrMiIiIiIiIiIiITyegMQAqqqqrMiIiIiIiIiIiITyQDEAKqqqqzIiIiIiIiIiIiE8kAxACqqqqsyIiIiIiIiIiIhPJAMQAqqqqrMiIiIiIiIiIiITyQDEAKqqqqzIiIiIiIiIiIiE8kAxACqqqqsyIiIiIiIiIiIhPJAMQAqqqqrMiIiIiIiIiIiITyQDEAKqqqqzIiIiIiIiIiIiE8kAxACqqqqsyIiIiIiIiIiIiERIDABiHABiACyQFDoHweB4HwdAoSAv+3Y3d3d3ccALJ4AMQAWSAodA+DwPA+DoFCQFmIALJAUOgfB4HgfB0ChIC27zd3d3bfvX3ve973d3d3b3mQVkFZBWQVk8HOeDnPBzng5zwec8b+d222218tvve93d3d295INaQa0g1pBrSDWkGtINaQa0g1pDfH322222x73ve97u7u7v29SDWkGtINaQa0g1pBrSDWkGtINaQ3x9v+2222xve973u7u7u/b1INaQa0g1pBrSDWkGtINaQa0g1pDfH23/7bbbG3ve97u7u7v29SDWkGtINaQa0g1pBrSDWkGtINaQ3x9tu222xtve97u7u7v29SDWkGtINaQa0g1pBrSDWkGtINaQ3x9tt/Nttjbb3vd3d3d+3qQa0g1pBrSDWkGtINaQa0g1pBrSG+Pttt+22xttve7u7u79vUg1pBrSDWkGtINaQa0g1pBrSDWkN8fbbbe22Nttvd3d3d+3qQa0g1pBrSDWkGtINaQa0g1pBrSG+Ptttttsbbbbu7u7v29SDWkGtINaQa0g1pBrSDWkGtINaQu+Xbbbfz3r73gY4AxBwAYgAskBQ6B8HgeB8HQKEgLIAMALJcAGIALJAUOgfB4HgfB0Ct3d3m7u7oxABZICh0D4PA8D4OgUcAG7vN3dtu7u7u/e9SDWkGtINaQa0g1pBrSDWkGtINaQ3x9tttve2Nttt3d3d3vepBrSDWkGtINaQa0g1pBrSDWkGtIXfN2223v3ttttu7u7u9+9SDWkKshVkFZBWQTnPBzng5zwc55u9/ttttf18u222nvvvd3vekFZBWQVkFZBWQVkFZPBzng5zzd7/bbba/r5btttJ77777bec8HOeDnPBzng5zwc54Oc8HOeDnPBznm73+2221/Xy27baSe+++23nPBzng5zwc54Oc8HOeDnPBzng5zwc55u9/ttttf18tt22kk999tvOeDnPBzng5zwc54Oc8HOeDnPBzng5zzd7/bbba/r5bbdtJJPfbbzng5zwc54Oc8HOeDnPBzng5zwc54Oc83e/2222v6+W227SSSe23nPBzng5zwc54Oc8HOeDnPBzng5zwc55u9/ttttf18tttukkklt5zwc54Oc8HOeDnPBzng5zwc54Oc8H79ze93u7u7tCQFkAGOAYgcAGIALJAUOgfB4HgfB0ChICyADHALJOADEAFkgKHQPg8DwPg4Bu7u7zd3dDEAFkgKHQPg8DwPhABjgDbu7u7HJmZmZmZmZAAN3v9tttr+vlttt0kkktoAAAA3e/2222v6+W223SSSS2gAAADd7m221lv9bbbNJJJb+AAAAG73NttrLf6222aSSS38AAAAN3ubbbWW/1tts0kklv4AAAAbvc222st/rbbZpJJLfwAAAA3e5tttZb/W22zSSSW/gAAABu9zbbay3+tttmkkkt/AAAADd7m221lv9bbbNJJJb+AAABMzO97u+3d3fg6BQkBZABjgMQHABiACyQFDoHweB4HwdAoSAsgAxwFkjgAxABZICh0D4PAgAxwG7u7u83d0GIALJAUOgfB4JAWQBe3d3dmTMzMzMzMyAAbvc222st/rbbZpJJLfwAAAA3e5tttZb/W22zSSSW/gAAABu9zbbay3+tttmkkkt/AAAADd7t3bbX22rbbJpJJbAAAABu927ttr7bVttk0kktgAAAA3e7d2219tq22yaSSWwAAAAbvdu7ba+21bbZNJJLYAAAAN3u3dttfbattsmkklsAAAAG73bu22vttW22TSSS2AAAAmZne93d+3d3wPA+DoFCQFkAGOBiAcAGIALJAUOgfB4HgfB0ChICyADHAskOADEAFkgKHQJAWQAY4G7u7u7zd0DEAFkgKHQdAoSC727u7LmZmZmZmZkAA3e7d2219tq22yaSSWwAAAAbvdu7ba+21bbZNJJLYAAAAN3u3dttfbattsmkklsAAAAG73bu22vttW22TSSS2AAAADd7tvm21+229ttkmkkt9AAAAG73bfNtr9tt7bbJNJJb6AAAAN3u2+bbX7bb222SaSS30AAAAbvdt822v223ttsk0klvoAAAA3e7b5ttfttvbbZJpJLfQAAATMzve7u7W7vQPg8DwPg6BQkBZABjgxAHABiACyQFDoHweB4HwdAoSAsgAxwWSDgAxABZIDoFCQFkAGODd3d3d3m6AxABZIHgfB0Lu9u7sqZmZmZmZmQADd7tvm21+229ttkmkkt9AAAAG73bfNtr9tt7bbJNJJb6AAAAN3u2+bbX7bb222SaSS30AAAAbvdt822v223ttsk0klvoAAAA3e7b5ttfttvbbZJpJLfQAAABu922+7a/Lbb8tskmklv0AAAAbvdtvu2vy22/LbJJpJb9AAAAG73bb7tr8ttvy2ySaSW/QAAABu922+7a/Lbb8tskmklv0AAAEzM73u7u7e7ICh0D4PA8D4OgUJAWQAY4YgBwAYgAskBQ6B8HgeB8HQKEgLIAMcLJA4AMQAeB8HQKEgLIAMcN3d3d3d5oBiAHweB4Xd3t3Z9MzMzMzMzIABu922+7a/Lbb8tskmklv0AAAAbvdtvu2vy22/LbJJpJb9AAAAG73bb7tr8ttvy2ySaSW/QAAABu922+7a/Lbb8tskmklv0AAAAbvdtvu2vy22/LbJJpJb9AAAAG73bb7tr8ttvy2ySaSW/QAAABu9223u17bbb9tkkmkt+AAAADd7ttvdr22237bJJNJb8AAAAG73bbe7Xtttv22SSaS34AAACZmd73d3d3NgAskBQ6B8HgeB8HQKEgLIAMcYgA4AMQAWSAodA+DwPA+DoFCQFkAGOLJAcAHweB4HwdAoSAsgAxxu7u7u7u8AKHQPi7u727PTMzMzMzMyAAbvdtt7te222/bZJJpLfgAAAA3e7bb3a9ttt+2ySTSW/AAAABu9223u17bbb9tkkmkt+AAAADd7ttvdr22237bJJNJb8AAAAG73bbe7Xtttv22SSaS34AAAAN3u2292vbbbftskk0lvwAAAAbvdtt7te222/bZJJpLfgAAAA3e7bbTVbbbfbJJJpb0AAAAbvdttpqtttvtkkk0t6AAACZmed5vvbu7u4gAskBQ6B8HgeB8HQKEgLIAMcAC3EgMQAWSAodA+DwPA+DoFCQFkAGOABTh0D4PA8D4OgUJAWQAY4AGZmZmZlkgKXd3d7Z2ZmZmZmZmQADd7tttNVttt9skkmlvQAAABu9222mq222+2SSTS3oAAAA3e7bbTVbbbfbJJJpb0AAAAbvdttpqtttvtkkk0t6AAAAN3u2201W2232ySSaW9AAAAG73bbaarbbb7ZJJNLegAAADd7tttNVttt9skkmlvQAAABu9222mq222+2SSTS3oAAAA87vnzbbaWrbbb7ZJJP37AAAAeH/F3JFOFCQVtrjOA"}
+  - name: "trailing garbage"
+    args: ["bunzip2", "-c", "t.bz2"]
+    files:
+      - {"path": "t.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDieHgK"}
+  - name: "trailing garbage quietly"
+    args: ["bunzip2", "-cq", "t.bz2"]
+    files:
+      - {"path": "t.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDieHgK"}
+  - name: "a bad checksum"
+    args: ["bunzip2", "-c", "crc.bz2"]
+    files:
+      - {"path": "crc.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwYDi"}
+  - name: "not a bzip2 file"
+    args: ["bunzip2", "-c", "x.bz2"]
+    files:
+      - {"path": "x.bz2", "data": "junk\n"}
+  - name: "the standard input not a bzip2 file"
+    args: ["bunzip2"]
+    stdin: "xx\n"
+  - name: "a missing file"
+    args: ["bunzip2", "nofile"]
+  - name: "a missing file among others"
+    args: ["bunzip2", "-c", "nofile", "a.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+  - name: "a directory"
+    args: ["bunzip2", "d"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "test"
+    args: ["bunzip2", "-t", "a.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+  - name: "test verbosely"
+    args: ["bunzip2", "-tv", "a.bz2", "x.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+      - {"path": "x.bz2", "data": "junk\n"}
+  - name: "test quietly"
+    args: ["bunzip2", "-tq", "x.bz2"]
+    files:
+      - {"path": "x.bz2", "data": "junk\n"}
+  - name: "test a bad checksum"
+    args: ["bunzip2", "-t", "crc.bz2"]
+    files:
+      - {"path": "crc.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwYDi"}
+  - name: "flags after the files"
+    args: ["bunzip2", "a.bz2", "-c"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+  - name: "two dashes"
+    args: ["bunzip2", "-c", "--", "a.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+  - name: "long flags"
+    args: ["bunzip2", "--stdout", "--small", "a.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+  - name: "block sizes"
+    args: ["bunzip2", "-c9", "-1", "a.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+  - name: "a cut file"
+    args: ["bunzip2", "-c", "tr.bz2"]
+    files:
+      - {"path": "tr.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAA="}
+    skip: "bzip2 writes the text of the last errno, which depends on the run"
+  - name: "a bad flag"
+    args: ["bunzip2", "-x", "a.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+    skip: "bzip2 writes its help, which has other words in hail (D53)"
+  - name: "the help"
+    args: ["bunzip2", "--help"]
+    skip: "the help of hail has its own words (D53)"
+  - name: "decompress in place"
+    args: ["bunzip2", "a.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi", "mode": "640"}
+  - name: "keep"
+    args: ["bunzip2", "-k", "a.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+  - name: "verbose"
+    args: ["bunzip2", "-v", "a.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+  - name: "an existing output"
+    args: ["bunzip2", "a.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+      - {"path": "a", "data": "old\n"}
+  - name: "an existing output with force"
+    args: ["bunzip2", "-f", "a.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+      - {"path": "a", "data": "old\n"}
+  - name: "an unknown suffix"
+    args: ["bunzip2", "a2"]
+    files:
+      - {"path": "a2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+  - name: "an unknown suffix that is not bzip2"
+    args: ["bunzip2", "b2"]
+    files:
+      - {"path": "b2", "data": "plain\n"}
+  - name: "the suffix .bz"
+    args: ["bunzip2", "c.bz"]
+    files:
+      - {"path": "c.bz", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+  - name: "the suffix .tbz2"
+    args: ["bunzip2", "c.tbz2"]
+    files:
+      - {"path": "c.tbz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+  - name: "the suffix .tbz"
+    args: ["bunzip2", "c.tbz"]
+    files:
+      - {"path": "c.tbz", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+  - name: "a bad checksum in place"
+    args: ["bunzip2", "crc.bz2"]
+    files:
+      - {"path": "crc.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwYDi"}
+  - name: "trailing garbage in place"
+    args: ["bunzip2", "-k", "t.bz2"]
+    files:
+      - {"path": "t.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDieHgK"}
+  - name: "not a bzip2 file in place"
+    args: ["bunzip2", "x.bz2"]
+    files:
+      - {"path": "x.bz2", "data": "junk\n"}

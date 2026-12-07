@@ -1,0 +1,461 @@
+# The answers of ln (GNU coreutils) 9.12 to the cases in testdata/applets/ln.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: ln (GNU coreutils) 9.12
+cases:
+- name: a hard link
+  stdout: "'g' => 'f'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: g
+    data: x
+    mode: "644"
+- name: a symbolic link
+  stdout: "'g' -> 'f'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: g
+    link: f
+- name: a symbolic link to a missing file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: g
+    link: nowhere
+- name: a hard link to a missing file
+  stdout: ""
+  stderr: "ln: failed to access 'nowhere': No such file or directory\n"
+  status: 1
+- name: a link that exists
+  stdout: ""
+  stderr: "ln: failed to create hard link 'g': File exists\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: g
+    data: "y"
+    mode: "644"
+- name: a symbolic link that exists
+  stdout: ""
+  stderr: "ln: failed to create symbolic link 'g': File exists\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: g
+    data: "y"
+    mode: "644"
+- name: force
+  stdout: "'g' => 'f'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: g
+    data: x
+    mode: "644"
+- name: force on the same file
+  stdout: ""
+  stderr: "ln: 'f' and 'f' are the same file\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: force on a hard link of the same file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: h
+    data: x
+    mode: "644"
+- name: one operand
+  stdout: "'./f' => 'd/f'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: x
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+- name: one operand that exists here
+  stdout: ""
+  stderr: "ln: failed to create symbolic link './f': File exists\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: x
+    mode: "644"
+  - path: f
+    data: "y"
+    mode: "644"
+- name: into a directory
+  stdout: "'d/f' -> 'f'\n'd/g' -> 'g'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    link: f
+  - path: d/g
+    link: g
+  - path: f
+    data: x
+    mode: "644"
+  - path: g
+    data: "y"
+    mode: "644"
+- name: many files and no directory
+  stdout: ""
+  stderr: "ln: target 'h': No such file or directory\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: g
+    data: "y"
+    mode: "644"
+- name: a target directory
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    link: f
+  - path: d/g
+    link: g
+  - path: f
+    data: x
+    mode: "644"
+  - path: g
+    data: "y"
+    mode: "644"
+- name: a target directory that is a file
+  stdout: ""
+  stderr: "ln: target 'f' is not a directory\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: g
+    data: "y"
+    mode: "644"
+- name: no target directory
+  stdout: ""
+  stderr: "ln: failed to create symbolic link 'd': File exists\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f
+    data: x
+    mode: "644"
+- name: no target directory with three operands
+  stdout: ""
+  stderr: "ln: extra operand 'd'\nTry 'ln --help' for more information.\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a link to a directory as the target
+  stdout: "'ld/f' -> 'f'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    link: f
+  - path: f
+    data: x
+    mode: "644"
+  - path: ld
+    link: d
+- name: no dereference of the target
+  stdout: "'ld' -> 'f'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f
+    data: x
+    mode: "644"
+  - path: ld
+    link: f
+- name: a hard link to a directory
+  stdout: ""
+  stderr: "ln: d: hard link not allowed for directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a hard link to a link
+  stdout: "'m' => 'l'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: m
+    link: f
+- name: a hard link to a link with L
+  stdout: "'m' => 'l'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+  - path: m
+    data: x
+    mode: "644"
+- name: a relative link
+  stdout: "'e/g' -> '../d/f'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: x
+    mode: "644"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/g
+    link: ../d/f
+- name: a relative link into a directory
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: x
+    mode: "644"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/f
+    link: ../d/f
+- name: relative without symbolic
+  stdout: ""
+  stderr: "ln: cannot do --relative without --symbolic\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a backup
+  stdout: "'g~' ~ 'g' => 'f'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: g
+    data: x
+    mode: "644"
+  - path: g~
+    data: "y"
+    mode: "644"
+- name: a numbered backup
+  stdout: "'g.~2~' ~ 'g' -> 'f'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: g
+    link: f
+  - path: g.~07~
+    data: z
+    mode: "644"
+  - path: g.~1~
+    data: z
+    mode: "644"
+  - path: g.~2~
+    data: "y"
+    mode: "644"
+- name: a suffix
+  stdout: "'g.old' ~ 'g' => 'f'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: g
+    data: x
+    mode: "644"
+  - path: g.old
+    data: "y"
+    mode: "644"
+- name: a backup type that is not valid
+  stdout: ""
+  stderr: "ln: invalid argument 'foo' for 'backup type'\nValid arguments are:\n  - 'none', 'off'\n  - 'simple', 'never'\n  - 'existing', 'nil'\n  - 'numbered', 't'\nTry 'ln --help' for more information.\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: g
+    data: x
+    mode: "644"
+- name: a backup of the same file
+  stdout: ""
+  stderr: "ln: 'f' and 'f' are the same file\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: interactive
+  stdout: ""
+  stderr: "ln: replace 'd/f'? ln: replace 'd/g'? "
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: a
+    mode: "644"
+  - path: d/g
+    data: "y"
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+  - path: g
+    data: "y"
+    mode: "644"
+- name: no operand
+  stdout: ""
+  stderr: "ln: missing file operand\nTry 'ln --help' for more information.\n"
+  status: 1
+- name: a missing directory
+  stdout: ""
+  stderr: "ln: failed to create symbolic link 'nodir/g': No such file or directory\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a slash after the new name
+  stdout: ""
+  stderr: "ln: failed to create symbolic link 'g/': No such file or directory\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a directory with force
+  stdout: ""
+  stderr: "ln: d/f: cannot overwrite directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    dir: true
+    mode: "755"
+  - path: f
+    data: x
+    mode: "644"
+- name: a directory with force and no target
+  stdout: ""
+  stderr: "ln: d: cannot overwrite directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f
+    data: x
+    mode: "644"
+- name: target and no target
+  stdout: ""
+  stderr: "ln: cannot combine --target-directory and --no-target-directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: two target directories
+  stdout: ""
+  stderr: "ln: multiple target directories specified\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: x
+    mode: "644"
+- name: the same name twice
+  stdout: ""
+  stderr: "ln: failed to create symbolic link 'd/f': File exists\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    link: f
+- name: an empty name
+  stdout: ""
+  stderr: "ln: failed to create symbolic link 'g' -> '': No such file or directory\n"
+  status: 1

@@ -17,8 +17,23 @@
 // still open a file to read, and [Access] can still check the permission
 // bits.
 //
+// The applets need more than the shell (D49, W84). meta.go adds [ChmodFS],
+// [ChownFS], [ChtimesFS], [LinkFS], [MknodFS], [TruncateFS], [SyncFS] and
+// [StatfsFS], the flags [O_NOFOLLOW] and [O_DIRECTORY], and [StatOf], which
+// gives the device, the inode, the links, the owner and the times of a file.
+// [DirFS] opens a directory for the operations relative to it that the
+// system calls ending in "at" give. A walk that changes a tree, such as rm
+// -r, uses them so that a link that replaces a directory during the walk
+// does not take it out of the tree (D56). TinyGo 0.45 has no os.Root, so
+// the os backend makes those calls itself on Unix, and fails elsewhere.
+// [Fallocate] and [Attrs] work on an open file, for fallocate, chattr and
+// lsattr. [Exchange] swaps two files, for mv --exchange. The os backend
+// gives these three on Linux only. [NewMemAs] makes a
+// [Mem] whose user is another user, such as root, for a test that changes
+// owners.
+//
 // A [File] is an [fs.File] that also takes writes. A backend can give more
-// methods on its files, such as Seek, ReadAt and Fd.
+// methods on its files, such as Seek, ReadAt, Truncate, Sync and Fd.
 //
 // The mode that [OpenFile] and [Mkdir] take is the final mode. The umask is a
 // field of the shell state (D7), and the interpreter applies it before it
@@ -57,8 +72,9 @@
 // # Backends
 //
 // [OS] returns the namespace of the files of the operating system. Its files
-// are in the files os.go, os_access_*.go and os_mkfifo_*.go, which are the
-// only files of hail that call the file functions of the os package.
-// [NewMem] returns a file system in memory for tests. A later change adds a
-// backend on the storage of the browser (W19).
+// are in the files whose names start with os_, and os.go. They are the only
+// files of hail that call the file functions of the os package. [NewMem]
+// returns a file system in memory for tests, which checks the permission
+// bits as Linux does. A later change adds a backend on the storage of the
+// browser (W19).
 package vfs

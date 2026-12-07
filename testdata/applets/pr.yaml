@@ -1,0 +1,758 @@
+# The cases of the applet pr (D51). internal/cmd/appletgolden records the
+# answers of GNU pr to them in golden/pr.yaml. The header of a page holds
+# a date, so each case with a header sets the date with -D.
+cases:
+  - name: "pr -l 15 -h HDR -D D"
+    args: ["pr", "-l", "15", "-h", "HDR", "-D", "D"]
+    stdin: "a\nb\nc\n"
+  - name: "pr -t"
+    args: ["pr", "-t"]
+    stdin: "a\nb\nc\n"
+  - name: "pr -3 -t"
+    args: ["pr", "-3", "-t"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n"
+  - name: "pr -3 -t -a"
+    args: ["pr", "-3", "-t", "-a"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n"
+  - name: "pr -3 -t -s"
+    args: ["pr", "-3", "-t", "-s"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n"
+  - name: "pr -3 -t -s:"
+    args: ["pr", "-3", "-t", "-s:"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n"
+  - name: "pr -3 -t -S:"
+    args: ["pr", "-3", "-t", "-S:"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n"
+  - name: "pr -3 -t -w 20"
+    args: ["pr", "-3", "-t", "-w", "20"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n"
+  - name: "pr -t -n"
+    args: ["pr", "-t", "-n"]
+    stdin: "1\n2\n3\n"
+  - name: "pr -t -n:3"
+    args: ["pr", "-t", "-n:3"]
+    stdin: "1\n2\n3\n"
+  - name: "pr -t -N 5 -n"
+    args: ["pr", "-t", "-N", "5", "-n"]
+    stdin: "1\n2\n3\n"
+  - name: "pr -t -o 3"
+    args: ["pr", "-t", "-o", "3"]
+    stdin: "1\n2\n3\n"
+  - name: "pr -t -d"
+    args: ["pr", "-t", "-d"]
+    stdin: "1\n2\n3\n"
+  - name: "pr -l 12 -D DATE x"
+    args: ["pr", "-l", "12", "-D", "DATE", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr -l 12 -D  x"
+    args: ["pr", "-l", "12", "-D", "", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr -l 12 -D DATE -h  x"
+    args: ["pr", "-l", "12", "-D", "DATE", "-h", "", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr -l 12 -D DATE -h a very long header that goes past the width of the page for sure yes x"
+    args: ["pr", "-l", "12", "-D", "DATE", "-h", "a very long header that goes past the width of the page for sure yes", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr -l 12 -D DATE -w 30 -h abcdefghij x"
+    args: ["pr", "-l", "12", "-D", "DATE", "-w", "30", "-h", "abcdefghij", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr -l 11 -D DATE -F x"
+    args: ["pr", "-l", "11", "-D", "DATE", "-F", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr -l 10 -D DATE x"
+    args: ["pr", "-l", "10", "-D", "DATE", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr -l 20 -F -D D s30"
+    args: ["pr", "-l", "20", "-F", "-D", "D", "s30"]
+    files:
+      - {path: s30, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n"}
+  - name: "pr -3 -t -n"
+    args: ["pr", "-3", "-t", "-n"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n"
+  - name: "pr -3 -t -n -a"
+    args: ["pr", "-3", "-t", "-n", "-a"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n"
+  - name: "pr -2 -t"
+    args: ["pr", "-2", "-t"]
+    stdin: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nb\nc\n"
+  - name: "pr -2 -t -J"
+    args: ["pr", "-2", "-t", "-J"]
+    stdin: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nb\nc\n"
+  - name: "pr -2 -t -s -w 30"
+    args: ["pr", "-2", "-t", "-s", "-w", "30"]
+    stdin: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nb\nc\n"
+  - name: "pr -m -t x y"
+    args: ["pr", "-m", "-t", "x", "y"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+      - {path: y, data: "1\n2\n"}
+  - name: "pr -m -t -n x y"
+    args: ["pr", "-m", "-t", "-n", "x", "y"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+      - {path: y, data: "1\n2\n"}
+  - name: "pr -m -t -s x y"
+    args: ["pr", "-m", "-t", "-s", "x", "y"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+      - {path: y, data: "1\n2\n"}
+  - name: "pr -m -t -J -S: x y"
+    args: ["pr", "-m", "-t", "-J", "-S:", "x", "y"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+      - {path: y, data: "1\n2\n"}
+  - name: "pr -m -t -n -S: -i. x y"
+    args: ["pr", "-m", "-t", "-n", "-S:", "-i.", "x", "y"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+      - {path: y, data: "1\n2\n"}
+  - name: "pr -m -t -n:3 -S: -i. -w 40 x y"
+    args: ["pr", "-m", "-t", "-n:3", "-S:", "-i.", "-w", "40", "x", "y"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+      - {path: y, data: "1\n2\n"}
+  - name: "pr -m -t -n -S: -i. -w 41 x y"
+    args: ["pr", "-m", "-t", "-n", "-S:", "-i.", "-w", "41", "x", "y"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+      - {path: y, data: "1\n2\n"}
+  - name: "pr -m -t -n10 -S: -i. -w 60 x y x"
+    args: ["pr", "-m", "-t", "-n10", "-S:", "-i.", "-w", "60", "x", "y", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+      - {path: y, data: "1\n2\n"}
+  - name: "pr -m -t -S: -i. -w 40 x y x"
+    args: ["pr", "-m", "-t", "-S:", "-i.", "-w", "40", "x", "y", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+      - {path: y, data: "1\n2\n"}
+  - name: "pr -t -e"
+    args: ["pr", "-t", "-e"]
+    stdin: "a\tb\tc\n"
+  - name: "pr -t -e4"
+    args: ["pr", "-t", "-e4"]
+    stdin: "a\tb\tc\n"
+  - name: "pr -t -ex4"
+    args: ["pr", "-t", "-ex4"]
+    stdin: "axbxc\n"
+  - name: "pr -t -i"
+    args: ["pr", "-t", "-i"]
+    stdin: "a        b\n"
+  - name: "pr -t -i:4"
+    args: ["pr", "-t", "-i:4"]
+    stdin: "a        b\n"
+  - name: "pr -t -c"
+    args: ["pr", "-t", "-c"]
+    stdin64: YQFigGN/CWQK
+  - name: "pr -t -v"
+    args: ["pr", "-t", "-v"]
+    stdin64: YQFigGN/CWQK
+  - name: "pr -2 -t -n -i.4 -w 40"
+    args: ["pr", "-2", "-t", "-n", "-i.4", "-w", "40"]
+    stdin: "1\n2\n3\n"
+  - name: "pr -2 -t -n12 -i. -w 60 -S:"
+    args: ["pr", "-2", "-t", "-n12", "-i.", "-w", "60", "-S:"]
+    stdin: "1\n2\n3\n"
+  - name: "pr -2 -t -c -w 20 -S: -i."
+    args: ["pr", "-2", "-t", "-c", "-w", "20", "-S:", "-i."]
+    stdin64: YQECAwQFYgpjCg==
+  - name: "pr -2 -t -v -w 20 -S: -i."
+    args: ["pr", "-2", "-t", "-v", "-w", "20", "-S:", "-i."]
+    stdin64: YQECAwQFYgpjCg==
+  - name: "pr -t -e -i"
+    args: ["pr", "-t", "-e", "-i"]
+    stdin: "a\tb\tc\n"
+  - name: "pr -3 -l 14 -D D s30"
+    args: ["pr", "-3", "-l", "14", "-D", "D", "s30"]
+    files:
+      - {path: s30, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n"}
+  - name: "pr -3 -a -l 14 -D D s30"
+    args: ["pr", "-3", "-a", "-l", "14", "-D", "D", "s30"]
+    files:
+      - {path: s30, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n"}
+  - name: "pr -3 -l 14 -d -D D s30"
+    args: ["pr", "-3", "-l", "14", "-d", "-D", "D", "s30"]
+    files:
+      - {path: s30, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n"}
+  - name: "pr -l 14 -D D -h H"
+    args: ["pr", "-l", "14", "-D", "D", "-h", "H"]
+    stdin: "a\fb\nc\n\fd\n"
+  - name: "pr -t #2"
+    args: ["pr", "-t"]
+    stdin: "a\fb\nc\n\fd\n"
+  - name: "pr -T"
+    args: ["pr", "-T"]
+    stdin: "a\fb\nc\n\fd\n"
+  - name: "pr -t -2"
+    args: ["pr", "-t", "-2"]
+    stdin: "a\fb\nc\n\fd\n"
+  - name: "pr -l 12 -D D x y"
+    args: ["pr", "-l", "12", "-D", "D", "x", "y"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+      - {path: y, data: "1\n2\n"}
+  - name: "pr -l 12 -D D -m x y"
+    args: ["pr", "-l", "12", "-D", "D", "-m", "x", "y"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+      - {path: y, data: "1\n2\n"}
+  - name: "pr -l 12 -D D -n -t x y"
+    args: ["pr", "-l", "12", "-D", "D", "-n", "-t", "x", "y"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+      - {path: y, data: "1\n2\n"}
+  - name: "pr -t x nofile"
+    args: ["pr", "-t", "x", "nofile"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr -t -r x nofile"
+    args: ["pr", "-t", "-r", "x", "nofile"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr -t -m x nofile"
+    args: ["pr", "-t", "-m", "x", "nofile"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr -l abc x"
+    args: ["pr", "-l", "abc", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr -l -1 x"
+    args: ["pr", "-l", "-1", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr -w 0 x"
+    args: ["pr", "-w", "0", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr -o abc x"
+    args: ["pr", "-o", "abc", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr -0 x"
+    args: ["pr", "-0", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr -e9999999999 x"
+    args: ["pr", "-e9999999999", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr --pages=abc x"
+    args: ["pr", "--pages=abc", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr +abc x"
+    args: ["pr", "+abc", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr +0"
+    args: ["pr", "+0"]
+  - name: "pr -3 -m x"
+    args: ["pr", "-3", "-m", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr -l 13 -D D +2:3 s30"
+    args: ["pr", "-l", "13", "-D", "D", "+2:3", "s30"]
+    files:
+      - {path: s30, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n"}
+  - name: "pr -l 13 -D D +2 -N 100 -n s30"
+    args: ["pr", "-l", "13", "-D", "D", "+2", "-N", "100", "-n", "s30"]
+    files:
+      - {path: s30, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n"}
+  - name: "pr -l 13 -D D -n +2 s30"
+    args: ["pr", "-l", "13", "-D", "D", "-n", "+2", "s30"]
+    files:
+      - {path: s30, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n"}
+  - name: "pr -t -o 10 -2"
+    args: ["pr", "-t", "-o", "10", "-2"]
+    stdin: "a\n"
+  - name: "pr -l 12 -D D -o 3"
+    args: ["pr", "-l", "12", "-D", "D", "-o", "3"]
+    stdin: "a\n"
+  - name: "pr -2 -t #2"
+    args: ["pr", "-2", "-t"]
+    stdin: "a        b\nc\n"
+  - name: "pr -t -i #2"
+    args: ["pr", "-t", "-i"]
+    stdin: "a   \n"
+  - name: "pr -2 -t -i."
+    args: ["pr", "-2", "-t", "-i."]
+    stdin: "a   \nb\n"
+  - name: "pr -l 12 -D D"
+    args: ["pr", "-l", "12", "-D", "D"]
+    stdin: ""
+  - name: "pr -l 15 -d -D D s30"
+    args: ["pr", "-l", "15", "-d", "-D", "D", "s30"]
+    files:
+      - {path: s30, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n"}
+  - name: "pr -l 15 -d -t s30"
+    args: ["pr", "-l", "15", "-d", "-t", "s30"]
+    files:
+      - {path: s30, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n"}
+  - name: "pr -t #3"
+    args: ["pr", "-t"]
+    stdin: "a"
+  - name: "pr -2 -t #3"
+    args: ["pr", "-2", "-t"]
+    stdin: "a\nb"
+  - name: "pr -t -o 3 #2"
+    args: ["pr", "-t", "-o", "3"]
+    stdin: "a\n\nb\n"
+  - name: "pr -t +2 x"
+    args: ["pr", "-t", "+2", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr -t -1a2 t"
+    args: ["pr", "-t", "-1a2", "t"]
+    files:
+      - {path: t, data: "a\tb\nc\td\n"}
+  - name: "pr -t -3 -1 t"
+    args: ["pr", "-t", "-3", "-1", "t"]
+    files:
+      - {path: t, data: "a\tb\nc\td\n"}
+  - name: "pr -t -ex12 t"
+    args: ["pr", "-t", "-ex12", "t"]
+    files:
+      - {path: t, data: "a\tb\nc\td\n"}
+  - name: "pr -t -n:0 t"
+    args: ["pr", "-t", "-n:0", "t"]
+    files:
+      - {path: t, data: "a\tb\nc\td\n"}
+  - name: "pr -t -s:: t"
+    args: ["pr", "-t", "-s::", "t"]
+    files:
+      - {path: t, data: "a\tb\nc\td\n"}
+  - name: "pr -t -S t"
+    args: ["pr", "-t", "-S", "t"]
+    files:
+      - {path: t, data: "a\tb\nc\td\n"}
+  - name: "pr -2 -t -W 30 t s30"
+    args: ["pr", "-2", "-t", "-W", "30", "t", "s30"]
+    files:
+      - {path: s30, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n"}
+      - {path: t, data: "a\tb\nc\td\n"}
+  - name: "pr -2 -t -s: -W 30 t s30"
+    args: ["pr", "-2", "-t", "-s:", "-W", "30", "t", "s30"]
+    files:
+      - {path: s30, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n"}
+      - {path: t, data: "a\tb\nc\td\n"}
+  - name: "pr -t -W 30 -n s30"
+    args: ["pr", "-t", "-W", "30", "-n", "s30"]
+    files:
+      - {path: s30, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n"}
+  - name: "pr -t +2 x x"
+    args: ["pr", "-t", "+2", "x", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr -m -t x y nofile x"
+    args: ["pr", "-m", "-t", "x", "y", "nofile", "x"]
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+      - {path: y, data: "1\n2\n"}
+    skip: "the reference counts a missing file in the width of the columns of a merge, and hail does not"
+  - name: "pr -t -l 2 s30"
+    args: ["pr", "-t", "-l", "2", "s30"]
+    files:
+      - {path: s30, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n"}
+  - name: "pr -t -l 2 -2 s30"
+    args: ["pr", "-t", "-l", "2", "-2", "s30"]
+    files:
+      - {path: s30, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n"}
+  - name: "pr -f -l 15 -D D"
+    args: ["pr", "-f", "-l", "15", "-D", "D"]
+    stdin: "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl\n"
+  - name: "pr -f -l 5"
+    args: ["pr", "-f", "-l", "5"]
+    stdin: "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl\n"
+  - name: "pr -12 -t"
+    args: ["pr", "-12", "-t"]
+    stdin: "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl\n"
+  - name: "pr -1 -2 -t"
+    args: ["pr", "-1", "-2", "-t"]
+    stdin: "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl\n"
+  - name: "pr --columns=4 --across -t"
+    args: ["pr", "--columns=4", "--across", "-t"]
+    stdin: "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl\n"
+  - name: "pr -4 -t -l 2"
+    args: ["pr", "-4", "-t", "-l", "2"]
+    stdin: "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl\n"
+  - name: "pr -4 -l 13 -D D -h T"
+    args: ["pr", "-4", "-l", "13", "-D", "D", "-h", "T"]
+    stdin: "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl\n"
+  - name: "pr -3 -d -l 16 -D D"
+    args: ["pr", "-3", "-d", "-l", "16", "-D", "D"]
+    stdin: "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl\n"
+  - name: "pr -3 -t -n -N 98"
+    args: ["pr", "-3", "-t", "-n", "-N", "98"]
+    stdin: "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl\n"
+  - name: "pr -3 -t -W 20 -J"
+    args: ["pr", "-3", "-t", "-W", "20", "-J"]
+    stdin: "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl\n"
+  - name: "pr -3 -t -o 4 -i"
+    args: ["pr", "-3", "-t", "-o", "4", "-i"]
+    stdin: "a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl\n"
+  - name: "pr -t -c #2"
+    args: ["pr", "-t", "-c"]
+    stdin64: YQFif2OAZAo=
+  - name: "pr -t -v #2"
+    args: ["pr", "-t", "-v"]
+    stdin64: YQFif2OAZAo=
+  - name: "pr -t -c -v"
+    args: ["pr", "-t", "-c", "-v"]
+    stdin64: YQFif2OAZAo=
+  - name: "pr -t -2 -v"
+    args: ["pr", "-t", "-2", "-v"]
+    stdin64: YQFif2OAZAo=
+  - name: "pr -t #4"
+    args: ["pr", "-t"]
+    stdin: "a\fb\nc\n"
+  - name: "pr -l 13 -D D"
+    args: ["pr", "-l", "13", "-D", "D"]
+    stdin: "a\fb\nc\n"
+  - name: "pr -t #5"
+    args: ["pr", "-t"]
+    stdin: "a\n\fb\n"
+  - name: "pr -t #6"
+    args: ["pr", "-t"]
+    stdin: "a\f\fb\n"
+  - name: "pr -l 13 -D D #2"
+    args: ["pr", "-l", "13", "-D", "D"]
+    stdin: "\fb\n"
+  - name: "pr -t #7"
+    args: ["pr", "-t"]
+    stdin: "a\f\nb\n"
+  - name: "pr -T #2"
+    args: ["pr", "-T"]
+    stdin: "a\fb\nc\n"
+  - name: "pr -t -l 1"
+    args: ["pr", "-t", "-l", "1"]
+    stdin: "a\nb\n"
+  - name: "pr -t -l 1 #2"
+    args: ["pr", "-t", "-l", "1"]
+    stdin: "a\n\fb\n"
+  - name: "pr -t -o 3 -n3"
+    args: ["pr", "-t", "-o", "3", "-n3"]
+    stdin: "a\tb\n"
+  - name: "pr -t -2 -n3 -o3"
+    args: ["pr", "-t", "-2", "-n3", "-o3"]
+    stdin: "a\tb\n"
+  - name: "pr -t -i #3"
+    args: ["pr", "-t", "-i"]
+    stdin: "abcdefg x\nabcdefg  x\n"
+  - name: "pr -l 0"
+    args: ["pr", "-l", "0"]
+    stdin: "a\n"
+  - name: "pr -l -1"
+    args: ["pr", "-l", "-1"]
+    stdin: "a\n"
+  - name: "pr -l 99999999999"
+    args: ["pr", "-l", "99999999999"]
+    stdin: "a\n"
+  - name: "pr -w abc"
+    args: ["pr", "-w", "abc"]
+    stdin: "a\n"
+  - name: "pr -W 0"
+    args: ["pr", "-W", "0"]
+    stdin: "a\n"
+  - name: "pr -o abc"
+    args: ["pr", "-o", "abc"]
+    stdin: "a\n"
+  - name: "pr -o -1"
+    args: ["pr", "-o", "-1"]
+    stdin: "a\n"
+  - name: "pr -N abc"
+    args: ["pr", "-N", "abc"]
+    stdin: "a\n"
+  - name: "pr -N -3 -n -t"
+    args: ["pr", "-N", "-3", "-n", "-t"]
+    stdin: "a\n"
+  - name: "pr -0"
+    args: ["pr", "-0"]
+    stdin: "a\n"
+  - name: "pr --columns=0"
+    args: ["pr", "--columns=0"]
+    stdin: "a\n"
+  - name: "pr -e4x"
+    args: ["pr", "-e4x"]
+    stdin: "a\n"
+  - name: "pr -n0"
+    args: ["pr", "-n0"]
+    stdin: "a\n"
+  - name: "pr --bogus"
+    args: ["pr", "--bogus"]
+    stdin: "a\n"
+  - name: "pr -K"
+    args: ["pr", "-K"]
+    stdin: "a\n"
+  - name: "pr --pages=2:1"
+    args: ["pr", "--pages=2:1"]
+    stdin: "a\n"
+  - name: "pr --pages=x"
+    args: ["pr", "--pages=x"]
+    stdin: "a\n"
+  - name: "pr -t --pages=2"
+    args: ["pr", "-t", "--pages=2"]
+    stdin: "a\n"
+  - name: "pr -t -m - x"
+    args: ["pr", "-t", "-m", "-", "x"]
+    stdin: "a\nb\n"
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr -t --merge --number-lines=:2 --first-line-number=7 - x"
+    args: ["pr", "-t", "--merge", "--number-lines=:2", "--first-line-number=7", "-", "x"]
+    stdin: "a\nb\n"
+    files:
+      - {path: x, data: "a\nbb\nc\n"}
+  - name: "pr --omit-header --double-space --show-control-chars --sep-string=: --columns=2 --width=20 --indent=2"
+    args: ["pr", "--omit-header", "--double-space", "--show-control-chars", "--sep-string=:", "--columns=2", "--width=20", "--indent=2"]
+    stdin: "a\nb\nc\n"
+  - name: "pr --header=H --date-format=D --length=13 --form-feed --page-width=30 --join-lines --no-file-warnings"
+    args: ["pr", "--header=H", "--date-format=D", "--length=13", "--form-feed", "--page-width=30", "--join-lines", "--no-file-warnings"]
+    stdin: "a\nb\nc\n"
+  - name: "pr -t --expand-tabs=:2 --output-tabs=.4 --show-nonprinting --separator"
+    args: ["pr", "-t", "--expand-tabs=:2", "--output-tabs=.4", "--show-nonprinting", "--separator"]
+    stdin: "a b\n"
+  - name: -S wins over -s for the padding and the cut
+    args: [pr, -t, -2, -sx, -S--, f]
+    files:
+      - {path: f, data: "a\nbb\nccc\ndddddddddddddddddddddddddddddddddddddddd\ne\tf\ng\nh\n"}
+  - name: -d -F writes one more empty line on a short page
+    args: [pr, -D, D, -d, -F, -l, '20', f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: -d -F on a short page whose last line has no newline
+    args: [pr, -D, D, -d, -F, -l, '20', f]
+    files:
+      - {path: f, data: "1\n2\n3"}
+  - name: -d -F -m with a short page
+    args: [pr, -D, D, -d, -F, -l, '20', -m, f, g]
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n"}
+      - {path: g, data: "1\n2\n3\n4\n5\n6\n"}
+  - name: a tab past the end of a column ends its text
+    args: [pr, -t, -3, -w, '20', f]
+    files:
+      - {path: f, data: "ab\t\x01\nc\n"}
+  - name: tabs of the input with numbers in columns
+    args: [pr, -t, -2, -nx3, f]
+    files:
+      - {path: f, data: "ab\tc\n\tc\nabcdefghij\tc\nd\ne\nf\n"}
+  - name: tabs of the input with numbers in columns and -sx
+    args: [pr, -t, -2, -nx3, -sx, f]
+    files:
+      - {path: f, data: "ab\tc\n\tc\nabcdefghij\tc\nd\ne\nf\n"}
+  - name: tabs of the input with numbers in columns and -J
+    args: [pr, -t, -2, -J, -n, f]
+    files:
+      - {path: f, data: "\ta\nb\tc\nxyz\td\n"}
+  - name: a later -n keeps what an earlier one set
+    args: [pr, -t, -nx3, -n, f]
+    files:
+      - {path: f, data: "ab\tx\n"}
+  - name: a later -e keeps what an earlier one set
+    args: [pr, -t, -ex3, -e, f]
+    files:
+      - {path: f, data: "ab\tx\n"}
+  - name: -i counts stops from the end of the tab after a number
+    args: [pr, -t, -n3, -i.5, f]
+    files:
+      - {path: f, data: "a          x\n"}
+  - name: -i turns the padding of a number into tabs
+    args: [pr, -t, -n, -e5, -i.3, f]
+    files:
+      - {path: f, data: "ab\tx\n"}
+  - name: the margin of a single column is spaces
+    args: [pr, -D, D, -o, '8', -l, '15', f]
+    files:
+      - {path: f, data: "\na\n\n"}
+  - name: -i drops the margin of an empty line
+    args: [pr, -t, -o, '8', -i4, f]
+    files:
+      - {path: f, data: "\na\n\n"}
+  - name: a merge of one file is one column
+    args: [pr, -t, -m, -J, f]
+    files:
+      - {path: f, data: "a  \nb  \nc\n"}
+  - name: a merge of one file cuts only with -w
+    args: [pr, -t, -m, -w, '5', f]
+    files:
+      - {path: f, data: "ab\tc\n\tc\nabcdefghij\tc\nd\n"}
+  - name: a line that starts with a tab past the width is not written
+    args: [pr, -t, -W, '5', -nx1, f]
+    files:
+      - {path: f, data: "\tc\n      x\n\t\nab\t\n\x01\tc\n"}
+  - name: a tab after a number and a tab past the width
+    args: [pr, -t, -W, '12', -n, f]
+    files:
+      - {path: f, data: "\tc\n      x\n\t\nab\t\n\x01\tc\n"}
+  - name: a tab of the input counts from the margin
+    args: [pr, -t, -o, '3', '-n:', -W, '20', f]
+    files:
+      - {path: f, data: "\txxxxxxxxxxxxxxxxxxxxxxxxxxxx\nab\txxxxxxxxxxxxxxxxxxxxxx\n"}
+  - name: a page past the end of an empty file
+    args: [pr, '+2', f]
+    files:
+      - {path: f, data: ""}
+  - name: a page past the end of a merge
+    args: [pr, -m, '+3', f, g]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+      - {path: g, data: "1\n2\n3\n"}
+  - name: a row of -a that writes nothing
+    args: [pr, -t, -2, -a, -W, '15', f]
+    files:
+      - {path: f, data: "a\nb\n\t\n"}
+  - name: a tab between columns that are not padded counts one column
+    args: [pr, -t, -3, -J, f]
+    files:
+      - {path: f, data: "a\n    1  \n\n"}
+  - name: a raw tab with -i moves the count by a tab of the output
+    args: [pr, -t, -2, -J, -i.3, f]
+    files:
+      - {path: f, data: "\t  \t\nab\n"}
+  - name: a raw tab with -i in one column
+    args: [pr, -t, -i.3, f]
+    files:
+      - {path: f, data: "\t  z\na\tb  c\n"}
+  - name: the CHAR of -e counts from the start of the text
+    args: [pr, -t, -n, -ex3, f]
+    files:
+      - {path: f, data: "xx\nxxb\n"}
+  - name: the CHAR of -e after a number with a separator
+    args: [pr, -t, '-n:3', -ex3, f]
+    files:
+      - {path: f, data: "xx\n"}
+  - name: a row whose lines all vanish still writes a line
+    args: [pr, -t, -3, -w, '20', f]
+    files:
+      - {path: f, data: "\t\n\t\n\t\n"}
+  - name: a row whose lines all vanish on a page
+    args: [pr, -3, -w, '20', -l, '12', -D, D, f]
+    files:
+      - {path: f, data: "\t\n\t\n"}
+  - name: a last line with no newline that vanishes is the end of the file
+    args: [pr, -t, -3, -w, '20', f]
+    files:
+      - {path: f, data: "a\nb\nc\nd\n\t"}
+  - name: a line that vanishes before a form feed is the form feed
+    args: [pr, -t, -4, -w, '20', f]
+    files:
+      - {path: f, data: "\n\t\f"}
+  - name: a row of -a that vanishes takes no place but keeps its empty line
+    args: [pr, -t, -2, -a, -w, '10', -o, '3', -d, f]
+    files:
+      - {path: f, data: "a\nb\n\t\n\t\nc\n"}
+  - name: a first cell of -a that vanishes joins the margin
+    args: [pr, -t, -3, -a, -w, '20', -o, '3', f]
+    files:
+      - {path: f, data: "\t\nb\nc\n\t\n\nc\n"}
+  - name: a first space past a narrow column before a separator
+    args: [pr, -t, -3, '-n:', -sx, -W, '20', f]
+    files:
+      - {path: f, data: " \n\n"}
+  - name: a first space past a narrow column before a space
+    args: [pr, -t, -3, '-n:', -w, '20', f]
+    files:
+      - {path: f, data: " \nc\n"}
+  - name: a first space after a number past its column
+    args: [pr, -t, -5, '-n:', -w, '20', f]
+    files:
+      - {path: f, data: " \n\n"}
+  - name: a separator that starts with a space after a long cell
+    args: [pr, -t, -4, -n3, '-S | ', -W, '20', f]
+    files:
+      - {path: f, data: "\n\n\n\n\t\n \n\nb\n"}
+  - name: a page of -F with no line
+    args: [pr, -F, -D, D, f]
+    files:
+      - {path: f, data: "\f"}
+  - name: a page of -F -d with no line
+    args: [pr, -F, -d, -D, D, f]
+    files:
+      - {path: f, data: "\f\f"}
+  - name: a merge with a file that did not open writes the tab of the number
+    args: [pr, -t, -m, -n, f, nosuch]
+    files:
+      - {path: f, data: "\n"}
+  - name: a merge where the number of another line pushes the text
+    args: [pr, -t, -m, -n.2, f, g]
+    files:
+      - {path: f, data: "lloxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+      - {path: g, data: " yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"}
+  - name: a merge where the number of another line pushes past a tab
+    args: [pr, -t, -m, -n.10, f, g, h]
+    files:
+      - {path: f, data: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+      - {path: g, data: "abcdefghijk\tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n"}
+      - {path: h, data: "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"}
+  - name: a merge holds the white space of a last line with no newline
+    args: [pr, -t, -m, -o, '10', f, g]
+    files:
+      - {path: f, data: " "}
+      - {path: g, data: ""}
+  - name: a merge after a last line with no newline and a number
+    args: [pr, -t, -m, -n, '-S::', f, g, h]
+    files:
+      - {path: f, data: "a\nb"}
+      - {path: g, data: "q\n"}
+      - {path: h, data: "c\nd\n"}
+  - name: a merge with a line that vanishes on an empty line
+    args: [pr, -t, -m, -w, '20', -o, '3', f, g, h]
+    files:
+      - {path: f, data: ""}
+      - {path: g, data: "\t\n"}
+      - {path: h, data: "x"}
+  - name: a merge with a line that vanishes after text
+    args: [pr, -t, -m, -W, '20', -S, '::', f, g, h]
+    files:
+      - {path: f, data: "q\n"}
+      - {path: g, data: "\tz\n"}
+      - {path: h, data: "r\n"}
+  - name: a merge where a file stops at a form feed
+    args: [pr, -m, -D, D, f, g, h]
+    files:
+      - {path: f, data: "\n\nz"}
+      - {path: g, data: ""}
+      - {path: h, data: "\f"}
+  - name: a merge of one file with -s and -i keeps the margin
+    args: [pr, -t, -m, -sx, -o, '10', -i4, f]
+    files:
+      - {path: f, data: "\n"}
+  - name: a merge too narrow for its columns
+    args: [pr, -t, -m, -n10, -W, '3', f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: -T with a short page is -t
+    args: [pr, -T, -l, '5']
+    stdin: "a\fb\n"
+  - name: a page after a form feed at the end counts
+    args: [pr, '+2', f]
+    files:
+      - {path: f, data: "\f"}
+  - name: a page after a full page at the end counts
+    args: [pr, -l, '3', '+3', f]
+    files:
+      - {path: f, data: "a\nb\nc\n"}
+  - name: -a in columns checks no count after a form feed
+    args: [pr, -2, -a, '+3', f]
+    files:
+      - {path: f, data: "\f "}
+  - name: a form feed at the end of a column after a full page
+    args: [pr, -5, -l, '3', f]
+    files:
+      - {path: f, data: "x\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\nx\ny\ny\ny\n\f"}
+  - name: a form feed at the end of a column of a page with a header
+    args: [pr, -4, -l, '11', -D, D, f]
+    files:
+      - {path: f, data: "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\fz\n"}
+  - name: a byte that takes no column after a number past its column
+    args: [pr, -t, -5, -n.2, '-s:', -W, '20', f]
+    files:
+      - {path: f, data: " \n\x7f"}

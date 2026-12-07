@@ -16,6 +16,8 @@ import (
 	"sync/atomic"
 	"syscall"
 	"time"
+
+	"github.com/xo/hail/internal/sigdie"
 )
 
 // sigHub is the receiver of signals of a process of hail. Only the shell at
@@ -69,7 +71,7 @@ func (s *Shell) HandleSignals() {
 	}
 	for _, e := range signalTable() {
 		sig := syscall.Signal(e.num)
-		if handledSignal(sig) && entryIgnored(sig) {
+		if handledSignal(sig) && sigdie.Ignored(sig) {
 			h.entry[sig] = true
 			if s.opts.interactive && softEntrySignal(e.num) {
 				h.soft[sig] = true

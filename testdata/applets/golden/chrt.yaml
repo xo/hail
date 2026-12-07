@@ -1,0 +1,172 @@
+# The answers of chrt from util-linux 2.42.4 to the cases in testdata/applets/chrt.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: chrt from util-linux 2.42.4
+cases:
+- name: no operand
+  stdout: ""
+  stderr: "chrt: too few arguments\nTry 'chrt --help' for more information.\n"
+  status: 1
+- name: a priority without a program
+  stdout: ""
+  stderr: "chrt: no command or priority specified\n"
+  status: 1
+- name: an unknown option
+  stdout: ""
+  stderr: "chrt: invalid option -- 'x'\nTry 'chrt --help' for more information.\n"
+  status: 1
+- name: an unknown long option
+  stdout: ""
+  stderr: "chrt: unrecognized option '--x'\nTry 'chrt --help' for more information.\n"
+  status: 1
+- name: the ranges of the priorities
+  stdout: "SCHED_OTHER min/max priority\t: 0/0\nSCHED_FIFO min/max priority\t: 1/99\nSCHED_RR min/max priority\t: 1/99\nSCHED_BATCH min/max priority\t: 0/0\nSCHED_IDLE min/max priority\t: 0/0\nSCHED_DEADLINE min/max priority\t: 0/0\nSCHED_EXT min/max priority\t: 0/0\n"
+  stderr: ""
+  status: 0
+- name: the ranges with the long option
+  stdout: "SCHED_OTHER min/max priority\t: 0/0\nSCHED_FIFO min/max priority\t: 1/99\nSCHED_RR min/max priority\t: 1/99\nSCHED_BATCH min/max priority\t: 0/0\nSCHED_IDLE min/max priority\t: 0/0\nSCHED_DEADLINE min/max priority\t: 0/0\nSCHED_EXT min/max priority\t: 0/0\n"
+  stderr: ""
+  status: 0
+- name: the ranges with an operand
+  stdout: "SCHED_OTHER min/max priority\t: 0/0\nSCHED_FIFO min/max priority\t: 1/99\nSCHED_RR min/max priority\t: 1/99\nSCHED_BATCH min/max priority\t: 0/0\nSCHED_IDLE min/max priority\t: 0/0\nSCHED_DEADLINE min/max priority\t: 0/0\nSCHED_EXT min/max priority\t: 0/0\n"
+  stderr: ""
+  status: 0
+- name: SCHED_BATCH
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: SCHED_IDLE
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: SCHED_OTHER
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: SCHED_OTHER without a priority
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: SCHED_BATCH with only a program
+  stdout: ""
+  stderr: "chrt: failed to execute 0: No such file or directory\n"
+  status: 127
+- name: SCHED_EXT
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: the status of the program
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: SCHED_FIFO as a normal user
+  stdout: ""
+  stderr: "chrt: failed to set pid 0's policy: Operation not permitted\n"
+  status: 1
+- name: SCHED_RR as a normal user
+  stdout: ""
+  stderr: "chrt: failed to set pid 0's policy: Operation not permitted\n"
+  status: 1
+- name: the default policy as a normal user
+  stdout: ""
+  stderr: "chrt: failed to set pid 0's policy: Operation not permitted\n"
+  status: 1
+- name: a priority out of range for SCHED_BATCH
+  stdout: ""
+  stderr: "chrt: unsupported priority value for the policy: 5: see --max for valid range\n"
+  status: 1
+- name: a priority out of range for SCHED_FIFO
+  stdout: ""
+  stderr: "chrt: unsupported priority value for the policy: 100: see --max for valid range\n"
+  status: 1
+- name: a priority of zero for SCHED_RR
+  stdout: ""
+  stderr: "chrt: unsupported priority value for the policy: 0: see --max for valid range\n"
+  status: 1
+- name: a missing priority for SCHED_FIFO
+  stdout: ""
+  stderr: "chrt: policy SCHED_FIFO requires a priority argument\n"
+  status: 1
+- name: a priority with a suffix
+  stdout: ""
+  stderr: "chrt: policy SCHED_FIFO requires a priority argument\n"
+  status: 1
+- name: a priority that overflows
+  stdout: ""
+  stderr: "chrt: invalid priority argument: '99999999999': Numerical result out of range\n"
+  status: 1
+- name: SCHED_DEADLINE without times
+  stdout: ""
+  stderr: "chrt: failed to set pid 0's policy: Invalid argument\n"
+  status: 1
+- name: SCHED_DEADLINE with a runtime only
+  stdout: ""
+  stderr: "chrt: failed to set pid 0's policy: Invalid argument\n"
+  status: 1
+- name: SCHED_DEADLINE with every time
+  stdout: ""
+  stderr: "chrt: failed to set pid 0's policy: Operation not permitted\n"
+  status: 1
+- name: a bad runtime
+  stdout: ""
+  stderr: "chrt: invalid runtime argument: 'x'\n"
+  status: 1
+- name: a bad period
+  stdout: ""
+  stderr: "chrt: invalid period argument: 'x'\n"
+  status: 1
+- name: a runtime with another policy
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: the last policy wins
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: reset on fork with SCHED_BATCH
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: verbose with a program
+  stdout: ok
+  stderr: ""
+  status: 0
+- name: all tasks with a program
+  stdout: ""
+  stderr: "chrt: cannot obtain the list of tasks: No such file or directory\n"
+  status: 1
+- name: a program that is not found
+  stdout: ""
+  stderr: "chrt: failed to execute no-such-program: No such file or directory\n"
+  status: 127
+- name: a missing pid
+  stdout: ""
+  stderr: "chrt: too few arguments\nTry 'chrt --help' for more information.\n"
+  status: 1
+- name: a bad pid
+  stdout: ""
+  stderr: "chrt: invalid PID argument: 'x'\n"
+  status: 1
+- name: a bad priority with a pid
+  stdout: ""
+  stderr: "chrt: invalid priority argument: 'x'\n"
+  status: 1
+- name: a process that does not exist
+  stdout: ""
+  stderr: "chrt: failed to get pid 99999999's policy: No such process\n"
+  status: 1
+- name: a priority for a process that does not exist
+  stdout: ""
+  stderr: "chrt: failed to set pid 99999999's policy: No such process\n"
+  status: 1
+- name: a priority out of range with a pid
+  stdout: ""
+  stderr: "chrt: unsupported priority value for the policy: 0: see --max for valid range\n"
+  status: 1
+- name: a policy and one operand with -p
+  stdout: ""
+  stderr: "chrt: failed to execute 0: No such file or directory\n"
+  status: 127
+- name: the options after the program are its own
+  stdout: -x
+  stderr: ""
+  status: 0

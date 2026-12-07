@@ -1,0 +1,67 @@
+# The cases of the applet setarch (D51). internal/cmd/appletgolden records
+# the answers of setarch of util-linux to them in golden/setarch.yaml. The
+# list of architectures and the names that uname gives differ between
+# machines, so the cases use only linux32, linux64 and uname26, and no case
+# runs uname. The unit tests of the applet list the architectures of a fake
+# machine.
+cases:
+  - name: no operand
+    args: [setarch]
+  - name: an unknown option
+    args: [setarch, -x]
+  - name: an unknown long option
+    args: [setarch, --x]
+  - name: linux64 and a program
+    args: [setarch, linux64, printf, ok]
+  - name: linux32 and a program
+    args: [setarch, linux32, printf, ok]
+  - name: uname26 and a program
+    args: [setarch, uname26, printf, ok]
+  - name: the status of the program
+    args: [setarch, linux64, "false"]
+  - name: an unknown architecture
+    args: [setarch, foo, "true"]
+  - name: a flag without an architecture
+    args: [setarch, -R, printf, ok]
+  - name: verbose with a flag
+    args: [setarch, -v, -R, printf, ok]
+  - name: verbose and every flag
+    args: [setarch, -v, -B, -F, -I, -L, -R, -S, -T, -X, -Z, "-3", --uname-2.6, printf, ok]
+  - name: verbose after a flag
+    args: [setarch, -B, -v, "-3", printf, ok]
+  - name: verbose with an architecture
+    args: [setarch, linux64, -v, printf, ok]
+  - name: verbose before an architecture
+    args: [setarch, -v, linux64, printf, ok]
+  - name: the long flags
+    args: [setarch, -v, --addr-no-randomize, --3gb, --32bit, printf, ok]
+  - name: 4gb alone
+    args: [setarch, --4gb, -v, "true"]
+  - name: a program that is not found
+    args: [setarch, linux64, no-such-program]
+  - name: show a personality
+    args: [setarch, --show=0x40000]
+  - name: show every flag
+    args: [setarch, --show=0xfffff00]
+  - name: show an unknown domain
+    args: [setarch, --show=0x5]
+  - name: show PER_LINUX32
+    args: [setarch, --show=8]
+  - name: show a bad personality
+    args: [setarch, --show=x]
+  - name: show a personality that overflows
+    args: [setarch, --show=99999999999]
+  - name: show with a bad pid
+    args: [setarch, -p, x, --show]
+  - name: linux32 runs a program
+    args: [linux32, printf, ok]
+  - name: linux64 runs a program
+    args: [linux64, -v, printf, ok]
+  - name: linux64 takes no list
+    args: [linux64, --list]
+  - name: linux32 with a flag
+    args: [linux32, -v, -R, printf, ok]
+  - name: linux32 with an unknown option
+    args: [linux32, -x]
+  - name: the options after the program are its own
+    args: [setarch, linux64, printf, -R]

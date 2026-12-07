@@ -1,0 +1,53 @@
+# The answers of sysctl from procps-ng 4.0.7 to the cases in testdata/applets/sysctl.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: sysctl from procps-ng 4.0.7
+cases:
+- name: a parameter that does not exist
+  stdout: ""
+  stderr: "sysctl: cannot stat /proc/sys/no/such: No such file or directory\n"
+  status: 1
+- name: a parameter that does not exist, ignored
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a parameter with slashes that does not exist
+  stdout: ""
+  stderr: "sysctl: cannot stat /proc/sys/no/such.key: No such file or directory\n"
+  status: 1
+- name: a setting of a parameter that does not exist
+  stdout: ""
+  stderr: "sysctl: cannot stat /proc/sys/no/such: No such file or directory\n"
+  status: 1
+- name: a write without a value
+  stdout: ""
+  stderr: "sysctl: command line(0): invalid syntax, continuing...\n"
+  status: 1
+- name: no parameter
+  stdout: ""
+  stderr: "sysctl: no variables specified\nTry `sysctl --help' for more information.\n"
+  status: 1
+- name: a file that does not exist
+  stdout: ""
+  stderr: "sysctl: cannot open \"/nonexist\": No such file or directory\n"
+  status: 1
+- name: a file of settings
+  stdout: ""
+  stderr: "sysctl: conf(5): invalid syntax, continuing...\nsysctl: cannot stat /proc/sys/no/such: No such file or directory\nsysctl: cannot stat /proc/sys/no/other: No such file or directory\n"
+  status: 1
+  files:
+  - path: conf
+    data: "# a comment\n; another\n\nno.such = 1\nbad line\n-no.other = 2\n"
+    mode: "644"
+- name: a file of settings, ignored
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: conf
+    data: |
+      no.such = 1
+    mode: "644"
+- name: a file on the standard input
+  stdout: ""
+  stderr: "sysctl: cannot stat /proc/sys/no/such: No such file or directory\n"
+  status: 1

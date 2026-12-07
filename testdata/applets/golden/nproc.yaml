@@ -1,0 +1,66 @@
+# The answers of nproc (GNU coreutils) 9.12 to the cases in testdata/applets/nproc.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: nproc (GNU coreutils) 9.12
+cases:
+- name: OMP_NUM_THREADS
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+- name: OMP_NUM_THREADS with a list
+  stdout: |
+    2
+  stderr: ""
+  status: 0
+- name: OMP_THREAD_LIMIT below OMP_NUM_THREADS
+  stdout: |
+    4
+  stderr: ""
+  status: 0
+- name: ignore more than there are
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: ignore with OMP_NUM_THREADS
+  stdout: |
+    2
+  stderr: ""
+  status: 0
+- name: an invalid number
+  stdout: ""
+  stderr: "nproc: invalid number: 'x'\n"
+  status: 1
+- name: a negative number
+  stdout: ""
+  stderr: "nproc: invalid number: '-1'\n"
+  status: 1
+- name: a number with a suffix
+  stdout: ""
+  stderr: "nproc: invalid number: '3k'\n"
+  status: 1
+- name: an empty number
+  stdout: ""
+  stderr: "nproc: invalid number: ''\n"
+  status: 1
+- name: an extra operand
+  stdout: ""
+  stderr: "nproc: extra operand 'a'\nTry 'nproc --help' for more information.\n"
+  status: 1
+- name: a missing argument
+  stdout: ""
+  stderr: "nproc: option '--ignore' requires an argument\nTry 'nproc --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "nproc: invalid option -- 'a'\nTry 'nproc --help' for more information.\n"
+  status: 1
+- name: an abbreviation
+  stdout: |
+    2
+  stderr: ""
+  status: 0
+- name: a flag that takes no value
+  stdout: ""
+  stderr: "nproc: option '--all' doesn't allow an argument\nTry 'nproc --help' for more information.\n"
+  status: 1

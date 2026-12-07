@@ -1,0 +1,63 @@
+# The cases of the applet mknod (D51). internal/cmd/appletgolden records
+# the answers of GNU mknod to them in golden/mknod.yaml. The recorder does
+# not run as root, so a device file fails with EPERM.
+cases:
+  - name: a pipe
+    args: [mknod, p, p]
+  - name: a pipe with a mode
+    args: [mknod, -m, "640", p, p]
+  - name: a pipe with the umask
+    args: [mknod, p, p]
+    umask: "077"
+  - name: the file exists
+    args: [mknod, f, p]
+    files:
+      - {path: f, data: ""}
+  - name: a block device
+    args: [mknod, b, b, "8", "0"]
+  - name: a character device
+    args: [mknod, c, c, "1", "3"]
+  - name: the type u
+    args: [mknod, u, u, "1", "3"]
+  - name: numbers in hexadecimal and octal
+    args: [mknod, x, b, "0x10", "010"]
+  - name: the largest numbers
+    args: [mknod, x, c, "4095", "1048575"]
+  - name: a major number that is too large for Linux
+    args: [mknod, x, c, "4096", "0"]
+  - name: a minor number that is too large for Linux
+    args: [mknod, x, c, "1", "1048576"]
+  - name: a major number that is too large
+    args: [mknod, x, c, "4294967296", "0"]
+  - name: an invalid major number
+    args: [mknod, x, b, z, "1"]
+  - name: an invalid minor number
+    args: [mknod, x, b, "1", z]
+  - name: a negative number
+    args: [mknod, x, c, --, "-1", "2"]
+  - name: no operand
+    args: [mknod]
+  - name: no type
+    args: [mknod, x]
+  - name: no numbers
+    args: [mknod, x, b]
+  - name: no minor number
+    args: [mknod, x, b, "1"]
+  - name: an invalid type without numbers
+    args: [mknod, x, q]
+  - name: an invalid type
+    args: [mknod, x, q, "1", "2"]
+  - name: numbers for a pipe
+    args: [mknod, x, p, "1", "2"]
+  - name: an extra operand
+    args: [mknod, x, c, "1", "2", "3"]
+  - name: a mode with special bits
+    args: [mknod, -m, "1777", y, p]
+  - name: an invalid mode
+    args: [mknod, -m, q, n, p]
+  - name: a missing directory
+    args: [mknod, nodir/x, p]
+  - name: an unknown flag
+    args: [mknod, -x]
+  - name: the name of the program in a message
+    args: [/usr/bin/mknod]

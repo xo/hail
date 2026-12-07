@@ -1,0 +1,2441 @@
+# The cases of the applet tree (D51). internal/cmd/appletgolden records the
+# answers of tree 2.3.2 to them in golden/tree.yaml.
+cases:
+  - name: "the working folder"
+    args: ["tree"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "all files"
+    args: ["tree", "-a"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "folders only"
+    args: ["tree", "-d"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "folders only and all"
+    args: ["tree", "-ad", "-L1"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "follow links"
+    args: ["tree", "-l"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "full paths"
+    args: ["tree", "-f"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "full paths of a folder with a slash"
+    args: ["tree", "-f", "d/"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "no indentation"
+    args: ["tree", "-i"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "level one"
+    args: ["tree", "-L", "1"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "level two joined"
+    args: ["tree", "-L2"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "level and folders joined"
+    args: ["tree", "-L1d"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "level then folders in a cluster"
+    args: ["tree", "-dL", "1"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "two options with arguments in a cluster"
+    args: ["tree", "-PL", "*.c", "2"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "level missing"
+    args: ["tree", "-L"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "level zero"
+    args: ["tree", "-L", "0"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "level not a number"
+    args: ["tree", "-L", "x"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "level negative"
+    args: ["tree", "-L", "-1"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "rerun at the last level"
+    args: ["tree", "-L", "1", "-R", "e"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "pattern"
+    args: ["tree", "-P", "*.c"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "pattern with alternatives"
+    args: ["tree", "-P", "*.c|a?"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "pattern with a class"
+    args: ["tree", "-P", "[ab]*"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "pattern without case"
+    args: ["tree", "-P", "*.c", "--ignore-case"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "pattern and matchdirs"
+    args: ["tree", "-P", "sub", "--matchdirs"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "pattern and prune"
+    args: ["tree", "-P", "*.c", "--prune"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "prune"
+    args: ["tree", "--prune"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "ignore"
+    args: ["tree", "-I", "d|e"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "ignore twice"
+    args: ["tree", "-I", "sub", "-I", "*.c", "d"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "ignore without case"
+    args: ["tree", "-I", "A*", "--ignore-case"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "pattern missing"
+    args: ["tree", "-P"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "ignore missing"
+    args: ["tree", "-I"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "file limit"
+    args: ["tree", "--filelimit", "2"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "file limit with equals"
+    args: ["tree", "--filelimit=8", "-a"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "file limit on a subfolder"
+    args: ["tree", "--filelimit=2", "d"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "file limit not a number"
+    args: ["tree", "--filelimit", "x", "d"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "file limit missing"
+    args: ["tree", "--filelimit"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "no report"
+    args: ["tree", "--noreport", "-L1"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "ansi lines"
+    args: ["tree", "-A", "d"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "cp437 lines"
+    args: ["tree", "-S", "d"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "ansi lines in UTF-8"
+    args: ["tree", "-A", "d"]
+    env: ["LC_ALL=C.UTF-8"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "UTF-8 lines"
+    args: ["tree"]
+    env: ["LC_ALL=C.UTF-8"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "charset ascii in UTF-8"
+    args: ["tree", "--charset=ascii", "d"]
+    env: ["LC_ALL=C.UTF-8"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "charset utf-8"
+    args: ["tree", "--charset", "utf-8", "d"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "charset IBM437"
+    args: ["tree", "--charset=IBM437", "d"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "charset unknown"
+    args: ["tree", "--charset=foo", "d"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "charset takes the next argument"
+    args: ["tree", "--charset", "-L1", "d"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "colors forced"
+    args: ["tree", "-L1"]
+    env: ["CLICOLOR_FORCE=1", "TERM=xterm"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "colors forced with LS_COLORS"
+    args: ["tree", "d"]
+    env: ["CLICOLOR_FORCE=1", "TERM=xterm", "LS_COLORS=di=35:*.c=33:ln=36"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "colors forced with NO_COLOR"
+    args: ["tree", "-L1"]
+    env: ["CLICOLOR_FORCE=1", "TERM=xterm", "NO_COLOR=1"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "colors with an empty NO_COLOR"
+    args: ["tree", "d"]
+    env: ["CLICOLOR_FORCE=1", "TERM=xterm", "NO_COLOR="]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "colors forced without TERM"
+    args: ["tree", "d"]
+    env: ["CLICOLOR_FORCE=1"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "colors with -C"
+    args: ["tree"]
+    env: ["TERM=xterm"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "colors with -C and empty LS_COLORS"
+    args: ["tree", "-C", "-a"]
+    env: ["TERM=xterm", "LS_COLORS="]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "colors with -C and LS_COLORS"
+    args: ["tree", "-C"]
+    env: ["TERM=xterm", "LS_COLORS=di=35:lc=<:rc=>:ec=E:no=7:fi=4:ex=32:*.c=33:or=41:mi=42"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "colors with -C and NO_COLOR"
+    args: ["tree", "-C", "d"]
+    env: ["TERM=xterm", "NO_COLOR=1"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "colors with -C and -n"
+    args: ["tree", "-C", "-n", "d"]
+    env: ["TERM=xterm"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "colors with -n and -C"
+    args: ["tree", "-n", "-C", "d"]
+    env: ["TERM=xterm"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "colors with -n and CLICOLOR_FORCE"
+    args: ["tree", "-n", "d"]
+    env: ["TERM=xterm", "CLICOLOR_FORCE=1"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "colors with TREE_COLORS"
+    args: ["tree", "-C", "d"]
+    env: ["TERM=xterm", "TREE_COLORS=di=36", "LS_COLORS=di=35"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "colors with garbage"
+    args: ["tree", "-C", "d"]
+    env: ["TERM=xterm", "LS_COLORS=garbage"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "colors with -C on a pipe without LS_COLORS"
+    args: ["tree", "-C", "-L1"]
+    env: ["TERM=dumb"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "colors with -f and -F"
+    args: ["tree", "-C", "-f", "-F", "d"]
+    env: ["TERM=xterm"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "colors with LS_COLORS on a pipe"
+    args: ["tree", "d"]
+    env: ["TERM=xterm", "LS_COLORS=di=35"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "permissions"
+    args: ["tree", "-p", "-L1"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "classify"
+    args: ["tree", "-F"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "classify a file and a link"
+    args: ["tree", "-F", "d/b.c", "dl"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "quotes"
+    args: ["tree", "-Q", "-L1"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "names in C"
+    args: ["tree"]
+    files:
+      - {"path": "sp ace", "data": ""}
+      - {"path": "x\\y", "data": ""}
+      - {"path": "q\"t", "data": ""}
+      - {"path": "it's", "data": ""}
+      - {"path": "c\u0001d", "data": ""}
+      - {"path": "new\nline", "data": ""}
+  - name: "names with -q"
+    args: ["tree", "-q"]
+    files:
+      - {"path": "sp ace", "data": ""}
+      - {"path": "x\\y", "data": ""}
+      - {"path": "q\"t", "data": ""}
+      - {"path": "it's", "data": ""}
+      - {"path": "c\u0001d", "data": ""}
+      - {"path": "new\nline", "data": ""}
+  - name: "names with -N"
+    args: ["tree", "-N"]
+    files:
+      - {"path": "sp ace", "data": ""}
+      - {"path": "x\\y", "data": ""}
+      - {"path": "q\"t", "data": ""}
+      - {"path": "it's", "data": ""}
+      - {"path": "c\u0001d", "data": ""}
+      - {"path": "new\nline", "data": ""}
+  - name: "names with -Q"
+    args: ["tree", "-Q"]
+    files:
+      - {"path": "sp ace", "data": ""}
+      - {"path": "x\\y", "data": ""}
+      - {"path": "q\"t", "data": ""}
+      - {"path": "it's", "data": ""}
+      - {"path": "c\u0001d", "data": ""}
+      - {"path": "new\nline", "data": ""}
+  - name: "names with -q and -Q"
+    args: ["tree", "-q", "-Q"]
+    files:
+      - {"path": "sp ace", "data": ""}
+      - {"path": "x\\y", "data": ""}
+      - {"path": "q\"t", "data": ""}
+      - {"path": "it's", "data": ""}
+      - {"path": "c\u0001d", "data": ""}
+      - {"path": "new\nline", "data": ""}
+  - name: "names in UTF-8"
+    args: ["tree"]
+    env: ["LC_ALL=C.UTF-8"]
+    files:
+      - {"path": "sp ace", "data": ""}
+      - {"path": "x\\y", "data": ""}
+      - {"path": "q\"t", "data": ""}
+      - {"path": "it's", "data": ""}
+      - {"path": "c\u0001d", "data": ""}
+      - {"path": "new\nline", "data": ""}
+  - name: "names in UTF-8 with -q"
+    args: ["tree", "-q"]
+    env: ["LC_ALL=C.UTF-8"]
+    files:
+      - {"path": "sp ace", "data": ""}
+      - {"path": "x\\y", "data": ""}
+      - {"path": "q\"t", "data": ""}
+      - {"path": "it's", "data": ""}
+      - {"path": "c\u0001d", "data": ""}
+      - {"path": "new\nline", "data": ""}
+  - name: "names in UTF-8 with -Q"
+    args: ["tree", "-Q"]
+    env: ["LC_ALL=C.UTF-8"]
+    files:
+      - {"path": "sp ace", "data": ""}
+      - {"path": "x\\y", "data": ""}
+      - {"path": "q\"t", "data": ""}
+      - {"path": "it's", "data": ""}
+      - {"path": "c\u0001d", "data": ""}
+      - {"path": "new\nline", "data": ""}
+  - name: "version sort"
+    args: ["tree", "-v"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "reverse"
+    args: ["tree", "-r"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "folders first"
+    args: ["tree", "--dirsfirst"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "files first and reverse"
+    args: ["tree", "--filesfirst", "-r"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "folders first then files first"
+    args: ["tree", "--dirsfirst", "--filesfirst", "d"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "sort by version"
+    args: ["tree", "--sort=version"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "sort by name in reverse"
+    args: ["tree", "--sort", "name", "-r"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "sort none on one file"
+    args: ["tree", "-U", "e", "B"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "sort missing"
+    args: ["tree", "--sort"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "sort not valid"
+    args: ["tree", "--sort=bad"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "json"
+    args: ["tree", "-J"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "json of folders"
+    args: ["tree", "-J", "-d", "-L", "1"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "json with permissions"
+    args: ["tree", "-J", "-p", "d"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "json with no report"
+    args: ["tree", "-J", "--noreport", "e"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "xml"
+    args: ["tree", "-X"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "xml with permissions"
+    args: ["tree", "-X", "-p", "d"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "xml of files that are not folders"
+    args: ["tree", "-X", "-L", "1", "dang", "nofile", "a.txt"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "a missing folder"
+    args: ["tree", "nofile"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "several folders"
+    args: ["tree", "e", "d", "nofile", "a.txt"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "a link to a folder"
+    args: ["tree", "dl"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "an empty folder"
+    args: ["tree", "e"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "the end of the options"
+    args: ["tree", "--", "-a"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "output to a file"
+    args: ["tree", "-o", "out.txt", "-L1", "d"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "output to a bad file"
+    args: ["tree", "-o", "nodir/x", "d"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "timefmt missing"
+    args: ["tree", "--timefmt"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "gitignore"
+    args: ["tree", "--gitignore"]
+    files:
+      - {"path": ".gitignore", "data": "*.o\nbuild/\n!keep.o\n/docs\n# a comment\n\n"}
+      - {"path": "a.o", "data": ""}
+      - {"path": "keep.o", "data": ""}
+      - {"path": "b.c", "data": ""}
+      - {"path": "src", "dir": true}
+      - {"path": "src/.gitignore", "data": "y.go\n"}
+      - {"path": "src/x.go", "data": ""}
+      - {"path": "src/gen", "dir": true}
+      - {"path": "src/gen/y.go", "data": ""}
+      - {"path": "src/docs", "dir": true}
+      - {"path": "src/docs/r.md", "data": ""}
+      - {"path": "build", "dir": true}
+      - {"path": "build/z", "data": ""}
+      - {"path": "docs", "dir": true}
+      - {"path": "docs/r.md", "data": ""}
+  - name: "gitignore with -a"
+    args: ["tree", "--gitignore", "-a"]
+    files:
+      - {"path": ".gitignore", "data": "*.o\n"}
+      - {"path": "a.o", "data": ""}
+      - {"path": "b", "data": ""}
+  - name: "fromfile on the standard input"
+    args: ["tree", "--fromfile", "."]
+    stdin: "a/b/c\na/d\ne\n./f/g\n/abs/h\n.x\n"
+  - name: "fromfile on a file"
+    args: ["tree", "--fromfile", "list"]
+    files:
+      - {"path": "list", "data": "a/b/c\na/d\ne\n"}
+  - name: "fromfile with a level"
+    args: ["tree", "--fromfile", "-L", "1", "list"]
+    files:
+      - {"path": "list", "data": "a/b/c\na/d\ne\n"}
+  - name: "fromfile with folders only"
+    args: ["tree", "--fromfile", "-d", "list"]
+    files:
+      - {"path": "list", "data": "a/b/c\na/d\ne\n"}
+  - name: "fromfile with json"
+    args: ["tree", "--fromfile", "-J", "list"]
+    files:
+      - {"path": "list", "data": "a/b/c\na/d\ne\n"}
+  - name: "fromtabfile"
+    args: ["tree", "--fromtabfile", "."]
+    stdin: "a\n\tb\n\t\tc\nd\n"
+  - name: "ignore case alone"
+    args: ["tree", "--ignore-case"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "matchdirs alone"
+    args: ["tree", "--matchdirs", "-L1"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  - name: "the name of the program in a message"
+    args: ["/usr/bin/tree", "--sort"]
+    files:
+      - {"path": "a.txt", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/b.c", "data": "x\n", "mode": "755"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/deep", "dir": true}
+      - {"path": "d/sub/deep/z", "data": ""}
+      - {"path": "d/sub/x.C", "data": ""}
+      - {"path": "dang", "link": "nowhere"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "e", "dir": true}
+      - {"path": "lnk", "link": "a.txt"}
+      - {"path": ".hid", "data": "h\n"}
+      - {"path": "B", "dir": true}
+      - {"path": "B/x.tar", "data": ""}
+      - {"path": "a10", "data": ""}
+      - {"path": "a9", "data": ""}
+  # The colors on a terminal (W122). Record with PATH=/usr/bin:$PATH, so that
+  # the tree of the host runs.
+  - name: "a terminal with an empty LS_COLORS"
+    args: ["tree"]
+    env: ["TERM=xterm", "LS_COLORS="]
+    terminal: {stdout: true}
+    files: &tf
+      - {path: a.txt, data: "hello\n"}
+      - {path: d, dir: true}
+      - {path: d/b.c, data: "x\n", mode: "755"}
+      - {path: d/x.C, data: ""}
+      - {path: d/y.TAR, data: ""}
+      - {path: d/z.tar, data: ""}
+      - {path: dang, link: nowhere}
+      - {path: dl, link: d}
+      - {path: lnk, link: a.txt}
+      - {path: ow, dir: true, mode: "777"}
+      - {path: ex, data: "", mode: "755"}
+  - name: "a terminal with an empty TREE_COLORS"
+    args: ["tree"]
+    env: ["TERM=xterm", "TREE_COLORS="]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal with LS_COLORS"
+    args: ["tree"]
+    env: ["TERM=xterm", "LS_COLORS=di=35"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal without LS_COLORS"
+    args: ["tree"]
+    env: ["TERM=xterm"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a pipe with LS_COLORS"
+    args: ["tree"]
+    env: ["TERM=xterm", "LS_COLORS=di=35"]
+    files: *tf
+  - name: "a terminal with NO_COLOR"
+    args: ["tree"]
+    env: ["TERM=xterm", "LS_COLORS=di=35", "NO_COLOR=1"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal with an empty NO_COLOR"
+    args: ["tree"]
+    env: ["TERM=xterm", "LS_COLORS=di=35", "NO_COLOR="]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal with -n"
+    args: ["tree", "-n"]
+    env: ["TERM=xterm", "LS_COLORS=di=35"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal without TERM"
+    args: ["tree"]
+    env: ["LS_COLORS=di=35"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal with an empty TERM"
+    args: ["tree"]
+    env: ["TERM=", "LS_COLORS=di=35"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a dumb terminal"
+    args: ["tree"]
+    env: ["TERM=dumb", "LS_COLORS=di=35"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal without colors"
+    args: ["tree"]
+    env: ["TERM=vt100", "LS_COLORS=di=35"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal with CLICOLOR"
+    args: ["tree"]
+    env: ["TERM=xterm", "CLICOLOR=1"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal with an empty CLICOLOR"
+    args: ["tree"]
+    env: ["TERM=xterm", "CLICOLOR="]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal with CLICOLOR=0"
+    args: ["tree"]
+    env: ["TERM=xterm", "CLICOLOR=0", "LS_COLORS="]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal with CLICOLOR_FORCE"
+    args: ["tree"]
+    env: ["TERM=xterm", "CLICOLOR_FORCE=1"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal with an empty CLICOLOR_FORCE"
+    args: ["tree"]
+    env: ["TERM=xterm", "CLICOLOR_FORCE="]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal with CLICOLOR_FORCE=0"
+    args: ["tree"]
+    env: ["TERM=xterm", "CLICOLOR_FORCE=0"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a pipe with CLICOLOR_FORCE"
+    args: ["tree"]
+    env: ["TERM=xterm", "CLICOLOR_FORCE=1"]
+    files: *tf
+  - name: "a pipe with CLICOLOR_FORCE=0"
+    args: ["tree"]
+    env: ["TERM=xterm", "CLICOLOR_FORCE=0"]
+    files: *tf
+  - name: "a terminal with -o"
+    args: ["tree", "-o", "out"]
+    env: ["TERM=xterm", "LS_COLORS=di=35"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal with -J"
+    args: ["tree", "-J"]
+    env: ["TERM=xterm", "LS_COLORS="]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal with -X"
+    args: ["tree", "-X"]
+    env: ["TERM=xterm", "LS_COLORS="]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal with TREE_COLORS and LS_COLORS"
+    args: ["tree"]
+    env: ["TERM=xterm", "TREE_COLORS=di=36", "LS_COLORS=di=35"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal with an empty TREE_COLORS and LS_COLORS"
+    args: ["tree"]
+    env: ["TERM=xterm", "TREE_COLORS=", "LS_COLORS=di=35"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "LS_COLORS of links"
+    args: ["tree", "-C"]
+    env: ["TERM=xterm", "LS_COLORS=ln=target:or=41:mi=42"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "LS_COLORS of links without or"
+    args: ["tree", "-C"]
+    env: ["TERM=xterm", "LS_COLORS=ln=36:mi=42"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "LS_COLORS of modes"
+    args: ["tree", "-C"]
+    env: ["TERM=xterm", "LS_COLORS=ow=44:ex=32:ca=46:mh=47"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "LS_COLORS with rs"
+    args: ["tree", "-C"]
+    env: ["TERM=xterm", "LS_COLORS=rs=7:di=35"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "LS_COLORS with the case of an extension"
+    args: ["tree", "-C"]
+    env: ["TERM=xterm", "LS_COLORS=*.c=33:*.tar=31:*.TAR=32"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "LS_COLORS with an unknown key"
+    args: ["tree", "-C"]
+    env: ["TERM=xterm", "LS_COLORS=zz=4:di=35:x:=:*=1"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "LS_COLORS with escapes"
+    args: ["tree", "-C"]
+    env: ["TERM=xterm", "LS_COLORS=di=\\e[1m:fi=^[x:*.c=\\x41"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "LS_COLORS of a file and no file"
+    args: ["tree", "-C"]
+    env: ["TERM=xterm", "LS_COLORS=no=4:fi=5"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "LS_COLORS of no file alone"
+    args: ["tree", "-C"]
+    env: ["TERM=xterm", "LS_COLORS=no=4"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "LS_COLORS with an end code"
+    args: ["tree", "-C"]
+    env: ["TERM=xterm", "LS_COLORS=ec=E:di=35"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "LS_COLORS with a suffix without a star"
+    args: ["tree", "-C"]
+    env: ["TERM=xterm", "LS_COLORS=.c=33:di=35"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "LS_COLORS with a star suffix of a name"
+    args: ["tree", "-C"]
+    env: ["TERM=xterm", "LS_COLORS=*b.c=33:*lnk=34"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "TREE_COLORS with a full path"
+    args: ["tree", "-C", "-f"]
+    env: ["TERM=xterm", "LS_COLORS=*.c=33:di=35"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "LS_COLORS of links to targets with mi"
+    args: ["tree", "-C"]
+    env: ["TERM=xterm", "LS_COLORS=ln=target:mi=42:di=35:fi=33"]
+    files: *tf
+  - name: "LS_COLORS of other writable folders and di"
+    args: ["tree", "-C"]
+    env: ["TERM=xterm", "LS_COLORS=di=35:ow=44:tw=45"]
+    files: *tf
+  - name: "a terminal with CLICOLOR and NO_COLOR"
+    args: ["tree"]
+    env: ["TERM=xterm", "CLICOLOR=1", "NO_COLOR=1"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal with CLICOLOR and an empty LS_COLORS"
+    args: ["tree"]
+    env: ["TERM=xterm", "CLICOLOR=1", "LS_COLORS="]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal with CLICOLOR and LS_COLORS"
+    args: ["tree"]
+    env: ["TERM=xterm", "CLICOLOR=1", "LS_COLORS=di=35"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a pipe with CLICOLOR"
+    args: ["tree"]
+    env: ["TERM=xterm", "CLICOLOR=1"]
+    files: *tf
+  - name: "a terminal with CLICOLOR without TERM"
+    args: ["tree"]
+    env: ["CLICOLOR=1"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal with CLICOLOR_FORCE and -n"
+    args: ["tree", "-n"]
+    env: ["TERM=xterm", "CLICOLOR_FORCE=1"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a terminal with CLICOLOR_FORCE and an empty TREE_COLORS"
+    args: ["tree"]
+    env: ["TERM=xterm", "CLICOLOR_FORCE=1", "TREE_COLORS=", "LS_COLORS=di=35"]
+    terminal: {stdout: true}
+    files: *tf
+  - name: "a pipe with CLICOLOR_FORCE and -o"
+    args: ["tree", "-o", "out"]
+    env: ["TERM=xterm", "CLICOLOR_FORCE=1", "LS_COLORS=di=35"]
+    files: *tf
+  - name: "a pipe with -C and -o"
+    args: ["tree", "-C", "-o", "out"]
+    env: ["TERM=xterm", "LS_COLORS=di=35"]
+    files: *tf
+  # HTML (-H). The head and the foot of a page of tree are not cases,
+  # because hail writes its own. --hintro and --houtro name an empty file
+  # in their place, so that the cases hold the lines and the count.
+  - name: "html with the classes of -C"
+    args: ["tree", "-C", "-H", ".", "--hintro=empty", "--houtro=empty", "d"]
+    files: &hf
+      - {path: empty, data: ""}
+      - {path: d, dir: true}
+      - {path: d/a.c, data: ""}
+      - {path: d/x.sh, data: "", mode: "755"}
+      - {path: d/su, data: "", mode: "4755"}
+      - {path: d/sg, data: "", mode: "2644"}
+      - {path: d/sub, dir: true}
+      - {path: d/sub/z, data: ""}
+      - {path: d/sub/deep, dir: true}
+      - {path: d/sub/deep/y, data: ""}
+      - {path: d/st, dir: true, mode: "1777"}
+      - {path: d/ow, dir: true, mode: "777"}
+      - {path: d/ln, link: a.c}
+      - {path: d/lx, link: x.sh}
+      - {path: d/ld, link: sub}
+      - {path: d/bad, link: nothere}
+      - {path: d/a b, data: ""}
+      - {path: "d/<&>\"'", data: ""}
+      - {path: "d/p%c#h?u", data: ""}
+      - {path: "d/t~u-v_w.x", data: ""}
+      - {path: "d/e=f+g,h;i:j@k!l$m*n(o)p[q]", data: ""}
+      - {path: "d/café", data: ""}
+      - {path: lt, link: d}
+      - {path: f, data: ""}
+      - {path: fx, data: "", mode: "755"}
+  - name: "html without -C"
+    args: ["tree", "-H", ".", "--hintro=empty", "--houtro=empty", "d"]
+    files: *hf
+  - name: "html with -C and -n"
+    args: ["tree", "-C", "-n", "-H", ".", "--hintro=empty", "--houtro=empty", "d/sub"]
+    files: *hf
+  - name: "html with -n and -C"
+    args: ["tree", "-n", "-C", "-H", ".", "--hintro=empty", "--houtro=empty", "d/sub"]
+    files: *hf
+  - name: "html with LS_COLORS and CLICOLOR_FORCE, but no -C"
+    args: ["tree", "-H", ".", "--hintro=empty", "--houtro=empty", "d/sub"]
+    env: ["TERM=xterm", "CLICOLOR_FORCE=1", "LS_COLORS=di=35"]
+    files: *hf
+  - name: "html with -C on a terminal"
+    args: ["tree", "-C", "-H", ".", "--hintro=empty", "--houtro=empty", "d/sub"]
+    env: ["TERM=xterm", "LS_COLORS=di=35"]
+    terminal: {stdout: true}
+    files: *hf
+  - name: "html with -C and --nolinks"
+    args: ["tree", "-C", "-H", ".", "--hintro=empty", "--houtro=empty", "--nolinks", "d"]
+    files: *hf
+  - name: "html with --nolinks"
+    args: ["tree", "-H", ".", "--hintro=empty", "--houtro=empty", "--nolinks", "d/sub"]
+    files: *hf
+  - name: "html with -C and -l"
+    args: ["tree", "-C", "-H", ".", "--hintro=empty", "--houtro=empty", "-l", "d"]
+    files: *hf
+  - name: "html with -C of top files and links"
+    args: ["tree", "-C", "-H", "http://x/", "--hintro=empty", "--houtro=empty", "lt", "f", "fx", "d/ln", "nothere"]
+    files: *hf
+  - name: "html of the working folder"
+    args: ["tree", "-C", "-H", ".", "--hintro=empty", "--houtro=empty"]
+    files: *hf
+  - name: "html with ./ and an empty base"
+    args: ["tree", "-H", "", "--hintro=empty", "--houtro=empty", "./d/sub"]
+    files: *hf
+  - name: "html with a base that needs escapes"
+    args: ["tree", "-H", "a b<&", "--hintro=empty", "--houtro=empty", "d/sub"]
+    files: *hf
+  - name: "html with -f"
+    args: ["tree", "-C", "-f", "-H", ".", "--hintro=empty", "--houtro=empty", "d/sub"]
+    files: *hf
+  - name: "html with -p and -s"
+    args: ["tree", "-p", "-s", "-H", ".", "--hintro=empty", "--houtro=empty", "d/sub"]
+    files: *hf
+  - name: "html with -h and --du"
+    args: ["tree", "-h", "--du", "-H", ".", "--hintro=empty", "--houtro=empty", "d/sub"]
+    files: *hf
+  - name: "html with -i"
+    args: ["tree", "-i", "-p", "-H", ".", "--hintro=empty", "--houtro=empty", "d/sub"]
+    files: *hf
+  - name: "html with -F and -Q"
+    args: ["tree", "-C", "-F", "-Q", "-H", ".", "--hintro=empty", "--houtro=empty", "d"]
+    files: *hf
+  - name: "html with -d"
+    args: ["tree", "-C", "-d", "-H", ".", "--hintro=empty", "--houtro=empty", "d"]
+    files: *hf
+  - name: "html with --noreport"
+    args: ["tree", "-H", ".", "--hintro=empty", "--houtro=empty", "--noreport", "d/sub"]
+    files: *hf
+  - name: "html with -L and --filelimit"
+    args: ["tree", "-H", ".", "--hintro=empty", "--houtro=empty", "-L", "1", "--filelimit", "1", "d/sub"]
+    files: *hf
+  - name: "html with the lines of UTF-8"
+    args: ["tree", "-H", ".", "--hintro=empty", "--houtro=empty", "--charset=utf-8", "d/sub"]
+    files: *hf
+  - name: "html with the lines of -S"
+    args: ["tree", "-S", "-H", ".", "--hintro=empty", "--houtro=empty", "d/sub"]
+    files: *hf
+  - name: "html with the lines of -A"
+    args: ["tree", "-A", "-H", ".", "--hintro=empty", "--houtro=empty", "d/sub"]
+    files: *hf
+  - name: "html in a UTF-8 locale"
+    args: ["tree", "-H", ".", "--hintro=empty", "--houtro=empty", "d/sub"]
+    env: ["LC_ALL=", "LANG=C.UTF-8"]
+    files: *hf
+  - name: "html with an intro and an outro"
+    args: ["tree", "-H", ".", "--hintro", "in", "--houtro=out", "d/sub/deep"]
+    files:
+      - {path: in, data: "<p>%s %d $title\n"}
+      - {path: out, data: "no line feed"}
+      - {path: d, dir: true}
+      - {path: d/sub, dir: true}
+      - {path: d/sub/deep, dir: true}
+      - {path: d/sub/deep/y, data: ""}
+  - name: "html with an intro and an outro that do not exist"
+    args: ["tree", "-H", ".", "--hintro=nothere", "--houtro", "nothere", "d/sub/deep"]
+    files: *hf
+  - name: "html with a folder as the intro"
+    args: ["tree", "-H", ".", "--hintro=d/sub", "--houtro=empty", "d/sub/deep"]
+    files: *hf
+  - name: "-J after -H writes JSON"
+    args: ["tree", "-H", ".", "-J", "d/sub/deep"]
+    files: *hf
+  - name: "-H after -J writes HTML"
+    args: ["tree", "-J", "-X", "-H", ".", "--hintro=empty", "--houtro=empty", "d/sub/deep"]
+    files: *hf
+  - name: "-X after -H writes XML"
+    args: ["tree", "-H", ".", "-X", "d/sub/deep"]
+    files: *hf
+  # The colors of the special bits.
+  - name: "the colors of the special bits"
+    args: ["tree", "-C"]
+    env: ["TERM=xterm", "LS_COLORS=su=41:sg=42:st=43:ow=44:tw=45:ex=32:di=35"]
+    files: &sb
+      - {path: both, data: "", mode: "6644"}
+      - {path: ow, dir: true, mode: "777"}
+      - {path: sgid, data: "", mode: "2755"}
+      - {path: st, dir: true, mode: "1755"}
+      - {path: sticky, dir: true, mode: "1777"}
+      - {path: suid, data: "", mode: "4755"}
+  - name: "the colors of the special bits by default"
+    args: ["tree", "-C"]
+    env: ["TERM=xterm"]
+    files: *sb
+  - name: "the special bits of -p"
+    args: ["tree", "-p"]
+    files: *sb
+  - name: "-J of a file on the command line"
+    args: ["tree", "-J", "list", "d"]
+    files: &ef
+      - {"path": "d", "dir": true}
+      - {"path": "d/f", "data": "x\n"}
+      - {"path": "d/sub", "dir": true}
+      - {"path": "d/sub/s", "data": ""}
+      - {"path": "e", "dir": true}
+      - {"path": "le", "link": "e"}
+      - {"path": "list", "data": "a/b\nc\n"}
+      - {"path": "lnk", "link": "list"}
+      - {"path": "loop", "dir": true}
+      - {"path": "loop/b", "dir": true}
+      - {"path": "loop/b/l", "link": ".."}
+      - {"path": "loop/m", "data": ""}
+      - {"path": "x", "dir": true}
+      - {"path": "x/a", "data": ""}
+      - {"path": "x/big", "dir": true}
+      - {"path": "x/big/1", "data": ""}
+      - {"path": "x/big/2", "data": ""}
+      - {"path": "x/big/3", "data": ""}
+      - {"path": "x/big/4", "data": ""}
+      - {"path": "x/z", "dir": true}
+      - {"path": "x/z/w", "data": ""}
+  - name: "-J of a file last on the command line"
+    args: ["tree", "-J", "d", "list"]
+    files: *ef
+  - name: "-X of a file on the command line"
+    args: ["tree", "-X", "list", "d"]
+    files: *ef
+  - name: "-J after a top that does not exist"
+    args: ["tree", "-J", "nosuch", "d", "x"]
+    files: *ef
+  - name: "-J with -L after a top that does not exist"
+    args: ["tree", "-J", "-L", "1", "nosuch", "x"]
+    files: *ef
+  - name: "-X after a top that does not exist"
+    args: ["tree", "-X", "nosuch", "d"]
+    files: *ef
+  - name: "-J after a top that does not exist, last"
+    args: ["tree", "-J", "d", "nosuch"]
+    files: *ef
+  - name: "a folder below the top over --filelimit"
+    args: ["tree", "--filelimit", "3", "x"]
+    files: *ef
+  - name: "-J with a folder below the top over --filelimit"
+    args: ["tree", "-J", "--filelimit", "3", "x"]
+    files: *ef
+  - name: "-X with a folder below the top over --filelimit"
+    args: ["tree", "-X", "--filelimit", "3", "x"]
+    files: *ef
+  - name: "-J --du with a folder below the top over --filelimit"
+    args: ["tree", "-J", "--du", "--filelimit", "3", "x"]
+    files: *ef
+  - name: "-J --du with a top that does not exist"
+    args: ["tree", "-J", "--du", "nosuch", "x"]
+    files: *ef
+  - name: "-J with a link that -l does not follow again"
+    args: ["tree", "-J", "-l", "loop"]
+    files: *ef
+  - name: "-X with a link that -l does not follow again"
+    args: ["tree", "-X", "-l", "loop"]
+    files: *ef
+  - name: "-J --du with a link that -l does not follow again"
+    args: ["tree", "-J", "--du", "-l", "loop"]
+    files: *ef
+  - name: "-J with a link that -l does not follow again after an error"
+    args: ["tree", "-J", "-l", "nosuch", "loop"]
+    files: *ef
+  - name: "-J of an empty top folder"
+    args: ["tree", "-J", "e", "d"]
+    files: *ef
+  - name: "-J of an empty top folder with --noreport"
+    args: ["tree", "-J", "--noreport", "e", "e"]
+    files: *ef
+  - name: "-X of an empty top folder"
+    args: ["tree", "-X", "e", "d"]
+    files: *ef
+  - name: "-J of links on the command line"
+    args: ["tree", "-J", "le", "lnk"]
+    files: *ef
+  - name: "--fromfile of a folder"
+    args: ["tree", "--fromfile", "d"]
+    files: *ef
+  - name: "--fromfile -J of a folder"
+    args: ["tree", "--fromfile", "-J", "d", "list"]
+    files: *ef
+  - name: "--fromfile -X of a folder"
+    args: ["tree", "--fromfile", "-X", "d"]
+    files: *ef
+  - name: "--fromfile -F of a folder and a link"
+    args: ["tree", "--fromfile", "-F", "d", "le", "list"]
+    files: *ef
+  - name: "--fromfile -d of a folder"
+    args: ["tree", "--fromfile", "-d", "d"]
+    files: *ef
+  - name: "--fromtabfile of a folder"
+    args: ["tree", "--fromtabfile", "--noreport", "d"]
+    files: *ef
+  - name: "--fromfile -J of a file that does not exist"
+    args: ["tree", "--fromfile", "-J", "nosuch", "d"]
+    files: *ef
+  - name: "--fromfile -J of a file and a link"
+    args: ["tree", "--fromfile", "-J", "list", "lnk"]
+    files: *ef
+  - name: "--fromfile -J of the standard input"
+    args: ["tree", "--fromfile", "-J", "."]
+    stdin: "x/y\n"
+    files: *ef
+  - name: "--prune with -d"
+    args: ["tree", "--prune", "-d"]
+    files: *ef

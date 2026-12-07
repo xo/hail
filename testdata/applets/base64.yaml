@@ -1,0 +1,169 @@
+# The cases of the applet base64 (D51). internal/cmd/appletgolden records the
+# answers of GNU base64 to them in golden/base64.yaml.
+cases:
+  - name: encode the standard input
+    args: [base64]
+    stdin: "hello\n"
+  - name: encode empty input
+    args: [base64]
+  - name: encode a file
+    args: [base64, f]
+    files:
+      - {path: f, data: "abc"}
+  - name: encode the standard input by name
+    args: [base64, "-"]
+    stdin: "ab"
+  - name: encode NUL bytes and high bytes
+    args: [base64]
+    stdin: "\0\x01\x7f\x80\xff"
+  - name: wrap at 76 columns
+    args: [base64]
+    stdin: "The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox."
+  - name: wrap at 4 columns, a multiple of the output
+    args: [base64, -w, "4"]
+    stdin: "abc"
+  - name: wrap at 3 columns
+    args: [base64, -w3]
+    stdin: "abcdefghij"
+  - name: no wrap
+    args: [base64, -w, "0"]
+    stdin: "The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog."
+  - name: no wrap of empty input
+    args: [base64, -w0]
+  - name: the long wrap flag
+    args: [base64, --wrap=5]
+    stdin: "abcdef\n"
+  - name: an abbreviation of wrap
+    args: [base64, --wr, "6"]
+    stdin: "abcdef\n"
+  - name: the last wrap wins
+    args: [base64, -w, "3", -w, "2"]
+    stdin: "abc"
+  - name: a wrap with a sign and spaces
+    args: [base64, -w, " +3"]
+    stdin: "abcdef"
+  - name: a wrap with a leading zero
+    args: [base64, -w, "010"]
+    stdin: "abcdefghij"
+  - name: a wrap past the largest number
+    args: [base64, -w, "99999999999999999999"]
+    stdin: "1234567890"
+  - name: the largest wrap
+    args: [base64, -w, "9223372036854775807"]
+    stdin: "ab"
+  - name: a bad wrap
+    args: [base64, -w, x]
+  - name: a negative wrap
+    args: [base64, -w, "-1"]
+  - name: an empty wrap
+    args: [base64, -w, ""]
+  - name: a wrap with a suffix
+    args: [base64, -w, 1k]
+  - name: a hexadecimal wrap
+    args: [base64, -w, "0x10"]
+  - name: a wrap without its value
+    args: [base64, -w]
+  - name: decode
+    args: [base64, -d]
+    stdin: "aGVsbG8K\n"
+  - name: decode the long flag
+    args: [base64, --decode, f]
+    files:
+      - {path: f, data: "YWJj"}
+  - name: decode lines
+    args: [base64, -d]
+    stdin: "YW\nJj\nZG\nVm\n"
+  - name: decode without padding
+    args: [base64, -d]
+    stdin: "aGVsbG8"
+  - name: decode one padding
+    args: [base64, -d]
+    stdin: "aGVsbG8=\n"
+  - name: decode two quanta with padding
+    args: [base64, -d]
+    stdin: "aGVsbG8=aGVsbG8=\n"
+  - name: decode too much padding
+    args: [base64, -d]
+    stdin: "aGVsbG8==\n"
+  - name: decode a padding that does not end a quantum
+    args: [base64, -d]
+    stdin: "aA=\n"
+  - name: decode unused bits that are not zero
+    args: [base64, -d]
+    stdin: "aG==\n"
+  - name: decode unused bits that are not zero without padding
+    args: [base64, -d]
+    stdin: "aGV\n"
+  - name: decode one character
+    args: [base64, -d]
+    stdin: "a\n"
+  - name: decode a lone character at the end
+    args: [base64, -d]
+    stdin: "aGVs\nb\n"
+  - name: decode a space
+    args: [base64, -d]
+    stdin: "aGVs bG8K\n"
+  - name: decode a carriage return
+    args: [base64, -d]
+    stdin: "aGVs\r\nbG8K\n"
+  - name: decode a padding at the start
+    args: [base64, -d]
+    stdin: "=aaa\n"
+  - name: decode a padding inside a quantum
+    args: [base64, -d]
+    stdin: "aa=a\n"
+  - name: decode only newlines
+    args: [base64, -d]
+    stdin: "\n\n\n"
+  - name: decode a URL alphabet
+    args: [base64, -d]
+    stdin: "-_8=\n"
+  - name: decode high bytes
+    args: [base64, -d]
+    stdin: "AAF/gP8=\n"
+  - name: ignore garbage
+    args: [base64, -di]
+    stdin: "aGVs bG8K\n"
+  - name: ignore garbage long flag
+    args: [base64, --ignore-garbage, --decode]
+    stdin: "YW!!J*j\n"
+  - name: ignore garbage keeps padding
+    args: [base64, -di]
+    stdin: "YW==Jj\n"
+  - name: ignore garbage without decode
+    args: [base64, -i]
+    stdin: "ab"
+  - name: wrap is ignored when decoding
+    args: [base64, -d, -w, "3"]
+    stdin: "YWI=\n"
+  - name: a missing file
+    args: [base64, nofile]
+  - name: a missing file that needs quotes
+    args: [base64, "x y"]
+  - name: a directory
+    args: [base64, .]
+  - name: a directory to decode
+    args: [base64, -d, .]
+  - name: an extra operand
+    args: [base64, a, b]
+  - name: an extra operand with a dash
+    args: [base64, nofile, "-"]
+  - name: an unknown flag
+    args: [base64, -x]
+  - name: an unknown long flag
+    args: [base64, --foo]
+  - name: a bool flag with a value
+    args: [base64, --decode=1]
+  - name: an ambiguous abbreviation
+    args: [base64, --dec]
+    stdin: "YWI=\n"
+  - name: the name of the program in a message
+    args: [/usr/bin/base64, -x]
+  - name: flags after the operand
+    args: [base64, f, -d]
+    files:
+      - {path: f, data: "YWI=\n"}
+  - name: the end of the flags
+    args: [base64, --, -d]
+    files:
+      - {path: -d, data: "ab"}

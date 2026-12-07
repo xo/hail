@@ -1,0 +1,220 @@
+# The answers of uuidgen from util-linux 2.42.4 to the cases in testdata/applets/uuidgen.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: uuidgen from util-linux 2.42.4
+cases:
+- name: md5 in the dns namespace
+  stdout: |
+    9073926b-929f-31c2-abc9-fad77ae3e8eb
+  stderr: ""
+  status: 0
+- name: sha1 in the url namespace
+  stdout: |
+    c059942f-567e-54eb-aeb5-5fd9830bce43
+  stderr: ""
+  status: 0
+- name: md5 in the oid namespace
+  stdout: |
+    a20740b4-71b5-3b90-852e-bdb859da9fdd
+  stderr: ""
+  status: 0
+- name: sha1 in the x500 namespace
+  stdout: |
+    54a0a790-c611-5b5b-b50e-ff01490ecdfa
+  stderr: ""
+  status: 0
+- name: a namespace given as a UUID
+  stdout: |
+    4f3f2898-69e3-5a0d-820a-c4e87987dbce
+  stderr: ""
+  status: 0
+- name: a namespace in capitals
+  stdout: |
+    4c104dd0-4821-30d5-9ce3-0e7a1f8b7c0d
+  stderr: ""
+  status: 0
+- name: an empty name
+  stdout: |
+    c87ee674-4ddc-3efe-a74e-dfe25da5d7b3
+  stderr: ""
+  status: 0
+- name: a name in hexadecimal
+  stdout: |
+    6a8845c2-3330-3de9-9c3e-332c4661f381
+  stderr: ""
+  status: 0
+- name: a name in mixed-case hexadecimal
+  stdout: |
+    7ae323e6-9cee-59e6-bb26-35b49a31c2bc
+  stderr: ""
+  status: 0
+- name: an empty name in hexadecimal
+  stdout: |
+    c87ee674-4ddc-3efe-a74e-dfe25da5d7b3
+  stderr: ""
+  status: 0
+- name: a name that is not hexadecimal
+  stdout: ""
+  stderr: "uuidgen: not a valid hex string\nTry 'uuidgen --help' for more information.\n"
+  status: 1
+- name: hexadecimal of odd length
+  stdout: ""
+  stderr: "uuidgen: not a valid hex string\nTry 'uuidgen --help' for more information.\n"
+  status: 1
+- name: hexadecimal is read before the namespace
+  stdout: ""
+  stderr: "uuidgen: not a valid hex string\nTry 'uuidgen --help' for more information.\n"
+  status: 1
+- name: the last namespace wins
+  stdout: |
+    33838e93-63bc-3732-bf9e-b68d970b79c2
+  stderr: ""
+  status: 0
+- name: an option given twice
+  stdout: |
+    4c104dd0-4821-30d5-9ce3-0e7a1f8b7c0d
+  stderr: ""
+  status: 0
+- name: an unknown alias
+  stdout: ""
+  stderr: "uuidgen: unknown namespace alias: '@foo'\nTry 'uuidgen --help' for more information.\n"
+  status: 1
+- name: an alias in capitals
+  stdout: ""
+  stderr: "uuidgen: unknown namespace alias: '@DNS'\nTry 'uuidgen --help' for more information.\n"
+  status: 1
+- name: a namespace that is not a UUID
+  stdout: ""
+  stderr: "uuidgen: invalid uuid for namespace: 'bad'\nTry 'uuidgen --help' for more information.\n"
+  status: 1
+- name: a UUID in braces
+  stdout: ""
+  stderr: "uuidgen: invalid uuid for namespace: '{6ba7b810-9dad-11d1-80b4-00c04fd430c8}'\nTry 'uuidgen --help' for more information.\n"
+  status: 1
+- name: a name without a namespace
+  stdout: ""
+  stderr: "uuidgen: --name requires --namespace argument\nTry 'uuidgen --help' for more information.\n"
+  status: 1
+- name: a name alone
+  stdout: ""
+  stderr: "uuidgen: --name requires --namespace argument\nTry 'uuidgen --help' for more information.\n"
+  status: 1
+- name: a namespace without a name
+  stdout: ""
+  stderr: "uuidgen: --namespace requires --name argument\nTry 'uuidgen --help' for more information.\n"
+  status: 1
+- name: a bad namespace without a name
+  stdout: ""
+  stderr: "uuidgen: --namespace requires --name argument\nTry 'uuidgen --help' for more information.\n"
+  status: 1
+- name: a namespace without a hash
+  stdout: ""
+  stderr: "uuidgen: --namespace requires --md5 or --sha1\nTry 'uuidgen --help' for more information.\n"
+  status: 1
+- name: md5 without a namespace
+  stdout: ""
+  stderr: "uuidgen: --md5 or --sha1 requires --namespace argument\nTry 'uuidgen --help' for more information.\n"
+  status: 1
+- name: sha1 without a namespace
+  stdout: ""
+  stderr: "uuidgen: --md5 or --sha1 requires --namespace argument\nTry 'uuidgen --help' for more information.\n"
+  status: 1
+- name: md5 and sha1
+  stdout: ""
+  stderr: "uuidgen: options --md5 and --sha1 cannot be combined\n"
+  status: 1
+- name: three kinds report the first two
+  stdout: ""
+  stderr: "uuidgen: options --md5 and --sha1 cannot be combined\n"
+  status: 1
+- name: random and time
+  stdout: ""
+  stderr: "uuidgen: options --random and --time cannot be combined\n"
+  status: 1
+- name: time and version 6
+  stdout: ""
+  stderr: "uuidgen: options --time and --time-v6 cannot be combined\n"
+  status: 1
+- name: version 6 and version 7
+  stdout: ""
+  stderr: "uuidgen: options --time-v6 and --time-v7 cannot be combined\n"
+  status: 1
+- name: random and version 7
+  stdout: ""
+  stderr: "uuidgen: options --random and --time-v7 cannot be combined\n"
+  status: 1
+- name: sha1 and version 7
+  stdout: ""
+  stderr: "uuidgen: options --sha1 and --time-v7 cannot be combined\n"
+  status: 1
+- name: count and md5
+  stdout: ""
+  stderr: "uuidgen: options --count and --md5 cannot be combined\n"
+  status: 1
+- name: md5 and count
+  stdout: ""
+  stderr: "uuidgen: options --md5 and --count cannot be combined\n"
+  status: 1
+- name: sha1 and count
+  stdout: ""
+  stderr: "uuidgen: options --sha1 and --count cannot be combined\n"
+  status: 1
+- name: a count of zero
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a bad count
+  stdout: ""
+  stderr: "uuidgen: invalid count: 'x'\n"
+  status: 1
+- name: a bad count before md5
+  stdout: ""
+  stderr: "uuidgen: invalid count: 'x'\n"
+  status: 1
+- name: md5 before a bad count
+  stdout: ""
+  stderr: "uuidgen: options --md5 and --count cannot be combined\n"
+  status: 1
+- name: a count in hexadecimal
+  stdout: ""
+  stderr: "uuidgen: invalid count: '0x10'\n"
+  status: 1
+- name: a negative count
+  stdout: ""
+  stderr: "uuidgen: invalid count: '-1': Numerical result out of range\n"
+  status: 1
+- name: a count too large
+  stdout: ""
+  stderr: "uuidgen: invalid count: '4294967296': Numerical result out of range\n"
+  status: 1
+- name: an empty count
+  stdout: ""
+  stderr: "uuidgen: invalid count: ''\n"
+  status: 1
+- name: a count with a trailing space
+  stdout: ""
+  stderr: "uuidgen: invalid count: '2 '\n"
+  status: 1
+- name: a count with a suffix
+  stdout: ""
+  stderr: "uuidgen: invalid count: '2k'\n"
+  status: 1
+- name: an ambiguous option
+  stdout: ""
+  stderr: "uuidgen: option '--he' is ambiguous; possibilities: '--help' '--hex'\nTry 'uuidgen --help' for more information.\n"
+  status: 1
+- name: an unknown option
+  stdout: ""
+  stderr: "uuidgen: invalid option -- 'z'\nTry 'uuidgen --help' for more information.\n"
+  status: 1
+- name: a missing count
+  stdout: ""
+  stderr: "uuidgen: option requires an argument -- 'C'\nTry 'uuidgen --help' for more information.\n"
+  status: 1
+- name: a missing name
+  stdout: ""
+  stderr: "uuidgen: option requires an argument -- 'N'\nTry 'uuidgen --help' for more information.\n"
+  status: 1
+- name: md5 with a long option and a value
+  stdout: ""
+  stderr: "uuidgen: option '--md5' doesn't allow an argument\nTry 'uuidgen --help' for more information.\n"
+  status: 1

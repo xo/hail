@@ -1,0 +1,544 @@
+# The answers of GNU which v2.25, Copyright (C) 1999 - 2026 Carlo Wood. to the cases in testdata/applets/which.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: "GNU which v2.25, Copyright (C) 1999 - 2026 Carlo Wood."
+cases:
+- name: a relative path
+  stdout: |
+    /w/bin/x
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"
+- name: a path without a leading dot
+  stdout: |
+    /w/bin/x
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"
+- name: a path that is cleaned
+  stdout: |
+    /w/bin/x
+    /w/bin/x
+    /w/sub/x
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"
+- name: a file that only the owner runs
+  stdout: |
+    /w/sub/z
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"
+- name: several commands
+  stdout: |
+    /w/bin/x
+    /w/sub/x
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"
+- name: all matches
+  stdout: |
+    /w/bin/x
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"
+- name: show-dot on a path with a dot
+  stdout: |
+    ./bin/x
+    ./sub/x
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"
+- name: an option after the operand
+  stdout: |
+    /w/bin/x
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"
+- name: double dash
+  stdout: |
+    /w/bin/x
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"
+- name: an alias
+  stdout: |
+    alias ll='./bin/x -l'
+    	/w/bin/x
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"
+- name: an alias with spaces
+  stdout: |
+    alias  ll='./bin/x -l'
+    	/w/bin/x
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"
+- name: an alias without the word alias
+  stdout: |
+    ll='./sub/x'
+    	/w/sub/x
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"
+- name: an alias to a missing command
+  stdout: |
+    alias ll='nope -l'
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"
+- name: an alias and a path
+  stdout: |
+    alias ll='./sub/x'
+    	/w/sub/x
+    /w/bin/x
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"
+- name: skip-alias
+  stdout: |
+    /w/bin/x
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"
+- name: functions
+  stdout: |
+    foo ()
+    { 
+        x -v
+    }
+    bar ()
+    { 
+        echo
+    }
+    /w/bin/x
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"
+- name: skip-functions
+  stdout: |
+    /w/bin/x
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"
+- name: missing commands with a slash
+  stdout: |
+    /w/bin/x
+  stderr: "which: no nope in (.)\nwhich: no nope in (./sub)\nwhich: no nope in (/nonexistent)\nwhich: no y in (./bin)\nwhich: no y in (./sub/../bin)\nwhich: no c in (./a/b)\n"
+  status: 6
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"
+- name: a folder is not a command
+  stdout: ""
+  stderr: "which: no sub in (.)\n"
+  status: 1
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"
+- name: skip-dot skips a relative folder
+  stdout: ""
+  stderr: "which: no x in (./bin)\n"
+  status: 1
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"
+- name: an alias to a missing path
+  stdout: |
+    alias ll='./nope -l'
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    dir: true
+    mode: "755"
+  - path: bin/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: bin/y
+    data: |
+      y
+    mode: "644"
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: sub/z
+    data: "#!/bin/sh\n"
+    mode: "700"

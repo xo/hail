@@ -1,0 +1,331 @@
+# The answers of xz (XZ Utils) 5.8.4 to the cases in testdata/applets/unxz.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: xz (XZ Utils) 5.8.4
+cases:
+- name: decompress
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: h
+    data: |
+      hello
+    mode: "640"
+- name: keep
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: h
+    data: |
+      hello
+    mode: "644"
+  - path: h.xz
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla
+    mode: "644"
+- name: the output exists
+  stdout: ""
+  stderr: "unxz: h: File exists\n"
+  status: 1
+  files:
+  - path: h
+    data: |
+      old
+    mode: "644"
+  - path: h.xz
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla
+    mode: "644"
+- name: force over the output
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: h
+    data: |
+      hello
+    mode: "644"
+- name: an unknown suffix
+  stdout: ""
+  stderr: "unxz: a.txt: Filename has an unknown suffix, skipping\n"
+  status: 2
+  files:
+  - path: a.txt
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla
+    mode: "644"
+  - path: h
+    data: |
+      hello
+    mode: "644"
+- name: an unknown suffix and no warn
+  stdout: ""
+  stderr: "unxz: a.txt: Filename has an unknown suffix, skipping\n"
+  status: 0
+  files:
+  - path: a.txt
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla
+    mode: "644"
+- name: a suffix of its own
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      world
+    mode: "644"
+- name: the known suffixes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.tar
+    data: |
+      hello
+    mode: "644"
+  - path: b.tar
+    data: |
+      hello
+    mode: "644"
+  - path: c
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    data: |
+      hello
+    mode: "644"
+- name: only a suffix
+  stdout: ""
+  stderr: "unxz: .xz: Filename has an unknown suffix, skipping\nunxz: d/.xz: Filename has an unknown suffix, skipping\n"
+  status: 2
+  files:
+  - path: .xz
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/.xz
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla
+    mode: "644"
+- name: a file in a folder
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/h
+    data: |
+      hello
+    mode: "644"
+- name: not compressed
+  stdout: ""
+  stderr: "unxz: a.xz: File format not recognized\n"
+  status: 1
+  files:
+  - path: a.xz
+    data: |
+      hello
+    mode: "644"
+- name: cut
+  stdout: ""
+  stderr: "unxz: a.xz: Unexpected end of input\n"
+  status: 1
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsK
+    mode: "644"
+- name: a bad check removes the output
+  stdout: ""
+  stderr: "unxz: a.xz: Compressed data is corrupt\n"
+  status: 1
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AEBJgY6kzsKH7bzfQEAAAAABFla
+    mode: "644"
+- name: a link
+  stdout: ""
+  stderr: "unxz: l.xz: Is a symbolic link, skipping\n"
+  status: 2
+  files:
+  - path: h.xz
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla
+    mode: "644"
+  - path: l.xz
+    link: h.xz
+- name: a link with keep
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: h.xz
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla
+    mode: "644"
+  - path: l
+    data: |
+      hello
+    mode: "644"
+  - path: l.xz
+    link: h.xz
+- name: a link with force
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: h.xz
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla
+    mode: "644"
+  - path: l
+    data: |
+      hello
+    mode: "644"
+- name: a broken link
+  stdout: ""
+  stderr: "unxz: l.xz: Is a symbolic link, skipping\n"
+  status: 2
+  files:
+  - path: l.xz
+    link: nope.xz
+- name: a directory
+  stdout: ""
+  stderr: "unxz: d.xz: Is a directory, skipping\n"
+  status: 2
+  files:
+  - path: d.xz
+    dir: true
+    mode: "755"
+- name: a missing file
+  stdout: ""
+  stderr: "unxz: nofile.xz: No such file or directory\n"
+  status: 1
+- name: to the standard output
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: h.xz
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla
+    mode: "644"
+- name: test
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.txt
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla
+    mode: "644"
+  - path: h.xz
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla
+    mode: "644"
+- name: the standard input
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+- name: a dash
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+- name: two files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: h
+    data: |
+      hello
+    mode: "600"
+  - path: w
+    data: |
+      world
+    mode: "755"
+- name: a umask
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: h
+    data: |
+      hello
+    mode: "666"
+- name: verbose
+  stdout: ""
+  stderr: "h.xz: 72 B / 6 B > 9.999\n"
+  status: 0
+  files:
+  - path: h
+    data: |
+      hello
+    mode: "644"
+- name: single stream keeps the input
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: hw
+    data: |
+      hello
+    mode: "644"
+  - path: hw.xz
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAV3b3JsZAoAAABiXGL5zxhhwAABJgY6kzsKH7bzfQEAAAAABFla
+    mode: "644"
+- name: unlzma
+  stdout: ""
+  stderr: "unlzma: h.xz: File format not recognized\n"
+  status: 1
+  files:
+  - path: h
+    data: |
+      hello
+    mode: "644"
+  - path: h.xz
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla
+    mode: "644"
+- name: unlzma with force and stdout copies
+  stdout: ""
+  stdout64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla
+  stderr: ""
+  status: 0
+  files:
+  - path: h.xz
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla
+    mode: "644"
+- name: decompress flag
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: h
+    data: |
+      hello
+    mode: "644"
+- name: the output is a directory
+  stdout: ""
+  stderr: "unxz: h: File exists\n"
+  status: 1
+  files:
+  - path: h
+    dir: true
+    mode: "755"
+  - path: h.xz
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla
+    mode: "644"
+- name: the output is a directory with force
+  stdout: ""
+  stderr: "unxz: h: Cannot remove: Is a directory\n"
+  status: 1
+  files:
+  - path: h
+    dir: true
+    mode: "755"
+  - path: h.xz
+    data64: /Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla
+    mode: "644"

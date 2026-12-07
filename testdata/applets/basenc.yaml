@@ -1,0 +1,136 @@
+# The cases of the applet basenc (D51). internal/cmd/appletgolden records the
+# answers of GNU basenc to them in golden/basenc.yaml.
+cases:
+  - name: no encoding
+    args: [basenc]
+  - name: no encoding with a file
+    args: [basenc, f]
+    files:
+      - {path: f, data: "ab"}
+  - name: an ambiguous encoding
+    args: [basenc, --base]
+  - name: an ambiguous encoding of base32
+    args: [basenc, --base3]
+  - name: the last encoding wins
+    args: [basenc, --base16, --base64]
+    stdin: "abc"
+  - name: base64
+    args: [basenc, --base64]
+    stdin: "hello\n"
+  - name: base64url
+    args: [basenc, --base64url]
+    stdin: "\xfb\xff\xbf"
+  - name: base64url decode
+    args: [basenc, --base64url, -d]
+    stdin: "-_8=\n"
+  - name: base64url refuses the plus
+    args: [basenc, --base64url, -d]
+    stdin: "+/8=\n"
+  - name: base32
+    args: [basenc, --base32]
+    stdin: "hello"
+  - name: base32hex
+    args: [basenc, --base32hex]
+    stdin: "hello"
+  - name: base32hex decode
+    args: [basenc, --base32hex, -d]
+    stdin: "D1IMOR3F\n"
+  - name: base16
+    args: [basenc, --base16]
+    stdin: "ab\xff\0"
+  - name: base16 wrap
+    args: [basenc, --base16, -w, "4"]
+    stdin: "abcde"
+  - name: base16 decode either case
+    args: [basenc, --base16, -d]
+    stdin: "61ff\n41FF\n"
+  - name: base16 decode an odd length
+    args: [basenc, --base16, -d]
+    stdin: "61F\n"
+  - name: base16 decode a bad digit
+    args: [basenc, --base16, -d]
+    stdin: "61FG\n"
+  - name: base16 decode a space
+    args: [basenc, --base16, -d]
+    stdin: "6 1\n"
+  - name: base16 ignore garbage
+    args: [basenc, --base16, -di]
+    stdin: "6 1 g6 2\n"
+  - name: base2msbf
+    args: [basenc, --base2msbf]
+    stdin: "aZ"
+  - name: base2lsbf
+    args: [basenc, --base2lsbf]
+    stdin: "aZ"
+  - name: base2msbf decode
+    args: [basenc, --base2msbf, -d]
+    stdin: "01100001\n"
+  - name: base2lsbf decode
+    args: [basenc, --base2lsbf, -d]
+    stdin: "10000110\n"
+  - name: base2 decode a short byte
+    args: [basenc, --base2msbf, -d]
+    stdin: "0110000\n"
+  - name: base2 decode a bad digit
+    args: [basenc, --base2lsbf, -d]
+    stdin: "1000011x\n"
+  - name: base2 ignore garbage
+    args: [basenc, --base2lsbf, -di]
+    stdin: "1000 0110 2\n"
+  - name: base58
+    args: [basenc, --base58]
+    stdin: "hello world"
+  - name: base58 leading zero bytes
+    args: [basenc, --base58]
+    stdin: "\0\0hi"
+  - name: base58 one zero byte
+    args: [basenc, --base58]
+    stdin: "\0"
+  - name: base58 empty
+    args: [basenc, --base58]
+  - name: base58 wrap
+    args: [basenc, --base58, -w, "20"]
+    stdin: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  - name: base58 decode
+    args: [basenc, --base58, -d]
+    stdin: "StV1D\nL6CwTryKyV\n"
+  - name: base58 decode ones
+    args: [basenc, --base58, -d]
+    stdin: "118wr\n"
+  - name: base58 decode a bad digit
+    args: [basenc, --base58, -d]
+    stdin: "StV1DL0CwTryKyV\n"
+  - name: base58 ignore garbage
+    args: [basenc, --base58, -di]
+    stdin: "0StV1DL6C wTryKyV\n"
+  - name: z85
+    args: [basenc, --z85]
+    stdin: "abcd"
+  - name: z85 wrap
+    args: [basenc, --z85, -w, "3"]
+    stdin: "abcdefgh"
+  - name: z85 a length that is not a multiple of 4
+    args: [basenc, --z85]
+    stdin: "abcdefg"
+  - name: z85 empty
+    args: [basenc, --z85]
+  - name: z85 decode
+    args: [basenc, --z85, -d]
+    stdin: "vpA.S\nvpA.S\n"
+  - name: z85 decode a short group
+    args: [basenc, --z85, -d]
+    stdin: "vpA.S1\n"
+  - name: z85 decode a value too large
+    args: [basenc, --z85, -d]
+    stdin: "%%%%%\n"
+  - name: z85 decode a bad character
+    args: [basenc, --z85, -d]
+    stdin: "vp\"AS\n"
+  - name: a missing file
+    args: [basenc, --base64, nofile]
+  - name: an extra operand
+    args: [basenc, --base64, a, b]
+  - name: a bad wrap
+    args: [basenc, --base64, -w, "-5"]
+  - name: an unknown flag
+    args: [basenc, --base99]

@@ -1,0 +1,40 @@
+# The cases of the applet sync (D51). internal/cmd/appletgolden records the
+# answers of GNU sync to them in golden/sync.yaml.
+cases:
+  - name: the whole system
+    args: [sync]
+  - name: files
+    args: [sync, f, d]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+  - name: data
+    args: [sync, -d, f]
+    files:
+      - {path: f, data: "x"}
+  - name: file systems
+    args: [sync, -f, f]
+    files:
+      - {path: f, data: "x"}
+  - name: file systems without a file
+    args: [sync, -f]
+  - name: data without a file
+    args: [sync, -d]
+  - name: data and file systems
+    args: [sync, -df, f]
+    files:
+      - {path: f, data: "x"}
+  - name: a missing file
+    args: [sync, f, nofile, f]
+    files:
+      - {path: f, data: "x"}
+  - name: the long flags
+    args: [sync, --data, --file, f]
+    files:
+      - {path: f, data: "x"}
+  - name: an unknown flag
+    args: [sync, -x]
+  - name: a name that needs quotes
+    args: [sync, "a b"]
+  - name: the name of the program in a message
+    args: [/usr/bin/sync, nofile]

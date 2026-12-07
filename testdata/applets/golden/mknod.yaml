@@ -1,0 +1,131 @@
+# The answers of mknod (GNU coreutils) 9.12 to the cases in testdata/applets/mknod.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: mknod (GNU coreutils) 9.12
+cases:
+- name: a pipe
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: p
+    data: (p---------)
+    mode: "644"
+- name: a pipe with a mode
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: p
+    data: (p---------)
+    mode: "640"
+- name: a pipe with the umask
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: p
+    data: (p---------)
+    mode: "600"
+- name: the file exists
+  stdout: ""
+  stderr: "mknod: f: File exists\n"
+  status: 1
+  files:
+  - path: f
+    mode: "644"
+- name: a block device
+  stdout: ""
+  stderr: "mknod: b: Operation not permitted\n"
+  status: 1
+- name: a character device
+  stdout: ""
+  stderr: "mknod: c: Operation not permitted\n"
+  status: 1
+- name: the type u
+  stdout: ""
+  stderr: "mknod: u: Operation not permitted\n"
+  status: 1
+- name: numbers in hexadecimal and octal
+  stdout: ""
+  stderr: "mknod: x: Operation not permitted\n"
+  status: 1
+- name: the largest numbers
+  stdout: ""
+  stderr: "mknod: x: Operation not permitted\n"
+  status: 1
+- name: a major number that is too large for Linux
+  stdout: ""
+  stderr: "mknod: x: Invalid argument\n"
+  status: 1
+- name: a minor number that is too large for Linux
+  stdout: ""
+  stderr: "mknod: x: Invalid argument\n"
+  status: 1
+- name: a major number that is too large
+  stdout: ""
+  stderr: "mknod: invalid major device number '4294967296'\n"
+  status: 1
+- name: an invalid major number
+  stdout: ""
+  stderr: "mknod: invalid major device number 'z'\n"
+  status: 1
+- name: an invalid minor number
+  stdout: ""
+  stderr: "mknod: invalid minor device number 'z'\n"
+  status: 1
+- name: a negative number
+  stdout: ""
+  stderr: "mknod: invalid major device number '-1'\n"
+  status: 1
+- name: no operand
+  stdout: ""
+  stderr: "mknod: missing operand\nTry 'mknod --help' for more information.\n"
+  status: 1
+- name: no type
+  stdout: ""
+  stderr: "mknod: missing operand after 'x'\nTry 'mknod --help' for more information.\n"
+  status: 1
+- name: no numbers
+  stdout: ""
+  stderr: "mknod: missing operand after 'b'\nSpecial files require major and minor device numbers.\nTry 'mknod --help' for more information.\n"
+  status: 1
+- name: no minor number
+  stdout: ""
+  stderr: "mknod: missing operand after '1'\nTry 'mknod --help' for more information.\n"
+  status: 1
+- name: an invalid type without numbers
+  stdout: ""
+  stderr: "mknod: missing operand after 'q'\nSpecial files require major and minor device numbers.\nTry 'mknod --help' for more information.\n"
+  status: 1
+- name: an invalid type
+  stdout: ""
+  stderr: "mknod: invalid device type 'q'\nTry 'mknod --help' for more information.\n"
+  status: 1
+- name: numbers for a pipe
+  stdout: ""
+  stderr: "mknod: extra operand '1'\nFifos do not have major and minor device numbers.\nTry 'mknod --help' for more information.\n"
+  status: 1
+- name: an extra operand
+  stdout: ""
+  stderr: "mknod: extra operand '3'\nTry 'mknod --help' for more information.\n"
+  status: 1
+- name: a mode with special bits
+  stdout: ""
+  stderr: "mknod: mode must specify only file permission bits\n"
+  status: 1
+- name: an invalid mode
+  stdout: ""
+  stderr: "mknod: invalid mode\n"
+  status: 1
+- name: a missing directory
+  stdout: ""
+  stderr: "mknod: nodir/x: No such file or directory\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "mknod: invalid option -- 'x'\nTry 'mknod --help' for more information.\n"
+  status: 1
+- name: the name of the program in a message
+  stdout: ""
+  stderr: "mknod: missing operand\nTry '/usr/bin/mknod --help' for more information.\n"
+  status: 1

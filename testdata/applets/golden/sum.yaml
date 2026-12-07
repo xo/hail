@@ -1,0 +1,132 @@
+# The answers of sum (GNU coreutils) 9.12 to the cases in testdata/applets/sum.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: sum (GNU coreutils) 9.12
+cases:
+- name: the standard input
+  stdout: |
+    16556     1
+  stderr: ""
+  status: 0
+- name: empty input
+  stdout: |
+    00000     0
+  stderr: ""
+  status: 0
+- name: one file
+  stdout: |
+    16556     1 a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: files and the standard input
+  stdout: |
+    16556     1 a
+    00000     0 e
+    16556     1 -
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+  - path: e
+    mode: "644"
+- name: sysv
+  stdout: |
+    294 1 a
+    0 0 e
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+  - path: e
+    mode: "644"
+- name: the long sysv flag
+  stdout: |
+    294 1
+  stderr: ""
+  status: 0
+- name: bsd after sysv
+  stdout: |
+    16556     1 a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: sysv after bsd
+  stdout: |
+    294 1 a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: blocks of bsd and sysv
+  stdout: |
+    24810     1 f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789
+    mode: "644"
+- name: blocks of sysv
+  stdout: |
+    28885 2 f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789
+    mode: "644"
+- name: high bytes
+  stdout: |
+    29853     1
+  stderr: ""
+  status: 0
+- name: a name that is not escaped
+  stdout: |
+    00121     1 n
+    l
+  stderr: ""
+  status: 0
+  files:
+  - path: |-
+      n
+      l
+    data: "y"
+    mode: "644"
+- name: a missing file and a directory
+  stdout: |
+    16556     1 a
+  stderr: "sum: nofile: No such file or directory\nsum: d: Is a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: the short flag r has no long name
+  stdout: ""
+  stderr: "sum: unrecognized option '--r'\nTry 'sum --help' for more information.\n"
+  status: 1
+- name: zero is not a flag
+  stdout: ""
+  stderr: "sum: invalid option -- 'z'\nTry 'sum --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "sum: unrecognized option '--foo'\nTry 'sum --help' for more information.\n"
+  status: 1

@@ -1,0 +1,62 @@
+# The answers of fuser (PSmisc) 23.7 to the cases in testdata/applets/fuser.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: fuser (PSmisc) 23.7
+cases:
+- name: a file that does not exist
+  stdout: ""
+  stderr: |
+    Specified filename nofile does not exist.
+  status: 1
+- name: a file that no process uses
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    mode: "644"
+- name: a file that no process uses, with all
+  stdout: ""
+  stderr: |
+    /w/f:
+  status: 1
+  files:
+  - path: f
+    mode: "644"
+- name: a file that no process uses, verbose
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    mode: "644"
+- name: two files that do not exist
+  stdout: ""
+  stderr: |
+    Specified filename nofile does not exist.
+    Specified filename nofile2 does not exist.
+  status: 1
+- name: the list of signals
+  stdout: |
+    HUP INT QUIT ILL TRAP ABRT BUS FPE KILL USR1 SEGV USR2 PIPE ALRM TERM STKFLT
+    CHLD CONT STOP TSTP TTIN TTOU URG XCPU XFSZ VTALRM PROF WINCH POLL PWR SYS
+  stderr: ""
+  status: 0
+- name: a port that is not a number
+  stdout: ""
+  stderr: "Cannot resolve local port x: Servname not supported for ai_socktype\n"
+  status: 1
+- name: a file that is not a mount point
+  stdout: ""
+  stderr: |
+    Specified filename /w/f is not a mountpoint.
+  status: 1
+  files:
+  - path: f
+    mode: "644"
+- name: a signal and kill, on a file that no process uses
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    mode: "644"

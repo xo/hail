@@ -1,0 +1,44 @@
+# The answers of pwdx from procps-ng 4.0.7 to the cases in testdata/applets/pwdx.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: pwdx from procps-ng 4.0.7
+cases:
+- name: a word
+  stdout: ""
+  stderr: "pwdx: invalid process id: x\n"
+  status: 1
+- name: a number with letters
+  stdout: ""
+  stderr: "pwdx: invalid process id: 12abc\n"
+  status: 1
+- name: a negative number
+  stdout: ""
+  stderr: "pwdx: invalid process id: -1\n"
+  status: 1
+- name: zero
+  stdout: ""
+  stderr: "pwdx: invalid process id: 0\n"
+  status: 1
+- name: a bad path under proc
+  stdout: ""
+  stderr: "pwdx: invalid process id: /proc/x\n"
+  status: 1
+- name: an empty path under proc
+  stdout: ""
+  stderr: "pwdx: invalid process id: /proc/\n"
+  status: 1
+- name: a number too large for a process
+  stdout: ""
+  stderr: "4294967297: No such process\n"
+  status: 1
+- name: a leading space
+  stdout: ""
+  stderr: " 4294967297: No such process\n"
+  status: 1
+- name: a plus sign
+  stdout: ""
+  stderr: "+4294967297: No such process\n"
+  status: 1
+- name: a missing process, then a bad one
+  stdout: ""
+  stderr: "4294967297: No such process\npwdx: invalid process id: x\n"
+  status: 1

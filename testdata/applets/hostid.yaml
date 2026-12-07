@@ -1,0 +1,10 @@
+# The cases of the applet hostid (D51). internal/cmd/appletgolden records the
+# answers of GNU hostid to them in golden/hostid.yaml. The identifier differs
+# from host to host, so these cases cover the errors.
+cases:
+  - name: an extra operand
+    args: [hostid, x]
+  - name: an unknown flag
+    args: [hostid, -x]
+  - name: an unknown long flag
+    args: [hostid, --foo]

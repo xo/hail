@@ -1,0 +1,85 @@
+# The cases of the applet pgrep (D51). internal/cmd/appletgolden records the
+# answers of pgrep of procps-ng to them in golden/pgrep.yaml. The processes
+# differ from host to host, so a case here matches no process, or fails.
+# pgrep_test.go checks real matches with a /proc in memory. A usage error of
+# getopt makes pgrep write its help, which is under the GPL, so no case here
+# has one.
+cases:
+  - name: no criteria
+    args: [pgrep]
+  - name: a delimiter and no criteria
+    args: [pgrep, -d, ","]
+  - name: two patterns
+    args: [pgrep, a, b]
+  - name: a bad pattern
+    args: [pgrep, "("]
+  - name: a bad bracket
+    args: [pgrep, "[a"]
+  - name: no match
+    args: [pgrep, nosuchprocess]
+  - name: no match, counted
+    args: [pgrep, -c, nosuchprocess]
+  - name: a long name
+    args: [pgrep, nosuchprocessname]
+  - name: a long name, counted
+    args: [pgrep, -c, nosuchprocessname]
+  - name: an exact name
+    args: [pgrep, -x, nosuchprocess]
+  - name: an unknown user
+    args: [pgrep, -u, nosuchuser, x]
+  - name: an unknown real user
+    args: [pgrep, -U, nosuchuser, x]
+  - name: an unknown group
+    args: [pgrep, -G, nosuchgroup, x]
+  - name: a bad process group
+    args: [pgrep, -g, x, y]
+  - name: a bad parent
+    args: [pgrep, -P, x, y]
+  - name: a bad session
+    args: [pgrep, -s, x, y]
+  - name: a bad process
+    args: [pgrep, -p, x]
+  - name: a process that does not exist
+    args: [pgrep, -p, "99999999"]
+  - name: a process that does not exist, counted
+    args: [pgrep, -c, -p, "99999999,99999998"]
+  - name: a list with empty items
+    args: [pgrep, -p, ",99999999,,"]
+  - name: a process too large
+    args: [pgrep, -p, "4294967296"]
+  - name: a parent that does not exist
+    args: [pgrep, -P, "99999999"]
+  - name: a terminal that does not exist
+    args: [pgrep, -t, nosuchtty]
+  - name: a state that no process has
+    args: [pgrep, -r, X]
+  - name: older with letters
+    args: [pgrep, -O, 1x, nosuchprocess]
+  - name: a pid file that does not exist
+    args: [pgrep, -F, nofile]
+  - name: an empty pid file
+    args: [pgrep, -F, pf]
+    files:
+      - path: pf
+  - name: a pid file of a process that does not exist
+    args: [pgrep, -F, pf]
+    files:
+      - path: pf
+        data: "99999999\n"
+  - name: a pid file that is not locked
+    args: [pgrep, -L, -F, pf]
+    files:
+      - path: pf
+        data: "99999999\n"
+  - name: -L without -F
+    args: [pgrep, -L, x]
+  - name: the signal, taken
+    args: [pgrep, --signal, "9", nosuchprocess]
+  - name: quiet
+    args: [pgrep, --quiet, nosuchprocess]
+  - name: a bad list of namespaces
+    args: [pgrep, --ns, "1", --nslist, foo, x]
+  - name: an environment that no process has
+    args: [pgrep, --env, NOSUCHVAR_QQ=1]
+  - name: a control group that no process has
+    args: [pgrep, --cgroup, /nosuch/group]

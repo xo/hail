@@ -1,0 +1,86 @@
+# The cases of the applet timeout (D51). internal/cmd/appletgolden records
+# the answers of GNU timeout to them in golden/timeout.yaml. The program of
+# a case that times out sleeps for 2 seconds, and the time runs out after
+# 0.1.
+cases:
+  - name: no operand
+    args: [timeout]
+  - name: no program
+    args: [timeout, "1"]
+  - name: a bad interval
+    args: [timeout, x, "true"]
+  - name: an interval with a bad suffix
+    args: [timeout, 1x, "true"]
+  - name: an interval that is not a number
+    args: [timeout, nan, "true"]
+  - name: an interval with a comma
+    args: [timeout, "1,5", "true"]
+  - name: an interval with an empty exponent
+    args: [timeout, 1e, "true"]
+  - name: a negative interval is a flag
+    args: [timeout, "-1", "true"]
+  - name: a negative interval after --
+    args: [timeout, --, "-1", "true"]
+  - name: zero turns the limit off
+    args: [timeout, "0", "true"]
+  - name: forms of an interval
+    args: [timeout, " 0x10", printf, ok]
+  - name: an interval in minutes
+    args: [timeout, 1m, "true"]
+  - name: an interval in days
+    args: [timeout, 1d, "true"]
+  - name: a huge interval
+    args: [timeout, "99999999999999999999", "true"]
+  - name: an infinite interval
+    args: [timeout, inf, "true"]
+  - name: the status of the program
+    args: [timeout, "1", "false"]
+  - name: the output of the program
+    args: [timeout, "5", printf, '%s\n', a, b]
+  - name: the status 124 of the program
+    args: [timeout, "5", sh, -c, "exit 124"]
+    skip: "the runner of the cases has no sh"
+  - name: the time runs out
+    args: [timeout, "0.1", sleep, "2"]
+  - name: the time runs out with an exponent
+    args: [timeout, 1e-1, sleep, "2"]
+  - name: the time runs out with a suffix
+    args: [timeout, .1s, sleep, "2"]
+  - name: preserve the status
+    args: [timeout, --preserve-status, "0.1", sleep, "2"]
+  - name: another signal
+    args: [timeout, -s, INT, "0.1", sleep, "2"]
+  - name: a signal with SIG
+    args: [timeout, -s, SIGHUP, "0.1", sleep, "2"]
+  - name: a signal in lower case
+    args: [timeout, -s, hup, "0.1", sleep, "2"]
+  - name: a signal by number
+    args: [timeout, -s, "1", "0.1", sleep, "2"]
+  - name: KILL
+    args: [timeout, -s, KILL, "0.1", sleep, "2"]
+  - name: verbose
+    args: [timeout, -v, "0.1", sleep, "2"]
+  - name: verbose with KILL
+    args: [timeout, -v, -s, "9", "0.1", sleep, "2"]
+  - name: a bad signal
+    args: [timeout, -s, FOO, "1", "true"]
+  - name: signal 0
+    args: [timeout, -s, "0", "0.1", sleep, "0.5"]
+  - name: kill after a time
+    args: [timeout, -k, "1", "0.1", sleep, "2"]
+  - name: a bad kill interval
+    args: [timeout, -k, x, "1", "true"]
+  - name: kill-after as an abbreviation
+    args: [timeout, --kill, "1", "2", "true"]
+  - name: foreground
+    args: [timeout, --fo, "1", "true"]
+  - name: foreground and the time runs out
+    args: [timeout, --foreground, "0.1", sleep, "2"]
+  - name: a program that is not found
+    args: [timeout, "1", nofile]
+  - name: an unknown flag
+    args: [timeout, -x, "1", "true"]
+  - name: flags stop at the first operand
+    args: [timeout, "1", printf, -v]
+  - name: the name of the program in a message
+    args: [/usr/bin/timeout, x, "true"]

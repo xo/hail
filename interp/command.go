@@ -288,6 +288,12 @@ func (s *Shell) runExternal(args []string) error {
 		return nil
 	}
 	path, err := s.lookPathIn(name, std)
+	if err != nil && errors.Is(err, errNotFound) {
+		if cmd := s.appletFor(name); cmd != nil {
+			s.status = s.runApplet(cmd, args)
+			return nil
+		}
+	}
 	if err != nil {
 		if fn, ok := s.funcs["command_not_found_handle"]; ok && errors.Is(err, errNotFound) && s.canSubshell() == nil {
 			// bash runs the function in a subshell, with the command and

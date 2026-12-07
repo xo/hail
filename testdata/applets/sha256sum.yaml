@@ -1,0 +1,30 @@
+# The cases of the applet sha256sum (D51). internal/cmd/appletgolden records the
+# answers of GNU sha256sum to them in golden/sha256sum.yaml. md5sum.yaml holds most of
+# the cases of the shared code.
+cases:
+  - name: the standard input
+    args: [sha256sum]
+    stdin: "abc"
+  - name: empty input
+    args: [sha256sum]
+  - name: files
+    args: [sha256sum, a, "-", nofile]
+    stdin: "x"
+    files:
+      - {path: a, data: "abc"}
+  - name: tag
+    args: [sha256sum, --tag, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: binary
+    args: [sha256sum, -b, a]
+    files:
+      - {path: a, data: "abc"}
+  - name: check
+    args: [sha256sum, -c, -w, sums]
+    files:
+      - {path: a, data: "abc"}
+      - {path: b, data: "x"}
+      - {path: sums, data: "garbage\nMD5 (a) = 900150983cd24fb0d6963f7d28e17f72\nSHA256 (a) = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\nba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  a\nba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  b\n2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881 *b\n"}
+  - name: an unknown flag
+    args: [sha256sum, -l, "8"]

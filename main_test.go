@@ -24,6 +24,12 @@ const systemProfileVar = "HAIL_TEST_SYSTEM_PROFILE"
 // TestMain runs the binary as hail when asHail is set, and runs the tests
 // otherwise.
 func TestMain(m *testing.M) {
+	// As in main, a copy that runs as hail under the name of an applet
+	// runs the applet before it looks for the option of a starter.
+	if os.Getenv(asHail) == "1" {
+		lookupApplet = testApplet
+		runApplet(os.Args)
+	}
 	// A copy of the test binary that is a starter or a keeper of hail,
 	// which gets no environment, acts as one, as hail does.
 	proc.RunStarter(os.Args)

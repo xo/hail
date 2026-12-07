@@ -1,0 +1,68 @@
+# The cases of the applet logger (D51). internal/cmd/appletgolden records the
+# answers of logger of util-linux to them in golden/logger.yaml. A message
+# holds the time, the user and the host, so the cases here only use
+# --no-act without -s, or fail. logger_test.go checks the messages with a
+# fixed clock and host.
+cases:
+  - name: a message that is not sent
+    args: [logger, --no-act, hello]
+  - name: lines that are not sent
+    args: [logger, --no-act]
+    stdin: "a\n\nb"
+  - name: an unknown priority
+    args: [logger, --no-act, -p, bogus, x]
+  - name: an unknown level
+    args: [logger, --no-act, -p, user.bogus, x]
+  - name: an unknown facility
+    args: [logger, --no-act, -p, ntp.info, x]
+  - name: no facility
+    args: [logger, --no-act, -p, .info, x]
+  - name: no level
+    args: [logger, --no-act, -p, mail., x]
+  - name: a level too large
+    args: [logger, --no-act, -p, "8", x]
+  - name: a facility that is not a multiple of 8
+    args: [logger, --no-act, -p, "3.3", x]
+  - name: a level with letters
+    args: [logger, --no-act, -p, "3x", x]
+  - name: a star for a level
+    args: [logger, --no-act, -p, "user.*", x]
+  - name: a bad id
+    args: [logger, --no-act, --id=x, x]
+  - name: a bad size
+    args: [logger, --no-act, -S, x, x]
+  - name: a size with a suffix
+    args: [logger, --no-act, -S, 1K, x]
+  - name: a file that does not exist
+    args: [logger, --no-act, -f, nofile]
+  - name: a file and a message
+    args: [logger, --no-act, -f, f, msg]
+    files:
+      - path: f
+        data: "q\n"
+  - name: a bad structured data ID
+    args: [logger, --no-act, --sd-id, x, x]
+  - name: a parameter without quotes
+    args: [logger, --no-act, --sd-id, a@1, --sd-param, x=y, x]
+  - name: a parameter without an ID
+    args: [logger, --no-act, --sd-param, 'a="b"', x]
+  - name: a message ID with a space
+    args: [logger, --no-act, --rfc5424, --msgid, a b, x]
+  - name: an unknown part of rfc5424
+    args: [logger, --no-act, --rfc5424=bad, x]
+  - name: a socket that does not exist
+    args: [logger, -u, /nonexist, x]
+  - name: a socket that does not exist, quietly
+    args: [logger, -u, /nonexist, --socket-errors=off, x]
+  - name: a bad value of socket-errors
+    args: [logger, -u, /nonexist, --socket-errors=x, x]
+  - name: an unknown flag
+    args: [logger, --bogus]
+  - name: an unknown letter
+    args: [logger, -z]
+  - name: a priority without a value
+    args: [logger, -p]
+  - name: an ambiguous flag
+    args: [logger, --s, x]
+  - name: a bool flag with a value
+    args: [logger, --no-act=1, x]

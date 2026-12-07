@@ -1,0 +1,162 @@
+package applet
+
+import (
+	"context"
+	"errors"
+	"runtime"
+	"time"
+)
+
+// Host groups the parts of the system that an applet can ask about. Each
+// part is a small interface. A part that a platform lacks fails with an
+// error that wraps errors.ErrUnsupported. A test replaces one part and keeps
+// the others. A part that is nil acts as a part that the platform lacks.
+type Host struct {
+	// Clock gives the time and sleeps.
+	Clock Clock
+	// System gives what uname, hostname and nproc print.
+	System System
+	// Users gives the IDs of the process and the database of users and
+	// groups.
+	Users Users
+	// Procs reads the processes.
+	Procs Procs
+	// Locks takes and drops the advisory locks of open files, for flock.
+	Locks Locker
+	// Signals sends signals to processes, for kill, pkill and killall.
+	Signals Signaler
+	// Priority reads and changes the priorities of processes, for
+	// renice.
+	Priority Prioritizer
+	// Net opens connections, for logger.
+	Net Network
+	// Terms reads and changes terminals, for mesg, stty, clear and
+	// reset.
+	Terms Terminals
+	// Sched reads and changes the affinity, the scheduling policy and
+	// the I/O priority of processes, for taskset, chrt and ionice.
+	Sched Scheduler
+	// Kernel reads and controls the ring buffer of the messages of the
+	// kernel, for dmesg.
+	Kernel KernelLog
+	// Privs reads the privileges of the process, for setpriv.
+	Privs Privileges
+	// IPC removes the objects of System V IPC and POSIX message queues,
+	// and reads the counts of semaphores, for ipcs and ipcrm.
+	IPC IPC
+	// NetConfig reads and changes the links, the addresses, the routes,
+	// the neighbors and the rules of routing, for ip.
+	NetConfig NetConfig
+}
+
+// Clock gives the time and sleeps.
+type Clock interface {
+	// Now returns the time.
+	Now() time.Time
+	// Sleep waits for d, or until ctx ends. It returns the error of ctx
+	// when ctx ends first.
+	Sleep(ctx context.Context, d time.Duration) error
+}
+
+// Uname holds the fields of uname(2).
+type Uname struct {
+	Sysname, Nodename, Release, Version, Machine, Domainname string
+}
+
+// System gives what the kernel says about the system.
+type System interface {
+	// Uname returns the fields of uname(2).
+	Uname() (Uname, error)
+	// NumCPU returns the number of processors that the process can use,
+	// after its affinity and the quota of its control group, and the
+	// number that the system has installed.
+	NumCPU() (usable, installed int, err error)
+	// HostID returns the identifier of the host, as gethostid of glibc
+	// gives it: the four bytes of /etc/hostid, or the IPv4 address of the
+	// host name with its halves swapped.
+	HostID() (uint32, error)
+}
+
+// IDs holds the user and group IDs of the process.
+type IDs struct {
+	UID, EUID, GID, EGID int
+	// Groups holds the supplementary groups.
+	Groups []int
+}
+
+// User is an entry of the database of users, as /etc/passwd holds it.
+type User struct {
+	Name  string
+	UID   int
+	GID   int
+	Gecos string
+	Home  string
+	Shell string
+}
+
+// Group is an entry of the database of groups, as /etc/group holds it.
+type Group struct {
+	Name    string
+	GID     int
+	Members []string
+}
+
+// Users gives the IDs of the process and the database of users and groups.
+// hail reads /etc/passwd and /etc/group, and no module of NSS (D47).
+type Users interface {
+	// IDs returns the IDs of the process.
+	IDs() (IDs, error)
+	// LookupUser finds a user by name, or by number when byID is true.
+	// It fails with an error that wraps ErrNotFound when no user matches.
+	LookupUser(name string, uid int, byID bool) (User, error)
+	// LookupGroup finds a group by name, or by number when byID is true.
+	// It fails with an error that wraps ErrNotFound when no group matches.
+	LookupGroup(name string, gid int, byID bool) (Group, error)
+}
+
+// ErrNotFound is the error of a lookup that finds no entry.
+var ErrNotFound = errors.New("not found")
+
+// unsupported is the error of a part of Host that the platform lacks.
+var unsupported = errors.ErrUnsupported
+
+// clock returns the clock of h, or the clock of the system when h has none.
+func (h Host) clock() Clock {
+	if h.Clock != nil {
+		return h.Clock
+	}
+	return systemClock{}
+}
+
+// Now returns the time of the clock of inv.
+func (inv *Invocation) Now() time.Time {
+	return inv.Host.clock().Now()
+}
+
+// Sleep waits for d on the clock of inv, or until ctx ends.
+func (inv *Invocation) Sleep(ctx context.Context, d time.Duration) error {
+	return inv.Host.clock().Sleep(ctx, d)
+}
+
+// systemClock is the clock of the system.
+type systemClock struct{}
+
+func (systemClock) Now() time.Time {
+	return time.Now()
+}
+
+func (systemClock) Sleep(ctx context.Context, d time.Duration) error {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-t.C:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+// numCPU is the part of System that Go gives on every platform.
+func numCPU() int {
+	return runtime.NumCPU()
+}

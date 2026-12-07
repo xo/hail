@@ -1,0 +1,153 @@
+# The answers of b2sum (GNU coreutils) 9.12 to the cases in testdata/applets/b2sum.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: b2sum (GNU coreutils) 9.12
+cases:
+- name: the standard input
+  stdout: |
+    ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4533cc9518d38aa8dbf1925ab92386edd4009923  -
+  stderr: ""
+  status: 0
+- name: a file with a tag
+  stdout: |
+    BLAKE2b (a) = ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4533cc9518d38aa8dbf1925ab92386edd4009923
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: length 128
+  stdout: |
+    cf4ab791c62b8d2b2109c90275287816  a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: length 8
+  stdout: |
+    6b  a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: length 256 with a tag
+  stdout: |
+    BLAKE2b-256 (a) = bddd813c634239723171ef3fee98579b94964e3bb1cb3e427262c8c068d52319
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: length 512 with a tag
+  stdout: |
+    BLAKE2b (a) = ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4533cc9518d38aa8dbf1925ab92386edd4009923
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: length 0 is the default
+  stdout: |
+    ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4533cc9518d38aa8dbf1925ab92386edd4009923  a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: a length with a leading zero, a sign and spaces
+  stdout: |
+    6b  a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: a length that is not a multiple of 8
+  stdout: ""
+  stderr: "b2sum: invalid length: '12'\nb2sum: length is not a multiple of 8\n"
+  status: 1
+- name: a length too large
+  stdout: ""
+  stderr: "b2sum: invalid length: '1024'\nb2sum: maximum digest length for 'BLAKE2b' is 512 bits\n"
+  status: 1
+- name: a length past the largest number
+  stdout: ""
+  stderr: "b2sum: invalid length: '99999999999999999999'\nb2sum: maximum digest length for 'BLAKE2b' is 512 bits\n"
+  status: 1
+- name: a negative length
+  stdout: ""
+  stderr: "b2sum: invalid length: '-8': Value too large for defined data type\n"
+  status: 1
+- name: a bad length
+  stdout: ""
+  stderr: "b2sum: invalid length: 'x'\n"
+  status: 1
+- name: a hexadecimal length
+  stdout: ""
+  stderr: "b2sum: invalid length: '0x10'\n"
+  status: 1
+- name: a length with a suffix
+  stdout: ""
+  stderr: "b2sum: invalid length: '8k'\n"
+  status: 1
+- name: a length without its value
+  stdout: ""
+  stderr: "b2sum: option '--length' requires an argument\nTry 'b2sum --help' for more information.\n"
+  status: 1
+- name: check lines of each length
+  stdout: "a: OK\na: OK\na: OK\na: OK\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+  - path: sums
+    data: |
+      cf4ab791c62b8d2b2109c90275287816  a
+      BLAKE2b-256 (a) = bddd813c634239723171ef3fee98579b94964e3bb1cb3e427262c8c068d52319
+      BLAKE2b (a) = ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4533cc9518d38aa8dbf1925ab92386edd4009923
+      ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4533cc9518d38aa8dbf1925ab92386edd4009923  a
+    mode: "644"
+- name: check ignores the length flag
+  stdout: "a: OK\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+  - path: sums
+    data: |
+      cf4ab791c62b8d2b2109c90275287816  a
+    mode: "644"
+- name: check bad tags
+  stdout: "a: FAILED\n"
+  stderr: "b2sum: sums: 1: improperly formatted BLAKE2b checksum line\nb2sum: sums: 2: improperly formatted BLAKE2b checksum line\nb2sum: sums: 4: improperly formatted BLAKE2b checksum line\nb2sum: sums: 5: improperly formatted BLAKE2b checksum line\nb2sum: sums: 6: improperly formatted BLAKE2b checksum line\nb2sum: sums: 7: improperly formatted BLAKE2b checksum line\nb2sum: WARNING: 6 lines are improperly formatted\nb2sum: WARNING: 1 computed checksum did NOT match\n"
+  status: 1
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+  - path: sums
+    data: |
+      BLAKE2b-12 (a) = abc
+      BLAKE2b-1024 (a) = ab
+      BLAKE2b-8 (a) = ab
+      BLAKE2b-16 (a) = ab
+      BLAKE2b (a) = ab
+      BLAKE2b-256 (a) = 900150983cd24fb0d6963f7d28e17f72
+      MD5 (a) = 900150983cd24fb0d6963f7d28e17f72
+    mode: "644"
+- name: an ambiguous flag
+  stdout: ""
+  stderr: "b2sum: option '--s' is ambiguous; possibilities: '--status' '--strict'\nTry 'b2sum --help' for more information.\n"
+  status: 1

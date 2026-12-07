@@ -1,0 +1,10 @@
+# The cases of the applet whoami (D51). internal/cmd/appletgolden records the
+# answers of GNU whoami to them in golden/whoami.yaml. The user differs from
+# host to host, so these cases cover the errors.
+cases:
+  - name: an extra operand
+    args: [whoami, x]
+  - name: an unknown flag
+    args: [whoami, -x]
+  - name: an unknown long flag
+    args: [whoami, --foo]

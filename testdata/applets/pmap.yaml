@@ -1,0 +1,17 @@
+# The cases of the applet pmap (D51). internal/cmd/appletgolden records the
+# answers of pmap of procps-ng to them in golden/pmap.yaml. The maps of a
+# process differ from run to run, so the cases only name processes that do
+# not exist. pmap_test.go checks the maps with a /proc in memory. A usage
+# error makes pmap write its help, which is under the GPL, so no case here
+# has one.
+cases:
+  - name: a process that does not exist
+    args: [pmap, "99999999"]
+  - name: two processes that do not exist
+    args: [pmap, "99999999", "99999998"]
+  - name: a process that does not exist, quiet
+    args: [pmap, -q, "99999999"]
+  - name: a process that does not exist, extended
+    args: [pmap, -x, "99999999"]
+  - name: the extended and the device formats
+    args: [pmap, -d, -x, "99999999"]

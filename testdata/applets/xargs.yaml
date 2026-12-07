@@ -1,0 +1,149 @@
+# The cases of the applet xargs (D51). internal/cmd/appletgolden records the
+# answers of GNU xargs to them in golden/xargs.yaml.
+cases:
+  - name: "echo by default"
+    args: ["xargs"]
+    stdin: "a b\nc  d\n"
+  - name: "one argument each"
+    args: ["xargs", "-n1"]
+    stdin: "a b\nc d\n"
+  - name: "lines"
+    args: ["xargs", "-L1"]
+    stdin: "a b\nc d\ne\n"
+  - name: "a trailing blank joins lines"
+    args: ["xargs", "-L1"]
+    stdin: "a b \nc d\ne\n"
+  - name: "empty lines do not count"
+    args: ["xargs", "-L1", "echo"]
+    stdin: "a\n\nb\n"
+  - name: "replace"
+    args: ["xargs", "-I{}", "echo", "x{}y", "{}"]
+    stdin: "a\nb\n"
+  - name: "replace keeps inner blanks"
+    args: ["xargs", "-I{}", "echo", "[{}]"]
+    stdin: "  a  b \n c\n"
+  - name: "replace reads quotes"
+    args: ["xargs", "-I{}", "echo", "[{}]"]
+    stdin: "\"a b\" c\n"
+  - name: "replace with -i"
+    args: ["xargs", "-i", "echo", "[{}]"]
+    stdin: "a b\nc"
+  - name: "quotes and backslashes"
+    args: ["xargs", "-n1"]
+    stdin: "'a b' \"c d\" e\\ f"
+  - name: "a backslash before a newline"
+    args: ["xargs", "-n1"]
+    stdin: "a\\\nb c\n"
+  - name: "an unmatched single quote"
+    args: ["xargs"]
+    stdin: "'a b"
+  - name: "an unmatched double quote"
+    args: ["xargs"]
+    stdin: "\"a"
+  - name: "an unmatched quote after items"
+    args: ["xargs", "-n1"]
+    stdin: "x y 'a"
+  - name: "null"
+    args: ["xargs", "-0", "-n1"]
+    stdin: "a\u0000b c\u0000"
+  - name: "null with no end"
+    args: ["xargs", "-0"]
+    stdin: "a\nb"
+  - name: "delimiter"
+    args: ["xargs", "-d:", "-n1"]
+    stdin: "a:b:c"
+  - name: "delimiter escape"
+    args: ["xargs", "-d", "\\t", "-n1"]
+    stdin: "a\tb"
+  - name: "delimiter in octal"
+    args: ["xargs", "-d", "\\072", "-n1"]
+    stdin: "a:b"
+  - name: "an invalid delimiter"
+    args: ["xargs", "-d", "ab"]
+    stdin: "a"
+  - name: "no input runs once"
+    args: ["xargs", "echo", "hi"]
+    stdin: ""
+  - name: "no run if empty"
+    args: ["xargs", "-r", "echo", "hi"]
+    stdin: ""
+  - name: "verbose"
+    args: ["xargs", "-t", "echo"]
+    stdin: "a\nb\n"
+  - name: "verbose quotes"
+    args: ["xargs", "-t", "-0", "echo"]
+    stdin: "a b\n"
+  - name: "verbose quotes a quote"
+    args: ["xargs", "-0", "-t", "echo"]
+    stdin: "it's"
+  - name: "a failing command"
+    args: ["xargs", "false"]
+    stdin: "a b\n"
+  - name: "a missing command"
+    args: ["xargs", "nonexist"]
+    stdin: "a\n"
+  - name: "an end item"
+    args: ["xargs", "-E", "_"]
+    stdin: "a b c\n_\nd\n"
+  - name: "an end item with -e"
+    args: ["xargs", "-e_", "echo"]
+    stdin: "a b\n_\nc"
+  - name: "max chars"
+    args: ["xargs", "-s", "10", "echo"]
+    stdin: "a b c d e"
+  - name: "max chars with exit"
+    args: ["xargs", "-x", "-s", "6", "echo"]
+    stdin: "a b c d e"
+  - name: "an argument too long"
+    args: ["xargs", "-s", "6", "echo"]
+    stdin: "aaaaaaaaaaaa"
+  - name: "max chars of zero"
+    args: ["xargs", "-s", "0"]
+    stdin: "a b"
+  - name: "max args of zero"
+    args: ["xargs", "-n", "0"]
+    stdin: "a\n"
+  - name: "an invalid max procs"
+    args: ["xargs", "-P", "x"]
+    stdin: "a\n"
+  - name: "max args then lines"
+    args: ["xargs", "-n2", "-L1", "echo"]
+    stdin: "a b c\n"
+  - name: "lines then max args"
+    args: ["xargs", "-L1", "-n2", "echo"]
+    stdin: "a b c\n"
+  - name: "max args then replace"
+    args: ["xargs", "-n2", "-I{}", "echo", "{}"]
+    stdin: "a\n"
+  - name: "max lines with no value"
+    args: ["xargs", "-l", "echo"]
+    stdin: "a b\nc d\ne"
+  - name: "max lines with a value"
+    args: ["xargs", "--max-lines=2", "echo"]
+    stdin: "a\nb\nc\n"
+  - name: "an argument file"
+    args: ["xargs", "-a", "f", "echo"]
+    stdin: "x\n"
+    files:
+      - {path: "f", data: "a b\n"}
+  - name: "a missing argument file"
+    args: ["xargs", "-a", "nope", "echo"]
+    stdin: "a\n"
+  - name: "the program gets no input"
+    args: ["xargs", "-n1", "printf", "%s-"]
+    stdin: "a b"
+  - name: "options of the program"
+    args: ["xargs", "echo", "--", "-n"]
+    stdin: "one\n"
+  - name: "the end of the options"
+    args: ["xargs", "--", "echo", "-n"]
+    stdin: "a\n"
+  - name: "parallel"
+    args: ["xargs", "-P2", "-n1", "true"]
+    stdin: "a b c\n"
+  - name: "process slot variable"
+    args: ["xargs", "--process-slot-var=S", "printenv", "S"]
+    stdin: "a\n"
+  - name: "initial arguments"
+    args: ["xargs", "printf", "[%s]", "x"]
+    stdin: "a b\n"

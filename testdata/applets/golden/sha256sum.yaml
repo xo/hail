@@ -1,0 +1,66 @@
+# The answers of sha256sum (GNU coreutils) 9.12 to the cases in testdata/applets/sha256sum.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: sha256sum (GNU coreutils) 9.12
+cases:
+- name: the standard input
+  stdout: |
+    ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  -
+  stderr: ""
+  status: 0
+- name: empty input
+  stdout: |
+    e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -
+  stderr: ""
+  status: 0
+- name: files
+  stdout: |
+    ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  a
+    2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881  -
+  stderr: "sha256sum: nofile: No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: tag
+  stdout: |
+    SHA256 (a) = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: binary
+  stdout: |
+    ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad *a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: check
+  stdout: "a: OK\na: OK\nb: FAILED\nb: OK\n"
+  stderr: "sha256sum: sums: 1: improperly formatted SHA256 checksum line\nsha256sum: sums: 2: improperly formatted SHA256 checksum line\nsha256sum: WARNING: 2 lines are improperly formatted\nsha256sum: WARNING: 1 computed checksum did NOT match\n"
+  status: 1
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+  - path: b
+    data: x
+    mode: "644"
+  - path: sums
+    data: |
+      garbage
+      MD5 (a) = 900150983cd24fb0d6963f7d28e17f72
+      SHA256 (a) = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+      ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  a
+      ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  b
+      2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881 *b
+    mode: "644"
+- name: an unknown flag
+  stdout: ""
+  stderr: "sha256sum: invalid option -- 'l'\nTry 'sha256sum --help' for more information.\n"
+  status: 1

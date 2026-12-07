@@ -627,6 +627,121 @@ has no such name, and on a row that names the suite of toybox when toybox
 has no test of it. A new row takes a tier and a reason from the rules of
 D47, and its reference from D51.
 
+## Writing and testing an applet
+
+An applet is a package under `applets/` that exports one `*applet.Command`
+for each name, as `applets/cat` exports `Cat` (D49). Its cases are in
+`testdata/applets/NAME.yaml`, and the answers of its reference program are
+in `testdata/applets/golden/NAME.yaml` (D51). `applet/applettest` runs each
+case in a file system in memory, with the working directory `/w`, and
+compares the answer with the golden one.
+
+1. Write the cases. `applet/applettest/case.go` describes each field.
+2. Record the answers of the reference on Linux. The reference must be the
+   release that `applets/manifest.yaml` pins:
+
+   ```bash
+   go run ./internal/cmd/appletgolden cat
+   ```
+
+   The tool runs the reference in a temporary folder and writes the folder
+   as `/w` in the answers. It refuses a reference of another release, unless
+   you give it `-any`.
+3. Write the applet, and add `package: NAME` to its row in the manifest.
+4. Write the files that the manifest implies: `applets/cmd/NAME/main.go`,
+   `applets/all/NAME.go` and `applet/known.go`:
+
+   ```bash
+   go run ./internal/cmd/appletgen
+   ```
+
+   `go test ./internal/cmd/appletgen` fails when a file differs from what
+   the tool writes.
+5. Test with Go and with TinyGo, and build the standalone binary with both:
+
+   ```bash
+   go test ./applets/cat && tinygo test -stack-size=8MB ./applets/cat
+   ```
+
+   ```bash
+   tinygo build -stack-size=8MB -o cat ./applets/cmd/cat
+   ```
+
+A build of hail holds the applets that its tags name, such as
+`-tags applet_cat,applet_ls`, or every applet with `-tags applets` (D50).
+TinyGo also needs the tag `noasm` for the applet `file` (W121):
+
+```bash
+go build -tags applets -o hail .
+```
+
+```bash
+tinygo build -tags applets,noasm -stack-size=8MB -o hail .
+```
+
+Such a build runs an applet in two ways (D48). A link to hail that has the
+name of an applet, such as `cp`, runs that applet with every argument, and
+hail reads none of its own options. The first argument `--applet=NAME` runs
+the applet `NAME` with the arguments after it:
+
+```bash
+ln -s hail cp && ./cp a b
+```
+
+```bash
+./hail --applet=cp a b
+```
+
+A known name that the build lacks fails with status 127, and starts no
+shell. The shell does not yet run an applet when it finds a link to hail
+on `PATH` (W82).
+
+### A case on a terminal
+
+The standard input, output and error of a case are pipes. A case that
+needs a terminal, such as `ls --color=auto`, gives the field `terminal`
+(W122). The field names the descriptors that are on the terminal and its
+size, which is 24 rows of 80 columns by default:
+
+```yaml
+  - name: colors on a terminal
+    args: [ls, --color=auto]
+    env: [TERM=xterm]
+    terminal: {stdout: true, rows: 24, cols: 40}
+```
+
+The recorder runs the reference with those descriptors on a
+pseudo-terminal of that size, with `echo` and `onlcr` off, so that a
+newline stays a newline. Every other descriptor is a pipe. The reference
+runs in a session of its own with no controlling terminal. Add
+`ctty: true` to make the terminal its controlling terminal. A terminal on
+the standard input takes no `stdin`. The recorder writes the character of
+the end of file to the terminal, so that a read ends. What the reference
+writes to the terminal is the standard output of the answer, or its
+standard error when only `stderr` is on the terminal. The golden file
+keeps the escape sequences as they are. Record such a case as any other:
+
+```bash
+go run ./internal/cmd/appletgolden ls
+```
+
+The harness gives the applet an `applettest.Terms` that says that the same
+descriptors are a terminal of the same size. A unit test can make its own
+with `applettest.NewTerms`.
+
+The environment of a case holds `LC_ALL=C` unless the case sets `LC_ALL`.
+To test a UTF-8 locale, give `LC_ALL=` and `LANG=C.UTF-8`. hail gives the C
+locale and a UTF-8 locale only. A case that prints a time sets `TZ`,
+because the recorder runs in the zone of the host and the harness in UTC.
+A variable whose value is `/w` or starts with `/w/`, such as
+`XDG_CONFIG_HOME=/w/cfg`, names the temporary folder in the recorder.
+
+The file system of a case holds two databases outside `/w`. The time
+zones of the host that runs the test, or of Go, are at
+`/usr/share/zoneinfo`. A small terminfo database at `/usr/share/terminfo`
+holds the names and the number of colors of some common terminals, such as
+`xterm`, `xterm-256color`, `vt100` and `dumb`, and nothing else.
+
 ## Building with the texts of the help of bash
 
 A build with the tag `gnubash`, run under the name `bash` or `sh`, gives
@@ -725,6 +840,46 @@ and the shell held at most that much.
 `--cases` runs the script of each YAML case once under each shell, without
 its files, and prints the peak memory of the cases and the time of the
 whole run. It leaves out the cases that need a pseudo-terminal.
+
+### Measuring the applets
+
+`--applets` measures the applets instead of the shells (W123). Each case
+names an applet, its arguments and its input. The tool runs the case under
+the Go build and the TinyGo build of the applet, from `applets/cmd`, and
+under the program that the applet follows, such as GNU `sort`. It looks for
+that program in `/usr/bin` and the other folders of the system before the
+path. Run it from the root of the repository:
+
+```bash
+go run ./internal/cmd/bench --applets
+```
+
+The cases are in `internal/cmd/bench/appletcases.go`. The inputs are in
+`internal/cmd/bench/inputs.go`. The tool makes each input from a fixed seed
+the first time that a case needs it, under `/var/tmp/hail-bench`, or the
+folder that `--data` names. The inputs include text files of 100 MB, a file
+of 100 MB of random bytes and a tree of 100000 files, about 1 GB in all.
+Keep that folder outside the repository, and not under `/tmp`, which is
+often memory. Remove it when you finish.
+
+The tool builds each applet with Go, and with TinyGo and
+`-stack-size=8MB`, two TinyGo builds at a time. A TinyGo build takes about
+20 seconds. `--reuse` keeps the TinyGo builds of an earlier run, which is
+faster but can measure old code. `--no-tinygo` leaves TinyGo out. `--scale`
+multiplies the size of every input, such as `--scale 0.01` for a quick run
+that only makes sure that each case works. `--run`, `--runs` and
+`--timeout` work as they do for the shells.
+
+Each run of a case starts in a new folder, with `LC_ALL=C` and `TZ=UTC`.
+Its standard output goes to a file. The first run of each program does not
+count, and gives the answer. The tool compares the standard output and the
+exit status of each build with those of the reference. Some cases compare
+the files that the run wrote, or the sorted lines of the output, such as
+`find`, whose order follows the folder. For a compressor, the tool gives
+the size of the output as a share of the size that the reference wrote.
+The tables give the median wall time and peak memory of each program, and
+the wall time of each build divided by the time of the reference. A note
+under the tables gives each answer that differs.
 
 The Go benchmarks measure the tokenizer, the parser, the reader of
 commands and the expansion of words. Run them before and after a change,

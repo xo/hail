@@ -1,0 +1,8 @@
+F S   UID     PID    PPID  C PRI  NI ADDR SZ WCHAN  TTY          TIME CMD
+4 S     0       1       0  0  72  -8 -  2253 do_wai ?        00:00:00 sh
+0 S     0       2       1  0  72  -8 -   762 hrtime ?        00:00:00 sleep
+0 S     0       3       1  0  72  -8 -   762 hrtime ?        00:00:00 sleep
+1 S     0       4       1  0  72  -8 -  2253 do_wai ?        00:00:00 sh
+0 S     0       5       1  0  72  -8 -   762 hrtime ?        00:00:00 sleep
+0 S     0       6       1  0  77  -3 -   762 hrtime ?        00:00:00 sleep
+0 S     0       7       4  0  72  -8 -   762 hrtime ?        00:00:00 sleep

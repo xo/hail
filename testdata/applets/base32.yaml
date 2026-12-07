@@ -1,0 +1,89 @@
+# The cases of the applet base32 (D51). internal/cmd/appletgolden records the
+# answers of GNU base32 to them in golden/base32.yaml.
+cases:
+  - name: encode the standard input
+    args: [base32]
+    stdin: "hello\n"
+  - name: encode empty input
+    args: [base32]
+  - name: encode a file
+    args: [base32, f]
+    files:
+      - {path: f, data: "abc"}
+  - name: encode each length of a block
+    args: [base32, -w0, f]
+    files:
+      - {path: f, data: "abcdefghi"}
+  - name: encode NUL bytes and high bytes
+    args: [base32]
+    stdin: "\0\x01\x7f\x80\xff"
+  - name: wrap at 76 columns
+    args: [base32]
+    stdin: "The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog."
+  - name: wrap at 3 columns
+    args: [base32, -w3]
+    stdin: "ab"
+  - name: no wrap
+    args: [base32, -w, "0"]
+    stdin: "The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog."
+  - name: a bad wrap
+    args: [base32, -w, x]
+  - name: decode
+    args: [base32, -d]
+    stdin: "NBSWY3DP\n"
+  - name: decode each length without padding
+    args: [base32, -d]
+    stdin: "NBSWY\n"
+  - name: decode two without padding
+    args: [base32, -d]
+    stdin: "NA\n"
+  - name: decode four without padding
+    args: [base32, -d]
+    stdin: "NBSQ\n"
+  - name: decode seven without padding
+    args: [base32, -d]
+    stdin: "NBSWY3A\n"
+  - name: decode a length that cannot be
+    args: [base32, -d]
+    stdin: "NBS\n"
+  - name: decode six characters
+    args: [base32, -d]
+    stdin: "NBSWY3\n"
+  - name: decode seven characters with bad bits
+    args: [base32, -d]
+    stdin: "NBSWY3D\n"
+  - name: decode one character
+    args: [base32, -d]
+    stdin: "N\n"
+  - name: decode padding
+    args: [base32, -d]
+    stdin: "NA======\n"
+  - name: decode padding with bad bits
+    args: [base32, -d]
+    stdin: "NB======\n"
+  - name: decode short padding
+    args: [base32, -d]
+    stdin: "NBSQ===\n"
+  - name: decode padding with bad bits after two bytes
+    args: [base32, -d]
+    stdin: "NBSW====\n"
+  - name: decode two quanta with padding
+    args: [base32, -d]
+    stdin: "NA======NA======\n"
+  - name: decode lower case
+    args: [base32, -d]
+    stdin: "nbswy3dp\n"
+  - name: decode a space
+    args: [base32, -d]
+    stdin: "NBSW Y3DP\n"
+  - name: ignore garbage
+    args: [base32, -di]
+    stdin: "NBSW Y3DP!\n"
+  - name: a missing file
+    args: [base32, nofile]
+  - name: a directory
+    args: [base32, .]
+  - name: an extra operand
+    args: [base32, a, b]
+  - name: an unknown flag
+    args: [base32, -x]

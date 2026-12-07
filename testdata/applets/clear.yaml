@@ -1,0 +1,21 @@
+# The cases of the applet clear (D51). internal/cmd/appletgolden records the
+# answers of clear of ncurses to them in golden/clear.yaml. The cases run on
+# a file system in memory, which has no terminfo database, so they only name
+# terminals that have no entry. clear_test.go clears terminals with the
+# entries of the host.
+cases:
+  - name: no TERM
+    args: [clear]
+  - name: no TERM, keeping the scrollback
+    args: [clear, -x]
+  - name: an empty TERM
+    args: [clear]
+    env: [TERM=]
+  - name: an unknown TERM
+    args: [clear]
+    env: [TERM=bogus]
+  - name: an unknown terminal for -T
+    args: [clear, -T, bogus]
+  - name: an unknown terminal for -T and a TERM
+    args: [clear, -T, nosuchterm]
+    env: [TERM=bogus]

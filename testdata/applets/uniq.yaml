@@ -1,0 +1,184 @@
+# The cases of the applet uniq (D51). internal/cmd/appletgolden records the
+# answers of GNU uniq to them in golden/uniq.yaml.
+cases:
+  - name: groups
+    args: [uniq, u1]
+    files: &u1
+      - {path: u1, data: "a\na\nb\nc\nc\nc\nA\na\n"}
+  - name: count
+    args: [uniq, -c, u1]
+    files: *u1
+  - name: repeated
+    args: [uniq, -d, u1]
+    files: *u1
+  - name: unique
+    args: [uniq, -u, u1]
+    files: *u1
+  - name: repeated and unique
+    args: [uniq, -ud, u1]
+    files: *u1
+  - name: all repeated
+    args: [uniq, -D, u1]
+    files: *u1
+  - name: all repeated and unique
+    args: [uniq, -Du, u1]
+    files: *u1
+  - name: all repeated and repeated
+    args: [uniq, -dD, u1]
+    files: *u1
+  - name: all repeated none
+    args: [uniq, --all-repeated=none, u1]
+    files: *u1
+  - name: all repeated prepend
+    args: [uniq, --all-repeated=prepend, u1]
+    files: *u1
+  - name: all repeated separate
+    args: [uniq, --all-repeated=separate, u1]
+    files: *u1
+  - name: all repeated without a value
+    args: [uniq, --all-repeated, u1]
+    files: *u1
+  - name: group
+    args: [uniq, --group, u1]
+    files: *u1
+  - name: group prepend
+    args: [uniq, --group=prepend, u1]
+    files: *u1
+  - name: group append
+    args: [uniq, --group=append, u1]
+    files: *u1
+  - name: group both
+    args: [uniq, --group=both, u1]
+    files: *u1
+  - name: group abbreviated
+    args: [uniq, --group=b, u1]
+    files: *u1
+  - name: group of empty input
+    args: [uniq, --group=both]
+  - name: ignore case
+    args: [uniq, -i, u1]
+    files: *u1
+  - name: ignore case and count
+    args: [uniq, -ic, u1]
+    files: *u1
+  - name: ignore case of bytes past ASCII
+    args: [uniq, -i]
+    stdin: "\xe9\n\xc9\n"
+  - name: ignore case in UTF-8
+    args: [uniq, -i]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "é\nÉ\nx\nX\n"
+  - name: skip fields
+    args: [uniq, -f1]
+    stdin: "x a\ny a\nz b\n"
+  - name: skip fields keeps the blanks
+    args: [uniq, -f1]
+    stdin: "x  a\ny\ta\nz b\n a\na\n"
+  - name: skip fields and bytes
+    args: [uniq, -f1, -s2]
+    stdin: "a b c\nx b d\nx b d\n"
+  - name: skip bytes
+    args: [uniq, -s1]
+    stdin: "xa\nya\nzb\n"
+  - name: check bytes
+    args: [uniq, -w2]
+    stdin: "ab1\nab2\nac\n"
+  - name: check zero bytes
+    args: [uniq, -w0]
+    stdin: "a\nb\n"
+  - name: skip a huge number of fields
+    args: [uniq, -f, "99999999999999999999"]
+    stdin: "a\nb\n"
+  - name: count of many
+    args: [uniq, -c]
+    stdin: "a\n\n\nb\n"
+  - name: count and repeated
+    args: [uniq, -cd, u1]
+    files: *u1
+  - name: a last line without a newline
+    args: [uniq, -c]
+    stdin: "a\na"
+  - name: NUL ends lines
+    args: [uniq, -z]
+    stdin: "a\x00a\x00b"
+  - name: NUL bytes in lines
+    args: [uniq]
+    stdin: "a\x00b\na\x00b\na\x00c\n"
+  - name: empty input
+    args: [uniq]
+  - name: an output file
+    args: [uniq, u1, out]
+    files: *u1
+  - name: the standard input and an output file
+    args: [uniq, "-", out]
+    stdin: "a\na\n"
+  - name: the old form of fields
+    args: [uniq, -2]
+    stdin: "a b\na c\n"
+  - name: the old form of fields in a cluster
+    args: [uniq, -c1]
+    stdin: "x a\ny a\n"
+  - name: the old form of bytes
+    args: [uniq, "+1"]
+    stdin: "xa\nya\n"
+  - name: the old form of bytes after a file
+    args: [uniq, u2, "+1"]
+    files:
+      - {path: u2, data: "xa\nya\n"}
+  - name: a plus sign after the end of the flags
+    args: [uniq, --, "+1"]
+  - name: a plus sign with a letter
+    args: [uniq, "+1x"]
+  - name: an extra operand
+    args: [uniq, u1, out, extra]
+    files: *u1
+  - name: count and all repeated
+    args: [uniq, -cD, u1]
+  - name: group and count
+    args: [uniq, --group, -c, u1]
+  - name: group and unique
+    args: [uniq, -u, --group, u1]
+  - name: a bad number of fields
+    args: [uniq, -f, x]
+  - name: a bad number of bytes to skip
+    args: [uniq, -s, "a b"]
+  - name: a bad number of bytes to compare
+    args: [uniq, -w, "-1"]
+  - name: a number with a suffix
+    args: [uniq, -s, 1k]
+  - name: a bad method
+    args: [uniq, --all-repeated=x]
+  - name: an empty method
+    args: [uniq, --group=]
+  - name: a missing file
+    args: [uniq, nofile]
+  - name: a directory
+    args: [uniq, .]
+  - name: an output in a missing folder
+    args: [uniq, u1, nodir/out]
+    files: *u1
+  - name: an unknown flag
+    args: [uniq, -x]
+  - name: -D has no long form
+    args: [uniq, --D]
+  - name: an ambiguous flag
+    args: [uniq, --al, u1]
+    files: *u1
+  # W122: _POSIX2_VERSION.
+  - name: +N under POSIX 1992
+    args: [uniq, "+1", f]
+    env: [_POSIX2_VERSION=199209]
+    files: &pairs
+      - {path: f, data: "a1\nb1\nc2\n"}
+  - name: +N under POSIX 2001 is a file
+    args: [uniq, "+1", f]
+    env: [_POSIX2_VERSION=200112]
+    files: *pairs
+  - name: -N under POSIX 2001
+    args: [uniq, "-1", f]
+    env: [_POSIX2_VERSION=200112]
+    files: *pairs
+  - name: +N under POSIXLY_CORRECT
+    args: [uniq, "+1", f]
+    env: [POSIXLY_CORRECT=1]
+    files: *pairs

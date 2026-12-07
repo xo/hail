@@ -1,0 +1,29 @@
+# The answers of tty (GNU coreutils) 9.12 to the cases in testdata/applets/tty.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: tty (GNU coreutils) 9.12
+cases:
+- name: not a terminal
+  stdout: |
+    not a tty
+  stderr: ""
+  status: 1
+- name: silent
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: quiet
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: an extra operand
+  stdout: ""
+  stderr: "tty: extra operand 'x'\nTry 'tty --help' for more information.\n"
+  status: 2
+- name: an unknown flag
+  stdout: ""
+  stderr: "tty: invalid option -- 'x'\nTry 'tty --help' for more information.\n"
+  status: 2
+- name: an ambiguous flag
+  stdout: ""
+  stderr: "tty: option '--silent' doesn't allow an argument\nTry 'tty --help' for more information.\n"
+  status: 2

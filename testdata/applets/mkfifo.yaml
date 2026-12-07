@@ -1,0 +1,48 @@
+# The cases of the applet mkfifo (D51). internal/cmd/appletgolden records
+# the answers of GNU mkfifo to them in golden/mkfifo.yaml.
+cases:
+  - name: a pipe
+    args: [mkfifo, p]
+  - name: many pipes
+    args: [mkfifo, p, q]
+  - name: the umask
+    args: [mkfifo, p]
+    umask: "027"
+  - name: a mode in octal
+    args: [mkfifo, -m, "600", p]
+  - name: a symbolic mode
+    args: [mkfifo, -m, "a=rwx", p]
+  - name: a mode that adds
+    args: [mkfifo, -m, "+x", p]
+  - name: the long mode flag
+    args: [mkfifo, --mode=640, p]
+  - name: a mode with special bits
+    args: [mkfifo, -m, g+s, p]
+  - name: a mode in octal with special bits
+    args: [mkfifo, -m, "1777", p]
+  - name: an invalid mode
+    args: [mkfifo, -m, xyz, p]
+  - name: the file exists
+    args: [mkfifo, f, p]
+    files:
+      - {path: f, data: ""}
+  - name: a missing directory
+    args: [mkfifo, nodir/p]
+  - name: a directory that cannot be written
+    args: [mkfifo, ro/p]
+    files:
+      - {path: ro, dir: true, mode: "555"}
+  - name: an empty name
+    args: [mkfifo, ""]
+  - name: no operand
+    args: [mkfifo]
+  - name: the security context flag
+    args: [mkfifo, -Z, p]
+  - name: an unknown flag
+    args: [mkfifo, -x, p]
+  - name: a missing argument
+    args: [mkfifo, -m]
+  - name: a name that needs quotes
+    args: [mkfifo, "a b", "a b"]
+  - name: the name of the program in a message
+    args: [/usr/bin/mkfifo]

@@ -1,0 +1,193 @@
+# The cases of the applet ln (D51). internal/cmd/appletgolden records the
+# answers of GNU ln to them in golden/ln.yaml.
+cases:
+  - name: a hard link
+    args: [ln, -v, f, g]
+    files:
+      - {path: f, data: "x"}
+  - name: a symbolic link
+    args: [ln, -sv, f, g]
+    files:
+      - {path: f, data: "x"}
+  - name: a symbolic link to a missing file
+    args: [ln, -s, nowhere, g]
+  - name: a hard link to a missing file
+    args: [ln, nowhere, g]
+  - name: a link that exists
+    args: [ln, f, g]
+    files:
+      - {path: f, data: "x"}
+      - {path: g, data: "y"}
+  - name: a symbolic link that exists
+    args: [ln, -s, f, g]
+    files:
+      - {path: f, data: "x"}
+      - {path: g, data: "y"}
+  - name: force
+    args: [ln, -fv, f, g]
+    files:
+      - {path: f, data: "x"}
+      - {path: g, data: "y"}
+  - name: force on the same file
+    args: [ln, -f, f, f]
+    files:
+      - {path: f, data: "x"}
+  - name: force on a hard link of the same file
+    args: [ln, -f, f, h]
+    files:
+      - {path: f, data: "x"}
+  - name: one operand
+    args: [ln, -v, d/f]
+    files:
+      - {path: d, dir: true}
+      - {path: d/f, data: "x"}
+  - name: one operand that exists here
+    args: [ln, -s, d/f]
+    files:
+      - {path: d, dir: true}
+      - {path: d/f, data: "x"}
+      - {path: f, data: "y"}
+  - name: into a directory
+    args: [ln, -sv, f, g, d]
+    files:
+      - {path: f, data: "x"}
+      - {path: g, data: "y"}
+      - {path: d, dir: true}
+  - name: many files and no directory
+    args: [ln, f, g, h]
+    files:
+      - {path: f, data: "x"}
+      - {path: g, data: "y"}
+  - name: a target directory
+    args: [ln, -s, -t, d, f, g]
+    files:
+      - {path: f, data: "x"}
+      - {path: g, data: "y"}
+      - {path: d, dir: true}
+  - name: a target directory that is a file
+    args: [ln, -t, f, g]
+    files:
+      - {path: f, data: "x"}
+      - {path: g, data: "y"}
+  - name: no target directory
+    args: [ln, -sT, f, d]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+  - name: no target directory with three operands
+    args: [ln, -T, f, g, d]
+    files:
+      - {path: f, data: "x"}
+  - name: a link to a directory as the target
+    args: [ln, -sv, f, ld]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: ld, link: d}
+  - name: no dereference of the target
+    args: [ln, -snfv, f, ld]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: ld, link: d}
+  - name: a hard link to a directory
+    args: [ln, d, e]
+    files:
+      - {path: d, dir: true}
+  - name: a hard link to a link
+    args: [ln, -v, l, m]
+    files:
+      - {path: f, data: "x"}
+      - {path: l, link: f}
+  - name: a hard link to a link with L
+    args: [ln, -Lv, l, m]
+    files:
+      - {path: f, data: "x"}
+      - {path: l, link: f}
+  - name: a relative link
+    args: [ln, -srv, d/f, e/g]
+    files:
+      - {path: d, dir: true}
+      - {path: d/f, data: "x"}
+      - {path: e, dir: true}
+  - name: a relative link into a directory
+    args: [ln, -sr, d/f, e]
+    files:
+      - {path: d, dir: true}
+      - {path: d/f, data: "x"}
+      - {path: e, dir: true}
+  - name: relative without symbolic
+    args: [ln, -r, f, g]
+    files:
+      - {path: f, data: "x"}
+  - name: a backup
+    args: [ln, -bv, f, g]
+    files:
+      - {path: f, data: "x"}
+      - {path: g, data: "y"}
+  - name: a numbered backup
+    args: [ln, --backup=numbered, -sv, f, g]
+    files:
+      - {path: f, data: "x"}
+      - {path: g, data: "y"}
+      - {path: g.~1~, data: "z"}
+      - {path: g.~07~, data: "z"}
+  - name: a suffix
+    args: [ln, -S, .old, -v, f, g]
+    files:
+      - {path: f, data: "x"}
+      - {path: g, data: "y"}
+  - name: a backup type that is not valid
+    args: [ln, --backup=foo, f, g]
+    files:
+      - {path: f, data: "x"}
+  - name: a backup of the same file
+    args: [ln, -b, f, f]
+    files:
+      - {path: f, data: "x"}
+  - name: interactive
+    args: [ln, -i, f, g, d]
+    stdin: "n\ny\n"
+    files:
+      - {path: f, data: "x"}
+      - {path: g, data: "y"}
+      - {path: d, dir: true}
+      - {path: d/f, data: "a"}
+      - {path: d/g, data: "b"}
+  - name: no operand
+    args: [ln]
+  - name: a missing directory
+    args: [ln, -s, f, nodir/g]
+    files:
+      - {path: f, data: "x"}
+  - name: a slash after the new name
+    args: [ln, -s, f, g/]
+    files:
+      - {path: f, data: "x"}
+  - name: a directory with force
+    args: [ln, -sf, f, d]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/f, dir: true}
+  - name: a directory with force and no target
+    args: [ln, -sfT, f, d]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+  - name: target and no target
+    args: [ln, -T, -t, d, f]
+    files:
+      - {path: d, dir: true}
+  - name: two target directories
+    args: [ln, -t, d, -t, e, f]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+  - name: the same name twice
+    args: [ln, -s, f, f, d]
+    files:
+      - {path: d, dir: true}
+  - name: an empty name
+    args: [ln, -s, "", g]

@@ -44,6 +44,7 @@ func TestMain(m *testing.M) {
 //	env FD          writes each "KEY=value" of its environment to FD, one a line
 //	probe FD OUT    writes "FD:open" or "FD:closed" to OUT
 //	null FD OUT     writes "FD:null" when FD is /dev/null, and "FD:other" when not
+//	exec ARG...     calls Exec with the arguments of a starter (exec_test.go)
 //
 // It returns 0, or 2 for a bad command, or 3 when a write fails.
 func helper(args []string) int {
@@ -91,6 +92,8 @@ func helper(args []string) int {
 				return 3
 			}
 			args = args[3:]
+		case args[0] == "exec":
+			return helperExec(args[1:])
 		default:
 			return 2
 		}

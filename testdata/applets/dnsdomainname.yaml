@@ -1,0 +1,11 @@
+# The cases of the applet dnsdomainname (D51). internal/cmd/appletgolden
+# records the answers of the dnsdomainname of GNU inetutils to them in
+# golden/dnsdomainname.yaml. The domain differs from host to host, so these
+# cases cover the errors.
+cases:
+  - name: an operand
+    args: [dnsdomainname, x]
+  - name: an unknown flag
+    args: [dnsdomainname, -x]
+  - name: an unknown long flag
+    args: [dnsdomainname, --foo]

@@ -1,0 +1,672 @@
+# The answers of setpriv from util-linux 2.42.4 to the cases in testdata/applets/setpriv.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: setpriv from util-linux 2.42.4
+cases:
+- name: no program
+  stdout: ""
+  stderr: "setpriv: No program specified\n"
+  status: 1
+- name: only options and no program
+  stdout: ""
+  stderr: "setpriv: No program specified\n"
+  status: 1
+- name: an unknown option
+  stdout: ""
+  stderr: "setpriv: invalid option -- 'x'\nTry 'setpriv --help' for more information.\n"
+  status: 1
+- name: an unknown long option
+  stdout: ""
+  stderr: "setpriv: unrecognized option '--foo'\nTry 'setpriv --help' for more information.\n"
+  status: 1
+- name: a missing value
+  stdout: ""
+  stderr: "setpriv: option '--ruid' requires an argument\nTry 'setpriv --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of re
+  stdout: ""
+  stderr: "setpriv: option '--re' is ambiguous; possibilities: '--reuid' '--regid' '--reset-env'\nTry 'setpriv --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of in
+  stdout: ""
+  stderr: "setpriv: option '--in' is ambiguous; possibilities: '--inh-caps' '--init-groups'\nTry 'setpriv --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of r
+  stdout: ""
+  stderr: "setpriv: option '--r' is ambiguous; possibilities: '--ruid' '--rgid' '--reuid' '--regid' '--reset-env'\nTry 'setpriv --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of s
+  stdout: ""
+  stderr: "setpriv: option '--s' is ambiguous; possibilities: '--securebits' '--selinux-label' '--seccomp-filter'\nTry 'setpriv --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of l
+  stdout: ""
+  stderr: "setpriv: option '--l' is ambiguous; possibilities: '--list-caps' '--landlock-access' '--landlock-rule'\nTry 'setpriv --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of a
+  stdout: ""
+  stderr: "setpriv: option '--a' is ambiguous; possibilities: '--ambient-caps' '--apparmor-profile'\nTry 'setpriv --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of p
+  stdout: ""
+  stderr: "setpriv: option '--p' is ambiguous; possibilities: '--pdeathsig' '--ptracer'\nTry 'setpriv --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of e
+  stdout: ""
+  stderr: "setpriv: option '--e' is ambiguous; possibilities: '--euid' '--egid'\nTry 'setpriv --help' for more information.\n"
+  status: 1
+- name: an abbreviation of no-new-privs
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: dump with a program
+  stdout: ""
+  stderr: "setpriv: --dump is incompatible with all other options\n"
+  status: 1
+- name: dump after another option
+  stdout: ""
+  stderr: "setpriv: --dump is incompatible with all other options\n"
+  status: 1
+- name: dump before another option
+  stdout: ""
+  stderr: "setpriv: --dump is incompatible with all other options\n"
+  status: 1
+- name: dump with list-caps
+  stdout: ""
+  stderr: "setpriv: --dump is incompatible with all other options\n"
+  status: 1
+- name: list-caps with another option
+  stdout: ""
+  stderr: "setpriv: --list-caps must be specified alone\n"
+  status: 1
+- name: list-caps with a program
+  stdout: ""
+  stderr: "setpriv: --list-caps must be specified alone\n"
+  status: 1
+- name: list-caps twice
+  stdout: ""
+  stderr: "setpriv: --list-caps must be specified alone\n"
+  status: 1
+- name: no-new-privs
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: the long name of no-new-privs
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: no-new-privs twice
+  stdout: ""
+  stderr: "setpriv: duplicate --no-new-privs option\n"
+  status: 1
+- name: the status of the program
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a missing program
+  stdout: ""
+  stderr: "setpriv: failed to execute no-such-program: No such file or directory\n"
+  status: 127
+- name: an empty program
+  stdout: ""
+  stderr: "setpriv: failed to execute : No such file or directory\n"
+  status: 127
+- name: a program after the end of the options
+  stdout: ""
+  stderr: "setpriv: failed to execute -d: No such file or directory\n"
+  status: 127
+- name: the options of the program
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: ruid as a normal user
+  stdout: ""
+  stderr: "setpriv: setresuid failed: Operation not permitted\n"
+  status: 127
+- name: euid as a normal user
+  stdout: ""
+  stderr: "setpriv: setresuid failed: Operation not permitted\n"
+  status: 127
+- name: reuid as a normal user
+  stdout: ""
+  stderr: "setpriv: setresuid failed: Operation not permitted\n"
+  status: 127
+- name: reuid as a name
+  stdout: ""
+  stderr: "setpriv: setresuid failed: Operation not permitted\n"
+  status: 127
+- name: ruid -1 keeps the ID
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: ruid 4294967295 keeps the ID
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: ruid with a plus
+  stdout: ""
+  stderr: "setpriv: setresuid failed: Operation not permitted\n"
+  status: 127
+- name: ruid with blanks
+  stdout: ""
+  stderr: "setpriv: setresuid failed: Operation not permitted\n"
+  status: 127
+- name: a bad ruid
+  stdout: ""
+  stderr: "setpriv: failed to parse ruid: '1x'\n"
+  status: 1
+- name: an empty ruid
+  stdout: ""
+  stderr: "setpriv: failed to parse ruid: ''\n"
+  status: 1
+- name: a ruid that is too large
+  stdout: ""
+  stderr: "setpriv: failed to parse ruid: '99999999999999999999999': Numerical result out of range\n"
+  status: 1
+- name: a ruid that wraps
+  stdout: ""
+  stderr: "setpriv: setresuid failed: Operation not permitted\n"
+  status: 127
+- name: an unknown user
+  stdout: ""
+  stderr: "setpriv: failed to parse euid: 'no-such-user'\n"
+  status: 1
+- name: ruid twice
+  stdout: ""
+  stderr: "setpriv: duplicate ruid\n"
+  status: 1
+- name: ruid after reuid
+  stdout: ""
+  stderr: "setpriv: duplicate ruid\n"
+  status: 1
+- name: reuid after ruid
+  stdout: ""
+  stderr: "setpriv: duplicate ruid or euid\n"
+  status: 1
+- name: reuid after euid
+  stdout: ""
+  stderr: "setpriv: duplicate ruid or euid\n"
+  status: 1
+- name: a bad euid before securebits
+  stdout: ""
+  stderr: "setpriv: failed to parse euid: 'foo'\n"
+  status: 1
+- name: rgid without groups
+  stdout: ""
+  stderr: "setpriv: --[re]gid requires --keep-groups, --clear-groups, --init-groups, or --groups\n"
+  status: 1
+- name: rgid without a program
+  stdout: ""
+  stderr: "setpriv: No program specified\n"
+  status: 1
+- name: egid without groups
+  stdout: ""
+  stderr: "setpriv: --[re]gid requires --keep-groups, --clear-groups, --init-groups, or --groups\n"
+  status: 1
+- name: regid without groups
+  stdout: ""
+  stderr: "setpriv: --[re]gid requires --keep-groups, --clear-groups, --init-groups, or --groups\n"
+  status: 1
+- name: rgid as a normal user
+  stdout: ""
+  stderr: "setpriv: setresgid failed: Operation not permitted\n"
+  status: 127
+- name: regid with clear-groups
+  stdout: ""
+  stderr: "setpriv: setresgid failed: Operation not permitted\n"
+  status: 127
+- name: an unknown group
+  stdout: ""
+  stderr: "setpriv: failed to parse rgid: 'no-such-group'\n"
+  status: 1
+- name: rgid twice
+  stdout: ""
+  stderr: "setpriv: duplicate rgid\n"
+  status: 1
+- name: egid after regid
+  stdout: ""
+  stderr: "setpriv: duplicate egid\n"
+  status: 1
+- name: regid after rgid
+  stdout: ""
+  stderr: "setpriv: duplicate rgid or egid\n"
+  status: 1
+- name: ruid before rgid
+  stdout: ""
+  stderr: "setpriv: setresuid failed: Operation not permitted\n"
+  status: 127
+- name: ruid before clear-groups
+  stdout: ""
+  stderr: "setpriv: setresuid failed: Operation not permitted\n"
+  status: 127
+- name: rgid before clear-groups
+  stdout: ""
+  stderr: "setpriv: setresgid failed: Operation not permitted\n"
+  status: 127
+- name: clear-groups as a normal user
+  stdout: ""
+  stderr: "setpriv: setgroups failed: Operation not permitted\n"
+  status: 127
+- name: keep-groups
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: keep-groups twice
+  stdout: ""
+  stderr: "setpriv: duplicate --keep-groups option\n"
+  status: 1
+- name: groups as a normal user
+  stdout: ""
+  stderr: "setpriv: setgroups failed: Operation not permitted\n"
+  status: 127
+- name: groups as a name
+  stdout: ""
+  stderr: "setpriv: setgroups failed: Operation not permitted\n"
+  status: 127
+- name: groups -1
+  stdout: ""
+  stderr: "setpriv: setgroups failed: Operation not permitted\n"
+  status: 127
+- name: a bad group
+  stdout: ""
+  stderr: "setpriv: Invalid supplementary group id: 'foo'\n"
+  status: 1
+- name: a bad group in a list
+  stdout: ""
+  stderr: "setpriv: Invalid supplementary group id: 'foo'\n"
+  status: 1
+- name: an empty group in a list
+  stdout: ""
+  stderr: "setpriv: Invalid supplementary group id: ''\n"
+  status: 1
+- name: an empty list of groups
+  stdout: ""
+  stderr: "setpriv: Invalid supplementary group id: ''\n"
+  status: 1
+- name: a group that is too large
+  stdout: ""
+  stderr: "setpriv: Invalid supplementary group id: '99999999999999999999999': Numerical result out of range\n"
+  status: 1
+- name: groups twice
+  stdout: ""
+  stderr: "setpriv: duplicate --groups option\n"
+  status: 1
+- name: a bad group before euid
+  stdout: ""
+  stderr: "setpriv: Invalid supplementary group id: 'x'\n"
+  status: 1
+- name: keep-groups and clear-groups
+  stdout: ""
+  stderr: "setpriv: options --keep-groups and --clear-groups cannot be combined\n"
+  status: 1
+- name: keep-groups and groups
+  stdout: ""
+  stderr: "setpriv: options --keep-groups and --groups cannot be combined\n"
+  status: 1
+- name: clear-groups and init-groups
+  stdout: ""
+  stderr: "setpriv: options --clear-groups and --init-groups cannot be combined\n"
+  status: 1
+- name: init-groups and keep-groups
+  stdout: ""
+  stderr: "setpriv: options --init-groups and --keep-groups cannot be combined\n"
+  status: 1
+- name: init-groups and groups
+  stdout: ""
+  stderr: "setpriv: options --init-groups and --groups cannot be combined\n"
+  status: 1
+- name: clear-groups and groups
+  stdout: ""
+  stderr: "setpriv: options --clear-groups and --groups cannot be combined\n"
+  status: 1
+- name: init-groups without ruid
+  stdout: ""
+  stderr: "setpriv: --init-groups requires --ruid or --reuid\n"
+  status: 1
+- name: init-groups without a program
+  stdout: ""
+  stderr: "setpriv: No program specified\n"
+  status: 1
+- name: init-groups with rgid
+  stdout: ""
+  stderr: "setpriv: --init-groups requires --ruid or --reuid\n"
+  status: 1
+- name: init-groups with ruid
+  stdout: ""
+  stderr: "setpriv: setresuid failed: Operation not permitted\n"
+  status: 127
+- name: init-groups with an unknown user
+  stdout: ""
+  stderr: "setpriv: uid 99999 not found, --init-groups requires an user that can be found on the system\n"
+  status: 1
+- name: securebits as a normal user
+  stdout: ""
+  stderr: "setpriv: set process securebits failed: Operation not permitted\n"
+  status: 127
+- name: securebits -all
+  stdout: ""
+  stderr: "setpriv: set process securebits failed: Operation not permitted\n"
+  status: 127
+- name: securebits -all without a program
+  stdout: ""
+  stderr: "setpriv: No program specified\n"
+  status: 1
+- name: securebits keep_caps
+  stdout: ""
+  stderr: "setpriv: adjusting keep_caps does not make sense\n"
+  status: 1
+- name: securebits -keep_caps
+  stdout: ""
+  stderr: "setpriv: adjusting keep_caps does not make sense\n"
+  status: 1
+- name: securebits keep_caps_locked
+  stdout: ""
+  stderr: "setpriv: set process securebits failed: Operation not permitted\n"
+  status: 127
+- name: securebits +all
+  stdout: ""
+  stderr: "setpriv: +all securebits is not allowed\n"
+  status: 1
+- name: securebits without a sign
+  stdout: ""
+  stderr: "setpriv: bad securebits string\n"
+  status: 1
+- name: an unknown securebit
+  stdout: ""
+  stderr: "setpriv: unrecognized securebit\n"
+  status: 1
+- name: an unknown securebit before +all
+  stdout: ""
+  stderr: "setpriv: unrecognized securebit\n"
+  status: 1
+- name: +all before an unknown securebit
+  stdout: ""
+  stderr: "setpriv: +all securebits is not allowed\n"
+  status: 1
+- name: a comma alone as securebits
+  stdout: ""
+  stderr: "setpriv: bad securebits string\n"
+  status: 1
+- name: securebits with a comma at the end
+  stdout: ""
+  stderr: "setpriv: bad securebits string\n"
+  status: 1
+- name: empty securebits
+  stdout: ""
+  stderr: "setpriv: bad securebits string\n"
+  status: 1
+- name: securebits twice
+  stdout: ""
+  stderr: "setpriv: duplicate --securebits option\n"
+  status: 1
+- name: securebits after ruid
+  stdout: ""
+  stderr: "setpriv: setresuid failed: Operation not permitted\n"
+  status: 127
+- name: clear-groups before securebits
+  stdout: ""
+  stderr: "setpriv: setgroups failed: Operation not permitted\n"
+  status: 127
+- name: securebits before the bounding set
+  stdout: ""
+  stderr: "setpriv: set process securebits failed: Operation not permitted\n"
+  status: 127
+- name: pdeathsig
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: pdeathsig keep
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: pdeathsig clear
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: pdeathsig with SIG
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: pdeathsig in lower case
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: pdeathsig IOT
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: pdeathsig RTMIN+1
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: pdeathsig RTMAX-30
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: pdeathsig RTMIN+31
+  stdout: ""
+  stderr: "setpriv: unknown signal: RTMIN+31\n"
+  status: 1
+- name: pdeathsig RTMIN
+  stdout: ""
+  stderr: "setpriv: unknown signal: RTMIN\n"
+  status: 1
+- name: pdeathsig as a number
+  stdout: ""
+  stderr: "setpriv: unknown signal: 9\n"
+  status: 1
+- name: pdeathsig 0
+  stdout: ""
+  stderr: "setpriv: unknown signal: 0\n"
+  status: 1
+- name: an unknown pdeathsig
+  stdout: ""
+  stderr: "setpriv: unknown signal: FOO\n"
+  status: 1
+- name: an empty pdeathsig
+  stdout: ""
+  stderr: "setpriv: unknown signal: \n"
+  status: 1
+- name: pdeathsig twice
+  stdout: ""
+  stderr: "setpriv: duplicate --keep-pdeathsig option\n"
+  status: 1
+- name: ptracer any
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: ptracer none
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: ptracer 1
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: ptracer with a blank
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a bad ptracer
+  stdout: ""
+  stderr: "setpriv: invalid PID argument: 'foo'\n"
+  status: 1
+- name: ptracer -1
+  stdout: ""
+  stderr: "setpriv: invalid PID argument: '-1': Numerical result out of range\n"
+  status: 1
+- name: ptracer 0
+  stdout: ""
+  stderr: "setpriv: invalid PID argument: '0': Numerical result out of range\n"
+  status: 1
+- name: ptracer in hex
+  stdout: ""
+  stderr: "setpriv: invalid PID argument: '0x10'\n"
+  status: 1
+- name: ptracer with a suffix
+  stdout: ""
+  stderr: "setpriv: invalid PID argument: '1x'\n"
+  status: 1
+- name: a ptracer that is too large
+  stdout: ""
+  stderr: "setpriv: invalid PID argument: '2147483648': Numerical result out of range\n"
+  status: 1
+- name: ptracer ANY
+  stdout: ""
+  stderr: "setpriv: invalid PID argument: 'ANY'\n"
+  status: 1
+- name: ptracer twice
+  stdout: ""
+  stderr: "setpriv: duplicate --ptracer option\n"
+  status: 1
+- name: drop the inheritable set
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: add to the inheritable set
+  stdout: ""
+  stderr: "setpriv: apply capabilities: Operation not permitted\n"
+  status: 127
+- name: a capability in upper case
+  stdout: ""
+  stderr: "setpriv: apply capabilities: Operation not permitted\n"
+  status: 127
+- name: add all to the inheritable set
+  stdout: ""
+  stderr: "setpriv: apply capabilities: Operation not permitted\n"
+  status: 127
+- name: add and drop a capability
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: drop and add a capability
+  stdout: ""
+  stderr: "setpriv: apply capabilities: Operation not permitted\n"
+  status: 127
+- name: all and then none
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a capability without a sign
+  stdout: ""
+  stderr: "setpriv: bad capability string\n"
+  status: 1
+- name: an unknown capability
+  stdout: ""
+  stderr: "setpriv: unknown capability \"foo\"\n"
+  status: 1
+- name: a capability with the prefix cap_
+  stdout: ""
+  stderr: "setpriv: unknown capability \"cap_chown\"\n"
+  status: 1
+- name: a capability as a number
+  stdout: ""
+  stderr: "setpriv: unknown capability \"0\"\n"
+  status: 1
+- name: ALL in upper case
+  stdout: ""
+  stderr: "setpriv: unknown capability \"ALL\"\n"
+  status: 1
+- name: a sign alone
+  stdout: ""
+  stderr: "setpriv: unknown capability \"\"\n"
+  status: 1
+- name: a comma alone as capabilities
+  stdout: ""
+  stderr: "setpriv: bad capability string\n"
+  status: 1
+- name: empty capabilities
+  stdout: ""
+  stderr: "setpriv: bad capability string\n"
+  status: 1
+- name: capabilities with an empty item
+  stdout: ""
+  stderr: "setpriv: bad capability string\n"
+  status: 1
+- name: capabilities with a comma at the end
+  stdout: ""
+  stderr: "setpriv: bad capability string\n"
+  status: 1
+- name: a bad list without a program
+  stdout: ""
+  stderr: "setpriv: No program specified\n"
+  status: 1
+- name: inh-caps twice
+  stdout: ""
+  stderr: "setpriv: duplicate --inh-caps option\n"
+  status: 1
+- name: ambient capabilities as a normal user
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: drop the ambient set
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a bad ambient list
+  stdout: ""
+  stderr: "setpriv: bad capability string\n"
+  status: 1
+- name: an unknown ambient capability
+  stdout: ""
+  stderr: "setpriv: unknown capability \"foo\"\n"
+  status: 1
+- name: ambient-caps twice
+  stdout: ""
+  stderr: "setpriv: duplicate --ambient-caps option\n"
+  status: 1
+- name: drop from the bounding set
+  stdout: ""
+  stderr: "setpriv: apply bounding set: Operation not permitted\n"
+  status: 127
+- name: add to the bounding set
+  stdout: ""
+  stderr: "setpriv: apply bounding set: Operation not permitted\n"
+  status: 127
+- name: drop all from the bounding set
+  stdout: ""
+  stderr: "setpriv: apply bounding set: Operation not permitted\n"
+  status: 127
+- name: a bad bounding set
+  stdout: ""
+  stderr: "setpriv: bad capability string\n"
+  status: 1
+- name: bounding-set twice
+  stdout: ""
+  stderr: "setpriv: duplicate --bounding-set option\n"
+  status: 1
+- name: the bounding set is read first
+  stdout: ""
+  stderr: "setpriv: unknown capability \"bar\"\n"
+  status: 1
+- name: the inheritable set is read before the ambient set
+  stdout: ""
+  stderr: "setpriv: unknown capability \"foo\"\n"
+  status: 1
+- name: the bounding set before the inheritable set
+  stdout: ""
+  stderr: "setpriv: apply bounding set: Operation not permitted\n"
+  status: 127
+- name: a label when SELinux is off
+  stdout: ""
+  stderr: "setpriv: SELinux is not running\n"
+  status: 127
+- name: selinux-label twice
+  stdout: ""
+  stderr: "setpriv: duplicate --selinux-label option\n"
+  status: 1
+- name: selinux before ruid
+  stdout: ""
+  stderr: "setpriv: SELinux is not running\n"
+  status: 127
+- name: reset-env
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: reset-env twice
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: reset-env before ruid
+  stdout: ""
+  stderr: "setpriv: setresuid failed: Operation not permitted\n"
+  status: 127

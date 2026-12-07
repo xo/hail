@@ -1,0 +1,251 @@
+# The cases of the applet cut (D51). internal/cmd/appletgolden records the
+# answers of GNU cut to them in golden/cut.yaml.
+cases:
+  - name: one field
+    args: [cut, -d, ":", -f2, c1]
+    files: &c1
+      - {path: c1, data: "a:b:c\nd:e\nnodelim\n"}
+  - name: only lines with a delimiter
+    args: [cut, -d, ":", -f2, -s, c1]
+    files: *c1
+  - name: two fields
+    args: [cut, "-d:", "-f1,3", c1]
+    files: *c1
+  - name: fields to the end
+    args: [cut, "-d:", -f2-, c1]
+    files: *c1
+  - name: fields from the start
+    args: [cut, "-d:", -f-2, c1]
+    files: *c1
+  - name: characters
+    args: [cut, -c2-3, c1]
+    files: *c1
+  - name: bytes
+    args: [cut, "-b1,3", c1]
+    files: *c1
+  - name: the complement of fields
+    args: [cut, "-d:", --complement, -f2, c1]
+    files: *c1
+  - name: the complement of bytes
+    args: [cut, --complement, -b2-3, c1]
+    files: *c1
+  - name: an output delimiter for fields
+    args: [cut, "-d:", "-f1,3", --output-delimiter=XX, c1]
+    files: *c1
+  - name: an output delimiter for characters
+    args: [cut, "-c1-2,5-", --output-delimiter=:, c1]
+    files: *c1
+  - name: an empty output delimiter
+    args: [cut, "-f1,3", -O, ""]
+    stdin: "a\tb\tc\n"
+  - name: the tab is the default delimiter
+    args: [cut, -f2]
+    stdin: "a\tb\tc\nx y\n"
+  - name: an empty delimiter is NUL
+    args: [cut, -d, "", -f2]
+    stdin: "a\x00b\x00c\nxy\n"
+  - name: overlapping ranges
+    args: [cut, "-c1-2,2-3,5"]
+    stdin: "abcdef\n"
+  - name: ranges out of order
+    args: [cut, "-c3,1"]
+    stdin: "abc\n"
+  - name: blanks separate the list
+    args: [cut, -b, "1 3\t5"]
+    stdin: "abcdef\n"
+  - name: a range open at the start
+    args: [cut, -b, "3-,-2"]
+    stdin: "abcdef\n"
+  - name: the largest number
+    args: [cut, -b, "18446744073709551614"]
+    stdin: "abc\n"
+  - name: a last line without a newline
+    args: [cut, -c2]
+    stdin: "abc"
+  - name: a field past the end
+    args: [cut, -f5]
+    stdin: "a\tb\n"
+  - name: empty fields
+    args: [cut, "-d,", "-f2,4"]
+    stdin: ",,x,\n"
+  - name: NUL ends lines
+    args: [cut, -z, -d, b, -f1]
+    stdin: "a\x00b\x00"
+  - name: NUL ends lines and newline is data
+    args: [cut, -z, -c1-3]
+    stdin: "a\nbcd\x00ef"
+  - name: a long line
+    args: [cut, -c100000-]
+    stdin: "short\n"
+  - name: whitespace delimited
+    args: [cut, -w, "-f1,3"]
+    stdin: "a \t b  c\nabc\n  lead\n"
+  - name: whitespace delimited all fields
+    args: [cut, -w, -f1-]
+    stdin: "  a  b c  \n"
+  - name: whitespace delimited and trimmed
+    args: [cut, --whitespace-delimited=trimmed, -f1-]
+    stdin: "  a  b c  \n   \n  ab  \n"
+  - name: whitespace delimited and trimmed only delimited
+    args: [cut, --whitespace-delimited=trimmed, -s, -f1]
+    stdin: "   \n a b\n"
+  - name: whitespace delimited only delimited
+    args: [cut, -w, -s, -f2]
+    stdin: "   \nabc\n"
+  - name: whitespace delimited with an abbreviation
+    args: [cut, --whitespace-delimited=t, -f1]
+    stdin: " a b\n"
+  - name: whitespace delimited with an empty value
+    args: [cut, --whitespace-delimited=, -f1]
+    stdin: " a b\n"
+  - name: whitespace delimited with a bad value
+    args: [cut, --whitespace-delimited=x, -f1]
+  - name: whitespace delimited with an equal sign after the short flag
+    args: [cut, -w=trimmed, -f1]
+  - name: -F
+    args: [cut, -F, "2,3"]
+    stdin: "  a  b c  \n"
+  - name: -F with an output delimiter after it
+    args: [cut, -F, "1,2", -O, x]
+    stdin: "a b\n"
+  - name: -F with an output delimiter before it
+    args: [cut, -O, x, -F, "1,2"]
+    stdin: "a b\n"
+  - name: characters in UTF-8
+    args: [cut, -c2]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "aé中\n"
+  - name: characters in the C locale are bytes
+    args: [cut, -c2]
+    stdin: "aé中\n"
+  - name: a byte that is not UTF-8 is a character
+    args: [cut, -c2]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "a\xffb\n"
+  - name: bytes in UTF-8 cut characters
+    args: [cut, -b2]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "aé中\n"
+  - name: no partial characters
+    args: [cut, -n, -b2]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "aé中\n"
+  - name: no partial characters with the last byte
+    args: [cut, -n, -b3]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "aé中\n"
+  - name: no partial characters across characters
+    args: [cut, -n, "-b1,3-4"]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "aé中\n"
+  - name: no partial characters in the C locale
+    args: [cut, -n, -b2]
+    stdin: "aé中\n"
+  - name: no partial with characters
+    args: [cut, -n, -c1]
+    stdin: "a b\n"
+  - name: a delimiter of UTF-8
+    args: [cut, -d, "é", -f2]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "aébéc\n"
+  - name: a delimiter of UTF-8 in the C locale
+    args: [cut, -d, "é", -f2]
+  - name: blanks of Unicode
+    args: [cut, -w, -f2]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "a　b\na b\na\vb\n"
+  - name: a missing file and a file
+    args: [cut, -c1, nofile, c1]
+    files: *c1
+  - name: a directory
+    args: [cut, -c1, ., c1]
+    files: *c1
+  - name: no list
+    args: [cut, c1]
+  - name: position zero
+    args: [cut, -f0]
+  - name: a decreasing range
+    args: [cut, -f3-2]
+  - name: a range open at both ends
+    args: [cut, -f-]
+  - name: two lists
+    args: [cut, -f1, -c1]
+  - name: two lists with a bad first one
+    args: [cut, -bx, -c1]
+  - name: a delimiter of two characters
+    args: [cut, "-d::", -f1]
+  - name: only delimited with characters
+    args: [cut, -s, -c1]
+  - name: a delimiter with characters
+    args: [cut, "-d:", -c1]
+  - name: whitespace with bytes
+    args: [cut, -w, -b1]
+  - name: only delimited and a delimiter with bytes
+    args: [cut, -s, "-d:", -b1]
+  - name: a delimiter and whitespace
+    args: [cut, "-d:", -w, -f1]
+  - name: a bad field
+    args: [cut, -fx]
+  - name: a bad end of a range of fields
+    args: [cut, -f1-x]
+  - name: an empty item
+    args: [cut, "-f1,,2"]
+  - name: an empty list
+    args: [cut, -b, ""]
+  - name: a field too large
+    args: [cut, -f, "99999999999999999999"]
+  - name: an offset too large
+    args: [cut, -b, "18446744073709551615"]
+  - name: a range of three parts
+    args: [cut, -b, 1-2-3]
+  - name: a range of three parts of fields
+    args: [cut, -f, 1-2-3]
+  - name: a letter before a dash
+    args: [cut, -b, a-2]
+  - name: a letter after a dash
+    args: [cut, -b, 2-a]
+  - name: a plus sign
+    args: [cut, -b, "+1"]
+  - name: a leading blank
+    args: [cut, -b, " 1"]
+  - name: zero to two
+    args: [cut, -b, 0-2]
+  - name: up to zero
+    args: [cut, -b, "-0"]
+  - name: two dashes
+    args: [cut, -b, "--2"]
+  - name: a bad value in UTF-8
+    args: [cut, -f, x]
+    env: [LC_ALL=C.UTF-8]
+  - name: an unknown flag
+    args: [cut, -x]
+  - name: a missing value
+    args: [cut, -f]
+  - name: an ambiguous flag
+    args: [cut, --o, x]
+  - name: -F has no long form
+    args: [cut, --F, "1"]
+  - name: a value for a flag that takes none
+    args: [cut, --complement=1, -f1]
+  - name: whitespace delimited in a cluster
+    args: [cut, -wsf2]
+    stdin: "a b\nc\n"
+  - name: whitespace delimited before a value
+    args: [cut, -f, "2", -wO, "|"]
+    stdin: "a b c\n"
+  # W122: the locale.
+  - name: a delimiter of two bytes in C.UTF-8
+    args: [cut, -d, é, -f2]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "aéb\n"
+  - name: a delimiter of two bytes in C
+    args: [cut, -d, é, -f2]
+    stdin: "aéb\n"
+  - name: characters in C.UTF-8
+    args: [cut, -c2]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "aé日b\n"
+  - name: characters in LC_CTYPE of C.UTF-8
+    args: [cut, -c2]
+    env: [LC_ALL=, LC_CTYPE=C.UTF-8]
+    stdin: "aé日b\n"

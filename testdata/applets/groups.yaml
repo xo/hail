@@ -1,0 +1,11 @@
+# The cases of the applet groups (D51). internal/cmd/appletgolden records
+# the answers of the groups of GNU coreutils, which Arch Linux installs, in
+# golden/groups.yaml. The groups differ from host to host, so these cases
+# cover the errors. id_test.go checks the output on fixed databases.
+cases:
+  - name: a user that does not exist
+    args: [groups, hail-no-such-user]
+  - name: an unknown flag
+    args: [groups, -x]
+  - name: an unknown long flag
+    args: [groups, --foo]

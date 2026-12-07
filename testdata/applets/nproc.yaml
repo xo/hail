@@ -1,0 +1,39 @@
+# The cases of the applet nproc (D51). internal/cmd/appletgolden records the
+# answers of GNU nproc to them in golden/nproc.yaml. The count of processors
+# differs from host to host, so the cases that print one fix it with
+# OMP_NUM_THREADS or --ignore. nproc_test.go checks the counts on a fixed
+# host.
+cases:
+  - name: OMP_NUM_THREADS
+    args: [nproc]
+    env: [OMP_NUM_THREADS=3]
+  - name: OMP_NUM_THREADS with a list
+    args: [nproc]
+    env: ["OMP_NUM_THREADS=2,4"]
+  - name: OMP_THREAD_LIMIT below OMP_NUM_THREADS
+    args: [nproc]
+    env: [OMP_NUM_THREADS=9, OMP_THREAD_LIMIT=4]
+  - name: ignore more than there are
+    args: [nproc, --ignore=100000]
+  - name: ignore with OMP_NUM_THREADS
+    args: [nproc, --ignore, "1"]
+    env: [OMP_NUM_THREADS=3]
+  - name: an invalid number
+    args: [nproc, --ignore=x]
+  - name: a negative number
+    args: [nproc, --ignore=-1]
+  - name: a number with a suffix
+    args: [nproc, --ignore=3k]
+  - name: an empty number
+    args: [nproc, --ignore=]
+  - name: an extra operand
+    args: [nproc, a]
+  - name: a missing argument
+    args: [nproc, --ignore]
+  - name: an unknown flag
+    args: [nproc, -a]
+  - name: an abbreviation
+    args: [nproc, --ig=1]
+    env: [OMP_NUM_THREADS=3]
+  - name: a flag that takes no value
+    args: [nproc, --all=1]

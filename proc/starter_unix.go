@@ -6,15 +6,17 @@ package proc
 // limits, and runs the child, on Unix.
 
 import (
+	"errors"
 	"os"
 	"os/signal"
+	"runtime"
 	"syscall"
 )
 
 // needsStarter reports whether the child at path with the arguments argv
 // and attr starts through a starter.
 func needsStarter(path string, argv []string, attr *Attr) bool {
-	return attr.SetUmask || len(attr.Limits) > 0 ||
+	return attr.SetUmask && !attr.OwnUmask || len(attr.Limits) > 0 || attr.Settings.changes() || nsStarter(attr.Namespaces) ||
 		attr.Starter != "" && (needsIgnore(attr) || argv0Lost(path, argv))
 }
 
@@ -43,14 +45,25 @@ func runStarter(st starter) {
 	for _, sig := range st.ignore {
 		signal.Ignore(sig)
 	}
-	err := syscall.Exec(st.path, st.argv, os.Environ())
+	// Linux keeps some settings for each thread. The thread that sets
+	// them calls execve.
+	runtime.LockOSThread()
+	runNS(&st)
+	if s, err := applySettings(&st.settings); err != nil {
+		failStarter(st.fd, settingCode(s), errnoOf(err))
+	}
+	err := execSearch(st.path, st.argv, os.Environ(), st.settings.Search)
 	failStarter(st.fd, starterExec, errnoOf(err))
 }
 
 // errnoOf returns the errno of err, or EINVAL.
 func errnoOf(err error) syscall.Errno {
-	if e, ok := err.(syscall.Errno); ok {
+	var e syscall.Errno
+	if errors.As(err, &e) {
 		return e
+	}
+	if errors.Is(err, errors.ErrUnsupported) {
+		return syscall.ENOSYS
 	}
 	return syscall.EINVAL
 }

@@ -1,0 +1,8 @@
+    PID TTY      STAT   TIME COMMAND
+      1 ?        S<     0:00 sh ./inner.sh .
+      2 ?        S<     0:00  \_ sleep 100
+      3 ?        S<     0:00  \_ sleep 101
+      4 ?        S<     0:00  \_ sh ./inner.sh .
+      7 ?        S<     0:00  |   \_ sleep 102
+      5 ?        S<s    0:00  \_ sleep 103
+      6 ?        S<     0:00  \_ sleep 104

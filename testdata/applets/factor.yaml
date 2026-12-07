@@ -1,0 +1,94 @@
+# The cases of the applet factor (D51). internal/cmd/appletgolden records
+# the answers of GNU factor to them in golden/factor.yaml.
+cases:
+  - name: "one number"
+    args: ["factor", "12"]
+  - name: "one"
+    args: ["factor", "1"]
+  - name: "zero"
+    args: ["factor", "0"]
+  - name: "a prime"
+    args: ["factor", "2147483647"]
+  - name: "several numbers"
+    args: ["factor", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
+  - name: "exponents"
+    args: ["factor", "-h", "12", "1024", "360", "7"]
+  - name: "exponents spelled out"
+    args: ["factor", "--exponents", "8"]
+  - name: "exponents abbreviated"
+    args: ["factor", "--exp", "72"]
+  - name: "the largest number of 64 bits"
+    args: ["factor", "18446744073709551615"]
+  - name: "two to the 64"
+    args: ["factor", "18446744073709551616"]
+  - name: "two to the 64 with exponents"
+    args: ["factor", "-h", "18446744073709551616"]
+  - name: "a large prime of 64 bits"
+    args: ["factor", "18446744073709551557"]
+  - name: "a square of a prime of 64 bits"
+    args: ["factor", "18446744030759878681"]
+  - name: "two primes near a billion"
+    args: ["factor", "1000000016000000063"]
+  - name: "a square of a prime of 31 bits"
+    args: ["factor", "4611686014132420609"]
+  - name: "a prime of 127 bits"
+    args: ["factor", "170141183460469231731687303715884105727"]
+  - name: "a big number"
+    args: ["factor", "123456789012345678901234567890"]
+  - name: "a power of ten"
+    args: ["factor", "1000000000000000000000000000000000000"]
+  - name: "a big number with exponents"
+    args: ["factor", "-h", "1000000000000000000000000000000000000"]
+  - name: "project euler"
+    args: ["factor", "600851475143"]
+  - name: "two to the 53 and one"
+    args: ["factor", "9007199254740993"]
+  - name: "a negative number"
+    args: ["factor", "-1"]
+  - name: "a negative number after two dashes"
+    args: ["factor", "--", "-1"]
+  - name: "not a number"
+    args: ["factor", "x"]
+  - name: "a fraction"
+    args: ["factor", "1.5"]
+  - name: "hexadecimal"
+    args: ["factor", "0x12"]
+  - name: "an empty operand"
+    args: ["factor", ""]
+  - name: "a plus sign"
+    args: ["factor", "+12"]
+  - name: "a leading zero"
+    args: ["factor", "012"]
+  - name: "leading white space"
+    args: ["factor", " \t12"]
+  - name: "trailing white space"
+    args: ["factor", "12 "]
+  - name: "two plus signs"
+    args: ["factor", "++12"]
+  - name: "a bad number among good ones"
+    args: ["factor", "4", "x", "6"]
+  - name: "two dashes alone"
+    args: ["factor", "--"]
+  - name: "the standard input"
+    args: ["factor"]
+    stdin: "12\n7\n"
+  - name: "words of the standard input"
+    args: ["factor"]
+    stdin: "  12\n\n\t7 8   9\n"
+  - name: "standard input without a newline"
+    args: ["factor"]
+    stdin: "12"
+  - name: "bad words of the standard input"
+    args: ["factor"]
+    stdin: "1 -2 3 x 4\n"
+  - name: "empty standard input"
+    args: ["factor"]
+    stdin: ""
+  - name: "standard input with exponents"
+    args: ["factor", "-h"]
+    stdin: "64 81\n"
+  - name: "an unknown option"
+    args: ["factor", "-x"]
+  - name: "the help"
+    args: ["factor", "--help"]
+    skip: "the help of hail has its own words (D53)"

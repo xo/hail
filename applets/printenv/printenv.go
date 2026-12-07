@@ -1,0 +1,64 @@
+// Package printenv is the applet printenv, which follows printenv of GNU
+// coreutils (D47, D51).
+package printenv
+
+import (
+	"bufio"
+	"context"
+	"strings"
+
+	"github.com/xo/hail/applet"
+	"github.com/xo/ox"
+)
+
+// Printenv is the applet printenv.
+var Printenv = &applet.Command{Name: "printenv", Run: run}
+
+// run runs printenv.
+func run(ctx context.Context, inv *applet.Invocation) applet.Result {
+	var null bool
+	names, res, ok := inv.Parse(applet.Spec{
+		Usage:    "print the values of environment variables, or every variable",
+		Operands: "[VARIABLE]...",
+		Status:   2,
+		Flags: ox.Flags().
+			Bool("null", "end each line with a NUL byte, not a newline", ox.Short("0"), ox.Bind(&null)),
+	})
+	if !ok {
+		return res
+	}
+	end := byte('\n')
+	if null {
+		end = 0
+	}
+	out := bufio.NewWriter(inv.Stdout)
+	status := 0
+	if len(names) == 0 {
+		for _, e := range inv.Env {
+			out.WriteString(e)
+			out.WriteByte(end)
+		}
+	}
+	for _, name := range names {
+		if err := ctx.Err(); err != nil {
+			return applet.Exit(1)
+		}
+		found := false
+		if !strings.Contains(name, "=") {
+			for _, e := range inv.Env {
+				if v, ok := strings.CutPrefix(e, name+"="); ok {
+					out.WriteString(v)
+					out.WriteByte(end)
+					found = true
+				}
+			}
+		}
+		if !found {
+			status = 1
+		}
+	}
+	if err := out.Flush(); err != nil {
+		return inv.WriteError(err)
+	}
+	return applet.Exit(status)
+}

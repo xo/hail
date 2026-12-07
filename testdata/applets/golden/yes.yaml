@@ -1,0 +1,28 @@
+# The answers of yes (GNU coreutils) 9.12 to the cases in testdata/applets/yes.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: yes (GNU coreutils) 9.12
+cases:
+- name: an unknown short flag
+  stdout: ""
+  stderr: "yes: invalid option -- 'n'\nTry 'yes --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "yes: unrecognized option '--foo'\nTry 'yes --help' for more information.\n"
+  status: 1
+- name: an unknown long flag with a value
+  stdout: ""
+  stderr: "yes: unrecognized option '--foo=bar'\nTry 'yes --help' for more information.\n"
+  status: 1
+- name: an unknown flag after an operand
+  stdout: ""
+  stderr: "yes: invalid option -- 'x'\nTry 'yes --help' for more information.\n"
+  status: 1
+- name: a value for a flag that takes none
+  stdout: ""
+  stderr: "yes: option '--help' doesn't allow an argument\nTry 'yes --help' for more information.\n"
+  status: 1
+- name: the name of the program in a message
+  stdout: ""
+  stderr: "/usr/bin/yes: invalid option -- 'z'\nTry '/usr/bin/yes --help' for more information.\n"
+  status: 1

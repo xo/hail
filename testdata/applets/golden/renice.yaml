@@ -1,0 +1,84 @@
+# The answers of renice from util-linux 2.42.4 to the cases in testdata/applets/renice.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: renice from util-linux 2.42.4
+cases:
+- name: a process that does not exist
+  stdout: ""
+  stderr: "renice: failed to get priority for 99999999 (process ID): No such process\n"
+  status: 1
+- name: a process that does not exist, with -p
+  stdout: ""
+  stderr: "renice: failed to get priority for 99999999 (process ID): No such process\n"
+  status: 1
+- name: a process that does not exist, with -n
+  stdout: ""
+  stderr: "renice: failed to get priority for 99999999 (process ID): No such process\n"
+  status: 1
+- name: a process that does not exist, relative
+  stdout: ""
+  stderr: "renice: failed to get priority for 99999999 (process ID): No such process\n"
+  status: 1
+- name: a negative priority
+  stdout: ""
+  stderr: "renice: failed to get priority for 99999999 (process ID): No such process\n"
+  status: 1
+- name: a priority with a plus
+  stdout: ""
+  stderr: "renice: failed to get priority for 99999999 (process ID): No such process\n"
+  status: 1
+- name: a group that does not exist
+  stdout: ""
+  stderr: "renice: failed to get priority for 99999999 (process group ID): No such process\n"
+  status: 1
+- name: a bad group
+  stdout: ""
+  stderr: "renice: bad process group ID value: x\n"
+  status: 1
+- name: a user that does not exist
+  stdout: ""
+  stderr: "renice: unknown user nosuchuser\n"
+  status: 1
+- name: a bad process
+  stdout: ""
+  stderr: "renice: bad process ID value: x\n"
+  status: 1
+- name: a process and a user that do not exist
+  stdout: ""
+  stderr: "renice: failed to get priority for 99999999 (process ID): No such process\nrenice: unknown user nosuchuser\n"
+  status: 1
+- name: a flag at the end
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a bad priority
+  stdout: ""
+  stderr: "renice: invalid priority 'x'\nTry 'renice --help' for more information.\n"
+  status: 1
+- name: a relative bad priority
+  stdout: ""
+  stderr: "renice: invalid priority 'x'\nTry 'renice --help' for more information.\n"
+  status: 1
+- name: two flags -n
+  stdout: ""
+  stderr: "renice: invalid priority '-n'\nTry 'renice --help' for more information.\n"
+  status: 1
+- name: a double dash
+  stdout: ""
+  stderr: "renice: invalid priority '--'\nTry 'renice --help' for more information.\n"
+  status: 1
+- name: no arguments
+  stdout: ""
+  stderr: "renice: not enough arguments\nTry 'renice --help' for more information.\n"
+  status: 1
+- name: a priority alone
+  stdout: ""
+  stderr: "renice: not enough arguments\nTry 'renice --help' for more information.\n"
+  status: 1
+- name: -n alone
+  stdout: ""
+  stderr: "renice: not enough arguments\nTry 'renice --help' for more information.\n"
+  status: 1
+- name: --relative alone
+  stdout: ""
+  stderr: "renice: not enough arguments\nTry 'renice --help' for more information.\n"
+  status: 1

@@ -1,0 +1,349 @@
+# The answers of touch (GNU coreutils) 9.12 to the cases in testdata/applets/touch.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: touch (GNU coreutils) 9.12
+cases:
+- name: a new file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: a file that exists
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: many files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c
+    mode: "644"
+- name: no create
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: g
+    data: x
+    mode: "644"
+- name: no dereference of a missing file
+  stdout: ""
+  stderr: "touch: setting times of 'f': No such file or directory\n"
+  status: 1
+- name: no dereference of a dangling link
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    link: nowhere
+- name: a dangling link
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    link: nowhere
+  - path: nowhere
+    mode: "644"
+- name: a directory
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a slash after a missing name
+  stdout: ""
+  stderr: "touch: setting times of 'f/': No such file or directory\n"
+  status: 1
+- name: a slash after a file
+  stdout: ""
+  stderr: "touch: setting times of 'f/': Not a directory\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a missing folder
+  stdout: ""
+  stderr: "touch: cannot touch 'd/x/y': No such file or directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a file under a file
+  stdout: ""
+  stderr: "touch: cannot touch 'f/x': Not a directory\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a folder without write permission
+  stdout: ""
+  stderr: "touch: cannot touch 'd/x': Permission denied\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "555"
+- name: a date
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: a date that is not valid
+  stdout: ""
+  stderr: "touch: invalid date format 'foo'\n"
+  status: 1
+- name: a stamp
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: a stamp with a short year
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: a stamp without a year
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: a leap second
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: a stamp that is too short
+  stdout: ""
+  stderr: "touch: invalid date format '2001'\n"
+  status: 1
+- name: a stamp with a bad month
+  stdout: ""
+  stderr: "touch: invalid date format '200113030405'\n"
+  status: 1
+- name: a stamp with odd digits
+  stdout: ""
+  stderr: "touch: invalid date format '2001020304059'\n"
+  status: 1
+- name: a stamp with one digit of seconds
+  stdout: ""
+  stderr: "touch: invalid date format '200102030405.6'\n"
+  status: 1
+- name: a reference file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+  - path: g
+    data: x
+    mode: "644"
+- name: a reference file that is missing
+  stdout: ""
+  stderr: "touch: failed to get attributes of 'nowhere': No such file or directory\n"
+  status: 1
+- name: a reference file and a date
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+  - path: g
+    data: x
+    mode: "644"
+- name: a stamp and a date
+  stdout: ""
+  stderr: "touch: cannot specify times from more than one source\nTry 'touch --help' for more information.\n"
+  status: 1
+- name: a stamp and a reference file
+  stdout: ""
+  stderr: "touch: cannot specify times from more than one source\nTry 'touch --help' for more information.\n"
+  status: 1
+  files:
+  - path: g
+    data: x
+    mode: "644"
+- name: access time
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: a time word that is not valid
+  stdout: ""
+  stderr: "touch: invalid argument 'foo' for '--time'\nValid arguments are:\n  - 'atime', 'access', 'use'\n  - 'mtime', 'modify'\nTry 'touch --help' for more information.\n"
+  status: 1
+- name: an abbreviated time word
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: an ambiguous time word
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: the f flag
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: no operand
+  stdout: ""
+  stderr: "touch: missing file operand\nTry 'touch --help' for more information.\n"
+  status: 1
+- name: no operand after a date
+  stdout: ""
+  stderr: "touch: missing file operand\nTry 'touch --help' for more information.\n"
+  status: 1
+- name: the standard output
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: an old time operand under POSIX 1992
+  stdout: ""
+  stderr: "touch: warning: 'touch 0102030499' is obsolete; use 'touch -t 199901020304.00'\n"
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: an old time operand in C.UTF-8
+  stdout: ""
+  stderr: "touch: warning: 'touch 0102030499' is obsolete; use 'touch -t 199901020304.00'\n"
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: an old time operand with a year before 69 is a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: 0102030468
+    mode: "644"
+  - path: f
+    mode: "644"
+- name: an old time operand that is not a date is a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: 0230030499
+    mode: "644"
+  - path: f
+    mode: "644"
+- name: an old time operand alone is a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: 0102030499
+    mode: "644"
+- name: an old time operand after --
+  stdout: ""
+  stderr: "touch: warning: 'touch 0102030499' is obsolete; use 'touch -t 199901020304.00'\n"
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: an old time operand with -d is a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: 0102030499
+    mode: "644"
+  - path: f
+    mode: "644"
+- name: an old time operand under POSIX 2001 is a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: 0102030499
+    mode: "644"
+  - path: f
+    mode: "644"
+- name: an old time operand under POSIX 2008 is a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: 0102030499
+    mode: "644"
+  - path: f
+    mode: "644"
+- name: -d in a zone by name
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: -d in a POSIX zone
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: -d in an empty zone
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: -d in a missing zone
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: -d with a TZ in the date
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: -d with a bad date in C.UTF-8
+  stdout: ""
+  stderr: "touch: invalid date format ‘bogus’\n"
+  status: 1

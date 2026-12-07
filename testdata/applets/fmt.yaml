@@ -1,0 +1,488 @@
+# The cases of the applet fmt (D51). internal/cmd/appletgolden records the
+# answers of GNU fmt to them in golden/fmt.yaml.
+cases:
+  - name: "join short lines"
+    args: ["fmt"]
+    stdin: "a b c\nd e\n"
+  - name: "paragraphs"
+    args: ["fmt"]
+    stdin: "a b c\n\n  d e\n  f\n\tg h\n"
+  - name: "a long paragraph"
+    args: ["fmt"]
+    stdin: "The quick brown fox jumps over the lazy dog. It was not amused, and it said so.  Then it\nwent back to sleep under the old oak tree, where it had slept for many years before.\n"
+  - name: "a width"
+    args: ["fmt", "-w", "40"]
+    stdin: "The quick brown fox jumps over the lazy dog. It was not amused, and it said so.  Then it\nwent back to sleep under the old oak tree, where it had slept for many years before.\n"
+  - name: "a width of 20"
+    args: ["fmt", "-w", "20"]
+    stdin: "one two three four five six seven eight nine ten eleven twelve\n"
+  - name: "the old width"
+    args: ["fmt", "-30"]
+    stdin: "The quick brown fox jumps over the lazy dog. It was not amused, and it said so.  Then it\nwent back to sleep under the old oak tree, where it had slept for many years before.\n"
+  - name: "a goal"
+    args: ["fmt", "-g", "20"]
+    stdin: "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26\n"
+  - name: "a width and a goal"
+    args: ["fmt", "-w", "30", "-g", "10"]
+    stdin: "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16\n"
+  - name: "sentences"
+    args: ["fmt", "-w", "15"]
+    stdin: "Hello there.  How are you? I am fine.\n"
+  - name: "spaces are kept"
+    args: ["fmt"]
+    stdin: "a   b.  c d.\ne\n"
+  - name: "uniform spacing"
+    args: ["fmt", "-u"]
+    stdin: "a   b.  c d.\ne\n"
+  - name: "crown margin"
+    args: ["fmt", "-c"]
+    stdin: "  first line\nsecond line here\nthird\n"
+  - name: "crown margin ends at a new indentation"
+    args: ["fmt", "-c"]
+    stdin: "  a\n  b\nc\n"
+  - name: "tagged paragraph"
+    args: ["fmt", "-t"]
+    stdin: "a\n  b\n  c\n d\n"
+  - name: "tagged paragraph with the same indentation"
+    args: ["fmt", "-t"]
+    stdin: "a\nb\n  c\n"
+  - name: "tagged paragraph of one line"
+    args: ["fmt", "-t", "-w", "10"]
+    stdin: "  aaa bbb ccc ddd\n"
+  - name: "split only"
+    args: ["fmt", "-s", "-w", "6"]
+    stdin: "a b c d e f g h\n\n\nx\ny\n"
+  - name: "a prefix"
+    args: ["fmt", "-p", "> ", "-w", "8"]
+    stdin: "> a b c\n> d e\nx y\n> f\n"
+  - name: "a prefix and a blank line"
+    args: ["fmt", "-p", ">"]
+    stdin: "> a\n>\n> b\n"
+  - name: "tabs in the indentation"
+    args: ["fmt", "-w", "6"]
+    stdin: "\ta b\n\tc d\n"
+  - name: "a word longer than the width"
+    args: ["fmt", "-w", "10"]
+    stdin: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa b\n"
+  - name: "width zero"
+    args: ["fmt", "-w", "0"]
+    stdin: "a b\n"
+  - name: "goal zero"
+    args: ["fmt", "-g", "0"]
+    stdin: "a b\n"
+  - name: "trailing spaces"
+    args: ["fmt"]
+    stdin: "a b  \n"
+  - name: "no newline at the end"
+    args: ["fmt"]
+    stdin: "a\nb"
+  - name: "empty input"
+    args: ["fmt"]
+  - name: "closing marks after a sentence"
+    args: ["fmt"]
+    stdin: "He said \"stop.\"\nThen (it ended.)\nok\n"
+  - name: "a bad width"
+    args: ["fmt", "-w", "x"]
+    stdin: "a\n"
+  - name: "a width too large"
+    args: ["fmt", "-w", "2501"]
+    stdin: "a\n"
+  - name: "the largest width"
+    args: ["fmt", "-w", "2500"]
+    stdin: "a b\n"
+  - name: "a goal past the width"
+    args: ["fmt", "-g", "80"]
+    stdin: "a\n"
+  - name: "a goal past a width"
+    args: ["fmt", "-w", "10", "-g", "11"]
+    stdin: "a\n"
+  - name: "a digit after another flag"
+    args: ["fmt", "-u", "-5"]
+    stdin: "a\n"
+  - name: "a missing file"
+    args: ["fmt", "nofile", "f"]
+    files:
+      - {path: "f", data: "a\nb\n"}
+  - name: "a directory"
+    args: ["fmt", "d"]
+    files:
+      - {path: "d", dir: true}
+  - name: "an unknown flag"
+    args: ["fmt", "-x"]
+  - name: "a missing value"
+    args: ["fmt", "-w"]
+  - name: "an ambiguous flag"
+    args: ["fmt", "--t"]
+  - name: "files"
+    args: ["fmt", "f", "-"]
+    stdin: "x\ny\n"
+    files:
+      - {path: "f", data: "a\nb\n"}
+  - name: "prose at 30"
+    args: ["fmt", "-w", "30"]
+    stdin: "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife. However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered the rightful property of some one or other of their daughters.\n"
+  - name: "prose at 50"
+    args: ["fmt", "-w", "50"]
+    stdin: "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife. However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered the rightful property of some one or other of their daughters.\n"
+  - name: "prose at 60 with uniform spacing"
+    args: ["fmt", "-u", "-w", "60"]
+    stdin: "Call me Ishmael.  Some years ago, never mind how long precisely, having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. It is a way I have of driving off the spleen, and regulating the circulation.\n"
+  - name: "prose at the default width"
+    args: ["fmt"]
+    stdin: "Call me Ishmael.  Some years ago, never mind how long precisely, having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. It is a way I have of driving off the spleen, and regulating the circulation.\nWhenever I find myself growing grim about the mouth; whenever it is a damp, drizzly November in my soul; whenever I find myself involuntarily pausing before coffin warehouses.\n"
+  - name: "costs at 30"
+    args: ["fmt", "-w", "30"]
+    stdin: "The quick brown fox jumps over the lazy dog. It was not amused (not at all), and it said so: loudly; at length.  Mr. Fox did not care. Why? Nobody knows! The end.\n"
+  - name: "costs at 45"
+    args: ["fmt", "-w", "45"]
+    stdin: "The quick brown fox jumps over the lazy dog. It was not amused (not at all), and it said so: loudly; at length.  Mr. Fox did not care. Why? Nobody knows! The end.\n"
+  - name: "costs at 60 with a goal"
+    args: ["fmt", "-w", "60", "-g", "40"]
+    stdin: "The quick brown fox jumps over the lazy dog. It was not amused (not at all), and it said so: loudly; at length.  Mr. Fox did not care. Why? Nobody knows! The end.\n"
+  - name: "costs with uniform spacing"
+    args: ["fmt", "-u", "-w", "35"]
+    stdin: "The quick brown fox jumps over the lazy dog. It was not amused (not at all), and it said so: loudly; at length. Mr. Fox did not care. Why? Nobody knows! The end.\n"
+  - name: "a break before an opening mark"
+    args: ["fmt", "-w", "25"]
+    stdin: "one two three four five six (seven eight) nine \"ten eleven\" twelve [thirteen]\n"
+  - name: "a break after punctuation"
+    args: ["fmt", "-w", "25"]
+    stdin: "alpha beta gamma delta, epsilon zeta eta theta -- iota kappa lambda mu nu xi\n"
+  - name: "no break after a period inside a sentence"
+    args: ["fmt", "-w", "20"]
+    stdin: "See e.g. this one and Mr. Smith or etc. as well as i.e. that one too\n"
+  - name: "the first and the last word of a sentence"
+    args: ["fmt", "-w", "24"]
+    stdin: "Go.  A short one here.  It is a test of it.  Then more words follow to fill it up.\n"
+  - name: "lines of the width"
+    args: ["fmt", "-w", "20", "-g", "20"]
+    stdin: "aaaaaaaaaaaaaaaaa bb ccccccccccccccc dd eeeeeeeeeeeeeeeeeeeeee ff gg\n"
+  - name: "tabs between words"
+    args: ["fmt", "-w", "40"]
+    stdin: "a\tb c      d\nabc\tb c      d\nx y\tz end.\tnext one\n"
+  - name: "tabs after a line with a tab"
+    args: ["fmt"]
+    stdin: "c        d\nz\n\tq\n"
+  - name: "no tabs before the first tab"
+    args: ["fmt"]
+    stdin: "c        d\n\na\tb\n"
+  - name: "tabs in a blank line"
+    args: ["fmt"]
+    stdin: "c        d\n\t\nc        d\n"
+  - name: "tabs in the indentation of the output"
+    args: ["fmt", "-w", "20"]
+    stdin: "\ta b c d e f g h i j k\n          a b c d e f g h i\n"
+  - name: "tabs stop at the next file"
+    args: ["fmt", "f", "-"]
+    stdin: "c        d\n"
+    files:
+      - {path: "f", data: "x\ty\n"}
+  - name: "a tab only where it saves two spaces"
+    args: ["fmt"]
+    stdin: "x\nab c      d\ny\tz\n"
+  - name: "a tab as a sentence end"
+    args: ["fmt", "-u"]
+    stdin: "Abcdef.\tx y\nAbcde.\tx y\n"
+  - name: "split only reads the next indentation"
+    args: ["fmt", "-s"]
+    stdin: "c        d\n\tq\n"
+  - name: "split only and tagged"
+    args: ["fmt", "-s", "-t", "-w", "6"]
+    stdin: "aa bb cc\n  dd ee ff\n"
+  - name: "tagged after an indented paragraph"
+    args: ["fmt", "-t", "-w", "6"]
+    stdin: "x\n\ty\naa bb cc\n"
+  - name: "tagged at the start"
+    args: ["fmt", "-t", "-w", "6"]
+    stdin: "aa bb cc\n"
+  - name: "tagged after a blank line"
+    args: ["fmt", "-t", "-w", "6"]
+    stdin: "  x\n\naa bb cc\n"
+  - name: "crown and tagged"
+    args: ["fmt", "-c", "-t", "-w", "12"]
+    stdin: "    the a b c d e\n    one two three\nfour five six seven\n"
+  - name: "crown and tagged on one line"
+    args: ["fmt", "-c", "-t", "-w", "6"]
+    stdin: "aa bb cc\n"
+  - name: "a prefix with a space"
+    args: ["fmt", "-p", "> ", "-w", "8"]
+    stdin: "> aa bb cc\n>aa bb cc\n >  aa bb cc dd\n"
+  - name: "a prefix of spaces"
+    args: ["fmt", "-p", "  ", "-w", "8"]
+    stdin: "aa bb cc\n   aa bb cc\n\taa bb cc\n"
+  - name: "a prefix after spaces"
+    args: ["fmt", "-p", "  > ", "-w", "8"]
+    stdin: "  > aa bb cc\n   > aa bb cc\n > aa bb cc\n\t> aa bb cc\n"
+  - name: "a prefix and blanks"
+    args: ["fmt", "-p", "#"]
+    stdin: "  #  \t  \n#c        d\n#\n\tx\n"
+  - name: "a prefix with a different lead"
+    args: ["fmt", "-p", "#", "-c"]
+    stdin: "  #c        d\n #e  f\n"
+  - name: "a line without the prefix keeps no newline"
+    args: ["fmt", "-p", "#"]
+    stdin: "#a b\nc d"
+  - name: "white space in words"
+    args: ["fmt", "-w", "10"]
+    stdin: "a\rb c\fd e\vf \r g\x01h end.\ri j k l m\n"
+  - name: "a paragraph of more than 998 words is filled in pieces"
+    args: ["fmt"]
+    stdin: |
+      dddd x, yyyyyyyy ccc dddd a bb ccc dddd dddd yyyyyyyy a
+      (p (p (p yyyyyyyy (p dddd yyyyyyyy bb (p dddd a end.
+      yyyyyyyy (p yyyyyyyy bb end. bb bb yyyyyyyy yyyyyyyy bb a x,
+      dddd bb (p dddd ccc bb a (p dddd ccc (p (p
+      end. x, yyyyyyyy ccc ccc bb x, x, (p dddd end. ccc
+      x, end. bb dddd x, dddd a end. x, dddd end. a
+      yyyyyyyy end. yyyyyyyy end. yyyyyyyy ccc yyyyyyyy bb ccc a dddd ccc
+      end. bb a yyyyyyyy x, ccc yyyyyyyy dddd ccc yyyyyyyy (p yyyyyyyy
+      yyyyyyyy bb bb end. bb a bb bb x, ccc (p ccc
+      bb dddd a ccc x, yyyyyyyy bb end. x, x, x, a
+      (p dddd a a ccc ccc x, yyyyyyyy (p bb bb dddd
+      dddd (p (p ccc yyyyyyyy bb bb (p ccc (p bb (p
+      yyyyyyyy x, (p dddd a dddd a (p bb bb dddd a
+      a x, yyyyyyyy bb dddd dddd x, yyyyyyyy dddd a end. end.
+      bb x, yyyyyyyy dddd end. bb yyyyyyyy x, x, end. x, end.
+      bb dddd (p x, yyyyyyyy end. dddd end. yyyyyyyy yyyyyyyy x, x,
+      yyyyyyyy dddd (p bb end. ccc bb (p end. yyyyyyyy bb end.
+      end. end. end. end. yyyyyyyy dddd x, dddd dddd (p dddd dddd
+      dddd x, (p bb bb yyyyyyyy bb ccc yyyyyyyy a ccc a
+      dddd end. bb bb (p (p end. bb ccc x, bb x,
+      a bb ccc x, bb dddd a x, dddd end. x, x,
+      bb bb x, yyyyyyyy ccc ccc end. yyyyyyyy ccc yyyyyyyy bb bb
+      dddd bb end. ccc x, dddd bb a a ccc ccc x,
+      end. dddd (p bb bb ccc ccc dddd x, dddd yyyyyyyy ccc
+      ccc ccc (p a (p end. yyyyyyyy yyyyyyyy x, (p x, ccc
+      end. end. (p ccc end. (p end. dddd yyyyyyyy ccc (p (p
+      bb end. yyyyyyyy a a x, end. x, yyyyyyyy a ccc a
+      bb ccc (p ccc yyyyyyyy bb x, a x, x, bb x,
+      bb (p ccc dddd (p x, x, x, yyyyyyyy x, a ccc
+      x, a a dddd x, (p x, (p ccc end. ccc end.
+      a (p end. end. (p end. end. yyyyyyyy (p (p bb (p
+      (p x, ccc bb x, (p x, (p yyyyyyyy dddd ccc ccc
+      a bb end. dddd ccc yyyyyyyy end. dddd bb a a (p
+      dddd x, x, a a a ccc end. end. a a dddd
+      x, x, bb yyyyyyyy dddd a bb dddd (p yyyyyyyy bb yyyyyyyy
+      ccc bb ccc x, yyyyyyyy a end. yyyyyyyy dddd a end. bb
+      (p x, ccc dddd a yyyyyyyy end. end. end. end. a yyyyyyyy
+      dddd dddd dddd bb (p ccc x, dddd bb yyyyyyyy x, (p
+      (p x, ccc ccc (p bb dddd x, ccc dddd dddd yyyyyyyy
+      dddd x, ccc end. bb (p x, ccc dddd yyyyyyyy a x,
+      yyyyyyyy x, end. bb bb yyyyyyyy (p yyyyyyyy a (p x, dddd
+      a a x, x, (p bb ccc bb a (p end. bb
+      a dddd dddd bb a x, x, yyyyyyyy x, (p ccc (p
+      end. a (p (p dddd a yyyyyyyy (p (p ccc bb ccc
+      x, end. yyyyyyyy bb (p ccc end. ccc x, x, a yyyyyyyy
+      end. bb dddd (p (p end. dddd (p bb bb end. bb
+      ccc yyyyyyyy bb bb ccc ccc (p x, dddd dddd (p dddd
+      yyyyyyyy a x, end. bb (p a bb (p x, end. x,
+      bb bb dddd (p yyyyyyyy (p bb ccc a x, ccc yyyyyyyy
+      (p x, yyyyyyyy bb yyyyyyyy (p yyyyyyyy ccc bb ccc dddd (p
+      dddd end. ccc dddd a x, x, bb ccc x, yyyyyyyy end.
+      ccc dddd yyyyyyyy a bb ccc dddd bb ccc ccc (p end.
+      yyyyyyyy bb (p end. bb yyyyyyyy (p (p yyyyyyyy x, (p dddd
+      end. a bb a x, yyyyyyyy a end. x, a ccc bb
+      (p a a a bb x, ccc dddd x, x, x, bb
+      dddd dddd dddd end. bb yyyyyyyy a dddd a bb yyyyyyyy x,
+      ccc end. dddd a x, x, yyyyyyyy ccc x, end. ccc a
+      end. a a end. ccc end. dddd a ccc a ccc x,
+      end. (p end. x, end. ccc x, (p (p dddd x, bb
+      end. a end. x, bb end. a a (p yyyyyyyy dddd a
+      a ccc a x, x, dddd yyyyyyyy dddd (p (p end. yyyyyyyy
+      yyyyyyyy (p bb yyyyyyyy x, yyyyyyyy (p yyyyyyyy a dddd dddd ccc
+      yyyyyyyy yyyyyyyy x, dddd end. x, a end. dddd yyyyyyyy yyyyyyyy end.
+      (p x, a (p dddd ccc x, ccc ccc dddd dddd a
+      yyyyyyyy dddd bb ccc end. end. a ccc (p bb x, bb
+      end. bb ccc a bb x, end. x, end. ccc a ccc
+      yyyyyyyy a a (p (p x, yyyyyyyy dddd a x, (p x,
+      end. yyyyyyyy ccc end. yyyyyyyy bb bb dddd x, dddd yyyyyyyy a
+      (p end. dddd end. x, end. yyyyyyyy a a a yyyyyyyy a
+      dddd dddd bb bb (p ccc ccc (p (p bb a end.
+      end. a x, bb end. x, end. (p dddd dddd a bb
+      dddd (p end. a bb yyyyyyyy end. yyyyyyyy bb ccc x, yyyyyyyy
+      x, (p yyyyyyyy (p (p bb yyyyyyyy x, yyyyyyyy x, yyyyyyyy end.
+      end. (p (p a dddd bb end. bb a ccc a a
+      bb dddd (p (p end. dddd bb end. x, end. (p ccc
+      (p x, end. end. ccc yyyyyyyy end. a bb a dddd yyyyyyyy
+      dddd ccc ccc bb ccc end. (p (p ccc dddd yyyyyyyy end.
+      yyyyyyyy yyyyyyyy a ccc a (p bb ccc x, (p bb yyyyyyyy
+      end. bb a bb end. ccc yyyyyyyy x, a yyyyyyyy x, a
+      a ccc (p ccc (p ccc end. (p yyyyyyyy end. x, x,
+      end. x, a dddd ccc yyyyyyyy end. ccc bb end. end. a
+      ccc (p end. ccc (p yyyyyyyy ccc dddd yyyyyyyy x, end. a
+      end. dddd yyyyyyyy ccc (p bb dddd bb a bb ccc end.
+      dddd a yyyyyyyy ccc (p x, end. yyyyyyyy dddd a yyyyyyyy yyyyyyyy
+      yyyyyyyy end. a yyyyyyyy dddd x, (p end. bb (p bb a
+      (p ccc x, dddd x, ccc ccc x, end. ccc bb a
+      x, (p bb a x, a ccc (p ccc ccc yyyyyyyy ccc
+      x, ccc x, x, a x, bb dddd (p (p x, ccc
+      ccc yyyyyyyy (p dddd yyyyyyyy a x, x, ccc bb bb yyyyyyyy
+      bb dddd a ccc ccc yyyyyyyy ccc end. bb x, a a
+      (p ccc end. a bb (p ccc yyyyyyyy end. end. (p yyyyyyyy
+      x, x, bb (p ccc x, yyyyyyyy yyyyyyyy
+  - name: "a paragraph in pieces with a width"
+    args: ["fmt", "-w", "30"]
+    stdin: |
+      bb ccc ccc dddd ccc (p yyyyyyyy dddd dddd ccc yyyyyyyy ccc
+      ccc dddd dddd a yyyyyyyy dddd bb bb yyyyyyyy x, ccc ccc
+      end. dddd (p ccc dddd a end. end. bb end. bb yyyyyyyy
+      ccc dddd x, bb a yyyyyyyy (p x, ccc yyyyyyyy end. yyyyyyyy
+      ccc dddd ccc end. dddd yyyyyyyy a dddd dddd a x, x,
+      yyyyyyyy bb (p ccc (p dddd (p yyyyyyyy ccc yyyyyyyy dddd (p
+      end. (p dddd dddd a a yyyyyyyy yyyyyyyy end. (p ccc a
+      (p x, x, bb dddd yyyyyyyy dddd bb ccc bb end. (p
+      bb ccc dddd ccc bb (p x, (p yyyyyyyy yyyyyyyy yyyyyyyy bb
+      x, dddd x, x, bb x, bb yyyyyyyy end. yyyyyyyy (p ccc
+      bb yyyyyyyy dddd a ccc end. (p dddd a ccc (p a
+      (p a dddd bb bb yyyyyyyy a a end. (p x, x,
+      yyyyyyyy x, dddd a x, dddd a x, bb bb x, bb
+      bb dddd ccc end. (p yyyyyyyy (p ccc dddd x, yyyyyyyy end.
+      dddd yyyyyyyy a end. (p dddd x, x, end. end. x, ccc
+      yyyyyyyy x, a x, dddd x, yyyyyyyy ccc x, ccc x, (p
+      a yyyyyyyy a a x, bb (p end. end. end. yyyyyyyy end.
+      bb yyyyyyyy bb (p ccc bb (p end. x, dddd (p ccc
+      (p end. yyyyyyyy bb yyyyyyyy (p yyyyyyyy end. dddd bb bb yyyyyyyy
+      (p dddd dddd ccc end. end. ccc dddd a end. dddd ccc
+      dddd (p yyyyyyyy yyyyyyyy x, dddd bb end. x, yyyyyyyy a end.
+      yyyyyyyy bb yyyyyyyy end. ccc a dddd end. (p dddd a dddd
+      a ccc ccc dddd x, yyyyyyyy end. bb bb dddd bb dddd
+      a x, yyyyyyyy a a end. end. end. (p yyyyyyyy end. x,
+      (p ccc end. bb x, end. a a bb bb ccc yyyyyyyy
+      ccc a (p end. dddd a yyyyyyyy x, dddd x, yyyyyyyy end.
+      x, dddd bb x, x, a a a a ccc yyyyyyyy bb
+      a end. (p yyyyyyyy yyyyyyyy dddd bb bb yyyyyyyy bb x, ccc
+      yyyyyyyy x, a bb bb a bb ccc end. bb dddd yyyyyyyy
+      (p yyyyyyyy bb x, ccc end. ccc dddd end. yyyyyyyy ccc a
+      dddd end. bb x, end. a end. end. bb bb bb dddd
+      ccc a (p a x, x, a dddd ccc yyyyyyyy ccc bb
+      (p x, x, bb a (p bb ccc a bb x, a
+      a x, end. bb bb a bb (p ccc yyyyyyyy ccc yyyyyyyy
+      ccc end. a bb a bb x, dddd ccc bb a yyyyyyyy
+      yyyyyyyy end. end. dddd dddd a x, yyyyyyyy end. x, end. ccc
+      ccc a end. bb x, ccc dddd dddd ccc (p bb dddd
+      x, a ccc end. end. end. dddd x, a end. (p yyyyyyyy
+      a x, end. dddd x, bb ccc bb x, x, a end.
+      x, (p bb a a x, x, ccc dddd (p dddd ccc
+      a bb end. bb ccc (p bb dddd a (p (p (p
+      (p yyyyyyyy dddd ccc bb x, x, (p yyyyyyyy yyyyyyyy (p dddd
+      ccc ccc x, ccc x, end. ccc (p yyyyyyyy dddd a dddd
+      end. (p dddd dddd end. end. bb yyyyyyyy x, end. ccc yyyyyyyy
+      (p x, ccc bb x, dddd end. (p a end. yyyyyyyy bb
+      ccc dddd (p (p ccc x, a end. (p a x, yyyyyyyy
+      (p ccc ccc x, dddd (p (p end. yyyyyyyy ccc x, x,
+      dddd (p bb (p dddd end. x, (p (p (p bb ccc
+      end. end. bb (p end. (p ccc x, dddd a (p end.
+      bb end. ccc (p a dddd dddd (p yyyyyyyy ccc end. (p
+      x, a (p ccc end. a ccc ccc a dddd a (p
+      end. yyyyyyyy yyyyyyyy bb yyyyyyyy ccc (p (p ccc bb end. yyyyyyyy
+      a bb x, x, x, a x, dddd ccc a ccc ccc
+      a x, a ccc x, ccc ccc end. ccc dddd dddd (p
+      dddd dddd yyyyyyyy bb (p bb ccc ccc x, x, end. ccc
+      bb a ccc (p bb a dddd end. x, (p (p yyyyyyyy
+      bb end. yyyyyyyy dddd end. a yyyyyyyy dddd a end. (p dddd
+      end. ccc a (p end. dddd a x, end. bb (p ccc
+      dddd (p a a yyyyyyyy a end. end. yyyyyyyy x, ccc (p
+      dddd (p end. ccc ccc (p dddd bb ccc (p x, x,
+      ccc yyyyyyyy ccc end. end. x, dddd x, (p dddd a x,
+      ccc x, ccc end. (p bb (p dddd bb a a (p
+      end. a yyyyyyyy yyyyyyyy end. x, yyyyyyyy bb yyyyyyyy x, ccc yyyyyyyy
+      bb end. (p (p yyyyyyyy x, x, dddd dddd end. (p (p
+      ccc dddd x, ccc x, (p dddd x, a dddd (p bb
+      yyyyyyyy dddd yyyyyyyy bb ccc dddd ccc dddd yyyyyyyy a ccc a
+      yyyyyyyy yyyyyyyy bb yyyyyyyy dddd bb ccc yyyyyyyy bb ccc (p bb
+      end. a (p (p ccc (p bb a dddd yyyyyyyy ccc bb
+      x, x, dddd x, (p ccc (p bb ccc bb end. x,
+      bb x, (p dddd dddd yyyyyyyy (p a ccc bb ccc (p
+      x, ccc x, end. ccc bb yyyyyyyy bb a bb dddd dddd
+      yyyyyyyy end. end. bb end. yyyyyyyy x, a yyyyyyyy (p yyyyyyyy ccc
+      (p x, (p a x, dddd dddd ccc x, x, dddd x,
+      end. dddd (p yyyyyyyy (p yyyyyyyy a end. bb x, yyyyyyyy a
+      x, end. (p dddd yyyyyyyy (p yyyyyyyy ccc (p x, yyyyyyyy x,
+      x, x, bb ccc end. dddd (p x, end. end. end. x,
+      a ccc bb yyyyyyyy dddd end. ccc a end. yyyyyyyy x, yyyyyyyy
+      (p end. dddd x, x, end. bb dddd x, yyyyyyyy a dddd
+      (p end. ccc yyyyyyyy end. dddd end. bb x, ccc a end.
+      ccc x, (p a yyyyyyyy a end. a bb bb end. a
+      x, yyyyyyyy x, a x, x, x, bb (p x, ccc bb
+      ccc x, x, bb (p x, (p end. x, x, ccc yyyyyyyy
+      x, bb dddd a end. end. x, yyyyyyyy ccc ccc dddd bb
+      dddd bb ccc (p x, ccc dddd a (p x, (p yyyyyyyy
+      dddd (p ccc (p x, yyyyyyyy x, dddd end. bb a (p
+      bb ccc bb (p x, yyyyyyyy (p ccc ccc dddd x, ccc
+      end. x, dddd a end. dddd dddd (p (p x, dddd ccc
+      a bb ccc (p end. ccc dddd end. end. end. end. dddd
+      x, (p (p end. bb x, (p ccc bb yyyyyyyy x, end.
+      bb yyyyyyyy bb dddd dddd bb yyyyyyyy dddd x, a (p bb
+      yyyyyyyy end. bb a ccc dddd dddd a ccc end. end. end.
+      ccc bb yyyyyyyy end. ccc a a bb
+  - name: "a paragraph in pieces with -u"
+    args: ["fmt", "-u"]
+    stdin: "ccc bb end. bb (p (p (p yyyyyyyy dddd bb (p a yyyyyyyy yyyyyyyy a (p
+      end. dddd bb x, a a a a yyyyyyyy dddd yyyyyyyy a dddd (p (p dddd x,
+      dddd dddd (p end. a yyyyyyyy bb ccc end. bb x, yyyyyyyy dddd end. end.
+      (p yyyyyyyy a (p dddd yyyyyyyy yyyyyyyy ccc x, x, bb (p bb ccc
+      yyyyyyyy x, (p a (p a end. yyyyyyyy ccc ccc dddd a dddd dddd yyyyyyyy
+      x, x, (p end. a yyyyyyyy ccc dddd yyyyyyyy a (p x, dddd yyyyyyyy (p x,
+      yyyyyyyy x, a x, (p a dddd ccc ccc bb end. a bb bb a (p a end. dddd
+      end. bb ccc x, end. bb ccc ccc end. ccc end. end. (p x, (p (p bb a
+      end. yyyyyyyy x, yyyyyyyy dddd end. bb end. dddd yyyyyyyy a dddd a
+      yyyyyyyy ccc a ccc (p yyyyyyyy dddd (p dddd a yyyyyyyy x, yyyyyyyy a
+      end. ccc dddd a end. bb bb end. end. ccc yyyyyyyy end. ccc a a dddd (p
+      ccc a yyyyyyyy dddd x, bb dddd yyyyyyyy dddd (p bb yyyyyyyy end. (p a
+      x, yyyyyyyy end. a ccc dddd x, ccc x, yyyyyyyy dddd end. bb yyyyyyyy
+      x, (p dddd bb a bb ccc ccc ccc dddd end. x, end. x, x, x, bb end. dddd
+      (p ccc bb x, a yyyyyyyy bb yyyyyyyy ccc ccc x, bb yyyyyyyy bb dddd bb
+      end. x, end. bb (p end. bb a end. a a bb yyyyyyyy bb a dddd dddd
+      yyyyyyyy ccc bb (p ccc dddd ccc bb yyyyyyyy yyyyyyyy end. end. (p x,
+      bb dddd x, a a a end. x, (p yyyyyyyy x, yyyyyyyy bb bb x, (p bb end.
+      dddd (p x, end. ccc dddd end. dddd dddd x, bb end. bb (p bb x, dddd
+      yyyyyyyy end. a x, ccc x, end. dddd x, bb bb dddd dddd a dddd yyyyyyyy
+      bb end. bb bb a a end. x, (p (p ccc bb x, bb ccc ccc ccc ccc x, end.
+      bb end. ccc dddd ccc a x, dddd ccc end. yyyyyyyy ccc a dddd end. bb (p
+      yyyyyyyy end. (p (p a yyyyyyyy x, ccc end. (p a yyyyyyyy a a x, ccc
+      ccc ccc end. end. yyyyyyyy yyyyyyyy ccc bb dddd (p a ccc x, (p dddd
+      dddd x, (p (p dddd yyyyyyyy x, end. dddd a bb x, ccc dddd end. end.
+      end. x, ccc (p bb bb yyyyyyyy ccc ccc end. yyyyyyyy dddd a (p yyyyyyyy
+      x, yyyyyyyy ccc a bb end. bb end. bb ccc bb (p dddd yyyyyyyy yyyyyyyy
+      yyyyyyyy ccc x, (p ccc (p dddd bb yyyyyyyy yyyyyyyy bb end. end. dddd
+      yyyyyyyy a dddd (p a a dddd end. dddd ccc end. ccc dddd end. end. end.
+      (p ccc x, (p yyyyyyyy bb dddd yyyyyyyy dddd end. bb a bb a end. ccc bb
+      x, end. yyyyyyyy x, x, a bb (p (p x, end. yyyyyyyy x, (p bb yyyyyyyy
+      yyyyyyyy dddd a end. dddd (p yyyyyyyy end. ccc (p dddd x, a yyyyyyyy
+      yyyyyyyy yyyyyyyy x, bb (p dddd end. a yyyyyyyy ccc yyyyyyyy end. ccc
+      bb a x, end. yyyyyyyy end. ccc (p end. (p ccc (p a end. bb yyyyyyyy bb
+      x, bb (p a ccc ccc bb yyyyyyyy end. end. dddd dddd dddd x, end. bb bb
+      x, (p a ccc end. end. x, dddd yyyyyyyy yyyyyyyy ccc (p end. x, dddd
+      end. dddd a yyyyyyyy x, yyyyyyyy dddd end. dddd bb ccc (p ccc end. (p
+      ccc ccc ccc (p x, end. yyyyyyyy dddd bb dddd end. bb bb dddd yyyyyyyy
+      x, (p bb ccc a a a dddd a (p (p x, end. bb ccc bb dddd yyyyyyyy dddd
+      (p (p yyyyyyyy ccc dddd dddd end. (p yyyyyyyy dddd (p end. x, (p bb
+      dddd bb a a a (p x, yyyyyyyy end. dddd yyyyyyyy ccc ccc a a yyyyyyyy
+      ccc a yyyyyyyy end. ccc bb (p end. a a a ccc a end. bb yyyyyyyy bb
+      dddd a (p ccc end. dddd (p yyyyyyyy x, end. end. dddd dddd a ccc x,
+      yyyyyyyy a x, yyyyyyyy dddd yyyyyyyy bb end. bb end. ccc bb ccc a dddd
+      yyyyyyyy a a bb (p x, bb x, a ccc a (p ccc yyyyyyyy (p a end. bb end.
+      x, bb end. a yyyyyyyy a end. x, ccc end. yyyyyyyy bb end. bb yyyyyyyy
+      dddd dddd x, x, yyyyyyyy (p bb ccc (p a end. ccc dddd x, yyyyyyyy x,
+      bb yyyyyyyy x, ccc bb a end. x, yyyyyyyy end. x, x, end. x, a bb ccc
+      x, x, x, bb (p end. (p (p x, yyyyyyyy bb a ccc a (p end. dddd x, x, x,
+      yyyyyyyy end. (p x, ccc a ccc end. dddd ccc bb ccc yyyyyyyy a bb end.
+      bb dddd end. bb bb bb dddd ccc yyyyyyyy a x, (p end. dddd dddd (p dddd
+      yyyyyyyy (p x, dddd (p bb end. yyyyyyyy dddd a yyyyyyyy (p bb yyyyyyyy
+      yyyyyyyy a x, (p a dddd end. a bb end. x, end. yyyyyyyy yyyyyyyy end.
+      (p end. ccc (p ccc ccc end. a yyyyyyyy a x, yyyyyyyy yyyyyyyy end. a
+      bb bb a yyyyyyyy end. (p end. x, (p x, yyyyyyyy (p bb (p x, ccc
+      yyyyyyyy ccc a ccc end. x, ccc end. yyyyyyyy end. end. yyyyyyyy end.
+      yyyyyyyy x, (p dddd (p yyyyyyyy yyyyyyyy bb bb ccc dddd ccc dddd a bb
+      end. ccc (p bb yyyyyyyy ccc a bb yyyyyyyy a dddd yyyyyyyy x, a bb
+      yyyyyyyy bb end. end. ccc (p a dddd bb yyyyyyyy bb (p end. (p yyyyyyyy
+      bb (p bb ccc yyyyyyyy dddd ccc end. yyyyyyyy end. (p dddd x, (p bb a
+      x, end. a (p end. bb dddd end. end. dddd yyyyyyyy ccc ccc end. dddd
+      yyyyyyyy a ccc yyyyyyyy end. end. (p end. end. (p dddd (p x, (p dddd
+      x, ccc ccc (p ccc a x, ccc dddd x, (p (p x, bb ccc ccc end. dddd bb a
+      ccc bb dddd dddd end. yyyyyyyy x, a a end. dddd bb dddd end. x, end.
+      yyyyyyyy a bb x, x, ccc bb end. ccc a x, bb bb bb end. x, dddd end. a
+      x, a bb ccc yyyyyyyy x, dddd bb x, end. a x, bb x, ccc end. yyyyyyyy
+      bb (p yyyyyyyy yyyyyyyy end. dddd end. ccc a bb ccc dddd dddd yyyyyyyy
+      end. a end. end. end. (p ccc yyyyyyyy bb x, bb x, a end. (p ccc ccc bb
+      ccc dddd (p x, x, end. ccc ccc yyyyyyyy (p yyyyyyyy\n"

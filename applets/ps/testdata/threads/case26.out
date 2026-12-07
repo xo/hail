@@ -1,0 +1,5 @@
+USER         PID     LWP %CPU NLWP %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root           3       3  0.0    1  0.0   7012  2600 ?        S<   21:02   0:00 sleep 1000
+root           4       4  0.0    3  0.0 166176 10920 ?        S<l  21:02   0:00 python3 thr.py
+root           4       6  0.0    3  0.0 166176 10920 ?        S<l  21:02   0:00 python3 thr.py
+root           4       7  0.0    3  0.0 166176 10920 ?        S<l  21:02   0:00 python3 thr.py

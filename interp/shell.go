@@ -16,6 +16,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/xo/hail/applet"
 	"github.com/xo/hail/syntax"
 	"github.com/xo/hail/vfs"
 )
@@ -93,6 +94,11 @@ type Config struct {
 	// GNU bash, in a build with the tag gnubash that holds them (D38). Any
 	// other shell gives the short texts of hail.
 	BashHelp bool
+	// Applets returns the applet of this build that a name runs, or nil.
+	// When it is set, a command that the search of PATH does not find runs
+	// the applet of its name in the process of the shell, as the option
+	// applet_fallback of D48 asks. nil runs no applet.
+	Applets func(name string) *applet.Command
 }
 
 // Shell is the state of a shell, and runs its commands.
@@ -164,7 +170,9 @@ type Shell struct {
 	// logoutFile is Config.LogoutFile. loggedOut is true once the shell
 	// ran it, so that it runs once.
 	logoutFile string
-	loggedOut  bool
+	// applets is Config.Applets.
+	applets   func(name string) *applet.Command
+	loggedOut bool
 	// bashHelp is Config.BashHelp.
 	bashHelp bool
 	// noErrExit counts the contexts where set -e does not apply, such as
@@ -489,6 +497,7 @@ func New(cfg Config) *Shell {
 	s.fam.top = s.pending
 	s.fam.ctl.out = cfg.Stderr
 	s.logoutFile, s.bashHelp = cfg.LogoutFile, cfg.BashHelp
+	s.applets = cfg.Applets
 	s.opts.shopt["restricted_shell"] = cfg.Restricted
 	s.initVars(cfg)
 	s.initDynamicVars()
