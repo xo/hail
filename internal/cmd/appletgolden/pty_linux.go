@@ -25,13 +25,27 @@ func openPTY(t *applettest.Terminal) (master, slave *os.File, err error) {
 			}
 		}
 	}()
-	mfd := int(master.Fd())
-	if err := unix.IoctlSetPointerInt(mfd, unix.TIOCSPTLCK, 0); err != nil {
-		return nil, nil, fmt.Errorf("unlocking the pseudo-terminal: %w", err)
-	}
-	n, err := unix.IoctlGetUint32(mfd, unix.TIOCGPTN)
+	// Fd would put the master in blocking mode, and then Close could not
+	// end a read of it, which the hangup after the keys of a case needs.
+	conn, err := master.SyscallConn()
 	if err != nil {
-		return nil, nil, fmt.Errorf("finding the slave of the pseudo-terminal: %w", err)
+		return nil, nil, err
+	}
+	var n uint32
+	var ioctlErr error
+	if err := conn.Control(func(mfd uintptr) {
+		if ioctlErr = unix.IoctlSetPointerInt(int(mfd), unix.TIOCSPTLCK, 0); ioctlErr != nil {
+			ioctlErr = fmt.Errorf("unlocking the pseudo-terminal: %w", ioctlErr)
+			return
+		}
+		if n, ioctlErr = unix.IoctlGetUint32(int(mfd), unix.TIOCGPTN); ioctlErr != nil {
+			ioctlErr = fmt.Errorf("finding the slave of the pseudo-terminal: %w", ioctlErr)
+		}
+	}); err != nil {
+		return nil, nil, err
+	}
+	if ioctlErr != nil {
+		return nil, nil, ioctlErr
 	}
 	slave, err = os.OpenFile(fmt.Sprintf("/dev/pts/%d", n), os.O_RDWR|unix.O_NOCTTY|unix.O_CLOEXEC, 0)
 	if err != nil {

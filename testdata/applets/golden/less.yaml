@@ -1,0 +1,3079 @@
+# The answers of less 710 (PCRE2 regular expressions) to the cases in testdata/applets/less.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: less 710 (PCRE2 regular expressions)
+cases:
+- name: one file
+  stdout: |
+    line 1
+    line 2
+    line 3
+    line 4
+    line 5
+    line 6
+    line 7
+    line 8
+    line 9
+    line 10
+    line 11
+    line 12
+    line 13
+    line 14
+    line 15
+    line 16
+    line 17
+    line 18
+    line 19
+    line 20
+    line 21
+    line 22
+    line 23
+    line 24
+    line 25
+    line 26
+    line 27
+    line 28
+    line 29
+    line 30
+    line 31
+    line 32
+    line 33
+    line 34
+    line 35
+    line 36
+    line 37
+    line 38
+    line 39
+    line 40
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    data: |
+      héllo wörld 中文 x
+       seven
+    mode: "644"
+  - path: blank
+    data: |
+      a
+      
+      
+      
+      b
+      
+      
+      c
+    mode: "644"
+  - path: ctl
+    data64: cmVkIBtbMzFtUhtbMG0geAphAWIJYwpiaW6A/3oKb3ZlciBiCGJvIF8IdQo=
+    mode: "644"
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: f2
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: long
+    data: |
+      short line
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      	after a tab
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: several files
+  stdout: |-
+    a
+    b
+    c
+    x
+    y
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: f2
+    data: |-
+      x
+      y
+    mode: "644"
+- name: the standard input
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0
+- name: a dash names the standard input
+  stdout: |
+    a
+    b
+    c
+    from the input
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+- name: options do not change the copy
+  stdout: |
+    a
+    b
+    c
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+- name: a missing file before the first file
+  stdout: |
+    a
+    b
+    c
+  stderr: "missing: No such file or directory\n"
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+- name: a missing file after the first file
+  stdout: "a\nb\nc\nmissing: No such file or directory\nx\ny"
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: f2
+    data: |-
+      x
+      y
+    mode: "644"
+- name: no file opens
+  stdout: ""
+  stderr: "missing: No such file or directory\nother: No such file or directory\n"
+  status: 1
+- name: a directory
+  stdout: |
+    a
+    b
+    c
+  stderr: |
+    d is a directory
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+- name: two dashes end the options
+  stdout: |
+    dash
+  stderr: ""
+  status: 0
+  files:
+  - path: -N
+    data: |
+      dash
+    mode: "644"
+- name: an unknown option
+  stdout: |
+    a
+    b
+    c
+  stderr: |
+    There is no -Z option ("less --help" for help)
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+- name: an unknown long option
+  stdout: |
+    a
+    b
+    c
+  stderr: |
+    There is no --nothing option ("less --help" for help)
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+- name: an ambiguous long option
+  stdout: |
+    a
+    b
+    c
+  stderr: |
+    --qui is an ambiguous abbreviation ("less --help" for help)
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+- name: a long option takes no value
+  stdout: |
+    a
+    b
+    c
+  stderr: |
+    The --quiet=1 option should not be followed by =
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+- name: a long option in another case
+  stdout: |
+    a
+    b
+    c
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+- name: an option needs a number
+  stdout: |
+    a
+    b
+    c
+  stderr: |
+    Number is required after -y (--max-forw-scroll)
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+- name: the window needs a number
+  stdout: ""
+  stderr: |
+    Number is required after -z
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+- name: a long option needs a number
+  stdout: ""
+  stderr: |
+    Number is required after window=x
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+- name: the shift needs a number
+  stdout: ""
+  stderr: "Number is required after -#\n"
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+- name: a pattern needs a value
+  stdout: ""
+  stderr: |
+    Value is required after -p (--pattern)
+  status: 1
+- name: the variable LESS
+  stdout: |
+    a
+    b
+    c
+  stderr: |
+    There is no -Z option ("less --help" for help)
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+- name: no file with the input on a terminal
+  stdout: ""
+  stderr: |
+    Missing filename ("less --help" for help)
+  status: 1
+- name: the first screen and the end of the keys
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLbGluZSAxMA0KOhtbSw==
+  stderr: ""
+  status: 15
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: pages forward and back
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLbGluZSAxMA0KbGluZSAxMQ0KbGluZSAxMg0KbGluZSAxMw0KbGluZSAxNA0KbGluZSAxNQ0KbGluZSAxNg0KbGluZSAxNw0KbGluZSAxOA0KOhtbSw0bW0tsaW5lIDE5DQpsaW5lIDIwDQpsaW5lIDIxDQpsaW5lIDIyDQpsaW5lIDIzDQpsaW5lIDI0DQpsaW5lIDI1DQpsaW5lIDI2DQpsaW5lIDI3DQo6G1tLDRtbSxtbSBtNbGluZSAxOA0KG1tIG01saW5lIDE3DQobW0gbTWxpbmUgMTYNChtbSBtNbGluZSAxNQ0KG1tIG01saW5lIDE0DQobW0gbTWxpbmUgMTMNChtbSBtNbGluZSAxMg0KG1tIG01saW5lIDExDQobW0gbTWxpbmUgMTANChtbMTA7MUgNG1tLOhtbSw0bW0sNG1tLG1s/MWwbPhtbPzEwNDls
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: lines forward and back
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLbGluZSAxMA0KOhtbSw0bW0tsaW5lIDExDQo6G1tLDRtbS2xpbmUgMTINCjobW0sNG1tLG1tIG01saW5lIDMNChtbMTA7MUgNG1tLOhtbSw0bW0sbW0gbTWxpbmUgMg0KG1sxMDsxSA0bW0s6G1tLDRtbSzobW0s1CDUNG1tLbGluZSAxMQ0KbGluZSAxMg0KbGluZSAxMw0KbGluZSAxNA0KbGluZSAxNQ0KOhtbSw0bW0s6G1tLMwgzDRtbSxtbSBtNbGluZSA2DQobW0gbTWxpbmUgNQ0KG1tIG01saW5lIDQNChtbMTA7MUgNG1tLOhtbSw0bW0sNG1tLG1s/MWwbPhtbPzEwNDls
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: the arrows and the pages of the keypad
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLIBtbS0VTQwgICEVTQxtbS08ITxtbS0IIQg0bW0tsaW5lIDEwDQo6G1tLDRtbSyAbW0tFU0MICAhFU0MbW0tPCE8bW0tCCEING1tLbGluZSAxMQ0KOhtbSw0bW0sgG1tLRVNDCAgIRVNDG1tLTwhPG1tLQQhBDRtbSxtbSBtNbGluZSAyDQobWzEwOzFIDRtbSzobW0sNG1tLIBtbS0VTQwgICEVTQxtbS1sIWxtbSzYINhtbS34Ifg0bW0tsaW5lIDExDQpsaW5lIDEyDQpsaW5lIDEzDQpsaW5lIDE0DQpsaW5lIDE1DQpsaW5lIDE2DQpsaW5lIDE3DQpsaW5lIDE4DQpsaW5lIDE5DQo6G1tLDRtbSyAbW0tFU0MICAhFU0MbW0tbCFsbW0s1CDUbW0t+CH4NG1tLG1tIG01saW5lIDEwDQobW0gbTWxpbmUgOQ0KG1tIG01saW5lIDgNChtbSBtNbGluZSA3DQobW0gbTWxpbmUgNg0KG1tIG01saW5lIDUNChtbSBtNbGluZSA0DQobW0gbTWxpbmUgMw0KG1tIG01saW5lIDINChtbMTA7MUgNG1tLOhtbSw0bW0sNG1tLG1s/MWwbPhtbPzEwNDls
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: half screens
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLbGluZSAxMA0KbGluZSAxMQ0KbGluZSAxMg0KbGluZSAxMw0KbGluZSAxNA0KOhtbSw0bW0tsaW5lIDE1DQpsaW5lIDE2DQpsaW5lIDE3DQpsaW5lIDE4DQpsaW5lIDE5DQo6G1tLDRtbSxtbSBtNbGluZSAxMA0KG1tIG01saW5lIDkNChtbSBtNbGluZSA4DQobW0gbTWxpbmUgNw0KG1tIG01saW5lIDYNChtbMTA7MUgNG1tLOhtbSw0bW0s6G1tLMggyDRtbS2xpbmUgMTUNCmxpbmUgMTYNCjobW0sNG1tLbGluZSAxNw0KbGluZSAxOA0KOhtbSw0bW0sNG1tLG1s/MWwbPhtbPzEwNDls
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a window of a size
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLOhtbSzMIMw0bW0tsaW5lIDEwDQpsaW5lIDExDQpsaW5lIDEyDQo6G1tLDRtbS2xpbmUgMTMNCmxpbmUgMTQNCmxpbmUgMTUNCjobW0sNG1tLG1tIG01saW5lIDYNChtbSBtNbGluZSA1DQobW0gbTWxpbmUgNA0KG1sxMDsxSA0bW0s6G1tLDRtbSw0bW0sbWz8xbBs+G1s/MTA0OWw=
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: the end, the start and a line
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLLi4uc2tpcHBpbmcuLi4NCmxpbmUgMzINCmxpbmUgMzMNCmxpbmUgMzQNCmxpbmUgMzUNCmxpbmUgMzYNCmxpbmUgMzcNCmxpbmUgMzgNCmxpbmUgMzkNCmxpbmUgNDANChtbN20oRU5EKRtbMjdtG1tLDRtbSxtbSBtbMkobW0gbTWxpbmUgOQ0KG1tIG01saW5lIDgNChtbSBtNbGluZSA3DQobW0gbTWxpbmUgNg0KG1tIG01saW5lIDUNChtbSBtNbGluZSA0DQobW0gbTWxpbmUgMw0KG1tIG01saW5lIDINChtbSBtNbGluZSAxDQobWzEwOzFIDRtbSzobW0sNG1tLOhtbSzIIMhtbSzAIMA0bW0suLi5za2lwcGluZy4uLg0KbGluZSAyMA0KbGluZSAyMQ0KbGluZSAyMg0KbGluZSAyMw0KbGluZSAyNA0KbGluZSAyNQ0KbGluZSAyNg0KbGluZSAyNw0KbGluZSAyOA0KOhtbSw0bW0s6G1tLMQgxG1tLNQg1DRtbSxtbSBtNbGluZSAxOQ0KG1tIG01saW5lIDE4DQobW0gbTWxpbmUgMTcNChtbSBtNbGluZSAxNg0KG1tIG01saW5lIDE1DQobWzEwOzFIDRtbSzobW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a percent and the position
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLOhtbSzUINRtbSzAIMA0bW0suLi5za2lwcGluZy4uLg0KbGluZSAyMQ0KbGluZSAyMg0KbGluZSAyMw0KbGluZSAyNA0KbGluZSAyNQ0KbGluZSAyNg0KbGluZSAyNw0KbGluZSAyOA0KbGluZSAyOQ0KOhtbSw0bW0sNG1tLG1s3bWw0MCBsaW5lcyAyMS0yOS80MCBieXRlIDIyMy8zMTEgNzIlICAocHJlc3MgUkVUVVJOKRtbMjdtG1sxMDsxSBtbSxtbSBtbMkobW0hsaW5lIDIxDQpsaW5lIDIyDQpsaW5lIDIzDQpsaW5lIDI0DQpsaW5lIDI1DQpsaW5lIDI2DQpsaW5lIDI3DQpsaW5lIDI4DQpsaW5lIDI5DQo6G1tLDRtbSw0bW0sbWz8xbBs+G1s/MTA0OWw=
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: the end of the file rings the bell
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLLi4uc2tpcHBpbmcuLi4NCmxpbmUgMzINCmxpbmUgMzMNCmxpbmUgMzQNCmxpbmUgMzUNCmxpbmUgMzYNCmxpbmUgMzcNCmxpbmUgMzgNCmxpbmUgMzkNCmxpbmUgNDANChtbN20oRU5EKRtbMjdtG1tLDRtbSwcNG1tLG1s3bShFTkQpG1syN20bW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a backspace in a number
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLOhtbSzEIMRtbSzIIMggbW0sbW0szCDMNG1tLbGluZSAxMA0KbGluZSAxMQ0KbGluZSAxMg0KbGluZSAxMw0KbGluZSAxNA0KbGluZSAxNQ0KbGluZSAxNg0KbGluZSAxNw0KbGluZSAxOA0KbGluZSAxOQ0KbGluZSAyMA0KbGluZSAyMQ0KbGluZSAyMg0KOhtbSw0bW0sNG1tLG1s/MWwbPhtbPzEwNDls
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a search forward and again
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLLxtbSzIIMg0bW0sbWzE7MUgbW0tsaW5lIDENChtbMjsxSBtbS2xpbmUgMg0KG1szOzFIG1tLbGluZSAzDQobWzQ7MUgbW0tsaW5lIDQNChtbNTsxSBtbS2xpbmUgNQ0KG1s2OzFIG1tLbGluZSA2DQobWzc7MUgbW0tsaW5lIDcNChtbODsxSBtbS2xpbmUgOA0KG1s5OzFIG1tLbGluZSA5DQobWzEwOzFIG1sxOzFIG1tLbGluZSAxDQobWzI7MUgbW0tsaW5lIBtbN20yG1syN20NChtbMzsxSBtbS2xpbmUgMw0KG1s0OzFIG1tLbGluZSA0DQobWzU7MUgbW0tsaW5lIDUNChtbNjsxSBtbS2xpbmUgNg0KG1s3OzFIG1tLbGluZSA3DQobWzg7MUgbW0tsaW5lIDgNChtbOTsxSBtbS2xpbmUgOQ0KG1sxMDsxSGxpbmUgMTANCjobW0sNG1tLLw0bW0suLi5za2lwcGluZy4uLg0KbGluZSAxG1s3bTIbWzI3bQ0KbGluZSAxMw0KbGluZSAxNA0KbGluZSAxNQ0KbGluZSAxNg0KbGluZSAxNw0KbGluZSAxOA0KbGluZSAxOQ0KbGluZSAbWzdtMhtbMjdtMA0KOhtbSw0bW0svDRtbS2xpbmUgG1s3bTIbWzI3bTENCmxpbmUgG1s3bTIyG1syN20NCmxpbmUgG1s3bTIbWzI3bTMNCmxpbmUgG1s3bTIbWzI3bTQNCmxpbmUgG1s3bTIbWzI3bTUNCmxpbmUgG1s3bTIbWzI3bTYNCmxpbmUgG1s3bTIbWzI3bTcNCmxpbmUgG1s3bTIbWzI3bTgNCjobW0sNG1tLPw0bW0sbW0gbTWxpbmUgMTkNChtbSBtNbGluZSAxOA0KG1tIG01saW5lIDE3DQobW0gbTWxpbmUgMTYNChtbSBtNbGluZSAxNQ0KG1tIG01saW5lIDE0DQobW0gbTWxpbmUgMTMNChtbSBtNbGluZSAxG1s3bTIbWzI3bQ0KG1sxMDsxSA0bW0s6G1tLDRtbSw0bW0sbWz8xbBs+G1s/MTA0OWw=
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a search backward
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLLi4uc2tpcHBpbmcuLi4NCmxpbmUgMzINCmxpbmUgMzMNCmxpbmUgMzQNCmxpbmUgMzUNCmxpbmUgMzYNCmxpbmUgMzcNCmxpbmUgMzgNCmxpbmUgMzkNCmxpbmUgNDANChtbN20oRU5EKRtbMjdtG1tLDRtbSz8bW0sxCDENG1tLG1sxOzFIG1tLbGluZSAzMg0KG1syOzFIG1tLbGluZSAzMw0KG1szOzFIG1tLbGluZSAzNA0KG1s0OzFIG1tLbGluZSAzNQ0KG1s1OzFIG1tLbGluZSAzNg0KG1s2OzFIG1tLbGluZSAzNw0KG1s3OzFIG1tLbGluZSAzOA0KG1s4OzFIG1tLbGluZSAzOQ0KG1s5OzFIG1tLbGluZSA0MA0KG1sxMDsxSBtbMTsxSBtbS2xpbmUgMzINChtbMjsxSBtbS2xpbmUgMzMNChtbMzsxSBtbS2xpbmUgMzQNChtbNDsxSBtbS2xpbmUgMzUNChtbNTsxSBtbS2xpbmUgMzYNChtbNjsxSBtbS2xpbmUgMzcNChtbNzsxSBtbS2xpbmUgMzgNChtbODsxSBtbS2xpbmUgMzkNChtbOTsxSBtbS2xpbmUgNDANChtbMTA7MUgbW0gbTWxpbmUgMxtbN20xG1syN20NChtbMTA7MUgNG1tLOhtbSw0bW0s/DRtbSxtbSBtbMkobW0gbTWxpbmUgMjkNChtbSBtNbGluZSAyOA0KG1tIG01saW5lIDI3DQobW0gbTWxpbmUgMjYNChtbSBtNbGluZSAyNQ0KG1tIG01saW5lIDI0DQobW0gbTWxpbmUgMjMNChtbSBtNbGluZSAyMg0KG1tIG01saW5lIDIbWzdtMRtbMjdtDQobWzEwOzFIDRtbSzobW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a regular expression
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLLxtbS2UIZRtbSyAIIBtbS1sIWxtbSzAIMBtbSy0ILRtbSzkIORtbS10IXRtbS3sIextbSzIIMhtbS30IfRtbSyQIJA0bW0sbWzE7MUgbW0tsaW5lIDENChtbMjsxSBtbS2xpbmUgMg0KG1szOzFIG1tLbGluZSAzDQobWzQ7MUgbW0tsaW5lIDQNChtbNTsxSBtbS2xpbmUgNQ0KG1s2OzFIG1tLbGluZSA2DQobWzc7MUgbW0tsaW5lIDcNChtbODsxSBtbS2xpbmUgOA0KG1s5OzFIG1tLbGluZSA5DQobWzEwOzFIG1sxOzFIG1tLbGluZSAxDQobWzI7MUgbW0tsaW5lIDINChtbMzsxSBtbS2xpbmUgMw0KG1s0OzFIG1tLbGluZSA0DQobWzU7MUgbW0tsaW5lIDUNChtbNjsxSBtbS2xpbmUgNg0KG1s3OzFIG1tLbGluZSA3DQobWzg7MUgbW0tsaW5lIDgNChtbOTsxSBtbS2xpbmUgOQ0KG1sxMDsxSGxpbhtbN21lIDEwG1syN20NCmxpbhtbN21lIDExG1syN20NCmxpbhtbN21lIDEyG1syN20NCmxpbhtbN21lIDEzG1syN20NCmxpbhtbN21lIDE0G1syN20NCmxpbhtbN21lIDE1G1syN20NCmxpbhtbN21lIDE2G1syN20NCmxpbhtbN21lIDE3G1syN20NCmxpbhtbN21lIDE4G1syN20NCjobW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a pattern that is not found
+  stdout: "\x1b[?1049h\x1b[10;1H\x1b[?1h\x1b=\rline 1\r\nline 2\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\n\x1b[7ml40\x1b[27m\x1b[K\r\x1b[K/\x1b[Kz\bz\x1b[Kz\bz\x1b[Kz\bz\r\x1b[K\x1b[1;1H\x1b[Kline 1\r\n\x1b[2;1H\x1b[Kline 2\r\n\x1b[3;1H\x1b[Kline 3\r\n\x1b[4;1H\x1b[Kline 4\r\n\x1b[5;1H\x1b[Kline 5\r\n\x1b[6;1H\x1b[Kline 6\r\n\x1b[7;1H\x1b[Kline 7\r\n\x1b[8;1H\x1b[Kline 8\r\n\x1b[9;1H\x1b[Kline 9\r\n\x1b[10;1H\x1b[1;1H\x1b[Kline 1\r\n\x1b[2;1H\x1b[Kline 2\r\n\x1b[3;1H\x1b[Kline 3\r\n\x1b[4;1H\x1b[Kline 4\r\n\x1b[5;1H\x1b[Kline 5\r\n\x1b[6;1H\x1b[Kline 6\r\n\x1b[7;1H\x1b[Kline 7\r\n\x1b[8;1H\x1b[Kline 8\r\n\x1b[9;1H\x1b[Kline 9\r\n\x1b[10;1H\r\x1b[K\x1b[7mPattern not found: zzz  (press RETURN)\x1b[27m\x1b[10;1H\x1b[K\r\x1b[Kline 10\r\n\x1b[H\x1b[2J\x1b[Hline 2\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\n:\x1b[K\r\x1b[K\r\x1b[K\x1b[?1l\x1b>\x1b[?1049l"
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a search for lines that do not match
+  stdout: "\x1b[?1049h\x1b[10;1H\x1b[?1h\x1b=\rline 1\r\nline 2\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\n\x1b[7ml40\x1b[27m\x1b[K\r\x1b[K/\r\x1b[KNon-match /\x1b[Kl\bl\x1b[Ki\bi\x1b[Kn\bn\x1b[Ke\be\r\x1b[K\x1b[1;1H\x1b[Kline 1\r\n\x1b[2;1H\x1b[Kline 2\r\n\x1b[3;1H\x1b[Kline 3\r\n\x1b[4;1H\x1b[Kline 4\r\n\x1b[5;1H\x1b[Kline 5\r\n\x1b[6;1H\x1b[Kline 6\r\n\x1b[7;1H\x1b[Kline 7\r\n\x1b[8;1H\x1b[Kline 8\r\n\x1b[9;1H\x1b[Kline 9\r\n\x1b[10;1H\x1b[1;1H\x1b[K\x1b[7mline\x1b[27m 1\r\n\x1b[2;1H\x1b[K\x1b[7mline\x1b[27m 2\r\n\x1b[3;1H\x1b[K\x1b[7mline\x1b[27m 3\r\n\x1b[4;1H\x1b[K\x1b[7mline\x1b[27m 4\r\n\x1b[5;1H\x1b[K\x1b[7mline\x1b[27m 5\r\n\x1b[6;1H\x1b[K\x1b[7mline\x1b[27m 6\r\n\x1b[7;1H\x1b[K\x1b[7mline\x1b[27m 7\r\n\x1b[8;1H\x1b[K\x1b[7mline\x1b[27m 8\r\n\x1b[9;1H\x1b[K\x1b[7mline\x1b[27m 9\r\n\x1b[10;1H\r\x1b[K\x1b[7mPattern not found: line  (press RETURN)\x1b[27m\x1b[10;1H\x1b[K\x1b[H\x1b[2J\x1b[H\x1b[7mline\x1b[27m 1\r\n\x1b[7mline\x1b[27m 2\r\n\x1b[7mline\x1b[27m 3\r\n\x1b[7mline\x1b[27m 4\r\n\x1b[7mline\x1b[27m 5\r\n\x1b[7mline\x1b[27m 6\r\n\x1b[7mline\x1b[27m 7\r\n\x1b[7mline\x1b[27m 8\r\n\x1b[7mline\x1b[27m 9\r\n:\x1b[K\r\x1b[K\r\x1b[K\x1b[?1l\x1b>\x1b[?1049l"
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a search that ignores case
+  stdout: "\x1b[?1049h\x1b[10;1H\x1b[?1h\x1b=\rline 1\r\nline 2\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\n\x1b[7ml40\x1b[27m\x1b[K\r\x1b[K/\x1b[KL\bL\x1b[KI\bI\x1b[KN\bN\x1b[KE\bE\x1b[K \b \x1b[K3\b3\r\x1b[K\x1b[1;1H\x1b[Kline 1\r\n\x1b[2;1H\x1b[Kline 2\r\n\x1b[3;1H\x1b[Kline 3\r\n\x1b[4;1H\x1b[Kline 4\r\n\x1b[5;1H\x1b[Kline 5\r\n\x1b[6;1H\x1b[Kline 6\r\n\x1b[7;1H\x1b[Kline 7\r\n\x1b[8;1H\x1b[Kline 8\r\n\x1b[9;1H\x1b[Kline 9\r\n\x1b[10;1H\x1b[1;1H\x1b[Kline 1\r\n\x1b[2;1H\x1b[Kline 2\r\n\x1b[3;1H\x1b[Kline 3\r\n\x1b[4;1H\x1b[Kline 4\r\n\x1b[5;1H\x1b[Kline 5\r\n\x1b[6;1H\x1b[Kline 6\r\n\x1b[7;1H\x1b[Kline 7\r\n\x1b[8;1H\x1b[Kline 8\r\n\x1b[9;1H\x1b[Kline 9\r\n\x1b[10;1H\r\x1b[K\x1b[7mPattern not found: LINE 3  (press RETURN)\x1b[27m\x1b[10;1H\x1b[K\r\x1b[K\r\x1b[K\x1b[?1l\x1b>\x1b[?1049l"
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: the marks of the matches turn off
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLLxtbSzEIMQ0bW0sbWzE7MUgbW0tsaW5lIDENChtbMjsxSBtbS2xpbmUgMg0KG1szOzFIG1tLbGluZSAzDQobWzQ7MUgbW0tsaW5lIDQNChtbNTsxSBtbS2xpbmUgNQ0KG1s2OzFIG1tLbGluZSA2DQobWzc7MUgbW0tsaW5lIDcNChtbODsxSBtbS2xpbmUgOA0KG1s5OzFIG1tLbGluZSA5DQobWzEwOzFIG1sxOzFIG1tLbGluZSAbWzdtMRtbMjdtDQobWzI7MUgbW0tsaW5lIDINChtbMzsxSBtbS2xpbmUgMw0KG1s0OzFIG1tLbGluZSA0DQobWzU7MUgbW0tsaW5lIDUNChtbNjsxSBtbS2xpbmUgNg0KG1s3OzFIG1tLbGluZSA3DQobWzg7MUgbW0tsaW5lIDgNChtbOTsxSBtbS2xpbmUgOQ0KG1sxMDsxSA0bW0s6G1tLDRtbSyAbW0tFU0MICAhFU0MbW0t1CHUNG1tLG1sxOzFIG1tLbGluZSAxDQobWzI7MUgbW0tsaW5lIDINChtbMzsxSBtbS2xpbmUgMw0KG1s0OzFIG1tLbGluZSA0DQobWzU7MUgbW0tsaW5lIDUNChtbNjsxSBtbS2xpbmUgNg0KG1s3OzFIG1tLbGluZSA3DQobWzg7MUgbW0tsaW5lIDgNChtbOTsxSBtbS2xpbmUgOQ0KG1sxMDsxSA0bW0s6G1tLDRtbSyAbW0tFU0MICAhFU0MbW0t1CHUNG1tLG1sxOzFIG1tLbGluZSAbWzdtMRtbMjdtDQobWzI7MUgbW0tsaW5lIDINChtbMzsxSBtbS2xpbmUgMw0KG1s0OzFIG1tLbGluZSA0DQobWzU7MUgbW0tsaW5lIDUNChtbNjsxSBtbS2xpbmUgNg0KG1s3OzFIG1tLbGluZSA3DQobWzg7MUgbW0tsaW5lIDgNChtbOTsxSBtbS2xpbmUgOQ0KG1sxMDsxSA0bW0s6G1tLDRtbSw0bW0sbWz8xbBs+G1s/MTA0OWw=
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a pattern at the start
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ0NG1tLLxtbS2wIbBtbS2kIaRtbS24IbhtbS2UIZRtbSyAIIBtbSzIIMhtbS1sIWxtbSzAIMBtbSy0ILRtbSzkIORtbS10IXQ0bW0sbWzEwOzFIG1s3bWxpbmUgMjAbWzI3bQ0KG1s3bWxpbmUgMjEbWzI3bQ0KG1s3bWxpbmUgMjIbWzI3bQ0KG1s3bWxpbmUgMjMbWzI3bQ0KG1s3bWxpbmUgMjQbWzI3bQ0KG1s3bWxpbmUgMjUbWzI3bQ0KG1s3bWxpbmUgMjYbWzI3bQ0KG1s3bWxpbmUgMjcbWzI3bQ0KG1s3bWxpbmUgMjgbWzI3bQ0KG1s3bWw0MBtbMjdtG1tLDRtbSy8NG1tLG1s3bWxpbmUgMjkbWzI3bQ0KOhtbSw0bW0sNG1tLG1s/MWwbPhtbPzEwNDls
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a plus pattern on a target row
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ0NG1tLLxtbS2wIbBtbS2kIaRtbS24IbhtbS2UIZRtbSyAIIBtbSzMIMxtbSzAIMA0bW0sbWzEwOzFIbGluZSAyOA0KbGluZSAyOQ0KG1s3bWxpbmUgMzAbWzI3bQ0KbGluZSAzMQ0KbGluZSAzMg0KbGluZSAzMw0KbGluZSAzNA0KbGluZSAzNQ0KbGluZSAzNg0KG1s3bWw0MBtbMjdtG1tLDRtbSw0bW0sbWz8xbBs+G1s/MTA0OWw=
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a plus line number
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ0NG1tLOhtbSzEIMRtbSzIIMg0bW0tsaW5lIDEyDQpsaW5lIDEzDQpsaW5lIDE0DQpsaW5lIDE1DQpsaW5lIDE2DQpsaW5lIDE3DQpsaW5lIDE4DQpsaW5lIDE5DQpsaW5lIDIwDQobWzdtbDQwG1syN20bW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a plus command
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ0NG1tLbGluZSAzMg0KbGluZSAzMw0KbGluZSAzNA0KbGluZSAzNQ0KbGluZSAzNg0KbGluZSAzNw0KbGluZSAzOA0KbGluZSAzOQ0KbGluZSA0MA0KG1s3bWw0MCAoRU5EKRtbMjdtG1tLDRtbSw0bW0sbWz8xbBs+G1s/MTA0OWw=
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: marks
+  stdout: "\x1b[?1049h\x1b[10;1H\x1b[?1h\x1b=\rline 1\r\nline 2\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\n\x1b[7ml40\x1b[27m\x1b[K\r\x1b[K:\x1b[K2\b2\x1b[K0\b0\r\x1b[K...skipping...\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25\r\nline 26\r\nline 27\r\nline 28\r\n:\x1b[K\r\x1b[Kset mark: \r\x1b[K...skipping...\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25\r\nline 26\r\nline 27\r\nline 28\r\n:\x1b[K\r\x1b[K\x1b[H\x1b[2J\x1b[H\x1bMline 9\r\n\x1b[H\x1bMline 8\r\n\x1b[H\x1bMline 7\r\n\x1b[H\x1bMline 6\r\n\x1b[H\x1bMline 5\r\n\x1b[H\x1bMline 4\r\n\x1b[H\x1bMline 3\r\n\x1b[H\x1bMline 2\r\n\x1b[H\x1bMline 1\r\n\x1b[10;1H\r\x1b[K:\x1b[K\r\x1b[Kgoto mark: \r\x1b[K...skipping...\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25\r\nline 26\r\nline 27\r\nline 28\r\n:\x1b[K\r\x1b[Kgoto mark: \r\x1b[K\x1b[H\x1b[2J\x1b[H\x1bMline 9\r\n\x1b[H\x1bMline 8\r\n\x1b[H\x1bMline 7\r\n\x1b[H\x1bMline 6\r\n\x1b[H\x1bMline 5\r\n\x1b[H\x1bMline 4\r\n\x1b[H\x1bMline 3\r\n\x1b[H\x1bMline 2\r\n\x1b[H\x1bMline 1\r\n\x1b[10;1H\r\x1b[K:\x1b[K\r\x1b[K\r\x1b[K\x1b[?1l\x1b>\x1b[?1049l"
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a file that fits the screen
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1hDQpiDQpjDQobWzdtZjEgKEVORCkbWzI3bRtbSw0bW0suLi5za2lwcGluZy4uLg0KG1sxbX4bW20NChtbMW1+G1ttDQobWzFtfhtbbQ0KG1sxbX4bW20NChtbMW1+G1ttDQobWzFtfhtbbQ0KYQ0KYg0KYw0KG1s3bShFTkQpG1syN20bW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: no tildes after the end
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1hDQpiDQpjDQobWzdtZjEgKEVORCkbWzI3bRtbSw0bW0suLi5za2lwcGluZy4uLg0KDQoNCg0KDQoNCg0KYQ0KYg0KYw0KG1s3bShFTkQpG1syN20bW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: quit if one screen
+  stdout: ""
+  stdout64: DWENCmINCmMNCg0bW0s=
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: quit if one screen without the start of the screen
+  stdout: ""
+  stdout64: G1s/MWgbPQ1hDQpiDQpjDQoNG1tLG1s/MWwbPg==
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: quit if one screen with a long file
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: no start of the screen
+  stdout: ""
+  stdout64: G1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLbGluZSAxMA0KbGluZSAxMQ0KbGluZSAxMg0KbGluZSAxMw0KbGluZSAxNA0KbGluZSAxNQ0KbGluZSAxNg0KbGluZSAxNw0KbGluZSAxOA0KOhtbSw0bW0sNG1tLG1s/MWwbPg==
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: quit at the second end
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLbGluZSAxMA0KbGluZSAxMQ0KbGluZSAxMg0KbGluZSAxMw0KbGluZSAxNA0KbGluZSAxNQ0KbGluZSAxNg0KbGluZSAxNw0KbGluZSAxOA0KOhtbSw0bW0tsaW5lIDE5DQpsaW5lIDIwDQpsaW5lIDIxDQpsaW5lIDIyDQpsaW5lIDIzDQpsaW5lIDI0DQpsaW5lIDI1DQpsaW5lIDI2DQpsaW5lIDI3DQo6G1tLDRtbS2xpbmUgMjgNCmxpbmUgMjkNCmxpbmUgMzANCmxpbmUgMzENCmxpbmUgMzINCmxpbmUgMzMNCmxpbmUgMzQNCmxpbmUgMzUNCmxpbmUgMzYNCjobW0sNG1tLbGluZSAzNw0KbGluZSAzOA0KbGluZSAzOQ0KbGluZSA0MA0KG1s3bShFTkQpG1syN20bW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: quit at the first end
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLbGluZSAxMA0KbGluZSAxMQ0KbGluZSAxMg0KbGluZSAxMw0KbGluZSAxNA0KbGluZSAxNQ0KbGluZSAxNg0KbGluZSAxNw0KbGluZSAxOA0KOhtbSw0bW0tsaW5lIDE5DQpsaW5lIDIwDQpsaW5lIDIxDQpsaW5lIDIyDQpsaW5lIDIzDQpsaW5lIDI0DQpsaW5lIDI1DQpsaW5lIDI2DQpsaW5lIDI3DQo6G1tLDRtbS2xpbmUgMjgNCmxpbmUgMjkNCmxpbmUgMzANCmxpbmUgMzENCmxpbmUgMzINCmxpbmUgMzMNCmxpbmUgMzQNCmxpbmUgMzUNCmxpbmUgMzYNCjobW0sNG1tLbGluZSAzNw0KbGluZSAzOA0KbGluZSAzOQ0KbGluZSA0MA0KDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: clear the screen to draw it
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ0KDQoNCg0KDQoNCg0KDQoNChtbSBtbMkobW0hsaW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLG1tIG1syShtbSGxpbmUgMTANCmxpbmUgMTENCmxpbmUgMTINCmxpbmUgMTMNCmxpbmUgMTQNCmxpbmUgMTUNCmxpbmUgMTYNCmxpbmUgMTcNCmxpbmUgMTgNCjobW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: squeeze blank lines
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1hDQoNCmINCg0KYw0KG1s3bWJsYW5rIChFTkQpG1syN20bW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: blank
+    data: |
+      a
+      
+      
+      
+      b
+      
+      
+      c
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: line numbers
+  stdout: "\x1b[?1049h\x1b[10;1H\x1b[?1h\x1b=\r      \x1b[1m1\x1b[m short line\r\n      \x1b[1m2\x1b[m xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \b      \x1b[1m2\x1b[m xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \b      \x1b[1m2\x1b[m xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \b      \x1b[1m2\x1b[m xxx\r\n      \x1b[1m3\x1b[m         after a tab\r\n\x1b[7mlong (file 1 of 2) (END) - Next: l40\x1b[27m\x1b[K\r\x1b[K \x1b[K:\b:\x1b[Kn\bn\r\x1b[K...skipping...\r\n      \x1b[1m1\x1b[m line 1\r\n      \x1b[1m2\x1b[m line 2\r\n      \x1b[1m3\x1b[m line 3\r\n      \x1b[1m4\x1b[m line 4\r\n      \x1b[1m5\x1b[m line 5\r\n      \x1b[1m6\x1b[m line 6\r\n      \x1b[1m7\x1b[m line 7\r\n      \x1b[1m8\x1b[m line 8\r\n      \x1b[1m9\x1b[m line 9\r\n\x1b[7ml40 (file 2 of 2)\x1b[27m\x1b[K\r\x1b[K     \x1b[1m10\x1b[m line 10\r\n:\x1b[K\r\x1b[K\r\x1b[K\x1b[?1l\x1b>\x1b[?1049l"
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: long
+    data: |
+      short line
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      	after a tab
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: long lines wrap
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzY7MUgbWz8xaBs9DXNob3J0IGxpbmUNCnh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHggCHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHggCHh4eHh4eHh4eHh4eHh4eHh4eHgNCiAgICAgICAgYWZ0ZXIgYSB0YWINChtbN21sb25nIChFTkQpG1syN20bW0sNG1tLBw0bW0sbWzdtKEVORCkbWzI3bRtbSw0bW0sNG1tLG1s/MWwbPhtbPzEwNDls
+  stderr: ""
+  status: 0
+  files:
+  - path: long
+    data: |
+      short line
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      	after a tab
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: long lines are cut
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzY7MUgbWz8xaBs9DXNob3J0IGxpbmUNCnh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eBtbN20+G1syN20NCiAgICAgICAgYWZ0ZXIgYSB0YWINChtbN21sb25nIChFTkQpG1syN20bW0sNG1tLIBtbS0VTQwgICEVTQxtbS08ITxtbS0MIQw0bW0sbW0gbWzJKG1tIDQp4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgbWzdtPhtbMjdtDQoNChtbMW1+G1ttDQobWzFtfhtbbQ0KG1s3bShFTkQpG1syN20bW0sNG1tLIBtbS0VTQwgICEVTQxtbS08ITxtbS0MIQw0bW0sbW0gbWzJKG1tIDQp4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgbWzdtPhtbMjdtDQoNChtbMW1+G1ttDQobWzFtfhtbbQ0KG1s3bShFTkQpG1syN20bW0sNG1tLIBtbS0VTQwgICEVTQxtbS08ITxtbS0QIRA0bW0sbW0gbWzJKG1tIDQp4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgbWzdtPhtbMjdtDQoNChtbMW1+G1ttDQobWzFtfhtbbQ0KG1s3bShFTkQpG1syN20bW0sNG1tLIBtbS0VTQwgICEVTQxtbS3sIew0bW0sbW0gbWzJKG1tIc2hvcnQgbGluZQ0KeHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4G1s3bT4bWzI3bQ0KICAgICAgICBhZnRlciBhIHRhYg0KG1sxbX4bW20NChtbMW1+G1ttDQobWzdtKEVORCkbWzI3bRtbSw0bW0sNG1tLG1s/MWwbPhtbPzEwNDls
+  stderr: ""
+  status: 0
+  files:
+  - path: long
+    data: |
+      short line
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      	after a tab
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a shift of some columns
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzY7MUgbWz8xaBs9DXNob3J0IGxpbmUNCnh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eBtbN20+G1syN20NCiAgICAgICAgYWZ0ZXIgYSB0YWINChtbN21sb25nIChFTkQpG1syN20bW0sNG1tLIBtbS0VTQwgICEVTQxtbSykIKQ0bW0sbW0gbWzJKG1tIIGxpbmUNCnh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eBtbN20+G1syN20NCiAgIGFmdGVyIGEgdGFiDQobWzFtfhtbbQ0KG1sxbX4bW20NChtbN20oRU5EKRtbMjdtG1tLDRtbSzobW0szCDMNG1tLIBtbS0VTQwgICEVTQxtbSykIKQ0bW0sbW0gbWzJKG1tIbmUNCnh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eBtbN20+G1syN20NCmFmdGVyIGEgdGFiDQobWzFtfhtbbQ0KG1sxbX4bW20NChtbN20oRU5EKRtbMjdtG1tLDRtbSyAbW0tFU0MICAhFU0MbW0soCCgNG1tLG1tIG1syShtbSCBsaW5lDQp4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgbWzdtPhtbMjdtDQogICBhZnRlciBhIHRhYg0KG1sxbX4bW20NChtbMW1+G1ttDQobWzdtKEVORCkbWzI3bRtbSw0bW0sNG1tLG1s/MWwbPhtbPzEwNDls
+  stderr: ""
+  status: 0
+  files:
+  - path: long
+    data: |
+      short line
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      	after a tab
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: control characters
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzY7MUgbWz8xaBs9DXJlZCAbWzdtRVNDG1syN21bMzFtUhtbN21FU0MbWzI3bVswbSB4DQphG1s3bV5BG1syN21iICAgIGMNCmJpbhtbN208ODA+PEZGPhtbMjdteg0Kb3ZlciAbWzFtYhtbbW8gG1s0bXUbWzI0bQ0KG1s3bWN0bCAoRU5EKRtbMjdtG1tLDRtbSw0bW0sbWz8xbBs+G1s/MTA0OWw=
+  stderr: ""
+  status: 0
+  files:
+  - path: ctl
+    data64: cmVkIBtbMzFtUhtbMG0geAphAWIJYwpiaW6A/3oKb3ZlciBiCGJvIF8IdQo=
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: the sequences of colors
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzY7MUgbWz8xaBs9DXJlZCAbWzMxbVIbWzBtIHgbW20NCmEbWzdtXkEbWzI3bWIgICAgYxtbbQ0KYmluG1s3bTw4MD48RkY+G1syN216G1ttDQpvdmVyIBtbMW1iG1ttbyAbWzRtdRtbMjRtG1ttDQobWzdtY3RsIChFTkQpG1syN20bW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: ctl
+    data64: cmVkIBtbMzFtUhtbMG0geAphAWIJYwpiaW6A/3oKb3ZlciBiCGJvIF8IdQo=
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: raw control characters
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzY7MUgbWz8xaBs9DXJlZCAbWzMxbVIbWzBtIHgNCmEBYiAgICAgIGMNCmJpboD/eg0Kb3ZlciAbWzFtYhtbbW8gG1s0bXUbWzI0bQ0KG1s3bWN0bCAoRU5EKRtbMjdtG1tLDRtbSw0bW0sbWz8xbBs+G1s/MTA0OWw=
+  stderr: ""
+  status: 0
+  files:
+  - path: ctl
+    data64: cmVkIBtbMzFtUhtbMG0geAphAWIJYwpiaW6A/3oKb3ZlciBiCGJvIF8IdQo=
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: characters of UTF-8
+  stdout: "\"bin\" may be a binary file.  See it anyway? \n\x1b[?1049h\x1b[6;1H\x1b[?1h\x1b=\rhéllo wörld 中文 x\r\n\x1b[7m^A^B^C^D^E^F^G\x1b[27m seven\r\n\x1b[7mbin (END)\x1b[27m\x1b[K\r\x1b[K\a\r\x1b[K\x1b[7m(END)\x1b[27m\x1b[K\r\x1b[K\r\x1b[K\x1b[?1l\x1b>\x1b[?1049l"
+  stderr: ""
+  status: 0
+  files:
+  - path: bin
+    data: |
+      héllo wörld 中文 x
+       seven
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a binary file
+  stdout: "\"bin\" may be a binary file.  See it anyway? \n"
+  stderr: ""
+  status: 1
+  files:
+  - path: bin
+    data: |
+      héllo wörld 中文 x
+       seven
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: several files on a terminal
+  stdout: "\x1b[?1049h\x1b[10;1H\x1b[?1h\x1b=\ra\r\nb\r\nc\r\n\x1b[7mf1 (file 1 of 3) (END) - Next: l40\x1b[27m\x1b[K\r\x1b[K \x1b[K:\b:\x1b[Kn\bn\r\x1b[K...skipping...\r\nline 1\r\nline 2\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\n\x1b[7ml40 (file 2 of 3)\x1b[27m\x1b[K\r\x1b[K\r\x1b[K\x1b[7ml40 (file 2 of 3) lines 1-9/40 byte 63/311 20%  (press RETURN)\x1b[27m\x1b[10;1H\x1b[K\x1b[H\x1b[2J\x1b[Hline 1\r\nline 2\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\n:\x1b[K\r\x1b[K \x1b[K:\b:\x1b[Kn\bn\r\x1b[K...skipping...\r\nx\r\ny\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[7mf2 (file 3 of 3) (END)\x1b[27m\x1b[K\r\x1b[K \x1b[K:\b:\x1b[Kp\bp\r\x1b[K...skipping...\r\nline 1\r\nline 2\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\n\x1b[7ml40 (file 2 of 3)\x1b[27m\x1b[K\r\x1b[K \x1b[K:\b:\x1b[Kx\bx\r\x1b[K...skipping...\r\na\r\nb\r\nc\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[7mf1 (file 1 of 3) (END) - Next: l40\x1b[27m\x1b[K\r\x1b[K:\x1b[K2\b2\r\x1b[K \x1b[K:\b:\x1b[Kx\bx\r\x1b[K...skipping...\r\nline 1\r\nline 2\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\n\x1b[7ml40 (file 2 of 3)\x1b[27m\x1b[K\r\x1b[K\r\x1b[K\x1b[?1l\x1b>\x1b[?1049l"
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: f2
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: no next file
+  stdout: "\x1b[?1049h\x1b[10;1H\x1b[?1h\x1b=\ra\r\nb\r\nc\r\n\x1b[7mf1 (file 1 of 2) (END) - Next: f2\x1b[27m\x1b[K\r\x1b[K \x1b[K:\b:\x1b[Kp\bp\r\x1b[K...skipping...\r\na\r\nb\r\nc\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\r\x1b[K\x1b[7mNo previous file  (press RETURN)\x1b[27m\x1b[10;1H\x1b[K\x1b[H\x1b[2J\x1b[Ha\r\nb\r\nc\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[7m(END) - Next: f2\x1b[27m\x1b[K\r\x1b[K \x1b[K:\b:\x1b[Kn\bn\r\x1b[K...skipping...\r\nx\r\ny\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[7mf2 (file 2 of 2) (END)\x1b[27m\x1b[K\r\x1b[K \x1b[K:\b:\x1b[Kn\bn\r\x1b[K\r\x1b[K\x1b[7mNo next file  (press RETURN)\x1b[27m\x1b[10;1H\x1b[K\x1b[H\x1b[2J\x1b[Hx\r\ny\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[7m(END)\x1b[27m\x1b[K\r\x1b[K\r\x1b[K\x1b[?1l\x1b>\x1b[?1049l"
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: f2
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a missing file among the files
+  stdout: "\x1b[?1049h\x1b[10;1H\x1b[?1h\x1b=\ra\r\nb\r\nc\r\n\x1b[7mf1 (file 1 of 3) (END) - Next: missing\x1b[27m\x1b[K\r\x1b[K...skipping...\r\na\r\nb\r\nc\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\r\x1b[K\x1b[7mf1 (file 1 of 3) lines 1-3/3 byte 6/6 (END)  (press RETURN)\x1b[27m\x1b[10;1H\x1b[K\x1b[H\x1b[2J\x1b[Ha\r\nb\r\nc\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[7m(END) - Next: missing\x1b[27m\x1b[K\r\x1b[K \x1b[K:\b:\x1b[Kn\bn\r\x1b[K\r\x1b[K\x1b[7mmissing: No such file or directory  (press RETURN)\x1b[27m\x1b[10;1H\x1b[K...skipping...\r\nx\r\ny\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[7mf2 (file 2 of 2) (END)\x1b[27m\x1b[K\r\x1b[K\r\x1b[K\x1b[?1l\x1b>\x1b[?1049l"
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: f2
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a pipe
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzU7MUgbWz8xaBs9DW9uZQ0KdHdvDQp0aHJlZQ0KZm91cg0KOhtbSw0bW0tmaXZlDQpzaXgNCnNldmVuDQplaWdodA0KOhtbSw0bW0tuaW5lDQp0ZW4NCmVsZXZlbg0KdHdlbHZlDQo6G1tLDRtbSxtbSBtNZWlnaHQNChtbSBtNc2V2ZW4NChtbSBtNc2l4DQobW0gbTWZpdmUNChtbNTsxSA0bW0s6G1tLDRtbSxtbSBtbMkobW0gbTWZvdXINChtbSBtNdGhyZWUNChtbSBtNdHdvDQobW0gbTW9uZQ0KG1s1OzFIDRtbSzobW0sNG1tLDRtbSxtbN21saW5lcyAxLTQgYnl0ZSAxOSAgKHByZXNzIFJFVFVSTikbWzI3bRtbNTsxSBtbSxtbSBtbMkobW0hvbmUNCnR3bw0KdGhyZWUNCmZvdXINCjobW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a percent of a pipe
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzU7MUgbWz8xaBs9DW9uZQ0KdHdvDQp0aHJlZQ0KZm91cg0KOhtbSw0bW0s6G1tLNQg1G1tLMAgwDRtbSw0bW0sbWzdtRGV0ZXJtaW5pbmcgbGVuZ3RoIG9mIGZpbGUuLi4gKGludGVycnVwdCB0byBhYm9ydCkbWzI3bQ0bW0suLi5za2lwcGluZy4uLg0Kc2V2ZW4NCmVpZ2h0DQpuaW5lDQp0ZW4NCjobW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a pipe and a file
+  stdout: "\x1b[?1049h\x1b[5;1H\x1b[?1h\x1b=\rfrom the pipe\r\n\x1b[7m(file 1 of 2) (END) - Next: f1\x1b[27m\x1b[K\r\x1b[K \x1b[K:\b:\x1b[Kn\bn\r\x1b[K...skipping...\r\na\r\nb\r\nc\r\n\x1b[1m~\x1b[m\r\n\x1b[7mf1 (file 2 of 2) (END)\x1b[27m\x1b[K\r\x1b[K \x1b[K:\b:\x1b[Kp\bp\r\x1b[K...skipping...\r\nfrom the pipe\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[7m(file 1 of 2) (END) - Next: f1\x1b[27m\x1b[K\r\x1b[K\r\x1b[K\x1b[?1l\x1b>\x1b[?1049l"
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: follow the end of a file
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLLi4uc2tpcHBpbmcuLi4NCmxpbmUgMzINCmxpbmUgMzMNCmxpbmUgMzQNCmxpbmUgMzUNCmxpbmUgMzYNCmxpbmUgMzcNCmxpbmUgMzgNCmxpbmUgMzkNCmxpbmUgNDANCg0bW0sbWzdtV2FpdGluZyBmb3IgZGF0YS4uLiAoXlggb3IgaW50ZXJydXB0IHRvIGFib3J0KRtbMjdtDRtbSwcbW0gbWzJKG1tIbGluZSAzMg0KbGluZSAzMw0KbGluZSAzNA0KbGluZSAzNQ0KbGluZSAzNg0KbGluZSAzNw0KbGluZSAzOA0KbGluZSAzOQ0KbGluZSA0MA0KG1s3bShFTkQpG1syN20bW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: follow from the start
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ0NG1tLbGluZSAzMg0KbGluZSAzMw0KbGluZSAzNA0KbGluZSAzNQ0KbGluZSAzNg0KbGluZSAzNw0KbGluZSAzOA0KbGluZSAzOQ0KbGluZSA0MA0KDRtbSxtbN21XYWl0aW5nIGZvciBkYXRhLi4uICheWCBvciBpbnRlcnJ1cHQgdG8gYWJvcnQpG1syN20NG1tLBxtbSBtbMkobW0hsaW5lIDMyDQpsaW5lIDMzDQpsaW5lIDM0DQpsaW5lIDM1DQpsaW5lIDM2DQpsaW5lIDM3DQpsaW5lIDM4DQpsaW5lIDM5DQpsaW5lIDQwDQobWzdtbDQwIChFTkQpG1syN20bW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: an interrupt draws the screen again
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sHG1tIG1syShtbSGxpbmUgMQ0KbGluZSAyDQpsaW5lIDMNCmxpbmUgNA0KbGluZSA1DQpsaW5lIDYNCmxpbmUgNw0KbGluZSA4DQpsaW5lIDkNCjobW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: an interrupt ends less with -K
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sHDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 2
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: options change while less runs
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLLQ0bW0sbWzdtQ29uc3RhbnRseSBkaXNwbGF5IGxpbmUgbnVtYmVycyAgKHByZXNzIFJFVFVSTikbWzI3bRtbMTA7MUgbW0sbW0gbWzJKG1tIICAgICAgG1sxbTEbW20gbGluZSAxDQogICAgICAbWzFtMhtbbSBsaW5lIDINCiAgICAgIBtbMW0zG1ttIGxpbmUgMw0KICAgICAgG1sxbTQbW20gbGluZSA0DQogICAgICAbWzFtNRtbbSBsaW5lIDUNCiAgICAgIBtbMW02G1ttIGxpbmUgNg0KICAgICAgG1sxbTcbW20gbGluZSA3DQogICAgICAbWzFtOBtbbSBsaW5lIDgNCiAgICAgIBtbMW05G1ttIGxpbmUgOQ0KOhtbSw0bW0stDRtbSxtbN21DaG9wIGxvbmcgbGluZXMgIChwcmVzcyBSRVRVUk4pG1syN20bWzEwOzFIG1tLG1tIG1syShtbSCAgICAgIBtbMW0xG1ttIGxpbmUgMQ0KICAgICAgG1sxbTIbW20gbGluZSAyDQogICAgICAbWzFtMxtbbSBsaW5lIDMNCiAgICAgIBtbMW00G1ttIGxpbmUgNA0KICAgICAgG1sxbTUbW20gbGluZSA1DQogICAgICAbWzFtNhtbbSBsaW5lIDYNCiAgICAgIBtbMW03G1ttIGxpbmUgNw0KICAgICAgG1sxbTgbW20gbGluZSA4DQogICAgICAbWzFtORtbbSBsaW5lIDkNCjobW0sNG1tLLRtbMTsxSBtbSyAgICAgIBtbMW0xG1ttIGxpbmUgMQ0KG1syOzFIG1tLICAgICAgG1sxbTIbW20gbGluZSAyDQobWzM7MUgbW0sgICAgICAbWzFtMxtbbSBsaW5lIDMNChtbNDsxSBtbSyAgICAgIBtbMW00G1ttIGxpbmUgNA0KG1s1OzFIG1tLICAgICAgG1sxbTUbW20gbGluZSA1DQobWzY7MUgbW0sgICAgICAbWzFtNhtbbSBsaW5lIDYNChtbNzsxSBtbSyAgICAgIBtbMW03G1ttIGxpbmUgNw0KG1s4OzFIG1tLICAgICAgG1sxbTgbW20gbGluZSA4DQobWzk7MUgbW0sgICAgICAbWzFtORtbbSBsaW5lIDkNChtbMTA7MUgbWzE7MUgbW0sgICAgICAbWzFtMRtbbSBsaW5lIDENChtbMjsxSBtbSyAgICAgIBtbMW0yG1ttIGxpbmUgMg0KG1szOzFIG1tLICAgICAgG1sxbTMbW20gbGluZSAzDQobWzQ7MUgbW0sgICAgICAbWzFtNBtbbSBsaW5lIDQNChtbNTsxSBtbSyAgICAgIBtbMW01G1ttIGxpbmUgNQ0KG1s2OzFIG1tLICAgICAgG1sxbTYbW20gbGluZSA2DQobWzc7MUgbW0sgICAgICAbWzFtNxtbbSBsaW5lIDcNChtbODsxSBtbSyAgICAgIBtbMW04G1ttIGxpbmUgOA0KG1s5OzFIG1tLICAgICAgG1sxbTkbW20gbGluZSA5DQobWzEwOzFIDRtbSxtbN21JZ25vcmUgY2FzZSBpbiBzZWFyY2hlcyAgKHByZXNzIFJFVFVSTikbWzI3bRtbMTA7MUgbW0sbW0gbWzJKG1tIICAgICAgG1sxbTEbW20gbGluZSAxDQogICAgICAbWzFtMhtbbSBsaW5lIDINCiAgICAgIBtbMW0zG1ttIGxpbmUgMw0KICAgICAgG1sxbTQbW20gbGluZSA0DQogICAgICAbWzFtNRtbbSBsaW5lIDUNCiAgICAgIBtbMW02G1ttIGxpbmUgNg0KICAgICAgG1sxbTcbW20gbGluZSA3DQogICAgICAbWzFtOBtbbSBsaW5lIDgNCiAgICAgIBtbMW05G1ttIGxpbmUgOQ0KOhtbSw0bW0tfDRtbSxtbN21Db25zdGFudGx5IGRpc3BsYXkgbGluZSBudW1iZXJzICAocHJlc3MgUkVUVVJOKRtbMjdtG1sxMDsxSBtbSxtbSBtbMkobW0ggICAgICAbWzFtMRtbbSBsaW5lIDENCiAgICAgIBtbMW0yG1ttIGxpbmUgMg0KICAgICAgG1sxbTMbW20gbGluZSAzDQogICAgICAbWzFtNBtbbSBsaW5lIDQNCiAgICAgIBtbMW01G1ttIGxpbmUgNQ0KICAgICAgG1sxbTYbW20gbGluZSA2DQogICAgICAbWzFtNxtbbSBsaW5lIDcNCiAgICAgIBtbMW04G1ttIGxpbmUgOA0KICAgICAgG1sxbTkbW20gbGluZSA5DQo6G1tLDRtbSy0NG1tLG1s3bUNhbm5vdCBjaGFuZ2UgdGhlIC1YICgtLW5vLWluaXQpIG9wdGlvbiAgKHByZXNzIFJFVFVSTikbWzI3bRtbMTA7MUgbW0sbW0gbWzJKG1tIICAgICAgG1sxbTEbW20gbGluZSAxDQogICAgICAbWzFtMhtbbSBsaW5lIDINCiAgICAgIBtbMW0zG1ttIGxpbmUgMw0KICAgICAgG1sxbTQbW20gbGluZSA0DQogICAgICAbWzFtNRtbbSBsaW5lIDUNCiAgICAgIBtbMW02G1ttIGxpbmUgNg0KICAgICAgG1sxbTcbW20gbGluZSA3DQogICAgICAbWzFtOBtbbSBsaW5lIDgNCiAgICAgIBtbMW05G1ttIGxpbmUgOQ0KOhtbSw0bW0stDRtbSxtbN21UaGVyZSBpcyBubyAtWiBvcHRpb24gIChwcmVzcyBSRVRVUk4pG1syN20bWzEwOzFIG1tLG1tIG1syShtbSCAgICAgIBtbMW0xG1ttIGxpbmUgMQ0KICAgICAgG1sxbTIbW20gbGluZSAyDQogICAgICAbWzFtMxtbbSBsaW5lIDMNCiAgICAgIBtbMW00G1ttIGxpbmUgNA0KICAgICAgG1sxbTUbW20gbGluZSA1DQogICAgICAbWzFtNhtbbSBsaW5lIDYNCiAgICAgIBtbMW03G1ttIGxpbmUgNw0KICAgICAgG1sxbTgbW20gbGluZSA4DQogICAgICAbWzFtORtbbSBsaW5lIDkNCjobW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: options from the variable LESS
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: commands that run programs are not available
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLG1s3bUNvbW1hbmQgbm90IGF2YWlsYWJsZSAgKHByZXNzIFJFVFVSTikbWzI3bRtbMTA7MUgbW0sbW0gbWzJKG1tIbGluZSAxDQpsaW5lIDINCmxpbmUgMw0KbGluZSA0DQpsaW5lIDUNCmxpbmUgNg0KbGluZSA3DQpsaW5lIDgNCmxpbmUgOQ0KOhtbSw0bW0sbWzdtQ29tbWFuZCBub3QgYXZhaWxhYmxlICAocHJlc3MgUkVUVVJOKRtbMjdtG1sxMDsxSBtbSxtbSBtbMkobW0hsaW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQo6G1tLDRtbSxtbN21Db21tYW5kIG5vdCBhdmFpbGFibGUgIChwcmVzcyBSRVRVUk4pG1syN20bWzEwOzFIG1tLG1tIG1syShtbSGxpbmUgMQ0KbGluZSAyDQpsaW5lIDMNCmxpbmUgNA0KbGluZSA1DQpsaW5lIDYNCmxpbmUgNw0KbGluZSA4DQpsaW5lIDkNCjobW0sNG1tLLQ0bW0sbWzdtSW5wdXQgaXMgbm90IGEgcGlwZSAgKHByZXNzIFJFVFVSTikbWzI3bRtbMTA7MUgbW0sbW0gbWzJKG1tIbGluZSAxDQpsaW5lIDINCmxpbmUgMw0KbGluZSA0DQpsaW5lIDUNCmxpbmUgNg0KbGluZSA3DQpsaW5lIDgNCmxpbmUgOQ0KOhtbSw0bW0sgG1tLOgg6G1tLZQhlDRtbSxtbN21Db21tYW5kIG5vdCBhdmFpbGFibGUgIChwcmVzcyBSRVRVUk4pG1syN20bWzEwOzFIG1tLG1tIG1syShtbSGxpbmUgMQ0KbGluZSAyDQpsaW5lIDMNCmxpbmUgNA0KbGluZSA1DQpsaW5lIDYNCmxpbmUgNw0KbGluZSA4DQpsaW5lIDkNCjobW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: an unknown key
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sHDRtbSzobW0sNG1tLIBtbS0VTQwgICEVTQxtbS3gIeAcNG1tLOhtbSw0bW0sNG1tLG1s/MWwbPhtbPzEwNDls
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: quit with ZZ
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLIBtbS1oIWhtbS1oIWg0bW0sNG1tLG1s/MWwbPhtbPzEwNDls
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: a terminal that cannot move the cursor
+  stdout: "WARNING: terminal is not fully functional\nPress RETURN to continue \n\ra\r\nb\r\nc\r\nf1 (END)\r\r"
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+- name: no warning for a dumb terminal
+  stdout: ""
+  stdout64: DWENCmINCmMNCmYxIChFTkQpDQ0=
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      a
+      b
+      c
+    mode: "644"
+- name: log files are not available
+  stdout: "\x1b[?1049h\x1b[10;1H\x1b[?1h\x1b=\rone\r\ntwo\r\n\x1b[7m(END)\x1b[27m\x1b[K\r\x1b[K-\r\x1b[Klog file: \x1b[Kl\bl\x1b[Ko\bo\x1b[Kg\bg\r\x1b[K...skipping...\r\none\r\ntwo\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\x1b[1m~\x1b[m\r\n\r\x1b[K\x1b[7mlog file support is not available  (press RETURN)\x1b[27m\x1b[10;1H\x1b[K\r\x1b[K\x1b[7mlog file support is not available  (press RETURN)\x1b[27m\x1b[10;1H\x1b[K\r\x1b[K\r\x1b[K\x1b[?1l\x1b>\x1b[?1049l"
+  stderr: ""
+  status: 0
+  files:
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"
+- name: the size of the terminal wins over LINES and COLUMNS
+  stdout: ""
+  stdout64: G1s/MTA0OWgbWzEwOzFIG1s/MWgbPQ1saW5lIDENCmxpbmUgMg0KbGluZSAzDQpsaW5lIDQNCmxpbmUgNQ0KbGluZSA2DQpsaW5lIDcNCmxpbmUgOA0KbGluZSA5DQobWzdtbDQwG1syN20bW0sNG1tLDRtbSxtbPzFsGz4bWz8xMDQ5bA==
+  stderr: ""
+  status: 0
+  files:
+  - path: l40
+    data: |
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      line 6
+      line 7
+      line 8
+      line 9
+      line 10
+      line 11
+      line 12
+      line 13
+      line 14
+      line 15
+      line 16
+      line 17
+      line 18
+      line 19
+      line 20
+      line 21
+      line 22
+      line 23
+      line 24
+      line 25
+      line 26
+      line 27
+      line 28
+      line 29
+      line 30
+      line 31
+      line 32
+      line 33
+      line 34
+      line 35
+      line 36
+      line 37
+      line 38
+      line 39
+      line 40
+    mode: "644"
+  - path: ti
+    dir: true
+    mode: "755"
+  - path: ti/h
+    dir: true
+    mode: "755"
+  - path: ti/h/hail
+    data64: GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA=
+    mode: "644"

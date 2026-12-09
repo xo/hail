@@ -142,7 +142,8 @@ func RunWith(cmd *applet.Command, c *Case, runner applet.Runner) (*Answer, error
 	if err := MakeTree(mem, work, c.Files, umask); err != nil {
 		return nil, fmt.Errorf("case %q: %w", c.Name, err)
 	}
-	var stdout, stderr, term bytes.Buffer
+	var stdout, stderr bytes.Buffer
+	var term *ttyFile
 	inv := &applet.Invocation{
 		Args:   c.Args,
 		Stdin:  strings.NewReader(c.Stdin),
@@ -160,19 +161,24 @@ func RunWith(cmd *applet.Command, c *Case, runner applet.Runner) (*Answer, error
 	inv.Host.Users = Users()
 	if t := c.Terminal; t != nil {
 		// Each descriptor on the terminal writes to one buffer, and only
-		// those descriptors are the terminal.
+		// those descriptors are the terminal. A read of the terminal gives
+		// the keys of the case.
+		term = newTTYFile(t.Keys)
 		var files []any
 		if t.Stdin {
+			if t.Keys != nil {
+				inv.Stdin = term
+			}
 			files = append(files, inv.Stdin)
 		}
 		if t.Stdout {
-			inv.Stdout = &term
+			inv.Stdout = term
 		}
 		if t.Stderr {
-			inv.Stderr = &term
+			inv.Stderr = term
 		}
 		if t.Stdout || t.Stderr {
-			files = append(files, &term)
+			files = append(files, term)
 		}
 		inv.Host.Terms = NewTerms(t.Size(), files...)
 	}

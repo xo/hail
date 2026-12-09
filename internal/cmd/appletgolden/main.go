@@ -41,6 +41,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -270,7 +271,7 @@ func (r runner) run(c *applettest.Case) (*applettest.Answer, error) {
 	umaskLock.Unlock()
 	if err == nil {
 		if term != nil {
-			term.started()
+			term.started(r.timeout)
 		}
 		err = cmd.Wait()
 	}
@@ -392,7 +393,28 @@ type terminal struct {
 	// out holds what the program wrote, when done is closed.
 	out  capped
 	done chan struct{}
+	// keys holds the keys of the case, which the writer of the keys
+	// writes to the master. keysDone closes when it ends, or is nil when
+	// the case has no keys.
+	keys     []string
+	keysDone chan struct{}
+	// last is the time of the last output, in nanoseconds since start.
+	last  atomic.Int64
+	start time.Time
+	// exited closes when the program ended.
+	exited    chan struct{}
+	closeOnce sync.Once
 }
+
+// The waits of the writer of the keys. A key goes to the terminal when the
+// output after the last key was quiet for keyQuiet, or when no output came
+// for keyIdle, as after a key that writes nothing. The first key waits for
+// up to firstIdle, while the program starts.
+const (
+	keyQuiet  = 150 * time.Millisecond
+	keyIdle   = 600 * time.Millisecond
+	firstIdle = 3 * time.Second
+)
 
 // startTerminal opens a pseudo-terminal for the case terminal t, and puts
 // the descriptors of t on it in cmd.
@@ -423,7 +445,7 @@ func startTerminal(cmd *exec.Cmd, t *applettest.Terminal, limit int) (*terminal,
 		ctty = -1
 	}
 	cmd.SysProcAttr = sessionAttr(ctty)
-	if t.Stdin {
+	if t.Stdin && t.Keys == nil {
 		// The character of the end of file, so that a read of the
 		// terminal ends. The slave is open, so it waits for a reader.
 		if _, err := master.Write([]byte{4}); err != nil {
@@ -432,25 +454,98 @@ func startTerminal(cmd *exec.Cmd, t *applettest.Terminal, limit int) (*terminal,
 			return nil, err
 		}
 	}
-	return &terminal{master: master, slave: slave, out: capped{limit: limit}, done: make(chan struct{})}, nil
+	return &terminal{
+		master: master,
+		slave:  slave,
+		out:    capped{limit: limit},
+		done:   make(chan struct{}),
+		keys:   t.Keys,
+		exited: make(chan struct{}),
+	}, nil
 }
 
 // started closes the slave in the recorder after the reference started, and
-// reads the master until every slave is closed.
-func (t *terminal) started() {
+// reads the master until every slave is closed. When the case has keys, it
+// starts the writer of the keys, which gives up after timeout.
+func (t *terminal) started(timeout time.Duration) {
 	t.slave.Close()
 	t.slave = nil
+	t.start = time.Now()
 	go func() {
 		defer close(t.done)
 		buf := make([]byte, 4096)
 		for {
 			n, err := t.master.Read(buf)
+			if n > 0 {
+				t.last.Store(int64(time.Since(t.start)))
+			}
 			t.out.Write(buf[:n])
 			if err != nil {
 				return
 			}
 		}
 	}()
+	if t.keys != nil {
+		t.keysDone = make(chan struct{})
+		go func() {
+			defer close(t.keysDone)
+			t.sendKeys(timeout)
+		}()
+	}
+}
+
+// sendKeys writes each key to the master when the output is quiet. After
+// the last key, it closes the master when the program does not end, so
+// that a read of the terminal ends, as when a person closes the window.
+func (t *terminal) sendKeys(timeout time.Duration) {
+	end := time.Now().Add(timeout)
+	wrote := time.Duration(0)
+	idle := firstIdle
+	for _, k := range t.keys {
+		if !t.waitQuiet(wrote, idle, end) {
+			return
+		}
+		if _, err := t.master.Write([]byte(k)); err != nil {
+			return
+		}
+		wrote, idle = time.Since(t.start), keyIdle
+	}
+	if !t.waitQuiet(wrote, idle, end) {
+		return
+	}
+	select {
+	case <-t.exited:
+	case <-t.done:
+	case <-time.After(keyIdle):
+		t.closeMaster()
+	}
+}
+
+// waitQuiet waits until the output after the time wrote was quiet for
+// keyQuiet, or until no output came for idle after wrote. It returns false
+// when the program ended, or at the time end.
+func (t *terminal) waitQuiet(wrote, idle time.Duration, end time.Time) bool {
+	tick := time.NewTicker(10 * time.Millisecond)
+	defer tick.Stop()
+	for time.Now().Before(end) {
+		select {
+		case <-t.exited:
+			return false
+		case <-t.done:
+			return false
+		case <-tick.C:
+		}
+		now, last := time.Since(t.start), time.Duration(t.last.Load())
+		if last > wrote && now-last >= keyQuiet || last <= wrote && now-wrote >= idle {
+			return true
+		}
+	}
+	return false
+}
+
+// closeMaster closes the master once.
+func (t *terminal) closeMaster() {
+	t.closeOnce.Do(func() { t.master.Close() })
 }
 
 // finish waits for the reader of the master, and returns what the
@@ -460,15 +555,19 @@ func (t *terminal) finish() []byte {
 	if t.slave != nil {
 		// The reference did not start.
 		t.slave.Close()
-		t.master.Close()
+		t.closeMaster()
 		return nil
+	}
+	close(t.exited)
+	if t.keysDone != nil {
+		<-t.keysDone
 	}
 	select {
 	case <-t.done:
 	case <-time.After(5 * time.Second):
-		t.master.Close()
+		t.closeMaster()
 		<-t.done
 	}
-	t.master.Close()
+	t.closeMaster()
 	return t.out.Bytes()
 }

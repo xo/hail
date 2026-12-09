@@ -1,6 +1,6 @@
 # D51. GNU on Linux amd64 is the reference for every applet, through golden files
 
-Status: Proposed.
+Status: Proposed. Amended by D58 for hail nano.
 
 The maintainer asked on 2026-12-06 that an applet behaves as the command
 does on Linux, and that tests run on Linux, FreeBSD, Windows, macOS, NetBSD

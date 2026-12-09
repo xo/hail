@@ -1,8 +1,11 @@
 package applettest
 
 import (
+	"bytes"
 	"fmt"
+	"io"
 	"reflect"
+	"sync"
 	"syscall"
 
 	"github.com/xo/hail/applet"
@@ -37,6 +40,16 @@ type Terminal struct {
 	// so that it can open /dev/tty. Without it the reference runs in a
 	// session of its own with no controlling terminal.
 	Ctty bool `yaml:"ctty,omitempty"`
+	// Keys holds the keys that a person types on the terminal, for a
+	// program that reads its keys from the terminal, as more reads them
+	// from its standard error. The recorder writes each key in one write,
+	// when the output of the reference was quiet for a moment, so that one
+	// read of the reference gets one key. A key such as "/abc\n" can hold
+	// many bytes. After the last key, the recorder closes the terminal
+	// when the reference does not end: a read then gives the end of the
+	// file, and a write fails. A case with keys and Stdin gets no
+	// character of the end of file.
+	Keys []string `yaml:"keys,omitempty"`
 }
 
 // Size returns the size of the terminal t, with the defaults.
@@ -61,7 +74,67 @@ func (t *Terminal) check(c *Case) error {
 	case t.Rows < 0 || t.Rows > 0xffff || t.Cols < 0 || t.Cols > 0xffff:
 		return fmt.Errorf("case %q: the size of the terminal is out of range", c.Name)
 	}
+	for _, k := range t.Keys {
+		if k == "" {
+			return fmt.Errorf("case %q: a key of the terminal is empty", c.Name)
+		}
+	}
 	return nil
+}
+
+// ttyFile is the terminal of a case in memory. Each write goes to one
+// buffer. A read gives the next key of the case, or the rest of it when p
+// is too small, as a read of the pseudo-terminal of the recorder gives the
+// bytes of one write. Without keys, a read gives the end of the file. A
+// case with keys ends as the recorder ends it: after the last key, a read
+// gives the end of the file, and each write fails with EIO, as on a
+// terminal that hung up.
+type ttyFile struct {
+	mu     sync.Mutex
+	out    bytes.Buffer
+	keys   []string
+	hangup bool
+	closed bool
+}
+
+// newTTYFile returns the terminal of a case with the keys keys.
+func newTTYFile(keys []string) *ttyFile {
+	return &ttyFile{keys: append([]string(nil), keys...), hangup: keys != nil}
+}
+
+// Read gives the next key.
+func (t *ttyFile) Read(p []byte) (int, error) {
+	if len(p) == 0 {
+		return 0, nil
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if len(t.keys) == 0 {
+		t.closed = t.hangup
+		return 0, io.EOF
+	}
+	n := copy(p, t.keys[0])
+	if t.keys[0] = t.keys[0][n:]; t.keys[0] == "" {
+		t.keys = t.keys[1:]
+	}
+	return n, nil
+}
+
+// Write adds p to the output, or fails after a hang up.
+func (t *ttyFile) Write(p []byte) (int, error) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.closed {
+		return 0, syscall.EIO
+	}
+	return t.out.Write(p)
+}
+
+// String returns the output.
+func (t *ttyFile) String() string {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.out.String()
 }
 
 // TerminalMode is the mode of the pseudo-terminal of the recorder, in the

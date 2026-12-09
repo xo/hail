@@ -114,6 +114,11 @@ references:
     release: "34.4"
     license: LGPL-2.1-or-later GPL-2.0-or-later
     arch: kmod
+  less:
+    program: less
+    release: "710"
+    license: GPL-3.0-or-later OR LicenseRef-Less
+    arch: less
   lsof:
     program: lsof
     release: "4.99.7"
@@ -1237,8 +1242,10 @@ applets:
     reason: "A pseudo-terminal of their own, wtmp, or a format of BusyBox only."
   - name: less
     lists: [busybox]
-    tier: Out
-    reason: Pagers. The maintainer decided on 2026-12-06 that they stay out.
+    tier: "3"
+    reference: less
+    package: less
+    reason: "A pager that scrolls back through a pipe, searches, and keeps colors with `-R`. The maintainer decided on 2026-12-09 that the pagers are applets (W127)."
   - name: link
     lists: [coreutils, busybox]
     tier: "1"
@@ -1508,8 +1515,10 @@ applets:
     reason: "Kernel modules, devices and clocks, as root."
   - name: more
     lists: [busybox]
-    tier: Out
-    reason: Pagers. The maintainer decided on 2026-12-06 that they stay out.
+    tier: "3"
+    reference: util-linux
+    package: more
+    reason: "A pager that reads its keys from the terminal. The maintainer decided on 2026-12-09 that the pagers are applets (W126)."
   - name: mount
     lists: [busybox]
     tier: Later

@@ -842,8 +842,8 @@ folder yet, or a case whose `skipos` names the system. `-skipped` also runs the 
 that only fail in memory. The cases of `unshare` need user namespaces. When
 the `unshare` of the host cannot make one, the tool skips them and says
 why. In the same way it skips the cases of `setarch` when the
-`setarch linux32` of the host fails, as on an arm64 processor that cannot
-run 32-bit programs. CI runs `-check` on Linux through the binaries and the links of Go
+`setarch linux32` of the host fails, as it does on an arm64 processor
+that cannot run 32-bit programs. CI runs `-check` on Linux through the binaries and the links of Go
 and of TinyGo. The runs of TinyGo are in the job "Test the TinyGo
 applets", apart from the unit tests of TinyGo.
 

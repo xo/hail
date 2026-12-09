@@ -1,6 +1,6 @@
 # D56. An applet gives no user more than the GNU program and bash give
 
-Status: Proposed.
+Status: Proposed. Amended by D58 for hail nano.
 
 The maintainer asked on 2026-12-06 for a plan for the security of the
 applets, so that no one can hijack or take over a system through them, and

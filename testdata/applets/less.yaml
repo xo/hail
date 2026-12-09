@@ -1,0 +1,455 @@
+# The cases of the applet less (D51). internal/cmd/appletgolden records
+# the answers of less 710 to them in golden/less.yaml.
+#
+# When its standard output is not a terminal, less copies its files, as
+# cat does. The cases on a terminal put the standard output and the
+# standard error on it, and give the keys that less reads from the
+# standard error, because it cannot open /dev/tty without a controlling
+# terminal. When the keys end, a read gives the end of the file, and less
+# ends with the status 1. They name the small terminal "hail" of the file
+# ti/h/hail through TERMINFO, so that less and the applet draw with the
+# same strings on every host. The source of that entry, for tic(1) of
+# ncurses:
+#
+#   hail|terminal of the cases of less,
+#       am, xenl,
+#       cols#80, lines#24,
+#       bel=^G, bold=\E[1m, clear=\E[H\E[2J, cr=\r, cub1=^H, cud1=^J,
+#       cup=\E[%i%p1%d;%p2%dH, el=\E[K, home=\E[H, ind=^J, ri=\EM,
+#       rmkx=\E[?1l\E>, rmso=\E[27m, rmul=\E[24m, rmcup=\E[?1049l,
+#       sgr0=\E[m, smkx=\E[?1h\E=, smso=\E[7m, smul=\E[4m,
+#       smcup=\E[?1049h,
+#       kcub1=\EOD, kcud1=\EOB, kcuf1=\EOC, kcuu1=\EOA, kend=\EOF,
+#       khome=\EOH, knp=\E[6~, kpp=\E[5~,
+#
+# The applet never runs a program and never writes a file (D56). The cases
+# on a terminal set LESSSECURE, under which less refuses those commands
+# too. less rings the bell at either end of the file at most once in a
+# second of the clock, so a case rings it at most once.
+cases:
+  - name: one file
+    args: [less, l40]
+    files:
+      - &l40
+        path: l40
+        data: |
+          line 1
+          line 2
+          line 3
+          line 4
+          line 5
+          line 6
+          line 7
+          line 8
+          line 9
+          line 10
+          line 11
+          line 12
+          line 13
+          line 14
+          line 15
+          line 16
+          line 17
+          line 18
+          line 19
+          line 20
+          line 21
+          line 22
+          line 23
+          line 24
+          line 25
+          line 26
+          line 27
+          line 28
+          line 29
+          line 30
+          line 31
+          line 32
+          line 33
+          line 34
+          line 35
+          line 36
+          line 37
+          line 38
+          line 39
+          line 40
+      - &f1 {path: f1, data: "a\nb\nc\n"}
+      - &f2 {path: f2, data: "x\ny"}
+      - &long {path: long, data: "short line\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\tafter a tab\n"}
+      - &ctl {path: ctl, data64: "cmVkIBtbMzFtUhtbMG0geAphAWIJYwpiaW6A/3oKb3ZlciBiCGJvIF8IdQo="}
+      - &bin {path: bin, data64: "aMOpbGxvIHfDtnJsZCDkuK3mlocgeAoBAgMEBQYHIHNldmVuCg=="}
+      - &blank {path: blank, data: "a\n\n\n\nb\n\n\nc\n"}
+      - &tid {path: ti, dir: true}
+      - &tih {path: ti/h, dir: true}
+      - &ti {path: ti/h/hail, data64: "GgEjAAUAAwClAJEAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbGVzcwAAAQAAAVAA//8YAP//AAACAP////8EAAwA////////EAAhACMA//8nAP///////////////////////////////ykALgD///////////////83ADwA/////0EARQD/////TgBUAP//////////////////////////////////////////WgD/////////////////////////////////////XgD/////YgD//2YAawBwAP///////3QAeACAAP///////////////////////////////////////////////////////////////////////////////////////////////////////4gAigD///////////////////////////////////////////////////////////////////////////////////////+NAAcADQAbW0gbWzJKABtbSwAbWyVpJXAxJWQ7JXAyJWRIAAoAG1tIAAgAG1sxbQAbWz8xMDQ5aAAbWzdtABtbNG0AG1ttABtbPzEwNDlsABtbMjdtABtbMjRtABtPQgAbT0gAG09EABtbNn4AG1s1fgAbT0MAG09BABtbPzFsGz4AG1s/MWgbPQAKABtNABtPRgA="}
+
+  # The output is not a terminal: less copies its files.
+  - name: several files
+    args: [less, f1, f2, f1]
+    files: [*f1, *f2]
+  - name: the standard input
+    args: [less]
+    stdin: "one\ntwo\n"
+  - name: a dash names the standard input
+    args: [less, f1, "-"]
+    stdin: "from the input\n"
+    files: [*f1]
+  - name: options do not change the copy
+    args: [less, -N, -S, -R, f1]
+    files: [*f1]
+  - name: a missing file before the first file
+    args: [less, missing, f1]
+    files: [*f1]
+  - name: a missing file after the first file
+    args: [less, f1, missing, f2]
+    files: [*f1, *f2]
+  - name: no file opens
+    args: [less, missing, other]
+  - name: a directory
+    args: [less, d, f1]
+    files: [{path: d, dir: true}, *f1]
+  - name: two dashes end the options
+    args: [less, --, -N]
+    files: [{path: -N, data: "dash\n"}]
+  - name: an unknown option
+    args: [less, -Z, f1]
+    files: [*f1]
+  - name: an unknown long option
+    args: [less, --nothing, f1]
+    files: [*f1]
+  - name: an ambiguous long option
+    args: [less, --qui, f1]
+    files: [*f1]
+  - name: a long option takes no value
+    args: [less, --quiet=1, f1]
+    files: [*f1]
+  - name: a long option in another case
+    args: [less, --QUIET, --Line-Numbers, f1]
+    files: [*f1]
+  - name: an option needs a number
+    args: [less, -y, x, f1]
+    files: [*f1]
+  - name: the window needs a number
+    args: [less, -zx, f1]
+    files: [*f1]
+  - name: a long option needs a number
+    args: [less, --window=x, f1]
+    files: [*f1]
+  - name: the shift needs a number
+    args: [less, --shift=x, f1]
+    files: [*f1]
+  - name: a pattern needs a value
+    args: [less, -p]
+  - name: the variable LESS
+    args: [less, f1]
+    env: [LESS=-Z]
+    files: [*f1]
+  - name: no file with the input on a terminal
+    args: [less]
+    terminal: {stdin: true}
+
+  # The output is a terminal.
+  - name: the first screen and the end of the keys
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["j"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: pages forward and back
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", "f", "b", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: lines forward and back
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["j", "\r", "e", "k", "y", "5", "j", "3", "k", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: the arrows and the pages of the keypad
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["\x1bOB", "\x1bOB", "\x1bOA", "\x1b[6~", "\x1b[5~", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: half screens
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["d", "d", "u", "2", "d", "d", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a window of a size
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["3", "z", "z", "w", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: the end, the start and a line
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["G", "g", "2", "0", "g", "1", "5", "G", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a percent and the position
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["5", "0", "p", "=", "\r", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: the end of the file rings the bell
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["G", "j", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a backspace in a number
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["1", "2", "\x7f", "3", "j", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a search forward and again
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "2", "\r", "n", "n", "N", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a search backward
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["G", "?", "1", "\r", "n", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a regular expression
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "e [0-9]{2}$", "\r", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a pattern that is not found
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "zzz", "\r", "j", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a search for lines that do not match
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "!", "line", "\r", "\r", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a search that ignores case
+    args: [less, -i, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "LINE 3", "\r", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: the marks of the matches turn off
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "1", "\r", "\x1bu", "\x1bu", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a pattern at the start
+    args: [less, -p, "line 2[0-9]", l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["n", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a plus pattern on a target row
+    args: [less, -j3, "+/line 30", l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a plus line number
+    args: [less, "+12", l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a plus command
+    args: [less, +G, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: marks
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["2", "0", "g", "m", "a", "g", "'", "a", "'", "'", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a file that fits the screen
+    args: [less, f1]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["G", "q"]}
+    files: [*tid, *tih, *ti, *f1]
+  - name: no tildes after the end
+    args: [less, "-~", f1]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["G", "q"]}
+    files: [*tid, *tih, *ti, *f1]
+  - name: quit if one screen
+    args: [less, -F, f1]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40}
+    files: [*tid, *tih, *ti, *f1]
+  - name: quit if one screen without the start of the screen
+    args: [less, -FX, f1]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40}
+    files: [*tid, *tih, *ti, *f1]
+  - name: quit if one screen with a long file
+    args: [less, -F, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: no start of the screen
+    args: [less, -X, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: quit at the second end
+    args: [less, -e, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", " ", " ", " ", " ", " "]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: quit at the first end
+    args: [less, -E, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", " ", " ", " ", " "]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: clear the screen to draw it
+    args: [less, -c, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: squeeze blank lines
+    args: [less, -s, blank]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["q"]}
+    files: [*tid, *tih, *ti, *blank]
+  - name: line numbers
+    args: [less, -N, long, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: [":n", "j", "q"]}
+    files: [*tid, *tih, *ti, *long, *l40]
+  - name: long lines wrap
+    args: [less, long]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 6, cols: 40, keys: ["j", "q"]}
+    files: [*tid, *tih, *ti, *long]
+  - name: long lines are cut
+    args: [less, -S, long]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 6, cols: 40, keys: ["\x1bOC", "\x1bOC", "\x1bOD", "\x1b{", "q"]}
+    files: [*tid, *tih, *ti, *long]
+  - name: a shift of some columns
+    args: [less, -S, "-#5", long]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 6, cols: 40, keys: ["\x1b)", "3", "\x1b)", "\x1b(", "q"]}
+    files: [*tid, *tih, *ti, *long]
+  - name: control characters
+    args: [less, ctl]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 6, cols: 40, keys: ["q"]}
+    files: [*tid, *tih, *ti, *ctl]
+  - name: the sequences of colors
+    args: [less, -R, ctl]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 6, cols: 40, keys: ["q"]}
+    files: [*tid, *tih, *ti, *ctl]
+  - name: raw control characters
+    args: [less, -r, ctl]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 6, cols: 40, keys: ["q"]}
+    files: [*tid, *tih, *ti, *ctl]
+  - name: characters of UTF-8
+    args: [less, bin]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1, LC_ALL=C.UTF-8]
+    terminal: {stdout: true, stderr: true, rows: 6, cols: 40, keys: ["y\r", "q"]}
+    files: [*tid, *tih, *ti, *bin]
+  - name: a binary file
+    args: [less, bin]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 6, cols: 40, keys: ["n\r"]}
+    files: [*tid, *tih, *ti, *bin]
+  - name: several files on a terminal
+    args: [less, f1, l40, f2]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: [":n", "=", "\r", ":n", ":p", ":x", "2", ":x", "q"]}
+    files: [*tid, *tih, *ti, *f1, *f2, *l40]
+  - name: no next file
+    args: [less, f1, f2]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: [":p", "\r", ":n", ":n", "\r", "q"]}
+    files: [*tid, *tih, *ti, *f1, *f2]
+  - name: a missing file among the files
+    args: [less, f1, missing, f2]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["=", "\r", ":n", "\r", "q"]}
+    files: [*tid, *tih, *ti, *f1, *f2]
+  - name: a pipe
+    args: [less]
+    stdin: "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\neleven\ntwelve\n"
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 5, cols: 40, keys: [" ", " ", "b", "g", "=", "\r", "q"]}
+    files: [*tid, *tih, *ti]
+  - name: a percent of a pipe
+    args: [less]
+    stdin: "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\neleven\ntwelve\n"
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 5, cols: 40, keys: ["5", "0", "p", "q"]}
+    files: [*tid, *tih, *ti]
+  - name: a pipe and a file
+    args: [less, "-", f1]
+    stdin: "from the pipe\n"
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 5, cols: 40, keys: [":n", ":p", "q"]}
+    files: [*tid, *tih, *ti, *f1]
+  - name: follow the end of a file
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["F", "\x03", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: follow from the start
+    args: [less, +F, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["\x03", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: an interrupt draws the screen again
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["\x03", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: an interrupt ends less with -K
+    args: [less, -K, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["\x03"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: options change while less runs
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["-", "N", "\r", "-", "S", "\r", "-", "i", "\r", "_", "N", "\r", "-", "X", "\r", "-", "Z", "\r", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: options from the variable LESS
+    args: [less, -+N, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1, "LESS=-N -S"]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: commands that run programs are not available
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["!", "\r", "v", "\r", "|", "\r", "s", "\r", ":e", "\r", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: an unknown key
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["x", "\x1b", "x", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: quit with ZZ
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["Z", "Z"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a terminal that cannot move the cursor
+    args: [less, f1]
+    env: [TERM=dumb, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["\r", "q"]}
+    files: [*f1]
+  - name: no warning for a dumb terminal
+    args: [less, -d, f1]
+    env: [TERM=dumb, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["q"]}
+    files: [*f1]
+  - name: log files are not available
+    args: [less]
+    stdin: "one\ntwo\n"
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["s", "log", "\r", "\r", "q"]}
+    files: [*tid, *tih, *ti]
+  - name: the size of the terminal wins over LINES and COLUMNS
+    args: [less, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1, LINES=6, COLUMNS=30]
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["q"]}
+    files: [*tid, *tih, *ti, *l40]

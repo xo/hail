@@ -38,9 +38,8 @@ type checkResult struct {
 // namespaces, which a host can forbid to a user without rights, as Ubuntu
 // 24.04 does with AppArmor. The answers in memory come from a fake user
 // (wraptest.User), so only a real run needs this. The cases of setarch run
-// programs under linux32, which the kernel refuses on an arm64 processor
-// that cannot run 32-bit programs, such as the processors of the arm64
-// runners of CI.
+// programs under linux32, which a kernel refuses on an arm64 processor
+// that cannot run 32-bit programs. The arm64 runners of CI allow it.
 var hostNeeds = map[string][]string{
 	"setarch": {"setarch", "linux32", "true"},
 	"unshare": {"unshare", "-r", "true"},

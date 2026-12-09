@@ -2979,3 +2979,64 @@ job `unit-tinygo`, as it did before the applets came, and the three tests
 passed there before. Still to do: find the step that loses the signal, fix
 it, and make the two tests of the terminal wait for their screen in a way
 that a slow host does not break.
+
+## W126. The applet more: Done
+
+The maintainer decided on 2026-12-09 that the pagers are applets, and
+reversed the decision of 2026-12-06 that kept them out. `more` follows the
+`more` of util-linux 2.42.4 (D51), in `applets/more`. It pages its files or
+its standard input, reads its keys from the terminal, and acts as `cat`
+when its standard output is not a terminal. The cases on a terminal compare
+the screens that the reference draws.
+
+An applet that waits for a key needs Ctrl-C and Ctrl-Z to end or stop its
+read, which W83 gives. The option `applet_process` of `shopt` is on by
+default in an interactive shell, so `more` from the prompt runs as a copy
+of hail, a process of its own (D48).
+
+On 2026-12-09 `applets/more` was in place, with 132 cases that match
+`more` of util-linux 2.42.4 under Go and TinyGo, in memory, through the
+standalone binaries and through a link to hail. A case on a terminal now
+gives its keys in `keys:`, and the recorder sends each key when the output
+is quiet. `!`, `:!` and `v` print "Command not available in secure mode",
+as util-linux does with `MORESECURE=1` (D56). A search for a lone `[`
+gives the message of the package `regex`, which differs from that of
+util-linux. W128 holds the rest: a resize, Ctrl-Z, and a read of a key
+that ends when the context ends.
+
+## W127. The applet less: Done
+
+`less` follows less 710 (D51), in `applets/less`, with the scope of the
+`less` of BusyBox and the options that scripts and users use most: the
+moves forward and back through a file or a pipe, the searches `/` and `?`
+with their marks, `-R`, `-S`, `-F`, `-X`, `-N`, `-i`, the follow mode `F`,
+several files, and the variable `LESS`. W126 gives the reason for the
+decision, and W83 the need of the reads.
+
+On 2026-12-09 `applets/less` was in place, with 82 cases that draw the
+same bytes as less 710 under Go and TinyGo. Its `--version` prints
+`less 710`, because the library of regular expressions that less names
+after it is not pinned. The keys that run a program or write a file act as
+less does with `LESSSECURE=1` (D56). `LESSOPEN`, lesskey files, tags and
+the log files of `-o` are not supported. The help is the text of hail. Its
+raw mode works on Linux only, because `Host` changes the settings of a
+terminal on Linux only. W128 holds the rest: the other systems, a resize,
+Ctrl-Z, and a read that ends when the context ends.
+
+## W128. A session of the terminal in Host
+
+Give an applet a session of its terminal in `Host`: a read with a deadline,
+and the events of a resize, a hang up and a resume. A test gives a session
+that it drives. On Windows, the session turns on the VT mode of the
+console. W83 comes with it, so that a read of an applet ends when its
+context ends, and Ctrl-Z stops an applet in the process of the shell.
+Then move `top`, `watch`, `more` and `less` to the session, so that each
+follows a resize. hail nano needs the session first (D58, W129).
+
+## W129. hail nano
+
+The maintainer decided on 2026-12-09 that hail gives a small editor that
+replaces GNU nano, as the applet `nano` (D58). [EDITOR.md](EDITOR.md) holds
+its specification and its design. It needs W128 first, and
+`go-runewidth` on the allowed list of `appletvet`. EDITOR.md gives the
+steps of the work.

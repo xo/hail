@@ -1,0 +1,646 @@
+# The cases of the applet more (D51, W126). internal/cmd/appletgolden
+# records the answers of more of util-linux to them in golden/more.yaml.
+#
+# When its standard output is not a terminal, more copies its input. The
+# cases on a terminal put the standard output and the standard error on it,
+# and give the keys that more reads from the standard error. They name the
+# small terminal "hail" of the file ti/h/hail through TERMINFO, so that
+# more of util-linux and the applet draw with the same strings on every
+# host. The source of that entry, for tic(1) of ncurses:
+#
+#   hail|terminal of the cases of more,
+#       am, xenl,
+#       cols#80, lines#24,
+#       clear=\E[H\E[2J, cub1=^H, cud1=^J, ed=\E[J, el=\E[K,
+#       home=\E[H, rmso=\E[27m, smso=\E[7m,
+#
+# The applet never runs a program (D56), so the cases of !, :! and v set
+# MORESECURE, under which util-linux refuses them too.
+cases:
+  - name: one file
+    args: [more, l40]
+    files:
+      - &l40
+        path: l40
+        data: |
+          line 1
+          line 2
+          line 3
+          line 4
+          line 5
+          line 6
+          line 7
+          line 8
+          line 9
+          line 10
+          line 11
+          line 12
+          line 13
+          line 14
+          line 15
+          line 16
+          line 17
+          line 18
+          line 19
+          line 20
+          line 21
+          line 22
+          line 23
+          line 24
+          line 25
+          line 26
+          line 27
+          line 28
+          line 29
+          line 30
+          line 31
+          line 32
+          line 33
+          line 34
+          line 35
+          line 36
+          line 37
+          line 38
+          line 39
+          line 40
+  - name: the files of the terminal
+    args: [more, f1]
+    files:
+      - &tid {path: ti, dir: true}
+      - &tih {path: ti/h, dir: true}
+      - &ti {path: ti/h/hail, data64: "GgEjAAUAAwAsACMAaGFpbHx0ZXJtaW5hbCBvZiB0aGUgY2FzZXMgb2YgbW9yZQAAAQAAAVAA//8YAP////////////8AAAgADAD///////8QABIA//8WAP////////////////////////////////////////////////////8YAP//////////////////HQAbW0gbWzJKABtbSwAbW0oACgAbW0gACAAbWzdtABtbMjdtAA=="}
+      - &f1 {path: f1, data: "a\nb\nc\n"}
+      - &f2 {path: f2, data: "x\ny\n"}
+  - name: two files
+    args: [more, f1, f2]
+    files: [*f1, *f2]
+  - name: a missing file among others
+    args: [more, f1, missing, f2]
+    files: [*f1, *f2]
+  - name: only a missing file
+    args: [more, missing]
+  - name: a directory
+    args: [more, ., f1]
+    files: [*f1]
+  - name: a file that is not text
+    args: [more, bin, f1]
+    files: [{path: bin, data: "\x01abc\n"}, *f1]
+  - name: a file with a NUL byte
+    args: [more, nul]
+    files: [{path: nul, data: "a\x00b\n"}]
+  - name: text with escapes and Latin-1
+    args: [more, esc, latin]
+    files: [{path: esc, data: "\x1b[1mbold\x1b[m\n"}, {path: latin, data: "caf\xe9\n"}]
+  - name: an empty file
+    args: [more, empty, f1]
+    files: [{path: empty}, *f1]
+  - name: the standard input
+    args: [more]
+    stdin: "p1\np2\n"
+  - name: the standard input and a file
+    args: [more, f1]
+    stdin: "p1\np2\n"
+    files: [*f1]
+  - name: a dash is a file name
+    args: [more, -, f1]
+    stdin: "p1\n"
+    files: [*f1]
+  - name: no header without a file
+    args: [more]
+  - name: a line number and a pattern without a terminal
+    args: [more, +3, +/b, l40]
+    files: [*l40]
+  - name: a count of lines without a terminal
+    args: [more, -5, f1]
+    files: [*f1]
+  - name: all the options without a terminal
+    args: [more, -d, -l, -f, -p, -c, -s, -u, -e, -n, 3, f1]
+    files: [*f1]
+  - name: the long options
+    args: [more, --silent, --logical, --no-pause, --print-over, --clean-print, --exit-on-eof, --squeeze, --plain, --lines=2, f1]
+    files: [*f1]
+  - name: an abbreviation
+    args: [more, --sil, f1]
+    files: [*f1]
+  - name: an ambiguous abbreviation
+    args: [more, --l, f1]
+    files: [*f1]
+  - name: an unknown option
+    args: [more, -z, f1]
+    files: [*f1]
+  - name: an unknown long option
+    args: [more, --foo, f1]
+    files: [*f1]
+  - name: a digit after a letter
+    args: [more, -3x, f1]
+    files: [*f1]
+  - name: lines without a value
+    args: [more, -n]
+  - name: help with a value
+    args: [more, --help=x]
+  - name: lines that are not a number
+    args: [more, -n, x, f1]
+    files: [*f1]
+  - name: lines with blanks
+    args: [more, -n, " 5", f1]
+    files: [*f1]
+  - name: lines with a blank after
+    args: [more, -n, "5 ", f1]
+    files: [*f1]
+  - name: empty lines
+    args: [more, -n, "", f1]
+    files: [*f1]
+  - name: negative lines
+    args: [more, -n, -3, f1]
+    files: [*f1]
+  - name: lines out of range
+    args: [more, -n, 65536, f1]
+    files: [*f1]
+  - name: the most lines
+    args: [more, -n, 65535, f1]
+    files: [*f1]
+  - name: lines of minus zero
+    args: [more, -n, -0, f1]
+    files: [*f1]
+  - name: a count of lines out of range
+    args: [more, -99999, f1]
+    files: [*f1]
+  - name: a line number out of range
+    args: [more, +99999999999, f1]
+    files: [*f1]
+  - name: a plus that is no option
+    args: [more, +-3, f1]
+    files: [*f1]
+  - name: a count after the end of the options
+    args: [more, --, -5]
+  - name: an option after a file
+    args: [more, f1, -s]
+    files: [*f1]
+  - name: an option after a file with POSIXLY_CORRECT
+    args: [more, f1, -s]
+    env: [POSIXLY_CORRECT=1]
+    files: [*f1]
+  - name: a bad option in MORE
+    args: [more, f1]
+    env: [MORE=-z]
+    files: [*f1]
+  - name: a bad long option in MORE
+    args: [more, f1]
+    env: [MORE=--bogus]
+    files: [*f1]
+  - name: bad lines in MORE
+    args: [more, f1]
+    env: ["MORE=-n x"]
+    files: [*f1]
+  - name: a file in MORE
+    args: [more, f1]
+    env: [MORE=f2]
+    files: [*f1]
+  - name: a terminal on the standard input only
+    args: [more]
+    terminal: {stdin: true}
+  - name: a line number with the standard input on a terminal
+    args: [more, +38, l40]
+    terminal: {stdin: true}
+    files: [*l40]
+  - name: a pattern with the standard input on a terminal
+    args: [more, "+/line 3[0-9]", l40]
+    terminal: {stdin: true}
+    files: [*l40]
+  - name: pages on a terminal
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", " ", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a file shorter than the screen
+    args: [more, f1]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["q"]}
+    files: [*tid, *tih, *ti, *f1]
+  - name: the end of the file ends more
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", " ", " ", " ", " "]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: the keys end
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" "]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: enter shows one line
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["\n", "\n", "3", "\n", "\n", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: d scrolls half a screen
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["d", "5", "d", "d", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: z sets the size of the screen
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["5", "z", " ", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a count before space
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["3", " ", " ", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: s and f skip
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["s", "3", "s", "f", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: f past the end
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["9", "f"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: b goes back
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", " ", "b", "2", "b", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: arrows and pages
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["\x1b[B", "\x1b[6~", "\x1b[A", "\x1b[5~", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: equals shows the line
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["=", " ", "=", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: colon f names the file
+    args: [more, l40, f1]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [":", "f", "q"]}
+    files: [*tid, *tih, *ti, *l40, *f1]
+  - name: next and previous files
+    args: [more, f1, l40, f2]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [":", "n", ":", "p", " ", " ", "q"]}
+    files: [*tid, *tih, *ti, *f1, *l40, *f2]
+  - name: the prompt of the next file
+    args: [more, f1, f2]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", " "]}
+    files: [*tid, *tih, *ti, *f1, *f2]
+  - name: q at the prompt of the next file
+    args: [more, f1, f2]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["q"]}
+    files: [*tid, *tih, *ti, *f1, *f2]
+  - name: a count of next files
+    args: [more, f1, f2, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["2", ":", "n", "q"]}
+    files: [*tid, *tih, *ti, *f1, *f2, *l40]
+  - name: next file past the last
+    args: [more, l40, f1]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [":", "n", ":", "n"]}
+    files: [*tid, *tih, *ti, *l40, *f1]
+  - name: previous file at the first
+    args: [more, f1, f2]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [":", "p", "q"]}
+    files: [*tid, *tih, *ti, *f1, *f2]
+  - name: a search
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "line 2", "\n", "n", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a search with a count
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["2", "/", "ine 1", "\n", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a search back to where it started
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "line 3", "\n", "'", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a pattern not found
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "zzz", "\n", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: n without a pattern
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["n", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a bad pattern
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "\\(", "\n", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: an unmatched bracket
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "[a", "\n", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: an empty pattern
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "\n", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: erase and kill in a pattern
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "ab\x7fc\x7f\x7f\x7f\x7fline 1", "\n", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: kill a pattern
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "abc\x15line 2", "\n", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a backslash in a pattern
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "line\\ 2", "\n", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: escape ends a pattern
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "line 2\x1b", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a control character in a pattern
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "line \x01", "\n", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a pattern too long
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a search with the size of the screen
+    args: [more, -5, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "line 3", "\n", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: the help of the keys
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, VISUAL=myeditor]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 30, cols: 40, keys: ["h", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: the help of the keys with the default editor
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 30, cols: 40, keys: ["h", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: commands that run a program
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, MORESECURE=1]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["!", "v", ":", "!", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: v with silent
+    args: [more, -d, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, MORESECURE=1]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["v", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: redraw
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", "\x0c", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: repeat the last command
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["\n", ".", ".", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: repeat with no command before
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [".", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: repeat with silent
+    args: [more, -d, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [".", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: silent
+    args: [more, -d, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: keys that do nothing
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["x", ":", "x", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a count of lines
+    args: [more, -5, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: lines
+    args: [more, -n, 4, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: lines in MORE
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, MORE=-3]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: MORE_SHELL_LINES
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, MORE_SHELL_LINES=3]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: start at a line
+    args: [more, +20, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: start at a pattern
+    args: [more, "+/line 2[25]", l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: start at a pattern not found
+    args: [more, "+/zzz", l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: clean print
+    args: [more, -p, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: print over
+    args: [more, -c, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", "/", "line 30", "\n", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: print over with skips
+    args: [more, -c, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["f", "2", "b", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: print over with files
+    args: [more, -c, f1, missing, f2]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", " "]}
+    files: [*tid, *tih, *ti, *f1, *f2]
+  - name: clean print with a search
+    args: [more, -p, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "line 30", "\n", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: squeeze
+    args: [more, -s, blanks]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["q"]}
+    files: [*tid, *tih, *ti, {path: blanks, data: "one\n\n\n\ntwo\n\n\nthree\n"}]
+  - name: blank lines
+    args: [more, blanks]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["q"]}
+    files: [*tid, *tih, *ti, {path: blanks, data: "one\n\n\n\ntwo\n\n\nthree\n"}]
+  - name: tabs
+    args: [more, tabs]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["q"]}
+    files: [*tid, *tih, *ti, {path: tabs, data: "a\tb\tc\n\tx\n12345678\ty\n"}]
+  - name: long lines
+    args: [more, long]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 20, keys: [" ", "q"]}
+    files: [*tid, *tih, *ti, {path: long, data: "aaaaaaaaaabbbbbbbbbbccccccccccdddddddddd\n0123456789012345678901234567890123456789012345\nshort\n"}]
+  - name: long lines with logical
+    args: [more, -f, long]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 20, keys: [" ", "q"]}
+    files: [*tid, *tih, *ti, {path: long, data: "aaaaaaaaaabbbbbbbbbbccccccccccdddddddddd\n0123456789012345678901234567890123456789012345\nshort\n"}]
+  - name: a form feed
+    args: [more, ff]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", " ", "q"]}
+    files: [*tid, *tih, *ti, {path: ff, data: "p1\np2\n\x0cp3\np4\n"}]
+  - name: a form feed with no pause
+    args: [more, -l, ff]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", " ", "q"]}
+    files: [*tid, *tih, *ti, {path: ff, data: "p1\np2\n\x0cp3\np4\n"}]
+  - name: a form feed first
+    args: [more, ff]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", "q"]}
+    files: [*tid, *tih, *ti, {path: ff, data: "\x0cp1\np2\n"}]
+  - name: carriage returns
+    args: [more, cr]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["q"]}
+    files: [*tid, *tih, *ti, {path: cr, data: "a\rbc\nd\r\ne\n"}]
+  - name: backspaces
+    args: [more, bs]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["q"]}
+    files: [*tid, *tih, *ti, {path: bs, data: "_\bu_\bl\nab\b\bcd\n"}]
+  - name: a last line without a newline
+    args: [more, nonl]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["q"]}
+    files: [*tid, *tih, *ti, {path: nonl, data: "a\nb"}]
+  - name: a file that is not text on a terminal
+    args: [more, f1, bin, f2]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", " "]}
+    files: [*tid, *tih, *ti, *f1, {path: bin, data: "\x01abc\n"}, *f2]
+  - name: a missing file on a terminal
+    args: [more, missing, f1]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["q"]}
+    files: [*tid, *tih, *ti, *f1]
+  - name: a directory on a terminal
+    args: [more, ., f1]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", "q"]}
+    files: [*tid, *tih, *ti, *f1]
+  - name: POSIXLY_CORRECT shows the end
+    args: [more, f1, f2]
+    env: [TERM=hail, TERMINFO=/w/ti, POSIXLY_CORRECT=1]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", " ", " "]}
+    files: [*tid, *tih, *ti, *f1, *f2]
+  - name: exit on the end with POSIXLY_CORRECT
+    args: [more, -e, f1, f2]
+    env: [TERM=hail, TERMINFO=/w/ti, POSIXLY_CORRECT=1]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", " "]}
+    files: [*tid, *tih, *ti, *f1, *f2]
+  - name: a small screen
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 3, cols: 40, keys: ["d", " ", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a narrow screen
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 5, keys: [" ", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: an unknown terminal
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, TERM=nosuch]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a search on an unknown terminal
+    args: [more, l40]
+    env: [TERM=hail, TERMINFO=/w/ti, TERM=nosuch]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "line 30", "\n", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: wide characters
+    args: [more, utf]
+    env: [TERM=hail, TERMINFO=/w/ti, LC_ALL=, LANG=C.UTF-8]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 10, keys: [" ", "q"]}
+    files: [*tid, *tih, *ti, {path: utf, data: "caf\xc3\xa9 \u65e5\u672c\u8a9e\u65e5\u672c\u8a9e\u65e5\u672c\u8a9e\u65e5\u672c\u8a9e\nab\xe6\x97\n\xff\xfe end\n"}]
+  - name: wide characters in the C locale
+    args: [more, utf]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 10, keys: [" ", "q"]}
+    files: [*tid, *tih, *ti, {path: utf, data: "caf\xc3\xa9 \u65e5\u672c\u8a9e\u65e5\u672c\u8a9e\u65e5\u672c\u8a9e\u65e5\u672c\u8a9e\nab\xe6\x97\n\xff\xfe end\n"}]
+  - name: a pipe on a terminal
+    args: [more]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    stdin: "p1\np2\np3\np4\np5\np6\np7\np8\np9\np10\np11\np12\np13\np14\np15\np16\np17\np18\np19\np20\np21\np22\np23\np24\np25\np26\np27\np28\np29\np30\n"
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", "b", ":", "p", "\x0c", "'", " ", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a pipe and files on a terminal
+    args: [more, f1, f2]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    stdin: "p1\np2\np3\np4\np5\np6\np7\np8\np9\np10\np11\np12\np13\np14\np15\n"
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", " ", " ", " "]}
+    files: [*tid, *tih, *ti, *f1, *f2]
+  - name: a search in a pipe
+    args: [more]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    stdin: "p1\np2\np3\np4\np5\np6\np7\np8\np9\np10\np11\np12\np13\np14\np15\np16\np17\np18\np19\np20\np21\np22\np23\np24\np25\np26\np27\np28\np29\np30\n"
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "p2[0-9]", "\n", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a pattern not found in a pipe
+    args: [more]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    stdin: "p1\np2\np3\np4\np5\np6\np7\np8\np9\np10\np11\np12\np13\np14\np15\np16\np17\np18\np19\np20\np21\np22\np23\np24\np25\np26\np27\np28\np29\np30\n"
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["/", "zzz", "\n"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: a pattern at the start of a pipe
+    args: [more, "+/p1[2-5]"]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    stdin: "p1\np2\np3\np4\np5\np6\np7\np8\np9\np10\np11\np12\np13\np14\np15\np16\np17\np18\np19\np20\np21\np22\np23\np24\np25\np26\np27\np28\np29\np30\n"
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: colon f in a pipe
+    args: [more]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    stdin: "p1\np2\np3\np4\np5\np6\np7\np8\np9\np10\np11\np12\np13\np14\np15\np16\np17\np18\np19\np20\np21\np22\np23\np24\np25\np26\np27\np28\np29\np30\n"
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: [":", "f", "q"]}
+    files: [*tid, *tih, *ti, *l40]
+  - name: an empty pipe and a file
+    args: [more, f1]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    stdin: ""
+    terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", " "]}
+    files: [*tid, *tih, *ti, *f1]

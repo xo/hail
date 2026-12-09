@@ -27,6 +27,7 @@ every other agent read the same rules. Edit this file, not that one.
 | The plan, and the questions open for the maintainers | [docs/PLAN.md](docs/PLAN.md) |
 | Planned work, and how to cite it | [docs/BACKLOG.md](docs/BACKLOG.md) |
 | The plan for applets: the commands that hail runs in its own process | [docs/APPLETS.md](docs/APPLETS.md) |
+| hail nano, the small editor that replaces GNU nano | [docs/EDITOR.md](docs/EDITOR.md) |
 | Why something is the way it is | [docs/decisions/README.md](docs/decisions/README.md) |
 | Running the tests | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Checking what the platform gives hail under TinyGo | [CONTRIBUTING.md](CONTRIBUTING.md) |

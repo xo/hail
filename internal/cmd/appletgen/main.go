@@ -235,6 +235,10 @@ func versionLine(r row, ref reference) string {
 		// tree adds its years and its authors, which the manifest does
 		// not pin.
 		return fmt.Sprintf("tree v%s", ref.Release)
+	case r.Reference == "less":
+		// less adds the library of its regular expressions, which the
+		// manifest does not pin.
+		return fmt.Sprintf("less %s", ref.Release)
 	case r.Reference == "ncurses":
 		// ncurses adds the date of its patch, which the manifest does
 		// not pin.

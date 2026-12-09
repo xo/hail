@@ -203,7 +203,7 @@ of coreutils are not repeated.
 | --- | --- | --- |
 | `sh`, `ash`, `hush` | Out | hail is the shell. A link named `sh` starts hail as `sh` (D19). `ash` and `hush` are other shells. |
 | `awk`, `sed`, `ed`, `vi`, `dc`, `man` | Out | Interpreters and editors, by rule 3 of the request. |
-| `less`, `more` | Out | Pagers. The maintainer decided on 2026-12-06 that they stay out. |
+| `less`, `more` | 3 | Pagers. The maintainer decided on 2026-12-06 that they stay out, and on 2026-12-09 that they are applets. `more` follows util-linux (W126), and `less` follows less 710 (W127). |
 | `patch` | 3 | The maintainer decided on 2026-12-06 that `patch` is an applet with the scope of toybox and BusyBox: unified diffs only. "patch" below lists what is in and what is out (W106). |
 | `cmp`, `rev` | 1 | Byte streams. `rev` follows util-linux. |
 | `grep`, `egrep`, `fgrep` | 3 | Needs the engine of W93, `-r`, context, binary files and the exit statuses. |
