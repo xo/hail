@@ -35,6 +35,8 @@ type manifest struct {
 type reference struct {
 	Program string `yaml:"program"`
 	Release string `yaml:"release"`
+	// Commit pins a commit after the release, as for file (D51).
+	Commit  string `yaml:"commit"`
 	License string `yaml:"license"`
 	Arch    string `yaml:"arch"`
 }
