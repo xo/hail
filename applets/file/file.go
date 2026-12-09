@@ -262,7 +262,8 @@ func unsupported(inv *applet.Invocation, flag string) {
 }
 
 // param reads the value of -P, as setparam of file does. A name matches
-// when it starts with the text before the "=".
+// when it starts with the text before the "=". The value is a number in
+// the form of strtol with the base 0.
 func (o *options) param(inv *applet.Invocation, p string) error {
 	name, value, ok := strings.Cut(p, "=")
 	if ok {
@@ -270,18 +271,23 @@ func (o *options) param(inv *applet.Invocation, p string) error {
 			if !strings.HasPrefix(pm.name, name) {
 				continue
 			}
-			n, over := atoi(value)
-			if n < 0 || n > pm.max {
-				// file_err of file adds the error of strtol.
-				suffix := ""
-				if over {
-					suffix = " (" + applet.ErrorText(syscall.ERANGE) + ")"
-				}
-				inv.Errorf("Out of bounds value %d for %s%s", n, pm.name, suffix)
+			n, end, over := strtol(value)
+			switch {
+			case end == 0:
+				inv.Errorf("Not a number `%s'", value)
+				return &applet.Stop{Status: 1}
+			case end < len(value):
+				inv.Errorf("Trailing junk in number `%s'%s", value[end:], rangeText(over))
+				return &applet.Stop{Status: 1}
+			case over:
+				inv.Errorf("Out of range number `%s'%s", value, rangeText(over))
+				return &applet.Stop{Status: 1}
+			case n < 0 || n > int64(pm.max):
+				inv.Errorf("Out of bounds value %d for %s", n, pm.name)
 				return &applet.Stop{Status: 1}
 			}
 			if pm.name == "bytes" {
-				o.limit, o.limitSet = n, true
+				o.limit, o.limitSet = int(n), true
 			}
 			return nil
 		}
@@ -290,38 +296,88 @@ func (o *options) param(inv *applet.Invocation, p string) error {
 	return &applet.Stop{Status: 1}
 }
 
-// atoi reads a number as atoi of glibc does: spaces, a sign and digits,
-// with a value that saturates at the limits of a long and is then cut to
-// an int of 32 bits. over is true when the value saturated.
-func atoi(s string) (n int, over bool) {
-	s = strings.TrimLeft(s, " \t\n\v\f\r")
+// rangeText returns the error of strtol that file_err of file adds to its
+// message, when the number overflowed.
+func rangeText(over bool) string {
+	if !over {
+		return ""
+	}
+	return " (" + applet.ErrorText(syscall.ERANGE) + ")"
+}
+
+// strtol reads a number as strtol of glibc does with the base 0: spaces, a
+// sign, and digits in hexadecimal after "0x", in octal after "0", or in
+// decimal. It returns the value, the index of the first byte after the
+// number, which is 0 when s holds no number, and whether the value
+// saturated at the limits of a long.
+func strtol(s string) (n int64, end int, over bool) {
+	i := 0
+	for i < len(s) && strings.IndexByte(" \t\n\v\f\r", s[i]) >= 0 {
+		i++
+	}
 	neg := false
-	if s != "" && (s[0] == '+' || s[0] == '-') {
-		neg = s[0] == '-'
-		s = s[1:]
+	if i < len(s) && (s[i] == '+' || s[i] == '-') {
+		neg = s[i] == '-'
+		i++
+	}
+	base := uint64(10)
+	switch {
+	case i+2 < len(s) && s[i] == '0' && (s[i+1] == 'x' || s[i+1] == 'X') && digit(s[i+2], 16) >= 0:
+		base = 16
+		i += 2
+	case i < len(s) && s[i] == '0':
+		base = 8
 	}
 	const maxLong = 1<<63 - 1
+	limit := uint64(maxLong)
+	if neg {
+		limit++
+	}
 	var v uint64
-	for i := 0; i < len(s) && s[i] >= '0' && s[i] <= '9'; i++ {
-		d := uint64(s[i] - '0')
-		if v > (maxLong-d)/10 {
+	start := i
+	for ; i < len(s); i++ {
+		d := digit(s[i], base)
+		if d < 0 {
+			break
+		}
+		if v > (limit-uint64(d))/base {
 			over = true
 			continue
 		}
-		v = v*10 + d
+		v = v*base + uint64(d)
 	}
-	var l int64
+	if i == start {
+		return 0, 0, false
+	}
 	switch {
 	case over && neg:
-		l = -maxLong - 1
+		return -maxLong - 1, i, true
 	case over:
-		l = maxLong
+		return maxLong, i, true
 	case neg:
-		l = -int64(v)
-	default:
-		l = int64(v)
+		return -int64(v), i, false
 	}
-	return int(int32(l)), over
+	return int64(v), i, false
+}
+
+// digit returns the value of the byte c as a digit in the base base, or
+// -1 when c is not such a digit.
+func digit(c byte, base uint64) int {
+	var d int
+	switch {
+	case c >= '0' && c <= '9':
+		d = int(c - '0')
+	case c >= 'a' && c <= 'z':
+		d = int(c-'a') + 10
+	case c >= 'A' && c <= 'Z':
+		d = int(c-'A') + 10
+	default:
+		return -1
+	}
+	if uint64(d) >= base {
+		return -1
+	}
+	return d
 }
 
 // detector returns the detector for the options o.

@@ -6,6 +6,9 @@ type Info struct {
 	// Program and Release name the reference, such as "GNU coreutils"
 	// and "9.12".
 	Program, Release string
+	// Commit is the commit after Release that the applet follows, such as
+	// "43504829", or "" when it follows the release itself.
+	Commit string
 	// Line is the first line that the reference prints for --version,
 	// such as "cat (GNU coreutils) 9.12", or "" when appletgen does not
 	// know it.

@@ -143,9 +143,13 @@ func TestKinds(t *testing.T) {
 		{user, []string{"-i", "u", "nr"}, "u:  regular file, no read permission\nnr: inode/directory; charset=binary\n", 0},
 		{user, []string{"--apple", "u", "nr"}, "u:  regular file, no read permission\nnr: no read permission\n", 0},
 		{user, []string{"-E", "nr2/x"}, "nr2/x: ERROR: cannot stat `nr2/x' (Permission denied)\n", 1},
-		{user, []string{"-E", "u"}, "u: regular file, no read permission\n", 0},
-		{user, []string{"-E", "-i", "u"}, "u: regular file, no read permission\n", 0},
-		{user, []string{"-E", "--apple", "u", "nr"}, "u:  regular file, no read permission\nnr: no read permission\n", 0},
+		// file gives an error for a file that it cannot read with -E since
+		// its commit ac156c8b.
+		{user, []string{"-E", "u"}, "u: ERROR: Unreadable file\n", 1},
+		{user, []string{"-E", "-i", "u"}, "u: ERROR: Unreadable file\n", 1},
+		{user, []string{"-E", "--apple", "u", "nr"}, "u:  ERROR: Unreadable file\nnr: ERROR: Unreadable file\n", 1},
+		{user, []string{"-E", "--extension", "nr"}, "nr: ERROR: Unreadable file\n", 1},
+		{user, []string{"-E", "-s", "u", "nr"}, "u:  ERROR: Unreadable file\nnr: directory\n", 1},
 	}
 	for _, test := range tests {
 		out, errOut, st := runIn(t, test.mem, nil, test.args...)

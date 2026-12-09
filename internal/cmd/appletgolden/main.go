@@ -8,6 +8,9 @@
 //
 // It refuses a reference whose version is not the pinned release of the
 // manifest, from the first line of its --version, unless -any is given.
+// When the manifest also pins a commit after the release, as for file,
+// --version does not show it, so -commit must name that commit to say that
+// the reference on PATH is built at it.
 //
 // Three more modes run the applets themselves, on a real folder, outside
 // the file system in memory of go test (W87, W107):
@@ -52,6 +55,7 @@ import (
 
 func main() {
 	anyVersion := flag.Bool("any", false, "record with a reference of any version")
+	commit := flag.String("commit", "", "the commit at which the reference on PATH is built, for a manifest that pins one")
 	build := flag.String("build", "", "build a program for each applet into -dir: go, tinygo, hail, hail-tinygo or links")
 	dir := flag.String("dir", "", "the folder of the programs that -build makes")
 	check := flag.String("check", "", "run the cases through the programs in this folder, and compare with the golden answers")
@@ -76,7 +80,7 @@ func main() {
 	case *fuzz != "":
 		err = fuzzPrograms(*fuzz, flag.Args(), fuzzOptions{runs: *runs, seed: *seed, out: *out, jobs: *jobs})
 	case flag.NArg() == 0:
-		fmt.Fprintln(os.Stderr, "usage: appletgolden [-any] NAME...")
+		fmt.Fprintln(os.Stderr, "usage: appletgolden [-any] [-commit HASH] NAME...")
 		fmt.Fprintln(os.Stderr, "       appletgolden -build go|tinygo|hail|hail-tinygo|links -dir DIR [NAME...]")
 		fmt.Fprintln(os.Stderr, "       appletgolden -check DIR [-v] [-skipped] [NAME...]")
 		fmt.Fprintln(os.Stderr, "       appletgolden -fuzz DIR [-n N] [-seed N] [-out DIR] NAME...")
@@ -87,7 +91,7 @@ func main() {
 			os.Exit(1)
 		}
 		for _, name := range flag.Args() {
-			if err := record(".", name, *anyVersion); err != nil {
+			if err := record(".", name, *anyVersion, *commit); err != nil {
 				fmt.Fprintf(os.Stderr, "appletgolden: %s: %v\n", name, err)
 				os.Exit(1)
 			}
@@ -100,8 +104,10 @@ func main() {
 	}
 }
 
-// record records the answers to the cases of the applet name.
-func record(root, name string, anyVersion bool) error {
+// record records the answers to the cases of the applet name. commit is
+// the commit at which the reference on PATH is built, which must be the
+// commit that the manifest pins, if it pins one.
+func record(root, name string, anyVersion bool, commit string) error {
 	cases, err := applettest.ReadCases(root, name)
 	if err != nil {
 		return err
@@ -110,7 +116,14 @@ func record(root, name string, anyVersion bool) error {
 	if err != nil {
 		return err
 	}
-	want := applet.Known(name).Line
+	known := applet.Known(name)
+	if known.Commit != "" && commit != known.Commit && !anyVersion {
+		return fmt.Errorf("the manifest pins %s %s at commit %s, which --version does not show: build the reference at that commit, put it first on PATH, and give -commit %s", known.Program, known.Release, known.Commit, known.Commit)
+	}
+	if known.Commit != "" {
+		line += " at commit " + known.Commit
+	}
+	want := known.Line
 	// The line of tree names its authors after the release, as in
 	// "tree v2.3.2 (c) 1996 - 2026 by ...", and the pin holds only the
 	// release.

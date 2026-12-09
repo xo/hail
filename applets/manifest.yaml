@@ -77,6 +77,9 @@ references:
   file:
     program: file
     release: "5.48"
+    # The maintainer moved file past its release 5.48 on 2026-12-10, to
+    # the commit that magic v0.10.3 follows.
+    commit: "43504829"
     license: BSD-2-Clause
     arch: file
   findutils:

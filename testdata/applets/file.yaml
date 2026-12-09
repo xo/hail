@@ -329,6 +329,30 @@ cases:
     args: [file, -P, bytes=x, a]
     files:
       - {path: a, data: "hello\n"}
+  - name: a number of bytes in hexadecimal
+    args: [file, -P, bytes=0x3, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: a number of bytes in octal
+    args: [file, -P, bytes=010, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: a number of bytes with trailing junk
+    args: [file, -P, bytes=9x, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: a number of bytes that overflows before trailing junk
+    args: [file, -P, bytes=99999999999999999999x, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: a number of bytes past 32 bits
+    args: [file, -P, bytes=4294967297, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: an empty number of bytes
+    args: [file, -P, "bytes=", a]
+    files:
+      - {path: a, data: "hello\n"}
   - name: other params change nothing
     args: [file, -P, elf_notes=1, -P, regex=1, -P, name=5, a]
     files:
@@ -596,3 +620,17 @@ cases:
     args: [file, --, -b]
     files:
       - {path: -b, data: "hello\n"}
+  - name: utf-16 with surrogate pairs and a half pair
+    args: [file, le-pair, be-pair, le-half, le-low]
+    files:
+      - {path: le-pair, data64: "//5oAGkAPdgA3goA"}
+      - {path: be-pair, data64: "/v8AaABp2D3eAAAK"}
+      - {path: le-half, data64: "//5oAGkAPdg="}
+      - {path: le-low, data64: "//5oAADeCgA="}
+  - name: the encoding of utf-16 with surrogate pairs and a half pair
+    args: [file, --mime-encoding, le-pair, be-pair, le-half, le-low]
+    files:
+      - {path: le-pair, data64: "//5oAGkAPdgA3goA"}
+      - {path: be-pair, data64: "/v8AaABp2D3eAAAK"}
+      - {path: le-half, data64: "//5oAGkAPdg="}
+      - {path: le-low, data64: "//5oAADeCgA="}

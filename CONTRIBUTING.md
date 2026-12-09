@@ -651,6 +651,23 @@ compares the answer with the golden one.
    `du`, `ls -U`, `lsattr` and `stat` give other answers on other file
    systems. If `/tmp` is not a tmpfs, set `TMPDIR=/dev/shm`. The tool
    refuses another file system.
+
+   When the manifest pins a commit after the release, as it does for
+   `file`, build the reference at that commit, put it first on `PATH`, and
+   give the commit with `-commit`. The tool refuses to record without it,
+   because the reference prints only its release:
+
+   ```bash
+   git clone https://github.com/file/file /var/tmp/file-43504829/src
+   ```
+
+   ```bash
+   cd /var/tmp/file-43504829/src && git checkout 43504829 && autoreconf -fi && ./configure --prefix=/var/tmp/file-43504829/inst && make && make install
+   ```
+
+   ```bash
+   TMPDIR=/dev/shm PATH=/var/tmp/file-43504829/inst/bin:$PATH go run ./internal/cmd/appletgolden -commit 43504829 file
+   ```
 3. Write the applet, and add `package: NAME` to its row in the manifest.
 4. Write the files that the manifest implies: `applets/cmd/NAME/main.go`,
    `applets/all/NAME.go` and `applet/known.go`:

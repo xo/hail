@@ -44,6 +44,12 @@ accepts or changes it.
   applet, with links to it first on `PATH`, so that the commands that their
   scripts call are applets.
 - Every run of a binary of hail goes through `contrib/contain.sh`.
+- A reference can be pinned at a commit after its release, when a
+  maintainer decides so. The maintainer decided on 2026-12-10 that `file`
+  follows file at commit 43504829, after 5.48, which magic v0.10.3 follows.
+  The manifest gives the commit beside the release, and the version of the
+  applet names it. The reference prints the version of its release, so
+  `appletgolden` records it only with `-commit`, which names the commit.
 
 ## Why
 

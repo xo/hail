@@ -1,6 +1,6 @@
-# The answers of file-5.48 to the cases in testdata/applets/file.yaml,
+# The answers of file-5.48 at commit 43504829 to the cases in testdata/applets/file.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: file-5.48
+reference: file-5.48 at commit 43504829
 cases:
 - name: kinds of files
   stdout: "a:      ASCII text\nempty:  empty\nd:      directory\nla:     symbolic link to a\nlb:     broken symbolic link to nope\nnofile: cannot open `nofile' (No such file or directory)\n"
@@ -680,7 +680,7 @@ cases:
   status: 1
 - name: a param that overflows
   stdout: ""
-  stderr: "file: Out of bounds value -1 for bytes (Numerical result out of range)\n"
+  stderr: "file: Out of range number `99999999999999999999' (Numerical result out of range)\n"
   status: 1
 - name: a short param name
   stdout: "a: ASCII text, with no line terminators\n"
@@ -710,9 +710,63 @@ cases:
       hello
     mode: "644"
 - name: a bad number of bytes
-  stdout: "a: empty\n"
+  stdout: ""
+  stderr: "file: Not a number `x'\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: a number of bytes in hexadecimal
+  stdout: "a: ASCII text, with no line terminators\n"
   stderr: ""
   status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: a number of bytes in octal
+  stdout: "a: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: a number of bytes with trailing junk
+  stdout: ""
+  stderr: "file: Trailing junk in number `x'\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: a number of bytes that overflows before trailing junk
+  stdout: ""
+  stderr: "file: Trailing junk in number `x' (Numerical result out of range)\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: a number of bytes past 32 bits
+  stdout: ""
+  stderr: "file: Out of bounds value 4294967297 for bytes\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: an empty number of bytes
+  stdout: ""
+  stderr: "file: Not a number `'\n"
+  status: 1
   files:
   - path: a
     data: |
@@ -1337,7 +1391,7 @@ cases:
 - name: the version
   stdout: |
     file-5.48
-    magic file from /usr/share/file/misc/magic
+    magic file from /var/tmp/file-43504829/inst/share/misc/magic
     seccomp support included
     Landlock support included
   stderr: ""
@@ -1369,4 +1423,38 @@ cases:
   - path: -b
     data: |
       hello
+    mode: "644"
+- name: utf-16 with surrogate pairs and a half pair
+  stdout: "le-pair: Unicode text, UTF-16, little-endian text\nbe-pair: Unicode text, UTF-16, big-endian text\nle-half: data\nle-low:  data\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: be-pair
+    data64: /v8AaABp2D3eAAAK
+    mode: "644"
+  - path: le-half
+    data64: //5oAGkAPdg=
+    mode: "644"
+  - path: le-low
+    data64: //5oAADeCgA=
+    mode: "644"
+  - path: le-pair
+    data64: //5oAGkAPdgA3goA
+    mode: "644"
+- name: the encoding of utf-16 with surrogate pairs and a half pair
+  stdout: "le-pair: utf-16le\nbe-pair: utf-16be\nle-half: binary\nle-low:  binary\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: be-pair
+    data64: /v8AaABp2D3eAAAK
+    mode: "644"
+  - path: le-half
+    data64: //5oAGkAPdg=
+    mode: "644"
+  - path: le-low
+    data64: //5oAADeCgA=
+    mode: "644"
+  - path: le-pair
+    data64: //5oAGkAPdgA3goA
     mode: "644"

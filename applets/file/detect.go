@@ -89,7 +89,7 @@ func (d *detector) stdin(ctx context.Context) (answer, error) {
 // file returns the answer for the file at the path name.
 func (d *detector) file(ctx context.Context, name string) (answer, error) {
 	opts := d.opts
-	if d.withErrors(name) {
+	if d.errors {
 		opts = append(opts[:len(opts):len(opts)], magic.WithErrors())
 	}
 	r, err := magic.DetectFS(ctx, d.fsys, name, opts...)
@@ -98,7 +98,12 @@ func (d *detector) file(ctx context.Context, name string) (answer, error) {
 		return answer{}, err
 	case err != nil:
 		// The error of libmagic for -E, or of a read. A form that did not
-		// fail keeps its answer (magic's D71).
+		// fail keeps its answer, which is "" where libmagic gives its NULL,
+		// as for the MIME encoding of a broken link (magic's D71 and D72).
+		var de *magic.DetectError
+		if errors.As(err, &de) && !d.form.silent() && !d.form.failed(de) {
+			return d.result(r), nil
+		}
 		if a := d.result(r); !d.form.silent() && a.text != "" {
 			return a, nil
 		}
@@ -107,41 +112,6 @@ func (d *detector) file(ctx context.Context, name string) (answer, error) {
 		return d.silent(ctx, name, r)
 	}
 	return d.result(r), nil
-}
-
-// withErrors reports whether DetectFS gets magic.WithErrors for the file
-// at the path name. It is true for -E, but for two kinds of file that file
-// 5.48 names with -E as it does without it:
-//
-//   - A symbolic link to nothing, in the form --mime-encoding. file prints
-//     the NULL of libmagic for it. With the option, DetectFS fails for the
-//     text, and its Result gives "" both for a form that failed and for a
-//     NULL, so the applet cannot tell the two apart.
-//   - A file that file can stat and cannot open. magic follows file at
-//     commit b693eed3, after 5.48, which makes such a file an error
-//     (magic's D48).
-func (d *detector) withErrors(name string) bool {
-	if !d.errors {
-		return false
-	}
-	fi, err := d.stat(name)
-	switch {
-	case err != nil:
-		return true
-	case fi.Mode&fs.ModeSymlink != 0:
-		if d.form != formEncoding {
-			return true
-		}
-		if target, err := d.fsys.ReadLink(name); err != nil || target == "" {
-			return true
-		}
-		_, err := d.fsys.Stat(name)
-		return err == nil
-	case !fi.Mode.IsRegular():
-		// The applet opens no other kind of file only to ask.
-		return true
-	}
-	return d.opens(name)
 }
 
 // stat returns what DetectFS reads of the file at the path name. It
@@ -227,8 +197,12 @@ func (d *detector) read(ctx context.Context, name string) (answer, error) {
 }
 
 // unreadable returns the answer for a file that file can stat and cannot
-// read, as unreadable_info of libmagic writes it.
+// read, as unreadable_info of libmagic writes it. With -E it is an error,
+// as file gives since its commit ac156c8b.
 func (d *detector) unreadable(name string) answer {
+	if d.errors {
+		return failf("Unreadable file")
+	}
 	var b strings.Builder
 	if d.fsys.Access(name, magic.AccessWrite) == nil {
 		b.WriteString("writable, ")
@@ -243,7 +217,25 @@ func (d *detector) unreadable(name string) answer {
 	return answer{text: b.String()}
 }
 
-// result returns the answer of magic in the form of d.
+// failed reports whether the error e of magic failed the form f. The form
+// -i prints the type and the encoding, so it fails when either fails.
+func (f form) failed(e *magic.DetectError) bool {
+	switch f {
+	case formMIME:
+		return e.Failed(magic.FormContentType) || e.Failed(magic.FormMIME) || e.Failed(magic.FormCharset)
+	case formMIMEType:
+		return e.Failed(magic.FormMIME)
+	case formEncoding:
+		return e.Failed(magic.FormCharset)
+	case formApple:
+		return e.Failed(magic.FormApple)
+	case formExt:
+		return e.Failed(magic.FormExtensions)
+	}
+	return e.Failed(magic.FormDescription)
+}
+
+// result returns the answer of the Result r in the form of d.
 func (d *detector) result(r magic.Result) answer {
 	switch d.form {
 	case formMIME:

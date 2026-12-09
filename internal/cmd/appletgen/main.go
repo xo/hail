@@ -81,6 +81,9 @@ type manifest struct {
 type reference struct {
 	Program string `yaml:"program"`
 	Release string `yaml:"release"`
+	// Commit pins a commit after the release, for a reference that the
+	// maintainer follows past its last release, such as file (D51).
+	Commit string `yaml:"commit"`
 }
 
 // row is one name of the manifest.
@@ -187,6 +190,10 @@ func knownFile(m *manifest) ([]byte, error) {
 			continue
 		}
 		ref := m.References[r.Reference]
+		if ref.Commit != "" {
+			fmt.Fprintf(&b, "\t%q: {Program: %q, Release: %q, Commit: %q, Line: %q},\n", r.Name, ref.Program, ref.Release, ref.Commit, versionLine(r, ref))
+			continue
+		}
 		fmt.Fprintf(&b, "\t%q: {Program: %q, Release: %q, Line: %q},\n", r.Name, ref.Program, ref.Release, versionLine(r, ref))
 	}
 	b.WriteString("}\n")

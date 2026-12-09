@@ -51,7 +51,7 @@ var known = map[string]Info{
 	"fallocate":     {Program: "util-linux", Release: "2.42.4", Line: "fallocate from util-linux 2.42.4"},
 	"false":         {Program: "GNU coreutils", Release: "9.12", Line: "false (GNU coreutils) 9.12"},
 	"fgrep":         {Program: "GNU grep", Release: "3.12", Line: "fgrep (GNU grep) 3.12"},
-	"file":          {Program: "file", Release: "5.48", Line: "file-5.48"},
+	"file":          {Program: "file", Release: "5.48", Commit: "43504829", Line: "file-5.48"},
 	"find":          {Program: "GNU findutils", Release: "4.11.0", Line: "find (GNU findutils) 4.11.0"},
 	"flock":         {Program: "util-linux", Release: "2.42.4", Line: "flock from util-linux 2.42.4"},
 	"fmt":           {Program: "GNU coreutils", Release: "9.12", Line: "fmt (GNU coreutils) 9.12"},

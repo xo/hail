@@ -2608,6 +2608,35 @@ magic prints the text of the system for an errno other than ENOENT and
 EACCES, which on Windows is not the text of glibc. The applet gives magic
 each error with the text of glibc.
 
+On 2026-12-10 the applet moved to magic v0.10.2. With `magic.WithErrors`,
+magic now returns a `*magic.DetectError` that names each form that failed
+(magic's D72). A form that did not fail keeps its answer, which is "" for
+the NULL of libmagic. So the applet now gives `magic.WithErrors` for a
+broken link in the form `--mime-encoding` too, and the third difference
+above is gone. The applet still gives magic each error with the text of
+glibc, because magic gives that text only for the common errors of
+Windows.
+
+On 2026-12-10 the maintainer moved the reference of `file` to file at
+commit 43504829, after 5.48, and the applet to magic v0.10.3, which
+follows that commit (D51). The manifest gives the commit, and
+`appletgolden` records the answers of `file` only with `-commit`. Three
+changes of file after 5.48 changed the answers of the applet:
+
+- A UTF-16 file that ends in half of a surrogate pair is data, not text.
+- `-P` reads its number as strtol does, with the errors "Not a number",
+  "Trailing junk in number" and "Out of range number", and no longer cuts
+  the number to 32 bits (commit b693eed3).
+- With `-E`, a file that file can stat and cannot read is the error
+  "Unreadable file" (commit ac156c8b). The applet no longer leaves out
+  `magic.WithErrors` for such a file, so no difference with magic stays.
+
+On 400 files of a Linux host, the applet and file at the commit gave the
+same answers in the default form and with `-i`, `-E`, `--mime-encoding`
+and `--extension`. `-P indir=0` and `-P name=0` make file fail on any
+text, and the applet ignores both, because magic gives no option for those
+limits. file 5.48 does the same, so this is not new.
+
 ## W121. The applets of compression that Go lacks
 
 The maintainer said on 2026-12-06 that the formats of compression that Go

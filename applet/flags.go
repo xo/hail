@@ -279,7 +279,10 @@ func (inv *Invocation) WriteVersion() {
 		fmt.Fprintf(&b, "This %s is an applet of hail %s, under the MIT license.\n", inv.Applet, Version())
 	} else {
 		fmt.Fprintf(&b, "hail %s, applet %s\n", Version(), inv.Applet)
-		if info.Program != "" {
+		switch {
+		case info.Commit != "":
+			fmt.Fprintf(&b, "It follows %s %s at commit %s.\n", info.Program, info.Release, info.Commit)
+		case info.Program != "":
 			fmt.Fprintf(&b, "It follows %s %s.\n", info.Program, info.Release)
 		}
 	}
