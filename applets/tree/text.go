@@ -349,12 +349,13 @@ func (t *tree) escape(s string) string {
 
 // meta returns the fields of n inside the brackets, or "".
 func (t *tree) meta(n *node) string {
-	if n.fi == nil {
+	fi := info(n)
+	if fi == nil {
 		return ""
 	}
 	o := &t.o
 	var f []string
-	st, hasStat := vfs.StatOf(n.fi)
+	st, hasStat := vfs.StatOf(fi)
 	if o.inodes {
 		var ino uint64
 		if hasStat {
@@ -367,10 +368,10 @@ func (t *tree) meta(n *node) string {
 		if hasStat {
 			dev = st.Dev
 		}
-		f = append(f, fmt.Sprintf("%4d", dev))
+		f = append(f, fmt.Sprintf("%3d", dev))
 	}
 	if o.perms {
-		f = append(f, modeString(n.fi.Mode()))
+		f = append(f, modeString(fi.Mode()))
 	}
 	if o.user {
 		f = append(f, fmt.Sprintf("%-8s", t.userName(st.UID, hasStat)))
@@ -389,29 +390,32 @@ func (t *tree) meta(n *node) string {
 
 // size returns the size of the file of n.
 func size(n *node) int64 {
-	if n.fi == nil {
+	fi := info(n)
+	if fi == nil {
 		return 0
 	}
-	return n.fi.Size()
+	return fi.Size()
 }
 
 // mtime returns the time of the last change of the file of n.
 func mtime(n *node) time.Time {
-	if n.fi == nil {
+	fi := info(n)
+	if fi == nil {
 		return time.Time{}
 	}
-	return n.fi.ModTime()
+	return fi.ModTime()
 }
 
 // ctime returns the time of the last change of the status of n.
 func ctime(n *node) time.Time {
-	if n.fi == nil {
+	fi := info(n)
+	if fi == nil {
 		return time.Time{}
 	}
-	if st, ok := vfs.StatOf(n.fi); ok {
+	if st, ok := vfs.StatOf(fi); ok {
 		return st.Ctime
 	}
-	return n.fi.ModTime()
+	return fi.ModTime()
 }
 
 // sizeText returns the size of n for -s, -h and --si.
@@ -569,10 +573,7 @@ func plural(n int, one, many string) string {
 
 // statOf returns the owner and the group of the file of n.
 func statOf(n *node) ([2]int, bool) {
-	if n.fi == nil {
-		return [2]int{}, false
-	}
-	st, ok := vfs.StatOf(n.fi)
+	st, ok := vfs.StatOf(info(n))
 	if !ok {
 		return [2]int{}, false
 	}

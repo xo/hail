@@ -1276,6 +1276,7 @@ cases:
       - {"path": "a10", "data": ""}
       - {"path": "a9", "data": ""}
   - name: "names in C"
+    skipos: &skip1 {windows: "On Windows a backslash in a name separates folders, so the file x\\y cannot exist"}
     args: ["tree"]
     files:
       - {"path": "sp ace", "data": ""}
@@ -1285,6 +1286,7 @@ cases:
       - {"path": "c\u0001d", "data": ""}
       - {"path": "new\nline", "data": ""}
   - name: "names with -q"
+    skipos: *skip1
     args: ["tree", "-q"]
     files:
       - {"path": "sp ace", "data": ""}
@@ -1294,6 +1296,7 @@ cases:
       - {"path": "c\u0001d", "data": ""}
       - {"path": "new\nline", "data": ""}
   - name: "names with -N"
+    skipos: *skip1
     args: ["tree", "-N"]
     files:
       - {"path": "sp ace", "data": ""}
@@ -1303,6 +1306,7 @@ cases:
       - {"path": "c\u0001d", "data": ""}
       - {"path": "new\nline", "data": ""}
   - name: "names with -Q"
+    skipos: *skip1
     args: ["tree", "-Q"]
     files:
       - {"path": "sp ace", "data": ""}
@@ -1312,6 +1316,7 @@ cases:
       - {"path": "c\u0001d", "data": ""}
       - {"path": "new\nline", "data": ""}
   - name: "names with -q and -Q"
+    skipos: *skip1
     args: ["tree", "-q", "-Q"]
     files:
       - {"path": "sp ace", "data": ""}
@@ -1321,6 +1326,7 @@ cases:
       - {"path": "c\u0001d", "data": ""}
       - {"path": "new\nline", "data": ""}
   - name: "names in UTF-8"
+    skipos: *skip1
     args: ["tree"]
     env: ["LC_ALL=C.UTF-8"]
     files:
@@ -1331,6 +1337,7 @@ cases:
       - {"path": "c\u0001d", "data": ""}
       - {"path": "new\nline", "data": ""}
   - name: "names in UTF-8 with -q"
+    skipos: *skip1
     args: ["tree", "-q"]
     env: ["LC_ALL=C.UTF-8"]
     files:
@@ -1341,6 +1348,7 @@ cases:
       - {"path": "c\u0001d", "data": ""}
       - {"path": "new\nline", "data": ""}
   - name: "names in UTF-8 with -Q"
+    skipos: *skip1
     args: ["tree", "-Q"]
     env: ["LC_ALL=C.UTF-8"]
     files:
@@ -1871,6 +1879,47 @@ cases:
   - name: "fromtabfile"
     args: ["tree", "--fromtabfile", "."]
     stdin: "a\n\tb\n\t\tc\nd\n"
+  - name: "fromfile with sizes"
+    args: ["tree", "--fromfile", "-s", "list"]
+    files:
+      - {"path": "list", "data": "a/b/c\na/d\ne\n"}
+  - name: "fromfile with permissions"
+    args: ["tree", "--fromfile", "-p", "list"]
+    files:
+      - {"path": "list", "data": "a/b/c\na/d\ne\n", "mode": "640"}
+  - name: "fromfile with permissions and sizes in json"
+    args: ["tree", "--fromfile", "-J", "-ps", "list"]
+    files:
+      - {"path": "list", "data": "a/b/c\na/d\ne\n", "mode": "644"}
+  - name: "fromfile with permissions and sizes in xml"
+    args: ["tree", "--fromfile", "-X", "-ps", "list"]
+    files:
+      - {"path": "list", "data": "a/b/c\na/d\ne\n", "mode": "644"}
+  - name: "fromfile with du"
+    args: ["tree", "--fromfile", "--du", "-s", "list"]
+    files:
+      - {"path": "list", "data": "a/b/c\na/d\ne\n"}
+  - name: "fromfile with human sizes, permissions and marks"
+    args: ["tree", "--fromfile", "-h", "-p", "-F", "list"]
+    files:
+      - {"path": "list", "data": "a/b/c\na/d\ne\n", "mode": "755"}
+  - name: "fromfile with si sizes in json and du"
+    args: ["tree", "--fromfile", "-J", "--si", "--du", "list"]
+    files:
+      - {"path": "list", "data": "a/b/c\na/d\ne\n"}
+  - name: "fromfile on the standard input with sizes"
+    args: ["tree", "--fromfile", "-s", "."]
+    stdin: "a/b\nc\n"
+  - name: "fromtabfile with permissions and sizes"
+    args: ["tree", "--fromtabfile", "-ps", "list"]
+    files:
+      - {"path": "list", "data": "a\n\tb\n\t\tc\nd\n", "mode": "600"}
+  - name: "fromfile with sizes and a level"
+    args: ["tree", "--fromfile", "-s", "-L", "1", "list"]
+    files:
+      - {"path": "list", "data": "a/b/c\na/d\ne\n"}
+  - name: "fromfile of a file that does not exist with sizes"
+    args: ["tree", "--fromfile", "-s", "nosuch"]
   - name: "ignore case alone"
     args: ["tree", "--ignore-case"]
     files:

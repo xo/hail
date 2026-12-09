@@ -198,6 +198,10 @@ func TestLong(t *testing.T) {
 			"-rw-r--r-- 1 ken 5 May  1 10:20 new\n",
 		},
 		{
+			[]string{"ls", "-o", "-G", "new"}, nil,
+			"-rw-r--r-- 1 ken 5 May  1 10:20 new\n",
+		},
+		{
 			[]string{"ls", "-l", "--author", "new"}, nil,
 			"-rw-r--r-- 1 ken staff ken 5 May  1 10:20 new\n",
 		},

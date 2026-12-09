@@ -34,6 +34,7 @@ func tarRun(mem *vfs.Mem, args ...string) (string, int) {
 		Host:   applet.SystemHost(),
 		Applet: "tar",
 	}
+	inv.Host.Users = applettest.Users()
 	res := Tar.Run(context.Background(), inv)
 	return stdout.String() + stderr.String(), res.Status
 }
@@ -159,5 +160,41 @@ func TestTouch(t *testing.T) {
 	}
 	if a, _ := fs.Stat(mem, "w/x/d/a"); a.ModTime().Equal(old()) {
 		t.Error("-m kept the time of the archive")
+	}
+}
+
+// TestUnknownOwner checks that a name of --owner or --group that names no
+// user or group goes into the archive with the ID of the file, as GNU tar
+// does. The ID of the file differs between hosts, so no YAML case can
+// hold it.
+func TestUnknownOwner(t *testing.T) {
+	mem := vfs.NewMemAs(1000, 1001, nil)
+	if err := mem.Mkdir("w", 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := applettest.MakeTree(mem, "w", []applettest.File{{Path: "a", Data: "a\n"}}, 0o022); err != nil {
+		t.Fatal(err)
+	}
+	args := []string{"-cf", "a.tar", "--owner=nosuchuser", "--group=nosuchgroup", "--mtime=@0", "a"}
+	if out, status := tarRun(mem, args...); out != "" || status != 0 {
+		t.Fatalf("-c: %q, %d", out, status)
+	}
+	b, err := fs.ReadFile(mem, "w/a.tar")
+	if err != nil || len(b) < 512 {
+		t.Fatalf("a.tar: %d bytes, %v", len(b), err)
+	}
+	for _, f := range []struct {
+		name   string
+		off, n int
+		want   string
+	}{
+		{"uid", 108, 8, "0001750"},
+		{"gid", 116, 8, "0001751"},
+		{"uname", 265, 32, "nosuchuser"},
+		{"gname", 297, 32, "nosuchgroup"},
+	} {
+		if got := strings.TrimRight(string(b[f.off:f.off+f.n]), "\x00"); got != f.want {
+			t.Errorf("%s = %q, want %q", f.name, got, f.want)
+		}
 	}
 }

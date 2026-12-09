@@ -176,8 +176,8 @@ cases:
       - {path: d/in, data: ""}
       - {path: l, link: f}
       - {path: big, data: "0123456789012345678901234567890123456789012345678901234567890123456789"}
-  - name: long with -o and -G
-    args: [ls, -o, -G, --time-style=+]
+  - name: long with -g, -o and -G
+    args: [ls, -g, -o, -G, --time-style=+]
     files:
       - {path: f, data: "hello\n"}
   - name: the modes of special bits

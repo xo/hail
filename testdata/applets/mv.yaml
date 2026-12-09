@@ -30,6 +30,7 @@ cases:
       - {path: a, data: "a"}
       - {path: d, dir: true}
   - name: many files and no directory
+    skipos: &notdir {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [mv, a, b, c]
     files:
       - {path: a, data: "a"}
@@ -59,6 +60,7 @@ cases:
       - {path: e, dir: true}
   - name: a directory over a full directory
     args: [mv, d, e]
+    skipreal: "vfs renames with os.Rename, which refuses a directory as the target with EEXIST, where rename(2) gives ENOTEMPTY (W87)"
     files:
       - {path: d, dir: true}
       - {path: e, dir: true}
@@ -66,12 +68,14 @@ cases:
       - {path: e/d/f, data: "f"}
   - name: a directory over an empty directory
     args: [mv, -vT, d, e]
+    skipreal: "vfs renames with os.Rename, which refuses a directory as the target, where rename(2) replaces an empty one (W87)"
     files:
       - {path: d, dir: true}
       - {path: d/f, data: "f"}
       - {path: e, dir: true}
   - name: a directory over a full directory with -T
     args: [mv, -T, d, e]
+    skipreal: "vfs renames with os.Rename, which refuses a directory as the target with EEXIST, where rename(2) gives ENOTEMPTY (W87)"
     files:
       - {path: d, dir: true}
       - {path: e, dir: true}
@@ -149,15 +153,18 @@ cases:
       - {path: l, link: a}
       - {path: d, dir: true}
   - name: a slash after a file
+    skipos: *notdir
     args: [mv, a/, b]
     files:
       - {path: a, data: "a"}
   - name: a slash after a link to a file
+    skipos: *notdir
     args: [mv, l/, b]
     files:
       - {path: a, data: "a"}
       - {path: l, link: a}
   - name: a slash after a link to a directory
+    skipos: *notdir
     args: [mv, l/, b]
     files:
       - {path: d, dir: true}
@@ -171,6 +178,7 @@ cases:
     files:
       - {path: d, dir: true}
   - name: strip trailing slashes from a link
+    skipos: *notdir
     args: [mv, -v, --strip-trailing-slashes, l/, m]
     files:
       - {path: d, dir: true}
@@ -186,6 +194,7 @@ cases:
     files:
       - {path: a, data: "a"}
   - name: a target directory that is a file
+    skipos: *notdir
     args: [mv, -t, f, a]
     files:
       - {path: a, data: "a"}
@@ -407,10 +416,12 @@ cases:
   - name: a missing value of -t
     args: [mv, -t]
   - name: a slash after a missing target
+    skipos: *notdir
     args: [mv, a, b/]
     files:
       - {path: a, data: "a"}
   - name: a slash after a target that is a file
+    skipos: *notdir
     args: [mv, a, b/]
     files:
       - {path: a, data: "a"}

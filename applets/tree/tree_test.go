@@ -228,6 +228,10 @@ func TestSizes(t *testing.T) {
 		{[]string{"--sort=size", "-s"}, []string{"[    1536000]  s4\n|-- [      10240]  s3\n"}},
 		{[]string{"-s", "--du"}, []string{" bytes used in 1 directory, 5 files\n"}},
 		{[]string{"-h", "--du"}, []string{" used in 1 directory, 5 files\n"}},
+		// -J writes a size with a unit as a string, and -X the number.
+		{[]string{"-J", "-h"}, []string{`{"type":"file","name":"s3","size":"10K"}`, `{"type":"file","name":"s1","size":"1023"}`}},
+		{[]string{"-J", "-s"}, []string{`{"type":"file","name":"s3","size":10240}`}},
+		{[]string{"-X", "--si"}, []string{`<file name="s3" size="10240"></file>`}},
 	} {
 		out, errText, res := runTree(t, mem, nil, false, tt.args...)
 		for _, w := range tt.want {
@@ -278,6 +282,33 @@ func TestOwnersAndTimes(t *testing.T) {
 		case "--timefmt":
 			if !strings.Contains(out, "|-- [2000-01-02]  b\n`-- [2026-12-01]  a\n") {
 				t.Errorf("--timefmt: stdout %q", out)
+			}
+		}
+	}
+}
+
+// TestFromFileStat checks the owners, the times, the inodes and the
+// devices that --fromfile shows: those of the list for the top, and 0 for
+// the other nodes, as tree 2.3.2 shows them. They depend on the host, so
+// that a golden case cannot hold them.
+func TestFromFileStat(t *testing.T) {
+	recent := time.Date(2026, 12, 1, 9, 30, 0, 0, time.UTC)
+	mem := newMem(t, []file{{name: "list", data: "a/b\nc\n", mtime: recent}})
+	if err := mem.Chown("w/list", 1000, 1001); err != nil {
+		t.Fatal(err)
+	}
+	for _, tt := range []struct {
+		args []string
+		want []string
+	}{
+		{[]string{"-ugD"}, []string{"[alice    staff    Dec  1 09:30]  list\n", "-- [0        0        Jan  1  1970]  a\n"}},
+		{[]string{"--inodes", "--device"}, []string{"-- [      0   0]  c\n"}},
+		{[]string{"-J", "-ug"}, []string{`{"type":"directory","name":"a","user":"0","group":"0","contents":[`}},
+	} {
+		out, errText, res := runTree(t, mem, nil, false, append([]string{"--fromfile"}, append(tt.args, "list")...)...)
+		for _, w := range tt.want {
+			if !strings.Contains(out, w) || errText != "" || res.Status != 0 {
+				t.Errorf("%v: stdout %q lacks %q (stderr %q, status %d)", tt.args, out, w, errText, res.Status)
 			}
 		}
 	}

@@ -3,7 +3,6 @@ package sort
 import (
 	"bufio"
 	"bytes"
-	"container/heap"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -715,32 +714,60 @@ func (s *sorter) mergeSources(ctx context.Context, srcs []source, to *bufio.Writ
 	return finish()
 }
 
-// item is the line that a run of a merge holds now.
+// item is the line that a run of a merge holds now, with its keys.
 type item struct {
-	line []byte
-	src  source
-	idx  int
+	key lineKey
+	src source
+	idx int
 }
 
 // mergeHeap orders the items of a merge, the first run first on a tie.
 type mergeHeap struct {
 	items []*item
-	cmp   *comparer
+	k     *keyer
 }
 
-func (h *mergeHeap) Len() int { return len(h.items) }
-func (h *mergeHeap) Less(i, j int) bool {
-	if r := h.cmp.compare(h.items[i].line, h.items[j].line); r != 0 {
+// less reports whether the item i comes before the item j.
+func (h *mergeHeap) less(i, j int) bool {
+	a, b := h.items[i], h.items[j]
+	if r := h.k.compare(&a.key, &b.key); r != 0 {
 		return r < 0
 	}
-	return h.items[i].idx < h.items[j].idx
+	return a.idx < b.idx
 }
-func (h *mergeHeap) Swap(i, j int) { h.items[i], h.items[j] = h.items[j], h.items[i] }
-func (h *mergeHeap) Push(x any)    { h.items = append(h.items, x.(*item)) }
-func (h *mergeHeap) Pop() any {
-	x := h.items[len(h.items)-1]
-	h.items = h.items[:len(h.items)-1]
-	return x
+
+// init orders the items.
+func (h *mergeHeap) init() {
+	for i := len(h.items)/2 - 1; i >= 0; i-- {
+		h.down(i)
+	}
+}
+
+// down moves the item i down to its place.
+func (h *mergeHeap) down(i int) {
+	n := len(h.items)
+	for {
+		c := 2*i + 1
+		if c >= n {
+			return
+		}
+		if r := c + 1; r < n && h.less(r, c) {
+			c = r
+		}
+		if !h.less(c, i) {
+			return
+		}
+		h.items[i], h.items[c] = h.items[c], h.items[i]
+		i = c
+	}
+}
+
+// pop takes the first item out.
+func (h *mergeHeap) pop() {
+	last := len(h.items) - 1
+	h.items[0] = h.items[last]
+	h.items = h.items[:last]
+	h.down(0)
 }
 
 // mergeSome merges the runs srcs, and gives each line to emit. It closes
@@ -754,7 +781,7 @@ func (s *sorter) mergeSome(ctx context.Context, srcs []source, emit func([]byte)
 			}
 		}
 	}()
-	h := &mergeHeap{cmp: s.cmp}
+	h := &mergeHeap{k: s.newKeyer()}
 	pull := func(it *item) (bool, error) {
 		line, ok, err := it.src.next()
 		if err != nil {
@@ -763,7 +790,7 @@ func (s *sorter) mergeSome(ctx context.Context, srcs []source, emit func([]byte)
 		if ok {
 			// A line of a reader is valid until its next call: keep a
 			// copy.
-			it.line = append(it.line[:0], line...)
+			h.k.set(&it.key, line)
 		}
 		return ok, nil
 	}
@@ -782,22 +809,22 @@ func (s *sorter) mergeSome(ctx context.Context, srcs []source, emit func([]byte)
 			h.items = append(h.items, it)
 		}
 	}
-	heap.Init(h)
+	h.init()
 	var out []byte
-	for h.Len() > 0 {
+	for len(h.items) > 0 {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
 		it := h.items[0]
-		out = append(out[:0], it.line...)
+		out = append(out[:0], it.key.line...)
 		ok, err := pull(it)
 		if err != nil {
 			return err
 		}
 		if ok {
-			heap.Fix(h, 0)
+			h.down(0)
 		} else {
-			heap.Pop(h)
+			h.pop()
 		}
 		if err := emit(out); err != nil {
 			if errors.Is(err, errFatal) {
@@ -821,7 +848,8 @@ func checkFile(ctx context.Context, inv *applet.Invocation, o *options, name str
 	}
 	defer done()
 	lr := newLineReader(r, o.eol, name)
-	var prev []byte
+	k := s.newKeyer()
+	prev, cur := &lineKey{}, &lineKey{}
 	for n := 1; ; n++ {
 		if ctx.Err() != nil {
 			return applet.Canceled(ctx)
@@ -834,8 +862,9 @@ func checkFile(ctx context.Context, inv *applet.Invocation, o *options, name str
 		if !ok {
 			return applet.Exit(0)
 		}
+		k.set(cur, line)
 		if n > 1 {
-			r := s.cmp.compare(prev, line)
+			r := k.compare(prev, cur)
 			if r > 0 || o.unique && r == 0 {
 				if o.check == checkDiagnose {
 					var b bytes.Buffer
@@ -847,6 +876,6 @@ func checkFile(ctx context.Context, inv *applet.Invocation, o *options, name str
 				return applet.Exit(1)
 			}
 		}
-		prev = append(prev[:0], line...)
+		prev, cur = cur, prev
 	}
 }

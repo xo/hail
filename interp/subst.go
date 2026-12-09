@@ -97,6 +97,7 @@ func (s *Shell) substitute(text string, backquoted bool) (string, error) {
 	// bash does not run reset_terminating_signals in a command
 	// substitution (childIgnores).
 	sub.termsReset = s.termsReset
+	sub.onTop = s.onTopShell()
 	var out bytes.Buffer
 	read := make(chan struct{})
 	go func() {

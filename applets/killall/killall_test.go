@@ -11,6 +11,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
+	"github.com/xo/hail/applet/signame"
 	"github.com/xo/hail/vfs"
 )
 
@@ -98,6 +99,11 @@ func (users) LookupGroup(string, int, bool) (applet.Group, error) {
 
 // TestSignals checks the signals that killall sends.
 func TestSignals(t *testing.T) {
+	// USR1 has the number 10 on Linux and 30 on macOS.
+	usr1, ok := signame.Parse("USR1")
+	if !ok {
+		t.Fatal("no signal USR1")
+	}
 	tests := []struct {
 		args   []string
 		want   []sent
@@ -113,7 +119,7 @@ func TestSignals(t *testing.T) {
 		{[]string{"-I", "vim"}, []sent{{30, 15}}, "", 0},
 		{[]string{"-r", "sl.*"}, []sent{{10, 15}, {11, 15}}, "", 0},
 		{[]string{"/usr/bin/vim"}, nil, "/usr/bin/vim: No such file or directory\n", 1},
-		{[]string{"-u", "ken", "-s", "USR1", "sleep", "Vim"}, []sent{{10, 10}, {11, 10}, {30, 10}}, "", 0},
+		{[]string{"-u", "ken", "-s", "USR1", "sleep", "Vim"}, []sent{{10, usr1}, {11, usr1}, {30, usr1}}, "", 0},
 		{[]string{"averylongprocessname"}, nil, "averylongproces(20): Operation not permitted\naverylongprocessname: no process found\n", 1},
 		{[]string{"averylongprocessname_other"}, nil, "averylongprocessname_other: no process found\n", 1},
 		{[]string{"-i", "sleep"}, []sent{{11, 15}}, "Kill sleep(10) ? (y/N) Kill sleep(11) ? (y/N) ", 0},

@@ -7,6 +7,7 @@ package proc
 // starts through a starter here.
 
 import (
+	"errors"
 	"os"
 	"syscall"
 )
@@ -15,6 +16,11 @@ import (
 // out.
 func needsStarter(string, []string, *Attr) bool {
 	return false
+}
+
+// readStarter fails, because this build has no starter.
+func readStarter() (starter, error) {
+	return starter{fd: -1}, errors.New("starter: this build has no starter")
 }
 
 // runStarter fails, because this build has no starter.

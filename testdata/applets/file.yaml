@@ -173,7 +173,51 @@ cases:
     args: [file, -E, -i, lb, nofile]
     files:
       - {path: lb, link: nope}
+  - name: errors with mime type on a broken link
+    args: [file, -E, --mime-type, lb]
+    files:
+      - {path: lb, link: nope}
+  - name: errors with mime encoding on a broken link
+    args: [file, -E, --mime-encoding, lb]
+    files:
+      - {path: lb, link: nope}
+  - name: errors on a broken link that is followed
+    args: [file, -E, -L, lb]
+    files:
+      - {path: lb, link: nope}
+  - name: errors with mime on a broken link that is followed
+    args: [file, -E, -L, -i, lb]
+    files:
+      - {path: lb, link: nope}
+  - name: errors with apple
+    args: [file, -E, --apple, nofile, lb]
+    files:
+      - {path: lb, link: nope}
+  - name: errors with extension
+    args: [file, -E, --extension, lb, la]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: lb, link: nope}
+      - {path: la, link: a}
+  - name: errors brief
+    args: [file, -E, -b, nofile, a]
+    files:
+      - {path: a, data: "hello\n"}
+  - name: errors on kinds that are not faults
+    args: [file, -E, d, la]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: d, dir: true}
+      - {path: la, link: a}
+  - name: no bytes of kinds
+    args: [file, -P, bytes=0, d, la, lb]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: d, dir: true}
+      - {path: la, link: a}
+      - {path: lb, link: nope}
   - name: a file in a missing directory
+    skipos: &notdir {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [file, nodir/x, a/x]
     files:
       - {path: a, data: "hello\n"}
@@ -315,7 +359,6 @@ cases:
       - {path: x.lzma, data64: "XQAAgAD//////////wA0GUnujd09Ot///90SAAA="}
   - name: uncompress with mime
     args: [file, -S, -z, -i, g.gz]
-    skip: "magic gives no compressed-encoding in the MIME form of -z"
     files:
       - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
   - name: uncompress with mime type
@@ -359,10 +402,43 @@ cases:
       - {path: utf8, data: "caf\u00e9\n"}
   - name: uncompress without a report
     args: [file, -S, -Z, g.gz, b.bz2]
-    skip: "magic v0.10.0 gives WithUncompressNoReport for -Z"
     files:
       - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
       - {path: b.bz2, data64: "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+  - name: uncompress bzip2 with mime
+    args: [file, -S, -z, -i, b.bz2, a]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: b.bz2, data64: "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi"}
+  - name: uncompress without a report with mime
+    args: [file, -S, -Z, -i, g.gz]
+    files:
+      - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
+  - name: uncompress without a report with mime type
+    args: [file, -S, -Z, --mime-type, g.gz]
+    files:
+      - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
+  - name: uncompress without a report with mime encoding
+    args: [file, -S, -Z, --mime-encoding, g.gz]
+    files:
+      - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
+  - name: uncompress without a report of files that are not compressed
+    args: [file, -S, -Z, a, d]
+    files:
+      - {path: a, data: "hello\n"}
+      - {path: d, dir: true}
+  - name: uncompress and then without a report
+    args: [file, -S, -z, -Z, g.gz]
+    files:
+      - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
+  - name: without a report and then uncompress
+    args: [file, -S, -Z, -z, g.gz]
+    files:
+      - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
+  - name: uncompress without a report keep going
+    args: [file, -S, -Z, -k, g.gz]
+    files:
+      - {path: g.gz, data64: "H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA="}
   - name: compressed files without uncompress
     args: [file, b.bz2, x.xz, x.lzma, x.zst]
     files:

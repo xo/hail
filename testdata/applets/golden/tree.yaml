@@ -4773,6 +4773,133 @@ cases:
   stdout: ".\n|-- a\n|   `-- b\n|       `-- c\n`-- d\n\n3 directories, 2 files\n"
   stderr: ""
   status: 0
+- name: fromfile with sizes
+  stdout: "[          0]  list\n|-- [          0]  a\n|   |-- [          0]  b\n|   |   `-- [          0]  c\n|   `-- [          0]  d\n`-- [          0]  e\n\n3 directories, 3 files\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: list
+    data: |
+      a/b/c
+      a/d
+      e
+    mode: "644"
+- name: fromfile with permissions
+  stdout: "[-rw-r-----]  list\n|-- [d---------]  a\n|   |-- [d---------]  b\n|   |   `-- [----------]  c\n|   `-- [----------]  d\n`-- [----------]  e\n\n3 directories, 3 files\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: list
+    data: |
+      a/b/c
+      a/d
+      e
+    mode: "640"
+- name: fromfile with permissions and sizes in json
+  stdout: "[\n    {\"type\":\"file\",\"name\":\"list\",\"mode\":\"0644\",\"prot\":\"-rw-r--r--\",\"size\":0,\"contents\":[\n        {\"type\":\"directory\",\"name\":\"a\",\"mode\":\"0000\",\"prot\":\"d---------\",\"size\":0,\"contents\":[\n            {\"type\":\"directory\",\"name\":\"b\",\"mode\":\"0000\",\"prot\":\"d---------\",\"size\":0,\"contents\":[\n                {\"type\":\"file\",\"name\":\"c\",\"mode\":\"0000\",\"prot\":\"----------\",\"size\":0}\n            ]},\n            {\"type\":\"file\",\"name\":\"d\",\"mode\":\"0000\",\"prot\":\"----------\",\"size\":0}\n        ]},\n        {\"type\":\"file\",\"name\":\"e\",\"mode\":\"0000\",\"prot\":\"----------\",\"size\":0}\n    ]}\n,    {\"type\":\"report\",\"directories\":3,\"files\":3}\n]\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: list
+    data: |
+      a/b/c
+      a/d
+      e
+    mode: "644"
+- name: fromfile with permissions and sizes in xml
+  stdout: |
+    <?xml version="1.0"?>
+    <tree>
+        <file name="list" mode="0644" prot="-rw-r--r--" size="0">
+            <directory name="a" mode="0000" prot="d---------" size="0">
+                <directory name="b" mode="0000" prot="d---------" size="0">
+                    <file name="c" mode="0000" prot="----------" size="0"></file>
+                </directory>
+                <file name="d" mode="0000" prot="----------" size="0"></file>
+            </directory>
+            <file name="e" mode="0000" prot="----------" size="0"></file>
+        </file>
+        <report>
+            <directories>3</directories>
+            <files>3</files>
+        </report>
+    </tree>
+  stderr: ""
+  status: 0
+  files:
+  - path: list
+    data: |
+      a/b/c
+      a/d
+      e
+    mode: "644"
+- name: fromfile with du
+  stdout: "[          0]  list\n|-- [          0]  a\n|   |-- [          0]  b\n|   |   `-- [          0]  c\n|   `-- [          0]  d\n`-- [          0]  e\n\n           0 bytes used in 3 directories, 3 files\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: list
+    data: |
+      a/b/c
+      a/d
+      e
+    mode: "644"
+- name: fromfile with human sizes, permissions and marks
+  stdout: "[-rwxr-xr-x    0]  list*\n|-- [d---------    0]  a/\n|   |-- [d---------    0]  b/\n|   |   `-- [----------    0]  c\n|   `-- [----------    0]  d\n`-- [----------    0]  e\n\n3 directories, 3 files\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: list
+    data: |
+      a/b/c
+      a/d
+      e
+    mode: "755"
+- name: fromfile with si sizes in json and du
+  stdout: "[\n    {\"type\":\"file\",\"name\":\"list\",\"size\":\"0\",\"contents\":[\n        {\"type\":\"directory\",\"name\":\"a\",\"size\":\"0\",\"contents\":[\n            {\"type\":\"directory\",\"name\":\"b\",\"size\":\"0\",\"contents\":[\n                {\"type\":\"file\",\"name\":\"c\",\"size\":\"0\"}\n            ]},\n            {\"type\":\"file\",\"name\":\"d\",\"size\":\"0\"}\n        ]},\n        {\"type\":\"file\",\"name\":\"e\",\"size\":\"0\"}\n    ]}\n,    {\"type\":\"report\",\"size\":0,\"directories\":3,\"files\":3}\n]\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: list
+    data: |
+      a/b/c
+      a/d
+      e
+    mode: "644"
+- name: fromfile on the standard input with sizes
+  stdout: "[          0]  .\n|-- [          0]  a\n|   `-- [          0]  b\n`-- [          0]  c\n\n2 directories, 2 files\n"
+  stderr: ""
+  status: 0
+- name: fromtabfile with permissions and sizes
+  stdout: "[-rw-------           0]  list\n|-- [d---------           0]  a\n|   `-- [d---------           0]  b\n|       `-- [----------           0]  c\n`-- [----------           0]  d\n\n3 directories, 2 files\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: list
+    data: |
+      a
+      	b
+      		c
+      d
+    mode: "600"
+- name: fromfile with sizes and a level
+  stdout: "[          0]  list\n|-- [          0]  a\n`-- [          0]  e\n\n2 directories, 1 file\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: list
+    data: |
+      a/b/c
+      a/d
+      e
+    mode: "644"
+- name: fromfile of a file that does not exist with sizes
+  stdout: |
+    nosuch  [error opening dir]
+    
+    0 directories, 0 files
+  stderr: ""
+  status: 2
 - name: ignore case alone
   stdout: ".\n|-- B\n|   `-- x.tar\n|-- a.txt\n|-- a10\n|-- a9\n|-- d\n|   |-- b.c\n|   `-- sub\n|       |-- deep\n|       |   `-- z\n|       `-- x.C\n|-- dang -> nowhere\n|-- dl -> d\n|-- e\n`-- lnk -> a.txt\n\n7 directories, 9 files\n"
   stderr: ""

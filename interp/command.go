@@ -288,10 +288,10 @@ func (s *Shell) runExternal(args []string) error {
 		return nil
 	}
 	path, err := s.lookPathIn(name, std)
-	if err != nil && errors.Is(err, errNotFound) {
+	if err != nil && errors.Is(err, errNotFound) && s.opts.shopt["applet_fallback"] {
+		// No file has the name, and an applet of this build runs (D48).
 		if cmd := s.appletFor(name); cmd != nil {
-			s.status = s.runApplet(cmd, args)
-			return nil
+			return s.runNoFile(cmd, args)
 		}
 	}
 	if err != nil {
@@ -313,6 +313,15 @@ func (s *Shell) runExternal(args []string) error {
 		s.errorf("%s: %s", name, errText(err))
 		s.status = execStatus(err)
 		return nil
+	}
+	if s.applets != nil && s.appletInShell() {
+		// A file that is hail under the name of an applet runs the
+		// applet in the shell, when the kernel would run the file as it
+		// is. Its stat also checks a hashed path again (D48, D56).
+		if cmd := s.appletOfFile(path); cmd != nil {
+			s.status = s.runApplet(cmd, args)
+			return nil
+		}
 	}
 	s.status = s.start(path, args)
 	return s.intAfterProgram()
@@ -566,6 +575,12 @@ func (s *Shell) waitProgram(pr *program, fj *job) (int, proc.Status, bool) {
 			if s.forwardSignals(pr.pid) {
 				continue
 			}
+			if status := s.checkSignals(); status != 0 {
+				return status, proc.Status{}, false
+			}
+		case <-s.topWoken():
+			// A signal that ends the shell at the top ends hail, while
+			// this subshell on its goroutine waits.
 			if status := s.checkSignals(); status != 0 {
 				return status, proc.Status{}, false
 			}
@@ -851,6 +866,9 @@ func (s *Shell) runScriptFile(path string, args []string) int {
 	}
 	// The new shell counts against the limits of subshells of s.
 	child.fam, child.pids, child.job, child.self, child.procUmask = s.fam, s.pids, s.job, s.self, s.procUmask
+	// The new shell runs the applets of s, with the options of a new
+	// shell that is not interactive.
+	child.shareApplets(s)
 	defer child.close()
 	return child.RunString(string(data))
 }

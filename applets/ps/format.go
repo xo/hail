@@ -93,6 +93,22 @@ func field(n int) func(r *row) int64 {
 	return func(r *row) int64 { return r.p.Field(n) }
 }
 
+// sortColumn returns the column of the key name of a sort. A sort knows
+// some keys that no format knows.
+func sortColumn(name string) *column {
+	switch name {
+	case "utime", "cutime", "cstime", "cmin_flt", "cmaj_flt":
+		n := map[string]int{"utime": proc.FieldUtime, "cutime": proc.FieldCutime, "cstime": proc.FieldCstime,
+			"cmin_flt": proc.FieldMinFlt + 1, "cmaj_flt": proc.FieldMajFlt + 1}[name]
+		return numColumn("", 0, field(n))
+	case "resident":
+		return numColumn("", 0, func(r *row) int64 { return r.rss() })
+	case "share":
+		return numColumn("", 0, func(r *row) int64 { return r.statusKB("RssFile") + r.statusKB("RssShmem") })
+	}
+	return findColumn(name)
+}
+
 // findColumn returns the kind of column name, or nil.
 func findColumn(name string) *column {
 	stat := func(n int) func(r *row) int64 { return field(n) }

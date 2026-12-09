@@ -532,6 +532,7 @@ cases:
       - {path: sg, data: "", mode: "2755"}
       - {path: st, dir: true, mode: "1777"}
   - name: '-O f'
+    skipos: &noids {windows: "Windows gives a process no user and group IDs of Unix, so test cannot tell whether the process owns a file"}
     args: [test, '-O', 'f']
     files:
       - {path: f, data: "x"}
@@ -545,6 +546,7 @@ cases:
       - {path: sg, data: "", mode: "2755"}
       - {path: st, dir: true, mode: "1777"}
   - name: '-G f'
+    skipos: *noids
     args: [test, '-G', 'f']
     files:
       - {path: f, data: "x"}

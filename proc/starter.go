@@ -14,8 +14,32 @@ import (
 	"syscall"
 )
 
-// starterArg is the first argument of a copy of hail that is a starter.
+// starterArg is the first argument of a copy of hail that is a starter or
+// a keeper. A starter has no other argument. It reads its request from a
+// pipe, so that a user who can give a copy of hail any argument, as through
+// sudo, cannot make it a starter that does what the user asks (D56).
 const starterArg = "--hail-starter"
+
+// starterName is argv[0] of a starter and of a keeper, whatever the name of
+// the file of hail is, so that the starter never runs as an applet (D48).
+const starterName = "hail"
+
+// The descriptors of a starter. The request is on starterReqFd and the pipe
+// of errors on starterErrFd. The files of the child follow from descriptor
+// 5, each starterShift above its place. The starter moves them down before
+// it runs the child.
+const (
+	starterReqFd = 3
+	starterErrFd = 4
+	starterShift = 2
+)
+
+// maxRequest is the largest request that a starter reads. execve takes no
+// more than this in its arguments and its environment together.
+const maxRequest = 16 << 20
+
+// maxFiles is the most descriptors that a starter gives its child.
+const maxFiles = 1 << 20
 
 // Limit is a limit of a resource for a child, as setrlimit takes it.
 type Limit struct {
@@ -38,10 +62,10 @@ const (
 const starterMsg = 5
 
 // startStarter starts the child at path through a starter at attr.Starter.
-// The starter gets the files of the child, and one more descriptor, the
+// The starter gets the request on a pipe, the files of the child, and the
 // end of a pipe on which it writes the error of a step that failed. The
-// pipe closes when execve succeeds, so startStarter keeps the promise of
-// [Start].
+// pipe of errors closes when execve succeeds, so startStarter keeps the
+// promise of [Start].
 func startStarter(path string, argv []string, attr *Attr) (*Process, error) {
 	if ns := attr.Namespaces; nsStarter(ns) && (attr.Starter == "" || ns.Unshare&cloneNewPID != 0) {
 		// After unshare(CLONE_NEWPID), the runtime of Go in the starter
@@ -57,49 +81,63 @@ func startStarter(path string, argv []string, attr *Attr) (*Process, error) {
 	}
 	files := make([]*os.File, max(3, len(attr.Files)))
 	copy(files, attr.Files)
+	req := []string{"files=" + strconv.Itoa(len(files))}
 	var closed []string
-	for i, f := range files {
+	for i, f := range files[:3] {
 		if f == nil {
+			// os/exec opens the null device on a standard descriptor that
+			// it does not get. The starter closes it.
 			closed = append(closed, strconv.Itoa(i))
 		}
 	}
-	r, w, err := os.Pipe()
-	if err != nil {
-		return nil, err
+	if len(closed) > 0 {
+		req = append(req, "close="+strings.Join(closed, ","))
 	}
-	defer func() { _ = r.Close() }()
-	args := []string{attr.Starter, starterArg, "fd=" + strconv.Itoa(len(files))}
 	if attr.SetUmask {
-		args = append(args, "umask="+strconv.FormatUint(uint64(attr.Umask), 8))
+		req = append(req, "umask="+strconv.FormatUint(uint64(attr.Umask), 8))
 	}
 	for _, l := range attr.Limits {
-		args = append(args, fmt.Sprintf("limit=%d:%d:%d", l.Resource, l.Soft, l.Hard))
+		req = append(req, fmt.Sprintf("limit=%d:%d:%d", l.Resource, l.Soft, l.Hard))
 	}
 	if len(attr.Ignore) > 0 {
-		args = append(args, "ignore="+joinSignals(attr.Ignore))
+		req = append(req, "ignore="+joinSignals(attr.Ignore))
 	}
 	if len(attr.Default) > 0 {
-		args = append(args, "default="+joinSignals(attr.Default))
+		req = append(req, "default="+joinSignals(attr.Default))
 	}
-	if len(closed) > 0 {
-		args = append(args, "close="+strings.Join(closed, ","))
-	}
-	args = append(args, attr.Settings.args()...)
+	req = append(req, attr.Settings.args()...)
 	sa := *attr
 	if ns := attr.Namespaces; nsStarter(ns) {
-		args = append(args, nsArgs(ns)...)
+		req = append(req, nsArgs(ns)...)
 		sa.Namespaces = starterNamespaces(ns)
 	}
-	args = append(args, "--", path)
-	args = append(args, argv...)
-	sa.Files = append(files, w)
-	p, err := start(attr.Starter, args, &sa)
-	_ = w.Close()
+	req = append(req, "--", path)
+	req = append(req, argv...)
+	errR, errW, err := os.Pipe()
 	if err != nil {
 		return nil, err
 	}
+	defer func() { _ = errR.Close() }()
+	reqR, reqW, err := os.Pipe()
+	if err != nil {
+		_ = errW.Close()
+		return nil, err
+	}
+	sa.Files = append(append(files[:3:3], reqR, errW), files[3:]...)
+	p, err := start(starterPath(attr.Starter), []string{starterName, starterArg}, &sa)
+	_ = reqR.Close()
+	_ = errW.Close()
+	if err != nil {
+		_ = reqW.Close()
+		return nil, err
+	}
+	// The starter reads the request after it checks its parent. A write
+	// fails when the starter ended before, and the pipe of errors then
+	// tells why.
+	_, _ = reqW.Write(encodeRequest(req))
+	_ = reqW.Close()
 	var msg [starterMsg]byte
-	n, _ := readAll(r, msg[:])
+	n, _ := readAll(errR, msg[:])
 	if n == 0 {
 		return p, nil
 	}
@@ -118,9 +156,28 @@ func startStarter(path string, argv []string, attr *Attr) (*Process, error) {
 	case starterLimit:
 		return nil, fmt.Errorf("setting a limit: %w", errno)
 	case starterUsage:
-		return nil, errors.New("the copy of hail that starts the child got wrong arguments")
+		return nil, errors.New("the copy of hail that starts the child got a wrong request")
 	}
 	return nil, errno
+}
+
+// encodeRequest returns the request req of a starter as the starter reads
+// it: each element ends with a NUL byte, which no argument of a program
+// holds.
+func encodeRequest(req []string) []byte {
+	var b []byte
+	for _, s := range req {
+		b = append(append(b, s...), 0)
+	}
+	return b
+}
+
+// decodeRequest splits the request b of a starter into its elements.
+func decodeRequest(b []byte) ([]string, error) {
+	if len(b) == 0 || b[len(b)-1] != 0 {
+		return nil, errors.New("starter: the request ends early")
+	}
+	return strings.Split(string(b[:len(b)-1]), "\x00"), nil
 }
 
 // joinSignals writes the numbers of sigs with commas between them.
@@ -147,23 +204,35 @@ func readAll(r *os.File, b []byte) (int, error) {
 
 // RunStarter runs a copy of hail as a starter or as a keeper (keeper.go),
 // when args, the arguments of the process, ask for one. It returns false
-// when they do not. Otherwise it does not return. A starter sets the umask,
-// the limits and the ignored signals that args give, and replaces the
-// process with the child, or ends the process with status 127 and writes
-// the error on its pipe of errors.
+// when they do not. Otherwise it does not return. A starter or a keeper
+// first checks that its parent is the same binary, with the same user and
+// group IDs (D48). A starter then reads its request from its pipe, sets
+// the umask, the limits and the ignored signals that the request gives, and
+// replaces the process with the child, or ends the process with status 127
+// and writes the error on its pipe of errors.
 //
-// The main function of hail calls RunStarter first. A starter changes the
-// umask and the limits of its own process before it runs the child, which
-// is the start-up of that process, as D7 allows.
+// The main function of hail calls RunStarter after it runs an applet by
+// the name of the binary, so that a link named after an applet never reads
+// starterArg. A starter changes the umask and the limits of its own process
+// before it runs the child, which is the start-up of that process, as D7
+// allows.
 func RunStarter(args []string) bool {
 	if len(args) < 2 || args[1] != starterArg {
 		return false
 	}
-	if len(args) > 2 && args[2] == keeperArg {
-		runKeeper(args[3:])
-		return true
+	if err := checkParent(); err != nil {
+		fmt.Fprintf(os.Stderr, "hail: %s: %v\n", starterArg, err)
+		os.Exit(127)
 	}
-	st, err := parseStarter(args[2:])
+	switch {
+	case len(args) == 3 && args[2] == keeperArg:
+		runKeeper()
+		return true
+	case len(args) != 2:
+		fmt.Fprintf(os.Stderr, "hail: %s: the request comes on a pipe, not in the arguments\n", starterArg)
+		os.Exit(127)
+	}
+	st, err := readStarter()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "hail: %v\n", err)
 		failStarter(st.fd, starterUsage, syscall.EINVAL)
@@ -175,11 +244,14 @@ func RunStarter(args []string) bool {
 // starter holds the arguments of a starter.
 type starter struct {
 	// fd is the pipe of errors, or -1.
-	fd       int
+	fd int
+	// files is the number of descriptors of the child, and closed the
+	// standard descriptors that the child does not get.
+	files    int
+	closed   []int
 	setUmask bool
 	umask    int
 	limits   []Limit
-	closed   []int
 	ignore   []syscall.Signal
 	dfl      []syscall.Signal
 	settings Settings
@@ -191,9 +263,9 @@ type starter struct {
 	ns Namespaces
 }
 
-// parseStarter reads the arguments of a starter after starterArg.
+// parseStarter reads the elements of the request of a starter.
 func parseStarter(args []string) (starter, error) {
-	st := starter{fd: -1}
+	st := starter{fd: -1, files: 3}
 	for len(args) > 0 {
 		a := args[0]
 		args = args[1:]
@@ -202,12 +274,12 @@ func parseStarter(args []string) (starter, error) {
 		}
 		key, value, _ := strings.Cut(a, "=")
 		switch key {
-		case "fd":
+		case "files":
 			n, err := strconv.Atoi(value)
-			if err != nil || n < 3 {
-				return st, fmt.Errorf("starter: bad descriptor %q", value)
+			if err != nil || n < 3 || n > maxFiles {
+				return st, fmt.Errorf("starter: bad count of descriptors %q", value)
 			}
-			st.fd = n
+			st.files = n
 		case "umask":
 			n, err := strconv.ParseUint(value, 8, 32)
 			if err != nil {
@@ -229,7 +301,7 @@ func parseStarter(args []string) (starter, error) {
 		case "close":
 			for _, f := range strings.Split(value, ",") {
 				n, err := strconv.Atoi(f)
-				if err != nil {
+				if err != nil || n < 0 || n > 2 {
 					return st, fmt.Errorf("starter: bad descriptor %q", f)
 				}
 				st.closed = append(st.closed, n)

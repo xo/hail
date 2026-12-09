@@ -710,6 +710,7 @@ cases:
       - {path: g, data: "\t\n"}
       - {path: h, data: "x"}
   - name: a merge with a line that vanishes after text
+    skipos: &skip1 {windows: "On Windows the name :: is read as a drive volume"}
     args: [pr, -t, -m, -W, '20', -S, '::', f, g, h]
     files:
       - {path: f, data: "q\n"}
@@ -756,3 +757,82 @@ cases:
     args: [pr, -t, -5, -n.2, '-s:', -W, '20', f]
     files:
       - {path: f, data: " \n\x7f"}
+  - name: a space between columns after a number past its column is held
+    args: [pr, -t, -2, -n10, '-S | ', -W, '30', f]
+    files:
+      - {path: f, data: "a\nb\nc\nd\n"}
+  - name: a cell that the cell before pushed keeps its full width
+    args: [pr, -t, -3, -c, -n.2, -s, -W, '15', f]
+    files:
+      - {path: f, data64: "6Qp5eXl5eXl5eXl5eQp6enp6enp6enp6enp6enoK"}
+  - name: a pushed cell keeps its full width after a cell of four columns
+    args: [pr, -t, -5, -c, -n.2, -s, -W, '30', f]
+    files:
+      - {path: f, data64: "MQoyCjMKYukKeXl5eQo="}
+  - name: a first line of a merge that does not fit takes its place in the row
+    args: [pr, -t, -m, -w, '20', a, b, c]
+    files:
+      - {path: a, data: "\t\n"}
+      - {path: b, data: " "}
+      - {path: c, data: ""}
+  - name: the margin joins the white space after a first line of a merge that does not fit
+    args: [pr, -t, -m, -w, '20', -o, '3', a, b, c]
+    files:
+      - {path: a, data: "\t\n"}
+      - {path: b, data: " "}
+      - {path: c, data: ""}
+  - name: a merge with -J writes the white space at the end of a last line with no newline
+    args: [pr, -t, -m, -J, a, b]
+    files:
+      - {path: a, data: "x\nz\n"}
+      - {path: b, data: "a  "}
+  - name: a merge with -s writes the white space at the end of a last line with no newline
+    args: [pr, -t, -m, '-s:', a, b, c]
+    files:
+      - {path: a, data: "x\n"}
+      - {path: b, data: "y\n"}
+      - {path: c, data: "a \t "}
+  - name: a padded merge drops the white space at the end of a last line with no newline
+    args: [pr, -t, -m, a, b]
+    files:
+      - {path: a, data: "x\n"}
+      - {path: b, data: "a  "}
+  - name: a merge writes the columns after a line that follows a last line with no newline
+    args: [pr, -t, -m, -J, a, b, c, d]
+    files:
+      - {path: a, data: "o"}
+      - {path: b, data: ""}
+      - {path: c, data: "a\n"}
+      - {path: d, data: ""}
+  - name: a merge holds the columns after a second last line with no newline
+    args: [pr, -t, -m, -J, '-S : ', a, b, c]
+    files:
+      - {path: a, data: "o"}
+      - {path: b, data: "x"}
+      - {path: c, data: ""}
+  - name: a merge with a margin drops the white space after a last line with no newline
+    args: [pr, -t, -m, -J, '-S   :', -o, '2', a, b, c]
+    files:
+      - {path: a, data: "o "}
+      - {path: b, data: "x\n"}
+      - {path: c, data: ""}
+  - name: a merge with a margin writes the number of the other line with no white space
+    args: [pr, -t, -m, -J, -n, -o, '1', '-S | ', a, b]
+    files:
+      - {path: a, data: "o\np"}
+      - {path: b, data: "x\ny\nz\n"}
+  - name: a merge with a margin and a number with a separator
+    args: [pr, -t, -m, -s, '-n:3', -o, '1', a, b]
+    files:
+      - {path: a, data: "o"}
+      - {path: b, data: "x\n"}
+  - name: a merge with a margin and a header
+    args: [pr, -m, -J, '-S | ', -o, '8', -D, D, -l, '12', a, b, c]
+    files:
+      - {path: a, data: "o"}
+      - {path: b, data: ""}
+      - {path: c, data: ""}
+  - name: a merge of one file counts a tab after a number from the start of the text
+    args: [pr, -t, -m, '-n:', -W, '20', -o, '2', f]
+    files:
+      - {path: f, data: "b\txxxxxxxxxxxx\nbcdefghij\txxxx\n\txxxxxxxxxxxx\n"}

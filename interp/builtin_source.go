@@ -11,6 +11,7 @@ import (
 	"maps"
 	"strings"
 
+	"github.com/xo/hail/proc"
 	"github.com/xo/hail/vfs"
 )
 
@@ -251,6 +252,11 @@ func builtinExec(s *Shell, args []string) (int, error) {
 		return 1, nil
 	}
 	path, err := s.lookPath(rest[0])
+	if err != nil && errors.Is(err, errNotFound) && s.opts.shopt["applet_fallback"] && s.appletFor(rest[0]) != nil && s.self != "" && proc.CanStart {
+		// No file has the name, and a copy of hail named after the applet
+		// replaces the shell (D48).
+		path, err = s.self, nil
+	}
 	// bash runs a command with a "/" by its full path (full_pathname), and
 	// names that path in an error.
 	full := rest[0]

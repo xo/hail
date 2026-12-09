@@ -76,8 +76,11 @@ type options struct {
 	threadsAfter, threadsBSD bool
 	// bsdForest says that the BSD option f asked for the tree.
 	bsdForest bool
-	// dateFormat is the format of -D for the column lstart.
+	// dateFormat is the format of -D for the column lstart. dashD says
+	// that the short -D gave it, which procps counts as a modifier of
+	// the format.
 	dateFormat string
+	dashD      bool
 	// wide counts the options w: one widens the output to 132 columns,
 	// and two remove the limit.
 	wide  int
@@ -349,10 +352,13 @@ func (ps *lister) parseArgs(args []string, dashBSD bool) (options, *applet.Resul
 				return o, nil, sawBSD, err
 			}
 		case strings.HasPrefix(a, "-") && len(a) > 1 && !dashBSD && isDigit(a[1]):
-			// -N, with N a process ID, is a bare process ID.
-			if err := ps.addPIDWord(&o, a[1:]); err != nil {
+			// -N selects the process group N, as a bare process ID
+			// selects its process.
+			if err := ps.addPIDWord(&o, a); err != nil {
 				return o, nil, sawBSD, err
 			}
+		case strings.HasPrefix(a, "-") && len(a) > 1 && !dashBSD && !isAlnum(a[1]):
+			return o, nil, sawBSD, errGarbage
 		case strings.HasPrefix(a, "-") && len(a) > 1 && !dashBSD:
 			for j := 1; j < len(a); j++ {
 				c, rest := a[j], a[j+1:]
@@ -391,13 +397,16 @@ func (ps *lister) parseArgs(args []string, dashBSD bool) (options, *applet.Resul
 				case 'm':
 					o.threadsAfter = true
 				case 'D':
-					// -D takes the next argument, and not the rest of
-					// its own.
-					var v string
-					if v, err = next(&i, "", "date format must follow -D"); err == nil && v == "" {
-						err = &errUsage{"date format must follow -D"}
+					// -D takes the rest of its argument, whose letters
+					// are then read as options too, or else the next
+					// argument.
+					v := rest
+					if v == "" {
+						if v, err = next(&i, "", "date format must follow -D"); err == nil && v == "" {
+							err = &errUsage{"date format must follow -D"}
+						}
 					}
-					o.dateFormat = v
+					o.dateFormat, o.dashD = v, true
 				case 'P':
 					o.psr = true
 				case 'o':
@@ -461,7 +470,10 @@ func (ps *lister) parseArgs(args []string, dashBSD bool) (options, *applet.Resul
 				sawBSD = true
 			}
 			o.bsdFormat = true
-			if a != "" && isDigit(a[0]) {
+			if a == "" || !isAlnum(a[0]) && a[0] != '+' {
+				return o, nil, sawBSD, errGarbage
+			}
+			if isDigit(a[0]) || a[0] == '+' {
 				if err := ps.addPIDWord(&o, a); err != nil {
 					return o, nil, sawBSD, err
 				}
@@ -530,8 +542,17 @@ func (ps *lister) parseArgs(args []string, dashBSD bool) (options, *applet.Resul
 						err = &errUsage{"conflicting format options"}
 					} else if o.format != "" || o.extra != "" {
 						err = &errUsage{"option O is neither first format nor sort order"}
-					} else if v, err = o.extraFormat(next(&i, rest, "format or sort specification must follow O")); err == nil {
-						o.extra, o.bsdExtra = v, true
+					} else if v, err = next(&i, rest, "format or sort specification must follow O"); err == nil {
+						// O is a format, or else the old letters of a
+						// sort.
+						switch _, ferr := ps.specs(v); {
+						case v == "":
+							err = &errUsage{"format or sort specification must follow O"}
+						case ferr == nil:
+							o.extra, o.bsdExtra = v, true
+						default:
+							err = addOldSort(&o, v)
+						}
 					}
 					j = len(a)
 				case 'p', 'U', 't', 'q':
@@ -582,17 +603,22 @@ func (ps *lister) parseArgs(args []string, dashBSD bool) (options, *applet.Resul
 		return o, nil, sawBSD, err
 	}
 	sysv := o.long || o.jobs || o.extraFull
-	if len(o.bsdFormats) > 1 || len(o.bsdFormats) == 1 && (sysv || o.full || o.format != "" || o.extra != "") ||
-		sysv && (o.format != "" || o.extra != "") {
-		return o, nil, sawBSD, &errUsage{"conflicting format options"}
-	}
-	if o.noFlags && !o.long {
+	user := o.format != "" || o.extra != ""
+	// -j, -y, -P, -M and -Z modify a format of SysV. With a format of the
+	// user, they conflict with -f, and are refused alone. The short -D
+	// counts as one beside -f, and -c beside it.
+	mods := o.jobs || o.noFlags || o.psr || o.label
+	if o.noFlags && !o.long && !user && len(o.bsdFormats) == 0 {
 		return o, nil, sawBSD, &errUsage{"modifier -y without format -l makes no sense"}
 	}
 	if _, err := ps.specs(o.formatText()); err != nil {
 		return o, nil, sawBSD, err
 	}
-	if o.label && (o.format != "" || o.extra != "") {
+	if len(o.bsdFormats) > 1 || len(o.bsdFormats) == 1 && (sysv || o.full || user) ||
+		user && (o.long || o.extraFull || o.full && (mods || o.dashD)) {
+		return o, nil, sawBSD, errConflictFormat
+	}
+	if user && (mods || o.dashD && o.cls) {
 		return o, nil, sawBSD, &errUsage{"can not use output modifiers with user-defined output"}
 	}
 	if o.conflict() {
@@ -779,14 +805,30 @@ func (ps *lister) addList(o *options, name, flag, s string) error {
 	return nil
 }
 
-// addPIDWord adds the bare process ID s, which is one number, with or
-// without a dash. It does not count as a list of -p, p or --pid, and it
-// asks for the BSD format.
+// addPIDWord adds the bare process ID s, which is one number. With a dash,
+// s selects a process group. It does not count as a list of -p, p or
+// --pid, and it asks for the BSD format.
 func (ps *lister) addPIDWord(o *options, s string) error {
 	o.pidWords, o.bsdFormat = true, true
-	n, err := parsePID(strings.TrimPrefix(s, "-"), false)
+	num, group := s, false
+	switch {
+	case strings.HasPrefix(s, "+"):
+		// A plus is a sign, and a plus alone is 0.
+		num = s[1:]
+		if num == "" {
+			num = "0"
+		}
+	case strings.HasPrefix(s, "-"):
+		num, group = s[1:], true
+	}
+	n, err := parsePID(num, false)
 	if err != nil {
 		return err
+	}
+	if group {
+		pgrp := field(proc.FieldPGRP)
+		o.lists = append(o.lists, selection{match: func(r *row) bool { return pgrp(r) == n }})
+		return nil
 	}
 	if err := ps.addList(o, "pid", "p", strconv.FormatInt(n, 10)); err != nil {
 		return err
@@ -816,6 +858,19 @@ func parsePID(s string, zero bool) (int64, error) {
 		return 0, &errUsage{"process ID out of range"}
 	}
 	return n, nil
+}
+
+// errConflictFormat is the error of two options of format that do not go
+// together.
+var errConflictFormat = &errUsage{"conflicting format options"}
+
+// errGarbage is the error of an argument that starts with no letter, digit
+// or sign.
+var errGarbage = &errUsage{"garbage option"}
+
+// isAlnum reports whether c is an ASCII letter or digit.
+func isAlnum(c byte) bool {
+	return isDigit(c) || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
 }
 
 // isDigit reports whether c is a decimal digit.
@@ -936,12 +991,46 @@ func (ps *lister) addSort(o *options, s string) error {
 		case '+':
 			k = k[1:]
 		}
-		c := findColumn(k)
+		c := sortColumn(k)
 		if c == nil {
 			return &errUsage{"unknown sort specifier"}
 		}
 		o.sort = append(o.sort, sortKey{spec{name: k, col: c}, desc})
 	}
+	return nil
+}
+
+// oldSortKeys are the keys of the letters of the sort of the BSD O.
+var oldSortKeys = map[byte]string{
+	'c': "cmd", 'C': "pcpu", 'f': "flags", 'g': "pgrp", 'G': "tpgid", 'j': "cutime", 'J': "cstime",
+	'k': "utime", 'K': "stime", 'm': "min_flt", 'M': "maj_flt", 'n': "cmin_flt", 'N': "cmaj_flt",
+	'o': "session", 'p': "pid", 'P': "ppid", 'r': "rss", 'R': "resident", 's': "size", 'S': "share",
+	't': "tty", 'T': "start_time", 'U': "uid", 'u': "user", 'v': "vsize", 'y': "priority",
+}
+
+// addOldSort adds the sort s of the BSD O: letters, each with an optional
+// sign before it, and no letter twice.
+func addOldSort(o *options, s string) error {
+	bad := &errUsage{"bad sorting code"}
+	var keys []sortKey
+	seen := map[byte]bool{}
+	for i := 0; i < len(s); i++ {
+		desc := false
+		if s[i] == '+' || s[i] == '-' {
+			desc = s[i] == '-'
+			i++
+			if i == len(s) {
+				return bad
+			}
+		}
+		name, ok := oldSortKeys[s[i]]
+		if !ok || seen[s[i]] {
+			return bad
+		}
+		seen[s[i]] = true
+		keys = append(keys, sortKey{spec{name: name, col: sortColumn(name)}, desc})
+	}
+	o.sort = append(o.sort, keys...)
 	return nil
 }
 

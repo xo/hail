@@ -28,6 +28,7 @@ cases:
   - name: a missing folder
     args: [chroot, no-such-folder, "true"]
   - name: a file
+    skipos: &notdir {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [chroot, f, "true"]
     files:
       - path: f

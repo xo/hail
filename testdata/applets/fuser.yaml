@@ -11,6 +11,7 @@ cases:
     files:
       - path: f
   - name: a file that no process uses, with all
+    skipos: &skip1 {darwin: "macOS has no /proc, where the applet reads the processes", windows: "Windows has no /proc, where the applet reads the processes"}
     args: [fuser, -a, f]
     files:
       - path: f
@@ -21,6 +22,7 @@ cases:
   - name: two files that do not exist
     args: [fuser, -u, nofile, nofile2]
   - name: the list of signals
+    skipos: &skip2 {darwin: "macOS numbers and names its signals in another way than Linux", windows: "Windows has no signals. hail names the signals of Linux there, without the real-time signals and the second names CLD and POLL"}
     args: [fuser, -l]
   - name: a port that is not a number
     args: [fuser, -n, tcp, x]

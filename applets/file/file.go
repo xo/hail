@@ -2,7 +2,9 @@
 // W120). The command line is the applet's: the flags, -f, -F, -0, -N, -n,
 // the padding of the names, the messages and the statuses. The module
 // github.com/xo/magic, a port of libmagic 5.48 with the rules of file built
-// in, identifies what a file holds.
+// in, identifies what a file holds. magic.DetectFS reads each file through
+// the file system of the invocation, and names a directory, a link or a
+// device by its kind, as file does.
 //
 // The rules are built in, so -m, -c, -C and -l, which load, check, compile
 // and list rules, are errors. -p, -S and -d are taken and change nothing:
@@ -38,8 +40,8 @@ type options struct {
 
 	mime, mimeType, mimeEncoding, apple, ext bool
 
-	keep, follow, errors, decompress, devices bool
-	checks                                    []magic.Check
+	keep, follow, errors, decompress, noreport, devices bool
+	checks                                              []magic.Check
 	// limit is the value of -P bytes, and limitSet tells that it was set.
 	limit    int
 	limitSet bool
@@ -158,9 +160,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			Var("magic-file", "use the rules in LIST, which hail cannot do", ox.HookT, ox.Short("m"), ox.Spec("LIST"),
 				ox.Default(func(_ *ox.Context, s string) error { magicFile = s; return nil })).
 			Bool("uncompress", "look inside compressed files", ox.Short("z"), ox.Bind(&o.decompress)).
-			Hook("uncompress-noreport", "look inside compressed files, and name only what is inside", func(*ox.Context) {
-				o.decompress = true
-			}, ox.Short("Z")).
+			Bool("uncompress-noreport", "look inside compressed files, and name only what is inside", ox.Short("Z"), ox.Bind(&o.noreport)).
 			Hook("brief", "do not print the names of the files", func(*ox.Context) { o.brief++ }, ox.Short("b")).
 			Hook("checking-printout", "print the parsed rules, which hail cannot do", setAction("-c"), ox.Short("c")).
 			Var("exclude", "leave out the test TEST: apptype, ascii, cdf, compress, csv, elf, encoding, soft, tar, json, simh, text or tokens",
@@ -327,12 +327,12 @@ func atoi(s string) (n int, over bool) {
 // detector returns the detector for the options o.
 func (f *filer) detector(o options) *detector {
 	d := &detector{
-		inv:     f.inv,
-		follow:  o.follow,
-		devices: o.devices,
-		errors:  o.errors,
-		limit:   defaultLimit,
-		opts:    []magic.Option{magic.WithRaw()},
+		inv:    f.inv,
+		fsys:   files{inv: f.inv},
+		follow: o.follow,
+		errors: o.errors,
+		limit:  defaultLimit,
+		opts:   []magic.Option{magic.WithRaw()},
 	}
 	switch {
 	case o.mime || o.mimeType && o.mimeEncoding:
@@ -349,17 +349,24 @@ func (f *filer) detector(o options) *detector {
 	if o.keep {
 		d.opts = append(d.opts, magic.WithAll())
 	}
-	if o.decompress {
+	switch {
+	case o.noreport:
+		d.opts = append(d.opts, magic.WithUncompressNoReport())
+	case o.decompress:
 		d.opts = append(d.opts, magic.WithDecompress())
+	}
+	if o.follow {
+		d.opts = append(d.opts, magic.WithFollowSymlinks())
+	}
+	if o.devices {
+		d.opts = append(d.opts, magic.WithDevices())
 	}
 	for _, c := range o.checks {
 		d.opts = append(d.opts, magic.WithoutCheck(c))
 	}
 	if o.limitSet {
 		d.limit = o.limit
-		if o.limit > 0 {
-			d.opts = append(d.opts, magic.WithLimit(o.limit))
-		}
+		d.opts = append(d.opts, magic.WithLimit(o.limit))
 	}
 	return d
 }
@@ -470,7 +477,7 @@ func (f *filer) list(ctx context.Context, name string, o options) error {
 	} else {
 		fl, err := f.inv.Open(name)
 		if err != nil {
-			f.inv.Errorf("Cannot open `%s' (%s)", name, errorText(err))
+			f.inv.Errorf("Cannot open `%s' (%s)", name, applet.ErrorText(err))
 			f.status = 1
 			return nil
 		}

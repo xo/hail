@@ -10,7 +10,6 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -113,7 +112,7 @@ func runPid(inv *applet.Invocation, o *options, operands []string) applet.Result
 	for _, tid := range tids {
 		shown := tid
 		if shown == 0 {
-			shown = os.Getpid()
+			shown = inv.PID()
 		}
 		cur, err := sched.Affinity(tid)
 		if err != nil {
@@ -158,7 +157,7 @@ func write(out *bufio.Writer, o *options, pid int, which string, cpus []uint64) 
 // folder task in /proc.
 func threads(inv *applet.Invocation, pid int) ([]int, error) {
 	if pid == 0 {
-		pid = os.Getpid()
+		pid = inv.PID()
 	}
 	fsys, dir, err := inv.Resolve("/proc/" + strconv.Itoa(pid) + "/task")
 	if err != nil {

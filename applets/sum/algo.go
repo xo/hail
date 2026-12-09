@@ -133,12 +133,15 @@ func (d digest) newHash() hash.Hash {
 	return nil
 }
 
-// newCRCTable returns the tables of the CRC of POSIX cksum, the polynomial
+// crcTable holds the tables of the CRC of POSIX cksum, the polynomial
 // 0x04C11DB7 with the most significant bit first. The first table takes
 // one byte. Table k takes a byte that is k bytes before the last of a
-// block of 8, so that crcHash takes 8 bytes at a time.
-func newCRCTable() *[8][256]uint32 {
-	t := new([8][256]uint32)
+// block of 16, so that the CRC can take 16 bytes at a time.
+type crcTable [16][256]uint32
+
+// newCRCTable returns the tables of the CRC of POSIX cksum.
+func newCRCTable() *crcTable {
+	t := new(crcTable)
 	for i := range t[0] {
 		c := uint32(i) << 24
 		for range 8 {
@@ -150,13 +153,28 @@ func newCRCTable() *[8][256]uint32 {
 		}
 		t[0][i] = c
 	}
-	for k := 1; k < 8; k++ {
+	for k := 1; k < len(t); k++ {
 		for i := range t[k] {
 			c := t[k-1][i]
 			t[k][i] = c<<8 ^ t[0][c>>24]
 		}
 	}
 	return t
+}
+
+// update returns the CRC crc after the bytes p, 16 bytes at a time.
+func (t *crcTable) update(crc uint32, p []byte) uint32 {
+	for ; len(p) >= 16; p = p[16:] {
+		crc ^= binary.BigEndian.Uint32(p)
+		crc = t[15][crc>>24] ^ t[14][byte(crc>>16)] ^ t[13][byte(crc>>8)] ^ t[12][byte(crc)] ^
+			t[11][p[4]] ^ t[10][p[5]] ^ t[9][p[6]] ^ t[8][p[7]] ^
+			t[7][p[8]] ^ t[6][p[9]] ^ t[5][p[10]] ^ t[4][p[11]] ^
+			t[3][p[12]] ^ t[2][p[13]] ^ t[1][p[14]] ^ t[0][p[15]]
+	}
+	for _, b := range p {
+		crc = crc<<8 ^ t[0][byte(crc>>24)^b]
+	}
+	return crc
 }
 
 // counter counts the bytes of a legacy sum.
@@ -173,24 +191,16 @@ func (c *counter) Count() uint64 {
 type crcHash struct {
 	counter
 	crc   uint32
-	table *[8][256]uint32
+	table *crcTable
+	// buf holds the bytes of a write with their bits reversed, where
+	// update uses the CRC of hash/crc32.
+	buf []byte
 }
 
 func (h *crcHash) Write(p []byte) (int, error) {
-	n := len(p)
-	h.n += uint64(n)
-	t := h.table
-	crc := h.crc
-	for ; len(p) >= 8; p = p[8:] {
-		crc ^= binary.BigEndian.Uint32(p)
-		crc = t[7][crc>>24] ^ t[6][byte(crc>>16)] ^ t[5][byte(crc>>8)] ^ t[4][byte(crc)] ^
-			t[3][p[4]] ^ t[2][p[5]] ^ t[1][p[6]] ^ t[0][p[7]]
-	}
-	for _, b := range p {
-		crc = crc<<8 ^ t[0][byte(crc>>24)^b]
-	}
-	h.crc = crc
-	return n, nil
+	h.n += uint64(len(p))
+	h.crc = h.update(h.crc, p)
+	return len(p), nil
 }
 
 func (h *crcHash) Sum(b []byte) []byte {

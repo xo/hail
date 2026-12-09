@@ -396,6 +396,93 @@ cases:
   files:
   - path: lb
     link: nope
+- name: errors with mime type on a broken link
+  stdout: "lb: inode/symlink\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: lb
+    link: nope
+- name: errors with mime encoding on a broken link
+  stdout: "lb: ERROR: (null)\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: lb
+    link: nope
+- name: errors on a broken link that is followed
+  stdout: "lb: ERROR: cannot stat `lb' (No such file or directory)\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: lb
+    link: nope
+- name: errors with mime on a broken link that is followed
+  stdout: "lb: ERROR: cannot stat `lb' (No such file or directory)\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: lb
+    link: nope
+- name: errors with apple
+  stdout: "nofile: ERROR: cannot stat `nofile' (No such file or directory)\nlb:     ERROR: broken symbolic link to nope (No such file or directory)\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: lb
+    link: nope
+- name: errors with extension
+  stdout: "lb: ERROR: broken symbolic link to nope (No such file or directory)\nla: ???\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: la
+    link: a
+  - path: lb
+    link: nope
+- name: errors brief
+  stdout: "ERROR: cannot stat `nofile' (No such file or directory)\nASCII text\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: errors on kinds that are not faults
+  stdout: "d:  directory\nla: symbolic link to a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: la
+    link: a
+- name: no bytes of kinds
+  stdout: "d:  directory\nla: symbolic link to a\nlb: broken symbolic link to nope\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: la
+    link: a
+  - path: lb
+    link: nope
 - name: a file in a missing directory
   stdout: "nodir/x: cannot open `nodir/x' (No such file or directory)\na/x:     cannot open `a/x' (Not a directory)\n"
   stderr: ""
@@ -795,6 +882,78 @@ cases:
   - path: b.bz2
     data64: QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi
     mode: "644"
+  - path: g.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+- name: uncompress bzip2 with mime
+  stdout: "b.bz2: text/plain; charset=us-ascii compressed-encoding=application/x-bzip2; charset=binary\na:     text/plain; charset=us-ascii\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b.bz2
+    data64: QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgADDNAMNGKZcXckU4UJDBwIDi
+    mode: "644"
+- name: uncompress without a report with mime
+  stdout: "g.gz: text/plain; charset=us-ascii\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: g.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+- name: uncompress without a report with mime type
+  stdout: "g.gz: text/plain\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: g.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+- name: uncompress without a report with mime encoding
+  stdout: "g.gz: us-ascii\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: g.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+- name: uncompress without a report of files that are not compressed
+  stdout: "a: ASCII text\nd: directory\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: uncompress and then without a report
+  stdout: "g.gz: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: g.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+- name: without a report and then uncompress
+  stdout: "g.gz: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: g.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+- name: uncompress without a report keep going
+  stdout: "g.gz: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
   - path: g.gz
     data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
     mode: "644"

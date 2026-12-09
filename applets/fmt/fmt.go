@@ -15,9 +15,13 @@
 //
 // A long paragraph is filled a piece at a time: at most 998 words and
 // 5000 bytes of words. The first line of each piece after the first also
-// counts the square of the difference with the last line written. On
-// paragraphs of thousands of lines GNU fmt sometimes puts one more word in
-// a piece, and there the lines of the two can differ for a while.
+// counts the square of the difference with the last line written. A word
+// of more than 5000 bytes fills a piece alone. GNU fmt writes the first
+// 5000 bytes of it as they are, and goes on with the rest of the word on
+// the same line. Two differences remain. With -c and -t, GNU fmt indents
+// the lines of a piece after the first by the column of the word that
+// filled the piece, and fmt does not. In a paragraph of more than 998
+// words with sentences in it, the lines of the two can differ.
 package fmt
 
 import (
@@ -589,11 +593,25 @@ func (fm *formatter) fill(last bool) error {
 			return nil
 		}
 		end := fm.pieceEnd()
+		if end == 1 && len(words[0].text) > maxChars {
+			// A word that is longer than a piece fills the piece alone.
+			// GNU fmt then writes the first bytes of the word as they
+			// are, with no indentation, no prefix and no newline, and
+			// keeps the rest of the word. The next line goes on after
+			// those bytes, with the indentation of a first line.
+			if err := fm.write(words[0].text[:maxChars]); err != nil {
+				return err
+			}
+			words[0].text = words[0].text[maxChars:]
+			fm.chars -= maxChars
+			fm.next = fm.first
+			continue
+		}
 		if end == len(words) {
 			if !last {
 				return nil
 			}
-			return fm.writeLines(fm.breaks(words, fm.next, fm.other))
+			return fm.writeLines(fm.breaks(words, fm.next, fm.other, true))
 		}
 		piece := words[:end]
 		// The last word of a piece is as the last word of a line. The
@@ -606,13 +624,13 @@ func (fm *formatter) fill(last bool) error {
 		if w.final {
 			w.space = 2
 		}
-		ls := fm.breaks(piece, fm.next, fm.other)
+		ls := fm.breaks(piece, fm.next, fm.other, false)
 		// keep is the number of lines to write, and best the cost of
 		// the break after the last of them.
 		keep, best, j := len(ls), int64(math.MaxInt64), 0
 		for i, l := range ls[:len(ls)-1] {
 			j += len(l.words)
-			if c := breakCost(piece, j); c <= best {
+			if c := breakCost(piece, j, false); c <= best {
 				keep, best = i+1, c
 			}
 		}
@@ -700,8 +718,9 @@ const (
 	orphanCost = 22500
 )
 
-// breakCost returns the cost of a break before the word j.
-func breakCost(words []word, j int) int64 {
+// breakCost returns the cost of a break before the word j. end is set
+// when the last word of words ends the paragraph, and not a piece of it.
+func breakCost(words []word, j int, end bool) int64 {
 	var c int64
 	w := words[j-1].text
 	switch {
@@ -718,9 +737,9 @@ func breakCost(words []word, j int) int64 {
 	switch {
 	case strings.IndexByte("([`'\"", words[j].text[0]) >= 0:
 		c -= parenBonus
-	case words[j].final || j == len(words)-1:
+	case words[j].final || end && j == len(words)-1:
 		// The end of the paragraph counts as the end of a sentence
-		// here.
+		// here. The end of a piece does not.
 		c += orphanCost / int64(len(words[j].text)+2)
 	}
 	return c
@@ -733,8 +752,8 @@ const punctuation = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
 // columns on the first line and other on the next ones. It finds the
 // cheapest lines from the end of the paragraph back. The cost of a line
 // depends on the length of the line that the cheapest lines after it
-// start with.
-func (fm *formatter) breaks(words []word, first, other int) []outLine {
+// start with. end is set when the last word ends the paragraph.
+func (fm *formatter) breaks(words []word, first, other int, end bool) []outLine {
 	n := len(words)
 	goal, max := fm.o.goal, fm.o.width
 	cost := make([]int64, n+1)
@@ -742,7 +761,7 @@ func (fm *formatter) breaks(words []word, first, other int) []outLine {
 	// brk holds the cost of a break before each word.
 	brk := make([]int64, n)
 	for j := 1; j < n; j++ {
-		brk[j] = breakCost(words, j)
+		brk[j] = breakCost(words, j, end)
 	}
 	// length holds the width of the cheapest line that starts at each
 	// word.

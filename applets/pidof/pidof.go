@@ -56,6 +56,22 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if !ok {
 		return res
 	}
+	// procps reads each omitted process as it reads the flags, so a bad
+	// one gives its message before pidof reads /proc.
+	var omitted []int
+	ppid := false
+	for _, s := range o.omit {
+		if s == "%PPID" {
+			ppid = true
+			continue
+		}
+		n, err := strconv.Atoi(s)
+		if err != nil || n < 0 {
+			inv.Errorf("illegal omit pid value (%s)!\n", s)
+			continue
+		}
+		omitted = append(omitted, n)
+	}
 	procs, err := proc.Procs(inv)
 	if err != nil {
 		return applet.Exit(1)
@@ -66,20 +82,10 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	}
 	slices.Reverse(all)
 	self, whole := proc.Self(inv)
-	var omitted []int
-	for _, s := range o.omit {
-		if s == "%PPID" {
-			if p, err := proc.Read(procs, self); err == nil {
-				omitted = append(omitted, int(p.Field(proc.FieldPPID)))
-			}
-			continue
+	if ppid {
+		if p, err := proc.Read(procs, self); err == nil {
+			omitted = append(omitted, int(p.Field(proc.FieldPPID)))
 		}
-		n, err := strconv.Atoi(s)
-		if err != nil || n < 0 {
-			inv.Errorf("illegal omit pid value (%s)!\n", s)
-			continue
-		}
-		omitted = append(omitted, n)
 	}
 	var root string
 	if o.checkRoot {

@@ -17,6 +17,10 @@ import (
 // test can start hail, and hail can start copies of itself through $BASH.
 const asHail = "HAIL_TEST_AS_HAIL"
 
+// withApplets is the variable that makes the shell of a copy of the test
+// binary run the applets of testApplets, as a build with applets does.
+const withApplets = "HAIL_TEST_APPLETS"
+
 // systemProfileVar names the file that a login shell of the tests reads in
 // place of /etc/profile.
 const systemProfileVar = "HAIL_TEST_SYSTEM_PROFILE"
@@ -28,6 +32,9 @@ func TestMain(m *testing.M) {
 	// runs the applet before it looks for the option of a starter.
 	if os.Getenv(asHail) == "1" {
 		lookupApplet = testApplet
+		if os.Getenv(withApplets) == "1" {
+			hasApplets = func() bool { return true }
+		}
 		runApplet(os.Args)
 	}
 	// A copy of the test binary that is a starter or a keeper of hail,

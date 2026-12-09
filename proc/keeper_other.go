@@ -11,6 +11,6 @@ func startKeeper(*Attr) (*Keeper, error) {
 }
 
 // runKeeper ends at once, because this build has no keeper.
-func runKeeper([]string) {
+func runKeeper() {
 	os.Exit(127)
 }

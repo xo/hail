@@ -347,10 +347,55 @@ func (s *Shell) dieOfSignal(n int) {
 	s.fam.hub.die(n)
 }
 
+// onTopShell returns the shell at the top when s runs on its goroutine: s
+// itself when it is the shell at the top, or the shell onTop of a subshell
+// such as ( list ). It returns nil for any other shell, such as a stage of
+// a pipeline, which runs on a goroutine of its own.
+func (s *Shell) onTopShell() *Shell {
+	if s.isTop() {
+		return s
+	}
+	return s.onTop
+}
+
+// topWoken returns the channel that gets a value when a signal reaches the
+// shell at the top, when s is a subshell that runs on the goroutine of
+// that shell. It returns nil otherwise, and a select never takes nil.
+func (s *Shell) topWoken() <-chan struct{} {
+	if s.onTop == nil || s.fam.hub == nil {
+		return nil
+	}
+	return s.onTop.pending.woken
+}
+
+// waitTop waits for done. The shell at the top, with the receiver of
+// signals, ends at once on a signal that ends it while it or a subshell on
+// its goroutine waits, as bash ends while it waits for a child (W124). It
+// waits so for the stages of a pipeline and for an applet in the process
+// of the shell, which run on goroutines of their own. Any other shell gets
+// no signal from the receiver, and waits.
+func (s *Shell) waitTop(done <-chan struct{}) {
+	if t := s.onTopShell(); t == nil || t.fam.hub == nil {
+		<-done
+		return
+	}
+	for {
+		s.checkSignals()
+		select {
+		case <-done:
+			return
+		case <-s.pending.woken:
+		case <-s.topWoken():
+		}
+	}
+}
+
 // checkSignals acts at once on a signal that ends s, as a shell that waits
 // for a program or for input does. It returns the status that the shell
 // ends with, or 0. A signal with a trap, and SIGINT for the shell at the
-// top, wait in the queue for the next safe point.
+// top, wait in the queue for the next safe point. A subshell that runs on
+// the goroutine of the shell at the top also ends hail on a signal that
+// ends that shell, as bash ends while the process of the subshell goes on.
 func (s *Shell) checkSignals() int {
 	for _, n := range s.pending.peek() {
 		if !s.endsAtOnce(n) {
@@ -361,6 +406,9 @@ func (s *Shell) checkSignals() int {
 			s.dieOfSignal(n)
 		}
 		return 128 + n
+	}
+	if t := s.onTop; t != nil && t.fam.hub != nil {
+		return t.checkSignals()
 	}
 	return 0
 }

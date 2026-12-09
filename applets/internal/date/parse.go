@@ -898,7 +898,9 @@ func (p *parser) compute(now time.Time, loc *time.Location) (time.Time, error) {
 		hour, minute, sec = int64(nowL.Hour()), int64(nowL.Minute()), int64(nowL.Second())
 		ns = int64(now.Nanosecond())
 	}
-	if year < MinYear || year > MaxYear || month < 1 || month > 12 || day < 1 || day > 31 {
+	// A year that does not fit in an int, as on a system of 32 bits, is
+	// not valid either.
+	if year < MinYear || year > MaxYear || int64(int(year)) != year || month < 1 || month > 12 || day < 1 || day > 31 {
 		return time.Time{}, ErrInvalid
 	}
 	t := time.Date(int(year), time.Month(month), int(day), int(hour), int(minute), int(sec), 0, zl)
@@ -925,7 +927,7 @@ func (p *parser) compute(now time.Time, loc *time.Location) (time.Time, error) {
 			return time.Time{}, ErrInvalid
 		}
 		months := int64(t.Year())*12 + int64(t.Month()) - 1 + r.year*12 + r.month
-		if months/12 < MinYear-1 || months/12 > MaxYear+1 {
+		if months/12 < MinYear-1 || months/12 > MaxYear+1 || int64(int(months/12)) != months/12 {
 			return time.Time{}, ErrInvalid
 		}
 		t = time.Date(int(months/12), time.Month(months%12+1), t.Day()+int(r.day),
@@ -949,10 +951,23 @@ func (p *parser) compute(now time.Time, loc *time.Location) (time.Time, error) {
 		return time.Time{}, ErrInvalid
 	}
 	t = time.Unix(secs, ns+r.ns)
-	if y := t.In(loc).Year(); y < MinYear || y > MaxYear {
+	if !InRange(t.In(loc)) {
 		return time.Time{}, ErrInvalid
 	}
 	return t, nil
+}
+
+// InRange reports whether the year of t is in the range of GNU date, from
+// MinYear to MaxYear. On a system of 32 bits, the year must also fit in an
+// int, or the time package gives a year that wrapped around.
+func InRange(t time.Time) bool {
+	y := int64(t.Year())
+	if y < MinYear || y > MaxYear {
+		return false
+	}
+	u := t.UTC()
+	back := time.Date(u.Year(), u.Month(), u.Day(), u.Hour(), u.Minute(), u.Second(), u.Nanosecond(), time.UTC)
+	return back.Unix() == t.Unix()
 }
 
 // toHour returns the hour of the day of the hour h with the meridian mer.

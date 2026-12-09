@@ -1052,10 +1052,7 @@ func (d *differ) header(mark string, f *file, i int) {
 
 // now returns the time of the host.
 func (d *differ) now() time.Time {
-	if d.inv.Host.Clock != nil {
-		return d.inv.Host.Clock.Now()
-	}
-	return time.Now()
+	return d.inv.Now()
 }
 
 // zone returns the time zone of TZ.

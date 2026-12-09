@@ -71,6 +71,17 @@ type Case struct {
 	// Skip says why the case does not run in memory, such as a case that
 	// needs a terminal. The recorder still records it.
 	Skip string `yaml:"skip,omitempty"`
+	// SkipReal says why the case does not run on a real folder through a
+	// standalone binary or a link to hail (W87, W107), such as a case
+	// whose answer in memory comes from a fake host. Skip also skips
+	// those runs. The recorder still records the case.
+	SkipReal string `yaml:"skipreal,omitempty"`
+	// SkipOS says why the case does not run in memory on a system, by the
+	// name that runtime.GOOS gives it, such as {windows: "reason"}. It is
+	// for an answer that a part of that system decides, such as an error
+	// number that the system gives two names. The recorder still records
+	// the case.
+	SkipOS map[string]string `yaml:"skipos,omitempty"`
 }
 
 // File is one file of a tree, with a path relative to the working

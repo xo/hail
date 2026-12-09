@@ -25,7 +25,7 @@ func builtinShopt(s *Shell, args []string) (int, error) {
 		if setO {
 			return isSetOption(name)
 		}
-		return isShoptOption(name)
+		return s.opts.isShopt(name)
 	}
 	get := func(name string) bool {
 		if setO {
@@ -102,7 +102,7 @@ func (s *Shell) listShopt(setO, commands bool, keep func(bool) bool) (int, error
 			}
 		}
 	} else {
-		for _, name := range shoptNames {
+		for _, name := range s.opts.names() {
 			if on := s.opts.shopt[name]; keep(on) {
 				b.WriteString(shoptLine(name, on, false, commands, 20))
 			}
@@ -135,14 +135,4 @@ func shoptLine(name string, on, setO, commands bool, width int) string {
 		name += strings.Repeat(" ", width-len(name))
 	}
 	return name + "\t" + state + "\n"
-}
-
-// isShoptOption reports whether name is an option of shopt.
-func isShoptOption(name string) bool {
-	for _, n := range shoptNames {
-		if n == name {
-			return true
-		}
-	}
-	return false
 }

@@ -54,12 +54,16 @@ cases:
   - name: a bad pid
     args: [ionice, -p, x]
   - name: a process that does not exist
+    skipos: &skip1 {darwin: "ionice sets the I/O priorities of Linux, which macOS lacks", windows: "ionice sets the I/O priorities of Linux, which Windows lacks"}
     args: [ionice, -p, "99999999"]
   - name: a group that does not exist
+    skipos: *skip1
     args: [ionice, -P, "99999999"]
   - name: a user without processes
+    skipos: *skip1
     args: [ionice, -u, "99999"]
   - name: a class for a process that does not exist
+    skipos: *skip1
     args: [ionice, -c, "3", -p, "99999999"]
   - name: a failure ignored for a process
     args: [ionice, -t, -c, "2", -n, "3", -p, "99999999"]

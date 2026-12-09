@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"runtime"
 	"strings"
 	"syscall"
 
@@ -313,19 +314,29 @@ func (c *cmd) fail(err error) {
 	c.status = errnoOf(err)
 }
 
+// The numbers of ENOENT, EACCES and EEXIST in glibc. Cygwin, and so
+// dos2unix on Windows, uses the same numbers.
+const (
+	enoent = 2
+	eacces = 13
+	eexist = 17
+)
+
 // errnoOf returns the number of the errno in err, as dos2unix returns it
-// as its status, or 1.
+// as its status, or 1. An error of Windows has a number of Windows, and
+// not an errno, so there only the three errors that dos2unix gives most
+// have a number.
 func errnoOf(err error) int {
 	var errno syscall.Errno
 	switch {
-	case errors.As(err, &errno) && errno != 0 && int(errno) < 256:
+	case runtime.GOOS != "windows" && errors.As(err, &errno) && errno != 0 && int(errno) < 256:
 		return int(errno)
 	case errors.Is(err, fs.ErrNotExist):
-		return int(syscall.ENOENT)
+		return enoent
 	case errors.Is(err, fs.ErrPermission):
-		return int(syscall.EACCES)
+		return eacces
 	case errors.Is(err, fs.ErrExist):
-		return int(syscall.EEXIST)
+		return eexist
 	}
 	return 1
 }

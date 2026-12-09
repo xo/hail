@@ -94,6 +94,14 @@ jobs:
           (cd test && go vet ./...)
           (cd pattern && go vet ./...)
 
+      # the rules of D49 and D56 for the applets (W81). The tag applets
+      # gives applets/all every applet. The analyzer reads the files of
+      # Linux, and starts no copy of hail
+      - name: Check the rules of the applets
+        if: runner.os == 'Linux'
+        run: |
+          go run ./internal/cmd/appletvet -tags applets
+
       - name: Start a systemd user manager
         if: runner.os == 'Linux'
         uses: ./.github/actions/user-systemd
@@ -115,6 +123,23 @@ jobs:
             contrib/contain.sh go test -timeout 20m ./...
           fi
           (cd pattern && go test ./...)
+
+      # the golden cases of the applets on a real folder, through each
+      # standalone binary and through a link to hail-applets (W87, W107).
+      # The step prints the size of each binary, and fails on none (W88).
+      # appletgolden runs them inside limits of its own (rule 15). The
+      # cases of a terminal need the pseudo-terminal of Linux
+      - name: Run the cases of the applets through the binaries
+        if: runner.os == 'Linux'
+        run: |
+          go build -o "$RUNNER_TEMP/appletgolden" ./internal/cmd/appletgolden
+          "$RUNNER_TEMP/appletgolden" -build go -dir "$RUNNER_TEMP/applets-go"
+          contrib/applet-sizes.sh "$RUNNER_TEMP/applets-go"
+          "$RUNNER_TEMP/appletgolden" -check "$RUNNER_TEMP/applets-go"
+          mkdir -p "$RUNNER_TEMP/applets-hail"
+          cp hail-applets "$RUNNER_TEMP/applets-hail/hail"
+          "$RUNNER_TEMP/appletgolden" -build links -dir "$RUNNER_TEMP/applets-hail"
+          "$RUNNER_TEMP/appletgolden" -check "$RUNNER_TEMP/applets-hail"
 
   # TinyGo on Linux (D16, D17, D28, D30). The tools under internal are not
   # part of hail (AGENTS.md rule 13), and run under Go only. TestBashSuiteRun
@@ -145,18 +170,7 @@ jobs:
           tinygo version
 
       - name: Build
-        run: |
-          tinygo build -stack-size=8MB -o hail .
-          tinygo build -tags applets,noasm -stack-size=8MB -o /dev/null .
-
-      # each applet builds as a binary of its own with TinyGo too (D54,
-      # W107). Go builds them in the test of each system. The decoder of
-      # zstd in klauspost/compress builds under TinyGo only with the tag
-      # noasm, which the applet file needs (W121). Only klauspost/compress
-      # reads the tag, so every build of TinyGo here passes it
-      - name: Build the standalone applets
-        run: |
-          ls -d applets/cmd/*/ | xargs -P "$(nproc)" -I{} tinygo build -tags noasm -stack-size=8MB -o /dev/null ./{}
+        run: tinygo build -stack-size=8MB -o hail .
 
       - name: Start a systemd user manager
         uses: ./.github/actions/user-systemd
@@ -172,6 +186,77 @@ jobs:
         run: |
           contrib/contain.sh tinygo test -tags noasm -stack-size=8MB $(go list ./... | grep -v /internal/)
           (cd pattern && ../contrib/contain.sh tinygo test -stack-size=8MB ./...)
+
+  # The applets under TinyGo on Linux (D54, W87, W107). The builds of the
+  # standalone applets take most of the time, so they have a job of their
+  # own, apart from the unit tests of TinyGo. On run 47752156762 they took
+  # more than 39 minutes
+  tinygo-applets:
+    name: Test the TinyGo applets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      # TinyGo builds with the Go on the path
+      - name: Install Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Install TinyGo
+        uses: acifani/setup-tinygo@v2
+        with:
+          tinygo-version: ${{ env.TINYGO_VERSION }}
+
+      - name: Versions
+        run: |
+          go version
+          tinygo version
+
+      # TinyGo keeps the C libraries and the compiled packages in
+      # ~/.cache/tinygo. A build of cat took 26 seconds with an empty
+      # cache and 13 seconds with a full one. The key changes with the
+      # modules and the version of TinyGo, and a new key starts from the
+      # newest cache of the same version
+      - name: Restore the cache of TinyGo
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/tinygo
+          key: tinygo-${{ env.TINYGO_VERSION }}-${{ hashFiles('go.sum') }}
+          restore-keys: tinygo-${{ env.TINYGO_VERSION }}-
+
+      - name: Build hail with every applet
+        run: |
+          mkdir -p "$RUNNER_TEMP/applets-hail"
+          tinygo build -tags applets,noasm -stack-size=8MB -o "$RUNNER_TEMP/applets-hail/hail" .
+
+      # each applet builds as a binary of its own with TinyGo too (D54,
+      # W107). Go builds them in the test of each system. The decoder of
+      # zstd in klauspost/compress builds under TinyGo only with the tag
+      # noasm, which the applet file needs (W121). Only klauspost/compress
+      # reads the tag, so every build of TinyGo here passes it
+      - name: Build the standalone applets
+        run: |
+          mkdir -p "$RUNNER_TEMP/applets-tinygo"
+          ls -d applets/cmd/*/ | xargs -P "$(nproc)" -I{} sh -c 'tinygo build -tags noasm -stack-size=8MB -o "$RUNNER_TEMP/applets-tinygo/$(basename "$1")" "./$1"' sh {}
+
+      - name: Start a systemd user manager
+        uses: ./.github/actions/user-systemd
+
+      # the golden cases of the applets on a real folder, through each
+      # standalone binary of TinyGo and through a link to the TinyGo build
+      # of hail with every applet (W87, W107). appletgolden is a tool, so
+      # Go builds it, and it runs the cases inside limits of its own. The
+      # step prints the size of each build, and fails on none (W88)
+      - name: Run the cases of the applets through the binaries
+        run: |
+          go build -o "$RUNNER_TEMP/appletgolden" ./internal/cmd/appletgolden
+          contrib/applet-sizes.sh "$RUNNER_TEMP/applets-tinygo" "$RUNNER_TEMP/applets-hail"
+          "$RUNNER_TEMP/appletgolden" -check "$RUNNER_TEMP/applets-tinygo"
+          "$RUNNER_TEMP/appletgolden" -build links -dir "$RUNNER_TEMP/applets-hail"
+          "$RUNNER_TEMP/appletgolden" -check "$RUNNER_TEMP/applets-hail"
 
   # The build with the tag gnubash, which holds the texts of the help of
   # GNU bash (D38). git does not keep the texts. The job builds the pinned

@@ -95,10 +95,15 @@ type Config struct {
 	// other shell gives the short texts of hail.
 	BashHelp bool
 	// Applets returns the applet of this build that a name runs, or nil.
-	// When it is set, a command that the search of PATH does not find runs
-	// the applet of its name in the process of the shell, as the option
-	// applet_fallback of D48 asks. nil runs no applet.
+	// nil runs no applet. When it is set, shopt has the options
+	// applet_fallback and applet_process, and a file that the search finds
+	// runs its applet in the process of the shell when it is Binary (D48).
 	Applets func(name string) *applet.Command
+	// Binary is the binary of hail, which the main function opens at
+	// start-up. The shell holds it open, so that no other file takes its
+	// identity (D56). nil runs every file that the search finds as a
+	// program.
+	Binary fs.File
 }
 
 // Shell is the state of a shell, and runs its commands.
@@ -170,9 +175,12 @@ type Shell struct {
 	// logoutFile is Config.LogoutFile. loggedOut is true once the shell
 	// ran it, so that it runs once.
 	logoutFile string
-	// applets is Config.Applets.
-	applets   func(name string) *applet.Command
-	loggedOut bool
+	loggedOut  bool
+	// applets is Config.Applets, and binary the binary of hail. With
+	// appletCopies, every applet runs as a copy of hail (D48).
+	applets      func(name string) *applet.Command
+	binary       *hailBinary
+	appletCopies bool
 	// bashHelp is Config.BashHelp.
 	bashHelp bool
 	// noErrExit counts the contexts where set -e does not apply, such as
@@ -377,6 +385,11 @@ type Shell struct {
 	// with no name takes the status of the last one. substDepth counts the
 	// command substitutions around the shell.
 	substs, substDepth int
+	// onTop is the shell at the top when s is a subshell that runs on the
+	// goroutine of that shell, as ( list ) and $( list ) of it do, and nil
+	// otherwise. The waits of s then act on a signal that ends the shell
+	// at the top (onTopShell).
+	onTop *Shell
 
 	// hist is the history (history.go). comp holds the specifications of
 	// complete (complete.go), and keys the key bindings of bind (bind.go).
@@ -497,7 +510,7 @@ func New(cfg Config) *Shell {
 	s.fam.top = s.pending
 	s.fam.ctl.out = cfg.Stderr
 	s.logoutFile, s.bashHelp = cfg.LogoutFile, cfg.BashHelp
-	s.applets = cfg.Applets
+	s.initApplets(cfg)
 	s.opts.shopt["restricted_shell"] = cfg.Restricted
 	s.initVars(cfg)
 	s.initDynamicVars()
@@ -741,6 +754,8 @@ func (s *Shell) subshell() *Shell {
 	// too, as in bash.
 	c.running = maps.Clone(s.running)
 	c.debugDone = false
+	// The caller that runs the subshell on its own goroutine sets onTop.
+	c.onTop = nil
 	c.bashPid = s.pids.next()
 	c.pending = newSigQueue(c.bashPid)
 	c.pending.pgid.Store(s.pending.pgid.Load())

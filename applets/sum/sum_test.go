@@ -37,10 +37,11 @@ func TestEscape(t *testing.T) {
 	}
 }
 
-// TestCRC checks that the CRC of cksum, which takes 8 bytes at a time,
-// gives the CRC of one byte at a time, for writes of every length.
+// TestCRC checks that the CRC of cksum, which takes 16 bytes at a time or
+// goes through hash/crc32, gives the CRC of one byte at a time, for writes
+// of every length.
 func TestCRC(t *testing.T) {
-	data := make([]byte, 1000)
+	data := make([]byte, 100000)
 	for i := range data {
 		data[i] = byte(i*7 + i>>3)
 	}
@@ -49,7 +50,7 @@ func TestCRC(t *testing.T) {
 	for _, b := range data {
 		want = want<<8 ^ table[0][byte(want>>24)^b]
 	}
-	for step := 1; step < 20; step++ {
+	for _, step := range []int{1, 2, 3, 7, 8, 15, 16, 17, 31, 63, 64, 65, 100, 1000, 32 << 10, 40000, len(data)} {
 		h := &crcHash{table: table}
 		for p := data; len(p) > 0; {
 			k := min(step, len(p))

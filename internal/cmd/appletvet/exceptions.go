@@ -1,0 +1,121 @@
+package main
+
+// Analyzer checks the applets of hail.
+var Analyzer = newAnalyzer(hail)
+
+// hail is the policy of hail. Its exceptions are the one place that
+// allows a use that breaks a rule. Add an exception only with a reason,
+// and name the files, so that a new file keeps every rule.
+//
+// The package applet is the boundary of D49. It builds the invocation, and
+// its files of the system are the parts of Host that hail hands to an
+// applet and that a test replaces. Those files make the calls that an
+// applet never makes, so each one has an exception for the rules that it
+// needs and no more. The other files of applet, such as applet.go,
+// flags.go, message.go and quote.go, run on the goroutine of an applet
+// and keep every rule.
+var hail = &policy{
+	scope: []string{
+		"github.com/xo/hail/applet/...",
+		"github.com/xo/hail/applets/...",
+	},
+	skip: map[string]string{
+		"github.com/xo/hail/applet/applettest":              "the harness of the golden tests (D51), which only tests import",
+		"github.com/xo/hail/applets/internal/wrap/wraptest": "the harness of the tests of the wrappers, which only tests import",
+	},
+	exceptions: []exception{
+		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"main.go"},
+			rules: []string{"exit", "stdio", "env", "dir", "process", "system", "import"},
+			reason: "applet.Main and applet.Process run an applet as a whole process (D54). " +
+				"They build the invocation from the arguments, the descriptors, the directory and the environment of the process, " +
+				"and end the process with the status of the applet. Version reads the information of the build with runtime/debug. " +
+				"sigdie ends the process by a signal",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"process_unix.go", "process_other.go"},
+			rules: []string{"umask", "import"},
+			reason: "applet.Process reads the umask once, at the start of a whole process, which AGENTS.md rule 4 allows. " +
+				"sigdie tells whether SIGPIPE was ignored at the start",
+		},
+		{
+			pkg:    "github.com/xo/hail/applet",
+			files:  []string{"task.go"},
+			rules:  []string{"go"},
+			reason: "applet.Go is the one place that starts a goroutine for an applet (D49)",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"flags.go"},
+			rules: []string{"process"},
+			reason: "inv.Parse runs ox with ox.Args and ox.Pipe from the invocation, and ox.NewContext only builds the help. " +
+				"Neither reads the arguments or the files of the process",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"runner.go", "usage.go", "childkill_windows.go"},
+			rules: []string{"exec", "files", "import"},
+			reason: "the runner of the wrappers (D57) starts a program through proc, the one package that starts a child (AGENTS.md rule 14). " +
+				"It makes the pipes that join the child to the files of the invocation. " +
+				"sameWriter compares two writers with reflect",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"host.go", "zone.go", "zone_tzdata.go"},
+			rules: []string{"clock", "import"},
+			reason: "the clock and the zones of the system are the parts of Host that inv.Now, inv.Sleep and inv.LoadZone use (D49). " +
+				"time/tzdata gives the database of zones where the system has none",
+		},
+		{
+			pkg: "github.com/xo/hail/applet",
+			files: []string{
+				"acts_unix.go", "affinity_linux.go", "childkill_unix.go",
+				"descriptor_unix.go", "ids_unix.go", "ipc_linux.go",
+				"kernlog_linux.go", "netconfig_linux.go", "network.go",
+				"privs_linux.go", "rangelock_linux.go", "sched_linux.go",
+				"term_linux.go", "term_other.go", "timesync_linux.go",
+				"uname_unix.go",
+			},
+			rules: []string{"system", "process", "import"},
+			reason: "these files are the system parts of Host and of the invocation (D49), which a test replaces. " +
+				"They make the system calls, read the IDs of the process, and reach the terminal through internal/tty",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"acts_unix.go", "sched_linux.go", "privs_linux.go"},
+			rules: []string{"privilege"},
+			reason: "the system parts of renice, chrt, taskset and setpriv change the priority or the policy of the process that the user names, " +
+				"as the GNU program does, or read the settings of the process with prctl",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"ipc_linux.go", "privs_linux.go", "sched_linux.go"},
+			rules: []string{"unsafe"},
+			reason: "the system calls of System V IPC, prctl and sched_setattr take pointers, " +
+				"and golang.org/x/sys/unix has no wrapper that the parts need",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"term_linux.go"},
+			rules: []string{"files"},
+			reason: "the terminal part reads the link of a descriptor in /proc/self/fd, as ttyname of glibc does. " +
+				"vfs has no view of the descriptors of the process",
+		},
+		{
+			pkg:   "github.com/xo/hail/applets/sort",
+			files: []string{"parallel.go"},
+			rules: []string{"go"},
+			reason: "inParallel recovers a panic in each goroutine, waits for every goroutine, and raises the panic again on the goroutine of the applet, " +
+				"as applet.Go and Task.Wait do",
+		},
+		{
+			pkg:   "github.com/xo/hail/applets/timeout",
+			files: []string{"timeout.go"},
+			rules: []string{"clock"},
+			reason: "the timer of timeout runs beside the child, in a select, and the Clock of Host has no timer. " +
+				"GNU timeout uses the clock of the system too",
+		},
+	},
+}

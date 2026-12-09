@@ -32,6 +32,7 @@ cases:
   - name: a slash after a missing name
     args: [touch, f/]
   - name: a slash after a file
+    skipos: &notdir {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [touch, f/]
     files:
       - {path: f, data: "x"}
@@ -40,6 +41,7 @@ cases:
     files:
       - {path: d, dir: true}
   - name: a file under a file
+    skipos: *notdir
     args: [touch, f/x]
     files:
       - {path: f, data: "x"}

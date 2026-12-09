@@ -68,14 +68,14 @@ func ParseOwner(users applet.Users, spec string) (o Owner, warn bool, err error)
 		}
 		o.UID, o.User = u.UID, user
 		if n, ok := number(user); ok && n == u.UID {
-			o.User = strconv.Itoa(n)
+			o.User = idText(n)
 		}
 		if colon && group == "" {
 			if u.GID == -1 {
 				return o, false, ErrInvalidSpec
 			}
 			o.GID = u.GID
-			o.Group = strconv.Itoa(u.GID)
+			o.Group = idText(u.GID)
 			if users != nil {
 				if g, err := users.LookupGroup("", u.GID, true); err == nil {
 					o.Group = g.Name
@@ -125,6 +125,13 @@ func lookupUser(users applet.Users, s string) (applet.User, error) {
 	return applet.User{UID: n, GID: -1}, nil
 }
 
+// idText returns the ID id in decimal. An ID is 32 bits without a sign,
+// and a system of 32 bits holds an ID from 2^31 up in an int as a negative
+// number.
+func idText(id int) string {
+	return strconv.FormatUint(uint64(uint32(id)), 10)
+}
+
 // lookupGroup finds the group s, and returns its ID and its text for a
 // message.
 func lookupGroup(users applet.Users, s string) (int, string, error) {
@@ -137,7 +144,7 @@ func lookupGroup(users applet.Users, s string) (int, string, error) {
 	if !ok {
 		return 0, "", ErrInvalidGroup
 	}
-	return n, strconv.Itoa(n), nil
+	return n, idText(n), nil
 }
 
 // verbosity says which changes chown reports.
@@ -398,7 +405,7 @@ func (c *changer) userName(uid int) string {
 			return u.Name
 		}
 	}
-	return strconv.Itoa(uid)
+	return idText(uid)
 }
 
 // groupName returns the name of the group gid, or its number.
@@ -408,7 +415,7 @@ func (c *changer) groupName(gid int) string {
 			return g.Name
 		}
 	}
-	return strconv.Itoa(gid)
+	return idText(gid)
 }
 
 // old returns the current owner of a file for a message: the group for

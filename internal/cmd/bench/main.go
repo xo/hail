@@ -31,6 +31,17 @@
 // --cases runs the script of each YAML case once under each shell instead,
 // and prints the peak memory and the time of the whole run.
 //
+// --sizes builds hail with Go and with TinyGo, each without applets and
+// with them, packs each build with upx, and prints the size of each beside
+// bash and the programs that the applets follow, brush and uutils (W124).
+// It checks that each build runs, and prints the time that each program
+// takes to start.
+//
+// --suite runs the scripts of testdata/suite, short scripts in the style
+// of real use, under bash and the other shells, the builds of hail of
+// --sizes among them. It compares the standard output, the standard error
+// and the exit status of each with those of bash (W124).
+//
 // A shell under test can start copies of itself without end, so the run
 // starts inside limits of processes and memory (compat.Contain), and each
 // run of a script has a time limit.
@@ -83,10 +94,16 @@ func main() {
 			Bool("cases", "run the scripts of the YAML cases, and print their memory").
 			Int("jobs", "how many YAML cases run at once, with --cases", ox.Default(max(1, runtime.NumCPU()/2))).
 			Bool("applets", "measure the applets against their references instead of the shells").
-			String("data", "the folder of the inputs and the builds, with --applets", ox.Default(defaultAppletData)).
+			String("data", "the folder of the inputs and the builds, with --applets, --sizes and --suite", ox.Default(defaultAppletData)).
 			Float64("scale", "multiply the size of each input, with --applets", ox.Default(1)).
-			Bool("no-tinygo", "do not build and measure the TinyGo builds, with --applets").
-			Bool("reuse", "keep the TinyGo builds of an earlier run, with --applets"),
+			Bool("no-tinygo", "do not build and measure the TinyGo builds, with --applets, --sizes and --suite").
+			Bool("reuse", "keep the builds of an earlier run, with --applets, --sizes and --suite").
+			Bool("sizes", "measure the sizes of the builds of hail, bash, brush and uutils, and their start").
+			Bool("suite", "run the scripts of the suite under each shell and compare them with bash").
+			String("brush-coreutils", "brush built with its bundled uutils, with --sizes and --suite").
+			String("uutils", "the program of uutils coreutils that holds every tool, with --sizes").
+			String("uutils-dir", "a folder of the programs of uutils coreutils, one for each tool, with --sizes").
+			Bool("no-upx", "do not pack the builds of hail with upx, with --suite"),
 		ox.Exec(run),
 	)
 }
@@ -97,12 +114,32 @@ type shell struct {
 	name string
 	// path is the absolute path of the program.
 	path string
+	// argv0 is the name that the program gets as its first argument, or ""
+	// for path.
+	argv0 string
+	// pathDir is a folder that goes first on PATH, or "".
+	pathDir string
 }
 
-// run runs the benchmarks, or the YAML cases with --cases.
+// run runs the benchmarks, or the YAML cases with --cases, the applets
+// with --applets, the sizes with --sizes, or the suite with --suite.
 func run(ctx context.Context) error {
 	// No process that a run started outlives the program.
 	defer compat.KillLeftovers()
+	if otx.Get[bool](ctx, "sizes") || otx.Get[bool](ctx, "suite") {
+		dir, err := os.MkdirTemp("", "hail-bench-")
+		if err != nil {
+			return fmt.Errorf("making a directory: %w", err)
+		}
+		defer os.RemoveAll(dir)
+		if err := buildHelper(dir); err != nil {
+			return err
+		}
+		if otx.Get[bool](ctx, "sizes") {
+			return runSizes(ctx, dir)
+		}
+		return runSuite(ctx, dir)
+	}
 	if otx.Get[bool](ctx, "applets") {
 		dir, err := os.MkdirTemp("", "hail-bench-")
 		if err != nil {
@@ -145,7 +182,7 @@ func run(ctx context.Context) error {
 	var rows []row
 	for _, b := range benches {
 		fmt.Fprintf(os.Stderr, "%s\n", b.name)
-		rows = append(rows, measure(b, shells, runs, timeout, dir)...)
+		rows = append(rows, measure(b, shells, runs, timeout, dir, false)...)
 	}
 	printTable(rows, shells, runs)
 	return nil
@@ -254,6 +291,8 @@ type usage struct {
 // answer is what one run of a shell gave, to compare with bash.
 type answer struct {
 	stdout []byte
+	// stderr holds at most the first maxOutput bytes of the standard error.
+	stderr []byte
 	status int
 	// err is set when the run did not end by itself, such as after the
 	// time limit.
@@ -269,16 +308,43 @@ func runOnce(sh shell, args []string, parent string, timeout time.Duration) (usa
 	}
 	defer os.RemoveAll(dir)
 	cmd := exec.Command(sh.path, args...)
+	if sh.argv0 != "" {
+		cmd.Args[0] = sh.argv0
+	}
 	cmd.Dir = dir
+	path := os.Getenv("PATH")
+	if sh.pathDir != "" {
+		path = sh.pathDir + string(os.PathListSeparator) + path
+	}
 	cmd.Env = []string{
-		"PATH=" + os.Getenv("PATH"),
+		"PATH=" + path,
 		"HOME=" + dir,
 		"LC_ALL=C",
 		"TERM=dumb",
 	}
 	var stdout bytes.Buffer
-	cmd.Stdout = &stdout
-	return wait(cmd, timeout, &stdout)
+	stderr := &capWriter{max: maxOutput}
+	cmd.Stdout, cmd.Stderr = &stdout, stderr
+	u, a := wait(cmd, timeout, &stdout)
+	a.stderr = stderr.buf.Bytes()
+	return u, a
+}
+
+// maxOutput is the most bytes of the standard error that a run keeps.
+const maxOutput = 1 << 20
+
+// capWriter keeps the first max bytes written to it, and drops the rest.
+type capWriter struct {
+	buf bytes.Buffer
+	max int
+}
+
+// Write keeps what fits under the cap, and reports every byte written.
+func (w *capWriter) Write(p []byte) (int, error) {
+	if room := w.max - w.buf.Len(); room > 0 {
+		w.buf.Write(p[:min(room, len(p))])
+	}
+	return len(p), nil
 }
 
 // median returns the middle value of values, which it sorts.
@@ -302,8 +368,9 @@ type row struct {
 
 // measure runs the benchmark b under each shell: one run that is not
 // counted and checks the answer, then runs more runs, which alternate
-// between the shells.
-func measure(b benchmark, shells []shell, runs int, timeout time.Duration, dir string) []row {
+// between the shells. With strict, the check also compares the standard
+// error, and the note gives the first line that differs.
+func measure(b benchmark, shells []shell, runs int, timeout time.Duration, dir string, strict bool) []row {
 	rows := make([]row, len(shells))
 	samples := make([][]usage, len(shells))
 	// broken is true for a shell whose run did not end by itself. It does
@@ -313,11 +380,14 @@ func measure(b benchmark, shells []shell, runs int, timeout time.Duration, dir s
 	for i, sh := range shells {
 		rows[i] = row{bench: b.name, shell: sh}
 		_, got := runOnce(sh, b.args, dir, timeout)
+		compat.KillLeftovers()
 		switch {
 		case got.err != nil:
 			rows[i].failed, broken[i] = got.err.Error(), true
 		case i == 0:
 			want = got
+		case strict:
+			rows[i].failed = compareAnswers(want, got)
 		case got.status != want.status:
 			rows[i].failed = fmt.Sprintf("exit status %d, bash %d", got.status, want.status)
 		case !bytes.Equal(got.stdout, want.stdout):
@@ -330,6 +400,9 @@ func measure(b benchmark, shells []shell, runs int, timeout time.Duration, dir s
 				continue
 			}
 			u, got := runOnce(sh, b.args, dir, timeout)
+			// A process that the run left, outside the group of the
+			// helper, must not slow or stop the next run.
+			compat.KillLeftovers()
 			if got.err != nil {
 				rows[i].failed, broken[i] = got.err.Error(), true
 				continue

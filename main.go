@@ -21,6 +21,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime/debug"
+	"slices"
 	"strings"
 
 	"github.com/xo/hail/interp"
@@ -101,7 +102,7 @@ func (cl *cmdline) set(name string, on bool) {
 // before.
 func (cl *cmdline) listOptions(shopt, commands bool) {
 	if shopt {
-		cl.listing.WriteString(interp.ListOptions(true, commands, func(name string) bool {
+		cl.listing.WriteString(interp.ListShopts(interp.ShoptNames(hasApplets()), commands, func(name string) bool {
 			return interp.OptionDefault(name, true)
 		}))
 		return
@@ -202,7 +203,7 @@ func run(h *host) int {
 	// bash checks the names of -O and +O after it reads every option, and
 	// before it reads the script.
 	for _, o := range cl.options {
-		if o.shopt && !interp.IsShopt(o.name) {
+		if o.shopt && !slices.Contains(interp.ShoptNames(hasApplets()), o.name) {
 			fmt.Fprintf(h.stderr, "%s: line 0: %s: invalid shell option name\n", name, o.name)
 			return 2
 		}
@@ -219,6 +220,7 @@ func run(h *host) int {
 		Umask:     h.umask,
 		Version:   version(),
 		Path:      name,
+		Applets:   shellApplets(),
 	}
 	// -r and the name rbash start a restricted shell. The restrictions
 	// start after the startup files, as in bash (D39).
@@ -234,6 +236,9 @@ func run(h *host) int {
 	}
 	if h.exe != "" {
 		cfg.Path, cfg.Self = h.exe, h.exe
+	}
+	if cfg.Applets != nil {
+		cfg.Binary = h.openBinary()
 	}
 	if cfg.Dir, err = workingDir(h); err != nil {
 		fmt.Fprintf(h.stderr, "%s: error retrieving current directory: %v\n", name, err)

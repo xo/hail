@@ -448,17 +448,10 @@ func (n *numfmt) field(text string, idx int) error {
 	if pad == 0 && !n.o.delimSet && (idx > 1 || text != "" && isBlank(text[0])) {
 		pad = int64(width)
 	}
-	p, msg := n.parse(s)
-	var num number
-	if msg == "" {
-		v := p.v
-		if n.o.fromUnit != 1 {
-			v = ldouble.Mul(v, ldouble.New().SetUint64(n.o.fromUnit))
-		}
-		if n.o.toUnit != 1 {
-			v = ldouble.Quo(v, ldouble.New().SetUint64(n.o.toUnit))
-		}
-		num, msg = n.render(v, p.prec)
+	var msg string
+	num, ok := n.fast(s)
+	if !ok {
+		num, msg = n.slow(s)
 	}
 	if msg != "" {
 		n.failed = true
@@ -476,6 +469,24 @@ func (n *numfmt) field(text string, idx int) error {
 	}
 	num.unit += n.o.suffix
 	return n.write(num, pad)
+}
+
+// slow converts the number s, which has no white space at its start and no
+// suffix of --suffix at its end, in a long double. It returns the message
+// of the reference for a number that it cannot convert.
+func (n *numfmt) slow(s string) (number, string) {
+	p, msg := n.parse(s)
+	if msg != "" {
+		return number{}, msg
+	}
+	v := p.v
+	if n.o.fromUnit != 1 {
+		v = ldouble.Mul(v, ldouble.New().SetUint64(n.o.fromUnit))
+	}
+	if n.o.toUnit != 1 {
+		v = ldouble.Quo(v, ldouble.New().SetUint64(n.o.toUnit))
+	}
+	return n.render(v, p.prec)
 }
 
 // number is a number ready to write: a sign, digits, more zeros after
@@ -566,6 +577,11 @@ func (n *numfmt) digitsOf(v *big.Float, prec int64) number {
 	p := min(prec, maxPrintPrec)
 	x.digits = new(big.Float).Abs(v).Text('f', int(p))
 	x.more = prec - p
+	return n.padZeros(x)
+}
+
+// padZeros returns x with the zeros of the flag 0 of --format.
+func (n *numfmt) padZeros(x number) number {
 	if n.f.zero && n.f.width > 0 {
 		if l := x.length(); n.f.width > l {
 			x.zeros = n.f.width - l
@@ -658,20 +674,29 @@ func (n *numfmt) renderScaled(v *big.Float) (number, string) {
 		show = 1
 	}
 	x := n.digitsOf(v, show)
-	if pow > 0 {
-		u := "(error)"
-		switch {
-		case n.o.to == scaleSI && pow == 1:
-			u = "k"
-		case pow <= len(units):
-			u = units[pow-1 : pow]
-		}
-		x.unit = n.o.unitSep + u
-		if n.o.to == scaleIECI {
-			x.unit += "i"
-		}
-	}
+	x.unit = n.unit(pow)
 	return x, ""
+}
+
+// unit returns the unit of --to for the power pow, with the separator of
+// --unit-separator, or "" for the power 0. A power past Q gives the unit
+// "(error)", as in the reference.
+func (n *numfmt) unit(pow int) string {
+	if pow == 0 {
+		return ""
+	}
+	u := "(error)"
+	switch {
+	case n.o.to == scaleSI && pow == 1:
+		u = "k"
+	case pow <= len(units):
+		u = units[pow-1 : pow]
+	}
+	u = n.o.unitSep + u
+	if n.o.to == scaleIECI {
+		u += "i"
+	}
+	return u
 }
 
 // roundAt rounds v to prec digits after the point with the method m. As

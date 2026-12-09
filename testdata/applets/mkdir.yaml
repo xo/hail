@@ -20,6 +20,7 @@ cases:
   - name: a missing parent
     args: [mkdir, a/b]
   - name: a parent that is a file
+    skipos: &notdir {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [mkdir, f/b]
     files:
       - {path: f, data: ""}
@@ -31,6 +32,7 @@ cases:
       - {path: a, dir: true}
       - {path: a/b, dir: true}
   - name: parents with a file in the way
+    skipos: *notdir
     args: [mkdir, -p, f/b/c]
     files:
       - {path: f, data: ""}
@@ -80,6 +82,7 @@ cases:
     umask: "077"
   - name: the umask with parents
     args: [mkdir, -p, a/b]
+    skipreal: "the kernel takes the umask of the process from the mode of each parent again, so a parent gets 500 and the next mkdir fails (W87)"
     umask: "277"
   - name: an invalid mode
     args: [mkdir, -m, xyz, d]

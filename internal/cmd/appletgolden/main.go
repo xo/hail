@@ -8,8 +8,25 @@
 //
 // It refuses a reference whose version is not the pinned release of the
 // manifest, from the first line of its --version, unless -any is given.
-// appletgolden is not part of hail (rule 13 of AGENTS.md). It runs the
-// reference programs, never hail.
+//
+// Three more modes run the applets themselves, on a real folder, outside
+// the file system in memory of go test (W87, W107):
+//
+//	go run ./internal/cmd/appletgolden -build go -dir DIR [NAME...]
+//	go run ./internal/cmd/appletgolden -check DIR [NAME...]
+//	go run ./internal/cmd/appletgolden -fuzz DIR NAME...
+//
+// -build puts a program for each applet in the folder DIR: the standalone
+// binaries of applets/cmd built with Go or with TinyGo, or a link for each
+// applet to a build of hail with -tags applets. -check runs each case
+// through the program of its name in DIR, with DIR first on PATH, and
+// compares the answer with the golden one. -fuzz runs random arguments and
+// random input under the program in DIR and under the reference, and
+// compares the two answers.
+//
+// appletgolden is not part of hail (rule 13 of AGENTS.md). -check and -fuzz
+// run hail, so they start themselves again inside limits of processes and
+// memory, as internal/cmd/compat does (rule 15).
 package main
 
 import (
@@ -18,10 +35,12 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
@@ -32,16 +51,43 @@ import (
 
 func main() {
 	anyVersion := flag.Bool("any", false, "record with a reference of any version")
+	build := flag.String("build", "", "build a program for each applet into -dir: go, tinygo, hail, hail-tinygo or links")
+	dir := flag.String("dir", "", "the folder of the programs that -build makes")
+	check := flag.String("check", "", "run the cases through the programs in this folder, and compare with the golden answers")
+	fuzz := flag.String("fuzz", "", "compare the programs in this folder with their references on random arguments and input")
+	runs := flag.Int("n", 200, "the number of random runs of each applet, with -fuzz")
+	seed := flag.Uint64("seed", 1, "the seed of the random runs, with -fuzz")
+	out := flag.String("out", "", "write each case that differs into this folder, with -fuzz")
+	jobs := flag.Int("jobs", 4, "how many applets run at once, with -check and -fuzz, or build at once, with -build")
+	verbose := flag.Bool("v", false, "print each difference, with -check")
+	skipped := flag.Bool("skipped", false, "also run the cases that skip the runs in memory, with -check")
 	flag.Parse()
-	if flag.NArg() == 0 {
+	var err error
+	switch {
+	case *build != "":
+		err = buildPrograms(*build, *dir, flag.Args(), *jobs)
+	case *check != "":
+		err = checkPrograms(*check, flag.Args(), *jobs, *verbose, *skipped)
+	case *fuzz != "":
+		err = fuzzPrograms(*fuzz, flag.Args(), fuzzOptions{runs: *runs, seed: *seed, out: *out, jobs: *jobs})
+	case flag.NArg() == 0:
 		fmt.Fprintln(os.Stderr, "usage: appletgolden [-any] NAME...")
+		fmt.Fprintln(os.Stderr, "       appletgolden -build go|tinygo|hail|hail-tinygo|links -dir DIR [NAME...]")
+		fmt.Fprintln(os.Stderr, "       appletgolden -check DIR [-v] [-skipped] [NAME...]")
+		fmt.Fprintln(os.Stderr, "       appletgolden -fuzz DIR [-n N] [-seed N] [-out DIR] NAME...")
 		os.Exit(2)
-	}
-	for _, name := range flag.Args() {
-		if err := record(".", name, *anyVersion); err != nil {
-			fmt.Fprintf(os.Stderr, "appletgolden: %s: %v\n", name, err)
-			os.Exit(1)
+	default:
+		for _, name := range flag.Args() {
+			if err := record(".", name, *anyVersion); err != nil {
+				fmt.Fprintf(os.Stderr, "appletgolden: %s: %v\n", name, err)
+				os.Exit(1)
+			}
 		}
+		return
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "appletgolden: %v\n", err)
+		os.Exit(1)
 	}
 }
 
@@ -120,8 +166,40 @@ func referenceLine(name string) (string, error) {
 	return first, nil
 }
 
+// runner says how a case runs: under the reference on the PATH of the
+// host, or under a program of a folder.
+type runner struct {
+	// programs is the folder of the programs under test, which comes first
+	// on PATH. When it is "", the case runs under the reference.
+	programs string
+	// timeout bounds one run.
+	timeout time.Duration
+	// limit is the most bytes of the standard output and of the standard
+	// error that a run keeps. A run that writes more fails.
+	limit int
+	// skipped runs the cases whose field skip skips the runs in memory.
+	skipped bool
+}
+
+// recorder is the runner of the recorder.
+var recorder = runner{timeout: 20 * time.Second, limit: 64 << 20}
+
+// umaskLock guards the umask of the process. A run takes it to set the
+// umask of its child, and a run that makes a tree takes it to read, so
+// that the trees of the runs that happen at once keep their modes.
+var umaskLock sync.RWMutex
+
 // runCase runs the case c under the reference, in a new temporary folder.
 func runCase(c *applettest.Case) (*applettest.Answer, error) {
+	return recorder.run(c)
+}
+
+// errTooLong is the error of a run that wrote more than the limit.
+var errTooLong = errors.New("the run wrote more than the limit")
+
+// run runs the case c in a new temporary folder, under the program that r
+// names.
+func (r runner) run(c *applettest.Case) (*applettest.Answer, error) {
 	tmp, err := os.MkdirTemp("", "appletgolden-")
 	if err != nil {
 		return nil, err
@@ -139,32 +217,21 @@ func runCase(c *applettest.Case) (*applettest.Answer, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := applettest.MakeTree(fsys, base, c.Files, umask); err != nil {
+	if err := r.makeTree(c, fsys, base, work, umask); err != nil {
 		return nil, err
 	}
-	// MakeTree gives each file its mode, and the umask of the process
-	// takes bits from it. chmod gives the bits back.
-	for _, f := range c.Files {
-		if f.Link != "" {
-			continue
-		}
-		mode, err := f.FileMode(umask)
-		if err != nil {
-			return nil, err
-		}
-		if err := os.Chmod(filepath.Join(work, f.Path), mode); err != nil {
-			return nil, err
-		}
-	}
-	p, err := exec.LookPath(c.Args[0])
+	p, err := r.program(c.Args[0])
 	if err != nil {
 		return nil, err
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), r.timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, p)
 	cmd.Args = c.Args
 	cmd.Dir = work
+	// A child of the program that keeps a pipe open does not hold the run
+	// past its time.
+	cmd.WaitDelay = 2 * time.Second
 	// A variable that names a path under the working directory, such
 	// as XDG_CONFIG_HOME=/w/cfg, names it in the temporary folder.
 	for _, e := range c.Environ() {
@@ -174,19 +241,25 @@ func runCase(c *applettest.Case) (*applettest.Answer, error) {
 		}
 		cmd.Env = append(cmd.Env, name+"="+v)
 	}
-	cmd.Env = append(cmd.Env, "PATH="+os.Getenv("PATH"))
+	path := os.Getenv("PATH")
+	if r.programs != "" {
+		path = r.programs + string(filepath.ListSeparator) + path
+	}
+	cmd.Env = append(cmd.Env, "PATH="+path)
 	cmd.Stdin = strings.NewReader(c.Stdin)
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	stdout, stderr := &capped{limit: r.limit}, &capped{limit: r.limit}
+	cmd.Stdout, cmd.Stderr = stdout, stderr
 	var term *terminal
 	if c.Terminal != nil {
-		if term, err = startTerminal(cmd, c.Terminal); err != nil {
+		if term, err = startTerminal(cmd, c.Terminal, r.limit); err != nil {
 			return nil, err
 		}
 	}
+	umaskLock.Lock()
 	old := setUmask(int(umask))
 	err = cmd.Start()
 	setUmask(old)
+	umaskLock.Unlock()
 	if err == nil {
 		if term != nil {
 			term.started()
@@ -195,6 +268,7 @@ func runCase(c *applettest.Case) (*applettest.Answer, error) {
 	}
 	if term != nil {
 		out := term.finish()
+		stdout.over = stdout.over || term.out.over
 		switch {
 		case c.Terminal.Stdout:
 			stdout.Reset()
@@ -214,11 +288,15 @@ func runCase(c *applettest.Case) (*applettest.Answer, error) {
 		} else {
 			a.Status = exit.ExitCode()
 		}
+	case errors.Is(err, exec.ErrWaitDelay):
 	case err != nil:
 		return nil, err
 	}
 	if ctx.Err() != nil {
-		return nil, fmt.Errorf("the reference did not end in time")
+		return nil, fmt.Errorf("%w: the program did not end in %v", context.DeadlineExceeded, r.timeout)
+	}
+	if stdout.over || stderr.over {
+		return nil, fmt.Errorf("%w of %d bytes", errTooLong, r.limit)
 	}
 	a.Stdout = strings.ReplaceAll(stdout.String(), work, applettest.Dir)
 	a.Stderr = strings.ReplaceAll(stderr.String(), work, applettest.Dir)
@@ -233,17 +311,85 @@ func runCase(c *applettest.Case) (*applettest.Answer, error) {
 	return a, nil
 }
 
+// makeTree makes the tree of the case c under the folder base of fsys,
+// which is the folder work of the host, with the modes of the case.
+func (r runner) makeTree(c *applettest.Case, fsys fs.FS, base, work string, umask os.FileMode) error {
+	umaskLock.RLock()
+	defer umaskLock.RUnlock()
+	if err := applettest.MakeTree(fsys, base, c.Files, umask); err != nil {
+		return err
+	}
+	// MakeTree gives each file its mode, and the umask of the process
+	// takes bits from it. chmod gives the bits back.
+	for _, f := range c.Files {
+		if f.Link != "" {
+			continue
+		}
+		mode, err := f.FileMode(umask)
+		if err != nil {
+			return err
+		}
+		if err := os.Chmod(filepath.Join(work, f.Path), mode); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// program returns the path of the program name: the program of that name in
+// the folder of the programs under test, or on the PATH of the host. In
+// the folder, [ is the program test, which answers as [ when its argv[0]
+// is [ (D54).
+func (r runner) program(name string) (string, error) {
+	if r.programs == "" {
+		return exec.LookPath(name)
+	}
+	base := filepath.Base(name)
+	for _, n := range []string{base, map[string]string{"[": "test"}[base]} {
+		if n == "" {
+			continue
+		}
+		p := filepath.Join(r.programs, n)
+		if _, err := os.Stat(p); err == nil {
+			return p, nil
+		}
+	}
+	return "", fmt.Errorf("%w: no program %s in %s", errNoProgram, base, r.programs)
+}
+
+// errNoProgram is the error of a case whose program the folder lacks.
+var errNoProgram = errors.New("missing program")
+
+// capped is a buffer that keeps at most limit bytes, and takes the rest
+// without keeping it, so that a program that writes without end does not
+// fill the memory of the recorder.
+type capped struct {
+	bytes.Buffer
+	limit int
+	over  bool
+}
+
+func (c *capped) Write(p []byte) (int, error) {
+	if room := c.limit - c.Len(); len(p) > room {
+		c.over = true
+		c.Buffer.Write(p[:max(room, 0)])
+		return len(p), nil
+	}
+	return c.Buffer.Write(p)
+}
+
 // terminal is the pseudo-terminal of a case, and the reader of its master.
 type terminal struct {
 	master, slave *os.File
-	// out holds what the reference wrote, when done is closed.
-	out  bytes.Buffer
+	// out holds what the program wrote, when done is closed.
+	out  capped
 	done chan struct{}
 }
 
 // startTerminal opens a pseudo-terminal for the case terminal t, and puts
 // the descriptors of t on it in cmd.
-func startTerminal(cmd *exec.Cmd, t *applettest.Terminal) (*terminal, error) {
+// It keeps at most limit bytes of what the program writes to it.
+func startTerminal(cmd *exec.Cmd, t *applettest.Terminal, limit int) (*terminal, error) {
 	master, slave, err := openPTY(t)
 	if err != nil {
 		return nil, fmt.Errorf("opening a pseudo-terminal: %w", err)
@@ -278,7 +424,7 @@ func startTerminal(cmd *exec.Cmd, t *applettest.Terminal) (*terminal, error) {
 			return nil, err
 		}
 	}
-	return &terminal{master: master, slave: slave, done: make(chan struct{})}, nil
+	return &terminal{master: master, slave: slave, out: capped{limit: limit}, done: make(chan struct{})}, nil
 }
 
 // started closes the slave in the recorder after the reference started, and

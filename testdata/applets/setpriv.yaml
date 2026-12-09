@@ -70,6 +70,7 @@ cases:
   - name: reuid as a normal user
     args: ["setpriv", "--reuid", "0", "true"]
   - name: reuid as a name
+    skipos: &skip1 {windows: "setpriv sets the credentials and capabilities of Linux, which Windows lacks"}
     args: ["setpriv", "--reuid", "root", "true"]
   - name: ruid -1 keeps the ID
     args: ["setpriv", "--ruid", "-1", "true"]
@@ -134,6 +135,7 @@ cases:
   - name: groups as a normal user
     args: ["setpriv", "--groups", "0", "true"]
   - name: groups as a name
+    skipos: &skip2 {darwin: "setpriv sets the credentials and capabilities of Linux, which macOS lacks", windows: "setpriv sets the credentials and capabilities of Linux, which Windows lacks"}
     args: ["setpriv", "--groups", "root", "true"]
   - name: groups -1
     args: ["setpriv", "--groups", "-1", "true"]
@@ -170,6 +172,7 @@ cases:
   - name: init-groups with rgid
     args: ["setpriv", "--rgid", "0", "--init-groups", "true"]
   - name: init-groups with ruid
+    skipos: *skip1
     args: ["setpriv", "--init-groups", "--ruid", "0", "true"]
   - name: init-groups with an unknown user
     args: ["setpriv", "--ruid", "99999", "--init-groups", "true"]
@@ -208,6 +211,7 @@ cases:
   - name: clear-groups before securebits
     args: ["setpriv", "--clear-groups", "--securebits", "+noroot", "true"]
   - name: securebits before the bounding set
+    skipos: *skip2
     args: ["setpriv", "--securebits", "+noroot", "--bounding-set", "-chown", "true"]
   - name: pdeathsig
     args: ["setpriv", "--pdeathsig", "HUP", "true"]
@@ -244,8 +248,10 @@ cases:
   - name: ptracer none
     args: ["setpriv", "--ptracer", "none", "true"]
   - name: ptracer 1
+    skipos: *skip2
     args: ["setpriv", "--ptracer", "1", "true"]
   - name: ptracer with a blank
+    skipos: *skip2
     args: ["setpriv", "--ptracer", " 1", "true"]
   - name: a bad ptracer
     args: ["setpriv", "--ptracer", "foo", "true"]
@@ -264,68 +270,96 @@ cases:
   - name: ptracer twice
     args: ["setpriv", "--ptracer", "1", "--ptracer", "1", "true"]
   - name: drop the inheritable set
+    skipos: *skip2
     args: ["setpriv", "--inh-caps", "-all", "true"]
   - name: add to the inheritable set
+    skipos: *skip2
     args: ["setpriv", "--inh-caps", "+chown", "true"]
   - name: a capability in upper case
+    skipos: *skip2
     args: ["setpriv", "--inh-caps", "+CHOWN", "true"]
   - name: add all to the inheritable set
+    skipos: *skip2
     args: ["setpriv", "--inh-caps", "+all", "true"]
   - name: add and drop a capability
+    skipos: *skip2
     args: ["setpriv", "--inh-caps", "+chown,-chown", "true"]
   - name: drop and add a capability
+    skipos: *skip2
     args: ["setpriv", "--inh-caps", "-chown,+chown", "true"]
   - name: all and then none
+    skipos: *skip2
     args: ["setpriv", "--inh-caps", "+all,-all", "true"]
   - name: a capability without a sign
+    skipos: *skip2
     args: ["setpriv", "--inh-caps", "chown", "true"]
   - name: an unknown capability
+    skipos: *skip2
     args: ["setpriv", "--inh-caps", "+foo", "true"]
   - name: a capability with the prefix cap_
+    skipos: *skip2
     args: ["setpriv", "--inh-caps", "+cap_chown", "true"]
   - name: a capability as a number
+    skipos: *skip2
     args: ["setpriv", "--inh-caps", "+0", "true"]
   - name: ALL in upper case
+    skipos: *skip2
     args: ["setpriv", "--inh-caps", "-ALL", "true"]
   - name: a sign alone
+    skipos: *skip2
     args: ["setpriv", "--inh-caps", "+", "true"]
   - name: a comma alone as capabilities
+    skipos: *skip2
     args: ["setpriv", "--inh-caps", ",", "true"]
   - name: empty capabilities
+    skipos: *skip2
     args: ["setpriv", "--inh-caps", "", "true"]
   - name: capabilities with an empty item
+    skipos: *skip2
     args: ["setpriv", "--ambient-caps", "+chown,,+kill", "true"]
   - name: capabilities with a comma at the end
+    skipos: *skip2
     args: ["setpriv", "--ambient-caps", "+chown,", "true"]
   - name: a bad list without a program
     args: ["setpriv", "--inh-caps", "foo"]
   - name: inh-caps twice
     args: ["setpriv", "--inh-caps", "-all", "--inh-caps", "-all", "true"]
   - name: ambient capabilities as a normal user
+    skipos: *skip2
     args: ["setpriv", "--ambient-caps", "+chown", "true"]
   - name: drop the ambient set
+    skipos: *skip2
     args: ["setpriv", "--ambient-caps", "-all", "true"]
   - name: a bad ambient list
+    skipos: *skip2
     args: ["setpriv", "--ambient-caps", "foo", "true"]
   - name: an unknown ambient capability
+    skipos: *skip2
     args: ["setpriv", "--ambient-caps", "+foo", "true"]
   - name: ambient-caps twice
     args: ["setpriv", "--ambient-caps", "-all", "--ambient-caps", "-all", "true"]
   - name: drop from the bounding set
+    skipos: *skip2
     args: ["setpriv", "--bounding-set", "-chown", "true"]
   - name: add to the bounding set
+    skipos: *skip2
     args: ["setpriv", "--bounding-set", "+chown", "true"]
   - name: drop all from the bounding set
+    skipos: *skip2
     args: ["setpriv", "--bounding-set", "-all", "true"]
   - name: a bad bounding set
+    skipos: *skip2
     args: ["setpriv", "--bounding-set", "foo", "true"]
   - name: bounding-set twice
     args: ["setpriv", "--bounding-set", "-all", "--bounding-set", "-all", "true"]
   - name: the bounding set is read first
+    skipos: *skip2
     args: ["setpriv", "--inh-caps", "+foo", "--bounding-set", "+bar", "true"]
   - name: the inheritable set is read before the ambient set
+    skipos: *skip2
     args: ["setpriv", "--ambient-caps", "+bar", "--inh-caps", "+foo", "true"]
   - name: the bounding set before the inheritable set
+    skipos: *skip2
     args: ["setpriv", "--bounding-set", "-chown", "--inh-caps", "+chown", "true"]
   - name: a label when SELinux is off
     args: ["setpriv", "--selinux-label", "x", "true"]

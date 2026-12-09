@@ -51,10 +51,12 @@ cases:
   - name: an unknown part of rfc5424
     args: [logger, --no-act, --rfc5424=bad, x]
   - name: a socket that does not exist
+    skipos: &nodgram {windows: "Windows has no Unix datagram sockets, so the connection fails with another error than ENOENT"}
     args: [logger, -u, /nonexist, x]
   - name: a socket that does not exist, quietly
     args: [logger, -u, /nonexist, --socket-errors=off, x]
   - name: a bad value of socket-errors
+    skipos: *nodgram
     args: [logger, -u, /nonexist, --socket-errors=x, x]
   - name: an unknown flag
     args: [logger, --bogus]

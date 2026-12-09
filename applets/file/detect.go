@@ -3,10 +3,8 @@ package file
 import (
 	"context"
 	"errors"
-	"fmt"
 	"io"
 	"io/fs"
-	"runtime"
 	"strings"
 	"syscall"
 
@@ -15,10 +13,11 @@ import (
 	"github.com/xo/magic"
 )
 
-// This file names the kind of a file before it reads the file, as
-// file_fsmagic and file_or_fd of libmagic 5.48 do. magic v0.10.0 gives the
-// same in magic.DetectFS, on a file system that the applet gives it, and
-// then this file shrinks to that file system.
+// This file finds the answer for each file with magic.DetectFS, on the
+// files of the invocation. DetectFS names the kind of a file before it
+// reads it, as file_fsmagic and file_or_fd of libmagic 5.48 do. The applet
+// reads the standard input itself, and the files that DetectFS names by
+// their kind in the forms --apple and --extension.
 
 // form is the form of the answer that the flags ask for.
 type form int
@@ -53,8 +52,8 @@ type answer struct {
 }
 
 // failf returns an answer that file prints as an error.
-func failf(format string, args ...any) answer {
-	return answer{text: fmt.Sprintf(format, args...), err: true}
+func failf(text string) answer {
+	return answer{text: text, err: true}
 }
 
 // defaultLimit is the number of bytes that libmagic reads by default.
@@ -63,202 +62,189 @@ const defaultLimit = 7 << 20
 // detector finds the answer for each file.
 type detector struct {
 	inv  *applet.Invocation
+	fsys files
 	form form
-	// follow follows a symbolic link (-L), devices reads a device as a
-	// regular file (-s), and errors makes a failure an error (-E).
-	follow, devices, errors bool
+	// follow follows a symbolic link (-L), and errors makes a failure an
+	// error (-E).
+	follow, errors bool
 	// limit is the number of bytes to read (-P bytes).
 	limit int
 	// opts holds the options of magic for the flags.
 	opts []magic.Option
 }
 
-// kind returns the answer of the kind of a file that is not read, in the
-// form of d, as handle_mime of libmagic writes it for the MIME forms.
-func (d *detector) kind(sub, text string) answer {
-	switch d.form {
-	case formMIME:
-		return answer{text: "inode/" + sub + "; charset=binary"}
-	case formMIMEType:
-		return answer{text: "inode/" + sub}
-	case formEncoding:
-		return answer{text: "binary"}
-	}
-	return answer{text: text}
-}
-
 // stdin returns the answer for the standard input.
 func (d *detector) stdin(ctx context.Context) (answer, error) {
 	data, err := readUpTo(d.inv.Stdin, d.limit, false)
 	if err != nil {
-		return failf("cannot read `/dev/stdin' (%s)", applet.ErrorText(err)), nil
+		return failf("cannot read `/dev/stdin' (" + applet.ErrorText(err) + ")"), nil
 	}
 	r, err := magic.Detect(ctx, data, d.opts...)
 	if err != nil {
 		return answer{}, err
 	}
-	return d.result(r, ""), nil
+	return d.result(r), nil
 }
 
 // file returns the answer for the file at the path name.
 func (d *detector) file(ctx context.Context, name string) (answer, error) {
-	var fi fs.FileInfo
-	var err error
-	if d.follow {
-		fi, err = d.inv.Stat(name)
-	} else {
-		fi, err = d.inv.Lstat(name)
+	opts := d.opts
+	if d.withErrors(name) {
+		opts = append(opts[:len(opts):len(opts)], magic.WithErrors())
 	}
-	if err != nil {
-		if d.errors {
-			return failf("cannot stat `%s' (%s)", name, errorText(err)), nil
-		}
-		return answer{text: fmt.Sprintf("cannot open `%s' (%s)", name, errorText(err))}, nil
-	}
-	m := fi.Mode()
-	var prefix []string
-	if d.form == formText {
-		for _, b := range []struct {
-			mode fs.FileMode
-			name string
-		}{{fs.ModeSetuid, "setuid"}, {fs.ModeSetgid, "setgid"}, {fs.ModeSticky, "sticky"}} {
-			if m&b.mode != 0 {
-				prefix = append(prefix, b.name)
-			}
-		}
-	}
-	// named returns the answer of a kind that is not read.
-	named := func(sub, text string) (answer, error) {
-		if d.form.silent() {
-			return d.read(ctx, name, "")
-		}
-		return d.kind(sub, strings.Join(append(prefix, text), ", ")), nil
-	}
+	r, err := magic.DetectFS(ctx, d.fsys, name, opts...)
 	switch {
-	case m.IsDir():
-		return named("directory", "directory")
-	case m&fs.ModeCharDevice != 0 && !d.devices:
-		return named("chardevice", "character special"+devNumbers(fi))
-	case m&fs.ModeDevice != 0 && m&fs.ModeCharDevice == 0 && !d.devices:
-		return named("blockdevice", "block special"+devNumbers(fi))
-	case m&fs.ModeNamedPipe != 0 && d.devices:
-		return answer{}, nil
-	case m&fs.ModeNamedPipe != 0:
-		return named("fifo", "fifo (named pipe)")
-	case m&fs.ModeSymlink != 0:
-		return d.link(ctx, name, prefix)
-	case m&fs.ModeSocket != 0:
-		return named("socket", "socket")
-	case m.IsRegular() && fi.Size() == 0 && !d.devices:
-		return named("x-empty", "empty")
+	case errors.Is(err, magic.ErrStopped):
+		return answer{}, err
+	case err != nil:
+		// The error of libmagic for -E, or of a read. A form that did not
+		// fail keeps its answer (magic's D71).
+		if a := d.result(r); !d.form.silent() && a.text != "" {
+			return a, nil
+		}
+		return failf(strings.TrimPrefix(err.Error(), "magic: ")), nil
+	case d.form.silent():
+		return d.silent(ctx, name, r)
 	}
-	return d.read(ctx, name, strings.Join(prefix, ", "))
+	return d.result(r), nil
 }
 
-// link returns the answer for the symbolic link at the path name, which
-// file does not follow.
-func (d *detector) link(ctx context.Context, name string, prefix []string) (answer, error) {
-	target, err := d.readLink(name)
-	if err != nil || target == "" {
-		if d.errors {
-			return failf("unreadable symlink `%s' (%s)", name, errorText(err)), nil
-		}
-		if d.form.silent() {
-			return d.read(ctx, name, "")
-		}
-		return d.kind("symlink", strings.Join(append(prefix, fmt.Sprintf("unreadable symlink `%s' (%s)", name, errorText(err))), ", ")), nil
+// withErrors reports whether DetectFS gets magic.WithErrors for the file
+// at the path name. It is true for -E, but for two kinds of file that file
+// 5.48 names with -E as it does without it:
+//
+//   - A symbolic link to nothing, in the form --mime-encoding. file prints
+//     the NULL of libmagic for it. With the option, DetectFS fails for the
+//     text, and its Result gives "" both for a form that failed and for a
+//     NULL, so the applet cannot tell the two apart.
+//   - A file that file can stat and cannot open. magic follows file at
+//     commit b693eed3, after 5.48, which makes such a file an error
+//     (magic's D48).
+func (d *detector) withErrors(name string) bool {
+	if !d.errors {
+		return false
 	}
-	if _, err := d.inv.Stat(name); err != nil {
-		// bad_link of libmagic.
-		switch {
-		case d.form == formMIME || d.form == formMIMEType:
-			return answer{text: "inode/symlink"}, nil
-		case d.form == formEncoding:
-			return answer{}, nil
-		case d.errors:
-			return failf("broken symbolic link to %s (%s)", target, errorText(err)), nil
+	fi, err := d.stat(name)
+	switch {
+	case err != nil:
+		return true
+	case fi.Mode&fs.ModeSymlink != 0:
+		if d.form != formEncoding {
+			return true
 		}
-		return answer{text: "broken symbolic link to " + target}, nil
+		if target, err := d.fsys.ReadLink(name); err != nil || target == "" {
+			return true
+		}
+		_, err := d.fsys.Stat(name)
+		return err == nil
+	case !fi.Mode.IsRegular():
+		// The applet opens no other kind of file only to ask.
+		return true
 	}
-	if d.form.silent() {
-		return d.read(ctx, name, "")
-	}
-	return d.kind("symlink", strings.Join(append(prefix, "symbolic link to "+target), ", ")), nil
+	return d.opens(name)
 }
 
-// readLink returns the target of the symbolic link at the path name.
-func (d *detector) readLink(name string) (string, error) {
-	fsys, rel, err := d.inv.Resolve(name)
+// stat returns what DetectFS reads of the file at the path name. It
+// follows a symbolic link for -L.
+func (d *detector) stat(name string) (magic.FileInfo, error) {
+	if d.follow {
+		return d.fsys.Stat(name)
+	}
+	return d.fsys.Lstat(name)
+}
+
+// opens reports whether the file at the path name opens to read.
+func (d *detector) opens(name string) bool {
+	f, err := d.fsys.Open(name)
 	if err != nil {
-		return "", err
+		return false
 	}
-	return fs.ReadLink(fsys, rel)
+	// The file is only opened, so an error of Close changes nothing.
+	_ = f.Close()
+	return true
 }
 
-// read opens the file at the path name and identifies what it holds. The
-// text of the answer starts with prefix, the bits of its mode, when prefix
-// is not "".
-func (d *detector) read(ctx context.Context, name, prefix string) (answer, error) {
+// silent returns the answer for the file at the path name in the forms
+// --apple and --extension, for which libmagic reads every file that it can
+// stat, a directory or a device too. DetectFS gives the Apple code and the
+// extensions only of a regular file that it can open, as file does since
+// its commit 5eff9dd8 (magic's D71). The applet follows file 5.48, so it
+// reads the other files itself.
+func (d *detector) silent(ctx context.Context, name string, r magic.Result) (answer, error) {
+	fi, err := d.stat(name)
+	switch {
+	case err != nil:
+		// The text of a file that file cannot stat.
+		return answer{text: r.Description}, nil
+	case fi.Mode&fs.ModeSymlink != 0:
+		if _, err := d.fsys.Stat(name); err != nil {
+			// The text of a broken link.
+			return answer{text: r.Description}, nil
+		}
+	case fi.Mode.IsRegular() && d.opens(name):
+		return d.result(r), nil
+	}
+	return d.read(ctx, name)
+}
+
+// read opens the file at the path name and identifies what it holds, as
+// libmagic does in the forms --apple and --extension.
+func (d *detector) read(ctx context.Context, name string) (answer, error) {
 	f, err := d.inv.OpenFile(name, vfs.O_RDONLY|vfs.O_NONBLOCK, 0)
 	if err != nil {
-		fi, serr := d.inv.Stat(name)
-		if serr != nil {
+		if _, err := d.fsys.Stat(name); err != nil {
 			return answer{}, nil
 		}
-		return d.unreadable(name, fi), nil
+		return d.unreadable(name), nil
 	}
 	// The file is only read, so an error of Close changes nothing.
 	defer func() { _ = f.Close() }()
 	fi, err := f.Stat()
 	if err != nil {
-		return failf("cannot read `%s' (%s)", name, errorText(err)), nil
+		return failf("cannot read `" + name + "' (" + applet.ErrorText(err) + ")"), nil
 	}
 	var r magic.Result
 	switch ra, ok := f.(io.ReaderAt); {
 	case fi.IsDir():
-		return failf("cannot read `%s' (%s)", name, applet.ErrorText(syscall.EISDIR)), nil
+		return failf("cannot read `" + name + "' (" + applet.ErrorText(syscall.EISDIR) + ")"), nil
 	case fi.Mode().IsRegular() && ok && d.limit > 0:
 		r, err = magic.DetectReaderAt(ctx, ra, fi.Size(), d.opts...)
 	default:
 		pipe := fi.Mode()&fs.ModeNamedPipe != 0
 		data, rerr := readUpTo(f, d.limit, pipe)
 		if rerr != nil {
-			return failf("cannot read `%s' (%s)", name, errorText(rerr)), nil
+			return failf("cannot read `" + name + "' (" + applet.ErrorText(rerr) + ")"), nil
 		}
 		if pipe && len(data) == 0 {
-			return d.unreadable(name, fi), nil
+			return d.unreadable(name), nil
 		}
 		r, err = magic.Detect(ctx, data, d.opts...)
 	}
 	if err != nil {
 		return answer{}, err
 	}
-	return d.result(r, prefix), nil
+	return d.result(r), nil
 }
 
 // unreadable returns the answer for a file that file can stat and cannot
-// open, as unreadable_info of libmagic writes it.
-func (d *detector) unreadable(name string, fi fs.FileInfo) answer {
+// read, as unreadable_info of libmagic writes it.
+func (d *detector) unreadable(name string) answer {
 	var b strings.Builder
-	fsys, rel, err := d.inv.Resolve(name)
-	if err == nil {
-		if vfs.Access(fsys, rel, vfs.AccessWrite) == nil {
-			b.WriteString("writable, ")
-		}
-		if vfs.Access(fsys, rel, vfs.AccessExec) == nil {
-			b.WriteString("executable, ")
-		}
+	if d.fsys.Access(name, magic.AccessWrite) == nil {
+		b.WriteString("writable, ")
 	}
-	if fi.Mode().IsRegular() {
+	if d.fsys.Access(name, magic.AccessExecute) == nil {
+		b.WriteString("executable, ")
+	}
+	if fi, err := d.fsys.Stat(name); err == nil && fi.Mode.IsRegular() {
 		b.WriteString("regular file, ")
 	}
 	b.WriteString("no read permission")
 	return answer{text: b.String()}
 }
 
-// result returns the answer of magic in the form of d. prefix comes before
-// the text, as libmagic writes the bits of the mode before it.
-func (d *detector) result(r magic.Result, prefix string) answer {
+// result returns the answer of magic in the form of d.
+func (d *detector) result(r magic.Result) answer {
 	switch d.form {
 	case formMIME:
 		return answer{text: r.ContentType()}
@@ -276,9 +262,6 @@ func (d *detector) result(r magic.Result, prefix string) answer {
 			return answer{text: "???"}
 		}
 		return answer{text: strings.Join(r.Extensions, "/")}
-	}
-	if prefix != "" {
-		return answer{text: prefix + " " + r.Description}
 	}
 	return answer{text: r.Description}
 }
@@ -306,39 +289,4 @@ func readUpTo(r io.Reader, limit int, pipe bool) ([]byte, error) {
 		}
 	}
 	return data, nil
-}
-
-// errorText returns the text of strerror of glibc for the error err, which
-// can be wrapped in a *fs.PathError.
-func errorText(err error) string {
-	var pe *fs.PathError
-	if errors.As(err, &pe) {
-		err = pe.Err
-	}
-	return applet.ErrorText(err)
-}
-
-// devNumbers returns the major and the minor number of the device that fi
-// names, as " (8/1)", split as the C library of the system splits them.
-func devNumbers(fi fs.FileInfo) string {
-	st, ok := vfs.StatOf(fi)
-	if !ok {
-		return ""
-	}
-	dev := st.Rdev
-	var major, minor uint64
-	switch runtime.GOOS {
-	case "darwin":
-		major, minor = dev>>24&0xff, dev&0xffffff
-	case "freebsd":
-		major = dev>>32&0xffffff00 | dev>>8&0xff
-		minor = dev>>24&0xff00 | dev&0xffff00ff
-	case "netbsd":
-		major = dev & 0x000fff00 >> 8
-		minor = dev&0xff | dev&0xfff00000>>12
-	default:
-		major = dev>>8&0xfff | dev>>32&0xfffff000
-		minor = dev&0xff | dev>>12&0xffffff00
-	}
-	return fmt.Sprintf(" (%d/%d)", major, minor)
 }

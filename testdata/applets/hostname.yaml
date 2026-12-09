@@ -5,6 +5,7 @@
 # hosts. hostname_test.go checks the names on a fixed host.
 cases:
   - name: the NIS domain
+    skipos: &nouname {windows: "hail has no uname(2) on Windows, so hostname cannot read the names of the host there"}
     args: [hostname, -y]
   - name: set a name
     args: [hostname, newname]

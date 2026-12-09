@@ -28,16 +28,6 @@ func (f *osFS) Chown(name string, uid, gid int) error {
 	return fixErr(os.Chown(p, uid, gid), name)
 }
 
-// Lchown sets the owner and the group of the named file, and does not
-// follow a symbolic link in the last element.
-func (f *osFS) Lchown(name string, uid, gid int) error {
-	p, err := f.path("lchown", name)
-	if err != nil {
-		return err
-	}
-	return fixErr(os.Lchown(p, uid, gid), name)
-}
-
 // Link makes newname a hard link to oldname.
 func (f *osFS) Link(oldname, newname string) error {
 	oldp, err := f.path("link", oldname)

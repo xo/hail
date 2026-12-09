@@ -25,7 +25,8 @@ var appletProbe = &applet.Command{Name: "appletprobe", Run: func(_ context.Conte
 }}
 
 // runApplets runs script in a shell that runs the applets flock and
-// appletprobe for a name that PATH does not find. PATH holds only true.
+// appletprobe for a name that PATH does not find, as applet_fallback asks.
+// PATH holds only true.
 func runApplets(t *testing.T, dir, script string, env ...string) result {
 	t.Helper()
 	bin := t.TempDir()
@@ -58,6 +59,9 @@ func runApplets(t *testing.T, dir, script string, env ...string) result {
 			return nil
 		},
 	})
+	if err := sh.Shopt("applet_fallback", true); err != nil {
+		t.Fatal(err)
+	}
 	status := sh.RunString(script)
 	sh.close()
 	return result{stdout: stdout.String(), stderr: stderr.String(), status: status}

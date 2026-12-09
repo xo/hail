@@ -263,7 +263,7 @@ func (d *dater) show(t time.Time) bool {
 		return false
 	}
 	lt := t.In(d.loc)
-	if lt.Year() < dt.MinYear || lt.Year() > dt.MaxYear {
+	if !dt.InRange(lt) {
 		d.out.Flush()
 		d.inv.Errorf("time %s is out of range", d.inv.Quote(strconv.FormatInt(t.Unix(), 10)))
 		d.out.WriteByte('\n')

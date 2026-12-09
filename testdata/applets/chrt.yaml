@@ -80,8 +80,10 @@ cases:
   - name: a bad priority with a pid
     args: [chrt, -p, x, "1"]
   - name: a process that does not exist
+    skipos: &skip1 {darwin: "chrt sets the scheduling policies of Linux, which macOS lacks", windows: "chrt sets the scheduling policies of Linux, which Windows lacks"}
     args: [chrt, -p, "99999999"]
   - name: a priority for a process that does not exist
+    skipos: *skip1
     args: [chrt, -b, -p, "0", "99999999"]
   - name: a priority out of range with a pid
     args: [chrt, -p, "0", "99999999"]

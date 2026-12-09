@@ -7,8 +7,8 @@ require (
 	github.com/ulikunitz/xz v0.5.18
 	github.com/xo/hail/pattern v0.1.0
 	github.com/xo/inputrc v0.11.6
-	github.com/xo/magic v0.9.2
-	github.com/xo/magic/compress/xz v0.6.0
+	github.com/xo/magic v0.10.1
+	github.com/xo/magic/compress/xz v0.10.1
 	github.com/xo/magic/compress/zstd v0.6.0
 	github.com/xo/ox v0.9.0
 	github.com/xo/ox/yaml v0.2.0
@@ -19,10 +19,13 @@ require (
 	github.com/xo/transit/styles v0.8.1
 	golang.org/x/crypto v0.60.0
 	golang.org/x/sys v0.50.0
+	golang.org/x/tools v0.53.0
 )
 
 require (
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
 	github.com/klauspost/compress v1.20.3 // indirect
 	github.com/mattn/go-runewidth v0.0.31 // indirect
+	golang.org/x/mod v0.43.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
 )

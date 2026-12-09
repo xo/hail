@@ -1,0 +1,333 @@
+package main
+
+// ruleInfo describes a rule: the decision or the rule of AGENTS.md that it
+// comes from, and what it asks of an applet.
+type ruleInfo struct {
+	source string
+	text   string
+}
+
+// rules holds every rule of the analyzer, by the name that an exception
+// gives.
+var rules = map[string]ruleInfo{
+	"exit": {
+		"D49",
+		"an applet never ends the process. It returns a Result from Run",
+	},
+	"stdio": {
+		"D49",
+		"an applet never uses the descriptors of the process. It uses inv.Stdin, inv.Stdout, inv.Stderr and inv.Descriptors",
+	},
+	"env": {
+		"D49",
+		"an applet never reads or changes the environment of the process. It reads inv.Env",
+	},
+	"dir": {
+		"D49, D7",
+		"an applet never reads or changes the directory of the process. It reads inv.Dir",
+	},
+	"process": {
+		"D49",
+		"an applet never reads the arguments or the IDs of the process. It reads inv.Args, inv.PID and inv.Host",
+	},
+	"files": {
+		"D23, AGENTS.md rule 12",
+		"an applet reaches files only through vfs, such as inv.Open, inv.OpenFile, inv.Stat and inv.Resolve",
+	},
+	"flag": {
+		"D49",
+		"an applet never parses with the package flag. It parses with inv.Parse",
+	},
+	"signal": {
+		"D49",
+		"an applet never changes the signals of the process",
+	},
+	"umask": {
+		"D49, D7",
+		"an applet never changes the umask of the process. It reads inv.Umask",
+	},
+	"privilege": {
+		"D49",
+		"an applet never changes the identity, the root, the limits or the priority of the process",
+	},
+	"exec": {
+		"D57, AGENTS.md rule 14",
+		"an applet never starts or replaces a process. A wrapper runs its program through inv.Runner",
+	},
+	"system": {
+		"D49",
+		"an applet reaches the system only through inv.Host",
+	},
+	"clock": {
+		"D49",
+		"an applet reads the clock and the zone only through inv.Now, inv.Sleep and inv.Zone",
+	},
+	"network": {
+		"D49",
+		"an applet reaches the network only through inv.Host",
+	},
+	"unsafe": {
+		"D56",
+		"an applet never uses unsafe",
+	},
+	"linkname": {
+		"D56",
+		"an applet never uses go:linkname",
+	},
+	"state": {
+		"D56",
+		"an applet never writes a variable of a package after init",
+	},
+	"init": {
+		"D56",
+		"an init function of an applet only sets the variables of its own package",
+	},
+	"go": {
+		"D49",
+		"an applet starts a goroutine only through applet.Go, which recovers a panic and waits",
+	},
+	"import": {
+		"D56",
+		"an applet imports only the packages of the allowed list",
+	},
+}
+
+// memberPolicy holds the functions and the variables of one package that
+// an applet must not use. Constants and types are always allowed.
+type memberPolicy struct {
+	// deny maps a name to the rule that its use breaks.
+	deny map[string]string
+	// allow holds the functions that other does not cover.
+	allow map[string]bool
+	// other is the rule of every other function. If it is empty, every
+	// other function is allowed. A variable is denied only by name.
+	other string
+}
+
+// members holds the policy of each package that an applet may import but
+// not use in full.
+var members = map[string]memberPolicy{
+	"os": {
+		deny: map[string]string{
+			"Exit":         "exit",
+			"Stdin":        "stdio",
+			"Stdout":       "stdio",
+			"Stderr":       "stdio",
+			"Getenv":       "env",
+			"LookupEnv":    "env",
+			"Environ":      "env",
+			"Setenv":       "env",
+			"Unsetenv":     "env",
+			"Clearenv":     "env",
+			"ExpandEnv":    "env",
+			"Getwd":        "dir",
+			"Chdir":        "dir",
+			"Args":         "process",
+			"Getpid":       "process",
+			"Getppid":      "process",
+			"Getuid":       "process",
+			"Geteuid":      "process",
+			"Getgid":       "process",
+			"Getegid":      "process",
+			"Getgroups":    "process",
+			"Executable":   "process",
+			"Hostname":     "system",
+			"StartProcess": "exec",
+			"FindProcess":  "exec",
+		},
+		allow: set("SameFile", "Getpagesize", "IsExist", "IsNotExist",
+			"IsPermission", "IsTimeout", "IsPathSeparator", "NewSyscallError"),
+		other: "files",
+	},
+	"syscall":               sysPolicy,
+	"golang.org/x/sys/unix": sysPolicy,
+	"golang.org/x/sys/windows": {
+		deny:  sysPolicy.deny,
+		other: "system",
+	},
+	"runtime": {
+		deny: map[string]string{
+			"Goexit": "exit",
+		},
+		allow: set("KeepAlive", "Gosched", "Caller", "Callers",
+			"CallersFrames", "FuncForPC", "Version", "NumCPU",
+			"NumGoroutine"),
+		other: "system",
+	},
+	"time": {
+		deny: map[string]string{
+			"Now":          "clock",
+			"Since":        "clock",
+			"Until":        "clock",
+			"Sleep":        "clock",
+			"After":        "clock",
+			"AfterFunc":    "clock",
+			"Tick":         "clock",
+			"NewTimer":     "clock",
+			"NewTicker":    "clock",
+			"LoadLocation": "clock",
+			"Local":        "clock",
+		},
+	},
+	"fmt": {
+		deny: map[string]string{
+			"Print":   "stdio",
+			"Printf":  "stdio",
+			"Println": "stdio",
+			"Scan":    "stdio",
+			"Scanf":   "stdio",
+			"Scanln":  "stdio",
+		},
+	},
+	"net": {
+		allow: set("ParseMAC", "ParseIP", "ParseCIDR", "IPv4", "IPv4Mask",
+			"CIDRMask", "JoinHostPort", "SplitHostPort"),
+		other: "network",
+	},
+	"github.com/xo/ox": {
+		deny: map[string]string{
+			"Run":                       "process",
+			"RunContext":                "process",
+			"RunError":                  "process",
+			"AppFrom":                   "process",
+			"NewContext":                "process",
+			"UserStateDir":              "env",
+			"RegisterConfigLoader":      "state",
+			"RegisterConfigLoaderOrder": "state",
+			"RegisterConfigFormat":      "state",
+		},
+	},
+	// an applet uses the types and the constants of proc, such as the
+	// settings of a wrapper, and runs a program only through inv.Runner
+	"github.com/xo/hail/proc": {
+		other: "exec",
+	},
+}
+
+// sysPolicy is the policy of syscall and golang.org/x/sys/unix.
+var sysPolicy = memberPolicy{
+	deny: map[string]string{
+		"Exit":              "exit",
+		"Stdin":             "stdio",
+		"Stdout":            "stdio",
+		"Stderr":            "stdio",
+		"Dup":               "stdio",
+		"Dup2":              "stdio",
+		"Dup3":              "stdio",
+		"Getenv":            "env",
+		"Setenv":            "env",
+		"Unsetenv":          "env",
+		"Clearenv":          "env",
+		"Environ":           "env",
+		"Getwd":             "dir",
+		"Chdir":             "dir",
+		"Fchdir":            "dir",
+		"Umask":             "umask",
+		"Setuid":            "privilege",
+		"Setgid":            "privilege",
+		"Setreuid":          "privilege",
+		"Setregid":          "privilege",
+		"Setresuid":         "privilege",
+		"Setresgid":         "privilege",
+		"Seteuid":           "privilege",
+		"Setegid":           "privilege",
+		"Setfsuid":          "privilege",
+		"Setfsgid":          "privilege",
+		"Setgroups":         "privilege",
+		"Chroot":            "privilege",
+		"Setrlimit":         "privilege",
+		"Prlimit":           "privilege",
+		"Setpriority":       "privilege",
+		"Setsid":            "privilege",
+		"Setpgid":           "privilege",
+		"Capset":            "privilege",
+		"Prctl":             "privilege",
+		"Unshare":           "privilege",
+		"Setns":             "privilege",
+		"SchedSetAttr":      "privilege",
+		"Exec":              "exec",
+		"ForkExec":          "exec",
+		"StartProcess":      "exec",
+		"Getpid":            "process",
+		"Getppid":           "process",
+		"Getuid":            "process",
+		"Geteuid":           "process",
+		"Getgid":            "process",
+		"Getegid":           "process",
+		"Getgroups":         "process",
+		"Syscall":           "system",
+		"Syscall6":          "system",
+		"RawSyscall":        "system",
+		"RawSyscall6":       "system",
+		"RawSyscallNoError": "system",
+	},
+	allow: set("Getpagesize", "ByteSliceToString", "ByteSliceFromString",
+		"BytePtrFromString", "BytePtrToString", "Major", "Minor", "Mkdev",
+		"SignalName", "SignalNum"),
+	other: "system",
+}
+
+// methods maps the full name of a method to the rule that its use breaks.
+var methods = map[string]string{
+	"(*os.File).Chdir": "dir",
+}
+
+// builtins maps a builtin function to the rule that its use breaks.
+var builtins = map[string]string{
+	"print":   "stdio",
+	"println": "stdio",
+}
+
+// denyImports maps an import to the rule that it breaks.
+var denyImports = map[string]string{
+	"unsafe":        "unsafe",
+	"flag":          "flag",
+	"os/signal":     "signal",
+	"os/exec":       "exec",
+	"log":           "stdio",
+	"log/slog":      "stdio",
+	"os/user":       "system",
+	"runtime/debug": "system",
+	"plugin":        "system",
+	"math/rand":     "state",
+}
+
+// allowImports holds the packages that an applet may import, besides the
+// packages that the analyzer checks and the packages of members. Each
+// package of the standard library here computes, or reaches the system
+// only through what an applet hands it, such as an io.Reader.
+var allowImports = set(
+	// the standard library
+	"archive/tar", "archive/zip", "bufio", "bytes", "cmp",
+	"compress/bzip2", "compress/flate", "compress/gzip", "compress/lzw",
+	"compress/zlib", "container/heap", "container/list", "container/ring",
+	"context", "crypto/md5", "crypto/rand", "crypto/sha1", "crypto/sha256",
+	"crypto/sha3", "crypto/sha512", "encoding", "encoding/ascii85",
+	"encoding/base32", "encoding/base64", "encoding/binary", "encoding/csv",
+	"encoding/hex", "encoding/json", "errors", "hash", "hash/adler32",
+	"hash/crc32", "hash/crc64", "hash/fnv", "html", "io", "io/fs", "iter",
+	"maps", "math", "math/big", "math/bits", "math/cmplx", "math/rand/v2",
+	"net/netip", "path", "regexp", "regexp/syntax", "slices", "sort",
+	"strconv", "strings", "sync", "sync/atomic", "text/tabwriter",
+	"unicode", "unicode/utf16", "unicode/utf8",
+	// the packages of hail that the applets share, which follow the rules
+	// of AGENTS.md
+	"github.com/xo/hail/vfs", "github.com/xo/hail/regex",
+	"github.com/xo/hail/pattern", "github.com/xo/hail/internal/cformat",
+	"github.com/xo/hail/internal/errtext",
+	// modules of the go.mod of hail, read on 2026-12-07
+	"github.com/xo/terminfo", "github.com/xo/magic",
+	"github.com/xo/magic/compress/bzip2", "github.com/xo/magic/compress/xz",
+	"github.com/xo/magic/compress/zlib", "github.com/xo/magic/compress/zstd",
+	"github.com/ulikunitz/xz", "github.com/ulikunitz/xz/lzma",
+	"golang.org/x/crypto/blake2b",
+)
+
+// set returns a set of the strings s.
+func set(s ...string) map[string]bool {
+	m := make(map[string]bool, len(s))
+	for _, v := range s {
+		m[v] = true
+	}
+	return m
+}

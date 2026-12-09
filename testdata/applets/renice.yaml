@@ -5,18 +5,25 @@
 # processes of a fake host.
 cases:
   - name: a process that does not exist
+    skipos: &skip1 {windows: "Windows has no priorities of Unix for a process"}
     args: [renice, "5", "99999999"]
   - name: a process that does not exist, with -p
+    skipos: *skip1
     args: [renice, "5", -p, "99999999"]
   - name: a process that does not exist, with -n
+    skipos: *skip1
     args: [renice, -n, "5", --pid, "99999999"]
   - name: a process that does not exist, relative
+    skipos: *skip1
     args: [renice, --relative, "1", "99999999"]
   - name: a negative priority
+    skipos: *skip1
     args: [renice, "-5", "99999999"]
   - name: a priority with a plus
+    skipos: *skip1
     args: [renice, "+5", "99999999"]
   - name: a group that does not exist
+    skipos: *skip1
     args: [renice, "5", -g, "99999999"]
   - name: a bad group
     args: [renice, "5", --pgrp, x]
@@ -25,6 +32,7 @@ cases:
   - name: a bad process
     args: [renice, "5", x]
   - name: a process and a user that do not exist
+    skipos: *skip1
     args: [renice, "5", -p, "99999999", -u, nosuchuser]
   - name: a flag at the end
     args: [renice, "5", -p]

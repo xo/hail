@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/xo/hail/expand"
+	"github.com/xo/hail/proc"
 )
 
 // setOption is an option of set -o, with its letter for set and $-. A
@@ -72,6 +73,22 @@ var shoptNames = []string{
 	"sourcepath", "varredir_close", "xpg_echo",
 }
 
+// appletShopts lists the options of shopt that only a build with an applet
+// has, so that shopt in any other build lists what bash lists (D48).
+// applet_fallback runs an applet for a name that PATH does not find, and
+// applet_process runs each applet as a copy of hail.
+var appletShopts = []string{"applet_fallback", "applet_process"}
+
+// ShoptNames returns the options of shopt, in the order that shopt lists
+// them. With applets, the list holds the options of a build that holds an
+// applet (D48), which sort before the others.
+func ShoptNames(applets bool) []string {
+	if !applets {
+		return slices.Clone(shoptNames)
+	}
+	return append(slices.Clone(appletShopts), shoptNames...)
+}
+
 // options holds the options of a shell.
 type options struct {
 	// set holds the options of set -o that are on.
@@ -83,6 +100,23 @@ type options struct {
 	// restricted is true when the restrictions of a restricted shell are
 	// on, as -r gives in $- (restricted.go).
 	restricted bool
+	// applets is true in a shell of a build that holds an applet. Its
+	// shopt then has the options of appletShopts.
+	applets bool
+}
+
+// names returns the options of shopt of o, in the order that shopt lists
+// them.
+func (o options) names() []string {
+	if o.applets {
+		return ShoptNames(true)
+	}
+	return shoptNames
+}
+
+// isShopt reports whether name is an option of shopt of o.
+func (o options) isShopt(name string) bool {
+	return slices.Contains(o.names(), name)
 }
 
 // newOptions returns the options that bash starts with.
@@ -156,7 +190,7 @@ func (o options) shellopts() string {
 // joined by colons.
 func (o options) bashopts() string {
 	var on []string
-	for _, name := range shoptNames {
+	for _, name := range o.names() {
 		if o.shopt[name] {
 			on = append(on, name)
 		}
@@ -191,7 +225,8 @@ func IsOption(name string) bool {
 	return isSetOption(name)
 }
 
-// IsShopt reports whether name is an option of shopt.
+// IsShopt reports whether name is an option of shopt in a build without
+// an applet. [ShoptNames] gives the options of a build with one.
 func IsShopt(name string) bool {
 	return slices.Contains(shoptNames, name)
 }
@@ -202,6 +237,11 @@ func IsShopt(name string) bool {
 func OptionDefault(name string, shopt bool) bool {
 	o := newOptions()
 	if shopt {
+		if name == "applet_fallback" {
+			// A build that cannot start a process runs an applet for a
+			// name that PATH does not find (D48).
+			return !proc.CanStart
+		}
 		return o.shopt[name]
 	}
 	return o.on(name)
@@ -214,15 +254,22 @@ func OptionDefault(name string, shopt bool) bool {
 // them. bash lists the options so for a lone -o, +o, -O or +O on its
 // command line.
 func ListOptions(shopt, commands bool, on func(name string) bool) string {
-	var b strings.Builder
 	if shopt {
-		for _, name := range shoptNames {
-			b.WriteString(shoptLine(name, on(name), false, commands, 20))
-		}
-		return b.String()
+		return ListShopts(shoptNames, commands, on)
 	}
+	var b strings.Builder
 	for _, opt := range setOptions {
 		b.WriteString(shoptLine(opt.name, on(opt.name), true, commands, 15))
+	}
+	return b.String()
+}
+
+// ListShopts lists the options names of shopt as [ListOptions] does, for
+// the list of a build that holds an applet, which [ShoptNames] gives.
+func ListShopts(names []string, commands bool, on func(name string) bool) string {
+	var b strings.Builder
+	for _, name := range names {
+		b.WriteString(shoptLine(name, on(name), false, commands, 20))
 	}
 	return b.String()
 }
@@ -321,7 +368,7 @@ func (s *Shell) ImportOptions() {
 	}
 	if v, ok := s.envOpts["BASHOPTS"]; ok {
 		for _, name := range strings.Split(v, ":") {
-			if name != "" && slices.Contains(shoptNames, name) {
+			if name != "" && s.opts.isShopt(name) {
 				_ = s.Shopt(name, true)
 			}
 		}
@@ -378,7 +425,7 @@ func (s *Shell) SetLetter(c byte, on bool) error {
 // Shopt turns the option of shopt name on or off, as shopt -s and the
 // command line option -O do.
 func (s *Shell) Shopt(name string, on bool) error {
-	for _, n := range shoptNames {
+	for _, n := range s.opts.names() {
 		if n != name {
 			continue
 		}
@@ -456,6 +503,11 @@ func (s *Shell) SetInteractive(on bool) {
 	s.opts.set["history"] = true
 	s.opts.set["histexpand"] = true
 	s.opts.shopt["expand_aliases"] = true
+	if s.opts.applets {
+		// An interactive shell runs each applet as a copy of hail, so
+		// that its jobs act as jobs of programs (D48).
+		s.opts.shopt["applet_process"] = proc.CanStart
+	}
 	if v := s.vars.lookup("PS1"); v == nil {
 		s.setVar("PS1", `\s-\v\$ `)
 	}

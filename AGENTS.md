@@ -37,6 +37,8 @@ every other agent read the same rules. Edit this file, not that one.
 | Running the Oils spec tests, the POSIX suites and the suites of real programs | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Checking the list of applets against coreutils and BusyBox | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Writing an applet, and recording the answers of its reference | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Checking the rules of an applet with the analyzer | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Running the cases of the applets through their binaries, the suites of coreutils, BusyBox and toybox, and the comparison on random runs | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Building with the texts of the help of bash, the tag gnubash | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Building and testing the WebAssembly builds | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Making the recordings in docs/demos | [CONTRIBUTING.md](CONTRIBUTING.md) |
@@ -111,8 +113,9 @@ of `docs/PLAN.md`. Ask the maintainers.
     version of Go, TinyGo, ox, rline or transit. `internal/cmd/golden`
     records the answers of bash, `internal/cmd/compat` runs the cases under a
     shell, and `internal/compat` reads the cases and the golden files and
-    compares the answers (D25). `internal/cmd/bench` measures hail against
-    bash and brush (W17). `web` packs and serves the browser build, and the
+    compares the answers (D25). `internal/cmd/bench` measures the time, the
+    memory and the size of hail against bash, brush and uutils (W17, W124).
+    `web` packs and serves the browser build, and the
     module in `test` drives it in Chrome (D31). `internal/cmd/wasip2tags`
     gives each build line the tag `wasip2` where it needs it (W31). Run it
     after a change to a build line. `internal/cmd/gnutexts` writes the
@@ -120,18 +123,39 @@ of `docs/PLAN.md`. Ask the maintainers.
     `internal/cmd/appletgen` writes the files of the applets from
     `applets/manifest.yaml` (D50, D54). Run it after a change to the
     manifest. `internal/cmd/appletgolden` records the answers of the
-    reference program of an applet (D51). None of these eleven is part of
-    hail, and rules 4, 12 and 14 do not apply to them.
+    reference program of an applet (D51). It also runs the cases through
+    the builds of the applets, and compares an applet with its reference on
+    random runs (W87, W107). `internal/cmd/appletvet` checks
+    the applets for the rules of D49 and D56 (W81). Run it after a change
+    under `applet` or `applets`. None of these twelve is part of hail, and
+    rules 4, 12 and 14 do not apply to them.
 14. Start a child only through `proc`. Under Go, `proc` uses `os/exec`. Under
     TinyGo, `os/exec` cannot start a child for a shell, and `proc` uses the
     spawner of D24. Code outside `proc` never imports `os/exec`.
 15. Run a build of hail only inside limits of processes and memory. A shell
     can start copies of itself without end, through `"$BASH"` in a script,
     and on 2026-11-28 a build of hail did this during a run of the YAML cases
-    and took the host down. `internal/cmd/compat`, `internal/cmd/golden`
-    and `internal/cmd/bench` contain themselves. Run every other command
+    and took the host down. `internal/cmd/compat`, `internal/cmd/golden`,
+    `internal/cmd/bench`, `appletgolden -check`, `appletgolden -fuzz` and
+    `contrib/applet-suites.sh` contain themselves. Run every other command
     that starts hail through `contrib/contain.sh`, such as
-    `contrib/contain.sh ./hail -c 'echo hi'`.
+    `contrib/contain.sh ./hail -c 'echo hi'`. The same holds for a probe, a
+    fuzzer or a benchmark that runs an applet or its reference. On
+    2026-12-06 a probe held the endless output of `ptx` in a shell variable,
+    and on 2026-12-07 a test of `watch` that never stopped grew to 55 GB.
+    Each took the host down. So:
+    - Run the whole script of a probe inside `contrib/contain.sh`, not only
+      the program that it tests, because the limits must cover the shell
+      that captures the output.
+    - Give each run a time limit, and cap each captured output, as in
+      `timeout 10 ptx ... | head -c 1000000`.
+    - Give every loop in a test a bound that holds even when the code under
+      test is wrong, such as a count of runs or of frames.
+    - Run TinyGo tests one package per command, and at most two TinyGo
+      builds at once.
+    - Put large inputs under `/var/tmp`, not under `/tmp`. `/tmp` can be a
+      file system in memory, whose files count against the limit of the
+      command that wrote them.
 
 ## Writing
 

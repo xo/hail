@@ -439,7 +439,7 @@ func (m *smatcher) brackmatch(p int, test rune, flags smFlags) (int, bool) {
 	p++
 	matched := false
 	for !matched {
-		cstart, cend := c, c
+		cstart := c
 		if c == '[' && (m.pc(p) == '=' || m.pc(p) == ':') {
 			if end, ok := m.parseSubbracket(p, flags); ok {
 				var hit bool
@@ -482,7 +482,7 @@ func (m *smatcher) brackmatch(p int, test rune, flags smFlags) (int, bool) {
 			p++
 		}
 		cstart = m.fold(cstart, flags)
-		cend = cstart
+		cend := cstart
 		isrange := false
 		if stop(c) {
 			return literal()

@@ -284,7 +284,9 @@ func (t *topper) loop(ctx context.Context) applet.Result {
 			_ = t.out.Flush()
 		}()
 		keys = make(chan byte, 16)
-		go readKeys(inv.Stdin, keys, done)
+		// The task is not waited for, because the read can block after the
+		// end of the applet.
+		applet.Go(func() { readKeys(inv.Stdin, keys, done) })
 	}
 	var prev *sample
 	for n := 0; t.o.iterations < 0 || n < t.o.iterations; n++ {
@@ -341,9 +343,7 @@ func (t *topper) wait(ctx context.Context, keys <-chan byte) (key byte, ok bool,
 		return 0, false, t.inv.Sleep(ctx, d)
 	}
 	sctx, cancel := context.WithCancel(ctx)
-	got := make(chan struct{})
-	go func() {
-		defer close(got)
+	task := applet.Go(func() {
 		select {
 		case b, open := <-keys:
 			key, ok = b, true
@@ -353,10 +353,13 @@ func (t *topper) wait(ctx context.Context, keys <-chan byte) (key byte, ok bool,
 			cancel()
 		case <-sctx.Done():
 		}
-	}()
+	})
 	err = t.inv.Sleep(sctx, d)
 	cancel()
-	<-got
+	if perr := task.Wait(); perr != nil {
+		// a panic of the task ends the applet, as a panic in Run does
+		panic(perr)
+	}
 	if ok {
 		err = nil
 	}

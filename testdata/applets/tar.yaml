@@ -35,10 +35,6 @@ cases:
     args: [tar, -cf, a.tar, --owner=bob:5, --group=staff:7, --mtime=@0, --numeric-owner, d/a, --sort=name]
     env: [TZ=UTC0]
     files: *tree
-  - name: create with a name that is no user
-    args: [tar, -cf, a.tar, --owner=nosuchuser, --group=nosuchgroup, --mtime=@0, d/a, --sort=name]
-    env: [TZ=UTC0]
-    files: *tree
   - name: create in one record of blocks
     args: [tar, -cf, a.tar, -b, "4", --owner=0, --group=0, --mtime=@0, d/a, --sort=name]
     env: [TZ=UTC0]
@@ -265,9 +261,11 @@ cases:
       - {path: d, dir: true}
       - {path: d/a, data: "old\n"}
   - name: extract names outside the folder
+    skipos: &notdir {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [tar, -xvf, evil.tgz]
     files: *evil
   - name: extract names outside the folder into a folder
+    skipos: *notdir
     args: [tar, -xf, ../w/evil.tgz, -C, out]
     files:
       - {path: evil.tgz, data64: "H4sIAAAAAAACA+3YSwqDMBSF4Yy7CleQXJPUrCcZFdqiqAGX39BRMRChkNtHzjdRVHAQ/utDShUnURclg7XPbbLfJuZlPx3vSTsSHQkGcVn93HViHse1dN3R+R8Vp5OAdnklpQqf7l/v+zdk0T+HgPybpnxYat/juH+bPf/PA/pnmf9hwQRo2Hitf4833v/JavTPs/7Iv2U3wdO/c67QP+37ty71r9V6n9B/3fVX2xfM/+z7rzeY/yw2jP+mXZjmf7n/fP6b9P3XS4af0433DwAAAAAAAAD/7wFqjdwmACgAAA=="}

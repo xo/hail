@@ -44,26 +44,30 @@ func kind(n *node) string {
 type attr struct {
 	key, value string
 	number     bool
+	// human is the size with a unit of -h and --si, which -J writes as
+	// a string in place of the number. -X writes the number.
+	human string
 }
 
 // attrs returns the metadata of n for -J and -X.
 func (t *tree) attrs(n *node) []attr {
-	if n.fi == nil {
+	fi := info(n)
+	if fi == nil {
 		return nil
 	}
 	var a []attr
 	o := &t.o
 	if o.perms {
-		a = append(a, attr{"mode", fmt.Sprintf("%04o", uint32(n.fi.Mode().Perm())|specialBits(n.fi.Mode())), false},
-			attr{"prot", modeString(n.fi.Mode()), false})
+		a = append(a, attr{key: "mode", value: fmt.Sprintf("%04o", uint32(fi.Mode().Perm())|specialBits(fi.Mode()))},
+			attr{key: "prot", value: modeString(fi.Mode())})
 	}
 	if o.user || o.group {
 		st, ok := statOf(n)
 		if o.user {
-			a = append(a, attr{"user", t.userName(st[0], ok), false})
+			a = append(a, attr{key: "user", value: t.userName(st[0], ok)})
 		}
 		if o.group {
-			a = append(a, attr{"group", t.groupName(st[1], ok), false})
+			a = append(a, attr{key: "group", value: t.groupName(st[1], ok)})
 		}
 	}
 	if o.size {
@@ -71,10 +75,17 @@ func (t *tree) attrs(n *node) []attr {
 		if o.du && n.dir {
 			s = n.du
 		}
-		a = append(a, attr{"size", strconv.FormatInt(s, 10), true})
+		var h string
+		switch {
+		case o.human:
+			h = human(s, 1024, "KMGTPE")
+		case o.si:
+			h = human(s, 1000, "kMGTPE")
+		}
+		a = append(a, attr{key: "size", value: strconv.FormatInt(s, 10), number: true, human: h})
 	}
 	if o.date {
-		a = append(a, attr{"time", t.dateText(n), false})
+		a = append(a, attr{key: "time", value: t.dateText(n)})
 	}
 	return a
 }
@@ -142,9 +153,12 @@ func (t *tree) jsonHead(n *node, ind string) {
 		fmt.Fprintf(t.w, ",\"target\":\"%s\"", jsonEscape(n.link))
 	}
 	for _, a := range t.attrs(n) {
-		if a.number {
+		switch {
+		case a.human != "":
+			fmt.Fprintf(t.w, ",\"%s\":\"%s\"", a.key, a.human)
+		case a.number:
 			fmt.Fprintf(t.w, ",\"%s\":%s", a.key, a.value)
-		} else {
+		default:
 			fmt.Fprintf(t.w, ",\"%s\":\"%s\"", a.key, jsonEscape(a.value))
 		}
 	}

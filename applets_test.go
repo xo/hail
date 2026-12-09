@@ -62,14 +62,14 @@ func TestAppletLinks(t *testing.T) {
 		// An applet that a signal ends ends hail with that signal.
 		{argv: []string{"yes"}, code: -1, signal: syscall.SIGTERM},
 		{argv: []string{"hail", "--applet=yes"}, code: -1, signal: syscall.SIGTERM},
-		// A known name that the build lacks fails with status 127, and
-		// never starts a shell.
-		{argv: []string{"cp", "a", "b"}, stderr: "cp: this build of hail has no applet cp\n", code: 127},
-		{argv: []string{"hail", "--applet=cp"}, stderr: "hail: --applet=cp: this build of hail has no applet cp\n", code: 127},
-		// A name that is not an applet is an error of the command line.
-		{argv: []string{"hail", "--applet=nope"}, stderr: "hail: --applet=nope: not an applet\n", code: 2},
-		{argv: []string{"hail", "--applet="}, stderr: "hail: --applet=: not an applet\n", code: 2},
-		{argv: []string{"hail", "--applet=sh"}, stderr: "hail: --applet=sh: not an applet\n", code: 2},
+		// A known name that the build lacks, and a name that is not an
+		// applet, fail as bash fails for a command that it does not find,
+		// and never start a shell.
+		{argv: []string{"cp", "a", "b"}, stderr: "hail: cp: command not found\n", code: 127},
+		{argv: []string{"hail", "--applet=cp"}, stderr: "hail: cp: command not found\n", code: 127},
+		{argv: []string{"hail", "--applet=nope"}, stderr: "hail: nope: command not found\n", code: 127},
+		{argv: []string{"hail", "--applet="}, stderr: "hail: : command not found\n", code: 127},
+		{argv: []string{"hail", "--applet=sh"}, stderr: "hail: sh: command not found\n", code: 127},
 		// Other names start the shell, and --applet counts only as the
 		// first argument.
 		{argv: []string{"sh", "-c", "echo shell"}, stdout: "shell\n"},

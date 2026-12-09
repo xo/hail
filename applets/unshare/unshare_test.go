@@ -101,8 +101,18 @@ func TestNamespaces(t *testing.T) {
 	if os.Geteuid() == 0 {
 		t.Skip("the cases are for a user that is not root")
 	}
-	if st, out := realRun(t, Unshare, "unshare", "-r", "true"); st != 0 {
+	// Ubuntu 24.04 lets a user make a user namespace, but AppArmor takes
+	// the capabilities in it away. Then unshare of util-linux cannot write
+	// its uid_map, and a mount namespace fails.
+	if st, out := realRun(t, Unshare, "unshare", "-rm", "true"); st != 0 {
 		t.Skipf("this host gives no user namespace to a user: %d %q", st, out)
+	}
+	finder := &applet.Invocation{FS: vfs.OS(), Dir: "/", Env: applet.Environ{"PATH=" + os.Getenv("PATH")}}
+	_, refErr := finder.LookPath("unshare")
+	if refErr == nil {
+		if st, out := realRun(t, nil, "unshare", "-rm", "true"); st != 0 {
+			t.Skipf("unshare of util-linux gets no user namespace on this host: %d %q", st, out)
+		}
 	}
 	uid, gid := strconv.Itoa(os.Geteuid()), strconv.Itoa(os.Getegid())
 	tests := []struct {
@@ -155,8 +165,6 @@ func TestNamespaces(t *testing.T) {
 			t.Errorf("-rp --mount-proc: got %d, %q; want 1, %q", st, out, want)
 		}
 	}
-	finder := &applet.Invocation{FS: vfs.OS(), Dir: "/", Env: applet.Environ{"PATH=" + os.Getenv("PATH")}}
-	_, refErr := finder.LookPath("unshare")
 	for _, test := range tests {
 		args := append([]string{"unshare"}, test.args...)
 		st, out := realRun(t, Unshare, args...)

@@ -1922,7 +1922,33 @@ On 2026-12-07 the package `applet`, its entry point `applet.Main`,
 every applet of the manifest that is not of the tier Out or Later uses
 them. The parts of `interp` that the applets share moved to
 `internal/cformat`, `internal/errtext`, `internal/sigdie` and
-`applets/internal/date`. The analyzer of D49 and D56 is not written yet.
+`applets/internal/date`.
+
+The maintainer approved the analyzer of D49 and D56 on 2026-12-07. Later
+that day `internal/cmd/appletvet` was in place. It needs
+`golang.org/x/tools` v0.53.0, which is now in the `go.mod` of hail. No
+package of hail imports `golang.org/x/tools`, so the builds of hail by Go,
+by TinyGo and for WebAssembly do not change. The tool checks every package
+under `applet` and `applets` except two harnesses of tests. A CI step runs
+it on Linux with the tag `applets`. Each rule names the decision that it
+comes from. The rules refuse the calls of D49, the file functions of
+AGENTS.md rule 12, and a start of a process that rule 14 and D57 do not
+allow. They refuse a call that goes around the clock or another part of
+`Host`, and `unsafe` and `go:linkname`. They refuse a write to a variable
+of a package after init, an `init` with side effects, a `go` statement,
+and an import that is not on the allowed list. D49 also asks the analyzer
+to find the calls in what an applet imports. The tool does this through
+the allowed list: an import is another package that the tool checks, or a
+package on the list, which a person read.
+
+The first run found six applets that broke a rule. diff and taskset now
+use `inv.Now` and `inv.PID`, and top and watch start their goroutines
+through `applet.Go`. The goroutines of sort recover a panic and wait, and
+the timer of timeout runs beside its child. Both have exceptions with
+reasons in `internal/cmd/appletvet/exceptions.go`, as do the files of the
+system in `applet`. Two problems remain. The goroutines of top and watch
+that read the standard input can outlive the applet, which D49 does not
+allow. The `Clock` of `Host` has no timer, which timeout needs.
 
 ## W82. Dispatch by the identity of the file
 
@@ -1959,11 +1985,41 @@ On 2026-12-07 the main function runs an applet before the starter (D48).
 A link with the name of a known applet runs that applet as a whole
 process, with every argument, and hail reads none of its own options. The
 first argument `--applet=NAME` runs the applet `NAME` with the arguments
-after it. A known name that the build lacks fails with status 127. A build
+after it. A known name that the build lacks, and a name after `--applet=`
+that is not an applet, print `hail: NAME: command not found` and fail with
+status 127, as the maintainer decided on 2026-12-07. A build
 with `-tags applets` holds every applet, and a build of hail registers `[`
 under the tag of its package. The rest of this entry is still to do: the
 dispatch in `runExternal`, the check of the parent of a starter, the pipe
 of the starter, and the options of `shopt`.
+
+On 2026-12-09 the rest of this entry is in place, except the tests with
+`sudo` as root. The main function gives the shell the applets of the build
+and opens `/proc/self/exe`, or the path of the executable on the other
+systems. `interp/appletfile.go` runs a file in the shell when it is that
+binary under the name of an applet, it has no set-ID bit, the user can run
+it, and the checks of the system pass. On Linux, those checks are no mount
+with `noexec`, no file capabilities and no confining security module. The
+same stat checks a hashed path again. A wrapper finds its program with the
+search of `execvp`. It runs the applet in the shell only when it gives the
+program no attribute of a process. The starter and the keeper start as
+`hail --hail-starter` through `/proc/self/exe`, check their parent, and
+read the request from a pipe on descriptor 3. The options of `shopt` exist
+in a build with an applet, with the defaults of D48. Tests in
+`dispatch_linux_test.go`, `interp/appletfile_linux_test.go` and
+`proc/request_test.go` compare `type`, `command -v`, `hash`, `exec`,
+`command -p` and a GNU program over a link with bash. They also run a link
+named `ls` as `ls --hail-starter -- /bin/sh`, a starter under `sh`, a shell
+of root in a user namespace, and a binary on a bind mount with `noexec`.
+These parts are still to do:
+
+- The tests in a container as root with `sudo` and a sudoers rule.
+- The checks of the system on macOS and the BSD systems. `vfs` gives no
+  flags of a mount there, so every file runs as a program, as D56 asks.
+- Landlock and seccomp. hail cannot see either, and treats a process under
+  them as not confined.
+- `timeout` runs its program as a process, also when the program is an
+  applet, until W83 makes a read of an applet end with its context.
 
 ## W83. Applets as jobs: signals, stops, statuses and panics
 
@@ -2028,9 +2084,97 @@ On 2026-12-07 every applet has its cases under `testdata/applets`, with
 the answers of its reference that `internal/cmd/appletgolden` recorded.
 `go test` runs each case on the file system in memory. A case can name a
 terminal, a locale and a time zone (W122), and the modes of its files keep
-the setuid, setgid and sticky bits. Still to do: the run of each case
-through a link to hail on a real directory, the runs of the suites of the
-references, and the fuzz test against the reference.
+the setuid, setgid and sticky bits.
+
+Later on 2026-12-07 the cases also ran on a real folder.
+`appletgolden -build hail` builds hail with `-tags applets` and makes a
+link to it for each applet, and `appletgolden -check` runs each case
+through the link of its name, with the links first on `PATH`. The links
+give the same answers as the standalone binaries of W107: on 2026-12-09,
+8,354 cases passed, 62 were skipped and none failed. W107 lists the 17
+cases that have `skipreal`, and why. CI runs the cases through the links
+of the Go build and of the TinyGo build.
+
+`contrib/applet-suites.sh` runs the suites of GNU coreutils 9.12, BusyBox
+1.38.0 and toybox 0.8.15 with the links first on `PATH`, and again with
+the programs of the host, and compares the two (D42, D51). The results
+of 2026-12-09 are below. A test is lost when it passes with the
+programs of the host and fails under hail. The files by applet are in
+`WORK/results`.
+
+- coreutils: under hail, 358 tests passed, 188 failed, 2 gave an error
+  and 103 were skipped. With the programs that coreutils built, 578
+  passed, none failed and 73 were skipped. 220 tests are lost. The most
+  are in `cp` (25 of 59 lost), `tail` (24 of 37), `ls` (13 of 52), `rm`
+  (12 of 45), `mv` (11 of 43), `dd` (11 of 21), `du` (9 of 29), `sort`
+  (7 of 27), `split` (6 of 15), `chmod` (5 of 15) and `df` (5 of 12).
+  Every test of `cut`, `expand`, `factor`, `tr` and `unexpand` that
+  passes on the host fails under hail. Many of these tests compare the
+  messages of GNU word for word. Two faults that they show: `true
+  --version > /dev/full` exits with 0, where GNU exits with 1, and the
+  message of `yes` on an error of writing differs from GNU's.
+- BusyBox: under hail, 551 tests passed, 96 failed and 11 were skipped.
+  With the programs of the host, 565 passed and 84 failed, because many
+  tests check options that only BusyBox has. 17 tests are lost: `cut`
+  (5: `-F` and a newline as the delimiter), `tar` (5: lists of files to
+  leave out, an archive of zeroed blocks, `--overwrite` and a folder
+  that cannot be written), `cmp` (2), `xxd -p -r` with bad characters
+  (2), `diff` of the standard input twice (1), `pidof` (1) and `xargs -I`
+  with empty lines (1). In one run, `diff -urN` hung on a folder that
+  holds a fifo, until the time limit of 600 seconds stopped it.
+- toybox: under hail, 1,554 tests passed, 110 failed and 3 were skipped.
+  With the programs of the host, 1,611 passed and 57 failed. 57 tests
+  are lost. Most are in `tar` (32 of 73 lost: an empty `-T`, times,
+  modes, links, long names and `xz`). The others are `diff` (3: line
+  formats and a symbolic link with `--no-dereference`), `chmod`, `find`,
+  `gzip`, `tail -f` and `xargs` (2 each), and `cut`, `dd`, `grep`,
+  `gunzip`, `head`, `killall`, `lsattr`, `mkdir`, `pidof`, `readlink`,
+  `taskset` and `touch` (1 each). The test of `diff` ran until the limit
+  of 600 seconds, under hail and on the host.
+
+`appletgolden -fuzz` compares an applet with its reference on random
+runs (D55, W109). It takes the flags from the help of the applet, gives
+them values from a list for each applet, and adds words that are not
+flags. It makes the input and the files at random, gives each run 10
+seconds and 1 MB of output, and writes each run that differs as a case.
+It knows `cat`, `cut`, `head`, `sort`, `tr`, `uniq` and `wc`. On
+2026-12-09, 3,000 runs of each, with the seed 7, found these faults:
+
+- All seven: GNU reads `--=` as an abbreviation of every long option,
+  and says that it is ambiguous. The applets say "unrecognized option".
+  The fault is in the reading of the options, in `applet.Parse` or in ox.
+- `cut`: `-F` turns on `-w`, so `-d` with `-F` gives "-d and -w are
+  mutually exclusive", where GNU takes the two. `-O --` takes `--` as the
+  end of the options, where GNU takes it as the value of `-O`. `-b '1 2'`
+  gives other bytes than GNU, and with `-w`, a `-d` of more than one byte
+  gives another message.
+- `head`: a number after an operand, as in `head --lines f2 -1`, gives
+  "invalid trailing option -- 1", where GNU first says that `f2` is not a
+  number. `-n -` quotes `-` where GNU quotes the empty string. GNU takes
+  `---` and the applet does not.
+- `sort`: `-C` with an extra operand names `-c` in the message, and so
+  does "options '-co' are incompatible". GNU opens every input and the
+  output before it sorts, so it names a missing file before a folder, and
+  makes the file of `-o` even when the input fails. A separate value of
+  `-y` that is not all digits is an option again in GNU. `--batch-size
+  18446744073709551616` is too large in GNU and taken by the applet.
+- `tr`: GNU tr stops at the first operand, so `tr a -d` translates to
+  `-d`. The applet reads `-d` as an option. With the flags and the
+  operands mixed, 1,237 of 3,000 runs differ, most of them for this
+  fault. `-fuzz` now puts the flags of `tr` first, and then 200 of 3,000
+  runs differ: an extra operand adds the line "Only one string may be
+  given when deleting without squeezing repeats", `[a*3]` in the first
+  string fails where GNU takes it, `-c '[:alpha:]' 0-9` passes where GNU
+  refuses it, and `-t -s '\t' ''` squeezes where GNU does not.
+- `uniq`: `-f`, `-s` and `-w` refuse `-0`, which GNU reads as 0. A bare
+  `--all-repeated` before `--all-repeated=append` gives "ambiguous
+  argument ''", where GNU names `append`. A count of characters to skip
+  past the largest number gives other lines than GNU.
+- `wc`: an empty name gives "'': No such file or directory", where GNU
+  says "invalid zero-length file name".
+
+Still to do: fix the faults above, give `-fuzz` more applets, and run the
+tests of GNU bash and the suites of D42 with the links first on `PATH`.
 
 ## W88. Measure the size, the start and the memory of applets
 
@@ -2045,6 +2189,34 @@ measures and fails on none. The maintainer also decided on 2026-12-06 that
 TinyGo builds the release for embedded use. The measures of TinyGo are the
 measures of that release, and the measures of Go show what the other
 builds cost.
+
+On 2026-12-09 `contrib/applet-sizes.sh` measured the builds on Linux on
+amd64. It gives the size of each file, and the size after `strip`. CI
+runs it on the standalone binaries and on hail with every applet, under
+Go and under TinyGo, and fails on none. The sizes in MB:
+
+| Build | Size | Without symbols |
+| --- | ---: | ---: |
+| hail, Go | 17.39 | 12.44 |
+| hail with `-tags applets`, Go | 28.69 | 20.66 |
+| hail, TinyGo | 27.08 | 7.65 |
+| hail with `-tags applets,noasm`, TinyGo | 51.82 | 10.79 |
+| The smallest standalone binary, `lsattr`, Go | 6.66 | 4.57 |
+| The median standalone binary, Go | 7.68 | 5.26 |
+| The largest standalone binary, `file`, Go | 9.29 | 6.46 |
+| The 177 standalone binaries together, Go | 1,364 | 935.8 |
+| The smallest standalone binary, `lsattr`, TinyGo | 5.30 | 0.72 |
+| The median standalone binary, TinyGo | 9.03 | 1.77 |
+| The largest standalone binary, `file`, TinyGo | 14.90 | 2.37 |
+| The 177 standalone binaries together, TinyGo | 1,575 | 304.2 |
+
+Without symbols, some binaries of TinyGo are: `true` 1.71, `cat` 1.75,
+`sort` 1.85, `grep` 1.86 and `ls` 1.90. The applets add 8.22 MB to hail
+under Go and 3.14 MB under TinyGo. A TinyGo binary is larger than a Go
+binary before `strip`, because it holds more debug data.
+
+Still to do: the time to run an applet, and the memory of a pipeline of
+ten applets.
 
 ## W89. An image for embedded use in incus
 
@@ -2201,8 +2373,56 @@ W88 the size of each binary.
 
 On 2026-12-07 `internal/cmd/appletgen` writes a folder under
 `applets/cmd` for each of the 177 applets, and CI builds each one with
-TinyGo, with the tag `noasm`. Still to do: the run of the golden cases
-through each binary, and the size of each binary for W88.
+TinyGo, with the tag `noasm`.
+
+Later on 2026-12-07 the golden cases ran through each binary.
+`appletgolden -build` builds the binaries with Go or with TinyGo into a
+folder, and `appletgolden -check` runs each case in a new temporary
+folder through the binary of its name, and compares the answer with the
+golden one. A case on a terminal runs on a pseudo-terminal. The tool runs
+inside limits of its own, and gives each run 20 seconds and 16 MB of
+output. CI runs it on Linux, through the binaries of Go in the job of each
+system and through the binaries of TinyGo in the job "Test the TinyGo
+applets". That job is apart from the job of TinyGo, because the builds
+of TinyGo took more than 39 of its 45 minutes.
+CONTRIBUTING.md tells how to run it.
+
+Through the binaries of Go, 17 cases failed at first. The 17 fail on a
+real folder and pass in memory, because the run in memory hides a fault.
+Each now has `skipreal` with its reason. On 2026-12-09, 8,354 cases
+passed through the binaries of Go and through the binaries of TinyGo,
+none failed, and 62 did not run: 45 have `skip` and 17 have `skipreal`.
+The causes of the 17:
+
+- `env --ignore-signal` (3 cases). A whole process cannot ignore a
+  signal for the program that it runs. `applet.ProcessRunner` fails with
+  "no copy of hail can set the signals of the program". In memory, the
+  runner of the cases ignores the attribute.
+- `mkdir -p` and `install -d` and `-D` under a umask that takes the bits
+  of the owner (4 cases). The applet gives the mode of a parent less the
+  umask, and the kernel takes the umask of the process from it again. A
+  parent gets 500 or 700, not 700 or 755, and `mkdir -p a/b` then fails.
+  The same fault can hit an applet in the shell, when the umask of hail
+  at its start takes those bits.
+- `mv` of a directory over a directory (3 cases). `vfs` renames with
+  `os.Rename`, which refuses a directory as the target with EEXIST.
+  rename(2) replaces an empty directory, and gives ENOTEMPTY for a full
+  one.
+- `unshare` (7 cases). In a whole process, `-p` without `--fork` unshares
+  the PID namespace of the process itself, and then the Go runtime cannot
+  start a thread and ends with "fatal error: newosproc". `--propagation`
+  and `--mount-proc` need the starter, which a whole process does not
+  have. In memory, `wraptest.User` runs the cases.
+
+`-skipped` also runs the cases with `skip`. Four of them pass on a real
+folder: `cksum` "debug", `diff` "not minimal", `pr` "pr -m -t x y nofile
+x" and `timeout` "the status 124 of the program". The reasons of the
+first three are maybe out of date. `split --filter` writes its line
+"executing with FILE" before the output of the filter, where GNU writes
+it after, and `tar -j` in a whole process fails with "bzip2: Cannot exec:
+Unsupported operation".
+
+Still to do: fix the faults above and remove their `skipreal`.
 
 ## W108. The fuzz harness and a fuzz target for each applet
 
@@ -2362,6 +2582,32 @@ On 2026-12-07 the applet `file` detects with `magic.Detect`, as this
 entry says until magic ships its interface. It moves to that interface
 when magic v0.10.0 ships.
 
+On 2026-12-09 the applet `file` moved to `magic.DetectFS` of magic
+v0.10.1. The applet gives DetectFS the files of the invocation through
+vfs. DetectFS names the kind of each file, a link, a broken link, a file
+that cannot be read and the numbers of a device. `-E` uses
+`magic.WithErrors`, `-Z` uses `magic.WithUncompressNoReport`, and `-P
+bytes=0` uses `magic.WithLimit(0)`. The applet still reads the standard
+input. Three differences between magic and file 5.48 stay, and the applet
+handles each so that it prints what file 5.48 prints:
+
+- DetectFS gives no Apple code and no extensions for a file that is not
+  regular or that it cannot open, as file does since its commit 5eff9dd8
+  (magic's D71). file 5.48 reads such a file in those forms, and so does
+  the applet.
+- magic follows file at commit b693eed3, after 5.48, which makes a file
+  that it cannot open an error with `-E` (magic's D48). file 5.48 prints
+  "regular file, no read permission", so the applet leaves out
+  `magic.WithErrors` for such a file.
+- A Result of DetectFS gives "" both for a form that failed and for the
+  NULL of libmagic. file 5.48 prints the NULL for `-E --mime-encoding` on
+  a broken link, so the applet leaves out `magic.WithErrors` for that
+  case.
+
+magic prints the text of the system for an errno other than ENOENT and
+EACCES, which on Windows is not the text of glibc. The applet gives magic
+each error with the text of glibc.
+
 ## W121. The applets of compression that Go lacks
 
 The maintainer said on 2026-12-06 that the formats of compression that Go
@@ -2489,21 +2735,223 @@ fixes of that day:
   holds a permutation in an array, and went from 3.5 and 4.7 to 1.7 and
   2.8. `factor` factors a number below 2^64 with no `math/big` and no
   division, and went from 3.4 and 6.8 to 0.8 and 0.9.
+- A fourth round on the same day changed `tree`, `cp`, `sort -c`,
+  `sort -m`, `numfmt` and `cksum`, with the numbers given as in the third
+  round.
+  `tree` opens each folder and calls lstat in it, and went from 1.6 and
+  2.4 to 1.1 and 1.5. `cp -r` and `cp -a` take the lstat of each entry
+  from the read of its folder, and do not look for a file in a folder that
+  they made. They went from 1.6 and 1.5 to 1.3 and 1.3. `sort -c` and the
+  merges of `sort` find the keys of a line once, as the sort itself does,
+  and compare a line with no key as bytes. `sort -c` went from 1.5 and 3.7
+  to 1.2 and 3.0, and `sort -m` from 1.5 and 2.7 to 1.1 and 2.4. `numfmt`
+  computes an integer below 2^53 with integers, and uses `math/big` only
+  where a long double could round near a point that changes the output. It
+  went from 9.3 and 14.5 to 0.5 and 0.5, and gives the same output as GNU.
+  `cksum` computes its CRC with the CRC of `hash/crc32`, which has the
+  same polynomial with its bits reversed and uses an instruction of the
+  CPU, on the bytes with their bits reversed. Under TinyGo it takes 16
+  bytes at a time from tables. The sums read files in pieces of 256 KB.
+  `cksum` went from 4.7 and 4.6 to 2.0 and 3.3, and `sum -s` from 3.4 to
+  2.4 under both. `tree --fromfile` now shows the mode 0000, the size 0,
+  the owner 0 and the time 0 for a node of the list, and the size 0 for
+  the list itself, as tree 2.3.2 does. `tree -J` writes a size of `-h` or
+  `--si` as a string, and `--device` takes three columns, as tree 2.3.2
+  does.
 
 These cases are still slow, and need more than a small fix:
 
-- `numfmt` computes each number with `math/big`, as the long double of
-  GNU needs.
+- `numfmt` computes a number with a fraction, or above 2^53, with
+  `math/big`, as the long double of GNU needs.
 - `grep` with a back reference runs a matcher at each place of the text.
   It takes about 12 times as long as GNU.
-- `cksum` takes 41 ms, and GNU cksum takes 5 ms, as it uses an
-  instruction of the CPU for the CRC.
+- `cksum` reverses the bits of each byte before the CRC of `hash/crc32`,
+  and that takes most of its time. Under TinyGo it has no instruction of
+  the CPU for the CRC.
+- `cp -r` opens and makes each file by its whole path. A walk that opens
+  and makes the files in the open folders needs more calls in `vfs.Dir`.
 - `unxz`, `xzcat` and `lzcat` take about 3.5 times as long as xz. The time
   is in the decoder of the module `github.com/ulikunitz/xz`.
 - `fmt` puts one word less than GNU fmt in some pieces near 5000 bytes,
   and the rule of GNU there is not known. On 10 MB of words, about 5600
   of 148000 lines differ. A first line of over 5000 bytes with `-c` or
   `-t` also differs, as GNU fmt drops a word there.
-- `tree` calls lstat on the whole path of every file, and takes 1.6
-  times as long as GNU tree. It needs the walk of `find`.
 
+## W124. The size and the speed of hail beside bash, brush and uutils
+
+The maintainer asked on 2026-12-09 for a comparison of size between bash
+with the programs that the applets follow, brush with the tools that it can
+hold, and hail built with Go and with TinyGo, with and without upx. The
+maintainer also asked to run each of them on a small suite of real
+scripts, with bash as the oracle, and to measure the time.
+`internal/cmd/bench` does both, with `--sizes` and `--suite`.
+CONTRIBUTING.md tells how to run them.
+
+brush 0.5.0 has no program of its own for coreutils. The feature
+`experimental-bundled-coreutils` of `brush-shell` links 81 tools of uutils
+coreutils 0.12.0 into the binary of brush. brush registers each as a
+builtin, and the builtin starts a copy of brush as `brush --invoke-bundled
+NAME`, so each tool runs in a process of its own. A builtin of brush wins
+over a tool of the same name. uutils 0.12.0 also builds one program,
+`coreutils`, for its 106 tools on Linux, and a program for each tool.
+
+The measures of 2026-12-09 ran on an AMD Ryzen 9 9950X with 32 threads,
+under Linux 6.18, with no other load. hail was built with Go 1.27.4 and
+TinyGo 0.45.0 and `CGO_ENABLED=0`, and packed with upx 5.2.0. bash and
+the references are the programs of Arch Linux on the host. brush and uutils
+were built in release mode with Rust 1.100.0. The profile of brush strips
+its binary. The sizes are in MB of 10^6 bytes:
+
+| What | Files | Size | Without symbols | upx --best | upx --lzma |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| bash | 1 | 1.20 | 1.20 | - | - |
+| The shared libraries of bash | 4 | 3.31 | 3.31 | - | - |
+| The references of 171 applets | 165 | 10.98 | 10.98 | - | - |
+| The shared libraries of the references | 33 | 18.78 | 18.78 | - | - |
+| bash, the references and their libraries | 200 | 31.33 | 31.33 | - | - |
+| brush | 1 | 7.95 | 7.95 | - | - |
+| brush with uutils | 1 | 17.56 | 17.56 | - | - |
+| uutils, one program for every tool | 1 | 15.01 | 13.77 | - | - |
+| uutils, one program for each of 106 tools | 106 | 184.83 | 163.21 | - | - |
+| hail, Go | 1 | 17.39 | 12.44 | 4.33 | 3.36 |
+| hail, Go, applets | 1 | 28.76 | 20.70 | 7.85 | 6.14 |
+| hail, TinyGo | 1 | 27.08 | 7.65 | 1.63 | 1.29 |
+| hail, TinyGo, applets | 1 | 51.98 | 10.82 | 3.07 | 2.45 |
+| The 177 standalone applets, Go | 177 | 1364.48 | 935.90 | - | - |
+| The 177 standalone applets, TinyGo | 177 | 1575.06 | 304.27 | - | - |
+
+The host lacks the reference of 7 applets: `arch`, `hd`, `ipaddr`,
+`iplink`, `ipneigh`, `iproute` and `iprule`. The libraries of the
+references include `libc` (2.22), `libcrypto` (6.02), `libbfd` (1.36),
+`libsystemd` (1.35) and `libm` (1.27). bash loads `libc`, `libreadline`,
+`libncursesw` and the dynamic linker. The output of `--sizes` lists all 34
+libraries, and the size of each standalone applet beside its reference.
+
+upx makes hail slow to start, because it unpacks the whole program on each
+start. Each build gave the right answer to `-c 'echo ok'`, and each build
+with applets to a pipeline of `sort` and `tr` in its process. The median of
+21 runs, in milliseconds:
+
+| Program | Plain | upx --best | upx --lzma |
+| --- | ---: | ---: | ---: |
+| bash `-c 'echo ok'` | 0.5 | - | - |
+| brush `-c 'echo ok'` | 1.3 | - | - |
+| brush with uutils `-c 'echo ok'` | 1.5 | - | - |
+| hail, Go, `-c 'echo ok'` | 1.7 | 36.0 | 145 |
+| hail, Go, applets, `-c 'echo ok'` | 1.9 | 43.1 | 242 |
+| hail, TinyGo, `-c 'echo ok'` | 1.2 | 18.9 | 61.0 |
+| hail, TinyGo, applets, `-c 'echo ok'` | 1.5 | 30.8 | 111 |
+| `true` of GNU | 0.3 | - | - |
+| `true` of uutils, one program for the tool | 0.4 | - | - |
+| `true` of brush with uutils, through `--invoke-bundled` | 0.8 | - | - |
+| `true`, a standalone applet, Go | 0.8 | - | - |
+| `true`, a standalone applet, TinyGo | 0.3 | - | - |
+| `true`, a link to hail, Go, applets | 1.3 | 42.8 | 246 |
+| `true`, a link to hail, TinyGo, applets | 0.5 | 29.9 | 110 |
+
+The suite has 23 scripts in `internal/cmd/bench/testdata/suite`. Each runs
+only builtins and programs that hail has as applets. A shell named `+a`
+is a build with applets, with a folder of links to it first on PATH, so
+that it runs each applet in its own process. The other shells run the
+programs of the host. brush+uu is brush with uutils. The table gives the
+median of 5 runs of bash in milliseconds, and the time of each other shell
+as a multiple of it:
+
+| Script | bash, ms | brush | brush+uu | Go | Go+a | TinyGo | TinyGo+a |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| arrays | 51.7 | 1.85 * | 1.90 * | 1.82 | 1.87 | 3.70 | 3.14 |
+| buildtree | 347 | 1.61 | 3.03 | 0.87 | 0.22 | 1.32 | 0.43 |
+| checksums | 89.1 | 1.99 | 2.07 | 1.80 | 1.72 | 5.11 | 4.38 |
+| completion | 261 | 1.70 | 2.33 | 0.69 | 0.48 | 1.19 | 0.91 |
+| configure | 20.1 | 1.31 | 2.24 | 0.90 | 0.49 | 1.37 | 0.73 |
+| csv | 10.4 | 1.86 | 3.38 | 1.14 | 0.82 | 1.72 | 1.18 |
+| debug | 2.8 | 2.03 * | 3.01 * | 1.62 | 1.73 | 2.28 | 1.89 |
+| deps | 393 | 0.28 | 0.30 | 0.37 | 0.38 | 0.60 | 0.60 |
+| diffpatch | 24.6 | 1.64 | 2.80 | 1.25 | 0.66 | 2.01 | 1.24 |
+| errors | 6.7 | 1.01 * | 1.48 * | 0.85 | 0.63 | 1.21 | 0.79 |
+| getopts | 57.7 | 2.25 | 2.29 | 2.25 | 2.27 | 4.42 | 4.93 |
+| ini | 9.4 | 1.45 | 2.57 | 0.98 | 0.71 | 1.55 | 1.04 |
+| jobs | 213 | - * | 1.16 * | 1.12 | 1.08 * | 1.40 | 1.42 * |
+| logsummary | 82.2 | 2.16 | 2.28 | 2.05 | 2.01 | 4.96 | 4.50 |
+| numbers | 40.1 | 1.07 | 1.29 | 1.01 | 0.97 | 2.59 | 1.62 |
+| smallfiles | 247 | 0.17 * | 0.21 * | 0.70 | 0.30 | 1.15 | 0.64 |
+| strings | 48.1 | 2.27 | 2.31 | 2.61 | 2.73 | 6.14 | 5.62 |
+| subprocs | 360 | 1.47 | 2.63 | 0.78 | 0.16 | 1.19 | 0.29 |
+| tarball | 18.2 | 1.37 | 1.78 | 1.20 | 0.72 | 1.64 | 1.13 |
+| template | 243 | 0.26 | 0.30 | 0.44 | 0.40 | 0.81 | 0.76 |
+| testlib | 50.2 | 1.10 | 1.76 | 0.75 | 0.36 | 1.06 | 0.59 |
+| textfmt | 8.2 | 2.15 | 3.03 * | 1.07 | 0.76 | 2.06 | 1.27 |
+| wordfreq | 59.0 | 2.37 | 2.41 | 1.98 | 1.99 | 4.23 | 4.04 |
+
+\* The answer differs from that of bash. brush is faster than bash on
+`deps` and `template`, which run many command substitutions of functions.
+On `smallfiles` brush stops early, after an error.
+
+Every shell, with the builds of hail that upx packed. The sum is of the
+medians of the 23 scripts. The geometric mean is of the multiples of the
+time of bash. The peak memory is the median and the largest of the medians
+of the scripts. bash and TinyGo stayed under the 5.8 MB of the helper that
+starts each shell on most scripts:
+
+| Shell | Sum, ms | Geometric mean | Peak RSS, MB | Largest peak, MB | Passes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| bash | 2642 | 1.00 | <= 5.8 | 7.5 | oracle |
+| brush | 2832 | 1.27 | 8.9 | 13.6 | 18 of 23 |
+| brush+uu | 4337 | 1.67 | 11.2 | 16.1 | 17 of 23 |
+| Go | 2407 | 1.09 | 20.9 | 22.9 | 23 of 23 |
+| Go, upx --best | 4080 | 2.28 | 24.6 | 25.7 | 23 of 23 |
+| Go, upx --lzma | 8738 | 5.10 | 24.1 | 25.9 | 23 of 23 |
+| Go+a | 1736 | 0.77 | 25.8 | 29.1 | 22 of 23 |
+| Go+a, upx --best | 3324 | 2.02 | 31.2 | 34.7 | 22 of 23 |
+| Go+a, upx --lzma | 10922 | 6.61 | 30.2 | 32.9 | 22 of 23 |
+| TinyGo | 4390 | 1.91 | 5.9 | 9.1 | 23 of 23 |
+| TinyGo, upx --best | 5072 | 2.69 | 7.4 | 12.9 | 23 of 23 |
+| TinyGo, upx --lzma | 6675 | 4.04 | 7.5 | 13.0 | 23 of 23 |
+| TinyGo+a | 3286 | 1.33 | 6.4 | 11.0 | 22 of 23 |
+| TinyGo+a, upx --best | 4408 | 2.46 | 10.2 | 14.8 | 22 of 23 |
+| TinyGo+a, upx --lzma | 7481 | 4.65 | 10.3 | 14.6 | 22 of 23 |
+
+brush failed these scripts, with and without uutils:
+
+- `arrays`: `(( ))` on an associative array reads an empty value.
+- `debug`: `local -n` does not work.
+- `errors`: an ERR trap does not run, and a trap on TERM in a subshell
+  ends brush with the status 143.
+- `jobs`: `wait -n` is not implemented. brush gave no answer in 30
+  seconds.
+- `smallfiles`: `(( ))` fails on a key that holds `@`.
+- `textfmt`, under uutils only: `fmt -w 50` and `pr -3` lay out the text
+  in another way.
+
+The faults of hail that the suite showed, and the checks after it:
+
+- An applet that runs in the process of the shell opens `/dev/fd/N`,
+  `/dev/stdin` and the other names of `/dev/fd` as the descriptors of the
+  process of hail, not of the shell. `cat <(echo hi)` fails with `No such
+  file or directory`, and `echo hi | cat /dev/stdin` prints nothing.
+- `exec 7< file; cat /dev/fd/7 | head -c 20` never ends in a build with
+  applets, and the shell then ignores SIGTERM. Only SIGKILL ends it.
+
+Both faults were fixed on 2026-12-09. An applet in the shell now opens the
+names of `/dev/fd` as the descriptors of the command. On Linux it opens the
+real descriptor again through `/proc/self/fd`, as a child does, so each
+open of a regular file has an offset of its own. On the other systems it
+shares the descriptor, as `/dev/fd` of the BSDs and of macOS does. The
+second fault came from the first, as `cat` read a descriptor of hail that
+never ends.
+
+The check of SIGTERM found that a shell that is not interactive ignored a
+signal that ends it while it waited for a pipeline, a subshell `( )` or a
+command substitution, in every build. bash ends at once then. The shell at
+the top now acts on the signal while it waits for these, and while it
+waits for an applet in its process, which runs on a goroutine of its own.
+A subshell on the goroutine of the shell at the top acts on the signals of
+that shell too. `TestAppletDevFd` and `TestSignalWhileWaiting` test this.
+
+`internal/cmd/bench` now gives up on the output of a run 2 seconds after
+the helper ends, and kills what a run leaves in its scope. A coprocess of
+brush with uutils lived on in a process group of its own, held the output
+open, and stopped the whole suite.
+
+Still to do: run `--sizes` and `--suite` in CI, which needs brush and
+uutils there.

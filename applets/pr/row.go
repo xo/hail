@@ -130,7 +130,9 @@ func (p *pr) row(cells []cell) error {
 			origin = w.pos - p.numWidth
 		}
 		ct := cellText{origin: origin, limit: -1, tabify: p.o.outTabs.set, rawOrigin: p.o.indent, firstFull: true}
-		if p.o.number && p.o.numSep == '\t' {
+		if p.o.number && (p.o.numSep == '\t' || p.align && p.o.merge) {
+			// In a merge of one file, a tab after the number moves to a
+			// stop counted from the start of the text.
 			ct.rawOrigin = w.pos
 		}
 		ct.wholeTab = p.o.outTabs.set
@@ -143,10 +145,10 @@ func (p *pr) row(cells []cell) error {
 		return nil
 	}
 	// The margin is written even on an empty row. Before a first cell
-	// of -a that writes nothing, it joins the white space after that
-	// cell.
+	// of -a or of a merge that writes nothing, it joins the white space
+	// after that cell.
 	w.space(p.o.indent)
-	if !p.o.across || !cells[0].vanish {
+	if !p.o.across && !p.o.merge || !cells[0].vanish {
 		w.flush()
 	}
 	prevEnd := 0
@@ -157,6 +159,13 @@ func (p *pr) row(cells []cell) error {
 	var held *bytes.Buffer
 	// before marks white space held back before held starts.
 	extra, seen, before := false, false, false
+	// tailEOF marks a row whose last line ended the file with no newline,
+	// and started a row that starts another line of the first file.
+	tailEOF, started := false, false
+	// dropSpace drops the next space between columns, and dropAll every
+	// space up to the next cell. holdSep holds back the spaces between
+	// the columns for the rest of the row.
+	dropSpace, dropAll, holdSep := false, false, false
 	out := w.out
 	for i, c := range cells {
 		if p.o.merge && !p.align && i == 1 && cells[0].empty && !c.empty {
@@ -178,6 +187,10 @@ func (p *pr) row(cells []cell) error {
 			if c.empty {
 				held = new(bytes.Buffer)
 				w.out = held
+			} else if !c.noEOL {
+				// After a cell with a line that ended with a
+				// newline, the row is written as any other.
+				extra = false
 			}
 		}
 		start := p.o.indent + i*(p.colWidth+len(p.sep))
@@ -206,9 +219,13 @@ func (p *pr) row(cells []cell) error {
 			continue
 		}
 		if i > 0 {
+			if dropAll {
+				w.pos = w.done
+			}
 			// over is set when the text of the cell before went past
 			// the end of its column.
 			over := p.align && max(w.done, w.mark) > prevEnd
+			wasOver := over
 			switch {
 			case over && strings.HasPrefix(p.sep, " ") && w.done <= prevEnd:
 				// The white space held back is dropped. A first space
@@ -233,12 +250,16 @@ func (p *pr) row(cells []cell) error {
 					over = false
 				}
 				switch s := p.sep[j]; {
+				case s == ' ' && dropAll:
+				case s == ' ' && dropSpace:
+					dropSpace = false
 				case (s == ' ' || s == '\t') && over:
 					// A space or a tab between columns after a cell
 					// that went past its column takes no place.
-				case s == ' ' && w.pos == w.done:
+				case s == ' ' && w.pos == w.done && !wasOver && !holdSep:
 					// With no white space held back, the reference
-					// writes a space between columns at once.
+					// writes a space between columns at once, unless
+					// the cell before went past its column.
 					w.text(" ", 1)
 				case s == ' ':
 					w.space(1)
@@ -265,6 +286,7 @@ func (p *pr) row(cells []cell) error {
 				}
 				w.flush()
 			}
+			dropAll = false
 		}
 		cellStart := w.pos
 		if p.o.number && (!p.o.merge || i == 0) && !c.vanish {
@@ -308,6 +330,13 @@ func (p *pr) row(cells []cell) error {
 			// with it.
 			ct.origin, ct.limit, ct.firstFull = cellStart, end, true
 			ct.firstFits = !p.o.merge && !c.vanish
+			// The text of a cell that the cell before pushed on keeps
+			// its full width.
+			textAt := start
+			if p.o.number && !c.vanish {
+				textAt += p.numWidth
+			}
+			ct.limit += max(0, w.pos-textAt)
 		case p.sep == "\t":
 			ct.raw, ct.wholeTab, ct.rawOrigin = true, true, w.pos
 		}
@@ -333,22 +362,51 @@ func (p *pr) row(cells []cell) error {
 			// The first line of the row ended with no newline. At
 			// the end of the file, it is the last line, and the first
 			// file starts another.
-			extra = true
+			extra, started = true, true
 			held = new(bytes.Buffer)
 			w.out = held
 			// With a margin, the reference holds that white space
 			// back as it does the rest.
 			before = w.pos > w.done && p.o.indent == 0 && c.eof
-			if p.o.number && i == 0 && c.eof {
+			switch {
+			case p.o.indent > 0 && c.eof && !p.align && p.o.number && i == 0:
+				// In columns that it does not pad, it drops that
+				// white space, writes the number of the other line
+				// with no white space around it, and drops the
+				// spaces between the columns after it.
+				w.pos = w.done
+				n := strconv.Itoa(c.next)
+				if len(n) > p.o.numDigits {
+					n = n[len(n)-p.o.numDigits:]
+				}
+				w.text(n, len(n))
+				if p.o.numSep != '\t' {
+					w.text(string(p.o.numSep), 1)
+				}
+				dropAll, holdSep = true, true
+			case p.o.indent > 0 && c.eof && !p.align && !p.o.number:
+				// In columns that it does not pad, it drops that
+				// white space, and the first space between the
+				// columns after it.
+				w.pos, dropSpace, holdSep = w.done, true, true
+			case p.o.number && i == 0 && c.eof:
 				w.flush()
 				p.number(w, c.next, w.pos)
 				before = false
 			}
 		}
-		seen = seen || !c.empty
+		seen = seen || !c.empty || c.vanish
+		if !c.empty {
+			tailEOF = c.eof
+		}
 		prevEnd = end
 	}
 	w.out = out
+	if p.o.merge && !p.align && tailEOF && !started {
+		// A merge that does not pad its columns writes the white space
+		// at the end of a last line with no newline.
+		w.flush()
+	}
 	w.end()
 	return nil
 }

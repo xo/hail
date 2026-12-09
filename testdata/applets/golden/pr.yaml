@@ -3635,3 +3635,202 @@ cases:
   - path: f
     data: " \n\x7f"
     mode: "644"
+- name: a space between columns after a number past its column is held
+  stdout: ""
+  stdout64: CSAxCWF8CSAzCWMKCSAyCWJ8CSA0CWQK
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+      c
+      d
+    mode: "644"
+- name: a cell that the cell before pushed keeps its full width
+  stdout: " 1.\\3512.yy3.zz\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data64: 6Qp5eXl5eXl5eXl5eQp6enp6enp6enp6enp6enoK
+    mode: "644"
+- name: a pushed cell keeps its full width after a cell of four columns
+  stdout: " 1.1   2.2   3.3   4.b\t 5.yyy\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data64: MQoyCjMKYukKeXl5eQo=
+    mode: "644"
+- name: a first line of a merge that does not fit takes its place in the row
+  stdout: "       \t      \n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      	
+    mode: "644"
+  - path: b
+    data: " "
+    mode: "644"
+  - path: c
+    mode: "644"
+- name: the margin joins the white space after a first line of a merge that does not fit
+  stdout: ""
+  stdout64: CSAgCSAK
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      	
+    mode: "644"
+  - path: b
+    data: " "
+    mode: "644"
+  - path: c
+    mode: "644"
+- name: a merge with -J writes the white space at the end of a last line with no newline
+  stdout: |
+    x	a  
+    z	
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      x
+      z
+    mode: "644"
+  - path: b
+    data: "a  "
+    mode: "644"
+- name: a merge with -s writes the white space at the end of a last line with no newline
+  stdout: ""
+  stdout64: eDp5OmEJICAgICAK
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      x
+    mode: "644"
+  - path: b
+    data: |
+      y
+    mode: "644"
+  - path: c
+    data: "a \t "
+    mode: "644"
+- name: a padded merge drops the white space at the end of a last line with no newline
+  stdout: |
+    x				    a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      x
+    mode: "644"
+  - path: b
+    data: "a  "
+    mode: "644"
+- name: a merge writes the columns after a line that follows a last line with no newline
+  stdout: |
+    o		a	
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: o
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c
+    data: |
+      a
+    mode: "644"
+  - path: d
+    mode: "644"
+- name: a merge holds the columns after a second last line with no newline
+  stdout: "o : x\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: o
+    mode: "644"
+  - path: b
+    data: x
+    mode: "644"
+  - path: c
+    mode: "644"
+- name: a merge with a margin drops the white space after a last line with no newline
+  stdout: "  o  :x\t  :\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: "o "
+    mode: "644"
+  - path: b
+    data: |
+      x
+    mode: "644"
+  - path: c
+    mode: "644"
+- name: a merge with a margin writes the number of the other line with no white space
+  stdout: "     1\t o | x\n     2\t p3|y\n     4 | z\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |-
+      o
+      p
+    mode: "644"
+  - path: b
+    data: |
+      x
+      y
+      z
+    mode: "644"
+- name: a merge with a margin and a number with a separator
+  stdout: "   1:o2:\tx\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: o
+    mode: "644"
+  - path: b
+    data: |
+      x
+    mode: "644"
+- name: a merge with a margin and a header
+  stdout: ""
+  stdout64: CQoKICAgICAgICBEICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBQYWdlIDEKCgoJb3wgCgoKCgoKCg==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: o
+    mode: "644"
+  - path: b
+    mode: "644"
+  - path: c
+    mode: "644"
+- name: a merge of one file counts a tab after a number from the start of the text
+  stdout: "      1:b\txxxxxx\n      2:bcdefghij\n      3:\txxxxxx\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      b	xxxxxxxxxxxx
+      bcdefghij	xxxx
+      	xxxxxxxxxxxx
+    mode: "644"

@@ -1,0 +1,185 @@
+package interp
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io/fs"
+	"strings"
+	"syscall"
+
+	"github.com/xo/hail/applet"
+	"github.com/xo/hail/proc"
+)
+
+// initApplets sets up the applets of the shell from cfg. The options
+// applet_fallback and applet_process exist only in a build that holds an
+// applet. applet_fallback is on only in a build that cannot start a
+// process, and SetInteractive turns applet_process on (D48).
+func (s *Shell) initApplets(cfg Config) {
+	s.applets = cfg.Applets
+	if s.applets == nil {
+		return
+	}
+	s.opts.applets = true
+	s.opts.shopt["applet_fallback"] = !proc.CanStart
+	s.binary = newHailBinary(cfg.Binary)
+	s.appletCopies = appletCopies(s.ns)
+}
+
+// shareApplets gives the new shell s the applets of the shell p, with the
+// options of a new shell that is not interactive.
+func (s *Shell) shareApplets(p *Shell) {
+	s.applets, s.binary, s.appletCopies = p.applets, p.binary, p.appletCopies
+	if s.applets != nil {
+		s.opts.applets = true
+		s.opts.shopt["applet_fallback"] = !proc.CanStart
+	}
+}
+
+// runNoFile runs the applet cmd for the command args, whose name the search
+// of PATH did not find, as applet_fallback asks. The applet runs in the
+// shell, or as a copy of hail with the name of the applet (D48).
+func (s *Shell) runNoFile(cmd *applet.Command, args []string) error {
+	if s.appletInShell() {
+		s.status = s.runApplet(cmd, args)
+		return nil
+	}
+	return s.runFile(s.self, args)
+}
+
+// wrapperRunner returns the runner of the programs of the wrappers of the
+// shell, such as env, xargs and find -exec.
+func (s *Shell) wrapperRunner() applet.Runner {
+	pr := &applet.ProcessRunner{Starter: s.self, Umask: s.procUmask}
+	if s.applets == nil {
+		if !proc.CanStart {
+			return nil
+		}
+		return pr
+	}
+	return &appletRunner{
+		proc:     pr,
+		finder:   s.finder(),
+		inShell:  s.appletInShell(),
+		fallback: s.opts.shopt["applet_fallback"],
+		self:     s.self,
+	}
+}
+
+// appletRunner runs the program of a wrapper that runs in the shell. It
+// finds the program as a file on PATH, as the GNU wrapper does, and never
+// as a function, an alias or a builtin of the shell (D56). When that file
+// is hail under the name of an applet, the applet runs in the shell, as
+// the shell runs it (D48). A program that needs an attribute of a process,
+// such as the priority of nice or the session of setsid, starts as a
+// process, which is a copy of hail when its file is hail.
+//
+// The runner holds what it needs from the shell when the wrapper starts,
+// so that a wrapper such as xargs -P can run programs from many
+// goroutines.
+type appletRunner struct {
+	proc   *applet.ProcessRunner
+	finder *appletFinder
+	// inShell is true when an applet runs in the shell, and not as a copy
+	// of hail. fallback is applet_fallback, and self the path of hail.
+	inShell  bool
+	fallback bool
+	self     string
+}
+
+// Run runs the program argv[0] with the arguments argv.
+func (r *appletRunner) Run(ctx context.Context, inv *applet.Invocation, argv []string) (applet.Result, error) {
+	if len(argv) > 0 {
+		if cmd, found := r.applet(inv, argv[0]); cmd != nil {
+			switch {
+			case r.inShell:
+				return runHere(ctx, cmd, inv, argv, r), nil
+			case !found:
+				// No file has the name. A copy of hail runs the applet.
+				return r.proc.Run(ctx, inv, append([]string{r.self, appletOption + cmd.Name}, argv[1:]...))
+			}
+		}
+	}
+	return r.proc.Run(ctx, inv, argv)
+}
+
+// RunAttr runs the program argv[0] with the arguments argv and the
+// attributes attr. An applet runs in the shell only for a wrapper that
+// sets no attribute. Any other program starts as a process.
+func (r *appletRunner) RunAttr(ctx context.Context, inv *applet.Invocation, argv []string, attr applet.ProcAttr) (applet.Result, error) {
+	if plainAttr(&attr) {
+		return r.Run(ctx, inv, argv)
+	}
+	return r.proc.RunAttr(ctx, inv, argv, attr)
+}
+
+// RunUsage runs the program as a process, and gives its resources, as time
+// needs them.
+func (r *appletRunner) RunUsage(ctx context.Context, inv *applet.Invocation, argv []string) (applet.Result, proc.Usage, error) {
+	return r.proc.RunUsage(ctx, inv, argv)
+}
+
+// appletOption is the option of hail that runs an applet by its name, as
+// in hail --applet=cp.
+const appletOption = "--applet="
+
+// applet returns the applet that the program name runs, or nil when the
+// program is not an applet that the shell runs. found is false when no
+// file has the name and applet_fallback runs the applet.
+func (r *appletRunner) applet(inv *applet.Invocation, name string) (cmd *applet.Command, found bool) {
+	path, err := inv.LookPath(name)
+	if err != nil {
+		if r.fallback && errors.Is(err, fs.ErrNotExist) && !strings.Contains(name, "/") {
+			return r.finder.forName(name), false
+		}
+		return nil, false
+	}
+	path = inv.Abs(path)
+	fsys, rel, err := inv.Resolve(path)
+	if err != nil {
+		return nil, false
+	}
+	return r.finder.forFile(path, fsys, rel), true
+}
+
+// plainAttr reports whether attr gives the program no attribute of a
+// process. The signals of timeout are such an attribute: an applet in the
+// shell cannot end in the middle of a read until W83.
+func plainAttr(attr *applet.ProcAttr) bool {
+	return !attr.NewGroup && !attr.Setsid && !attr.Replace && !attr.Ctty && !attr.Fork && !attr.Detach &&
+		len(attr.Ignore) == 0 && len(attr.Default) == 0 && attr.Signals == nil &&
+		!attr.Settings.Changes() && attr.Namespaces == nil
+}
+
+// runHere runs the applet cmd with the arguments argv in the shell, with
+// what inv gives a program: its files, its directory, its environment and
+// its umask. A panic in the applet gives one line and the end by SIGABRT,
+// as the shell gives it (D49).
+func runHere(ctx context.Context, cmd *applet.Command, inv *applet.Invocation, argv []string, r applet.Runner) (res applet.Result) {
+	child := &applet.Invocation{
+		Args:        argv,
+		Stdin:       inv.Stdin,
+		Stdout:      inv.Stdout,
+		Stderr:      inv.Stderr,
+		Descriptors: inv.Descriptors,
+		FS:          inv.FS,
+		Dir:         inv.Dir,
+		Env:         inv.Env,
+		Umask:       inv.Umask,
+		Host:        inv.Host,
+		Runner:      r,
+		PipeIgnored: inv.PipeIgnored,
+		Applet:      cmd.Name,
+		Direct:      true,
+	}
+	defer func() {
+		if v := recover(); v != nil {
+			if inv.Stderr != nil {
+				fmt.Fprintf(inv.Stderr, "%s: panic: %v\n", argv[0], v)
+			}
+			res = applet.Killed(syscall.Signal(6))
+		}
+	}()
+	return cmd.Run(ctx, child)
+}

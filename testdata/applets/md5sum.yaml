@@ -36,11 +36,13 @@ cases:
     files:
       - {path: a, data: "abc"}
   - name: names to escape
+    skipos: &skip1 {windows: "On Windows a backslash in a name separates folders, so the file b\\c cannot exist"}
     args: [md5sum, "b\\c", "n\nl"]
     files:
       - {path: "b\\c", data: "x"}
       - {path: "n\nl", data: "x"}
   - name: names to escape with a tag
+    skipos: *skip1
     args: [md5sum, --tag, "b\\c", "n\nl"]
     files:
       - {path: "b\\c", data: "x"}
@@ -85,6 +87,7 @@ cases:
   - name: check and binary
     args: [md5sum, -c, -b, a]
   - name: check
+    skipos: *skip1
     args: [md5sum, -c, sums]
     files:
       - {path: a, data: "abc"}
@@ -232,6 +235,7 @@ cases:
       - {path: a, data: "abc"}
       - {path: sums, data: "900150983cd24fb0d6963f7d28e17f72  a\0junk\n"}
   - name: check escapes
+    skipos: *skip1
     args: [md5sum, -c, -w, sums]
     files:
       - {path: "b\\c", data: "x"}

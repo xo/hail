@@ -3,8 +3,10 @@ package file
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"io"
 	"io/fs"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -60,6 +62,28 @@ func write(t *testing.T, mem *vfs.Mem, name, data string, mode fs.FileMode) {
 	}
 }
 
+// mkdev returns the number of the device major/minor, for a major and a
+// minor below 256, in the form that the C library of the system gives.
+// macOS keeps the major in the top 8 bits. Linux, FreeBSD and NetBSD
+// keep a small major in the second byte.
+func mkdev(major, minor uint64) uint64 {
+	if runtime.GOOS == "darwin" {
+		return major<<24 | minor
+	}
+	return major<<8 | minor
+}
+
+// devNumbers returns the major and the minor number of a device as file
+// prints them after its kind. libmagic prints them only on a system of
+// Unix.
+func devNumbers(major, minor int) string {
+	switch runtime.GOOS {
+	case "windows", "js", "wasip1", "plan9":
+		return ""
+	}
+	return fmt.Sprintf(" (%d/%d)", major, minor)
+}
+
 // TestKinds holds what file 5.48 printed for files that the cases cannot
 // make: modes with setuid, setgid and sticky bits, devices, named pipes,
 // and files that the user cannot read.
@@ -71,10 +95,10 @@ func TestKinds(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := root.Mknod("w/null", fs.ModeCharDevice|0o666, 1<<8|3); err != nil {
+	if err := root.Mknod("w/null", fs.ModeCharDevice|0o666, mkdev(1, 3)); err != nil {
 		t.Fatal(err)
 	}
-	if err := root.Mknod("w/sda1", fs.ModeDevice|0o660, 8<<8|1); err != nil {
+	if err := root.Mknod("w/sda1", fs.ModeDevice|0o660, mkdev(8, 1)); err != nil {
 		t.Fatal(err)
 	}
 	if err := root.Mkfifo("w/ff", 0o644); err != nil {
@@ -106,7 +130,10 @@ func TestKinds(t *testing.T) {
 		out  string
 		st   int
 	}{
-		{root, []string{"null", "sda1", "ff", "sd"}, "null: character special (1/3)\nsda1: block special (8/1)\nff:   fifo (named pipe)\nsd:   sticky, directory\n", 0},
+		{root, []string{"null", "sda1", "ff", "sd"}, "null: character special" + devNumbers(1, 3) + "\nsda1: block special" + devNumbers(8, 1) + "\nff:   fifo (named pipe)\nsd:   sticky, directory\n", 0},
+		{root, []string{"-E", "null", "ff"}, "null: character special" + devNumbers(1, 3) + "\nff:   fifo (named pipe)\n", 0},
+		{root, []string{"-E", "-s", "null", "ff"}, "null: empty\nff:   ERROR: (null)\n", 1},
+		{root, []string{"--extension", "null"}, "null: ???\n", 0},
 		{root, []string{"-i", "null", "sda1", "ff", "sd"}, "null: inode/chardevice; charset=binary\nsda1: inode/blockdevice; charset=binary\nff:   inode/fifo; charset=binary\nsd:   inode/directory; charset=binary\n", 0},
 		{root, []string{"-s", "null", "ff"}, "null: empty\nff:   ERROR: (null)\n", 1},
 		{root, []string{"--apple", "null"}, "null: UNKNUNKN\n", 0},
@@ -116,6 +143,9 @@ func TestKinds(t *testing.T) {
 		{user, []string{"-i", "u", "nr"}, "u:  regular file, no read permission\nnr: inode/directory; charset=binary\n", 0},
 		{user, []string{"--apple", "u", "nr"}, "u:  regular file, no read permission\nnr: no read permission\n", 0},
 		{user, []string{"-E", "nr2/x"}, "nr2/x: ERROR: cannot stat `nr2/x' (Permission denied)\n", 1},
+		{user, []string{"-E", "u"}, "u: regular file, no read permission\n", 0},
+		{user, []string{"-E", "-i", "u"}, "u: regular file, no read permission\n", 0},
+		{user, []string{"-E", "--apple", "u", "nr"}, "u:  regular file, no read permission\nnr: no read permission\n", 0},
 	}
 	for _, test := range tests {
 		out, errOut, st := runIn(t, test.mem, nil, test.args...)

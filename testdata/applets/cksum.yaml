@@ -142,15 +142,18 @@ cases:
     files:
       - {path: a, data: "abc"}
   - name: zero with md5
+    skipos: &skip1 {windows: "On Windows a backslash in a name separates folders, so the file b\\c cannot exist"}
     args: [cksum, -a, md5, -z, "b\\c"]
     files:
       - {path: "b\\c", data: "x"}
   - name: names to escape
+    skipos: *skip1
     args: [cksum, -a, md5, "b\\c", "n\nl"]
     files:
       - {path: "b\\c", data: "x"}
       - {path: "n\nl", data: "x"}
   - name: names that crc does not escape
+    skipos: *skip1
     args: [cksum, "b\\c", "n\nl"]
     files:
       - {path: "b\\c", data: "x"}

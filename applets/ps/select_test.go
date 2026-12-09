@@ -48,6 +48,18 @@ func TestSelection(t *testing.T) {
 		{[]string{"-e", "3"}, all},
 		{[]string{"x3"}, all},
 		{[]string{"0x3"}, "3"},
+		// -N selects the process group N. Only process 5 leads one. A
+		// plus is the sign of a bare process ID.
+		{[]string{"-5"}, "5"},
+		{[]string{"-3"}, ""},
+		{[]string{"-3", "-5"}, "5"},
+		{[]string{"-5", "3"}, "3 5"},
+		{[]string{"3", "-5"}, "3 5"},
+		{[]string{"-3", "-+5"}, "5"},
+		{[]string{"+3"}, "3"},
+		{[]string{"+0x3", "-3"}, "3"},
+		{[]string{"-e", "-3"}, all},
+		{[]string{"-p", "3", "-5"}, "3 5"},
 		// -q reads its processes in its order. It takes the place of the
 		// simple selections before and after it.
 		{[]string{"-q", "3,1,3"}, "3 1 3"},
@@ -128,6 +140,10 @@ func TestSelectionErrors(t *testing.T) {
 		{[]string{"1", "-e"}, "error: process ID list syntax error"},
 		{[]string{"1,2"}, "error: process ID list syntax error"},
 		{[]string{"-1", "x"}, "error: process ID list syntax error"},
+		{[]string{"-1", "-e"}, "error: process ID list syntax error"},
+		{[]string{"+x"}, "error: process ID list syntax error"},
+		{[]string{"+"}, "error: process ID out of range"},
+		{[]string{"+-1"}, "error: process ID out of range"},
 		{[]string{"-0"}, "error: process ID out of range"},
 		{[]string{"-p", "08"}, "error: process ID list syntax error"},
 		{[]string{"-p", "0x80000000"}, "error: process ID out of range"},
@@ -266,6 +282,29 @@ func TestDateFormat(t *testing.T) {
 		got, stderr, st := runPs(mem, clock, nil, 0, args...)
 		if got != header+tt.want || stderr != "" || st != 0 {
 			t.Errorf("ps %v: got %q, %q, %d, want %q", args, got, stderr, st, header+tt.want)
+		}
+	}
+}
+
+// TestSameAs checks options that procps-ng 4.0.7 reads as other options:
+// -D with more letters takes them as its format and reads them as
+// options too, the BSD O takes the old letters of a sort when its text
+// is no format, and -y does nothing beside a format of BSD.
+func TestSameAs(t *testing.T) {
+	mem, clock := memProc(t)
+	for _, tt := range [][2][]string{
+		{{"-DF", "-p", "1"}, {"-F", "-p", "1"}},
+		{{"-Dp1", "-o", "pid,lstart"}, {"-D", "p1", "-o", "pid,lstart", "-p", "1"}},
+		{{"-DD", "%F", "-o", "lstart", "-p", "1"}, {"-D", "%F", "-o", "lstart", "-p", "1"}},
+		{{"O", "-p", "x"}, {"x", "--sort=-pid"}},
+		{{"O", "Tp", "x"}, {"x", "--sort=start_time,pid"}},
+		{{"Op-P", "x"}, {"x", "--sort=pid,-ppid"}},
+		{{"-y", "u", "x"}, {"u", "x"}},
+	} {
+		got, gotErr, gotSt := runPs(mem, clock, nil, 0, tt[0]...)
+		want, wantErr, wantSt := runPs(mem, clock, nil, 0, tt[1]...)
+		if got != want || gotErr != wantErr || gotSt != wantSt || want == "" {
+			t.Errorf("ps %v: got %q, %q, %d, want %q, %q, %d as ps %v", tt[0], got, gotErr, gotSt, want, wantErr, wantSt, tt[1])
 		}
 	}
 }

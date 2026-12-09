@@ -7,10 +7,13 @@ package proc
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"os/signal"
 	"runtime"
 	"syscall"
+
+	"golang.org/x/sys/unix"
 )
 
 // needsStarter reports whether the child at path with the arguments argv
@@ -20,9 +23,84 @@ func needsStarter(path string, argv []string, attr *Attr) bool {
 		attr.Starter != "" && (needsIgnore(attr) || argv0Lost(path, argv))
 }
 
-// runStarter sets the umask and the limits of st, closes the descriptors
-// that the child does not get, and runs the child.
+// readStarter reads the request of a starter from descriptor
+// starterReqFd, and gives the starter the pipe of errors on descriptor
+// starterErrFd.
+func readStarter() (starter, error) {
+	st := starter{fd: starterErrFd}
+	b, err := readRequest(starterReqFd)
+	_ = syscall.Close(starterReqFd)
+	if err != nil {
+		return st, err
+	}
+	args, err := decodeRequest(b)
+	if err != nil {
+		return st, err
+	}
+	st, err = parseStarter(args)
+	st.fd = starterErrFd
+	return st, err
+}
+
+// readRequest reads the request on the pipe fd until it ends.
+func readRequest(fd int) ([]byte, error) {
+	var stat syscall.Stat_t
+	if err := syscall.Fstat(fd, &stat); err != nil || stat.Mode&syscall.S_IFMT != syscall.S_IFIFO {
+		return nil, errors.New("starter: no request on a pipe")
+	}
+	var b []byte
+	buf := make([]byte, 64<<10)
+	for {
+		n, err := syscall.Read(fd, buf)
+		switch {
+		case err == syscall.EINTR:
+			continue
+		case err != nil:
+			return nil, fmt.Errorf("starter: reading the request: %w", err)
+		case n == 0:
+			return b, nil
+		}
+		if len(b)+n > maxRequest {
+			return nil, errors.New("starter: the request is too long")
+		}
+		b = append(b, buf[:n]...)
+	}
+}
+
+// moveFiles moves the files of the child of st down to their places, and
+// the pipe of errors above them. hail gives each file starterShift above
+// its place (startStarter). A place whose file hail did not give closes.
+// The starter makes these moves at its own start-up, which D7 allows.
+func moveFiles(st *starter) {
+	errFd, err := unix.FcntlInt(uintptr(st.fd), unix.F_DUPFD_CLOEXEC, st.files+starterShift)
+	if err != nil {
+		failStarter(st.fd, starterUsage, errnoOf(err))
+	}
+	_ = syscall.Close(st.fd)
+	st.fd = errFd
+	for fd := 3; fd < st.files; fd++ {
+		// A descriptor that closes on execve is not a file of the child.
+		// The runtime of Go can open such a descriptor as it starts.
+		src := fd + starterShift
+		flags, err := unix.FcntlInt(uintptr(src), unix.F_GETFD, 0)
+		if err != nil || flags&unix.FD_CLOEXEC != 0 || unix.Dup2(src, fd) != nil {
+			_ = syscall.Close(fd)
+		}
+	}
+	for fd := max(st.files, starterReqFd); fd < st.files+starterShift; fd++ {
+		if fd != st.fd {
+			_ = syscall.Close(fd)
+		}
+	}
+	for _, fd := range st.closed {
+		_ = syscall.Close(fd)
+	}
+}
+
+// runStarter moves the files of the child, sets the umask and the limits of
+// st, and runs the child.
 func runStarter(st starter) {
+	moveFiles(&st)
 	// The pipe of errors closes when execve succeeds.
 	syscall.CloseOnExec(st.fd)
 	if st.setUmask {
@@ -32,9 +110,6 @@ func runStarter(st starter) {
 		if err := setLimit(l); err != nil {
 			failStarter(st.fd, starterLimit, errnoOf(err))
 		}
-	}
-	for _, fd := range st.closed {
-		_ = syscall.Close(fd)
 	}
 	// The runtime of Go handles most signals, and execve gives a handled
 	// signal its default action. An ignored signal stays ignored, unless

@@ -4,6 +4,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"runtime"
 	"strings"
 
 	"github.com/xo/hail/env"
@@ -67,6 +68,30 @@ func osHost() *host {
 		h.exe = exe
 	}
 	return h
+}
+
+// openBinary opens the binary of hail, which the shell holds open from
+// start-up so that no other file takes its identity (D48, D56). On Linux it
+// opens /proc/self/exe, the running binary, and elsewhere the path of the
+// executable. It returns nil when it cannot, as on Linux without /proc,
+// where every file then runs as a program.
+func (h *host) openBinary() fs.File {
+	if h.exe == "" || h.ns == nil {
+		return nil
+	}
+	p := h.exe
+	if runtime.GOOS == "linux" {
+		p = "/proc/self/exe"
+	}
+	fsys, name, err := h.ns.Resolve(p)
+	if err != nil {
+		return nil
+	}
+	f, err := fsys.Open(name)
+	if err != nil {
+		return nil
+	}
+	return f
 }
 
 // getenv returns the value of the variable name in the environment of h.

@@ -446,14 +446,14 @@ func (w *watcher) errExit(ctx context.Context) {
 	}
 	w.out.WriteString("\r\n\x1b[7mcommand exit with a non-zero status, press a key to exit\x1b[m")
 	_ = w.out.Flush()
-	done := make(chan struct{})
-	go func() {
+	// The task is not waited for when ctx ends first, because the read can
+	// block after the end of the applet.
+	key := applet.Go(func() {
 		var b [1]byte
 		_, _ = w.inv.Stdin.Read(b[:])
-		close(done)
-	}()
+	})
 	select {
-	case <-done:
+	case <-key.Done():
 	case <-ctx.Done():
 	}
 }

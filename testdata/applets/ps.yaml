@@ -8,6 +8,7 @@ cases:
   - name: a process that does not exist
     args: [ps, --no-headers, -p, "4194303"]
   - name: a command that does not run
+    skipos: &skip1 {darwin: "This case needs /proc to find that no process matches", windows: "This case needs /proc to find that no process matches"}
     args: [ps, -C, hail_no_such_command, -o, pid=]
   - name: an empty header for each column
     args: [ps, -p, "4194303", -o, pid=, -o, comm=]
@@ -16,8 +17,10 @@ cases:
   - name: a quick selection after another selection
     args: [ps, -p, "1", -q, "2"]
   - name: a session that does not exist
+    skipos: *skip1
     args: [ps, --no-headers, --sid, "4194303"]
   - name: a parent that does not exist
+    skipos: *skip1
     args: [ps, --no-headers, --ppid, "4194303"]
   - name: threads of a process that does not exist
     args: [ps, -L, --no-headers, -p, "4194303"]
@@ -58,6 +61,7 @@ cases:
   - name: a process ID in hexadecimal
     args: [ps, -p, "0x3fffff", --no-headers]
   - name: a number after -g is a session
+    skipos: *skip1
     args: [ps, -g, "4194303", --no-headers]
   - name: a quick selection after -e
     args: [ps, -e, -q, "4194303", -o, pid=]

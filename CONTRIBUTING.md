@@ -104,7 +104,8 @@ and test by Go in them sets `CGO_ENABLED=0`.
   makes sure that gofmt finds nothing to change, builds hail, and makes
   sure that no build links `runtime/cgo`. It runs `go vet` in the root
   module and in the module in `test/`, and then `go test`. On Linux and
-  macOS, the tests run through `contrib/contain.sh`.
+  macOS, the tests run through `contrib/contain.sh`. On Linux, it also
+  checks the rules of the applets with `internal/cmd/appletvet` (W81).
 - `tinygo` builds and tests hail with TinyGo 0.45.0 on Linux, with
   `-stack-size=8MB` (D45, D28, D30). It leaves out the tools under
   `internal`.
@@ -666,6 +667,8 @@ compares the answer with the golden one.
    ```bash
    tinygo build -stack-size=8MB -o cat ./applets/cmd/cat
    ```
+6. Check the rules of an applet, as "Checking the rules of an applet"
+   says.
 
 A build of hail holds the applets that its tags name, such as
 `-tags applet_cat,applet_ls`, or every applet with `-tags applets` (D50).
@@ -692,8 +695,10 @@ ln -s hail cp && ./cp a b
 ./hail --applet=cp a b
 ```
 
-A known name that the build lacks fails with status 127, and starts no
-shell. The shell does not yet run an applet when it finds a link to hail
+A known name that the build lacks, and a name after `--applet=` that is
+not an applet, fail as bash fails for a command that it does not find:
+`hail: cp: command not found`, with status 127. hail starts no shell
+then. The shell does not yet run an applet when it finds a link to hail
 on `PATH` (W82).
 
 ### A case on a terminal
@@ -740,7 +745,169 @@ The file system of a case holds two databases outside `/w`. The time
 zones of the host that runs the test, or of Go, are at
 `/usr/share/zoneinfo`. A small terminfo database at `/usr/share/terminfo`
 holds the names and the number of colors of some common terminals, such as
-`xterm`, `xterm-256color`, `vt100` and `dumb`, and nothing else.
+`xterm`, `xterm-256color`, `vt100` and `dumb`, and nothing else. The
+maintainer accepted this database on 2026-12-07, so that a case on a
+terminal gives the same answer on every host.
+
+### Checking the rules of an applet
+
+`internal/cmd/appletvet` checks the packages under `applet/` and
+`applets/` for the rules of D49 and D56 (W81). An applet never calls
+`os.Exit`, `os.Getenv`, `os.Getwd`, `os.Chdir`, `os.Setenv`, a file
+function of `os`, `syscall.Umask` or a call that changes the identity, the
+root, the limits or the priority of the process. It uses no `unsafe` and
+no `go:linkname`, writes no variable of a package after init, has no
+`init` with side effects, starts a goroutine only through `applet.Go`, and
+imports only the packages of the allowed list. Run it from the root of the
+repository, with the tag `applets` so that `applets/all` holds every
+applet:
+
+```bash
+go run ./internal/cmd/appletvet -tags applets
+```
+
+Each message names its rule and the decision that the rule comes from,
+such as `os.Exit: an applet never ends the process. It returns a Result
+from Run (exit, D49)`. The tool exits with status 1 when it finds a
+problem. It checks the files that the `GOOS` and the `GOARCH` of the
+environment build, so set them to check the files of another system:
+
+```bash
+GOOS=windows go run ./internal/cmd/appletvet -tags applets
+```
+
+`internal/cmd/appletvet/rules.go` holds the rules, the calls that each
+rule refuses, and the allowed imports. `internal/cmd/appletvet/exceptions.go`
+holds every use that a rule allows, with its reason. The package `applet`
+builds the invocation, and its files of the system are the parts of `Host`.
+Those files have exceptions for the calls that they make, and every other
+file of `applet` keeps every rule. If an applet needs a call that a rule
+refuses, add the call to `applet` behind the invocation or `Host`. Add an
+exception for an applet only when that cannot work, and give the reason.
+The tool does not check test files,
+`applet/applettest` or `applets/internal/wrap/wraptest`. It does not
+follow an address of a variable that a package keeps, such as `p := &v`,
+so a write through `p` is not found.
+
+## Running the applets outside memory
+
+`go test` runs the cases of an applet in a file system in memory. The
+runs in this section use real programs on Linux: the standalone binaries
+of `applets/cmd`, a link to hail for each applet, and the reference
+programs (W87, W107). Each tool runs inside limits of processes and memory
+of its own (rule 15 of AGENTS.md). Put the builds and the work under
+`/var/tmp`, not under `/tmp`.
+
+### The cases through the binaries and the links
+
+`internal/cmd/appletgolden` builds a folder with a program for each
+applet. With `-build go` or `-build tinygo`, the programs are the
+standalone binaries, built with Go or with TinyGo, `-stack-size=8MB` and
+the tag `noasm`. TinyGo takes about 20 seconds for each binary, and the
+tool runs two of its builds at a time. With `-build hail` or
+`-build hail-tinygo`, the folder holds hail built with `-tags applets`, and
+a link to it for each applet. `-build links` makes only the links, to a
+build of hail that the folder holds already:
+
+```bash
+go run ./internal/cmd/appletgolden -build go -dir /var/tmp/hail-applets/go
+```
+
+```bash
+go run ./internal/cmd/appletgolden -build hail -dir /var/tmp/hail-applets/hail
+```
+
+`-check` runs each case in a new temporary folder through the program of
+its name in the folder, with the folder first on `PATH`, and compares the
+answer with the golden one. Give names to run only the cases of those
+applets. `-v` prints each difference in full:
+
+```bash
+go run ./internal/cmd/appletgolden -check /var/tmp/hail-applets/go
+```
+
+```bash
+go run ./internal/cmd/appletgolden -check /var/tmp/hail-applets/hail
+```
+
+A case on a terminal runs on a pseudo-terminal, as the recorder runs it.
+A case with `skip` does not run, and neither does a case with
+`skipreal`, which gives the reason that the case cannot pass on a real
+folder yet, or a case whose `skipos` names the system. `-skipped` also runs the cases with `skip`, to find the ones
+that only fail in memory. The cases of `unshare` need user namespaces. When
+the `unshare` of the host cannot make one, the tool skips them and says
+why. CI runs `-check` on Linux through the binaries and the links of Go
+and of TinyGo. The runs of TinyGo are in the job "Test the TinyGo
+applets", apart from the unit tests of TinyGo.
+
+### The suites of coreutils, BusyBox and toybox
+
+`contrib/applet-suites.sh` runs the test suites of the releases that
+`contrib/fetch-applet-sources.sh` fetches. It takes the folder of links
+that `appletgolden -build hail` makes:
+
+```bash
+contrib/applet-suites.sh /var/tmp/hail-applets/hail
+```
+
+The script copies each suite into `/var/tmp/hail-applet-suites`, so that
+the fetched sources stay as they were. It builds coreutils there once,
+which needs a C compiler and a few minutes, and makes the default
+configuration of BusyBox. Each suite runs twice. The run of hail puts the
+links first on `PATH`, so that every command of a test that hail has is an
+applet. In coreutils it puts the links in place of the programs in `src`.
+The run of the host uses the programs of the host, or the programs that
+coreutils built. Many tests of BusyBox and toybox test options that only
+those programs have, so the run of the host says which tests can pass.
+
+`HAIL_SUITES` names the suites, such as `HAIL_SUITES=toybox`, and
+`HAIL_SUITE_APPLETS` names the applets, such as
+`HAIL_SUITE_APPLETS="cut sort"`. The results are in the folder `results`:
+a file for each suite and run, with the applet, the test and the result on
+each line, and `summary.txt`, which counts the tests that pass under hail
+and on the host for each applet, and names each test that passes on the
+host and fails under hail. A test that runs longer than 10 minutes is
+killed and fails.
+
+### Comparing an applet with its reference on random runs
+
+`-fuzz` runs random arguments and random input under the program of each
+name in a folder and under its reference on `PATH`, and compares the
+standard output, the standard error, the status and the files after the
+run:
+
+```bash
+go run ./internal/cmd/appletgolden -fuzz /var/tmp/hail-applets/go -n 1000 -out /var/tmp/hail-applets/fuzz cut sort
+```
+
+The arguments come from the flags that the `--help` of the applet lists,
+with values for each flag, and from words that are not flags, such as
+`--bogus` and `--hail-starter`. The files are `f1`, `f2`, an empty file, a
+folder and a file that does not exist. `-n` sets the number of runs of
+each applet, and `-seed` sets the seed, so that a run can be made again.
+Each run has a limit of 10 seconds and of 1 MB of output. `-out` writes
+each run that differs as a case, with the difference above it. Review a
+case before you copy it into `testdata/applets`.
+
+The tool knows `cat`, `cut`, `head`, `sort`, `tr`, `uniq` and `wc`. To add
+an applet, add an entry to `fuzzers` in
+`internal/cmd/appletgolden/fuzz.go`. The entry gives the values for each
+name of a value in the help, such as `LIST`, the flags to leave out with
+the reason, such as a flag that gives a random order, and the operands to
+try. The reference must be the pinned release. CI does not run this,
+because the host of CI has other releases (D55).
+
+### The size of the applets
+
+`contrib/applet-sizes.sh` prints the size of each program in a folder, as
+built and without its symbols, and the smallest, the median, the largest
+and the sum:
+
+```bash
+contrib/applet-sizes.sh /var/tmp/hail-applets/go /var/tmp/hail-applets/tinygo
+```
+
+W88 holds the sizes of 2026-12-09.
 
 ## Building with the texts of the help of bash
 
@@ -893,6 +1060,129 @@ go test -run XXX -bench . -count 10 ./syntax ./expand
 grows faster than its length. `HAIL_READER_SCRIPTS` names more scripts for
 `TestReaderOpenAgreesWithParser` to read, separated as the folders of PATH
 are, such as the completions that a host installs.
+
+### brush with uutils, and uutils alone
+
+brush 0.5.0 can hold the tools of uutils coreutils 0.12.0, a port of GNU
+coreutils to Rust (W124). The feature `experimental-bundled-coreutils` of
+the crate `brush-shell` links 81 tools into the binary of brush. brush
+registers each tool as a builtin. The builtin starts a copy of brush as
+`brush --invoke-bundled NAME ARGS`, so each tool still runs in a process
+of its own. A builtin of brush, such as `echo`, `printf`, `test`, `true`
+or `pwd`, wins over a tool of the same name.
+
+Build the two kinds of brush in the folder of the archive of brush, from
+the section above. Put the target folder outside the repository:
+
+```bash
+export CARGO_TARGET_DIR=/var/tmp/hail-brush/target
+```
+
+```bash
+cargo build --release -p brush-shell && cp $CARGO_TARGET_DIR/release/brush /var/tmp/hail-brush/brush
+```
+
+```bash
+cargo build --release -p brush-shell --features experimental-bundled-coreutils && cp $CARGO_TARGET_DIR/release/brush /var/tmp/hail-brush/brush-coreutils
+```
+
+Build uutils at the release that brush uses, 0.12.0, from its archive
+`https://github.com/uutils/coreutils/archive/refs/tags/0.12.0.tar.gz`,
+unpacked in the folder `/var/tmp/hail-uutils`. In the folder of the
+archive, the feature `unix` builds one program, `coreutils`, that holds
+every tool:
+
+```bash
+export CARGO_TARGET_DIR=/var/tmp/hail-uutils/target
+```
+
+```bash
+cargo build --release --features unix && cp $CARGO_TARGET_DIR/release/coreutils /var/tmp/hail-uutils/coreutils
+```
+
+The package of each tool, such as `uu_cat`, also builds a program of its
+own. Build every tool that the `coreutils` program lists, and copy each
+program to one folder:
+
+```bash
+cargo build --release $(/var/tmp/hail-uutils/coreutils --list | grep -v '^\[$' | while read -r n; do printf -- '-p uu_%s ' "$n"; done)
+```
+
+```bash
+mkdir -p /var/tmp/hail-uutils/tools && for n in $(/var/tmp/hail-uutils/coreutils --list); do [ -f "$CARGO_TARGET_DIR/release/$n" ] && cp "$CARGO_TARGET_DIR/release/$n" /var/tmp/hail-uutils/tools/; done
+```
+
+### Measuring the sizes
+
+`--sizes` measures the size of each build of hail beside bash, brush and
+uutils, and the time that each program takes to start (W124). Run it from
+the root of the repository:
+
+```bash
+go run ./internal/cmd/bench --sizes --brush /var/tmp/hail-brush/brush --brush-coreutils /var/tmp/hail-brush/brush-coreutils --uutils /var/tmp/hail-uutils/coreutils --uutils-dir /var/tmp/hail-uutils/tools
+```
+
+The tool builds hail four times under `builds` in the folder of `--data`:
+with Go and with TinyGo, each without applets and with `-tags applets`.
+TinyGo adds the tag `noasm` to a build with applets, and builds one at a
+time. Each build gets a copy without symbols, made by `strip` of binutils.
+`upx --best` and `upx --lzma` pack that copy. The tool also builds the
+standalone applets through `appletgolden -build`, with Go and with TinyGo.
+The TinyGo builds of the applets take many minutes. `--reuse` keeps the
+builds of an earlier run, and `--no-tinygo` leaves TinyGo out. Build again
+without `--reuse` after a change to the code or to `go.mod`.
+
+The table of sizes gives each program, the number of its files, its size,
+its size without symbols, and the size of each upx build. bash and the
+references of the applets count each file once, by its device and inode.
+The tool finds the reference of each applet that the manifest marks as
+written, as `--applets` does. It reads the names of the shared libraries
+that each program needs from its ELF headers, and finds each library in
+the folders where the dynamic linker looks. The libraries count in rows of
+their own, and a list of them follows the table.
+
+The tool then runs each build of hail with `-c 'echo ok'`, and each build
+with applets with a pipeline of `sort` and `tr` that runs in its process.
+It runs `true` as GNU, uutils, brush, the standalone applets and a link to
+hail. It prints the median of 21 runs of each, and whether the answer was
+right. The last table gives the size of each standalone applet beside the
+size of its reference.
+
+### The suite of real scripts
+
+`--suite` runs the scripts of `internal/cmd/bench/testdata/suite` under
+bash and under each other shell, and compares the standard output, the
+standard error and the exit status of each with those of bash (W124). The
+scripts are short and look like real use: a configure script, a summary of
+a log, a build that walks a tree, a test library, a completion file. They
+run only builtins and programs that hail has as applets. Run it from the
+root of the repository:
+
+```bash
+go run ./internal/cmd/bench --suite --brush /var/tmp/hail-brush/brush --brush-coreutils /var/tmp/hail-brush/brush-coreutils
+```
+
+The tool builds hail as `--sizes` does, or keeps the builds with
+`--reuse`. It runs each script under these shells:
+
+- bash, with the programs of the host.
+- brush, with the programs of the host, and brush with uutils.
+- hail without applets, built with Go and with TinyGo, with the programs
+  of the host.
+- hail with applets, built with Go and with TinyGo. A folder of links to
+  the build comes first on PATH, so the shell runs each applet in its own
+  process (D48).
+- The builds of hail that upx packed, each as its build before upx.
+  `--no-upx` leaves them out.
+
+Each script runs in a new folder, with `LC_ALL=C`. The first run of each
+script under each shell checks the answer, and does not count. The tables
+give the median wall time of the runs that count, the peak memory, and a
+pass or a fail against bash. A note gives the first line that differs.
+`--runs`, `--run` and `--timeout` work as they do for the other scripts.
+After each run, the tool kills each process that the run left in the
+scope of the tool, such as a coprocess in a group of its own. W124 holds
+the sizes and the results of 2026-12-09.
 
 ### Results of 2026-11-29
 

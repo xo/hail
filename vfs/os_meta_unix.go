@@ -4,6 +4,7 @@ package vfs
 
 import (
 	"io/fs"
+	"runtime"
 	"time"
 
 	"golang.org/x/sys/unix"
@@ -47,6 +48,14 @@ func (f *osFS) Mknod(name string, mode fs.FileMode, dev uint64) error {
 		m |= unix.S_IFBLK
 	case mode&fs.ModeNamedPipe != 0:
 		m |= unix.S_IFIFO
+	case runtime.GOOS != "linux":
+		// mknod(2) of macOS and the BSD systems makes a regular file
+		// only for root, or not at all. open(2) makes the same file.
+		file, err := f.OpenFile(name, O_WRONLY|O_CREATE|O_EXCL, mode)
+		if err != nil {
+			return err
+		}
+		return file.Close()
 	default:
 		m |= unix.S_IFREG
 	}

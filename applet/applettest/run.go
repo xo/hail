@@ -7,6 +7,7 @@ import (
 	"io"
 	"io/fs"
 	"path"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -59,6 +60,9 @@ func GoldenRunner(t *testing.T, cmd *applet.Command, name string, runner applet.
 			if c.Skip != "" {
 				t.Skip(c.Skip)
 			}
+			if why := c.SkipOS[runtime.GOOS]; why != "" {
+				t.Skip(why)
+			}
 			got, err := RunWith(cmd, &c, runner)
 			if err != nil {
 				t.Fatal(err)
@@ -72,18 +76,30 @@ func GoldenRunner(t *testing.T, cmd *applet.Command, name string, runner applet.
 // want of the case c.
 func Compare(t *testing.T, c *Case, got, want *Answer) {
 	t.Helper()
+	for _, d := range Diff(c, got, want) {
+		t.Error(d)
+	}
+}
+
+// Diff returns a text for each part of the answer got that differs from
+// the answer want of the case c: the standard output, the standard error,
+// the status and the tree after the run. It returns nil when the two are
+// the same.
+func Diff(c *Case, got, want *Answer) []string {
+	var diffs []string
 	if got.Stdout != want.Stdout {
-		t.Errorf("%v\nstdout = %q\nwant     %q", c.Args, got.Stdout, want.Stdout)
+		diffs = append(diffs, fmt.Sprintf("%q\nstdout = %q\nwant     %q", c.Args, got.Stdout, want.Stdout))
 	}
 	if got.Stderr != want.Stderr {
-		t.Errorf("%v\nstderr = %q\nwant     %q", c.Args, got.Stderr, want.Stderr)
+		diffs = append(diffs, fmt.Sprintf("%q\nstderr = %q\nwant     %q", c.Args, got.Stderr, want.Stderr))
 	}
 	if got.Status != want.Status || got.Signal != want.Signal {
-		t.Errorf("%v\nstatus = %d (signal %d), want %d (signal %d)", c.Args, got.Status, got.Signal, want.Status, want.Signal)
+		diffs = append(diffs, fmt.Sprintf("%q\nstatus = %d (signal %d), want %d (signal %d)", c.Args, got.Status, got.Signal, want.Status, want.Signal))
 	}
 	if g, w := treeText(got.Files), treeText(want.Files); g != w {
-		t.Errorf("%v\nfiles after the run:\n%s\nwant:\n%s", c.Args, g, w)
+		diffs = append(diffs, fmt.Sprintf("%q\nfiles after the run:\n%s\nwant:\n%s", c.Args, g, w))
 	}
+	return diffs
 }
 
 // treeText returns the tree files as text, one file on each line.
@@ -141,6 +157,7 @@ func RunWith(cmd *applet.Command, c *Case, runner applet.Runner) (*Answer, error
 		Direct: path.Base(c.Args[0]) == cmd.Name,
 		Runner: runner,
 	}
+	inv.Host.Users = Users()
 	if t := c.Terminal; t != nil {
 		// Each descriptor on the terminal writes to one buffer, and only
 		// those descriptors are the terminal.

@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/xo/hail/applets/internal/vercmp"
 	"github.com/xo/hail/vfs"
@@ -49,6 +50,62 @@ type node struct {
 	top bool
 }
 
+// info returns what the brackets and the attributes of n show: the
+// information of its file, or for --fromfile the mode 0000, the size 0,
+// the owner 0 and the time 0 of a node of the list, and the information of
+// the list with the size 0 for the top. tree 2.3.2 shows these.
+func info(n *node) fs.FileInfo {
+	switch {
+	case !n.virtual:
+		return n.fi
+	case n.top && n.file != nil:
+		return listInfo{n.file}
+	case n.top:
+		return nil
+	}
+	return virtualInfo{name: n.name, dir: n.dir}
+}
+
+// listInfo is the information of the list of --fromfile, with the size 0.
+type listInfo struct {
+	fs.FileInfo
+}
+
+// Size returns 0.
+func (listInfo) Size() int64 { return 0 }
+
+// virtualInfo is the information of a node of --fromfile.
+type virtualInfo struct {
+	name string
+	dir  bool
+}
+
+// Name returns the name of the node.
+func (v virtualInfo) Name() string { return v.name }
+
+// Size returns 0.
+func (virtualInfo) Size() int64 { return 0 }
+
+// Mode returns the kind of the node, with no permissions.
+func (v virtualInfo) Mode() fs.FileMode {
+	if v.dir {
+		return fs.ModeDir
+	}
+	return 0
+}
+
+// ModTime returns the time 0.
+func (virtualInfo) ModTime() time.Time { return time.Unix(0, 0) }
+
+// IsDir reports whether the node is a folder.
+func (v virtualInfo) IsDir() bool { return v.dir }
+
+// Sys returns the owner 0, the inode 0, the device 0 and the times 0.
+func (virtualInfo) Sys() any {
+	t := time.Unix(0, 0)
+	return &vfs.FileStat{Atime: t, Mtime: t, Ctime: t}
+}
+
 // isLink reports whether n is a symbolic link.
 func (n *node) isLink() bool {
 	return n.fi != nil && n.fi.Mode()&fs.ModeSymlink != 0
@@ -71,12 +128,17 @@ func (t *tree) realDir(n *node) bool {
 
 // stat makes the node of the file p, named name.
 func (t *tree) stat(name, p string) (*node, error) {
-	n := &node{name: name, path: p}
 	fi, err := t.inv.Lstat(p)
 	if err != nil {
 		return nil, err
 	}
-	n.fi = fi
+	return t.newNode(name, p, fi), nil
+}
+
+// newNode makes the node of the file p, named name, which lstat describes
+// as fi.
+func (t *tree) newNode(name, p string, fi fs.FileInfo) *node {
+	n := &node{name: name, path: p, fi: fi}
 	if fi.Mode()&fs.ModeSymlink != 0 {
 		if fsys, rel, err := t.inv.Resolve(p); err == nil {
 			n.link, _ = fs.ReadLink(fsys, rel)
@@ -88,7 +150,7 @@ func (t *tree) stat(name, p string) (*node, error) {
 	} else {
 		n.dir = fi.IsDir()
 	}
-	return n, nil
+	return n
 }
 
 // visit holds the folders that a walk entered, for -l.
@@ -126,8 +188,22 @@ func (t *tree) read(n *node, depth int, v *visit, matched bool, git []gitRule) {
 		t.fault(n, "error opening dir")
 		return
 	}
-	entries, err := fs.ReadDir(fsys, rel)
+	// tree calls lstat in the open folder, as fstatat(2) does, which is
+	// faster than lstat of the whole path. A link that -l follows, and a
+	// file system that cannot open a folder, take lstat of the path.
+	var dir vfs.Dir
+	var entries []fs.DirEntry
+	if d, derr := vfs.OpenDir(fsys, rel); derr == nil {
+		dir = d
+		entries, err = dir.ReadDir()
+		slices.SortFunc(entries, func(a, b fs.DirEntry) int { return strings.Compare(a.Name(), b.Name()) })
+	} else {
+		entries, err = fs.ReadDir(fsys, rel)
+	}
 	if err != nil {
+		if dir != nil {
+			_ = dir.Close()
+		}
 		t.fault(n, "error opening dir")
 		return
 	}
@@ -143,8 +219,14 @@ func (t *tree) read(n *node, depth int, v *visit, matched bool, git []gitRule) {
 		if !t.o.all && strings.HasPrefix(name, ".") {
 			continue
 		}
-		c, err := t.stat(name, joinPath(n.path, name))
-		if err != nil {
+		var c *node
+		if dir != nil {
+			fi, err := dir.Lstat(name)
+			if err != nil {
+				continue
+			}
+			c = t.newNode(name, joinPath(n.path, name), fi)
+		} else if c, err = t.stat(name, joinPath(n.path, name)); err != nil {
 			continue
 		}
 		if t.ignored(name) || gitIgnored(git, c.path, t.realDir(c) || c.fi.IsDir()) {
@@ -157,6 +239,11 @@ func (t *tree) read(n *node, depth int, v *visit, matched bool, git []gitRule) {
 			continue
 		}
 		kids = append(kids, c)
+	}
+	if dir != nil {
+		// The folder closes before the walk goes down, so that a deep
+		// tree does not hold a descriptor for each level.
+		_ = dir.Close()
 	}
 	if t.o.fileLimit > 0 && len(kids) > t.o.fileLimit {
 		t.fault(n, itoa(len(kids))+" entries exceeds filelimit, not opening dir")

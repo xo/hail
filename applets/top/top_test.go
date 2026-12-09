@@ -24,15 +24,15 @@ func TestGolden(t *testing.T) {
 
 // statLine returns a line of /proc/PID/stat with the fields that top
 // reads.
-func statLine(pid, comm, state string, utime, start, vsize int) string {
+func statLine(pid, comm, state string, utime, start, vsize int64) string {
 	f := []string{pid, "(" + comm + ")", state, "0", "1", "1", "0", "-1", "4194304", "0", "0", "0", "0",
 		itoa(utime), "0", "0", "0", "20", "0", "1", "0", itoa(start), itoa(vsize), "0"}
 	return strings.Join(f, " ") + "\n"
 }
 
 // itoa returns n in decimal.
-func itoa(n int) string {
-	return strconv.Itoa(n)
+func itoa(n int64) string {
+	return strconv.FormatInt(n, 10)
 }
 
 // fakeClock is a clock that moves only when top sleeps. Each sleep calls
@@ -499,7 +499,7 @@ func childProc(t *testing.T) *vfs.Mem {
 	m := memProc(t)
 	for _, p := range []struct {
 		name, line string
-		cutime     int
+		cutime     int64
 	}{
 		{"proc/1/stat", statLine("1", "sh", "S", 100, 372000, 10485760), 50},
 		{"proc/2/stat", statLine("2", "sleep", "R", 0, 100000, 16106127360), 300},

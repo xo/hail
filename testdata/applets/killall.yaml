@@ -6,30 +6,42 @@
 # one.
 cases:
   - name: the list of signals
+    skipos: &skip1 {darwin: "macOS numbers and names its signals in another way than Linux", windows: "Windows has no signals. hail names the signals of Linux there, without the real-time signals and the second names CLD and POLL"}
     args: [killall, -l]
   - name: a name that no process has
+    skipos: &skip2 {darwin: "macOS has no /proc, where the applet reads the processes", windows: "Windows has no /proc, where the applet reads the processes"}
     args: [killall, nosuchprocess]
   - name: two names that no process has
+    skipos: *skip2
     args: [killall, nosuch1, -s, "0", nosuch2]
   - name: quiet
+    skipos: *skip2
     args: [killall, -q, nosuchprocess]
   - name: an unknown signal
     args: [killall, -s, x, y]
   - name: a signal by number
+    skipos: *skip2
     args: [killall, "-9", nosuchprocess]
   - name: a signal by name
+    skipos: *skip2
     args: [killall, -HUP, nosuchprocess]
   - name: an unknown user
     args: [killall, -u, nosuchuser, x]
   - name: a path that does not exist
+    skipos: *skip2
     args: [killall, /nosuch/program]
   - name: a regular expression
+    skipos: *skip2
     args: [killall, -r, "nosuch.*x", -v]
   - name: older than
+    skipos: *skip2
     args: [killall, -o, 5s, nosuchprocess]
   - name: younger than, in weeks
+    skipos: *skip2
     args: [killall, -y, 2w, nosuchprocess]
   - name: a long name
+    skipos: *skip2
     args: [killall, -e, nosuchprocessname_long]
   - name: every flag that changes no match
+    skipos: *skip2
     args: [killall, -I, -g, -w, -v, nosuchprocess]

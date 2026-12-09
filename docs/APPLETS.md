@@ -182,7 +182,7 @@ and `cut -c`, and the patch is not the reference.
 | `df` | 3 | The mount table, bind mounts, `--output`, and the rounding of `-h`. |
 | `ls`, `dir`, `vdir`, `dircolors` | 3 | Columns, quoting styles, colors, times, and `LS_COLORS`. The database of `dircolors` is under the GNU all-permissive license, and hail keeps its notice in `applets/internal/colordb`. |
 | `cp`, `mv`, `install` | 3 | Sparse files, reflinks, hard links, owners, times, extended attributes, `--backup`, the same file twice, and `mv` across file systems. `install -s` runs `strip`. |
-| `sort` | 3 | Keys, numeric modes, stability, `-S` and temporary files. The order of glibc in a locale other than C has no copy in Go. `sort` starts with the C locale only, and says so. |
+| `sort` | 3 | Keys, numeric modes, stability, `-S` and temporary files. Without `-S`, sort holds 512 MiB before it writes temporary files, which the maintainer kept on 2026-12-07. The order of glibc in a locale other than C has no copy in Go. `sort` starts with the C locale only, and says so. |
 | `date` | 3 | The grammar of `-d`, the extensions of GNU to `strftime`, and the time zones. Names of months in locales other than C stay out at first. |
 | `dd` | 3 | Blocks, short reads, conversions, `seek`, `status=progress`, and SIGUSR1. |
 | `tail -f`, `tail -F` | 3 | Rotation, truncation, `--pid`, and inotify with polling as the fallback. |
@@ -366,6 +366,13 @@ On the same day the maintainer chose how the work splits:
 - magic fixes its build for wasip2 and a fault of its package `cfb` under
   TinyGo, gives options for `-Z` and `-E`, and runs TinyGo in its CI.
 
+magic v0.10.0 gives that interface as `magic.FS` and `magic.DetectFS`,
+and v0.10.1 fixes what the applet found missing.
+On 2026-12-09 the applet moved to it. The applet gives DetectFS the files
+of the invocation through vfs, with the text of glibc for each error, as
+the other applets print it. `-E`, `-Z` and `-P bytes=0` use the options
+of magic. W120 lists what the applet still does itself.
+
 magic adds about 1 MB to a stripped binary of Go, and its rules take about
 10 MB of memory after the first use, as the magic session measured on
 2026-12-06. The rules cannot be cut down.
@@ -427,8 +434,11 @@ details that the models and the code added.
 A wrapper finds its program as GNU does: a file on `PATH`, and never a
 function, an alias or a builtin of the shell (D56). GNU `env` executes a
 file, so `env cp` never runs a function named `cp`. If the file is hail,
-the rules above run the applet: `env cp`, `timeout 5 cp`, `xargs rm` and
-`find -exec rm {} +` run the applet in hail. `nice cp`,
+the rules above run the applet: `env cp`, `xargs rm` and
+`find -exec rm {} +` run the applet in hail. A wrapper that gives its
+program an attribute of a process runs it as a process. `timeout 5 cp` is
+such a wrapper until W83, because an applet in the shell cannot yet end in
+the middle of a read. `nice cp`,
 `nohup cp`, `chroot / cp` and `setsid cp` start a real process, because the
 attribute belongs to a process. Their program is then a copy of hail named
 `cp`.
@@ -463,15 +473,23 @@ these rules:
 - On Linux, a starter or a keeper checks that its parent process is the
   same binary, by device and inode of `/proc/<ppid>/exe`, with the same
   user and group IDs. A user can pass any argument through `sudo`, but
-  cannot make `sudo` a copy of hail. Today hail starts the starter by the
-  path that `os.Executable` gives. W82 starts it through `/proc/self/exe`
-  on Linux, so that the check holds after a package replaces the binary on
-  the disk. After it reads `/proc/<ppid>/exe`, the starter reads the
-  parent ID again and fails if it changed. On the other systems the check
-  of the name holds alone.
+  cannot make `sudo` a copy of hail. hail starts the starter through
+  `/proc/self/exe` on Linux, so that the check holds after a package
+  replaces the binary on the disk. The starter reads the parent ID from
+  `/proc/self/status`, so that a starter that is the first process of a
+  new PID namespace finds its parent. After it reads `/proc/<ppid>/exe`, the
+  starter reads the parent ID again and fails if it changed. On the other
+  systems the check of the name holds alone.
+- A starter that hail starts in a new user namespace, as for `unshare
+  --mount-proc` in a build by Go, cannot read `/proc/<ppid>/exe`. In that
+  namespace it holds no right that the process that made the namespace
+  lacks. So it skips the check of the binary there, and still checks the
+  IDs.
 - The check of the parent is not proof of who asked. So the request of the
-  starter moves from its arguments to a pipe that hail opens for it, and
-  the arguments hold only `--hail-starter` (D56).
+  starter comes on a pipe that hail opens for it on descriptor 3, and the
+  arguments hold only `--hail-starter` (D56). The files of the child come
+  two places above their own, and the starter moves them down at its
+  start-up.
 - hail and its links are never installed setuid or setgid. `sudo`,
   `doas`, `su` and the other programs that change the user stay out of the
   applets (D47). W82 tests `sudo cp` and `sudo ls --hail-starter` through a
@@ -895,7 +913,7 @@ The checks on the host gave these facts:
 | `cal` | Colors the current day by default. `NO_COLOR`, `TERM=dumb`, `--color=never` and the file `cal.disable` in `terminal-colors.d` turn it off. |
 | `xxd` | Colors by default. `NO_COLOR` and `TERM=dumb` turn it off. |
 | `tree` | Colors when `LS_COLORS` or `TREE_COLORS` is set. `NO_COLOR` turns it off, and `CLICOLOR_FORCE` colors a pipe. |
-| `ip` | Colors without `-c`, unless `NO_COLOR` is set. This is the default that the build of the host chose. `-c` colors a pipe too. `-c=auto` colors and ignores `NO_COLOR`. `COLORFGBG` with a light background gives colors that are not bold. |
+| `ip` | Colors without `-c` on a terminal, unless `NO_COLOR` is set. This is the default that the build of Arch Linux chose, and the maintainer kept it on 2026-12-07. `-c` colors a pipe too. `-c=auto` colors and ignores `NO_COLOR`. `COLORFGBG` with a light background gives colors that are not bold. |
 
 `NO_COLOR` is not a rule of GNU. Each applet follows its own reference.
 

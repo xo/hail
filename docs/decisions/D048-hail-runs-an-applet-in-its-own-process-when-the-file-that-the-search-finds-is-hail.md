@@ -49,13 +49,16 @@ two models added. A maintainer accepts or changes it.
 - These two options exist only in a build that holds an applet, so that
   `shopt` in any other build lists what bash lists. `config.yaml` can set
   them for an interactive shell, as it sets any option of `shopt`.
-- `exec` replaces the shell with a copy of hail named for the applet.
+- `exec` replaces the shell with a copy of hail named for the applet. With
+  `applet_fallback` on, `exec` of a name that no file has does the same.
+  `type` and `command -v` still find no file for that name.
 - A wrapper, such as `env`, `timeout`, `xargs` or `find -exec`, finds its
   program as a file on `PATH`, as GNU does, and never as a function, an
   alias or a builtin of the shell (D56). If that file is hail, the rules
   above run the applet. A wrapper that sets an attribute of a process,
   such as `nice`, `nohup`, `chroot` or `setsid`, starts its program as a
-  real process.
+  real process. Until W83, `timeout` also starts its program as a process,
+  because an applet in the shell cannot yet end in the middle of a read.
 - `hail`, `sh`, `bash` and `rbash` are never names of applets.
 - Started under the name of an applet, hail runs the applet as a whole
   process, before the start-up of the shell. An applet that a signal ended
@@ -69,7 +72,9 @@ two models added. A maintainer accepts or changes it.
   the same binary as itself, by device and inode of `/proc/<ppid>/exe`, and
   runs with the same user and group IDs as that parent. Otherwise it fails
   with status 127. A user can type any argument after `sudo`, but cannot
-  make `sudo` the copy of hail that started the process.
+  make `sudo` the copy of hail that started the process. A starter in a new
+  user namespace cannot read `/proc/<ppid>/exe`, and checks only the IDs.
+  It holds no right that the process that made the namespace lacks.
 - hail, its links and its standalone binaries (D54) are never installed
   setuid or setgid. `sudo`, `doas`, `su` and other programs that change the
   user stay out (D47).

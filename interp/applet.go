@@ -8,35 +8,42 @@ import (
 	"strings"
 
 	"github.com/xo/hail/applet"
-	"github.com/xo/hail/proc"
 )
 
 // This file runs an applet in the process of the shell, on the state of the
-// shell (D49). It is the first part of W82: the shell runs an applet only
-// for a name that the search of PATH does not find, as the option
-// applet_fallback of D48 does, and only when [Config.Applets] is set. The
-// main function does not set it yet.
-
-// appletFor returns the applet of this build that the name runs, or nil.
-func (s *Shell) appletFor(name string) *applet.Command {
-	if s.applets == nil || strings.ContainsRune(name, '/') {
-		return nil
-	}
-	switch name {
-	case "hail", "sh", "bash", "rbash":
-		// These are never the names of applets (D48).
-		return nil
-	}
-	return s.applets(name)
-}
+// shell (D49). The shell runs an applet when the file that the search finds
+// is the binary of hail, under the name of an applet (appletfile.go), and
+// for a name that the search does not find when applet_fallback is on
+// (D48).
 
 // runApplet runs the applet cmd with the arguments args in the process of
 // the shell, and returns its status. The applet gets the directory, the
 // umask, the exported variables and the descriptors of the shell. A panic
 // in the applet gives one line and the status 134, as for a program that
 // SIGABRT ended (D49).
-func (s *Shell) runApplet(cmd *applet.Command, args []string) (status int) {
+//
+// The shell at the top, and a subshell on its goroutine, run the applet on
+// a goroutine of its own, and hail ends at once on a signal that ends the
+// shell at the top, as bash ends while it waits for a child (waitTop). The
+// applet ends with the process.
+func (s *Shell) runApplet(cmd *applet.Command, args []string) int {
 	inv := s.appletInvocation(cmd, args)
+	if t := s.onTopShell(); t == nil || t.fam.hub == nil {
+		return s.runAppletHere(cmd, inv, args)
+	}
+	var status int
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		status = s.runAppletHere(cmd, inv, args)
+	}()
+	s.waitTop(done)
+	return status
+}
+
+// runAppletHere runs the applet cmd with the invocation inv, and returns
+// its status.
+func (s *Shell) runAppletHere(cmd *applet.Command, inv *applet.Invocation, args []string) (status int) {
 	defer func() {
 		if v := recover(); v != nil {
 			s.errorf("%s: panic: %v", args[0], v)
@@ -63,19 +70,21 @@ func (s *Shell) appletInvocation(cmd *applet.Command, args []string) *applet.Inv
 		Stdout:      appletWriter(s.files, 1),
 		Stderr:      appletWriter(s.files, 2),
 		Descriptors: appletDescriptors{t: s.files},
-		FS:          s.ns,
+		FS:          appletNamespace{ns: s.ns, t: s.files},
 		Dir:         s.dir,
 		Env:         append(env, "_="+args[0]),
 		Umask:       s.umask,
 		Host:        applet.SystemHost(),
 		PipeIgnored: t != nil && t.action == "",
 		Applet:      cmd.Name,
+		// The applet runs under its own name, as a link of its name
+		// runs it.
+		Direct: true,
 	}
-	if proc.CanStart {
-		// A wrapper, such as flock with a command, finds its program as
-		// a file on PATH and starts it as a child (D48).
-		inv.Runner = &applet.ProcessRunner{Starter: s.self, Umask: s.procUmask}
-	}
+	// A wrapper, such as env or flock with a command, finds its program
+	// as a file on PATH, and runs an applet in the shell when that file is
+	// hail (D48).
+	inv.Runner = s.wrapperRunner()
 	return inv
 }
 

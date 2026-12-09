@@ -7,12 +7,16 @@ cases:
   - name: no arguments
     args: [kill]
   - name: the list
+    skipos: &skip1 {darwin: "macOS numbers and names its signals in another way than Linux", windows: "Windows has no signals. hail names the signals of Linux there, without the real-time signals and the second names CLD and POLL"}
     args: [kill, -l]
   - name: the table
+    skipos: *skip1
     args: [kill, -L]
   - name: the table with an argument
+    skipos: *skip1
     args: [kill, -L, "2"]
   - name: the table after the list
+    skipos: *skip1
     args: [kill, -L, -l]
   - name: a number to a name
     args: [kill, -l, "15"]
@@ -29,12 +33,16 @@ cases:
   - name: the signal 0
     args: [kill, -l, "0"]
   - name: a real-time signal
+    skipos: *skip1
     args: [kill, -l, "64"]
   - name: RTMIN plus one
+    skipos: *skip1
     args: [kill, -l, RTMIN+1]
   - name: RT1
+    skipos: *skip1
     args: [kill, -l, rt1]
   - name: RTMAX less one
+    skipos: *skip1
     args: [kill, -l, RTMAX-1]
   - name: an unknown name
     args: [kill, -l, x]
@@ -59,6 +67,7 @@ cases:
   - name: a name that -l takes
     args: [kill, -l, "-0"]
   - name: an unknown signal for -s
+    skipos: *skip1
     args: [kill, -s, x, "1"]
   - name: -s without a signal
     args: [kill, -s]
@@ -71,24 +80,34 @@ cases:
   - name: an abbreviated flag
     args: [kill, --ver, "1"]
   - name: a process that does not exist
+    skipos: &skip2 {windows: "Windows cannot send a signal of Unix to a process"}
     args: [kill, "99999999"]
   - name: the signal 0 to a process that does not exist
+    skipos: *skip2
     args: [kill, "-0", "99999999"]
   - name: a signal by name
+    skipos: *skip2
     args: [kill, -SIGKILL, "99999999"]
   - name: a signal by a name in lower case
+    skipos: *skip2
     args: [kill, -sigkill, "99999999"]
   - name: a signal by -s
+    skipos: *skip2
     args: [kill, -s, HUP, "99999999"]
   - name: the last -s wins
+    skipos: *skip2
     args: [kill, -s, "9", -s, "1", --verbose, "99999999"]
   - name: verbose
+    skipos: *skip2
     args: [kill, --verbose, "99999999"]
   - name: verbose after the signal
+    skipos: *skip2
     args: [kill, -a, "-0", --verbose, "99999999"]
   - name: a second signal is a process group
+    skipos: *skip2
     args: [kill, "-0", "-9", "99999999"]
   - name: a process group that does not exist
+    skipos: *skip2
     args: [kill, -s, "0", --, "-99999999"]
   - name: a name that no process has
     args: [kill, nosuchprocessname]
@@ -113,6 +132,7 @@ cases:
   - name: a bad timeout
     args: [kill, --timeout, x, KILL, "99999999"]
   - name: an unknown follow-up signal
+    skipos: *skip1
     args: [kill, --timeout, "10", FOO, "99999999"]
   - name: double dash and nothing
     args: [kill, --]

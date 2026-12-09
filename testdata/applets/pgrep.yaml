@@ -16,14 +16,19 @@ cases:
   - name: a bad bracket
     args: [pgrep, "[a"]
   - name: no match
+    skipos: &skip1 {darwin: "macOS has no /proc, where the applet reads the processes", windows: "Windows has no /proc, where the applet reads the processes"}
     args: [pgrep, nosuchprocess]
   - name: no match, counted
+    skipos: *skip1
     args: [pgrep, -c, nosuchprocess]
   - name: a long name
+    skipos: *skip1
     args: [pgrep, nosuchprocessname]
   - name: a long name, counted
+    skipos: *skip1
     args: [pgrep, -c, nosuchprocessname]
   - name: an exact name
+    skipos: *skip1
     args: [pgrep, -x, nosuchprocess]
   - name: an unknown user
     args: [pgrep, -u, nosuchuser, x]
@@ -40,20 +45,28 @@ cases:
   - name: a bad process
     args: [pgrep, -p, x]
   - name: a process that does not exist
+    skipos: *skip1
     args: [pgrep, -p, "99999999"]
   - name: a process that does not exist, counted
+    skipos: *skip1
     args: [pgrep, -c, -p, "99999999,99999998"]
   - name: a list with empty items
+    skipos: *skip1
     args: [pgrep, -p, ",99999999,,"]
   - name: a process too large
+    skipos: *skip1
     args: [pgrep, -p, "4294967296"]
   - name: a parent that does not exist
+    skipos: *skip1
     args: [pgrep, -P, "99999999"]
   - name: a terminal that does not exist
+    skipos: *skip1
     args: [pgrep, -t, nosuchtty]
   - name: a state that no process has
+    skipos: *skip1
     args: [pgrep, -r, X]
   - name: older with letters
+    skipos: *skip1
     args: [pgrep, -O, 1x, nosuchprocess]
   - name: a pid file that does not exist
     args: [pgrep, -F, nofile]
@@ -62,6 +75,7 @@ cases:
     files:
       - path: pf
   - name: a pid file of a process that does not exist
+    skipos: *skip1
     args: [pgrep, -F, pf]
     files:
       - path: pf
@@ -74,12 +88,16 @@ cases:
   - name: -L without -F
     args: [pgrep, -L, x]
   - name: the signal, taken
+    skipos: *skip1
     args: [pgrep, --signal, "9", nosuchprocess]
   - name: quiet
+    skipos: *skip1
     args: [pgrep, --quiet, nosuchprocess]
   - name: a bad list of namespaces
     args: [pgrep, --ns, "1", --nslist, foo, x]
   - name: an environment that no process has
+    skipos: *skip1
     args: [pgrep, --env, NOSUCHVAR_QQ=1]
   - name: a control group that no process has
+    skipos: *skip1
     args: [pgrep, --cgroup, /nosuch/group]

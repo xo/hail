@@ -44,7 +44,15 @@
 // argv[0], as from exec -a, starts through the starter too, when
 // [Attr.Starter] is set.
 //
-// The starter gets one more descriptor, the end of a pipe, which closes when
+// hail starts the starter with the arguments "hail --hail-starter" and
+// nothing more, through /proc/self/exe on Linux. The starter first checks
+// that its parent is the same binary with the same user and group IDs
+// (D48). It reads its request from a pipe on descriptor 3, and gets the
+// files of the child two places above their own, which it moves down at
+// its start-up. A user who gives a copy of hail any argument, as through
+// sudo, cannot make it a starter that does what the user asks (D56).
+//
+// The starter also gets the end of a pipe on descriptor 4, which closes when
 // execve succeeds. When a step fails, the starter writes the step and the
 // errno on it. So [Start] keeps its promise through a starter too, and the
 // error of execve, such as ENOEXEC, reaches the shell as it does without a

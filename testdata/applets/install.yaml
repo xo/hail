@@ -105,9 +105,11 @@ cases:
     args: [install, -d, -m, "g+s,+rwx", p]
   - name: directories under a umask
     args: [install, -d, p/q]
+    skipreal: "the kernel takes the umask of the process from the mode of each parent again, so a parent gets 700 (W87)"
     umask: "077"
   - name: directories with a mode under a umask
     args: [install, -d, -m, "555", p/q]
+    skipreal: "the kernel takes the umask of the process from the mode of each parent again, so a parent gets 700 (W87)"
     umask: "077"
   - name: a directory that exists
     args: [install, -v, -d, d]
@@ -122,6 +124,7 @@ cases:
     files:
       - {path: a, data: "a"}
   - name: a directory under a file
+    skipos: &notdir {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [install, -d, a/b]
     files:
       - {path: a, data: "a"}
@@ -133,6 +136,7 @@ cases:
       - {path: a, data: "a"}
   - name: leading directories under a umask
     args: [install, -D, a, s/t]
+    skipreal: "the kernel takes the umask of the process from the mode of each parent again, so a parent gets 700 (W87)"
     umask: "077"
     files:
       - {path: a, data: "a"}
@@ -147,6 +151,7 @@ cases:
       - {path: a, data: "a"}
       - {path: d, dir: true}
   - name: leading directories under a file
+    skipos: *notdir
     args: [install, -D, a, f/b]
     files:
       - {path: a, data: "a"}
@@ -162,6 +167,7 @@ cases:
     files:
       - {path: a, data: "a"}
   - name: a target directory that is a file
+    skipos: *notdir
     args: [install, -t, f, a]
     files:
       - {path: a, data: "a"}
@@ -211,6 +217,7 @@ cases:
     files:
       - {path: a, data: "a"}
   - name: compare the same file
+    skipos: &noids {windows: "Windows gives a process no user and group IDs of Unix, so install -C cannot tell whether the process owns the target"}
     args: [install, -vC, a, b]
     files:
       - {path: a, data: "a"}
@@ -226,6 +233,7 @@ cases:
       - {path: a, data: "a"}
       - {path: b, data: "b", mode: "0755"}
   - name: compare with a mode
+    skipos: *noids
     args: [install, -vC, -m, "644", a, b]
     files:
       - {path: a, data: "a"}

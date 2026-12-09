@@ -99,6 +99,25 @@ func (g *Goldens) Encode() {
 	}
 }
 
+// Encode moves each standard input and each data of a file that YAML
+// cannot hold into its field in base64, as [Goldens.Encode] does for the
+// answers. A tool that writes cases, such as the fuzzer of
+// internal/cmd/appletgolden, calls it.
+func (c *Cases) Encode() {
+	for i := range c.Cases {
+		k := &c.Cases[i]
+		if !yamlSafe(k.Stdin) {
+			k.Stdin64, k.Stdin = base64.StdEncoding.EncodeToString([]byte(k.Stdin)), ""
+		}
+		for j := range k.Files {
+			f := &k.Files[j]
+			if !yamlSafe(f.Data) {
+				f.Data64, f.Data = base64.StdEncoding.EncodeToString([]byte(f.Data)), ""
+			}
+		}
+	}
+}
+
 // yamlSafe reports whether the string s comes back from YAML unchanged.
 func yamlSafe(s string) bool {
 	type box struct {

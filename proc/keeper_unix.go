@@ -40,7 +40,7 @@ func startKeeper(attr *Attr) (*Keeper, error) {
 		Setpgid: attr.Setpgid,
 		Pgid:    attr.Pgid,
 	}
-	p, err := start(attr.Starter, []string{attr.Starter, starterArg, keeperArg}, ka)
+	p, err := start(starterPath(attr.Starter), []string{starterName, starterArg, keeperArg}, ka)
 	_ = sigW.Close()
 	_ = ctlR.Close()
 	if err != nil {
@@ -75,7 +75,7 @@ func startKeeper(attr *Attr) (*Keeper, error) {
 // runKeeper is the keeper. It writes the number of each signal that it
 // catches to descriptor 3, and ends when descriptor 4 ends, which is when
 // hail releases it or ends itself.
-func runKeeper([]string) {
+func runKeeper() {
 	out := os.NewFile(3, "signals")
 	in := os.NewFile(4, "control")
 	ch := make(chan os.Signal, 16)

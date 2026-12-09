@@ -71,6 +71,9 @@ func (fakeUsers) LookupGroup(name string, gid int, byID bool) (applet.Group, err
 }
 
 func TestParseOwner(t *testing.T) {
+	// big is the largest ID. A system of 32 bits holds it in an int as -2,
+	// which chown(2) reads as the same ID.
+	big := uint64(1<<32 - 2)
 	tests := []struct {
 		spec string
 		want Owner
@@ -86,7 +89,7 @@ func TestParseOwner(t *testing.T) {
 		{"1001", Owner{UID: 1001, GID: -1, User: "1001"}, false, nil},
 		{"+998", Owner{UID: 998, GID: -1, User: "998"}, false, nil},
 		{"5000:+77", Owner{UID: 5000, GID: 77, User: "5000", Group: "77"}, false, nil},
-		{"4294967294", Owner{UID: 4294967294, GID: -1, User: "4294967294"}, false, nil},
+		{"4294967294", Owner{UID: int(big), GID: -1, User: "4294967294"}, false, nil},
 		{"ken.wheel", Owner{UID: 1000, GID: 998, User: "ken", Group: "wheel"}, true, nil},
 		{"ken.", Owner{UID: 1000, GID: 1000, User: "ken", Group: "ken"}, true, nil},
 		{".wheel", Owner{UID: -1, GID: 998, Group: "wheel"}, true, nil},

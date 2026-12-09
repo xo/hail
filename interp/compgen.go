@@ -163,7 +163,7 @@ func (s *Shell) genActions(acts compActions, word string) []string {
 				add([]string{o.name})
 			}
 		case cactShopt:
-			add(shoptNames)
+			add(s.opts.names())
 		case cactSignal:
 			add(signalNames())
 		case cactUser:

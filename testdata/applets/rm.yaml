@@ -43,6 +43,7 @@ cases:
       - {path: d/l, link: /nowhere}
       - {path: keep, data: "z"}
   - name: a link to a directory with a slash
+    skipos: &notdir {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [rm, -r, l/]
     files:
       - {path: d, dir: true}
@@ -63,6 +64,7 @@ cases:
   - name: the root through a path
     args: [rm, -r, //, /.]
   - name: a file with a slash
+    skipos: *notdir
     args: [rm, f/]
     files:
       - {path: f, data: "x"}
@@ -144,6 +146,7 @@ cases:
     files:
       - {path: d, dir: true}
   - name: a file under a file
+    skipos: *notdir
     args: [rm, f/x]
     files:
       - {path: f, data: "x"}

@@ -121,7 +121,7 @@ func TestDelay(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	n := 0
+	var n int64
 	clock := &fakeClock{now: time.Date(2026, 12, 6, 13, 0, 0, 0, time.UTC)}
 	clock.tick = func() {
 		// Each second, 200 ticks of user time, 600 of idle time and 1000
@@ -147,8 +147,8 @@ func TestDelay(t *testing.T) {
 }
 
 // itoa returns n in decimal.
-func itoa(n int) string {
-	return strconv.Itoa(n)
+func itoa(n int64) string {
+	return strconv.FormatInt(n, 10)
 }
 
 // TestUsage checks a usage error, which procps answers with its help.

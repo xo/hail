@@ -9,18 +9,12 @@ import (
 	"strings"
 
 	"github.com/xo/hail/applet"
-	"github.com/xo/hail/applets/all"
 )
 
 // appletOption is the option that names the applet to run, as in
 // hail --applet=cp a b. The maintainer accepted it on 2026-12-06 (D48).
 // bash has no option of that name.
 const appletOption = "--applet="
-
-// lookupApplet returns the applet name of this build, or nil. A build
-// holds the applets that its tags name, such as applet_cp, or every applet
-// with the tag applets (D50). The tests replace it.
-var lookupApplet = all.Lookup
 
 // runApplet runs an applet as a whole process, and does not return, when
 // the arguments args of the process ask for one (D48):
@@ -42,8 +36,7 @@ func runApplet(args []string) {
 	if name := appletName(args[0]); applet.IsKnown(name) {
 		cmd := lookupApplet(name)
 		if cmd == nil {
-			fmt.Fprintf(os.Stderr, "%s: this build of hail has no applet %s\n", name, name)
-			os.Exit(127)
+			notFound(name)
 		}
 		applet.MainArgs(cmd, args, true)
 	}
@@ -51,16 +44,19 @@ func runApplet(args []string) {
 		return
 	}
 	name := strings.TrimPrefix(args[1], appletOption)
-	if !applet.IsKnown(name) {
-		fmt.Fprintf(os.Stderr, "hail: %s%s: not an applet\n", appletOption, name)
-		os.Exit(2)
-	}
 	cmd := lookupApplet(name)
-	if cmd == nil {
-		fmt.Fprintf(os.Stderr, "hail: %s%s: this build of hail has no applet %s\n", appletOption, name, name)
-		os.Exit(127)
+	if cmd == nil || !applet.IsKnown(name) {
+		notFound(name)
 	}
 	applet.MainArgs(cmd, append([]string{name}, args[2:]...), false)
+}
+
+// notFound ends the process with the message and the status of bash for a
+// command that it does not find, as the maintainer decided on 2026-12-07
+// for an applet that the build lacks and for a name that is not an applet.
+func notFound(name string) {
+	fmt.Fprintf(os.Stderr, "hail: %s: command not found\n", name)
+	os.Exit(127)
 }
 
 // appletName returns the last element of the name name of the program,

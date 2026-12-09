@@ -79,6 +79,7 @@ cases:
     args: ["unshare", "-r", "true"]
   - name: map root with every namespace
     args: ["unshare", "-rmuinpCT", "true"]
+    skipreal: "a whole process unshares the PID namespace itself, and then the Go runtime cannot start a thread (W87)"
   - name: a PID namespace with fork
     args: ["unshare", "-rpf", "true"]
   - name: a PID namespace with kill-child
@@ -153,16 +154,22 @@ cases:
     args: ["unshare", "-r", "--propagation", "foo", "true"]
   - name: propagation slave
     args: ["unshare", "-rm", "--propagation", "slave", "true"]
+    skipreal: "a whole process cannot set the propagation of mounts without the starter (W87)"
   - name: propagation shared
     args: ["unshare", "-rm", "--propagation=shared", "true"]
+    skipreal: "a whole process cannot set the propagation of mounts without the starter (W87)"
   - name: mount-proc without a PID namespace
     args: ["unshare", "-r", "--mount-proc", "true"]
+    skipreal: "a whole process cannot mount /proc without the starter (W87)"
   - name: mount-proc in a PID namespace without fork
     args: ["unshare", "-rp", "--mount-proc", "true"]
+    skipreal: "a whole process cannot mount /proc without the starter (W87)"
   - name: mount-proc at a directory without fork
     args: ["unshare", "-rp", "--mount-proc=/tmp", "true"]
+    skipreal: "a whole process cannot mount /proc without the starter (W87)"
   - name: mount-proc without a user namespace
     args: ["unshare", "--mount-proc", "true"]
+    skipreal: "a whole process cannot mount /proc without the starter (W87)"
   - name: monotonic without a time namespace
     args: ["unshare", "-r", "--monotonic", "5", "true"]
   - name: boottime without a time namespace
@@ -170,6 +177,7 @@ cases:
   - name: a missing root
     args: ["unshare", "-r", "--root", "no-such-folder", "true"]
   - name: a root that is a file
+    skipos: &notdir {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["unshare", "-r", "--root", "f", "true"]
     files:
       - path: f
@@ -181,6 +189,7 @@ cases:
   - name: a missing directory
     args: ["unshare", "-r", "--wd", "no-such-folder", "true"]
   - name: a directory that is a file
+    skipos: *notdir
     args: ["unshare", "-r", "-w", "f", "true"]
     files:
       - path: f

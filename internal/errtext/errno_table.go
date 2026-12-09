@@ -19,9 +19,13 @@ var errnoTexts = map[syscall.Errno]string{
 	syscall.EACCES:       "Permission denied",
 	syscall.EAGAIN:       "Resource temporarily unavailable",
 	syscall.EBADF:        "Bad file descriptor",
+	syscall.EBADMSG:      "Bad message",
 	syscall.EBUSY:        "Device or resource busy",
+	syscall.EDQUOT:       "Disk quota exceeded",
 	syscall.EEXIST:       "File exists",
 	syscall.EFBIG:        "File too large",
+	syscall.EIDRM:        "Identifier removed",
+	syscall.EILSEQ:       "Invalid or incomplete multibyte or wide character",
 	syscall.EINTR:        "Interrupted system call",
 	syscall.EINVAL:       "Invalid argument",
 	syscall.EIO:          "Input/output error",
@@ -42,6 +46,7 @@ var errnoTexts = map[syscall.Errno]string{
 	syscall.ENOTSUP:      "Operation not supported",
 	syscall.ENOTTY:       "Inappropriate ioctl for device",
 	syscall.ENXIO:        "No such device or address",
+	syscall.EOVERFLOW:    "Value too large for defined data type",
 	syscall.EPERM:        "Operation not permitted",
 	syscall.EPIPE:        "Broken pipe",
 	syscall.ERANGE:       "Numerical result out of range",
@@ -56,6 +61,11 @@ var errnoTexts = map[syscall.Errno]string{
 func errnoText(e syscall.Errno) string {
 	if s, ok := errnoTexts[e]; ok {
 		return s
+	}
+	// glibc gives EOPNOTSUPP the number of ENOTSUP. macOS and the BSD
+	// systems give it a number and a text of its own, for a socket.
+	if e == syscall.EOPNOTSUPP {
+		return "Operation not supported"
 	}
 	return e.Error()
 }

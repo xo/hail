@@ -12,18 +12,25 @@ cases:
   - name: a bad pattern
     args: [pkill, "("]
   - name: no match
+    skipos: &skip1 {darwin: "macOS has no /proc, where the applet reads the processes", windows: "Windows has no /proc, where the applet reads the processes"}
     args: [pkill, nosuchprocess]
   - name: no match, counted
+    skipos: *skip1
     args: [pkill, -c, nosuchprocess]
   - name: no match, with a signal by name
+    skipos: *skip1
     args: [pkill, -KILL, nosuchprocess]
   - name: no match, with a signal in lower case
+    skipos: *skip1
     args: [pkill, -kill, -e, nosuchprocess]
   - name: no match, with --signal
+    skipos: *skip1
     args: [pkill, --signal, HUP, nosuchprocess]
   - name: a long name
+    skipos: *skip1
     args: [pkill, nosuchprocessname]
   - name: a process that does not exist
+    skipos: *skip1
     args: [pkill, -p, "99999999"]
   - name: an unknown user
     args: [pkill, -u, nosuchuser, x]

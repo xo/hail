@@ -314,7 +314,11 @@ the rest for the next reader, as with the pipe of bash (W48).
 
 `/dev/fd/N` is a name that hail resolves itself when a builtin opens it. An
 external command that opens it needs a real descriptor and a system that has
-`/dev/fd`.
+`/dev/fd`. An applet in the process of the shell opens `/dev/fd/N`,
+`/dev/stdin`, `/dev/stdout` and `/dev/stderr` as the descriptors of its
+command. On Linux it opens the real descriptor again through
+`/proc/self/fd`, as a child does. Elsewhere it shares the descriptor of the
+shell (W124).
 
 A process substitution, `<(...)`, uses a pipe and `/dev/fd/N` on Unix. On
 Windows, the models did not agree:

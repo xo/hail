@@ -289,6 +289,7 @@ cases:
       - {path: chain, link: l}
       - {path: d/up, link: ..}
   - name: canonicalize existing verbose
+    skipos: &notdir {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [readlink, -ev, nofile, dangle, f/, d/g/]
     files:
       - {path: f, data: "x"}
@@ -334,6 +335,7 @@ cases:
       - {path: chain, link: l}
       - {path: d/up, link: ..}
   - name: canonicalize verbose errors
+    skipos: *notdir
     args: [readlink, -fv, no/file, f/x]
     files:
       - {path: f, data: "x"}

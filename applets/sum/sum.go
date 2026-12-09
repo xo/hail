@@ -319,6 +319,8 @@ type summer struct {
 	// shown names the algorithm of the last line that was a checksum,
 	// which GNU names in the message of a line that is not.
 	shown string
+	// buf holds what copyCtx reads, for every file.
+	buf []byte
 }
 
 // open opens the file name, or the standard input for "-", to read.
@@ -349,7 +351,10 @@ func (s *summer) hashFile(ctx context.Context, name string, d digest) ([]byte, u
 	if h == nil {
 		return nil, 0, &fs.PathError{Op: "read", Path: name, Err: errors.ErrUnsupported}
 	}
-	n, err := copyCtx(ctx, h, r)
+	if s.buf == nil {
+		s.buf = make([]byte, readSize)
+	}
+	n, err := copyCtx(ctx, h, r, s.buf)
 	if err != nil {
 		var pe *fs.PathError
 		if !errors.As(err, &pe) {
@@ -363,9 +368,12 @@ func (s *summer) hashFile(ctx context.Context, name string, d digest) ([]byte, u
 	return h.Sum(nil), n, nil
 }
 
-// copyCtx copies r to the hash h, and stops when ctx is done.
-func copyCtx(ctx context.Context, h hash.Hash, r io.Reader) (uint64, error) {
-	buf := make([]byte, 64*1024)
+// readSize is the size of the reads of a file. A large read takes less
+// time in the system for each byte.
+const readSize = 256 << 10
+
+// copyCtx copies r to the hash h through buf, and stops when ctx is done.
+func copyCtx(ctx context.Context, h hash.Hash, r io.Reader, buf []byte) (uint64, error) {
 	var n uint64
 	for {
 		if err := ctx.Err(); err != nil {

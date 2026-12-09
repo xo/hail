@@ -604,7 +604,12 @@ func (s *Shell) runStages(seq []syntax.Command) ([]int, error) {
 			return []int{status}, nil
 		}
 	}
-	wg.Wait()
+	done := make(chan struct{})
+	go func() {
+		wg.Wait()
+		close(done)
+	}()
+	s.waitTop(done)
 	if !lastpipe {
 		s.reapCoprocs()
 	}
@@ -854,6 +859,7 @@ func (s *Shell) runSubshell(c *syntax.CompoundCommandSubshell) error {
 		run = func() error { return sub.timeList(t, list) }
 	}
 	if !s.foregroundProgram() || !s.fam.takeTask() {
+		sub.onTop = s.onTopShell()
 		s.status = sub.runInSubshell(run)
 		childEnded(s.pending)
 		s.reapCoprocs()

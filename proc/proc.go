@@ -163,6 +163,12 @@ func (s *Settings) changes() bool {
 		s.SetPersonality || s.Root != "" || s.SetGroups || s.SetGID || s.SetUID || s.Search || s.Privs != nil
 }
 
+// Changes reports whether s sets an attribute of the child, or asks the
+// starter to search for it, so that the child must start as a process.
+func (s *Settings) Changes() bool {
+	return s.changes()
+}
+
 // Setting names an attribute of [Settings] in an [AttrError].
 type Setting string
 

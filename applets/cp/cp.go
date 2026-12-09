@@ -4,6 +4,7 @@ package cp
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -396,7 +397,7 @@ func sameFile(a, b fs.FileInfo) bool {
 // --strip-trailing-slashes changes the name of the copy, and not the name
 // that cp reports.
 func (c *copier) root(ctx context.Context, src, dest string) bool {
-	return c.copy(ctx, src, src, dest, true)
+	return c.copy(ctx, src, src, dest, true, nil, false)
 }
 
 // newPerm returns the permissions of a new copy of the file that info
@@ -423,17 +424,22 @@ func (c *copier) stat(src string, top bool) (fs.FileInfo, error) {
 }
 
 // copy copies the file src, shown as shown, to dest. top is true for an
-// operand. It reports whether it passed.
-func (c *copier) copy(ctx context.Context, src, shown, dest string, top bool) bool {
+// operand. known is the information of src from lstat in its folder, or
+// nil. fresh is true when cp made the folder of dest, so that dest does
+// not exist. It reports whether it passed.
+func (c *copier) copy(ctx context.Context, src, shown, dest string, top bool, known fs.FileInfo, fresh bool) bool {
 	inv := c.inv
 	q := inv.QuoteAlways
 	if ctx.Err() != nil {
 		return false
 	}
-	info, err := c.stat(src, top)
-	if err != nil {
-		inv.Errorf("cannot stat %s: %s", q(shown), applet.ErrorText(applet.Unwrap(err)))
-		return false
+	info := known
+	if info == nil || c.follow == followAlways && info.Mode()&fs.ModeSymlink != 0 {
+		var err error
+		if info, err = c.stat(src, top); err != nil {
+			inv.Errorf("cannot stat %s: %s", q(shown), applet.ErrorText(applet.Unwrap(err)))
+			return false
+		}
 	}
 	if info.IsDir() && !c.recursive {
 		inv.Errorf("-r not specified; omitting directory %s", q(shown))
@@ -444,7 +450,13 @@ func (c *copier) copy(ctx context.Context, src, shown, dest string, top bool) bo
 		inv.Errorf("cannot create regular file %s: %s", q(dest), applet.ErrorText(applet.Unwrap(err)))
 		return false
 	}
-	destInfo, derr := fs.Lstat(dfs, dname)
+	// A folder that cp made holds only what cp puts in it, so cp does
+	// not look for dest there.
+	var destInfo fs.FileInfo
+	derr := fs.ErrNotExist
+	if !fresh {
+		destInfo, derr = fs.Lstat(dfs, dname)
+	}
 	if derr == nil && destInfo.Mode()&fs.ModeSymlink != 0 && (c.keepLinks || !info.IsDir()) {
 		// A link to a directory in the target stays with
 		// --keep-directory-symlink, and cp writes through a link to a file.
@@ -738,7 +750,7 @@ func (c *copier) dir(ctx context.Context, src, shown string, info fs.FileInfo, d
 		c.report(shown, dest, "")
 	}
 	sfs, sname, err := inv.Resolve(src)
-	var entries []fs.DirEntry
+	var entries []dirent
 	if err == nil {
 		if l, lerr := fs.Lstat(sfs, sname); lerr == nil && l.Mode()&fs.ModeSymlink != 0 {
 			// The copy follows this link: read the directory it names.
@@ -754,13 +766,11 @@ func (c *copier) dir(ctx context.Context, src, shown string, info fs.FileInfo, d
 	sortByInode(entries)
 	dev := devOf(info)
 	for _, e := range entries {
-		n := e.Name()
-		if c.oneFS {
-			if ei, err := e.Info(); err == nil && ei.IsDir() && devOf(ei) != dev {
-				continue
-			}
+		n := e.name
+		if c.oneFS && e.info != nil && e.info.IsDir() && devOf(e.info) != dev {
+			continue
 		}
-		if !c.copy(ctx, join(src, n), join(shown, n), join(dest, n), false) {
+		if !c.copy(ctx, join(src, n), join(shown, n), join(dest, n), false, e.info, !exists) {
 			ok = false
 		}
 	}
@@ -817,51 +827,53 @@ func devOf(info fs.FileInfo) uint64 {
 	return 0
 }
 
+// dirent is an entry of a folder, and its information from lstat, or nil
+// when lstat failed.
+type dirent struct {
+	name string
+	info fs.FileInfo
+	// ino is the inode of the entry, or 0.
+	ino uint64
+}
+
 // readdir returns the entries of the directory name of fsys in the order
 // that readdir(3) gives.
-func readdir(fsys fs.FS, name string) ([]fs.DirEntry, error) {
+func readdir(fsys fs.FS, name string) ([]dirent, error) {
+	var entries []fs.DirEntry
 	d, err := vfs.OpenDir(fsys, name)
-	if errors.Is(err, errors.ErrUnsupported) {
-		return fs.ReadDir(fsys, name)
-	}
-	if err != nil {
+	switch {
+	case errors.Is(err, errors.ErrUnsupported):
+		if entries, err = fs.ReadDir(fsys, name); err != nil {
+			return nil, err
+		}
+	case err != nil:
 		return nil, err
-	}
-	defer d.Close()
-	entries, err := d.ReadDir()
-	if err != nil {
-		return nil, err
-	}
-	// The entries give the kind that readdir gives. cp needs the inode and
-	// the device of each, so it reads them while the directory is open.
-	for i, e := range entries {
-		if info, err := e.Info(); err == nil {
-			entries[i] = fs.FileInfoToDirEntry(info)
+	default:
+		defer d.Close()
+		if entries, err = d.ReadDir(); err != nil {
+			return nil, err
 		}
 	}
-	return entries, nil
+	// cp needs the inode and the device of each entry, so it reads them
+	// while the directory is open, with lstat in the directory.
+	out := make([]dirent, len(entries))
+	for i, e := range entries {
+		out[i].name = e.Name()
+		if info, err := e.Info(); err == nil {
+			out[i].info = info
+			if st, ok := vfs.StatOf(info); ok {
+				out[i].ino = st.Ino
+			}
+		}
+	}
+	return out, nil
 }
 
 // sortByInode sorts entries by their inodes, and keeps the order of
 // readdir(3) for one inode, as GNU cp copies them.
-func sortByInode(entries []fs.DirEntry) {
-	inodes := make(map[string]uint64, len(entries))
-	for _, e := range entries {
-		if i, err := e.Info(); err == nil {
-			if st, ok := vfs.StatOf(i); ok {
-				inodes[e.Name()] = st.Ino
-			}
-		}
-	}
-	slices.SortStableFunc(entries, func(a, b fs.DirEntry) int {
-		ia, ib := inodes[a.Name()], inodes[b.Name()]
-		switch {
-		case ia < ib:
-			return -1
-		case ia > ib:
-			return 1
-		}
-		return 0
+func sortByInode(entries []dirent) {
+	slices.SortStableFunc(entries, func(a, b dirent) int {
+		return cmp.Compare(a.ino, b.ino)
 	})
 }
 

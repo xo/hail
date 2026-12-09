@@ -1,5 +1,7 @@
 package diff
 
+import "math"
+
 // hunk is one run of changes: the lines a0 to a1 of the first file become
 // the lines b0 to b1 of the second, both ranges half open and counted from
 // 0. One of the ranges can be empty.
@@ -75,8 +77,8 @@ func groups(hs []hunk, context int) [][]hunk {
 		for i+1 < len(hs) {
 			gap := hs[i+1].a0 - hs[i].a1
 			limit := 2*context + 1
-			if context > (1<<62)/2 {
-				limit = 1 << 62
+			if context > (math.MaxInt-1)/2 {
+				limit = math.MaxInt
 			}
 			if hs[i+1].ignore {
 				limit = context

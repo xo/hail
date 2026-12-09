@@ -17,8 +17,11 @@ cases:
     args: [taskset, "1", printf, ok]
   - name: a mask with 0x
     args: [taskset, "0x1", printf, ok]
+  # taskset drops the comma, so "0,1" is the mask 01: CPU 0, which every
+  # host has. The mask "1,0" is 10, CPU 4, which a runner of 4 CPUs lacks.
   - name: a mask with a comma
-    args: [taskset, "1,0", printf, ok]
+    skipos: &skip1 {darwin: "taskset sets the CPU affinity of Linux, which macOS lacks", windows: "taskset sets the CPU affinity of Linux, which Windows lacks"}
+    args: [taskset, "0,1", printf, ok]
   - name: a long mask
     args: [taskset, ffffffffffffffffffffffffffffff, printf, ok]
   - name: the status of the program
@@ -68,10 +71,13 @@ cases:
   - name: a bad pid
     args: [taskset, -p, x]
   - name: a process that does not exist
+    skipos: *skip1
     args: [taskset, -p, "99999999"]
   - name: a mask for a process that does not exist
+    skipos: *skip1
     args: [taskset, -p, ff, "99999999"]
   - name: a list for a process that does not exist
+    skipos: *skip1
     args: [taskset, -pc, "0", "99999999"]
   - name: too many operands with a pid
     args: [taskset, -p, "1", "2", "3"]
