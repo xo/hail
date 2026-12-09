@@ -10,13 +10,13 @@ require (
 	github.com/xo/magic v0.10.1
 	github.com/xo/magic/compress/xz v0.10.1
 	github.com/xo/magic/compress/zstd v0.6.0
-	github.com/xo/ox v0.9.0
+	github.com/xo/ox v0.9.1
 	github.com/xo/ox/yaml v0.2.0
 	github.com/xo/rline v0.18.0
 	github.com/xo/terminfo v1.3.1
-	github.com/xo/transit v0.8.1
-	github.com/xo/transit/grammars/bash v0.8.1
-	github.com/xo/transit/styles v0.8.1
+	github.com/xo/transit v0.8.2
+	github.com/xo/transit/grammars/bash v0.8.2
+	github.com/xo/transit/styles v0.8.2
 	golang.org/x/crypto v0.60.0
 	golang.org/x/sys v0.50.0
 	golang.org/x/tools v0.53.0
@@ -24,8 +24,8 @@ require (
 
 require (
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
-	github.com/klauspost/compress v1.20.3 // indirect
-	github.com/mattn/go-runewidth v0.0.31 // indirect
+	github.com/klauspost/compress v1.20.5 // indirect
+	github.com/mattn/go-runewidth v0.0.32 // indirect
 	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 )

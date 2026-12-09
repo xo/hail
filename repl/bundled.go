@@ -7,7 +7,7 @@ package repl
 var bundledCaptures = []string{"comment", "constant", "embedded", "function", "keyword", "number", "operator", "property", "string"}
 
 // bundledStyles holds a line for each style of github.com/xo/transit/styles
-// v0.8.1, sorted by name. The fields of a line are separated by tabs: the
+// v0.8.2, sorted by name. The fields of a line are separated by tabs: the
 // name, the source, the default entry, and the entry of each name of
 // bundledCaptures. Each entry is a style string of transit.
 const bundledStyles = "" +
