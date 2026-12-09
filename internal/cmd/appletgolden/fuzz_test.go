@@ -103,7 +103,7 @@ func TestProgram(t *testing.T) {
 	r := runner{programs: dir}
 	for name, want := range map[string]string{"cat": "cat", "/bin/cat": "cat", "[": "test", "test": "test"} {
 		p, err := r.program(name)
-		if err != nil || !strings.HasSuffix(p, "/"+want) {
+		if err != nil || filepath.Base(p) != want {
 			t.Errorf("program(%q) = %q, %v, want %s", name, p, err, want)
 		}
 	}

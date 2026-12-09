@@ -67,6 +67,10 @@ func main() {
 	case *build != "":
 		err = buildPrograms(*build, *dir, flag.Args(), *jobs)
 	case *check != "":
+		if err := needTmpfs(); err != nil {
+			fmt.Fprintf(os.Stderr, "appletgolden: %v\n", err)
+			os.Exit(1)
+		}
 		err = checkPrograms(*check, flag.Args(), *jobs, *verbose, *skipped)
 	case *fuzz != "":
 		err = fuzzPrograms(*fuzz, flag.Args(), fuzzOptions{runs: *runs, seed: *seed, out: *out, jobs: *jobs})
@@ -77,6 +81,10 @@ func main() {
 		fmt.Fprintln(os.Stderr, "       appletgolden -fuzz DIR [-n N] [-seed N] [-out DIR] NAME...")
 		os.Exit(2)
 	default:
+		if err := needTmpfs(); err != nil {
+			fmt.Fprintf(os.Stderr, "appletgolden: %v\n", err)
+			os.Exit(1)
+		}
 		for _, name := range flag.Args() {
 			if err := record(".", name, *anyVersion); err != nil {
 				fmt.Fprintf(os.Stderr, "appletgolden: %s: %v\n", name, err)

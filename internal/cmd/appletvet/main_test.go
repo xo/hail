@@ -13,6 +13,7 @@ import (
 // comment "// want" in a file of testdata holds each message that the
 // analyzer must give on its line.
 func TestAnalyzer(t *testing.T) {
+	linuxPackages(t)
 	analysistest.Run(t, analysistest.TestData(), Analyzer,
 		"github.com/xo/hail/applets/bad",
 		"github.com/xo/hail/applets/good",
@@ -24,6 +25,7 @@ func TestAnalyzer(t *testing.T) {
 // and for the rules that it names, and that a skipped package is not
 // checked.
 func TestExceptions(t *testing.T) {
+	linuxPackages(t)
 	p := &policy{
 		scope: []string{"github.com/xo/hail/applets/..."},
 		skip: map[string]string{
@@ -40,6 +42,14 @@ func TestExceptions(t *testing.T) {
 		"github.com/xo/hail/applets/except",
 		"github.com/xo/hail/applets/skipped",
 	)
+}
+
+// linuxPackages makes analysistest load the packages of testdata as they
+// build on Linux, where the applets that the tool checks run. The files of
+// testdata call functions of syscall that Windows lacks, such as Umask.
+func linuxPackages(t *testing.T) {
+	t.Helper()
+	t.Setenv("GOOS", "linux")
 }
 
 // TestScope checks the patterns of the scope.

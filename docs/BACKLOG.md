@@ -2955,3 +2955,27 @@ open, and stopped the whole suite.
 
 Still to do: run `--sizes` and `--suite` in CI, which needs brush and
 uutils there.
+
+## W125. A late stage misses a signal to the group of its job under TinyGo
+
+`TestGroupSignalReachesStage` runs `f | cat` in an interactive shell,
+where `f` runs `sh -c 'kill 0'`. bash prints `status=143 143`. A build by
+TinyGo prints `status=143 0` when the host is busy: `cat` ends with 0, as
+if the signal never reached it. The failure is older than the applets. The
+test binary of e05fe74 fails the same way on two CPUs that two busy loops
+hold, and passes on a host at rest.
+
+The stage of `f` runs on a goroutine of the shell, and `runStages` lets it
+run before the shell starts `cat`. `sh` can then signal the group of the
+job before `cat` joins it. The keeper of the job gets the signal and gives
+it to each stage, and `waitProgram` forwards a signal that waits in the
+queue of a stage to its program when the program starts. One of these
+steps fails under load, and the cause is not known yet.
+
+On run 48257933934 of CI the test failed with `TestHostedInteractive` and
+`TestInteractive/job-stop-loop`, while TinyGo built the packages of the
+applets beside them. The job `tinygo` now leaves those packages to the
+job `unit-tinygo`, as it did before the applets came, and the three tests
+passed there before. Still to do: find the step that loses the signal, fix
+it, and make the two tests of the terminal wait for their screen in a way
+that a slow host does not break.

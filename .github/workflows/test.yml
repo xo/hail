@@ -128,9 +128,13 @@ jobs:
       # standalone binary and through a link to hail-applets (W87, W107).
       # The step prints the size of each binary, and fails on none (W88).
       # appletgolden runs them inside limits of its own (rule 15). The
-      # cases of a terminal need the pseudo-terminal of Linux
+      # cases of a terminal need the pseudo-terminal of Linux. The goldens
+      # hold the answers on a tmpfs, and /tmp on the runner is ext4, so the
+      # cases run under /dev/shm
       - name: Run the cases of the applets through the binaries
         if: runner.os == 'Linux'
+        env:
+          TMPDIR: /dev/shm
         run: |
           go build -o "$RUNNER_TEMP/appletgolden" ./internal/cmd/appletgolden
           "$RUNNER_TEMP/appletgolden" -build go -dir "$RUNNER_TEMP/applets-go"
@@ -144,7 +148,10 @@ jobs:
   # TinyGo on Linux (D16, D17, D28, D30). The tools under internal are not
   # part of hail (AGENTS.md rule 13), and run under Go only. TestBashSuiteRun
   # of internal/compat starts a child in a directory, which os/exec cannot do
-  # under TinyGo (W2)
+  # under TinyGo (W2). The packages under applets run in the job
+  # unit-tinygo, because with them this job passed 45 minutes on run
+  # 48257933934, and the builds beside the tests of the terminal made those
+  # tests late (W125)
   tinygo:
     name: Test TinyGo
     runs-on: ubuntu-24.04
@@ -184,8 +191,47 @@ jobs:
           HAIL_TASKS: '8192'
           HAIL_MEMORY: 8G
         run: |
-          contrib/contain.sh tinygo test -tags noasm -stack-size=8MB $(go list ./... | grep -v /internal/)
+          contrib/contain.sh tinygo test -tags noasm -stack-size=8MB $(go list ./... | grep -v -e /internal/ -e /applets/)
           (cd pattern && ../contrib/contain.sh tinygo test -stack-size=8MB ./...)
+
+  # The unit tests of the packages under applets, under TinyGo on Linux
+  # (D54). TinyGo builds a program for each package, so the packages run
+  # in four parts at once. Each part takes each fourth package of the list.
+  # The packages under internal run under Go only, as in the job tinygo
+  unit-tinygo:
+    name: Test the TinyGo units of the applets (${{ matrix.part }} of 4)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Install TinyGo
+        uses: acifani/setup-tinygo@v2
+        with:
+          tinygo-version: ${{ env.TINYGO_VERSION }}
+
+      - name: Start a systemd user manager
+        uses: ./.github/actions/user-systemd
+
+      - name: Test
+        env:
+          HAIL_TASKS: '8192'
+          HAIL_MEMORY: 8G
+          PART: ${{ matrix.part }}
+        run: |
+          pkgs=$(go list ./applets/... | grep /applets/ | grep -v /internal/ | awk -v k="$PART" 'NR % 4 == k % 4')
+          # shellcheck disable=SC2086
+          contrib/contain.sh tinygo test -tags noasm -stack-size=8MB $pkgs
 
   # The applets under TinyGo on Linux (D54, W87, W107). The builds of the
   # standalone applets take most of the time, so they have a job of their
@@ -249,8 +295,11 @@ jobs:
       # standalone binary of TinyGo and through a link to the TinyGo build
       # of hail with every applet (W87, W107). appletgolden is a tool, so
       # Go builds it, and it runs the cases inside limits of its own. The
-      # step prints the size of each build, and fails on none (W88)
+      # step prints the size of each build, and fails on none (W88). The
+      # cases run under /dev/shm, a tmpfs, as in the job test
       - name: Run the cases of the applets through the binaries
+        env:
+          TMPDIR: /dev/shm
         run: |
           go build -o "$RUNNER_TEMP/appletgolden" ./internal/cmd/appletgolden
           contrib/applet-sizes.sh "$RUNNER_TEMP/applets-tinygo" "$RUNNER_TEMP/applets-hail"

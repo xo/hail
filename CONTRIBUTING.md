@@ -647,7 +647,10 @@ compares the answer with the golden one.
 
    The tool runs the reference in a temporary folder and writes the folder
    as `/w` in the answers. It refuses a reference of another release, unless
-   you give it `-any`.
+   you give it `-any`. The temporary folder must be on a tmpfs, because
+   `du`, `ls -U`, `lsattr` and `stat` give other answers on other file
+   systems. If `/tmp` is not a tmpfs, set `TMPDIR=/dev/shm`. The tool
+   refuses another file system.
 3. Write the applet, and add `package: NAME` to its row in the manifest.
 4. Write the files that the manifest implies: `applets/cmd/NAME/main.go`,
    `applets/all/NAME.go` and `applet/known.go`:
@@ -819,8 +822,10 @@ go run ./internal/cmd/appletgolden -build hail -dir /var/tmp/hail-applets/hail
 
 `-check` runs each case in a new temporary folder through the program of
 its name in the folder, with the folder first on `PATH`, and compares the
-answer with the golden one. Give names to run only the cases of those
-applets. `-v` prints each difference in full:
+answer with the golden one. The temporary folder must be on a tmpfs, as
+for the recording, so set `TMPDIR=/dev/shm` if `/tmp` is not a tmpfs. Give
+names to run only the cases of those applets. `-v` prints each difference
+in full:
 
 ```bash
 go run ./internal/cmd/appletgolden -check /var/tmp/hail-applets/go
@@ -836,7 +841,9 @@ A case with `skip` does not run, and neither does a case with
 folder yet, or a case whose `skipos` names the system. `-skipped` also runs the cases with `skip`, to find the ones
 that only fail in memory. The cases of `unshare` need user namespaces. When
 the `unshare` of the host cannot make one, the tool skips them and says
-why. CI runs `-check` on Linux through the binaries and the links of Go
+why. In the same way it skips the cases of `setarch` when the
+`setarch linux32` of the host fails, as on an arm64 processor that cannot
+run 32-bit programs. CI runs `-check` on Linux through the binaries and the links of Go
 and of TinyGo. The runs of TinyGo are in the job "Test the TinyGo
 applets", apart from the unit tests of TinyGo.
 
