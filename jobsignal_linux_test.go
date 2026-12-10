@@ -77,9 +77,12 @@ func TestShortAppletNoKeeper(t *testing.T) {
 		args: []string{"-i", "+O", "applet_process"},
 		env:  []string{"PATH=" + dir + ":/usr/bin:/bin", withApplets + "=1"},
 		steps: []step{
+			// tac with its input on /dev/null runs before tac on the
+			// terminal, so that the keeper of a job cannot still be in
+			// the session when it counts, as in a slow build.
 			{send: "hostid" + keyEnter, expect: "hostid-others="},
-			{send: "tac" + keyEnter, expect: "tac-others="},
 			{send: "tac </dev/null" + keyEnter, expect: "tac-others="},
+			{send: "tac" + keyEnter, expect: "tac-others="},
 			{send: "exit" + keyEnter, expect: ended},
 		},
 	}
@@ -91,11 +94,12 @@ func TestShortAppletNoKeeper(t *testing.T) {
 	if !strings.Contains(raw, "hostid-others=0\r\n") {
 		t.Errorf("hostid did not run in the process of hail, alone in its session:\n%q", raw)
 	}
-	if i := strings.Index(raw, "tac-others="); i < 0 || strings.HasPrefix(raw[i:], "tac-others=0\r\n") {
-		t.Errorf("tac on a terminal did not run as a job with a keeper:\n%q", raw)
-	}
-	if strings.Count(raw, "tac-others=0\r\n") != 1 {
+	first, last := strings.Index(raw, "tac-others="), strings.LastIndex(raw, "tac-others=")
+	if first < 0 || !strings.HasPrefix(raw[first:], "tac-others=0\r\n") {
 		t.Errorf("tac with its input on /dev/null did not run in the process of hail:\n%q", raw)
+	}
+	if last <= first || strings.HasPrefix(raw[last:], "tac-others=0\r\n") {
+		t.Errorf("tac on a terminal did not run as a job with a keeper:\n%q", raw)
 	}
 }
 

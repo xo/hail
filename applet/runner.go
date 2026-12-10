@@ -134,7 +134,7 @@ func (r *ProcessRunner) RunAttr(ctx context.Context, inv *Invocation, argv []str
 		}
 		file = inv.Abs(f)
 	}
-	files, closeChild, copies := r.files(inv)
+	files, closeChild, copies, input := r.files(inv)
 	pa := &proc.Attr{
 		Dir:        inv.Dir,
 		Env:        []string(inv.Env),
@@ -161,13 +161,20 @@ func (r *ProcessRunner) RunAttr(ctx context.Context, inv *Invocation, argv []str
 	}
 	closeChild()
 	if err != nil {
+		if input != nil {
+			input.finish()
+		}
 		for _, t := range copies {
 			_ = t.Wait()
 		}
 		return Result{}, execError(argv[0], err)
 	}
 	if attr.Detach && (attr.Fork || r.Replace) {
-		// The program goes on alone. A task reaps it when it ends.
+		// The program goes on alone. A task reaps it when it ends, and
+		// the copy of the input goes on while it reads.
+		if input != nil {
+			input.leave()
+		}
 		Go(func() {
 			_, _ = p.Wait()
 		})
@@ -206,6 +213,9 @@ loop:
 		}
 	}
 	_ = waiter.Wait()
+	if input != nil {
+		input.finish()
+	}
 	for _, t := range copies {
 		_ = t.Wait()
 	}
@@ -289,9 +299,10 @@ func rootError(err error) error {
 // system passes as it is. Any other reader or writer gets a pipe and a
 // task that copies it. closeChild closes the ends of the pipes that the
 // child holds, after the start. The task of a pipe of output ends when the
-// child and every process that holds the pipe end. The task of the input
-// ends when the input ends or the child stops reading.
-func (r *ProcessRunner) files(inv *Invocation) (files []*os.File, closeChild func(), copies []*Task) {
+// child and every process that holds the pipe end. Any other input
+// becomes the shared input of inv, and input copies it into the pipe of
+// the child until the runner finishes the copy (sharedInput).
+func (r *ProcessRunner) files(inv *Invocation) (files []*os.File, closeChild func(), copies []*Task, input *inputCopy) {
 	files = make([]*os.File, 3)
 	var child []*os.File
 	if f, ok := inv.Stdin.(*os.File); ok {
@@ -299,15 +310,7 @@ func (r *ProcessRunner) files(inv *Invocation) (files []*os.File, closeChild fun
 	} else if inv.Stdin != nil {
 		if pr, pw, err := os.Pipe(); err == nil {
 			files[0] = pr
-			child = append(child, pr)
-			in := inv.Stdin
-			// The copy of the input is not waited for: a read of the
-			// input can block after the child ended. It ends at its next
-			// write, which fails.
-			Go(func() {
-				_, _ = io.Copy(pw, in)
-				_ = pw.Close()
-			})
+			input = copyInput(shareInput(inv), pr, pw)
 		}
 	}
 	for i, w := range []io.Writer{inv.Stdout, inv.Stderr} {
@@ -341,7 +344,7 @@ func (r *ProcessRunner) files(inv *Invocation) (files []*os.File, closeChild fun
 		for _, f := range child {
 			_ = f.Close()
 		}
-	}, copies
+	}, copies, input
 }
 
 // sameWriter reports whether a and b are the same writer. Writers of a

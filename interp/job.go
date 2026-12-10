@@ -323,7 +323,8 @@ func (j *job) end() {
 	}
 }
 
-// wakeTable tells the table of the job that the job changed.
+// wakeTable tells the table of the job that the job changed. The caller
+// holds mu, which keeps changed apart from the shell that sets it.
 func (j *job) wakeTable() {
 	select {
 	case j.changed <- struct{}{}:
@@ -372,7 +373,9 @@ func (j *job) setStopped(sig int) {
 		// A job that stops becomes the current job, as in bash.
 		t.touchListed(j)
 	}
+	j.mu.Lock()
 	j.wakeTable()
+	j.mu.Unlock()
 }
 
 // setRunning records that the job goes on after a stop, and lets its

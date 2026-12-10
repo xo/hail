@@ -432,9 +432,11 @@ func (s *Shell) stopForeground(j *job) int {
 	s.takeTerminal()
 	j.mu.Lock()
 	j.background, j.notified = false, true
-	j.mu.Unlock()
 	if j.num == 0 {
 		j.changed = s.jobs.changed
+	}
+	j.mu.Unlock()
+	if j.num == 0 {
 		s.jobs.add(j)
 		s.fam.add(j)
 	}

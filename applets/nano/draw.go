@@ -9,6 +9,11 @@ import (
 // This file draws a frame: the title bar, the lines of the text, the status
 // line and the two lines of help keys, in the layout of GNU nano.
 
+// version returns the version of hail that the title bar shows when it has
+// room. A test gives a version of its own, so that the title bar does not
+// depend on the build.
+var version = applet.Version
+
 // shortcut is one key of the lines of help: the key and what it does.
 type shortcut struct {
 	key, label string
@@ -154,7 +159,7 @@ func (e *editor) drawTitle() {
 	}
 	nw, rw := width(name), width(right)
 	left := "  hail nano"
-	if v := applet.Version(); v != "(devel)" && width(left)+len(v)+2+nw+rw <= e.cols {
+	if v := version(); v != "(devel)" && width(left)+len(v)+2+nw+rw <= e.cols {
 		left += " " + v
 	}
 	if width(left)+1+nw+rw > e.cols {

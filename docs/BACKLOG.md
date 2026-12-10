@@ -2094,6 +2094,27 @@ Left out:
   ended. hail prints no such notice, for a program as for an applet. This
   is older than the applets.
 
+On 2026-12-10 `go test -race` found two races, which CI does not run:
+
+- The runner of an applet copied an input that is not a file of the
+  system into the pipe of a program, in a task that nothing stopped. The
+  bytes that the program did not read stayed in the pipe and were lost,
+  and the copy for the next program read the same input at the same time.
+  The input now becomes a shared input of the invocation. The runner stops
+  the copy when the program ends, takes back what is still in the pipe,
+  and gives it to the next program or to the applet, as programs that
+  inherit one descriptor read it. A program that goes on alone keeps the
+  copy until the input ends. Under TinyGo a write to a pipe can take part
+  of its bytes and return no error, so the copy writes until every byte is
+  in the pipe.
+- `stopForeground` set the channel of the job table of a job without the
+  lock of the job, while the task that watches the program read it. Both
+  now hold the lock.
+
+The test of a short applet at the prompt now runs `tac </dev/null` before
+`tac` on the terminal, so that the keeper of the job of `tac` is not
+still in the session when the other counts, as in a build with `-race`.
+
 ## W84. The parts of vfs that applets need
 
 Add the small interfaces of D49 to `vfs`, on the backend on `os`, the

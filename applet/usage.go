@@ -29,7 +29,7 @@ func (r *ProcessRunner) RunUsage(ctx context.Context, inv *Invocation, argv []st
 		return Result{}, proc.Usage{}, err
 	}
 	file := inv.Abs(f)
-	files, closeChild, copies := r.files(inv)
+	files, closeChild, copies, input := r.files(inv)
 	pa := &proc.Attr{
 		Dir:     inv.Dir,
 		Env:     []string(inv.Env),
@@ -47,6 +47,9 @@ func (r *ProcessRunner) RunUsage(ctx context.Context, inv *Invocation, argv []st
 	}
 	closeChild()
 	if err != nil {
+		if input != nil {
+			input.finish()
+		}
 		for _, t := range copies {
 			_ = t.Wait()
 		}
@@ -75,6 +78,9 @@ func (r *ProcessRunner) RunUsage(ctx context.Context, inv *Invocation, argv []st
 		w = <-done
 	}
 	_ = waiter.Wait()
+	if input != nil {
+		input.finish()
+	}
 	for _, t := range copies {
 		_ = t.Wait()
 	}

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"io"
 	"io/fs"
 	"os"
 	"runtime"
@@ -115,5 +116,48 @@ func TestLookPath(t *testing.T) {
 	r := &ProcessRunner{Umask: 0o022}
 	if _, err := r.Run(context.Background(), inv, []string{"no-such-program-x"}); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("run missing: %v", err)
+	}
+}
+
+// TestProcessRunnerSharesInput runs programs one after another on one input
+// that is not a file of the system. Each program gets the input from where
+// the one before it stopped reading, as programs that inherit one
+// descriptor do, and the applet reads the rest after them.
+func TestProcessRunnerSharesInput(t *testing.T) {
+	inv, out, _ := runnerInv(t, "one\ntwo\nthree\n")
+	r := &ProcessRunner{Umask: 0o022}
+	readLine := []string{"sh", "-c", `read v; echo "<$v>"`}
+	for range 2 {
+		if _, err := r.Run(context.Background(), inv, readLine); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := r.Run(context.Background(), inv, []string{"true"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := out.String(); got != "<one>\n<two>\n" {
+		t.Errorf("the programs wrote %q, want %q", got, "<one>\n<two>\n")
+	}
+	rest, err := io.ReadAll(inv.Stdin)
+	if err != nil || string(rest) != "three\n" {
+		t.Errorf("the applet read %q, %v, want %q", rest, err, "three\n")
+	}
+}
+
+// TestProcessRunnerKeepsLargeInput runs a program that reads nothing on an
+// input larger than the buffer of a pipe, and then a program that counts
+// the input. The second program gets every byte.
+func TestProcessRunnerKeepsLargeInput(t *testing.T) {
+	const size = 300000
+	inv, out, _ := runnerInv(t, strings.Repeat("x", size))
+	r := &ProcessRunner{Umask: 0o022}
+	if _, err := r.Run(context.Background(), inv, []string{"true"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.Run(context.Background(), inv, []string{"wc", "-c"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.TrimSpace(out.String()); got != "300000" {
+		t.Errorf("wc -c wrote %q, want %d", got, size)
 	}
 }

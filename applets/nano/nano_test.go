@@ -199,6 +199,23 @@ func (r *session) wantFile(name, want string) {
 	}
 }
 
+// The tests draw the title bar of a build without a version, so that it
+// does not depend on the version of the build, which is long in CI.
+func init() {
+	version = func() string { return "(devel)" }
+}
+
+// TestTitleVersion checks that the title bar shows the version of hail
+// when it has room, and leaves it out when it has not.
+func TestTitleVersion(t *testing.T) {
+	version = func() string { return "v1.2.3" }
+	t.Cleanup(func() { version = func() string { return "(devel)" } })
+	wide := startWith(t, []string{"f"}, []applettest.File{{Path: "f", Data: "a\n"}}, config{rows: 10, cols: 60})
+	wide.wantRow(0, "  hail nano v1.2.3           f")
+	narrow := startWith(t, []string{"f"}, []applettest.File{{Path: "f", Data: "a\n"}}, config{rows: 10, cols: 16})
+	narrow.wantRow(0, "  hail nano f")
+}
+
 // TestOpen checks the layout of the screen after the editor opens a file:
 // the title bar, the text, the status line and the help keys.
 func TestOpen(t *testing.T) {
