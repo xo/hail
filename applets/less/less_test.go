@@ -118,8 +118,8 @@ func waitResult(t *testing.T, done chan applet.Result) applet.Result {
 func TestContextEndsWaitForKey(t *testing.T) {
 	tty, cancel, done := startLess(t, []string{"f"}, strings.NewReader(""))
 	waitOutput(t, tty, "line i")
-	if _, raw := tty.Mode(); !raw {
-		t.Error("the terminal is not in the raw mode of less")
+	if m, raw := tty.Mode(); !raw || m != (applet.Mode{Suspend: true, Flow: true}) {
+		t.Errorf("the terminal is not in the raw mode of less: %+v", m)
 	}
 	cancel()
 	if res := waitResult(t, done); res.Status != 1 {

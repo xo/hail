@@ -521,7 +521,7 @@ func (w *watcher) errExit(ctx context.Context) {
 	}
 	defer sess.Close()
 	if w.inv.IsTerminal(0) {
-		_ = sess.SetMode(applet.Mode{Signals: true, Newline: true})
+		_ = sess.SetMode(applet.Mode{Signals: true, Newline: true, Flow: true})
 	}
 	// The bound holds even when the session gives events without end.
 	for range 1 << 20 {

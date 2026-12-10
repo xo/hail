@@ -308,3 +308,73 @@ func TestSessionGate(t *testing.T) {
 		t.Error("the resume did not set the mode again")
 	}
 }
+
+// TestSessionFlow checks the flow control of Ctrl-S and Ctrl-Q (IXON): a
+// mode without Flow turns it off, so that Ctrl-S reaches the applet as a
+// key, a stop and Close give it back, and Flow keeps it but never turns
+// it on.
+func TestSessionFlow(t *testing.T) {
+	master, slave := openPty(t)
+	orig := termios(t, slave)
+	orig.Iflag |= unix.IXON
+	if err := unix.IoctlSetTermios(int(slave.Fd()), unix.TCSETS, &orig); err != nil {
+		t.Fatal(err)
+	}
+	g := newTestGate(t, slave)
+	s := openTestSession(t, slave, g, nil)
+	ctx := context.Background()
+	if err := s.SetMode(Mode{}); err != nil {
+		t.Fatal(err)
+	}
+	if tm := termios(t, slave); tm.Iflag&unix.IXON != 0 {
+		t.Error("the mode without Flow kept IXON")
+	}
+	if _, err := master.Write([]byte("\x13\x11")); err != nil {
+		t.Fatal(err)
+	}
+	if ev := want(t, s, ctx, -1, EventInput); string(ev.Input) != "\x13\x11" {
+		t.Errorf("input = %q, want Ctrl-S and Ctrl-Q", ev.Input)
+	}
+
+	g.Stop()
+	want(t, s, ctx, -1, EventStop)
+	want(t, s, ctx, -1, EventResume)
+	g.mu.Lock()
+	if len(g.modes) != 1 || g.modes[0].Iflag&unix.IXON == 0 {
+		t.Error("the stop did not give the terminal back IXON")
+	}
+	g.mu.Unlock()
+	if tm := termios(t, slave); tm.Iflag&unix.IXON != 0 {
+		t.Error("the resume did not turn IXON off again")
+	}
+
+	if err := s.SetMode(Mode{Flow: true}); err != nil {
+		t.Fatal(err)
+	}
+	if tm := termios(t, slave); tm.Iflag&unix.IXON == 0 {
+		t.Error("the mode with Flow did not keep IXON")
+	}
+	if err := s.SetMode(Mode{}); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if tm := termios(t, slave); tm.Iflag != orig.Iflag {
+		t.Errorf("Close left iflag %#o, want %#o", tm.Iflag, orig.Iflag)
+	}
+
+	// Flow never turns on a flow control that was off.
+	off := orig
+	off.Iflag &^= unix.IXON
+	if err := unix.IoctlSetTermios(int(slave.Fd()), unix.TCSETS, &off); err != nil {
+		t.Fatal(err)
+	}
+	s = openTestSession(t, slave, nil, nil)
+	if err := s.SetMode(Mode{Flow: true}); err != nil {
+		t.Fatal(err)
+	}
+	if tm := termios(t, slave); tm.Iflag&unix.IXON != 0 {
+		t.Error("Flow turned on IXON")
+	}
+}

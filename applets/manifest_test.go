@@ -55,6 +55,10 @@ type row struct {
 	// Job is "always" or "stdin" for an applet that an interactive shell
 	// runs as a job of its own (W83).
 	Job string `yaml:"job"`
+	// Spec is the path from the root of the repository of the document
+	// that specifies an applet with no reference program, such as
+	// docs/EDITOR.md for nano (D58).
+	Spec string `yaml:"spec"`
 }
 
 // tiers are the tiers of D47.
@@ -136,8 +140,16 @@ func TestTheManifestIsConsistent(t *testing.T) {
 		}
 		switch {
 		case r.Tier == "Out":
-			if r.Reference != "" || len(r.Suites) != 0 {
-				t.Errorf("%s: a row of tier Out has no reference and no suite", r.Name)
+			if r.Reference != "" || len(r.Suites) != 0 || r.Spec != "" {
+				t.Errorf("%s: a row of tier Out has no reference, no suite and no specification", r.Name)
+			}
+		case r.Spec != "":
+			// An applet with a specification has no reference (D58).
+			if r.Reference != "" || r.Package == "" {
+				t.Errorf("%s: a row with a specification has a package and no reference", r.Name)
+			}
+			if _, err := os.Stat(filepath.Join("..", filepath.FromSlash(r.Spec))); err != nil {
+				t.Errorf("%s: no specification %s", r.Name, r.Spec)
 			}
 		case r.Reference == "":
 			t.Errorf("%s: a row of tier %s needs a reference", r.Name, r.Tier)

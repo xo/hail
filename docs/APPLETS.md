@@ -716,14 +716,19 @@ type Mode struct {
 	Signals bool // keep the signals of Ctrl-C, Ctrl-\ and Ctrl-Z
 	Suspend bool // without Signals, Ctrl-Z still stops the applet
 	Newline bool // keep the output of a newline as CR LF
+	Flow    bool // keep the flow control of Ctrl-S and Ctrl-Q
 }
 ```
 
 A field that is true keeps that part of the mode that the session found,
 and a field that is false turns it off. The session never turns on a part
 that was off. The zero `Mode` is the raw mode of a full-screen program. `less` asks for
-`Mode{Suspend: true}`, because it reads Ctrl-C as a key. `more` and `top`
-ask for `Mode{Signals: true, Newline: true}`. A `Mode` names what the
+`Mode{Suspend: true, Flow: true}`, because it reads Ctrl-C as a key. `more`,
+`top` and `watch` ask for `Mode{Signals: true, Newline: true, Flow: true}`.
+hail nano asks for `Mode{Suspend: true}`, so that Ctrl-S and Ctrl-Q reach it
+as keys, as in GNU nano. `Flow` is IXON on Linux, macOS and the BSD
+systems. The console of Windows has no such flow control, so `Flow`
+changes nothing there. A `Mode` names what the
 applet wants, and not the bits of a system, so the same applet runs on
 Linux, macOS, the BSD systems and Windows.
 
@@ -1211,7 +1216,7 @@ through hail:
 | The starter | `sudo ls --hail-starter -- /bin/sh` under a rule for `ls` | The name of the applet comes first, the request comes on a pipe, and the starter checks its parent (D48, D56). |
 | hail as `/bin/sh` | A set-user-ID program calls `system(3)`, and the user exported a function `BASH_FUNC_cp%%` | The privileged mode of bash (W110). hail lacks it on 2026-12-06. |
 | The Go runtime | `sudo -E` with `GOTRACEBACK=crash`, or a weak `env_reset` | A new start without those variables in privileged mode and as root, and `env_reset` under sudo (W117). |
-| Configuration | `HOME` or `XDG_CONFIG_HOME` that the user chose, under `sudo -E` | An applet under its own name reads no `config.yaml`, no `HAIL_*` and no option of `shopt`. |
+| Configuration | `HOME` or `XDG_CONFIG_HOME` that the user chose, under `sudo -E` | An applet under its own name reads no `config.yaml`, no `HAIL_*` and no option of `shopt`. hail nano reads only its section of `config.yaml`, which gives no more than its flags, and never quotes the file (D58). |
 | Dispatch | A link on a file system mounted `noexec`, a file with capabilities, or a file that SELinux or AppArmor treats in another way | The applet runs only when the kernel runs the file with no change of rights or rules. |
 | Wrappers | `sudo env cp` when the environment holds a function `cp` | A wrapper finds a file on `PATH`, never a function, an alias or a builtin. |
 | Trees | A directory that becomes a symbolic link during `sudo rm -r` | Operations relative to an open directory, and no fallback to paths. |

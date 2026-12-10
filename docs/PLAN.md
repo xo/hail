@@ -131,3 +131,8 @@ early:
    GNU bash where it differs from brush, from now on.
 2. What is the name of the shared repository for the plumbing of a browser
    build (D21)?
+3. How does the section `nano` of `config.yaml` reach hail nano (D58, W129)?
+   Answered on 2026-12-10: the applet reads `config.yaml` itself when the
+   file is there, at the path where hail finds it. No variable of the
+   environment and no other setting carries the section. hail nano is a
+   simple editor, and not a full replacement of GNU nano.

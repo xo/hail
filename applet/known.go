@@ -102,6 +102,7 @@ var known = map[string]Info{
 	"more":          {Program: "util-linux", Release: "2.42.4", Line: "more from util-linux 2.42.4", Job: JobAlways},
 	"mountpoint":    {Program: "util-linux", Release: "2.42.4", Line: "mountpoint from util-linux 2.42.4"},
 	"mv":            {Program: "GNU coreutils", Release: "9.12", Line: "mv (GNU coreutils) 9.12"},
+	"nano":          {Program: "", Release: "", Line: "hail nano", Job: JobAlways},
 	"nice":          {Program: "GNU coreutils", Release: "9.12", Line: "nice (GNU coreutils) 9.12"},
 	"nl":            {Program: "GNU coreutils", Release: "9.12", Line: "nl (GNU coreutils) 9.12", Job: JobStdin},
 	"nohup":         {Program: "GNU coreutils", Release: "9.12", Line: "nohup (GNU coreutils) 9.12"},

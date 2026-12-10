@@ -3159,8 +3159,64 @@ Left out:
 
 ## W129. hail nano
 
-The maintainer decided on 2026-12-09 that hail gives a small editor that
-replaces GNU nano, as the applet `nano` (D58). [EDITOR.md](EDITOR.md) holds
+The maintainer decided on 2026-12-09 that hail gives a small editor in
+the manner of GNU nano, as the applet `nano` (D58). On 2026-12-10 the
+maintainer said that it is a simple editor, and not a full replacement of
+GNU nano. [EDITOR.md](EDITOR.md) holds
 its specification and its design. It needs W128 first, and
 `go-runewidth` on the allowed list of `appletvet`. EDITOR.md gives the
 steps of the work.
+
+On 2026-12-10 the first version was in `applets/nano`, with each of the
+14 points of "What the first version does" in EDITOR.md:
+
+- `go-runewidth` is on the allowed list of `appletvet`. The applet makes a
+  `runewidth.Condition` of its own, because the init of the module reads
+  the environment of the process.
+- The row of `nano` in the manifest has the new field `spec`, which names
+  `docs/EDITOR.md` in place of a reference program. `appletgen` gives it
+  the version line `hail nano`, and the test of the manifest checks that
+  the file exists.
+- The text is a piece table with one slice of pieces and an index of the
+  lines. The undo joins a run of typed keys into one change. In the
+  process of the shell, the editor refuses a file over 128 MB, and the
+  undo keeps 32 MB of pieces and drops its oldest changes past that.
+- The screen is a grid of cells with a diff, from terminfo through
+  `xo/terminfo` or a fixed set of VT100 sequences. A long line moves
+  sideways with `<` and `>` at its edges.
+- The keys come from the session of W128, with the wait of 40 ms after a
+  lone Escape, and bracketed paste as one change.
+- A save writes in place and truncates, and asks when the file changed on
+  disk. A hang up or a signal with changes that are not saved writes
+  `NAME.save`, or `NAME.save.1` and on when that file exists.
+- The tests drive the whole editor on `applettest.Console` through a model
+  of the terminal, compare the piece table with a slice of bytes, and make
+  each step of a save fail. The fuzz targets cover the random keys, the
+  decoder of keys, the piece table and the search. They pass under Go and
+  TinyGo. A run of the standalone binary and of hail on a pseudo-terminal
+  opened, edited, saved and left the editor.
+- The maintainer answered question 3 of PLAN.md on 2026-12-10: the applet
+  reads `config.yaml` itself, when it is there, at the path where hail
+  finds it. `env.PathFrom` finds the path from the environment of the
+  invocation, by the rules of `os.UserConfigDir`, and `env.Dir` of the
+  shell now calls it with the environment of the process. `env.Section`
+  decodes the section `nano`. `appletvet` lets an applet call these two
+  functions of `env`, and no other. The editor does not read the file in
+  restricted mode.
+- `applet.Mode` has the field `Flow`, which keeps the flow control of
+  Ctrl-S and Ctrl-Q (IXON) on Linux, macOS and the BSD systems. `less`,
+  `more`, `top` and `watch` keep it, and hail nano turns it off, so that
+  `^S` and `^Q` reach the editor.
+
+Left out:
+
+- A key of the section `nano` that is true turns its flag on, and the
+  command line cannot turn that flag off for one run, because a flag that
+  is on or off takes no value.
+- There is no file of YAML cases for `nano`. The cases compare an applet
+  with its reference program, and `nano` has none. The tests of
+  `applets/nano` check the specification.
+- No test runs the editor on macOS, the BSD systems or Windows. The
+  builds, `go vet` and `appletvet` pass for them.
+- Each frame copies each line on the screen. A line of many megabytes
+  is slow to draw.

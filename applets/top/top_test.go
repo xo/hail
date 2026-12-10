@@ -652,7 +652,7 @@ func TestSession(t *testing.T) {
 	if err := tty.WaitIdle(wait); err != nil {
 		t.Fatal(err)
 	}
-	if m, raw := tty.Mode(); !raw || m != (applet.Mode{Signals: true, Newline: true}) {
+	if m, raw := tty.Mode(); !raw || m != (applet.Mode{Signals: true, Newline: true, Flow: true}) {
 		t.Errorf("mode = %+v, %v, want the mode of top", m, raw)
 	}
 	// keyClock waits two seconds for each frame, so only the resize can

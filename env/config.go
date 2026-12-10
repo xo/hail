@@ -35,13 +35,16 @@ package env
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 
 	"github.com/xo/ox"
-	// The YAML format of ox reads config.yaml.
-	_ "github.com/xo/ox/yaml"
+	// The YAML format of ox reads config.yaml, and Section decodes it.
+	"github.com/xo/ox/yaml"
 )
 
 // FileName is the name of the configuration file.
@@ -92,14 +95,98 @@ type Config struct {
 }
 
 // Dir returns the directory of config.yaml: hail under the configuration
-// directory of the user, from os.UserConfigDir (D19).
+// directory of the user, as os.UserConfigDir finds it (D19).
 func Dir() (string, error) {
-	dir, err := os.UserConfigDir()
+	return DirFrom(os.Getenv)
+}
+
+// DirFrom returns the directory of config.yaml, with the variables of the
+// environment that getenv gives. It follows the rules of
+// os.UserConfigDir, so that an applet finds the file of the shell from
+// the environment of its invocation (D58).
+func DirFrom(getenv func(string) string) (string, error) {
+	dir, err := userConfigDir(getenv)
 	if err != nil {
 		return "", fmt.Errorf("finding the configuration directory: %w", err)
 	}
 	return filepath.Join(dir, "hail"), nil
 }
+
+// PathFrom returns the path of config.yaml, in the directory of DirFrom.
+func PathFrom(getenv func(string) string) (string, error) {
+	dir, err := DirFrom(getenv)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, FileName), nil
+}
+
+// userConfigDir is os.UserConfigDir with the environment of getenv.
+func userConfigDir(getenv func(string) string) (string, error) {
+	var dir string
+	switch runtime.GOOS {
+	case "windows":
+		if dir = getenv("AppData"); dir == "" {
+			return "", errors.New("%AppData% is not defined")
+		}
+	case "darwin", "ios":
+		if dir = getenv("HOME"); dir == "" {
+			return "", errors.New("$HOME is not defined")
+		}
+		dir += "/Library/Application Support"
+	case "plan9":
+		if dir = getenv("home"); dir == "" {
+			return "", errors.New("$home is not defined")
+		}
+		dir += "/lib"
+	default:
+		dir = getenv("XDG_CONFIG_HOME")
+		switch {
+		case dir == "":
+			if dir = getenv("HOME"); dir == "" {
+				return "", errors.New("neither $XDG_CONFIG_HOME nor $HOME are defined")
+			}
+			dir += "/.config"
+		case !filepath.IsAbs(dir):
+			return "", errors.New("path in $XDG_CONFIG_HOME is relative")
+		}
+	}
+	return dir, nil
+}
+
+// Section decodes data, the bytes of a config.yaml, as Load does, and
+// returns the keys of the section name. A file without the section gives
+// nil and no error. An applet reads its own section through this, such as
+// the section nano of hail nano (D58).
+func Section(data []byte, name string) (map[string]any, error) {
+	cfg, err := yaml.Decode(data)
+	if err != nil {
+		// The error of the decoder quotes the lines of the file after its
+		// first line. An applet can run with more rights than the user who
+		// chose the file, so the error keeps only its first line.
+		first, _, _ := strings.Cut(err.Error(), "\n")
+		return nil, fmt.Errorf("%w: %s", errNotYAML, first)
+	}
+	v, ok, err := cfg.Lookup(name)
+	switch {
+	case err != nil:
+		return nil, err
+	case !ok || v == nil:
+		return nil, nil
+	}
+	m, ok := v.(map[string]any)
+	if !ok {
+		return nil, fmt.Errorf("%s: %w", name, errNotSection)
+	}
+	return m, nil
+}
+
+// errNotSection is the error of a key that holds a value where a section
+// is expected.
+var errNotSection = errors.New("not a section of keys")
+
+// errNotYAML is the error of a file that is not valid YAML.
+var errNotYAML = errors.New("not valid YAML")
 
 // Load reads the configuration file at path through ox. A file that does
 // not exist gives the defaults and no error.

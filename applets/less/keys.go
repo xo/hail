@@ -78,12 +78,13 @@ func openKeyboard(inv *applet.Invocation) *keyboard {
 // setRaw puts the terminal in the raw mode, as less does after it opened
 // its first file. Before, a read of a key waits for a whole line. The keys
 // of the signals reach less as keys, as less gets SIGINT, and Ctrl-Z stops
-// less through the session.
+// less through the session. Ctrl-S and Ctrl-Q keep the flow control of
+// the terminal, as under less.
 func (k *keyboard) setRaw() {
 	if k.sess == nil {
 		return
 	}
-	if k.sess.SetMode(applet.Mode{Suspend: true}) == nil {
+	if k.sess.SetMode(applet.Mode{Suspend: true, Flow: true}) == nil {
 		k.raw = true
 	}
 }

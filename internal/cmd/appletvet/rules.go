@@ -202,6 +202,18 @@ var members = map[string]memberPolicy{
 	"github.com/xo/hail/proc": {
 		other: "exec",
 	},
+	// hail nano reads its section of config.yaml (D58). It finds the file
+	// with PathFrom, from the environment of its invocation, reads it
+	// through inv.FS, and decodes it with Section. Dir reads the
+	// environment of the process, and Load reads a file through os.
+	"github.com/xo/hail/env": {
+		deny: map[string]string{
+			"Dir":  "env",
+			"Load": "files",
+		},
+		allow: set("PathFrom", "Section"),
+		other: "files",
+	},
 }
 
 // sysPolicy is the policy of syscall and golang.org/x/sys/unix.
@@ -321,6 +333,11 @@ var allowImports = set(
 	"github.com/xo/magic/compress/zlib", "github.com/xo/magic/compress/zstd",
 	"github.com/ulikunitz/xz", "github.com/ulikunitz/xz/lzma",
 	"golang.org/x/crypto/blake2b",
+	// the widths of characters on a terminal, for hail nano (D58). The
+	// module is in every build of hail through rline. Its init reads
+	// RUNEWIDTH_EASTASIAN and the locale of the process, so an applet
+	// makes a Condition of its own and does not use the defaults.
+	"github.com/mattn/go-runewidth",
 )
 
 // set returns a set of the strings s.

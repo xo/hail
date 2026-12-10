@@ -7,6 +7,10 @@
 # The list other holds a name that neither release has, which the
 # maintainer chose as an applet, such as file.
 #
+# The field spec names the document that is the specification of an applet
+# with no reference program, such as nano (D58). Such a row has no
+# reference, and its tests check the document in place of golden answers.
+#
 # Each row gives the tier of D47 and its reason, the program that the applet
 # follows (D51), and the test suites to fetch for it (W87). A row of an
 # applet that is written names its package, the folder under applets/ that
@@ -1597,6 +1601,13 @@ applets:
     lists: [busybox]
     tier: Out
     reason: They write disks or change devices of storage.
+  - name: nano
+    lists: [other]
+    tier: "3"
+    spec: docs/EDITOR.md
+    package: nano
+    job: always
+    reason: "The maintainer decided on 2026-12-09 that hail gives hail nano, a simple editor with the keys of GNU nano, as the applet nano. It is not a full replacement of GNU nano (D58, W129). It has no reference program, and EDITOR.md is its specification."
   - name: nbd-client
     lists: [busybox]
     tier: Out

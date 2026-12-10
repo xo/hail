@@ -97,6 +97,9 @@ type row struct {
 	// Job is "always" or "stdin" for an applet that an interactive shell
 	// runs as a job of its own (W83).
 	Job string `yaml:"job"`
+	// Spec names the document that specifies an applet with no reference
+	// program, such as nano (D58).
+	Spec string `yaml:"spec"`
 }
 
 // shells are the names that start a shell, which are never applets (D48).
@@ -211,10 +214,15 @@ func knownFile(m *manifest) ([]byte, error) {
 }
 
 // versionLine returns the first line of the version of the reference ref
-// of the row r, as the reference prints it. It returns "" for a reference
-// whose line appletgen does not know yet.
+// of the row r, as the reference prints it, or the name of the applet in
+// hail for a row with a specification and no reference. It returns "" for
+// a reference whose line appletgen does not know yet.
 func versionLine(r row, ref reference) string {
 	switch {
+	case r.Spec != "":
+		// an applet with no reference names itself as a program of hail,
+		// as in "hail nano" (D58)
+		return "hail " + r.Name
 	case r.Reference == "binutils":
 		// binutils names the program and the package in its own way
 		return fmt.Sprintf("GNU %s (GNU Binutils) %s", r.Name, ref.Release)

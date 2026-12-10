@@ -4,6 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -89,5 +91,94 @@ func TestLoadInvalid(t *testing.T) {
 	}
 	if _, err := Load(path); err == nil {
 		t.Error("Load of a file that is not YAML: no error")
+	}
+}
+
+// TestDirFrom checks that DirFrom finds the directory by the rules of
+// os.UserConfigDir of Go, under Go and under TinyGo, whose os package
+// takes a relative XDG_CONFIG_HOME.
+func TestDirFrom(t *testing.T) {
+	vars := map[string]string{}
+	getenv := func(name string) string { return vars[name] }
+	for _, test := range []struct {
+		xdg, home, want string
+		fails           bool
+	}{
+		{"", "/home/u", "/home/u/.config/hail", false},
+		{"/x/conf", "/home/u", "/x/conf/hail", false},
+		{"rel", "/home/u", "", true},
+		{"", "", "", true},
+	} {
+		vars["XDG_CONFIG_HOME"], vars["HOME"] = test.xdg, test.home
+		got, err := DirFrom(getenv)
+		switch {
+		case runtime.GOOS == "windows" || runtime.GOOS == "darwin" || runtime.GOOS == "ios" || runtime.GOOS == "plan9":
+			return
+		case (err != nil) != test.fails:
+			t.Errorf("%q %q: DirFrom gave the error %v", test.xdg, test.home, err)
+		case err == nil && got != test.want:
+			t.Errorf("%q %q: DirFrom = %q, want %q", test.xdg, test.home, got, test.want)
+		}
+	}
+	if runtime.Compiler == "gc" {
+		t.Setenv("XDG_CONFIG_HOME", "/x/conf")
+		want, err := os.UserConfigDir()
+		if got, err2 := DirFrom(os.Getenv); err != nil || err2 != nil || got != filepath.Join(want, "hail") {
+			t.Errorf("DirFrom = %q, %v, want %q from os.UserConfigDir, %v", got, err2, want, err)
+		}
+	}
+}
+
+// TestSection reads the section of an applet.
+func TestSection(t *testing.T) {
+	data := []byte("prompt: x\nnano:\n  tabsize: 4\n  tabstospaces: true\nempty:\nlist: [a]\n")
+	m, err := Section(data, "nano")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(m) != 2 || m["tabstospaces"] != true {
+		t.Errorf("Section = %#v", m)
+	}
+	for _, name := range []string{"none", "empty"} {
+		if m, err := Section(data, name); m != nil || err != nil {
+			t.Errorf("Section(%q) = %#v, %v, want nothing", name, m, err)
+		}
+	}
+	if _, err := Section(data, "list"); err == nil {
+		t.Error("a list is not a section, and Section took it")
+	}
+	if _, err := Section([]byte("nano: [\n"), "nano"); err == nil {
+		t.Error("Section took a file that is not YAML")
+	}
+	// The error does not quote the lines of the file.
+	if _, err := Section([]byte("secret value\n  - x\n"), "nano"); err == nil || strings.Contains(err.Error(), "secret") {
+		t.Errorf("Section of a file that is not YAML: %v", err)
+	}
+}
+
+// TestLoadNano checks that the shell takes a config.yaml with the section
+// of hail nano, which only the applet reads.
+func TestLoadNano(t *testing.T) {
+	path := filepath.Join(t.TempDir(), FileName)
+	if err := os.WriteFile(path, []byte("prompt: p\nnano:\n  tabsize: 4\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := Load(path)
+	if err != nil || cfg.Prompt != "p" {
+		t.Errorf("Load = %#v, %v", cfg, err)
+	}
+}
+
+// TestPathFrom checks the path of config.yaml.
+func TestPathFrom(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", "/x")
+	t.Setenv("HOME", "/h")
+	dir, err := Dir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := PathFrom(os.Getenv)
+	if err != nil || got != filepath.Join(dir, FileName) {
+		t.Errorf("PathFrom = %q, %v, want %q", got, err, filepath.Join(dir, FileName))
 	}
 }

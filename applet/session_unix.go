@@ -466,6 +466,9 @@ func rawMode(t unix.Termios, m Mode) unix.Termios {
 	if !m.Signals {
 		t.Lflag &^= unix.ISIG
 	}
+	if !m.Flow {
+		t.Iflag &^= unix.IXON
+	}
 	if !m.Newline {
 		t.Oflag &^= unix.ONLCR
 	}

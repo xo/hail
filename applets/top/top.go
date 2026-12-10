@@ -289,7 +289,7 @@ func (t *topper) loop(ctx context.Context) applet.Result {
 			t.sess = sess
 			defer sess.Close()
 			if inv.IsTerminal(0) {
-				_ = sess.SetMode(applet.Mode{Signals: true, Newline: true})
+				_ = sess.SetMode(applet.Mode{Signals: true, Newline: true, Flow: true})
 			}
 		}
 	}

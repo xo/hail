@@ -1,7 +1,7 @@
 # A small editor in the manner of nano
 
 This document holds the brief for hail nano, a small full-screen text
-editor that hail gives as an applet to replace GNU nano, and its design,
+editor that hail gives as the applet `nano`, and its design,
 which weighs the views of two models. The maintainer answered the
 questions of the design on 2026-12-09, and D58 records the answers.
 
@@ -18,6 +18,10 @@ The editor is a full-screen editor of text files with the keys of nano. It
 is not a port of nano. It holds no code and no text of nano, which is under
 the GPL 3. The keys and the layout of the screen follow nano, so that a user
 of nano can work in it without learning new keys.
+
+The maintainer said on 2026-12-10 that hail nano is a simple editor, and
+not a full replacement of GNU nano. It stays at the features of the first
+version below, and does not add the other features of GNU nano.
 
 D51 compares an applet with its reference program, and the tests of an
 applet compare its answers with the golden answers of that program. An
@@ -220,11 +224,68 @@ exception to D56.
 
 ### The options
 
-The editor reads no nanorc file. It takes its options from the command
-line and from `config.yaml` of hail (D58). The design of the section of
-`config.yaml` comes with the work: its name, the options in it, and the way
-that the options reach the applet when it runs in the shell, as a copy of
-hail, or as a standalone binary.
+The editor reads no nanorc file. It takes its options from `config.yaml`
+of hail and from the command line (D58).
+
+The command line takes these flags. Each flag has the name that GNU nano
+gives it, where GNU nano has the flag:
+
+| Flag | Key of `config.yaml` | What it does |
+| --- | --- | --- |
+| `-T N`, `--tabsize=N` | `tabsize` | Shows a tab at a width of N columns. The default is 8. |
+| `-E`, `--tabstospaces` | `tabstospaces` | Types spaces in place of a tab. |
+| `--finalnewline` | `finalnewline` | Adds a newline to the end of a file that has none, when the editor saves it. |
+| `-L`, `--nonewlines` | none | Keeps a file without a newline at its end. This is the default. |
+| `-x`, `--nohelp` | `nohelp` | Hides the two lines of help keys. |
+| `-c`, `--constantshow` | `constantshow` | Shows the position of the cursor on the status line at all times. |
+| `-v`, `--view` | none | Opens the file to read only. |
+| `-R`, `--restricted` | none | The restricted mode of GNU nano. |
+
+GNU nano adds the newline by default, and `-L` turns that off. hail nano
+keeps the bytes of a file by default, so `--finalnewline` is its own flag.
+It takes `-L` so that a command line written for GNU nano still works. `-v`
+and `-R` hold for one run, so the section has no key for them.
+
+In restricted mode, the editor reads and writes only the file on the
+command line. `^R` does nothing, `^O` cannot save under another name, and
+Ctrl-Z does not suspend the editor.
+
+The section of `config.yaml` is named `nano`. The key `editor` already
+holds the options of the line editor of the shell (D27), so the section
+takes the name of the applet. Each key gives one flag. The flags of the
+section come before the command line, so the command line wins over a
+number. A key that is true turns its flag on, and a key that is false
+leaves the default. The command line cannot turn off a flag that the
+section turned on.
+
+```yaml
+nano:
+  tabsize: 4
+  tabstospaces: true
+  finalnewline: true
+```
+
+The maintainer decided on 2026-12-10 that the applet reads `config.yaml`
+itself, when the file is there (D58). It finds the file at the path where
+hail finds it: `hail/config.yaml` under the configuration directory of the
+user, by the rules of `os.UserConfigDir` (D19). It takes the variables of
+those rules, such as `XDG_CONFIG_HOME` and `HOME`, from the environment of
+its invocation, and reads the file through `inv.FS`. The function
+`PathFrom` of the package `env` gives the path, and `Section` decodes the
+YAML with the decoder of the shell. No variable of the environment and no
+field of the invocation carries the section, and the shell copies nothing
+to the applet. The applet reads the file in each of the ways that it runs:
+in the process of the shell, as a copy of hail, and as the standalone
+binary of `applets/cmd/nano`.
+
+When the file is not there, or has no section `nano`, nothing changes. A
+file that the editor cannot read or decode, and a key with a value that is
+not valid, give a message on the standard error, and the editor starts
+without them, as the shell does. A key that the editor does not know is
+ignored, as the shell ignores it. `-R` reads no file but the file on the
+command line, so the editor reads `config.yaml` only after it read its
+command line, and not in restricted mode. `--help` and `--version` read no
+file.
 
 ### The name
 
@@ -304,3 +365,10 @@ The maintainer answered on 2026-12-09, and D58 records each answer:
    Windows.
 8. The editor reads no nanorc file, and takes its options from
    `config.yaml`.
+
+The maintainer answered again on 2026-12-10, and D58 records each answer:
+
+1. The applet reads `config.yaml` itself when the file is there, by the
+   rules with which hail finds it. No variable of the environment and no
+   other setting carries its section.
+2. hail nano is a simple editor, and not a full replacement of GNU nano.

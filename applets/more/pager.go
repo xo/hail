@@ -734,7 +734,7 @@ func (p *pager) setTerminal() {
 		if sess, err := p.inv.OpenSession(p.stderrTerminal, out); err == nil {
 			p.sess = sess
 			// util-linux turns off ICANON and ECHO, and keeps the rest.
-			if p.sess.SetMode(applet.Mode{Signals: true, Newline: true}) == nil {
+			if p.sess.SetMode(applet.Mode{Signals: true, Newline: true, Flow: true}) == nil {
 				return
 			}
 		}

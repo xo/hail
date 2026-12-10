@@ -190,7 +190,7 @@ func TestResize(t *testing.T) {
 func TestStop(t *testing.T) {
 	tty, _, done := startMore(t)
 	waitScreen(t, tty, "--More--")
-	if m, raw := tty.Mode(); !raw || m != (applet.Mode{Signals: true, Newline: true}) {
+	if m, raw := tty.Mode(); !raw || m != (applet.Mode{Signals: true, Newline: true, Flow: true}) {
 		t.Fatalf("mode = %+v, %v, want the mode of more", m, raw)
 	}
 	tty.Stop()

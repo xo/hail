@@ -76,8 +76,8 @@ type Event struct {
 // on every system. A field that is true keeps that part of the mode that
 // the session found, and a field that is false turns it off. The session
 // never turns on a part that was off. The zero Mode is the raw mode of a
-// full-screen program: no echo, a key at a time, no signals from the keys,
-// and a newline that the terminal writes as it is.
+// full-screen program: no echo, a key at a time, no signals and no flow
+// control from the keys, and a newline that the terminal writes as it is.
 type Mode struct {
 	// Echo keeps the echo of the keys.
 	Echo bool
@@ -94,6 +94,11 @@ type Mode struct {
 	// Newline keeps the output of a newline as CR LF. Without it, the
 	// applet writes CR LF itself.
 	Newline bool
+	// Flow keeps the flow control of Ctrl-S and Ctrl-Q, which stop and
+	// start the output (IXON). Without it the applet reads them as keys.
+	// The console of Windows has no such flow control, so Flow changes
+	// nothing there.
+	Flow bool
 }
 
 // EscapeWait is how long an applet waits for the byte after an Escape
