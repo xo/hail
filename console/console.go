@@ -33,7 +33,9 @@ const (
 // A Console satisfies rline.Terminal, with Resized and SetRaw. Its methods
 // can be called from any goroutine.
 type Console struct {
-	// out takes what the terminal shows. wmu keeps two writes apart.
+	// out takes what the terminal shows. wmu keeps two writes apart, and
+	// keeps the echo of a line before what a reader of the line writes.
+	// wmu is taken before mu.
 	out io.Writer
 	wmu sync.Mutex
 
@@ -77,25 +79,31 @@ func (c *Console) SetInterrupt(f func()) {
 	c.interrupt = f
 }
 
-// Input gives the Console the bytes that the user typed.
+// Input gives the Console the bytes that the user typed. It holds c.wmu
+// until the echo is written, so that a reader that takes a line writes
+// after the echo of that line, as on a terminal.
 func (c *Console) Input(p []byte) {
+	c.wmu.Lock()
 	c.mu.Lock()
 	if c.closed {
 		c.mu.Unlock()
+		c.wmu.Unlock()
 		return
 	}
 	if c.raw {
 		c.keys = append(c.keys, p...)
 		c.cond.Broadcast()
 		c.mu.Unlock()
+		c.wmu.Unlock()
 		return
 	}
 	echo, interrupted := c.cook(p)
 	f := c.interrupt
 	c.mu.Unlock()
 	if len(echo) > 0 {
-		_, _ = c.Write(echo)
+		_, _ = c.write(echo)
 	}
+	c.wmu.Unlock()
 	if interrupted && f != nil {
 		f()
 	}
@@ -201,6 +209,11 @@ func (c *Console) Read(p []byte) (int, error) {
 func (c *Console) Write(p []byte) (int, error) {
 	c.wmu.Lock()
 	defer c.wmu.Unlock()
+	return c.write(p)
+}
+
+// write writes p as Write does. c.wmu is held.
+func (c *Console) write(p []byte) (int, error) {
 	out := p
 	if bytes.IndexByte(p, '\n') >= 0 {
 		out = bytes.ReplaceAll(p, []byte("\n"), []byte("\r\n"))
@@ -227,9 +240,13 @@ func (c *Console) Resized() <-chan struct{} {
 // mode: the line editor reads the lines that the user typed ahead, and a
 // key that it did not read goes to the line of the other mode.
 func (c *Console) SetRaw(on bool) error {
+	// c.wmu is held until the echo of the keys typed ahead is written, as
+	// in Input.
+	c.wmu.Lock()
 	c.mu.Lock()
 	if c.raw == on {
 		c.mu.Unlock()
+		c.wmu.Unlock()
 		return nil
 	}
 	c.raw = on
@@ -247,8 +264,9 @@ func (c *Console) SetRaw(on bool) error {
 	f := c.interrupt
 	c.mu.Unlock()
 	if len(echo) > 0 {
-		_, _ = c.Write(echo)
+		_, _ = c.write(echo)
 	}
+	c.wmu.Unlock()
 	if interrupted && f != nil {
 		f()
 	}
