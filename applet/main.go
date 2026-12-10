@@ -28,11 +28,26 @@ func MainArgs(cmd *Command, args []string, direct bool) {
 	inv := Process(cmd)
 	inv.Args = args
 	inv.Direct = direct
-	res := cmd.Run(context.Background(), inv)
+	ctx, cancel := context.WithCancelCause(context.Background())
+	inv.cancel = cancel
+	res := runRecover(ctx, cmd, inv)
+	cancel(nil)
 	if res.Signal != 0 {
 		sigdie.Die(int(res.Signal))
 	}
 	os.Exit(res.Status)
+}
+
+// runRecover runs the applet cmd. A panic in it writes one line to the
+// standard error and gives the status 134, as for a program that SIGABRT
+// ended (D49).
+func runRecover(ctx context.Context, cmd *Command, inv *Invocation) (res Result) {
+	defer func() {
+		if v := recover(); v != nil {
+			res = Panicked(inv.Stderr, inv.Name(), v)
+		}
+	}()
+	return cmd.Run(ctx, inv)
 }
 
 // Process returns the invocation of the applet cmd as a whole process.
@@ -75,3 +90,7 @@ func Version() string {
 // no reader on Linux, macOS and the BSD systems. The js port of Go names no
 // such signal, so the package names it by its number.
 const SIGPIPE = syscall.Signal(13)
+
+// SIGHUP is the signal 1, which ends a program whose terminal hung up, on
+// every system that has signals.
+const SIGHUP = syscall.Signal(1)

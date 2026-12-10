@@ -236,6 +236,10 @@ type topper struct {
 	rc rc
 	// msg is the message that the next frame shows, as after W.
 	msg string
+	// sess is the session of the terminal of a screen, or nil. keys holds
+	// the keys of its last read that top did not take yet.
+	sess *applet.Session
+	keys []byte
 }
 
 // sample is what top reads at one time: the processes and the counters of
@@ -274,24 +278,25 @@ func (t *topper) loop(ctx context.Context) applet.Result {
 		return applet.Exit(1)
 	}
 	t.setup()
-	var keys chan byte
 	if t.screen {
-		t.out.WriteString("\x1b[?1049h")
-		done := make(chan struct{})
-		defer func() {
-			close(done)
-			t.out.WriteString("\x1b[?1049l")
-			_ = t.out.Flush()
-		}()
-		keys = make(chan byte, 16)
-		// The task is not waited for, because the read can block after the
-		// end of the applet.
-		applet.Go(func() { readKeys(inv.Stdin, keys, done) })
+		t.enterScreen()
+		defer t.leaveScreen()
+		// A session of the terminal gives the keys, the resizes and the
+		// stops in the wait between frames (W128). top turns off the echo
+		// and the lines of the terminal, as top of procps-ng does, when
+		// its keys come from the terminal.
+		if sess, err := inv.OpenSession(inv.Stdin, inv.Stdout); err == nil {
+			t.sess = sess
+			defer sess.Close()
+			if inv.IsTerminal(0) {
+				_ = sess.SetMode(applet.Mode{Signals: true, Newline: true})
+			}
+		}
 	}
 	var prev *sample
 	for n := 0; t.o.iterations < 0 || n < t.o.iterations; n++ {
 		if n > 0 {
-			key, ok, err := t.wait(ctx, keys)
+			key, ok, err := t.wait(ctx)
 			switch {
 			case ctx.Err() != nil || err != nil:
 				return applet.Canceled(ctx)
@@ -316,54 +321,69 @@ func (t *topper) loop(ctx context.Context) applet.Result {
 	return applet.Exit(0)
 }
 
-// readKeys sends each byte of r to keys until r ends or done closes. It
-// closes keys when r ends.
-func readKeys(r io.Reader, keys chan<- byte, done <-chan struct{}) {
-	br := bufio.NewReader(r)
-	for {
-		b, err := br.ReadByte()
-		if err != nil {
-			close(keys)
-			return
-		}
-		select {
-		case keys <- b:
-		case <-done:
-			return
-		}
-	}
+// enterScreen goes to the screen of full-screen programs.
+func (t *topper) enterScreen() {
+	t.out.WriteString("\x1b[?1049h")
 }
 
-// wait waits for the delay between frames. A key from keys ends the wait
-// early, and wait returns it with ok true. ok is also true at the end of
-// the keys, with the key 0. Without keys, wait only sleeps.
-func (t *topper) wait(ctx context.Context, keys <-chan byte) (key byte, ok bool, err error) {
+// leaveScreen goes back to the screen of the shell, and writes the output.
+func (t *topper) leaveScreen() {
+	t.out.WriteString("\x1b[?1049l")
+	_ = t.out.Flush()
+}
+
+// wait waits for the delay between frames. A key ends the wait early, and
+// wait returns it with ok true. ok is also true at the end of the keys,
+// with the key 0. A resize and a resume end the wait as its time does, so
+// that top draws the next frame at once. A stop leaves the screen of
+// full-screen programs until top goes on. Without a session, wait only
+// sleeps.
+func (t *topper) wait(ctx context.Context) (key byte, ok bool, err error) {
+	if len(t.keys) > 0 {
+		key, t.keys = t.keys[0], t.keys[1:]
+		return key, true, nil
+	}
 	d := time.Duration(t.o.delay * float64(time.Second))
-	if keys == nil {
+	if t.sess == nil {
 		return 0, false, t.inv.Sleep(ctx, d)
 	}
-	sctx, cancel := context.WithCancel(ctx)
-	task := applet.Go(func() {
-		select {
-		case b, open := <-keys:
-			key, ok = b, true
-			if !open {
-				key = 0
-			}
-			cancel()
-		case <-sctx.Done():
+	// The bound holds even when the session gives events without end.
+	for range 1 << 20 {
+		ev, err := t.sess.Next(ctx, d)
+		if err != nil {
+			return 0, false, err
 		}
-	})
-	err = t.inv.Sleep(sctx, d)
-	cancel()
-	if perr := task.Wait(); perr != nil {
-		// a panic of the task ends the applet, as a panic in Run does
-		panic(perr)
+		switch ev.Kind {
+		case applet.EventTimeout:
+			return 0, false, nil
+		case applet.EventInput:
+			if len(ev.Input) == 0 {
+				continue
+			}
+			t.keys = append(t.keys[:0], ev.Input[1:]...)
+			return ev.Input[0], true, nil
+		case applet.EventHangup:
+			return 0, true, nil
+		case applet.EventResize:
+			t.resize(ev.Size)
+			return 0, false, nil
+		case applet.EventStop:
+			t.leaveScreen()
+		case applet.EventResume:
+			t.enterScreen()
+			return 0, false, nil
+		}
 	}
-	if ok {
-		err = nil
+	return 0, true, nil
+}
+
+// resize takes the size ws of the window for the next frame, as top does
+// on SIGWINCH. -w keeps the width and the rows that it set.
+func (t *topper) resize(ws applet.WinSize) {
+	if t.o.widthEnv || ws.Cols == 0 || ws.Rows == 0 {
+		return
 	}
-	return key, ok, err
+	t.width, t.rows = int(ws.Cols), int(ws.Rows)
 }
 
 // key acts on the key b, which a frame on a terminal read. It returns

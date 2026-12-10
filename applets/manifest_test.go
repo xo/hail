@@ -52,6 +52,9 @@ type row struct {
 	// Package is the folder under applets/ that holds the applet, when it
 	// is written (D50).
 	Package string `yaml:"package"`
+	// Job is "always" or "stdin" for an applet that an interactive shell
+	// runs as a job of its own (W83).
+	Job string `yaml:"job"`
 }
 
 // tiers are the tiers of D47.
@@ -122,6 +125,9 @@ func TestTheManifestIsConsistent(t *testing.T) {
 		}
 		if len(r.Lists) == 0 {
 			t.Errorf("%s: no list", r.Name)
+		}
+		if r.Job != "" && (r.Job != "always" && r.Job != "stdin" || r.Package == "") {
+			t.Errorf("%s: job %q needs the value always or stdin, on a row with a package", r.Name, r.Job)
 		}
 		for _, l := range r.Lists {
 			if !slices.Contains(lists, l) && l != other {

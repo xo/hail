@@ -2,10 +2,15 @@ package more
 
 import (
 	"bytes"
+	"context"
+	"fmt"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
+	"github.com/xo/hail/vfs"
 )
 
 // TestGolden runs the cases of more and compares the answers with more of
@@ -83,5 +88,146 @@ func TestOutput(t *testing.T) {
 	o.write(make([]byte, blockSize))
 	if w.Len() != blockSize+5 {
 		t.Errorf("off a terminal wrote %d bytes, want %d", w.Len(), blockSize+5)
+	}
+}
+
+// wait is the bound of each wait of the tests of the terminal.
+const wait = 5 * time.Second
+
+// startMore runs more on the file f of 40 lines, on a console of 10 rows
+// of 40 columns. It returns the console, the cancel of the context, and
+// the channel of the result.
+func startMore(t *testing.T) (*applettest.Console, context.CancelFunc, chan applet.Result) {
+	t.Helper()
+	mem := vfs.NewMem()
+	if err := mem.Mkdir("w", 0o755); err != nil {
+		t.Fatal(err)
+	}
+	var lines strings.Builder
+	for i := range 40 {
+		fmt.Fprintf(&lines, "line %02d\n", i+1)
+	}
+	if err := applettest.MakeTree(mem, "w", []applettest.File{{Path: "f", Data: lines.String()}}, 0o022); err != nil {
+		t.Fatal(err)
+	}
+	tty := applettest.NewConsole(applet.WinSize{Rows: 10, Cols: 40})
+	inv := &applet.Invocation{
+		Args:   []string{"more", "f"},
+		Stdin:  tty,
+		Stdout: tty,
+		Stderr: tty,
+		FS:     applettest.System(mem),
+		Dir:    applettest.Dir,
+		Env:    applet.Environ([]string{"LC_ALL=C", "TERM=xterm"}),
+		Host:   applet.SystemHost(),
+		Applet: "more",
+	}
+	inv.Host.Terms = tty.Terms
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan applet.Result, 1)
+	go func() { done <- More.Run(ctx, inv) }()
+	t.Cleanup(func() {
+		cancel()
+		tty.Hangup()
+		select {
+		case res := <-done:
+			done <- res
+		case <-time.After(wait):
+			t.Error("more did not end at the end of the test")
+		}
+	})
+	return tty, cancel, done
+}
+
+// waitScreen waits until the console shows want and more waits for a key,
+// for at most wait each.
+func waitScreen(t *testing.T, tty *applettest.Console, want string) {
+	t.Helper()
+	if err := tty.WaitOutput(want, wait); err != nil {
+		t.Fatal(err)
+	}
+	if err := tty.WaitIdle(wait); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// waitResult waits for the end of more, for at most wait.
+func waitResult(t *testing.T, done chan applet.Result) applet.Result {
+	t.Helper()
+	select {
+	case res := <-done:
+		done <- res
+		return res
+	case <-time.After(wait):
+		t.Fatal("more did not end")
+	}
+	return applet.Result{}
+}
+
+// TestResize checks that more takes the new size of the window for its
+// next screen, as it does on SIGWINCH.
+func TestResize(t *testing.T) {
+	tty, _, done := startMore(t)
+	waitScreen(t, tty, "--More--")
+	if out := tty.Output(); !strings.Contains(out, "line 09") || strings.Contains(out, "line 10") {
+		t.Fatalf("the first screen is not 9 lines: %q", out)
+	}
+	tty.Resize(applet.WinSize{Rows: 20, Cols: 40})
+	tty.Type(" ")
+	// The next screen of 20 rows shows 19 lines, up to line 28.
+	waitScreen(t, tty, "line 28")
+	if out := tty.Output(); strings.Contains(out, "line 29") {
+		t.Errorf("the screen after the resize is not 19 lines: %q", out)
+	}
+	tty.Type("q")
+	if res := waitResult(t, done); res.Status != 0 {
+		t.Errorf("status = %d, want 0", res.Status)
+	}
+}
+
+// TestStop checks that more gives the terminal back its mode while it is
+// stopped, and sets its mode again when it goes on.
+func TestStop(t *testing.T) {
+	tty, _, done := startMore(t)
+	waitScreen(t, tty, "--More--")
+	if m, raw := tty.Mode(); !raw || m != (applet.Mode{Signals: true, Newline: true}) {
+		t.Fatalf("mode = %+v, %v, want the mode of more", m, raw)
+	}
+	tty.Stop()
+	if err := tty.WaitStopped(wait); err != nil {
+		t.Fatal(err)
+	}
+	if _, raw := tty.Mode(); raw {
+		t.Error("the terminal kept the mode of more while more is stopped")
+	}
+	tty.Continue()
+	if err := tty.WaitIdle(wait); err != nil {
+		t.Fatal(err)
+	}
+	if _, raw := tty.Mode(); !raw {
+		t.Error("the terminal is not in the mode of more after the stop")
+	}
+	tty.Type(" ")
+	waitScreen(t, tty, "line 18")
+	tty.Type("q")
+	if res := waitResult(t, done); res.Status != 0 {
+		t.Errorf("status = %d, want 0", res.Status)
+	}
+	if _, raw := tty.Mode(); raw {
+		t.Error("the terminal kept the mode of more after its end")
+	}
+}
+
+// TestContextEndsWaitForKey checks that the end of the context ends a
+// wait for a key, and that the terminal gets its mode back.
+func TestContextEndsWaitForKey(t *testing.T) {
+	tty, cancel, done := startMore(t)
+	waitScreen(t, tty, "--More--")
+	cancel()
+	if res := waitResult(t, done); res.Status != 1 && res.Signal == 0 {
+		t.Errorf("result = %+v, want the end by the context", res)
+	}
+	if _, raw := tty.Mode(); raw {
+		t.Error("the terminal kept the mode of more after its end")
 	}
 }

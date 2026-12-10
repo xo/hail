@@ -116,19 +116,23 @@ type pager struct {
 	clearRest                           string
 
 	// The searches and the commands.
-	nextSearch     string
-	prevSearch     *string
-	leadingNumber  int
-	readingNum     bool
-	leadingColon   bool
-	prevCommand    command
-	prevCalled     bool
-	searchCalled   bool
-	searchAtStart  bool
-	reportErrors   bool
-	noQuitDialog   bool
-	editor         string
-	keysClosed     bool
+	nextSearch    string
+	prevSearch    *string
+	leadingNumber int
+	readingNum    bool
+	leadingColon  bool
+	prevCommand   command
+	prevCalled    bool
+	searchCalled  bool
+	searchAtStart bool
+	reportErrors  bool
+	noQuitDialog  bool
+	editor        string
+	keysClosed    bool
+	// sess is the session of the terminal of the keys, or nil. keys
+	// holds the bytes of its last read that more did not take yet.
+	sess           *applet.Session
+	keys           []byte
 	terminalMode   applet.Termios
 	originalMode   applet.Termios
 	stderrTerminal any
@@ -196,7 +200,7 @@ func (p *pager) main() applet.Result {
 		return p.inv.Usage(1, "")
 	}
 	if !p.noTTYOut {
-		_ = p.inv.Host.Terms.SetAttr(p.stderrTerminal, applet.SetNow, p.terminalMode)
+		p.setTerminal()
 	}
 	err := p.pageAll(left)
 	return p.exit(err)
@@ -243,7 +247,7 @@ func (p *pager) exit(err error) applet.Result {
 	}
 	if !p.noTTYOut {
 		p.out.flush()
-		_ = p.inv.Host.Terms.SetAttr(p.stderrTerminal, applet.SetNow, p.originalMode)
+		p.resetTerminal()
 	}
 	if p.clearLineEnds {
 		p.out.writeString("\r")
@@ -715,17 +719,57 @@ func (p *pager) printPrompt(s string) {
 	p.promptLen += len(s)
 }
 
+// setTerminal puts the terminal in the mode in which more reads its keys,
+// as set_tty of util-linux does. It opens a session of the terminal on the
+// standard error, so that more follows a resize of the window, gives the
+// terminal back its mode at a stop, and stops waiting for a key when its
+// context ends (W128). Without a session, it sets the settings of the
+// standard error.
+func (p *pager) setTerminal() {
+	if !p.noTTYErr {
+		var out any
+		if !p.noTTYOut {
+			out, _ = p.inv.Descriptor(1)
+		}
+		if sess, err := p.inv.OpenSession(p.stderrTerminal, out); err == nil {
+			p.sess = sess
+			// util-linux turns off ICANON and ECHO, and keeps the rest.
+			if p.sess.SetMode(applet.Mode{Signals: true, Newline: true}) == nil {
+				return
+			}
+		}
+	}
+	_ = p.inv.Host.Terms.SetAttr(p.stderrTerminal, applet.SetNow, p.terminalMode)
+}
+
+// resetTerminal gives the terminal back its mode, as reset_tty of
+// util-linux does.
+func (p *pager) resetTerminal() {
+	if p.sess != nil {
+		_ = p.sess.Close()
+		p.sess = nil
+		return
+	}
+	_ = p.inv.Host.Terms.SetAttr(p.stderrTerminal, applet.SetNow, p.originalMode)
+}
+
 // readTerminal reads the keys of the user from the standard error, into b.
 // It fails at the end of the keys, and when the context of the applet
 // ends.
 func (p *pager) readTerminal(b []byte) (int, error) {
-	r, ok := p.inv.Stderr.(io.Reader)
-	if !ok || p.keysClosed {
+	if p.keysClosed {
 		return 0, io.EOF
 	}
-	// The read runs on a task of its own, so that the end of the context
-	// ends the wait. The read itself can still wait for a key after the
-	// applet ends (W83).
+	if p.sess != nil {
+		return p.readSession(b)
+	}
+	r, ok := p.inv.Stderr.(io.Reader)
+	if !ok {
+		return 0, io.EOF
+	}
+	// Without a session, the read runs on a task of its own, so that the
+	// end of the context ends the wait. The read itself can still wait
+	// for a key after the applet ends.
 	buf := make([]byte, len(b))
 	var n int
 	var err error
@@ -747,6 +791,51 @@ func (p *pager) readTerminal(b []byte) (int, error) {
 		return 0, err
 	}
 	return copy(b, buf[:n]), nil
+}
+
+// readSession reads the keys through the session, into b. It takes a
+// resize as the handler of SIGWINCH of util-linux does, and writes the
+// output before a stop.
+func (p *pager) readSession(b []byte) (int, error) {
+	for range 1 << 20 {
+		if len(p.keys) > 0 {
+			n := copy(b, p.keys)
+			p.keys = p.keys[n:]
+			return n, nil
+		}
+		ev, err := p.sess.Next(p.ctx, -1)
+		if err != nil {
+			p.keysClosed = true
+			return 0, err
+		}
+		switch ev.Kind {
+		case applet.EventInput:
+			p.keys = append(p.keys[:0], ev.Input...)
+		case applet.EventResize:
+			p.resize(ev.Size)
+		case applet.EventStop:
+			p.out.flush()
+		case applet.EventHangup:
+			p.keysClosed = true
+			return 0, io.EOF
+		}
+	}
+	p.keysClosed = true
+	return 0, io.EOF
+}
+
+// resize takes the size ws of the window, as sigwinch_handler of
+// util-linux does.
+func (p *pager) resize(ws applet.WinSize) {
+	if ws.Rows != 0 {
+		p.linesPerPage = int(ws.Rows)
+		p.dScrollLen = max(p.linesPerPage/2-1, 1)
+		p.linesPerScreen = p.linesPerPage - 1
+	}
+	if ws.Cols != 0 {
+		p.numColumns = int(ws.Cols)
+	}
+	p.prepareLineBuffer()
 }
 
 // readUserInput reads one key, for ttyin. more ends when it cannot read.

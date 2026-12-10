@@ -303,3 +303,97 @@ func TestUsage(t *testing.T) {
 		}
 	}
 }
+
+// blockClock is a clock whose sleep waits for its context to end, so that
+// only an event of the terminal ends it. It gives up after two seconds, so
+// that a test ends when watch ignores the event.
+type blockClock struct{}
+
+func (blockClock) Now() time.Time {
+	return time.Date(2026, 12, 6, 12, 0, 0, 0, time.UTC)
+}
+
+func (blockClock) Sleep(ctx context.Context, d time.Duration) error {
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-time.After(2 * time.Second):
+		return nil
+	}
+}
+
+// TestSession drives watch on a console. A resize ends the wait between
+// runs, so that the next run comes at once in the new size, and a stop
+// leaves the screen of full-screen programs until watch goes on.
+func TestSession(t *testing.T) {
+	const wait = 5 * time.Second
+	const (
+		enter = "\x1b[?1049h\x1b[?25l"
+		leave = "\x1b[?25h\x1b[?1049l"
+		clear = "\x1b[H\x1b[2J"
+	)
+	r := newRunner("0123456789abcdefghij\n")
+	tty := applettest.NewConsole(applet.WinSize{Cols: 10, Rows: 5})
+	var stderr bytes.Buffer
+	inv := &applet.Invocation{
+		Args: []string{"watch", "-t", "-n", "1", "x"}, Stdin: tty, Stdout: tty, Stderr: &stderr,
+		FS: vfs.NewMem(), Dir: "/", Env: applet.Environ{"LC_ALL=C", "TZ=UTC"},
+		Host:   applet.Host{Clock: blockClock{}, Terms: tty.Terms},
+		Runner: r,
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan applet.Result, 1)
+	go func() { done <- Watch.Run(ctx, inv) }()
+	t.Cleanup(func() {
+		cancel()
+		select {
+		case <-done:
+		case <-time.After(wait):
+			t.Error("watch did not end at the end of the test")
+		}
+	})
+	if err := tty.WaitIdle(wait); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := tty.Output(), enter+clear+"0123456789\r\nabcdefghij"; got != want {
+		t.Fatalf("first screen:\ngot  %q\nwant %q", got, want)
+	}
+	// blockClock waits two seconds, so only the resize can run the
+	// command again at once.
+	start := time.Now()
+	tty.Resize(applet.WinSize{Cols: 20, Rows: 5})
+	if err := tty.WaitIdle(wait); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasSuffix(tty.Output(), clear+"0123456789abcdefghij") || time.Since(start) > time.Second {
+		t.Errorf("no screen of 20 columns at once after the resize: %q", tty.Output())
+	}
+	tty.Stop()
+	if err := tty.WaitStopped(wait); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasSuffix(tty.Output(), leave) {
+		t.Errorf("watch did not leave the screen before the stop: %q", tty.Output())
+	}
+	n := len(tty.Output())
+	tty.Continue()
+	if err := tty.WaitIdle(wait); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := tty.Output()[n:], enter+clear+"0123456789abcdefghij"; got != want {
+		t.Errorf("after the stop:\ngot  %q\nwant %q", got, want)
+	}
+	cancel()
+	select {
+	case res := <-done:
+		done <- res
+	case <-time.After(wait):
+		t.Fatal("watch did not end at the end of its context")
+	}
+	if !strings.HasSuffix(tty.Output(), leave) {
+		t.Errorf("watch did not leave the screen at its end: %q", tty.Output())
+	}
+	if tty.Opened() {
+		t.Error("the session is still open after the end of watch")
+	}
+}

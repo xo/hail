@@ -171,6 +171,8 @@ type watcher struct {
 	// places that changed since.
 	first   []string
 	changed map[[2]int]bool
+	// sess is the session of the terminal of the screen, or nil.
+	sess *applet.Session
 }
 
 // loop runs the command until a condition of an option ends it, or until
@@ -183,11 +185,18 @@ func (w *watcher) loop(ctx context.Context) applet.Result {
 	}
 	w.setup()
 	if w.screen {
-		w.out.WriteString("\x1b[?1049h\x1b[?25l")
-		defer func() {
-			w.out.WriteString("\x1b[?25h\x1b[?1049l")
-			_ = w.out.Flush()
-		}()
+		w.enterScreen()
+		defer w.leaveScreen()
+		// A session of the terminal gives the resizes and the stops in
+		// the wait between runs (W128). It reads no keys.
+		if sess, err := inv.OpenSession(nil, inv.Stdout); err == nil {
+			w.sess = sess
+			defer func() {
+				if w.sess != nil {
+					_ = w.sess.Close()
+				}
+			}()
+		}
 	}
 	var last []byte
 	same := 0
@@ -226,10 +235,63 @@ func (w *watcher) loop(ctx context.Context) applet.Result {
 		if w.o.precise {
 			wait = max(wait-inv.Now().Sub(start), 0)
 		}
-		if err := inv.Sleep(ctx, wait); err != nil {
+		if err := w.sleep(ctx, wait); errors.Is(err, errHangup) {
+			return applet.Killed(applet.SIGHUP)
+		} else if err != nil {
 			return applet.Canceled(ctx)
 		}
 	}
+}
+
+// errHangup says that the terminal hung up.
+var errHangup = errors.New("the terminal hung up")
+
+// enterScreen goes to the screen of full-screen programs, and hides the
+// cursor.
+func (w *watcher) enterScreen() {
+	w.out.WriteString("\x1b[?1049h\x1b[?25l")
+}
+
+// leaveScreen shows the cursor, goes back to the screen of the shell, and
+// writes the output.
+func (w *watcher) leaveScreen() {
+	w.out.WriteString("\x1b[?25h\x1b[?1049l")
+	_ = w.out.Flush()
+}
+
+// sleep waits for the time d between runs. A resize takes the new size and
+// ends the wait, as SIGWINCH ends the sleep of watch of procps-ng, so that
+// the next run comes at once. A stop leaves the screen until watch goes on,
+// and the resume ends the wait. sleep returns errHangup when the terminal
+// hangs up.
+func (w *watcher) sleep(ctx context.Context, d time.Duration) error {
+	if w.sess == nil {
+		return w.inv.Sleep(ctx, d)
+	}
+	// The bound holds even when the session gives events without end.
+	for range 1 << 20 {
+		ev, err := w.sess.Next(ctx, d)
+		if err != nil {
+			return err
+		}
+		switch ev.Kind {
+		case applet.EventTimeout:
+			return nil
+		case applet.EventResize:
+			if ev.Size.Cols > 0 && ev.Size.Rows > 0 {
+				w.cols, w.rows = int(ev.Size.Cols), int(ev.Size.Rows)
+			}
+			return nil
+		case applet.EventStop:
+			w.leaveScreen()
+		case applet.EventResume:
+			w.enterScreen()
+			return nil
+		case applet.EventHangup:
+			return errHangup
+		}
+	}
+	return nil
 }
 
 // setup reads the size of the terminal, the name of the host and the time
@@ -439,21 +501,43 @@ func (w *watcher) layout(output []byte) []string {
 	return lines
 }
 
-// errExit tells that the command failed. On a terminal it waits for a key.
+// errExit tells that the command failed. On a terminal it waits for a key,
+// which it reads through a session of the terminal of the standard input,
+// one key at a time.
 func (w *watcher) errExit(ctx context.Context) {
 	if !w.screen {
 		return
 	}
-	w.out.WriteString("\r\n\x1b[7mcommand exit with a non-zero status, press a key to exit\x1b[m")
+	const msg = "\r\n\x1b[7mcommand exit with a non-zero status, press a key to exit\x1b[m"
+	w.out.WriteString(msg)
 	_ = w.out.Flush()
-	// The task is not waited for when ctx ends first, because the read can
-	// block after the end of the applet.
-	key := applet.Go(func() {
-		var b [1]byte
-		_, _ = w.inv.Stdin.Read(b[:])
-	})
-	select {
-	case <-key.Done():
-	case <-ctx.Done():
+	if w.sess != nil {
+		_ = w.sess.Close()
+		w.sess = nil
+	}
+	sess, err := w.inv.OpenSession(w.inv.Stdin, w.inv.Stdout)
+	if err != nil {
+		return
+	}
+	defer sess.Close()
+	if w.inv.IsTerminal(0) {
+		_ = sess.SetMode(applet.Mode{Signals: true, Newline: true})
+	}
+	// The bound holds even when the session gives events without end.
+	for range 1 << 20 {
+		ev, err := sess.Next(ctx, -1)
+		if err != nil {
+			return
+		}
+		switch ev.Kind {
+		case applet.EventInput, applet.EventHangup:
+			return
+		case applet.EventStop:
+			w.leaveScreen()
+		case applet.EventResume:
+			w.enterScreen()
+			w.out.WriteString(msg)
+			_ = w.out.Flush()
+		}
 	}
 }

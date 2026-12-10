@@ -1,7 +1,5 @@
 package applet
 
-import "fmt"
-
 // Task is a goroutine that an applet started through [Go] (D49).
 type Task struct {
 	done chan struct{}
@@ -17,7 +15,7 @@ func Go(f func()) *Task {
 		defer close(t.done)
 		defer func() {
 			if r := recover(); r != nil {
-				t.err = fmt.Errorf("panic in a goroutine of an applet: %v", r)
+				t.err = &PanicError{Value: r, Stack: PanicStack(r)}
 			}
 		}()
 		f()
@@ -30,7 +28,7 @@ func (t *Task) Done() <-chan struct{} {
 	return t.done
 }
 
-// Wait waits for the task to end. It returns an error when the task
+// Wait waits for the task to end. It returns a [*PanicError] when the task
 // panicked.
 func (t *Task) Wait() error {
 	<-t.done

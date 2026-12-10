@@ -6,6 +6,8 @@ import (
 	"io/fs"
 	"slices"
 	"strings"
+	"syscall"
+	"time"
 
 	"github.com/xo/hail/applet"
 )
@@ -22,35 +24,204 @@ import (
 // in the applet gives one line and the status 134, as for a program that
 // SIGABRT ended (D49).
 //
-// The shell at the top, and a subshell on its goroutine, run the applet on
-// a goroutine of its own, and hail ends at once on a signal that ends the
-// shell at the top, as bash ends while it waits for a child (waitTop). The
-// applet ends with the process.
+// The applet acts as the program of a job (W83). In a shell with job
+// control, an applet of the foreground that appletJob picks runs as a job
+// of its own with a keeper (D29), as runSubshell runs ( list ), so that
+// Ctrl-Z reaches it through the group of the keeper, and fg and bg let it
+// go on. Any other applet runs in the process of the shell, in the job of
+// the shell if there is one, and starts no copy of hail.
 func (s *Shell) runApplet(cmd *applet.Command, args []string) int {
+	if s.foregroundProgram() && s.appletJob(cmd) && s.fam.takeTask() {
+		return s.runAppletJob(cmd, args)
+	}
+	return s.runAppletWait(cmd, args)
+}
+
+// appletJob reports whether the applet cmd runs as a job of its own in a
+// shell with job control. The field job of applets/manifest.yaml decides,
+// through applet.Known: "always" for an applet that reads the terminal or
+// can run long, such as less, top and sleep, and "stdin" for an applet that
+// reads its standard input when that input is a terminal, such as cat at
+// the prompt. A short applet, such as true or printf, needs no job, and
+// the keeper would only cost a start of hail.
+func (s *Shell) appletJob(cmd *applet.Command) bool {
+	switch applet.Known(cmd.Name).Job {
+	case applet.JobAlways:
+		return true
+	case applet.JobStdin:
+		f := s.files.get(0)
+		return f != nil && f.f != nil && IsTerminal(f.f)
+	}
+	return false
+}
+
+// runAppletJob runs the applet cmd as a job of the foreground in a
+// subshell, and waits until the job ends or stops.
+func (s *Shell) runAppletJob(cmd *applet.Command, args []string) int {
+	sub := s.subshell()
+	fj := newJob(jobForeground, s.commandText1())
+	fj.root, fj.pid, fj.changed = sub.pending, sub.bashPid, s.jobs.changed
+	sub.job = fj
+	s.foregroundGroup(fj, sub)
+	go func() {
+		defer s.fam.doneTask()
+		status := sub.runInSubshell(func() error {
+			sub.status = sub.runAppletWait(cmd, args)
+			return nil
+		})
+		// SIGCHLD goes into the queue before the shell can see the end.
+		childEnded(s.pending)
+		fj.finishBy(status, sub.pending)
+		s.fam.ctl.changed(fj)
+	}()
+	status := s.waitForeground(fj)
+	if stopped, _ := fj.stopped(); stopped && !fj.ended() {
+		// The applet gives the terminal back its mode at its gate. The
+		// shell reads the next line only after that, for a bounded time.
+		for range int(appletParkWait / (5 * time.Millisecond)) {
+			if fj.pausedCount() > 0 || fj.ended() {
+				break
+			}
+			time.Sleep(5 * time.Millisecond)
+		}
+	}
+	s.reapCoprocs()
+	return status
+}
+
+// runAppletWait runs the applet cmd on a goroutine of its own, and waits
+// for it. A signal that ends a program of the shell ends the context of the
+// applet (appletSignal), and the applet then ends with the status of that
+// signal.
+func (s *Shell) runAppletWait(cmd *applet.Command, args []string) int {
 	inv := s.appletInvocation(cmd, args)
-	if t := s.onTopShell(); t == nil || t.fam.hub == nil {
-		return s.runAppletHere(cmd, inv, args)
+	ctl := s.newAppletControl(inv)
+	defer ctl.close()
+	if s.pending.direct.Load() {
+		// The applet runs on a goroutine of hail, and not as a program,
+		// so the signals of the subshell go to its queue.
+		s.pending.direct.Store(false)
+		defer s.pending.direct.Store(true)
 	}
 	var status int
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		status = s.runAppletHere(cmd, inv, args)
+		status = s.runAppletHere(ctl.ctx, cmd, inv, args)
 	}()
-	s.waitTop(done)
+	s.waitApplet(done, ctl)
+	if n := ctl.signal(); n != 0 && status != 0 {
+		// A program that a signal ends has the status of the signal,
+		// whatever the applet returned after its context ended.
+		status = 128 + n
+		if !s.isTop() {
+			s.pending.killedBy.Store(int32(n))
+		}
+	}
 	return status
 }
 
-// runAppletHere runs the applet cmd with the invocation inv, and returns
-// its status.
-func (s *Shell) runAppletHere(cmd *applet.Command, inv *applet.Invocation, args []string) (status int) {
+// waitApplet waits for done, the end of the applet of ctl. A signal that
+// ends a program of the shell ends the context of the applet. The shell at
+// the top, with the receiver of signals, still ends at once on a signal
+// that ends it, as waitTop does.
+func (s *Shell) waitApplet(done <-chan struct{}, ctl *appletControl) {
+	qs := s.appletQueues()
+	woken := make(chan struct{}, 1)
+	for _, q := range qs {
+		q.addWatcher(woken)
+	}
+	defer func() {
+		for _, q := range qs {
+			q.removeWatcher(woken)
+		}
+	}()
+	hub := false
+	if t := s.onTopShell(); t != nil && t.fam.hub != nil {
+		hub = true
+	}
+	var bound <-chan time.Time
+	for {
+		if bound == nil {
+			if n := s.appletSignal(qs); n != 0 {
+				ctl.cancel(&applet.SignalCause{Signal: syscall.Signal(n)})
+				t := time.NewTimer(appletEndWait)
+				defer t.Stop()
+				bound = t.C
+			}
+		}
+		if hub {
+			s.checkSignals()
+		}
+		select {
+		case <-done:
+			return
+		case <-woken:
+		case <-bound:
+			// The applet did not end. The shell waits for it as for any
+			// goroutine.
+			s.waitTop(done)
+			return
+		}
+	}
+}
+
+// appletQueues returns the queues of signals that reach an applet of s:
+// the queue of s, and the queue of the shell at the top when the applet
+// runs in the group of hail in the foreground, so that Ctrl-C reaches it.
+func (s *Shell) appletQueues() []*sigQueue {
+	qs := []*sigQueue{s.pending}
+	top := s.fam.top
+	if top == nil || top == s.pending || s.fam.hub == nil || s.pending.pgid.Load() != 0 {
+		return qs
+	}
+	if j := s.job; j != nil {
+		j.mu.Lock()
+		bg := j.background
+		j.mu.Unlock()
+		if bg {
+			return qs
+		}
+	}
+	return append(qs, top)
+}
+
+// appletSignal returns a signal of the queues qs that ends an applet of s,
+// or 0. SIGINT and SIGQUIT end it unless s ignores them, as the terminal
+// sends them to the whole group of the foreground. Another signal of the
+// queue of a subshell ends the applet when it ends the subshell, as it
+// ends the program of a subshell in bash.
+func (s *Shell) appletSignal(qs []*sigQueue) int {
+	for i, q := range qs {
+		for _, n := range q.peek() {
+			if t := s.traps[n]; (t != nil && t.action == "") || s.ignoresInt(n) {
+				continue
+			}
+			switch {
+			case n == sigINT || n == sigQUIT:
+				return n
+			case i == 0 && !s.isTop() && s.endsAtOnce(n):
+				return n
+			}
+		}
+	}
+	return 0
+}
+
+// runAppletHere runs the applet cmd with the invocation inv and the
+// context ctx, and returns its status.
+func (s *Shell) runAppletHere(ctx context.Context, cmd *applet.Command, inv *applet.Invocation, args []string) (status int) {
 	defer func() {
 		if v := recover(); v != nil {
 			s.errorf("%s: panic: %v", args[0], v)
+			if st := applet.PanicStack(v); len(st) > 0 {
+				// Only a build with the tag appletdebug has the stack.
+				_, _ = s.files.writer(2).Write(st)
+			}
 			status = 134
 		}
 	}()
-	res := cmd.Run(context.Background(), inv)
+	res := cmd.Run(ctx, inv)
 	if res.Signal != 0 {
 		return 128 + int(res.Signal)
 	}
@@ -154,6 +325,11 @@ func appletFile(f *openFile) io.ReadWriter {
 // writes.
 type appletStream struct {
 	f *openFile
+	// ctl is the control of the run of the applet, or nil (W83).
+	ctl *appletControl
+	// poll is 0 until polls asks, 1 for a regular file and 2 for a file
+	// whose reads wait in poll.
+	poll int8
 }
 
 // Read reads from the file, or fails with EBADF when it is not open to
@@ -161,6 +337,9 @@ type appletStream struct {
 func (a *appletStream) Read(p []byte) (int, error) {
 	if a.f.r == nil {
 		return 0, errBadFd
+	}
+	if a.ctl != nil {
+		return a.ctl.read(a, p)
 	}
 	return a.f.r.Read(p)
 }
@@ -170,6 +349,9 @@ func (a *appletStream) Read(p []byte) (int, error) {
 func (a *appletStream) Write(p []byte) (int, error) {
 	if a.f.w == nil {
 		return 0, errBadFd
+	}
+	if a.ctl != nil {
+		return a.ctl.write(a, p)
 	}
 	return a.f.w.Write(p)
 }

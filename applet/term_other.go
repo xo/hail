@@ -1,4 +1,4 @@
-//go:build !linux || wasip2
+//go:build !windows && !(linux && !wasip2) && !darwin && !freebsd && !netbsd && !openbsd && !dragonfly
 
 package applet
 
@@ -9,12 +9,12 @@ import (
 	"github.com/xo/hail/internal/tty"
 )
 
-// systemTerminals is the part Terminals where hail does not read the
-// settings of a terminal yet.
+// systemTerminals is the part Terminals of a system where hail reads no
+// settings of a terminal, such as WASI and the browser.
 type systemTerminals struct{}
 
 // IsTerminal reports whether f is a file of the system that is a
-// terminal, or a console on Windows.
+// terminal.
 func (systemTerminals) IsTerminal(f any) bool {
 	osf, ok := f.(*os.File)
 	return ok && osf != nil && tty.IsTerminal(osf)

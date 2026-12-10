@@ -163,6 +163,9 @@ type Terms struct {
 	Mode applet.Termios
 	// Win is the size of the window of the terminal.
 	Win applet.WinSize
+
+	// mu guards Mode and Win while a session or a [Console] changes them.
+	mu sync.Mutex
 }
 
 // NewTerms returns a terminal of the size ws, named /dev/pts/0, in the mode
@@ -194,6 +197,8 @@ func (t *Terms) Attr(f any) (applet.Termios, error) {
 	if !t.IsTerminal(f) {
 		return applet.Termios{}, syscall.ENOTTY
 	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
 	return t.Mode, nil
 }
 
@@ -202,6 +207,8 @@ func (t *Terms) SetAttr(f any, _ int, m applet.Termios) error {
 	if !t.IsTerminal(f) {
 		return syscall.ENOTTY
 	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
 	t.Mode = m
 	return nil
 }
@@ -211,6 +218,8 @@ func (t *Terms) Size(f any) (applet.WinSize, error) {
 	if !t.IsTerminal(f) {
 		return applet.WinSize{}, syscall.ENOTTY
 	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
 	return t.Win, nil
 }
 
@@ -219,6 +228,8 @@ func (t *Terms) SetSize(f any, ws applet.WinSize) error {
 	if !t.IsTerminal(f) {
 		return syscall.ENOTTY
 	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
 	t.Win = ws
 	return nil
 }

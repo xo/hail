@@ -102,6 +102,16 @@ type Invocation struct {
 	// It is false for an applet in the shell.
 	Whole bool
 
+	// Gate holds the applet when its job stops, for an applet that runs
+	// in the process of the shell (W83). It is nil for a whole process,
+	// which the system stops itself.
+	Gate Gate
+
+	// cancel ends the context of an applet that runs as a whole process,
+	// with a signal as the cause, or is nil. A session of the terminal
+	// calls it on SIGINT, SIGQUIT and SIGTERM.
+	cancel context.CancelCauseFunc
+
 	// argp is true after Parse of a Spec with Argp, so that a usage
 	// error points to --help and --usage, as argp of glibc does.
 	argp bool

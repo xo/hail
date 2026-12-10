@@ -212,13 +212,7 @@ func page(ctx context.Context, inv *applet.Invocation, o *options) applet.Result
 	p.rows = max(p.rows, 2)
 	p.table = make([]int64, p.rows)
 	p.posClear()
-	p.window = p.rows - 1
-	if o.window > 0 {
-		p.window = o.window
-	} else if o.window < 0 {
-		p.window = max(p.rows+o.window, 1)
-	}
-	p.half = (p.rows + 1) / 2
+	p.setWindow()
 	p.names = o.files
 	if len(p.names) == 0 {
 		p.names = []string{"-"}
@@ -313,7 +307,7 @@ func plusCommand(cmd string) []byte {
 
 // loop shows the first screen and runs the commands until less ends.
 func (p *pager) loop() applet.Result {
-	p.kb.setRaw(p.inv)
+	p.kb.setRaw()
 	if err := p.out.Flush(); err != nil {
 		return p.inv.WriteError(err)
 	}

@@ -17,6 +17,14 @@
 # a reference other than coreutils is the release of its package in Arch
 # Linux on 2026-12-06, without the release of the package.
 #
+# The field job says when an interactive shell with job control runs the
+# applet as a job of its own, with a keeper (D29, W83): "always" for an
+# applet that reads the terminal or can run long, such as less and sleep,
+# and "stdin" for an applet that reads its standard input, when that input
+# is a terminal, such as cat. Ctrl-Z stops such a job, and fg and bg let it
+# go on. Any other applet runs in the process of the shell, with no copy of
+# hail. Ctrl-C ends it there too. The maintainer chose this on 2026-12-10.
+#
 # docs/APPLETS.md groups the rows in tables and gives the plan. Where the two
 # differ, this file holds the current state.
 
@@ -345,6 +353,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: sum
+    job: stdin
     suites: [coreutils]
     reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
   - name: base32
@@ -352,6 +361,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: basenc
+    job: stdin
     suites: [coreutils, toybox]
     reason: "The package `encoding` of Go covers them. Line wrapping and `--ignore-garbage` need tests."
   - name: base64
@@ -359,6 +369,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: basenc
+    job: stdin
     suites: [coreutils, toybox]
     reason: "The package `encoding` of Go covers them. Line wrapping and `--ignore-garbage` need tests."
   - name: basename
@@ -373,6 +384,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: basenc
+    job: stdin
     suites: [coreutils]
     reason: "The package `encoding` of Go covers them. Line wrapping and `--ignore-garbage` need tests."
   - name: bash
@@ -418,6 +430,7 @@ applets:
     tier: "2"
     reference: bzip2
     package: bzip2
+    job: stdin
     suites: [busybox]
     reason: "Go decompresses both formats, and the output is the same bytes."
   - name: busybox
@@ -429,6 +442,7 @@ applets:
     tier: "2"
     reference: bzip2
     package: bzip2
+    job: stdin
     suites: [busybox, toybox]
     reason: "Go decompresses both formats, and the output is the same bytes."
   - name: bzip2
@@ -448,6 +462,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: cat
+    job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: chat
@@ -517,6 +532,7 @@ applets:
     tier: "2"
     reference: coreutils
     package: sum
+    job: stdin
     suites: [coreutils, toybox]
     reason: "The CRC of POSIX is simple. `cksum -a` also takes `sm3`, which Go does not have."
   - name: clear
@@ -592,6 +608,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: cut
+    job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: date
@@ -698,6 +715,7 @@ applets:
     tier: "2"
     reference: dos2unix
     package: dos2unix
+    job: stdin
     suites: [dos2unix]
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: dpkg
@@ -739,6 +757,7 @@ applets:
     tier: "3"
     reference: grep
     package: grep
+    job: stdin
     suites: [grep]
     reason: "The engine of W93, `-r`, context, binary files and the exit statuses."
   - name: eject
@@ -769,6 +788,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: expand
+    job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: expr
@@ -836,6 +856,7 @@ applets:
     tier: "3"
     reference: grep
     package: grep
+    job: stdin
     suites: [grep]
     reason: "The engine of W93, `-r`, context, binary files and the exit statuses."
   - name: file
@@ -885,6 +906,7 @@ applets:
     tier: "3"
     reference: coreutils
     package: fmt
+    job: stdin
     suites: [coreutils, toybox]
     reason: Each has an algorithm of layout that the output depends on.
   - name: fold
@@ -892,6 +914,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: fold
+    job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: free
@@ -974,6 +997,7 @@ applets:
     tier: "3"
     reference: grep
     package: grep
+    job: stdin
     suites: [grep, busybox, toybox]
     reason: "The engine of W93, `-r`, context, binary files and the exit statuses."
   - name: groups
@@ -987,6 +1011,7 @@ applets:
     tier: "2"
     reference: gzip
     package: gzip
+    job: stdin
     suites: [gzip, busybox, toybox]
     reason: "Go decompresses both formats, and the output is the same bytes."
   - name: gzip
@@ -994,6 +1019,7 @@ applets:
     tier: "3"
     reference: gzip
     package: gzip
+    job: stdin
     suites: [gzip, busybox, toybox]
     reason: "The compressed bytes of Go differ from those of GNU gzip. A script that compares checksums of `.gz` files sees it."
   - name: halt
@@ -1005,6 +1031,7 @@ applets:
     tier: "2"
     reference: util-linux
     package: hexdump
+    job: stdin
     suites: [util-linux]
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: hdparm
@@ -1016,6 +1043,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: head
+    job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: hexdump
@@ -1023,6 +1051,7 @@ applets:
     tier: "2"
     reference: util-linux
     package: hexdump
+    job: stdin
     suites: [util-linux, busybox, toybox]
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: hexedit
@@ -1248,6 +1277,7 @@ applets:
     tier: "3"
     reference: less
     package: less
+    job: always
     reason: "A pager that scrolls back through a pipe, searches, and keeps colors with `-R`. The maintainer decided on 2026-12-09 that the pagers are applets (W127)."
   - name: link
     lists: [coreutils, busybox]
@@ -1384,6 +1414,7 @@ applets:
     tier: "2"
     reference: xz
     package: xz
+    job: stdin
     suites: [xz]
     reason: "A decompressor on github.com/ulikunitz/xz, the module that github.com/xo/magic uses, which streams the exact bytes in bounded memory (W121). The applet reads the containers itself, for the messages of xz. It does not compress."
   - name: lzma
@@ -1423,6 +1454,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: sum
+    job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
   - name: mdev
@@ -1521,6 +1553,7 @@ applets:
     tier: "3"
     reference: util-linux
     package: more
+    job: always
     reason: "A pager that reads its keys from the terminal. The maintainer decided on 2026-12-09 that the pagers are applets (W126)."
   - name: mount
     lists: [busybox]
@@ -1596,6 +1629,7 @@ applets:
     tier: "2"
     reference: coreutils
     package: nl
+    job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "`nl -b p` and `tac -r` take a regular expression, from the package regex of W93."
   - name: nmeter
@@ -1654,6 +1688,7 @@ applets:
     tier: "2"
     reference: coreutils
     package: od
+    job: stdin
     suites: [coreutils, busybox]
     reason: "Many formats. `-t fL` prints a `long double`."
   - name: openvt
@@ -1673,6 +1708,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: paste
+    job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: patch
@@ -1758,6 +1794,7 @@ applets:
     tier: "3"
     reference: coreutils
     package: pr
+    job: stdin
     suites: [coreutils]
     reason: Each has an algorithm of layout that the output depends on.
   - name: printenv
@@ -1889,6 +1926,7 @@ applets:
     tier: "1"
     reference: util-linux
     package: rev
+    job: stdin
     suites: [util-linux, busybox, toybox]
     reason: "Byte streams. `rev` follows util-linux."
   - name: rfkill
@@ -2073,6 +2111,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: sum
+    job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
   - name: sha224sum
@@ -2080,6 +2119,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: sum
+    job: stdin
     suites: [coreutils, toybox]
     reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
   - name: sha256sum
@@ -2087,6 +2127,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: sum
+    job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
   - name: sha384sum
@@ -2094,6 +2135,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: sum
+    job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
   - name: sha3sum
@@ -2105,6 +2147,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: sum
+    job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
   - name: showkey
@@ -2134,6 +2177,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: sleep
+    job: always
     suites: [coreutils]
     reason: "It takes the suffixes `s`, `m`, `h` and `d`, fractions, and the sum of its operands."
   - name: smemcap
@@ -2149,6 +2193,7 @@ applets:
     tier: "3"
     reference: coreutils
     package: sort
+    job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "Keys, numeric modes, stability, `-S` and temporary files. The order of glibc in a locale other than C has no copy in Go. `sort` starts with the C locale only, and says so."
   - name: split
@@ -2186,6 +2231,7 @@ applets:
     tier: "2"
     reference: binutils
     package: strings
+    job: stdin
     suites: [busybox, toybox]
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: stty
@@ -2208,6 +2254,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: sum
+    job: stdin
     suites: [coreutils, busybox]
     reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
   - name: sv
@@ -2261,6 +2308,7 @@ applets:
     tier: "2"
     reference: coreutils
     package: tac
+    job: stdin
     suites: [coreutils, toybox]
     reason: "`nl -b p` and `tac -r` take a regular expression, from the package regex of W93."
   - name: tail
@@ -2268,6 +2316,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: tail
+    job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "`tail -f` and `-F` are tier 3."
   - name: tar
@@ -2299,6 +2348,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: tee
+    job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: telnet
@@ -2343,6 +2393,7 @@ applets:
     tier: "3"
     reference: procps-ng
     package: top
+    job: always
     suites: [procps-ng, toybox]
     reason: "`ps` has three syntaxes of options and many formats. `top` and `watch` draw the screen."
   - name: touch
@@ -2357,6 +2408,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: tr
+    job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: traceroute
@@ -2398,6 +2450,7 @@ applets:
     tier: "2"
     reference: coreutils
     package: tsort
+    job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "The order of the output follows the algorithm of GNU, which the tests pin."
   - name: tty
@@ -2491,6 +2544,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: expand
+    job: stdin
     suites: [coreutils, busybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: uniq
@@ -2498,6 +2552,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: uniq
+    job: stdin
     suites: [coreutils, busybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: unit
@@ -2509,6 +2564,7 @@ applets:
     tier: "2"
     reference: dos2unix
     package: dos2unix
+    job: stdin
     suites: [dos2unix]
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: unlink
@@ -2523,6 +2579,7 @@ applets:
     tier: "2"
     reference: xz
     package: xz
+    job: stdin
     suites: [xz, busybox]
     reason: "A decompressor on github.com/ulikunitz/xz, the module that github.com/xo/magic uses, which streams the exact bytes in bounded memory (W121). The applet reads the containers itself, for the messages of xz. It does not compress."
   - name: unlzop
@@ -2542,6 +2599,7 @@ applets:
     tier: "2"
     reference: xz
     package: xz
+    job: stdin
     suites: [xz]
     reason: "A decompressor on github.com/ulikunitz/xz, the module that github.com/xo/magic uses, which streams the exact bytes in bounded memory (W121). The applet reads the containers itself, for the messages of xz. It does not compress."
   - name: unzip
@@ -2632,6 +2690,7 @@ applets:
     tier: "3"
     reference: procps-ng
     package: watch
+    job: always
     suites: [procps-ng]
     reason: "`ps` has three syntaxes of options and many formats. `top` and `watch` draw the screen."
   - name: watchdog
@@ -2643,6 +2702,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: wc
+    job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: wget
@@ -2681,6 +2741,7 @@ applets:
     tier: "3"
     reference: findutils
     package: xargs
+    job: stdin
     suites: [findutils, busybox, toybox]
     reason: "`find` walks and evaluates a fixed expression. `-exec` and `xargs` run programs through the dispatch of D48."
   - name: xxd
@@ -2688,6 +2749,7 @@ applets:
     tier: "2"
     reference: vim
     package: xxd
+    job: stdin
     suites: [busybox, toybox]
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: xz
@@ -2701,6 +2763,7 @@ applets:
     tier: "2"
     reference: xz
     package: xz
+    job: stdin
     suites: [xz, toybox]
     reason: "A decompressor on github.com/ulikunitz/xz, the module that github.com/xo/magic uses, which streams the exact bytes in bounded memory (W121). The applet reads the containers itself, for the messages of xz. It does not compress."
   - name: "yes"
@@ -2708,6 +2771,7 @@ applets:
     tier: "1"
     reference: coreutils
     package: yes
+    job: always
     suites: [coreutils]
     reason: Few options and no locale.
   - name: zcat
@@ -2715,6 +2779,7 @@ applets:
     tier: "2"
     reference: gzip
     package: gzip
+    job: stdin
     suites: [gzip, toybox]
     reason: "Go decompresses both formats, and the output is the same bytes."
   - name: zcip

@@ -84,8 +84,6 @@ type pager struct {
 	forwardSearch bool
 	// lastBell is the second of the clock of the last bell at either end.
 	lastBell int64
-	// kbEnded says that the keys ended while less waited for a read.
-	kbEnded bool
 	// deferred says that the screen of a new file waits to be drawn.
 	deferred bool
 	// found is the match of the last search, for -g.

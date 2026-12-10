@@ -2,235 +2,219 @@ package less
 
 import (
 	"context"
-	"errors"
 	"io"
-	"sync"
-	"syscall"
 	"time"
 
 	"github.com/xo/hail/applet"
 )
 
-// keyboard reads the keys of less on a task of its own, so that a wait for
-// a key ends when the context of the applet ends.
+// keyboard reads the keys of less through a session of the terminal
+// (W128). A wait for a key ends when the context of the applet ends, and
+// the session gives the resizes, the stops and the resumes of the terminal
+// to the same loop.
 //
 // less reads its keys from /dev/tty, and from the standard error when it
-// cannot open /dev/tty. keyboard puts that terminal in a raw mode in which
-// a read waits at most a tenth of a second, so that the task sees the end
-// of less soon and ends before Run returns.
-//
-// The task reads a key only when less asks for one with next, as less
-// reads its terminal only when it waits for a key. A key that less does
-// not take yet stays in the terminal.
+// cannot open /dev/tty. It reads the terminal only when it waits for a
+// key, so a key that less does not take yet stays in the terminal.
 type keyboard struct {
-	// keys gives each key that less asked for. It closes when the reads
-	// end, and status is then the status of the end of less.
-	keys   chan byte
-	status int
-	// want holds a request for a key, and asked says that a request is
-	// open.
-	want  chan struct{}
-	asked bool
-	done  chan struct{}
-	task  *applet.Task
-	inv   *applet.Invocation
-	src   io.Reader
+	// sess is the session of the terminal, or nil when less has no keys.
+	sess *applet.Session
 	// file is the terminal that less opened, or nil.
 	file io.Closer
-	// mu guards raw, cooked and restore. raw says that the terminal is in
-	// the raw mode, and cooked that a read started before it. restore
-	// puts back the mode of the terminal, or is nil.
-	mu      sync.Mutex
-	raw     bool
-	cooked  bool
-	restore func()
+	// buf holds the bytes of the last read that less did not take yet.
+	buf []byte
+	// raw says that the terminal is in the raw mode of less.
+	raw bool
+	// ended says that the keys ended, and status is then the status of
+	// the end of less.
+	ended  bool
+	status int
 }
 
-// The status of less when its keys end: 15 when the terminal hangs up,
-// and 1 when it cannot be read, as less ends.
+// The status of less when its keys end: 15 when the terminal hangs up in
+// the raw mode, and 1 when it cannot be read, as less ends.
 const (
 	statusHangup = 15
 	statusNoKeys = 1
 )
 
-// quickReads is the count of reads in a row that give nothing at once,
-// after which the terminal has hung up.
-const quickReads = 20
+// The results of a wait for a key.
+const (
+	// keyByte is a byte of a key.
+	keyByte = iota
+	// keyTimeout says that the time of the wait passed.
+	keyTimeout
+	// keyEnded says that the keys ended.
+	keyEnded
+	// keyCanceled says that the context of the wait ended.
+	keyCanceled
+	// keyRedraw says that the screen needs to be drawn again, after a
+	// resize or a resume.
+	keyRedraw
+)
 
-// openKeyboard opens the terminal of the keys of inv and starts the task
-// that reads it.
+// openKeyboard opens the terminal of the keys of inv and its session.
 func openKeyboard(inv *applet.Invocation) *keyboard {
-	k := &keyboard{
-		keys: make(chan byte), want: make(chan struct{}, 1),
-		done: make(chan struct{}), status: statusNoKeys, inv: inv,
-	}
+	k := &keyboard{status: statusNoKeys}
+	var src any
 	if f, err := inv.Open("/dev/tty"); err == nil {
-		k.src, k.file = f, f
+		src, k.file = f, f
 	} else if r, ok := inv.Stderr.(io.Reader); ok {
-		k.src = r
+		src = r
 	}
-	if k.src == nil {
-		close(k.keys)
+	if src == nil {
+		k.ended = true
 		return k
 	}
-	k.task = applet.Go(func() { k.run(inv) })
+	sess, err := inv.OpenSession(src, inv.Stdout)
+	if err != nil {
+		k.ended = true
+		return k
+	}
+	k.sess = sess
 	return k
 }
 
 // setRaw puts the terminal in the raw mode, as less does after it opened
-// its first file. Before, a read of a key waits for a whole line.
-func (k *keyboard) setRaw(inv *applet.Invocation) {
-	t := inv.Host.Terms
-	if k.src == nil || t == nil {
+// its first file. Before, a read of a key waits for a whole line. The keys
+// of the signals reach less as keys, as less gets SIGINT, and Ctrl-Z stops
+// less through the session.
+func (k *keyboard) setRaw() {
+	if k.sess == nil {
 		return
 	}
-	old, err := t.Attr(k.src)
-	if err != nil || t.SetAttr(k.src, applet.SetDrain, rawMode(old)) != nil {
-		return
-	}
-	src := k.src
-	k.mu.Lock()
-	k.raw = true
-	k.restore = func() { _ = t.SetAttr(src, applet.SetDrain, old) }
-	k.mu.Unlock()
-}
-
-// mode reports whether the terminal is in the raw mode, and whether a read
-// that started before the raw mode may still wait.
-func (k *keyboard) mode() (raw, cooked bool) {
-	k.mu.Lock()
-	defer k.mu.Unlock()
-	return k.raw, k.cooked
-}
-
-// next asks for a key, unless a request is open, and returns the channel
-// that gives it. The caller calls got when it takes the key.
-func (k *keyboard) next() <-chan byte {
-	if !k.asked {
-		k.asked = true
-		select {
-		case k.want <- struct{}{}:
-		default:
-		}
-	}
-	return k.keys
-}
-
-// got says that the caller took the key that it asked for.
-func (k *keyboard) got() {
-	k.asked = false
-}
-
-// run reads one key for each request, until the end of the input, an
-// error, or the close of done.
-func (k *keyboard) run(inv *applet.Invocation) {
-	defer close(k.keys)
-	var b [1]byte
-	for {
-		select {
-		case <-k.done:
-			return
-		case <-k.want:
-		}
-		quick := 0
-		for {
-			select {
-			case <-k.done:
-				return
-			default:
-			}
-			start := inv.Now()
-			k.mu.Lock()
-			raw := k.raw
-			k.cooked = !raw
-			k.mu.Unlock()
-			n, err := k.src.Read(b[:])
-			k.mu.Lock()
-			k.cooked = false
-			k.mu.Unlock()
-			if n > 0 {
-				select {
-				case k.keys <- b[0]:
-				case <-k.done:
-					return
-				}
-				break
-			}
-			switch {
-			case errors.Is(err, syscall.EIO):
-				k.status = statusHangup
-				return
-			case err != nil && !errors.Is(err, io.EOF):
-				return
-			case !raw:
-				// Without the raw mode, a read of nothing is the end of
-				// the input.
-				return
-			}
-			// In the raw mode, a read of nothing is the timeout of the
-			// mode, and less reads again. Reads that give nothing at
-			// once come from a terminal that hung up.
-			if inv.Now().Sub(start) < 50*time.Millisecond {
-				quick++
-				if quick >= quickReads {
-					k.status = statusHangup
-					return
-				}
-			} else {
-				quick = 0
-			}
-		}
+	if k.sess.SetMode(applet.Mode{Suspend: true}) == nil {
+		k.raw = true
 	}
 }
 
-// close stops the reads and restores the terminal.
+// close ends the session, which gives the terminal back its mode.
 func (k *keyboard) close() {
-	select {
-	case <-k.done:
-		return
-	default:
-	}
-	close(k.done)
-	raw, cooked := k.mode()
-	if k.task != nil {
-		if d, ok := k.src.(interface{ SetReadDeadline(time.Time) error }); ok {
-			// A deadline in the past ends a read that waits.
-			_ = d.SetReadDeadline(time.Unix(1, 0))
-		}
-		// A read in the raw mode ends within a tenth of a second. A read
-		// that started before it can wait for a line after the end of
-		// the applet, which W83 is to fix.
-		if raw && !cooked {
-			k.waitTask()
-		}
-	}
-	k.mu.Lock()
-	restore := k.restore
-	k.mu.Unlock()
-	if restore != nil {
-		restore()
+	if k.sess != nil {
+		_ = k.sess.Close()
+		k.sess = nil
 	}
 	if k.file != nil {
 		_ = k.file.Close()
+		k.file = nil
 	}
 }
 
-// closeWait is the longest wait for the task of the keyboard at the end.
-// A read in the raw mode ends within a tenth of a second, but a terminal
-// that does not keep the timeout of the mode can wait longer.
-const closeWait = time.Second
-
-// waitTask waits for the task of the keyboard, for at most closeWait.
-func (k *keyboard) waitTask() {
-	ctx, cancel := context.WithCancel(context.Background())
-	timer := applet.Go(func() { _ = k.inv.Sleep(ctx, closeWait) })
-	select {
-	case <-k.task.Done():
-		_ = k.task.Wait()
-	case <-timer.Done():
+// nextKey waits for the next byte of the keys, for at most d when d is not
+// negative, until ctx ends. A resize and a resume draw the screen again
+// later, and a stop leaves the screen first. With redraw, nextKey returns
+// keyRedraw after a resize or a resume, so that the loop of the commands
+// draws the screen at once.
+func (p *pager) nextKey(ctx context.Context, d time.Duration, redraw bool) (byte, int) {
+	k := p.kb
+	for range 1 << 20 {
+		if len(k.buf) > 0 {
+			c := k.buf[0]
+			k.buf = k.buf[1:]
+			return c, keyByte
+		}
+		if k.ended || k.sess == nil {
+			return 0, keyEnded
+		}
+		ev, err := k.sess.Next(ctx, d)
+		if err != nil {
+			if ctx.Err() != nil {
+				return 0, keyCanceled
+			}
+			k.ended = true
+			return 0, keyEnded
+		}
+		switch ev.Kind {
+		case applet.EventInput:
+			k.buf = append(k.buf[:0], ev.Input...)
+		case applet.EventTimeout:
+			return 0, keyTimeout
+		case applet.EventHangup:
+			k.ended = true
+			if k.raw {
+				k.status = statusHangup
+			}
+			return 0, keyEnded
+		case applet.EventResize:
+			p.resize(ev.Size)
+			if redraw {
+				return 0, keyRedraw
+			}
+		case applet.EventStop:
+			p.leaveScreen()
+		case applet.EventResume:
+			p.enterScreen()
+			if redraw {
+				return 0, keyRedraw
+			}
+		}
 	}
-	cancel()
-	_ = timer.Wait()
+	return 0, keyEnded
+}
+
+// resize takes the size ws of the window, as less does on SIGWINCH, and
+// draws the screen again before the next prompt.
+func (p *pager) resize(ws applet.WinSize) {
+	rows, cols := max(int(ws.Rows), 2), int(ws.Cols)
+	if ws.Rows == 0 || cols == 0 || rows == p.rows && cols == p.cols {
+		return
+	}
+	top := p.table[0]
+	p.rows, p.cols = rows, cols
+	p.table = make([]int64, p.rows)
+	p.posClear()
+	p.table[0] = top
+	p.setWindow()
+	p.cache.ok = false
+	p.trashed = true
+}
+
+// setWindow sets the counts of rows of f, b, d and u from the size of the
+// screen and -z.
+func (p *pager) setWindow() {
+	p.window = p.rows - 1
+	if p.o.window > 0 {
+		p.window = p.o.window
+	} else if p.o.window < 0 {
+		p.window = max(p.rows+p.o.window, 1)
+	}
+	p.half = (p.rows + 1) / 2
+}
+
+// leaveScreen leaves the screen before a stop, as less does on Ctrl-Z: it
+// goes to the last row, leaves the mode of the keypad and the screen of
+// full-screen programs, and writes it all before the stop.
+func (p *pager) leaveScreen() {
+	if !p.initDone {
+		_ = p.out.Flush()
+		return
+	}
+	p.lowerLeft()
+	p.clearEOL()
+	if p.ksSent {
+		p.puts(p.tc.ke)
+	}
+	if p.tiSent {
+		p.puts(p.tc.te)
+	}
+	p.crlf.on = false
+	_ = p.out.Flush()
+}
+
+// enterScreen takes the screen again after a stop, and draws it again
+// before the next prompt.
+func (p *pager) enterScreen() {
+	if !p.initDone {
+		return
+	}
+	p.crlf.on = true
+	if p.tiSent {
+		p.puts(p.tc.ti)
+	}
+	if p.ksSent {
+		p.puts(p.tc.ks)
+	}
+	p.trashed = true
 }
 
 // interrupt is the key of an interrupt. The raw mode turns off the

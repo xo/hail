@@ -2034,6 +2034,66 @@ in a build with the tag `appletdebug` (D56). Add `applet.Go`. Test `yes |
 head -1`, Ctrl-C on `cat`, Ctrl-Z on `sleep` and `kill %1`, against bash
 with GNU coreutils.
 
+Built on 2026-12-10, with W128:
+
+- `interp/appletctl.go` runs each applet of the shell on a goroutine of
+  its own, with a context that `context.WithCancelCause` makes. The shell
+  waits on the queue of signals of its process, and on the queue of the
+  shell at the top when the applet runs in the group of hail in the
+  foreground. SIGINT and SIGQUIT end the context unless the shell ignores
+  them. A signal that ends a subshell ends the context of an applet in it.
+  The cause is an `applet.SignalCause`, and the status is 128 and the
+  number of the signal.
+- In a shell with job control, an applet of the foreground runs as a job
+  with a keeper, as `( list )` does, when the field `job` of
+  `applets/manifest.yaml` asks for it. The maintainer chose on 2026-12-10
+  that only such applets start a keeper: `job: always` for `less`, `more`,
+  `top`, `watch`, `sleep` and `yes`, and `job: stdin` for an applet that
+  reads its standard input when that input is a terminal, such as `cat` and
+  `head`.
+  `appletgen` writes the field into `applet.Known` as `Info.Job`. Ctrl-C
+  and Ctrl-Z reach such a job through the group of the keeper, and `fg` and
+  `bg` let it go on. Any other applet runs in the process of the shell, and
+  starts no copy of hail. `TestShortAppletNoKeeper` makes sure of both.
+- A read of a descriptor that is not a regular file waits in poll, with a
+  pipe that the end of the context and a stop of the job make readable.
+  So a stopped `cat` does not read the line that the shell reads.
+- The gate of a job holds an applet at its next read, write and sleep, and
+  at the next wait of its session of the terminal. The shell waits up to
+  250 ms for the applet to reach the gate before it reads the next line.
+- A write that fails with EPIPE ends the context with SIGPIPE, unless the
+  shell ignores SIGPIPE.
+- A panic in `Run` or in a task of `applet.Go` prints one line, and the
+  status is 134. A build with the tag `appletdebug` also prints the stack.
+  `applet.Main` does the same for an applet that runs as a whole process.
+- `TestAppletJobSignals` drives an interactive hail and bash 5.3 with GNU
+  coreutils on a pseudo-terminal: Ctrl-C on `cat`, Ctrl-Z on `sleep` with
+  `fg`, `kill %1`, and `cat /dev/zero | head -c 1 | wc -c` with
+  `PIPESTATUS`. `TestAppletScriptSignals` does the same in a script, and
+  checks the panics.
+
+A known difference from bash, which the maintainer accepted on
+2026-12-10: an applet in the group of hail also takes SIGINT and SIGQUIT
+from the queue of the shell at the top. So `kill -INT $$` in a script also
+ends an applet that runs in the process of the shell. bash gives that
+signal to the shell alone, and its child goes on.
+
+Left out:
+
+- An applet with no field `job`, such as `seq`, does not stop on Ctrl-Z
+  in an interactive shell, as it runs in the process of the shell. Ctrl-C
+  still ends it. A maintainer can give such an applet the field `job`. The
+  maintainer gave `yes` the value `always` on 2026-12-10.
+- The test binary of the root package has a `yes` that ends by SIGTERM for
+  other tests, so the tests write to the closed pipe with `cat /dev/zero`
+  and not with `yes`.
+- `timeout` still runs an applet as a process (W82).
+- An applet that is blocked in a write to a full pipe does not stop until
+  the write ends.
+- bash prints the notice `Terminated` when `wait` takes a job that `kill`
+  ended. hail prints no such notice, for a program as for an applet. This
+  is older than the applets.
+
 ## W84. The parts of vfs that applets need
 
 Add the small interfaces of D49 to `vfs`, on the backend on `os`, the
@@ -3048,9 +3108,11 @@ same bytes as less 710 under Go and TinyGo. Its `--version` prints
 after it is not pinned. The keys that run a program or write a file act as
 less does with `LESSSECURE=1` (D56). `LESSOPEN`, lesskey files, tags and
 the log files of `-o` are not supported. The help is the text of hail. Its
-raw mode works on Linux only, because `Host` changes the settings of a
+raw mode worked on Linux only, because `Host` changed the settings of a
 terminal on Linux only. W128 holds the rest: the other systems, a resize,
-Ctrl-Z, and a read that ends when the context ends.
+Ctrl-Z, and a read that ends when the context ends. On 2026-12-10 `less`
+moved to the session of W128, which sets the raw mode on every system with
+a terminal.
 
 ## W128. A session of the terminal in Host
 
@@ -3061,6 +3123,39 @@ console. W83 comes with it, so that a read of an applet ends when its
 context ends, and Ctrl-Z stops an applet in the process of the shell.
 Then move `top`, `watch`, `more` and `less` to the session, so that each
 follows a resize. hail nano needs the session first (D58, W129).
+
+Built on 2026-12-10. The section "The session of the terminal" in
+`docs/APPLETS.md` holds the API:
+
+- `inv.OpenSession(in, out)` returns an `applet.Session`. `Next` returns
+  one event: the keys, the end of a time on the clock of the invocation, a
+  resize, a stop, a resume or a hang up. `SetMode` takes a portable `Mode`,
+  and `Close` gives the terminal back its mode. `applet.EscapeWait` is 40
+  ms.
+- `Host.Terms` opens the session when it has the method `OpenSession`.
+  `applet/session_unix.go` serves Linux, macOS and the BSD systems through
+  `golang.org/x/sys/unix`, with poll on the terminal and on a pipe that
+  wakes it. `applet/session_windows.go` serves the Windows console in VT
+  mode. WASI and the browser give `errors.ErrUnsupported`.
+- `Size` and `IsTerminal` of `Host` now work on macOS, the BSD systems and
+  Windows. `Attr` and `SetAttr` stay on Linux, because `stty` reads the bits
+  of Linux.
+- `applettest.Terms` opens a session of a test. `applettest.Console` is a
+  terminal that a test drives, with `Type`, `Resize`, `Stop`, `Continue`
+  and `Hangup`, and waits with a bound. The terminal of a case and the
+  recorder of `appletgolden` did not change.
+- `less` reads its keys through the session, and the work-around with
+  VTIME is gone. `more`, `top` and `watch` follow a resize, and give the
+  terminal back its mode and leave the screen at a stop. Their tests drive
+  a console.
+- `applet/session_linux_test.go` drives a session on a pseudo-terminal.
+
+Left out:
+
+- No test runs the session on macOS, the BSD systems or Windows. The
+  builds and `go vet` pass for them. The VMs of `docs/VMS.md` can run them.
+- `watch` runs its command again at once after a resume, and does not
+  draw the last screen again.
 
 ## W129. hail nano
 

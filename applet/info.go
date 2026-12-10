@@ -13,7 +13,26 @@ type Info struct {
 	// such as "cat (GNU coreutils) 9.12", or "" when appletgen does not
 	// know it.
 	Line string
+	// Job says when an interactive shell with job control runs the applet
+	// as a job of its own, with a keeper (W83).
+	Job Job
 }
+
+// Job is when the shell runs an applet as a job of its own: the field job
+// of applets/manifest.yaml.
+type Job int
+
+// The values of Job.
+const (
+	// JobNever runs the applet in the process of the shell.
+	JobNever Job = iota
+	// JobAlways runs the applet as a job: it reads the terminal or can
+	// run long, as less and sleep do.
+	JobAlways
+	// JobStdin runs the applet as a job when its standard input is a
+	// terminal: it reads its standard input, as cat does.
+	JobStdin
+)
 
 // Known returns what the project knows of the applet name, and the zero
 // Info for a name that is not an applet.

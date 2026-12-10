@@ -75,12 +75,34 @@ var hail = &policy{
 				"descriptor_unix.go", "ids_unix.go", "ipc_linux.go",
 				"kernlog_linux.go", "netconfig_linux.go", "network.go",
 				"privs_linux.go", "rangelock_linux.go", "sched_linux.go",
-				"term_linux.go", "term_other.go", "timesync_linux.go",
-				"uname_unix.go",
+				"term_bsd.go", "term_linux.go", "term_other.go",
+				"term_windows.go", "timesync_linux.go", "uname_unix.go",
 			},
 			rules: []string{"system", "process", "import"},
 			reason: "these files are the system parts of Host and of the invocation (D49), which a test replaces. " +
 				"They make the system calls, read the IDs of the process, and reach the terminal through internal/tty",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"session_unix.go", "session_windows.go"},
+			rules: []string{"signal", "system", "process", "import", "state"},
+			reason: "the session of the terminal is the part of Host that waits for the keys and the changes of a terminal (W128). " +
+				"It catches SIGWINCH, SIGCONT and, in a whole process, SIGTSTP, SIGINT, SIGQUIT, SIGTERM and SIGHUP while it is open, " +
+				"and stops its own process at a stop with sigdie and kill, as less does. " +
+				"It takes syscall.ForkLock while it opens the pipe that wakes it, as os/exec needs. " +
+				"An applet in the shell gets SIGINT, SIGTERM and SIGHUP from the shell through its context, and stops at the gate of its job",
+		},
+		{
+			pkg:    "github.com/xo/hail/applet",
+			files:  []string{"session_windows.go"},
+			rules:  []string{"unsafe"},
+			reason: "ReadConsoleInputW takes pointers, and golang.org/x/sys/windows has no wrapper for it",
+		},
+		{
+			pkg:    "github.com/xo/hail/applet",
+			files:  []string{"debug_on.go"},
+			rules:  []string{"system"},
+			reason: "a build with the tag appletdebug prints the stack of a panic in an applet with runtime/debug (D56)",
 		},
 		{
 			pkg:   "github.com/xo/hail/applet",

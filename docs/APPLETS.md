@@ -671,6 +671,148 @@ The applets share code through packages that are not applets: the parser
 of symbolic modes, the quoting of names, the walk of a tree, the messages of
 GNU, and the parser of dates.
 
+## The session of the terminal
+
+A full-screen applet, such as `top`, `watch`, `more`, `less` and hail nano
+(D58), waits for keys and for changes of its terminal in one loop. A
+session of the terminal gives it that loop through `Host`, so that the
+applet never calls `os`, `os/signal` or `time` itself. The maintainer
+decided on 2026-12-09 that the session comes before hail nano, with W83
+(W128). This section holds its design. It was built on 2026-12-10.
+
+### The types
+
+The package `applet` gives these types:
+
+```go
+// OpenSession opens a session on the terminal of the files in and out.
+// The applet reads its keys from in, which can be nil, and finds the size
+// of the window on out.
+func (inv *Invocation) OpenSession(in, out any) (*Session, error)
+
+// Next waits for the next event, for at most d on the clock of the
+// invocation. A negative d waits without a limit.
+func (s *Session) Next(ctx context.Context, d time.Duration) (Event, error)
+
+// SetMode puts the terminal in the mode m.
+func (s *Session) SetMode(m Mode) error
+
+// Size returns the size of the window.
+func (s *Session) Size() (WinSize, error)
+
+// Close gives the terminal back the mode that the session found.
+func (s *Session) Close() error
+
+type Event struct {
+	Kind  EventKind // EventInput, EventTimeout, EventResize, EventStop,
+	                // EventResume or EventHangup
+	Input []byte    // the bytes of EventInput
+	Size  WinSize   // the size of EventResize
+}
+
+type Mode struct {
+	Echo    bool // keep the echo of the keys
+	Lines   bool // keep the reads of a whole line at a time
+	Signals bool // keep the signals of Ctrl-C, Ctrl-\ and Ctrl-Z
+	Suspend bool // without Signals, Ctrl-Z still stops the applet
+	Newline bool // keep the output of a newline as CR LF
+}
+```
+
+A field that is true keeps that part of the mode that the session found,
+and a field that is false turns it off. The session never turns on a part
+that was off. The zero `Mode` is the raw mode of a full-screen program. `less` asks for
+`Mode{Suspend: true}`, because it reads Ctrl-C as a key. `more` and `top`
+ask for `Mode{Signals: true, Newline: true}`. A `Mode` names what the
+applet wants, and not the bits of a system, so the same applet runs on
+Linux, macOS, the BSD systems and Windows.
+
+### The events
+
+`Next` returns one event at a time:
+
+- `EventInput` gives the bytes of one read of the terminal. A read gives
+  what the terminal holds, so an arrow key comes whole when the person
+  types it.
+- `EventTimeout` says that the time `d` passed with no other event. An
+  applet that reads Escape calls `Next` again with `applet.EscapeWait`,
+  40 ms. If the time passes, the Escape was a key of its own.
+- `EventResize` gives the new size of the window, after SIGWINCH, or after
+  a change of the size of the console on Windows.
+- `EventStop` says that the applet is to stop, after Ctrl-Z or SIGTSTP.
+  The applet leaves its screen, such as the alternate screen, and calls
+  `Next` again. That call gives the terminal back its mode, stops the
+  applet, and returns `EventResume` when the applet goes on.
+- `EventResume` says that the applet goes on after a stop, through `fg`,
+  `bg` or SIGCONT. The session set the mode of the applet again. The
+  applet draws its whole screen again.
+- `EventHangup` says that the terminal hung up: SIGHUP, the end of the
+  file, or EIO on a read. Each call after it returns `EventHangup` again.
+
+When the context ends, `Next` returns its error, and `context.Cause`
+gives the signal that ended it (W83). The session gives the terminal back
+its mode at a stop, at `Close`, and at the end of the context, as soon as
+the applet calls `Next` or `Close`. An applet calls `Close` on every path
+out of `Run`, with `defer`.
+
+### How a test drives a session
+
+The part `Terms` of `Host` opens the session. A test gives
+`applettest.Terms`, whose sessions read the files of the terminal in
+memory. `applettest.Console` is a terminal that a test drives: `Type`
+gives keys, `Resize` changes the size, `Stop` and `Continue` stop and
+release the applet, and `Hangup` hangs up. `WaitOutput`, `WaitStopped`
+and `WaitIdle` wait for at most a time that the test gives, so that no
+test waits without end. `WaitIdle` waits until the applet waits for its
+next key, so that a test sends a key or a hang up only after the applet
+wrote its screen. The harness of the cases keeps its terminal: a case with
+`keys:` gives one key on each read, and then the end of the file, which
+the session gives as `EventHangup`. The recorder of `appletgolden` does
+not change.
+
+### How it maps to each system
+
+On Linux, macOS and the BSD systems, the session reads the settings with
+`TCGETS` or `TIOCGETA` through `golang.org/x/sys/unix`, and sets the bits
+that the `Mode` names. It waits in `poll` for the descriptor and for a
+pipe that a signal, the end of the context or the gate of the job makes
+readable, so that a wait never stays in a read. It catches SIGWINCH and
+SIGCONT. In a whole process, it also catches SIGTSTP, SIGINT, SIGQUIT,
+SIGTERM and SIGHUP. SIGTSTP gives `EventStop`. The stop gives SIGTSTP its
+default action and sends it to the process again, as `less` does.
+SIGINT, SIGQUIT and SIGTERM end the context of the applet with the signal
+as the cause, and `Main` then ends the process by that signal.
+
+In the process of the shell, the shell owns SIGINT, SIGTERM and SIGHUP,
+and gives them to the applet through its context (W83). With job control,
+the field `job` of `applets/manifest.yaml` says which applets run as a job
+of their own, with a keeper (D29): `always` for an applet that reads the
+terminal or can run long, such as `less`, `more`, `top`, `watch` and
+`sleep`, and `stdin` for an applet that reads its standard input, when
+that input is a terminal, such as `cat` at the prompt. `appletgen` writes
+the field into `applet.Known` as `Info.Job`. Ctrl-Z stops the keeper, and
+the gate of the job stops the applet at its next read, write, sleep or
+call of `Next`. In raw mode, the key of a stop asks the gate to stop the
+keeper. Any other applet, such as `true` or `printf`, runs in the process
+of the shell with no keeper, so that it starts no copy of hail. Ctrl-C
+still ends it, but Ctrl-Z does not stop it. Such an applet, like an applet
+past the limit of subshells, gets a gate that never stops, because a shell
+with job control catches SIGTSTP. Without job control, as in a script, the
+session catches SIGTSTP itself and stops the whole process of hail, as
+bash and its child stop together.
+
+On Windows, the session reads the console with `ReadConsoleInputW`, and
+waits for the console and for an event of its own with
+`WaitForMultipleObjects`. It turns on `ENABLE_VIRTUAL_TERMINAL_INPUT` on the
+input and `ENABLE_VIRTUAL_TERMINAL_PROCESSING` on the output, so that the
+keys and the screen use the same sequences as on Unix. A resize comes as
+an event of the console. The console has no stop, so `EventStop` never
+comes.
+
+The browser build and WASI give no terminal. `OpenSession` fails there with
+an error that wraps `errors.ErrUnsupported`, and the applet acts as it
+does when its output is not a terminal.
+
 ## Flags and help
 
 Each applet builds its command line with ox, when it runs and not at

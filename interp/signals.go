@@ -48,6 +48,10 @@ type sigQueue struct {
 	// wakers get a byte when a signal arrives, for a shell that waits in
 	// poll, as read does.
 	wakers map[*waker]bool
+	// watchers get a value when a signal arrives, for the wait for an
+	// applet, which must not take the value of woken from the shell that
+	// owns the queue.
+	watchers map[chan struct{}]bool
 	// children holds the programs that the shell of the queue runs now,
 	// by process ID.
 	children map[int]bool
@@ -87,6 +91,30 @@ func (q *sigQueue) wake() {
 	for w := range q.wakers {
 		w.wake()
 	}
+	for ch := range q.watchers {
+		select {
+		case ch <- struct{}{}:
+		default:
+		}
+	}
+}
+
+// addWatcher adds ch, a channel with a buffer, to the watchers of the
+// queue.
+func (q *sigQueue) addWatcher(ch chan struct{}) {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	if q.watchers == nil {
+		q.watchers = make(map[chan struct{}]bool)
+	}
+	q.watchers[ch] = true
+}
+
+// removeWatcher removes ch from the watchers of the queue.
+func (q *sigQueue) removeWatcher(ch chan struct{}) {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	delete(q.watchers, ch)
 }
 
 // first returns the first signal of the queue, without taking it, or 0.

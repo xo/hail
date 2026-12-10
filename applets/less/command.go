@@ -157,26 +157,30 @@ func (p *pager) echo(c byte) {
 // getKey returns the next key, and false when less must end: at the end
 // of the keys, or when the context ends.
 func (p *pager) getKey() (byte, bool) {
+	c, r := p.readKey(false)
+	return c, r == keyByte
+}
+
+// readKey returns the next key with keyByte. It returns keyEnded or
+// keyCanceled when less must end, and keyRedraw, with redraw, when the
+// screen needs to be drawn again after a resize or a resume.
+func (p *pager) readKey(redraw bool) (byte, int) {
 	if len(p.pending) > 0 {
 		c := p.pending[0]
 		p.pending = p.pending[1:]
-		return c, true
+		return c, keyByte
 	}
 	if !p.flush() {
-		return 0, false
+		return 0, keyEnded
 	}
-	select {
-	case c, ok := <-p.kb.next():
-		p.kb.got()
-		if !ok {
-			p.stop, p.res = true, applet.Exit(p.kb.status)
-			return 0, false
-		}
-		return c, true
-	case <-p.ctx.Done():
+	c, r := p.nextKey(p.ctx, -1, redraw)
+	switch r {
+	case keyEnded:
+		p.stop, p.res = true, applet.Exit(p.kb.status)
+	case keyCanceled:
 		p.stop, p.res = true, applet.Canceled(p.ctx)
-		return 0, false
 	}
+	return c, r
 }
 
 // flush writes the output to the terminal, and ends less when it cannot.
@@ -190,10 +194,12 @@ func (p *pager) flush() bool {
 
 // command reads one command, with the number before it, and runs it.
 func (p *pager) command(cmds map[string]action) {
-	c, ok := p.getKey()
-	if !ok {
+	c, r := p.readKey(true)
+	if r != keyByte {
+		// The loop draws the screen again after a resize or a resume.
 		return
 	}
+	ok := true
 	n := -1
 	if c >= '0' && c <= '9' {
 		p.clearBot()
@@ -977,26 +983,45 @@ func (p *pager) waitRead(t *readTask) bool {
 		return true
 	case <-slow.Done():
 	}
-	for range 1 << 30 {
-		var keys <-chan byte
-		if p.kb != nil && !p.kbEnded {
-			keys = p.kb.next()
-		}
+	if p.kb.ended {
 		select {
 		case <-t.task.Done():
 			return true
-		case c, ok := <-keys:
-			p.kb.got()
-			switch {
-			case !ok:
-				p.kbEnded = true
-			case c == interrupt:
-				return false
-			default:
-				p.pending = append(p.pending, c)
-			}
 		case <-p.ctx.Done():
 			return false
+		}
+	}
+	// The end of the read ends the wait for a key.
+	wctx, wcancel := context.WithCancel(p.ctx)
+	watch := applet.Go(func() {
+		select {
+		case <-t.task.Done():
+			wcancel()
+		case <-wctx.Done():
+		}
+	})
+	defer func() {
+		wcancel()
+		if err := watch.Wait(); err != nil {
+			panic(err)
+		}
+	}()
+	for range 1 << 30 {
+		c, r := p.nextKey(wctx, -1, false)
+		switch {
+		case r == keyByte && c == interrupt:
+			return false
+		case r == keyByte:
+			p.pending = append(p.pending, c)
+		case r == keyEnded:
+			select {
+			case <-t.task.Done():
+				return true
+			case <-p.ctx.Done():
+				return false
+			}
+		case r == keyCanceled:
+			return p.ctx.Err() == nil
 		}
 	}
 	return false
@@ -1143,15 +1168,39 @@ func (p *pager) waitData() (c byte, key, more bool) {
 		if d.pending == nil {
 			d.startRead()
 		}
+		task := d.pending.task
 		select {
-		case <-d.pending.task.Done():
+		case <-task.Done():
 			return 0, false, d.finishRead()
-		case b, ok := <-p.kb.next():
-			return p.takeKey(b, ok)
-		case <-p.ctx.Done():
-			p.stop, p.res = true, applet.Canceled(p.ctx)
-			return 0, false, false
+		default:
 		}
+		// The end of the read ends the wait for a key.
+		wctx, wcancel := context.WithCancel(p.ctx)
+		watch := applet.Go(func() {
+			select {
+			case <-task.Done():
+				wcancel()
+			case <-wctx.Done():
+			}
+		})
+		b, r := p.nextKey(wctx, -1, false)
+		wcancel()
+		if err := watch.Wait(); err != nil {
+			panic(err)
+		}
+		if r == keyCanceled && p.ctx.Err() == nil {
+			return 0, false, d.finishRead()
+		}
+		if r == keyEnded {
+			// The keys ended. The read still ends the wait.
+			select {
+			case <-task.Done():
+				return 0, false, d.finishRead()
+			case <-p.ctx.Done():
+				r = keyCanceled
+			}
+		}
+		return p.takeKey(b, r)
 	}
 	// A file can grow after its end, so it is read again.
 	n := len(d.data)
@@ -1166,36 +1215,25 @@ func (p *pager) waitData() (c byte, key, more bool) {
 	return p.waitKey(pollInterval)
 }
 
-// takeKey takes the key b of the keyboard, or ends less when ok is false
-// because the keys ended.
-func (p *pager) takeKey(b byte, ok bool) (c byte, key, more bool) {
-	p.kb.got()
-	if !ok {
+// takeKey takes the result r of a wait for the key b: the key with key
+// true, the end of less at the end of the keys or of the context, or
+// nothing.
+func (p *pager) takeKey(b byte, r int) (c byte, key, more bool) {
+	switch r {
+	case keyByte:
+		return b, true, false
+	case keyEnded:
 		p.stop, p.res = true, applet.Exit(p.kb.status)
-		return 0, false, false
+	case keyCanceled:
+		p.stop, p.res = true, applet.Canceled(p.ctx)
 	}
-	return b, true, false
+	return 0, false, false
 }
 
 // waitKey waits for a key for at most t, and returns it with key true.
 func (p *pager) waitKey(t time.Duration) (c byte, key, more bool) {
-	sctx, cancel := context.WithCancel(p.ctx)
-	task := applet.Go(func() { _ = p.inv.Sleep(sctx, t) })
-	defer func() {
-		cancel()
-		if err := task.Wait(); err != nil {
-			panic(err)
-		}
-	}()
-	select {
-	case b, ok := <-p.kb.next():
-		return p.takeKey(b, ok)
-	case <-task.Done():
-	}
-	if p.ctx.Err() != nil {
-		p.stop, p.res = true, applet.Canceled(p.ctx)
-	}
-	return 0, false, false
+	b, r := p.nextKey(p.ctx, t, false)
+	return p.takeKey(b, r)
 }
 
 // versionText returns the version of the command V.

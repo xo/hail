@@ -616,3 +616,96 @@ func TestKeys(t *testing.T) {
 		}
 	}
 }
+
+// TestSession drives top on a console. A resize ends the wait between
+// frames, so that the next frame comes at once in the new size, and a stop
+// leaves the screen of full-screen programs and gives the terminal back its
+// mode until top goes on.
+func TestSession(t *testing.T) {
+	const wait = 5 * time.Second
+	m := childProc(t)
+	tty := applettest.NewConsole(applet.WinSize{Rows: 24, Cols: 100})
+	var stderr bytes.Buffer
+	inv := &applet.Invocation{
+		Args: []string{"top", "-n", "6"}, Stdin: tty, Stdout: tty, Stderr: &stderr,
+		FS: m, Dir: "/", Env: applet.Environ{"LC_ALL=C", "TZ=UTC"},
+		Host: applet.Host{
+			Procs: &applet.FileProcs{FS: m}, Clock: &keyClock{now: time.Date(2026, 12, 6, 12, 0, 0, 0, time.UTC)},
+			Terms: tty.Terms,
+			Users: &applet.FileUsers{FS: m, Process: &applet.IDs{}},
+		},
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan applet.Result, 1)
+	go func() { done <- Top.Run(ctx, inv) }()
+	t.Cleanup(func() {
+		cancel()
+		tty.Hangup()
+		select {
+		case res := <-done:
+			done <- res
+		case <-time.After(wait):
+			t.Error("top did not end at the end of the test")
+		}
+	})
+	frames := func() int { return strings.Count(tty.Output(), "\x1b[H\x1b[2J") }
+	if err := tty.WaitIdle(wait); err != nil {
+		t.Fatal(err)
+	}
+	if m, raw := tty.Mode(); !raw || m != (applet.Mode{Signals: true, Newline: true}) {
+		t.Errorf("mode = %+v, %v, want the mode of top", m, raw)
+	}
+	// keyClock waits two seconds for each frame, so only the resize can
+	// draw the second frame at once.
+	start := time.Now()
+	tty.Resize(applet.WinSize{Rows: 30, Cols: 120})
+	if err := tty.WaitIdle(wait); err != nil {
+		t.Fatal(err)
+	}
+	if n := frames(); n != 2 || time.Since(start) > time.Second {
+		t.Errorf("after the resize got %d frames in %v, want 2 at once", n, time.Since(start))
+	}
+	tty.Stop()
+	if err := tty.WaitStopped(wait); err != nil {
+		t.Fatal(err)
+	}
+	if out := tty.Output(); !strings.HasSuffix(out, leaveScreen) {
+		t.Errorf("top did not leave the screen before the stop: %q", out[max(len(out)-40, 0):])
+	}
+	if _, raw := tty.Mode(); raw {
+		t.Error("the terminal kept the mode of top while top is stopped")
+	}
+	n := len(tty.Output())
+	tty.Continue()
+	if err := tty.WaitIdle(wait); err != nil {
+		t.Fatal(err)
+	}
+	if out := tty.Output()[n:]; !strings.HasPrefix(out, enterScreen+"\x1b[H\x1b[2J") {
+		t.Errorf("top did not draw its screen again after the stop: %q", out[:min(len(out), 40)])
+	}
+	if _, raw := tty.Mode(); !raw {
+		t.Error("the terminal is not in the mode of top after the stop")
+	}
+	tty.Type("q")
+	select {
+	case res := <-done:
+		done <- res
+		if res.Status != 0 || stderr.Len() != 0 {
+			t.Errorf("status %d, stderr %q", res.Status, stderr.String())
+		}
+	case <-time.After(wait):
+		t.Fatal("top did not end on q")
+	}
+	if _, raw := tty.Mode(); raw {
+		t.Error("the terminal kept the mode of top after its end")
+	}
+	if out := tty.Output(); !strings.HasSuffix(out, leaveScreen) {
+		t.Errorf("top did not leave the screen at its end: %q", out[max(len(out)-40, 0):])
+	}
+}
+
+// The sequences that enter and leave the screen of full-screen programs.
+const (
+	enterScreen = "\x1b[?1049h"
+	leaveScreen = "\x1b[?1049l"
+)

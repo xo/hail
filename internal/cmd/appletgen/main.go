@@ -94,6 +94,9 @@ type row struct {
 	// Package is the folder under applets/ that holds the applet, when it
 	// is written. A family, such as sum for md5sum and sha1sum, shares one.
 	Package string `yaml:"package"`
+	// Job is "always" or "stdin" for an applet that an interactive shell
+	// runs as a job of its own (W83).
+	Job string `yaml:"job"`
 }
 
 // shells are the names that start a shell, which are never applets (D48).
@@ -190,11 +193,18 @@ func knownFile(m *manifest) ([]byte, error) {
 			continue
 		}
 		ref := m.References[r.Reference]
+		fmt.Fprintf(&b, "\t%q: {Program: %q, Release: %q, ", r.Name, ref.Program, ref.Release)
 		if ref.Commit != "" {
-			fmt.Fprintf(&b, "\t%q: {Program: %q, Release: %q, Commit: %q, Line: %q},\n", r.Name, ref.Program, ref.Release, ref.Commit, versionLine(r, ref))
-			continue
+			fmt.Fprintf(&b, "Commit: %q, ", ref.Commit)
 		}
-		fmt.Fprintf(&b, "\t%q: {Program: %q, Release: %q, Line: %q},\n", r.Name, ref.Program, ref.Release, versionLine(r, ref))
+		fmt.Fprintf(&b, "Line: %q", versionLine(r, ref))
+		switch r.Job {
+		case "always":
+			b.WriteString(", Job: JobAlways")
+		case "stdin":
+			b.WriteString(", Job: JobStdin")
+		}
+		b.WriteString("},\n")
 	}
 	b.WriteString("}\n")
 	return gofmt(b.String())

@@ -13,25 +13,6 @@ import (
 // systemTerminals is the part Terminals of Linux.
 type systemTerminals struct{}
 
-// control runs fn on the descriptor of f. It reaches the descriptor through
-// SyscallConn where it can, because Fd puts a file in blocking mode under
-// Go.
-func control(f any, fn func(fd int) error) error {
-	if sc, ok := f.(syscall.Conn); ok {
-		if rc, err := sc.SyscallConn(); err == nil {
-			var ferr error
-			if err := rc.Control(func(fd uintptr) { ferr = fn(int(fd)) }); err != nil {
-				return err
-			}
-			return ferr
-		}
-	}
-	if d, ok := f.(interface{ Fd() uintptr }); ok {
-		return fn(int(d.Fd()))
-	}
-	return syscall.ENOTTY
-}
-
 // IsTerminal asks for the settings with TCGETS, as isatty of glibc does.
 func (systemTerminals) IsTerminal(f any) bool {
 	return control(f, func(fd int) error {

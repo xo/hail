@@ -14,6 +14,7 @@ package interp
 // and jobctl.go hold the job control.
 
 import (
+	"context"
 	"runtime"
 	"slices"
 	"sync"
@@ -240,6 +241,9 @@ type job struct {
 	resume chan struct{}
 	// paused counts the subshells of the job that wait for it to go on.
 	paused int
+	// stopCh is closed while the job is stopped, for the gate of an
+	// applet (stoppedCh). It is nil until the gate asks for it.
+	stopCh chan struct{}
 	// table is the table of jobs that holds the job, or nil.
 	table *jobTable
 }
@@ -359,6 +363,9 @@ func (j *job) setStopped(sig int) {
 		return
 	}
 	j.state, j.stopSig, j.notified = jobStopped, sig, false
+	if j.stopCh != nil {
+		close(j.stopCh)
+	}
 	t := j.table
 	j.mu.Unlock()
 	if t != nil {
@@ -379,6 +386,7 @@ func (j *job) setRunning() {
 	j.state = jobRunning
 	close(j.resume)
 	j.resume = make(chan struct{})
+	j.stopCh = nil
 	j.wakeTable()
 }
 
@@ -437,6 +445,51 @@ func (j *job) pause() {
 	j.mu.Lock()
 	j.paused--
 	j.mu.Unlock()
+}
+
+// pauseCtx waits while the job is stopped, as pause does, until ctx ends.
+// It returns the error of ctx when ctx ends first.
+func (j *job) pauseCtx(ctx context.Context) error {
+	j.mu.Lock()
+	if j.state != jobStopped || j.finished {
+		j.mu.Unlock()
+		return nil
+	}
+	ch := j.resume
+	j.paused++
+	j.mu.Unlock()
+	defer func() {
+		j.mu.Lock()
+		j.paused--
+		j.mu.Unlock()
+	}()
+	select {
+	case <-ch:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+// stoppedCh returns a channel that is closed while the job is stopped.
+func (j *job) stoppedCh() <-chan struct{} {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.stopCh == nil {
+		j.stopCh = make(chan struct{})
+		if j.state == jobStopped && !j.finished {
+			close(j.stopCh)
+		}
+	}
+	return j.stopCh
+}
+
+// pausedCount returns the count of the subshells and applets of the job
+// that wait for it to go on.
+func (j *job) pausedCount() int {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	return j.paused
 }
 
 // setMembers records the processes of the job.
