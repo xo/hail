@@ -1060,6 +1060,10 @@ cases:
 
   stderr: "sed: warning: using \"\\+\" in the 's' command is not portable\nsed: warning: using \"\\n\" in the 's' command is not portable\n"
   status: 0
+- name: --posix warns before a later error
+  stdout: ""
+  stderr: "sed: warning: using \"\\+\" in the 's' command is not portable\nsed: -e expression #1, char 11: unknown option to 's'\n"
+  status: 1
 - name: "--posix takes \\U as a letter"
   stdout: |
     Ua

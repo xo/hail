@@ -565,6 +565,9 @@ cases:
   - name: --posix warns about the escapes of s
     args: [sed, --posix, 's/a\+/\n/']
     stdin: "a+\n"
+  - name: --posix warns before a later error
+    args: [sed, --posix, '/a/s/\+/x/k']
+    stdin: "a\n"
   - name: --posix takes \U as a letter
     args: [sed, --posix, 's/a/\U&/']
     stdin: "a\n"

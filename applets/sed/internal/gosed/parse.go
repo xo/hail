@@ -33,6 +33,7 @@ type parseState struct {
 	quiet      bool            // are we building a quiet engine (-n sed)?
 	err        error           // record any errors we encounter
 	lexErr     error           // the error of the lexer after the tokens, or nil
+	warns      []string        // the warnings of the lexer before lexErr
 	stmt       int             // where the statement prints, for --debug
 	addr       string          // the address of the statement, for --debug
 }
@@ -42,7 +43,7 @@ type parseState struct {
 // before it. The parser gives the errors of the tokens before lexErr, as
 // GNU sed gives them in the order of the program.
 func parse(e *Engine, input []*token, lexErr error, warns []string, quiet bool) ([]instruction, error) {
-	ps := &parseState{e: e, toks: input, labels: make(map[string]int), quiet: quiet, lexErr: lexErr}
+	ps := &parseState{e: e, toks: input, labels: make(map[string]int), quiet: quiet, lexErr: lexErr, warns: warns}
 
 	if e.debug {
 		ps.ins = append(ps.ins, cmd_debugFillNext)
@@ -51,10 +52,7 @@ func parse(e *Engine, input []*token, lexErr error, warns []string, quiet bool) 
 	}
 	parse_toplevel(ps)
 	if ps.err == nil && lexErr != nil {
-		for _, w := range warns {
-			e.warn(w)
-		}
-		ps.err = lexErr
+		ps.err = ps.lexFailure()
 	}
 	if ps.err == nil && ps.blockLevel > 0 {
 		ps.err = fmt.Errorf("unmatched '{'")
@@ -286,12 +284,22 @@ func exitStatus(s string) int {
 	return status
 }
 
+// lexFailure gives the warnings that came before the error of the lexer,
+// and returns the error.
+func (ps *parseState) lexFailure() error {
+	for _, w := range ps.warns {
+		ps.e.warn(w)
+	}
+	ps.warns = nil
+	return ps.lexErr
+}
+
 // mustGetToken returns the next token. At the end of the tokens it gives
 // the error of the lexer, which ended them.
 func mustGetToken(ps *parseState) (t *token, ok bool) {
 	t, ok = ps.next()
 	if !ok {
-		ps.err = ps.lexErr
+		ps.err = ps.lexFailure()
 		if ps.err == nil {
 			ps.err = fmt.Errorf("missing command")
 		}

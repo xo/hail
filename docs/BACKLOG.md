@@ -3551,7 +3551,7 @@ and the differences from GNU sed 4.10.
   argv[0] when it reads its version, as the cases do. GNU sed names itself
   by argv[0] in its version.
 
-On 2026-12-12 `testdata/applets/sed.yaml` held 369 cases. 365 of them
+On 2026-12-12 `testdata/applets/sed.yaml` held 370 cases. 366 of them
 match GNU sed 4.10 under Go and TinyGo, in memory, through the standalone
 binary and through a link to hail. 4 are skipped, for the help, the
 version and the usage of hail (D53). Unit tests in
