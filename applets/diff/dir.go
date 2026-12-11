@@ -68,10 +68,10 @@ func (d *differ) entry(x, y *file, a, b string) int {
 	o := d.o
 	switch {
 	case b == "" && !o.newFile:
-		d.printf("Only in %s: %s\n", x.path, a)
+		d.message("Only in %s: %s\n", x.path, a)
 		return 1
 	case a == "" && !o.newFile && !o.unidirectional:
-		d.printf("Only in %s: %s\n", y.path, b)
+		d.message("Only in %s: %s\n", y.path, b)
 		return 1
 	}
 	if a == "" {

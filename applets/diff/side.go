@@ -1,5 +1,7 @@
 package diff
 
+import "strconv"
+
 // side writes the format of -y, two columns side by side.
 //
 // The second column starts at a tab stop near the middle of the width, so
@@ -12,6 +14,9 @@ type side struct {
 	// half is the width of each column, offset the column where the second
 	// starts, and mark the column of the mark between them.
 	half, offset, mark int
+	// i and j are the next lines of the first and the second text to
+	// write.
+	i, j int
 }
 
 // newSide returns the layout of -y for the options o.
@@ -31,21 +36,25 @@ func newSide(p *printer) *side {
 	return s
 }
 
-// write writes the whole of both texts, with the hunks hs.
+// write writes the whole of both texts, with the hunks hs, as GNU diff
+// writes them. Each hunk that is not ignored shows its changes. The lines
+// between the hunks show as lines that do not change, and so do the lines
+// of the ignored hunks among them.
+//
+// Under --sdiff-merge-assist, a line "iN,M" comes before each run of N
+// lines of the first text and M of the second that do not change, and a
+// line "cN,M" before each hunk, for sdiff.
 func (s *side) write(hs []hunk) {
 	p := s.p
-	i, j := 0, 0
 	for _, h := range hs {
-		for ; i < h.a0; i, j = i+1, j+1 {
-			s.common(i, j)
-		}
 		if h.ignore {
-			for ; i < h.a1 || j < h.b1; i, j = i+1, j+1 {
-				s.ignored(h, i, j)
-			}
-			i, j = h.a1, h.b1
 			continue
 		}
+		s.common(h.a0, h.b0)
+		if p.o.mergeAssist {
+			p.w.WriteString("c" + strconv.Itoa(h.a1-h.a0) + "," + strconv.Itoa(h.b1-h.b0) + "\n")
+		}
+		i, j := h.a0, h.b0
 		for ; i < h.a1 && j < h.b1; i, j = i+1, j+1 {
 			sep := byte('|')
 			la, lb := p.lastA(i), p.lastB(j)
@@ -57,40 +66,43 @@ func (s *side) write(hs []hunk) {
 			}
 			s.line(p.a.lines[i], sep, p.b.lines[j], !la || !lb)
 		}
-		for ; i < h.a1; i++ {
-			s.line(p.a.lines[i], '<', nil, !p.lastA(i))
-		}
 		for ; j < h.b1; j++ {
 			s.line(nil, '>', p.b.lines[j], !p.lastB(j))
 		}
+		for ; i < h.a1; i++ {
+			s.line(p.a.lines[i], '<', nil, !p.lastA(i))
+		}
+		s.i, s.j = h.a1, h.b1
 	}
-	for ; i < len(p.a.lines); i, j = i+1, j+1 {
-		s.common(i, j)
-	}
+	s.common(len(p.a.lines), len(p.b.lines))
 }
 
-// ignored writes the line i of the first text and the line j of the
-// second, of the ignored hunk h, as lines that do not change.
-func (s *side) ignored(h hunk, i, j int) {
-	switch {
-	case i < h.a1 && j < h.b1:
-		s.line(s.p.a.lines[i], ' ', s.p.b.lines[j], true)
-	case i < h.a1:
-		s.line(s.p.a.lines[i], ' ', nil, true)
-	default:
-		s.line(nil, ' ', s.p.b.lines[j], true)
+// common writes the lines that do not change, from the next line of each
+// text to the line end0 of the first and end1 of the second. Ignored
+// hunks make the two runs differ in length. Then the lines pair up from
+// the start, and the lines left over show with the mark ) for the second
+// text and ( for the first. Under --left-column every line shows from the
+// first text alone.
+func (s *side) common(end0, end1 int) {
+	p, o := s.p, s.p.o
+	i, j := s.i, s.j
+	s.i, s.j = end0, end1
+	if o.suppressCommon || (i == end0 && j == end1) {
+		return
 	}
-}
-
-// common writes a line that does not change.
-func (s *side) common(i, j int) {
-	o := s.p.o
-	switch {
-	case o.suppressCommon:
-	case o.leftColumn:
-		s.line(s.p.a.lines[i], '(', nil, !s.p.lastA(i))
-	default:
-		s.line(s.p.a.lines[i], ' ', s.p.b.lines[j], !s.p.lastB(j))
+	if o.mergeAssist {
+		p.w.WriteString("i" + strconv.Itoa(end0-i) + "," + strconv.Itoa(end1-j) + "\n")
+	}
+	if !o.leftColumn {
+		for ; i < end0 && j < end1; i, j = i+1, j+1 {
+			s.line(p.a.lines[i], ' ', p.b.lines[j], !p.lastA(i) || !p.lastB(j))
+		}
+		for ; j < end1; j++ {
+			s.line(nil, ')', p.b.lines[j], !p.lastB(j))
+		}
+	}
+	for ; i < end0; i++ {
+		s.line(p.a.lines[i], '(', nil, !p.lastA(i))
 	}
 }
 

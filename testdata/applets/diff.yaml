@@ -361,6 +361,77 @@ cases:
     files:
       - {path: a, data: "a\tb\nsame\n"}
       - {path: b, data: "a\tc\nsame\n"}
+  - name: side by side with ignored blank lines
+    args: [diff, -y, -B, -W, "30", a, b]
+    files: &ignored
+      - {path: a, data: "a\n\n\nb\n"}
+      - {path: b, data: "a\nb\nc\n"}
+      - {path: c, data: "a\nb\n"}
+      - {path: d, data: "a\ttab\n\nb\n"}
+      - {path: e, data: "a\ttab\nb"}
+  - name: side by side with only ignored blank lines
+    args: [diff, -y, -B, -W, "30", a, c]
+    files: *ignored
+  - name: side by side with only ignored blank lines the other way
+    args: [diff, -y, -B, -W, "30", c, a]
+    files: *ignored
+  - name: side by side with only ignored lines and no common lines
+    args: [diff, -y, -B, --suppress-common-lines, a, c]
+    files: *ignored
+  - name: side by side with ignored lines and the left column
+    args: [diff, -y, -B, --left-column, -W, "30", a, b]
+    files: *ignored
+  - name: side by side with ignored lines and report identical files
+    args: [diff, -y, -B, -s, -W, "30", a, c]
+    files: *ignored
+  - name: side by side with ignored lines without a newline at the end
+    args: [diff, -y, -B, -W, "30", d, e]
+    files: *ignored
+  - name: side by side of directories with the same files
+    args: [diff, -r, -y, -B, -W, "30", d1, d2]
+    files:
+      - {path: d1, dir: true}
+      - {path: d2, dir: true}
+      - {path: d1/same, data: "x\n"}
+      - {path: d2/same, data: "x\n"}
+      - {path: d1/blank, data: "a\n\nb\n"}
+      - {path: d2/blank, data: "a\nb\n"}
+      - {path: d1/only, data: "x\n"}
+  - name: merge assist
+    args: [diff, --sdiff-merge-assist, -W, "30", a, b]
+    files:
+      - {path: a, data: "one\ntwo\nthree\nfour\n"}
+      - {path: b, data: "one\nTWO\nthree\nfour\nfive\n"}
+  - name: merge assist with ignored lines
+    args: [diff, --sdiff-merge-assist, -B, -W, "30", a, b]
+    files: *ignored
+  - name: merge assist with ignored lines and the left column
+    args: [diff, --sdiff-merge-assist, -B, --left-column, -W, "30", a, b]
+    files: *ignored
+  - name: merge assist of the same files
+    args: [diff, --sdiff-merge-assist, -W, "30", a, a]
+    files: *ignored
+  - name: merge assist without a newline at the end
+    args: [diff, --sdiff-merge-assist, -W, "30", d, e]
+    files: *ignored
+  - name: merge assist of binary files
+    args: [diff, --sdiff-merge-assist, a, b]
+    files:
+      - {path: a, data: "\x00a\n"}
+      - {path: b, data: "\x00b\n"}
+  - name: merge assist of directories
+    args: [diff, --sdiff-merge-assist, -s, d1, d2]
+    files:
+      - {path: d1, dir: true}
+      - {path: d2, dir: true}
+      - {path: d1/same, data: "x\n"}
+      - {path: d2/same, data: "x\n"}
+      - {path: d1/sub, dir: true}
+      - {path: d2/sub, dir: true}
+      - {path: d1/only, data: "x\n"}
+  - name: merge assist and the unified format
+    args: [diff, --sdiff-merge-assist, -u, a, b]
+    files: *ignored
   - name: expand tabs
     args: [diff, -t, -u, -L, old, -L, new, a, b]
     files:

@@ -1729,6 +1729,569 @@ cases:
       a	c
       same
     mode: "644"
+- name: side by side with ignored blank lines
+  stdout: |
+    a		a
+    		b
+    	      (
+    b	      (
+    	      >	c
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      
+      
+      b
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: c
+    data: |
+      a
+      b
+    mode: "644"
+  - path: d
+    data: |
+      a	tab
+      
+      b
+    mode: "644"
+  - path: e
+    data: |-
+      a	tab
+      b
+    mode: "644"
+- name: side by side with only ignored blank lines
+  stdout: |
+    a		a
+    		b
+    	      (
+    b	      (
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      a
+      
+      
+      b
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: c
+    data: |
+      a
+      b
+    mode: "644"
+  - path: d
+    data: |
+      a	tab
+      
+      b
+    mode: "644"
+  - path: e
+    data: |-
+      a	tab
+      b
+    mode: "644"
+- name: side by side with only ignored blank lines the other way
+  stdout: |
+    a		a
+    b
+    	      )
+    	      )	b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      a
+      
+      
+      b
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: c
+    data: |
+      a
+      b
+    mode: "644"
+  - path: d
+    data: |
+      a	tab
+      
+      b
+    mode: "644"
+  - path: e
+    data: |-
+      a	tab
+      b
+    mode: "644"
+- name: side by side with only ignored lines and no common lines
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      a
+      
+      
+      b
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: c
+    data: |
+      a
+      b
+    mode: "644"
+  - path: d
+    data: |
+      a	tab
+      
+      b
+    mode: "644"
+  - path: e
+    data: |-
+      a	tab
+      b
+    mode: "644"
+- name: side by side with ignored lines and the left column
+  stdout: |
+    a	      (
+    	      (
+    	      (
+    b	      (
+    	      >	c
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      
+      
+      b
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: c
+    data: |
+      a
+      b
+    mode: "644"
+  - path: d
+    data: |
+      a	tab
+      
+      b
+    mode: "644"
+  - path: e
+    data: |-
+      a	tab
+      b
+    mode: "644"
+- name: side by side with ignored lines and report identical files
+  stdout: |
+    a		a
+    		b
+    	      (
+    b	      (
+    Files a and c are identical
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      a
+      
+      
+      b
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: c
+    data: |
+      a
+      b
+    mode: "644"
+  - path: d
+    data: |
+      a	tab
+      
+      b
+    mode: "644"
+  - path: e
+    data: |-
+      a	tab
+      b
+    mode: "644"
+- name: side by side with ignored lines without a newline at the end
+  stdout: |
+    a	tab	a	tab
+    	      /	b
+    b	      <
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      
+      
+      b
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: c
+    data: |
+      a
+      b
+    mode: "644"
+  - path: d
+    data: |
+      a	tab
+      
+      b
+    mode: "644"
+  - path: e
+    data: |-
+      a	tab
+      b
+    mode: "644"
+- name: side by side of directories with the same files
+  stdout: "diff -r -y -B -W 30 d1/blank d2/blank\na\t\ta\n\t\tb\nb\t      (\nOnly in d1: only\ndiff -r -y -B -W 30 d1/same d2/same\nx\t\tx\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d1
+    dir: true
+    mode: "755"
+  - path: d1/blank
+    data: |
+      a
+      
+      b
+    mode: "644"
+  - path: d1/only
+    data: |
+      x
+    mode: "644"
+  - path: d1/same
+    data: |
+      x
+    mode: "644"
+  - path: d2
+    dir: true
+    mode: "755"
+  - path: d2/blank
+    data: |
+      a
+      b
+    mode: "644"
+  - path: d2/same
+    data: |
+      x
+    mode: "644"
+- name: merge assist
+  stdout: |
+    i1,1
+    one		one
+    c1,1
+    two	      |	TWO
+    i2,2
+    three		three
+    four		four
+    c0,1
+    	      >	five
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+    mode: "644"
+  - path: b
+    data: |
+      one
+      TWO
+      three
+      four
+      five
+    mode: "644"
+- name: merge assist with ignored lines
+  stdout: |
+    i4,2
+    a		a
+    		b
+    	      (
+    b	      (
+    c0,1
+    	      >	c
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      
+      
+      b
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: c
+    data: |
+      a
+      b
+    mode: "644"
+  - path: d
+    data: |
+      a	tab
+      
+      b
+    mode: "644"
+  - path: e
+    data: |-
+      a	tab
+      b
+    mode: "644"
+- name: merge assist with ignored lines and the left column
+  stdout: |
+    i4,2
+    a	      (
+    	      (
+    	      (
+    b	      (
+    c0,1
+    	      >	c
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      
+      
+      b
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: c
+    data: |
+      a
+      b
+    mode: "644"
+  - path: d
+    data: |
+      a	tab
+      
+      b
+    mode: "644"
+  - path: e
+    data: |-
+      a	tab
+      b
+    mode: "644"
+- name: merge assist of the same files
+  stdout: |
+    i4,4
+    a		a
+    
+    
+    b		b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      a
+      
+      
+      b
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: c
+    data: |
+      a
+      b
+    mode: "644"
+  - path: d
+    data: |
+      a	tab
+      
+      b
+    mode: "644"
+  - path: e
+    data: |-
+      a	tab
+      b
+    mode: "644"
+- name: merge assist without a newline at the end
+  stdout: |
+    i1,1
+    a	tab	a	tab
+    c2,1
+    	      /	b
+    b	      <
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+      
+      
+      b
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: c
+    data: |
+      a
+      b
+    mode: "644"
+  - path: d
+    data: |
+      a	tab
+      
+      b
+    mode: "644"
+  - path: e
+    data: |-
+      a	tab
+      b
+    mode: "644"
+- name: merge assist of binary files
+  stdout: " Binary files a and b differ\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+       a
+    mode: "644"
+  - path: b
+    data: |
+       b
+    mode: "644"
+- name: merge assist of directories
+  stdout: " Only in d1: only\ndiff --sdiff-merge-assist -s d1/same d2/same\ni1,1\nx\t\t\t\t\t\t\t\tx\n Files d1/same and d2/same are identical\n Common subdirectories: d1/sub and d2/sub\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d1
+    dir: true
+    mode: "755"
+  - path: d1/only
+    data: |
+      x
+    mode: "644"
+  - path: d1/same
+    data: |
+      x
+    mode: "644"
+  - path: d1/sub
+    dir: true
+    mode: "755"
+  - path: d2
+    dir: true
+    mode: "755"
+  - path: d2/same
+    data: |
+      x
+    mode: "644"
+  - path: d2/sub
+    dir: true
+    mode: "755"
+- name: merge assist and the unified format
+  stdout: ""
+  stderr: "diff: conflicting output style options\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      a
+      
+      
+      b
+    mode: "644"
+  - path: b
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: c
+    data: |
+      a
+      b
+    mode: "644"
+  - path: d
+    data: |
+      a	tab
+      
+      b
+    mode: "644"
+  - path: e
+    data: |-
+      a	tab
+      b
+    mode: "644"
 - name: expand tabs
   stdout: "--- old\n+++ new\n@@ -1,4 +1,4 @@\n-a       b\n+a       c\n \n-x\n+y\n         q\n"
   stderr: ""

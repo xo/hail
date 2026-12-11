@@ -9,8 +9,11 @@
 // there too. It reads -H and does nothing with it.
 //
 // The applet lacks -D and the formats of lines and groups that go with it,
-// --sdiff-merge-assist, and -l, which needs pr. Each ends with a usage
-// error.
+// and -l, which needs pr. Each ends with a usage error.
+//
+// --sdiff-merge-assist writes the format of -y with a line before each run
+// of lines, for sdiff (W132). GNU sdiff reads that output, and the applet
+// sdiff reads it from [Diff] in the same way.
 package diff
 
 import (
@@ -95,6 +98,10 @@ type options struct {
 	pal      *palette
 	horizon  int
 	paginate bool
+	// mergeAssist is true under --sdiff-merge-assist. Each message then
+	// starts with a space, so that sdiff can tell it from the lines of
+	// the format.
+	mergeAssist bool
 }
 
 // longOptions is the table of long options of GNU diff, in its order,
@@ -302,7 +309,10 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			Hook("h", "do nothing, for old scripts", func(*ox.Context) {}, ox.Short("h"), ox.ShortOnly(), ox.Hidden(true)).
 			Hook("binary", "read and write data in binary mode, which changes nothing here", func(*ox.Context) {}, ox.Hidden(true)).
 			Hook("inhibit-hunk-merge", "do not merge hunks", func(*ox.Context) {}, ox.Hidden(true)).
-			Hook("sdiff-merge-assist", "not supported by this diff", unsupported("--sdiff-merge-assist"), ox.Hidden(true)),
+			Hook("sdiff-merge-assist", "write the format of -y for sdiff", func(*ox.Context) error {
+				o.mergeAssist = true
+				return style(formatSide)
+			}, ox.Hidden(true)),
 	})
 	if !ok {
 		return res
@@ -746,7 +756,7 @@ func (d *differ) compare(x, y *file, top bool) int {
 		if top || d.o.recursive {
 			return d.dirs(x, y, top)
 		}
-		d.printf("Common subdirectories: %s and %s\n", x.name, y.name)
+		d.message("Common subdirectories: %s and %s\n", x.name, y.name)
 		return 0
 	case x.fi == nil && y.isDir(), y.fi == nil && x.isDir():
 		if d.o.recursive {
@@ -754,7 +764,7 @@ func (d *differ) compare(x, y *file, top bool) int {
 		}
 		return 0
 	case !top && x.fi != nil && y.fi != nil && kind(x.fi) != kind(y.fi):
-		d.printf("File %s is a %s while file %s is a %s\n", x.name, kindName(x.fi), y.name, kindName(y.fi))
+		d.message("File %s is a %s while file %s is a %s\n", x.name, kindName(x.fi), y.name, kindName(y.fi))
 		return 1
 	case !top && x.fi != nil && x.fi.Mode()&fs.ModeSymlink != 0:
 		return d.links(x, y)
@@ -809,7 +819,7 @@ func (d *differ) links(x, y *file) int {
 		return 0
 	}
 	q := d.inv.Quote
-	d.printf("Symbolic links %s -> %s and %s -> %s differ\n", q(x.name), q(tx), q(y.name), q(ty))
+	d.message("Symbolic links %s -> %s and %s -> %s differ\n", q(x.name), q(tx), q(y.name), q(ty))
 	return 1
 }
 
@@ -845,10 +855,19 @@ func (d *differ) printf(format string, args ...any) {
 	}
 }
 
+// message writes a message of diff, such as "Only in DIR: NAME", to the
+// standard output. Under --sdiff-merge-assist it starts with a space.
+func (d *differ) message(format string, args ...any) {
+	if d.o.mergeAssist {
+		d.printf(" ")
+	}
+	d.printf(format, args...)
+}
+
 // identical writes the line of -s for two files that are the same.
 func (d *differ) identical(x, y *file) {
 	if d.o.reportIdentical {
-		d.printf("Files %s and %s are identical\n", x.name, y.name)
+		d.message("Files %s and %s are identical\n", x.name, y.name)
 	}
 }
 
@@ -924,9 +943,12 @@ func (d *differ) files(x, y *file, top bool) int {
 		return 2
 	}
 	if string(da) == string(db) && (x.fi != nil) == (y.fi != nil) {
-		if side && (o.text || !isBinary(da)) {
+		if side && !o.suppressCommon && (o.text || !isBinary(da)) {
+			// GNU diff writes the whole of two files that are the same
+			// under -y, with the line "diff FLAGS A B" below the
+			// operands.
 			a := split(da, o.stripCR)
-			d.colors()
+			d.sideHeader(x, y, top)
 			p := &printer{o: o, w: d.out, a: a, b: a}
 			newSide(p).write(nil)
 		}
@@ -939,9 +961,9 @@ func (d *differ) files(x, y *file, top bool) int {
 			return 0
 		}
 		if o.brief {
-			d.printf("Files %s and %s differ\n", x.name, y.name)
+			d.message("Files %s and %s differ\n", x.name, y.name)
 		} else {
-			d.printf("Binary files %s and %s differ\n", x.name, y.name)
+			d.message("Binary files %s and %s differ\n", x.name, y.name)
 		}
 		return 1
 	}
@@ -966,11 +988,18 @@ func (d *differ) files(x, y *file, top bool) int {
 		if status == 2 {
 			return status
 		}
+		if side && !o.suppressCommon {
+			// Under -y, GNU diff writes the files when -B and -I
+			// ignore every change, as it writes files that are the
+			// same.
+			d.sideHeader(x, y, top)
+			newSide(&printer{o: o, w: d.out, a: a, b: b}).write(hs)
+		}
 		d.identical(x, y)
 		return 0
 	}
 	if o.brief {
-		d.printf("Files %s and %s differ\n", x.name, y.name)
+		d.message("Files %s and %s differ\n", x.name, y.name)
 		return 1
 	}
 	if !top {
@@ -999,6 +1028,15 @@ func (d *differ) files(x, y *file, top bool) int {
 		newSide(p).write(hs)
 	}
 	return status
+}
+
+// sideHeader writes the line "diff FLAGS A B" below the operands, and sets
+// the colors, before the format of -y for files that do not differ.
+func (d *differ) sideHeader(x, y *file, top bool) {
+	if !top {
+		d.printf("diff%s %s %s\n", d.switches, d.quoteName(x.name), d.quoteName(y.name))
+	}
+	d.colors()
 }
 
 // noNewlineWarning warns, as GNU diff does for the formats of ed, which
