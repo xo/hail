@@ -76,8 +76,9 @@ func jsStart(_ js.Value, args []js.Value) any {
 	out := jsWriter{fn: opts.Get("output")}
 	c := console.New(out, cols, rows)
 	cfg.Console = c
-	// The page writes its files as the user of the page (W136). The shell
-	// writes the files of the system again, and reports a failure.
+	// The page writes its files as root, and gives the new ones to the user
+	// of the page (W136). The shell writes the files of the system again,
+	// and reports a failure.
 	ns, _, _ := hostedFiles(files, hostedNames())
 	if err := writeFiles(ns, opts.Get("files")); err != nil {
 		_, _ = c.Write([]byte("hail: " + err.Error() + "\n"))
@@ -116,7 +117,8 @@ func jsStart(_ js.Value, args []js.Value) any {
 }
 
 // writeFiles writes each file of the JavaScript object m, which maps an
-// absolute path to a string or a Uint8Array, to ns, with its directories.
+// absolute path to a string or a Uint8Array, to ns, with its directories,
+// through writePageFile.
 func writeFiles(ns vfs.Namespace, m js.Value) error {
 	if m.Type() != js.TypeObject {
 		return nil
@@ -124,7 +126,7 @@ func writeFiles(ns vfs.Namespace, m js.Value) error {
 	keys := js.Global().Get("Object").Call("keys", m)
 	for i := range keys.Length() {
 		p := keys.Index(i).String()
-		if err := writeFile(ns, p, jsBytes(m.Get(p))); err != nil {
+		if err := writePageFile(ns, p, jsBytes(m.Get(p))); err != nil {
 			return err
 		}
 	}

@@ -10,6 +10,7 @@ import (
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/id"
 	"github.com/xo/hail/applets/stat"
+	"github.com/xo/hail/vfs"
 	"github.com/xo/terminfo"
 )
 
@@ -165,6 +166,50 @@ func TestHostedNestedTerminal(t *testing.T) {
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("screen = %q, want it to hold %q", out, want)
+		}
+	}
+}
+
+// TestWritePageFile checks that a page can put a file in a directory of
+// root, such as /bin, and that a new file and its new directories belong
+// to the user of the page, while a file of the system keeps its owner.
+func TestWritePageFile(t *testing.T) {
+	ns, _, err := hostedFiles(vfs.NewMem(), []string{"greet"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range []struct{ path, data string }{
+		{"/bin/prog", "\x7fELF"},
+		{"/home/user/a/b/c.txt", "c\n"},
+		{"/etc/passwd", passwdText},
+		{"/home/user/welcome.txt", "hi\n"},
+	} {
+		if err := writePageFile(ns, f.path, []byte(f.data)); err != nil {
+			t.Fatalf("writePageFile(%q) = %v", f.path, err)
+		}
+	}
+	for _, tt := range []struct {
+		path string
+		uid  int
+	}{
+		{"/usr/bin/prog", pageIDs.UID},
+		{"/usr/bin", 0},
+		{"/home/user/a", pageIDs.UID},
+		{"/home/user/a/b", pageIDs.UID},
+		{"/home/user/a/b/c.txt", pageIDs.UID},
+		{"/home/user/welcome.txt", pageIDs.UID},
+		{"/etc/passwd", 0},
+	} {
+		fsys, name, err := ns.Resolve(tt.path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		info, err := fs.Stat(fsys, name)
+		if err != nil {
+			t.Fatalf("stat %s: %v", tt.path, err)
+		}
+		if st, ok := vfs.StatOf(info); !ok || st.UID != tt.uid {
+			t.Errorf("owner of %s = %+v, want %d", tt.path, st, tt.uid)
 		}
 	}
 }

@@ -187,6 +187,40 @@ func hostedNames() []string {
 	return names
 }
 
+// writePageFile writes a file that a host page gives, with its
+// directories. In a file system in memory, it writes as root, so that a
+// page can put a file anywhere, such as /bin/prog. It gives a new file, and
+// each directory that it makes, to the user of the page, who can then
+// change them (W136). A file that was there keeps its owner. Another ns
+// gets the file as the system lets it.
+func writePageFile(ns vfs.Namespace, p string, data []byte) error {
+	m, ok := ns.(*vfs.Mem)
+	if !ok {
+		return writeFile(ns, p, data)
+	}
+	root := m.As(0, 0, nil)
+	var made []string
+	if !exists(root, p) {
+		made = append(made, p)
+	}
+	for d := path.Dir(p); d != "/" && d != "." && !exists(root, d); d = path.Dir(d) {
+		made = append(made, d)
+	}
+	if err := writeFile(root, p, data); err != nil {
+		return err
+	}
+	for _, q := range made {
+		fsys, name, err := root.Resolve(q)
+		if err != nil {
+			return err
+		}
+		if err := vfs.Chown(fsys, name, pageIDs.UID, pageIDs.GID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // isStandIn reports whether ns holds at standInPath the file that
 // systemFiles writes, which stands for the binary of hail.
 func isStandIn(ns vfs.Namespace) bool {
