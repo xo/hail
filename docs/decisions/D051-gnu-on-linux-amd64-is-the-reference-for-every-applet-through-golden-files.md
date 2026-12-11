@@ -1,6 +1,6 @@
 # D51. GNU on Linux amd64 is the reference for every applet, through golden files
 
-Status: Proposed. Amended by D58 for hail nano.
+Status: Proposed. Amended by D58 for hail nano, and on 2026-12-11 for commands that GNU does not have.
 
 The maintainer asked on 2026-12-06 that an applet behaves as the command
 does on Linux, and that tests run on Linux, FreeBSD, Windows, macOS, NetBSD
@@ -8,6 +8,11 @@ and OpenBSD. This decision holds the reference and the tests. A maintainer
 accepts or changes it.
 
 ## The rules
+
+hail does not copy only GNU programs. GNU is the reference where its
+program is the one that most people use for a command, as it is for most
+of coreutils, findutils and diffutils. The maintainer stated this on
+2026-12-11.
 
 - The reference of an applet is the GNU program on Linux on amd64, built
   from source at a pinned release, as CI builds bash 5.3. A patch of a
@@ -20,6 +25,15 @@ accepts or changes it.
   on 2026-12-06. On that date Arch gave GNU which 2.25 for `which`,
   openbsd-netcat 1.239 for `nc`, GNU inetutils 2.8 for `hostname`, and
   iputils 20250605 for `ping`. Arch has no other package of netcat.
+- A command that none of these projects has takes the program that most
+  people use for that command, at a pinned release or commit. The
+  maintainer decided this on 2026-12-11. `icdiff` follows the Python
+  program of jeffkaufman/icdiff, and `z` follows `z.sh` of rupa/z. The
+  manifest of D50 names the program and its release or commit.
+  `appletgolden` records its answers into golden files, as for a GNU
+  program. Its source is fetched outside the repository and never
+  committed. The rule below on the code that an applet can read holds for
+  it too.
 - On every system, an applet gives what the reference gives on Linux, as
   D43 holds for hail. What the kernel gives stays as the kernel gives it.
 - The cases are YAML files under `testdata/applets`, written for hail. A
