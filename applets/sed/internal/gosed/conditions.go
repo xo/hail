@@ -16,10 +16,12 @@ type condition interface {
 }
 
 // rangeEnd is a condition that ends a range as a line number does in GNU
-// sed. The range checks it from the line that starts the range on, and
-// not from the line after it.
+// sed. The range checks it from the line from, which starts the range, on,
+// and not from the line after it. end is true when the range ends at this
+// line. past is true when the range ended before this line, which is then
+// not in the range: N can read past the line that ends a range.
 type rangeEnd interface {
-	endsRange(svm *vm) bool
+	endsRange(svm *vm, from int) (end, past bool)
 }
 
 // -----------------------------------------------------
@@ -30,9 +32,25 @@ func (n numbercond) isMet(svm *vm) bool {
 }
 
 // endsRange ends a range at the line n, or at once when the range starts
-// at or after the line n.
-func (n numbercond) endsRange(svm *vm) bool {
-	return svm.lineno >= int(n)
+// at or after the line n. A line after n is past the range.
+func (n numbercond) endsRange(svm *vm, from int) (end, past bool) {
+	return svm.lineno >= int(n), svm.lineno > int(n) && svm.lineno != from
+}
+
+// -----------------------------------------------------
+// pluscond is the end ADDR,+N of a range in GNU sed: the line that starts
+// the range and the N lines after it. It is never met alone.
+type pluscond int
+
+func (n pluscond) isMet(svm *vm) bool {
+	return false
+}
+
+// endsRange ends a range N lines after its first line. When N read past
+// that line, GNU sed ends the range at the line after it, which is still
+// in the range.
+func (n pluscond) endsRange(svm *vm, from int) (end, past bool) {
+	return svm.lineno >= from+int(n), false
 }
 
 // -----------------------------------------------------
@@ -51,11 +69,11 @@ func (c stepcond) isMet(svm *vm) bool {
 
 // endsRange ends a range at the first line, from the line that starts the
 // range on, that c matches. A STEP of 0 ends it as the line FIRST does.
-func (c stepcond) endsRange(svm *vm) bool {
+func (c stepcond) endsRange(svm *vm, from int) (end, past bool) {
 	if c.step <= 0 {
-		return numbercond(c.first).endsRange(svm)
+		return numbercond(c.first).endsRange(svm, from)
 	}
-	return c.isMet(svm)
+	return c.isMet(svm), false
 }
 
 // -----------------------------------------------------

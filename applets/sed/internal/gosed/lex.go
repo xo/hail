@@ -140,6 +140,19 @@ func readNumber(r *locReader, character rune) (string, error) {
 	return buffer.String(), err
 }
 
+// readOptionalNumber reads the number after blanks, as after q and Q, or
+// after + in ADDR,+N. It returns "" when no number comes.
+func readOptionalNumber(r *locReader) (string, error) {
+	c, err := skipBlanks(r)
+	switch {
+	case err != nil:
+		return "", err
+	case !unicode.IsDigit(c):
+		return "", r.UnreadRune()
+	}
+	return readNumber(r, c)
+}
+
 // readAddress reads the address of a line that starts with the digit
 // character: a number, or FIRST~STEP as in GNU sed. It returns the number,
 // or the numbers FIRST and STEP. A missing STEP is 0, as in GNU sed.
@@ -529,6 +542,15 @@ func lex(r *bufio.Reader) ([]*token, error) {
 			var txt string
 			txt, err = readText(&rdr)
 			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{txt}})
+		case 'q', 'Q':
+			var status string
+			status, err = readOptionalNumber(&rdr)
+			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{status}})
+		case '+':
+			// the end ADDR,+N of a range
+			var num string
+			num, err = readOptionalNumber(&rdr)
+			toks = append(toks, &token{topLoc, tok_NUM, cur, []string{num}})
 		case 'r', 'w':
 			var fname string
 			fname, err = readFilename(&rdr)

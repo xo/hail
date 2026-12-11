@@ -550,16 +550,25 @@ hail changed the copy in these ways:
   `a` queued, and `N` on the last line prints the pattern space.
 - The hold space and the last expression stay from one file to the next
   with `-s` and `-i`, and `q` ends every file.
-- The commands `Q` and `T` and the address `FIRST~STEP` of GNU sed exist.
-  A range that ends at a line number ends after one line when it starts
-  at or after that line, as in GNU sed.
+- The commands `Q` and `T`, the exit status of `q` and `Q`, and the
+  addresses `FIRST~STEP` and `ADDR,+N` of GNU sed exist. The status of an
+  input file that sed cannot read replaces the status of `q`, as in GNU
+  sed.
+- A range follows the line numbers as GNU sed does. A range that ends at
+  a line number ends after one line when it starts at or after that line.
+  When `N` reads past the line number that ends a range, the next line is
+  not in the range. When `N` reads past the line number that starts a
+  range, the range starts at the next line.
+- `c` works in a block.
 
 The applet differs from GNU sed in these ways. A change to the copy can
 remove each one:
 
-- The addresses `ADDR,+N`, `ADDR,~N` and `0,ADDR` do not exist.
+- The addresses `ADDR,~N` and `0,ADDR` do not exist.
 - The commands `e`, `F`, `l`, `R`, `v`, `W` and `z`, and the flags `w`
-  and `e` of `s`, do not exist. `q` and `Q` take no exit status.
+  and `e` of `s`, do not exist.
+- A command can come after another without a `;` or a newline, as in
+  `q x` or `}p`. GNU sed refuses such a script.
 - `-z` and `--debug` fail. `-l` is accepted, for the command `l`.
 - The messages of a bad script are those of Go.Sed, and do not name the
   place in the script as GNU sed does. The message of `--sandbox` is the

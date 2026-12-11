@@ -26,9 +26,12 @@
 //     queued. N on the last line prints the pattern space and ends.
 //   - The hold space and the last expression stay from one input to the
 //     next, for sed -s and sed -i.
-//   - The commands Q and T and the address FIRST~STEP of GNU sed exist. A
-//     range that ends at a line number ends after one line when it starts
-//     at or after that line.
+//   - The commands Q and T, the exit status of q and Q, and the addresses
+//     FIRST~STEP and ADDR,+N of GNU sed exist. A range that ends at a line
+//     number ends after one line when it starts at or after that line, and
+//     a line after that line, which N read past, is not in the range. When
+//     N read past the line number that starts a range, the range starts.
+//   - c works in a block.
 package gosed
 
 import (
@@ -110,6 +113,7 @@ type vm struct {
 	lineno   int           // current line number
 	modified bool          // have we modified the pattern space?
 	quit     bool          // did 'q' end the program?
+	status   int           // the exit status of 'q' or 'Q'
 }
 
 // queued is a text that 'a' queued, or the name of a file that 'r' queued.
@@ -161,9 +165,14 @@ func (e *Engine) Wrap(input io.Reader) *Stream {
 	return &Stream{&vm{e: e, ins: e.ins, input: bufin, lineno: -1, ip: -1}}
 }
 
-// Quit reports whether the command q ended the program.
+// Quit reports whether the command q or Q ended the program.
 func (s *Stream) Quit() bool {
 	return s.v.quit
+}
+
+// Status returns the exit status that q or Q gave, or 0.
+func (s *Stream) Status() int {
+	return s.v.status
 }
 
 // Read applies the program to the input.

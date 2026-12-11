@@ -3507,11 +3507,15 @@ and the differences from GNU sed 4.10.
 - The maintainer asked on 2026-12-12 for `Q`, `T` and `FIRST~STEP`. The
   copy has them, and a range that ends at a line number before its first
   line now ends after one line, as in GNU sed.
+- The maintainer then asked on 2026-12-12 for the exit status of `q` and
+  `Q`, as in `q5`, and for `ADDR,+N`. The copy has them. A range now
+  follows GNU sed when `N` reads past the line number that starts or ends
+  it, and `c` works in a block.
 - `internal/cmd/appletgolden` now gives the reference its plain name as
   argv[0] when it reads its version, as the cases do. GNU sed names itself
   by argv[0] in its version.
 
-On 2026-12-12 `testdata/applets/sed.yaml` held 155 cases. 144 of them match
+On 2026-12-12 `testdata/applets/sed.yaml` held 170 cases. 159 of them match
 GNU sed 4.10 under Go and TinyGo, in memory, through the standalone binary
 and through a link to hail. 11 are skipped: 7 for a difference of the
 copy, and 4 for the help, the version and the usage of hail (D53). Unit
@@ -3520,10 +3524,11 @@ tests in `applets/sed/internal/gosed` cover the replacements, the text of
 
 Open:
 
-- The addresses `ADDR,+N`, `ADDR,~N` and `0,ADDR`.
+- The addresses `ADDR,~N` and `0,ADDR`.
 - The commands `e`, `F`, `l`, `R`, `v`, `W` and `z`, and the flags `w`
   and `e` of `s`.
-- The exit status of `q` and `Q`, as in `q5`.
+- The parser accepts a command after another without a `;` or a newline,
+  which GNU sed refuses.
 - `-z` and `--debug`.
 - The messages of a bad script, with the place in the script that GNU sed
   names.

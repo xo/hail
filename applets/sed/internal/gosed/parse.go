@@ -90,11 +90,15 @@ func (ps *parseState) next() (*token, bool) {
 func parse_toplevel(ps *parseState) {
 	for tok, ok := ps.next(); ok; tok, ok = ps.next() {
 		switch tok.typ {
-		case tok_CMD:
+		case tok_CMD, tok_CHANGE:
 			compile_cmd(ps, tok)
 		case tok_LABEL:
 			compile_label(ps, tok)
 		case tok_NUM:
+			if tok.letter == '+' {
+				ps.err = fmt.Errorf("invalid usage of +N as first address %v", &tok.location)
+				break
+			}
 			var c condition
 			c, ps.err = lineCondition(tok)
 			if ps.err != nil {
@@ -128,20 +132,37 @@ func parse_toplevel(ps *parseState) {
 }
 
 // lineCondition returns the condition of the address tok of a line: a
-// number, or FIRST~STEP.
+// number, FIRST~STEP, or +N at the end of a range.
 func lineCondition(tok *token) (condition, error) {
 	var n [2]int
 	for i, arg := range tok.args {
+		if arg == "" && tok.letter == '+' {
+			// GNU sed reads ADDR,+ as ADDR,+0
+			continue
+		}
 		v, err := strconv.Atoi(arg)
 		if err != nil {
 			return nil, fmt.Errorf("Bad number <%s> %v", arg, &tok.location)
 		}
 		n[i] = v
 	}
-	if len(tok.args) == 2 {
+	switch {
+	case tok.letter == '+':
+		return pluscond(n[0]), nil
+	case len(tok.args) == 2:
 		return stepcond{n[0], n[1]}, nil
 	}
 	return numbercond(n[0]), nil
+}
+
+// exitStatus returns the exit status s of q or Q, as GNU sed gives it to
+// the system: modulo 256. An empty s is 0.
+func exitStatus(s string) int {
+	status := 0
+	for _, c := range s {
+		status = (status*10 + int(c-'0')) % 256
+	}
+	return status
 }
 
 func mustGetToken(ps *parseState) (t *token, ok bool) {
@@ -295,9 +316,9 @@ func compile_cmd(ps *parseState, cmd *token) {
 	case 'p':
 		ps.ins = append(ps.ins, cmd_print)
 	case 'q':
-		ps.ins = append(ps.ins, cmd_newQuit(ps.quiet))
+		ps.ins = append(ps.ins, cmd_newQuit(ps.quiet, exitStatus(cmd.args[0])))
 	case 'Q':
-		ps.ins = append(ps.ins, cmd_quitSilent)
+		ps.ins = append(ps.ins, cmd_newQuitSilent(exitStatus(cmd.args[0])))
 	case 'r':
 		if ps.e.sandbox {
 			ps.err = &SandboxError{Line: cmd.line, Pos: cmd.pos}

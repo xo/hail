@@ -162,6 +162,29 @@ cases:
   - name: a loop with t and T
     args: [sed, ":x;s/a/A/;tx;Ty;s/$/!/;:y"]
     stdin: "aba\nb\n"
+  - name: q with a status
+    args: [sed, 2q5]
+    stdin: "a\nb\nc\n"
+  - name: q with a blank and a status
+    args: [sed, "q 7;p"]
+    stdin: "a\n"
+  - name: Q with a status
+    args: [sed, 2Q3]
+    stdin: "a\nb\nc\n"
+  - name: a status modulo 256
+    args: [sed, q257]
+    stdin: "a\n"
+  - name: a status that q does not reach
+    args: [sed, 5q3]
+    stdin: "a\n"
+  - name: a missing file replaces the status of q
+    args: [sed, "$q5", nosuch, f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: the status of q with -i
+    args: [sed, -i, 1q3, f]
+    files:
+      - {path: f, data: "a\nb\n"}
   - name: the line number
     args: [sed, -n, $=]
     stdin: "a\nb\nc\n"
@@ -232,7 +255,28 @@ cases:
   - name: a range of a count
     args: [sed, -n, "/b/,+1p"]
     stdin: "a\nb\nc\nd\n"
-    skip: "the engine has no address +N (W138)"
+  - name: a range of a count that starts again
+    args: [sed, "/[25]/,+2d"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n8\n"
+  - name: a range of a count of 0
+    args: [sed, -n, "2,+0p;3,+p"]
+    stdin: "1\n2\n3\n4\n"
+  - name: a range of a count with N
+    args: [sed, -n, "2,+2{N;N;p}"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n8\n"
+  - name: N past the end of a range
+    args: [sed, -n, "2,4{N;N;p}"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n8\n"
+  - name: N past the start of a range
+    args: [sed, -n, "2,4!{N;p}"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n8\n"
+  - name: N past the start of a range to an expression
+    args: [sed, -n, "2,/3/!{N;p}"]
+    stdin: "1\n2\n3\n4\n5\n6\n"
+  - name: +N as a first address
+    args: [sed, -n, +1p]
+    stdin: "a\n"
+    skip: "the messages of the engine differ from GNU sed (W138)"
   - name: a range from line 0
     args: [sed, "0,/a/d"]
     stdin: "a\nb\na\n"
@@ -259,6 +303,9 @@ cases:
   - name: c of a range
     args: [sed, "2,3c\\\nnew"]
     stdin: "a\nb\nc\nd\n"
+  - name: c in a block
+    args: [sed, "2{c\\\nnew\n}"]
+    stdin: "a\nb\nc\n"
   - name: a with the text on its line
     args: [sed, 2a new]
     stdin: "a\nb\nc\n"

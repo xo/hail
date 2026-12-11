@@ -280,6 +280,53 @@ cases:
     b
   stderr: ""
   status: 0
+- name: q with a status
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 5
+- name: q with a blank and a status
+  stdout: |
+    a
+  stderr: ""
+  status: 7
+- name: Q with a status
+  stdout: |
+    a
+  stderr: ""
+  status: 3
+- name: a status modulo 256
+  stdout: |
+    a
+  stderr: ""
+  status: 1
+- name: a status that q does not reach
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+- name: a missing file replaces the status of q
+  stdout: |
+    a
+    b
+  stderr: "sed: can't read nosuch: No such file or directory\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+- name: the status of q with -i
+  stdout: ""
+  stderr: ""
+  status: 3
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
 - name: the line number
   stdout: |
     3
@@ -426,6 +473,55 @@ cases:
     c
   stderr: ""
   status: 0
+- name: a range of a count that starts again
+  stdout: |
+    1
+    8
+  stderr: ""
+  status: 0
+- name: a range of a count of 0
+  stdout: |
+    2
+    3
+  stderr: ""
+  status: 0
+- name: a range of a count with N
+  stdout: |
+    2
+    3
+    4
+    5
+    6
+    7
+  stderr: ""
+  status: 0
+- name: N past the end of a range
+  stdout: |
+    2
+    3
+    4
+  stderr: ""
+  status: 0
+- name: N past the start of a range
+  stdout: |
+    1
+    2
+    5
+    6
+    7
+    8
+  stderr: ""
+  status: 0
+- name: N past the start of a range to an expression
+  stdout: |
+    1
+    2
+  stderr: ""
+  status: 0
+- name: +N as a first address
+  stdout: ""
+  stderr: "sed: -e expression #1, char 2: invalid usage of +N or ~N as first address\n"
+  status: 1
 - name: a range from line 0
   stdout: |
     b
@@ -483,6 +579,13 @@ cases:
     a
     new
     d
+  stderr: ""
+  status: 0
+- name: c in a block
+  stdout: |
+    a
+    new
+    c
   stderr: ""
   status: 0
 - name: a with the text on its line

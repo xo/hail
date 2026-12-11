@@ -55,6 +55,9 @@ type cmd struct {
 	// outputs holds the files of w, which close at the end.
 	outputs []*output
 	status  int
+	// quitStatus is the exit status of q or Q, which a status of an error
+	// replaces, as in GNU sed.
+	quitStatus int
 }
 
 // output is a file of w.
@@ -143,6 +146,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	default:
 		// the error is written already
 		return applet.Exit(c.status)
+	}
+	if c.status == 0 {
+		return applet.Exit(c.quitStatus)
 	}
 	return applet.Exit(c.status)
 }
@@ -313,6 +319,9 @@ func (c *cmd) stream(ctx context.Context, names []string, out *bufio.Writer) (qu
 		var we *writeError
 		switch {
 		case err == io.EOF:
+			if r.Quit() {
+				c.quitStatus = r.Status()
+			}
 			return r.Quit(), nil
 		case errors.Is(err, errRead):
 			c.status = statusFatal

@@ -53,11 +53,12 @@ func writeLine(svm *vm, str string, nl bool) error {
 }
 
 // cmd_newQuit returns the 'q' command: it prints the pattern space unless
-// quiet is true, writes the text that 'a' and 'r' queued, and ends.
-func cmd_newQuit(quiet bool) instruction {
+// quiet is true, writes the text that 'a' and 'r' queued, and ends with
+// the exit status status.
+func cmd_newQuit(quiet bool, status int) instruction {
 	return func(svm *vm) error {
 		if !svm.quit {
-			svm.quit = true
+			svm.quit, svm.status = true, status
 			if !quiet {
 				if err := writeLine(svm, svm.pat, svm.patnl); err != nil {
 					return err
@@ -71,12 +72,15 @@ func cmd_newQuit(quiet bool) instruction {
 	}
 }
 
-// cmd_quitSilent is the 'Q' command of GNU sed: it ends without printing
-// the pattern space and without the text that 'a' and 'r' queued.
-func cmd_quitSilent(svm *vm) error {
-	svm.quit = true
-	svm.appl = nil
-	return io.EOF
+// cmd_newQuitSilent returns the 'Q' command of GNU sed: it ends with the
+// exit status status, without printing the pattern space and without the
+// text that 'a' and 'r' queued.
+func cmd_newQuitSilent(status int) instruction {
+	return func(svm *vm) error {
+		svm.quit, svm.status = true, status
+		svm.appl = nil
+		return io.EOF
+	}
 }
 
 // ---------------------------------------------------
@@ -302,10 +306,12 @@ type cmd_twocond struct {
 	unmetloc int       // where to jump if the condition is not met
 	isOn     bool      // are we active already?
 	offFrom  int       // if we saw the end condition, what line was it on?
+	from     int       // the line that started the range
+	ended    bool      // did a range end before?
 }
 
 func newTwoCond(c1 condition, c2 condition, metloc int, unmetloc int) *cmd_twocond {
-	return &cmd_twocond{c1, c2, metloc, unmetloc, false, 0}
+	return &cmd_twocond{start: c1, end: c2, metloc: metloc, unmetloc: unmetloc}
 }
 
 // isLastLine is here to support multi-line "c\" commands.
@@ -319,26 +325,62 @@ func (c *cmd_twocond) run(svm *vm) error {
 	if c.isOn && (c.offFrom > 0) && (c.offFrom < svm.lineno) {
 		c.isOn = false
 		c.offFrom = 0
+		c.ended = true
 	}
 
 	if !c.isOn {
-		if c.start.isMet(svm) {
+		if c.start.isMet(svm) || c.passedStart(svm) {
 			svm.ip = c.metloc
-			c.isOn = true
+			c.isOn, c.from = true, svm.lineno
 			// a line number ends the range on its first line too
-			if e, ok := c.end.(rangeEnd); ok && e.endsRange(svm) {
-				c.offFrom = svm.lineno
+			if e, ok := c.end.(rangeEnd); ok {
+				if end, _ := e.endsRange(svm, c.from); end {
+					c.offFrom = svm.lineno
+				}
 			}
 		} else {
 			svm.ip = c.unmetloc
 		}
-	} else {
-		if e, ok := c.end.(rangeEnd); ok && e.endsRange(svm) || !ok && c.end.isMet(svm) {
+		return nil
+	}
+	e, ok := c.end.(rangeEnd)
+	if !ok {
+		if c.end.isMet(svm) {
 			c.offFrom = svm.lineno
 		}
 		svm.ip = c.metloc
+		return nil
 	}
+	end, past := e.endsRange(svm, c.from)
+	if past {
+		// N read past the line that ends the range, so the range ended
+		// before this line
+		c.isOn, c.offFrom, c.ended = false, 0, true
+		svm.ip = c.unmetloc
+		return nil
+	}
+	if end {
+		c.offFrom = svm.lineno
+	}
+	svm.ip = c.metloc
 	return nil
+}
+
+// passedStart reports whether N read past the line number that starts the
+// range, before the range ever started. GNU sed then starts the range at
+// this line, unless the range ends at a line number before it.
+func (c *cmd_twocond) passedStart(svm *vm) bool {
+	n, ok := c.start.(numbercond)
+	if !ok || c.ended || svm.lineno <= int(n) {
+		return false
+	}
+	switch end := c.end.(type) {
+	case numbercond:
+		return svm.lineno <= int(end)
+	case stepcond:
+		return end.step > 0 || svm.lineno <= end.first
+	}
+	return true
 }
 
 // --------------------------------------------------
