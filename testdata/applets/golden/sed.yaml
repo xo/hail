@@ -1601,6 +1601,77 @@ cases:
     b
   stderr: ""
   status: 0
+- name: s with e
+  stdout: |
+    hi
+    b
+  stderr: ""
+  status: 0
+- name: s with e of a command without a newline
+  stdout: |
+    hi
+    b
+  stderr: ""
+  status: 0
+- name: s with p before e
+  stdout: |
+    echo hi
+    hi
+    b
+  stderr: ""
+  status: 0
+- name: s with e before p
+  stdout: |
+    hi
+    hi
+    b
+  stderr: ""
+  status: 0
+- name: s with p before e and -n
+  stdout: |
+    echo hi
+  stderr: ""
+  status: 0
+- name: s with e and no match
+  stdout: |
+    x
+  stderr: ""
+  status: 0
+- name: s with e and w
+  stdout: |
+    hi
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      x
+      b
+    mode: "644"
+  - path: out
+    data: |
+      hi
+    mode: "644"
+- name: s with e that writes nothing
+  stdout: ""
+  stdout64: Cg==
+  stderr: "cat: no: No such file or directory\n"
+  status: 0
+- name: s with e of the whole pattern space
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: s with e in sandbox mode
+  stdout: ""
+  stderr: "sed: -e expression #1, char 13: e/r/w commands disabled in sandbox mode\n"
+  status: 1
+- name: s with e and w in sandbox mode
+  stdout: ""
+  stderr: "sed: -e expression #1, char 15: e/r/w commands disabled in sandbox mode\n"
+  status: 1
 - name: v
   stdout: |
     a
@@ -1772,6 +1843,128 @@ cases:
   status: 0
 - name: -z
   stdout: b b 
+  stderr: ""
+  status: 0
+- name: -z keeps newlines in a line
+  stdout: XNb XN
+  stderr: ""
+  status: 0
+- name: -z with a last line without a NUL byte
+  stdout: a a b b
+  stderr: ""
+  status: 0
+- name: --null-data and --zero-terminated
+  stdout: b 
+  stderr: ""
+  status: 0
+- name: -z with N, P and D
+  stdout: |-
+    a
+    b c d 
+  stderr: ""
+  status: 0
+- name: -z with D without a NUL byte
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: -z with G and H
+  stdout: a  b  a  
+  stderr: ""
+  status: 0
+- name: -z with = and F
+  stdout: 1 - a 2 - b 
+  stderr: ""
+  status: 0
+- name: -z with l
+  stdout: "a\\nbcdefgh$\x00a\\nb\\\x00cdef\\\x00gh$\x00a\\nbcdefgh\\000$\x00"
+  stderr: ""
+  status: 0
+- name: -z with i, a and c
+  stdout: |-
+    I
+    J a A
+    C 
+  stderr: ""
+  status: 0
+- name: -z with a after a last line without a NUL byte
+  stdout: |
+    a b A
+  stderr: ""
+  status: 0
+- name: -z with r and R
+  stdout: |-
+    a r1
+    r2R1 b r1
+    r2R2c r1
+    r2
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: a b c 
+    mode: "644"
+  - path: rn
+    data: |-
+      r1
+      r2
+    mode: "644"
+  - path: rz
+    data: R1 R2
+    mode: "644"
+- name: -z with w and W
+  stdout: |-
+    a
+    b 
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |-
+      a
+      b c d
+    mode: "644"
+  - path: out
+    data: |-
+      a
+      b c 
+    mode: "644"
+- name: -z with two files
+  stdout: a f b f c g 
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: a b
+    mode: "644"
+  - path: g
+    data: c 
+    mode: "644"
+- name: -z with -s
+  stdout: |-
+    a 2 b 1 c
+    d
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: a b 
+    mode: "644"
+  - path: g
+    data: |-
+      c
+      d
+    mode: "644"
+- name: M does not anchor at a newline with -z
+  stdout: |-
+    a
+    b 
+  stderr: ""
+  status: 0
+- name: e with -z
+  stdout: |-
+    hi
+     X
+    b 
   stderr: ""
   status: 0
 - name: --posix is accepted

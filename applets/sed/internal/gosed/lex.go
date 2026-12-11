@@ -465,8 +465,9 @@ func readSubstitution(r *locReader) (ans []string, at location, err error) {
 // readSubstFlags reads the flags of s. As in GNU sed, blanks can come
 // between the flags, and the flags end at a semicolon, a newline, a
 // closing brace or a comment. The flag w ends them too: the rest of the
-// line is the name of its file, which name returns, and at is the place
-// of the w.
+// line is the name of its file, which name returns. at is the place that
+// GNU sed names when --sandbox refuses the flag e or w: the w, or else the
+// semicolon or newline that ends the flags, or else their last character.
 func readSubstFlags(r *locReader) (flags, name string, at location, err error) {
 	var buffer bytes.Buffer
 	for {
@@ -474,12 +475,18 @@ func readSubstFlags(r *locReader) (flags, name string, at location, err error) {
 		ch, _, err = r.ReadRune()
 		switch {
 		case err == io.EOF:
-			return buffer.String(), "", at, nil
+			// the read at the end moved the place past the last character
+			r.pos--
+			return buffer.String(), "", r.location, nil
 		case err != nil:
 			return buffer.String(), "", at, err
 		case ch == ' ' || ch == '\t':
-		case ch == ';' || ch == '\n' || ch == '}' || ch == '#':
+		case ch == ';' || ch == '\n':
+			at = r.location
 			return buffer.String(), "", at, r.UnreadRune()
+		case ch == '}' || ch == '#':
+			err = r.UnreadRune()
+			return buffer.String(), "", r.location, err
 		case ch == 'w':
 			at = r.location
 			name, err = readFilename(r)

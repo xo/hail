@@ -24,6 +24,8 @@ type substitute struct {
 	pflag       bool          // do we print upon replacement?
 	gflag       bool          // do we replace every match after 'which'?
 	write       instruction   // the flag w, or nil
+	eflag       bool          // do we run the pattern space as a command?
+	pfirst      bool          // does p come before e, to print before it runs?
 }
 
 func (s *substitute) run(svm *vm) (err error) {
@@ -57,8 +59,23 @@ func (s *substitute) run(svm *vm) (err error) {
 	svm.pat = subst_replaceAll(svm.pat, s, matches)
 	svm.modified = true
 
+	// print before the command runs, for p before e
+	if s.pflag && s.eflag && s.pfirst {
+		if err = cmd_print(svm); err != nil {
+			return err
+		}
+		svm.ip--
+	}
+
+	// run the pattern space as a command
+	if s.eflag {
+		if err = execPattern(svm); err != nil {
+			return err
+		}
+	}
+
 	// print if requested
-	if s.pflag {
+	if s.pflag && !(s.eflag && s.pfirst) {
 		err = cmd_print(svm)
 		svm.ip-- // roll back ip from the print command
 		if err != nil {
@@ -207,6 +224,9 @@ func newSubstitution(e *Engine, pattern string, replacement string, mods string,
 		switch char {
 		case 'p':
 			command.pflag = true
+			command.pfirst = !command.eflag
+		case 'e':
+			command.eflag = true
 		case 'g':
 			command.gflag = true
 		case 'I', 'i', 'M', 'm':

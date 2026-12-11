@@ -543,8 +543,8 @@ hail changed the copy in these ways:
 - `r`, `R`, `w` and `W` open their files through the applet, and so
   through the invocation. `/dev/stdin`, `/dev/stdout` and `/dev/stderr`
   are the streams of the invocation, and so is the file of the flag `w`
-  of `s`. With `--sandbox`, the applet refuses them, `e` and the flag `w`
-  with the message of GNU sed.
+  of `s`. With `--sandbox`, the applet refuses them, `e` and the flags
+  `e` and `w` of `s` with the message of GNU sed.
 - A line keeps its carriage return, and a last line without a newline
   stays without one.
 - The text of `a`, `i` and `c` follows GNU sed. `q` writes the text that
@@ -563,8 +563,15 @@ hail changed the copy in these ways:
   starts the ranges again.
 - `c` works in a block.
 - The commands `e`, `F`, `l`, `R`, `v`, `W` and `z` of GNU sed exist,
-  and so does the flag `w` of `s`. `-l` sets the length of the lines of
-  `l`.
+  and so do the flags `e` and `w` of `s`. `-l` sets the length of the
+  lines of `l`. The flag `e` runs the pattern space as `e` without a
+  command does, after the flag `p` when `p` comes after `e`, and before
+  it when `p` comes first.
+- `-z` ends each line with a NUL byte in place of a newline, as in GNU
+  sed. The NUL byte also joins and splits the lines for `N`, `G`, `H`,
+  `D`, `P`, `W` and `R`, and ends the output of `=`, `F`, `l`, `i` and
+  `c`. The text of `a` and the files of `r` keep their newlines, and `M`
+  no longer anchors at a newline. These follow GNU sed 4.10.
 - `v` compares its version with the release of GNU sed that the applet
   follows, 4.10, as `strverscmp` compares them.
 - As in GNU sed, blanks can come between the flags of `s`, and the flags
@@ -581,11 +588,12 @@ hail changed the copy in these ways:
 The applet differs from GNU sed in these ways. A change to the copy can
 remove each one:
 
-- The flag `e` of `s` does not exist.
+- With `M`, a `.` or a list such as `[^x]` matches a newline. In GNU
+  sed it does not. The package `regex` has no flag for this.
 - `--posix` does not refuse the extensions of GNU sed, such as `v`.
 - A command can come after another without a `;` or a newline, as in
   `q x` or `}p`. GNU sed refuses such a script.
-- `-z` and `--debug` fail.
+- `--debug` fails.
 - The messages of a bad script are those of Go.Sed, and do not name the
   place in the script as GNU sed does. The message of `--sandbox` is the
   exception.

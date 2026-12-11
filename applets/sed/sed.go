@@ -54,6 +54,8 @@ type cmd struct {
 	suffix                                string
 	// lineLen is the length of the lines of the command l.
 	lineLen int
+	// nullData separates the lines with NUL bytes, as sed -z.
+	nullData bool
 
 	// outputs holds the files of w, which close at the end.
 	outputs []*output
@@ -112,7 +114,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			Bool("separate", "read the files one at a time, and not as one stream", ox.Short("s"), ox.Bind(&c.separate)).
 			Bool("sandbox", "refuse the commands e, r, R, w and W", ox.Bind(&c.sandbox)).
 			Bool("unbuffered", "read as little as it can, and write each line at once", ox.Short("u"), ox.Bind(&c.unbuffered)).
-			Hook("null-data", "not supported", func(*ox.Context) { refused = "--null-data" }, ox.Short("z"), ox.Aliases("zero-terminated")).
+			Bool("null-data", "separate the lines with NUL bytes", ox.Bind(&c.nullData), ox.Short("z"), ox.Aliases("zero-terminated")).
 			Bool("binary", "accepted, and ignored", ox.Short("b"), ox.Hidden(true)),
 	})
 	if !ok {
@@ -227,6 +229,7 @@ func (c *cmd) compile(ctx context.Context, s *script) (res applet.Result, ok boo
 		Sandbox:    c.sandbox,
 		LineLength: c.lineLen,
 		Version:    applet.Known("sed").Release,
+		NullData:   c.nullData,
 		Run: func(command string) ([]byte, error) {
 			return c.runShell(ctx, command)
 		},
@@ -250,6 +253,15 @@ func (c *cmd) compile(ctx context.Context, s *script) (res applet.Result, ok boo
 	}
 	c.engine = engine
 	return applet.Result{}, true
+}
+
+// delim returns the byte that ends a line: a newline, or a NUL byte for
+// -z.
+func (c *cmd) delim() byte {
+	if c.nullData {
+		return 0
+	}
+	return '\n'
 }
 
 // runShell runs the command command of e as sh -c, through the runner of

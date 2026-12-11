@@ -9,13 +9,13 @@ import (
 
 var fullBuffer = errors.New("FullBuffer")
 
-// writeString writes str to the output. Before it, it writes the newline
-// that the output of the last line of the input left out, if any, as GNU
-// sed does.
+// writeString writes str to the output. Before it, it writes the end of
+// line that the output of the last line of the input left out, if any, as
+// GNU sed does.
 func writeString(svm *vm, str string) error {
 	if svm.missing {
 		svm.missing = false
-		str = "\n" + str
+		str = svm.e.nl + str
 	}
 	return writeRaw(svm, str)
 }
@@ -41,11 +41,11 @@ func writeRaw(svm *vm, str string) error {
 	return err
 }
 
-// writeLine writes the line str, and its newline unless nl is false. Then
-// the next output writes the newline first.
+// writeLine writes the line str, and its end of line unless nl is false.
+// Then the next output writes the end of line first.
 func writeLine(svm *vm, str string, nl bool) error {
 	if nl {
-		return writeString(svm, str+"\n")
+		return writeString(svm, str+svm.e.nl)
 	}
 	err := writeString(svm, str)
 	svm.missing = true
@@ -106,14 +106,14 @@ func cmd_hold(svm *vm) error {
 
 // ---------------------------------------------------
 func cmd_getapp(svm *vm) error {
-	svm.pat = strings.Join([]string{svm.pat, svm.e.hold}, "\n")
+	svm.pat = svm.pat + svm.e.nl + svm.e.hold
 	svm.ip++
 	return nil
 }
 
 // ---------------------------------------------------
 func cmd_holdapp(svm *vm) error {
-	svm.e.hold = strings.Join([]string{svm.e.hold, svm.pat}, "\n")
+	svm.e.hold = svm.e.hold + svm.e.nl + svm.pat
 	svm.ip++
 	return nil
 }
@@ -168,7 +168,7 @@ func cmd_print(svm *vm) error {
 func cmd_printFirstLine(svm *vm) error {
 	svm.ip++
 
-	idx := strings.IndexRune(svm.pat, '\n')
+	idx := strings.IndexByte(svm.pat, svm.e.delim)
 
 	if idx == -1 {
 		return writeLine(svm, svm.pat, svm.patnl)
@@ -178,7 +178,7 @@ func cmd_printFirstLine(svm *vm) error {
 
 // ---------------------------------------------------
 func cmd_deleteFirstLine(svm *vm) (err error) {
-	idx := strings.IndexRune(svm.pat, '\n')
+	idx := strings.IndexByte(svm.pat, svm.e.delim)
 
 	if idx == -1 {
 		svm.pat = ""
@@ -194,7 +194,7 @@ func cmd_deleteFirstLine(svm *vm) (err error) {
 // ---------------------------------------------------
 func cmd_lineno(svm *vm) error {
 	svm.ip++
-	var lineno = fmt.Sprintf("%d\n", svm.lineno)
+	var lineno = fmt.Sprintf("%d%s", svm.lineno, svm.e.nl)
 	return writeString(svm, lineno)
 }
 
@@ -245,11 +245,11 @@ func cmd_fillNext(svm *vm) error {
 	svm.lineno++
 	svm.modified = false
 
-	line, err := svm.input.ReadString('\n')
+	line, err := svm.input.ReadString(svm.e.delim)
 	svm.nxtOff = svm.readOff
 	svm.readOff += int64(len(line))
-	svm.nxtnl = strings.HasSuffix(line, "\n")
-	svm.nxtl = strings.TrimSuffix(line, "\n")
+	svm.nxtnl = strings.HasSuffix(line, svm.e.nl)
+	svm.nxtl = strings.TrimSuffix(line, svm.e.nl)
 
 	if err == io.EOF {
 		if len(line) == 0 {
@@ -278,7 +278,7 @@ func cmd_newFillNextAppend(quiet bool) instruction {
 		err := cmd_fillNext(svm) // usually increments ip for us...
 		if err == nil {
 			lines[1] = svm.pat
-			svm.pat = strings.Join(lines, "\n")
+			svm.pat = strings.Join(lines, svm.e.nl)
 		}
 		return err
 	}
@@ -449,7 +449,7 @@ func cmd_newWriter(e *Engine, filename string, first bool) (instruction, error) 
 	// line returns the text to write, and whether it ends with a newline
 	line := func(svm *vm) (string, bool) {
 		if first {
-			if i := strings.IndexByte(svm.pat, '\n'); i >= 0 {
+			if i := strings.IndexByte(svm.pat, svm.e.delim); i >= 0 {
 				return svm.pat[:i], true
 			}
 		}
@@ -477,7 +477,7 @@ func cmd_newWriter(e *Engine, filename string, first bool) (instruction, error) 
 		svm.ip++
 		text, nl := line(svm)
 		if nl {
-			text += "\n"
+			text += svm.e.nl
 		}
 		_, err := io.WriteString(w, text)
 		return err
@@ -501,7 +501,7 @@ func cmd_newLineReader(filename string) instruction {
 			}
 		}
 		line := rest
-		if i := strings.IndexByte(rest, '\n'); i >= 0 {
+		if i := strings.IndexByte(rest, svm.e.delim); i >= 0 {
 			line = rest[:i+1]
 		}
 		svm.e.lines[filename] = rest[len(line):]
@@ -519,30 +519,44 @@ var errSubprocess = errors.New("error in subprocess")
 // cmd_newExec returns the 'e' command of GNU sed. With a command, it runs
 // the command and writes what the command writes, at once. Without one,
 // it runs the pattern space as a command, and puts what the command
-// writes, without its last newline, in the pattern space.
+// writes, without its last end of line, in the pattern space.
 func cmd_newExec(command string) instruction {
 	return func(svm *vm) error {
-		text := command
-		if text == "" {
-			text = svm.pat
+		if command == "" {
+			if err := execPattern(svm); err != nil {
+				return err
+			}
+			svm.ip++
+			return nil
 		}
 		if svm.e.run == nil {
 			return errSubprocess
 		}
-		out, err := svm.e.run(text)
+		out, err := svm.e.run(command)
 		if err != nil {
 			return err
 		}
 		svm.ip++
-		if command == "" {
-			svm.pat = strings.TrimSuffix(string(out), "\n")
-			return nil
-		}
 		if len(out) == 0 {
 			return nil
 		}
 		return writeString(svm, string(out))
 	}
+}
+
+// execPattern runs the pattern space as a command, for e and the flag e of
+// s, and puts what the command writes, without its last end of line, in
+// the pattern space.
+func execPattern(svm *vm) error {
+	if svm.e.run == nil {
+		return errSubprocess
+	}
+	out, err := svm.e.run(svm.pat)
+	if err != nil {
+		return err
+	}
+	svm.pat = strings.TrimSuffix(string(out), svm.e.nl)
+	return nil
 }
 
 // cmd_fileName is the 'F' command of GNU sed: it writes the name of the
@@ -553,7 +567,7 @@ func cmd_fileName(svm *vm) error {
 	if svm.namer != nil {
 		name = svm.namer.FileName(svm.curOff)
 	}
-	return writeString(svm, name+"\n")
+	return writeString(svm, name+svm.e.nl)
 }
 
 // cmd_newList returns the 'l' command of GNU sed: it writes the pattern
@@ -566,7 +580,7 @@ func cmd_newList(width int) instruction {
 		if w < 0 {
 			w = svm.e.lineLen
 		}
-		return writeString(svm, listText(svm.pat, w))
+		return writeString(svm, listText(svm.pat, w, svm.e.nl))
 	}
 }
 
@@ -575,8 +589,8 @@ func cmd_newList(width int) instruction {
 // character is an escape, as \t or \303, even in a UTF-8 locale. A line
 // ends with a backslash before the next escape would make it width bytes
 // or longer, and the text ends with $. A width of 0 or less does not wrap
-// the lines.
-func listText(pat string, width int) string {
+// the lines. nl ends each line of the text.
+func listText(pat string, width int, nl string) string {
 	var b strings.Builder
 	n := 0
 	for i := 0; i < len(pat); i++ {
@@ -607,13 +621,13 @@ func listText(pat string, width int) string {
 			}
 		}
 		if width > 0 && n+len(esc) > width-1 {
-			b.WriteString("\\\n")
+			b.WriteString("\\" + nl)
 			n = 0
 		}
 		b.WriteString(esc)
 		n += len(esc)
 	}
-	b.WriteString("$\n")
+	b.WriteString("$" + nl)
 	return b.String()
 }
 

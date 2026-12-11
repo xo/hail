@@ -676,6 +676,40 @@ cases:
   - name: a label ends at a closing brace
     args: [sed, -n, "1{b};p"]
     stdin: "a\nb\n"
+  - name: s with e
+    args: [sed, "s/x/echo hi/e"]
+    stdin: "x\nb\n"
+  - name: s with e of a command without a newline
+    args: [sed, "s/x/printf hi/e"]
+    stdin: "x\nb\n"
+  - name: s with p before e
+    args: [sed, "s/x/echo hi/pe"]
+    stdin: "x\nb\n"
+  - name: s with e before p
+    args: [sed, "s/x/echo hi/ep"]
+    stdin: "x\nb\n"
+  - name: s with p before e and -n
+    args: [sed, -n, "s/x/echo hi/pe"]
+    stdin: "x\nb\n"
+  - name: s with e and no match
+    args: [sed, "s/y/echo hi/e"]
+    stdin: "x\n"
+  - name: s with e and w
+    args: [sed, "s/x/echo hi/ew out", f]
+    files:
+      - {path: f, data: "x\nb\n"}
+  - name: s with e that writes nothing
+    args: [sed, "s/x/cat no/e"]
+    stdin: "x\n"
+  - name: s with e of the whole pattern space
+    args: [sed, "s/^/echo /e"]
+    stdin: "a\nb\n"
+  - name: s with e in sandbox mode
+    args: [sed, --sandbox, "s/x/echo hi/e"]
+    stdin: "x\n"
+  - name: s with e and w in sandbox mode
+    args: [sed, --sandbox, "s/x/echo hi/pew out"]
+    stdin: "x\n"
   - name: v
     args: [sed, -n, "v;p"]
     stdin: "a\n"
@@ -772,7 +806,62 @@ cases:
   - name: -z
     args: [sed, -z, s/a/b/]
     stdin: "a\x00b\x00"
-    skip: "the engine reads lines that end with a newline, so the applet refuses -z (W138)"
+  - name: -z keeps newlines in a line
+    args: [sed, -z, "s/^./X/g;s/\\n/N/"]
+    stdin: "a\nb\x00c\n"
+  - name: -z with a last line without a NUL byte
+    args: [sed, -z, p]
+    stdin: "a\x00b"
+  - name: --null-data and --zero-terminated
+    args: [sed, --null-data, --zero-terminated, -n, "$p"]
+    stdin: "a\x00b\x00"
+  - name: -z with N, P and D
+    args: [sed, -z, "$!N;P;D"]
+    stdin: "a\nb\x00c\x00d\x00"
+  - name: -z with D without a NUL byte
+    args: [sed, -z, D]
+    stdin: "a\nb\x00"
+  - name: -z with G and H
+    args: [sed, -z, "G;H"]
+    stdin: "a\x00b\x00"
+  - name: -z with = and F
+    args: [sed, -z, "=;F"]
+    stdin: "a\x00b\x00"
+  - name: -z with l
+    args: [sed, -z, -n, "l;l 5;G;l"]
+    stdin: "a\nbcdefgh\x00"
+  - name: -z with i, a and c
+    args: [sed, -z, -e, "1i\\", -e, "I\\", -e, J, -e, "1a A", -e, "2c C"]
+    stdin: "a\x00b\x00"
+  - name: -z with a after a last line without a NUL byte
+    args: [sed, -z, "$a A"]
+    stdin: "a\x00b"
+  - name: -z with r and R
+    args: [sed, -z, "r rn\nR rz", f]
+    files:
+      - {path: f, data: "a\x00b\x00c\x00"}
+      - {path: rn, data: "r1\nr2"}
+      - {path: rz, data: "R1\x00R2"}
+  - name: -z with w and W
+    args: [sed, -z, -n, "N;w out\nW /dev/stdout", f]
+    files:
+      - {path: f, data: "a\nb\x00c\x00d"}
+  - name: -z with two files
+    args: [sed, -z, -n, "p;F", f, g]
+    files:
+      - {path: f, data: "a\x00b"}
+      - {path: g, data: "c\x00"}
+  - name: -z with -s
+    args: [sed, -z, -s, "$=", f, g]
+    files:
+      - {path: f, data: "a\x00b\x00"}
+      - {path: g, data: "c\nd"}
+  - name: M does not anchor at a newline with -z
+    args: [sed, -z, "s/^b/X/M;s/a$/Y/M"]
+    stdin: "a\nb\x00"
+  - name: e with -z
+    args: [sed, -z, -e, "1e", -e, "2e echo X"]
+    stdin: "echo hi\x00b\x00"
   # the command line
   - name: --posix is accepted
     args: [sed, --posix, s/a/b/]

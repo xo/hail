@@ -158,6 +158,16 @@ func lineCondition(tok *token) (condition, error) {
 	return numbercond(n[0]), nil
 }
 
+// endText returns the text of i or c, which ends with a newline, with the
+// end of line of e in place of that newline. GNU sed ends these two texts
+// so, but not the text of a.
+func (e *Engine) endText(text string) string {
+	if e.delim != '\n' && strings.HasSuffix(text, "\n") {
+		return text[:len(text)-1] + e.nl
+	}
+	return text
+}
+
 // Atoi reads s as atoi of C does, as GNU sed reads a length of the lines
 // of l and of sed -l: after blanks, an optional sign and the digits up to
 // the first other character. It returns 0 when s has no digits or does not
@@ -343,7 +353,7 @@ func compile_twocond(ps *parseState, c1 condition) {
 		// it has to be able to talk to the condition
 		// to know when it's the last line of the change
 		tc := newTwoCond(ps.e, c1, c2, len(ps.ins)+1, 0)
-		ps.ins = append(ps.ins, tc.run, cmd_newChanger(tok.args[0], tc))
+		ps.ins = append(ps.ins, tc.run, cmd_newChanger(ps.e.endText(tok.args[0]), tc))
 		tc.unmetloc = len(ps.ins)
 	default:
 		tc := newTwoCond(ps.e, c1, c2, len(ps.ins)+1, 0)
@@ -390,7 +400,7 @@ func compile_cmd(ps *parseState, cmd *token) {
 		compile_branchTarget(ps, len(ps.ins), cmd)
 		ps.ins = append(ps.ins, zeroBranch) // placeholder
 	case 'c':
-		ps.ins = append(ps.ins, cmd_newChanger(cmd.args[0], nil))
+		ps.ins = append(ps.ins, cmd_newChanger(ps.e.endText(cmd.args[0]), nil))
 	case 'd':
 		ps.ins = append(ps.ins, zeroBranch)
 	case 'g':
@@ -398,7 +408,7 @@ func compile_cmd(ps *parseState, cmd *token) {
 	case 'h':
 		ps.ins = append(ps.ins, cmd_hold)
 	case 'i':
-		ps.ins = append(ps.ins, cmd_newInserter(cmd.args[0]))
+		ps.ins = append(ps.ins, cmd_newInserter(ps.e.endText(cmd.args[0])))
 	case 'n':
 		if !ps.quiet {
 			ps.ins = append(ps.ins, cmd_print)
@@ -439,7 +449,7 @@ func compile_cmd(ps *parseState, cmd *token) {
 		if d := []rune(cmd.args[3]); len(d) > 0 {
 			delim = d[0]
 		}
-		if cmd.args[4] != "" && ps.e.sandbox {
+		if (cmd.args[4] != "" || strings.ContainsRune(cmd.args[2], 'e')) && ps.e.sandbox {
 			ps.err = &SandboxError{Line: cmd.at.line, Pos: cmd.at.pos}
 			break
 		}

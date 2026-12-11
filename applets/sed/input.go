@@ -100,7 +100,7 @@ func (s *source) Read(p []byte) (int, error) {
 				s.newline = false
 				s.buf = append(s.buf[:0], p[:n]...)
 				s.pending = s.buf
-				p[0] = '\n'
+				p[0] = s.c.delim()
 				n = 1
 			}
 		}
@@ -156,7 +156,7 @@ func (s *source) close() {
 	if s.file != nil {
 		_ = s.file.Close()
 	}
-	if s.read && s.last != '\n' {
+	if s.read && s.last != s.c.delim() {
 		s.newline = true
 	}
 	s.cur, s.file, s.read = nil, nil, false

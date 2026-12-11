@@ -33,8 +33,8 @@
 //     a line after that line, which N read past, is not in the range. When
 //     N read past the line number that starts a range, the range starts.
 //   - c works in a block.
-//   - The commands e, F, l, R, v, W and z, and the flag w of s, of GNU sed
-//     exist. e runs its
+//   - The commands e, F, l, R, v, W and z, the flags e and w of s, and the
+//     lines that end with a NUL byte of sed -z, of GNU sed exist. e runs its
 //     command through [Options], and F asks the input for the name of a
 //     file through [FileNamer].
 package gosed
@@ -84,6 +84,11 @@ type Options struct {
 	// Version is the version of GNU sed that the engine follows, for v.
 	// Without it, the version is DefaultVersion.
 	Version string
+	// NullData ends each line of the input and of the output with a NUL
+	// byte in place of a newline, as sed -z. The commands that join or
+	// split the lines of the pattern space and the hold space use the NUL
+	// byte too, and M no longer anchors at a newline, as in GNU sed.
+	NullData bool
 }
 
 // DefaultVersion is the version of GNU sed that the engine follows, for v.
@@ -142,6 +147,10 @@ type Engine struct {
 	run func(command string) ([]byte, error)
 	// version is the version of GNU sed for v.
 	version string
+	// delim ends a line, and nl holds it as a string: a newline, or a NUL
+	// byte for Options.NullData.
+	delim byte
+	nl    string
 }
 
 // vm is the virtual machine state for a running sed program.
@@ -183,7 +192,11 @@ type instruction func(*vm) error
 // returned engine will be 'nil' and the error will be returned.
 func New(program io.Reader, opts Options) (*Engine, error) {
 	e := &Engine{files: opts.Files, writers: make(map[string]io.Writer), lines: make(map[string]string),
-		sandbox: opts.Sandbox, lineLen: opts.LineLength, run: opts.Run, version: opts.Version}
+		sandbox: opts.Sandbox, lineLen: opts.LineLength, run: opts.Run, version: opts.Version,
+		delim: '\n', nl: "\n"}
+	if opts.NullData {
+		e.delim, e.nl = 0, "\x00"
+	}
 	if e.version == "" {
 		e.version = DefaultVersion
 	}
