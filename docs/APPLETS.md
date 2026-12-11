@@ -550,14 +550,16 @@ hail changed the copy in these ways:
   `a` queued, and `N` on the last line prints the pattern space.
 - The hold space and the last expression stay from one file to the next
   with `-s` and `-i`, and `q` ends every file.
+- The commands `Q` and `T` and the address `FIRST~STEP` of GNU sed exist.
+  A range that ends at a line number ends after one line when it starts
+  at or after that line, as in GNU sed.
 
 The applet differs from GNU sed in these ways. A change to the copy can
 remove each one:
 
-- The addresses `FIRST~STEP`, `ADDR,+N`, `ADDR,~N` and `0,ADDR` do not
-  exist.
-- The commands `e`, `F`, `l`, `Q`, `R`, `T`, `v`, `W` and `z`, and the
-  flags `w` and `e` of `s`, do not exist.
+- The addresses `ADDR,+N`, `ADDR,~N` and `0,ADDR` do not exist.
+- The commands `e`, `F`, `l`, `R`, `v`, `W` and `z`, and the flags `w`
+  and `e` of `s`, do not exist. `q` and `Q` take no exit status.
 - `-z` and `--debug` fail. `-l` is accepted, for the command `l`.
 - The messages of a bad script are those of Go.Sed, and do not name the
   place in the script as GNU sed does. The message of `--sandbox` is the

@@ -15,11 +15,47 @@ type condition interface {
 	isMet(svm *vm) bool
 }
 
+// rangeEnd is a condition that ends a range as a line number does in GNU
+// sed. The range checks it from the line that starts the range on, and
+// not from the line after it.
+type rangeEnd interface {
+	endsRange(svm *vm) bool
+}
+
 // -----------------------------------------------------
 type numbercond int // for matching line number conditions
 
 func (n numbercond) isMet(svm *vm) bool {
 	return svm.lineno == int(n)
+}
+
+// endsRange ends a range at the line n, or at once when the range starts
+// at or after the line n.
+func (n numbercond) endsRange(svm *vm) bool {
+	return svm.lineno >= int(n)
+}
+
+// -----------------------------------------------------
+// stepcond is the address FIRST~STEP of GNU sed: the line FIRST and every
+// STEP lines after it. A STEP of 0 gives the line FIRST alone.
+type stepcond struct {
+	first, step int
+}
+
+func (c stepcond) isMet(svm *vm) bool {
+	if c.step <= 0 {
+		return svm.lineno == c.first
+	}
+	return svm.lineno >= c.first && (svm.lineno-c.first)%c.step == 0
+}
+
+// endsRange ends a range at the first line, from the line that starts the
+// range on, that c matches. A STEP of 0 ends it as the line FIRST does.
+func (c stepcond) endsRange(svm *vm) bool {
+	if c.step <= 0 {
+		return numbercond(c.first).endsRange(svm)
+	}
+	return c.isMet(svm)
 }
 
 // -----------------------------------------------------

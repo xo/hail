@@ -26,6 +26,9 @@
 //     queued. N on the last line prints the pattern space and ends.
 //   - The hold space and the last expression stay from one input to the
 //     next, for sed -s and sed -i.
+//   - The commands Q and T and the address FIRST~STEP of GNU sed exist. A
+//     range that ends at a line number ends after one line when it starts
+//     at or after that line.
 package gosed
 
 import (

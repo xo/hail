@@ -230,6 +230,56 @@ cases:
   stdout: ""
   stderr: ""
   status: 0
+- name: Q
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+- name: Q drops the text of a
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+- name: Q ends every file with -s
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+  - path: g
+    data: |
+      c
+      d
+    mode: "644"
+- name: T
+  stdout: |
+    A!
+    b
+  stderr: ""
+  status: 0
+- name: T with a label
+  stdout: |
+    A!
+    b
+  stderr: ""
+  status: 0
+- name: t resets T
+  stdout: |
+    A
+    b?!
+  stderr: ""
+  status: 0
+- name: a loop with t and T
+  stdout: |
+    AbA
+    b
+  stderr: ""
+  status: 0
 - name: the line number
   stdout: |
     3
@@ -318,6 +368,56 @@ cases:
   stdout: |
     1
     3
+  stderr: ""
+  status: 0
+- name: a step from line 0
+  stdout: |
+    1
+    2
+    4
+    5
+    7
+  stderr: ""
+  status: 0
+- name: a step of 0
+  stdout: |
+    2
+  stderr: ""
+  status: 0
+- name: a step without a number
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+- name: not a step
+  stdout: |
+    1
+    3
+    4
+    6
+  stderr: ""
+  status: 0
+- name: a range to a step
+  stdout: |
+    3
+    4
+  stderr: ""
+  status: 0
+- name: a range to a step that its first line matches
+  stdout: |
+    5
+  stderr: ""
+  status: 0
+- name: a range from a step
+  stdout: |
+    2
+    3
+    6
+  stderr: ""
+  status: 0
+- name: a range to a line before it
+  stdout: |
+    c
   stderr: ""
   status: 0
 - name: a range of a count

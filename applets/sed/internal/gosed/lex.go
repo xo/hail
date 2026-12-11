@@ -140,6 +140,32 @@ func readNumber(r *locReader, character rune) (string, error) {
 	return buffer.String(), err
 }
 
+// readAddress reads the address of a line that starts with the digit
+// character: a number, or FIRST~STEP as in GNU sed. It returns the number,
+// or the numbers FIRST and STEP. A missing STEP is 0, as in GNU sed.
+func readAddress(r *locReader, character rune) ([]string, error) {
+	num, err := readNumber(r, character)
+	if err != nil {
+		return []string{num}, err
+	}
+	c, _, err := r.ReadRune()
+	if err != nil {
+		return []string{num}, err
+	}
+	if c != '~' {
+		return []string{num}, r.UnreadRune()
+	}
+	c, _, err = r.ReadRune()
+	switch {
+	case err != nil:
+		return []string{num, "0"}, err
+	case !unicode.IsDigit(c):
+		return []string{num, "0"}, r.UnreadRune()
+	}
+	step, err := readNumber(r, c)
+	return []string{num, step}, err
+}
+
 // readDelimited reads until it finds the delimter character,
 // returning the string (not including the delimiter). It does
 // allow the delimiter to be escaped by a backslash ('\'), and it
@@ -483,7 +509,7 @@ func lex(r *bufio.Reader) ([]*token, error) {
 			var label string
 			label, err = readIdentifier(&rdr)
 			toks = append(toks, &token{topLoc, tok_LABEL, cur, []string{label}})
-		case 'b', 't': // branches...
+		case 'b', 't', 'T': // branches...
 			var label string
 			label, err = readIdentifier(&rdr)
 			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{label}})
@@ -509,9 +535,9 @@ func lex(r *bufio.Reader) ([]*token, error) {
 			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{fname}})
 		default:
 			if unicode.IsDigit(cur) {
-				var num string
-				num, err = readNumber(&rdr, cur)
-				toks = append(toks, &token{topLoc, tok_NUM, cur, []string{num}})
+				var args []string
+				args, err = readAddress(&rdr, cur)
+				toks = append(toks, &token{topLoc, tok_NUM, cur, args})
 			} else {
 				// it's just a argument-free command
 				toks = append(toks, &token{topLoc, tok_CMD, cur, nil})

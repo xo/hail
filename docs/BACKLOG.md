@@ -3504,22 +3504,26 @@ and the differences from GNU sed 4.10.
 - The copy keeps carriage returns and a last line without a newline,
   follows GNU sed for the text of `a`, `i` and `c`, and ends every file at
   `q` with `-s` and `-i`.
+- The maintainer asked on 2026-12-12 for `Q`, `T` and `FIRST~STEP`. The
+  copy has them, and a range that ends at a line number before its first
+  line now ends after one line, as in GNU sed.
 - `internal/cmd/appletgolden` now gives the reference its plain name as
   argv[0] when it reads its version, as the cases do. GNU sed names itself
   by argv[0] in its version.
 
-On 2026-12-12 `testdata/applets/sed.yaml` held 140 cases. 128 of them match
+On 2026-12-12 `testdata/applets/sed.yaml` held 155 cases. 144 of them match
 GNU sed 4.10 under Go and TinyGo, in memory, through the standalone binary
-and through a link to hail. 12 are skipped: 8 for a difference of the
+and through a link to hail. 11 are skipped: 7 for a difference of the
 copy, and 4 for the help, the version and the usage of hail (D53). Unit
 tests in `applets/sed/internal/gosed` cover the replacements, the text of
 `a`, `i` and `c`, the long scripts and `r` and `w`.
 
 Open:
 
-- The addresses `FIRST~STEP`, `ADDR,+N`, `ADDR,~N` and `0,ADDR`.
-- The commands `e`, `F`, `l`, `Q`, `R`, `T`, `v`, `W` and `z`, and the
-  flags `w` and `e` of `s`.
+- The addresses `ADDR,+N`, `ADDR,~N` and `0,ADDR`.
+- The commands `e`, `F`, `l`, `R`, `v`, `W` and `z`, and the flags `w`
+  and `e` of `s`.
+- The exit status of `q` and `Q`, as in `q5`.
 - `-z` and `--debug`.
 - The messages of a bad script, with the place in the script that GNU sed
   names.

@@ -139,6 +139,29 @@ cases:
   - name: q with -n
     args: [sed, -n, 2q]
     stdin: "a\nb\nc\n"
+  - name: Q
+    args: [sed, 2Q]
+    stdin: "a\nb\nc\n"
+  - name: Q drops the text of a
+    args: [sed, -e, "2{a x", -e, "Q", -e, "}"]
+    stdin: "a\nb\nc\n"
+  - name: Q ends every file with -s
+    args: [sed, -s, 2Q, f, g]
+    files:
+      - {path: f, data: "a\nb\n"}
+      - {path: g, data: "c\nd\n"}
+  - name: T
+    args: [sed, "s/a/A/;T;s/$/!/"]
+    stdin: "a\nb\n"
+  - name: T with a label
+    args: [sed, "s/a/A/;Tx;s/$/!/;:x"]
+    stdin: "a\nb\n"
+  - name: t resets T
+    args: [sed, "s/a/A/;t;s/$/?/;T;s/$/!/"]
+    stdin: "a\nb\n"
+  - name: a loop with t and T
+    args: [sed, ":x;s/a/A/;tx;Ty;s/$/!/;:y"]
+    stdin: "aba\nb\n"
   - name: the line number
     args: [sed, -n, $=]
     stdin: "a\nb\nc\n"
@@ -182,7 +205,30 @@ cases:
   - name: a step
     args: [sed, -n, 1~2p]
     stdin: "1\n2\n3\n4\n"
-    skip: "the engine has no address FIRST~STEP (W138)"
+  - name: a step from line 0
+    args: [sed, 0~3d]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n"
+  - name: a step of 0
+    args: [sed, -n, 2~0p]
+    stdin: "1\n2\n3\n4\n"
+  - name: a step without a number
+    args: [sed, -n, 3~p]
+    stdin: "1\n2\n3\n4\n"
+  - name: not a step
+    args: [sed, -n, "2~3!p"]
+    stdin: "1\n2\n3\n4\n5\n6\n"
+  - name: a range to a step
+    args: [sed, -n, "/3/,0~4p"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"
+  - name: a range to a step that its first line matches
+    args: [sed, -n, "5,2~3p"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"
+  - name: a range from a step
+    args: [sed, -n, "2~4,3p"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n8\n"
+  - name: a range to a line before it
+    args: [sed, -n, "/c/,2p"]
+    stdin: "a\nb\nc\nd\n"
   - name: a range of a count
     args: [sed, -n, "/b/,+1p"]
     stdin: "a\nb\nc\nd\n"

@@ -13,7 +13,7 @@ var zeroBranch = cmd_newBranch(0)
 type waitingBranch struct {
 	ip     int       // address of the branch to fix up
 	label  string    // the target label
-	letter rune      // 'b' or 't' branch
+	letter rune      // 'b', 't' or 'T' branch
 	loc    *location // the original parse location
 }
 
@@ -22,19 +22,18 @@ const (
 )
 
 type parseState struct {
-	e          *Engine                // the engine
-	toks       []*token               // our input
-	ins        []instruction          // the compiled instructions
-	branches   []waitingBranch        // references to fix up
-	b_labels   map[string]instruction // named b branch labels
-	t_labels   map[string]instruction // named t branch labels
-	blockLevel int                    // how deeply nested are our blocks?
-	quiet      bool                   // are we building a quiet engine (-n sed)?
-	err        error                  // record any errors we encounter
+	e          *Engine         // the engine
+	toks       []*token        // our input
+	ins        []instruction   // the compiled instructions
+	branches   []waitingBranch // references to fix up
+	labels     map[string]int  // where each label is in ins
+	blockLevel int             // how deeply nested are our blocks?
+	quiet      bool            // are we building a quiet engine (-n sed)?
+	err        error           // record any errors we encounter
 }
 
 func parse(e *Engine, input []*token, quiet bool) ([]instruction, error) {
-	ps := &parseState{e: e, toks: input, b_labels: make(map[string]instruction), t_labels: make(map[string]instruction), quiet: quiet}
+	ps := &parseState{e: e, toks: input, labels: make(map[string]int), quiet: quiet}
 
 	ps.ins = append(ps.ins, cmd_fillNext)
 	parse_toplevel(ps)
@@ -47,8 +46,7 @@ func parse(e *Engine, input []*token, quiet bool) ([]instruction, error) {
 		return nil, ps.err
 	}
 
-	ps.b_labels[end_of_program_label] = cmd_newBranch(len(ps.ins))
-	ps.t_labels[end_of_program_label] = cmd_newChangedBranch(len(ps.ins))
+	ps.labels[end_of_program_label] = len(ps.ins)
 	if !ps.quiet {
 		ps.ins = append(ps.ins, cmd_print)
 	}
@@ -61,18 +59,19 @@ func parse(e *Engine, input []*token, quiet bool) ([]instruction, error) {
 func parse_resolveBranches(ps *parseState) {
 	waiting := ps.branches
 	for idx := range waiting {
-		var (
-			ins instruction
-			ok  bool
-		)
-		if waiting[idx].letter == 'b' {
-			ins, ok = ps.b_labels[waiting[idx].label]
-		} else {
-			ins, ok = ps.t_labels[waiting[idx].label]
-		}
+		target, ok := ps.labels[waiting[idx].label]
 		if !ok {
 			ps.err = fmt.Errorf("unknown label %s %v", waiting[idx].label, waiting[idx].loc)
 			break
+		}
+		var ins instruction
+		switch waiting[idx].letter {
+		case 'b':
+			ins = cmd_newBranch(target)
+		case 't':
+			ins = cmd_newChangedBranch(target)
+		case 'T':
+			ins = cmd_newUnchangedBranch(target)
 		}
 		ps.ins[waiting[idx].ip] = ins
 	}
@@ -96,12 +95,12 @@ func parse_toplevel(ps *parseState) {
 		case tok_LABEL:
 			compile_label(ps, tok)
 		case tok_NUM:
-			n, err := strconv.Atoi(tok.args[0])
-			if err != nil {
-				ps.err = fmt.Errorf("Bad number <%s> %v", tok.args[0], &tok.location)
+			var c condition
+			c, ps.err = lineCondition(tok)
+			if ps.err != nil {
 				break
 			}
-			compile_cond(ps, numbercond(n))
+			compile_cond(ps, c)
 		case tok_DOLLAR:
 			compile_cond(ps, eofcond{})
 		case tok_RX:
@@ -126,6 +125,23 @@ func parse_toplevel(ps *parseState) {
 			break
 		}
 	}
+}
+
+// lineCondition returns the condition of the address tok of a line: a
+// number, or FIRST~STEP.
+func lineCondition(tok *token) (condition, error) {
+	var n [2]int
+	for i, arg := range tok.args {
+		v, err := strconv.Atoi(arg)
+		if err != nil {
+			return nil, fmt.Errorf("Bad number <%s> %v", arg, &tok.location)
+		}
+		n[i] = v
+	}
+	if len(tok.args) == 2 {
+		return stepcond{n[0], n[1]}, nil
+	}
+	return numbercond(n[0]), nil
 }
 
 func mustGetToken(ps *parseState) (t *token, ok bool) {
@@ -177,12 +193,7 @@ func compile_twocond(ps *parseState, c1 condition) {
 
 	switch tok.typ {
 	case tok_NUM:
-		n, err := strconv.Atoi(tok.args[0])
-		if err != nil {
-			ps.err = fmt.Errorf("Bad number <%s> %v", tok.args[0], &tok.location)
-			break
-		}
-		c2 = numbercond(n)
+		c2, ps.err = lineCondition(tok)
 	case tok_DOLLAR:
 		c2 = eofcond{}
 	case tok_RX:
@@ -263,7 +274,7 @@ func compile_cmd(ps *parseState, cmd *token) {
 		ps.ins = append(ps.ins, cmd_printFirstLine)
 	case 'a':
 		ps.ins = append(ps.ins, cmd_newAppender(cmd.args[0]))
-	case 'b', 't':
+	case 'b', 't', 'T':
 		compile_branchTarget(ps, len(ps.ins), cmd)
 		ps.ins = append(ps.ins, zeroBranch) // placeholder
 	case 'c':
@@ -285,6 +296,8 @@ func compile_cmd(ps *parseState, cmd *token) {
 		ps.ins = append(ps.ins, cmd_print)
 	case 'q':
 		ps.ins = append(ps.ins, cmd_newQuit(ps.quiet))
+	case 'Q':
+		ps.ins = append(ps.ins, cmd_quitSilent)
 	case 'r':
 		if ps.e.sandbox {
 			ps.err = &SandboxError{Line: cmd.line, Pos: cmd.pos}
@@ -343,9 +356,7 @@ func compile_label(ps *parseState, lbl *token) {
 		return
 	}
 
-	// store a branch instruction to jump to the current location.
-	// They will be inserted into the instruction stream in
-	// the parse_resolveBranches function.
-	ps.b_labels[name] = cmd_newBranch(len(ps.ins))
-	ps.t_labels[name] = cmd_newChangedBranch(len(ps.ins))
+	// note the current location. The branches to it are inserted into
+	// the instruction stream in the parse_resolveBranches function.
+	ps.labels[name] = len(ps.ins)
 }

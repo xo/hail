@@ -71,6 +71,14 @@ func cmd_newQuit(quiet bool) instruction {
 	}
 }
 
+// cmd_quitSilent is the 'Q' command of GNU sed: it ends without printing
+// the pattern space and without the text that 'a' and 'r' queued.
+func cmd_quitSilent(svm *vm) error {
+	svm.quit = true
+	svm.appl = nil
+	return io.EOF
+}
+
 // ---------------------------------------------------
 func cmd_swap(svm *vm) error {
 	svm.pat, svm.e.hold = svm.e.hold, svm.pat
@@ -126,6 +134,21 @@ func cmd_newChangedBranch(target int) instruction {
 			svm.modified = false
 		} else {
 			svm.ip++
+		}
+		return nil
+	}
+}
+
+// cmd_newUnchangedBranch returns the 'T' command of GNU sed: it branches
+// to target when no substitution succeeded since the last input line or
+// the last 't' or 'T'.
+func cmd_newUnchangedBranch(target int) instruction {
+	return func(svm *vm) error {
+		if svm.modified {
+			svm.ip++
+			svm.modified = false
+		} else {
+			svm.ip = target
 		}
 		return nil
 	}
@@ -302,11 +325,15 @@ func (c *cmd_twocond) run(svm *vm) error {
 		if c.start.isMet(svm) {
 			svm.ip = c.metloc
 			c.isOn = true
+			// a line number ends the range on its first line too
+			if e, ok := c.end.(rangeEnd); ok && e.endsRange(svm) {
+				c.offFrom = svm.lineno
+			}
 		} else {
 			svm.ip = c.unmetloc
 		}
 	} else {
-		if c.end.isMet(svm) {
+		if e, ok := c.end.(rangeEnd); ok && e.endsRange(svm) || !ok && c.end.isMet(svm) {
 			c.offFrom = svm.lineno
 		}
 		svm.ip = c.metloc
