@@ -33,6 +33,7 @@
 //     a line after that line, which N read past, is not in the range. When
 //     N read past the line number that starts a range, the range starts.
 //   - c works in a block.
+//   - The commands R, W and z of GNU sed exist.
 package gosed
 
 import (
@@ -44,13 +45,13 @@ import (
 	"github.com/xo/hail/regex"
 )
 
-// Files gives the engine the files of the commands r and w.
+// Files gives the engine the files of the commands r, R, w and W.
 type Files interface {
-	// ReadFile returns the content of the file name for r. On an error
-	// the engine writes nothing, as GNU sed does.
+	// ReadFile returns the content of the file name for r or R. On an
+	// error the engine writes nothing, as GNU sed does.
 	ReadFile(name string) ([]byte, error)
-	// Create opens the file name for w, empty, when the program compiles.
-	// The caller closes it after the engine ends.
+	// Create opens the file name for w or W, empty, when the program
+	// compiles. The caller closes it after the engine ends.
 	Create(name string) (io.Writer, error)
 }
 
@@ -97,6 +98,8 @@ type Engine struct {
 	// ranges holds the ranges of the program, which start again at
 	// each input, as with sed -s in GNU sed.
 	ranges []*cmd_twocond
+	// lines holds what is left of each file of R.
+	lines map[string]string
 }
 
 // vm is the virtual machine state for a running sed program.
@@ -133,7 +136,7 @@ type instruction func(*vm) error
 // via the Wrap method. If the provided program has any errors, the
 // returned engine will be 'nil' and the error will be returned.
 func New(program io.Reader, opts Options) (*Engine, error) {
-	e := &Engine{files: opts.Files, writers: make(map[string]io.Writer), sandbox: opts.Sandbox}
+	e := &Engine{files: opts.Files, writers: make(map[string]io.Writer), lines: make(map[string]string), sandbox: opts.Sandbox}
 	if opts.Extended {
 		e.flags |= regex.Extended
 	}

@@ -440,11 +440,23 @@ func cmd_newReader(filename string) instruction {
 // The 'w' command writes the pattern space to the
 // named file, which opens once, empty, when the program
 // compiles, as in GNU sed. /dev/stdout is the output.
-func cmd_newWriter(e *Engine, filename string) (instruction, error) {
+// cmd_newWriter returns the 'w' command, or the 'W' command of GNU sed
+// when first is true, which writes the first line of the pattern space.
+func cmd_newWriter(e *Engine, filename string, first bool) (instruction, error) {
+	// line returns the text to write, and whether it ends with a newline
+	line := func(svm *vm) (string, bool) {
+		if first {
+			if i := strings.IndexByte(svm.pat, '\n'); i >= 0 {
+				return svm.pat[:i], true
+			}
+		}
+		return svm.pat, svm.patnl
+	}
 	if filename == "/dev/stdout" {
 		return func(svm *vm) error {
 			svm.ip++
-			return writeLine(svm, svm.pat, svm.patnl)
+			text, nl := line(svm)
+			return writeLine(svm, text, nl)
 		}, nil
 	}
 	w, ok := e.writers[filename]
@@ -460,13 +472,48 @@ func cmd_newWriter(e *Engine, filename string) (instruction, error) {
 	}
 	return func(svm *vm) error {
 		svm.ip++
-		line := svm.pat
-		if svm.patnl {
-			line += "\n"
+		text, nl := line(svm)
+		if nl {
+			text += "\n"
 		}
-		_, err := io.WriteString(w, line)
+		_, err := io.WriteString(w, text)
 		return err
 	}, nil
+}
+
+// cmd_newLineReader returns the 'R' command of GNU sed: it queues the next
+// line of the file filename, as 'a' queues its text. Every 'R' of one file
+// reads from one place in it. The engine reads the file through [Files]
+// the first time an 'R' runs. A file that does not open, or that has no
+// line left, gives nothing, as in GNU sed.
+func cmd_newLineReader(filename string) instruction {
+	return func(svm *vm) error {
+		svm.ip++
+		rest, ok := svm.e.lines[filename]
+		if !ok {
+			if svm.e.files != nil {
+				if b, err := svm.e.files.ReadFile(filename); err == nil {
+					rest = string(b)
+				}
+			}
+		}
+		line := rest
+		if i := strings.IndexByte(rest, '\n'); i >= 0 {
+			line = rest[:i+1]
+		}
+		svm.e.lines[filename] = rest[len(line):]
+		if line != "" {
+			svm.appl = append(svm.appl, queued{text: line})
+		}
+		return nil
+	}
+}
+
+// cmd_zap is the 'z' command of GNU sed: it empties the pattern space.
+func cmd_zap(svm *vm) error {
+	svm.pat = ""
+	svm.ip++
+	return nil
 }
 
 // FileError is the error of a file of w that does not open.

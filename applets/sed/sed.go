@@ -238,7 +238,8 @@ func (c *cmd) compile(s *script) (res applet.Result, ok bool) {
 	return applet.Result{}, true
 }
 
-// ReadFile reads the file name of the command r, through the invocation.
+// ReadFile reads the file name of the command r or R, through the
+// invocation.
 // /dev/stdin is the standard input.
 func (c *cmd) ReadFile(name string) ([]byte, error) {
 	if name == "/dev/stdin" {
@@ -252,7 +253,7 @@ func (c *cmd) ReadFile(name string) ([]byte, error) {
 	return io.ReadAll(f)
 }
 
-// Create opens the file name of the command w, empty, through the
+// Create opens the file name of the command w or W, empty, through the
 // invocation. /dev/stderr is the standard error. The engine writes
 // /dev/stdout itself.
 func (c *cmd) Create(name string) (io.Writer, error) {

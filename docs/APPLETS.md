@@ -540,10 +540,10 @@ hail changed the copy in these ways:
   channel of 128. When the parser stopped at an error with more than 128
   tokens left, Go.Sed waited for ever. Now the lexer reads the whole script
   before the parser runs.
-- `r` and `w` open their files through the applet, and so through the
-  invocation. `/dev/stdin`, `/dev/stdout` and `/dev/stderr` are the
-  streams of the invocation. With `--sandbox`, the applet refuses `r` and
-  `w` with the message of GNU sed.
+- `r`, `R`, `w` and `W` open their files through the applet, and so
+  through the invocation. `/dev/stdin`, `/dev/stdout` and `/dev/stderr`
+  are the streams of the invocation. With `--sandbox`, the applet refuses
+  them with the message of GNU sed.
 - A line keeps its carriage return, and a last line without a newline
   stays without one.
 - The text of `a`, `i` and `c` follows GNU sed. `q` writes the text that
@@ -561,12 +561,13 @@ hail changed the copy in these ways:
   range, the range starts at the next line. With `-s` and `-i`, each file
   starts the ranges again.
 - `c` works in a block.
+- The commands `R`, `W` and `z` of GNU sed exist.
 
 The applet differs from GNU sed in these ways. A change to the copy can
 remove each one:
 
-- The commands `e`, `F`, `l`, `R`, `v`, `W` and `z`, and the flags `w`
-  and `e` of `s`, do not exist.
+- The commands `e`, `F`, `l` and `v`, and the flags `w` and `e` of `s`,
+  do not exist.
 - A command can come after another without a `;` or a newline, as in
   `q x` or `}p`. GNU sed refuses such a script.
 - `-z` and `--debug` fail. `-l` is accepted, for the command `l`.

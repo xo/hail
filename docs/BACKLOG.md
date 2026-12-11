@@ -3514,11 +3514,13 @@ and the differences from GNU sed 4.10.
 - The maintainer then asked on 2026-12-12 for `ADDR,~N` and `0,ADDR`. The
   copy has them, and the address `\cREc` with another delimiter. With
   `-s` and `-i`, each file now starts the ranges again, as in GNU sed.
+- The maintainer then asked on 2026-12-12 for `R`, `W` and `z`. The copy
+  has them.
 - `internal/cmd/appletgolden` now gives the reference its plain name as
   argv[0] when it reads its version, as the cases do. GNU sed names itself
   by argv[0] in its version.
 
-On 2026-12-12 `testdata/applets/sed.yaml` held 179 cases. 168 of them match
+On 2026-12-12 `testdata/applets/sed.yaml` held 192 cases. 181 of them match
 GNU sed 4.10 under Go and TinyGo, in memory, through the standalone binary
 and through a link to hail. 11 are skipped: 7 for a difference of the
 copy, and 4 for the help, the version and the usage of hail (D53). Unit
@@ -3527,8 +3529,7 @@ tests in `applets/sed/internal/gosed` cover the replacements, the text of
 
 Open:
 
-- The commands `e`, `F`, `l`, `R`, `v`, `W` and `z`, and the flags `w`
-  and `e` of `s`.
+- The commands `e`, `F`, `l` and `v`, and the flags `w` and `e` of `s`.
 - The parser accepts a command after another without a `;` or a newline,
   which GNU sed refuses.
 - `-z` and `--debug`.

@@ -358,12 +358,18 @@ func compile_cmd(ps *parseState, cmd *token) {
 			break
 		}
 		ps.ins = append(ps.ins, subst)
-	case 'w':
+	case 'R':
 		if ps.e.sandbox {
 			ps.err = &SandboxError{Line: cmd.line, Pos: cmd.pos}
 			break
 		}
-		writer, err := cmd_newWriter(ps.e, cmd.args[0])
+		ps.ins = append(ps.ins, cmd_newLineReader(cmd.args[0]))
+	case 'w', 'W':
+		if ps.e.sandbox {
+			ps.err = &SandboxError{Line: cmd.line, Pos: cmd.pos}
+			break
+		}
+		writer, err := cmd_newWriter(ps.e, cmd.args[0], cmd.letter == 'W')
 		if err != nil {
 			ps.err = err
 			break
@@ -371,6 +377,8 @@ func compile_cmd(ps *parseState, cmd *token) {
 		ps.ins = append(ps.ins, writer)
 	case 'x':
 		ps.ins = append(ps.ins, cmd_swap)
+	case 'z':
+		ps.ins = append(ps.ins, cmd_zap)
 	case 'y':
 		trans, err := newTranslation(cmd.args[0], cmd.args[1])
 		if err != nil {

@@ -1238,6 +1238,189 @@ cases:
       a
       b
     mode: "644"
+- name: R
+  stdout: |
+    1
+    x1
+    2
+    x2
+    3
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: r
+    data: |
+      x1
+      x2
+    mode: "644"
+- name: two R of one file
+  stdout: |
+    1
+    x1
+    A
+    x2
+    2
+    x3
+    A
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+    mode: "644"
+  - path: r
+    data: |
+      x1
+      x2
+      x3
+    mode: "644"
+- name: R of a file without a newline at the end
+  stdout: |
+    1
+    y1
+    2
+    y2
+    3
+    y34
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+    mode: "644"
+  - path: r
+    data: |-
+      y1
+      y2
+      y3
+    mode: "644"
+- name: R of a missing file
+  stdout: |
+    1
+    2
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+    mode: "644"
+- name: R in sandbox mode
+  stdout: ""
+  stderr: "sed: -e expression #1, char 1: e/r/w commands disabled in sandbox mode\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+    mode: "644"
+- name: W
+  stdout: |
+    1
+    2
+    3
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: out
+    data: |
+      1
+    mode: "644"
+- name: W and w to one file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: out
+    data: |
+      1
+      1
+      2
+      3
+      3
+    mode: "644"
+- name: W to the standard output
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+    mode: "644"
+- name: W of a last line without a newline
+  stdout: |-
+    a
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |-
+      a
+      b
+    mode: "644"
+  - path: out
+    data: |-
+      a
+      b
+    mode: "644"
+- name: W in sandbox mode
+  stdout: ""
+  stderr: "sed: -e expression #1, char 1: e/r/w commands disabled in sandbox mode\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+    mode: "644"
+- name: z
+  stdout: |
+    1
+    
+    3
+  stderr: ""
+  status: 0
+- name: z after N
+  stdout: |
+    E
+    3
+  stderr: ""
+  status: 0
+- name: z keeps the hold space
+  stdout: |
+    1
+    2
+  stderr: ""
+  status: 0
 - name: an empty a ends the last line
   stdout: |
     a

@@ -563,7 +563,7 @@ func lex(r *bufio.Reader) ([]*token, error) {
 			var num string
 			num, err = readOptionalNumber(&rdr)
 			toks = append(toks, &token{topLoc, tok_NUM, cur, []string{num}})
-		case 'r', 'w':
+		case 'r', 'w', 'R', 'W':
 			var fname string
 			fname, err = readFilename(&rdr)
 			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{fname}})

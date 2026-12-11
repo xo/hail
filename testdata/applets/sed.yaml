@@ -573,6 +573,58 @@ cases:
     args: [sed, -n, "-e", "/a/w out", "-e", "/b/w out", f]
     files:
       - {path: f, data: "a\nb\nc\n"}
+  - name: R
+    args: [sed, "R r", f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+      - {path: r, data: "x1\nx2\n"}
+  - name: two R of one file
+    args: [sed, -e, "R r", -e, "a A", -e, "R r", f]
+    files:
+      - {path: f, data: "1\n2\n"}
+      - {path: r, data: "x1\nx2\nx3\n"}
+  - name: R of a file without a newline at the end
+    args: [sed, "R r", f]
+    files:
+      - {path: f, data: "1\n2\n3\n4\n"}
+      - {path: r, data: "y1\ny2\ny3"}
+  - name: R of a missing file
+    args: [sed, "R nosuch", f]
+    files:
+      - {path: f, data: "1\n2\n"}
+  - name: R in sandbox mode
+    args: [sed, --sandbox, "R r", f]
+    files:
+      - {path: f, data: "1\n"}
+  - name: W
+    args: [sed, "N;W out", f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: W and w to one file
+    args: [sed, -n, -e, "W out", -e, "$!N;w out", f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: W to the standard output
+    args: [sed, -n, "N;N;W /dev/stdout", f]
+    files:
+      - {path: f, data: "1\n2\n3\n"}
+  - name: W of a last line without a newline
+    args: [sed, "W out", f]
+    files:
+      - {path: f, data: "a\nb"}
+  - name: W in sandbox mode
+    args: [sed, --sandbox, "W out", f]
+    files:
+      - {path: f, data: "1\n"}
+  - name: z
+    args: [sed, "2z"]
+    stdin: "1\n2\n3\n"
+  - name: z after N
+    args: [sed, 'N;z;s/^$/E/']
+    stdin: "1\n2\n3\n"
+  - name: z keeps the hold space
+    args: [sed, -n, 'h;z;x;p']
+    stdin: "1\n2\n"
   - name: an empty a ends the last line
     args: [sed, '$a\']
     stdin: "a\nb"
