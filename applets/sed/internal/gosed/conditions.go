@@ -38,6 +38,27 @@ func (n numbercond) endsRange(svm *vm, from int) (end, past bool) {
 }
 
 // -----------------------------------------------------
+// modcond is the end ADDR,~N of a range in GNU sed: the line that starts
+// the range and the lines after it, up to the next line whose number is a
+// multiple of N. It is never met alone.
+type modcond int
+
+func (n modcond) isMet(svm *vm) bool {
+	return false
+}
+
+// endsRange ends a range at the first multiple of N after its first line,
+// as GNU sed does: a range that starts at a multiple of N goes on to the
+// next one. An N of 0 ends the range at once. As with +N, the line after
+// a line that N read past is still in the range.
+func (n modcond) endsRange(svm *vm, from int) (end, past bool) {
+	if n <= 0 {
+		return true, false
+	}
+	return svm.lineno >= from-from%int(n)+int(n), false
+}
+
+// -----------------------------------------------------
 // pluscond is the end ADDR,+N of a range in GNU sed: the line that starts
 // the range and the N lines after it. It is never met alone.
 type pluscond int
@@ -93,8 +114,10 @@ func (r *regexpcond) isMet(svm *vm) (answer bool) {
 	return re != nil && re.Match(svm.pat)
 }
 
-func newRECondition(e *Engine, s, flags string, loc *location) (*regexpcond, error) {
-	re, err := e.compile(s, '/', flags)
+// newRECondition returns the address /RE/, or \cREc for the delimiter
+// delim.
+func newRECondition(e *Engine, s, flags string, delim rune, loc *location) (*regexpcond, error) {
+	re, err := e.compile(s, delim, flags)
 	if err != nil {
 		err = fmt.Errorf("Regexp Error: %s %v", err.Error(), loc)
 	}

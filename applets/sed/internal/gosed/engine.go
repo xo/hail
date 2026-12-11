@@ -27,7 +27,8 @@
 //   - The hold space and the last expression stay from one input to the
 //     next, for sed -s and sed -i.
 //   - The commands Q and T, the exit status of q and Q, and the addresses
-//     FIRST~STEP and ADDR,+N of GNU sed exist. A range that ends at a line
+//     FIRST~STEP, ADDR,+N, ADDR,~N, 0,/RE/ and \cREc of GNU sed exist.
+//   - Each input starts the ranges again. A range that ends at a line
 //     number ends after one line when it starts at or after that line, and
 //     a line after that line, which N read past, is not in the range. When
 //     N read past the line number that starts a range, the range starts.
@@ -93,6 +94,9 @@ type Engine struct {
 	lastRE  *regex.Regexp        // the last expression used, for an empty one
 	flags   regex.Flags          // the flags of every expression
 	sandbox bool                 // refuse r and w
+	// ranges holds the ranges of the program, which start again at
+	// each input, as with sed -s in GNU sed.
+	ranges []*cmd_twocond
 }
 
 // vm is the virtual machine state for a running sed program.
@@ -160,6 +164,9 @@ type Stream struct {
 // string, use RunString instead.
 func (e *Engine) Wrap(input io.Reader) *Stream {
 	bufin := bufio.NewReader(input)
+	for _, r := range e.ranges {
+		r.reset()
+	}
 
 	// prime the engine by resetting the internal flags and filling nxtl...
 	return &Stream{&vm{e: e, ins: e.ins, input: bufin, lineno: -1, ip: -1}}

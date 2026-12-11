@@ -280,7 +280,31 @@ cases:
   - name: a range from line 0
     args: [sed, "0,/a/d"]
     stdin: "a\nb\na\n"
-    skip: "the engine has no address 0 (W138)"
+  - name: a range from line 0 with N
+    args: [sed, -n, "0,/3/{N;p}"]
+    stdin: "1\n2\n3\n4\n5\n"
+  - name: line 0 without an expression
+    args: [sed, -n, "0,3p"]
+    stdin: "a\n"
+    skip: "the messages of the engine differ from GNU sed (W138)"
+  - name: a range to a multiple
+    args: [sed, -n, "/[37]/,~4p"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"
+  - name: a range to a multiple that starts at one
+    args: [sed, -n, "4,~4p"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"
+  - name: a range to a multiple of 0
+    args: [sed, -n, "2,~0p;5,~p"]
+    stdin: "1\n2\n3\n4\n5\n6\n"
+  - name: a range to a multiple with N
+    args: [sed, -n, "2,~3{N;N;N;p}"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n"
+  - name: an address with another delimiter
+    args: [sed, -n, '\,/b,p']
+    stdin: "/usr\n/bin\n"
+  - name: a range with other delimiters
+    args: [sed, -n, '\|b|,\%c%Ip']
+    stdin: "a\nb\nC\nd\n"
   # a, i and c
   - name: a with a backslash and a newline
     args: [sed, "2a\\\nnew"]
@@ -415,6 +439,11 @@ cases:
     files:
       - {path: f, data: "a\nb\n"}
       - {path: g, data: "c\nd\n"}
+  - name: -s starts each range again
+    args: [sed, -s, -n, "/b/,/x/p;0,/a/p", f, g]
+    files:
+      - {path: f, data: "a\nb\n"}
+      - {path: g, data: "x\na\nb\n"}
   - name: --separate numbers each file
     args: [sed, --separate, -n, "$=", f, g]
     files:

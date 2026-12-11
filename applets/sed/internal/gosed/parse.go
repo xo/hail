@@ -95,8 +95,8 @@ func parse_toplevel(ps *parseState) {
 		case tok_LABEL:
 			compile_label(ps, tok)
 		case tok_NUM:
-			if tok.letter == '+' {
-				ps.err = fmt.Errorf("invalid usage of +N as first address %v", &tok.location)
+			if tok.letter == '+' || tok.letter == '~' {
+				ps.err = fmt.Errorf("invalid usage of +N or ~N as first address %v", &tok.location)
 				break
 			}
 			var c condition
@@ -109,7 +109,7 @@ func parse_toplevel(ps *parseState) {
 			compile_cond(ps, eofcond{})
 		case tok_RX:
 			var rx condition
-			rx, ps.err = newRECondition(ps.e, tok.args[0], tok.args[1], &tok.location)
+			rx, ps.err = newRECondition(ps.e, tok.args[0], tok.args[1], tok.letter, &tok.location)
 			if ps.err != nil {
 				break
 			}
@@ -136,8 +136,8 @@ func parse_toplevel(ps *parseState) {
 func lineCondition(tok *token) (condition, error) {
 	var n [2]int
 	for i, arg := range tok.args {
-		if arg == "" && tok.letter == '+' {
-			// GNU sed reads ADDR,+ as ADDR,+0
+		if arg == "" && (tok.letter == '+' || tok.letter == '~') {
+			// GNU sed reads ADDR,+ as ADDR,+0, and ADDR,~ as ADDR,~0
 			continue
 		}
 		v, err := strconv.Atoi(arg)
@@ -149,6 +149,8 @@ func lineCondition(tok *token) (condition, error) {
 	switch {
 	case tok.letter == '+':
 		return pluscond(n[0]), nil
+	case tok.letter == '~':
+		return modcond(n[0]), nil
 	case len(tok.args) == 2:
 		return stepcond{n[0], n[1]}, nil
 	}
@@ -173,11 +175,27 @@ func mustGetToken(ps *parseState) (t *token, ok bool) {
 	return
 }
 
+// isLineZero reports whether c is the line 0, which GNU sed allows only
+// in 0,/RE/.
+func isLineZero(c condition) bool {
+	switch c := c.(type) {
+	case numbercond:
+		return c == 0
+	case stepcond:
+		return c.first == 0 && c.step <= 0
+	}
+	return false
+}
+
 // compile_cond operates when we see a condition. It looks for
 // a closing condition and an inverter '!'
 func compile_cond(ps *parseState, c condition) {
 	tok, ok := mustGetToken(ps)
 	if !ok {
+		return
+	}
+	if isLineZero(c) && tok.typ != tok_COMMA {
+		ps.err = fmt.Errorf("invalid usage of line address 0 %v", &tok.location)
 		return
 	}
 
@@ -218,7 +236,7 @@ func compile_twocond(ps *parseState, c1 condition) {
 	case tok_DOLLAR:
 		c2 = eofcond{}
 	case tok_RX:
-		c2, ps.err = newRECondition(ps.e, tok.args[0], tok.args[1], &tok.location)
+		c2, ps.err = newRECondition(ps.e, tok.args[0], tok.args[1], tok.letter, &tok.location)
 		if ps.err != nil {
 			break
 		}
@@ -227,6 +245,10 @@ func compile_twocond(ps *parseState, c1 condition) {
 	}
 
 	if ps.err != nil {
+		return
+	}
+	if _, rx := c2.(*regexpcond); isLineZero(c1) && !rx {
+		ps.err = fmt.Errorf("invalid usage of line address 0 %v", &tok.location)
 		return
 	}
 
@@ -243,7 +265,7 @@ func compile_twocond(ps *parseState, c1 condition) {
 		if !ok {
 			return
 		}
-		tc := newTwoCond(c1, c2, 0, len(ps.ins)+1)
+		tc := newTwoCond(ps.e, c1, c2, 0, len(ps.ins)+1)
 		ps.ins = append(ps.ins, tc.run)
 		compile_block(ps, tok)
 		tc.metloc = len(ps.ins)
@@ -251,11 +273,11 @@ func compile_twocond(ps *parseState, c1 condition) {
 		// special case for 2-condition change command...
 		// it has to be able to talk to the condition
 		// to know when it's the last line of the change
-		tc := newTwoCond(c1, c2, len(ps.ins)+1, 0)
+		tc := newTwoCond(ps.e, c1, c2, len(ps.ins)+1, 0)
 		ps.ins = append(ps.ins, tc.run, cmd_newChanger(tok.args[0], tc))
 		tc.unmetloc = len(ps.ins)
 	default:
-		tc := newTwoCond(c1, c2, len(ps.ins)+1, 0)
+		tc := newTwoCond(ps.e, c1, c2, len(ps.ins)+1, 0)
 		ps.ins = append(ps.ins, tc.run)
 		compile_block(ps, tok)
 		tc.unmetloc = len(ps.ins)

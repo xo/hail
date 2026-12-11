@@ -509,13 +509,25 @@ func lex(r *bufio.Reader) ([]*token, error) {
 			toks = append(toks, &token{topLoc, tok_RBRACE, cur, nil})
 		case '!':
 			toks = append(toks, &token{topLoc, tok_BANG, cur, nil})
-		case '/':
+		case '/', '\\':
+			// /RE/, or \cREc with the delimiter c. The letter of the
+			// token is the delimiter.
+			delim := cur
+			if cur == '\\' {
+				delim, _, err = rdr.ReadRune()
+				if err == nil && (delim == '\n' || delim == '\\') {
+					err = fmt.Errorf("unexpected delimiter %q", delim)
+				}
+				if err != nil {
+					break
+				}
+			}
 			var rx, flags string
-			rx, err = readDelimited(&rdr, '/')
+			rx, err = readDelimited(&rdr, delim)
 			if err == nil {
 				flags, err = readFlags(&rdr)
 			}
-			toks = append(toks, &token{topLoc, tok_RX, cur, []string{rx, flags}})
+			toks = append(toks, &token{topLoc, tok_RX, delim, []string{rx, flags}})
 		case '$':
 			toks = append(toks, &token{topLoc, tok_DOLLAR, cur, nil})
 		case ':':
@@ -546,8 +558,8 @@ func lex(r *bufio.Reader) ([]*token, error) {
 			var status string
 			status, err = readOptionalNumber(&rdr)
 			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{status}})
-		case '+':
-			// the end ADDR,+N of a range
+		case '+', '~':
+			// the end ADDR,+N or ADDR,~N of a range
 			var num string
 			num, err = readOptionalNumber(&rdr)
 			toks = append(toks, &token{topLoc, tok_NUM, cur, []string{num}})

@@ -528,6 +528,64 @@ cases:
     a
   stderr: ""
   status: 0
+- name: a range from line 0 with N
+  stdout: |
+    1
+    2
+    3
+    4
+  stderr: ""
+  status: 0
+- name: line 0 without an expression
+  stdout: ""
+  stderr: "sed: -e expression #1, char 4: invalid usage of line address 0\n"
+  status: 1
+- name: a range to a multiple
+  stdout: |
+    3
+    4
+    7
+    8
+  stderr: ""
+  status: 0
+- name: a range to a multiple that starts at one
+  stdout: |
+    4
+    5
+    6
+    7
+    8
+  stderr: ""
+  status: 0
+- name: a range to a multiple of 0
+  stdout: |
+    2
+    5
+  stderr: ""
+  status: 0
+- name: a range to a multiple with N
+  stdout: |
+    2
+    3
+    4
+    5
+    6
+    7
+    8
+    9
+  stderr: ""
+  status: 0
+- name: an address with another delimiter
+  stdout: |
+    /bin
+  stderr: ""
+  status: 0
+- name: a range with other delimiters
+  stdout: |
+    b
+    C
+  stderr: ""
+  status: 0
 - name: a with a backslash and a newline
   stdout: |
     a
@@ -815,6 +873,27 @@ cases:
     data: |
       c
       d
+    mode: "644"
+- name: -s starts each range again
+  stdout: |
+    a
+    b
+    x
+    a
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+  - path: g
+    data: |
+      x
+      a
+      b
     mode: "644"
 - name: --separate numbers each file
   stdout: |

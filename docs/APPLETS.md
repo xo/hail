@@ -551,20 +551,20 @@ hail changed the copy in these ways:
 - The hold space and the last expression stay from one file to the next
   with `-s` and `-i`, and `q` ends every file.
 - The commands `Q` and `T`, the exit status of `q` and `Q`, and the
-  addresses `FIRST~STEP` and `ADDR,+N` of GNU sed exist. The status of an
-  input file that sed cannot read replaces the status of `q`, as in GNU
-  sed.
+  addresses `FIRST~STEP`, `ADDR,+N`, `ADDR,~N`, `0,/RE/` and `\cREc` of
+  GNU sed exist. The status of an input file that sed cannot read replaces
+  the status of `q`, as in GNU sed.
 - A range follows the line numbers as GNU sed does. A range that ends at
   a line number ends after one line when it starts at or after that line.
   When `N` reads past the line number that ends a range, the next line is
   not in the range. When `N` reads past the line number that starts a
-  range, the range starts at the next line.
+  range, the range starts at the next line. With `-s` and `-i`, each file
+  starts the ranges again.
 - `c` works in a block.
 
 The applet differs from GNU sed in these ways. A change to the copy can
 remove each one:
 
-- The addresses `ADDR,~N` and `0,ADDR` do not exist.
 - The commands `e`, `F`, `l`, `R`, `v`, `W` and `z`, and the flags `w`
   and `e` of `s`, do not exist.
 - A command can come after another without a `;` or a newline, as in

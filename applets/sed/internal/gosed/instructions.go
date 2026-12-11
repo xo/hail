@@ -308,10 +308,22 @@ type cmd_twocond struct {
 	offFrom  int       // if we saw the end condition, what line was it on?
 	from     int       // the line that started the range
 	ended    bool      // did a range end before?
+	zero     bool      // is the range 0,/RE/, which is on before line 1?
 }
 
-func newTwoCond(c1 condition, c2 condition, metloc int, unmetloc int) *cmd_twocond {
-	return &cmd_twocond{start: c1, end: c2, metloc: metloc, unmetloc: unmetloc}
+// newTwoCond returns a range from c1 to c2, which the engine e starts
+// again at each input.
+func newTwoCond(e *Engine, c1 condition, c2 condition, metloc int, unmetloc int) *cmd_twocond {
+	c := &cmd_twocond{start: c1, end: c2, metloc: metloc, unmetloc: unmetloc, zero: isLineZero(c1)}
+	c.reset()
+	e.ranges = append(e.ranges, c)
+	return c
+}
+
+// reset starts the range again, before the first line of an input. A
+// range 0,/RE/ is on, so that RE can end it at line 1.
+func (c *cmd_twocond) reset() {
+	c.isOn, c.offFrom, c.from, c.ended = c.zero, 0, 0, false
 }
 
 // isLastLine is here to support multi-line "c\" commands.
