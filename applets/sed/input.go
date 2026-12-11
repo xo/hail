@@ -37,6 +37,30 @@ type source struct {
 	pending, buf []byte
 	// err is the error to give after pending.
 	err error
+	// total is the count of the bytes that source gave, and starts holds
+	// where each file that gave a byte starts in them, for F.
+	total  int64
+	starts []fileStart
+}
+
+// fileStart is where the file name starts in the stream of a source.
+type fileStart struct {
+	off  int64
+	name string
+}
+
+// FileName returns the name of the file that holds the byte at the offset
+// off of the stream, for the command F. It is "-" for the standard input,
+// as in GNU sed.
+func (s *source) FileName(off int64) string {
+	name := "-"
+	for _, f := range s.starts {
+		if f.off > off {
+			break
+		}
+		name = f.name
+	}
+	return name
 }
 
 // Read reads the next bytes of the stream.
@@ -50,6 +74,7 @@ func (s *source) Read(p []byte) (int, error) {
 		if len(s.pending) > 0 {
 			n := copy(p, s.pending)
 			s.pending = s.pending[n:]
+			s.total += int64(n)
 			return n, nil
 		}
 		if s.err != nil {
@@ -60,6 +85,15 @@ func (s *source) Read(p []byte) (int, error) {
 		}
 		n, err := s.cur.Read(p)
 		if n > 0 {
+			if !s.read {
+				// the first byte of the file, after the newline that
+				// ends the file before
+				start := s.total
+				if s.newline {
+					start++
+				}
+				s.starts = append(s.starts, fileStart{start, s.name})
+			}
 			s.read, s.last = true, p[n-1]
 			if s.newline {
 				// the newline comes first, and the bytes after it wait
@@ -79,6 +113,7 @@ func (s *source) Read(p []byte) (int, error) {
 			s.err = errRead
 		}
 		if n > 0 {
+			s.total += int64(n)
 			return n, nil
 		}
 	}

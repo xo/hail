@@ -3,6 +3,7 @@ package gosed
 import (
 	"fmt"
 	"strconv"
+	"strings"
 )
 
 // these functions parse the lex'ed tokens (lex.go) and
@@ -155,6 +156,31 @@ func lineCondition(tok *token) (condition, error) {
 		return stepcond{n[0], n[1]}, nil
 	}
 	return numbercond(n[0]), nil
+}
+
+// Atoi reads s as atoi of C does, as GNU sed reads a length of the lines
+// of l and of sed -l: after blanks, an optional sign and the digits up to
+// the first other character. It returns 0 when s has no digits or does not
+// fit.
+func Atoi(s string) int {
+	s = strings.TrimLeft(s, " \t\n\v\f\r")
+	neg := false
+	if s != "" && (s[0] == '-' || s[0] == '+') {
+		neg = s[0] == '-'
+		s = s[1:]
+	}
+	end := 0
+	for end < len(s) && s[end] >= '0' && s[end] <= '9' {
+		end++
+	}
+	n, err := strconv.Atoi(s[:end])
+	if err != nil {
+		return 0
+	}
+	if neg {
+		return -n
+	}
+	return n
 }
 
 // exitStatus returns the exit status s of q or Q, as GNU sed gives it to
@@ -341,6 +367,20 @@ func compile_cmd(ps *parseState, cmd *token) {
 		ps.ins = append(ps.ins, cmd_newQuit(ps.quiet, exitStatus(cmd.args[0])))
 	case 'Q':
 		ps.ins = append(ps.ins, cmd_newQuitSilent(exitStatus(cmd.args[0])))
+	case 'e':
+		if ps.e.sandbox {
+			ps.err = &SandboxError{Line: cmd.line, Pos: cmd.pos}
+			break
+		}
+		ps.ins = append(ps.ins, cmd_newExec(cmd.args[0]))
+	case 'F':
+		ps.ins = append(ps.ins, cmd_fileName)
+	case 'l':
+		width := -1
+		if cmd.args[0] != "" {
+			width = Atoi(cmd.args[0])
+		}
+		ps.ins = append(ps.ins, cmd_newList(width))
 	case 'r':
 		if ps.e.sandbox {
 			ps.err = &SandboxError{Line: cmd.line, Pos: cmd.pos}

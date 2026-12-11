@@ -33,7 +33,9 @@
 //     a line after that line, which N read past, is not in the range. When
 //     N read past the line number that starts a range, the range starts.
 //   - c works in a block.
-//   - The commands R, W and z of GNU sed exist.
+//   - The commands e, F, l, R, W and z of GNU sed exist. e runs its
+//     command through [Options], and F asks the input for the name of a
+//     file through [FileNamer].
 package gosed
 
 import (
@@ -69,8 +71,23 @@ type Options struct {
 	// Files opens the files of r and w. Without it, r reads nothing and w
 	// fails to compile.
 	Files Files
-	// Sandbox refuses r and w with a *SandboxError, as sed --sandbox.
+	// Sandbox refuses e, r, R, w and W with a *SandboxError, as sed
+	// --sandbox.
 	Sandbox bool
+	// LineLength is the length of the lines of l, as sed -l gives it. A
+	// length of 0 or less does not wrap the lines.
+	LineLength int
+	// Run runs the command of e, as sh -c runs it, and returns what it
+	// writes to its standard output. Without it, e fails when it runs.
+	Run func(command string) ([]byte, error)
+}
+
+// FileNamer is an input of several files, for F. FileName returns the
+// name of the file that holds the byte at the offset off of the input, or
+// "-" for the standard input. The engine gives F "-" for an input that is
+// not a FileNamer.
+type FileNamer interface {
+	FileName(off int64) string
 }
 
 // SandboxError is the error of r or w under Options.Sandbox. Line and Pos
@@ -100,6 +117,10 @@ type Engine struct {
 	ranges []*cmd_twocond
 	// lines holds what is left of each file of R.
 	lines map[string]string
+	// lineLen is the length of the lines of l.
+	lineLen int
+	// run runs the command of e.
+	run func(command string) ([]byte, error)
 }
 
 // vm is the virtual machine state for a running sed program.
@@ -121,6 +142,10 @@ type vm struct {
 	modified bool          // have we modified the pattern space?
 	quit     bool          // did 'q' end the program?
 	status   int           // the exit status of 'q' or 'Q'
+	namer    FileNamer     // the names of the files of the input, or nil
+	readOff  int64         // the offset of the input after the next line
+	nxtOff   int64         // the offset of the next line in the input
+	curOff   int64         // the offset of the line of the pattern space
 }
 
 // queued is a text that 'a' queued, or the name of a file that 'r' queued.
@@ -136,7 +161,8 @@ type instruction func(*vm) error
 // via the Wrap method. If the provided program has any errors, the
 // returned engine will be 'nil' and the error will be returned.
 func New(program io.Reader, opts Options) (*Engine, error) {
-	e := &Engine{files: opts.Files, writers: make(map[string]io.Writer), lines: make(map[string]string), sandbox: opts.Sandbox}
+	e := &Engine{files: opts.Files, writers: make(map[string]io.Writer), lines: make(map[string]string),
+		sandbox: opts.Sandbox, lineLen: opts.LineLength, run: opts.Run}
 	if opts.Extended {
 		e.flags |= regex.Extended
 	}
@@ -172,7 +198,9 @@ func (e *Engine) Wrap(input io.Reader) *Stream {
 	}
 
 	// prime the engine by resetting the internal flags and filling nxtl...
-	return &Stream{&vm{e: e, ins: e.ins, input: bufin, lineno: -1, ip: -1}}
+	v := &vm{e: e, ins: e.ins, input: bufin, lineno: -1, ip: -1}
+	v.namer, _ = input.(FileNamer)
+	return &Stream{v}
 }
 
 // Quit reports whether the command q or Q ended the program.

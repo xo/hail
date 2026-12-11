@@ -10,6 +10,7 @@ package sed
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"errors"
 	"io"
@@ -51,6 +52,8 @@ type cmd struct {
 	quiet, extended, separate, unbuffered bool
 	follow, sandbox, inPlace              bool
 	suffix                                string
+	// lineLen is the length of the lines of the command l.
+	lineLen int
 
 	// outputs holds the files of w, which close at the end.
 	outputs []*output
@@ -82,7 +85,7 @@ func (e *writeError) Unwrap() error {
 
 // run runs sed.
 func run(ctx context.Context, inv *applet.Invocation) applet.Result {
-	c := &cmd{inv: inv}
+	c := &cmd{inv: inv, lineLen: 70}
 	var s script
 	var refused string
 	ops, res, ok := inv.Parse(applet.Spec{
@@ -102,11 +105,12 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			Bool("follow-symlinks", "edit the file that a symbolic link names, with -i", ox.Bind(&c.follow)).
 			Var("in-place", "edit the files in place, and keep each file before as a backup with the SUFFIX", ox.HookT, ox.Short("i"), ox.OptionalValue("SUFFIX"),
 				ox.Default(func(_ *ox.Context, suffix string) { c.inPlace, c.separate, c.suffix = true, true, suffix })).
-			String("line-length", "accepted, for the command l, which the applet does not have", ox.Short("l"), ox.Spec("N")).
+			Var("line-length", "wrap the lines of the command l at the length N, or never for 0", ox.HookT, ox.Short("l"), ox.Spec("N"),
+				ox.Default(func(_ *ox.Context, n string) { c.lineLen = gosed.Atoi(n) })).
 			Bool("posix", "accepted, and ignored").
 			Bool("regexp-extended", "read extended regular expressions", ox.Short("E"), ox.Aliases("r"), ox.Bind(&c.extended)).
 			Bool("separate", "read the files one at a time, and not as one stream", ox.Short("s"), ox.Bind(&c.separate)).
-			Bool("sandbox", "refuse the commands r and w", ox.Bind(&c.sandbox)).
+			Bool("sandbox", "refuse the commands e, r, R, w and W", ox.Bind(&c.sandbox)).
 			Bool("unbuffered", "read as little as it can, and write each line at once", ox.Short("u"), ox.Bind(&c.unbuffered)).
 			Hook("null-data", "not supported", func(*ox.Context) { refused = "--null-data" }, ox.Short("z"), ox.Aliases("zero-terminated")).
 			Bool("binary", "accepted, and ignored", ox.Short("b"), ox.Hidden(true)),
@@ -125,7 +129,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		s.addExpr(ops[0])
 		ops = ops[1:]
 	}
-	if res, ok := c.compile(&s); !ok {
+	if res, ok := c.compile(ctx, &s); !ok {
 		c.closeOutputs()
 		return res
 	}
@@ -210,16 +214,21 @@ func (c *cmd) addFile(s *script, name string) error {
 }
 
 // compile compiles the script s. ok is false when sed must end with res.
-func (c *cmd) compile(s *script) (res applet.Result, ok bool) {
+// The command e runs under ctx.
+func (c *cmd) compile(ctx context.Context, s *script) (res applet.Result, ok bool) {
 	src := s.String()
 	// GNU sed reads "#n" on the first line alone as -n
 	quiet := c.quiet || src == "#n" || strings.HasPrefix(src, "#n\n")
 	engine, err := gosed.New(strings.NewReader(src), gosed.Options{
-		Quiet:    quiet,
-		Extended: c.extended,
-		UTF8:     c.inv.LocaleUTF8("LC_CTYPE"),
-		Files:    c,
-		Sandbox:  c.sandbox,
+		Quiet:      quiet,
+		Extended:   c.extended,
+		UTF8:       c.inv.LocaleUTF8("LC_CTYPE"),
+		Files:      c,
+		Sandbox:    c.sandbox,
+		LineLength: c.lineLen,
+		Run: func(command string) ([]byte, error) {
+			return c.runShell(ctx, command)
+		},
 	})
 	var se *gosed.SandboxError
 	var fe *gosed.FileError
@@ -237,6 +246,31 @@ func (c *cmd) compile(s *script) (res applet.Result, ok bool) {
 	c.engine = engine
 	return applet.Result{}, true
 }
+
+// runShell runs the command command of e as sh -c, through the runner of
+// the invocation, as GNU sed runs it through popen. The command reads the
+// standard input of sed, and writes its errors to the standard error of
+// sed. runShell returns what the command writes to its standard output.
+// Its exit status does not matter, as in GNU sed.
+func (c *cmd) runShell(ctx context.Context, command string) ([]byte, error) {
+	if c.inv.Runner == nil {
+		return nil, errSubprocess
+	}
+	var out bytes.Buffer
+	child := *c.inv
+	child.Stdout = &out
+	if _, err := c.inv.Runner.Run(ctx, &child, []string{"sh", "-c", command}); err != nil {
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		return nil, errSubprocess
+	}
+	return out.Bytes(), nil
+}
+
+// errSubprocess is the error of e when its command does not run, with the
+// message of GNU sed.
+var errSubprocess = errors.New("error in subprocess")
 
 // ReadFile reads the file name of the command r or R, through the
 // invocation.
@@ -329,6 +363,8 @@ func (c *cmd) stream(ctx context.Context, names []string, out *bufio.Writer) (qu
 			return false, err
 		case errors.As(err, &we):
 			return false, err
+		case err != nil && ctx.Err() != nil:
+			return false, ctx.Err()
 		case err != nil:
 			c.inv.Errorf("%s", err.Error())
 			c.status = statusFatal

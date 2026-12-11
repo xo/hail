@@ -439,6 +439,25 @@ cases:
     files:
       - {path: f, data: "a\nb\n"}
       - {path: g, data: "c\nd\n"}
+  - name: F of the standard input
+    args: [sed, F]
+    stdin: "a\nb\n"
+  - name: F of two files
+    args: [sed, -n, F, f, "-", g]
+    stdin: "x\n"
+    files:
+      - {path: f, data: "a\nb\n"}
+      - {path: g, data: "c"}
+  - name: F after N across two files
+    args: [sed, -n, "1F;N;F", f, g]
+    files:
+      - {path: f, data: "a\nb\n"}
+      - {path: g, data: "c\nd\n"}
+  - name: F with -s
+    args: [sed, -s, -n, "$F", f, ./g]
+    files:
+      - {path: f, data: "a\nb\n"}
+      - {path: g, data: "c\nd\n"}
   - name: -s starts each range again
     args: [sed, -s, -n, "/b/,/x/p;0,/a/p", f, g]
     files:
@@ -616,6 +635,57 @@ cases:
     args: [sed, --sandbox, "W out", f]
     files:
       - {path: f, data: "1\n"}
+  - name: e with a command
+    args: [sed, "1e echo X"]
+    stdin: "a\nb\n"
+  - name: e with a command and -n
+    args: [sed, -n, "2e echo X"]
+    stdin: "a\nb\n"
+  - name: e of the pattern space
+    args: [sed, "1e"]
+    stdin: "echo hi\nb\n"
+  - name: e of a command without a newline
+    args: [sed, "1e printf X"]
+    stdin: "a\nb\n"
+  - name: e before i and a
+    args: [sed, -e, "1e echo X", -e, "1a A", -e, "1i I"]
+    stdin: "a\nb\n"
+  - name: e of two commands
+    args: [sed, "1e echo X; echo Y"]
+    stdin: "a\n"
+  - name: e in a block
+    args: [sed, "1{e echo X\n}"]
+    stdin: "a\nb\n"
+  - name: e in sandbox mode
+    args: [sed, --sandbox, "1e echo X"]
+    stdin: "a\n"
+  - name: l
+    args: [sed, -n, l]
+    stdin: "a\tb\\c\x01\x7f\u00e9\r\x1b\n"
+  - name: l without -n
+    args: [sed, l]
+    stdin: "a\nb"
+  - name: l of a long line
+    args: [sed, -n, l]
+    stdin: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+  - name: l with a length
+    args: [sed, -n, "l 5;l3;l 0"]
+    stdin: "ab\tcd\\efg\x01hij\n"
+  - name: l with a length of 1
+    args: [sed, -n, "l 1"]
+    stdin: "ab\n"
+  - name: l of N
+    args: [sed, -n, "N;l"]
+    stdin: "a\nb\n"
+  - name: -l
+    args: [sed, -n, -l, "6", l]
+    stdin: "abcdefghijkl\n"
+  - name: -l of 0
+    args: [sed, -n, -l, "0", "l;l 4"]
+    stdin: "abcdefghijkl\n"
+  - name: -l as atoi reads it
+    args: [sed, -n, "--line-length= 4x", l]
+    stdin: "abcdefgh\n"
   - name: z
     args: [sed, "2z"]
     stdin: "1\n2\n3\n"
@@ -648,7 +718,7 @@ cases:
   - name: --posix is accepted
     args: [sed, --posix, s/a/b/]
     stdin: "a\n"
-  - name: -l is accepted
+  - name: -l without l
     args: [sed, -l, "5", s/a/b/]
     stdin: "a\n"
   - name: "-- ends the options"

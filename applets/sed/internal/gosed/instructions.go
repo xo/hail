@@ -241,10 +241,13 @@ func cmd_fillNext(svm *vm) error {
 	svm.ip++
 
 	svm.pat, svm.patnl = svm.nxtl, svm.nxtnl
+	svm.curOff = svm.nxtOff
 	svm.lineno++
 	svm.modified = false
 
 	line, err := svm.input.ReadString('\n')
+	svm.nxtOff = svm.readOff
+	svm.readOff += int64(len(line))
 	svm.nxtnl = strings.HasSuffix(line, "\n")
 	svm.nxtl = strings.TrimSuffix(line, "\n")
 
@@ -507,6 +510,111 @@ func cmd_newLineReader(filename string) instruction {
 		}
 		return nil
 	}
+}
+
+// errSubprocess is the error of e when its command does not run. GNU sed
+// gives the same message.
+var errSubprocess = errors.New("error in subprocess")
+
+// cmd_newExec returns the 'e' command of GNU sed. With a command, it runs
+// the command and writes what the command writes, at once. Without one,
+// it runs the pattern space as a command, and puts what the command
+// writes, without its last newline, in the pattern space.
+func cmd_newExec(command string) instruction {
+	return func(svm *vm) error {
+		text := command
+		if text == "" {
+			text = svm.pat
+		}
+		if svm.e.run == nil {
+			return errSubprocess
+		}
+		out, err := svm.e.run(text)
+		if err != nil {
+			return err
+		}
+		svm.ip++
+		if command == "" {
+			svm.pat = strings.TrimSuffix(string(out), "\n")
+			return nil
+		}
+		if len(out) == 0 {
+			return nil
+		}
+		return writeString(svm, string(out))
+	}
+}
+
+// cmd_fileName is the 'F' command of GNU sed: it writes the name of the
+// file of the line of the pattern space, or "-" for the standard input.
+func cmd_fileName(svm *vm) error {
+	svm.ip++
+	name := "-"
+	if svm.namer != nil {
+		name = svm.namer.FileName(svm.curOff)
+	}
+	return writeString(svm, name+"\n")
+}
+
+// cmd_newList returns the 'l' command of GNU sed: it writes the pattern
+// space with each character that does not print as an escape, in lines of
+// the length width, or of the length of [Options] when width is -1.
+func cmd_newList(width int) instruction {
+	return func(svm *vm) error {
+		svm.ip++
+		w := width
+		if w < 0 {
+			w = svm.e.lineLen
+		}
+		return writeString(svm, listText(svm.pat, w))
+	}
+}
+
+// listText returns the text of l for the pattern space pat and the length
+// width, as GNU sed writes it. Each byte that is not a printable ASCII
+// character is an escape, as \t or \303, even in a UTF-8 locale. A line
+// ends with a backslash before the next escape would make it width bytes
+// or longer, and the text ends with $. A width of 0 or less does not wrap
+// the lines.
+func listText(pat string, width int) string {
+	var b strings.Builder
+	n := 0
+	for i := 0; i < len(pat); i++ {
+		c := pat[i]
+		var esc string
+		switch c {
+		case '\\':
+			esc = `\\`
+		case '\a':
+			esc = `\a`
+		case '\b':
+			esc = `\b`
+		case '\f':
+			esc = `\f`
+		case '\n':
+			esc = `\n`
+		case '\r':
+			esc = `\r`
+		case '\t':
+			esc = `\t`
+		case '\v':
+			esc = `\v`
+		default:
+			if c < ' ' || c > '~' {
+				esc = fmt.Sprintf("\\%03o", c)
+			} else {
+				esc = string(c)
+			}
+		}
+		if width > 0 && n+len(esc) > width-1 {
+			b.WriteString("\\\n")
+			n = 0
+		}
+		b.WriteString(esc)
+		n += len(esc)
+	}
+	b.WriteString("$\n")
+	return b.String()
 }
 
 // cmd_zap is the 'z' command of GNU sed: it empties the pattern space.

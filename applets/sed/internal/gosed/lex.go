@@ -342,6 +342,17 @@ func unescape(c rune) rune {
 // readFilename reads the name of the file of r or w: the rest of the line,
 // after blanks, as GNU sed reads it.
 func readFilename(r *locReader) (string, error) {
+	name, err := readLine(r)
+	if err == nil && name == "" {
+		err = fmt.Errorf("missing filename in r/R/w/W commands")
+	}
+	return name, err
+}
+
+// readLine reads the rest of the line after blanks, as for the file name
+// of r or the command of e. A backslash does not go on to the next line,
+// as in GNU sed.
+func readLine(r *locReader) (string, error) {
 	var buffer bytes.Buffer
 	ch, err := skipBlanks(r)
 	for err == nil && ch != '\n' {
@@ -350,9 +361,6 @@ func readFilename(r *locReader) (string, error) {
 	}
 	if err == io.EOF {
 		err = nil
-	}
-	if err == nil && buffer.Len() == 0 {
-		err = fmt.Errorf("missing filename in r/R/w/W commands")
 	}
 	return buffer.String(), err
 }
@@ -554,7 +562,12 @@ func lex(r *bufio.Reader) ([]*token, error) {
 			var txt string
 			txt, err = readText(&rdr)
 			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{txt}})
-		case 'q', 'Q':
+		case 'e':
+			var command string
+			command, err = readLine(&rdr)
+			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{command}})
+		case 'q', 'Q', 'l':
+			// the exit status of q and Q, or the length of the lines of l
 			var status string
 			status, err = readOptionalNumber(&rdr)
 			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{status}})

@@ -874,6 +874,66 @@ cases:
       c
       d
     mode: "644"
+- name: F of the standard input
+  stdout: |
+    -
+    a
+    -
+    b
+  stderr: ""
+  status: 0
+- name: F of two files
+  stdout: |
+    f
+    f
+    -
+    g
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+  - path: g
+    data: c
+    mode: "644"
+- name: F after N across two files
+  stdout: |
+    f
+    f
+    g
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+  - path: g
+    data: |
+      c
+      d
+    mode: "644"
+- name: F with -s
+  stdout: |
+    f
+    ./g
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+  - path: g
+    data: |
+      c
+      d
+    mode: "644"
 - name: -s starts each range again
   stdout: |
     a
@@ -1402,6 +1462,97 @@ cases:
     data: |
       1
     mode: "644"
+- name: e with a command
+  stdout: |
+    X
+    a
+    b
+  stderr: ""
+  status: 0
+- name: e with a command and -n
+  stdout: |
+    X
+  stderr: ""
+  status: 0
+- name: e of the pattern space
+  stdout: |
+    hi
+    b
+  stderr: ""
+  status: 0
+- name: e of a command without a newline
+  stdout: |
+    Xa
+    b
+  stderr: ""
+  status: 0
+- name: e before i and a
+  stdout: |
+    X
+    I
+    a
+    A
+    b
+  stderr: ""
+  status: 0
+- name: e of two commands
+  stdout: |
+    X
+    Y
+    a
+  stderr: ""
+  status: 0
+- name: e in a block
+  stdout: |
+    X
+    a
+    b
+  stderr: ""
+  status: 0
+- name: e in sandbox mode
+  stdout: ""
+  stderr: "sed: -e expression #1, char 2: e/r/w commands disabled in sandbox mode\n"
+  status: 1
+- name: l
+  stdout: "a\\tb\\\\c\\001\\177\\303\\251\\r\\033$\n"
+  stderr: ""
+  status: 0
+- name: l without -n
+  stdout: |-
+    a$
+    a
+    b$
+    b
+  stderr: ""
+  status: 0
+- name: l of a long line
+  stdout: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\naaaaaaaaaaaaaaaaaa$\n"
+  stderr: ""
+  status: 0
+- name: l with a length
+  stdout: "ab\\t\\\ncd\\\\\\\nefg\\\n\\001\\\nhij$\nab\\\n\\t\\\ncd\\\n\\\\\\\nef\\\ng\\\n\\001\\\nhi\\\nj$\nab\\tcd\\\\efg\\001hij$\n"
+  stderr: ""
+  status: 0
+- name: l with a length of 1
+  stdout: "\\\na\\\nb$\n"
+  stderr: ""
+  status: 0
+- name: l of N
+  stdout: "a\\nb$\n"
+  stderr: ""
+  status: 0
+- name: -l
+  stdout: "abcde\\\nfghij\\\nkl$\n"
+  stderr: ""
+  status: 0
+- name: -l of 0
+  stdout: "abcdefghijkl$\nabc\\\ndef\\\nghi\\\njkl$\n"
+  stderr: ""
+  status: 0
+- name: -l as atoi reads it
+  stdout: "abc\\\ndef\\\ngh$\n"
+  stderr: ""
+  status: 0
 - name: z
   stdout: |
     1
@@ -1461,7 +1612,7 @@ cases:
     b
   stderr: ""
   status: 0
-- name: -l is accepted
+- name: -l without l
   stdout: |
     b
   stderr: ""
