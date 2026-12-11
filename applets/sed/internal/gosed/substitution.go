@@ -125,8 +125,9 @@ type part struct {
 // reads it: & is the match, \1 to \9 are its groups, \L and \U turn what
 // follows into lower and upper case up to \E, and \l and \u turn the next
 // character. A backslash before a newline, the delimiter delim, & or a
-// backslash gives that character, and \n, \t and the like give their
-// control characters. groups is the number of groups of the expression,
+// backslash gives that character. \n, \t and the like give their control
+// characters, and \cX, \dNNN, \oNNN and \xHH give their characters, which
+// stand for themselves. groups is the number of groups of the expression,
 // or -1 when it is not known.
 func parseReplacement(s string, delim rune, groups int) ([]part, error) {
 	var parts []part
@@ -162,7 +163,30 @@ func parseReplacement(s string, delim rune, groups int) ([]part, error) {
 				parts = append(parts, part{kind: partCase, text: string(next)})
 			case next == delim || next == '\n' || next == '&' || next == '\\':
 				text.WriteRune(next)
+			case next == 'c':
+				// \c gives a control character, and a backslash at the
+				// end. A backslash before the delimiter or a backslash
+				// after it stands for that character.
+				if i+1 == len(rs) {
+					text.WriteByte('\\')
+					break
+				}
+				i++
+				c := rs[i]
+				if c == '\\' && i+1 < len(rs) && (rs[i+1] == delim || rs[i+1] == '\\') {
+					i++
+					c = rs[i]
+				}
+				v, _ := escapeValue("c" + string(c))
+				text.WriteByte(v)
 			default:
+				// a character from \d, \o or \x stands for itself,
+				// even when it is & or a backslash
+				if v, n := escapeValue(string(rs[i:min(i+4, len(rs))])); n > 0 {
+					text.WriteByte(v)
+					i += n - 1
+					break
+				}
 				text.WriteRune(unescape(next))
 			}
 		}

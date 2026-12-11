@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"io"
 	"unicode"
+	"unicode/utf8"
 )
 
 type location struct {
@@ -217,6 +218,115 @@ func readDelimited(r *locReader, delimiter rune) (string, error) {
 	return buffer.String(), err
 }
 
+// readRegex reads an expression up to the delimiter, and returns it
+// without the delimiter, as GNU sed 4.10 reads it. It keeps each backslash
+// and the character after it, for sedExpr. After \c it keeps one more
+// character, which can be the delimiter or a backslash. The delimiter does
+// not end the expression inside a bracket, such as [/], or inside a class
+// such as [:alpha:] in a bracket. A backslash in a bracket stands for
+// itself, except before n and the delimiter, where it stays with the
+// character after it.
+func readRegex(r *locReader, delimiter rune) (string, error) {
+	var buffer bytes.Buffer
+	// bracket is true inside a bracket. start is true before the first
+	// character of the set, where ] stands for itself, and caret is true
+	// after its ^.
+	var bracket, start, caret bool
+	for {
+		ch, _, err := r.ReadRune()
+		switch {
+		case err == io.EOF:
+			return buffer.String(), fmt.Errorf("end-of-file while looking for %c", delimiter)
+		case err != nil:
+			return buffer.String(), err
+		case ch == '\n':
+			return buffer.String(), fmt.Errorf("end-of-line while looking for %c", delimiter)
+		case !bracket && ch == delimiter:
+			return buffer.String(), nil
+		}
+		buffer.WriteRune(ch)
+		switch {
+		case bracket && ch == '^' && start && !caret:
+			caret = true
+			continue
+		case bracket && ch == ']' && !start:
+			bracket = false
+		case bracket && ch == '[':
+			if err := readClass(r, &buffer, delimiter); err != nil {
+				return buffer.String(), err
+			}
+		case bracket && ch == '\\':
+			next, _, err := r.ReadRune()
+			switch {
+			case err != nil:
+				continue
+			case next == 'n' || next == delimiter:
+				buffer.WriteRune(next)
+			default:
+				err = r.UnreadRune()
+			}
+			if err != nil {
+				return buffer.String(), err
+			}
+		case bracket:
+		case ch == '[':
+			bracket, start, caret = true, true, false
+			continue
+		case ch == '\\':
+			// \c takes the character after it too
+			for n := 0; n < 2; n++ {
+				next, _, err := r.ReadRune()
+				if err == nil && next == '\n' {
+					err = fmt.Errorf("end-of-line while looking for %c", delimiter)
+				}
+				if err == io.EOF {
+					err = fmt.Errorf("end-of-file while looking for %c", delimiter)
+				}
+				if err != nil {
+					return buffer.String(), err
+				}
+				buffer.WriteRune(next)
+				if next != 'c' || n > 0 {
+					break
+				}
+			}
+		}
+		start = false
+	}
+}
+
+// readClass reads the rest of a class, such as [:alpha:], an equivalence
+// class or a collating element in a bracket, after its [. It reads nothing
+// when the next character is not :, . or =. The delimiter does not end a
+// class, as in GNU sed.
+func readClass(r *locReader, buffer *bytes.Buffer, delimiter rune) error {
+	kind, _, err := r.ReadRune()
+	if err != nil {
+		return nil
+	}
+	if kind != ':' && kind != '.' && kind != '=' {
+		return r.UnreadRune()
+	}
+	buffer.WriteRune(kind)
+	var last rune
+	for {
+		ch, _, err := r.ReadRune()
+		switch {
+		case err == io.EOF:
+			return fmt.Errorf("end-of-file while looking for %c", delimiter)
+		case err != nil:
+			return err
+		case ch == '\n':
+			return fmt.Errorf("end-of-line while looking for %c", delimiter)
+		}
+		buffer.WriteRune(ch)
+		if last == kind && ch == ']' {
+			return nil
+		}
+		last = ch
+	}
+}
+
 // readReplacement reads until it finds the delimter character,
 // returning the string (not including the delimiter). It keeps each
 // backslash and the character after it, which can be the delimiter or a
@@ -305,17 +415,23 @@ func readText(r *locReader) (string, error) {
 		return "", nil
 	}
 	var buffer bytes.Buffer
-	for i := 0; i < len(raw); i++ {
-		c := raw[i]
+	s := string(raw)
+	for i := 0; i < len(s); i++ {
+		c := s[i]
 		if c == '\\' {
 			// GNU sed drops a backslash at the end of the script
-			if i+1 == len(raw) {
+			if i+1 == len(s) {
 				break
 			}
+			if v, n := escapeValue(s[i+1:]); n > 0 {
+				buffer.WriteByte(v)
+				i += n
+				continue
+			}
 			i++
-			c = unescape(raw[i])
+			c = s[i]
 		}
-		buffer.WriteRune(c)
+		buffer.WriteByte(c)
 	}
 	buffer.WriteByte('\n')
 	return buffer.String(), nil
@@ -446,7 +562,7 @@ func readSubstitution(r *locReader) (ans []string, at location, err error) {
 	ans[3] = string(delimiter)
 
 	// step 2.: read the regexp
-	ans[0], err = readDelimited(r, delimiter)
+	ans[0], err = readRegex(r, delimiter)
 	if err != nil {
 		return ans, at, err
 	}
@@ -525,24 +641,29 @@ func readTranslation(r *locReader) ([]string, error) {
 }
 
 // unescapeSet turns the escapes of a set of y into their characters: \\
-// into a backslash, \n into a newline, and a backslash before the
-// delimiter delim into the delimiter.
+// into a backslash, a backslash before the delimiter delim into the
+// delimiter, and the escapes of characters, such as \n and \x41, into
+// those characters.
 func unescapeSet(s string, delim rune) string {
 	var buffer bytes.Buffer
-	rs := []rune(s)
-	for i := 0; i < len(rs); i++ {
-		c := rs[i]
-		if c == '\\' && i+1 < len(rs) {
-			switch next := rs[i+1]; {
-			case next == '\\' || next == delim:
-				c = next
-				i++
-			case next == 'n':
-				c = '\n'
-				i++
-			}
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if c != '\\' || i+1 == len(s) {
+			buffer.WriteByte(c)
+			continue
 		}
-		buffer.WriteRune(c)
+		next, size := utf8.DecodeRuneInString(s[i+1:])
+		if next == '\\' || next == delim {
+			buffer.WriteRune(next)
+			i += size
+			continue
+		}
+		if v, n := escapeValue(s[i+1:]); n > 0 {
+			buffer.WriteByte(v)
+			i += n
+			continue
+		}
+		buffer.WriteByte(c)
 	}
 	return buffer.String()
 }
@@ -594,7 +715,7 @@ func lex(r *bufio.Reader) ([]*token, error) {
 				}
 			}
 			var rx, flags string
-			rx, err = readDelimited(&rdr, delim)
+			rx, err = readRegex(&rdr, delim)
 			if err == nil {
 				flags, err = readFlags(&rdr)
 			}

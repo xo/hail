@@ -2,6 +2,8 @@ package gosed
 
 import (
 	"fmt"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/xo/hail/regex"
 )
@@ -160,29 +162,64 @@ func (e *Engine) use(re *regex.Regexp) *regex.Regexp {
 	return re
 }
 
-// sedExpr turns the escapes of sed in the expression s into what the
-// package regex reads, as GNU sed does before it compiles s. A backslash
-// before the delimiter delim gives the delimiter. \n gives a newline, and
-// \a, \f, \r, \t and \v give their control characters. Every other
-// backslash stays with the character after it.
+// sedExpr turns the escapes of sed in the expression s, which the
+// delimiter delim ended, into what the package regex reads, as GNU sed
+// does before it compiles s. A backslash before the delimiter gives the
+// delimiter, and the escapes of characters, such as \n, \t, \o101,
+// \d065, \x41 and \cA, give those characters, which keep
+// their meaning in the expression, as in GNU sed. Every other backslash
+// stays with the character after it. In a bracket a backslash before the
+// delimiter stays, and a class such as [:alpha:] stays as it is.
 func sedExpr(s string, delim rune) string {
-	out := make([]rune, 0, len(s))
-	rs := []rune(s)
-	for i := 0; i < len(rs); i++ {
-		c := rs[i]
-		if c != '\\' || i+1 == len(rs) {
-			out = append(out, c)
+	var b strings.Builder
+	// bracket is true inside a bracket. start is true before the first
+	// character of the set, and caret is true after its ^.
+	var bracket, start, caret bool
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch {
+		case bracket && c == '^' && start && !caret:
+			caret = true
+			b.WriteByte(c)
 			continue
+		case bracket && c == ']' && !start:
+			bracket = false
+		case bracket && c == '[' && i+1 < len(s) && strings.IndexByte(":.=", s[i+1]) >= 0:
+			end := strings.Index(s[i+2:], s[i+1:i+2]+"]")
+			if end < 0 {
+				b.WriteString(s[i:])
+				return b.String()
+			}
+			b.WriteString(s[i : i+end+4])
+			i += end + 3
+			start = false
+			continue
+		case !bracket && c == '[':
+			bracket, start, caret = true, true, false
+			b.WriteByte(c)
+			continue
+		case c == '\\' && i+1 < len(s):
+			next, size := utf8.DecodeRuneInString(s[i+1:])
+			if next == delim && !bracket {
+				b.WriteString(s[i+1 : i+1+size])
+				i += size
+				start = false
+				continue
+			}
+			if v, n := escapeValue(s[i+1:]); n > 0 {
+				b.WriteByte(v)
+				i += n
+				start = false
+				continue
+			}
+			if !bracket {
+				b.WriteString(s[i : i+1+size])
+				i += size
+				continue
+			}
 		}
-		i++
-		switch next := rs[i]; {
-		case next == delim && delim != '\n':
-			out = append(out, next)
-		case next == 'n' || next == 'a' || next == 'f' || next == 'r' || next == 't' || next == 'v':
-			out = append(out, unescape(next))
-		default:
-			out = append(out, '\\', next)
-		}
+		b.WriteByte(c)
+		start = false
 	}
-	return string(out)
+	return b.String()
 }

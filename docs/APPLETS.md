@@ -585,6 +585,14 @@ hail changed the copy in these ways:
   `}` that the trace prints. With `-i`, the trace goes to the standard
   output and the text to the files.
 - A block can have no address, as in `{p;p}`.
+- The escapes `\dNNN`, `\oNNN`, `\xHH` and `\cX` give their characters,
+  as in GNU sed. In an expression the character keeps its meaning, so
+  `\x2e` matches any character. In the replacement of `s` it stands for
+  itself, so `\x26` gives `&`. They also work in `y` and in the texts of
+  `a`, `i` and `c`.
+- The delimiter does not end an expression inside a bracket, as in
+  `s/[/]x/y/`, which GNU sed 4.10 reads in the same way. In a bracket, a
+  backslash before the delimiter stands for itself.
 - `v` compares its version with the release of GNU sed that the applet
   follows, 4.10, as `strverscmp` compares them.
 - As in GNU sed, blanks can come between the flags of `s`, and the flags
@@ -604,11 +612,8 @@ remove each one:
 - `--posix` does not refuse the extensions of GNU sed, such as `v`.
 - A command can come after another without a `;` or a newline, as in
   `q x` or `}p`. GNU sed refuses such a script.
-- The escapes `\dNNN`, `\oNNN`, `\xHH` and `\cX` do not give their
-  characters in an expression or in the replacement of `s`. `--debug`
-  prints them as GNU sed does.
-- A delimiter in a bracket ends the expression, as in `s/[/]x/y/`. GNU
-  sed takes it as a character of the bracket.
+- `-E` holds for every expression. GNU sed compiles each `-e` when it
+  reads it, so `-E` holds only for the expressions after it.
 - The messages of a bad script are those of Go.Sed, and do not name the
   place in the script as GNU sed does. The message of `--sandbox` is the
   exception.

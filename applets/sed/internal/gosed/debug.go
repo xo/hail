@@ -247,7 +247,7 @@ func condText(c condition) string {
 // rxText returns the address /RE/ of the token tok as GNU sed prints it,
 // with its flags I and M.
 func rxText(tok *token) string {
-	s := "/" + debugText(normalizeRE(tok.args[0], tok.letter), true) + "/"
+	s := "/" + debugText(sedExpr(tok.args[0], tok.letter), true) + "/"
 	if strings.ContainsAny(tok.args[1], "Ii") {
 		s += "I"
 	}
@@ -255,36 +255,6 @@ func rxText(tok *token) string {
 		s += "M"
 	}
 	return s
-}
-
-// normalizeRE returns the expression s, which the delimiter delim ended, as
-// GNU sed keeps it: a backslash before the delimiter is gone, and the
-// escapes of characters such as \n, \t, \o101, \d065, \x41 and \cA are
-// those characters. Every other escape stays.
-func normalizeRE(s string, delim rune) string {
-	var b strings.Builder
-	for i := 0; i < len(s); i++ {
-		if s[i] != '\\' || i+1 == len(s) {
-			b.WriteByte(s[i])
-			continue
-		}
-		r, size := utf8.DecodeRuneInString(s[i+1:])
-		if r == delim {
-			b.WriteString(s[i+1 : i+1+size])
-			i += size
-			continue
-		}
-		c := s[i+1]
-		if v, n := escapeValue(s[i+1:]); n > 0 {
-			b.WriteByte(v)
-			i += n
-			continue
-		}
-		b.WriteByte('\\')
-		b.WriteByte(c)
-		i++
-	}
-	return b.String()
 }
 
 // escapeValue reads the escape of a character at the start of s, after its
@@ -378,7 +348,7 @@ func replacementText(parts []part) string {
 func substText(tok *token, delim rune) string {
 	parts, _ := parseReplacement(tok.args[1], delim, -1)
 	var b strings.Builder
-	b.WriteString("s/" + debugText(normalizeRE(tok.args[0], delim), true) + "/")
+	b.WriteString("s/" + debugText(sedExpr(tok.args[0], delim), true) + "/")
 	b.WriteString(replacementText(parts) + "/")
 	flags := tok.args[2]
 	for _, f := range []string{"Ii", "Mm", "g", "e", "p"} {

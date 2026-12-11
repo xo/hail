@@ -1997,6 +1997,99 @@ cases:
     a
   stderr: ""
   status: 0
+- name: the escapes of characters in an expression
+  stdout: |
+    123D4e56789
+  stderr: ""
+  status: 0
+- name: a character from an escape keeps its meaning in an expression
+  stdout: |
+    ^[aXc]$
+  stderr: ""
+  status: 0
+- name: a character from an escape in an extended expression
+  stdout: |
+    a[b]Xc
+  stderr: ""
+  status: 0
+- name: an escape without digits
+  stdout: |
+    1 2 3
+  stderr: ""
+  status: 0
+- name: an escape of a character in an address
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: the escapes of characters in a replacement
+  stdout: "BCD\x05\x05{ &\\\\1/ xAB\n"
+  stderr: ""
+  status: 0
+- name: "\\c at the end of a replacement and before a backslash"
+  stdout: "x\\ \x1c o f\n"
+  stderr: ""
+  status: 0
+- name: "\\c takes the delimiter in an expression"
+  stdout: |
+    o
+  stderr: ""
+  status: 0
+- name: the escapes of characters in y
+  stdout: |+
+    A	C
+
+  stderr: ""
+  status: 0
+- name: the escapes of characters in a text
+  stdout: |
+    x41
+    a
+    xAyC
+  stderr: ""
+  status: 0
+- name: a delimiter in a bracket
+  stdout: |
+    ZXbYcW
+  stderr: ""
+  status: 0
+- name: a closing bracket first in a bracket, and a class
+  stdout: |
+    XaXbXYX
+  stderr: ""
+  status: 0
+- name: a backslash before the delimiter in a bracket
+  stdout: |
+    aXbXcY
+  stderr: ""
+  status: 0
+- name: "\\n in a bracket"
+  stdout: |
+    aXb
+    c
+  stderr: ""
+  status: 0
+- name: "\\n with the delimiter n"
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: a group with a delimiter in a bracket
+  stdout: |
+    a/b <x/>
+  stderr: ""
+  status: 0
+- name: a group with a delimiter in a bracket in an extended expression
+  stdout: |
+    a[/]b x/
+  stderr: ""
+  status: 0
+- name: --debug of escapes and brackets
+  stdout: "SED PROGRAM:\n  s/[\\\\\\/]/X/g\n  /[\\\\,]/ p\n  s/A.\\o001/x/\n  s/a/\x18\\1&/\nINPUT:   'STDIN' line 1\nPATTERN: a/b\nCOMMAND: s/[\\\\\\/]/X/g\nMATCHED REGEX REGISTERS\n  regex[0] = 1-2 '/'\nPATTERN: aXb\nCOMMAND: /[\\\\,]/ p\nCOMMAND: s/A.\\o001/x/\nPATTERN: aXb\nCOMMAND: s/a/\x18\\1&/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\nPATTERN: \\o030\\\\1&Xb\nEND-OF-CYCLE:\n"
+  stderr: ""
+  status: 0
 - name: --debug
   stdout: "SED PROGRAM:\n  p\nINPUT:   'f' line 1\nPATTERN: a\nCOMMAND: p\na\nEND-OF-CYCLE:\nINPUT:   'f' line 2\nPATTERN: b\nCOMMAND: p\nb\nEND-OF-CYCLE:\nINPUT:   'g' line 3\nPATTERN: c\nCOMMAND: p\nc\nEND-OF-CYCLE:\n"
   stderr: ""

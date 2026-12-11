@@ -880,6 +880,61 @@ cases:
   - name: a block without an address
     args: [sed, -n, "{p;p}"]
     stdin: "a\n"
+  # the escapes of characters, and the delimiter in a bracket
+  - name: the escapes of characters in an expression
+    args: [sed, -e, 's/\x41/1/;s/\o102/2/;s/\d067/3/;s/\cD/4/;s/\cE/5/', -e, 's/[\x46]/6/;s/\x4/7/;s/\x471/8/;s/\d300/9/']
+    stdin: "ABCD\x04e\x05F\x04G1,\n"
+  - name: a character from an escape keeps its meaning in an expression
+    args: [sed, -e, 's/\x2e\x2a/[&]/;s/b\x5c./X/;s/\x5e/^/;s/\x24/$/']
+    stdin: "ab.c\n"
+  - name: a character from an escape in an extended expression
+    args: [sed, -E, 's/\x28b\x29\x7cz/[\1]/;s/\x41+/X/']
+    stdin: "abAAc\n"
+  - name: an escape without digits
+    args: [sed, 's/\xG/1/;s/\dx/2/;s/\o8/3/']
+    stdin: "xG dx o8\n"
+  - name: an escape of a character in an address
+    args: [sed, -n, '/\x61/p;\,\o142,p']
+    stdin: "a\nb\nc\n"
+  - name: the escapes of characters in a replacement
+    args: [sed, 's/a/\x42\o103\d068\cE\ce\c;/;s/z/\x26\x5c\x5c1\x2f/;s/q/x\U\x61b/']
+    stdin: "a z q\n"
+  - name: \c at the end of a replacement and before a backslash
+    args: [sed, 's/a/x\c/;s/b/\c\\/;s/c/\c\//;s/d/\c&/']
+    stdin: "a b c d\n"
+  - name: \c takes the delimiter in an expression
+    args: [sed, -n, '/\c//p']
+    stdin: "a\no\n"
+  - name: the escapes of characters in y
+    args: [sed, 'y/\x61\o142\d099\cd/\x41\tC\n/']
+    stdin: "abc\x04\n"
+  - name: the escapes of characters in a text
+    args: [sed, -e, '1a x\x41\cby\o103', -e, '1i\x41']
+    stdin: "a\n"
+  - name: a delimiter in a bracket
+    args: [sed, 's/[/]/X/;s|[|]|Y|;s/[^/]/Z/;\,[,],s/,/W/']
+    stdin: "a/b|c,\n"
+  - name: a closing bracket first in a bracket, and a class
+    args: [sed, 's/[]/]*/X/g;s/[[:digit:]/]/Y/g']
+    stdin: "a/]b1\n"
+  - name: a backslash before the delimiter in a bracket
+    args: [sed, 's/[\/]/X/g;s|[\|]|Y|g']
+    stdin: "a/b\\c|\n"
+  - name: \n in a bracket
+    args: [sed, 'N;s/[\n]/X/;sn[\n]nYn']
+    stdin: "a\nb\nc\n"
+  - name: \n with the delimiter n
+    args: [sed, 'N;sn\nnXn']
+    stdin: "a\nb\n"
+  - name: a group with a delimiter in a bracket
+    args: [sed, 's/\(x[/]\)/<\1>/']
+    stdin: "a/b x/\n"
+  - name: a group with a delimiter in a bracket in an extended expression
+    args: [sed, -E, 's/([/])/[\1]/']
+    stdin: "a/b x/\n"
+  - name: --debug of escapes and brackets
+    args: [sed, --debug, -n, -e, 's/[\/]/X/g;\,[\,],p;s/\x41\x2e\cA/x/', -e, 's/a/\cx\x5c1\x26/']
+    stdin: "a/b\n"
   # --debug
   - name: --debug
     args: [sed, --debug, -n, "p", f, g]
