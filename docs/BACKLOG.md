@@ -3481,7 +3481,7 @@ The 61 cases in `testdata/applets/awk.yaml` that run pass under Go and
 TinyGo against the answers of GNU awk 5.4.1. Ten more record a difference
 and are skipped. `TestOwnAnswers` checks the messages of the applet where
 it differs.
-## W138. The applet sed, on Go.Sed
+## W138. The applet sed, on Go.Sed: Done
 
 The maintainer asked on 2026-12-12 for `sed` as an applet, in
 `applets/sed`, on the engine of Go.Sed (`github.com/rwtodd/Go.Sed`), which
@@ -3558,5 +3558,10 @@ version and the usage of hail (D53). Unit tests in
 `applets/sed/internal/gosed` cover the replacements, the text of `a`, `i`
 and `c`, the long scripts and `r` and `w`, and a test in `regex` covers
 the flags of the modes of GNU sed.
+
+The reader of scripts checks the syntax in the order that GNU sed checks
+it. It is new code in Go, written from the order of the checks and tested
+against the output of GNU sed, and it reads no source of GNU. The
+maintainer decided on 2026-12-12 that this does not port code of GNU.
 
 No difference from GNU sed 4.10 is known. Nothing is open.
