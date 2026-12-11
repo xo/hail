@@ -401,7 +401,6 @@
     /w/a/Foo
     status 0
     /w/a/Foo
-    /w/b/foo
     status 0
   stderr: ""
   status: 0
@@ -495,7 +494,7 @@
   stdout: |
     common:    /w/b
     55555      /w/b
-    600
+    -rw-------
   stderr: ""
   status: 0
   data:

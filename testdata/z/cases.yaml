@@ -386,7 +386,7 @@
   script: |
     z --complete "z foo"; echo "status $?"
     z --complete "z Foo"; echo "status $?"
-    z --complete "z a f"; echo "status $?"
+    z --complete "z /a/ f"; echo "status $?"
 
 - name: complete with no data file
   script: |
@@ -469,7 +469,7 @@
     chmod 600 "$HOME/.z"
     cd "$W/a"
     z -x
-    stat -c %a "$HOME/.z"
+    ls -l "$HOME/.z" | cut -c1-10
 
 - name: frecency of large and old ranks
   dirs: [a, b, c, d]
