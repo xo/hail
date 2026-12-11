@@ -451,8 +451,7 @@ func (s *Shell) unaryTest(op syntax.UnaryPredicate, operand string) bool {
 		if !ok || n < 0 || n > 1<<20 {
 			return false
 		}
-		f := s.files.get(int(n))
-		return f != nil && f.f != nil && isTerminal(f.f)
+		return s.isTerminalFile(s.files.get(int(n)))
 	case syntax.UnaryPredicateFileExistsAndIsReadable:
 		return s.access(operand, vfs.AccessRead)
 	case syntax.UnaryPredicateFileExistsAndIsWritable:

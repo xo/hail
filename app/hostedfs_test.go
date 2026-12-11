@@ -127,3 +127,44 @@ func TestTerminfoEntries(t *testing.T) {
 		}
 	}
 }
+
+// TestHostedNestedTerminal checks that test -t finds the console of a
+// hosted shell, and that a shell that the hosted shell starts gives the
+// console on to its own test -t and to its applets, as usql's \e needs
+// for nano.
+func TestHostedNestedTerminal(t *testing.T) {
+	isterm := &applet.Command{
+		Name: "isterm",
+		Run: func(_ context.Context, inv *applet.Invocation) applet.Result {
+			fmt.Fprintf(inv.Stdout, "%s %t %t\n", inv.Args[1], inv.IsTerminal(0), inv.IsTerminal(1))
+			return applet.Exit(0)
+		},
+	}
+	withTestApplets(t, isterm)
+	start := canStart
+	t.Cleanup(func() { canStart = start })
+	canStart = false
+	script := strings.Join([]string{
+		"PATH=/bin",
+		"test -t 1 && echo top is a terminal",
+		"isterm top",
+		`sh -c 'test -t 1 && echo sh is a terminal; isterm sh'`,
+		`sh -c "sh -c 'isterm deep'"`,
+		`isterm pipe | { read -r l; echo "$l"; }`,
+	}, "\n")
+	h := startHosted(t, "hail", "-c", script)
+	if st := h.wait(); st != 0 {
+		t.Errorf("status = %d, want 0: %q", st, h.scr.String())
+	}
+	out := h.scr.String()
+	for _, want := range []string{
+		"top is a terminal\r\ntop true true\r\n",
+		"sh is a terminal\r\nsh true true\r\n",
+		"deep true true\r\n",
+		"pipe true false\r\n",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("screen = %q, want it to hold %q", out, want)
+		}
+	}
+}

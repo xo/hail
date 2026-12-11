@@ -52,9 +52,18 @@ func newConsoleTerms(c *console.Console) *consoleTerms {
 }
 
 // IsTerminal reports whether f is the console: the console itself, or a
-// file of an invocation whose host file is the console or its reader.
+// file of an invocation whose host file is the console or its reader. The
+// host file of an applet in a shell that another shell started, as for
+// sh -c, is a file of an invocation too, so IsTerminal follows host files
+// down to the one that the page gave.
 func (t *consoleTerms) IsTerminal(f any) bool {
-	if h, ok := f.(applet.HostFiler); ok {
+	// Each shell adds one host file, and a bound stops a file that gives
+	// itself.
+	for range 64 {
+		h, ok := f.(applet.HostFiler)
+		if !ok {
+			break
+		}
 		f = h.HostFile()
 	}
 	switch v := f.(type) {
