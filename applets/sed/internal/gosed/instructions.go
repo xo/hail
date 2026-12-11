@@ -301,7 +301,7 @@ func (c *cmd_simplecond) run(svm *vm) error {
 	} else {
 		svm.ip = c.unmetloc
 	}
-	return nil
+	return svm.fault
 }
 
 // --------------------------------------------------
@@ -339,7 +339,15 @@ func (c *cmd_twocond) isLastLine(svm *vm) bool {
 	return c.isOn && (c.offFrom == svm.lineno)
 }
 
+// run runs the range, and gives the error of an address that has no
+// expression to match.
 func (c *cmd_twocond) run(svm *vm) error {
+	c.step(svm)
+	return svm.fault
+}
+
+// step moves the range to the line of the pattern space.
+func (c *cmd_twocond) step(svm *vm) {
 	if c.isOn && (c.offFrom > 0) && (c.offFrom < svm.lineno) {
 		c.isOn = false
 		c.offFrom = 0
@@ -359,7 +367,7 @@ func (c *cmd_twocond) run(svm *vm) error {
 		} else {
 			svm.ip = c.unmetloc
 		}
-		return nil
+		return
 	}
 	e, ok := c.end.(rangeEnd)
 	if !ok {
@@ -367,7 +375,7 @@ func (c *cmd_twocond) run(svm *vm) error {
 			c.offFrom = svm.lineno
 		}
 		svm.ip = c.metloc
-		return nil
+		return
 	}
 	end, past := e.endsRange(svm, c.from)
 	if past {
@@ -375,13 +383,12 @@ func (c *cmd_twocond) run(svm *vm) error {
 		// before this line
 		c.isOn, c.offFrom, c.ended = false, 0, true
 		svm.ip = c.unmetloc
-		return nil
+		return
 	}
 	if end {
 		c.offFrom = svm.lineno
 	}
 	svm.ip = c.metloc
-	return nil
 }
 
 // passedStart reports whether N read past the line number that starts the

@@ -538,8 +538,25 @@ hail changed the copy in these ways:
   `\L`, `\U`, `\l`, `\u` and `\E`, as in GNU sed.
 - The lexer of Go.Sed ran on a goroutine and sent its tokens through a
   channel of 128. When the parser stopped at an error with more than 128
-  tokens left, Go.Sed waited for ever. Now the lexer reads the whole script
-  before the parser runs.
+  tokens left, Go.Sed waited for ever. A new lexer replaces it. It reads
+  the whole script before the parser runs, byte by byte, as the answers of
+  GNU sed 4.10 show that GNU sed reads it.
+- Each `-e` and `-f` is a piece of the script, and the end of a piece ends
+  its last command, as in GNU sed. So `-e 's/a/b/w' -e x` names no file.
+  A block can go on in the next piece, and so can the text of `a`, `i` and
+  `c` after `a\` or a line that ends with a backslash. A text that ends
+  with a backslash at the end of the script keeps its escapes, as in GNU
+  sed. `#n` on the first line of the first piece is `-n`.
+- A command needs a `;`, a newline, a `}` or a `#` after it, and the parser
+  refuses a script such as `p x` or `1}`, as GNU sed does.
+- The messages of a bad script are those of GNU sed 4.10, with the place
+  that GNU sed names: the bytes of the `-e` that it read, or the line of
+  the file of `-f`. An unmatched `{` names its piece, a label that no `:`
+  defines ends sed with the status 4, and an empty expression with none
+  before it is an error when sed runs, as in GNU sed. When two `:` define
+  a label, the last one counts.
+- A `!` without an address runs its command on no line, and a first
+  address `+0` or `~0` matches every line, as in GNU sed.
 - `r`, `R`, `w` and `W` open their files through the applet, and so
   through the invocation. `/dev/stdin`, `/dev/stdout` and `/dev/stderr`
   are the streams of the invocation, and so is the file of the flag `w`
@@ -590,12 +607,30 @@ hail changed the copy in these ways:
   `\x2e` matches any character. In the replacement of `s` it stands for
   itself, so `\x26` gives `&`. They also work in `y` and in the texts of
   `a`, `i` and `c`.
-- `-E` holds only for the expressions of the `-e` and `-f` after it, and
-  for the operand that is the script, as in GNU sed, which compiles each
-  `-e` and `-f` when it reads it. When an empty expression of `s` uses an
-  address that is a basic expression, GNU sed compiles the address again
-  with `-E` as it is at the end of the options, and the copy does the
-  same.
+- `-E` and `--posix` hold only for the `-e` and `-f` after them, and for
+  the operand that is the script, as in GNU sed, which compiles each `-e`
+  and `-f` when it reads it. When an empty expression of `s` uses an
+  address, GNU sed compiles the address again with `-E` and the mode as
+  they are at the end of the options, and the copy does the same.
+- `--posix` refuses the extensions of GNU sed as GNU sed 4.10 does: the
+  commands `e`, `F`, `v`, `z`, `Q`, `T`, `R` and `W`, two addresses for
+  `a`, `i`, `l`, `=` and `r`, `FIRST~STEP`, `ADDR,+N`, `0,/RE/`, the
+  flags `I`, `M` and `e`, the number of `l` and `q`, and `a` without a
+  backslash. In an expression, `\+`, `\?`, `\|`, `\<`, `\w` and the other
+  operators of GNU stand for their characters, and a repetition of a
+  repetition is an error. In a replacement, `\L`, `\U`, `\l`, `\u` and
+  `\E` stand for their letters. `N` on the last line prints nothing.
+- `--posix`, and `POSIXLY_CORRECT` in the environment, warn about each
+  escape in `s`, as in `sed: warning: using "\+" in the 's' command is not
+  portable`. Under both, a `)` that closes no group is a literal, and
+  without them it is an error, as in GNU sed. Under `POSIXLY_CORRECT`,
+  `N` on the last line prints nothing, and `v` ends this mode. The flags
+  `ParenError`, `ParenOrdinary`, `NoGNUOps`, `LimitedOps` and `InvalidDup`
+  of the package `regex` give the syntax of each mode, as the syntax bits
+  of glibc do.
+- A backslash before a letter in `y` stands for the letter, and `\c` at
+  the end of a set of `y` is an error, as in GNU sed. A replacement keeps
+  its carriage returns.
 - The delimiter does not end an expression inside a bracket, as in
   `s/[/]x/y/`, which GNU sed 4.10 reads in the same way. In a bracket, a
   backslash before the delimiter stands for itself.
@@ -612,15 +647,8 @@ hail changed the copy in these ways:
   applet keeps the place where each file starts in the stream of the
   engine, and the engine asks for the name at the place of the line.
 
-The applet differs from GNU sed in these ways. A change to the copy can
-remove each one:
-
-- `--posix` does not refuse the extensions of GNU sed, such as `v`.
-- A command can come after another without a `;` or a newline, as in
-  `q x` or `}p`. GNU sed refuses such a script.
-- The messages of a bad script are those of Go.Sed, and do not name the
-  place in the script as GNU sed does. The message of `--sandbox` is the
-  exception.
+No difference from GNU sed 4.10 is known in what the applet does. The
+help and the version of the applet are those of hail (D53).
 
 ## How hail finds an applet
 

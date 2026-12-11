@@ -240,6 +240,8 @@ func condText(c condition) string {
 		return fmt.Sprintf("~%d", int(c))
 	case eofcond:
 		return "$"
+	case alwayscond:
+		return c.text
 	}
 	return ""
 }
@@ -346,7 +348,7 @@ func replacementText(parts []part) string {
 // substText returns the command s of the token tok as GNU sed prints it,
 // with its flags in the order i, m, g, e, p, the number and w.
 func substText(tok *token, delim rune) string {
-	parts, _ := parseReplacement(tok.args[1], delim, -1)
+	parts, _ := parseReplacement(tok.args[1], delim, -1, tok.mode != modeBasic)
 	var b strings.Builder
 	b.WriteString("s/" + debugText(sedExpr(tok.args[0], delim), true) + "/")
 	b.WriteString(replacementText(parts) + "/")
@@ -441,7 +443,12 @@ func (ps *parseState) endStmt(tok *token) {
 	if text == "" {
 		return
 	}
-	if ps.addr != "" {
+	switch ps.addr {
+	case "":
+	case "!":
+		// a ! without an address
+		text = "!" + text
+	default:
 		text = ps.addr + " " + text
 	}
 	ps.debugLine(text)

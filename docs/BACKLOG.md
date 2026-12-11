@@ -3537,21 +3537,26 @@ and the differences from GNU sed 4.10.
 - The maintainer then asked on 2026-12-12 for `-E` to hold only for the
   expressions after it, as in GNU sed. The engine takes the number of
   lines at the start of the program whose expressions are basic ones.
+- The maintainer then asked on 2026-12-12 to close the remaining
+  differences from GNU sed in one chain. A new lexer reads each `-e` and
+  `-f` on its own, as GNU sed does. It requires a separator after a
+  command, and gives the messages of GNU sed 4.10 with their places in
+  bytes. `--posix` refuses the extensions of GNU and warns about the
+  escapes of `s`, and so does `POSIXLY_CORRECT` for the warnings. The
+  package `regex` has the flags `ParenError`, `ParenOrdinary`, `NoGNUOps`,
+  `LimitedOps` and `InvalidDup` for the syntax of each mode. The engine
+  takes the pieces of the program in place of the number of lines of
+  basic expressions.
 - `internal/cmd/appletgolden` now gives the reference its plain name as
   argv[0] when it reads its version, as the cases do. GNU sed names itself
   by argv[0] in its version.
 
-On 2026-12-12 `testdata/applets/sed.yaml` held 316 cases. 306 of them match
-GNU sed 4.10 under Go and TinyGo, in memory, through the standalone binary
-and through a link to hail. 10 are skipped: 6 for a difference of the
-copy, and 4 for the help, the version and the usage of hail (D53). Unit
-tests in `applets/sed/internal/gosed` cover the replacements, the text of
-`a`, `i` and `c`, the long scripts and `r` and `w`.
+On 2026-12-12 `testdata/applets/sed.yaml` held 369 cases. 365 of them
+match GNU sed 4.10 under Go and TinyGo, in memory, through the standalone
+binary and through a link to hail. 4 are skipped, for the help, the
+version and the usage of hail (D53). Unit tests in
+`applets/sed/internal/gosed` cover the replacements, the text of `a`, `i`
+and `c`, the long scripts and `r` and `w`, and a test in `regex` covers
+the flags of the modes of GNU sed.
 
-Open:
-
-- `--posix`, which does not refuse the extensions of GNU sed.
-- The parser accepts a command after another without a `;` or a newline,
-  which GNU sed refuses.
-- The messages of a bad script, with the place in the script that GNU sed
-  names.
+No difference from GNU sed 4.10 is known. Nothing is open.

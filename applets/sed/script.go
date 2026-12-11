@@ -3,7 +3,8 @@ package sed
 import (
 	"fmt"
 	"strings"
-	"unicode/utf8"
+
+	"github.com/xo/hail/applets/sed/internal/gosed"
 )
 
 // piece is one part of the script: the text of an -e, of the operand that
@@ -15,47 +16,35 @@ type piece struct {
 	file string
 	// expr is the number of the expression, from 1, for an expression.
 	expr int
-	// start is the offset of the piece in the whole script, in runes.
+	// start is the offset of the piece in the whole script, in bytes.
 	start int
-	// extended is true when -E came before the piece.
-	extended bool
+	// extended and posix are true when -E and --posix came before the
+	// piece.
+	extended, posix bool
 }
 
-// script is the whole script, made of its pieces. GNU sed puts a newline
-// between two pieces, and so does the applet.
+// script is the whole script, made of its pieces. The applet puts a
+// newline between two pieces, and the engine compiles each piece on its
+// own, as GNU sed does.
 type script struct {
 	pieces []piece
 	// exprs counts the expressions.
 	exprs int
-	// n is the length of the whole script, in runes.
+	// n is the length of the whole script, in bytes.
 	n int
 }
 
 // addExpr adds the text of an -e, or of the operand that is the script.
-// extended is true when -E came before it.
-func (s *script) addExpr(text string, extended bool) {
+// extended and posix are true when -E and --posix came before it.
+func (s *script) addExpr(text string, extended, posix bool) {
 	s.exprs++
-	s.add(piece{text: text, expr: s.exprs, extended: extended})
+	s.add(piece{text: text, expr: s.exprs, extended: extended, posix: posix})
 }
 
-// addFile adds the text of the file name of -f. extended is true when -E
-// came before it.
-func (s *script) addFile(name, text string, extended bool) {
-	s.add(piece{text: text, file: name, extended: extended})
-}
-
-// basicLines returns the number of lines of the whole script before the
-// first piece that -E came before. GNU sed compiles each -e and -f when it
-// reads it, so their expressions are basic ones.
-func (s *script) basicLines() int {
-	n := 0
-	for _, p := range s.pieces {
-		if p.extended {
-			break
-		}
-		n += strings.Count(p.text, "\n") + 1
-	}
-	return n
+// addFile adds the text of the file name of -f. extended and posix are
+// true when -E and --posix came before it.
+func (s *script) addFile(name, text string, extended, posix bool) {
+	s.add(piece{text: text, file: name, extended: extended, posix: posix})
 }
 
 // add adds the piece p.
@@ -64,7 +53,7 @@ func (s *script) add(p piece) {
 		s.n++
 	}
 	p.start = s.n
-	s.n += utf8.RuneCountInString(p.text)
+	s.n += len(p.text)
 	s.pieces = append(s.pieces, p)
 }
 
@@ -77,24 +66,20 @@ func (s *script) String() string {
 	return strings.Join(texts, "\n")
 }
 
-// offset returns the offset, in runes, of the character at the line line
-// and the column pos of the whole script, both from 1, as the engine
-// gives them.
-func (s *script) offset(line, pos int) int {
-	off := 0
-	for i, l := range strings.Split(s.String(), "\n") {
-		if i == line-1 {
-			return off + pos - 1
-		}
-		off += utf8.RuneCountInString(l) + 1
+// enginePieces returns the pieces as the engine takes them.
+func (s *script) enginePieces() []gosed.Piece {
+	pieces := make([]gosed.Piece, len(s.pieces))
+	for i, p := range s.pieces {
+		pieces[i] = gosed.Piece{Len: len(p.text), Extended: p.extended, Posix: p.posix}
 	}
-	return off
+	return pieces
 }
 
-// where returns the place of the rune at the offset off of the whole
-// script, as GNU sed names it in a message: "-e expression #2, char 5" or
-// "file x.sed line 3".
-func (s *script) where(off int) string {
+// where returns the place in the script that GNU sed names in a message,
+// after it read off bytes of the whole script: "-e expression #2, char 5"
+// or "file x.sed line 3". With end, GNU sed names only the piece: char 0
+// of an expression, or the line of a file.
+func (s *script) where(off int, end bool) string {
 	p := s.pieces[0]
 	for _, q := range s.pieces[1:] {
 		if q.start > off {
@@ -102,10 +87,12 @@ func (s *script) where(off int) string {
 		}
 		p = q
 	}
-	rel := []rune(p.text)
-	at := min(max(off-p.start, 0), len(rel))
+	at := min(max(off-p.start, 0), len(p.text))
 	if p.file != "" {
-		return fmt.Sprintf("file %s line %d", p.file, strings.Count(string(rel[:at]), "\n")+1)
+		return fmt.Sprintf("file %s line %d", p.file, strings.Count(p.text[:at], "\n")+1)
 	}
-	return fmt.Sprintf("-e expression #%d, char %d", p.expr, at+1)
+	if end {
+		at = 0
+	}
+	return fmt.Sprintf("-e expression #%d, char %d", p.expr, at)
 }

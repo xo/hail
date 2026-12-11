@@ -50,8 +50,12 @@ type cmd struct {
 	engine *gosed.Engine
 
 	quiet, extended, separate, unbuffered bool
-	follow, sandbox, inPlace              bool
-	suffix                                string
+	// posix refuses the extensions of GNU, as sed --posix.
+	posix bool
+	// script is the script, for the places in the messages.
+	script                   *script
+	follow, sandbox, inPlace bool
+	suffix                   string
 	// lineLen is the length of the lines of the command l.
 	lineLen int
 	// nullData separates the lines with NUL bytes, as sed -z.
@@ -102,7 +106,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			Bool("quiet", "do not print the pattern space at the end of each cycle", ox.Short("n"), ox.Aliases("silent"), ox.Bind(&c.quiet)).
 			Bool("debug", "print the program, and a trace of each cycle", ox.Bind(&c.debug)).
 			Var("expression", "add SCRIPT to the commands", ox.HookT, ox.Short("e"), ox.Spec("SCRIPT"),
-				ox.Default(func(_ *ox.Context, text string) { s.addExpr(text, c.extended) })).
+				ox.Default(func(_ *ox.Context, text string) { s.addExpr(text, c.extended, c.posix) })).
 			Var("file", "add the commands in SCRIPT-FILE, or of the standard input for -", ox.HookT, ox.Short("f"), ox.Spec("SCRIPT-FILE"),
 				ox.Default(func(_ *ox.Context, name string) error { return c.addFile(&s, name) })).
 			Bool("follow-symlinks", "edit the file that a symbolic link names, with -i", ox.Bind(&c.follow)).
@@ -110,7 +114,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 				ox.Default(func(_ *ox.Context, suffix string) { c.inPlace, c.separate, c.suffix = true, true, suffix })).
 			Var("line-length", "wrap the lines of the command l at the length N, or never for 0", ox.HookT, ox.Short("l"), ox.Spec("N"),
 				ox.Default(func(_ *ox.Context, n string) { c.lineLen = gosed.Atoi(n) })).
-			Bool("posix", "accepted, and ignored").
+			Bool("posix", "refuse the extensions of GNU sed", ox.Bind(&c.posix)).
 			Bool("regexp-extended", "read extended regular expressions", ox.Short("E"), ox.Aliases("r"), ox.Bind(&c.extended)).
 			Bool("separate", "read the files one at a time, and not as one stream", ox.Short("s"), ox.Bind(&c.separate)).
 			Bool("sandbox", "refuse the commands e, r, R, w and W", ox.Bind(&c.sandbox)).
@@ -126,7 +130,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			return inv.Usage(statusBad, "")
 		}
 		// the operand comes after every option, as in GNU sed
-		s.addExpr(ops[0], c.extended)
+		s.addExpr(ops[0], c.extended, c.posix)
 		ops = ops[1:]
 	}
 	if res, ok := c.compile(ctx, &s); !ok {
@@ -213,29 +217,33 @@ func (c *cmd) addFile(s *script, name string) error {
 		c.inv.Errorf("read error on %s: %s", name, applet.ErrorText(err))
 		return &applet.Stop{Status: statusFatal}
 	}
-	// a newline ends the last line of the file, and the join of the
-	// pieces adds one
-	s.addFile(name, strings.TrimSuffix(string(b), "\n"), c.extended)
+	s.addFile(name, string(b), c.extended, c.posix)
 	return nil
 }
 
 // compile compiles the script s. ok is false when sed must end with res.
 // The command e runs under ctx.
 func (c *cmd) compile(ctx context.Context, s *script) (res applet.Result, ok bool) {
+	c.script = s
 	src := s.String()
-	// GNU sed reads "#n" on the first line alone as -n
-	quiet := c.quiet || src == "#n" || strings.HasPrefix(src, "#n\n")
+	// GNU sed reads "#n" on the first line alone of the first piece as -n
+	first := s.pieces[0].text
+	quiet := c.quiet || first == "#n" || strings.HasPrefix(first, "#n\n")
+	_, posixlyCorrect := c.inv.Env.Lookup("POSIXLY_CORRECT")
 	engine, err := gosed.New(strings.NewReader(src), gosed.Options{
-		Quiet:      quiet,
-		Extended:   c.extended,
-		BasicLines: s.basicLines(),
-		UTF8:       c.inv.LocaleUTF8("LC_CTYPE"),
-		Files:      c,
-		Sandbox:    c.sandbox,
-		LineLength: c.lineLen,
-		Version:    applet.Known("sed").Release,
-		NullData:   c.nullData,
-		Debug:      c.debug,
+		Quiet:          quiet,
+		Extended:       c.extended,
+		Posix:          c.posix,
+		PosixlyCorrect: posixlyCorrect,
+		Pieces:         s.enginePieces(),
+		Warn:           func(text string) { c.inv.Errorf("warning: %s", text) },
+		UTF8:           c.inv.LocaleUTF8("LC_CTYPE"),
+		Files:          c,
+		Sandbox:        c.sandbox,
+		LineLength:     c.lineLen,
+		Version:        applet.Known("sed").Release,
+		NullData:       c.nullData,
+		Debug:          c.debug,
 		// with -i the output goes to the files, and the trace to the
 		// standard output, as in GNU sed
 		DebugOutput: c.debugOutput(),
@@ -246,13 +254,17 @@ func (c *cmd) compile(ctx context.Context, s *script) (res applet.Result, ok boo
 	var se *gosed.SandboxError
 	var pe *gosed.ScriptError
 	var fe *gosed.FileError
+	var le *gosed.LabelError
 	switch {
 	case errors.As(err, &se):
-		c.inv.Errorf("%s: %s", s.where(s.offset(se.Line, se.Pos)), se.Error())
+		c.inv.Errorf("%s: %s", s.where(se.Off, false), se.Error())
 		return applet.Exit(statusBad), false
 	case errors.As(err, &pe):
-		c.inv.Errorf("%s: %s", s.where(s.offset(pe.Line, pe.Pos)), pe.Error())
+		c.inv.Errorf("%s: %s", s.where(pe.Off, pe.End), pe.Error())
 		return applet.Exit(statusBad), false
+	case errors.As(err, &le):
+		c.inv.Errorf("%s", le.Error())
+		return applet.Exit(statusFatal), false
 	case errors.As(err, &fe):
 		c.inv.Errorf("couldn't open file %s: %s", fe.Name, applet.ErrorText(fe.Err))
 		return applet.Exit(statusFatal), false
@@ -387,6 +399,7 @@ func (c *cmd) stream(ctx context.Context, names []string, out *bufio.Writer) (qu
 			}
 		}
 		var we *writeError
+		var pe *gosed.ScriptError
 		switch {
 		case err == io.EOF:
 			if r.Quit() {
@@ -400,6 +413,16 @@ func (c *cmd) stream(ctx context.Context, names []string, out *bufio.Writer) (qu
 			return false, err
 		case err != nil && ctx.Err() != nil:
 			return false, ctx.Err()
+		case errors.As(err, &pe):
+			// an error of the script that GNU sed finds as it runs, as
+			// an empty expression with none before it. GNU sed writes
+			// the output that it holds after the message.
+			c.inv.Errorf("%s: %s", c.script.where(pe.Off, pe.End), pe.Error())
+			c.status = statusBad
+			if ferr := flush(out); ferr != nil {
+				return false, ferr
+			}
+			return false, errRead
 		case err != nil:
 			c.inv.Errorf("%s", err.Error())
 			c.status = statusFatal

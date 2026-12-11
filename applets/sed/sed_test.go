@@ -49,22 +49,26 @@ func (r shRunner) Run(ctx context.Context, inv *applet.Invocation, argv []string
 // TestWhere checks the places that the messages name.
 func TestWhere(t *testing.T) {
 	var s script
-	s.addExpr("p", false)
-	s.addFile("s.sed", "p\nw x", false)
-	s.addExpr("p;r x", false)
+	s.addExpr("p", false, false)
+	s.addFile("s.sed", "p\nw x\n", false, false)
+	s.addExpr("p;r é", false, false)
 	tests := []struct {
 		off  int
+		end  bool
 		want string
 	}{
-		{0, "-e expression #1, char 1"},
-		{2, "file s.sed line 1"},
-		{4, "file s.sed line 2"},
-		{8, "-e expression #2, char 1"},
-		{10, "-e expression #2, char 3"},
+		{1, false, "-e expression #1, char 1"},
+		{1, true, "-e expression #1, char 0"},
+		{3, false, "file s.sed line 1"},
+		{5, false, "file s.sed line 2"},
+		{8, true, "file s.sed line 3"},
+		{10, false, "-e expression #2, char 1"},
+		{16, false, "-e expression #2, char 6"},
+		{16, true, "-e expression #2, char 0"},
 	}
 	for _, test := range tests {
-		if got := s.where(test.off); got != test.want {
-			t.Errorf("where(%d) = %q, want %q", test.off, got, test.want)
+		if got := s.where(test.off, test.end); got != test.want {
+			t.Errorf("where(%d, %v) = %q, want %q", test.off, test.end, got, test.want)
 		}
 	}
 }
@@ -96,9 +100,9 @@ func TestLongScript(t *testing.T) {
 		name, script, stdout, stderr string
 		status                       int
 	}{
-		{"an error at the start", "k;" + many, "", "sed: Unknown command 'k' at line 1, pos 1\n", 1},
-		{"an error in the middle", many + "k;" + many, "", "sed: Unknown command 'k' at line 1, pos 701\n", 1},
-		{"an error at the end", many + many + "k", "", "sed: Unknown command 'k' at line 1, pos 1401\n", 1},
+		{"an error at the start", "k;" + many, "", "sed: -e expression #1, char 1: unknown command: 'k'\n", 1},
+		{"an error in the middle", many + "k;" + many, "", "sed: -e expression #1, char 701: unknown command: 'k'\n", 1},
+		{"an error at the end", many + many + "k", "", "sed: -e expression #1, char 1401: unknown command: 'k'\n", 1},
 		{"a regular expression at the start", `s/\(/x/;` + many, "", "", 1},
 		{"blocks and labels across the parts", "/q/b end\n1{\n" + many + many + "\n}\n" + many + "s/a/b/\n:end", "b\nq\n", "", 0},
 	}

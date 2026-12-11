@@ -1,31 +1,19 @@
 package gosed
 
-// the lexer for SED.  The point of the lexer is to
-// reliably transform the input into a series of token structs.
-// These structs know the source location, and the token type, and
-// any arguments to the token (e.g., a regexp's '/' argument is the
-// regular expression itself).
-//
-// The lexer also simplifies and regularises the input, for instance
-// by eliminating comments.
+// The lexer reads the program as GNU sed 4.10 reads it, as the answers of
+// GNU sed show: byte by byte, with each piece of the program, an -e or an
+// -f of sed, on its own. The end of a piece is the end of the script for
+// the piece, as in GNU sed, but a block, and the text of a, i and c, can go
+// on in the next piece. The lexer gives the errors of the syntax, with the
+// texts and the places of GNU sed. It turns the program into tokens for the
+// parser, which compiles the expressions and gives the other errors.
 
 import (
-	"bufio"
 	"bytes"
 	"fmt"
-	"io"
-	"unicode"
+	"strings"
 	"unicode/utf8"
 )
-
-type location struct {
-	line int
-	pos  int
-}
-
-func (l *location) String() string {
-	return fmt.Sprintf("at line %d, pos %d", l.line, l.pos)
-}
 
 const (
 	tok_NUM = iota
@@ -35,406 +23,763 @@ const (
 	tok_DOLLAR
 	tok_LBRACE
 	tok_RBRACE
-	tok_EOL
 	tok_CMD
 	tok_CHANGE
 	tok_LABEL
+	// tok_ALWAYS is an address that every line matches: a first address
+	// +0 or ~0, or no address before a !, as in GNU sed.
+	tok_ALWAYS
+)
+
+// The modes of GNU sed.
+const (
+	// modeExtended takes the extensions of GNU, as GNU sed does by
+	// default.
+	modeExtended = iota
+	// modeCorrect is the mode under POSIXLY_CORRECT in the environment.
+	modeCorrect
+	// modeBasic is the mode of sed --posix, which refuses the extensions.
+	modeBasic
 )
 
 type token struct {
-	location
+	// off is the number of bytes of the program that the lexer read up to
+	// the letter of the token, with the letter.
+	off    int
 	typ    int
 	letter rune
 	args   []string
-	// at is the place in the program that an error of the command names
-	// when it is not the command, as the flag w of s.
-	at location
+	// at is the number of bytes read when GNU sed names an error of the
+	// expression or of the version of the token: after the flags of s or
+	// of an address, or after the version of v. box is the number of
+	// bytes read when GNU sed refuses the flag e or w of s under
+	// --sandbox: after the w, or else as at.
+	at, box int
+	// ext is true when the expressions of the token are extended ones,
+	// and mode is the mode of GNU sed when the lexer read the token.
+	ext  bool
+	mode int
+	// warns holds the warnings of --posix about the token, which the
+	// parser gives when it compiles the token.
+	warns []string
 }
 
-// ----------------------------------------------------------
-//
-//	Location-tracking reader
-//
-// ----------------------------------------------------------
-type locReader struct {
-	location
-	eol bool // state for end of line, true when last rune was '\n'
-	r   *bufio.Reader
+// eof is what the scanner reads at the end of a piece.
+const eof = -1
+
+// span is a piece of the program.
+type span struct {
+	start, end int
+	ext, posix bool
 }
 
-func (lr *locReader) ReadRune() (rune, int, error) {
-	r, i, err := lr.r.ReadRune()
+// scanner reads the program.
+type scanner struct {
+	prog   string
+	pos    int // the bytes of the program read
+	end    int // the end of the piece
+	pieces []span
+	piece  int
+	utf8   bool
+	mode   int
+	ext    bool
+	toks   []*token
+	// addrs holds the tokens of the addresses of the command being read,
+	// and twoAddrs is true when it has two.
+	addrs    []*token
+	twoAddrs bool
+	// braces holds where each open block starts.
+	braces []int
+	// warns holds the warnings that no token holds yet.
+	warns []string
+}
 
-	lr.pos++
+// failure is the panic of an error of the syntax.
+type failure struct {
+	err error
+}
 
-	if lr.eol {
-		lr.pos = 1
-		lr.line++
-		lr.eol = false
+// fail ends the lexer with the error text at the place where the scanner
+// is.
+func (s *scanner) fail(text string) {
+	panic(failure{&ScriptError{Off: s.pos, Text: text}})
+}
+
+// get reads a byte, or eof at the end of the piece.
+func (s *scanner) get() int {
+	if s.pos >= s.end {
+		return eof
 	}
-	if r == '\n' {
-		lr.eol = true
-	}
-
-	return r, i, err
+	c := s.prog[s.pos]
+	s.pos++
+	return int(c)
 }
 
-func (lr *locReader) UnreadRune() error {
-	lr.pos--
-	lr.eol = false
-
-	if lr.pos == 0 {
-		lr.line--
-		lr.eol = true
+// unget puts back the byte c that get read.
+func (s *scanner) unget(c int) {
+	if c != eof {
+		s.pos--
 	}
-	return lr.r.UnreadRune()
 }
 
-// ----------------------------------------------------------
-// lexer functions
-// ----------------------------------------------------------
-func skipComment(r *locReader) (rune, error) {
-	var err error
-	var cur rune = ' '
-	for (cur != '\n') && (err == nil) {
-		cur, _, err = r.ReadRune()
-	}
-	return ';', err
-}
-
-func skipWS(r *locReader) (rune, error) {
-	var err error
-	var cur rune = ' '
+// nonblank reads the next byte that is not a space or a tab.
+func (s *scanner) nonblank() int {
 	for {
-		switch {
-		case cur == '\n':
-			return ';', err
-		case cur == '#':
-			return skipComment(r)
-		case !unicode.IsSpace(cur):
-			return cur, err
+		c := s.get()
+		if c != ' ' && c != '\t' {
+			return c
 		}
-		cur, _, err = r.ReadRune()
 	}
 }
 
-// skipBlanks skips spaces and tabs, and returns the next rune.
-func skipBlanks(r *locReader) (rune, error) {
+// nextPiece moves the scanner to the start of the next piece. It returns
+// false when no piece is left.
+func (s *scanner) nextPiece() bool {
+	if s.piece+1 >= len(s.pieces) {
+		return false
+	}
+	s.piece++
+	p := s.pieces[s.piece]
+	s.pos, s.end, s.ext = p.start, p.end, p.ext
+	if p.posix {
+		s.mode = modeBasic
+	}
+	return true
+}
+
+// emit adds the token t, in the mode of the scanner.
+func (s *scanner) emit(t *token) *token {
+	t.ext, t.mode = s.ext, s.mode
+	s.toks = append(s.toks, t)
+	return t
+}
+
+// isDigit reports whether c is a digit.
+func isDigit(c int) bool {
+	return c >= '0' && c <= '9'
+}
+
+// isSpace reports whether c is white space, as isspace of C.
+func isSpace(c int) bool {
+	return c == ' ' || c == '\t' || c == '\n' || c == '\v' || c == '\f' || c == '\r'
+}
+
+// lex reads the program, made of the pieces, and returns its tokens. On an
+// error it returns the tokens before the error, the error, and the
+// warnings before the error that no token holds.
+func lex(prog string, pieces []span, utf8, posixlyCorrect bool) (toks []*token, warns []string, err error) {
+	s := &scanner{prog: prog, pieces: pieces, utf8: utf8, piece: -1}
+	if posixlyCorrect {
+		s.mode = modeCorrect
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			f, ok := r.(failure)
+			if !ok {
+				panic(r)
+			}
+			// the addresses go to the parser, which compiles their
+			// expressions before it gives the error, as GNU sed does
+			toks, warns, err = append(s.toks, s.addrs...), s.warns, f.err
+		}
+	}()
+	s.nextPiece()
+	s.program()
+	if len(s.braces) > 0 {
+		return s.toks, s.warns, &ScriptError{Off: s.braces[len(s.braces)-1], End: true, Text: "unmatched '{'"}
+	}
+	return s.toks, s.warns, nil
+}
+
+// program reads the commands of every piece.
+func (s *scanner) program() {
 	for {
-		cur, _, err := r.ReadRune()
-		if err != nil || (cur != ' ' && cur != '\t') {
-			return cur, err
+		ch := s.get()
+		for ch == ';' || isSpace(ch) {
+			ch = s.get()
+		}
+		if ch == eof {
+			if !s.nextPiece() {
+				return
+			}
+			continue
+		}
+		s.command(ch)
+	}
+}
+
+// command reads a command, with its addresses, that starts with ch.
+func (s *scanner) command(ch int) {
+	s.addrs, s.twoAddrs = nil, false
+	if s.address(ch) {
+		first := s.addrs[0]
+		if first.typ == tok_NUM && (first.letter == '+' || first.letter == '~') {
+			if first.args[0] != "0" {
+				s.fail("invalid usage of +N or ~N as first address")
+			}
+			first.typ, first.args = tok_ALWAYS, []string{"[ADDR-NULL]"}
+		}
+		ch = s.nonblank()
+		if ch == ',' {
+			s.addrs = append(s.addrs, &token{off: s.pos, typ: tok_COMMA, letter: ','})
+			if !s.address(s.nonblank()) {
+				s.fail("unexpected ','")
+			}
+			s.twoAddrs = true
+			ch = s.nonblank()
+		}
+		if first.typ == tok_NUM && len(first.args) == 1 && strings.TrimLeft(first.args[0], "0") == "" &&
+			(!s.twoAddrs || s.addrs[2].typ != tok_RX || s.mode == modeBasic) {
+			s.fail("invalid usage of line address 0")
 		}
 	}
+	bang := false
+	if ch == '!' {
+		bang = true
+		if ch = s.nonblank(); ch == '!' {
+			s.fail("multiple '!'s")
+		}
+	}
+	if s.mode == modeBasic {
+		switch ch {
+		case 'e', 'F', 'v', 'z', 'L', 'Q', 'T', 'R', 'W':
+			s.unknown(ch)
+		case 'a', 'i', 'l', '=', 'r':
+			if s.twoAddrs {
+				s.fail("command only uses one address")
+			}
+		}
+	}
+	addressed := len(s.addrs) > 0
+	t := &token{off: s.pos, letter: rune(ch), typ: tok_CMD}
+	switch ch {
+	case '#':
+		if addressed {
+			s.fail("comments don't accept any addresses")
+		}
+		for ch != eof && ch != '\n' {
+			ch = s.get()
+		}
+		return
+	case 'v':
+		t.args = []string{s.label()}
+		t.at = s.pos
+	case '{':
+		s.braces = append(s.braces, s.pos)
+		t.typ = tok_LBRACE
+	case '}':
+		if len(s.braces) == 0 {
+			s.fail("unexpected '}'")
+		}
+		if addressed {
+			s.fail("'}' doesn't want any addresses")
+		}
+		s.endOfCommand()
+		s.braces = s.braces[:len(s.braces)-1]
+		bang = false
+		t.typ = tok_RBRACE
+	case 'e':
+		t.args = []string{strings.TrimSuffix(s.text(ch), "\n")}
+	case 'a', 'i', 'c':
+		t.args = []string{s.text(ch)}
+		if ch == 'c' {
+			t.typ = tok_CHANGE
+		}
+	case ':':
+		if addressed {
+			s.fail(": doesn't want any addresses")
+		}
+		label := s.label()
+		if label == "" {
+			s.fail(`":" lacks a label`)
+		}
+		bang = false
+		t.typ, t.args = tok_LABEL, []string{label}
+	case 'b', 't', 'T':
+		t.args = []string{s.label()}
+	case 'q', 'Q', 'l':
+		if ch != 'l' && s.twoAddrs {
+			s.fail("command only uses one address")
+		}
+		n := ""
+		c := s.nonblank()
+		if isDigit(c) && s.mode != modeBasic {
+			n = s.integer(c)
+			c = s.nonblank()
+		}
+		s.endWith(c)
+		t.args = []string{n}
+	case '=', 'd', 'D', 'F', 'g', 'G', 'h', 'H', 'n', 'N', 'p', 'P', 'z', 'x':
+		s.endOfCommand()
+	case 'r', 'R', 'w', 'W':
+		t.args = []string{s.filename()}
+	case 's':
+		t.args, t.at, t.box = s.substitution()
+	case 'y':
+		t.args = s.translation()
+	case eof:
+		s.fail("missing command")
+	default:
+		s.unknown(ch)
+	}
+	// a command without an address takes the ! as an address that no
+	// line matches
+	if bang {
+		if !addressed {
+			s.addrs = append(s.addrs, &token{off: s.pos, typ: tok_ALWAYS})
+		}
+		s.addrs = append(s.addrs, &token{off: s.pos, typ: tok_BANG, letter: '!'})
+	}
+	for _, a := range s.addrs {
+		s.toks = append(s.toks, a)
+	}
+	s.addrs = nil
+	s.emit(t).warns, s.warns = s.warns, nil
+	if ch == 'v' {
+		s.mode = modeExtended
+	}
 }
 
-func readNumber(r *locReader, character rune) (string, error) {
-	var buffer bytes.Buffer
-
-	var err error
-	for (err == nil) && unicode.IsDigit(character) {
-		buffer.WriteRune(character)
-		character, _, err = r.ReadRune()
-	}
-
-	if err == nil {
-		err = r.UnreadRune()
-	}
-
-	return buffer.String(), err
+// unknown fails for the command ch.
+func (s *scanner) unknown(ch int) {
+	s.fail("unknown command: '" + string([]byte{byte(ch)}) + "'")
 }
 
-// readOptionalNumber reads the number after blanks, as after q and Q, or
-// after + in ADDR,+N. It returns "" when no number comes.
-func readOptionalNumber(r *locReader) (string, error) {
-	c, err := skipBlanks(r)
+// endOfCommand reads the end of a command, as GNU sed does: blanks, and
+// then a semicolon, a newline or the end of the piece. A closing brace or
+// a comment also ends the command, and stays to be read.
+func (s *scanner) endOfCommand() {
+	s.endWith(s.nonblank())
+}
+
+// endWith checks the byte c that ends a command, as endOfCommand.
+func (s *scanner) endWith(c int) {
+	switch c {
+	case '}', '#':
+		s.unget(c)
+	case eof, '\n', ';':
+	default:
+		s.fail("extra characters after command")
+	}
+}
+
+// integer reads the digits that start with c, and returns them. It
+// returns "" when c is not a digit.
+func (s *scanner) integer(c int) string {
+	if !isDigit(c) {
+		s.unget(c)
+		return ""
+	}
+	start := s.pos - 1
+	for isDigit(c) {
+		c = s.get()
+	}
+	s.unget(c)
+	return s.prog[start:s.pos]
+}
+
+// address reads an address that starts with ch, and adds it to the
+// addresses of the command. It returns false when ch starts no address.
+func (s *scanner) address(ch int) bool {
+	t := &token{off: s.pos}
 	switch {
-	case err != nil:
-		return "", err
-	case !unicode.IsDigit(c):
-		return "", r.UnreadRune()
-	}
-	return readNumber(r, c)
-}
-
-// readAddress reads the address of a line that starts with the digit
-// character: a number, or FIRST~STEP as in GNU sed. It returns the number,
-// or the numbers FIRST and STEP. A missing STEP is 0, as in GNU sed.
-func readAddress(r *locReader, character rune) ([]string, error) {
-	num, err := readNumber(r, character)
-	if err != nil {
-		return []string{num}, err
-	}
-	c, _, err := r.ReadRune()
-	if err != nil {
-		return []string{num}, err
-	}
-	if c != '~' {
-		return []string{num}, r.UnreadRune()
-	}
-	c, _, err = r.ReadRune()
-	switch {
-	case err != nil:
-		return []string{num, "0"}, err
-	case !unicode.IsDigit(c):
-		return []string{num, "0"}, r.UnreadRune()
-	}
-	step, err := readNumber(r, c)
-	return []string{num, step}, err
-}
-
-// readDelimited reads until it finds the delimter character,
-// returning the string (not including the delimiter). It does
-// allow the delimiter to be escaped by a backslash ('\'), and it
-// keeps each backslash and the character after it.
-// It is an error to reach EOL while looking for the delimiter.
-func readDelimited(r *locReader, delimiter rune) (string, error) {
-	var buffer bytes.Buffer
-
-	var err error
-	var character rune
-
-	character, _, err = r.ReadRune()
-	for (err == nil) && (character != '\n') && (character != delimiter) {
-		buffer.WriteRune(character)
-		if character == '\\' {
-			character, _, err = r.ReadRune()
-			if err != nil || character == '\n' {
+	case ch == '/' || ch == '\\':
+		delim := ch
+		if ch == '\\' {
+			delim = s.get()
+		}
+		rx, ok := s.match(delim, true, false)
+		if !ok {
+			s.fail("unterminated address regex")
+		}
+		var flags []byte
+		for {
+			c := s.nonblank()
+			if s.mode == modeBasic || c != 'I' && c != 'M' {
+				s.unget(c)
 				break
 			}
-			buffer.WriteRune(character)
+			flags = append(flags, byte(c))
 		}
-		character, _, err = r.ReadRune()
+		if rx == "" && len(flags) > 0 {
+			s.fail("cannot specify modifiers on empty regexp")
+		}
+		t.typ, t.letter, t.args, t.at = tok_RX, rune(delim), []string{rx, string(flags)}, s.pos
+	case isDigit(ch):
+		t.typ, t.letter, t.args = tok_NUM, rune(ch), []string{s.integer(ch)}
+		c := s.nonblank()
+		if c != '~' || s.mode == modeBasic {
+			s.unget(c)
+			break
+		}
+		if step := s.integer(s.nonblank()); strings.TrimLeft(step, "0") != "" {
+			t.args = append(t.args, step)
+		}
+	case (ch == '+' || ch == '~') && s.mode != modeBasic:
+		n := s.integer(s.nonblank())
+		if strings.TrimLeft(n, "0") == "" {
+			n = "0"
+		}
+		t.typ, t.letter, t.args = tok_NUM, rune(ch), []string{n}
+	case ch == '$':
+		t.typ, t.letter = tok_DOLLAR, '$'
+	default:
+		return false
 	}
-
-	if character == '\n' {
-		err = fmt.Errorf("end-of-line while looking for %c", delimiter)
-	}
-
-	if err == io.EOF {
-		err = fmt.Errorf("end-of-file while looking for %c", delimiter)
-	}
-
-	return buffer.String(), err
+	t.ext, t.mode = s.ext, s.mode
+	s.addrs = append(s.addrs, t)
+	return true
 }
 
-// readRegex reads an expression up to the delimiter, and returns it
-// without the delimiter, as GNU sed 4.10 reads it. It keeps each backslash
-// and the character after it, for sedExpr. After \c it keeps one more
-// character, which can be the delimiter or a backslash. The delimiter does
-// not end the expression inside a bracket, such as [/], or inside a class
-// such as [:alpha:] in a bracket. A backslash in a bracket stands for
-// itself, except before n and the delimiter, where it stays with the
-// character after it.
-func readRegex(r *locReader, delimiter rune) (string, error) {
-	var buffer bytes.Buffer
+// label reads the label of b, t, T or :, or the version of v, after
+// blanks, as GNU sed reads it. The label ends at white space, a
+// semicolon, a closing brace or a comment, which stays to be read.
+func (s *scanner) label() string {
+	c := s.nonblank()
+	start := s.pos
+	if c != eof {
+		start--
+	}
+	for c != eof && !isSpace(c) && c != ';' && c != '}' && c != '#' {
+		c = s.get()
+	}
+	s.unget(c)
+	return s.prog[start:s.pos]
+}
+
+// filename reads the name of the file of r, R, w, W or of the flag w of s:
+// the rest of the line after blanks.
+func (s *scanner) filename() string {
+	c := s.nonblank()
+	var b []byte
+	for c != eof && c != '\n' {
+		b = append(b, byte(c))
+		c = s.get()
+	}
+	if len(b) == 0 {
+		s.fail("missing filename in r/R/w/W commands")
+	}
+	return string(b)
+}
+
+// match reads up to the delimiter delim, as GNU sed 4.10 does.
+// It returns the text without the delimiter, and false when the text has
+// no end. For an expression, regex is true: the delimiter does not end it
+// inside a bracket, such as [/], and \c keeps the character after it. A
+// backslash before a newline gives the newline. Every other backslash
+// stays with the character after it, for sedExpr, parseReplacement and
+// unescapeSet. A backslash in a bracket stands for itself, except before
+// n and the delimiter, where it stays with the character after it. With
+// warn, match notes each backslash as GNU sed warns about it in s under
+// --posix and POSIXLY_CORRECT.
+func (s *scanner) match(delim int, regex, warn bool) (string, bool) {
+	if s.utf8 && delim >= 0xc2 && delim <= 0xf4 {
+		s.fail("delimiter character is not a single-byte character")
+	}
+	if delim == eof {
+		return "", false
+	}
+	warn = warn && s.mode != modeExtended
+	var b bytes.Buffer
 	// bracket is true inside a bracket. start is true before the first
 	// character of the set, where ] stands for itself, and caret is true
 	// after its ^.
 	var bracket, start, caret bool
 	for {
-		ch, _, err := r.ReadRune()
+		ch := s.get()
 		switch {
-		case err == io.EOF:
-			return buffer.String(), fmt.Errorf("end-of-file while looking for %c", delimiter)
-		case err != nil:
-			return buffer.String(), err
+		case ch == eof:
+			return b.String(), false
 		case ch == '\n':
-			return buffer.String(), fmt.Errorf("end-of-line while looking for %c", delimiter)
-		case !bracket && ch == delimiter:
-			return buffer.String(), nil
+			s.unget(ch)
+			return b.String(), false
+		case !bracket && ch == delim:
+			return b.String(), true
 		}
-		buffer.WriteRune(ch)
 		switch {
 		case bracket && ch == '^' && start && !caret:
 			caret = true
+			b.WriteByte(byte(ch))
 			continue
 		case bracket && ch == ']' && !start:
 			bracket = false
+			b.WriteByte(byte(ch))
 		case bracket && ch == '[':
-			if err := readClass(r, &buffer, delimiter); err != nil {
-				return buffer.String(), err
+			b.WriteByte(byte(ch))
+			if !s.class(&b) {
+				return b.String(), false
 			}
 		case bracket && ch == '\\':
-			next, _, err := r.ReadRune()
-			switch {
-			case err != nil:
-				continue
-			case next == 'n' || next == delimiter:
-				buffer.WriteRune(next)
-			default:
-				err = r.UnreadRune()
-			}
-			if err != nil {
-				return buffer.String(), err
+			b.WriteByte(byte(ch))
+			next := s.get()
+			if next == 'n' || next == delim {
+				b.WriteByte(byte(next))
+			} else {
+				s.unget(next)
 			}
 		case bracket:
-		case ch == '[':
+			b.WriteByte(byte(ch))
+		case ch == '[' && regex:
 			bracket, start, caret = true, true, false
+			b.WriteByte(byte(ch))
 			continue
 		case ch == '\\':
-			// \c takes the character after it too
-			for n := 0; n < 2; n++ {
-				next, _, err := r.ReadRune()
-				if err == nil && next == '\n' {
-					err = fmt.Errorf("end-of-line while looking for %c", delimiter)
+			next := s.get()
+			switch {
+			case next == eof:
+				return b.String(), false
+			case next == '\n':
+				if warn {
+					s.warn(next)
 				}
-				if err == io.EOF {
-					err = fmt.Errorf("end-of-file while looking for %c", delimiter)
-				}
-				if err != nil {
-					return buffer.String(), err
-				}
-				buffer.WriteRune(next)
-				if next != 'c' || n > 0 {
-					break
-				}
+				b.WriteByte('\n')
+				continue
 			}
+			if warn && next != delim && next != '\\' && next != '&' && !isDigit(next) {
+				s.warn(next)
+			}
+			b.WriteByte('\\')
+			b.WriteByte(byte(next))
+			if next == 'c' && regex {
+				// \c takes the character after it too
+				c := s.get()
+				switch c {
+				case eof:
+					return b.String(), false
+				case '\n':
+					s.unget(c)
+					return b.String(), false
+				}
+				b.WriteByte(byte(c))
+			}
+		default:
+			b.WriteByte(byte(ch))
 		}
 		start = false
 	}
 }
 
-// readClass reads the rest of a class, such as [:alpha:], an equivalence
-// class or a collating element in a bracket, after its [. It reads nothing
-// when the next character is not :, . or =. The delimiter does not end a
-// class, as in GNU sed.
-func readClass(r *locReader, buffer *bytes.Buffer, delimiter rune) error {
-	kind, _, err := r.ReadRune()
-	if err != nil {
-		return nil
-	}
+// warn notes the warning of GNU sed about a backslash before c in s.
+func (s *scanner) warn(c int) {
+	s.warns = append(s.warns, fmt.Sprintf(`using "\%c" in the 's' command is not portable`, byte(c)))
+}
+
+// class reads the rest of a class, such as [:alpha:], an equivalence
+// class or a collating element in a bracket, after its [, into b. It reads
+// nothing when the next character is not :, . or =. The delimiter does not
+// end a class, as in GNU sed. It returns false when the class has no end.
+func (s *scanner) class(b *bytes.Buffer) bool {
+	kind := s.get()
 	if kind != ':' && kind != '.' && kind != '=' {
-		return r.UnreadRune()
+		s.unget(kind)
+		return true
 	}
-	buffer.WriteRune(kind)
-	var last rune
+	b.WriteByte(byte(kind))
+	last := eof
 	for {
-		ch, _, err := r.ReadRune()
-		switch {
-		case err == io.EOF:
-			return fmt.Errorf("end-of-file while looking for %c", delimiter)
-		case err != nil:
-			return err
-		case ch == '\n':
-			return fmt.Errorf("end-of-line while looking for %c", delimiter)
+		ch := s.get()
+		switch ch {
+		case eof:
+			return false
+		case '\n':
+			s.unget(ch)
+			return false
 		}
-		buffer.WriteRune(ch)
+		b.WriteByte(byte(ch))
 		if last == kind && ch == ']' {
-			return nil
+			return true
 		}
 		last = ch
 	}
 }
 
-// readReplacement reads until it finds the delimter character,
-// returning the string (not including the delimiter). It keeps each
-// backslash and the character after it, which can be the delimiter or a
-// newline, for expandReplacement. It drops a carriage return.
-// It is an error to reach an unescaped EOL while looking for the delimiter.
-func readReplacement(r *locReader, delimiter rune) (string, error) {
-	var buffer bytes.Buffer
-
-	var err error
-	var character rune
-
-	character, _, err = r.ReadRune()
-	for err == nil && character != delimiter && character != '\n' {
-		switch character {
-		case '\r':
-		case '\\':
-			buffer.WriteRune(character)
-			character, _, err = r.ReadRune()
-			if err != nil {
-				break
+// substitution reads the rest of an s command: the expression, the
+// replacement, the flags, the delimiter and the file of the flag w, in
+// that order. at is the place that GNU sed names for an error of the
+// expression or of the replacement: after the flags and the semicolon or
+// newline that ends them. box is the place that it names for --sandbox:
+// after the flag w, or else at.
+func (s *scanner) substitution() (args []string, at, box int) {
+	delim := s.get()
+	rx, ok := s.match(delim, true, true)
+	if !ok {
+		s.fail("unterminated 's' command")
+	}
+	repl, ok := s.match(delim, false, true)
+	if !ok {
+		s.fail("unterminated 's' command")
+	}
+	var flags []byte
+	var p, g, n bool
+	done := func(name string, box int) ([]string, int, int) {
+		if rx == "" && strings.ContainsAny(string(flags), "iImM") {
+			s.fail("cannot specify modifiers on empty regexp")
+		}
+		if box < 0 {
+			box = s.pos
+		}
+		return []string{rx, repl, string(flags), string(rune(delim)), name}, s.pos, box
+	}
+	for {
+		c := s.get()
+		switch c {
+		case 'i', 'I', 'm', 'M', 'e':
+			if s.mode == modeBasic {
+				s.fail("unknown option to 's'")
 			}
-			buffer.WriteRune(character)
+			flags = append(flags, byte(c))
+		case 'p':
+			if p {
+				s.fail("multiple 'p' options to 's' command")
+			}
+			p = true
+			flags = append(flags, byte(c))
+		case 'g':
+			if g {
+				s.fail("multiple 'g' options to 's' command")
+			}
+			g = true
+			flags = append(flags, byte(c))
+		case '0', '1', '2', '3', '4', '5', '6', '7', '8', '9':
+			num := s.integer(c)
+			if n {
+				s.fail("multiple number options to 's' command")
+			}
+			if strings.TrimLeft(num, "0") == "" {
+				s.fail("number option to 's' command may not be zero")
+			}
+			n = true
+			flags = append(flags, num...)
+		case 'w':
+			box := s.pos
+			return done(s.filename(), box)
+		case ' ', '\t':
+		case '}', '#':
+			s.unget(c)
+			return done("", -1)
+		case '\n', ';', eof:
+			return done("", -1)
+		case '\r':
+			if s.get() == '\n' {
+				return done("", -1)
+			}
+			s.fail("unknown option to 's'")
 		default:
-			buffer.WriteRune(character)
-		}
-		if err == nil {
-			character, _, err = r.ReadRune()
+			s.fail("unknown option to 's'")
 		}
 	}
-
-	if character == '\n' {
-		err = fmt.Errorf("end-of-line while looking for %c", delimiter)
-	}
-
-	if err == io.EOF {
-		err = fmt.Errorf("end-of-file while looking for %c", delimiter)
-	}
-
-	return buffer.String(), err
 }
 
-// readText reads the text of a, i or c, as GNU sed reads it. After
-// blanks, a backslash and a newline start the text on the next line, and
-// a backslash and another character start it with that character. Without
-// a backslash, the text is the rest of the line. A backslash at the end of
-// a line goes on to the next line, and a backslash before another
-// character escapes it, as in \t. A text that is not empty ends with a
-// newline. An empty text writes nothing, as in GNU sed, where $a\ only
-// ends a last line that has no newline.
-func readText(r *locReader) (string, error) {
-	var raw []rune
-	ch, err := skipBlanks(r)
-	switch {
-	case err == io.EOF:
-		return "", fmt.Errorf("expected \\ after a, c or i")
-	case err != nil:
-		return "", err
-	case ch == '\\':
-		ch, _, err = r.ReadRune()
-		if err == nil && ch != '\n' {
-			raw = append(raw, ch)
+// translation reads the rest of a y command: its two sets of characters,
+// with their escapes turned into the characters.
+func (s *scanner) translation() []string {
+	delim := s.get()
+	src, ok := s.match(delim, false, false)
+	if !ok {
+		s.fail("unterminated 'y' command")
+	}
+	dst, ok := s.match(delim, false, false)
+	if !ok {
+		s.fail("unterminated 'y' command")
+	}
+	// GNU sed refuses \c at the end of a set
+	bad := endsWithC(src) || endsWithC(dst)
+	src, dst = unescapeSet(src, rune(delim)), unescapeSet(dst, rune(delim))
+	n, m := len(src), len(dst)
+	if s.utf8 {
+		n, m = utf8.RuneCountInString(src), utf8.RuneCountInString(dst)
+	}
+	if n != m || bad {
+		s.fail("'y' command strings have different lengths")
+	}
+	s.endOfCommand()
+	return []string{src, dst}
+}
+
+// text reads the text of a, i, c or e, as GNU sed reads it. After blanks,
+// a backslash and a newline start the text on the next line, and a
+// backslash and another character start it with that character. Without a
+// backslash, the text is the rest of the line, a form of GNU that --posix
+// refuses. A backslash at the end of a line goes on to the next line, and
+// a backslash before another character escapes it, as in \t. At the end
+// of a piece, a backslash goes on to the next piece. A text ends with a
+// newline. a\ at the end of the program gives an empty text, which writes
+// nothing, as in GNU sed, where $a\ only ends a last line that has no
+// newline.
+func (s *scanner) text(letter int) string {
+	c := s.nonblank()
+	if letter == 'e' && (c == eof || c == '\n') {
+		return ""
+	}
+	if c == eof {
+		s.fail("expected \\ after 'a', 'c' or 'i'")
+	}
+	var raw []byte
+	if c == '\\' {
+		c = s.get()
+		switch {
+		case c == eof && s.mode == modeBasic:
+			s.fail("incomplete command")
+		case c == eof:
+			if !s.nextPiece() {
+				// the text waits for a piece that does not come
+				return ""
+			}
+		case c != '\n':
+			raw = append(raw, byte(c))
 		}
-	default:
-		err = r.UnreadRune()
+	} else {
+		if s.mode == modeBasic {
+			s.fail("expected \\ after 'a', 'c' or 'i'")
+		}
+		s.unget(c)
 	}
-	if err == io.EOF {
-		return "", nil
-	}
-	for err == nil {
-		ch, _, err = r.ReadRune()
-		if err != nil || ch == '\n' {
+	for {
+		c = s.get()
+		if c == eof || c == '\n' {
 			break
 		}
-		raw = append(raw, ch)
-		if ch == '\\' {
-			ch, _, err = r.ReadRune()
-			if err == nil {
-				raw = append(raw, ch)
-			}
-		}
-	}
-	if err != nil && err != io.EOF {
-		return "", err
-	}
-	if len(raw) == 0 {
-		return "", nil
-	}
-	var buffer bytes.Buffer
-	s := string(raw)
-	for i := 0; i < len(s); i++ {
-		c := s[i]
 		if c == '\\' {
-			// GNU sed drops a backslash at the end of the script
-			if i+1 == len(s) {
-				break
+			c = s.get()
+			if c == eof {
+				if s.mode == modeBasic {
+					s.fail("incomplete command")
+				}
+				if !s.nextPiece() {
+					// the text waits for a piece that does not come,
+					// and GNU sed keeps it as it reads it, with its
+					// escapes
+					return string(raw) + "\n"
+				}
+				raw = append(raw, '\\', '\n')
+				continue
 			}
-			if v, n := escapeValue(s[i+1:]); n > 0 {
-				buffer.WriteByte(v)
+			raw = append(raw, '\\')
+		}
+		raw = append(raw, byte(c))
+	}
+	return textValue(raw)
+}
+
+// textValue turns the escapes of the text raw of a, i, c or e into their
+// characters, and ends the text with a newline.
+func textValue(raw []byte) string {
+	var b bytes.Buffer
+	for i := 0; i < len(raw); i++ {
+		c := raw[i]
+		if c == '\\' && i+1 < len(raw) {
+			if v, n := escapeValue(string(raw[i+1 : min(i+5, len(raw))])); n > 0 {
+				b.WriteByte(v)
 				i += n
 				continue
 			}
 			i++
-			c = s[i]
+			c = raw[i]
 		}
-		buffer.WriteByte(c)
+		b.WriteByte(c)
 	}
-	buffer.WriteByte('\n')
-	return buffer.String(), nil
+	b.WriteByte('\n')
+	return b.String()
 }
 
 // unescape returns the character that a backslash before c stands for in
@@ -458,192 +803,25 @@ func unescape(c rune) rune {
 	return c
 }
 
-// readFilename reads the name of the file of r or w: the rest of the line,
-// after blanks, as GNU sed reads it.
-func readFilename(r *locReader) (string, error) {
-	name, err := readLine(r)
-	if err == nil && name == "" {
-		err = fmt.Errorf("missing filename in r/R/w/W commands")
-	}
-	return name, err
-}
-
-// readLine reads the rest of the line after blanks, as for the file name
-// of r or the command of e. A backslash does not go on to the next line,
-// as in GNU sed.
-func readLine(r *locReader) (string, error) {
-	var buffer bytes.Buffer
-	ch, err := skipBlanks(r)
-	for err == nil && ch != '\n' {
-		buffer.WriteRune(ch)
-		ch, _, err = r.ReadRune()
-	}
-	if err == io.EOF {
-		err = nil
-	}
-	return buffer.String(), err
-}
-
-// readFlags reads the flags I and M after the expression of an address.
-func readFlags(r *locReader) (string, error) {
-	var buffer bytes.Buffer
-	for {
-		ch, _, err := r.ReadRune()
-		if err != nil {
-			return buffer.String(), err
-		}
-		if ch != 'I' && ch != 'M' {
-			return buffer.String(), r.UnreadRune()
-		}
-		buffer.WriteRune(ch)
-	}
-}
-
-// readIdentifier skips any whitespace, and then reads until it
-// finds either a ';' or a non-alphanumeric character.  It
-// returns the string it reads.
-func readIdentifier(r *locReader) (string, error) {
-	var buffer bytes.Buffer
-
-	var err error
-	var character rune
-
-	character, err = skipWS(r)
-	for (err == nil) && (character != ';') && !unicode.IsSpace(character) {
-		buffer.WriteRune(character)
-		character, _, err = r.ReadRune()
-	}
-
-	if err == nil {
-		err = r.UnreadRune()
-	}
-	return buffer.String(), err
-}
-
-// readLabel reads the label of b, t or T, or the version of v, after
-// blanks. As in GNU sed, the label ends at a blank, a semicolon, a closing
-// brace or a comment, and the reader stops before that character.
-func readLabel(r *locReader) (string, error) {
-	var buffer bytes.Buffer
-	ch, _, err := r.ReadRune()
-	for err == nil && (ch == ' ' || ch == '\t') {
-		ch, _, err = r.ReadRune()
-	}
-	for err == nil && !unicode.IsSpace(ch) && ch != ';' && ch != '}' && ch != '#' {
-		buffer.WriteRune(ch)
-		ch, _, err = r.ReadRune()
-	}
-	if err == io.EOF {
-		// the read at the end moved the place past the last character
-		r.pos--
-		return buffer.String(), nil
-	}
-	if err == nil {
-		err = r.UnreadRune()
-	}
-	return buffer.String(), err
-}
-
-// readSubstitution reads the rest of an s command: the expression, the
-// replacement, the flags, the delimiter and the file of the flag w, in
-// that order. at is the place of the flag w.
-func readSubstitution(r *locReader) (ans []string, at location, err error) {
-	ans = make([]string, 5)
-
-	// step 1.: get the delimiter character for substitutions
-	var delimiter rune
-	delimiter, _, err = r.ReadRune()
-	if err != nil {
-		return ans, at, err
-	}
-	if delimiter == '\n' || delimiter == '\\' {
-		return ans, at, fmt.Errorf("unterminated 's' command")
-	}
-	ans[3] = string(delimiter)
-
-	// step 2.: read the regexp
-	ans[0], err = readRegex(r, delimiter)
-	if err != nil {
-		return ans, at, err
-	}
-
-	// step 3.: read the replacement
-	ans[1], err = readReplacement(r, delimiter)
-	if err != nil {
-		return ans, at, err
-	}
-
-	// step 4.: read the modifiers
-	ans[2], ans[4], at, err = readSubstFlags(r)
-	return ans, at, err
-}
-
-// readSubstFlags reads the flags of s. As in GNU sed, blanks can come
-// between the flags, and the flags end at a semicolon, a newline, a
-// closing brace or a comment. The flag w ends them too: the rest of the
-// line is the name of its file, which name returns. at is the place that
-// GNU sed names when --sandbox refuses the flag e or w: the w, or else the
-// semicolon or newline that ends the flags, or else their last character.
-func readSubstFlags(r *locReader) (flags, name string, at location, err error) {
-	var buffer bytes.Buffer
-	for {
-		var ch rune
-		ch, _, err = r.ReadRune()
-		switch {
-		case err == io.EOF:
-			// the read at the end moved the place past the last character
-			r.pos--
-			return buffer.String(), "", r.location, nil
-		case err != nil:
-			return buffer.String(), "", at, err
-		case ch == ' ' || ch == '\t':
-		case ch == ';' || ch == '\n':
-			at = r.location
-			return buffer.String(), "", at, r.UnreadRune()
-		case ch == '}' || ch == '#':
-			err = r.UnreadRune()
-			return buffer.String(), "", r.location, err
-		case ch == 'w':
-			at = r.location
-			name, err = readFilename(r)
-			return buffer.String(), name, at, err
-		default:
-			buffer.WriteRune(ch)
+// endsWithC reports whether the set s of y ends with the escape \c, which
+// has no character to turn into a control character.
+func endsWithC(s string) bool {
+	for i := 0; i < len(s); i++ {
+		if s[i] == '\\' && i+1 < len(s) {
+			if s[i+1] == 'c' && i+2 == len(s) {
+				return true
+			}
+			i++
 		}
 	}
-}
-
-func readTranslation(r *locReader) ([]string, error) {
-	var ans = make([]string, 2)
-	var err error
-
-	// step 1.: get the delimiter character for substitutions
-	var delimiter rune
-	delimiter, _, err = r.ReadRune()
-	if err != nil {
-		return ans, err
-	}
-
-	// step 2.: read the regexp
-	ans[0], err = readDelimited(r, delimiter)
-	if err != nil {
-		return ans, err
-	}
-
-	// step 3.: read the replacement
-	ans[1], err = readDelimited(r, delimiter)
-	if err != nil {
-		return ans, err
-	}
-
-	ans[0], ans[1] = unescapeSet(ans[0], delimiter), unescapeSet(ans[1], delimiter)
-	return ans, err
+	return false
 }
 
 // unescapeSet turns the escapes of a set of y into their characters: \\
 // into a backslash, a backslash before the delimiter delim into the
 // delimiter, and the escapes of characters, such as \n and \x41, into
-// those characters.
+// those characters. A backslash before another character stands for that
+// character, as in GNU sed.
 func unescapeSet(s string, delim rune) string {
 	var buffer bytes.Buffer
 	for i := 0; i < len(s); i++ {
@@ -663,127 +841,8 @@ func unescapeSet(s string, delim rune) string {
 			i += n
 			continue
 		}
-		buffer.WriteByte(c)
+		buffer.WriteString(s[i+1 : i+1+size])
+		i += size
 	}
 	return buffer.String()
-}
-
-// lex reads the whole program, and returns its tokens. On an error it
-// returns the tokens before the error, and the error.
-func lex(r *bufio.Reader) ([]*token, error) {
-	var toks []*token
-
-	rdr := locReader{}
-	rdr.r = r
-	rdr.eol = true
-
-	var err error
-	var cur rune
-
-	var topLoc = rdr.location
-
-	for err == nil {
-		cur, err = skipWS(&rdr)
-		if err != nil {
-			break
-		}
-
-		topLoc = rdr.location // remember the start of the command
-
-		switch cur {
-		case ';':
-			toks = append(toks, &token{topLoc, tok_EOL, cur, nil, location{}})
-		case ',':
-			toks = append(toks, &token{topLoc, tok_COMMA, cur, nil, location{}})
-		case '{':
-			toks = append(toks, &token{topLoc, tok_LBRACE, cur, nil, location{}})
-		case '}':
-			toks = append(toks, &token{topLoc, tok_RBRACE, cur, nil, location{}})
-		case '!':
-			toks = append(toks, &token{topLoc, tok_BANG, cur, nil, location{}})
-		case '/', '\\':
-			// /RE/, or \cREc with the delimiter c. The letter of the
-			// token is the delimiter.
-			delim := cur
-			if cur == '\\' {
-				delim, _, err = rdr.ReadRune()
-				if err == nil && (delim == '\n' || delim == '\\') {
-					err = fmt.Errorf("unexpected delimiter %q", delim)
-				}
-				if err != nil {
-					break
-				}
-			}
-			var rx, flags string
-			rx, err = readRegex(&rdr, delim)
-			if err == nil {
-				flags, err = readFlags(&rdr)
-			}
-			toks = append(toks, &token{topLoc, tok_RX, delim, []string{rx, flags}, location{}})
-		case '$':
-			toks = append(toks, &token{topLoc, tok_DOLLAR, cur, nil, location{}})
-		case ':':
-			var label string
-			label, err = readIdentifier(&rdr)
-			toks = append(toks, &token{topLoc, tok_LABEL, cur, []string{label}, location{}})
-		case 'b', 't', 'T': // branches...
-			var label string
-			label, err = readLabel(&rdr)
-			toks = append(toks, &token{location: topLoc, typ: tok_CMD, letter: cur, args: []string{label}})
-		case 'v':
-			// the version of GNU sed that the script needs
-			var version string
-			version, err = readLabel(&rdr)
-			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{version}, rdr.location})
-		case 's': // substitution
-			var args []string
-			var at location
-			args, at, err = readSubstitution(&rdr)
-			toks = append(toks, &token{topLoc, tok_CMD, cur, args, at})
-		case 'y': // translation
-			var args []string
-			args, err = readTranslation(&rdr)
-			toks = append(toks, &token{topLoc, tok_CMD, cur, args, location{}})
-		case 'c': // change
-			var txt string
-			txt, err = readText(&rdr)
-			toks = append(toks, &token{topLoc, tok_CHANGE, cur, []string{txt}, location{}})
-		case 'i', 'a': // insert or append
-			var txt string
-			txt, err = readText(&rdr)
-			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{txt}, location{}})
-		case 'e':
-			var command string
-			command, err = readLine(&rdr)
-			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{command}, location{}})
-		case 'q', 'Q', 'l':
-			// the exit status of q and Q, or the length of the lines of l
-			var status string
-			status, err = readOptionalNumber(&rdr)
-			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{status}, location{}})
-		case '+', '~':
-			// the end ADDR,+N or ADDR,~N of a range
-			var num string
-			num, err = readOptionalNumber(&rdr)
-			toks = append(toks, &token{topLoc, tok_NUM, cur, []string{num}, location{}})
-		case 'r', 'w', 'R', 'W':
-			var fname string
-			fname, err = readFilename(&rdr)
-			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{fname}, location{}})
-		default:
-			if unicode.IsDigit(cur) {
-				var args []string
-				args, err = readAddress(&rdr, cur)
-				toks = append(toks, &token{topLoc, tok_NUM, cur, args, location{}})
-			} else {
-				// it's just a argument-free command
-				toks = append(toks, &token{topLoc, tok_CMD, cur, nil, location{}})
-			}
-		}
-	}
-
-	if err != io.EOF {
-		return toks, fmt.Errorf("Error reading... <%s> %v", err.Error(), &topLoc)
-	}
-	return toks, nil
 }

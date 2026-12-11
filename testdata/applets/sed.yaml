@@ -122,7 +122,6 @@ cases:
   - name: an invalid reference
     args: [sed, 's/a/\1/']
     stdin: "a\n"
-    skip: "the messages of the engine differ from GNU sed (W138)"
   # print, delete and quit
   - name: -n with p
     args: [sed, -n, 2p]
@@ -288,7 +287,6 @@ cases:
   - name: +N as a first address
     args: [sed, -n, +1p]
     stdin: "a\n"
-    skip: "the messages of the engine differ from GNU sed (W138)"
   - name: a range from line 0
     args: [sed, "0,/a/d"]
     stdin: "a\nb\na\n"
@@ -298,7 +296,6 @@ cases:
   - name: line 0 without an expression
     args: [sed, -n, "0,3p"]
     stdin: "a\n"
-    skip: "the messages of the engine differ from GNU sed (W138)"
   - name: a range to a multiple
     args: [sed, -n, "/[37]/,~4p"]
     stdin: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"
@@ -358,7 +355,6 @@ cases:
   - name: y of sets of other lengths
     args: [sed, y/abc/xy/]
     stdin: "abc\n"
-    skip: "the messages of the engine differ from GNU sed (W138)"
   # the hold space and the commands of more than one line
   - name: tac
     args: [sed, -n, "1!G;h;$p"]
@@ -430,11 +426,185 @@ cases:
   - name: an unterminated s
     args: [sed, s/a/b]
     stdin: "a\n"
-    skip: "the messages of the engine differ from GNU sed (W138)"
   - name: an unknown command
     args: [sed, k]
     stdin: "a\n"
-    skip: "the messages of the engine differ from GNU sed (W138)"
+  # the pieces of the script, and the messages of a bad script
+  - name: a block across three -e
+    args: [sed, -n, -e, "1{", -e, p, -e, "}"]
+    stdin: "a\nb\n"
+  - name: an unmatched brace names its -e
+    args: [sed, -e, p, -e, "{", -e, p]
+    stdin: "a\n"
+  - name: an unmatched brace names its line in a file
+    args: [sed, -f, b.sed, -e, p]
+    stdin: "a\n"
+    files:
+      - {path: b.sed, data: "p\n{\n"}
+  - name: the end of an -e ends the file of w
+    args: [sed, -e, s/a/b/w, -e, x]
+    stdin: "a\n"
+  - name: the end of an -e cuts an s
+    args: [sed, -e, 's/a/\', -e, x/]
+    stdin: "a\n"
+  - name: the text of a goes on in the next -e
+    args: [sed, -e, '1a\', -e, 'foo\', -e, bar]
+    stdin: "a\nb\n"
+  - name: a\ at the end of the script
+    args: [sed, '1a\']
+    stdin: "a\nb\n"
+  - name: a\ and an empty -e
+    args: [sed, -e, '1a\', -e, "", -e, x]
+    stdin: "a\nb\n"
+  - name: a text that ends with a backslash keeps its escapes
+    args: [sed, '1a foo\tbar\\\']
+    stdin: "a\n"
+  - name: a\ at the end of a file
+    args: [sed, -f, a.sed, -e, x]
+    stdin: "a\nb\n"
+    files:
+      - {path: a.sed, data: "1a\\\n"}
+  - name: "#n in a file"
+    args: [sed, -f, n.sed]
+    stdin: "a\n"
+    files:
+      - {path: n.sed, data: "#n\np\n"}
+  - name: "#n after an -e is a comment"
+    args: [sed, -e, p, -f, n.sed]
+    stdin: "a\n"
+    files:
+      - {path: n.sed, data: "#n\np\n"}
+  - name: a message names the line of a file
+    args: [sed, -f, l.sed]
+    stdin: "a\n"
+    files:
+      - {path: l.sed, data: "\n\n  s/a/b/x\n"}
+  - name: extra characters after a command
+    args: [sed, p x]
+    stdin: "a\n"
+  - name: a closing brace with an address
+    args: [sed, "{1}"]
+    stdin: "a\n"
+  - name: an unexpected closing brace
+    args: [sed, "p;}"]
+    stdin: "a\n"
+  - name: "! without an address"
+    args: [sed, -n, "!p"]
+    stdin: "a\n"
+  - name: +0 as a first address
+    args: [sed, -n, +0p]
+    stdin: "a\nb\n"
+  - name: a label defined twice
+    args: [sed, -n, "b a;:a;s/^/1/;:a;s/^/2/;p"]
+    stdin: "a\n"
+  - name: a missing label
+    args: [sed, "b x;b y"]
+    stdin: "a\n"
+  - name: an empty expression with none before it
+    args: [sed, -n, "p;//p"]
+    stdin: "a\n"
+  - name: flags on an empty expression
+    args: [sed, s//x/I]
+    stdin: "a\n"
+  - name: two !
+    args: [sed, "1!!p"]
+    stdin: "a\n"
+  - name: q with two addresses
+    args: [sed, "1,2q"]
+    stdin: "a\n"
+  - name: an address without a command
+    args: [sed, "1"]
+    stdin: "a\n"
+  - name: the number 0 of s
+    args: [sed, s/a/b/0]
+    stdin: "a\n"
+  - name: two flags p of s
+    args: [sed, s/a/b/pp]
+    stdin: "a\n"
+  - name: an unknown flag of s
+    args: [sed, s/a/b/x]
+    stdin: "a\n"
+  - name: a delimiter of more than one byte
+    args: [sed, "sé a é b é"]
+    stdin: "a\n"
+    env: [LC_ALL=C.UTF-8]
+  - name: a backslash as the delimiter of s
+    args: [sed, 's\a\b\']
+    stdin: "a\n"
+  - name: y with the escape of a letter
+    args: [sed, 'y/a/\q/']
+    stdin: "abc\n"
+  - name: y with \c at the end
+    args: [sed, 'y/a/\c/']
+    stdin: "abc\n"
+  - name: an unmatched ) in an ERE
+    args: [sed, -E, s/a)/x/]
+    stdin: "a)\n"
+  - name: a regular expression after the file of w
+    args: [sed, 's/\(a/b/w f']
+    stdin: "a\n"
+  - name: a line number too large
+    args: [sed, -n, 5555555555555555555555p]
+    stdin: "a\n"
+  - name: l before a closing brace
+    args: [sed, -n, "1{l}"]
+    stdin: "a\n"
+  - name: --debug with ! and no address
+    args: [sed, -n, --debug, "+0p;!p"]
+    stdin: "a\n"
+  - name: --sandbox names the w of s
+    args: [sed, --sandbox, "p;s/a/b/w x"]
+    stdin: "a\n"
+  # --posix and POSIXLY_CORRECT
+  - name: --posix refuses F
+    args: [sed, --posix, F]
+    stdin: "a\n"
+  - name: --posix refuses the flag I of s
+    args: [sed, --posix, s/a/b/I]
+    stdin: "a\n"
+  - name: --posix warns about the escapes of s
+    args: [sed, --posix, 's/a\+/\n/']
+    stdin: "a+\n"
+  - name: --posix takes \U as a letter
+    args: [sed, --posix, 's/a/\U&/']
+    stdin: "a\n"
+  - name: --posix holds for the -e after it
+    args: [sed, -e, 's/a/\x41/', --posix, -e, 's/b/\x42/']
+    stdin: "ab\n"
+  - name: --posix refuses a\ at the end of an -e
+    args: [sed, --posix, -e, '1a\', -e, foo]
+    stdin: "a\n"
+  - name: --posix refuses a on one line
+    args: [sed, --posix, 1a foo]
+    stdin: "a\n"
+  - name: --posix refuses 0,/RE/
+    args: [sed, --posix, -n, "0,/a/p"]
+    stdin: "a\n"
+  - name: --posix refuses a repetition of a repetition
+    args: [sed, --posix, s/a**/x/]
+    stdin: "a\n"
+  - name: --posix takes \< as a literal
+    args: [sed, --posix, -n, '/\<a/p']
+    stdin: "a\n<a\n"
+  - name: N on the last line under --posix
+    args: [sed, --posix, N]
+    stdin: "a\nb\nc\n"
+  - name: N on the last line under POSIXLY_CORRECT
+    args: [sed, N]
+    stdin: "a\nb\nc\n"
+    env: [POSIXLY_CORRECT=1]
+  - name: POSIXLY_CORRECT warns about the escapes of s
+    args: [sed, 's/a\+/x/']
+    stdin: "aa\n"
+    env: [POSIXLY_CORRECT=1]
+  - name: POSIXLY_CORRECT takes an unmatched ) as a literal
+    args: [sed, -E, s/a)/x/]
+    stdin: "a)\n"
+    env: [POSIXLY_CORRECT=1]
+  - name: v leaves POSIXLY_CORRECT
+    args: [sed, -e, v, -e, N]
+    stdin: "a\nb\nc\n"
+    env: [POSIXLY_CORRECT=1]
   # the files
   - name: two files are one stream
     args: [sed, -n, "$p", f, g]
@@ -1053,7 +1223,7 @@ cases:
   - name: --debug with -i and no file
     args: [sed, --debug, -i, "p"]
   # the command line
-  - name: --posix is accepted
+  - name: --posix with a script of POSIX
     args: [sed, --posix, s/a/b/]
     stdin: "a\n"
   - name: -l without l

@@ -1,7 +1,6 @@
 package gosed
 
 import (
-	"fmt"
 	"strings"
 	"unicode/utf8"
 
@@ -113,40 +112,63 @@ type regexpcond struct {
 
 func (r *regexpcond) isMet(svm *vm) (answer bool) {
 	re := svm.e.current(svm.e.use(r.re))
-	return re != nil && re.Match(svm.pat)
+	if re == nil {
+		svm.fault = svm.e.noRegex()
+		return false
+	}
+	return re.Match(svm.pat)
 }
 
-// newRECondition returns the address /RE/, or \cREc for the delimiter
-// delim.
-func newRECondition(e *Engine, s, flags string, delim rune, loc *location) (*regexpcond, error) {
-	re, err := e.compile(s, delim, flags, loc.line)
+// alwayscond is an address that every line matches: a first address +0
+// or ~0, or the address of a ! without one. text is the address as GNU
+// sed prints it.
+type alwayscond struct {
+	text string
+}
+
+func (alwayscond) isMet(svm *vm) bool {
+	return true
+}
+
+// newRECondition returns the address /RE/, or \cREc, of the token tok.
+func newRECondition(e *Engine, tok *token) (*regexpcond, error) {
+	s, flags, delim := tok.args[0], tok.args[1], tok.letter
+	re, err := e.compile(s, delim, flags, tok.ext, tok.mode)
 	if err != nil {
-		err = fmt.Errorf("Regexp Error: %s %v", err.Error(), loc)
+		return nil, &ScriptError{Off: tok.at, Text: err.Error()}
 	}
-	if re != nil && loc.line <= e.basicLines {
-		if e.basicAddrs == nil {
-			e.basicAddrs = make(map[*regex.Regexp]*basicAddr)
+	if re != nil && (tok.ext != e.ext || tok.mode != e.mode) {
+		if e.addrs == nil {
+			e.addrs = make(map[*regex.Regexp]*addrExpr)
 		}
-		e.basicAddrs[re] = &basicAddr{s: s, delim: delim, flags: flags}
+		e.addrs[re] = &addrExpr{s: s, delim: delim, flags: flags}
 	}
-	return &regexpcond{re}, err
+	return &regexpcond{re}, nil
 }
 
-// basicAddr is an address that is a basic expression when the others are
-// extended ones.
-type basicAddr struct {
+// noRegex returns the error of an empty expression when no expression
+// was used before. GNU sed finds it as it runs, and names the end of the
+// program.
+func (e *Engine) noRegex() error {
+	return &ScriptError{Off: e.end, End: true, Text: "no previous regular expression"}
+}
+
+// addrExpr is an address that GNU sed compiles again for an empty
+// expression of s, with the flag -E and the mode at the end of the
+// options.
+type addrExpr struct {
 	s, flags string
 	delim    rune
-	// ext is the expression compiled again as an extended one, or nil
-	// before an empty expression of s uses the address.
-	ext *regex.Regexp
+	// again is the expression compiled again, or nil before an empty
+	// expression of s uses the address.
+	again *regex.Regexp
 }
 
-// current returns the expression that re stands for: the extended one
-// that replaced it, if any, or re.
+// current returns the expression that re stands for: the one compiled
+// again that replaced it, if any, or re.
 func (e *Engine) current(re *regex.Regexp) *regex.Regexp {
-	if a := e.basicAddrs[re]; a != nil && a.ext != nil {
-		return a.ext
+	if a := e.addrs[re]; a != nil && a.again != nil {
+		return a.again
 	}
 	return re
 }
@@ -154,34 +176,44 @@ func (e *Engine) current(re *regex.Regexp) *regex.Regexp {
 // withGroups returns the expression that an empty expression of s uses
 // for the last expression used, re. GNU sed compiles an address without
 // its groups, and compiles it again when s needs them, with the flag -E
-// as it is at the end of the options. So an address that was a basic
-// expression becomes an extended one, for s and for the address itself.
+// and the mode as they are at the end of the options. So an address that
+// was a basic expression becomes an extended one, for s and for the
+// address itself.
 func (e *Engine) withGroups(re *regex.Regexp) (*regex.Regexp, error) {
-	a := e.basicAddrs[re]
+	a := e.addrs[re]
 	if a == nil {
 		return re, nil
 	}
-	if a.ext == nil {
-		ext, err := e.compile(a.s, a.delim, a.flags, e.basicLines+1)
+	if a.again == nil {
+		again, err := e.compile(a.s, a.delim, a.flags, e.ext, e.mode)
 		if err != nil {
 			return nil, err
 		}
-		a.ext = ext
+		a.again = again
 	}
-	return a.ext, nil
+	return a.again, nil
 }
 
 // compile compiles the expression s of an address or of s, which the
-// delimiter delim ends, with the flags I and M in flags. line is the line
-// of the program where s is. It returns nil for an empty expression,
-// which stands for the last expression used.
-func (e *Engine) compile(s string, delim rune, flags string, line int) (*regex.Regexp, error) {
+// delimiter delim ends, with the flags I and M in flags. ext is true for
+// an extended expression, and mode is the mode of GNU sed. It returns nil
+// for an empty expression, which stands for the last expression used.
+func (e *Engine) compile(s string, delim rune, flags string, ext bool, mode int) (*regex.Regexp, error) {
 	if s == "" {
 		return nil, nil
 	}
 	f := e.flags
-	if line <= e.basicLines {
-		f &^= regex.Extended
+	if ext {
+		f |= regex.Extended
+	}
+	// the syntax bits that GNU sed gives to glibc in each mode
+	switch mode {
+	case modeExtended:
+		f |= regex.ParenError
+	case modeCorrect:
+		f |= regex.ParenOrdinary
+	case modeBasic:
+		f |= regex.ParenOrdinary | regex.NoGNUOps | regex.LimitedOps | regex.InvalidDup
 	}
 	for _, c := range flags {
 		switch c {

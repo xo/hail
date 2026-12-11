@@ -1,7 +1,9 @@
 package gosed
 
 import (
+	"errors"
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 )
@@ -12,10 +14,9 @@ import (
 var zeroBranch = cmd_newBranch(0)
 
 type waitingBranch struct {
-	ip     int       // address of the branch to fix up
-	label  string    // the target label
-	letter rune      // 'b', 't' or 'T' branch
-	loc    *location // the original parse location
+	ip     int    // address of the branch to fix up
+	label  string // the target label
+	letter rune   // 'b', 't' or 'T' branch
 }
 
 const (
@@ -31,12 +32,17 @@ type parseState struct {
 	blockLevel int             // how deeply nested are our blocks?
 	quiet      bool            // are we building a quiet engine (-n sed)?
 	err        error           // record any errors we encounter
+	lexErr     error           // the error of the lexer after the tokens, or nil
 	stmt       int             // where the statement prints, for --debug
 	addr       string          // the address of the statement, for --debug
 }
 
-func parse(e *Engine, input []*token, quiet bool) ([]instruction, error) {
-	ps := &parseState{e: e, toks: input, labels: make(map[string]int), quiet: quiet}
+// parse compiles the tokens input of the lexer. lexErr is the error of the
+// lexer after the tokens, and warns the warnings that the lexer gave
+// before it. The parser gives the errors of the tokens before lexErr, as
+// GNU sed gives them in the order of the program.
+func parse(e *Engine, input []*token, lexErr error, warns []string, quiet bool) ([]instruction, error) {
+	ps := &parseState{e: e, toks: input, labels: make(map[string]int), quiet: quiet, lexErr: lexErr}
 
 	if e.debug {
 		ps.ins = append(ps.ins, cmd_debugFillNext)
@@ -44,8 +50,14 @@ func parse(e *Engine, input []*token, quiet bool) ([]instruction, error) {
 		ps.ins = append(ps.ins, cmd_fillNext)
 	}
 	parse_toplevel(ps)
+	if ps.err == nil && lexErr != nil {
+		for _, w := range warns {
+			e.warn(w)
+		}
+		ps.err = lexErr
+	}
 	if ps.err == nil && ps.blockLevel > 0 {
-		ps.err = fmt.Errorf("It looks like you are missing a closing brace!")
+		ps.err = fmt.Errorf("unmatched '{'")
 	}
 
 	// if the parsing failed in some way, just give up now
@@ -68,12 +80,16 @@ func parse(e *Engine, input []*token, quiet bool) ([]instruction, error) {
 
 func parse_resolveBranches(ps *parseState) {
 	waiting := ps.branches
-	for idx := range waiting {
-		target, ok := ps.labels[waiting[idx].label]
-		if !ok {
-			ps.err = fmt.Errorf("unknown label %s %v", waiting[idx].label, waiting[idx].loc)
-			break
+	// GNU sed names the last branch to a label that the program does not
+	// hold
+	for idx := len(waiting) - 1; idx >= 0; idx-- {
+		if _, ok := ps.labels[waiting[idx].label]; !ok {
+			ps.err = &LabelError{Label: waiting[idx].label}
+			return
 		}
+	}
+	for idx := range waiting {
+		target := ps.labels[waiting[idx].label]
 		var ins instruction
 		switch waiting[idx].letter {
 		case 'b':
@@ -112,12 +128,13 @@ func parse_toplevel(ps *parseState) {
 			parse_toplevel(ps)
 		case tok_LABEL:
 			compile_label(ps, tok)
+		case tok_ALWAYS:
+			ps.beginStmt()
+			c := alwayscond{text: strings.Join(tok.args, "")}
+			ps.addr = c.text
+			compile_cond(ps, c)
 		case tok_NUM:
 			ps.beginStmt()
-			if tok.letter == '+' || tok.letter == '~' {
-				ps.err = fmt.Errorf("invalid usage of +N or ~N as first address %v", &tok.location)
-				break
-			}
 			var c condition
 			c, ps.err = lineCondition(tok)
 			if ps.err != nil {
@@ -133,22 +150,20 @@ func parse_toplevel(ps *parseState) {
 			ps.beginStmt()
 			ps.addr = rxText(tok)
 			var rx condition
-			rx, ps.err = newRECondition(ps.e, tok.args[0], tok.args[1], tok.letter, &tok.location)
+			rx, ps.err = newRECondition(ps.e, tok)
 			if ps.err != nil {
 				break
 			}
 			compile_cond(ps, rx)
-		case tok_EOL:
-			// top level empty lines are OK
 		case tok_RBRACE:
 			if ps.blockLevel == 0 {
-				ps.err = fmt.Errorf("Unexpected brace %v", &tok.location)
+				ps.err = fmt.Errorf("unexpected '}'")
 			}
 			ps.blockLevel--
 			ps.debugMark("}")
 			return
 		default:
-			ps.err = fmt.Errorf("Unexpected token '%c' %v", tok.letter, &tok.location)
+			ps.err = fmt.Errorf("unexpected token '%c'", tok.letter)
 		}
 		if ps.err != nil {
 			break
@@ -167,7 +182,8 @@ func lineCondition(tok *token) (condition, error) {
 		}
 		v, err := strconv.Atoi(arg)
 		if err != nil {
-			return nil, fmt.Errorf("Bad number <%s> %v", arg, &tok.location)
+			// a number too large for a line matches no line
+			v = math.MaxInt
 		}
 		n[i] = v
 	}
@@ -270,10 +286,15 @@ func exitStatus(s string) int {
 	return status
 }
 
+// mustGetToken returns the next token. At the end of the tokens it gives
+// the error of the lexer, which ended them.
 func mustGetToken(ps *parseState) (t *token, ok bool) {
 	t, ok = ps.next()
 	if !ok {
-		ps.err = fmt.Errorf("Unexpected end of script!")
+		ps.err = ps.lexErr
+		if ps.err == nil {
+			ps.err = fmt.Errorf("missing command")
+		}
 	}
 	return
 }
@@ -295,10 +316,6 @@ func isLineZero(c condition) bool {
 func compile_cond(ps *parseState, c condition) {
 	tok, ok := mustGetToken(ps)
 	if !ok {
-		return
-	}
-	if isLineZero(c) && tok.typ != tok_COMMA {
-		ps.err = fmt.Errorf("invalid usage of line address 0 %v", &tok.location)
 		return
 	}
 
@@ -344,20 +361,16 @@ func compile_twocond(ps *parseState, c1 condition) {
 		c2 = eofcond{}
 		ps.addr += ",$"
 	case tok_RX:
-		c2, ps.err = newRECondition(ps.e, tok.args[0], tok.args[1], tok.letter, &tok.location)
+		c2, ps.err = newRECondition(ps.e, tok)
 		if ps.err != nil {
 			break
 		}
 		ps.addr += "," + rxText(tok)
 	default:
-		ps.err = fmt.Errorf("Expected a second condition after comma %v", &tok.location)
+		ps.err = fmt.Errorf("unexpected ','")
 	}
 
 	if ps.err != nil {
-		return
-	}
-	if _, rx := c2.(*regexpcond); isLineZero(c1) && !rx {
-		ps.err = fmt.Errorf("invalid usage of line address 0 %v", &tok.location)
 		return
 	}
 
@@ -407,7 +420,7 @@ func compile_block(ps *parseState, cmd *token) {
 	case tok_CMD, tok_CHANGE:
 		compile_cmd(ps, cmd)
 	default:
-		ps.err = fmt.Errorf("Unexpected token '%c' at start of block  %v", cmd.letter, &cmd.location)
+		ps.err = fmt.Errorf("unexpected token '%c'", cmd.letter)
 	}
 }
 
@@ -431,7 +444,8 @@ func compile_cmd(ps *parseState, cmd *token) {
 	case 'H':
 		ps.ins = append(ps.ins, cmd_holdapp)
 	case 'N':
-		ps.ins = append(ps.ins, cmd_newFillNextAppend(ps.quiet))
+		// N on the last line prints nothing in the modes of POSIX
+		ps.ins = append(ps.ins, cmd_newFillNextAppend(ps.quiet || ps.e.mode != modeExtended))
 	case 'P':
 		ps.ins = append(ps.ins, cmd_printFirstLine)
 	case 'a':
@@ -462,7 +476,7 @@ func compile_cmd(ps *parseState, cmd *token) {
 		ps.ins = append(ps.ins, cmd_newQuitSilent(exitStatus(cmd.args[0])))
 	case 'e':
 		if ps.e.sandbox {
-			ps.err = &SandboxError{Line: cmd.line, Pos: cmd.pos}
+			ps.err = &SandboxError{Off: cmd.off}
 			break
 		}
 		ps.ins = append(ps.ins, cmd_newExec(cmd.args[0]))
@@ -470,7 +484,7 @@ func compile_cmd(ps *parseState, cmd *token) {
 		ps.ins = append(ps.ins, cmd_fileName)
 	case 'v':
 		if cmd.args[0] != "" && compareVersions(cmd.args[0], ps.e.version) > 0 {
-			ps.err = &ScriptError{Line: cmd.at.line, Pos: cmd.at.pos, Text: "expected newer version of sed"}
+			ps.err = &ScriptError{Off: cmd.at, Text: "expected newer version of sed"}
 		}
 	case 'l':
 		width := -1
@@ -480,7 +494,7 @@ func compile_cmd(ps *parseState, cmd *token) {
 		ps.ins = append(ps.ins, cmd_newList(width))
 	case 'r':
 		if ps.e.sandbox {
-			ps.err = &SandboxError{Line: cmd.line, Pos: cmd.pos}
+			ps.err = &SandboxError{Off: cmd.off}
 			break
 		}
 		ps.ins = append(ps.ins, cmd_newReader(cmd.args[0]))
@@ -489,25 +503,32 @@ func compile_cmd(ps *parseState, cmd *token) {
 		if d := []rune(cmd.args[3]); len(d) > 0 {
 			delim = d[0]
 		}
+		for _, w := range cmd.warns {
+			ps.e.warn(w)
+		}
 		if (cmd.args[4] != "" || strings.ContainsRune(cmd.args[2], 'e')) && ps.e.sandbox {
-			ps.err = &SandboxError{Line: cmd.at.line, Pos: cmd.at.pos}
+			ps.err = &SandboxError{Off: cmd.box}
 			break
 		}
-		subst, err := newSubstitution(ps.e, cmd.args[0], cmd.args[1], cmd.args[2], delim, cmd.args[4], cmd.location.line)
+		subst, err := newSubstitution(ps.e, cmd, delim)
+		var fe *FileError
+		if err != nil && !errors.As(err, &fe) {
+			err = &ScriptError{Off: cmd.at, Text: err.Error()}
+		}
 		if err != nil {
-			ps.err = fmt.Errorf("Substitution parse: %s %v", err.Error(), &cmd.location)
+			ps.err = err
 			break
 		}
 		ps.ins = append(ps.ins, subst)
 	case 'R':
 		if ps.e.sandbox {
-			ps.err = &SandboxError{Line: cmd.line, Pos: cmd.pos}
+			ps.err = &SandboxError{Off: cmd.off}
 			break
 		}
 		ps.ins = append(ps.ins, cmd_newLineReader(cmd.args[0]))
 	case 'w', 'W':
 		if ps.e.sandbox {
-			ps.err = &SandboxError{Line: cmd.line, Pos: cmd.pos}
+			ps.err = &SandboxError{Off: cmd.off}
 			break
 		}
 		writer, err := cmd_newWriter(ps.e, cmd.args[0], cmd.letter == 'W')
@@ -523,12 +544,12 @@ func compile_cmd(ps *parseState, cmd *token) {
 	case 'y':
 		trans, err := newTranslation(cmd.args[0], cmd.args[1])
 		if err != nil {
-			ps.err = fmt.Errorf("Translation parse: %s %v", err.Error(), &cmd.location)
+			ps.err = err
 			break
 		}
 		ps.ins = append(ps.ins, trans)
 	default:
-		ps.err = fmt.Errorf("Unknown command '%c' %v", cmd.letter, &cmd.location)
+		ps.err = fmt.Errorf("unknown command: '%c'", cmd.letter)
 	}
 }
 
@@ -538,13 +559,13 @@ func compile_branchTarget(ps *parseState, ip int, cmd *token) {
 		label = end_of_program_label
 	}
 
-	ps.branches = append(ps.branches, waitingBranch{ip, label, cmd.letter, &cmd.location})
+	ps.branches = append(ps.branches, waitingBranch{ip, label, cmd.letter})
 }
 
 func compile_label(ps *parseState, lbl *token) {
 	name := lbl.args[0]
 	if len(name) == 0 {
-		ps.err = fmt.Errorf("Bad label name %v", &lbl.location)
+		ps.err = fmt.Errorf("\":\" lacks a label")
 		return
 	}
 

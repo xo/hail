@@ -236,7 +236,7 @@ func TestLongError(t *testing.T) {
 		_, err := New(strings.NewReader(prog), Options{})
 		done <- err
 	}()
-	if err := <-done; err == nil || !strings.Contains(err.Error(), "Unknown command 'k'") {
+	if err := <-done; err == nil || !strings.Contains(err.Error(), "unknown command: 'k'") {
 		t.Fatalf("got %v, want the error of k", err)
 	}
 }

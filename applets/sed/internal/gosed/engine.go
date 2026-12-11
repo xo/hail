@@ -14,9 +14,15 @@
 //     hail, basic or extended, as in GNU sed. A replacement takes &, \1 to
 //     \9, \n, \L, \U, \l, \u and \E. An empty expression is the last one
 //     used. s and an address take the flags I and M.
-//   - The lexer runs before the parser, and not on a goroutine. Before, it
-//     blocked for ever when the parser stopped at an error with more than
-//     128 tokens left.
+//   - A new lexer reads the program as GNU sed 4.10 does, before the
+//     parser runs, and not on a goroutine. Each -e and -f of sed is a
+//     piece of the program, which ends its last command, and -E and
+//     --posix hold for the pieces after them. A command needs a ; or a
+//     newline after it. The errors of the program have the texts of GNU
+//     sed, and name the place in the program, in bytes, as GNU sed does.
+//   - --posix refuses the extensions of GNU, and warns about the escapes
+//     of s, as does POSIXLY_CORRECT, with the syntax of the expressions of
+//     each mode.
 //   - r and w reach their files through [Files], and not through the
 //     package os. r reads its file at the end of the cycle, and w opens
 //     its file once, as in GNU sed.
@@ -65,13 +71,26 @@ type Options struct {
 	// sed -n.
 	Quiet bool
 	// Extended reads extended expressions, as sed -E. Without it, the
-	// expressions are basic ones.
+	// expressions are basic ones. With Pieces, it is the flag -E at the
+	// end of the options, which an empty expression of s uses, as in GNU
+	// sed.
 	Extended bool
-	// BasicLines is the number of lines at the start of the program
-	// whose expressions are basic ones even with Extended. GNU sed
-	// compiles each -e and -f when it reads it, so -E holds only for the
-	// expressions after it.
-	BasicLines int
+	// Posix refuses the extensions of GNU, as sed --posix. With Pieces, it
+	// is the flag at the end of the options, which N uses.
+	Posix bool
+	// PosixlyCorrect follows POSIXLY_CORRECT in the environment of GNU
+	// sed: N on the last line prints nothing, s warns about each escape,
+	// and a ) that closes no group is a literal.
+	PosixlyCorrect bool
+	// Pieces splits the program into the pieces that each -e and -f of
+	// sed gives, in order, with a newline between two pieces. GNU sed
+	// compiles each piece on its own: the end of a piece ends its last
+	// command, and -E and --posix hold only for the pieces after them.
+	// Without Pieces, the program is one piece, with Extended and Posix.
+	Pieces []Piece
+	// Warn gives a warning of GNU sed, such as the warnings of --posix
+	// about the escapes of s. Without it, the engine gives none.
+	Warn func(text string)
 	// UTF8 reads the expressions and the text as UTF-8. Without it, each
 	// byte is a character, as in the C locale.
 	UTF8 bool
@@ -102,14 +121,26 @@ type Options struct {
 	NullData bool
 }
 
+// Piece is a piece of the program, the text of an -e or an -f of sed.
+type Piece struct {
+	// Len is the length of the piece, in bytes.
+	Len int
+	// Extended and Posix are true when -E and --posix came before the
+	// piece.
+	Extended, Posix bool
+}
+
 // DefaultVersion is the version of GNU sed that the engine follows, for v.
 const DefaultVersion = "4.10"
 
 // ScriptError is an error of the program at a place, as SandboxError.
-// Line and Pos give the place in the program, both from 1.
+// Off is the number of bytes of the program that GNU sed read when it
+// found the error. End is true when GNU sed names only the piece of the
+// program at Off: char 0 of an -e, or the line at Off of a file of -f.
 type ScriptError struct {
-	Line, Pos int
-	Text      string
+	Off  int
+	End  bool
+	Text string
 }
 
 func (e *ScriptError) Error() string {
@@ -125,14 +156,24 @@ type FileNamer interface {
 }
 
 // SandboxError is the error of e, r, R, w, W and the flag w of s under
-// Options.Sandbox. Line and Pos
-// give the place of the command in the program, both from 1.
+// Options.Sandbox. Off is the number of bytes of the program that GNU sed
+// read when it found the error.
 type SandboxError struct {
-	Line, Pos int
+	Off int
 }
 
 func (e *SandboxError) Error() string {
 	return "e/r/w commands disabled in sandbox mode"
+}
+
+// LabelError is the error of b, t or T with a label that the program does
+// not hold. GNU sed names no place for it.
+type LabelError struct {
+	Label string
+}
+
+func (e *LabelError) Error() string {
+	return "can't find label for jump to '" + e.Label + "'"
 }
 
 // Engine is the compiled instruction stream for a sed program.
@@ -146,14 +187,17 @@ type Engine struct {
 	hold    string               // the hold buffer, which stays from one input to the next
 	lastRE  *regex.Regexp        // the last expression used, for an empty one
 	flags   regex.Flags          // the flags of every expression
-	// basicLines is the number of lines at the start of the program
-	// whose expressions are basic ones, as Options.BasicLines.
-	basicLines int
-	// basicAddrs holds each address that is a basic expression when the
-	// others are extended ones. An empty expression of s compiles it
-	// again as an extended one, which then replaces it, as in GNU sed.
-	basicAddrs map[*regex.Regexp]*basicAddr
-	sandbox    bool // refuse r and w
+	// ext and mode are the flag -E and the mode of GNU sed at the end of
+	// the options, after the last piece.
+	ext  bool
+	mode int
+	// addrs holds each address that GNU sed compiles again for an empty
+	// expression of s, with ext and mode. The address compiled again
+	// then replaces it, as in GNU sed.
+	addrs map[*regex.Regexp]*addrExpr
+	// warnFn gives a warning.
+	warnFn  func(string)
+	sandbox bool // refuse r and w
 	// ranges holds the ranges of the program, which start again at
 	// each input, as with sed -s in GNU sed.
 	ranges []*cmd_twocond
@@ -177,6 +221,9 @@ type Engine struct {
 	dbgOut  io.Writer
 	listing []string
 	depth   int
+	// end is the length of the program, where GNU sed names an error
+	// that it finds as it runs.
+	end int
 }
 
 // vm is the virtual machine state for a running sed program.
@@ -203,6 +250,7 @@ type vm struct {
 	nxtOff   int64         // the offset of the next line in the input
 	curOff   int64         // the offset of the line of the pattern space
 	cycle    bool          // is a cycle open in the trace of --debug?
+	fault    error         // the error of an address, which ends the program
 }
 
 // queued is a text that 'a' queued, or the name of a file that 'r' queued.
@@ -220,31 +268,59 @@ type instruction func(*vm) error
 func New(program io.Reader, opts Options) (*Engine, error) {
 	e := &Engine{files: opts.Files, writers: make(map[string]io.Writer), lines: make(map[string]string),
 		sandbox: opts.Sandbox, lineLen: opts.LineLength, run: opts.Run, version: opts.Version,
-		delim: '\n', nl: "\n", debug: opts.Debug, dbgOut: opts.DebugOutput}
+		delim: '\n', nl: "\n", debug: opts.Debug, dbgOut: opts.DebugOutput, ext: opts.Extended, warnFn: opts.Warn}
 	if opts.NullData {
 		e.delim, e.nl = 0, "\x00"
 	}
 	if e.version == "" {
 		e.version = DefaultVersion
 	}
-	if opts.Extended {
-		e.flags |= regex.Extended
-		e.basicLines = opts.BasicLines
-	}
 	if opts.UTF8 {
 		e.flags |= regex.UTF8
 	}
-	toks, lexErr := lex(bufio.NewReader(program))
-	instructions, parseErr := parse(e, toks, opts.Quiet)
-	// look for lexing errors first...
-	if lexErr != nil {
-		return nil, lexErr
+	b, err := io.ReadAll(program)
+	if err != nil {
+		return nil, err
 	}
-	if parseErr != nil {
-		return nil, parseErr
+	prog := string(b)
+	var pieces []span
+	for i, p := range opts.Pieces {
+		start := 0
+		if i > 0 {
+			start = pieces[i-1].end + 1
+		}
+		pieces = append(pieces, span{start: start, end: min(start+p.Len, len(prog)), ext: p.Extended, posix: p.Posix})
+	}
+	if len(pieces) == 0 {
+		pieces = []span{{end: len(prog), ext: opts.Extended, posix: opts.Posix}}
+	}
+	toks, warns, lexErr := lex(prog, pieces, opts.UTF8, opts.PosixlyCorrect)
+	switch {
+	case opts.Posix:
+		e.mode = modeBasic
+	case opts.PosixlyCorrect:
+		e.mode = modeCorrect
+	}
+	for _, t := range toks {
+		if t.letter == 'v' && t.typ == tok_CMD && !opts.Posix {
+			// v leaves the mode of POSIXLY_CORRECT, as in GNU sed
+			e.mode = modeExtended
+		}
+	}
+	e.end = len(prog)
+	instructions, err := parse(e, toks, lexErr, warns, opts.Quiet)
+	if err != nil {
+		return nil, err
 	}
 	e.ins = instructions
 	return e, nil
+}
+
+// warn gives the warning text.
+func (e *Engine) warn(text string) {
+	if e.warnFn != nil {
+		e.warnFn(text)
+	}
 }
 
 // Stream applies an Engine to one input.

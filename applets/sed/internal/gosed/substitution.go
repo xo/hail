@@ -33,7 +33,7 @@ func (s *substitute) run(svm *vm) (err error) {
 
 	re := svm.e.use(s.pattern)
 	if re == nil {
-		return fmt.Errorf("no previous regular expression")
+		return svm.e.noRegex()
 	}
 	if s.pattern == nil {
 		if re, err = svm.e.withGroups(re); err != nil {
@@ -133,8 +133,9 @@ type part struct {
 // backslash gives that character. \n, \t and the like give their control
 // characters, and \cX, \dNNN, \oNNN and \xHH give their characters, which
 // stand for themselves. groups is the number of groups of the expression,
-// or -1 when it is not known.
-func parseReplacement(s string, delim rune, groups int) ([]part, error) {
+// or -1 when it is not known. Without cases, as under --posix, \L, \U, \l,
+// \u and \E stand for their letters.
+func parseReplacement(s string, delim rune, groups int, cases bool) ([]part, error) {
 	var parts []part
 	var text strings.Builder
 	flush := func() {
@@ -163,7 +164,7 @@ func parseReplacement(s string, delim rune, groups int) ([]part, error) {
 				}
 				flush()
 				parts = append(parts, part{kind: partGroup, n: n})
-			case next == 'L' || next == 'U' || next == 'l' || next == 'u' || next == 'E':
+			case cases && (next == 'L' || next == 'U' || next == 'l' || next == 'u' || next == 'E'):
 				flush()
 				parts = append(parts, part{kind: partCase, text: string(next)})
 			case next == delim || next == '\n' || next == '&' || next == '\\':
@@ -245,7 +246,10 @@ func expand(b *strings.Builder, parts []part, src string, idx []int) {
 	}
 }
 
-func newSubstitution(e *Engine, pattern string, replacement string, mods string, delim rune, wfile string, line int) (instruction, error) {
+// newSubstitution returns the command s of the token tok, with the
+// delimiter delim.
+func newSubstitution(e *Engine, tok *token, delim rune) (instruction, error) {
+	pattern, replacement, mods, wfile := tok.args[0], tok.args[1], tok.args[2], tok.args[4]
 	var flags []rune
 	var err error
 
@@ -288,7 +292,7 @@ func newSubstitution(e *Engine, pattern string, replacement string, mods string,
 		}
 	}
 
-	command.pattern, err = e.compile(pattern, delim, string(flags), line)
+	command.pattern, err = e.compile(pattern, delim, string(flags), tok.ext, tok.mode)
 	if err != nil {
 		return nil, err
 	}
@@ -296,7 +300,7 @@ func newSubstitution(e *Engine, pattern string, replacement string, mods string,
 	if command.pattern != nil {
 		groups = command.pattern.NumSubexp()
 	}
-	command.replacement, err = parseReplacement(replacement, delim, groups)
+	command.replacement, err = parseReplacement(replacement, delim, groups, tok.mode != modeBasic)
 	if err != nil {
 		return nil, err
 	}

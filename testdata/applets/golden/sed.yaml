@@ -845,6 +845,281 @@ cases:
   stdout: ""
   stderr: "sed: -e expression #1, char 1: unknown command: 'k'\n"
   status: 1
+- name: a block across three -e
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+- name: an unmatched brace names its -e
+  stdout: ""
+  stderr: "sed: -e expression #2, char 0: unmatched '{'\n"
+  status: 1
+- name: an unmatched brace names its line in a file
+  stdout: ""
+  stderr: "sed: file b.sed line 2: unmatched '{'\n"
+  status: 1
+  files:
+  - path: b.sed
+    data: |
+      p
+      {
+    mode: "644"
+- name: the end of an -e ends the file of w
+  stdout: ""
+  stderr: "sed: -e expression #1, char 7: missing filename in r/R/w/W commands\n"
+  status: 1
+- name: the end of an -e cuts an s
+  stdout: ""
+  stderr: "sed: -e expression #1, char 5: unterminated 's' command\n"
+  status: 1
+- name: the text of a goes on in the next -e
+  stdout: |
+    a
+    foo
+    bar
+    b
+  stderr: ""
+  status: 0
+- name: "a\\ at the end of the script"
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: "a\\ and an empty -e"
+  stdout: |
+    
+    
+    a
+  stderr: ""
+  status: 0
+- name: a text that ends with a backslash keeps its escapes
+  stdout: "a\nfoo\\tbar\\\\\n"
+  stderr: ""
+  status: 0
+- name: "a\\ at the end of a file"
+  stdout: |
+    
+    
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: a.sed
+    data: "1a\\\n"
+    mode: "644"
+- name: "#n in a file"
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: n.sed
+    data: "#n\np\n"
+    mode: "644"
+- name: "#n after an -e is a comment"
+  stdout: |
+    a
+    a
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: n.sed
+    data: "#n\np\n"
+    mode: "644"
+- name: a message names the line of a file
+  stdout: ""
+  stderr: "sed: file l.sed line 3: unknown option to 's'\n"
+  status: 1
+  files:
+  - path: l.sed
+    data64: CgogIHMvYS9iL3gK
+    mode: "644"
+- name: extra characters after a command
+  stdout: ""
+  stderr: "sed: -e expression #1, char 3: extra characters after command\n"
+  status: 1
+- name: a closing brace with an address
+  stdout: ""
+  stderr: "sed: -e expression #1, char 3: '}' doesn't want any addresses\n"
+  status: 1
+- name: an unexpected closing brace
+  stdout: ""
+  stderr: "sed: -e expression #1, char 3: unexpected '}'\n"
+  status: 1
+- name: "! without an address"
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: +0 as a first address
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: a label defined twice
+  stdout: |
+    2a
+  stderr: ""
+  status: 0
+- name: a missing label
+  stdout: ""
+  stderr: "sed: can't find label for jump to 'y'\n"
+  status: 4
+- name: an empty expression with none before it
+  stdout: |
+    a
+  stderr: "sed: -e expression #1, char 0: no previous regular expression\n"
+  status: 1
+- name: flags on an empty expression
+  stdout: ""
+  stderr: "sed: -e expression #1, char 6: cannot specify modifiers on empty regexp\n"
+  status: 1
+- name: two !
+  stdout: ""
+  stderr: "sed: -e expression #1, char 3: multiple '!'s\n"
+  status: 1
+- name: q with two addresses
+  stdout: ""
+  stderr: "sed: -e expression #1, char 4: command only uses one address\n"
+  status: 1
+- name: an address without a command
+  stdout: ""
+  stderr: "sed: -e expression #1, char 1: missing command\n"
+  status: 1
+- name: the number 0 of s
+  stdout: ""
+  stderr: "sed: -e expression #1, char 7: number option to 's' command may not be zero\n"
+  status: 1
+- name: two flags p of s
+  stdout: ""
+  stderr: "sed: -e expression #1, char 8: multiple 'p' options to 's' command\n"
+  status: 1
+- name: an unknown flag of s
+  stdout: ""
+  stderr: "sed: -e expression #1, char 7: unknown option to 's'\n"
+  status: 1
+- name: a delimiter of more than one byte
+  stdout: ""
+  stderr: "sed: -e expression #1, char 2: delimiter character is not a single-byte character\n"
+  status: 1
+- name: a backslash as the delimiter of s
+  stdout: |
+    b
+  stderr: ""
+  status: 0
+- name: y with the escape of a letter
+  stdout: |
+    qbc
+  stderr: ""
+  status: 0
+- name: "y with \\c at the end"
+  stdout: ""
+  stderr: "sed: -e expression #1, char 7: 'y' command strings have different lengths\n"
+  status: 1
+- name: an unmatched ) in an ERE
+  stdout: ""
+  stderr: "sed: -e expression #1, char 7: Unmatched ) or \\)\n"
+  status: 1
+- name: a regular expression after the file of w
+  stdout: ""
+  stderr: "sed: -e expression #1, char 11: Unmatched ( or \\(\n"
+  status: 1
+  files:
+  - path: f
+    mode: "644"
+- name: a line number too large
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: l before a closing brace
+  stdout: |
+    a$
+  stderr: ""
+  status: 0
+- name: --debug with ! and no address
+  stdout: "SED PROGRAM:\n  [ADDR-NULL] p\n  !p\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: [ADDR-NULL] p\na\nCOMMAND: !p\nEND-OF-CYCLE:\n"
+  stderr: ""
+  status: 0
+- name: --sandbox names the w of s
+  stdout: ""
+  stderr: "sed: -e expression #1, char 9: e/r/w commands disabled in sandbox mode\n"
+  status: 1
+- name: --posix refuses F
+  stdout: ""
+  stderr: "sed: -e expression #1, char 1: unknown command: 'F'\n"
+  status: 1
+- name: --posix refuses the flag I of s
+  stdout: ""
+  stderr: "sed: -e expression #1, char 7: unknown option to 's'\n"
+  status: 1
+- name: --posix warns about the escapes of s
+  stdout: |+
+    
+
+  stderr: "sed: warning: using \"\\+\" in the 's' command is not portable\nsed: warning: using \"\\n\" in the 's' command is not portable\n"
+  status: 0
+- name: "--posix takes \\U as a letter"
+  stdout: |
+    Ua
+  stderr: "sed: warning: using \"\\U\" in the 's' command is not portable\n"
+  status: 0
+- name: --posix holds for the -e after it
+  stdout: |
+    AB
+  stderr: "sed: warning: using \"\\x\" in the 's' command is not portable\n"
+  status: 0
+- name: "--posix refuses a\\ at the end of an -e"
+  stdout: ""
+  stderr: "sed: -e expression #1, char 3: incomplete command\n"
+  status: 1
+- name: --posix refuses a on one line
+  stdout: ""
+  stderr: "sed: -e expression #1, char 4: expected \\ after 'a', 'c' or 'i'\n"
+  status: 1
+- name: --posix refuses 0,/RE/
+  stdout: ""
+  stderr: "sed: -e expression #1, char 6: invalid usage of line address 0\n"
+  status: 1
+- name: --posix refuses a repetition of a repetition
+  stdout: ""
+  stderr: "sed: -e expression #1, char 8: Invalid preceding regular expression\n"
+  status: 1
+- name: "--posix takes \\< as a literal"
+  stdout: |
+    <a
+  stderr: ""
+  status: 0
+- name: N on the last line under --posix
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: N on the last line under POSIXLY_CORRECT
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: POSIXLY_CORRECT warns about the escapes of s
+  stdout: |
+    x
+  stderr: "sed: warning: using \"\\+\" in the 's' command is not portable\n"
+  status: 0
+- name: POSIXLY_CORRECT takes an unmatched ) as a literal
+  stdout: |
+    x
+  stderr: ""
+  status: 0
+- name: v leaves POSIXLY_CORRECT
+  stdout: |
+    a
+    b
+    c
+  stderr: ""
+  status: 0
 - name: two files are one stream
   stdout: |
     d
@@ -2295,7 +2570,7 @@ cases:
       p
   stderr: "sed: no input files\n"
   status: 4
-- name: --posix is accepted
+- name: --posix with a script of POSIX
   stdout: |
     b
   stderr: ""
