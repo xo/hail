@@ -84,10 +84,12 @@ func recordZCase(ctx context.Context, bash, zsh string, c zcase.Case) (zcase.Ans
 		return zcase.Answer{}, err
 	}
 	// date of z.sh gives the time of the cases. z.sh calls \date, which
-	// skips an alias and not a function.
+	// skips an alias and not a function. The alias z of z.sh is _z 2>&1,
+	// and the cases run _z without 2>&1, so that the answers keep the
+	// standard output and the standard error of _z apart.
 	script := zcase.Prelude() + c.Setup + "\n" +
 		fmt.Sprintf("date() { command printf '%%s\\n' %d; }\n", zcase.Now) +
-		". " + shellQuote(zsh) + "\n" + c.Script
+		". " + shellQuote(zsh) + "\nalias z=_z\n" + c.Script
 	file := filepath.Join(dir, ".script")
 	if err := os.WriteFile(file, []byte(script), 0o644); err != nil {
 		return zcase.Answer{}, fmt.Errorf("writing the script: %w", err)

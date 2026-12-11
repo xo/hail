@@ -367,7 +367,8 @@ go run ./internal/cmd/golden --bash /path/to/bash-5.3/install/bin/bash --z /var/
 
 The tool refuses a z.sh with another SHA-256 sum. It runs each case in a new
 folder, with `date` fixed at 1700000000, and writes the folder as `/w` in
-the answers. Then compare the builtin with the answers, under Go and under
+the answers. A case calls `z` as an alias of `_z`, without the `2>&1` of
+the alias of z.sh, so that the answers keep the two outputs of `_z` apart. Then compare the builtin with the answers, under Go and under
 TinyGo:
 
 ```bash

@@ -10,7 +10,8 @@
 //     Data to $HOME/.z.
 //  2. It changes to $W, exports HOME, turns on expand_aliases, and runs
 //     Setup.
-//  3. It sources z.sh under bash, or turns on the builtin z under hail.
+//  3. It sources z.sh under bash and makes z an alias of _z, without the
+//     2>&1 of the alias of z.sh. Under hail it turns on the builtin z.
 //  4. It runs Script.
 //
 // The time is Now for date +%s of z.sh, and for the builtin.

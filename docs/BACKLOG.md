@@ -3371,23 +3371,24 @@ turns `z` on, so that it is off by default. It then sets the completion of
 z.sh, and `BeforePrompt` records the working directory before each prompt,
 in Go, as the hook that z.sh adds to `PROMPT_COMMAND` does. The hook reads
 `_Z_NO_PROMPT_COMMAND` and `_Z_NO_RESOLVE_SYMLINKS` before each prompt,
-where z.sh reads them once. The builtin writes to the standard output what
-z.sh writes to the standard error, as the alias `z='_z 2>&1'` of z.sh
-does. hail makes no alias, so `_Z_CMD` changes only the help of `z -h`.
+where z.sh reads them once. The builtin writes the list of `z -l`, the help
+of `z -h` and its messages to the standard error, as the function `_z` of
+z.sh does. The maintainer chose this on 2026-12-12. hail makes no alias
+`z='_z 2>&1'`, which sends them to the standard output in bash, so
+`_Z_CMD` changes only the help of `z -h`.
 
-`internal/cmd/golden --z` records the answers of z.sh under bash to the 57
-cases of `testdata/z/cases.yaml`. `TestZ` of `interp` compares the builtin
-with them under Go and TinyGo, and `TestZRecord` tests the record before a
-prompt. The session `config-yaml-z` of `app` records two directories on a
+`internal/cmd/golden --z` records the answers of `_z` of z.sh under bash
+to the 57 cases of `testdata/z/cases.yaml`. `TestZ` of `interp` compares
+the builtin with them under Go and TinyGo, and `TestZRecord` tests the
+record before a prompt. The session `config-yaml-z` of `app` records two directories on a
 terminal and goes back to one.
 
 What is not done:
 
-- A redirection of the standard error of `z`, as in `z -l 2>/dev/null`,
-  hides the list of z.sh, which its alias sends to the standard error
-  after `2>&1`. The builtin writes the list to the standard output, so the
-  redirection does not hide it.
-
+- A pipe after `z -l`, as in `z -l | less`, takes the list in bash,
+  because the alias of z.sh adds `2>&1`. The builtin writes the list to
+  the standard error, so the pipe does not take it. Write
+  `z -l 2>&1 | less`.
 - A working directory that holds `:` breaks the expression of `sed -i` in
   z.sh, and sed then fails or runs other commands. The builtin reads the
   whole directory as the expression.

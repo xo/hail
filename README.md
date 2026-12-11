@@ -214,8 +214,10 @@ and `_Z_OWNER`. Before each prompt, hail records the physical directory, or
 the logical one when `_Z_NO_RESOLVE_SYMLINKS` is set, and nothing when
 `_Z_NO_PROMPT_COMMAND` is set. `_Z_EXCLUDE_DIRS` is an array, so set it in
 a script of `source`. `_Z_CMD` changes only the name in the help of
-`z -h`, because the builtin is always named `z`. hail and bash with z.sh
-can share the same `~/.z`.
+`z -h`, because the builtin is always named `z`. `z -l` and `z -h` write
+to the standard error, as the function `_z` of z.sh does, so pipe the list
+with `z -l 2>&1 | less`. hail and bash with z.sh can share the same
+`~/.z`.
 
 hail reads your inputrc file first, and then the lines of
 `editor.bindings`, as one more inputrc file. So a binding in `config.yaml`

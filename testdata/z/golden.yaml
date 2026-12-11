@@ -141,23 +141,23 @@
   - /w/a/foo|2|1699999000
 - name: -l lists the matches by rank
   stdout: |
+    status 0
+  stderr: |
     374        /w/b/foobar
     1111       /w/c/xfoo
     55555      /w/a/foo
-    status 0
-  stderr: ""
   status: 0
   data:
   - /w/a/foo|2|1699999000
   - /w/b/foobar|10|1690000000
   - /w/c/xfoo|3|1699000000
 - name: -l prints the common root
-  stdout: |
+  stdout: ""
+  stderr: |
     common:    /w/a/foo
     374        /w/a/foo/bar
     1111       /w/a/foo/baz
     55555      /w/a/foo
-  stderr: ""
   status: 0
   data:
   - /w/a/foo/bar|10|1690000000
@@ -184,9 +184,9 @@
 - name: -r ranks by the rank alone
   stdout: |
     /w/a/foo
+  stderr: |
     10         /w/b/foobar
     20         /w/a/foo
-  stderr: ""
   status: 0
   data:
   - /w/a/foo|20|1600000000
@@ -194,9 +194,9 @@
 - name: -t ranks by the time alone
   stdout: |
     /w/b/foobar
+  stderr: |
     -100000000 /w/a/foo
     -10        /w/b/foobar
-  stderr: ""
   status: 0
   data:
   - /w/a/foo|20|1600000000
@@ -204,19 +204,19 @@
 - name: -t drops a match used now
   stdout: |
     /w/a/foo
+  stderr: |
     common:    /w/a/foo
     -100000000 /w/a/foo
-  stderr: ""
   status: 0
   data:
   - /w/a/foo|20|1600000000
   - /w/b/foobar|10|1700000000
 - name: -r keeps the text of the rank
   stdout: |
+    /w/b/foobar
+  stderr: |
     abc        /w/b/foobar
     1.50       /w/a/foo
-    /w/b/foobar
-  stderr: ""
   status: 0
   data:
   - /w/a/foo|1.50|1600000000
@@ -265,9 +265,9 @@
 - name: a match without regard to case
   stdout: |
     /w/a/Foo
+  stderr: |
     common:    /w/a/Foo
     555555     /w/a/Foo
-  stderr: ""
   status: 0
   data:
   - /w/a/Foo|20|1699999000
@@ -295,13 +295,13 @@
   data: []
 - name: no words lists every directory
   stdout: |
+    status 0
+    status 0
+  stderr: |
     55555      /w/a/foo
     83333      /w/b/bar
-    status 0
     2          /w/a/foo
     5          /w/b/bar
-    status 0
-  stderr: ""
   status: 0
   data:
   - /w/a/foo|2|1699999000
@@ -309,12 +309,12 @@
 - name: -c matches only below the working directory
   stdout: |
     /w/b/foo
-    27777      /w/b/c/foo
-    55555      /w/b/foo
-    27777      /w/b/c/foo
-    55555      /w/b/foo
     status 0
-  stderr: ""
+  stderr: |
+    27777      /w/b/c/foo
+    55555      /w/b/foo
+    27777      /w/b/c/foo
+    55555      /w/b/foo
   status: 0
   data:
   - /w/a/foo|20|1699999000
@@ -322,35 +322,35 @@
   - /w/b/foo|2|1699999000
 - name: -x removes the working directory
   stdout: |
+    status 0
+  stderr: |
     83333      /w/a/foobar
     111111     /w/b
-    status 0
-  stderr: ""
   status: 0
   data:
   - /w/a/foobar|3|1699999000
   - /w/b|4|1699999000
 - name: -x and then a list
   stdout: |
+    status 0
+  stderr: |
     common:    /w/a/foo
     55555      /w/a/foo
-    status 0
-  stderr: ""
   status: 0
   data:
   - /w/a/foo|2|1699999000
 - name: -x with no data file
   stdout: |
-    sed: can't read /w/home/.z: No such file or directory
     status 1
-  stderr: ""
+  stderr: |
+    sed: can't read /w/home/.z: No such file or directory
   status: 0
   data: []
 - name: -h prints the usage
   stdout: |
-    z [-cehlrtx] args
     status 0
-  stderr: ""
+  stderr: |
+    z [-cehlrtx] args
   status: 0
   data: []
 - name: unknown options are ignored
@@ -365,11 +365,11 @@
   stdout: |
     status 0
     /w/a/foo
-    common:    /w/b
-    55555      /w/b
     status 0
     /w/a/foo
-  stderr: ""
+  stderr: |
+    common:    /w/b
+    55555      /w/b
   status: 0
   data:
   - /w/b|2|1699999000
@@ -416,35 +416,35 @@
   data: []
 - name: the lines of read
   stdout: |
+    status 0
+  stderr: |
     55555      /w/a b
     83333      /w/c
-    status 0
-  stderr: ""
   status: 0
   data:
   - /w/a b|2|1699999000
   - /w/c|4|1700000000
 - name: a directory that appears twice
-  stdout: |
+  stdout: ""
+  stderr: |
     common:    /w/a
     77586      /w/a
-  stderr: ""
   status: 0
   data:
   - /w/a|4|1700000000
 - name: awk reads the escapes of the words
   stdout: |
-    awk: warning: escape sequence `\.' treated as plain `.'
-    awk: warning: escape sequence `\q' treated as plain `q'
     status 1
     /w/a/x.y
     status 0
     /w/b/xzy
     status 0
-    awk: warning: no hex digits in `\x' escape sequence
     /w/b/xzy
     status 0
-  stderr: ""
+  stderr: |
+    awk: warning: escape sequence `\.' treated as plain `.'
+    awk: warning: escape sequence `\q' treated as plain `q'
+    awk: warning: no hex digits in `\x' escape sequence
   status: 0
   data:
   - /w/a/x.y|2|1699999000
@@ -457,29 +457,29 @@
   - /w/a/x.y|2|1700000000
 - name: equal ranks sort by the line
   stdout: |
+    /w/c/foo
+  stderr: |
     55555      /w/a/foo
     55555      /w/b/foo
     55555      /w/c/foo
-    /w/c/foo
-  stderr: ""
   status: 0
   data:
   - /w/a/foo|2|1699999000
   - /w/b/foo|2|1699999000
   - /w/c/foo|2|1699999000
 - name: -x reads the working directory as an expression
-  stdout: |
+  stdout: ""
+  stderr: |
     common:    /w/a.bc
     111111     /w/a.bc
-  stderr: ""
   status: 0
   data:
   - /w/a.bc|4|1699999000
 - name: -c reads the working directory as an expression
-  stdout: |
+  stdout: ""
+  stderr: |
     55555      /w/a.b/foo
     83333      /w/axb/foo
-  stderr: ""
   status: 0
   data:
   - /w/a.b/foo|2|1699999000
@@ -492,15 +492,16 @@
   - /w/ab|1|1700000000
 - name: the data file keeps its mode after -x
   stdout: |
+    -rw-------
+  stderr: |
     common:    /w/b
     55555      /w/b
-    -rw-------
-  stderr: ""
   status: 0
   data:
   - /w/b|2|1699999000
 - name: frecency of large and old ranks
-  stdout: |
+  stdout: ""
+  stderr: |
     44         /w/d
     14999      /w/a
     29697      /w/b
@@ -513,7 +514,6 @@
     1e3        /w/c
     12         /w/d
     8000.123   /w/a
-  stderr: ""
   status: 0
   data:
   - /w/a|8000.123|1500000000

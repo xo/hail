@@ -5,7 +5,7 @@ package interp
 // runs no script. z.sh is a function _z that runs awk, sed, date, mv and
 // sort. The builtin does what those programs do, in the order in which z.sh
 // runs them, so that its output, its status and its data file are those of
-// z.sh under bash. z.sh is under the WTFPL, and no line of it is here.
+// _z of z.sh under bash. z.sh is under the WTFPL, and no line of it is here.
 // zawk.go holds the rules of awk that z.sh depends on.
 //
 // The builtin is off until config.yaml turns it on (EnableZ), because bash
@@ -185,12 +185,12 @@ func (s *Shell) ifsSeparator() string {
 }
 
 // errorf writes a message of _z, or of a program that z.sh runs, such as
-// the list of -l, the help of -h or a message of sed. z.sh writes them to
-// the standard error, and its alias z='_z 2>&1' sends them to the standard
-// output, where errorf writes them.
+// the list of -l, the help of -h or a message of sed. It writes them to
+// the standard error, as _z of z.sh does. hail has no alias z='_z 2>&1',
+// which sends them to the standard output in bash.
 func (z *zRun) errorf(format string, args ...any) {
 	if !z.quiet {
-		_, _ = fmt.Fprintf(z.s.files.writer(1), format, args...)
+		_, _ = fmt.Fprintf(z.s.files.writer(2), format, args...)
 	}
 }
 
