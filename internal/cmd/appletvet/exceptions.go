@@ -41,6 +41,13 @@ var hail = &policy{
 				"sigdie tells whether SIGPIPE was ignored at the start",
 		},
 		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"addknown.go"},
+			rules: []string{"state"},
+			reason: "AddKnown adds a command of a build that imports the package app, such as a guest (D52, W86). " +
+				"app.Main calls it at start-up, before any shell or applet runs",
+		},
+		{
 			pkg:    "github.com/xo/hail/applet",
 			files:  []string{"task.go"},
 			rules:  []string{"go"},

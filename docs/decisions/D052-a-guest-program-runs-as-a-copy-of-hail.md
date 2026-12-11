@@ -1,6 +1,6 @@
 # D52. A guest program runs as a copy of hail
 
-Status: Proposed.
+Status: Proposed. Amended on 2026-12-11 for builds that cannot start a process.
 
 A guest is a large Go program, such as `usql`, `kubectl` or
 `podman-remote`, that a build links into hail. The maintainer proposed on

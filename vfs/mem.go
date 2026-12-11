@@ -26,6 +26,10 @@ import (
 // [StatfsFS], [DirFS] and [ExchangeFS]. It is safe for use by many
 // goroutines at once.
 //
+// A name is a name of [io/fs]: it has no leading slash, and "." is the root.
+// So "/home" fails with [fs.ErrInvalid], and "home" names the folder /home
+// of the shell.
+//
 // Mem has one user: the user, the group and the other groups of the
 // process when NewMem makes it. Each file that Mem makes belongs to that user. Mem checks the
 // permission bits as Linux does for that user, and checks none for the user
