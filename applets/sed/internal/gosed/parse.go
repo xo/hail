@@ -1,4 +1,4 @@
-package sed
+package gosed
 
 import (
 	"fmt"
@@ -22,7 +22,8 @@ const (
 )
 
 type parseState struct {
-	toks       <-chan *token          // our input
+	e          *Engine                // the engine
+	toks       []*token               // our input
 	ins        []instruction          // the compiled instructions
 	branches   []waitingBranch        // references to fix up
 	b_labels   map[string]instruction // named b branch labels
@@ -32,8 +33,8 @@ type parseState struct {
 	err        error                  // record any errors we encounter
 }
 
-func parse(input <-chan *token, quiet bool) ([]instruction, error) {
-	ps := &parseState{toks: input, b_labels: make(map[string]instruction), t_labels: make(map[string]instruction), quiet: quiet}
+func parse(e *Engine, input []*token, quiet bool) ([]instruction, error) {
+	ps := &parseState{e: e, toks: input, b_labels: make(map[string]instruction), t_labels: make(map[string]instruction), quiet: quiet}
 
 	ps.ins = append(ps.ins, cmd_fillNext)
 	parse_toplevel(ps)
@@ -77,8 +78,18 @@ func parse_resolveBranches(ps *parseState) {
 	}
 }
 
+// next returns the next token, and false at the end.
+func (ps *parseState) next() (*token, bool) {
+	if len(ps.toks) == 0 {
+		return nil, false
+	}
+	t := ps.toks[0]
+	ps.toks = ps.toks[1:]
+	return t, true
+}
+
 func parse_toplevel(ps *parseState) {
-	for tok := range ps.toks {
+	for tok, ok := ps.next(); ok; tok, ok = ps.next() {
 		switch tok.typ {
 		case tok_CMD:
 			compile_cmd(ps, tok)
@@ -95,7 +106,7 @@ func parse_toplevel(ps *parseState) {
 			compile_cond(ps, eofcond{})
 		case tok_RX:
 			var rx condition
-			rx, ps.err = newRECondition(tok.args[0], &tok.location)
+			rx, ps.err = newRECondition(ps.e, tok.args[0], tok.args[1], &tok.location)
 			if ps.err != nil {
 				break
 			}
@@ -118,7 +129,7 @@ func parse_toplevel(ps *parseState) {
 }
 
 func mustGetToken(ps *parseState) (t *token, ok bool) {
-	t, ok = <-ps.toks
+	t, ok = ps.next()
 	if !ok {
 		ps.err = fmt.Errorf("Unexpected end of script!")
 	}
@@ -175,7 +186,7 @@ func compile_twocond(ps *parseState, c1 condition) {
 	case tok_DOLLAR:
 		c2 = eofcond{}
 	case tok_RX:
-		c2, ps.err = newRECondition(tok.args[0], &tok.location)
+		c2, ps.err = newRECondition(ps.e, tok.args[0], tok.args[1], &tok.location)
 		if ps.err != nil {
 			break
 		}
@@ -247,7 +258,7 @@ func compile_cmd(ps *parseState, cmd *token) {
 	case 'H':
 		ps.ins = append(ps.ins, cmd_holdapp)
 	case 'N':
-		ps.ins = append(ps.ins, cmd_fillNextAppend)
+		ps.ins = append(ps.ins, cmd_newFillNextAppend(ps.quiet))
 	case 'P':
 		ps.ins = append(ps.ins, cmd_printFirstLine)
 	case 'a':
@@ -273,26 +284,35 @@ func compile_cmd(ps *parseState, cmd *token) {
 	case 'p':
 		ps.ins = append(ps.ins, cmd_print)
 	case 'q':
-		if !ps.quiet {
-			ps.ins = append(ps.ins, cmd_print)
-		}
-		ps.ins = append(ps.ins, cmd_quit)
+		ps.ins = append(ps.ins, cmd_newQuit(ps.quiet))
 	case 'r':
-		reader, err := cmd_newReader(cmd.args[0])
-		if err != nil {
-			ps.err = fmt.Errorf("'r' command parse: %s %v", err.Error(), &cmd.location)
+		if ps.e.sandbox {
+			ps.err = &SandboxError{Line: cmd.line, Pos: cmd.pos}
 			break
 		}
-		ps.ins = append(ps.ins, reader)
+		ps.ins = append(ps.ins, cmd_newReader(cmd.args[0]))
 	case 's':
-		subst, err := newSubstitution(cmd.args[0], cmd.args[1], cmd.args[2])
+		delim := '/'
+		if d := []rune(cmd.args[3]); len(d) > 0 {
+			delim = d[0]
+		}
+		subst, err := newSubstitution(ps.e, cmd.args[0], cmd.args[1], cmd.args[2], delim)
 		if err != nil {
 			ps.err = fmt.Errorf("Substitution parse: %s %v", err.Error(), &cmd.location)
 			break
 		}
 		ps.ins = append(ps.ins, subst)
 	case 'w':
-		ps.ins = append(ps.ins, cmd_newWriter(cmd.args[0]))
+		if ps.e.sandbox {
+			ps.err = &SandboxError{Line: cmd.line, Pos: cmd.pos}
+			break
+		}
+		writer, err := cmd_newWriter(ps.e, cmd.args[0])
+		if err != nil {
+			ps.err = err
+			break
+		}
+		ps.ins = append(ps.ins, writer)
 	case 'x':
 		ps.ins = append(ps.ins, cmd_swap)
 	case 'y':

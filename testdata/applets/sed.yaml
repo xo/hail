@@ -1,9 +1,10 @@
 # The cases of the applet sed (D51, W138). internal/cmd/appletgolden records
 # the answers of GNU sed to them in golden/sed.yaml.
 #
-# The applet runs the engine of Go.Sed, which need not match GNU sed in every
-# case (W138). A case where Go.Sed differs from GNU sed has a skip that
-# names the difference. docs/APPLETS.md lists the differences.
+# The applet runs a copy of the engine of Go.Sed that hail keeps, which need
+# not match GNU sed in every case (W138). A case where the engine differs
+# from GNU sed has a skip that names the difference. docs/APPLETS.md lists
+# the differences.
 cases:
   # s and its flags
   - name: s the first match
@@ -54,19 +55,15 @@ cases:
   - name: s with an ampersand
     args: [sed, "s/o*/[&]/"]
     stdin: "foo\n"
-    skip: "Go.Sed writes & as it is, and writes the match for $0 (W138)"
   - name: s with a group in a basic expression
     args: [sed, 's/\(l*\)o/<\1>/']
     stdin: "hello\n"
-    skip: "Go.Sed reads the expressions of Go, where \\( is a parenthesis, and writes 1 for \\1 (W138)"
   - name: s with a dollar in the replacement
     args: [sed, "s/x/$HOME/"]
     stdin: "x\n"
-    skip: "Go.Sed reads $HOME in a replacement as a group of the expression (W138)"
   - name: s with I
     args: [sed, s/HELLO/bye/I]
     stdin: "Hello\n"
-    skip: "Go.Sed has no flag I (W138)"
   # extended expressions
   - name: -E with a group and an alternation
     args: [sed, -E, "s/(foo|bar)+/X/g"]
@@ -83,7 +80,37 @@ cases:
   - name: -E with a back reference
     args: [sed, -E, 's/(l+)o/<\1>/']
     stdin: "hello\n"
-    skip: "Go.Sed writes 1 for \\1, and writes the group for $1 (W138)"
+  - name: s with an escaped ampersand
+    args: [sed, 's/o/[\&]/']
+    stdin: "foo\n"
+  - name: s with a newline in the replacement
+    args: [sed, 's/ /\n/']
+    stdin: "a b\n"
+  - name: s with a missing group
+    args: [sed, 's/a\(x\)*b/[\1]/']
+    stdin: "ab\n"
+  - name: s with \U and \E
+    args: [sed, -E, 's/(\w+) (\w+)/\U\1\E \2/']
+    stdin: "hello world\n"
+  - name: s with \u and \L
+    args: [sed, 's/.*/\L\u&/']
+    stdin: "hELLO\n"
+  - name: s with M
+    args: [sed, 'N;s/^b/B/M']
+    stdin: "a\nb\n"
+  - name: s with the last expression
+    args: [sed, -n, '/o/s//0/gp']
+    stdin: "foo\nbar\n"
+  - name: an address with I
+    args: [sed, -n, '/FOO/Ip']
+    stdin: "foo\nbar\n"
+  - name: a back reference in an address
+    args: [sed, -n, '/\(.\)\1/p']
+    stdin: "ab\naa\n"
+  - name: an invalid reference
+    args: [sed, 's/a/\1/']
+    stdin: "a\n"
+    skip: "the messages of the engine differ from GNU sed (W138)"
   # print, delete and quit
   - name: -n with p
     args: [sed, -n, 2p]
@@ -155,15 +182,15 @@ cases:
   - name: a step
     args: [sed, -n, 1~2p]
     stdin: "1\n2\n3\n4\n"
-    skip: "Go.Sed has no address FIRST~STEP (W138)"
+    skip: "the engine has no address FIRST~STEP (W138)"
   - name: a range of a count
     args: [sed, -n, "/b/,+1p"]
     stdin: "a\nb\nc\nd\n"
-    skip: "Go.Sed has no address +N (W138)"
+    skip: "the engine has no address +N (W138)"
   - name: a range from line 0
     args: [sed, "0,/a/d"]
     stdin: "a\nb\na\n"
-    skip: "Go.Sed has no address 0 (W138)"
+    skip: "the engine has no address 0 (W138)"
   # a, i and c
   - name: a with a backslash and a newline
     args: [sed, "2a\\\nnew"]
@@ -189,11 +216,9 @@ cases:
   - name: a with the text on its line
     args: [sed, 2a new]
     stdin: "a\nb\nc\n"
-    skip: "Go.Sed keeps the white space before the text of a, i and c (W138)"
   - name: i with the text after a backslash
     args: [sed, '1i\new']
     stdin: "a\n"
-    skip: "Go.Sed keeps the backslash before the text of a, i and c (W138)"
   # y
   - name: y
     args: [sed, y/abc/xyz/]
@@ -204,7 +229,7 @@ cases:
   - name: y of sets of other lengths
     args: [sed, y/abc/xy/]
     stdin: "abc\n"
-    skip: "the message of Go.Sed differs from GNU sed (W138)"
+    skip: "the messages of the engine differ from GNU sed (W138)"
   # the hold space and the commands of more than one line
   - name: tac
     args: [sed, -n, "1!G;h;$p"]
@@ -215,7 +240,6 @@ cases:
   - name: delete repeated lines
     args: [sed, "$!N;/^\\(.*\\)\\n\\1$/!P;D"]
     stdin: "a\na\nb\n"
-    skip: "Go.Sed reads the expressions of Go, which have no back references (W138)"
   - name: n
     args: [sed, -n, "n;p"]
     stdin: "1\n2\n3\n4\n"
@@ -277,11 +301,11 @@ cases:
   - name: an unterminated s
     args: [sed, s/a/b]
     stdin: "a\n"
-    skip: "the message of Go.Sed differs from GNU sed (W138)"
+    skip: "the messages of the engine differ from GNU sed (W138)"
   - name: an unknown command
     args: [sed, k]
     stdin: "a\n"
-    skip: "the message of Go.Sed differs from GNU sed (W138)"
+    skip: "the messages of the engine differ from GNU sed (W138)"
   # the files
   - name: two files are one stream
     args: [sed, -n, "$p", f, g]
@@ -334,7 +358,6 @@ cases:
   - name: no newline at the end
     args: [sed, s/a/b/]
     stdin: "a\nb\nca"
-    skip: "Go.Sed ends the last line with a newline (W138)"
   - name: -u
     args: [sed, -u, s/a/b/]
     stdin: "a\nb\n"
@@ -389,7 +412,7 @@ cases:
     files:
       - {path: f, data: "a\n"}
       - {path: l, link: f}
-  # the commands that the applet refuses
+  # r, w and --sandbox
   - name: r in sandbox mode
     args: [sed, --sandbox, "1r f", f]
     files:
@@ -407,16 +430,46 @@ cases:
     args: [sed, "1r f", f]
     files:
       - {path: f, data: "a\n"}
-    skip: "the applet refuses r, as GNU sed --sandbox does (W138)"
   - name: w
     args: [sed, "w out", f]
     files:
       - {path: f, data: "a\n"}
-    skip: "the applet refuses w, as GNU sed --sandbox does (W138)"
+  - name: r of a missing file
+    args: [sed, "1r nosuch", f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: r at the last line
+    args: [sed, "$r g", f]
+    files:
+      - {path: f, data: "a\nb\n"}
+      - {path: g, data: "x\ny"}
+  - name: w to the standard output
+    args: [sed, -n, "/a/w /dev/stdout", f]
+    files:
+      - {path: f, data: "a\nb\nab\n"}
+  - name: w twice to one file
+    args: [sed, -n, "-e", "/a/w out", "-e", "/b/w out", f]
+    files:
+      - {path: f, data: "a\nb\nc\n"}
+  - name: an empty a ends the last line
+    args: [sed, '$a\']
+    stdin: "a\nb"
+  - name: an empty i writes nothing
+    args: [sed, '1i\']
+    stdin: "a\nb\n"
+  - name: an empty c deletes
+    args: [sed, '2c\']
+    stdin: "a\nb\nc\n"
+  - name: the text of i goes on to the next -e
+    args: [sed, -e, '1i\', -e, 'x\']
+    stdin: "a\nb\n"
+  - name: q writes the text of a
+    args: [sed, "1a x\n1q"]
+    stdin: "a\nb\n"
   - name: -z
     args: [sed, -z, s/a/b/]
     stdin: "a\x00b\x00"
-    skip: "Go.Sed reads lines that end with a newline, so the applet refuses -z (W138)"
+    skip: "the engine reads lines that end with a newline, so the applet refuses -z (W138)"
   # the command line
   - name: --posix is accepted
     args: [sed, --posix, s/a/b/]

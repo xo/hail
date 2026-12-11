@@ -1,39 +1,104 @@
-// Package sed implements the classic UNIX sed language in pure Go.
+// Package gosed implements the classic UNIX sed language in pure Go.
 // The interface is very simple: a user compiles a program into an
-// execution engine by calling New or NewQuiet. Then, the engine
-// can Wrap() any io.Reader to lazily process the stream as you
-// read from it.
+// execution engine by calling New. Then, the engine can Wrap() any
+// io.Reader to lazily process the stream as you read from it.
 //
-// All classic sed commands are supported, but since the package
-// uses Go's regexp package for the regular expressions, the syntax
-// for regexps will not be the same as a typical UNIX sed.  In other
-// words, instead of:  s|ab\(c*\)d|\1|g  you would say: s|ab(c*)d|$1|g.
-// So this is a Go-flavored sed, rather than a drop-in replacement for
-// a UNIX sed.  Depending on your tastes, you will either consider this
-// an improvement or completely brain-dead.
-package sed
+// This package is a copy of the package sed of Go.Sed,
+// github.com/rwtodd/Go.Sed, at commit ba712dc84b62, by Richard Todd,
+// under the MIT license in the file LICENSE of this folder. That
+// repository is not maintained, and the maintainer of hail decided on
+// 2026-12-12 that hail keeps this copy and changes it here (W138). The
+// changes of hail:
+//
+//   - The expressions are the POSIX expressions of the package regex of
+//     hail, basic or extended, as in GNU sed. A replacement takes &, \1 to
+//     \9, \n, \L, \U, \l, \u and \E. An empty expression is the last one
+//     used. s and an address take the flags I and M.
+//   - The lexer runs before the parser, and not on a goroutine. Before, it
+//     blocked for ever when the parser stopped at an error with more than
+//     128 tokens left.
+//   - r and w reach their files through [Files], and not through the
+//     package os. r reads its file at the end of the cycle, and w opens
+//     its file once, as in GNU sed.
+//   - A line keeps its carriage return. When the last line has no newline,
+//     the output has none, as in GNU sed.
+//   - The text of a, i and c follows GNU sed. q writes the text that a
+//     queued. N on the last line prints the pattern space and ends.
+//   - The hold space and the last expression stay from one input to the
+//     next, for sed -s and sed -i.
+package gosed
 
 import (
 	"bufio"
 	"bytes"
-        "strings"
 	"io"
+	"strings"
+
+	"github.com/xo/hail/regex"
 )
+
+// Files gives the engine the files of the commands r and w.
+type Files interface {
+	// ReadFile returns the content of the file name for r. On an error
+	// the engine writes nothing, as GNU sed does.
+	ReadFile(name string) ([]byte, error)
+	// Create opens the file name for w, empty, when the program compiles.
+	// The caller closes it after the engine ends.
+	Create(name string) (io.Writer, error)
+}
+
+// Options changes how New compiles a program.
+type Options struct {
+	// Quiet does not print the pattern space at the end of each cycle, as
+	// sed -n.
+	Quiet bool
+	// Extended reads extended expressions, as sed -E. Without it, the
+	// expressions are basic ones.
+	Extended bool
+	// UTF8 reads the expressions and the text as UTF-8. Without it, each
+	// byte is a character, as in the C locale.
+	UTF8 bool
+	// Files opens the files of r and w. Without it, r reads nothing and w
+	// fails to compile.
+	Files Files
+	// Sandbox refuses r and w with a *SandboxError, as sed --sandbox.
+	Sandbox bool
+}
+
+// SandboxError is the error of r or w under Options.Sandbox. Line and Pos
+// give the place of the command in the program, both from 1.
+type SandboxError struct {
+	Line, Pos int
+}
+
+func (e *SandboxError) Error() string {
+	return "e/r/w commands disabled in sandbox mode"
+}
 
 // Engine is the compiled instruction stream for a sed program.
 // It is the main type that users of the go-sed library will
 // interact with.
 type Engine struct {
 	ins []instruction // the instruction stream
+
+	files   Files                // the files of r
+	writers map[string]io.Writer // the files of w, by name
+	hold    string               // the hold buffer, which stays from one input to the next
+	lastRE  *regex.Regexp        // the last expression used, for an empty one
+	flags   regex.Flags          // the flags of every expression
+	sandbox bool                 // refuse r and w
 }
 
 // vm is the virtual machine state for a running sed program.
 type vm struct {
+	e        *Engine       // the engine
 	nxtl     string        // the next line
+	nxtnl    bool          // does the next line end with a newline?
 	pat      string        // the pattern space, possibly nil
-	hold     string        // the hold buffer,   possibly nil
-	appl     *string       // any lines we've been asked to 'a\'ppend, usually nil
+	patnl    bool          // did the last line read end with a newline?
+	appl     []queued      // the text that 'a' and 'r' queued, usually nil
 	overflow string        // any overflow we might have accumulated
+	missing  bool          // did the last output leave out its newline?
 	lastl    bool          // true if it's the last line
 	ins      []instruction // the instruction stream
 	ip       int           // the current locaiton in the instruction stream
@@ -41,57 +106,66 @@ type vm struct {
 	output   []byte        // the output buffer
 	lineno   int           // current line number
 	modified bool          // have we modified the pattern space?
+	quit     bool          // did 'q' end the program?
+}
+
+// queued is a text that 'a' queued, or the name of a file that 'r' queued.
+type queued struct {
+	text string
+	file bool
 }
 
 // a sed instruction is mostly a function transforming an engine
 type instruction func(*vm) error
 
-// makeEngine is the logic behine the New and NewQuiet public functions.
-// It lexes and parses the program, and makes a new Engine out of it.
-func makeEngine(program io.Reader, isQuiet bool) (*Engine, error) {
-	bufprog := bufio.NewReader(program)
-	ch := make(chan *token, 128)
-	errch := make(chan error, 1)
-	go lex(bufprog, ch, errch)
-
-	instructions, parseErr := parse(ch, isQuiet)
-	var err = <-errch // look for lexing errors first...
-	if err == nil {
-		// if there were no lex errors, look for a parsing error
-		err = parseErr
+// New creates a new sed engine from a program. The program is executed
+// via the Wrap method. If the provided program has any errors, the
+// returned engine will be 'nil' and the error will be returned.
+func New(program io.Reader, opts Options) (*Engine, error) {
+	e := &Engine{files: opts.Files, writers: make(map[string]io.Writer), sandbox: opts.Sandbox}
+	if opts.Extended {
+		e.flags |= regex.Extended
 	}
-
-	return &Engine{ins: instructions}, err
+	if opts.UTF8 {
+		e.flags |= regex.UTF8
+	}
+	toks, lexErr := lex(bufio.NewReader(program))
+	instructions, parseErr := parse(e, toks, opts.Quiet)
+	// look for lexing errors first...
+	if lexErr != nil {
+		return nil, lexErr
+	}
+	if parseErr != nil {
+		return nil, parseErr
+	}
+	e.ins = instructions
+	return e, nil
 }
 
-// New creates a new sed engine from a program.  The program is executed
-// via the Run method. If the provided program has any errors, the returned
-// engine will be 'nil' and the error will be returned.  Otherwise, the returned
-// error will be nil.
-func New(program io.Reader) (*Engine, error) {
-	return makeEngine(program, false)
-}
-
-// NewQuiet creates a new sed engine from a program.  It behaves exactly as
-// New(), except it produces an engine that doesn't print lines by defualt. This
-// is the classic '-n' sed behaviour.
-func NewQuiet(program io.Reader) (*Engine, error) {
-	return makeEngine(program, true)
+// Stream applies an Engine to one input.
+type Stream struct {
+	v *vm
 }
 
 // Wrap supplies an io.Reader that applies the sed Engine to the given
 // input.  The sed program is run lazily against the input as the user
 // asks for bytes.  If you'd prefer to run all at once from string to
 // string, use RunString instead.
-func (e *Engine) Wrap(input io.Reader) io.Reader {
+func (e *Engine) Wrap(input io.Reader) *Stream {
 	bufin := bufio.NewReader(input)
 
 	// prime the engine by resetting the internal flags and filling nxtl...
-	return &vm{ins: e.ins, input: bufin, lineno: -1, ip: -1}
+	return &Stream{&vm{e: e, ins: e.ins, input: bufin, lineno: -1, ip: -1}}
 }
 
-// Read turns a vm into an io.Reader.
-func (v *vm) Read(p []byte) (int, error) {
+// Quit reports whether the command q ended the program.
+func (s *Stream) Quit() bool {
+	return s.v.quit
+}
+
+// Read applies the program to the input.
+func (s *Stream) Read(p []byte) (int, error) {
+	v := s.v
 	var err error
 	v.output = p
 
@@ -103,7 +177,7 @@ func (v *vm) Read(p []byte) (int, error) {
 		// we have overflow to work on
 		o := v.overflow
 		v.overflow = ""
-		err = writeString(v, o)
+		err = writeRaw(v, o)
 	}
 
 	// run the program

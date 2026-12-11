@@ -1,4 +1,4 @@
-package sed
+package gosed
 
 // the lexer for SED.  The point of the lexer is to
 // reliably transform the input into a series of token structs.
@@ -14,7 +14,6 @@ import (
 	"bytes"
 	"fmt"
 	"io"
-	"strings"
 	"unicode"
 )
 
@@ -49,7 +48,9 @@ type token struct {
 }
 
 // ----------------------------------------------------------
-//  Location-tracking reader
+//
+//	Location-tracking reader
+//
 // ----------------------------------------------------------
 type locReader struct {
 	location
@@ -85,31 +86,6 @@ func (lr *locReader) UnreadRune() error {
 	return lr.r.UnreadRune()
 }
 
-func (lr *locReader) ReadLine() (nxtl string, err error) {
-	var prefix = true
-	var line []byte
-
-	var lines []string
-
-	for prefix {
-		line, prefix, err = lr.r.ReadLine()
-		if err != nil {
-			break
-		}
-		buf := make([]byte, len(line))
-		copy(buf, line)
-		lines = append(lines, string(buf))
-	}
-
-	nxtl = strings.Join(lines, "")
-
-	// fixup our position information
-	lr.pos += len(nxtl)
-	lr.eol = true
-
-	return
-}
-
 // ----------------------------------------------------------
 // lexer functions
 // ----------------------------------------------------------
@@ -138,6 +114,16 @@ func skipWS(r *locReader) (rune, error) {
 	}
 }
 
+// skipBlanks skips spaces and tabs, and returns the next rune.
+func skipBlanks(r *locReader) (rune, error) {
+	for {
+		cur, _, err := r.ReadRune()
+		if err != nil || (cur != ' ' && cur != '\t') {
+			return cur, err
+		}
+	}
+}
+
 func readNumber(r *locReader, character rune) (string, error) {
 	var buffer bytes.Buffer
 
@@ -156,21 +142,25 @@ func readNumber(r *locReader, character rune) (string, error) {
 
 // readDelimited reads until it finds the delimter character,
 // returning the string (not including the delimiter). It does
-// allow the delimiter to be escaped by a backslash ('\').
+// allow the delimiter to be escaped by a backslash ('\'), and it
+// keeps each backslash and the character after it.
 // It is an error to reach EOL while looking for the delimiter.
 func readDelimited(r *locReader, delimiter rune) (string, error) {
 	var buffer bytes.Buffer
 
 	var err error
 	var character rune
-	var previous rune
 
 	character, _, err = r.ReadRune()
-	for (err == nil) &&
-		(character != '\n') &&
-		((character != delimiter) || (previous == '\\')) {
+	for (err == nil) && (character != '\n') && (character != delimiter) {
 		buffer.WriteRune(character)
-		previous = character
+		if character == '\\' {
+			character, _, err = r.ReadRune()
+			if err != nil || character == '\n' {
+				break
+			}
+			buffer.WriteRune(character)
+		}
 		character, _, err = r.ReadRune()
 	}
 
@@ -186,49 +176,33 @@ func readDelimited(r *locReader, delimiter rune) (string, error) {
 }
 
 // readReplacement reads until it finds the delimter character,
-// returning the string (not including the delimiter). It does
-// allow the delimiter to be escaped by a backslash ('\'), and it
-// does interpret a few common backslash escapes like \n and \t.
+// returning the string (not including the delimiter). It keeps each
+// backslash and the character after it, which can be the delimiter or a
+// newline, for expandReplacement. It drops a carriage return.
 // It is an error to reach an unescaped EOL while looking for the delimiter.
 func readReplacement(r *locReader, delimiter rune) (string, error) {
 	var buffer bytes.Buffer
 
 	var err error
 	var character rune
-	var previous rune
 
 	character, _, err = r.ReadRune()
-	for err == nil {
-		if character == '\r' {
+	for err == nil && character != delimiter && character != '\n' {
+		switch character {
+		case '\r':
+		case '\\':
+			buffer.WriteRune(character)
 			character, _, err = r.ReadRune()
-			continue
-		}
-
-		if previous == '\\' {
-			// find out what we escaped...
-			switch character {
-			case 'r':
-				buffer.WriteRune('\r')
-			case 't':
-				buffer.WriteRune('\t')
-			case 'n':
-				buffer.WriteRune('\n')
-			case '\\':
-				buffer.WriteRune(character)
-				character = ' ' // don't escape the next one
-			default:
-				buffer.WriteRune(character)
-			}
-		} else {
-			if character == delimiter ||
-				character == '\n' {
+			if err != nil {
 				break
-			} else if character != '\\' {
-				buffer.WriteRune(character)
 			}
+			buffer.WriteRune(character)
+		default:
+			buffer.WriteRune(character)
 		}
-		previous = character
-		character, _, err = r.ReadRune()
+		if err == nil {
+			character, _, err = r.ReadRune()
+		}
 	}
 
 	if character == '\n' {
@@ -242,43 +216,121 @@ func readReplacement(r *locReader, delimiter rune) (string, error) {
 	return buffer.String(), err
 }
 
-// readMultiLine reads until it finds an unescaped newline. It discards the
-// first line, if it is empty, because commands like "c\", "a\" and "i\" are
-// intended to be used that way.
-func readMultiLine(r *locReader) (string, error) {
-	var lines []string
-	var err error
-
-	first := true
-	hasSlash := true // does the line end in a slash?
-
-	for hasSlash {
-		txt, err := r.ReadLine()
-		if err != nil {
+// readText reads the text of a, i or c, as GNU sed reads it. After
+// blanks, a backslash and a newline start the text on the next line, and
+// a backslash and another character start it with that character. Without
+// a backslash, the text is the rest of the line. A backslash at the end of
+// a line goes on to the next line, and a backslash before another
+// character escapes it, as in \t. A text that is not empty ends with a
+// newline. An empty text writes nothing, as in GNU sed, where $a\ only
+// ends a last line that has no newline.
+func readText(r *locReader) (string, error) {
+	var raw []rune
+	ch, err := skipBlanks(r)
+	switch {
+	case err == io.EOF:
+		return "", fmt.Errorf("expected \\ after a, c or i")
+	case err != nil:
+		return "", err
+	case ch == '\\':
+		ch, _, err = r.ReadRune()
+		if err == nil && ch != '\n' {
+			raw = append(raw, ch)
+		}
+	default:
+		err = r.UnreadRune()
+	}
+	if err == io.EOF {
+		return "", nil
+	}
+	for err == nil {
+		ch, _, err = r.ReadRune()
+		if err != nil || ch == '\n' {
 			break
 		}
-		tlen := len(txt)
-
-		// strip off the final '\', if there is one
-		if tlen > 0 && txt[tlen-1] == '\\' {
-			txt = txt[:tlen-1]
-		} else {
-			hasSlash = false
+		raw = append(raw, ch)
+		if ch == '\\' {
+			ch, _, err = r.ReadRune()
+			if err == nil {
+				raw = append(raw, ch)
+			}
 		}
-
-		// If it's empty and the first line, forget it.
-		// Otherwise, add it to the line list
-		if !first || tlen > 1 {
-			lines = append(lines, txt)
-		}
-
-		first = false
 	}
+	if err != nil && err != io.EOF {
+		return "", err
+	}
+	if len(raw) == 0 {
+		return "", nil
+	}
+	var buffer bytes.Buffer
+	for i := 0; i < len(raw); i++ {
+		c := raw[i]
+		if c == '\\' {
+			// GNU sed drops a backslash at the end of the script
+			if i+1 == len(raw) {
+				break
+			}
+			i++
+			c = unescape(raw[i])
+		}
+		buffer.WriteRune(c)
+	}
+	buffer.WriteByte('\n')
+	return buffer.String(), nil
+}
 
-	// for sed's purposes, we want a final newline...
-	lines = append(lines, "")
+// unescape returns the character that a backslash before c stands for in
+// a text: a control character for \a, \f, \n, \r, \t and \v, and c itself
+// otherwise.
+func unescape(c rune) rune {
+	switch c {
+	case 'a':
+		return '\a'
+	case 'f':
+		return '\f'
+	case 'n':
+		return '\n'
+	case 'r':
+		return '\r'
+	case 't':
+		return '\t'
+	case 'v':
+		return '\v'
+	}
+	return c
+}
 
-	return strings.Join(lines, "\n"), err
+// readFilename reads the name of the file of r or w: the rest of the line,
+// after blanks, as GNU sed reads it.
+func readFilename(r *locReader) (string, error) {
+	var buffer bytes.Buffer
+	ch, err := skipBlanks(r)
+	for err == nil && ch != '\n' {
+		buffer.WriteRune(ch)
+		ch, _, err = r.ReadRune()
+	}
+	if err == io.EOF {
+		err = nil
+	}
+	if err == nil && buffer.Len() == 0 {
+		err = fmt.Errorf("missing filename in r/R/w/W commands")
+	}
+	return buffer.String(), err
+}
+
+// readFlags reads the flags I and M after the expression of an address.
+func readFlags(r *locReader) (string, error) {
+	var buffer bytes.Buffer
+	for {
+		ch, _, err := r.ReadRune()
+		if err != nil {
+			return buffer.String(), err
+		}
+		if ch != 'I' && ch != 'M' {
+			return buffer.String(), r.UnreadRune()
+		}
+		buffer.WriteRune(ch)
+	}
 }
 
 // readIdentifier skips any whitespace, and then reads until it
@@ -303,7 +355,7 @@ func readIdentifier(r *locReader) (string, error) {
 }
 
 func readSubstitution(r *locReader) ([]string, error) {
-	var ans = make([]string, 3)
+	var ans = make([]string, 4)
 	var err error
 
 	// step 1.: get the delimiter character for substitutions
@@ -312,6 +364,10 @@ func readSubstitution(r *locReader) ([]string, error) {
 	if err != nil {
 		return ans, err
 	}
+	if delimiter == '\n' || delimiter == '\\' {
+		return ans, fmt.Errorf("unterminated 's' command")
+	}
+	ans[3] = string(delimiter)
 
 	// step 2.: read the regexp
 	ans[0], err = readDelimited(r, delimiter)
@@ -354,12 +410,37 @@ func readTranslation(r *locReader) ([]string, error) {
 		return ans, err
 	}
 
+	ans[0], ans[1] = unescapeSet(ans[0], delimiter), unescapeSet(ans[1], delimiter)
 	return ans, err
 }
 
-func lex(r *bufio.Reader, ch chan<- *token, errch chan<- error) {
-	defer close(ch)
-	defer close(errch)
+// unescapeSet turns the escapes of a set of y into their characters: \\
+// into a backslash, \n into a newline, and a backslash before the
+// delimiter delim into the delimiter.
+func unescapeSet(s string, delim rune) string {
+	var buffer bytes.Buffer
+	rs := []rune(s)
+	for i := 0; i < len(rs); i++ {
+		c := rs[i]
+		if c == '\\' && i+1 < len(rs) {
+			switch next := rs[i+1]; {
+			case next == '\\' || next == delim:
+				c = next
+				i++
+			case next == 'n':
+				c = '\n'
+				i++
+			}
+		}
+		buffer.WriteRune(c)
+	}
+	return buffer.String()
+}
+
+// lex reads the whole program, and returns its tokens. On an error it
+// returns the tokens before the error, and the error.
+func lex(r *bufio.Reader) ([]*token, error) {
+	var toks []*token
 
 	rdr := locReader{}
 	rdr.r = r
@@ -380,62 +461,66 @@ func lex(r *bufio.Reader, ch chan<- *token, errch chan<- error) {
 
 		switch cur {
 		case ';':
-			ch <- &token{topLoc, tok_EOL, cur, nil}
+			toks = append(toks, &token{topLoc, tok_EOL, cur, nil})
 		case ',':
-			ch <- &token{topLoc, tok_COMMA, cur, nil}
+			toks = append(toks, &token{topLoc, tok_COMMA, cur, nil})
 		case '{':
-			ch <- &token{topLoc, tok_LBRACE, cur, nil}
+			toks = append(toks, &token{topLoc, tok_LBRACE, cur, nil})
 		case '}':
-			ch <- &token{topLoc, tok_RBRACE, cur, nil}
+			toks = append(toks, &token{topLoc, tok_RBRACE, cur, nil})
 		case '!':
-			ch <- &token{topLoc, tok_BANG, cur, nil}
+			toks = append(toks, &token{topLoc, tok_BANG, cur, nil})
 		case '/':
-			var rx string
+			var rx, flags string
 			rx, err = readDelimited(&rdr, '/')
-			ch <- &token{topLoc, tok_RX, cur, []string{rx}}
+			if err == nil {
+				flags, err = readFlags(&rdr)
+			}
+			toks = append(toks, &token{topLoc, tok_RX, cur, []string{rx, flags}})
 		case '$':
-			ch <- &token{topLoc, tok_DOLLAR, cur, nil}
+			toks = append(toks, &token{topLoc, tok_DOLLAR, cur, nil})
 		case ':':
 			var label string
 			label, err = readIdentifier(&rdr)
-			ch <- &token{topLoc, tok_LABEL, cur, []string{label}}
+			toks = append(toks, &token{topLoc, tok_LABEL, cur, []string{label}})
 		case 'b', 't': // branches...
 			var label string
 			label, err = readIdentifier(&rdr)
-			ch <- &token{topLoc, tok_CMD, cur, []string{label}}
+			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{label}})
 		case 's': // substitution
 			var args []string
 			args, err = readSubstitution(&rdr)
-			ch <- &token{topLoc, tok_CMD, cur, args}
+			toks = append(toks, &token{topLoc, tok_CMD, cur, args})
 		case 'y': // translation
 			var args []string
 			args, err = readTranslation(&rdr)
-			ch <- &token{topLoc, tok_CMD, cur, args}
+			toks = append(toks, &token{topLoc, tok_CMD, cur, args})
 		case 'c': // change
 			var txt string
-			txt, err = readMultiLine(&rdr)
-			ch <- &token{topLoc, tok_CHANGE, cur, []string{txt}}
+			txt, err = readText(&rdr)
+			toks = append(toks, &token{topLoc, tok_CHANGE, cur, []string{txt}})
 		case 'i', 'a': // insert or append
 			var txt string
-			txt, err = readMultiLine(&rdr)
-			ch <- &token{topLoc, tok_CMD, cur, []string{txt}}
+			txt, err = readText(&rdr)
+			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{txt}})
 		case 'r', 'w':
 			var fname string
-			fname, err = readIdentifier(&rdr)
-			ch <- &token{topLoc, tok_CMD, cur, []string{fname}}
+			fname, err = readFilename(&rdr)
+			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{fname}})
 		default:
 			if unicode.IsDigit(cur) {
 				var num string
 				num, err = readNumber(&rdr, cur)
-				ch <- &token{topLoc, tok_NUM, cur, []string{num}}
+				toks = append(toks, &token{topLoc, tok_NUM, cur, []string{num}})
 			} else {
 				// it's just a argument-free command
-				ch <- &token{topLoc, tok_CMD, cur, nil}
+				toks = append(toks, &token{topLoc, tok_CMD, cur, nil})
 			}
 		}
 	}
 
 	if err != io.EOF {
-		errch <- fmt.Errorf("Error reading... <%s> %v", err.Error(), &topLoc)
+		return toks, fmt.Errorf("Error reading... <%s> %v", err.Error(), &topLoc)
 	}
+	return toks, nil
 }

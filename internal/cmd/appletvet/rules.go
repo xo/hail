@@ -344,11 +344,6 @@ var allowImports = set(
 	// included, and sets NoExec.
 	"github.com/benhoyt/goawk/interp", "github.com/benhoyt/goawk/lexer",
 	"github.com/benhoyt/goawk/parser",
-	// the engine of the applet sed (W138). Its commands r and w open files
-	// with the package os, so the applet refuses them before the engine
-	// reads the script. Every other part reads and writes only what the
-	// applet hands it.
-	"github.com/rwtodd/Go.Sed/sed",
 )
 
 // set returns a set of the strings s.

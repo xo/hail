@@ -12,14 +12,9 @@ import (
 var errRead = errors.New("read error")
 
 // source is the input of one run of the engine: the files of names, read
-// one after another as one stream. "-" is the standard input.
-//
-// source changes the stream in two ways for Go.Sed. Go.Sed reads lines with
-// ReadLine of bufio, which drops a carriage return before a newline. GNU
-// sed keeps it, so source writes each carriage return before a newline
-// twice, and ReadLine drops one. And GNU sed starts each file on a new
-// line, so source adds a newline after a file that does not end with one,
-// when more input comes after it.
+// one after another as one stream. "-" is the standard input. GNU sed
+// starts each file on a new line, so source adds a newline after a file
+// that does not end with one, when more input comes after it.
 type source struct {
 	c     *cmd
 	names []string
@@ -33,14 +28,15 @@ type source struct {
 	file io.Closer
 	// name is the name of cur.
 	name string
-	// cr is true when the last byte read was a carriage return.
-	cr bool
 	// read is true when cur gave a byte, and last is the last byte.
 	read bool
 	last byte
 	// newline is true when the file before cur did not end with a newline.
 	newline bool
-	buf     []byte
+	// pending holds bytes to give before the next read, and buf holds them.
+	pending, buf []byte
+	// err is the error to give after pending.
+	err error
 }
 
 // Read reads the next bytes of the stream.
@@ -51,26 +47,28 @@ func (s *source) Read(p []byte) (int, error) {
 		}
 	}
 	for {
+		if len(s.pending) > 0 {
+			n := copy(p, s.pending)
+			s.pending = s.pending[n:]
+			return n, nil
+		}
+		if s.err != nil {
+			return 0, s.err
+		}
 		if s.cur == nil && !s.next() {
 			return 0, io.EOF
 		}
-		// each byte can become two, and the newline after the file before
-		// can come first, as two bytes too
-		size := max((len(p)-2)/2, 1)
-		if cap(s.buf) < size {
-			s.buf = make([]byte, size)
-		}
-		n, err := s.cur.Read(s.buf[:size])
-		out := 0
-		if n > 0 && s.newline {
-			out = s.put(p, out, '\n')
-			s.newline = false
-		}
-		for _, b := range s.buf[:n] {
-			out = s.put(p, out, b)
-		}
+		n, err := s.cur.Read(p)
 		if n > 0 {
-			s.read, s.last = true, s.buf[n-1]
+			s.read, s.last = true, p[n-1]
+			if s.newline {
+				// the newline comes first, and the bytes after it wait
+				s.newline = false
+				s.buf = append(s.buf[:0], p[:n]...)
+				s.pending = s.buf
+				p[0] = '\n'
+				n = 1
+			}
 		}
 		switch {
 		case err == io.EOF:
@@ -78,24 +76,12 @@ func (s *source) Read(p []byte) (int, error) {
 		case err != nil:
 			s.c.inv.Errorf("read error on %s: %s", s.label(), applet.ErrorText(err))
 			s.close()
-			return out, errRead
+			s.err = errRead
 		}
-		if out > 0 {
-			return out, nil
+		if n > 0 {
+			return n, nil
 		}
 	}
-}
-
-// put writes the byte b into p at out, after a second carriage return when
-// b is a newline after a carriage return, and returns the next offset.
-func (s *source) put(p []byte, out int, b byte) int {
-	if b == '\n' && s.cr {
-		p[out] = '\r'
-		out++
-	}
-	p[out] = b
-	s.cr = b == '\r'
-	return out + 1
 }
 
 // label returns the name of the file of s in a message of GNU sed.

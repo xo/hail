@@ -1,15 +1,11 @@
-// Package sed is the applet sed, on the engine of the module Go.Sed
-// (github.com/rwtodd/Go.Sed). The maintainer decided on 2026-12-12 that
-// sed is an applet on that module, which need not match GNU sed in every
-// case (W138). The command line, the messages and the statuses follow GNU
-// sed 4.10 (D51).
-//
-// Go.Sed reads the regular expressions of Go, not POSIX ones, and writes $1
-// for a group in a replacement, where GNU sed writes \1. It has no command
-// e, l, F, z, Q, R, T, W or v. The applet refuses the commands r and w,
-// because Go.Sed reads and writes their files with the package os, outside
-// the invocation (D49). So the applet always runs as GNU sed --sandbox
-// runs. docs/APPLETS.md lists the other differences.
+// Package sed is the applet sed. Its engine is a copy of Go.Sed
+// (github.com/rwtodd/Go.Sed) in applets/sed/internal/gosed, which hail
+// keeps and changes, with the POSIX expressions of the package regex of
+// hail. The maintainer decided on 2026-12-12 that sed is an applet on
+// Go.Sed, which need not match GNU sed in every case, and then that hail
+// keeps a copy of it (W138). The command line, the messages and the
+// statuses follow GNU sed 4.10 (D51). docs/APPLETS.md lists the
+// differences.
 package sed
 
 import (
@@ -23,10 +19,10 @@ import (
 	"strings"
 	"syscall"
 
-	gosed "github.com/rwtodd/Go.Sed/sed"
 	"github.com/xo/ox"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/sed/internal/gosed"
 	"github.com/xo/hail/vfs"
 )
 
@@ -52,11 +48,20 @@ type cmd struct {
 	inv    *applet.Invocation
 	engine *gosed.Engine
 
-	quiet, separate, unbuffered, follow bool
-	inPlace                             bool
-	suffix                              string
+	quiet, extended, separate, unbuffered bool
+	follow, sandbox, inPlace              bool
+	suffix                                string
 
-	status int
+	// outputs holds the files of w, which close at the end.
+	outputs []*output
+	status  int
+}
+
+// output is a file of w.
+type output struct {
+	name string
+	w    *bufio.Writer
+	f    io.Closer
 }
 
 // writeError is an error of a write to the output.
@@ -78,7 +83,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	var s script
 	var refused string
 	ops, res, ok := inv.Parse(applet.Spec{
-		Usage:    "edit each line of the input files with a script, on the engine of Go.Sed",
+		Usage:    "edit each line of the input files with a script",
 		Operands: "{SCRIPT-IF-NO-OTHER-SCRIPT} [FILE]...",
 		Synopsis: synopsis,
 		LongOptions: []string{"binary", "regexp-extended", "debug", "in-place", "expression", "file",
@@ -94,11 +99,11 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			Bool("follow-symlinks", "edit the file that a symbolic link names, with -i", ox.Bind(&c.follow)).
 			Var("in-place", "edit the files in place, and keep each file before as a backup with the SUFFIX", ox.HookT, ox.Short("i"), ox.OptionalValue("SUFFIX"),
 				ox.Default(func(_ *ox.Context, suffix string) { c.inPlace, c.separate, c.suffix = true, true, suffix })).
-			String("line-length", "accepted, for the command l, which Go.Sed does not have", ox.Short("l"), ox.Spec("N")).
+			String("line-length", "accepted, for the command l, which the applet does not have", ox.Short("l"), ox.Spec("N")).
 			Bool("posix", "accepted, and ignored").
-			Hook("regexp-extended", "accepted: the expressions are those of the package regexp of Go", func(*ox.Context) {}, ox.Short("E"), ox.Aliases("r")).
+			Bool("regexp-extended", "read extended regular expressions", ox.Short("E"), ox.Aliases("r"), ox.Bind(&c.extended)).
 			Bool("separate", "read the files one at a time, and not as one stream", ox.Short("s"), ox.Bind(&c.separate)).
-			Bool("sandbox", "refuse the commands r and w, which the applet always does").
+			Bool("sandbox", "refuse the commands r and w", ox.Bind(&c.sandbox)).
 			Bool("unbuffered", "read as little as it can, and write each line at once", ox.Short("u"), ox.Bind(&c.unbuffered)).
 			Hook("null-data", "not supported", func(*ox.Context) { refused = "--null-data" }, ox.Short("z"), ox.Aliases("zero-terminated")).
 			Bool("binary", "accepted, and ignored", ox.Short("b"), ox.Hidden(true)),
@@ -118,35 +123,12 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		ops = ops[1:]
 	}
 	if res, ok := c.compile(&s); !ok {
+		c.closeOutputs()
 		return res
 	}
-	if c.inPlace && len(ops) == 0 {
-		inv.Errorf("no input files")
-		return applet.Exit(statusFatal)
-	}
-	if len(ops) == 0 {
-		ops = []string{"-"}
-	}
-	c.unbuffered = c.unbuffered || inv.IsTerminal(1)
-	var err error
-	switch {
-	case c.inPlace:
-		err = c.editAll(ctx, ops)
-	case c.separate:
-		out := bufio.NewWriterSize(inv.Stdout, 32*1024)
-		for _, name := range ops {
-			if err = c.stream(ctx, []string{name}, out); err != nil {
-				break
-			}
-		}
-		if err == nil {
-			err = flush(out)
-		}
-	default:
-		out := bufio.NewWriterSize(inv.Stdout, 32*1024)
-		if err = c.stream(ctx, ops, out); err == nil {
-			err = flush(out)
-		}
+	err := c.runAll(ctx, ops)
+	if cerr := c.closeOutputs(); err == nil {
+		err = cerr
 	}
 	var we *writeError
 	switch {
@@ -160,9 +142,42 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return applet.Exit(statusFatal)
 	default:
 		// the error is written already
-		return applet.Exit(statusFatal)
+		return applet.Exit(c.status)
 	}
 	return applet.Exit(c.status)
+}
+
+// runAll runs the engine on the files ops, as the flags say.
+func (c *cmd) runAll(ctx context.Context, ops []string) error {
+	if c.inPlace && len(ops) == 0 {
+		c.inv.Errorf("no input files")
+		c.status = statusFatal
+		return errRead
+	}
+	if len(ops) == 0 {
+		ops = []string{"-"}
+	}
+	c.unbuffered = c.unbuffered || c.inv.IsTerminal(1)
+	if c.inPlace {
+		return c.editAll(ctx, ops)
+	}
+	out := bufio.NewWriterSize(c.inv.Stdout, 32*1024)
+	if !c.separate {
+		if _, err := c.stream(ctx, ops, out); err != nil {
+			return err
+		}
+		return flush(out)
+	}
+	for _, name := range ops {
+		quit, err := c.stream(ctx, []string{name}, out)
+		if err != nil {
+			return err
+		}
+		if quit {
+			break
+		}
+	}
+	return flush(out)
 }
 
 // addFile adds the commands of the file name of -f to the script s.
@@ -182,34 +197,34 @@ func (c *cmd) addFile(s *script, name string) error {
 		c.inv.Errorf("read error on %s: %s", name, applet.ErrorText(err))
 		return &applet.Stop{Status: statusFatal}
 	}
-	text := string(b)
 	// a newline ends the last line of the file, and the join of the
 	// pieces adds one
-	s.addFile(name, strings.TrimSuffix(text, "\n"))
+	s.addFile(name, strings.TrimSuffix(string(b), "\n"))
 	return nil
 }
 
-// compile refuses the commands r and w in the script s, and compiles it
-// with Go.Sed. ok is false when sed must end with res.
+// compile compiles the script s. ok is false when sed must end with res.
 func (c *cmd) compile(s *script) (res applet.Result, ok bool) {
 	src := s.String()
-	toks := scan(src)
-	if toks.file >= 0 {
-		c.inv.Errorf("%s: e/r/w commands disabled in sandbox mode", s.where(toks.file))
-		return applet.Exit(statusBad), false
-	}
-	if err := checkParts(src, toks.ends); err != nil {
-		c.inv.Errorf("%s", err.Error())
-		return applet.Exit(statusBad), false
-	}
 	// GNU sed reads "#n" on the first line alone as -n
 	quiet := c.quiet || src == "#n" || strings.HasPrefix(src, "#n\n")
-	newEngine := gosed.New
-	if quiet {
-		newEngine = gosed.NewQuiet
-	}
-	engine, err := newEngine(strings.NewReader(src))
-	if err != nil {
+	engine, err := gosed.New(strings.NewReader(src), gosed.Options{
+		Quiet:    quiet,
+		Extended: c.extended,
+		UTF8:     c.inv.LocaleUTF8("LC_CTYPE"),
+		Files:    c,
+		Sandbox:  c.sandbox,
+	})
+	var se *gosed.SandboxError
+	var fe *gosed.FileError
+	switch {
+	case errors.As(err, &se):
+		c.inv.Errorf("%s: %s", s.where(s.offset(se.Line, se.Pos)), se.Error())
+		return applet.Exit(statusBad), false
+	case errors.As(err, &fe):
+		c.inv.Errorf("couldn't open file %s: %s", fe.Name, applet.ErrorText(fe.Err))
+		return applet.Exit(statusFatal), false
+	case err != nil:
 		c.inv.Errorf("%s", err.Error())
 		return applet.Exit(statusBad), false
 	}
@@ -217,49 +232,62 @@ func (c *cmd) compile(s *script) (res applet.Result, ok bool) {
 	return applet.Result{}, true
 }
 
-// partTokens is the number of tokens between two parts that checkParts
-// compiles. The lexer of Go.Sed sends its tokens to the parser through a
-// channel that holds 128 tokens.
-const partTokens = 120
-
-// checkParts compiles the parts of the script src that end at each
-// partTokens tokens, with ends from scan. It returns the first error of
-// the parser of Go.Sed that is not about the end of a part.
-//
-// The lexer of Go.Sed runs on a goroutine of its own, and sends tokens
-// through a channel that holds 128. The parser stops at its first error,
-// and New waits for the lexer to end. So when more than 128 tokens come
-// after an error, the lexer blocks for ever, and so does New. The parser
-// reads the tokens of a part as it reads them in the whole script, so an
-// error in a part is the error of the whole script. Each part ends at most
-// partTokens tokens after the part before it, which the parser read to its
-// end. So the parser of each part, and then of the whole script, reads all
-// but partTokens tokens at least, and the lexer cannot block.
-func checkParts(src string, ends []int) error {
-	runes := []rune(src)
-	for i := partTokens; i < len(ends); i += partTokens {
-		_, err := gosed.New(strings.NewReader(string(runes[:ends[i-1]])))
-		if err != nil && !partEnd(err) {
-			return err
-		}
+// ReadFile reads the file name of the command r, through the invocation.
+// /dev/stdin is the standard input.
+func (c *cmd) ReadFile(name string) ([]byte, error) {
+	if name == "/dev/stdin" {
+		return io.ReadAll(c.inv.Stdin)
 	}
-	return nil
+	f, err := c.inv.Open(name)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	return io.ReadAll(f)
 }
 
-// partEnd reports whether the error err of the parser of Go.Sed comes from
-// the end of a part, and so is no error of the whole script: the end of
-// the tokens, a block that the part does not close, or a label that comes
-// after the part.
-func partEnd(err error) bool {
-	msg := err.Error()
-	return msg == "Unexpected end of script!" ||
-		msg == "It looks like you are missing a closing brace!" ||
-		strings.HasPrefix(msg, "unknown label ")
+// Create opens the file name of the command w, empty, through the
+// invocation. /dev/stderr is the standard error. The engine writes
+// /dev/stdout itself.
+func (c *cmd) Create(name string) (io.Writer, error) {
+	o := &output{name: name}
+	if name == "/dev/stderr" {
+		o.w = bufio.NewWriter(c.inv.Stderr)
+	} else {
+		f, err := c.inv.OpenFile(name, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_TRUNC, 0o666)
+		if err != nil {
+			return nil, err
+		}
+		o.w, o.f = bufio.NewWriter(f), f
+	}
+	c.outputs = append(c.outputs, o)
+	return o.w, nil
+}
+
+// closeOutputs writes and closes the files of w, and returns the first
+// error, after it reports it.
+func (c *cmd) closeOutputs() error {
+	var first error
+	for _, o := range c.outputs {
+		err := o.w.Flush()
+		if o.f != nil {
+			if cerr := o.f.Close(); err == nil {
+				err = cerr
+			}
+		}
+		if err != nil && first == nil {
+			c.inv.Errorf("couldn't write to %s: %s", o.name, applet.ErrorText(err))
+			c.status = statusFatal
+			first = errRead
+		}
+	}
+	c.outputs = nil
+	return first
 }
 
 // stream runs the engine once on the files names, read as one stream, and
-// writes to out.
-func (c *cmd) stream(ctx context.Context, names []string, out *bufio.Writer) error {
+// writes to out. quit is true when the command q ended the script.
+func (c *cmd) stream(ctx context.Context, names []string, out *bufio.Writer) (quit bool, err error) {
 	src := &source{c: c, names: names}
 	size := 32 * 1024
 	if c.unbuffered {
@@ -274,26 +302,27 @@ func (c *cmd) stream(ctx context.Context, names []string, out *bufio.Writer) err
 	buf := make([]byte, size)
 	for i := 0; ; i++ {
 		if i%1024 == 0 && ctx.Err() != nil {
-			return ctx.Err()
+			return false, ctx.Err()
 		}
 		n, err := r.Read(buf)
 		if n > 0 {
 			if _, werr := out.Write(buf[:n]); werr != nil {
-				return &writeError{werr}
+				return false, &writeError{werr}
 			}
 		}
+		var we *writeError
 		switch {
 		case err == io.EOF:
-			return nil
+			return r.Quit(), nil
 		case errors.Is(err, errRead):
-			return err
+			c.status = statusFatal
+			return false, err
+		case errors.As(err, &we):
+			return false, err
 		case err != nil:
-			var we *writeError
-			if errors.As(err, &we) {
-				return err
-			}
 			c.inv.Errorf("%s", err.Error())
-			return errRead
+			c.status = statusFatal
+			return false, errRead
 		}
 	}
 }
@@ -306,10 +335,11 @@ func flush(out *bufio.Writer) error {
 	return nil
 }
 
-// editAll edits each file of names in place, for -i.
+// editAll edits each file of names in place, for -i, up to the command q.
 func (c *cmd) editAll(ctx context.Context, names []string) error {
 	for _, name := range names {
-		if err := c.edit(ctx, name); err != nil {
+		quit, err := c.edit(ctx, name)
+		if err != nil || quit {
 			return err
 		}
 	}
@@ -319,7 +349,8 @@ func (c *cmd) editAll(ctx context.Context, names []string) error {
 // edit edits the file name in place. It writes the output to a new file in
 // the same folder, and renames that file over name, as GNU sed does. With
 // a suffix, the file before is renamed first to the name of its backup.
-func (c *cmd) edit(ctx context.Context, name string) error {
+// quit is true when the command q ended the script.
+func (c *cmd) edit(ctx context.Context, name string) (quit bool, err error) {
 	target := name
 	if c.follow {
 		if p, err := c.inv.PhysicalPath(name, true); err == nil {
@@ -330,17 +361,19 @@ func (c *cmd) edit(ctx context.Context, name string) error {
 	if err != nil {
 		c.inv.Errorf("can't read %s: %s", name, applet.ErrorText(err))
 		c.status = max(c.status, statusMissing)
-		return nil
+		return false, nil
 	}
 	if !fi.Mode().IsRegular() {
 		c.inv.Errorf("couldn't edit %s: not a regular file", name)
-		return errRead
+		c.status = statusFatal
+		return false, errRead
 	}
 	dir := path.Dir(target)
 	tmp, f, err := c.createTemp(dir)
 	if err != nil {
 		c.inv.Errorf("couldn't open temporary file %s/sedXXXXXX: %s", dir, applet.ErrorText(err))
-		return errRead
+		c.status = statusFatal
+		return false, errRead
 	}
 	remove := func() {
 		if fsys, rel, err := c.inv.Resolve(tmp); err == nil {
@@ -349,7 +382,7 @@ func (c *cmd) edit(ctx context.Context, name string) error {
 	}
 	c.keepAttrs(tmp, fi)
 	out := bufio.NewWriterSize(f, 32*1024)
-	err = c.stream(ctx, []string{target}, out)
+	quit, err = c.stream(ctx, []string{target}, out)
 	if err == nil {
 		err = flush(out)
 	}
@@ -359,25 +392,28 @@ func (c *cmd) edit(ctx context.Context, name string) error {
 	var we *writeError
 	if errors.As(err, &we) {
 		c.inv.Errorf("couldn't write to %s: %s", tmp, applet.ErrorText(we.err))
+		c.status = statusFatal
 		err = errRead
 	}
 	if err != nil {
 		remove()
-		return err
+		return false, err
 	}
 	if c.suffix != "" {
 		if err := c.rename(target, backupName(target, c.suffix)); err != nil {
 			remove()
 			c.inv.Errorf("cannot rename %s: %s", target, applet.ErrorText(err))
-			return errRead
+			c.status = statusFatal
+			return false, errRead
 		}
 	}
 	if err := c.rename(tmp, target); err != nil {
 		remove()
 		c.inv.Errorf("cannot rename %s: %s", tmp, applet.ErrorText(err))
-		return errRead
+		c.status = statusFatal
+		return false, errRead
 	}
-	return nil
+	return quit, nil
 }
 
 // createTemp creates a new file in the folder dir, with a name such as

@@ -2078,7 +2078,7 @@ applets:
     package: sed
     job: stdin
     suites: [busybox, toybox]
-    reason: "The maintainer decided on 2026-12-12 that sed is an applet on the module Go.Sed, which need not match GNU sed in every case (W138)."
+    reason: "The maintainer decided on 2026-12-12 that sed is an applet on a copy of Go.Sed that hail keeps, which need not match GNU sed in every case (W138)."
   - name: seedrng
     lists: [busybox]
     tier: Out

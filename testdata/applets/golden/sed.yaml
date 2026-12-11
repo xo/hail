@@ -130,6 +130,56 @@ cases:
     he<ll>
   stderr: ""
   status: 0
+- name: s with an escaped ampersand
+  stdout: |
+    f[&]o
+  stderr: ""
+  status: 0
+- name: s with a newline in the replacement
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: s with a missing group
+  stdout: "[]\n"
+  stderr: ""
+  status: 0
+- name: "s with \\U and \\E"
+  stdout: |
+    HELLO world
+  stderr: ""
+  status: 0
+- name: "s with \\u and \\L"
+  stdout: |
+    Hello
+  stderr: ""
+  status: 0
+- name: s with M
+  stdout: |
+    a
+    B
+  stderr: ""
+  status: 0
+- name: s with the last expression
+  stdout: |
+    f00
+  stderr: ""
+  status: 0
+- name: an address with I
+  stdout: |
+    foo
+  stderr: ""
+  status: 0
+- name: a back reference in an address
+  stdout: |
+    aa
+  stderr: ""
+  status: 0
+- name: an invalid reference
+  stdout: ""
+  stderr: "sed: -e expression #1, char 7: invalid reference \\1 on 's' command's RHS\n"
+  status: 1
 - name: -n with p
   stdout: |
     b
@@ -846,6 +896,97 @@ cases:
     data: |
       a
     mode: "644"
+- name: r of a missing file
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+- name: r at the last line
+  stdout: |-
+    a
+    b
+    x
+    y
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+  - path: g
+    data: |-
+      x
+      y
+    mode: "644"
+- name: w to the standard output
+  stdout: |
+    a
+    ab
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+      ab
+    mode: "644"
+- name: w twice to one file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: out
+    data: |
+      a
+      b
+    mode: "644"
+- name: an empty a ends the last line
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: an empty i writes nothing
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: an empty c deletes
+  stdout: |
+    a
+    c
+  stderr: ""
+  status: 0
+- name: the text of i goes on to the next -e
+  stdout: |
+    x
+    a
+    b
+  stderr: ""
+  status: 0
+- name: q writes the text of a
+  stdout: |
+    a
+    x
+  stderr: ""
+  status: 0
 - name: -z
   stdout: b b 
   stderr: ""

@@ -1,17 +1,28 @@
-package sed
+package gosed
 
 import (
 	"errors"
 	"fmt"
 	"io"
-	"io/ioutil"
-	"os"
 	"strings"
 )
 
 var fullBuffer = errors.New("FullBuffer")
 
+// writeString writes str to the output. Before it, it writes the newline
+// that the output of the last line of the input left out, if any, as GNU
+// sed does.
 func writeString(svm *vm, str string) error {
+	if svm.missing {
+		svm.missing = false
+		str = "\n" + str
+	}
+	return writeRaw(svm, str)
+}
+
+// writeRaw writes str to the output, and keeps what does not fit for the
+// next Read.
+func writeRaw(svm *vm, str string) error {
 	var err error
 	end := len(svm.output)
 	src := str
@@ -30,41 +41,67 @@ func writeString(svm *vm, str string) error {
 	return err
 }
 
-func cmd_quit(svm *vm) error {
-	return io.EOF
+// writeLine writes the line str, and its newline unless nl is false. Then
+// the next output writes the newline first.
+func writeLine(svm *vm, str string, nl bool) error {
+	if nl {
+		return writeString(svm, str+"\n")
+	}
+	err := writeString(svm, str)
+	svm.missing = true
+	return err
+}
+
+// cmd_newQuit returns the 'q' command: it prints the pattern space unless
+// quiet is true, writes the text that 'a' and 'r' queued, and ends.
+func cmd_newQuit(quiet bool) instruction {
+	return func(svm *vm) error {
+		if !svm.quit {
+			svm.quit = true
+			if !quiet {
+				if err := writeLine(svm, svm.pat, svm.patnl); err != nil {
+					return err
+				}
+			}
+		}
+		if len(svm.appl) > 0 {
+			return writeQueued(svm)
+		}
+		return io.EOF
+	}
 }
 
 // ---------------------------------------------------
 func cmd_swap(svm *vm) error {
-	svm.pat, svm.hold = svm.hold, svm.pat
+	svm.pat, svm.e.hold = svm.e.hold, svm.pat
 	svm.ip++
 	return nil
 }
 
 // ---------------------------------------------------
 func cmd_get(svm *vm) error {
-	svm.pat = svm.hold
+	svm.pat = svm.e.hold
 	svm.ip++
 	return nil
 }
 
 // ---------------------------------------------------
 func cmd_hold(svm *vm) error {
-	svm.hold = svm.pat
+	svm.e.hold = svm.pat
 	svm.ip++
 	return nil
 }
 
 // ---------------------------------------------------
 func cmd_getapp(svm *vm) error {
-	svm.pat = strings.Join([]string{svm.pat, svm.hold}, "\n")
+	svm.pat = strings.Join([]string{svm.pat, svm.e.hold}, "\n")
 	svm.ip++
 	return nil
 }
 
 // ---------------------------------------------------
 func cmd_holdapp(svm *vm) error {
-	svm.hold = strings.Join([]string{svm.hold, svm.pat}, "\n")
+	svm.e.hold = strings.Join([]string{svm.e.hold, svm.pat}, "\n")
 	svm.ip++
 	return nil
 }
@@ -97,9 +134,7 @@ func cmd_newChangedBranch(target int) instruction {
 // ---------------------------------------------------
 func cmd_print(svm *vm) error {
 	svm.ip++
-
-	writeString(svm, svm.pat)
-	return writeString(svm, "\n")
+	return writeLine(svm, svm.pat, svm.patnl)
 }
 
 // ---------------------------------------------------
@@ -109,11 +144,9 @@ func cmd_printFirstLine(svm *vm) error {
 	idx := strings.IndexRune(svm.pat, '\n')
 
 	if idx == -1 {
-		idx = len(svm.pat)
+		return writeLine(svm, svm.pat, svm.patnl)
 	}
-
-	writeString(svm, svm.pat[:idx])
-	return writeString(svm, "\n")
+	return writeString(svm, svm.pat[:idx+1])
 }
 
 // ---------------------------------------------------
@@ -138,15 +171,35 @@ func cmd_lineno(svm *vm) error {
 	return writeString(svm, lineno)
 }
 
+// writeQueued writes the first text that 'a' or 'r' queued, and drops it.
+// The file of 'r' is read now, and a file that cannot be read gives
+// nothing, as in GNU sed.
+func writeQueued(svm *vm) error {
+	q := svm.appl[0]
+	svm.appl = svm.appl[1:]
+	if len(svm.appl) == 0 {
+		svm.appl = nil
+	}
+	if !q.file {
+		return writeString(svm, q.text)
+	}
+	if svm.e.files == nil {
+		return nil
+	}
+	b, err := svm.e.files.ReadFile(q.text)
+	if err != nil || len(b) == 0 {
+		return nil
+	}
+	return writeString(svm, string(b))
+}
+
 // ---------------------------------------------------
 func cmd_fillNext(svm *vm) error {
 	var err error
 
 	// first, put out any stored-up 'a\'ppended text:
-	if svm.appl != nil {
-		err = writeString(svm, *svm.appl)
-		svm.appl = nil
-		if err != nil {
+	for len(svm.appl) > 0 {
+		if err = writeQueued(svm); err != nil {
 			return err // ok, since IP unchanged
 		}
 	}
@@ -160,29 +213,16 @@ func cmd_fillNext(svm *vm) error {
 	// refill.
 	svm.ip++
 
-	svm.pat = svm.nxtl
+	svm.pat, svm.patnl = svm.nxtl, svm.nxtnl
 	svm.lineno++
 	svm.modified = false
 
-	var prefix = true
-	var line []byte
-
-	var lines []string
-
-	for prefix {
-		line, prefix, err = svm.input.ReadLine()
-		if err != nil {
-			break
-		}
-		// buf := make([]byte, len(line))
-		// copy(buf, line)
-		lines = append(lines, string(line))
-	}
-
-	svm.nxtl = strings.Join(lines, "")
+	line, err := svm.input.ReadString('\n')
+	svm.nxtnl = strings.HasSuffix(line, "\n")
+	svm.nxtl = strings.TrimSuffix(line, "\n")
 
 	if err == io.EOF {
-		if len(svm.nxtl) == 0 {
+		if len(line) == 0 {
 			svm.lastl = true
 		}
 		err = nil
@@ -191,18 +231,27 @@ func cmd_fillNext(svm *vm) error {
 	return err
 }
 
-func cmd_fillNextAppend(svm *vm) error {
-	var lines = make([]string, 2)
-	lines[0] = svm.pat
-	err := cmd_fillNext(svm) // usually increments ip for us...
-	if err == nil {
-		lines[1] = svm.pat
-		svm.pat = strings.Join(lines, "\n")
-	} else if err == io.EOF {
-		// we have to increment ip when we are ignoring EOF
-		svm.ip++
+// cmd_newFillNextAppend returns the 'N' command. On the last line it
+// prints the pattern space unless quiet is true, and ends, as GNU sed does.
+func cmd_newFillNextAppend(quiet bool) instruction {
+	return func(svm *vm) error {
+		if svm.lastl {
+			// the last instruction branches to the start, which ends
+			svm.ip = len(svm.ins) - 1
+			if quiet {
+				return nil
+			}
+			return writeLine(svm, svm.pat, svm.patnl)
+		}
+		var lines = make([]string, 2)
+		lines[0] = svm.pat
+		err := cmd_fillNext(svm) // usually increments ip for us...
+		if err == nil {
+			lines[1] = svm.pat
+			svm.pat = strings.Join(lines, "\n")
+		}
+		return err
 	}
-	return nil
 }
 
 // --------------------------------------------------
@@ -282,12 +331,7 @@ func cmd_newChanger(text string, guard *cmd_twocond) instruction {
 func cmd_newAppender(text string) instruction {
 	return func(svm *vm) error {
 		svm.ip++
-		if svm.appl == nil {
-			svm.appl = &text
-		} else {
-			var newstr = *svm.appl + text
-			svm.appl = &newstr
-		}
+		svm.appl = append(svm.appl, queued{text: text})
 		return nil
 	}
 }
@@ -301,30 +345,59 @@ func cmd_newInserter(text string) instruction {
 }
 
 // --------------------------------------------------
-// The 'r' command is basically and 'a\' with the contents
-// of a filsvm. I implement it literally that way below.
-func cmd_newReader(filename string) (instruction, error) {
-	bytes, err := ioutil.ReadFile(filename)
-	return cmd_newAppender(string(bytes)), err
+// The 'r' command queues the file name, as 'a\' queues its
+// text. The file is read when the queue is written.
+func cmd_newReader(filename string) instruction {
+	return func(svm *vm) error {
+		svm.ip++
+		svm.appl = append(svm.appl, queued{text: filename, file: true})
+		return nil
+	}
 }
 
 // --------------------------------------------------
-// The 'w' command appends the current pattern space
-// to the named filsvm.  In this implementation, it opens
-// the file for appending, writes the file, and then
-// closes the filsvm.  This appears to be consistent with
-// what OS X sed does.
-func cmd_newWriter(filename string) instruction {
+// The 'w' command writes the pattern space to the
+// named file, which opens once, empty, when the program
+// compiles, as in GNU sed. /dev/stdout is the output.
+func cmd_newWriter(e *Engine, filename string) (instruction, error) {
+	if filename == "/dev/stdout" {
+		return func(svm *vm) error {
+			svm.ip++
+			return writeLine(svm, svm.pat, svm.patnl)
+		}, nil
+	}
+	w, ok := e.writers[filename]
+	if !ok {
+		if e.files == nil {
+			return nil, &FileError{Name: filename, Err: errors.ErrUnsupported}
+		}
+		var err error
+		if w, err = e.files.Create(filename); err != nil {
+			return nil, &FileError{Name: filename, Err: err}
+		}
+		e.writers[filename] = w
+	}
 	return func(svm *vm) error {
 		svm.ip++
-		f, err := os.OpenFile(filename, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
-		if err == nil {
-			defer f.Close()
-			_, err = f.WriteString(svm.pat)
+		line := svm.pat
+		if svm.patnl {
+			line += "\n"
 		}
-		if err == nil {
-			_, err = f.WriteString("\n")
-		}
+		_, err := io.WriteString(w, line)
 		return err
-	}
+	}, nil
+}
+
+// FileError is the error of a file of w that does not open.
+type FileError struct {
+	Name string
+	Err  error
+}
+
+func (e *FileError) Error() string {
+	return "couldn't open file " + e.Name + ": " + e.Err.Error()
+}
+
+func (e *FileError) Unwrap() error {
+	return e.Err
 }

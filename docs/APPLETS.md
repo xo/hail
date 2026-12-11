@@ -206,7 +206,7 @@ of coreutils are not repeated.
 | `sh`, `ash`, `hush` | Out | hail is the shell. A link named `sh` starts hail as `sh` (D19). `ash` and `hush` are other shells. |
 | `ed`, `vi`, `dc`, `man` | Out | Interpreters and editors, by rule 3 of the request. |
 | `awk` | 3 | The maintainer decided on 2026-12-12 that `awk` is an applet that runs GoAWK. "awk" below says what is off (W137). |
-| `sed` | 3 | The maintainer decided on 2026-12-12 that `sed` is an applet on the module Go.Sed, which need not match GNU sed in every case. "sed" below gives the design (W138). |
+| `sed` | 3 | The maintainer decided on 2026-12-12 that `sed` is an applet on a copy of Go.Sed that hail keeps, which need not match GNU sed in every case. "sed" below gives the design (W138). |
 | `less`, `more` | 3 | Pagers. The maintainer decided on 2026-12-06 that they stay out, and on 2026-12-09 that they are applets. `more` follows util-linux (W126), and `less` follows less 710 (W127). |
 | `patch` | 3 | The maintainer decided on 2026-12-06 that `patch` is an applet with the scope of toybox and BusyBox: unified diffs only. "patch" below lists what is in and what is out (W106). |
 | `cmp`, `rev` | 1 | Byte streams. `rev` follows util-linux. |
@@ -508,11 +508,14 @@ The applet also differs from GNU awk in these ways:
   that finds those words uses the extensions of GNU awk.
 ### sed
 
-The maintainer decided on 2026-12-12 that `sed` is an applet, on the
-engine of the module `github.com/rwtodd/Go.Sed` (W138). This changes rule 3
-of the request for `sed`. The applet need not match GNU sed in every case.
-Go.Sed is under the MIT license, is pure Go, and builds under TinyGo. The
-applet imports it as a module, and no copy of it is in the tree.
+The maintainer decided on 2026-12-12 that `sed` is an applet on the engine
+of Go.Sed (`github.com/rwtodd/Go.Sed`), which need not match GNU sed in
+every case (W138). This changes rule 3 of the request for `sed`. Go.Sed is
+not maintained, so the maintainer decided on the same day that hail keeps a
+copy of its package `sed` and changes it in hail. The copy is in
+`applets/sed/internal/gosed`, from the commit ba712dc84b62. Go.Sed is under
+the MIT license, and its file `LICENSE` is in that folder only. hail does
+not import the module Go.Sed.
 
 The applet reads the command line itself, with ox, as every applet does:
 `-n`, `-e`, `-f`, `-E` and `-r`, `-i` with an optional suffix, `-s`, `-u`,
@@ -521,40 +524,44 @@ the files and `-f` through the invocation (D49), and writes the files of
 `-i` through it, with a new file in the same folder that it renames over
 the old one, as GNU sed does. Its messages and its statuses for the files
 and the command line follow GNU sed 4.10. The reference is GNU sed 4.10,
-and the golden answers come from it (D51). A case where Go.Sed differs
+and the golden answers come from it (D51). A case where the applet differs
 has a skip that names the difference.
 
-Go.Sed reads the file of `r` and writes the file of `w` with the package
-`os`, in the working directory of the process. So the applet refuses `r`
-and `w` before Go.Sed reads the script, with the message of GNU sed
-`--sandbox`, and the applet always runs as GNU sed `--sandbox` runs. To
-find the commands, the applet reads the script as the lexer of Go.Sed
-reads it. Go.Sed has no command that runs a program.
+hail changed the copy in these ways:
 
-The lexer of Go.Sed sends its tokens to the parser through a channel of
-128 tokens, and the parser stops at its first error. Then Go.Sed waits for
-ever when more than 128 tokens come after the error, and an applet in the
-shell would hold the shell. So the applet first compiles parts of the
-script, each 120 tokens longer than the last one, and reports the first
-error that a part has. The parser reads each part as it reads the whole
-script.
+- The expressions are those of the package `regex` of hail: POSIX basic
+  expressions, or extended ones with `-E`. The flag `I` of `s` and of an
+  address ignores case, and `M` makes `^` and `$` match at each newline.
+  The locale of `LC_CTYPE` says whether the expressions read UTF-8. An
+  empty expression is the last expression used.
+- A replacement takes `&`, `\1` to `\9`, `\n`, the escaped delimiter, and
+  `\L`, `\U`, `\l`, `\u` and `\E`, as in GNU sed.
+- The lexer of Go.Sed ran on a goroutine and sent its tokens through a
+  channel of 128. When the parser stopped at an error with more than 128
+  tokens left, Go.Sed waited for ever. Now the lexer reads the whole script
+  before the parser runs.
+- `r` and `w` open their files through the applet, and so through the
+  invocation. `/dev/stdin`, `/dev/stdout` and `/dev/stderr` are the
+  streams of the invocation. With `--sandbox`, the applet refuses `r` and
+  `w` with the message of GNU sed.
+- A line keeps its carriage return, and a last line without a newline
+  stays without one.
+- The text of `a`, `i` and `c` follows GNU sed. `q` writes the text that
+  `a` queued, and `N` on the last line prints the pattern space.
+- The hold space and the last expression stay from one file to the next
+  with `-s` and `-i`, and `q` ends every file.
 
-The applet differs from GNU sed in these ways. They come from Go.Sed, and
-a change to Go.Sed or to the applet can remove each one:
+The applet differs from GNU sed in these ways. A change to the copy can
+remove each one:
 
-- The expressions are those of the package `regexp` of Go, with or without
-  `-E`. `\(` is a parenthesis, there are no back references, and `.`
-  does not match a newline. A replacement names a group with `$1`, and the
-  whole match with `$0`. `\1` gives `1`, `&` gives `&`, and `$HOME` names
-  a group.
-- The flag `I` of `s`, the addresses `FIRST~STEP`, `ADDR,+N` and `0,ADDR`,
-  and the commands `e`, `F`, `l`, `Q`, `R`, `T`, `v`, `W` and `z` do not
-  exist. `-z` and `--debug` fail.
-- The text of `a`, `i` and `c` on the line of the command keeps the white
-  space and the backslash before it.
-- The last line always ends with a newline.
-- The messages of a bad script are those of Go.Sed.
-- With `-s` or `-i`, `q` ends only the file that it reads.
+- The addresses `FIRST~STEP`, `ADDR,+N`, `ADDR,~N` and `0,ADDR` do not
+  exist.
+- The commands `e`, `F`, `l`, `Q`, `R`, `T`, `v`, `W` and `z`, and the
+  flags `w` and `e` of `s`, do not exist.
+- `-z` and `--debug` fail. `-l` is accepted, for the command `l`.
+- The messages of a bad script are those of Go.Sed, and do not name the
+  place in the script as GNU sed does. The message of `--sandbox` is the
+  exception.
 
 ## How hail finds an applet
 
@@ -1465,7 +1472,8 @@ When the tests run:
   the behavior of icdiff, and not from its code (W133).
 - The applet awk runs GoAWK, a module under the MIT license (W137).
   GNU programs only give the answers to compare.
-- The applet `sed` imports Go.Sed, under the MIT license, as a module
+- The applet `sed` holds a copy of Go.Sed, under the MIT license, in
+  `applets/sed/internal/gosed`, with the license of Go.Sed in that folder
   (W138).
 
 ## What the plan does not promise

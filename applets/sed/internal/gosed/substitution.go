@@ -1,4 +1,4 @@
-package sed
+package gosed
 
 // This file has the functionality for substitution and translation.
 // They are the most complicated functions, so I didn't want
@@ -6,28 +6,39 @@ package sed
 
 import (
 	"fmt"
-	"regexp"
 	"strconv"
 	"strings"
+	"unicode"
 	"unicode/utf8"
+
+	"github.com/xo/hail/regex"
 )
 
 // ------------------------------------------------------------------
 // -  SUBSTITUTION  -------------------------------------------------
 // ------------------------------------------------------------------
 type substitute struct {
-	pattern     *regexp.Regexp // the pattern to match
-	replacement string         // the template for replacements
-	which       int            // which pattern to replace
-	pflag       bool           // do we print upon replacement?
-	gflag       bool           // do we replace every match after 'which'?
+	pattern     *regex.Regexp // the pattern to match, or nil for the last one used
+	replacement []part        // the template for replacements
+	which       int           // which pattern to replace
+	pflag       bool          // do we print upon replacement?
+	gflag       bool          // do we replace every match after 'which'?
 }
 
 func (s *substitute) run(svm *vm) (err error) {
 	svm.ip++
 
+	re := svm.e.use(s.pattern)
+	if re == nil {
+		return fmt.Errorf("no previous regular expression")
+	}
+
 	// perform the search
-	matches := s.pattern.FindAllStringSubmatchIndex(svm.pat, -1)
+	n := -1
+	if !s.gflag {
+		n = s.which + 1
+	}
+	matches := re.FindAll(svm.pat, n)
 
 	// filter to the matches we want to replace
 	var end int = len(matches)
@@ -55,25 +66,131 @@ func (s *substitute) run(svm *vm) (err error) {
 }
 
 func subst_replaceAll(src string, subst *substitute, indexes [][]int) string {
-	var substrings []string
+	var b strings.Builder
 	endpt := 0 // where we left off in the src string
 	for _, idx := range indexes {
-		exp := string(subst.pattern.ExpandString(nil, subst.replacement, src, idx))
-		substrings = append(substrings, src[endpt:idx[0]], exp)
+		b.WriteString(src[endpt:idx[0]])
+		expand(&b, subst.replacement, src, idx)
 		endpt = idx[1]
 	}
-	substrings = append(substrings, src[endpt:])
-
-	return strings.Join(substrings, "")
+	b.WriteString(src[endpt:])
+	return b.String()
 }
 
-func newSubstitution(pattern string, replacement string, mods string) (instruction, error) {
-	rx, err := regexp.Compile(pattern)
-	if err != nil {
-		return nil, err
-	}
+// The kinds of a part of a replacement.
+const (
+	partText  = iota // the text of the part
+	partGroup        // the group n of the match, or the whole match for 0
+	partCase         // a change of case: one of \L, \U, \l, \u and \E in text
+)
 
-	command := &substitute{pattern: rx, replacement: replacement}
+// part is one part of a replacement.
+type part struct {
+	kind int
+	text string
+	n    int
+}
+
+// parseReplacement reads the replacement s of the command s, as GNU sed
+// reads it: & is the match, \1 to \9 are its groups, \L and \U turn what
+// follows into lower and upper case up to \E, and \l and \u turn the next
+// character. A backslash before a newline, the delimiter delim, & or a
+// backslash gives that character, and \n, \t and the like give their
+// control characters. groups is the number of groups of the expression,
+// or -1 when it is not known.
+func parseReplacement(s string, delim rune, groups int) ([]part, error) {
+	var parts []part
+	var text strings.Builder
+	flush := func() {
+		if text.Len() > 0 {
+			parts = append(parts, part{kind: partText, text: text.String()})
+			text.Reset()
+		}
+	}
+	rs := []rune(s)
+	for i := 0; i < len(rs); i++ {
+		c := rs[i]
+		switch {
+		case c == '&':
+			flush()
+			parts = append(parts, part{kind: partGroup})
+		case c != '\\' || i+1 == len(rs):
+			text.WriteRune(c)
+		default:
+			i++
+			next := rs[i]
+			switch {
+			case next >= '0' && next <= '9':
+				n := int(next - '0')
+				if groups >= 0 && n > groups {
+					return nil, fmt.Errorf("invalid reference \\%d on 's' command's RHS", n)
+				}
+				flush()
+				parts = append(parts, part{kind: partGroup, n: n})
+			case next == 'L' || next == 'U' || next == 'l' || next == 'u' || next == 'E':
+				flush()
+				parts = append(parts, part{kind: partCase, text: string(next)})
+			case next == delim || next == '\n' || next == '&' || next == '\\':
+				text.WriteRune(next)
+			default:
+				text.WriteRune(unescape(next))
+			}
+		}
+	}
+	flush()
+	return parts, nil
+}
+
+// expand writes the replacement parts for the match idx in src to b.
+func expand(b *strings.Builder, parts []part, src string, idx []int) {
+	// mode is 'L', 'U' or 0, and once is 'l', 'u' or 0
+	var mode, once rune
+	write := func(s string) {
+		if mode == 0 && once == 0 {
+			b.WriteString(s)
+			return
+		}
+		for _, r := range s {
+			switch {
+			case once == 'l':
+				r = unicode.ToLower(r)
+			case once == 'u':
+				r = unicode.ToUpper(r)
+			case mode == 'L':
+				r = unicode.ToLower(r)
+			case mode == 'U':
+				r = unicode.ToUpper(r)
+			}
+			once = 0
+			b.WriteRune(r)
+		}
+	}
+	for _, p := range parts {
+		switch p.kind {
+		case partText:
+			write(p.text)
+		case partGroup:
+			if 2*p.n+1 < len(idx) && idx[2*p.n] >= 0 {
+				write(src[idx[2*p.n]:idx[2*p.n+1]])
+			}
+		case partCase:
+			switch c := rune(p.text[0]); c {
+			case 'L', 'U':
+				mode, once = c, 0
+			case 'E':
+				mode, once = 0, 0
+			default:
+				once = c
+			}
+		}
+	}
+}
+
+func newSubstitution(e *Engine, pattern string, replacement string, mods string, delim rune) (instruction, error) {
+	var flags []rune
+	var err error
+
+	command := &substitute{}
 	var numbers []rune
 
 	for _, char := range mods {
@@ -82,13 +199,15 @@ func newSubstitution(pattern string, replacement string, mods string) (instructi
 			command.pflag = true
 		case 'g':
 			command.gflag = true
+		case 'I', 'i', 'M', 'm':
+			flags = append(flags, char)
 		case '0', '1', '2', '3', '4', '5', '6', '7', '8', '9':
 			numbers = append(numbers, char)
 		default:
 			err = fmt.Errorf("Bad regexp modifier <%v>", char)
 		}
 		if err != nil {
-			break
+			return nil, err
 		}
 	}
 
@@ -97,11 +216,24 @@ func newSubstitution(pattern string, replacement string, mods string) (instructi
 		if command.which > 0 {
 			command.which--
 		} else {
-			err = fmt.Errorf("Bad number %d on substitution", command.which)
+			return nil, fmt.Errorf("Bad number %d on substitution", command.which)
 		}
 	}
 
-	return command.run, err
+	command.pattern, err = e.compile(pattern, delim, string(flags))
+	if err != nil {
+		return nil, err
+	}
+	groups := -1
+	if command.pattern != nil {
+		groups = command.pattern.NumSubexp()
+	}
+	command.replacement, err = parseReplacement(replacement, delim, groups)
+	if err != nil {
+		return nil, err
+	}
+
+	return command.run, nil
 }
 
 // ------------------------------------------------------------------

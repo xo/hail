@@ -3483,33 +3483,42 @@ it differs.
 ## W138. The applet sed, on Go.Sed
 
 The maintainer asked on 2026-12-12 for `sed` as an applet, in
-`applets/sed`, on the engine of the module `github.com/rwtodd/Go.Sed`,
-which need not match GNU sed in every case. APPLETS.md, in the section
-"sed", gives the design and the differences from GNU sed 4.10.
+`applets/sed`, on the engine of Go.Sed (`github.com/rwtodd/Go.Sed`), which
+need not match GNU sed in every case. On the same day the maintainer
+decided that hail keeps a copy of the package `sed` of Go.Sed, under the
+MIT license, in `applets/sed/internal/gosed`, and changes it there with the
+package `regex` of hail. APPLETS.md, in the section "sed", gives the design
+and the differences from GNU sed 4.10.
 
 - The applet reads its flags with ox, and its files, `-f` and `-i` through
-  the invocation. Go.Sed runs the script.
-- The applet refuses `r` and `w` with the message of GNU sed `--sandbox`,
-  because Go.Sed opens their files with the package `os`.
-- The applet compiles parts of a long script first, because Go.Sed waits
-  for ever after an error with more than 128 tokens after it.
+  the invocation. The copy of Go.Sed runs the script.
+- The copy reads POSIX expressions through the package `regex` of hail,
+  with the flags `I` and `M`, the last expression for `//`, and the
+  replacements of GNU sed: `&`, `\1` to `\9`, `\n`, and `\L`, `\U`, `\l`,
+  `\u` and `\E`.
+- The lexer of the copy no longer runs on a goroutine, so an error with
+  more than 128 tokens after it no longer stops the applet for ever.
+- `r` and `w` reach their files through the invocation. `--sandbox`
+  refuses them, as in GNU sed.
+- The copy keeps carriage returns and a last line without a newline,
+  follows GNU sed for the text of `a`, `i` and `c`, and ends every file at
+  `q` with `-s` and `-i`.
 - `internal/cmd/appletgolden` now gives the reference its plain name as
   argv[0] when it reads its version, as the cases do. GNU sed names itself
   by argv[0] in its version.
 
-On 2026-12-12 `testdata/applets/sed.yaml` held 121 cases. 99 of them match
+On 2026-12-12 `testdata/applets/sed.yaml` held 140 cases. 128 of them match
 GNU sed 4.10 under Go and TinyGo, in memory, through the standalone binary
-and through a link to hail. 22 are skipped: 18 for a difference of Go.Sed
-or of a command that the applet refuses, and 4 for the help, the version
-and the usage of hail (D53). Unit tests cover the scan for `r` and `w`, the
-long scripts, and the names of the backups.
+and through a link to hail. 12 are skipped: 8 for a difference of the
+copy, and 4 for the help, the version and the usage of hail (D53). Unit
+tests in `applets/sed/internal/gosed` cover the replacements, the text of
+`a`, `i` and `c`, the long scripts and `r` and `w`.
 
 Open:
 
-- Most scripts for GNU sed use POSIX expressions, `\1` and `&`, which
-  Go.Sed reads in another way. A maintainer decides whether the applet
-  turns them into the syntax of Go before Go.Sed reads the script, or
-  whether a change to Go.Sed gives them.
-- A change to Go.Sed that lets a program give it the files of `r` and `w`,
-  and that drains the channel of the lexer after an error, would remove the
-  two workarounds above.
+- The addresses `FIRST~STEP`, `ADDR,+N`, `ADDR,~N` and `0,ADDR`.
+- The commands `e`, `F`, `l`, `Q`, `R`, `T`, `v`, `W` and `z`, and the
+  flags `w` and `e` of `s`.
+- `-z` and `--debug`.
+- The messages of a bad script, with the place in the script that GNU sed
+  names.
