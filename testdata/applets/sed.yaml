@@ -1,0 +1,441 @@
+# The cases of the applet sed (D51, W138). internal/cmd/appletgolden records
+# the answers of GNU sed to them in golden/sed.yaml.
+#
+# The applet runs the engine of Go.Sed, which need not match GNU sed in every
+# case (W138). A case where Go.Sed differs from GNU sed has a skip that
+# names the difference. docs/APPLETS.md lists the differences.
+cases:
+  # s and its flags
+  - name: s the first match
+    args: [sed, s/o/0/]
+    stdin: "foo boo\nbar\n"
+  - name: s with g
+    args: [sed, s/o/0/g]
+    stdin: "foo boo\nbar\n"
+  - name: s with a number
+    args: [sed, s/o/0/2]
+    stdin: "foo boo\nbar\n"
+  - name: s with a number and g
+    args: [sed, s/o/0/2g]
+    stdin: "foo boo\nbar\n"
+  - name: s with p and -n
+    args: [sed, -n, s/o/0/p]
+    stdin: "foo\nbar\nboo\n"
+  - name: s with p prints twice
+    args: [sed, s/a/A/p]
+    stdin: "foo\nbar\n"
+  - name: s with another delimiter
+    args: [sed, "s|/|_|g"]
+    stdin: "/usr/local/bin\n"
+  - name: s with an escaped delimiter
+    args: [sed, 's/\//_/g']
+    stdin: "/usr/local/bin\n"
+  - name: s at the start of each line
+    args: [sed, "s/^/> /"]
+    stdin: "a\nb\n"
+  - name: s at the end of each line
+    args: [sed, "s/$/;/"]
+    stdin: "a\nb\n"
+  - name: s with a dot and a star
+    args: [sed, "s/a.*c/X/"]
+    stdin: "1abbbc2\nac\n"
+  - name: s with an empty match and g
+    args: [sed, "s/a*/x/g"]
+    stdin: "baaac\n"
+  - name: s with a bracket expression
+    args: [sed, "s/[0-9][0-9]*/N/g"]
+    stdin: "a1b22c333\n"
+  - name: s with a class
+    args: [sed, "s/[[:digit:]]/#/g"]
+    stdin: "a1b2\n"
+  - name: s with a tab and a newline
+    args: [sed, 's/\t/\n/g']
+    stdin: "a\tb\tc\n"
+  - name: s with an ampersand
+    args: [sed, "s/o*/[&]/"]
+    stdin: "foo\n"
+    skip: "Go.Sed writes & as it is, and writes the match for $0 (W138)"
+  - name: s with a group in a basic expression
+    args: [sed, 's/\(l*\)o/<\1>/']
+    stdin: "hello\n"
+    skip: "Go.Sed reads the expressions of Go, where \\( is a parenthesis, and writes 1 for \\1 (W138)"
+  - name: s with a dollar in the replacement
+    args: [sed, "s/x/$HOME/"]
+    stdin: "x\n"
+    skip: "Go.Sed reads $HOME in a replacement as a group of the expression (W138)"
+  - name: s with I
+    args: [sed, s/HELLO/bye/I]
+    stdin: "Hello\n"
+    skip: "Go.Sed has no flag I (W138)"
+  # extended expressions
+  - name: -E with a group and an alternation
+    args: [sed, -E, "s/(foo|bar)+/X/g"]
+    stdin: "foobarfoo baz bar\n"
+  - name: -E with a plus
+    args: [sed, -E, "s/[0-9]+/N/g"]
+    stdin: "a1b22c333\n"
+  - name: -r is -E
+    args: [sed, -r, "s/a{2}/X/"]
+    stdin: "aaa\n"
+  - name: --regexp-extended with a question mark
+    args: [sed, --regexp-extended, "s/colou?r/C/g"]
+    stdin: "color colour\n"
+  - name: -E with a back reference
+    args: [sed, -E, 's/(l+)o/<\1>/']
+    stdin: "hello\n"
+    skip: "Go.Sed writes 1 for \\1, and writes the group for $1 (W138)"
+  # print, delete and quit
+  - name: -n with p
+    args: [sed, -n, 2p]
+    stdin: "a\nb\nc\n"
+  - name: --quiet with p
+    args: [sed, --quiet, 1p]
+    stdin: "a\nb\n"
+  - name: --silent with p
+    args: [sed, --silent, 1p]
+    stdin: "a\nb\n"
+  - name: p without -n
+    args: [sed, p]
+    stdin: "a\nb\n"
+  - name: d of a line
+    args: [sed, 2d]
+    stdin: "a\nb\nc\n"
+  - name: d of the last line
+    args: [sed, $d]
+    stdin: "a\nb\nc\n"
+  - name: p of the last line
+    args: [sed, -n, $p]
+    stdin: "a\nb\nc\n"
+  - name: q
+    args: [sed, 2q]
+    stdin: "a\nb\nc\n"
+  - name: q with -n
+    args: [sed, -n, 2q]
+    stdin: "a\nb\nc\n"
+  - name: the line number
+    args: [sed, -n, $=]
+    stdin: "a\nb\nc\n"
+  - name: the number of each line
+    args: [sed, =]
+    stdin: "a\nb\n"
+  # addresses
+  - name: a regular expression
+    args: [sed, -n, /b/p]
+    stdin: "abc\nxyz\nb\n"
+  - name: d of a regular expression
+    args: [sed, /^#/d]
+    stdin: "# a comment\ncode\n#\nmore\n"
+  - name: a range of numbers
+    args: [sed, "2,3d"]
+    stdin: "1\n2\n3\n4\n"
+  - name: a range to the last line
+    args: [sed, -n, "2,$p"]
+    stdin: "1\n2\n3\n4\n"
+  - name: a range of expressions
+    args: [sed, "/start/,/end/d"]
+    stdin: "a\nstart\nb\nend\nc\n"
+  - name: a range that does not end
+    args: [sed, -n, "/b/,/nothing/p"]
+    stdin: "a\nb\nc\n"
+  - name: a range from a number to an expression
+    args: [sed, -n, "2,/c/p"]
+    stdin: "a\nb\nc\nd\n"
+  - name: a range that starts again
+    args: [sed, -n, "/x/,/y/p"]
+    stdin: "x\n1\ny\n2\nx\n3\ny\n"
+  - name: not
+    args: [sed, -n, "2!p"]
+    stdin: "a\nb\nc\n"
+  - name: not of a range
+    args: [sed, "2,3!d"]
+    stdin: "1\n2\n3\n4\n"
+  - name: a block
+    args: [sed, -n, "/b/{s/b/B/;p}"]
+    stdin: "abc\nxyz\nb\n"
+  - name: a step
+    args: [sed, -n, 1~2p]
+    stdin: "1\n2\n3\n4\n"
+    skip: "Go.Sed has no address FIRST~STEP (W138)"
+  - name: a range of a count
+    args: [sed, -n, "/b/,+1p"]
+    stdin: "a\nb\nc\nd\n"
+    skip: "Go.Sed has no address +N (W138)"
+  - name: a range from line 0
+    args: [sed, "0,/a/d"]
+    stdin: "a\nb\na\n"
+    skip: "Go.Sed has no address 0 (W138)"
+  # a, i and c
+  - name: a with a backslash and a newline
+    args: [sed, "2a\\\nnew"]
+    stdin: "a\nb\nc\n"
+  - name: a in two -e
+    args: [sed, -e, '2a\', -e, new]
+    stdin: "a\nb\nc\n"
+  - name: a after the last line
+    args: [sed, "$a\\\nthe end"]
+    stdin: "a\nb\n"
+  - name: a of two lines
+    args: [sed, "1a\\\none\\\ntwo"]
+    stdin: "a\nb\n"
+  - name: i
+    args: [sed, "2i\\\nnew"]
+    stdin: "a\nb\nc\n"
+  - name: c
+    args: [sed, "2c\\\nnew"]
+    stdin: "a\nb\nc\n"
+  - name: c of a range
+    args: [sed, "2,3c\\\nnew"]
+    stdin: "a\nb\nc\nd\n"
+  - name: a with the text on its line
+    args: [sed, 2a new]
+    stdin: "a\nb\nc\n"
+    skip: "Go.Sed keeps the white space before the text of a, i and c (W138)"
+  - name: i with the text after a backslash
+    args: [sed, '1i\new']
+    stdin: "a\n"
+    skip: "Go.Sed keeps the backslash before the text of a, i and c (W138)"
+  # y
+  - name: y
+    args: [sed, y/abc/xyz/]
+    stdin: "aabbcc\n"
+  - name: y with another delimiter
+    args: [sed, "y,ab,ba,"]
+    stdin: "abba\n"
+  - name: y of sets of other lengths
+    args: [sed, y/abc/xy/]
+    stdin: "abc\n"
+    skip: "the message of Go.Sed differs from GNU sed (W138)"
+  # the hold space and the commands of more than one line
+  - name: tac
+    args: [sed, -n, "1!G;h;$p"]
+    stdin: "1\n2\n3\n"
+  - name: join pairs of lines
+    args: [sed, "N;s/\\n/ /"]
+    stdin: "1\n2\n3\n4\n"
+  - name: delete repeated lines
+    args: [sed, "$!N;/^\\(.*\\)\\n\\1$/!P;D"]
+    stdin: "a\na\nb\n"
+    skip: "Go.Sed reads the expressions of Go, which have no back references (W138)"
+  - name: n
+    args: [sed, -n, "n;p"]
+    stdin: "1\n2\n3\n4\n"
+  - name: P and D
+    args: [sed, "$!N;P;D"]
+    stdin: "1\n2\n3\n"
+  - name: x and the hold space
+    args: [sed, "x;1d;$G"]
+    stdin: "1\n2\n3\n"
+  - name: H and g
+    args: [sed, -n, "H;${g;p}"]
+    stdin: "a\nb\n"
+  # branches
+  - name: a loop with t
+    args: [sed, ":a;s/xx/x/;ta"]
+    stdin: "xxxxy\n"
+  - name: b to a label
+    args: [sed, "/skip/b end;s/a/A/;:end"]
+    stdin: "a skip\na\n"
+  - name: b to the end
+    args: [sed, "/skip/b;s/a/A/"]
+    stdin: "a skip\na\n"
+  # the script
+  - name: -e twice
+    args: [sed, -e, s/a/b/, -e, s/b/c/]
+    stdin: "a\n"
+  - name: -e three times
+    args: [sed, -e, 1d, -e, $d, -e, s/./X/]
+    stdin: "1\n2\n3\n4\n"
+  - name: --expression
+    args: [sed, --expression=s/a/b/]
+    stdin: "a\n"
+  - name: -f
+    args: [sed, -f, s.sed, f]
+    files:
+      - {path: s.sed, data: "s/a/b/\n# a comment\n2d\n"}
+      - {path: f, data: "a\nb\nc\n"}
+  - name: -f and -e
+    args: [sed, -f, s.sed, -e, s/c/C/, f]
+    files:
+      - {path: s.sed, data: "s/a/b/\n"}
+      - {path: f, data: "a\nb\nc\n"}
+  - name: a missing script file
+    args: [sed, -f, nosuch, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: "#n on the first line"
+    args: [sed, "#n\n2p"]
+    stdin: "a\nb\nc\n"
+  - name: a comment
+    args: [sed, "s/a/b/ # make a b"]
+    stdin: "a\n"
+  - name: commands on lines
+    args: [sed, "s/a/b/\ns/b/c/\n"]
+    stdin: "a\n"
+  - name: a script of more than 128 tokens
+    args: [sed, "/q/b end\n1{\ns/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;\n}\ns/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/a/;s/a/b/\n:end"]
+    stdin: "a\nq\n"
+  - name: an unterminated s
+    args: [sed, s/a/b]
+    stdin: "a\n"
+    skip: "the message of Go.Sed differs from GNU sed (W138)"
+  - name: an unknown command
+    args: [sed, k]
+    stdin: "a\n"
+    skip: "the message of Go.Sed differs from GNU sed (W138)"
+  # the files
+  - name: two files are one stream
+    args: [sed, -n, "$p", f, g]
+    files:
+      - {path: f, data: "a\nb\n"}
+      - {path: g, data: "c\nd\n"}
+  - name: the numbers of lines go on across files
+    args: [sed, -n, "$=", f, g]
+    files:
+      - {path: f, data: "a\nb\n"}
+      - {path: g, data: "c\nd\n"}
+  - name: -s keeps files apart
+    args: [sed, -s, -n, "$p", f, g]
+    files:
+      - {path: f, data: "a\nb\n"}
+      - {path: g, data: "c\nd\n"}
+  - name: --separate numbers each file
+    args: [sed, --separate, -n, "$=", f, g]
+    files:
+      - {path: f, data: "a\nb\n"}
+      - {path: g, data: "c\nd\n"}
+  - name: a file with no newline before another file
+    args: [sed, p, f, g]
+    files:
+      - {path: f, data: "a"}
+      - {path: g, data: "b\n"}
+  - name: the standard input among files
+    args: [sed, s/^/-/, f, "-", g]
+    stdin: "in\n"
+    files:
+      - {path: f, data: "a\n"}
+      - {path: g, data: "b\n"}
+  - name: a missing file
+    args: [sed, p, nosuch, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: a folder
+    args: [sed, p, d, f]
+    files:
+      - {path: d, dir: true}
+      - {path: f, data: "a\n"}
+  - name: empty input
+    args: [sed, p]
+  - name: an empty last line
+    args: [sed, -n, "$="]
+    stdin: "a\n\n"
+  - name: carriage returns stay
+    args: [sed, s/a/b/]
+    stdin: "a\r\nb\r\n"
+  - name: no newline at the end
+    args: [sed, s/a/b/]
+    stdin: "a\nb\nca"
+    skip: "Go.Sed ends the last line with a newline (W138)"
+  - name: -u
+    args: [sed, -u, s/a/b/]
+    stdin: "a\nb\n"
+  # in place
+  - name: -i
+    args: [sed, -i, s/a/b/, f]
+    files:
+      - {path: f, data: "a\nab\n"}
+  - name: -i of two files
+    args: [sed, -i, "$s/$/!/", f, g]
+    files:
+      - {path: f, data: "a\nb\n"}
+      - {path: g, data: "c\nd\n"}
+  - name: -i with a suffix
+    args: [sed, -i.bak, s/a/b/, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: --in-place with a suffix
+    args: [sed, --in-place=.orig, s/a/b/, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: -i with a star in the suffix
+    args: [sed, "-iold_*", s/a/b/, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: -i keeps the mode
+    args: [sed, -i, s/a/b/, f]
+    files:
+      - {path: f, data: "a\n", mode: "750"}
+  - name: -i with -n
+    args: [sed, -n, -i, 2p, f]
+    files:
+      - {path: f, data: "a\nb\nc\n"}
+  - name: -i with no file
+    args: [sed, -i, s/a/b/]
+    stdin: "a\n"
+  - name: -i of a missing file
+    args: [sed, -i, s/a/b/, nosuch, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: -i of a folder
+    args: [sed, -i, s/a/b/, d]
+    files:
+      - {path: d, dir: true}
+  - name: -i replaces a symbolic link
+    args: [sed, -i, s/a/b/, l]
+    files:
+      - {path: f, data: "a\n"}
+      - {path: l, link: f}
+  - name: -i with --follow-symlinks
+    args: [sed, -i, --follow-symlinks, s/a/b/, l]
+    files:
+      - {path: f, data: "a\n"}
+      - {path: l, link: f}
+  # the commands that the applet refuses
+  - name: r in sandbox mode
+    args: [sed, --sandbox, "1r f", f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: w in sandbox mode
+    args: [sed, --sandbox, -e, p, -e, "w out", f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: w in a file in sandbox mode
+    args: [sed, --sandbox, -f, s.sed, f]
+    files:
+      - {path: s.sed, data: "p\nw out\n"}
+      - {path: f, data: "a\n"}
+  - name: r
+    args: [sed, "1r f", f]
+    files:
+      - {path: f, data: "a\n"}
+    skip: "the applet refuses r, as GNU sed --sandbox does (W138)"
+  - name: w
+    args: [sed, "w out", f]
+    files:
+      - {path: f, data: "a\n"}
+    skip: "the applet refuses w, as GNU sed --sandbox does (W138)"
+  - name: -z
+    args: [sed, -z, s/a/b/]
+    stdin: "a\x00b\x00"
+    skip: "Go.Sed reads lines that end with a newline, so the applet refuses -z (W138)"
+  # the command line
+  - name: --posix is accepted
+    args: [sed, --posix, s/a/b/]
+    stdin: "a\n"
+  - name: -l is accepted
+    args: [sed, -l, "5", s/a/b/]
+    stdin: "a\n"
+  - name: "-- ends the options"
+    args: [sed, --, s/a/b/]
+    stdin: "a\n"
+  - name: no script
+    args: [sed]
+    skip: "GNU sed writes its help, which has other words in hail (D53)"
+  - name: an unrecognized option
+    args: [sed, --bogus, p]
+    skip: "GNU sed writes its help, which has other words in hail (D53)"
+  - name: help
+    args: [sed, --help]
+    skip: "the help is in the words of hail (D53)"
+  - name: version
+    args: [sed, --version]
+    skip: "the version of hail differs from the version of GNU after the first line (D53)"

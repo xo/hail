@@ -172,6 +172,9 @@ func referenceLine(name string) (string, error) {
 		flag = "-V"
 	}
 	cmd := exec.CommandContext(ctx, p, flag)
+	// The cases give the reference its name as argv[0], and GNU sed names
+	// itself in its version by argv[0].
+	cmd.Args[0] = prog
 	cmd.Env = []string{"LC_ALL=C", "PATH=" + os.Getenv("PATH")}
 	var stderr strings.Builder
 	cmd.Stderr = &stderr

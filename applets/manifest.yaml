@@ -203,6 +203,11 @@ references:
     release: "5.24"
     license: GPL-2.0-or-later
     arch: run-parts
+  sed:
+    program: GNU sed
+    release: "4.10"
+    license: GPL-3.0-or-later
+    arch: sed
   shadow:
     program: shadow
     release: 4.20.4.arch1
@@ -2068,8 +2073,12 @@ applets:
     reason: "The maintainer decided on 2026-12-11 that sdiff is an applet (W132). It runs the engine of the applet diff, as GNU sdiff runs GNU diff, and its merge with -o asks at each change and can start an editor."
   - name: sed
     lists: [busybox]
-    tier: Out
-    reason: "Interpreters and editors, by rule 3 of the request."
+    tier: "3"
+    reference: sed
+    package: sed
+    job: stdin
+    suites: [busybox, toybox]
+    reason: "The maintainer decided on 2026-12-12 that sed is an applet on the module Go.Sed, which need not match GNU sed in every case (W138)."
   - name: seedrng
     lists: [busybox]
     tier: Out

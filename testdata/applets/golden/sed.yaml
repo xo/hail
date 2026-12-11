@@ -1,0 +1,883 @@
+# The answers of sed (GNU sed) 4.10 to the cases in testdata/applets/sed.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: sed (GNU sed) 4.10
+cases:
+- name: s the first match
+  stdout: |
+    f0o boo
+    bar
+  stderr: ""
+  status: 0
+- name: s with g
+  stdout: |
+    f00 b00
+    bar
+  stderr: ""
+  status: 0
+- name: s with a number
+  stdout: |
+    fo0 boo
+    bar
+  stderr: ""
+  status: 0
+- name: s with a number and g
+  stdout: |
+    fo0 b00
+    bar
+  stderr: ""
+  status: 0
+- name: s with p and -n
+  stdout: |
+    f0o
+    b0o
+  stderr: ""
+  status: 0
+- name: s with p prints twice
+  stdout: |
+    foo
+    bAr
+    bAr
+  stderr: ""
+  status: 0
+- name: s with another delimiter
+  stdout: |
+    _usr_local_bin
+  stderr: ""
+  status: 0
+- name: s with an escaped delimiter
+  stdout: |
+    _usr_local_bin
+  stderr: ""
+  status: 0
+- name: s at the start of each line
+  stdout: "> a\n> b\n"
+  stderr: ""
+  status: 0
+- name: s at the end of each line
+  stdout: |
+    a;
+    b;
+  stderr: ""
+  status: 0
+- name: s with a dot and a star
+  stdout: |
+    1X2
+    X
+  stderr: ""
+  status: 0
+- name: s with an empty match and g
+  stdout: |
+    xbxcx
+  stderr: ""
+  status: 0
+- name: s with a bracket expression
+  stdout: |
+    aNbNcN
+  stderr: ""
+  status: 0
+- name: s with a class
+  stdout: "a#b#\n"
+  stderr: ""
+  status: 0
+- name: s with a tab and a newline
+  stdout: |
+    a
+    b
+    c
+  stderr: ""
+  status: 0
+- name: s with an ampersand
+  stdout: "[]foo\n"
+  stderr: ""
+  status: 0
+- name: s with a group in a basic expression
+  stdout: |
+    he<ll>
+  stderr: ""
+  status: 0
+- name: s with a dollar in the replacement
+  stdout: |
+    $HOME
+  stderr: ""
+  status: 0
+- name: s with I
+  stdout: |
+    bye
+  stderr: ""
+  status: 0
+- name: -E with a group and an alternation
+  stdout: |
+    X baz X
+  stderr: ""
+  status: 0
+- name: -E with a plus
+  stdout: |
+    aNbNcN
+  stderr: ""
+  status: 0
+- name: -r is -E
+  stdout: |
+    Xa
+  stderr: ""
+  status: 0
+- name: --regexp-extended with a question mark
+  stdout: |
+    C C
+  stderr: ""
+  status: 0
+- name: -E with a back reference
+  stdout: |
+    he<ll>
+  stderr: ""
+  status: 0
+- name: -n with p
+  stdout: |
+    b
+  stderr: ""
+  status: 0
+- name: --quiet with p
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+- name: --silent with p
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+- name: p without -n
+  stdout: |
+    a
+    a
+    b
+    b
+  stderr: ""
+  status: 0
+- name: d of a line
+  stdout: |
+    a
+    c
+  stderr: ""
+  status: 0
+- name: d of the last line
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: p of the last line
+  stdout: |
+    c
+  stderr: ""
+  status: 0
+- name: q
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: q with -n
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: the line number
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+- name: the number of each line
+  stdout: |
+    1
+    a
+    2
+    b
+  stderr: ""
+  status: 0
+- name: a regular expression
+  stdout: |
+    abc
+    b
+  stderr: ""
+  status: 0
+- name: d of a regular expression
+  stdout: |
+    code
+    more
+  stderr: ""
+  status: 0
+- name: a range of numbers
+  stdout: |
+    1
+    4
+  stderr: ""
+  status: 0
+- name: a range to the last line
+  stdout: |
+    2
+    3
+    4
+  stderr: ""
+  status: 0
+- name: a range of expressions
+  stdout: |
+    a
+    c
+  stderr: ""
+  status: 0
+- name: a range that does not end
+  stdout: |
+    b
+    c
+  stderr: ""
+  status: 0
+- name: a range from a number to an expression
+  stdout: |
+    b
+    c
+  stderr: ""
+  status: 0
+- name: a range that starts again
+  stdout: |
+    x
+    1
+    y
+    x
+    3
+    y
+  stderr: ""
+  status: 0
+- name: not
+  stdout: |
+    a
+    c
+  stderr: ""
+  status: 0
+- name: not of a range
+  stdout: |
+    2
+    3
+  stderr: ""
+  status: 0
+- name: a block
+  stdout: |
+    aBc
+    B
+  stderr: ""
+  status: 0
+- name: a step
+  stdout: |
+    1
+    3
+  stderr: ""
+  status: 0
+- name: a range of a count
+  stdout: |
+    b
+    c
+  stderr: ""
+  status: 0
+- name: a range from line 0
+  stdout: |
+    b
+    a
+  stderr: ""
+  status: 0
+- name: a with a backslash and a newline
+  stdout: |
+    a
+    b
+    new
+    c
+  stderr: ""
+  status: 0
+- name: a in two -e
+  stdout: |
+    a
+    b
+    new
+    c
+  stderr: ""
+  status: 0
+- name: a after the last line
+  stdout: |
+    a
+    b
+    the end
+  stderr: ""
+  status: 0
+- name: a of two lines
+  stdout: |
+    a
+    one
+    two
+    b
+  stderr: ""
+  status: 0
+- name: i
+  stdout: |
+    a
+    new
+    b
+    c
+  stderr: ""
+  status: 0
+- name: c
+  stdout: |
+    a
+    new
+    c
+  stderr: ""
+  status: 0
+- name: c of a range
+  stdout: |
+    a
+    new
+    d
+  stderr: ""
+  status: 0
+- name: a with the text on its line
+  stdout: |
+    a
+    b
+    new
+    c
+  stderr: ""
+  status: 0
+- name: i with the text after a backslash
+  stdout: |
+    new
+    a
+  stderr: ""
+  status: 0
+- name: "y"
+  stdout: |
+    xxyyzz
+  stderr: ""
+  status: 0
+- name: y with another delimiter
+  stdout: |
+    baab
+  stderr: ""
+  status: 0
+- name: y of sets of other lengths
+  stdout: ""
+  stderr: "sed: -e expression #1, char 9: 'y' command strings have different lengths\n"
+  status: 1
+- name: tac
+  stdout: |
+    3
+    2
+    1
+  stderr: ""
+  status: 0
+- name: join pairs of lines
+  stdout: |
+    1 2
+    3 4
+  stderr: ""
+  status: 0
+- name: delete repeated lines
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: "n"
+  stdout: |
+    2
+    4
+  stderr: ""
+  status: 0
+- name: P and D
+  stdout: |
+    1
+    2
+    3
+  stderr: ""
+  status: 0
+- name: x and the hold space
+  stdout: |
+    1
+    2
+    3
+  stderr: ""
+  status: 0
+- name: H and g
+  stdout: |
+    
+    a
+    b
+  stderr: ""
+  status: 0
+- name: a loop with t
+  stdout: |
+    xy
+  stderr: ""
+  status: 0
+- name: b to a label
+  stdout: |
+    a skip
+    A
+  stderr: ""
+  status: 0
+- name: b to the end
+  stdout: |
+    a skip
+    A
+  stderr: ""
+  status: 0
+- name: -e twice
+  stdout: |
+    c
+  stderr: ""
+  status: 0
+- name: -e three times
+  stdout: |
+    X
+    X
+  stderr: ""
+  status: 0
+- name: --expression
+  stdout: |
+    b
+  stderr: ""
+  status: 0
+- name: -f
+  stdout: |
+    b
+    c
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: s.sed
+    data: "s/a/b/\n# a comment\n2d\n"
+    mode: "644"
+- name: -f and -e
+  stdout: |
+    b
+    b
+    C
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+      c
+    mode: "644"
+  - path: s.sed
+    data: |
+      s/a/b/
+    mode: "644"
+- name: a missing script file
+  stdout: ""
+  stderr: "sed: couldn't open file nosuch: No such file or directory\n"
+  status: 4
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: "#n on the first line"
+  stdout: |
+    b
+  stderr: ""
+  status: 0
+- name: a comment
+  stdout: |
+    b
+  stderr: ""
+  status: 0
+- name: commands on lines
+  stdout: |
+    c
+  stderr: ""
+  status: 0
+- name: a script of more than 128 tokens
+  stdout: |
+    b
+    q
+  stderr: ""
+  status: 0
+- name: an unterminated s
+  stdout: ""
+  stderr: "sed: -e expression #1, char 5: unterminated 's' command\n"
+  status: 1
+- name: an unknown command
+  stdout: ""
+  stderr: "sed: -e expression #1, char 1: unknown command: 'k'\n"
+  status: 1
+- name: two files are one stream
+  stdout: |
+    d
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+  - path: g
+    data: |
+      c
+      d
+    mode: "644"
+- name: the numbers of lines go on across files
+  stdout: |
+    4
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+  - path: g
+    data: |
+      c
+      d
+    mode: "644"
+- name: -s keeps files apart
+  stdout: |
+    b
+    d
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+  - path: g
+    data: |
+      c
+      d
+    mode: "644"
+- name: --separate numbers each file
+  stdout: |
+    2
+    2
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+  - path: g
+    data: |
+      c
+      d
+    mode: "644"
+- name: a file with no newline before another file
+  stdout: |
+    a
+    a
+    b
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: a
+    mode: "644"
+  - path: g
+    data: |
+      b
+    mode: "644"
+- name: the standard input among files
+  stdout: |
+    -a
+    -in
+    -b
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+  - path: g
+    data: |
+      b
+    mode: "644"
+- name: a missing file
+  stdout: |
+    a
+    a
+  stderr: "sed: can't read nosuch: No such file or directory\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: a folder
+  stdout: ""
+  stderr: "sed: read error on d: Is a directory\n"
+  status: 4
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: empty input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: an empty last line
+  stdout: |
+    2
+  stderr: ""
+  status: 0
+- name: carriage returns stay
+  stdout: ""
+  stdout64: Yg0KYg0K
+  stderr: ""
+  status: 0
+- name: no newline at the end
+  stdout: |-
+    b
+    b
+    cb
+  stderr: ""
+  status: 0
+- name: -u
+  stdout: |
+    b
+    b
+  stderr: ""
+  status: 0
+- name: -i
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      b
+      bb
+    mode: "644"
+- name: -i of two files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b!
+    mode: "644"
+  - path: g
+    data: |
+      c
+      d!
+    mode: "644"
+- name: -i with a suffix
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      b
+    mode: "644"
+  - path: f.bak
+    data: |
+      a
+    mode: "644"
+- name: --in-place with a suffix
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      b
+    mode: "644"
+  - path: f.orig
+    data: |
+      a
+    mode: "644"
+- name: -i with a star in the suffix
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      b
+    mode: "644"
+  - path: old_f
+    data: |
+      a
+    mode: "644"
+- name: -i keeps the mode
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      b
+    mode: "750"
+- name: -i with -n
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      b
+    mode: "644"
+- name: -i with no file
+  stdout: ""
+  stderr: "sed: no input files\n"
+  status: 4
+- name: -i of a missing file
+  stdout: ""
+  stderr: "sed: can't read nosuch: No such file or directory\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      b
+    mode: "644"
+- name: -i of a folder
+  stdout: ""
+  stderr: "sed: couldn't edit d: not a regular file\n"
+  status: 4
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: -i replaces a symbolic link
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+  - path: l
+    data: |
+      b
+    mode: "644"
+- name: -i with --follow-symlinks
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      b
+    mode: "644"
+  - path: l
+    link: f
+- name: r in sandbox mode
+  stdout: ""
+  stderr: "sed: -e expression #1, char 2: e/r/w commands disabled in sandbox mode\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: w in sandbox mode
+  stdout: ""
+  stderr: "sed: -e expression #2, char 1: e/r/w commands disabled in sandbox mode\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: w in a file in sandbox mode
+  stdout: ""
+  stderr: "sed: file s.sed line 2: e/r/w commands disabled in sandbox mode\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+  - path: s.sed
+    data: |
+      p
+      w out
+    mode: "644"
+- name: r
+  stdout: |
+    a
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: w
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+  - path: out
+    data: |
+      a
+    mode: "644"
+- name: -z
+  stdout: b b 
+  stderr: ""
+  status: 0
+- name: --posix is accepted
+  stdout: |
+    b
+  stderr: ""
+  status: 0
+- name: -l is accepted
+  stdout: |
+    b
+  stderr: ""
+  status: 0
+- name: "-- ends the options"
+  stdout: |
+    b
+  stderr: ""
+  status: 0
+- name: no script
+  stdout: ""
+  stderr: "Usage: sed [OPTION]... {script-only-if-no-other-script} [input-file]...\n\n  -n, --quiet, --silent\n                 suppress automatic printing of pattern space\n      --debug\n                 annotate program execution\n  -e script, --expression=script\n                 add the script to the commands to be executed\n  -f script-file, --file=script-file\n                 add the contents of script-file to the commands to be executed\n  --follow-symlinks\n                 follow symlinks when processing in place\n  -i[SUFFIX], --in-place[=SUFFIX]\n                 edit files in place (makes backup if SUFFIX supplied)\n  -l N, --line-length=N\n                 specify the desired line-wrap length for the 'l' command\n  --posix\n                 disable all GNU extensions.\n  -E, -r, --regexp-extended\n                 use extended regular expressions in the script\n                 (for portability use POSIX -E).\n  -s, --separate\n                 consider files as separate rather than as a single,\n                 continuous long stream.\n      --sandbox\n                 operate in sandbox mode (disable e/r/w commands).\n  -u, --unbuffered\n                 load minimal amounts of data from the input files and flush\n                 the output buffers more often\n  -z, --null-data\n                 separate lines by NUL characters\n      --help     display this help and exit\n      --version  output version information and exit\n\nIf no -e, --expression, -f, or --file option is given, then the first\nnon-option argument is taken as the sed script to interpret.  All\nremaining arguments are names of input files; if no input files are\nspecified, then the standard input is read.\n\nGNU sed home page: <https://www.gnu.org/software/sed/>.\nGeneral help using GNU software: <https://www.gnu.org/gethelp/>.\n"
+  status: 1
+- name: an unrecognized option
+  stdout: ""
+  stderr: "sed: unrecognized option '--bogus'\nUsage: sed [OPTION]... {script-only-if-no-other-script} [input-file]...\n\n  -n, --quiet, --silent\n                 suppress automatic printing of pattern space\n      --debug\n                 annotate program execution\n  -e script, --expression=script\n                 add the script to the commands to be executed\n  -f script-file, --file=script-file\n                 add the contents of script-file to the commands to be executed\n  --follow-symlinks\n                 follow symlinks when processing in place\n  -i[SUFFIX], --in-place[=SUFFIX]\n                 edit files in place (makes backup if SUFFIX supplied)\n  -l N, --line-length=N\n                 specify the desired line-wrap length for the 'l' command\n  --posix\n                 disable all GNU extensions.\n  -E, -r, --regexp-extended\n                 use extended regular expressions in the script\n                 (for portability use POSIX -E).\n  -s, --separate\n                 consider files as separate rather than as a single,\n                 continuous long stream.\n      --sandbox\n                 operate in sandbox mode (disable e/r/w commands).\n  -u, --unbuffered\n                 load minimal amounts of data from the input files and flush\n                 the output buffers more often\n  -z, --null-data\n                 separate lines by NUL characters\n      --help     display this help and exit\n      --version  output version information and exit\n\nIf no -e, --expression, -f, or --file option is given, then the first\nnon-option argument is taken as the sed script to interpret.  All\nremaining arguments are names of input files; if no input files are\nspecified, then the standard input is read.\n\nGNU sed home page: <https://www.gnu.org/software/sed/>.\nGeneral help using GNU software: <https://www.gnu.org/gethelp/>.\n"
+  status: 1
+- name: help
+  stdout: "Usage: sed [OPTION]... {script-only-if-no-other-script} [input-file]...\n\n  -n, --quiet, --silent\n                 suppress automatic printing of pattern space\n      --debug\n                 annotate program execution\n  -e script, --expression=script\n                 add the script to the commands to be executed\n  -f script-file, --file=script-file\n                 add the contents of script-file to the commands to be executed\n  --follow-symlinks\n                 follow symlinks when processing in place\n  -i[SUFFIX], --in-place[=SUFFIX]\n                 edit files in place (makes backup if SUFFIX supplied)\n  -l N, --line-length=N\n                 specify the desired line-wrap length for the 'l' command\n  --posix\n                 disable all GNU extensions.\n  -E, -r, --regexp-extended\n                 use extended regular expressions in the script\n                 (for portability use POSIX -E).\n  -s, --separate\n                 consider files as separate rather than as a single,\n                 continuous long stream.\n      --sandbox\n                 operate in sandbox mode (disable e/r/w commands).\n  -u, --unbuffered\n                 load minimal amounts of data from the input files and flush\n                 the output buffers more often\n  -z, --null-data\n                 separate lines by NUL characters\n      --help     display this help and exit\n      --version  output version information and exit\n\nIf no -e, --expression, -f, or --file option is given, then the first\nnon-option argument is taken as the sed script to interpret.  All\nremaining arguments are names of input files; if no input files are\nspecified, then the standard input is read.\n\nGNU sed home page: <https://www.gnu.org/software/sed/>.\nGeneral help using GNU software: <https://www.gnu.org/gethelp/>.\nE-mail bug reports to: <bug-sed@gnu.org>.\n"
+  stderr: ""
+  status: 0
+- name: version
+  stdout: "sed (GNU sed) 4.10\nCopyright (C) 2026 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nWritten by Jay Fenlason, Tom Lord, Ken Pizzini,\nPaolo Bonzini, Jim Meyering, and Assaf Gordon.\n\nThis sed program was built without SELinux support.\n\nGNU sed home page: <https://www.gnu.org/software/sed/>.\nGeneral help using GNU software: <https://www.gnu.org/gethelp/>.\nE-mail bug reports to: <bug-sed@gnu.org>.\n"
+  stderr: ""
+  status: 0

@@ -136,6 +136,7 @@ var known = map[string]Info{
 	"rmdir":         {Program: "GNU coreutils", Release: "9.12", Line: "rmdir (GNU coreutils) 9.12"},
 	"run-parts":     {Program: "run-parts of debianutils", Release: "5.24", Line: "Debian run-parts program, version 5.24"},
 	"sdiff":         {Program: "GNU diffutils", Release: "3.12", Line: "sdiff (GNU diffutils) 3.12", Job: JobStdin},
+	"sed":           {Program: "GNU sed", Release: "4.10", Line: "sed (GNU sed) 4.10", Job: JobStdin},
 	"seq":           {Program: "GNU coreutils", Release: "9.12", Line: "seq (GNU coreutils) 9.12"},
 	"setarch":       {Program: "util-linux", Release: "2.42.4", Line: "setarch from util-linux 2.42.4"},
 	"setpriv":       {Program: "util-linux", Release: "2.42.4", Line: "setpriv from util-linux 2.42.4"},

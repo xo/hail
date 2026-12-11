@@ -6,6 +6,7 @@ require (
 	github.com/benhoyt/goawk v1.33.0
 	github.com/goccy/go-yaml v1.19.2
 	github.com/mattn/go-runewidth v0.0.32
+	github.com/rwtodd/Go.Sed v0.0.0-20250326002959-ba712dc84b62
 	github.com/ulikunitz/xz v0.5.18
 	github.com/xo/hail/pattern v0.1.0
 	github.com/xo/inputrc v0.11.6
