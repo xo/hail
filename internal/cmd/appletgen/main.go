@@ -229,6 +229,11 @@ func versionLine(r row, ref reference) string {
 	case r.Reference == "patch":
 		// GNU patch names itself only once
 		return fmt.Sprintf("%s %s", ref.Program, ref.Release)
+	case r.Reference == "gawk":
+		// the applet awk runs GoAWK, which lacks most extensions of GNU
+		// awk. A script that finds "GNU Awk" in the version uses them, so
+		// the applet does not print that line (W137).
+		return ""
 	case r.Reference == "time":
 		// GNU time names itself with a capital T
 		return fmt.Sprintf("time (GNU Time) %s", ref.Release)

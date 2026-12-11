@@ -99,6 +99,11 @@ references:
     release: "4.11.0"
     license: GPL-3.0-or-later
     arch: findutils
+  gawk:
+    program: GNU Awk
+    release: "5.4.1"
+    license: GPL-3.0-or-later
+    arch: gawk
   grep:
     program: GNU grep
     release: "3.12"
@@ -363,8 +368,12 @@ applets:
     reason: "hail is the shell. A link named `sh` starts hail as `sh` (D19). `ash` and `hush` are other shells."
   - name: awk
     lists: [busybox]
-    tier: Out
-    reason: "Interpreters and editors, by rule 3 of the request."
+    tier: "3"
+    reference: gawk
+    package: awk
+    job: stdin
+    suites: [busybox]
+    reason: "The maintainer decided on 2026-12-12 that awk is an applet that runs GoAWK, a module, and need not give every answer of GNU awk (W137). \"awk\" in docs/APPLETS.md says what is off."
   - name: b2sum
     lists: [coreutils]
     tier: "1"

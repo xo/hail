@@ -338,6 +338,12 @@ var allowImports = set(
 	// RUNEWIDTH_EASTASIAN and the locale of the process, so an applet
 	// makes a Condition of its own and does not use the defaults.
 	"github.com/mattn/go-runewidth",
+	// GoAWK, which the applet awk runs (W137). The maintainer chose it on
+	// 2026-12-12. Its interpreter uses os and os/exec where a Config
+	// leaves a part out, so the applet gives every part, the files
+	// included, and sets NoExec.
+	"github.com/benhoyt/goawk/interp", "github.com/benhoyt/goawk/lexer",
+	"github.com/benhoyt/goawk/parser",
 )
 
 // set returns a set of the strings s.

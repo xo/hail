@@ -3,6 +3,7 @@ module github.com/xo/hail
 go 1.27.4
 
 require (
+	github.com/benhoyt/goawk v1.33.0
 	github.com/goccy/go-yaml v1.19.2
 	github.com/mattn/go-runewidth v0.0.32
 	github.com/ulikunitz/xz v0.5.18

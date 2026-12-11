@@ -1,0 +1,455 @@
+# The answers of GNU Awk 5.4.1, API 4.1, PMA Avon 8-g1, (GNU MPFR 4.2.2, GNU MP 6.3.0) to the cases in testdata/applets/awk.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: GNU Awk 5.4.1, API 4.1, PMA Avon 8-g1, (GNU MPFR 4.2.2, GNU MP 6.3.0)
+cases:
+- name: print a field
+  stdout: |
+    b
+    e
+  stderr: ""
+  status: 0
+- name: fields split on runs of blanks
+  stdout: |
+    a|c
+  stderr: ""
+  status: 0
+- name: the last field
+  stdout: |+
+    c
+    d
+
+  stderr: ""
+  status: 0
+- name: the number of fields and records
+  stdout: |
+    1 3
+    2 0
+    3 2
+  stderr: ""
+  status: 0
+- name: a field separator of -F
+  stdout: |
+    root 0
+    user 1000
+  stderr: ""
+  status: 0
+- name: a field separator as a separate argument
+  stdout: |
+    b
+    2
+  stderr: ""
+  status: 0
+- name: a field separator that is a regular expression
+  stdout: |
+    b
+  stderr: ""
+  status: 0
+- name: a tab as the field separator
+  stdout: |
+    c d
+  stderr: ""
+  status: 0
+- name: the long name of the field separator
+  stdout: |
+    b
+  stderr: ""
+  status: 0
+- name: the output field separator
+  stdout: |
+    a-b-c
+  stderr: ""
+  status: 0
+- name: a variable of -v
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+- name: two variables of -v
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+- name: an escape in a value of -v
+  stdout: "[a\tb]\n"
+  stderr: ""
+  status: 0
+- name: the long name of -v
+  stdout: |
+    6
+  stderr: ""
+  status: 0
+- name: an assignment among the operands
+  stdout: |
+    1 line one
+    1 line two
+    2 line one
+    2 line two
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      line one
+      line two
+    mode: "644"
+- name: BEGIN and END
+  stdout: |
+    start
+    end 3
+  stderr: ""
+  status: 0
+- name: only BEGIN reads no input
+  stdout: |
+    only
+  stderr: ""
+  status: 0
+- name: the sum of a column
+  stdout: |
+    102
+  stderr: ""
+  status: 0
+- name: printf
+  stdout: |
+    ab   | 3.14|042|2a|a|%
+  stderr: ""
+  status: 0
+- name: printf with a width from an argument
+  stdout: "[    42]\n"
+  stderr: ""
+  status: 0
+- name: the conversion of numbers to strings
+  stdout: |
+    0.333333 100000000 1000000 0.3 9007199254740992
+  stderr: ""
+  status: 0
+- name: an array that counts words
+  stdout: |
+    3 3 2
+  stderr: ""
+  status: 0
+- name: in and delete
+  stdout: |
+    0 1 1
+  stderr: ""
+  status: 0
+- name: a pattern that is a regular expression
+  stdout: |
+    banana
+    berry
+  stderr: ""
+  status: 0
+- name: a match on a field
+  stdout: |
+    a
+    c
+  stderr: ""
+  status: 0
+- name: a negated match
+  stdout: |
+    xyz
+  stderr: ""
+  status: 0
+- name: a range pattern
+  stdout: |
+    start
+    b
+    stop
+  stderr: ""
+  status: 0
+- name: match, RSTART and RLENGTH
+  stdout: |
+    4 3 123
+    0 -1
+  stderr: ""
+  status: 0
+- name: gsub
+  stdout: |
+    4 f00 b00
+    0 bar
+  stderr: ""
+  status: 0
+- name: sub
+  stdout: |
+    f[oo] boo
+  stderr: ""
+  status: 0
+- name: gsub on a field
+  stdout: |
+    a bAnAnA c
+  stderr: ""
+  status: 0
+- name: split
+  stdout: |
+    3 a c
+  stderr: ""
+  status: 0
+- name: split on a regular expression
+  stdout: |
+    3 b c
+  stderr: ""
+  status: 0
+- name: the functions of strings
+  stdout: |
+    5 ell 3 HELLO hello
+  stderr: ""
+  status: 0
+- name: sprintf
+  stdout: |
+    003.1-x
+  stderr: ""
+  status: 0
+- name: the functions of numbers
+  stdout: |
+    3 -3 4 1 0 1
+  stderr: ""
+  status: 0
+- name: a function of the program
+  stdout: |
+    3628800
+  stderr: ""
+  status: 0
+- name: next
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: exit with a status
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 3
+- name: exit runs END
+  stdout: |
+    end
+  stderr: ""
+  status: 1
+- name: getline from the input
+  stdout: |
+    got two
+  stderr: ""
+  status: 0
+- name: getline from a file
+  stdout: |
+    <line one>
+    <line two>
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      line one
+      line two
+    mode: "644"
+- name: getline from a file that does not exist
+  stdout: |
+    -1
+  stderr: ""
+  status: 0
+- name: a file operand
+  stdout: |
+    f1 1 1 line one
+    f1 2 2 line two
+    f1 1 3 line one
+    f1 2 4 line two
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      line one
+      line two
+    mode: "644"
+- name: the standard input as the operand -
+  stdout: |
+    f1:line one
+    f1:line two
+    -:from stdin
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      line one
+      line two
+    mode: "644"
+- name: a file operand that does not exist
+  stdout: ""
+  stderr: "awk: fatal: cannot open file `nofile' for reading: No such file or directory\n"
+  status: 2
+- name: print to a file
+  stdout: |
+    read a
+    read b
+  stderr: ""
+  status: 0
+  files:
+  - path: out
+    data: |
+      a
+      b
+    mode: "644"
+- name: append to a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      line one
+      line two
+      added
+    mode: "644"
+- name: print to the standard error
+  stdout: |
+    to out
+  stderr: |
+    to err
+  status: 0
+- name: the program from a file
+  stdout: "1: line one\n2: line two\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f1
+    data: |
+      line one
+      line two
+    mode: "644"
+  - path: prog.awk
+    data: "{ print NR \": \" $0 }\n"
+    mode: "644"
+- name: two program files
+  stdout: |
+    a
+    b x
+  stderr: ""
+  status: 0
+  files:
+  - path: a.awk
+    data: |
+      BEGIN { print "a" }
+    mode: "644"
+  - path: b.awk
+    data: "{ print \"b\", $0 }\n"
+    mode: "644"
+- name: a program file that does not exist
+  stdout: ""
+  stderr: "awk: fatal: cannot open source file `nofile' for reading: No such file or directory\n"
+  status: 2
+- name: ARGV and ARGC
+  stdout: |
+    0 awk
+    1 x
+    2 y
+  stderr: ""
+  status: 0
+- name: ENVIRON
+  stdout: |
+    value
+  stderr: ""
+  status: 0
+- name: RS empty reads paragraphs
+  stdout: "1: a/3\n2: d/2\n"
+  stderr: ""
+  status: 0
+- name: a record separator of one character
+  stdout: |
+    1 a
+    2 b
+    3 c
+  stderr: ""
+  status: 0
+- name: the output record separator
+  stdout: |
+    a|b|
+  stderr: ""
+  status: 0
+- name: a comparison of numbers and strings
+  stdout: |
+    0 1
+  stderr: ""
+  status: 0
+- name: the uninitialized value
+  stdout: |
+    0 [] 0
+  stderr: ""
+  status: 0
+- name: assigning a field past NF
+  stdout: |
+    a b   e
+    5
+  stderr: ""
+  status: 0
+- name: assigning NF
+  stdout: |
+    a b
+  stderr: ""
+  status: 0
+- name: a division by zero
+  stdout: ""
+  stderr: "awk: cmd. line:1: fatal: division by zero attempted\n"
+  status: 2
+- name: a syntax error
+  stdout: ""
+  stderr: "awk: cmd. line:1: BEGIN { print\nawk: cmd. line:1:              ^ unexpected newline or end of string\n"
+  status: 1
+- name: no program
+  stdout: ""
+  stderr: "Usage: awk [POSIX or GNU style options] -f progfile [--] file ...\nUsage: awk [POSIX or GNU style options] [--] 'program' file ...\nPOSIX options:\t\tGNU long options: (standard)\n\t-f progfile\t\t--file=progfile\n\t-F fs\t\t\t--field-separator=fs\n\t-v var=val\t\t--assign=var=val\nShort options:\t\tGNU long options: (extensions)\n\t-b\t\t\t--characters-as-bytes\n\t-c\t\t\t--traditional\n\t-C\t\t\t--copyright\n\t-d[file]\t\t--dump-variables[=file]\n\t-D[file]\t\t--debug[=file]\n\t-e 'program-text'\t--source='program-text'\n\t-E file\t\t\t--exec=file\n\t-g\t\t\t--gen-pot\n\t-h\t\t\t--help\n\t-i includefile\t\t--include=includefile\n\t-I\t\t\t--trace\n\t-k\t\t\t--csv\n\t-l library\t\t--load=library\n\t-L[fatal|invalid|no-ext]\t--lint[=fatal|invalid|no-ext]\n\t-M\t\t\t--bignum\n\t-N\t\t\t--use-lc-numeric\n\t-n\t\t\t--non-decimal-data\n\t-o[file]\t\t--pretty-print[=file]\n\t-O\t\t\t--optimize\n\t-p[file]\t\t--profile[=file]\n\t-P\t\t\t--posix\n\t-r\t\t\t--re-interval\n\t-s\t\t\t--no-optimize\n\t-S\t\t\t--sandbox\n\t-t\t\t\t--lint-old\n\t-V\t\t\t--version\n\nTo report bugs, use the `gawkbug' program.\nFor full instructions, see the node `Bugs' in `gawk.info'\nwhich is section `Reporting Problems and Bugs' in the\nprinted version.  This same information may be found at\nhttps://www.gnu.org/software/gawk/manual/html_node/Bugs.html.\nPLEASE do NOT try to report bugs by posting in comp.lang.awk,\nor by using a web forum such as Stack Overflow.\n\nSource code for gawk formal releases may be obtained from\nhttps://ftp.gnu.org/gnu/gawk/.\n\nSource code for gawk beta releases may be obtained from\nhttps://www.skeeve.com/gawk/.\n\nAlpha and beta releases have a version number >= 60 or that end in a letter.\n\ngawk is a pattern scanning and processing language.\nBy default it reads standard input and writes standard output.\n\nExamples:\n\tawk '{ sum += $1 }; END { print sum }' file\n\tawk -F: '{ print $1 }' /etc/passwd\n"
+  status: 1
+- name: a value of -v with no equals sign
+  stdout: ""
+  stderr: "awk: `x' argument to `-v' not in `var=value' form\n\nUsage: awk [POSIX or GNU style options] -f progfile [--] file ...\nUsage: awk [POSIX or GNU style options] [--] 'program' file ...\nPOSIX options:\t\tGNU long options: (standard)\n\t-f progfile\t\t--file=progfile\n\t-F fs\t\t\t--field-separator=fs\n\t-v var=val\t\t--assign=var=val\nShort options:\t\tGNU long options: (extensions)\n\t-b\t\t\t--characters-as-bytes\n\t-c\t\t\t--traditional\n\t-C\t\t\t--copyright\n\t-d[file]\t\t--dump-variables[=file]\n\t-D[file]\t\t--debug[=file]\n\t-e 'program-text'\t--source='program-text'\n\t-E file\t\t\t--exec=file\n\t-g\t\t\t--gen-pot\n\t-h\t\t\t--help\n\t-i includefile\t\t--include=includefile\n\t-I\t\t\t--trace\n\t-k\t\t\t--csv\n\t-l library\t\t--load=library\n\t-L[fatal|invalid|no-ext]\t--lint[=fatal|invalid|no-ext]\n\t-M\t\t\t--bignum\n\t-N\t\t\t--use-lc-numeric\n\t-n\t\t\t--non-decimal-data\n\t-o[file]\t\t--pretty-print[=file]\n\t-O\t\t\t--optimize\n\t-p[file]\t\t--profile[=file]\n\t-P\t\t\t--posix\n\t-r\t\t\t--re-interval\n\t-s\t\t\t--no-optimize\n\t-S\t\t\t--sandbox\n\t-t\t\t\t--lint-old\n\t-V\t\t\t--version\n\nTo report bugs, use the `gawkbug' program.\nFor full instructions, see the node `Bugs' in `gawk.info'\nwhich is section `Reporting Problems and Bugs' in the\nprinted version.  This same information may be found at\nhttps://www.gnu.org/software/gawk/manual/html_node/Bugs.html.\nPLEASE do NOT try to report bugs by posting in comp.lang.awk,\nor by using a web forum such as Stack Overflow.\n\nSource code for gawk formal releases may be obtained from\nhttps://ftp.gnu.org/gnu/gawk/.\n\nSource code for gawk beta releases may be obtained from\nhttps://www.skeeve.com/gawk/.\n\nAlpha and beta releases have a version number >= 60 or that end in a letter.\n\ngawk is a pattern scanning and processing language.\nBy default it reads standard input and writes standard output.\n\nExamples:\n\tawk '{ sum += $1 }; END { print sum }' file\n\tawk -F: '{ print $1 }' /etc/passwd\n"
+  status: 1
+- name: system is off
+  stdout: |
+    hi
+  stderr: ""
+  status: 0
+- name: a pipe to a command is off
+  stdout: |
+    x
+  stderr: ""
+  status: 0
+- name: a file that does not open to write
+  stdout: ""
+  stderr: "awk: cmd. line:1: fatal: cannot redirect to `nodir/x': No such file or directory\n"
+  status: 2
+- name: a directory operand
+  stdout: |
+    line one
+  stderr: "awk: warning: command line argument `d' is a directory: skipped\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f1
+    data: |
+      line one
+    mode: "644"
+- name: the help
+  stdout: "Usage: awk [POSIX or GNU style options] -f progfile [--] file ...\nUsage: awk [POSIX or GNU style options] [--] 'program' file ...\nPOSIX options:\t\tGNU long options: (standard)\n\t-f progfile\t\t--file=progfile\n\t-F fs\t\t\t--field-separator=fs\n\t-v var=val\t\t--assign=var=val\nShort options:\t\tGNU long options: (extensions)\n\t-b\t\t\t--characters-as-bytes\n\t-c\t\t\t--traditional\n\t-C\t\t\t--copyright\n\t-d[file]\t\t--dump-variables[=file]\n\t-D[file]\t\t--debug[=file]\n\t-e 'program-text'\t--source='program-text'\n\t-E file\t\t\t--exec=file\n\t-g\t\t\t--gen-pot\n\t-h\t\t\t--help\n\t-i includefile\t\t--include=includefile\n\t-I\t\t\t--trace\n\t-k\t\t\t--csv\n\t-l library\t\t--load=library\n\t-L[fatal|invalid|no-ext]\t--lint[=fatal|invalid|no-ext]\n\t-M\t\t\t--bignum\n\t-N\t\t\t--use-lc-numeric\n\t-n\t\t\t--non-decimal-data\n\t-o[file]\t\t--pretty-print[=file]\n\t-O\t\t\t--optimize\n\t-p[file]\t\t--profile[=file]\n\t-P\t\t\t--posix\n\t-r\t\t\t--re-interval\n\t-s\t\t\t--no-optimize\n\t-S\t\t\t--sandbox\n\t-t\t\t\t--lint-old\n\t-V\t\t\t--version\n\nTo report bugs, use the `gawkbug' program.\nFor full instructions, see the node `Bugs' in `gawk.info'\nwhich is section `Reporting Problems and Bugs' in the\nprinted version.  This same information may be found at\nhttps://www.gnu.org/software/gawk/manual/html_node/Bugs.html.\nPLEASE do NOT try to report bugs by posting in comp.lang.awk,\nor by using a web forum such as Stack Overflow.\n\nSource code for gawk formal releases may be obtained from\nhttps://ftp.gnu.org/gnu/gawk/.\n\nSource code for gawk beta releases may be obtained from\nhttps://www.skeeve.com/gawk/.\n\nAlpha and beta releases have a version number >= 60 or that end in a letter.\n\ngawk is a pattern scanning and processing language.\nBy default it reads standard input and writes standard output.\n\nExamples:\n\tawk '{ sum += $1 }; END { print sum }' file\n\tawk -F: '{ print $1 }' /etc/passwd\n"
+  stderr: ""
+  status: 0
+- name: the version
+  stdout: |
+    GNU Awk 5.4.1, API 4.1, PMA Avon 8-g1, (GNU MPFR 4.2.2, GNU MP 6.3.0)
+    Copyright (C) 1989, 1991-2026 Free Software Foundation.
+    
+    This program is free software; you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation; either version 3 of the License, or
+    (at your option) any later version.
+    
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    
+    You should have received a copy of the GNU General Public License
+    along with this program. If not, see http://www.gnu.org/licenses/.
+  stderr: ""
+  status: 0

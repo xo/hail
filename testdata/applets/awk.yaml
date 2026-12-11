@@ -1,0 +1,210 @@
+# The cases of the applet awk (D51, W137). internal/cmd/appletgolden records
+# the answers of GNU awk to them in golden/awk.yaml. The applet runs GoAWK,
+# and the maintainer accepts that it differs from GNU awk. A case where it
+# differs is skipped with the reason.
+cases:
+  - name: print a field
+    args: [awk, "{ print $2 }"]
+    stdin: "a b c\nd e f\n"
+  - name: fields split on runs of blanks
+    args: [awk, "{ print $1 \"|\" $3 }"]
+    stdin: "  a \t b   c  \n"
+  - name: the last field
+    args: [awk, "{ print $NF }"]
+    stdin: "a b c\nd\n\n"
+  - name: the number of fields and records
+    args: [awk, "{ print NR, NF }"]
+    stdin: "a b c\n\nd e\n"
+  - name: a field separator of -F
+    args: [awk, "-F:", "{ print $1, $3 }"]
+    stdin: "root:x:0:0\nuser:x:1000:1000\n"
+  - name: a field separator as a separate argument
+    args: [awk, -F, ",", "{ print $2 }"]
+    stdin: "a,b,c\n1,2,3\n"
+  - name: a field separator that is a regular expression
+    args: [awk, "-F[,;]+", "{ print $2 }"]
+    stdin: "a,;b;c\n"
+  - name: a tab as the field separator
+    args: [awk, "-F\\t", "{ print $2 }"]
+    stdin: "a b\tc d\te\n"
+  - name: the long name of the field separator
+    args: [awk, --field-separator=:, "{ print $2 }"]
+    stdin: "a:b\n"
+  - name: the output field separator
+    args: [awk, "BEGIN { OFS = \"-\" } { $1 = $1; print }"]
+    stdin: "a b c\n"
+  - name: a variable of -v
+    args: [awk, -v, "x=hello", "BEGIN { print x }"]
+  - name: two variables of -v
+    args: [awk, -v, "a=1", -v, "b=2", "BEGIN { print a + b }"]
+  - name: an escape in a value of -v
+    args: [awk, -v, "x=a\\tb", "BEGIN { printf \"[%s]\\n\", x }"]
+  - name: the long name of -v
+    args: [awk, --assign=n=3, "BEGIN { print n * 2 }"]
+  - name: an assignment among the operands
+    args: [awk, "{ print x, $0 }", "x=1", f1, "x=2", f1]
+    files: &f1
+      - {path: f1, data: "line one\nline two\n"}
+  - name: BEGIN and END
+    args: [awk, "BEGIN { print \"start\" } { n++ } END { print \"end\", n }"]
+    stdin: "a\nb\nc\n"
+  - name: only BEGIN reads no input
+    args: [awk, "BEGIN { print \"only\" }"]
+    stdin: "never read\n"
+  - name: the sum of a column
+    args: [awk, "{ s += $2 } END { print s }"]
+    stdin: "foo 12\nbar 34\nbaz 56\n"
+  - name: printf
+    args: [awk, "{ printf \"%-5s|%5.2f|%03d|%x|%c|%%\\n\", $1, $2, $3, $3, $1 }"]
+    stdin: "ab 3.14159 42\n"
+  - name: printf with a width from an argument
+    args: [awk, "BEGIN { printf \"[%*d]\\n\", 6, 42 }"]
+  - name: the conversion of numbers to strings
+    args: [awk, "BEGIN { print 1/3, 100000000, 1e6, 0.1 + 0.2, 2^53 }"]
+  - name: an array that counts words
+    args: [awk, "{ for (i = 1; i <= NF; i++) c[$i]++ } END { n = 0; for (w in c) n++; print n, c[\"a\"], c[\"b\"] }"]
+    stdin: "a b a\nb a c\n"
+  - name: in and delete
+    args: [awk, "BEGIN { a[1]; a[2]; delete a[1]; print (1 in a), (2 in a), length(a) }"]
+  - name: a pattern that is a regular expression
+    args: [awk, "/^b/"]
+    stdin: "apple\nbanana\nberry\ncherry\n"
+  - name: a match on a field
+    args: [awk, "$2 ~ /^[0-9]+$/ { print $1 }"]
+    stdin: "a 12\nb x3\nc 7\n"
+  - name: a negated match
+    args: [awk, "$0 !~ /a/"]
+    stdin: "abc\nxyz\nbar\n"
+  - name: a range pattern
+    args: [awk, "/start/,/stop/"]
+    stdin: "a\nstart\nb\nstop\nc\n"
+  - name: match, RSTART and RLENGTH
+    args: [awk, "{ if (match($0, /[0-9]+/)) print RSTART, RLENGTH, substr($0, RSTART, RLENGTH); else print 0, RLENGTH }"]
+    stdin: "abc123def\nnone\n"
+  - name: gsub
+    args: [awk, "{ n = gsub(/o/, \"0\"); print n, $0 }"]
+    stdin: "foo boo\nbar\n"
+  - name: sub
+    args: [awk, "{ sub(/o+/, \"[&]\"); print }"]
+    stdin: "foo boo\n"
+  - name: gsub on a field
+    args: [awk, "{ gsub(/a/, \"A\", $2); print }"]
+    stdin: "a  banana  c\n"
+  - name: split
+    args: [awk, "BEGIN { n = split(\"a:b:c\", p, \":\"); print n, p[1], p[3] }"]
+  - name: split on a regular expression
+    args: [awk, "BEGIN { n = split(\"a1b22c\", p, /[0-9]+/); print n, p[2], p[3] }"]
+  - name: the functions of strings
+    args: [awk, "BEGIN { s = \"Hello\"; print length(s), substr(s, 2, 3), index(s, \"l\"), toupper(s), tolower(s) }"]
+  - name: sprintf
+    args: [awk, "BEGIN { s = sprintf(\"%05.1f-%s\", 3.14159, \"x\"); print s }"]
+  - name: the functions of numbers
+    args: [awk, "BEGIN { print int(3.9), int(-3.9), sqrt(16), exp(0), log(1), 7 % 3 }"]
+  - name: a function of the program
+    args: [awk, "function f(n) { return n <= 1 ? 1 : n * f(n - 1) } BEGIN { print f(10) }"]
+  - name: next
+    args: [awk, "/skip/ { next } { print }"]
+    stdin: "a\nskip me\nb\n"
+  - name: exit with a status
+    args: [awk, "{ print; if (NR == 2) exit 3 }"]
+    stdin: "a\nb\nc\n"
+  - name: exit runs END
+    args: [awk, "{ exit 1 } END { print \"end\" }"]
+    stdin: "a\n"
+  - name: getline from the input
+    args: [awk, "NR == 1 { getline; print \"got\", $0 }"]
+    stdin: "one\ntwo\nthree\n"
+  - name: getline from a file
+    args: [awk, "BEGIN { while ((getline l < \"f1\") > 0) print \"<\" l \">\" }"]
+    files: *f1
+  - name: getline from a file that does not exist
+    args: [awk, "BEGIN { print (getline l < \"nofile\") }"]
+  - name: a file operand
+    args: [awk, "{ print FILENAME, FNR, NR, $0 }", f1, f1]
+    files: *f1
+  - name: the standard input as the operand -
+    args: [awk, "{ print FILENAME \":\" $0 }", f1, "-"]
+    stdin: "from stdin\n"
+    files: *f1
+  - name: a file operand that does not exist
+    args: [awk, "{ print }", nofile]
+  - name: print to a file
+    args: [awk, "{ print $1 > \"out\" } END { close(\"out\"); while ((getline l < \"out\") > 0) print \"read\", l }"]
+    stdin: "a 1\nb 2\n"
+  - name: append to a file
+    args: [awk, "{ print >> \"f1\" }"]
+    stdin: "added\n"
+    files: *f1
+  - name: print to the standard error
+    args: [awk, "BEGIN { print \"to err\" > \"/dev/stderr\"; print \"to out\" }"]
+  - name: the program from a file
+    args: [awk, -f, prog.awk, f1]
+    files:
+      - {path: prog.awk, data: "{ print NR \": \" $0 }\n"}
+      - {path: f1, data: "line one\nline two\n"}
+  - name: two program files
+    args: [awk, -f, a.awk, -f, b.awk]
+    stdin: "x\n"
+    files:
+      - {path: a.awk, data: "BEGIN { print \"a\" }\n"}
+      - {path: b.awk, data: "{ print \"b\", $0 }\n"}
+  - name: a program file that does not exist
+    args: [awk, -f, nofile]
+  - name: ARGV and ARGC
+    args: [awk, "BEGIN { for (i = 0; i < ARGC; i++) print i, ARGV[i] }", x, y]
+  - name: ENVIRON
+    args: [awk, "BEGIN { print ENVIRON[\"AWKTEST\"] }"]
+    env: [AWKTEST=value]
+  - name: RS empty reads paragraphs
+    args: [awk, "BEGIN { RS = \"\" } { print NR \": \" $1 \"/\" NF }"]
+    stdin: "a b\nc\n\n\nd e\n"
+  - name: a record separator of one character
+    args: [awk, "BEGIN { RS = \";\" } { print NR, $0 }"]
+    stdin: "a;b;c"
+  - name: the output record separator
+    args: [awk, "BEGIN { ORS = \"|\" } { print } END { printf \"\\n\" }"]
+    stdin: "a\nb\n"
+  - name: a comparison of numbers and strings
+    args: [awk, "{ print ($1 < $2), ($1 \"\" < $2 \"\") }"]
+    stdin: "10 9\n"
+  - name: the uninitialized value
+    args: [awk, "BEGIN { print x + 0, \"[\" x \"]\", length(x) }"]
+  - name: assigning a field past NF
+    args: [awk, "{ $5 = \"e\"; print; print NF }"]
+    stdin: "a b\n"
+  - name: assigning NF
+    args: [awk, "{ NF = 2; print }"]
+    stdin: "a b c d\n"
+  - name: a division by zero
+    args: [awk, "BEGIN { x = 1 / 0 }"]
+    skip: "GoAWK writes \"division by zero\", and GNU awk names the line and writes \"division by zero attempted\""
+  - name: a syntax error
+    args: [awk, "BEGIN { print"]
+    skip: "GoAWK writes other words and another column than GNU awk"
+  - name: no program
+    args: [awk]
+    skip: "GNU awk writes its whole usage, and the applet writes a short message"
+  - name: a value of -v with no equals sign
+    args: [awk, -v, x, "BEGIN { print x }"]
+    skip: "GNU awk writes its whole usage after the message"
+  - name: system is off
+    args: [awk, "BEGIN { system(\"echo hi\") }"]
+    skip: "GoAWK starts a command with os/exec, so the applet turns system() off (W137)"
+  - name: a pipe to a command is off
+    args: [awk, "BEGIN { print \"x\" | \"cat\" }"]
+    skip: "GoAWK starts a command with os/exec, so the applet turns pipes off (W137)"
+  - name: a file that does not open to write
+    args: [awk, "BEGIN { print \"x\" > \"nodir/x\" }"]
+    skip: "GNU awk names the line of the program in the message, and the applet does not"
+  - name: a directory operand
+    args: [awk, "{ print }", d, f1]
+    files:
+      - {path: d, dir: true}
+      - {path: f1, data: "line one\n"}
+    skip: "GNU awk warns and skips a directory operand, and the applet ends with an error"
+  - name: the help
+    args: [awk, --help]
+    skip: "the help of hail has its own words (D53)"
+  - name: the version
+    args: [awk, --version]
+    skip: "the version of hail names hail, and the applet does not name GNU Awk"

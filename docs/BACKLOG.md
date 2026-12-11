@@ -3459,3 +3459,24 @@ under Go and TinyGo. In the browser, `id` printed
 `ls -l /` showed root as the owner of each folder, and `touch /etc/x`
 failed with "Permission denied". The times that `ls -l` shows are in UTC,
 because the page sets no time zone.
+
+## W137. The applet awk, on goawk: Done
+
+The maintainer decided on 2026-12-12 that `awk` is an applet that runs
+GoAWK, the module `github.com/benhoyt/goawk`, and that it does not have to
+give every answer of GNU awk. "awk" in [APPLETS.md](APPLETS.md) holds the
+decision and the differences.
+
+- `applets/awk` parses the flags with ox and gives GoAWK the standard
+  files, the environment and the file system of the invocation.
+- `system()`, `cmd | getline` and `print | cmd` are off, because GoAWK
+  starts a command with `os/exec`. They need a hook in GoAWK to run
+  through the runner of the invocation. A maintainer decides whether to
+  ask GoAWK for one.
+- The manifest gives `awk` the tier 3 and the reference GNU awk 5.4.1.
+  The applet does not print the version line of GNU awk.
+
+The 61 cases in `testdata/applets/awk.yaml` that run pass under Go and
+TinyGo against the answers of GNU awk 5.4.1. Ten more record a difference
+and are skipped. `TestOwnAnswers` checks the messages of the applet where
+it differs.

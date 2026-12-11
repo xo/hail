@@ -1,0 +1,351 @@
+// Package awk is the applet awk. It runs the interpreter of GoAWK, a module
+// under the MIT license, and takes the flags of GNU awk that POSIX names
+// (W137). The maintainer decided on 2026-12-12 that awk wraps GoAWK and
+// need not give every answer of GNU awk, which is its reference (D51).
+//
+// GoAWK reaches the files through the invocation. It starts a command for
+// system() and for a pipe with os/exec, which no applet may use (rule 14 of
+// AGENTS.md, D49). So those are off, and a program that uses one ends with
+// an error.
+package awk
+
+import (
+	"bufio"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"strings"
+	"syscall"
+
+	"github.com/benhoyt/goawk/interp"
+	"github.com/benhoyt/goawk/lexer"
+	"github.com/benhoyt/goawk/parser"
+	"github.com/xo/hail/applet"
+	"github.com/xo/hail/vfs"
+	"github.com/xo/ox"
+)
+
+// Awk is the applet awk.
+var Awk = &applet.Command{Name: "awk", Run: run}
+
+// cmdLine names a program from the command line in a message, as GNU awk
+// names it.
+const cmdLine = "cmd. line"
+
+// source is one part of the program: the text of -e or of the operand, or
+// the content of a file of -f.
+type source struct {
+	name string
+	text string
+}
+
+// options holds what the flags of awk ask for.
+type options struct {
+	fs      string
+	fsSet   bool
+	assigns []string
+	sources []source
+	csv     bool
+}
+
+// run runs awk.
+func run(ctx context.Context, inv *applet.Invocation) applet.Result {
+	var o options
+	// The order of -f and -e is the order of the parts of the program, so
+	// a file of -f is read after the parse of the flags.
+	var parts []source
+	ops, res, ok := inv.Parse(applet.Spec{
+		Usage:         "scan files for patterns and run the actions of an AWK program on them",
+		Operands:      "[PROGRAM] [FILE]...",
+		StopAtOperand: true,
+		HelpShort:     "h",
+		VersionShort:  "V",
+		Flags: ox.Flags().
+			Var("file", "read the program from FILE", ox.HookT, ox.Default(func(_ *ox.Context, s string) error {
+				parts = append(parts, source{name: s})
+				return nil
+			}), ox.Short("f"), ox.Spec("FILE")).
+			Var("field-separator", "split the fields of each record with FS", ox.HookT, ox.Default(func(_ *ox.Context, s string) error {
+				o.fs, o.fsSet = s, true
+				return nil
+			}), ox.Short("F"), ox.Spec("FS")).
+			Var("assign", "set the variable VAR to VALUE before the program runs", ox.HookT, ox.Default(func(_ *ox.Context, s string) error {
+				o.assigns = append(o.assigns, s)
+				return nil
+			}), ox.Short("v"), ox.Spec("VAR=VALUE")).
+			Var("source", "use PROGRAM-TEXT as a part of the program", ox.HookT, ox.Default(func(_ *ox.Context, s string) error {
+				parts = append(parts, source{name: cmdLine, text: s})
+				return nil
+			}), ox.Short("e"), ox.Spec("PROGRAM-TEXT")).
+			Bool("csv", "read the input as comma-separated values", ox.Short("k"), ox.Bind(&o.csv)),
+	})
+	if !ok {
+		return res
+	}
+	if len(parts) == 0 {
+		if len(ops) == 0 {
+			inv.Errorf("no program: give the program as the first operand, or with -f or -e")
+			_, _ = fmt.Fprintf(inv.Stderr, "Try '%s --help' for more information.\n", inv.Name())
+			return applet.Exit(1)
+		}
+		parts = []source{{name: cmdLine, text: ops[0]}}
+		ops = ops[1:]
+	}
+	for i, p := range parts {
+		if p.name == cmdLine {
+			continue
+		}
+		text, err := readSource(inv, p.name)
+		if err != nil {
+			inv.Errorf("fatal: cannot open source file %s for reading: %s", gnuQuote(p.name), applet.ErrorText(err))
+			return applet.Exit(2)
+		}
+		parts[i].text = text
+	}
+	o.sources = parts
+	return execute(ctx, inv, &o, ops)
+}
+
+// readSource reads the file of -f name, or the standard input for "-".
+func readSource(inv *applet.Invocation, name string) (string, error) {
+	var r io.Reader = inv.Stdin
+	if name != "-" {
+		f, err := inv.Open(name)
+		if err != nil {
+			return "", err
+		}
+		defer f.Close()
+		r = f
+	}
+	b, err := io.ReadAll(r)
+	if err != nil {
+		return "", err
+	}
+	return string(b), nil
+}
+
+// execute parses the program of o and runs it on the operands args.
+func execute(ctx context.Context, inv *applet.Invocation, o *options, args []string) applet.Result {
+	text, lines := join(o.sources)
+	prog, err := parser.ParseProgram([]byte(text), nil)
+	if err != nil {
+		var pe *parser.ParseError
+		if !errors.As(err, &pe) {
+			inv.Errorf("%s", err)
+			return applet.Exit(1)
+		}
+		parseError(inv, text, lines, pe)
+		return applet.Exit(1)
+	}
+	vars := []string{}
+	if o.fsSet {
+		vars = append(vars, "FS", o.fs)
+	}
+	for _, a := range o.assigns {
+		name, value, ok := strings.Cut(a, "=")
+		if !ok || name == "" {
+			inv.Errorf("%s argument to %s not in %s form", gnuQuote(a), gnuQuote("-v"), gnuQuote("var=value"))
+			return applet.Exit(1)
+		}
+		// awk reads the escapes of a value of -v, as in a string of
+		// the program.
+		if s, err := lexer.Unescape(value); err == nil {
+			value = s
+		}
+		vars = append(vars, name, value)
+	}
+	out := &writer{w: inv.Stdout}
+	var output io.Writer = out
+	var buf *bufio.Writer
+	if !inv.IsTerminal(1) {
+		buf = bufio.NewWriterSize(out, 64*1024)
+		output = buf
+	}
+	fsys := &files{inv: inv}
+	cfg := &interp.Config{
+		Stdin:      inv.Stdin,
+		Output:     output,
+		Error:      inv.Stderr,
+		Argv0:      inv.ShortName(),
+		Args:       args,
+		Vars:       vars,
+		Environ:    environ(inv.Env),
+		FileSystem: fsys,
+		NoExec:     true,
+	}
+	if o.csv {
+		cfg.InputMode = interp.CSVMode
+	}
+	it, err := interp.New(prog)
+	if err != nil {
+		inv.Errorf("fatal: %s", err)
+		return applet.Exit(2)
+	}
+	status, err := it.ExecuteContext(ctx, cfg)
+	if buf != nil {
+		_ = buf.Flush()
+	}
+	switch {
+	case ctx.Err() != nil:
+		return applet.Canceled(ctx)
+	case out.err != nil:
+		return inv.WriteError(out.err)
+	case err != nil:
+		runError(inv, fsys, err)
+		return applet.Exit(2)
+	}
+	return applet.Exit(status & 0xff)
+}
+
+// join joins the parts of the program, each on lines of its own, and
+// returns the text with the part of each line.
+func join(parts []source) (string, []line) {
+	var b strings.Builder
+	var lines []line
+	for _, p := range parts {
+		text := p.text
+		if !strings.HasSuffix(text, "\n") {
+			text += "\n"
+		}
+		n := strings.Count(text, "\n")
+		for i := range n {
+			lines = append(lines, line{name: p.name, n: i + 1})
+		}
+		b.WriteString(text)
+	}
+	return b.String(), lines
+}
+
+// line is the place of a line of the joined program: its part and its
+// number in that part.
+type line struct {
+	name string
+	n    int
+}
+
+// parseError writes the error pe of the parse of the program text, as GNU
+// awk writes a syntax error: the line, and a caret under the column.
+func parseError(inv *applet.Invocation, text string, lines []line, pe *parser.ParseError) {
+	n, col := pe.Position.Line, max(pe.Position.Column-1, 0)
+	if n > len(lines) {
+		// An error at the end of the text points past the last line.
+		n, col = len(lines), -1
+	}
+	n = max(n, 1)
+	where := fmt.Sprintf("%s:%d", lines[n-1].name, lines[n-1].n)
+	src := strings.Split(text, "\n")[n-1]
+	if col < 0 {
+		col = len(src)
+	}
+	inv.Errorf("%s: %s", where, src)
+	inv.Errorf("%s: %s^ %s", where, strings.Repeat(" ", col), pe.Message)
+}
+
+// runError writes the error err that ended the program, which used the
+// files fsys.
+func runError(inv *applet.Invocation, fsys *files, err error) {
+	var pe *fs.PathError
+	switch {
+	case errors.As(err, &pe):
+		// A file operand that does not open.
+		inv.Errorf("fatal: cannot open file %s for reading: %s", gnuQuote(pe.Path), applet.ErrorText(pe.Err))
+		return
+	case fsys.failed != nil:
+		// GoAWK ends the program when print > FILE does not open, and
+		// keeps only the text of the error.
+		inv.Errorf("fatal: cannot redirect to %s: %s", gnuQuote(fsys.failed.Path), applet.ErrorText(fsys.failed.Err))
+		return
+	}
+	msg := err.Error()
+	if m, ok := strings.CutSuffix(msg, " due to NoExec"); ok {
+		// system(), cmd | getline and print | cmd.
+		msg = m + ": the applet awk does not run commands"
+	}
+	inv.Errorf("fatal: %s", msg)
+}
+
+// gnuQuote quotes s as the messages of GNU awk do, as in `x'.
+func gnuQuote(s string) string {
+	return "`" + s + "'"
+}
+
+// environ returns the variables env as the pairs of name and value that
+// GoAWK puts in ENVIRON.
+func environ(env applet.Environ) []string {
+	pairs := make([]string, 0, 2*len(env))
+	for _, kv := range env {
+		if name, value, ok := strings.Cut(kv, "="); ok {
+			pairs = append(pairs, name, value)
+		}
+	}
+	return pairs
+}
+
+// writer is the standard output. It keeps the first error of a write, so
+// that awk ends as a program ends on an error of its output (D49).
+type writer struct {
+	w   io.Writer
+	err error
+}
+
+func (w *writer) Write(p []byte) (int, error) {
+	if w.err != nil {
+		return 0, w.err
+	}
+	n, err := w.w.Write(p)
+	if err != nil {
+		w.err = err
+	}
+	return n, err
+}
+
+// files gives GoAWK the files of the invocation, for the file operands,
+// getline < FILE, print > FILE and print >> FILE. GoAWK cleans a relative
+// name, as in "./x" to "x", and the invocation makes it relative to its
+// working directory.
+type files struct {
+	inv *applet.Invocation
+	// failed is the error of the last file that did not open to write.
+	failed *fs.PathError
+}
+
+// Open opens the file name to read. A directory does not open, so that
+// getline < DIR returns -1, as in GNU awk.
+func (f *files) Open(name string) (fs.File, error) {
+	file, err := f.inv.Open(name)
+	if err != nil {
+		return nil, err
+	}
+	if fi, err := file.Stat(); err == nil && fi.IsDir() {
+		_ = file.Close()
+		return nil, &fs.PathError{Op: "open", Path: name, Err: syscall.EISDIR}
+	}
+	return file, nil
+}
+
+// Create creates the file name, or empties it, to write.
+func (f *files) Create(name string) (io.WriteCloser, error) {
+	return f.write(name, vfs.O_TRUNC)
+}
+
+// Append opens the file name to write at its end, and creates it.
+func (f *files) Append(name string) (io.WriteCloser, error) {
+	return f.write(name, vfs.O_APPEND)
+}
+
+// write opens the file name to write, with the flag flag, and keeps the
+// error.
+func (f *files) write(name string, flag int) (io.WriteCloser, error) {
+	file, err := f.inv.OpenFile(name, vfs.O_WRONLY|vfs.O_CREATE|flag, 0o666)
+	if err != nil {
+		f.failed = nil
+		_ = errors.As(err, &f.failed)
+		return nil, err
+	}
+	return file, nil
+}
+
+// The interface of GoAWK for a file system that it can write.
+var _ interp.WriteFS = (*files)(nil)

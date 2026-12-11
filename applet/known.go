@@ -9,6 +9,7 @@ package applet
 var known = map[string]Info{
 	"[":             {Program: "GNU coreutils", Release: "9.12", Line: "[ (GNU coreutils) 9.12"},
 	"arch":          {Program: "GNU coreutils", Release: "9.12", Line: "arch (GNU coreutils) 9.12"},
+	"awk":           {Program: "GNU Awk", Release: "5.4.1", Line: "", Job: JobStdin},
 	"b2sum":         {Program: "GNU coreutils", Release: "9.12", Line: "b2sum (GNU coreutils) 9.12", Job: JobStdin},
 	"base32":        {Program: "GNU coreutils", Release: "9.12", Line: "base32 (GNU coreutils) 9.12", Job: JobStdin},
 	"base64":        {Program: "GNU coreutils", Release: "9.12", Line: "base64 (GNU coreutils) 9.12", Job: JobStdin},
