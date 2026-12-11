@@ -12,7 +12,6 @@ package chroot
 import (
 	"context"
 	"errors"
-	"os"
 	"path"
 	"strconv"
 	"strings"
@@ -22,6 +21,7 @@ import (
 	"github.com/xo/hail/applets/chown"
 	"github.com/xo/hail/applets/internal/wrap"
 	"github.com/xo/hail/proc"
+	"github.com/xo/hail/vfs"
 	"github.com/xo/ox"
 )
 
@@ -142,7 +142,7 @@ func isRoot(inv *applet.Invocation, dir string) bool {
 	}
 	a, err1 := inv.Stat(dir)
 	b, err2 := inv.Stat("/")
-	return err1 == nil && err2 == nil && os.SameFile(a, b)
+	return err1 == nil && err2 == nil && vfs.SameFile(a, b)
 }
 
 // userGroups returns the groups of the user uid with the group gid, as

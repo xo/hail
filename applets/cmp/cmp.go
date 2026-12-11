@@ -11,13 +11,13 @@ import (
 	"io"
 	"io/fs"
 	"math"
-	"os"
 	"strconv"
 	"strings"
 	"syscall"
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/num"
+	"github.com/xo/hail/vfs"
 	"github.com/xo/ox"
 )
 
@@ -225,7 +225,7 @@ func (c *comparer) run(ctx context.Context) applet.Result {
 	}
 	// A file compared with itself at the same offset is the same.
 	if o.skip[0] == o.skip[1] && (c.names[0] == c.names[1] ||
-		ins[0].fi != nil && ins[1].fi != nil && os.SameFile(ins[0].fi, ins[1].fi)) {
+		ins[0].fi != nil && ins[1].fi != nil && vfs.SameFile(ins[0].fi, ins[1].fi)) {
 		return applet.Exit(0)
 	}
 	for i, in := range ins {

@@ -21,7 +21,6 @@ import (
 	"io"
 	"io/fs"
 	"math"
-	"os"
 	"path"
 	"slices"
 	"strconv"
@@ -30,6 +29,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/regex"
+	"github.com/xo/hail/vfs"
 	"github.com/xo/ox"
 )
 
@@ -1014,7 +1014,7 @@ func (d *differ) noNewlineWarning(f *file, t *text) bool {
 
 // sameFile reports whether a and b describe one file.
 func sameFile(a, b fs.FileInfo) bool {
-	return os.SameFile(a, b)
+	return vfs.SameFile(a, b)
 }
 
 // label returns the label of the file i, or name when it has none.

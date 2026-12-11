@@ -429,6 +429,13 @@ jobs:
           tinygo build -stack-size=8MB -target wasip2 -o hail-wasip2-tinygo.wasm .
           tinygo build -stack-size=8MB -no-debug -target wasm -o hail-js-tinygo.wasm .
 
+      # the browser build with every applet, as hail.xoxo.sh serves it. The
+      # os package of TinyGo for the browser lacks some functions, such as
+      # SameFile, that an applet can call
+      - name: Build with TinyGo and every applet
+        run: |
+          tinygo build -stack-size=8MB -no-debug -target wasm -tags applets,noasm -o hail-js-tinygo-applets.wasm .
+
       - name: Sizes
         run: |
           ls -l hail-*.wasm

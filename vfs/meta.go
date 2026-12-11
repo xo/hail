@@ -252,6 +252,21 @@ func StatOf(info fs.FileInfo) (*FileStat, bool) {
 	return sysStat(info)
 }
 
+// SameFile reports whether a and b describe one file. It compares the
+// device and the inode when [StatOf] gives them for both, as for a file in
+// memory, and asks os.SameFile otherwise, as for a file of Windows.
+func SameFile(a, b fs.FileInfo) bool {
+	if a == nil || b == nil {
+		return false
+	}
+	sa, ok1 := StatOf(a)
+	sb, ok2 := StatOf(b)
+	if ok1 && ok2 {
+		return sa.Dev == sb.Dev && sa.Ino == sb.Ino
+	}
+	return osSameFile(a, b)
+}
+
 // DirFS is a file system that opens directories for operations relative to
 // them, as openat(2) and the calls that end in "at" do. A walk that changes a
 // tree, such as rm -r, uses them so that a symbolic link that replaces a

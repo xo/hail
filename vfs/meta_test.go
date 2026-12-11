@@ -436,3 +436,39 @@ func TestMemOrder(t *testing.T) {
 		t.Errorf("entries = %q, want %q", names, want)
 	}
 }
+
+// TestSameFile checks that SameFile finds a file under two names, on Mem and
+// on the os backend, and tells two files apart.
+func TestSameFile(t *testing.T) {
+	forEach(t, func(t *testing.T, e env) {
+		writeFile(t, e.fsys, e.name("f"), "data", O_CREATE)
+		writeFile(t, e.fsys, e.name("g"), "data", O_CREATE)
+		stat := func(name string) fs.FileInfo {
+			t.Helper()
+			info, err := fs.Stat(e.fsys, e.name(name))
+			if err != nil {
+				t.Fatal(err)
+			}
+			return info
+		}
+		f, g := stat("f"), stat("g")
+		if !SameFile(f, stat("f")) {
+			t.Error("f is not the same file as f")
+		}
+		if SameFile(f, g) {
+			t.Error("f is the same file as g")
+		}
+		if SameFile(f, nil) || SameFile(nil, nil) {
+			t.Error("nil is the same file")
+		}
+		if err := Link(e.fsys, e.name("f"), e.name("h")); err != nil {
+			if errors.Is(err, errors.ErrUnsupported) {
+				return
+			}
+			t.Fatal(err)
+		}
+		if !SameFile(f, stat("h")) {
+			t.Error("f is not the same file as its link h")
+		}
+	})
+}
