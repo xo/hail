@@ -174,6 +174,9 @@ func execute(ctx context.Context, inv *applet.Invocation, o *options, args []str
 		Environ:    environ(inv.Env),
 		FileSystem: fsys,
 		NoExec:     true,
+		// GoAWK writes CRLF on Windows by default. An applet writes what
+		// it writes on Linux on every system (D51).
+		NewlineOutput: interp.RawNewlineMode,
 	}
 	if o.csv {
 		cfg.InputMode = interp.CSVMode
