@@ -2090,6 +2090,57 @@ cases:
   stdout: "SED PROGRAM:\n  s/[\\\\\\/]/X/g\n  /[\\\\,]/ p\n  s/A.\\o001/x/\n  s/a/\x18\\1&/\nINPUT:   'STDIN' line 1\nPATTERN: a/b\nCOMMAND: s/[\\\\\\/]/X/g\nMATCHED REGEX REGISTERS\n  regex[0] = 1-2 '/'\nPATTERN: aXb\nCOMMAND: /[\\\\,]/ p\nCOMMAND: s/A.\\o001/x/\nPATTERN: aXb\nCOMMAND: s/a/\x18\\1&/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\nPATTERN: \\o030\\\\1&Xb\nEND-OF-CYCLE:\n"
   stderr: ""
   status: 0
+- name: -E holds only for the expressions after it
+  stdout: |
+    <a>([b])P
+  stderr: ""
+  status: 0
+- name: -r holds only for the expressions after it
+  stdout: |
+    X(Y)+
+  stderr: ""
+  status: 0
+- name: -E after an expression that it would break
+  stdout: |
+    <a>(b)+
+  stderr: ""
+  status: 0
+- name: -E after the operand that is the script
+  stdout: |
+    a([b])+
+  stderr: ""
+  status: 0
+- name: -E between two files of -f
+  stdout: |
+    <A>([b])+
+  stderr: ""
+  status: 0
+  files:
+  - path: bre.sed
+    data: "s/\\(a\\)/<\\1>/\n/\\(a\\)/s/a/A/\n"
+    mode: "644"
+  - path: ere.sed
+    data: "s/(b)/[\\1]/\n"
+    mode: "644"
+- name: -E between addresses
+  stdout: |
+    X(Z)+
+  stderr: ""
+  status: 0
+- name: an empty expression of s after -E uses a basic address again as an extended one
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+- name: an empty expression of s after -E uses the expression of s as it is
+  stdout: |
+    <X>(b)+
+  stderr: ""
+  status: 0
+- name: --debug with -E between the expressions
+  stdout: "SED PROGRAM:\n  s/\\\\(a\\\\)/<\\1>/\n  s/(b)+/[\\1]/\nINPUT:   'STDIN' line 1\nPATTERN: a(b)+\nCOMMAND: s/\\\\(a\\\\)/<\\1>/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\n  regex[1] = 0-1 'a'\nPATTERN: <a>(b)+\nCOMMAND: s/(b)+/[\\1]/\nMATCHED REGEX REGISTERS\n  regex[0] = 4-5 'b'\n  regex[1] = 4-5 'b'\nPATTERN: <a>([b])+\nEND-OF-CYCLE:\n<a>([b])+\n"
+  stderr: ""
+  status: 0
 - name: --debug
   stdout: "SED PROGRAM:\n  p\nINPUT:   'f' line 1\nPATTERN: a\nCOMMAND: p\na\nEND-OF-CYCLE:\nINPUT:   'f' line 2\nPATTERN: b\nCOMMAND: p\nb\nEND-OF-CYCLE:\nINPUT:   'g' line 3\nPATTERN: c\nCOMMAND: p\nc\nEND-OF-CYCLE:\n"
   stderr: ""

@@ -35,6 +35,11 @@ func (s *substitute) run(svm *vm) (err error) {
 	if re == nil {
 		return fmt.Errorf("no previous regular expression")
 	}
+	if s.pattern == nil {
+		if re, err = svm.e.withGroups(re); err != nil {
+			return err
+		}
+	}
 
 	// perform the search
 	n := -1
@@ -240,7 +245,7 @@ func expand(b *strings.Builder, parts []part, src string, idx []int) {
 	}
 }
 
-func newSubstitution(e *Engine, pattern string, replacement string, mods string, delim rune, wfile string) (instruction, error) {
+func newSubstitution(e *Engine, pattern string, replacement string, mods string, delim rune, wfile string, line int) (instruction, error) {
 	var flags []rune
 	var err error
 
@@ -283,7 +288,7 @@ func newSubstitution(e *Engine, pattern string, replacement string, mods string,
 		}
 	}
 
-	command.pattern, err = e.compile(pattern, delim, string(flags))
+	command.pattern, err = e.compile(pattern, delim, string(flags), line)
 	if err != nil {
 		return nil, err
 	}

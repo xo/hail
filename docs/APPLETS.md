@@ -590,6 +590,12 @@ hail changed the copy in these ways:
   `\x2e` matches any character. In the replacement of `s` it stands for
   itself, so `\x26` gives `&`. They also work in `y` and in the texts of
   `a`, `i` and `c`.
+- `-E` holds only for the expressions of the `-e` and `-f` after it, and
+  for the operand that is the script, as in GNU sed, which compiles each
+  `-e` and `-f` when it reads it. When an empty expression of `s` uses an
+  address that is a basic expression, GNU sed compiles the address again
+  with `-E` as it is at the end of the options, and the copy does the
+  same.
 - The delimiter does not end an expression inside a bracket, as in
   `s/[/]x/y/`, which GNU sed 4.10 reads in the same way. In a bracket, a
   backslash before the delimiter stands for itself.
@@ -612,8 +618,6 @@ remove each one:
 - `--posix` does not refuse the extensions of GNU sed, such as `v`.
 - A command can come after another without a `;` or a newline, as in
   `q x` or `}p`. GNU sed refuses such a script.
-- `-E` holds for every expression. GNU sed compiles each `-e` when it
-  reads it, so `-E` holds only for the expressions after it.
 - The messages of a bad script are those of Go.Sed, and do not name the
   place in the script as GNU sed does. The message of `--sandbox` is the
   exception.

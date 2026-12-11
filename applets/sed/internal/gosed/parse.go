@@ -493,7 +493,7 @@ func compile_cmd(ps *parseState, cmd *token) {
 			ps.err = &SandboxError{Line: cmd.at.line, Pos: cmd.at.pos}
 			break
 		}
-		subst, err := newSubstitution(ps.e, cmd.args[0], cmd.args[1], cmd.args[2], delim, cmd.args[4])
+		subst, err := newSubstitution(ps.e, cmd.args[0], cmd.args[1], cmd.args[2], delim, cmd.args[4], cmd.location.line)
 		if err != nil {
 			ps.err = fmt.Errorf("Substitution parse: %s %v", err.Error(), &cmd.location)
 			break

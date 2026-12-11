@@ -112,28 +112,77 @@ type regexpcond struct {
 }
 
 func (r *regexpcond) isMet(svm *vm) (answer bool) {
-	re := svm.e.use(r.re)
+	re := svm.e.current(svm.e.use(r.re))
 	return re != nil && re.Match(svm.pat)
 }
 
 // newRECondition returns the address /RE/, or \cREc for the delimiter
 // delim.
 func newRECondition(e *Engine, s, flags string, delim rune, loc *location) (*regexpcond, error) {
-	re, err := e.compile(s, delim, flags)
+	re, err := e.compile(s, delim, flags, loc.line)
 	if err != nil {
 		err = fmt.Errorf("Regexp Error: %s %v", err.Error(), loc)
+	}
+	if re != nil && loc.line <= e.basicLines {
+		if e.basicAddrs == nil {
+			e.basicAddrs = make(map[*regex.Regexp]*basicAddr)
+		}
+		e.basicAddrs[re] = &basicAddr{s: s, delim: delim, flags: flags}
 	}
 	return &regexpcond{re}, err
 }
 
+// basicAddr is an address that is a basic expression when the others are
+// extended ones.
+type basicAddr struct {
+	s, flags string
+	delim    rune
+	// ext is the expression compiled again as an extended one, or nil
+	// before an empty expression of s uses the address.
+	ext *regex.Regexp
+}
+
+// current returns the expression that re stands for: the extended one
+// that replaced it, if any, or re.
+func (e *Engine) current(re *regex.Regexp) *regex.Regexp {
+	if a := e.basicAddrs[re]; a != nil && a.ext != nil {
+		return a.ext
+	}
+	return re
+}
+
+// withGroups returns the expression that an empty expression of s uses
+// for the last expression used, re. GNU sed compiles an address without
+// its groups, and compiles it again when s needs them, with the flag -E
+// as it is at the end of the options. So an address that was a basic
+// expression becomes an extended one, for s and for the address itself.
+func (e *Engine) withGroups(re *regex.Regexp) (*regex.Regexp, error) {
+	a := e.basicAddrs[re]
+	if a == nil {
+		return re, nil
+	}
+	if a.ext == nil {
+		ext, err := e.compile(a.s, a.delim, a.flags, e.basicLines+1)
+		if err != nil {
+			return nil, err
+		}
+		a.ext = ext
+	}
+	return a.ext, nil
+}
+
 // compile compiles the expression s of an address or of s, which the
-// delimiter delim ends, with the flags I and M in flags. It returns nil for
-// an empty expression, which stands for the last expression used.
-func (e *Engine) compile(s string, delim rune, flags string) (*regex.Regexp, error) {
+// delimiter delim ends, with the flags I and M in flags. line is the line
+// of the program where s is. It returns nil for an empty expression,
+// which stands for the last expression used.
+func (e *Engine) compile(s string, delim rune, flags string, line int) (*regex.Regexp, error) {
 	if s == "" {
 		return nil, nil
 	}
 	f := e.flags
+	if line <= e.basicLines {
+		f &^= regex.Extended
+	}
 	for _, c := range flags {
 		switch c {
 		case 'I', 'i':

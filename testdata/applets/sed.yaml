@@ -935,6 +935,37 @@ cases:
   - name: --debug of escapes and brackets
     args: [sed, --debug, -n, -e, 's/[\/]/X/g;\,[\,],p;s/\x41\x2e\cA/x/', -e, 's/a/\cx\x5c1\x26/']
     stdin: "a/b\n"
+  # the place of -E
+  - name: -E holds only for the expressions after it
+    args: [sed, -e, 's/\(a\)/<\1>/;s/+/P/', -E, -e, 's/(b)+/[\1]/']
+    stdin: "a(b)+\n"
+  - name: -r holds only for the expressions after it
+    args: [sed, -e, 's/a\{1\}/X/', -r, -e, 's/b{1}/Y/']
+    stdin: "a(b)+\n"
+  - name: -E after an expression that it would break
+    args: [sed, -e, 's/\(a\)/<\1>/', -E]
+    stdin: "a(b)+\n"
+  - name: -E after the operand that is the script
+    args: [sed, 's/(b)/[\1]/', -E]
+    stdin: "a(b)+\n"
+  - name: -E between two files of -f
+    args: [sed, -f, bre.sed, -E, -f, ere.sed]
+    stdin: "a(b)+\n"
+    files:
+      - {path: bre.sed, data: "s/\\(a\\)/<\\1>/\n/\\(a\\)/s/a/A/\n"}
+      - {path: ere.sed, data: "s/(b)/[\\1]/\n"}
+  - name: -E between addresses
+    args: [sed, -e, '/\(a\)/s/a/X/;\,\(a\),s/X/Y/', -nEe, '/(b)/s/b/Z/p']
+    stdin: "a(b)+\n"
+  - name: an empty expression of s after -E uses a basic address again as an extended one
+    args: [sed, -e, '/\(a\)/!d', -E, -e, 's//X/']
+    stdin: "a\na\n"
+  - name: an empty expression of s after -E uses the expression of s as it is
+    args: [sed, -e, 's/\(a\)/<\1>/', -E, -e, 's//X/']
+    stdin: "a(b)+\n"
+  - name: --debug with -E between the expressions
+    args: [sed, --debug, -e, 's/\(a\)/<\1>/', -E, -e, 's/(b)+/[\1]/']
+    stdin: "a(b)+\n"
   # --debug
   - name: --debug
     args: [sed, --debug, -n, "p", f, g]

@@ -67,6 +67,11 @@ type Options struct {
 	// Extended reads extended expressions, as sed -E. Without it, the
 	// expressions are basic ones.
 	Extended bool
+	// BasicLines is the number of lines at the start of the program
+	// whose expressions are basic ones even with Extended. GNU sed
+	// compiles each -e and -f when it reads it, so -E holds only for the
+	// expressions after it.
+	BasicLines int
 	// UTF8 reads the expressions and the text as UTF-8. Without it, each
 	// byte is a character, as in the C locale.
 	UTF8 bool
@@ -141,7 +146,14 @@ type Engine struct {
 	hold    string               // the hold buffer, which stays from one input to the next
 	lastRE  *regex.Regexp        // the last expression used, for an empty one
 	flags   regex.Flags          // the flags of every expression
-	sandbox bool                 // refuse r and w
+	// basicLines is the number of lines at the start of the program
+	// whose expressions are basic ones, as Options.BasicLines.
+	basicLines int
+	// basicAddrs holds each address that is a basic expression when the
+	// others are extended ones. An empty expression of s compiles it
+	// again as an extended one, which then replaces it, as in GNU sed.
+	basicAddrs map[*regex.Regexp]*basicAddr
+	sandbox    bool // refuse r and w
 	// ranges holds the ranges of the program, which start again at
 	// each input, as with sed -s in GNU sed.
 	ranges []*cmd_twocond
@@ -217,6 +229,7 @@ func New(program io.Reader, opts Options) (*Engine, error) {
 	}
 	if opts.Extended {
 		e.flags |= regex.Extended
+		e.basicLines = opts.BasicLines
 	}
 	if opts.UTF8 {
 		e.flags |= regex.UTF8

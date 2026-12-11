@@ -49,9 +49,9 @@ func (r shRunner) Run(ctx context.Context, inv *applet.Invocation, argv []string
 // TestWhere checks the places that the messages name.
 func TestWhere(t *testing.T) {
 	var s script
-	s.addExpr("p")
-	s.addFile("s.sed", "p\nw x")
-	s.addExpr("p;r x")
+	s.addExpr("p", false)
+	s.addFile("s.sed", "p\nw x", false)
+	s.addExpr("p;r x", false)
 	tests := []struct {
 		off  int
 		want string

@@ -17,6 +17,8 @@ type piece struct {
 	expr int
 	// start is the offset of the piece in the whole script, in runes.
 	start int
+	// extended is true when -E came before the piece.
+	extended bool
 }
 
 // script is the whole script, made of its pieces. GNU sed puts a newline
@@ -30,14 +32,30 @@ type script struct {
 }
 
 // addExpr adds the text of an -e, or of the operand that is the script.
-func (s *script) addExpr(text string) {
+// extended is true when -E came before it.
+func (s *script) addExpr(text string, extended bool) {
 	s.exprs++
-	s.add(piece{text: text, expr: s.exprs})
+	s.add(piece{text: text, expr: s.exprs, extended: extended})
 }
 
-// addFile adds the text of the file name of -f.
-func (s *script) addFile(name, text string) {
-	s.add(piece{text: text, file: name})
+// addFile adds the text of the file name of -f. extended is true when -E
+// came before it.
+func (s *script) addFile(name, text string, extended bool) {
+	s.add(piece{text: text, file: name, extended: extended})
+}
+
+// basicLines returns the number of lines of the whole script before the
+// first piece that -E came before. GNU sed compiles each -e and -f when it
+// reads it, so their expressions are basic ones.
+func (s *script) basicLines() int {
+	n := 0
+	for _, p := range s.pieces {
+		if p.extended {
+			break
+		}
+		n += strings.Count(p.text, "\n") + 1
+	}
+	return n
 }
 
 // add adds the piece p.

@@ -102,7 +102,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			Bool("quiet", "do not print the pattern space at the end of each cycle", ox.Short("n"), ox.Aliases("silent"), ox.Bind(&c.quiet)).
 			Bool("debug", "print the program, and a trace of each cycle", ox.Bind(&c.debug)).
 			Var("expression", "add SCRIPT to the commands", ox.HookT, ox.Short("e"), ox.Spec("SCRIPT"),
-				ox.Default(func(_ *ox.Context, text string) { s.addExpr(text) })).
+				ox.Default(func(_ *ox.Context, text string) { s.addExpr(text, c.extended) })).
 			Var("file", "add the commands in SCRIPT-FILE, or of the standard input for -", ox.HookT, ox.Short("f"), ox.Spec("SCRIPT-FILE"),
 				ox.Default(func(_ *ox.Context, name string) error { return c.addFile(&s, name) })).
 			Bool("follow-symlinks", "edit the file that a symbolic link names, with -i", ox.Bind(&c.follow)).
@@ -125,7 +125,8 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		if len(ops) == 0 {
 			return inv.Usage(statusBad, "")
 		}
-		s.addExpr(ops[0])
+		// the operand comes after every option, as in GNU sed
+		s.addExpr(ops[0], c.extended)
 		ops = ops[1:]
 	}
 	if res, ok := c.compile(ctx, &s); !ok {
@@ -214,7 +215,7 @@ func (c *cmd) addFile(s *script, name string) error {
 	}
 	// a newline ends the last line of the file, and the join of the
 	// pieces adds one
-	s.addFile(name, strings.TrimSuffix(string(b), "\n"))
+	s.addFile(name, strings.TrimSuffix(string(b), "\n"), c.extended)
 	return nil
 }
 
@@ -227,6 +228,7 @@ func (c *cmd) compile(ctx context.Context, s *script) (res applet.Result, ok boo
 	engine, err := gosed.New(strings.NewReader(src), gosed.Options{
 		Quiet:      quiet,
 		Extended:   c.extended,
+		BasicLines: s.basicLines(),
 		UTF8:       c.inv.LocaleUTF8("LC_CTYPE"),
 		Files:      c,
 		Sandbox:    c.sandbox,
