@@ -69,6 +69,17 @@ func runHosted(cfg hostConfig) int {
 	if h.dir == "" || !vfs.IsAbs(h.dir) {
 		h.dir = "/"
 	}
+	// The files of a system of Linux make the page look like one, and the
+	// shell runs the applet of each link in /usr/bin (W135). The shell
+	// runs as the user of the page (W136). A page whose file system
+	// refuses the files still gets a shell, with its applets.
+	ns, users, err := hostedFiles(cfg.Files, hostedNames())
+	h.ns, h.users = ns, users
+	if err != nil {
+		_, _ = c.Write([]byte(cfg.Args[0] + ": " + interp.ErrorText(err) + "\n"))
+	} else {
+		h.standIn = standInPath
+	}
 	// A script expects /tmp, as on every system of Unix.
 	for _, d := range []string{"/tmp", h.dir} {
 		if err := mkdirAll(h.ns, d); err != nil {

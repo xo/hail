@@ -162,7 +162,7 @@ func (s *Shell) initArrays(script bool) {
 	release := strings.TrimPrefix(rest, "-")
 	s.setSpecialArray("BASH_VERSINFO", []string{major, minor, patch, build, release, machType()}, true)
 	s.vars.scopes[0].vars["BASH_VERSINFO"].readonly = true
-	if groups := groupIDs(); len(groups) > 0 {
+	if groups := s.groupIDs(); len(groups) > 0 {
 		s.setSpecialArray("GROUPS", groups, true)
 	}
 }

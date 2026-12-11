@@ -31,6 +31,11 @@ type host struct {
 	umask fs.FileMode
 	// exe is the path of the hail binary, or "" when there is none.
 	exe string
+	// standIn is the path of a file in ns that stands for the binary
+	// where there is none, such as /usr/bin/hail of a host page (W135).
+	// The shell runs the applet of a link to it, as it does for a link to
+	// the binary.
+	standIn string
 	// dir is the working directory, or "" to take it from the system.
 	dir string
 	// ns gives the files.
@@ -45,6 +50,10 @@ type host struct {
 	// terms is the part Terms that the applets get, such as the console of
 	// a web page, or nil for the terminals of the system.
 	terms applet.Terminals
+	// users is the part Users that the applets get, and the IDs of the
+	// shell, such as the user of a host page (W136), or nil for the users
+	// of the system.
+	users applet.Users
 	// signals is true when hail receives the signals of the system. A
 	// host page has none, and gives Ctrl-C through its console.
 	signals bool
@@ -77,15 +86,19 @@ func osHost() *host {
 // openBinary opens the binary of hail, which the shell holds open from
 // start-up so that no other file takes its identity (D48, D56). On Linux it
 // opens /proc/self/exe, the running binary, and elsewhere the path of the
-// executable. It returns nil when it cannot, as on Linux without /proc,
-// where every file then runs as a program.
+// executable. Without a binary, it opens the file standIn. It returns nil
+// when it cannot, as on Linux without /proc, where every file then runs as
+// a program.
 func (h *host) openBinary() fs.File {
-	if h.exe == "" || h.ns == nil {
-		return nil
-	}
 	p := h.exe
-	if runtime.GOOS == "linux" {
+	switch {
+	case p == "":
+		p = h.standIn
+	case runtime.GOOS == "linux":
 		p = "/proc/self/exe"
+	}
+	if p == "" || h.ns == nil {
+		return nil
 	}
 	fsys, name, err := h.ns.Resolve(p)
 	if err != nil {

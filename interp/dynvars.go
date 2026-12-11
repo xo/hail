@@ -8,7 +8,6 @@ package interp
 import (
 	"maps"
 	"math/rand/v2"
-	"os"
 	"runtime"
 	"slices"
 	"strconv"
@@ -139,8 +138,10 @@ func (s *Shell) initDynamicVars() {
 		s.vars.scopes[0].vars[name] = v
 	}
 	if _, ok := s.vars.get("SHELL"); !ok {
-		if sh, ok := s.passwdField("", strconv.Itoa(os.Getuid()), 6); ok {
-			s.setVar("SHELL", sh)
+		if ids, ok := s.ids(); ok {
+			if sh, ok := s.passwdField("", strconv.Itoa(ids.UID), 6); ok {
+				s.setVar("SHELL", sh)
+			}
 		}
 	}
 	// With hostcomplete on, as it starts, bash breaks words at "@" too.
@@ -162,8 +163,9 @@ func (s *Shell) initDynamicVars() {
 			s.setVar(name, value)
 		}
 	}
-	for name, id := range map[string]int{"UID": os.Getuid(), "EUID": os.Geteuid()} {
-		if id < 0 {
+	ids, known := s.ids()
+	for name, id := range map[string]int{"UID": ids.UID, "EUID": ids.EUID} {
+		if !known || id < 0 {
 			continue
 		}
 		v := s.vars.declare(name)

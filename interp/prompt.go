@@ -213,7 +213,7 @@ func (s *Shell) decodePrompt(text string, vars bool) string {
 		case '!':
 			b.WriteString(strconv.Itoa(s.historyNumber()))
 		case '$':
-			if os.Geteuid() == 0 {
+			if ids, ok := s.ids(); ok && ids.EUID == 0 {
 				b.WriteByte('#')
 			} else {
 				if vars {
@@ -405,7 +405,8 @@ func (s *Shell) trimDir(dir string) string {
 // database, as get_current_user_info of bash reads it the first time that
 // a prompt needs it.
 func (s *Shell) promptUser() string {
-	uid := strconv.Itoa(os.Getuid())
+	ids, _ := s.ids()
+	uid := strconv.Itoa(ids.UID)
 	name, _ := s.passwdField("", uid, 0)
 	if name == "" {
 		// macOS keeps most users outside /etc/passwd. os/user asks the C

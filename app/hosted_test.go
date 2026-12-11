@@ -179,8 +179,15 @@ func TestHostedInterruptApplet(t *testing.T) {
 // nothing else, until the test ends.
 func withTestApplets(t *testing.T, cmds ...*applet.Command) {
 	t.Helper()
-	lookup, has := lookupApplet, hasApplets
-	t.Cleanup(func() { lookupApplet, hasApplets = lookup, has })
+	lookup, has, names := lookupApplet, hasApplets, appletNames
+	t.Cleanup(func() { lookupApplet, hasApplets, appletNames = lookup, has, names })
+	appletNames = func() []string {
+		var list []string
+		for _, cmd := range cmds {
+			list = append(list, cmd.Name)
+		}
+		return list
+	}
 	lookupApplet = func(name string) *applet.Command {
 		for _, cmd := range cmds {
 			if cmd.Name == name {

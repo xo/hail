@@ -9,6 +9,8 @@
 package app
 
 import (
+	"slices"
+
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/vfs"
 )
@@ -74,6 +76,16 @@ func apply(opts []Option) {
 			return cmd
 		}
 		return builtin(name)
+	}
+	names := appletNames
+	appletNames = func() []string {
+		list := names()
+		for _, cmd := range o.applets {
+			if !slices.Contains(list, cmd.Name) {
+				list = append(list, cmd.Name)
+			}
+		}
+		return list
 	}
 	hasApplets = func() bool {
 		return true

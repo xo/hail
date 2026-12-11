@@ -22,6 +22,11 @@ type hailBinary struct {
 	// f is the open binary, and info its identity at start-up.
 	f    fs.File
 	info fs.FileInfo
+	// held is true when the binary is a file in a file system that hail
+	// holds in memory, and not a file of the system, such as /usr/bin/hail
+	// of the browser build (W135). No kernel runs such a file, so no rule
+	// of the system applies to it.
+	held bool
 }
 
 // newHailBinary returns the binary f of hail, or nil when f is nil or its
@@ -34,7 +39,16 @@ func newHailBinary(f fs.File) *hailBinary {
 	if err != nil {
 		return nil
 	}
-	return &hailBinary{f: f, info: info}
+	_, system := f.(*os.File)
+	return &hailBinary{f: f, info: info, held: !system}
+}
+
+// is reports whether info describes the binary.
+func (b *hailBinary) is(info fs.FileInfo) bool {
+	if b.held {
+		return vfs.SameFile(info, b.info)
+	}
+	return sameFile(info, b.info)
 }
 
 // appletFinder finds the applet that a file runs. A shell and a runner of
@@ -67,8 +81,8 @@ func (af *appletFinder) forName(name string) *applet.Command {
 // an applet of this build. The file is executable for the effective IDs
 // and has no set-user-ID or set-group-ID bit. The checks of the system
 // pass: on Linux, the file system is not mounted noexec and the binary has
-// no file capabilities. The stat of the file is the one stat that a
-// hashed path gets before each run.
+// no file capabilities, unless hail holds the binary in memory. The stat
+// of the file is the one stat that a hashed path gets before each run.
 func (af *appletFinder) forFile(path string, fsys fs.FS, name string) *applet.Command {
 	if af.binary == nil {
 		return nil
@@ -78,7 +92,7 @@ func (af *appletFinder) forFile(path string, fsys fs.FS, name string) *applet.Co
 		return nil
 	}
 	info, err := fs.Stat(fsys, name)
-	if err != nil || info.IsDir() || !sameFile(info, af.binary.info) {
+	if err != nil || info.IsDir() || !af.binary.is(info) {
 		return nil
 	}
 	if info.Mode()&(fs.ModeSetuid|fs.ModeSetgid) != 0 {
@@ -87,7 +101,7 @@ func (af *appletFinder) forFile(path string, fsys fs.FS, name string) *applet.Co
 	if !af.win && vfs.Access(fsys, name, vfs.AccessExec) != nil {
 		return nil
 	}
-	if !af.binary.runsAsIs(fsys, name) {
+	if !af.binary.held && !af.binary.runsAsIs(fsys, name) {
 		return nil
 	}
 	return cmd

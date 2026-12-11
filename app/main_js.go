@@ -76,7 +76,10 @@ func jsStart(_ js.Value, args []js.Value) any {
 	out := jsWriter{fn: opts.Get("output")}
 	c := console.New(out, cols, rows)
 	cfg.Console = c
-	if err := writeFiles(files, opts.Get("files")); err != nil {
+	// The page writes its files as the user of the page (W136). The shell
+	// writes the files of the system again, and reports a failure.
+	ns, _, _ := hostedFiles(files, hostedNames())
+	if err := writeFiles(ns, opts.Get("files")); err != nil {
 		_, _ = c.Write([]byte("hail: " + err.Error() + "\n"))
 	}
 	exit := opts.Get("exit")

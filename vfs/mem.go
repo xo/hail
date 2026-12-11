@@ -31,9 +31,10 @@ import (
 // of the shell.
 //
 // Mem has one user: the user, the group and the other groups of the
-// process when NewMem makes it. Each file that Mem makes belongs to that user. Mem checks the
-// permission bits as Linux does for that user, and checks none for the user
-// 0. A named pipe or a device file reads as an empty file, and takes and
+// process when NewMem makes it. Each file that Mem makes belongs to that
+// user. Mem checks the permission bits as Linux does for that user, and
+// checks none for the user 0. [Mem.As] gives the same files to another
+// user. A named pipe or a device file reads as an empty file, and takes and
 // drops each write. The size of a directory and the blocks of a file are
 // those that tmpfs of Linux gives, so that du and ls give what they give in
 // /tmp. A file holds at most 1 GiB.
@@ -46,13 +47,19 @@ import (
 // [syscall.EISDIR], [syscall.ENOTEMPTY], [syscall.ELOOP], [syscall.EBADF],
 // [syscall.EACCES] and [syscall.EPERM], as the os backend does on Unix.
 type Mem struct {
-	mu   sync.Mutex
-	root *memNode
+	// memTree holds the files, which each view of [Mem.As] shares.
+	*memTree
 
 	// uid and gid are the user and the group of the file system, and
 	// groups the other groups of the user.
 	uid, gid int
 	groups   []int
+}
+
+// memTree is the files of a [Mem].
+type memTree struct {
+	mu   sync.Mutex
+	root *memNode
 	// ino is the last inode number that a file took, and seq the last
 	// number of an entry of a directory.
 	ino, seq uint64
@@ -84,9 +91,18 @@ func NewMem() *Mem {
 // and gid as its owner and its group. The user 0 passes every check of the
 // permission bits. A test uses it to change owners without root.
 func NewMemAs(uid, gid int, groups []int) *Mem {
-	m := &Mem{uid: uid, gid: gid, groups: groups}
+	m := &Mem{memTree: new(memTree), uid: uid, gid: gid, groups: groups}
 	m.root = m.newNode(fs.ModeDir | 0o755)
 	return m
+}
+
+// As returns the files of m for the user uid, with the group gid and the
+// other groups groups, as NewMemAs makes the user of a new Mem. A change
+// through m or through the result shows in both. A host page writes the
+// files of the system as the user 0, and gives the shell its own user
+// (W136).
+func (m *Mem) As(uid, gid int, groups []int) *Mem {
+	return &Mem{memTree: m.memTree, uid: uid, gid: gid, groups: slices.Clone(groups)}
 }
 
 // Resolve returns m and the name in m of the absolute path p. See

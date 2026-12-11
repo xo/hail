@@ -1,0 +1,127 @@
+package app
+
+import (
+	"context"
+	"fmt"
+	"io/fs"
+	"strings"
+	"testing"
+
+	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/id"
+	"github.com/xo/hail/applets/stat"
+	"github.com/xo/terminfo"
+)
+
+// TestHostedSystemFiles checks that a hosted shell finds a link in
+// /usr/bin for each applet and shell, through /bin, and runs the applet of
+// the link, by its name and by its path. It checks the terminfo entry too.
+func TestHostedSystemFiles(t *testing.T) {
+	greet := &applet.Command{
+		Name: "greet",
+		Run: func(_ context.Context, inv *applet.Invocation) applet.Result {
+			fmt.Fprintf(inv.Stdout, "greet as %s: %s\n", inv.Args[0], strings.Join(inv.Args[1:], " "))
+			return applet.Exit(0)
+		},
+	}
+	withTestApplets(t, greet, id.Id, id.Whoami, stat.Stat)
+	start := canStart
+	t.Cleanup(func() { canStart = start })
+	canStart = false
+	script := strings.Join([]string{
+		"PATH=/bin",
+		"type greet sh",
+		"greet a b",
+		"/usr/bin/greet c",
+		"hash -t greet",
+		"[ -L /usr/bin/greet ] && [ -L /bin ] && echo links",
+		"[ -x /usr/bin/hail ] && echo binary",
+		"echo /bin/*",
+		"id; whoami",
+		`echo "uid=$UID euid=$EUID groups=${GROUPS[*]}" home=~ root=~root "shell=$SHELL"`,
+		`PS1='\u\$'; echo "prompt=${PS1@P}"`,
+		"[ -O ~ ] && [ -G ~ ] && echo home is mine",
+		"[ -O /usr/bin/hail ] || echo hail is not mine",
+		"stat -c '%U:%G %a %n' /usr/bin/hail /etc/passwd /tmp /root ~",
+		"echo made > ~/f; stat -c '%U:%G %n' ~/f",
+		"echo no > /etc/f || echo etc is not mine",
+	}, "\n")
+	h := startHosted(t, "hail", "-c", script)
+	if st := h.wait(); st != 0 {
+		t.Errorf("status = %d, want 0: %q", st, h.scr.String())
+	}
+	out := h.scr.String()
+	for _, want := range []string{
+		"greet is /bin/greet\r\nsh is /bin/sh\r\n",
+		"greet as greet: a b\r\n",
+		"greet as /usr/bin/greet: c\r\n",
+		"/bin/greet\r\n",
+		"links\r\nbinary\r\n",
+		"/bin/bash /bin/greet /bin/hail /bin/id /bin/rbash /bin/sh /bin/stat /bin/whoami\r\n",
+		"uid=1000(user) gid=1000(user) groups=1000(user),29(audio),44(video),46(plugdev),100(users)\r\nuser\r\n",
+		"uid=1000 euid=1000 groups=1000 29 44 46 100 home=/home/user root=/root shell=/bin/hail\r\n",
+		"prompt=user$\r\n",
+		"home is mine\r\nhail is not mine\r\n",
+		"root:root 755 /usr/bin/hail\r\nroot:root 644 /etc/passwd\r\nroot:root 1777 /tmp\r\nroot:root 700 /root\r\nuser:user 755 /home/user\r\n",
+		"user:user /home/user/f\r\n",
+		"Permission denied\r\netc is not mine\r\n",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("screen = %q, want it to hold %q", out, want)
+		}
+	}
+	data, err := fs.ReadFile(h.files, "usr/share/terminfo/x/xterm-256color")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ti, err := terminfo.Decode(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := string(ti.Strings[terminfo.ClearScreen]); got != "\x1b[H\x1b[2J" {
+		t.Errorf("clear = %q", got)
+	}
+}
+
+// TestTerminfoEntries checks that each entry decodes with each of its
+// capabilities, so that a short name that terminfo does not know fails.
+func TestTerminfoEntries(t *testing.T) {
+	for _, e := range terminfoEntries {
+		ti, err := terminfo.Decode(e.encode())
+		if err != nil {
+			t.Fatalf("%s: %v", e.name, err)
+		}
+		if got := strings.Join(ti.Names, "|"); got != e.names {
+			t.Errorf("%s: names = %q, want %q", e.name, got, e.names)
+		}
+		for _, short := range e.bools {
+			i := capIndex(terminfo.CapCountBool, terminfo.BoolCapNameShort, short)
+			if i < 0 || !ti.Bools[i] {
+				t.Errorf("%s: %s is not set", e.name, short)
+			}
+		}
+		for short, v := range e.nums {
+			i := capIndex(terminfo.CapCountNum, terminfo.NumCapNameShort, short)
+			if i < 0 || ti.Nums[i] != v {
+				t.Errorf("%s: %s = %d, want %d", e.name, short, ti.Nums[i], v)
+			}
+		}
+		for short, v := range e.strs {
+			i := capIndex(terminfo.CapCountString, terminfo.StringCapNameShort, short)
+			if i < 0 || string(ti.Strings[i]) != v {
+				t.Errorf("%s: %s = %q, want %q", e.name, short, ti.Strings[i], v)
+			}
+		}
+		for short, v := range e.ext {
+			found := false
+			for i, n := range ti.ExtStringNames {
+				if string(n) == short {
+					found = string(ti.ExtStrings[i]) == v
+				}
+			}
+			if !found {
+				t.Errorf("%s: extended %s is not %q", e.name, short, v)
+			}
+		}
+	}
+}

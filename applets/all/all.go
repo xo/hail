@@ -4,7 +4,12 @@
 // internal/cmd/appletgen writes the files from applets/manifest.yaml.
 package all
 
-import "github.com/xo/hail/applet"
+import (
+	"maps"
+	"slices"
+
+	"github.com/xo/hail/applet"
+)
 
 // commands holds the applets of the build, by name.
 var commands = map[string]*applet.Command{}
@@ -23,4 +28,9 @@ func Lookup(name string) *applet.Command {
 // Len returns the number of applets in this build.
 func Len() int {
 	return len(commands)
+}
+
+// Names returns the names of the applets in this build, in order.
+func Names() []string {
+	return slices.Sorted(maps.Keys(commands))
 }

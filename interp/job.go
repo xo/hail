@@ -53,6 +53,9 @@ type family struct {
 	// terms is Config.Terms: the part Terms of the host of the applets, or
 	// nil for the terminals of the system.
 	terms applet.Terminals
+	// users is Config.Users: the part Users of the host of the applets,
+	// and the IDs of the shell, or nil.
+	users applet.Users
 	// tasks counts the subshells that run on goroutines of their own, and
 	// keepers the keepers that run.
 	tasks, keepers atomic.Int32

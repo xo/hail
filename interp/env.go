@@ -8,7 +8,6 @@ import (
 	"bufio"
 	"bytes"
 	"io/fs"
-	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -90,7 +89,11 @@ func (s *Shell) Home(name string) (string, bool) {
 			// USERPROFILE, in the form of the shell (D36).
 			return s.fam.msys.Shell(v), true
 		}
-		return s.passwdHome("", strconv.Itoa(os.Getuid()))
+		ids, ok := s.ids()
+		if !ok {
+			return "", false
+		}
+		return s.passwdHome("", strconv.Itoa(ids.UID))
 	}
 	return s.passwdHome(name, "")
 }

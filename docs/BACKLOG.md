@@ -3309,3 +3309,67 @@ The test of the applet runs a program of the same name in its place. 16
 new cases of `diff` cover the fixes above. Both sets match GNU diffutils
 3.12 under Go and TinyGo. A unit test runs a merge with each command and
 checks the output file and the file that the editor gets.
+
+## W135. The files of a system in the browser build: Done
+
+The maintainer asked on 2026-12-11 that the browser build look less
+broken. Before, `which cp` found no file, `ls /bin` failed, and `clear`
+failed with `'xterm-256color': unknown terminal type.` because the page has
+no terminfo database. A hosted shell now writes these files into the file
+system of the page when it starts (`app/hostedfs.go`):
+
+- `/usr/bin/hail`, a short text file with mode 0755 that stands for the
+  binary of hail.
+- A symbolic link to it in `/usr/bin` for each applet of the build, for
+  each command of `app.WithApplets`, and for `sh`, `bash` and `rbash`.
+- `/bin`, a symbolic link to `usr/bin`, as on a system whose `/bin` is in
+  `/usr`.
+- `/usr/share/terminfo/x/xterm-256color`, which `app/hostedterminfo.go`
+  encodes in the format of tic. It holds the capabilities of
+  xterm-256color of ncurses 6.6 that `clear`, `reset`, `less`, `more` and
+  hail nano read, and the ones that programs read most often.
+
+The shell writes a file only where none exists, so that a page can give
+its own. It opens `/usr/bin/hail` as its binary. The interpreter runs the
+applet of a link to a binary that hail holds in memory, as it runs the
+applet of a link to the real binary (D48). The checks of the kernel, such
+as a file system mounted noexec, do not apply to such a file, because no
+kernel runs it.
+
+`TestHostedSystemFiles` and `TestTerminfoEntries` in `app` cover each part
+under Go and TinyGo. In the browser, `which cp` printed `/bin/cp`,
+`ls /usr/bin` listed 186 commands, and `clear`, `reset`, `less` and hail
+nano drew with the entry. W136 gives the page a user.
+
+## W136. A user in the browser build: Done
+
+The maintainer asked on 2026-12-11 for a user in the browser build, named
+`user`, with the IDs 1000, and for a `root` user and the usual users and
+groups. Before, the owner of each file showed as -1, `$UID` was not set,
+and `id` and `whoami` failed with "unsupported operation", because a
+process of the browser has no IDs.
+
+- `/etc/passwd` and `/etc/group` hold the users and the groups of
+  base-passwd of Debian 12, such as `root`, `daemon`, `bin` and `nobody`,
+  and the user `user`. Its group is `user`, with the ID 1000, and it is in
+  the groups `audio`, `video`, `plugdev` and `users`. Its home is
+  `/home/user` and its shell is `/bin/hail`.
+- `Mem.As` of `vfs` gives the files of a `Mem` to another user. A hosted
+  shell writes the files of the system as root, through one view, and runs
+  as `user`, through another. `/usr`, `/etc`, `/root` and `/tmp` belong to
+  root, with the modes of Linux. `/home/user` and the files of the page
+  belong to `user`. `user` cannot write to `/etc`.
+- `/sbin` is a link to `usr/bin`, and `/usr/sbin` a link to `bin`, as on
+  Arch Linux, so that `/usr/sbin/nologin` of `/etc/passwd` names a file.
+- `interp.Config.Users` gives the part `Users` of the host to the
+  applets, and its IDs to the shell: `$UID`, `$EUID`, `$GROUPS`, `$SHELL`,
+  `\u` and `\$` of a prompt, `~`, and the tests `-O` and `-G`. Without it,
+  the shell reads the IDs of the process, as before. The tests `-O` and
+  `-G` now read the owner of a file in memory on every system.
+
+`TestHostedSystemFiles` in `app` and `TestMemAs` in `vfs` cover each part
+under Go and TinyGo. In the browser, `id` printed
+`uid=1000(user) gid=1000(user) groups=1000(user),29(audio),44(video),46(plugdev),100(users)`,
+`ls -l /` showed root as the owner of each folder, and `touch /etc/x`
+failed with "Permission denied". The times that `ls -l` shows are in UTC,
+because the page sets no time zone.

@@ -6,7 +6,6 @@ package interp
 import (
 	"errors"
 	"io/fs"
-	"os"
 	"strconv"
 	"strings"
 
@@ -493,11 +492,13 @@ func (s *Shell) unaryTest(op syntax.UnaryPredicate, operand string) bool {
 	case syntax.UnaryPredicateFileExistsAndIsNotZeroLength:
 		return info.Size() > 0
 	case syntax.UnaryPredicateFileExistsAndOwnedByEffectiveUserID:
-		uid, _, ok := fileOwner(info)
-		return ok && uid == os.Geteuid()
+		uid, _, ok := ownerOf(info)
+		ids, known := s.ids()
+		return ok && known && uid == ids.EUID
 	case syntax.UnaryPredicateFileExistsAndOwnedByEffectiveGroupID:
-		_, gid, ok := fileOwner(info)
-		return ok && gid == os.Getegid()
+		_, gid, ok := ownerOf(info)
+		ids, known := s.ids()
+		return ok && known && gid == ids.EGID
 	case syntax.UnaryPredicateFileExistsAndModifiedSinceLastRead:
 		atime, ok := fileAtime(info)
 		return ok && atime.Before(info.ModTime())
@@ -613,4 +614,17 @@ func (s *Shell) testIndex(index string, once bool) (int64, error) {
 		return arith.Eval(s, index)
 	}
 	return expand.Arith(s.expandConfig(), index)
+}
+
+// ownerOf returns the owner and the group of the file of info: those that
+// the system gives, or those that [vfs.StatOf] gives, as for a file in
+// memory.
+func ownerOf(info fs.FileInfo) (uid, gid int, ok bool) {
+	if uid, gid, ok := fileOwner(info); ok {
+		return uid, gid, true
+	}
+	if st, ok := vfs.StatOf(info); ok {
+		return st.UID, st.GID, true
+	}
+	return 0, 0, false
 }

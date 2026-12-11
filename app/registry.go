@@ -10,6 +10,10 @@ import (
 // with the tag applets (D50). The tests replace it.
 var lookupApplet = all.Lookup
 
+// appletNames returns the names of the applets of this build, which a
+// host page shows as files in /usr/bin (W135). The tests replace it.
+var appletNames = all.Names
+
 // hasApplets reports whether this build holds an applet. The shell of such
 // a build runs its applets, and has the options applet_fallback and
 // applet_process of shopt (D48). The tests replace it.

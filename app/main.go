@@ -218,6 +218,7 @@ func run(h *host) int {
 		Path:      name,
 		Applets:   withShells(shellApplets()),
 		Terms:     h.terms,
+		Users:     h.users,
 	}
 	// -r and the name rbash start a restricted shell. The restrictions
 	// start after the startup files, as in bash (D39).

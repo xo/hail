@@ -4,7 +4,9 @@ import (
 	"context"
 	"io"
 	"io/fs"
+	"os"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -283,13 +285,49 @@ func (s *Shell) appletInvocation(cmd *applet.Command, args []string) *applet.Inv
 }
 
 // appletHost returns the host of an applet: what the system gives, with the
-// terminals of Config.Terms when the caller gave them.
+// terminals of Config.Terms and the users of Config.Users when the caller
+// gave them.
 func (s *Shell) appletHost() applet.Host {
 	h := applet.SystemHost()
 	if s.fam.terms != nil {
 		h.Terms = s.fam.terms
 	}
+	if s.fam.users != nil {
+		h.Users = s.fam.users
+	}
 	return h
+}
+
+// ids returns the IDs of the user of the shell: those of Config.Users when
+// the caller gave it, or those of the process. ok is false when they are
+// not known, as for a process of the browser build.
+func (s *Shell) ids() (ids applet.IDs, ok bool) {
+	if s.fam.users != nil {
+		if ids, err := s.fam.users.IDs(); err == nil {
+			return ids, true
+		}
+	}
+	ids = applet.IDs{UID: os.Getuid(), EUID: os.Geteuid(), GID: os.Getgid(), EGID: os.Getegid()}
+	return ids, ids.UID >= 0
+}
+
+// groupIDs returns the IDs of the groups of the shell, as $GROUPS gives
+// them: the group first, and then each other group.
+func (s *Shell) groupIDs() []string {
+	if s.fam.users == nil {
+		return groupIDs()
+	}
+	ids, ok := s.ids()
+	if !ok {
+		return nil
+	}
+	out := []string{strconv.Itoa(ids.GID)}
+	for _, g := range ids.Groups {
+		if g != ids.GID {
+			out = append(out, strconv.Itoa(g))
+		}
+	}
+	return out
 }
 
 // appletDescriptors gives an applet the descriptors of the shell above 2,

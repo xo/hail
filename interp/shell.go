@@ -98,6 +98,12 @@ type Config struct {
 	// terminal that a host page gives in the browser build. nil gives the
 	// applets the terminals of the system.
 	Terms applet.Terminals
+	// Users is the part Users of the host that the applets get. When its
+	// IDs differ from those of the process, as for the user that a host
+	// page gives (W136), they are the IDs of the shell too: $UID, $EUID,
+	// $GROUPS, \u and \$ of a prompt, ~ and the tests -O and -G. nil gives
+	// the users of the system.
+	Users applet.Users
 	// Applets returns the applet of this build that a name runs, or nil.
 	// nil runs no applet. When it is set, shopt has the options
 	// applet_fallback and applet_process, and a file that the search finds
@@ -473,7 +479,7 @@ func New(cfg Config) *Shell {
 		umask:         cfg.Umask,
 		procUmask:     cfg.Umask,
 		self:          cfg.Self,
-		fam:           &family{win: hostWindows, fifo: !devFdNamesAll(), terms: cfg.Terms},
+		fam:           &family{win: hostWindows, fifo: !devFdNamesAll(), terms: cfg.Terms, users: cfg.Users},
 		jobs:          newJobTable(),
 		files:         newFdTable(),
 		traps:         make(map[int]*trap),
