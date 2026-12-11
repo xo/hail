@@ -1294,7 +1294,9 @@ the files of the applet, through `applet.HostFiler`, so `stty`, `clear`
 and hail nano see a terminal. A session of the terminal claims the input
 of the console (`Console.Claim`). While an applet holds it, the read that
 the line editor of the shell keeps waiting takes no key, as a terminal
-gives its input to the group of the foreground only. Ctrl-C of the page
+gives its input to the group of the foreground only. Only the newest
+claim reads keys. A guest that runs hail nano keeps its own claim, and
+nano takes every key until it ends. Ctrl-C of the page
 ends the context of an applet of the foreground with SIGINT, as SIGINT
 ends it on a terminal.
 

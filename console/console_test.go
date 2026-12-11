@@ -214,7 +214,7 @@ func TestResize(t *testing.T) {
 }
 
 // TestClaim checks that a program that claims the input reads the keys
-// with ReadContext, while a Read of the line editor waits, and that the
+// with the Read of its claim, while a Read of the line editor waits, and that the
 // line editor reads again after the release.
 func TestClaim(t *testing.T) {
 	c := New(new(screen), 80, 24)
@@ -228,14 +228,14 @@ func TestClaim(t *testing.T) {
 		n, _ := c.Read(b)
 		editor <- string(b[:n])
 	}()
-	release := c.Claim()
+	cl := c.Claim()
 	c.Input([]byte("ab"))
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	b := make([]byte, 16)
-	n, err := c.ReadContext(ctx, b)
+	n, err := cl.Read(ctx, b)
 	if err != nil || string(b[:n]) != "ab" {
-		t.Fatalf("ReadContext = %q, %v, want \"ab\"", b[:n], err)
+		t.Fatalf("Read = %q, %v, want \"ab\"", b[:n], err)
 	}
 	select {
 	case got := <-editor:
@@ -245,10 +245,10 @@ func TestClaim(t *testing.T) {
 	// A read that waits ends with its context.
 	short, stop := context.WithTimeout(context.Background(), 20*time.Millisecond)
 	defer stop()
-	if _, err := c.ReadContext(short, b); !errors.Is(err, context.DeadlineExceeded) {
-		t.Errorf("ReadContext after the deadline = %v", err)
+	if _, err := cl.Read(short, b); !errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("Read after the deadline = %v", err)
 	}
-	release()
+	cl.Release()
 	c.Input([]byte("c"))
 	select {
 	case got := <-editor:
@@ -260,17 +260,18 @@ func TestClaim(t *testing.T) {
 	}
 }
 
-// TestReadContextLines checks that ReadContext takes no line of the mode
+// TestClaimLines checks that the Read of a claim takes no line of the mode
 // of lines, which goes to Stdin, and reads the keys after raw mode starts.
-func TestReadContextLines(t *testing.T) {
+func TestClaimLines(t *testing.T) {
 	c := New(new(screen), 80, 24)
 	defer c.Close()
+	cl := c.Claim()
 	c.Input([]byte("one\r"))
 	short, stop := context.WithTimeout(context.Background(), 20*time.Millisecond)
 	defer stop()
 	b := make([]byte, 16)
-	if n, err := c.ReadContext(short, b); !errors.Is(err, context.DeadlineExceeded) {
-		t.Fatalf("ReadContext in the mode of lines = %q, %v", b[:n], err)
+	if n, err := cl.Read(short, b); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("Read in the mode of lines = %q, %v", b[:n], err)
 	}
 	if n, err := c.Stdin().Read(b); err != nil || string(b[:n]) != "one\n" {
 		t.Fatalf("Stdin = %q, %v, want \"one\\n\"", b[:n], err)
@@ -281,7 +282,55 @@ func TestReadContextLines(t *testing.T) {
 	c.Input([]byte("k"))
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	if n, err := c.ReadContext(ctx, b); err != nil || string(b[:n]) != "k" {
-		t.Errorf("ReadContext in raw mode = %q, %v, want \"k\"", b[:n], err)
+	if n, err := cl.Read(ctx, b); err != nil || string(b[:n]) != "k" {
+		t.Errorf("Read in raw mode = %q, %v, want \"k\"", b[:n], err)
 	}
+}
+
+// TestNestedClaims checks that the newest claim takes every key while an
+// older claim keeps a read waiting, as a guest does while hail nano runs,
+// and that the older claim reads again after the newer one ends.
+func TestNestedClaims(t *testing.T) {
+	c := New(new(screen), 80, 24)
+	defer c.Close()
+	if err := c.SetRaw(true); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	outer := c.Claim()
+	older := make(chan string, 1)
+	go func() {
+		b := make([]byte, 16)
+		n, _ := outer.Read(ctx, b)
+		older <- string(b[:n])
+	}()
+	inner := c.Claim()
+	b := make([]byte, 16)
+	for _, key := range []string{"a", "b", "c", "\x18"} {
+		c.Input([]byte(key))
+		n, err := inner.Read(ctx, b)
+		if err != nil || string(b[:n]) != key {
+			t.Fatalf("the newer claim read %q, %v, want %q", b[:n], err, key)
+		}
+	}
+	select {
+	case got := <-older:
+		t.Fatalf("the older claim read %q while a newer one held the input", got)
+	case <-time.After(50 * time.Millisecond):
+	}
+	inner.Release()
+	if n, err := inner.Read(ctx, b); !errors.Is(err, io.EOF) {
+		t.Errorf("Read after Release = %q, %v, want EOF", b[:n], err)
+	}
+	c.Input([]byte("d"))
+	select {
+	case got := <-older:
+		if got != "d" {
+			t.Errorf("the older claim read %q, want \"d\"", got)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("the older claim did not read after the newer one ended")
+	}
+	outer.Release()
 }

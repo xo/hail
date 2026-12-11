@@ -3258,7 +3258,7 @@ shell:
   `app/hostterm.go`. `stty`, `clear` and hail nano find it, and
   `inv.OpenSession` opens a session on it. A session claims the input of
   the console, so that the line editor of the shell takes no key of the
-  applet (`Console.Claim`, `Console.ReadContext`).
+  applet (`Console.Claim`, `Claim.Read`).
 - `Session.Terminal` gives the terminal of a session to a line editor, such
   as `rline.WithTerminal`, on every system.
 - Ctrl-C of the page ends the context of an applet of the foreground with

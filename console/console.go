@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"io"
+	"slices"
 	"sync"
 	"unicode/utf8"
 )
@@ -61,9 +62,10 @@ type Console struct {
 	resized    chan struct{}
 	// interrupt is called after Ctrl-C in the other mode.
 	interrupt func()
-	// claims counts the programs of the foreground that hold the input,
-	// through Claim. Read waits while one holds it.
-	claims int
+	// claims holds the claims of the programs of the foreground that hold
+	// the input, through Claim, the newest last. Only the newest reads the
+	// keys, and Read waits while one holds the input.
+	claims []*Claim
 }
 
 // New returns a Console that writes what the terminal shows to out, with a
@@ -196,10 +198,10 @@ func (c *Console) Close() {
 func (c *Console) Read(p []byte) (int, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	for !c.closed && (c.claims > 0 || !c.raw || len(c.keys) == 0) {
+	for !c.closed && (len(c.claims) > 0 || !c.raw || len(c.keys) == 0) {
 		c.cond.Wait()
 	}
-	if c.raw && len(c.keys) > 0 && c.claims == 0 {
+	if c.raw && len(c.keys) > 0 && len(c.claims) == 0 {
 		n := copy(p, c.keys)
 		c.keys = c.keys[n:]
 		return n, nil
@@ -207,13 +209,58 @@ func (c *Console) Read(p []byte) (int, error) {
 	return 0, io.EOF
 }
 
-// ReadContext reads the keys of raw mode for a program that runs in the
-// foreground, such as an applet with a session of the terminal. It waits
+// Claim is the hold of a program of the foreground on the input of a
+// Console, such as an applet with a session of the terminal. The newest
+// claim takes every key, as a terminal gives its input to the group of the
+// foreground only. A program that runs another program, such as a guest
+// that runs hail nano, keeps its claim, and its read waits until the newer
+// claim ends.
+type Claim struct {
+	c    *Console
+	once sync.Once
+}
+
+// Claim gives the input to a program of the foreground, which reads it
+// with the Read of the claim, until the program calls Release. Until then,
+// Read of the Console waits, so that the line editor of the shell, which
+// keeps a read waiting, takes no key of the program. An older claim waits
+// in the same way until this one ends.
+func (c *Console) Claim() *Claim {
+	cl := &Claim{c: c}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.claims = append(c.claims, cl)
+	return cl
+}
+
+// Release gives the input back to the claim before this one, or to the
+// line editor. A second call does nothing.
+func (cl *Claim) Release() {
+	cl.once.Do(func() {
+		c := cl.c
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		if i := slices.Index(c.claims, cl); i >= 0 {
+			c.claims = slices.Delete(c.claims, i, i+1)
+		}
+		c.cond.Broadcast()
+	})
+}
+
+// newest reports whether cl is the newest claim. The caller holds mu.
+func (cl *Claim) newest() bool {
+	n := len(cl.c.claims)
+	return n > 0 && cl.c.claims[n-1] == cl
+}
+
+// Read reads the keys of raw mode for the program of the claim. It waits
 // while the Console is not in raw mode, so that a line that the user types
-// then goes to Stdin, as for Read. It returns the error of ctx when ctx
-// ends first, so that no read stays after the program ends, and io.EOF
-// after Close.
-func (c *Console) ReadContext(ctx context.Context, p []byte) (int, error) {
+// then goes to Stdin, as for the Read of the Console. It also waits while
+// a newer claim holds the input. It returns the error of ctx when ctx ends
+// first, so that no read stays after the program ends, and io.EOF after
+// Close or Release.
+func (cl *Claim) Read(ctx context.Context, p []byte) (int, error) {
+	c := cl.c
 	stop := context.AfterFunc(ctx, func() {
 		c.mu.Lock()
 		defer c.mu.Unlock()
@@ -226,34 +273,14 @@ func (c *Console) ReadContext(ctx context.Context, p []byte) (int, error) {
 		switch {
 		case ctx.Err() != nil:
 			return 0, ctx.Err()
-		case c.raw && len(c.keys) > 0:
+		case c.closed, !slices.Contains(c.claims, cl):
+			return 0, io.EOF
+		case cl.newest() && c.raw && len(c.keys) > 0:
 			n := copy(p, c.keys)
 			c.keys = c.keys[n:]
 			return n, nil
-		case c.closed:
-			return 0, io.EOF
 		}
 		c.cond.Wait()
-	}
-}
-
-// Claim gives the input to a program of the foreground, such as an applet
-// with a session of the terminal, which reads it with ReadContext. Until
-// the program calls release, Read waits, as a terminal gives its input to
-// the group of the foreground only. The line editor of the shell keeps a
-// read waiting, and so takes no key of the program.
-func (c *Console) Claim() (release func()) {
-	c.mu.Lock()
-	c.claims++
-	c.mu.Unlock()
-	var once sync.Once
-	return func() {
-		once.Do(func() {
-			c.mu.Lock()
-			c.claims--
-			c.cond.Broadcast()
-			c.mu.Unlock()
-		})
 	}
 }
 

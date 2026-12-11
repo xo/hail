@@ -146,7 +146,7 @@ func (t *consoleTerms) OpenSession(in, out any, _ applet.SessionOptions) (applet
 	s := &consoleSession{c: t.c, raw: t.c.Raw(), keys: in != nil && t.IsTerminal(in)}
 	s.ctx, s.cancel = context.WithCancel(context.Background())
 	if s.keys {
-		s.release = t.c.Claim()
+		s.claim = t.c.Claim()
 	}
 	return s, nil
 }
@@ -166,8 +166,9 @@ type consoleSession struct {
 	// ctx ends at Close, and so ends a read that still waits.
 	ctx    context.Context
 	cancel context.CancelFunc
-	// release gives the input back to the shell, or is nil.
-	release func()
+	// claim holds the input of the console while the session reads its
+	// keys, or is nil.
+	claim *console.Claim
 }
 
 // Next waits for the keys or a resize of the console.
@@ -198,7 +199,7 @@ func (s *consoleSession) Next(ctx context.Context) (applet.Event, error) {
 	done := make(chan result, 1)
 	go func() {
 		b := make([]byte, 4096)
-		n, err := s.c.ReadContext(rctx, b)
+		n, err := s.claim.Read(rctx, b)
 		done <- result{b[:n], err}
 	}()
 	select {
@@ -249,8 +250,8 @@ func (s *consoleSession) SetMode(m applet.Mode) error {
 // read that waits, and gives the input back to the shell.
 func (s *consoleSession) Close() error {
 	s.cancel()
-	if s.release != nil {
-		s.release()
+	if s.claim != nil {
+		s.claim.Release()
 	}
 	return s.c.SetRaw(s.raw) //nolint:wrapcheck // the console gives no error of its own
 }
