@@ -187,6 +187,20 @@ func hostedNames() []string {
 	return names
 }
 
+// isStandIn reports whether ns holds at standInPath the file that
+// systemFiles writes, which stands for the binary of hail.
+func isStandIn(ns vfs.Namespace) bool {
+	if ns == nil {
+		return false
+	}
+	fsys, name, err := ns.Resolve(standInPath)
+	if err != nil {
+		return false
+	}
+	data, err := fs.ReadFile(fsys, name)
+	return err == nil && string(data) == standInText
+}
+
 // exists reports whether a file is at the absolute path p in ns. A
 // symbolic link counts, wherever it leads.
 func exists(ns vfs.Namespace, p string) bool {

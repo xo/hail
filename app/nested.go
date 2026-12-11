@@ -70,11 +70,17 @@ func runNested(ctx context.Context, inv *applet.Invocation) applet.Result {
 		dir:    inv.Dir,
 		ns:     inv.FS,
 		terms:  inv.Host.Terms,
+		users:  inv.Host.Users,
 		started: func(s *interp.Shell) {
 			mu.Lock()
 			defer mu.Unlock()
 			sh = s
 		},
+	}
+	if isStandIn(inv.FS) {
+		// The new shell runs the applet of a link to the file that stands
+		// for hail, as the shell that started it does (W135).
+		h.standIn = standInPath
 	}
 	if inv.IsTerminal(0) && inv.IsTerminal(2) {
 		// An interactive shell edits its lines on the terminal of the

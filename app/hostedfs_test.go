@@ -45,6 +45,7 @@ func TestHostedSystemFiles(t *testing.T) {
 		"stat -c '%U:%G %a %n' /usr/bin/hail /etc/passwd /tmp /root ~",
 		"echo made > ~/f; stat -c '%U:%G %n' ~/f",
 		"echo no > /etc/f || echo etc is not mine",
+		`sh -c 'greet nested; id -un; echo "uid=$UID"'`,
 	}, "\n")
 	h := startHosted(t, "hail", "-c", script)
 	if st := h.wait(); st != 0 {
@@ -65,6 +66,7 @@ func TestHostedSystemFiles(t *testing.T) {
 		"root:root 755 /usr/bin/hail\r\nroot:root 644 /etc/passwd\r\nroot:root 1777 /tmp\r\nroot:root 700 /root\r\nuser:user 755 /home/user\r\n",
 		"user:user /home/user/f\r\n",
 		"Permission denied\r\netc is not mine\r\n",
+		"greet as greet: nested\r\nuser\r\nuid=1000\r\n",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("screen = %q, want it to hold %q", out, want)
