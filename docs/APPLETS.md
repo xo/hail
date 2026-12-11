@@ -542,8 +542,9 @@ hail changed the copy in these ways:
   before the parser runs.
 - `r`, `R`, `w` and `W` open their files through the applet, and so
   through the invocation. `/dev/stdin`, `/dev/stdout` and `/dev/stderr`
-  are the streams of the invocation. With `--sandbox`, the applet refuses
-  them and `e` with the message of GNU sed.
+  are the streams of the invocation, and so is the file of the flag `w`
+  of `s`. With `--sandbox`, the applet refuses them, `e` and the flag `w`
+  with the message of GNU sed.
 - A line keeps its carriage return, and a last line without a newline
   stays without one.
 - The text of `a`, `i` and `c` follows GNU sed. `q` writes the text that
@@ -561,8 +562,14 @@ hail changed the copy in these ways:
   range, the range starts at the next line. With `-s` and `-i`, each file
   starts the ranges again.
 - `c` works in a block.
-- The commands `e`, `F`, `l`, `R`, `W` and `z` of GNU sed exist, and `-l`
-  sets the length of the lines of `l`.
+- The commands `e`, `F`, `l`, `R`, `v`, `W` and `z` of GNU sed exist,
+  and so does the flag `w` of `s`. `-l` sets the length of the lines of
+  `l`.
+- `v` compares its version with the release of GNU sed that the applet
+  follows, 4.10, as `strverscmp` compares them.
+- As in GNU sed, blanks can come between the flags of `s`, and the flags
+  of `s` and the label of `b`, `t` and `T` end at a closing brace, as in
+  `1{s/a/b/g}`. Go.Sed read the brace as a flag or as a part of the label.
 - `e` runs its command as `sh -c`, through the runner of the invocation,
   as `dmesg` runs its pager. So `e` fails with the message of GNU sed
   where hail cannot start a program, as in the WebAssembly builds. The
@@ -574,7 +581,8 @@ hail changed the copy in these ways:
 The applet differs from GNU sed in these ways. A change to the copy can
 remove each one:
 
-- The command `v`, and the flags `w` and `e` of `s`, do not exist.
+- The flag `e` of `s` does not exist.
+- `--posix` does not refuse the extensions of GNU sed, such as `v`.
 - A command can come after another without a `;` or a newline, as in
   `q x` or `}p`. GNU sed refuses such a script.
 - `-z` and `--debug` fail.

@@ -635,6 +635,65 @@ cases:
     args: [sed, --sandbox, "W out", f]
     files:
       - {path: f, data: "1\n"}
+  - name: s with w
+    args: [sed, "s/a/X/w out", f]
+    files:
+      - {path: f, data: "a\nb\nab\n"}
+  - name: s with p and w
+    args: [sed, -n, "s/a/X/gpw out", f]
+    files:
+      - {path: f, data: "a\nb\naa\n"}
+  - name: the file of w in s takes the rest of the line
+    args: [sed, -n, "s/a/X/w out;p", f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: s with w to the standard output
+    args: [sed, "s/a/X/w /dev/stdout", f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: s with w and w share a file
+    args: [sed, -e, "s/a/X/w out", -e, "s/b/Y/w out", -e, "w out", f]
+    files:
+      - {path: f, data: "a\nb\nab\n"}
+  - name: s with w of a last line without a newline
+    args: [sed, "s/b/X/w out", f]
+    files:
+      - {path: f, data: "a\nb"}
+  - name: s with w and no match
+    args: [sed, "s/a/X/2w out", f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: s with w in sandbox mode
+    args: [sed, --sandbox, "s/a/X/w out", f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: blanks between the flags of s
+    args: [sed, "s/a/X/ g p"]
+    stdin: "aa\n"
+  - name: the flags of s end at a closing brace
+    args: [sed, "1{s/a/X/g};1{s/b/Y/}"]
+    stdin: "aab\n"
+  - name: a label ends at a closing brace
+    args: [sed, -n, "1{b};p"]
+    stdin: "a\nb\n"
+  - name: v
+    args: [sed, -n, "v;p"]
+    stdin: "a\n"
+  - name: v of an older version
+    args: [sed, -n, "v 4.2;p"]
+    stdin: "a\n"
+  - name: v of this version
+    args: [sed, -n, "v4.10;p"]
+    stdin: "a\n"
+  - name: v of a newer version
+    args: [sed, -n, "v 4.10.1;p"]
+    stdin: "a\n"
+  - name: v of a newer version at the end
+    args: [sed, -n, "v 5"]
+    stdin: "a\n"
+  - name: v in a block
+    args: [sed, -n, "1{v 4.2};p"]
+    stdin: "a\n"
   - name: e with a command
     args: [sed, "1e echo X"]
     stdin: "a\nb\n"

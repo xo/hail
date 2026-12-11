@@ -33,7 +33,8 @@
 //     a line after that line, which N read past, is not in the range. When
 //     N read past the line number that starts a range, the range starts.
 //   - c works in a block.
-//   - The commands e, F, l, R, W and z of GNU sed exist. e runs its
+//   - The commands e, F, l, R, v, W and z, and the flag w of s, of GNU sed
+//     exist. e runs its
 //     command through [Options], and F asks the input for the name of a
 //     file through [FileNamer].
 package gosed
@@ -80,6 +81,23 @@ type Options struct {
 	// Run runs the command of e, as sh -c runs it, and returns what it
 	// writes to its standard output. Without it, e fails when it runs.
 	Run func(command string) ([]byte, error)
+	// Version is the version of GNU sed that the engine follows, for v.
+	// Without it, the version is DefaultVersion.
+	Version string
+}
+
+// DefaultVersion is the version of GNU sed that the engine follows, for v.
+const DefaultVersion = "4.10"
+
+// ScriptError is an error of the program at a place, as SandboxError.
+// Line and Pos give the place in the program, both from 1.
+type ScriptError struct {
+	Line, Pos int
+	Text      string
+}
+
+func (e *ScriptError) Error() string {
+	return e.Text
 }
 
 // FileNamer is an input of several files, for F. FileName returns the
@@ -90,7 +108,8 @@ type FileNamer interface {
 	FileName(off int64) string
 }
 
-// SandboxError is the error of r or w under Options.Sandbox. Line and Pos
+// SandboxError is the error of e, r, R, w, W and the flag w of s under
+// Options.Sandbox. Line and Pos
 // give the place of the command in the program, both from 1.
 type SandboxError struct {
 	Line, Pos int
@@ -121,6 +140,8 @@ type Engine struct {
 	lineLen int
 	// run runs the command of e.
 	run func(command string) ([]byte, error)
+	// version is the version of GNU sed for v.
+	version string
 }
 
 // vm is the virtual machine state for a running sed program.
@@ -162,7 +183,10 @@ type instruction func(*vm) error
 // returned engine will be 'nil' and the error will be returned.
 func New(program io.Reader, opts Options) (*Engine, error) {
 	e := &Engine{files: opts.Files, writers: make(map[string]io.Writer), lines: make(map[string]string),
-		sandbox: opts.Sandbox, lineLen: opts.LineLength, run: opts.Run}
+		sandbox: opts.Sandbox, lineLen: opts.LineLength, run: opts.Run, version: opts.Version}
+	if e.version == "" {
+		e.version = DefaultVersion
+	}
 	if opts.Extended {
 		e.flags |= regex.Extended
 	}

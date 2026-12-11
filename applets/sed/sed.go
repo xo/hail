@@ -226,15 +226,20 @@ func (c *cmd) compile(ctx context.Context, s *script) (res applet.Result, ok boo
 		Files:      c,
 		Sandbox:    c.sandbox,
 		LineLength: c.lineLen,
+		Version:    applet.Known("sed").Release,
 		Run: func(command string) ([]byte, error) {
 			return c.runShell(ctx, command)
 		},
 	})
 	var se *gosed.SandboxError
+	var pe *gosed.ScriptError
 	var fe *gosed.FileError
 	switch {
 	case errors.As(err, &se):
 		c.inv.Errorf("%s: %s", s.where(s.offset(se.Line, se.Pos)), se.Error())
+		return applet.Exit(statusBad), false
+	case errors.As(err, &pe):
+		c.inv.Errorf("%s: %s", s.where(s.offset(pe.Line, pe.Pos)), pe.Error())
 		return applet.Exit(statusBad), false
 	case errors.As(err, &fe):
 		c.inv.Errorf("couldn't open file %s: %s", fe.Name, applet.ErrorText(fe.Err))

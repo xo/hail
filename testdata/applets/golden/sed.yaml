@@ -1462,6 +1462,173 @@ cases:
     data: |
       1
     mode: "644"
+- name: s with w
+  stdout: |
+    X
+    b
+    Xb
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+      ab
+    mode: "644"
+  - path: out
+    data: |
+      X
+      Xb
+    mode: "644"
+- name: s with p and w
+  stdout: |
+    X
+    XX
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+      aa
+    mode: "644"
+  - path: out
+    data: |
+      X
+      XX
+    mode: "644"
+- name: the file of w in s takes the rest of the line
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+  - path: out;p
+    data: |
+      X
+    mode: "644"
+- name: s with w to the standard output
+  stdout: |
+    X
+    X
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+- name: s with w and w share a file
+  stdout: |
+    X
+    Y
+    XY
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+      ab
+    mode: "644"
+  - path: out
+    data: |
+      X
+      X
+      Y
+      Y
+      Xb
+      XY
+      XY
+    mode: "644"
+- name: s with w of a last line without a newline
+  stdout: |-
+    a
+    X
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |-
+      a
+      b
+    mode: "644"
+  - path: out
+    data: X
+    mode: "644"
+- name: s with w and no match
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+  - path: out
+    mode: "644"
+- name: s with w in sandbox mode
+  stdout: ""
+  stderr: "sed: -e expression #1, char 7: e/r/w commands disabled in sandbox mode\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: blanks between the flags of s
+  stdout: |
+    XX
+    XX
+  stderr: ""
+  status: 0
+- name: the flags of s end at a closing brace
+  stdout: |
+    XXY
+  stderr: ""
+  status: 0
+- name: a label ends at a closing brace
+  stdout: |
+    b
+  stderr: ""
+  status: 0
+- name: v
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+- name: v of an older version
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+- name: v of this version
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+- name: v of a newer version
+  stdout: ""
+  stderr: "sed: -e expression #1, char 8: expected newer version of sed\n"
+  status: 1
+- name: v of a newer version at the end
+  stdout: ""
+  stderr: "sed: -e expression #1, char 3: expected newer version of sed\n"
+  status: 1
+- name: v in a block
+  stdout: |
+    a
+  stderr: ""
+  status: 0
 - name: e with a command
   stdout: |
     X

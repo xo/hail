@@ -23,6 +23,7 @@ type substitute struct {
 	which       int           // which pattern to replace
 	pflag       bool          // do we print upon replacement?
 	gflag       bool          // do we replace every match after 'which'?
+	write       instruction   // the flag w, or nil
 }
 
 func (s *substitute) run(svm *vm) (err error) {
@@ -60,6 +61,15 @@ func (s *substitute) run(svm *vm) (err error) {
 	if s.pflag {
 		err = cmd_print(svm)
 		svm.ip-- // roll back ip from the print command
+		if err != nil {
+			return err
+		}
+	}
+
+	// write to the file of the flag w
+	if s.write != nil {
+		err = s.write(svm)
+		svm.ip-- // roll back ip from the write command
 	}
 
 	return
@@ -186,7 +196,7 @@ func expand(b *strings.Builder, parts []part, src string, idx []int) {
 	}
 }
 
-func newSubstitution(e *Engine, pattern string, replacement string, mods string, delim rune) (instruction, error) {
+func newSubstitution(e *Engine, pattern string, replacement string, mods string, delim rune, wfile string) (instruction, error) {
 	var flags []rune
 	var err error
 
@@ -217,6 +227,12 @@ func newSubstitution(e *Engine, pattern string, replacement string, mods string,
 			command.which--
 		} else {
 			return nil, fmt.Errorf("Bad number %d on substitution", command.which)
+		}
+	}
+
+	if wfile != "" {
+		if command.write, err = cmd_newWriter(e, wfile, false); err != nil {
+			return nil, err
 		}
 	}
 

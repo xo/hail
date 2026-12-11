@@ -45,6 +45,9 @@ type token struct {
 	typ    int
 	letter rune
 	args   []string
+	// at is the place in the program that an error of the command names
+	// when it is not the command, as the flag w of s.
+	at location
 }
 
 // ----------------------------------------------------------
@@ -401,37 +404,90 @@ func readIdentifier(r *locReader) (string, error) {
 	return buffer.String(), err
 }
 
-func readSubstitution(r *locReader) ([]string, error) {
-	var ans = make([]string, 4)
-	var err error
+// readLabel reads the label of b, t or T, or the version of v, after
+// blanks. As in GNU sed, the label ends at a blank, a semicolon, a closing
+// brace or a comment, and the reader stops before that character.
+func readLabel(r *locReader) (string, error) {
+	var buffer bytes.Buffer
+	ch, _, err := r.ReadRune()
+	for err == nil && (ch == ' ' || ch == '\t') {
+		ch, _, err = r.ReadRune()
+	}
+	for err == nil && !unicode.IsSpace(ch) && ch != ';' && ch != '}' && ch != '#' {
+		buffer.WriteRune(ch)
+		ch, _, err = r.ReadRune()
+	}
+	if err == io.EOF {
+		// the read at the end moved the place past the last character
+		r.pos--
+		return buffer.String(), nil
+	}
+	if err == nil {
+		err = r.UnreadRune()
+	}
+	return buffer.String(), err
+}
+
+// readSubstitution reads the rest of an s command: the expression, the
+// replacement, the flags, the delimiter and the file of the flag w, in
+// that order. at is the place of the flag w.
+func readSubstitution(r *locReader) (ans []string, at location, err error) {
+	ans = make([]string, 5)
 
 	// step 1.: get the delimiter character for substitutions
 	var delimiter rune
 	delimiter, _, err = r.ReadRune()
 	if err != nil {
-		return ans, err
+		return ans, at, err
 	}
 	if delimiter == '\n' || delimiter == '\\' {
-		return ans, fmt.Errorf("unterminated 's' command")
+		return ans, at, fmt.Errorf("unterminated 's' command")
 	}
 	ans[3] = string(delimiter)
 
 	// step 2.: read the regexp
 	ans[0], err = readDelimited(r, delimiter)
 	if err != nil {
-		return ans, err
+		return ans, at, err
 	}
 
 	// step 3.: read the replacement
 	ans[1], err = readReplacement(r, delimiter)
 	if err != nil {
-		return ans, err
+		return ans, at, err
 	}
 
 	// step 4.: read the modifiers
-	ans[2], err = readIdentifier(r)
+	ans[2], ans[4], at, err = readSubstFlags(r)
+	return ans, at, err
+}
 
-	return ans, err
+// readSubstFlags reads the flags of s. As in GNU sed, blanks can come
+// between the flags, and the flags end at a semicolon, a newline, a
+// closing brace or a comment. The flag w ends them too: the rest of the
+// line is the name of its file, which name returns, and at is the place
+// of the w.
+func readSubstFlags(r *locReader) (flags, name string, at location, err error) {
+	var buffer bytes.Buffer
+	for {
+		var ch rune
+		ch, _, err = r.ReadRune()
+		switch {
+		case err == io.EOF:
+			return buffer.String(), "", at, nil
+		case err != nil:
+			return buffer.String(), "", at, err
+		case ch == ' ' || ch == '\t':
+		case ch == ';' || ch == '\n' || ch == '}' || ch == '#':
+			return buffer.String(), "", at, r.UnreadRune()
+		case ch == 'w':
+			at = r.location
+			name, err = readFilename(r)
+			return buffer.String(), name, at, err
+		default:
+			buffer.WriteRune(ch)
+		}
+	}
 }
 
 func readTranslation(r *locReader) ([]string, error) {
@@ -508,15 +564,15 @@ func lex(r *bufio.Reader) ([]*token, error) {
 
 		switch cur {
 		case ';':
-			toks = append(toks, &token{topLoc, tok_EOL, cur, nil})
+			toks = append(toks, &token{topLoc, tok_EOL, cur, nil, location{}})
 		case ',':
-			toks = append(toks, &token{topLoc, tok_COMMA, cur, nil})
+			toks = append(toks, &token{topLoc, tok_COMMA, cur, nil, location{}})
 		case '{':
-			toks = append(toks, &token{topLoc, tok_LBRACE, cur, nil})
+			toks = append(toks, &token{topLoc, tok_LBRACE, cur, nil, location{}})
 		case '}':
-			toks = append(toks, &token{topLoc, tok_RBRACE, cur, nil})
+			toks = append(toks, &token{topLoc, tok_RBRACE, cur, nil, location{}})
 		case '!':
-			toks = append(toks, &token{topLoc, tok_BANG, cur, nil})
+			toks = append(toks, &token{topLoc, tok_BANG, cur, nil, location{}})
 		case '/', '\\':
 			// /RE/, or \cREc with the delimiter c. The letter of the
 			// token is the delimiter.
@@ -535,59 +591,65 @@ func lex(r *bufio.Reader) ([]*token, error) {
 			if err == nil {
 				flags, err = readFlags(&rdr)
 			}
-			toks = append(toks, &token{topLoc, tok_RX, delim, []string{rx, flags}})
+			toks = append(toks, &token{topLoc, tok_RX, delim, []string{rx, flags}, location{}})
 		case '$':
-			toks = append(toks, &token{topLoc, tok_DOLLAR, cur, nil})
+			toks = append(toks, &token{topLoc, tok_DOLLAR, cur, nil, location{}})
 		case ':':
 			var label string
 			label, err = readIdentifier(&rdr)
-			toks = append(toks, &token{topLoc, tok_LABEL, cur, []string{label}})
+			toks = append(toks, &token{topLoc, tok_LABEL, cur, []string{label}, location{}})
 		case 'b', 't', 'T': // branches...
 			var label string
-			label, err = readIdentifier(&rdr)
-			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{label}})
+			label, err = readLabel(&rdr)
+			toks = append(toks, &token{location: topLoc, typ: tok_CMD, letter: cur, args: []string{label}})
+		case 'v':
+			// the version of GNU sed that the script needs
+			var version string
+			version, err = readLabel(&rdr)
+			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{version}, rdr.location})
 		case 's': // substitution
 			var args []string
-			args, err = readSubstitution(&rdr)
-			toks = append(toks, &token{topLoc, tok_CMD, cur, args})
+			var at location
+			args, at, err = readSubstitution(&rdr)
+			toks = append(toks, &token{topLoc, tok_CMD, cur, args, at})
 		case 'y': // translation
 			var args []string
 			args, err = readTranslation(&rdr)
-			toks = append(toks, &token{topLoc, tok_CMD, cur, args})
+			toks = append(toks, &token{topLoc, tok_CMD, cur, args, location{}})
 		case 'c': // change
 			var txt string
 			txt, err = readText(&rdr)
-			toks = append(toks, &token{topLoc, tok_CHANGE, cur, []string{txt}})
+			toks = append(toks, &token{topLoc, tok_CHANGE, cur, []string{txt}, location{}})
 		case 'i', 'a': // insert or append
 			var txt string
 			txt, err = readText(&rdr)
-			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{txt}})
+			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{txt}, location{}})
 		case 'e':
 			var command string
 			command, err = readLine(&rdr)
-			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{command}})
+			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{command}, location{}})
 		case 'q', 'Q', 'l':
 			// the exit status of q and Q, or the length of the lines of l
 			var status string
 			status, err = readOptionalNumber(&rdr)
-			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{status}})
+			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{status}, location{}})
 		case '+', '~':
 			// the end ADDR,+N or ADDR,~N of a range
 			var num string
 			num, err = readOptionalNumber(&rdr)
-			toks = append(toks, &token{topLoc, tok_NUM, cur, []string{num}})
+			toks = append(toks, &token{topLoc, tok_NUM, cur, []string{num}, location{}})
 		case 'r', 'w', 'R', 'W':
 			var fname string
 			fname, err = readFilename(&rdr)
-			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{fname}})
+			toks = append(toks, &token{topLoc, tok_CMD, cur, []string{fname}, location{}})
 		default:
 			if unicode.IsDigit(cur) {
 				var args []string
 				args, err = readAddress(&rdr, cur)
-				toks = append(toks, &token{topLoc, tok_NUM, cur, args})
+				toks = append(toks, &token{topLoc, tok_NUM, cur, args, location{}})
 			} else {
 				// it's just a argument-free command
-				toks = append(toks, &token{topLoc, tok_CMD, cur, nil})
+				toks = append(toks, &token{topLoc, tok_CMD, cur, nil, location{}})
 			}
 		}
 	}

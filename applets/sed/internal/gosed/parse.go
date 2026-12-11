@@ -183,6 +183,49 @@ func Atoi(s string) int {
 	return n
 }
 
+// compareVersions compares the versions a and b as strverscmp of glibc
+// does, as GNU sed compares them for v. It returns -1, 0 or 1. A run of
+// digits compares as a number, and every other byte compares as a byte.
+func compareVersions(a, b string) int {
+	digit := func(c byte) bool { return c >= '0' && c <= '9' }
+	for a != "" && b != "" {
+		if digit(a[0]) && digit(b[0]) {
+			i, j := 0, 0
+			for i < len(a) && digit(a[i]) {
+				i++
+			}
+			for j < len(b) && digit(b[j]) {
+				j++
+			}
+			x, y := strings.TrimLeft(a[:i], "0"), strings.TrimLeft(b[:j], "0")
+			if c := len(x) - len(y); c != 0 {
+				return sign(c)
+			}
+			if c := strings.Compare(x, y); c != 0 {
+				return c
+			}
+			a, b = a[i:], b[j:]
+			continue
+		}
+		if a[0] != b[0] {
+			return sign(int(a[0]) - int(b[0]))
+		}
+		a, b = a[1:], b[1:]
+	}
+	return sign(len(a) - len(b))
+}
+
+// sign returns -1, 0 or 1 for the sign of n.
+func sign(n int) int {
+	switch {
+	case n < 0:
+		return -1
+	case n > 0:
+		return 1
+	}
+	return 0
+}
+
 // exitStatus returns the exit status s of q or Q, as GNU sed gives it to
 // the system: modulo 256. An empty s is 0.
 func exitStatus(s string) int {
@@ -375,6 +418,10 @@ func compile_cmd(ps *parseState, cmd *token) {
 		ps.ins = append(ps.ins, cmd_newExec(cmd.args[0]))
 	case 'F':
 		ps.ins = append(ps.ins, cmd_fileName)
+	case 'v':
+		if cmd.args[0] != "" && compareVersions(cmd.args[0], ps.e.version) > 0 {
+			ps.err = &ScriptError{Line: cmd.at.line, Pos: cmd.at.pos, Text: "expected newer version of sed"}
+		}
 	case 'l':
 		width := -1
 		if cmd.args[0] != "" {
@@ -392,7 +439,11 @@ func compile_cmd(ps *parseState, cmd *token) {
 		if d := []rune(cmd.args[3]); len(d) > 0 {
 			delim = d[0]
 		}
-		subst, err := newSubstitution(ps.e, cmd.args[0], cmd.args[1], cmd.args[2], delim)
+		if cmd.args[4] != "" && ps.e.sandbox {
+			ps.err = &SandboxError{Line: cmd.at.line, Pos: cmd.at.pos}
+			break
+		}
+		subst, err := newSubstitution(ps.e, cmd.args[0], cmd.args[1], cmd.args[2], delim, cmd.args[4])
 		if err != nil {
 			ps.err = fmt.Errorf("Substitution parse: %s %v", err.Error(), &cmd.location)
 			break

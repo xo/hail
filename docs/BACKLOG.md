@@ -3519,11 +3519,14 @@ and the differences from GNU sed 4.10.
 - The maintainer then asked on 2026-12-12 for `e`, `F` and `l`. The copy
   has them, and `-l` sets the length of the lines of `l`. `e` runs
   `sh -c` through the runner of the invocation.
+- The maintainer then asked on 2026-12-12 for `v` and the flag `w` of
+  `s`. The copy has them. The flags of `s` and the labels of `b`, `t` and
+  `T` now end at a closing brace, as in GNU sed.
 - `internal/cmd/appletgolden` now gives the reference its plain name as
   argv[0] when it reads its version, as the cases do. GNU sed names itself
   by argv[0] in its version.
 
-On 2026-12-12 `testdata/applets/sed.yaml` held 213 cases. 202 of them match
+On 2026-12-12 `testdata/applets/sed.yaml` held 230 cases. 219 of them match
 GNU sed 4.10 under Go and TinyGo, in memory, through the standalone binary
 and through a link to hail. 11 are skipped: 7 for a difference of the
 copy, and 4 for the help, the version and the usage of hail (D53). Unit
@@ -3532,7 +3535,8 @@ tests in `applets/sed/internal/gosed` cover the replacements, the text of
 
 Open:
 
-- The command `v`, and the flags `w` and `e` of `s`.
+- The flag `e` of `s`.
+- `--posix`, which does not refuse the extensions of GNU sed.
 - The parser accepts a command after another without a `;` or a newline,
   which GNU sed refuses.
 - `-z` and `--debug`.
