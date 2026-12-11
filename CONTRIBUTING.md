@@ -700,6 +700,14 @@ compares the answer with the golden one.
    ```bash
    TMPDIR=/dev/shm PATH=/var/tmp/file-43504829/inst/bin:$PATH go run ./internal/cmd/appletgolden -commit 43504829 file
    ```
+
+   The reference of `icdiff` is the release that
+   `contrib/fetch-applet-sources.sh` fetches, run by Python 3.14 (D51, W133).
+   Fetch the sources, and put the folder of the release first on `PATH`:
+
+   ```bash
+   TMPDIR=/dev/shm PATH=/var/tmp/hail-suites/icdiff-release-2.0.10:$PATH go run ./internal/cmd/appletgolden icdiff
+   ```
 3. Write the applet, and add `package: NAME` to its row in the manifest.
 4. Write the files that the manifest implies: `applets/cmd/NAME/main.go`,
    `applets/all/NAME.go` and `applet/known.go`:
@@ -916,6 +924,15 @@ The run of the host uses the programs of the host, or the programs that
 coreutils built. Many tests of BusyBox and toybox test options that only
 those programs have, so the run of the host says which tests can pass.
 
+The suite `icdiff` runs only when `HAIL_SUITES` names it. It runs the
+calls of `check_gold` in `test.sh` of icdiff 2.0.10, which compare the
+output and the status with the gold files of the release. The run of the
+host uses the fetched `icdiff`, so the host needs Python 3.14 (W133):
+
+```bash
+HAIL_SUITES=icdiff contrib/applet-suites.sh /var/tmp/hail-applets/hail
+```
+
 `HAIL_SUITES` names the suites, such as `HAIL_SUITES=toybox`, and
 `HAIL_SUITE_APPLETS` names the applets, such as
 `HAIL_SUITE_APPLETS="cut sort"`. The results are in the folder `results`:
@@ -945,12 +962,16 @@ Each run has a limit of 10 seconds and of 1 MB of output. `-out` writes
 each run that differs as a case, with the difference above it. Review a
 case before you copy it into `testdata/applets`.
 
-The tool knows `cat`, `cut`, `head`, `sort`, `tr`, `uniq` and `wc`. To add
-an applet, add an entry to `fuzzers` in
+The tool knows `cat`, `cut`, `head`, `icdiff`, `sort`, `tr`, `uniq` and
+`wc`. To add an applet, add an entry to `fuzzers` in
 `internal/cmd/appletgolden/fuzz.go`. The entry gives the values for each
 name of a value in the help, such as `LIST`, the flags to leave out with
 the reason, such as a flag that gives a random order, and the operands to
-try. The reference must be the pinned release. CI does not run this,
+try. An applet whose help is not in the form of ox, such as `icdiff`, lists
+its flags in the entry. The entry of `icdiff` also gives each run exactly
+two operands, because icdiff prints its help for another count. For
+`icdiff`, put the fetched release first on `PATH`, as for its golden
+files. The reference must be the pinned release. CI does not run this,
 because the host of CI has other releases (D55).
 
 ### The size of the applets

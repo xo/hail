@@ -48,6 +48,14 @@ type fuzzer struct {
 	files    bool
 	// maxOperands is the most operands of a run.
 	maxOperands int
+	// exact gives each run exactly maxOperands operands, and no junk
+	// argument, for an applet whose answer to another count is not the
+	// answer of the reference, such as the help of icdiff (W133).
+	exact bool
+	// flags holds the flags of the applet, for an applet whose help is
+	// not in the form that ox writes, such as the help of optparse that
+	// icdiff writes. Without it the runs read the flags from the help.
+	flags []flagSpec
 	// flagsFirst puts every flag before the operands, for a reference
 	// that stops at the first operand, as GNU tr does. Without it the
 	// flags and the operands mix.
@@ -91,6 +99,49 @@ var fuzzers = map[string]fuzzer{
 			"trimmed": {"trimmed", "x", ""},
 		},
 		files: true, maxOperands: 2,
+	},
+	// The values of icdiff leave out what Python ends with a traceback or
+	// a loop without end: a value that int() refuses, a negative -U, a
+	// pattern that re refuses, a color map that is not CATEGORY:COLOR, a
+	// width whose column is less than 0, and --is-git-diff without the
+	// variable BASE (W133). An empty value joined to a short flag, as in -L,
+	// would take the next operand as its value.
+	"icdiff": {
+		flags: []flagSpec{
+			{long: "cols", value: "COLS"},
+			{short: "E", long: "exclude-lines", value: "MATCHER"},
+			{long: "head", value: "HEAD"},
+			{short: "H", long: "highlight"},
+			{short: "L", long: "label", value: "LABELS"},
+			{short: "N", long: "line-numbers"},
+			{long: "no-bold"},
+			{long: "no-headers"},
+			{short: "r", long: "recursive"},
+			{short: "s", long: "report-identical-files"},
+			{long: "show-all-spaces"},
+			{long: "show-no-spaces"},
+			{long: "tabsize", value: "TABSIZE"},
+			{short: "t", long: "truncate"},
+			{short: "u", long: "patch"},
+			{short: "U", long: "unified", value: "NUM"},
+			{long: "numlines", value: "NUM"},
+			{short: "W", long: "whole-file"},
+			{short: "P", long: "permissions"},
+			{long: "strip-trailing-cr"},
+			{long: "color-map", value: "COLOR_MAP"},
+			{short: "x", long: "exclude", value: "PAT"},
+		},
+		values: map[string][]string{
+			"COLS":      {"20", "21", "22", "25", "30", "41", "80", "100", " 60", "4_0"},
+			"MATCHER":   {"a", "^a", "b$", "\\d", "[ab]", "x:y", "é", "\\s", "(?i)A", "^$", "\\t"},
+			"HEAD":      {"0", "1", "2", "3", "-1", "-2", "+2", "10", " 1", "-0", "99999999999999999999999"},
+			"LABELS":    {"x", "{path}", "{basename}", "{{}}", "L {path:>5}"},
+			"TABSIZE":   {"0", "1", "2", "4", "8", "-1", " 3"},
+			"NUM":       {"0", "1", "2", "3", "5", "+1", " 2", "100"},
+			"COLOR_MAP": {"add:red", "change:blue_bold,add:none", "x:red", "add:x", "meta:magenta", "line-numbers:cyan", "subtract:white_bold,separator:red"},
+			"PAT":       {"f1", "*1", "d", "[!f]*", "?"},
+		},
+		files: true, maxOperands: 2, exact: true,
 	},
 	"head": {
 		values: map[string][]string{"[-]NUM": append(slices.Clone(numbers), "-0", "-1", "-5", "-1k", "+1")},
@@ -259,9 +310,12 @@ func fuzzOne(dir, name string, o fuzzOptions) ([]fuzzDiff, int, error) {
 	if _, err := ref.program(name); err != nil {
 		return nil, 0, fmt.Errorf("no reference: %w", err)
 	}
-	flags, err := helpFlags(filepath.Join(dir, name))
-	if err != nil {
-		return nil, 0, err
+	flags := fz.flags
+	if flags == nil {
+		var err error
+		if flags, err = helpFlags(filepath.Join(dir, name)); err != nil {
+			return nil, 0, err
+		}
 	}
 	flags = slices.DeleteFunc(flags, func(f flagSpec) bool {
 		_, long := fz.leave[f.long]
@@ -372,7 +426,7 @@ func (fz fuzzer) randomCase(r *rand.Rand, name string, flags []flagSpec) applett
 	for range r.IntN(4) {
 		args = append(args, fz.randomFlag(r, flags)...)
 	}
-	if r.IntN(20) == 0 {
+	if !fz.exact && r.IntN(20) == 0 {
 		args = append(args, pick(r, junk))
 	}
 	var operands []string
@@ -380,8 +434,12 @@ func (fz fuzzer) randomCase(r *rand.Rand, name string, flags []flagSpec) applett
 	if fz.files {
 		choices = append(choices, "f1", "f2", "-", "missing", "d", "empty")
 	}
+	count := r.IntN(fz.maxOperands + 1)
+	if fz.exact {
+		count = fz.maxOperands
+	}
 	if len(choices) > 0 {
-		for range r.IntN(fz.maxOperands + 1) {
+		for range count {
 			operands = append(operands, pick(r, choices))
 		}
 	}

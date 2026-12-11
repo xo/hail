@@ -109,6 +109,10 @@ references:
     release: "1.15"
     license: GPL-3.0-or-later
     arch: gzip
+  icdiff:
+    program: icdiff
+    release: "2.0.10"
+    license: PSF-2.0
   inetutils:
     program: GNU inetutils
     release: "2.8"
@@ -282,6 +286,7 @@ suites:
   findutils: "The tests of GNU findutils 4.11.0, from its release."
   grep: "The tests of GNU grep 3.12, from its release."
   gzip: "The tests of GNU gzip 1.15, from its release."
+  icdiff: "The cases of test.sh of icdiff 2.0.10, from its release."
   inetutils: "The tests of GNU inetutils 2.8, from its release."
   iproute2: "The tests of iproute2 7.3.0, from its release."
   patch: "The tests of GNU patch 2.8.1, from its release."
@@ -1004,6 +1009,12 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "Login, users and the first process. A fault there locks a system."
+  - name: git-icdiff
+    lists: [other]
+    tier: "3"
+    reference: icdiff
+    package: icdiff
+    reason: "The maintainer asked for icdiff on 2026-12-11. The script git-icdiff of the same release runs git difftool with icdiff, the options of icdiff.options and a pager. It runs git and the pager as programs (W133)."
   - name: grep
     lists: [busybox]
     tier: "3"
@@ -1116,6 +1127,13 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "Devices of the I2C bus, as root."
+  - name: icdiff
+    lists: [other]
+    tier: "3"
+    reference: icdiff
+    package: icdiff
+    suites: [icdiff]
+    reason: "The maintainer asked for icdiff on 2026-12-11. It follows icdiff 2.0.10 under Python 3.14, whose matcher of lines is difflib, and not the matcher of GNU diff. It has no --encoding and no --output-encoding, and reads and writes UTF-8 (W133)."
   - name: id
     lists: [coreutils, busybox]
     tier: "2"

@@ -264,6 +264,9 @@ func versionLine(r row, ref reference) string {
 		// less adds the library of its regular expressions, which the
 		// manifest does not pin.
 		return fmt.Sprintf("less %s", ref.Release)
+	case r.Reference == "icdiff":
+		// optparse of Python prints the version that icdiff gives it
+		return fmt.Sprintf("icdiff version %s", ref.Release)
 	case r.Reference == "ncurses":
 		// ncurses adds the date of its patch, which the manifest does
 		// not pin.

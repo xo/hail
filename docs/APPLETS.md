@@ -123,6 +123,7 @@ checks the SHA-256 sum of each archive:
 | GNU coreutils 9.12 | 109 | The programs of `build-aux/gen-lists-of-programs.sh`, without `libstdbuf.so`, and with `install` for `ginstall`. The reference of most applets, and its tests. |
 | BusyBox 1.38.0 | 440 | The first argument of each `APPLET` macro in the lines `//applet:` of the sources. Its tests. |
 | toybox 0.8.15 | | Its tests, under the 0BSD license, and the code to read for `patch` (W106). |
+| icdiff 2.0.10 | | The reference of `icdiff` and `git-icdiff`, run by Python 3.14, and the cases of its `test.sh` (D51, W133). |
 
 The two lists share 93 names, so 456 names are candidates.
 [applets/manifest.yaml](../applets/manifest.yaml) gives each one its tier,
@@ -134,7 +135,8 @@ the program that Arch Linux installs (D51). So four programs of coreutils
 follow another reference, because Arch installs another program under
 their names: `groups` follows shadow, `hostname` GNU inetutils, `kill`
 util-linux, and `uptime` procps-ng. The maintainer added `file` later that day, in
-the list `other` of names that neither release has (W120).
+the list `other` of names that neither release has (W120). On 2026-12-11
+the maintainer added `icdiff` and `git-icdiff` to that list (D51, W133).
 `applets/manifest_test.go`
 fails on a name of either release with no row, when the variables
 `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched sources.
@@ -409,6 +411,55 @@ signal (D49), so Ctrl-C in the editor also ends the applet. GNU sdiff
 reads the output of diff while diff runs. The applet runs diff to its end
 first, so a message of diff on the standard error comes before the first
 question.
+
+### icdiff
+
+The maintainer decided on 2026-12-11 that `icdiff` is an applet. It is the
+icdiff of Jeff Kaufman, which shows two files side by side in color (W133).
+D51 makes it the reference, because GNU has no such program. The maintainer
+answered the questions of the applet on the same day:
+
+- The reference is icdiff at the tag `release-2.0.10`, commit `e8dd4a3`,
+  run by Python 3.14. icdiff takes its matches from the module `difflib`
+  of Python, and another release of Python can give other output for the
+  same files.
+- The code of icdiff and of Python is under the PSF license, and no part
+  of hail reads it. The maintainer decided on 2026-12-12 that the applet
+  is written from the behavior of icdiff: its documentation, its help and
+  the answers that `appletgolden` records.
+- The package `applets/icdiff` has its own matcher of lines. It does not
+  use the engine of `applets/diff`, because that engine follows GNU diff,
+  and icdiff finds other matches.
+- The applet gives the help of icdiff 2.0.10, wrapped as icdiff wraps it,
+  with the width from `COLUMNS`, and the errors of its options with the
+  status 2. This is an exception to D53 for icdiff. The
+  help of icdiff is the interface that its users know, and it is not under
+  the GPL. `--version` follows D53.
+- The applet has no `--encoding` and no `--output-encoding`. It reads and
+  writes UTF-8 only, and its help does not list those two options. A file
+  that is not valid UTF-8 gives the message of icdiff, with the place of
+  the error that Python gives.
+- Where icdiff ends with a traceback of Python, or loops without end, the
+  applet writes one line `icdiff: ...` to the standard error and ends with
+  the status 2. This holds for a value of `--cols`, `--head`, `--tabsize`
+  or `-U` that `int()` refuses, a negative `-U`, a label that `str.format`
+  refuses, `--is-git-diff` without `BASE`, and a color map without a colon.
+  It also holds, without `-t`, for a width that gives the text a column of
+  less than 0, or a column too narrow for one wide character. The golden
+  files do not hold these cases, because a traceback quotes the source of
+  icdiff. A unit test of the package runs them.
+- `-E` takes a pattern of the module `re` of Python. The applet turns it
+  into a pattern of the package `regexp` of Go, with the classes and the
+  meaning of `$` of Python. A pattern that Go cannot run, such as one with
+  a backreference or a lookaround, ends the applet with the status 2.
+- `git-icdiff` is a second name of the package. It runs
+  `git difftool --no-prompt --extcmd="icdiff OPTIONS"` with the options of
+  the setting `icdiff.options`, and sends the output to the pager of
+  `icdiff.pager`, `core.pager`, `PAGER` or `less`, as the script of the
+  release does. It runs both programs through the runner of the
+  invocation, so it gives no user more than the script gives (D56).
+  `ICDIFF_OPTIONS` is only the name that the script gives to the value of
+  `icdiff.options`. icdiff reads no variable of that name.
 
 ## How hail finds an applet
 
@@ -1314,7 +1365,9 @@ When the tests run:
 - No applet ports code of a GNU program. The maintainer decided this on
   2026-12-06. Code to read and port comes from MIT and BSD projects: toybox
   (0BSD), u-root (BSD-3-Clause), uutils (MIT), musl (MIT) and FreeBSD. The
-  GNU programs only give the answers to compare.
+  GNU programs only give the answers to compare. The same holds for icdiff
+  and Python, which are under the PSF license. `icdiff` is written from
+  the behavior of icdiff, and not from its code (W133).
 
 ## What the plan does not promise
 

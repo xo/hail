@@ -1,5 +1,6 @@
 #!/bin/bash
-# applet-suites.sh runs the test suites of GNU coreutils, BusyBox and toybox
+# applet-suites.sh runs the test suites of GNU coreutils, BusyBox, toybox and
+# icdiff
 # with links to hail first on PATH, and with the programs of the host, and
 # compares the two (D51, W87):
 #
@@ -24,8 +25,9 @@
 # only BusyBox or toybox has, so the run "host" tells which tests can pass.
 #
 # HAIL_SUITES names the suites to run, "coreutils busybox toybox" by
-# default. HAIL_SUITE_APPLETS names the applets whose tests run, all the
-# applets of the folder of links by default.
+# default. The suite icdiff runs only when HAIL_SUITES names it.
+# HAIL_SUITE_APPLETS names the applets whose tests run, all the applets of
+# the folder of links by default.
 #
 # The results are in WORK/results: a file NAME-RUN.tsv for each suite and
 # run, with the applet, the test and its result on each line, and
@@ -54,6 +56,7 @@ results=$work/results
 coreutils=coreutils-9.12
 busybox=busybox-1.38.0
 toybox=toybox-0.8.15
+icdiff=icdiff-release-2.0.10
 
 [ -x "$links/hail" ] || {
 	echo "applet-suites.sh: $links holds no hail" >&2
@@ -182,6 +185,49 @@ run_busybox() {
 	done
 }
 
+# run_icdiff runs the cases of test.sh of icdiff, the calls of check_gold,
+# with the program icdiff of the folder $1 first on PATH. Each case
+# compares the output and the status with a gold file of the release. The
+# lines of test.sh between the first call of check_gold and the test of git
+# run in a copy of the release, with a check_gold of this script. The test
+# of git and the checks of the style of the source do not run. It writes
+# the results to $2.
+run_icdiff() {
+	local dir=$1 out=$2
+	copy "$icdiff"
+	[ -e "$dir/icdiff" ] || {
+		: > "$out"
+		return
+	}
+	{
+		echo 'check_gold() {'
+		echo '	local expect=$1 gold=tests/$2 tmp=$work/icdiff.output status'
+		echo '	shift 2'
+		echo '	icdiff "$@" > "$tmp" 2>&1'
+		echo '	status=$?'
+		echo '	if cmp -s "$gold" "$tmp" && [ "$status" = "$expect" ]; then'
+		echo '		printf "icdiff\t%s\tPASS\n" "$gold"'
+		echo '	else'
+		echo '		printf "icdiff\t%s\tFAIL\n" "$gold"'
+		echo '	fi'
+		echo '}'
+		awk '/^check_gold /{on=1} /^if git show/{on=0} on' "$work/$icdiff/test.sh"
+	} > "$work/icdiff-cases.sh"
+	(cd "$work/$icdiff" && PATH=$dir:$PATH work=$work \
+		insession "$timeout" -k 10 "$limit" bash "$work/icdiff-cases.sh" < /dev/null 2>&1) |
+		head -c 10000000 | grep '^icdiff	' > "$out" || true
+}
+
+# icdifflinks makes a folder with a link to the program icdiff of the
+# fetched release, the reference of the applet icdiff (W133), and prints its
+# path.
+icdifflinks() {
+	local dir=$work/icdiff-links
+	mkdir -p "$dir"
+	ln -sfn "$suites/$icdiff/icdiff" "$dir/icdiff"
+	echo "$dir"
+}
+
 # coreutils_tests prints the tests of coreutils of the applets: the tests
 # in tests/NAME, and the tests in tests/misc whose name starts with NAME.
 coreutils_tests() {
@@ -267,6 +313,10 @@ for suite in ${HAIL_SUITES:-coreutils busybox toybox}; do
 		run_busybox "$links" "$results/busybox-hail.tsv"
 		run_busybox "$host" "$results/busybox-host.tsv"
 		;;
+	icdiff)
+		run_icdiff "$links" "$results/icdiff-hail.tsv"
+		run_icdiff "$(icdifflinks)" "$results/icdiff-host.tsv"
+		;;
 	coreutils)
 		run_coreutils host "$results/coreutils-host.tsv"
 		run_coreutils hail "$results/coreutils-hail.tsv"
@@ -281,7 +331,7 @@ done
 # The summary: for each suite and applet, the tests that pass under hail and
 # on the host, and the names of the tests that pass on the host and not
 # under hail.
-for suite in coreutils busybox toybox; do
+for suite in coreutils busybox toybox icdiff; do
 	[ -f "$results/$suite-hail.tsv" ] && [ -f "$results/$suite-host.tsv" ] || continue
 	awk -F '\t' -v suite="$suite" '
 		FNR == NR { host[$1 "\t" $2] = $3; next }

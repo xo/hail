@@ -3310,6 +3310,51 @@ new cases of `diff` cover the fixes above. Both sets match GNU diffutils
 3.12 under Go and TinyGo. A unit test runs a merge with each command and
 checks the output file and the file that the editor gets.
 
+## W133. The applet icdiff: Done
+
+The maintainer asked on 2026-12-11 for the applet `icdiff`, the same
+program as icdiff 2.0.10 of Jeff Kaufman, and for its script `git-icdiff`
+as a second name. D51 makes it the reference. It is icdiff at the tag
+`release-2.0.10` under Python 3.14. `contrib/fetch-applet-sources.sh`
+fetches it, and `appletgolden` records its answers with the fetched
+`icdiff` first on `PATH`.
+
+The code of icdiff and of Python is under the PSF license. The maintainer
+decided on 2026-12-12 that the applet is written from the behavior of
+icdiff, and not from its code. On that day `applets/icdiff` was written
+again by an agent that had not read that code. It used the cases, the
+answers of icdiff, the help and the README of icdiff, and the page of
+`difflib` in the documentation of Python.
+
+On 2026-12-12 `applets/icdiff` was in place, with 138 cases. The cases
+that print the help skip the comparison with the golden file, because the
+applet has no `--encoding` and no `--output-encoding`. A unit test compares
+that help with the help of icdiff without those two options. Of the other
+130 cases, 128 match icdiff under Go and TinyGo, in memory and through the
+standalone binaries. The case of `--version` adds the line of hail (D53).
+The case that reads `/dev/stdin` runs only through the binaries, where it
+matches. The suite `icdiff` of `contrib/applet-suites.sh` runs
+the cases of `test.sh` of the release, and 50 of its 51 cases pass through
+a link to hail. The case that fails uses `--encoding`. `appletgolden -fuzz`
+found no difference from icdiff in 4000 random runs with each of three
+seeds.
+
+These differences from icdiff remain:
+
+- `-E` takes the `\b` of Go, which knows only the words of ASCII. It
+  refuses some patterns that Python takes, such as a possessive
+  quantifier, a count of repeats over 1000 and `\N{...}`, with the status
+  2. A `$` that more of the pattern follows, as in `x$\n`, never matches.
+- The warning of Python for `[[` in a pattern is not written.
+- A message about an ambiguous option, such as `--e`, does not list
+  `--encoding` or `--output-encoding`.
+- The applet takes a value of `--cols` or `--tabsize` over 2^20 as 2^20.
+- `git-icdiff` does not expand the characters of a glob in the value of
+  the pager.
+
+The tests ran on Linux only. The cases have not run on macOS, Windows or
+the BSDs.
+
 ## W134. z: Done
 
 Done on 2026-12-12. The maintainer asked on 2026-12-11 for `z` as a

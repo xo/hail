@@ -1,0 +1,491 @@
+# The cases of the applet icdiff (W133). internal/cmd/appletgolden records the
+# answers of icdiff 2.0.10 under Python 3.14 to them in golden/icdiff.yaml.
+# The texts are written for hail. None comes from the tests of icdiff.
+cases:
+  - name: two files
+    args: [icdiff, --cols=80, a, b]
+    files: &ab
+      - {path: a, data: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"hello, world\")\n\tx := 1\n\ty := 2\n\tfmt.Println(x + y)\n}\n"}
+      - {path: b, data: "package main\n\nimport (\n\t\"fmt\"\n\t\"os\"\n)\n\nfunc main() {\n\tfmt.Println(\"hello, there\")\n\tx := 10\n\tfmt.Println(x)\n\tos.Exit(0)\n}\n"}
+      - {path: same, data: "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"hello, world\")\n\tx := 1\n\ty := 2\n\tfmt.Println(x + y)\n}\n"}
+      - {path: empty, data: ""}
+  - name: the other way
+    args: [icdiff, --cols=80, b, a]
+    files: *ab
+  - name: the same files
+    args: [icdiff, --cols=80, a, same]
+    files: *ab
+  - name: the same files reported
+    args: [icdiff, -s, a, same]
+    files: *ab
+  - name: the same name twice
+    args: [icdiff, a, a]
+    files: *ab
+  - name: an empty file
+    args: [icdiff, --cols=60, a, empty]
+    files: *ab
+  - name: from an empty file
+    args: [icdiff, --cols=60, empty, b]
+    files: *ab
+  - name: the default width
+    args: [icdiff, a, b]
+    files: *ab
+  - name: a wide screen
+    args: [icdiff, --cols=120, a, b]
+    files: *ab
+  - name: a narrow screen
+    args: [icdiff, --cols=40, a, b]
+    files: *ab
+  - name: a narrow screen truncated
+    args: [icdiff, --cols=40, -t, a, b]
+    files: *ab
+  - name: line numbers
+    args: [icdiff, --cols=80, -N, a, b]
+    files: *ab
+  - name: line numbers on a narrow screen
+    args: [icdiff, --cols=50, --line-numbers, a, b]
+    files: *ab
+  - name: line numbers and truncate
+    args: [icdiff, --cols=50, -N, --truncate, a, b]
+    files: *ab
+  - name: highlight
+    args: [icdiff, --cols=80, -H, a, b]
+    files: *ab
+  - name: no bold
+    args: [icdiff, --cols=80, --no-bold, a, b]
+    files: *ab
+  - name: highlight and no bold
+    args: [icdiff, --cols=80, --highlight, --no-bold, a, b]
+    files: *ab
+  - name: no headers
+    args: [icdiff, --cols=80, --no-headers, a, b]
+    files: *ab
+  - name: two labels
+    args: [icdiff, --cols=80, -L, left, -L, right, a, b]
+    files: *ab
+  - name: labels with the path and the base name
+    args: [icdiff, --cols=80, -L, "L {path}", "--label=R {basename}", a, b]
+    files: *ab
+  - name: labels with braces
+    args: [icdiff, --cols=80, -L, "{{x}} {path:>6}", -L, "{basename!s:*^9.3}", a, b]
+    files: *ab
+  - name: one label
+    args: [icdiff, --cols=80, -L, left, a, b]
+    files: *ab
+  - name: one label and the same files
+    args: [icdiff, -L, left, a, same]
+    files: *ab
+  - name: three labels
+    args: [icdiff, -L, x, -L, y, -L, z, a, b]
+    files: *ab
+  - name: the whole file
+    args: [icdiff, --cols=80, -W, a, b]
+    files: *ab
+  - name: no context
+    args: [icdiff, --cols=80, -U, "0", a, b]
+    files: *ab
+  - name: one line of context
+    args: [icdiff, --cols=80, --unified=1, a, b]
+    files: *ab
+  - name: context by numlines
+    args: [icdiff, --cols=80, --numlines, "2", a, b]
+    files: *ab
+  - name: patch is always on
+    args: [icdiff, --cols=80, -u, a, b]
+    files: *ab
+  - name: the first lines only
+    args: [icdiff, --cols=80, --head=4, a, b]
+    files: *ab
+  - name: all lines but the last
+    args: [icdiff, --cols=80, --head=-3, a, b]
+    files: *ab
+  - name: the first lines that are the same
+    args: [icdiff, --cols=80, --head, "2", a, b]
+    files: *ab
+  - name: a tab size of 4
+    args: [icdiff, --cols=80, --tabsize=4, a, b]
+    files: *ab
+  - name: a tab size of 0
+    args: [icdiff, --cols=80, --tabsize=0, a, b]
+    files: *ab
+  - name: exclude lines
+    args: [icdiff, --cols=80, -E, "fmt", a, b]
+    files: *ab
+  - name: exclude lines at the end
+    args: [icdiff, --cols=80, "--exclude-lines=\\)$", a, b]
+    files: *ab
+  - name: exclude empty lines
+    args: [icdiff, --cols=80, -E, "^$", a, b]
+    files: *ab
+  - name: exclude lines with a class
+    args: [icdiff, --cols=80, -E, "\\d|^\\s+\\w+\\(", a, b]
+    files: *ab
+  - name: exclude every line
+    args: [icdiff, --cols=80, -E, ".", a, b]
+    files: *ab
+  - name: an empty pattern
+    args: [icdiff, --cols=80, -E, "", a, b]
+    files: *ab
+  - name: a color map
+    args: [icdiff, --cols=80, "--color-map=change:magenta,description:cyan_bold,add:none", a, b]
+    files: *ab
+  - name: a color map of line numbers
+    args: [icdiff, --cols=80, -N, --color-map=line-numbers:red, a, b]
+    files: *ab
+  - name: a color map with no bold
+    args: [icdiff, --cols=80, --no-bold, --color-map=subtract:blue_bold, a, b]
+    files: *ab
+  - name: a bad color
+    args: [icdiff, --cols=80, "--color-map=change:magneta", a, b]
+    files: *ab
+  - name: a bad category
+    args: [icdiff, --cols=80, "--color-map=add:red,chnge:blue", a, b]
+    files: *ab
+  - name: a bad color and the same files
+    args: [icdiff, "--color-map=change:magneta", a, same]
+    files: *ab
+  - name: a color with a colon
+    args: [icdiff, --cols=80, "--color-map=change:magenta:gold", a, b]
+    files: *ab
+  - name: a file that is not there
+    args: [icdiff, a, nothing]
+    files: *ab
+  - name: the first file is not there
+    args: [icdiff, nothing, a]
+    files: *ab
+  - name: no files
+    args: [icdiff]
+    skip: the help has no --encoding or --output-encoding, and TestHelp compares it (W133)
+  - name: one file
+    args: [icdiff, a]
+    files: *ab
+    skip: the help has no --encoding or --output-encoding, and TestHelp compares it (W133)
+  - name: three files
+    args: [icdiff, a, b, same]
+    files: *ab
+    skip: the help has no --encoding or --output-encoding, and TestHelp compares it (W133)
+  - name: help
+    args: [icdiff, --help]
+    skip: the help has no --encoding or --output-encoding, and TestHelp compares it (W133)
+  - name: help short
+    args: [icdiff, -h, a, b]
+    files: *ab
+    skip: the help has no --encoding or --output-encoding, and TestHelp compares it (W133)
+  - name: help on a narrow screen
+    args: [icdiff]
+    env: [COLUMNS=50]
+    skip: the help has no --encoding or --output-encoding, and TestHelp compares it (W133)
+  - name: help on a wide screen
+    args: [icdiff, a]
+    env: [COLUMNS=120]
+    skip: the help has no --encoding or --output-encoding, and TestHelp compares it (W133)
+  - name: help on a tiny screen
+    args: [icdiff, --help]
+    env: [COLUMNS=10]
+    skip: the help has no --encoding or --output-encoding, and TestHelp compares it (W133)
+  - name: an unknown option
+    args: [icdiff, --foo, a, b]
+    files: *ab
+  - name: an unknown short option
+    args: [icdiff, -rz, a, b]
+    files: *ab
+  - name: an ambiguous option
+    args: [icdiff, --sh, a, b]
+    files: *ab
+  - name: an abbreviation
+    args: [icdiff, --no-h, --line-n, --col, "60", a, b]
+    files: *ab
+  - name: a value for a flag
+    args: [icdiff, --truncate=yes, a, b]
+    files: *ab
+  - name: a missing value
+    args: [icdiff, a, b, --cols]
+    files: *ab
+  - name: a missing short value
+    args: [icdiff, a, b, -U]
+    files: *ab
+  - name: options after the files
+    args: [icdiff, a, b, --cols=60, -N]
+    files: *ab
+  - name: the end of the options
+    args: [icdiff, --cols=60, --, a, b]
+    files: *ab
+  - name: a value in a cluster
+    args: [icdiff, -NU1, --cols=70, a, b]
+    files: *ab
+  - name: an empty width
+    args: [icdiff, --cols=, a, b]
+    files: *ab
+  - name: a width with spaces
+    args: [icdiff, "--cols= 70 ", a, b]
+    files: *ab
+  - name: the standard input
+    args: [icdiff, --cols=60, a, /dev/stdin]
+    stdin: "package main\n\nfunc main() {}\n"
+    files: *ab
+    skip: /dev/stdin is not in the file system in memory
+  - name: show all spaces
+    args: [icdiff, --cols=80, --show-all-spaces, s1, s2]
+    files: &sp
+      - {path: s1, data: "one two three\n  indented line\nx = a + b\ntrailing   \nsame\n\tlead tab\nwords and more words\n"}
+      - {path: s2, data: "one  two three\n    indented line\nx = a  +  b\ntrailing\nsame\n        lead tab\nwords or less words\n"}
+  - name: show no spaces
+    args: [icdiff, --cols=80, --show-no-spaces, s1, s2]
+    files: *sp
+  - name: spaces by default
+    args: [icdiff, --cols=80, s1, s2]
+    files: *sp
+  - name: show all spaces and highlight
+    args: [icdiff, --cols=80, --show-all-spaces, -H, s1, s2]
+    files: *sp
+  - name: show all spaces and line numbers
+    args: [icdiff, --cols=70, --show-all-spaces, -N, s1, s2]
+    files: *sp
+  - name: a long file with context
+    args: [icdiff, --cols=80, l1, l2]
+    files: &long
+      - {path: l1, data: "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n"}
+      - {path: l2, data: "line 1\nline 2\nline three\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nnew line\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 29\nline 30\n"}
+  - name: a long file with line numbers
+    args: [icdiff, --cols=80, -N, l1, l2]
+    files: *long
+  - name: a long file with no context
+    args: [icdiff, --cols=80, -U0, l1, l2]
+    files: *long
+  - name: a long file with much context
+    args: [icdiff, --cols=80, -U, "12", l1, l2]
+    files: *long
+  - name: a long file whole
+    args: [icdiff, --cols=80, --whole-file, -N, l1, l2]
+    files: *long
+  - name: a large context
+    args: [icdiff, --cols=80, -U, "100000", l1, l2]
+    files: *long
+  - name: blocks of different sizes
+    args: [icdiff, --cols=80, m1, m2]
+    files: &blocks
+      - {path: m1, data: "alpha\nbeta\ngamma\ndelta\nepsilon\nzeta\neta\ntheta\n"}
+      - {path: m2, data: "alpha\nBETA\nGAMMA\ngamma ray\nnew one\nnew two\nnew three\ndelta\neta\ntheta\niota\nkappa\n"}
+  - name: blocks of different sizes with numbers
+    args: [icdiff, --cols=80, -N, m1, m2]
+    files: *blocks
+  - name: blocks the other way
+    args: [icdiff, --cols=80, m2, m1]
+    files: *blocks
+  - name: lines that are alike
+    args: [icdiff, --cols=100, r1, r2]
+    files: &alike
+      - {path: r1, data: "The quick brown fox jumps over the lazy dog.\nprivate Thread currentThread;\nfor (i = 0; i < n; i++) {\nreturn NULL;\n    if (x) { y(); }\nabcdefghij\n"}
+      - {path: r2, data: "The quick brown cat jumped over the lazy dogs!\nprivate volatile Thread currentThread;\nfor (int i = 0; i <= n; ++i) {\nreturn nil;\n    if (x) {\n        y();\n    }\nabXdefYhij\n"}
+  - name: lines that are alike with numbers
+    args: [icdiff, --cols=100, -N, r1, r2]
+    files: *alike
+  - name: lines that are alike and wrapped
+    args: [icdiff, --cols=50, r1, r2]
+    files: *alike
+  - name: tabs
+    args: [icdiff, --cols=80, t1, t2]
+    files: &tabs
+      - {path: t1, data: "a\tb\tc\n\tindent\nx\ty\nno tab here\n"}
+      - {path: t2, data: "a       b\tc\n    indent\nx\t\ty\nno\ttab here\n"}
+  - name: tabs of 2
+    args: [icdiff, --cols=80, --tabsize=2, t1, t2]
+    files: *tabs
+  - name: carriage returns on one side
+    args: [icdiff, --cols=80, c1, c2]
+    files: &cr
+      - {path: c1, data: "one\ntwo\nthree\n"}
+      - {path: c2, data: "one\r\ntwo\r\nthree\r\nfour\r\n"}
+      - {path: c3, data: "one\r\ntwo\r\nTHREE\r\n"}
+      - {path: c4, data: "one\rtwo\rthree\n"}
+      - {path: c5, data: "one\r\ntwo\nthree\r\n"}
+  - name: carriage returns stripped
+    args: [icdiff, --cols=80, --strip-trailing-cr, c1, c2]
+    files: *cr
+  - name: carriage returns on both sides
+    args: [icdiff, --cols=80, c2, c3]
+    files: *cr
+  - name: carriage returns that end lines
+    args: [icdiff, --cols=80, c1, c4]
+    files: *cr
+  - name: carriage returns on some lines
+    args: [icdiff, --cols=80, c3, c5]
+    files: *cr
+  - name: carriage returns with line numbers
+    args: [icdiff, --cols=80, -N, c1, c3]
+    files: *cr
+  - name: carriage returns from an empty file
+    args: [icdiff, --cols=80, empty, c2]
+    files:
+      - {path: empty, data: ""}
+      - {path: c2, data: "one\r\ntwo\r\n"}
+  - name: no newline at the end
+    args: [icdiff, --cols=80, n1, n2]
+    files: &nl
+      - {path: n1, data: "one\ntwo"}
+      - {path: n2, data: "one\ntwo\n"}
+      - {path: n3, data: "\n\n\n"}
+      - {path: n4, data: "\n\nx\n"}
+  - name: blank lines
+    args: [icdiff, --cols=80, n3, n4]
+    files: *nl
+  - name: wide characters
+    args: [icdiff, --cols=60, w1, w2]
+    files: &wide
+      - {path: w1, data: "日本語のテキストです\ncafé au lait\n한국어 문장\nmixed 中文 and ascii text that is long enough to wrap around\n"}
+      - {path: w2, data: "日本語の文章です\ncafe au lait\n한국어 문장입니다\nmixed 中文 and ASCII text that is long enough to wrap around\n"}
+  - name: wide characters truncated
+    args: [icdiff, --cols=40, -t, w1, w2]
+    files: *wide
+  - name: wide characters with numbers
+    args: [icdiff, --cols=60, -N, w1, w2]
+    files: *wide
+  - name: long lines
+    args: [icdiff, --cols=60, x1, x2]
+    files: &longline
+      - {path: x1, data: "short\nThis is a very long line that goes on and on past the width of one column of the screen, and then some more.\nend\n"}
+      - {path: x2, data: "short\nThis is a very long line that goes on and on past the width of a column of the screen, and then some more words.\nend\n"}
+  - name: long lines truncated
+    args: [icdiff, --cols=60, --truncate, x1, x2]
+    files: *longline
+  - name: long lines with numbers
+    args: [icdiff, --cols=60, -N, x1, x2]
+    files: *longline
+  - name: long lines on a tiny screen
+    args: [icdiff, --cols=7, x1, x2]
+    files: *longline
+  - name: long lines with no wrap
+    args: [icdiff, --cols=5, x1, x2]
+    files: *longline
+  - name: long lines on a tiny screen truncated
+    args: [icdiff, --cols=2, -t, x1, x2]
+    files: *longline
+  - name: line numbers on a tiny screen truncated
+    args: [icdiff, --cols=12, -N, -t, x1, x2]
+    files: *longline
+  - name: control characters
+    args: [icdiff, --cols=60, k1, k2]
+    files: &ctl
+      - {path: k1, data: "a\x01b\nnul\x00here\nesc\x1b[31mred\nfs\x1csep  \n"}
+      - {path: k2, data: "a\x01c\nnul here\nesc\x1b[32mgreen\nfs\x1dsep\n"}
+  - name: bytes that are not UTF-8
+    args: [icdiff, --cols=60, ok, bad]
+    files: &bad
+      - {path: ok, data: "ok\nfine\n"}
+      - {path: bad, data64: b2sK/yBiYWQK}
+      - {path: cut, data64: YeKCCg==}
+      - {path: end, data64: ePCfmA==}
+  - name: bytes that are not UTF-8 first
+    args: [icdiff, --cols=60, bad, ok]
+    files: *bad
+  - name: a character cut in two
+    args: [icdiff, --cols=60, ok, cut]
+    files: *bad
+  - name: a character cut at the end
+    args: [icdiff, --cols=60, ok, end]
+    files: *bad
+  - name: a directory and a file
+    args: [icdiff, d1, a]
+    files: &dirs
+      - {path: a, data: "x\n"}
+      - {path: d1, dir: true}
+      - {path: d1/same, data: "same\n"}
+      - {path: d1/diff, data: "one\ntwo\nthree\n"}
+      - {path: d1/only1, data: "1\n"}
+      - {path: d1/sub, dir: true}
+      - {path: d1/sub/z, data: "zed\n"}
+      - {path: d1/sub/excl.txt, data: "e1\n"}
+      - {path: d1/kind, dir: true}
+      - {path: d1/.hidden, data: "h\n"}
+      - {path: d2, dir: true}
+      - {path: d2/same, data: "same\n"}
+      - {path: d2/diff, data: "one\nTWO\nthree\n"}
+      - {path: d2/only2, data: "2\n"}
+      - {path: d2/sub, dir: true}
+      - {path: d2/sub/z, data: "zee\n"}
+      - {path: d2/sub/excl.txt, data: "e2\n"}
+      - {path: d2/kind, data: "file\n"}
+      - {path: d2/.hidden, data: "h\n"}
+      - {path: d3, dir: true}
+      - {path: d3/same, data: "same\n"}
+  - name: a file and a directory
+    args: [icdiff, a, d1]
+    files: *dirs
+  - name: two directories
+    args: [icdiff, --cols=60, d1, d2]
+    files: *dirs
+  - name: two directories with a slash
+    args: [icdiff, --cols=60, -r, d1/, d2]
+    files: *dirs
+  - name: two directories recursive
+    args: [icdiff, --cols=60, -r, d1, d2]
+    files: *dirs
+  - name: two directories recursive and reported
+    args: [icdiff, --cols=60, -r, -s, -N, d1, d2]
+    files: *dirs
+  - name: two directories with excludes
+    args: [icdiff, --cols=60, -r, -x, "only*", "--exclude=e?cl.*", d1, d2]
+    files: *dirs
+  - name: two directories with an exclude class
+    args: [icdiff, --cols=60, -r, -x, "[!d]*", d1, d2]
+    files: *dirs
+  - name: two directories with a range
+    args: [icdiff, --cols=60, -r, -x, "[a-f]*", -x, "[!-]", d1, d2]
+    files: *dirs
+  - name: directories that differ only in names
+    args: [icdiff, -r, d1, d3]
+    files: *dirs
+  - name: a directory that is not there
+    args: [icdiff, -r, d1, d9]
+    files: *dirs
+  - name: a color map in directories
+    args: [icdiff, --cols=60, -r, "--color-map=meta:red", d1, d2]
+    files: *dirs
+  - name: permissions that differ
+    args: [icdiff, --cols=80, -P, p1, p2]
+    files: &perm
+      - {path: p1, data: "text\n", mode: "644"}
+      - {path: p2, data: "text\n", mode: "755"}
+      - {path: p3, data: "more text\n", mode: "600"}
+      - {path: p4, data: "text\n", mode: "644"}
+  - name: permissions and text that differ
+    args: [icdiff, --cols=80, --permissions, p1, p3]
+    files: *perm
+  - name: permissions that are the same
+    args: [icdiff, --cols=80, -P, p1, p4]
+    files: *perm
+  - name: permissions not asked for
+    args: [icdiff, --cols=80, p1, p2]
+    files: *perm
+  - name: permissions reported the same
+    args: [icdiff, -P, -s, p1, p4]
+    files: *perm
+  - name: a symbolic link
+    args: [icdiff, --cols=80, -P, p1, link]
+    files:
+      - {path: p1, data: "text\n", mode: "644"}
+      - {path: p2, data: "text\n", mode: "644"}
+      - {path: link, link: p2}
+  - name: git difftool
+    args: [icdiff, --cols=80, --is-git-diff, a, b]
+    env: [BASE=src/main.go]
+    files: *ab
+  - name: git difftool with a format
+    args: [icdiff, --cols=80, --is-git-diff, -L, ignored, -L, also, a, b]
+    env: ["BASE={basename} in git"]
+    files: *ab
+  - name: git difftool without BASE
+    args: [icdiff, --cols=80, --is-git-diff, a, same]
+    files: *ab
+  - name: a bad width and the same files
+    args: [icdiff, --cols=abc, a, same]
+    files: *ab
+  - name: a width in another script
+    args: [icdiff, --cols=٨٠, a, b]
+    files: *ab
+  - name: a width with underscores
+    args: [icdiff, --cols=8_0, --tabsize=+4, a, b]
+    files: *ab
+  - name: version
+    args: [icdiff, --version]
+    skip: the applet adds a line that names hail (D53)
