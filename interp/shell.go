@@ -94,6 +94,10 @@ type Config struct {
 	// GNU bash, in a build with the tag gnubash that holds them (D38). Any
 	// other shell gives the short texts of hail.
 	BashHelp bool
+	// Terms is the part Terms of the host that the applets get, such as the
+	// terminal that a host page gives in the browser build. nil gives the
+	// applets the terminals of the system.
+	Terms applet.Terminals
 	// Applets returns the applet of this build that a name runs, or nil.
 	// nil runs no applet. When it is set, shopt has the options
 	// applet_fallback and applet_process, and a file that the search finds
@@ -469,7 +473,7 @@ func New(cfg Config) *Shell {
 		umask:         cfg.Umask,
 		procUmask:     cfg.Umask,
 		self:          cfg.Self,
-		fam:           &family{win: hostWindows, fifo: !devFdNamesAll()},
+		fam:           &family{win: hostWindows, fifo: !devFdNamesAll(), terms: cfg.Terms},
 		jobs:          newJobTable(),
 		files:         newFdTable(),
 		traps:         make(map[int]*trap),

@@ -18,7 +18,7 @@ try {
   ghostty = await import("ghostty-web");
   await ghostty.init();
 } catch (err) {
-  fail(`ghostty-web did not load from cdn.jsdelivr.net: ${err.message}`);
+  fail(`ghostty-web did not load: ${err.message}`);
   throw err;
 }
 

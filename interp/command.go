@@ -317,8 +317,9 @@ func (s *Shell) runExternal(args []string) error {
 	if s.applets != nil && s.appletInShell() {
 		// A file that is hail under the name of an applet runs the
 		// applet in the shell, when the kernel would run the file as it
-		// is. Its stat also checks a hashed path again (D48, D56).
-		if cmd := s.appletOfFile(path); cmd != nil {
+		// is. Its stat also checks a hashed path again (D48, D56). A
+		// guest starts as a copy of hail (D52).
+		if cmd := s.appletOfFile(path); cmd != nil && s.appletInShellAs(cmd.Name) {
 			s.status = s.runApplet(cmd, args)
 			return nil
 		}

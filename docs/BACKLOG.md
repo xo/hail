@@ -2146,6 +2146,13 @@ import, and keep `main.go` as the call to it. Make the module
 the guests. Make sure that `go mod tidy` in the root module adds no module
 of a guest.
 
+The first part was done on 2026-12-11. Package main is now the package
+`app`, and `main.go` at the root calls `app.Main`. `app.WithApplets` adds
+commands, such as a guest of D52, and `app.WithFiles` gives the files of
+the browser build. The tests of the package main moved with it, under
+`app/`, with `app/testdata/pty` and `app/testdata/wasm`. The module
+`full` is still to make.
+
 ## W87. The cases of the applets and their harness
 
 Define the YAML cases of D51 under `testdata/applets`. Extend
@@ -3241,3 +3248,34 @@ Left out:
   builds, `go vet` and `appletvet` pass for them.
 - Each frame copies each line on the screen. A line of many megabytes
   is slow to draw.
+
+## W130. Applets and guests in the browser build: Done
+
+Done on 2026-12-11, for the demo of usql on a web page (D52). In a hosted
+shell:
+
+- An applet gets the console as its terminal, through the part `Terms` of
+  `app/hostterm.go`. `stty`, `clear` and hail nano find it, and
+  `inv.OpenSession` opens a session on it. A session claims the input of
+  the console, so that the line editor of the shell takes no key of the
+  applet (`Console.Claim`, `Console.ReadContext`).
+- `Session.Terminal` gives the terminal of a session to a line editor, such
+  as `rline.WithTerminal`, on every system.
+- Ctrl-C of the page ends the context of an applet of the foreground with
+  SIGINT.
+- `hail`, `sh`, `bash` and `rbash` start a new shell in the process of the
+  shell, wherever `proc.CanStart` is false (`app/nested.go`).
+- `go run ./web -vendor` writes the files of ghostty-web beside the page,
+  after it checks each SHA-384, so that the page loads nothing from another
+  host.
+
+Tests in `app/hosted_test.go` and `console/console_test.go` cover each
+part. In the browser, hail nano opened a file, saved it and gave the prompt
+back, and a nested `hail` ran and ended with its status.
+
+## W131. $$ is -1 in the browser build
+
+In the browser build, `$$` of the shell and of a nested shell is `-1`,
+because the process of the page has no ID. bash gives a positive number.
+Give the shell of a page a made-up ID above 1, as a job of hail gets one
+without a keeper, and a new one for each nested shell.

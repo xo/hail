@@ -16,6 +16,10 @@ type Info struct {
 	// Job says when an interactive shell with job control runs the applet
 	// as a job of its own, with a keeper (W83).
 	Job Job
+	// Process is true for a guest (D52): where hail can start a process,
+	// the shell runs it as a copy of hail with the name of the program,
+	// and never in the process of the shell.
+	Process bool
 }
 
 // Job is when the shell runs an applet as a job of its own: the field job
@@ -38,6 +42,14 @@ const (
 // Info for a name that is not an applet.
 func Known(name string) Info {
 	return known[name]
+}
+
+// AddKnown makes the program name known as an applet, with the information
+// info, for a command that a build adds through the package app, such as a
+// guest (D52). It replaces what the project knows of name. Call it before
+// any shell starts: the map has no lock.
+func AddKnown(name string, info Info) {
+	known[name] = info
 }
 
 // IsKnown reports whether name is the name of an applet that the project

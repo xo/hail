@@ -354,8 +354,8 @@ jobs:
 
       - name: Test
         run: |
-          contrib/contain.sh go test -tags gnubash -run 'Help|PlusOptions' . ./interp
-          contrib/contain.sh tinygo test -tags gnubash -stack-size=8MB -run 'Help' . ./interp
+          contrib/contain.sh go test -tags gnubash -run 'Help|PlusOptions' ./app ./interp
+          contrib/contain.sh tinygo test -tags gnubash -stack-size=8MB -run 'Help' ./app ./interp
 
   # Both builds for WebAssembly, by both compilers (D22), and their tests.
   # Only TinyGo builds the WASI build for wasip2 (W31). The test of
@@ -451,7 +451,7 @@ jobs:
           HAIL_WASM_TEST: '1'
           HAIL_MEMORY: 12G
         run: |
-          contrib/contain.sh go test -run 'TestWASI|TestBrowser' -timeout 30m -v .
+          contrib/contain.sh go test -run 'TestWASI|TestBrowser' -timeout 30m -v ./app
 
       # chromedp finds google-chrome on the path
       - name: Test the page in Chrome

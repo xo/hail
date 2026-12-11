@@ -66,12 +66,12 @@ HAIL_TASKS=8192 HAIL_MEMORY=8G contrib/contain.sh tinygo test -stack-size=8MB $(
 
 On Linux, the tests of the interactive shell run hail on a pseudo-terminal,
 send keys, and compare the screen after each key with a golden transcript in
-`testdata/pty`. Each session runs in a new home directory, so no file of
+`app/testdata/pty`. Each session runs in a new home directory, so no file of
 yours reaches hail. After a change that alters what the screen shows, write
 the transcripts again and read the diff before you keep it:
 
 ```bash
-contrib/contain.sh go test -run TestInteractive -update .
+contrib/contain.sh go test -run TestInteractive -update ./app
 ```
 
 A test that needs bash skips when bash is not on the path. The tests of GNU
@@ -963,7 +963,7 @@ of the help with the tag. TestGNUHelpAsBash compares hail with the bash 5.3
 that comes first on the path, and skips when there is none:
 
 ```bash
-contrib/contain.sh go test -tags gnubash -run 'Help|PlusOptions' . ./interp
+contrib/contain.sh go test -tags gnubash -run 'Help|PlusOptions' ./app ./interp
 ```
 
 ## Measuring hail
@@ -1448,11 +1448,22 @@ go run ./web -o build/web -serve localhost:8099
 
 Then open `http://localhost:8099/` in a browser. The server stops with
 Ctrl-C. The page loads ghostty-web from cdn.jsdelivr.net, so the browser
-needs the network.
+needs the network. Add `-vendor` to download those files at the build,
+check each one against the SHA-384 that `index.html` pins, and write them
+under `vendor/` beside the page. The page then loads nothing from another
+host.
+
+Another module can pack its own build of hail, such as a build with a
+guest that calls `app.Main` with `app.WithApplets` (W86). Run the tool from
+the root of that module, with `-pkg` naming its main package:
+
+```bash
+go run github.com/xo/hail/web@latest -go -pkg . -o build/web -vendor
+```
 
 ### The tests
 
-`TestWASI` and `TestBrowser` in `wasm_test.go` build hail with Go and with
+`TestWASI` and `TestBrowser` in `app/wasm_test.go` build hail with Go and with
 TinyGo, and run the builds. They run only when `HAIL_WASM_TEST` is set.
 `TestWASI` needs wasmtime or wazero on the path, and `TestBrowser` needs
 node. `TestWASI` runs the builds for `wasip1` under wazero when it is on

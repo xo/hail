@@ -1,7 +1,7 @@
 // Command web packs the browser build of a program and its host page into a
 // folder of static files, and serves the folder for a test (D20, D21, W19).
 //
-//	go run ./web [-o build/web] [-go] [-pkg .] [-session FILE] [-serve ADDR]
+//	go run ./web [-o build/web] [-go] [-pkg .] [-session FILE] [-vendor] [-serve ADDR]
 //
 // It builds the package with TinyGo for js/wasm, with -no-debug and
 // -stack-size=8MB (D22, D28), or with Go when -go is given. It copies
@@ -19,7 +19,10 @@
 // when nothing names another, so the page and the shell match.
 //
 // The page loads ghostty-web from cdn.jsdelivr.net, at a pinned release,
-// with the SHA-384 of each file.
+// with the SHA-384 of each file. With -vendor, the tool downloads those
+// files, checks each one against its SHA-384, and writes them under
+// vendor/ beside index.html, so that the page loads nothing from another
+// host.
 //
 // With -serve, the command serves the folder over HTTP at ADDR, such as
 // localhost:8099, until it is stopped.
@@ -29,18 +32,24 @@
 package main
 
 import (
+	"bytes"
+	"crypto/sha512"
 	"embed"
+	"encoding/base64"
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"io/fs"
 	"log"
 	"net"
 	"net/http"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/xo/transit/styles"
 )
@@ -59,6 +68,7 @@ func main() {
 	useGo := flag.Bool("go", false, "build with Go instead of TinyGo")
 	pkg := flag.String("pkg", ".", "the package to build")
 	session := flag.String("session", "", "the session.json to use in place of the one in static/")
+	vendor := flag.Bool("vendor", false, "write the files of ghostty-web beside the page, and load them from there")
 	serve := flag.String("serve", "", "serve the folder at this address, such as localhost:8099")
 	flag.Parse()
 	if flag.NArg() != 0 {
@@ -67,6 +77,11 @@ func main() {
 	}
 	if err := pack(*out, *pkg, *session, *useGo); err != nil {
 		log.Fatal(err)
+	}
+	if *vendor {
+		if err := vendorPage(*out); err != nil {
+			log.Fatal(err)
+		}
 	}
 	if *serve != "" {
 		if err := listen(*out, *serve); err != nil {
@@ -292,4 +307,101 @@ func handler(dir string) http.Handler {
 		w.Header().Set("Cache-Control", "no-store")
 		files.ServeHTTP(w, r)
 	})
+}
+
+// importMap is the part of the import map of index.html that -vendor
+// reads: the SHA-384 of each file, by its URL.
+type importMap struct {
+	Integrity map[string]string `json:"integrity"`
+}
+
+// vendorPage downloads each file that the import map of the index.html in
+// the folder out names in its integrity, checks it against its SHA-384, and
+// writes it under vendor/ in out. It then makes the import map name those
+// files, with the same SHA-384, so that the page loads them from its own
+// host.
+func vendorPage(out string) error {
+	index := filepath.Join(out, "index.html")
+	page, err := os.ReadFile(index)
+	if err != nil {
+		return err
+	}
+	const open, end = `<script type="importmap">`, `</script>`
+	i := bytes.Index(page, []byte(open))
+	if i < 0 {
+		return fmt.Errorf("%s holds no import map", index)
+	}
+	j := bytes.Index(page[i:], []byte(end))
+	if j < 0 {
+		return fmt.Errorf("%s: the import map does not end", index)
+	}
+	var m importMap
+	if err := json.Unmarshal(page[i+len(open):i+j], &m); err != nil {
+		return fmt.Errorf("reading the import map of %s: %w", index, err)
+	}
+	client := &http.Client{Timeout: time.Minute}
+	local := make(map[string]string, len(m.Integrity))
+	for url, sum := range m.Integrity {
+		b, err := download(client, url)
+		if err != nil {
+			return err
+		}
+		h := sha512.Sum384(b)
+		if got := "sha384-" + base64.StdEncoding.EncodeToString(h[:]); got != sum {
+			return fmt.Errorf("%s: the SHA-384 is %s, and the page pins %s", url, got, sum)
+		}
+		name := path.Join("vendor", vendorDir(url), path.Base(url))
+		if err := os.MkdirAll(filepath.Join(out, filepath.FromSlash(path.Dir(name))), 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(out, filepath.FromSlash(name)), b, 0o644); err != nil {
+			return err
+		}
+		local[url] = "./" + name
+	}
+	// A module imports its neighbors by relative paths, so each file keeps
+	// its name in one folder for each folder of the CDN.
+	text := string(page[i+len(open) : i+j])
+	for url, name := range local {
+		text = strings.ReplaceAll(text, url, name)
+	}
+	if strings.Contains(text, "://") {
+		return fmt.Errorf("%s: an import of another host has no SHA-384 to check", index)
+	}
+	page = append(append(append([]byte{}, page[:i+len(open)]...), text...), page[i+j:]...)
+	if err := os.WriteFile(index, page, 0o644); err != nil {
+		return err
+	}
+	log.Printf("wrote %d files of the page under %s", len(local), filepath.Join(out, "vendor"))
+	return nil
+}
+
+// vendorDir returns the folder under vendor/ of a file at url: the package
+// and its version, such as ghostty-web@0.4.0, or the host.
+func vendorDir(url string) string {
+	rest := url[strings.Index(url, "://")+3:]
+	parts := strings.Split(rest, "/")
+	for k, p := range parts {
+		if k > 0 && parts[k-1] == "npm" {
+			return p
+		}
+	}
+	return parts[0]
+}
+
+// download returns the body of url.
+func download(client *http.Client, url string) ([]byte, error) {
+	resp, err := client.Get(url)
+	if err != nil {
+		return nil, fmt.Errorf("downloading %s: %w", url, err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("downloading %s: %s", url, resp.Status)
+	}
+	b, err := io.ReadAll(io.LimitReader(resp.Body, 64<<20))
+	if err != nil {
+		return nil, fmt.Errorf("downloading %s: %w", url, err)
+	}
+	return b, nil
 }

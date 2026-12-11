@@ -41,7 +41,7 @@ func (s *Shell) shareApplets(p *Shell) {
 // of PATH did not find, as applet_fallback asks. The applet runs in the
 // shell, or as a copy of hail with the name of the applet (D48).
 func (s *Shell) runNoFile(cmd *applet.Command, args []string) error {
-	if s.appletInShell() {
+	if s.appletInShellAs(cmd.Name) {
 		s.status = s.runApplet(cmd, args)
 		return nil
 	}
@@ -93,7 +93,9 @@ func (r *appletRunner) Run(ctx context.Context, inv *applet.Invocation, argv []s
 	if len(argv) > 0 {
 		if cmd, found := r.applet(inv, argv[0]); cmd != nil {
 			switch {
-			case r.inShell:
+			case r.inShell && !(r.proc != nil && proc.CanStart && r.self != "" && applet.Known(cmd.Name).Process):
+				// A guest runs as a copy of hail where one can start
+				// (D52).
 				return runHere(ctx, cmd, inv, argv, r), nil
 			case !found:
 				// No file has the name. A copy of hail runs the applet.

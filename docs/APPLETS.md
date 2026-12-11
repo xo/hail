@@ -67,7 +67,7 @@ missing.
 | Help and flags | ox parses the command line of hail, with abbreviations of long flags and optional values. `ox/_tools/oximport` reads the flags of programs such as `cp`, `du`, `tar`, `kubectl` and `podman`, and writes ox programs with the same flags. | The changes to ox in W85, such as flags with a short name only and the old numeric options. |
 | Regular expressions | On 2026-12-06, `=~` turned a POSIX ERE into the syntax of the package `regexp` of Go (`interp/regex.go`), with no back references. The package `regex` of W93 now gives POSIX BRE and ERE with back references to `=~` and to the applets. | An engine for POSIX BRE and ERE with back references, for `grep`, `expr`, `csplit`, `nl` and `find -regex` (W93). |
 | Text and time | `printf`, `test`, `echo` and `strftime` are in `interp`. The module `pattern` matches globs (D40). Locales C, UTF-8 and Big5 are known (D41). | These pieces as packages that an applet can import, outside `interp`. |
-| Main | `main.go` is the package `main` at the root of the module. It reads the name of the binary for `bash`, `sh` and `rbash` (D19). | A fast path for the name of an applet, and a package that another module can import to build hail with guests (W86). |
+| Main | `main.go` at the root of the module calls `app.Main`. The package `app` reads the name of the binary for `bash`, `sh` and `rbash` (D19), and another module can import it to build hail with guests (W86). | A fast path for the name of an applet. |
 
 ### What a process costs
 
@@ -898,8 +898,14 @@ reads every tag, so a module that a tagged file of hail imports goes into
 the `go.mod` and `go.sum` of hail. So the guests live in a module of their own,
 `github.com/xo/hail/full`, with its own `go.mod`. That module builds the
 full binary. It needs the shell as a package that it can import, so the
-main function of hail moves into a package, and `main.go` at the root calls
-it (W86). D40 made `pattern` a module for a similar reason.
+main function of hail moved into the package `app`, and `main.go` at the
+root calls it (W86). D40 made `pattern` a module for a similar reason.
+
+A module that builds hail with a guest calls `app.Main` with
+`app.WithApplets`. A command that the project does not know as an applet
+becomes known as a guest: the shell runs it as a job of its own, and as a
+copy of hail where hail can start a process (D52). In the browser build,
+`app.WithFiles` gives the files of the page.
 
 ### Standalone binaries
 

@@ -22,6 +22,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/xo/hail/applet"
 	"github.com/xo/hail/proc"
 	"github.com/xo/hail/vfs"
 )
@@ -49,6 +50,9 @@ var errNoSubshell = syscall.EAGAIN
 
 // family is the state that a shell shares with every copy of it.
 type family struct {
+	// terms is Config.Terms: the part Terms of the host of the applets, or
+	// nil for the terminals of the system.
+	terms applet.Terminals
 	// tasks counts the subshells that run on goroutines of their own, and
 	// keepers the keepers that run.
 	tasks, keepers atomic.Int32

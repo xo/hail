@@ -50,13 +50,12 @@ type appletFinder struct {
 }
 
 // forName returns the applet of this build that the name runs, or nil.
-// hail, sh, bash and rbash are never the names of applets (D48).
+// hail, sh, bash and rbash are never the names of applets (D48). Where
+// hail cannot start a process, the caller of the shell can give a command
+// for each of them, which starts a new shell in the process of the shell,
+// and lookup then returns it.
 func (af *appletFinder) forName(name string) *applet.Command {
-	if af.lookup == nil || strings.ContainsRune(name, '/') || af.win && strings.ContainsRune(name, '\\') {
-		return nil
-	}
-	switch name {
-	case "", "hail", "sh", "bash", "rbash":
+	if af.lookup == nil || name == "" || strings.ContainsRune(name, '/') || af.win && strings.ContainsRune(name, '\\') {
 		return nil
 	}
 	return af.lookup(name)
@@ -150,6 +149,15 @@ func (s *Shell) appletOfFile(path string) *applet.Command {
 // binary, run it in the shell. A shell of root and a confined shell run a
 // copy. Otherwise applet_process decides (D48).
 func (s *Shell) appletInShell() bool {
+	return s.appletInShellAs("")
+}
+
+// appletInShellAs reports whether the applet name runs in the shell. A
+// guest (D52) runs as a copy of hail wherever the shell can start one.
+func (s *Shell) appletInShellAs(name string) bool {
+	if name != "" && applet.Known(name).Process && proc.CanStart && s.self != "" {
+		return false
+	}
 	switch {
 	case !proc.CanStart || s.self == "":
 		return true

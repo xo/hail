@@ -2,6 +2,7 @@ package console
 
 import (
 	"bytes"
+	"context"
 	"io"
 	"sync"
 	"unicode/utf8"
@@ -60,6 +61,9 @@ type Console struct {
 	resized    chan struct{}
 	// interrupt is called after Ctrl-C in the other mode.
 	interrupt func()
+	// claims counts the programs of the foreground that hold the input,
+	// through Claim. Read waits while one holds it.
+	claims int
 }
 
 // New returns a Console that writes what the terminal shows to out, with a
@@ -192,15 +196,72 @@ func (c *Console) Close() {
 func (c *Console) Read(p []byte) (int, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	for !c.closed && (!c.raw || len(c.keys) == 0) {
+	for !c.closed && (c.claims > 0 || !c.raw || len(c.keys) == 0) {
 		c.cond.Wait()
 	}
-	if c.raw && len(c.keys) > 0 {
+	if c.raw && len(c.keys) > 0 && c.claims == 0 {
 		n := copy(p, c.keys)
 		c.keys = c.keys[n:]
 		return n, nil
 	}
 	return 0, io.EOF
+}
+
+// ReadContext reads the keys of raw mode for a program that runs in the
+// foreground, such as an applet with a session of the terminal. It waits
+// while the Console is not in raw mode, so that a line that the user types
+// then goes to Stdin, as for Read. It returns the error of ctx when ctx
+// ends first, so that no read stays after the program ends, and io.EOF
+// after Close.
+func (c *Console) ReadContext(ctx context.Context, p []byte) (int, error) {
+	stop := context.AfterFunc(ctx, func() {
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		c.cond.Broadcast()
+	})
+	defer stop()
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for {
+		switch {
+		case ctx.Err() != nil:
+			return 0, ctx.Err()
+		case c.raw && len(c.keys) > 0:
+			n := copy(p, c.keys)
+			c.keys = c.keys[n:]
+			return n, nil
+		case c.closed:
+			return 0, io.EOF
+		}
+		c.cond.Wait()
+	}
+}
+
+// Claim gives the input to a program of the foreground, such as an applet
+// with a session of the terminal, which reads it with ReadContext. Until
+// the program calls release, Read waits, as a terminal gives its input to
+// the group of the foreground only. The line editor of the shell keeps a
+// read waiting, and so takes no key of the program.
+func (c *Console) Claim() (release func()) {
+	c.mu.Lock()
+	c.claims++
+	c.mu.Unlock()
+	var once sync.Once
+	return func() {
+		once.Do(func() {
+			c.mu.Lock()
+			c.claims--
+			c.cond.Broadcast()
+			c.mu.Unlock()
+		})
+	}
+}
+
+// Raw reports whether the Console is in raw mode.
+func (c *Console) Raw() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.raw
 }
 
 // Write writes what the terminal shows. It turns each new line into a

@@ -1238,7 +1238,7 @@ The API below is what a page calls:
 
 - Before the page runs the module, it sets a function
   `globalThis.hailReady`. hail calls it from the event loop of the page,
-  with an object that has one method, `start`. `main_js.go` holds the API.
+  with an object that has one method, `start`. `app/main_js.go` holds the API.
 - `start` takes the command line, the environment, the working directory,
   files to write first, the size of the terminal, a function `output` that
   takes the bytes that the terminal shows, and a function `exit` that takes
@@ -1263,10 +1263,10 @@ rline leaves that to the terminal. Ctrl-C in the other mode calls
 `Shell.Interrupt`, as SIGINT does on Windows, and wakes a builtin that
 waits for a line.
 
-`main.go` takes what it takes from the process through a `host`: the
+`app/main.go` takes what it takes from the process through a `host`: the
 command line, the environment, the standard descriptors, the directory,
 the namespace of files and the terminal. A build for a system fills it
-from its process, and `hosted.go` fills it for a page. So the browser build
+from its process, and `app/hosted.go` fills it for a page. So the browser build
 runs the same startup as every other build, and the tests run a hosted
 shell under Go and TinyGo on Linux. A hosted shell reads no `config.yaml`,
 and handles no signal.
@@ -1284,9 +1284,25 @@ calls Go again. So hail calls `hailReady` through `setTimeout`, and the
 page must not call `start` from inside a call that came from hail.
 
 bash writes a new line after "^C" when Ctrl-C stops a command. A hosted
-shell writes it too, in the interrupt that `hosted.go` gives the console.
+shell writes it too, in the interrupt that `app/hosted.go` gives the console.
 Without it, rline drew the next prompt after "^C", over the end of the
 prompt. hail on a terminal of Linux does not write it yet.
+
+An applet of a hosted shell gets the console as its terminal
+(`app/hostterm.go`). The part `Terms` of its host finds the console behind
+the files of the applet, through `applet.HostFiler`, so `stty`, `clear`
+and hail nano see a terminal. A session of the terminal claims the input
+of the console (`Console.Claim`). While an applet holds it, the read that
+the line editor of the shell keeps waiting takes no key, as a terminal
+gives its input to the group of the foreground only. Ctrl-C of the page
+ends the context of an applet of the foreground with SIGINT, as SIGINT
+ends it on a terminal.
+
+A page cannot start a process. So `hail`, `sh`, `bash` and `rbash` start a
+new shell in the process of the shell, with the files, the directory, the
+environment and the terminal of the command (`app/nested.go`). This holds
+in every build where `proc.CanStart` is false, under WASI too. A guest
+that runs `sh -c`, such as `\!` of usql, gets a shell this way (D52).
 
 Four gaps stay open:
 
@@ -1484,7 +1500,8 @@ Otherwise `$BASH` holds the path of the binary.
 ## The layout
 
 hail follows usql: the command is `main.go` in the root, and each part is a
-package in its own folder. The names are proposals:
+package in its own folder. `main.go` calls `app.Main`, so that another
+module can build hail with commands of its own (W86). The names are proposals:
 
 | Package | Holds |
 | --- | --- |

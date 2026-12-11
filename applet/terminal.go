@@ -4,6 +4,15 @@ import (
 	"syscall"
 )
 
+// HostFiler is an optional method of a file of an invocation, such as
+// inv.Stdin of an applet that runs in the shell. HostFile returns the
+// reader or the writer that the caller of the shell gave for the file, such
+// as the console of a host page, so that the part Terms of that host finds
+// its terminal behind the file.
+type HostFiler interface {
+	HostFile() any
+}
+
 // TerminalChecker is an optional method of [Terminals]. IsTerminal reports
 // whether the file f is a terminal, as isatty(3) says. A part Terms without
 // it answers through Attr: a file is a terminal when Attr does not fail.

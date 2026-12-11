@@ -128,11 +128,18 @@ func (s *Shell) runAppletWait(cmd *applet.Command, args []string) int {
 func (s *Shell) waitApplet(done <-chan struct{}, ctl *appletControl) {
 	qs := s.appletQueues()
 	woken := make(chan struct{}, 1)
-	for _, q := range qs {
+	// Ctrl-C of a host, such as the page of the browser build, sets the
+	// flag of the family and wakes the queue at the top, which the applet
+	// watches too.
+	watched := qs
+	if top := s.fam.top; top != nil && !slices.Contains(qs, top) {
+		watched = append(slices.Clip(qs), top)
+	}
+	for _, q := range watched {
 		q.addWatcher(woken)
 	}
 	defer func() {
-		for _, q := range qs {
+		for _, q := range watched {
 			q.removeWatcher(woken)
 		}
 	}()
@@ -143,7 +150,11 @@ func (s *Shell) waitApplet(done <-chan struct{}, ctl *appletControl) {
 	var bound <-chan time.Time
 	for {
 		if bound == nil {
-			if n := s.appletSignal(qs); n != 0 {
+			n := s.appletSignal(qs)
+			if n == 0 && s.appletInterrupted() {
+				n = sigINT
+			}
+			if n != 0 {
 				ctl.cancel(&applet.SignalCause{Signal: syscall.Signal(n)})
 				t := time.NewTimer(appletEndWait)
 				defer t.Stop()
@@ -164,6 +175,18 @@ func (s *Shell) waitApplet(done <-chan struct{}, ctl *appletControl) {
 			return
 		}
 	}
+}
+
+// appletInterrupted reports whether the user pressed Ctrl-C while an
+// applet of s runs in the foreground, as a host that has no terminal of the
+// system reports it, through Interrupt. The applet then ends as SIGINT ends
+// it, unless the shell ignores SIGINT.
+func (s *Shell) appletInterrupted() bool {
+	if !s.fam.interrupted.Load() || s.job != nil && s.job.kind != jobForeground {
+		return false
+	}
+	t := s.traps[sigINT]
+	return (t == nil || t.action != "") && !s.ignoresInt(sigINT)
 }
 
 // appletQueues returns the queues of signals that reach an applet of s:
@@ -245,7 +268,7 @@ func (s *Shell) appletInvocation(cmd *applet.Command, args []string) *applet.Inv
 		Dir:         s.dir,
 		Env:         append(env, "_="+args[0]),
 		Umask:       s.umask,
-		Host:        applet.SystemHost(),
+		Host:        s.appletHost(),
 		PipeIgnored: t != nil && t.action == "",
 		Applet:      cmd.Name,
 		// The applet runs under its own name, as a link of its name
@@ -257,6 +280,16 @@ func (s *Shell) appletInvocation(cmd *applet.Command, args []string) *applet.Inv
 	// hail (D48).
 	inv.Runner = s.wrapperRunner()
 	return inv
+}
+
+// appletHost returns the host of an applet: what the system gives, with the
+// terminals of Config.Terms when the caller gave them.
+func (s *Shell) appletHost() applet.Host {
+	h := applet.SystemHost()
+	if s.fam.terms != nil {
+		h.Terms = s.fam.terms
+	}
+	return h
 }
 
 // appletDescriptors gives an applet the descriptors of the shell above 2,
@@ -330,6 +363,23 @@ type appletStream struct {
 	// poll is 0 until polls asks, 1 for a regular file and 2 for a file
 	// whose reads wait in poll.
 	poll int8
+}
+
+// HostFile returns the reader or the writer that the caller of the shell
+// gave for the file, such as the console of a host page, so that the part
+// Terms of the host can find its terminal behind the file of an applet. It
+// satisfies applet.HostFiler.
+func (a *appletStream) HostFile() any {
+	if a.f.r != nil {
+		if l, ok := a.f.r.(*lockedReader); ok {
+			return l.r
+		}
+		return a.f.r
+	}
+	if l, ok := a.f.w.(*lockedWriter); ok {
+		return l.w
+	}
+	return a.f.w
 }
 
 // Read reads from the file, or fails with EBADF when it is not open to

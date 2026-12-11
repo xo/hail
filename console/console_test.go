@@ -2,6 +2,7 @@ package console
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"io"
 	"sync"
@@ -209,5 +210,78 @@ func TestResize(t *testing.T) {
 	}
 	if cols, rows := c.Size(); cols != 100 || rows != 30 {
 		t.Errorf("Size = %d, %d, want 100, 30", cols, rows)
+	}
+}
+
+// TestClaim checks that a program that claims the input reads the keys
+// with ReadContext, while a Read of the line editor waits, and that the
+// line editor reads again after the release.
+func TestClaim(t *testing.T) {
+	c := New(new(screen), 80, 24)
+	defer c.Close()
+	if err := c.SetRaw(true); err != nil {
+		t.Fatal(err)
+	}
+	editor := make(chan string, 1)
+	go func() {
+		b := make([]byte, 16)
+		n, _ := c.Read(b)
+		editor <- string(b[:n])
+	}()
+	release := c.Claim()
+	c.Input([]byte("ab"))
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	b := make([]byte, 16)
+	n, err := c.ReadContext(ctx, b)
+	if err != nil || string(b[:n]) != "ab" {
+		t.Fatalf("ReadContext = %q, %v, want \"ab\"", b[:n], err)
+	}
+	select {
+	case got := <-editor:
+		t.Fatalf("the line editor read %q while the input was claimed", got)
+	case <-time.After(50 * time.Millisecond):
+	}
+	// A read that waits ends with its context.
+	short, stop := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer stop()
+	if _, err := c.ReadContext(short, b); !errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("ReadContext after the deadline = %v", err)
+	}
+	release()
+	c.Input([]byte("c"))
+	select {
+	case got := <-editor:
+		if got != "c" {
+			t.Errorf("the line editor read %q, want \"c\"", got)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("the line editor did not read after the release")
+	}
+}
+
+// TestReadContextLines checks that ReadContext takes no line of the mode
+// of lines, which goes to Stdin, and reads the keys after raw mode starts.
+func TestReadContextLines(t *testing.T) {
+	c := New(new(screen), 80, 24)
+	defer c.Close()
+	c.Input([]byte("one\r"))
+	short, stop := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer stop()
+	b := make([]byte, 16)
+	if n, err := c.ReadContext(short, b); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("ReadContext in the mode of lines = %q, %v", b[:n], err)
+	}
+	if n, err := c.Stdin().Read(b); err != nil || string(b[:n]) != "one\n" {
+		t.Fatalf("Stdin = %q, %v, want \"one\\n\"", b[:n], err)
+	}
+	if err := c.SetRaw(true); err != nil {
+		t.Fatal(err)
+	}
+	c.Input([]byte("k"))
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if n, err := c.ReadContext(ctx, b); err != nil || string(b[:n]) != "k" {
+		t.Errorf("ReadContext in raw mode = %q, %v, want \"k\"", b[:n], err)
 	}
 }

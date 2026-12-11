@@ -92,7 +92,7 @@ func run(bash, dir string) error {
 		return err
 	}
 	matching := [2]string{keywordLead(one), keywordLead(two)}
-	if err := write(filepath.Join(dir, "gnu_texts.go"), "main", mainFile(core, footer)); err != nil {
+	if err := write(filepath.Join(dir, "app", "gnu_texts.go"), "app", mainFile(core, footer)); err != nil {
 		return err
 	}
 	return write(filepath.Join(dir, "interp", "gnu_texts.go"), "interp", interpFile(topics, header, matching, copyright, license))

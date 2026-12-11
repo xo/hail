@@ -28,6 +28,27 @@ holds where that front end runs. A maintainer accepts or changes it.
   maintainer decided on 2026-12-06 that no build has a limit of size for
   now.
 
+## Where hail cannot start a process
+
+The maintainer decided on 2026-12-11 to link usql into a build of the
+browser shell, for a live demo of usql on a web page. A page cannot start
+a process, so there is no copy of hail to run a guest in. Where hail
+cannot start a process (`proc.CanStart` is false), a guest runs in the
+process of the shell, as an applet runs there:
+
+- The guest takes its whole world from its `applet.Invocation`: the
+  arguments, the descriptors, the directory, the environment, the files of
+  `inv.FS`, the terminal of `inv.OpenSession` and the programs of
+  `inv.Runner`. It never reads them from the package `os`.
+- The guest can put its environment in the process while it runs, because
+  nothing else in the browser build reads the environment of the process.
+  It never changes the directory of the process.
+- `hail`, `sh`, `bash` and `rbash` start a new shell in the process of the
+  shell, so that a guest that runs `sh -c` gets one.
+
+Where hail can start a process, a guest still runs as a copy of hail. The
+module that adds the guest gives it with `app.WithApplets` (W86).
+
 ## Why
 
 `client-go` reads `KUBECONFIG` and `HOME` with `os.Getenv`, and opens a
