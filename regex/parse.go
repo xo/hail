@@ -117,6 +117,18 @@ func (p *parser) emacs() bool {
 	return p.flags&EmacsSyntax != 0
 }
 
+// bvbar reports whether the parser is at a \| that splits the branches of
+// a BRE.
+func (p *parser) bvbar() bool {
+	return !p.ere() && p.flags&LimitedOps == 0 && p.peek(`\|`)
+}
+
+// gnuOps reports whether the expression takes the operators of GNU, such
+// as \< and \w.
+func (p *parser) gnuOps() bool {
+	return p.flags&NoGNUOps == 0
+}
+
 // peek reports whether the text at the parser starts with s.
 func (p *parser) peek(s string) bool {
 	return strings.HasPrefix(p.src[p.i:], s)
@@ -130,7 +142,7 @@ func (p *parser) atAltEnd(depth int) bool {
 	if p.ere() {
 		return p.src[p.i] == '|' || depth > 0 && p.src[p.i] == ')'
 	}
-	return p.peek(`\|`) || depth > 0 && p.peek(`\)`)
+	return p.bvbar() || depth > 0 && p.peek(`\)`)
 }
 
 // alt parses branches split by | in an ERE, or \| in a BRE.
@@ -145,7 +157,7 @@ func (p *parser) alt(depth int) (*node, error) {
 		switch {
 		case p.ere() && p.peek("|"):
 			p.i++
-		case !p.ere() && p.peek(`\|`):
+		case p.bvbar():
 			p.i += 2
 		default:
 			if len(branches) == 1 {
@@ -161,7 +173,7 @@ func (p *parser) concat(depth int) (*node, error) {
 	var items []*node
 	start := true
 	for !p.atAltEnd(depth) {
-		if !p.ere() && p.peek(`\)`) {
+		if !p.ere() && p.peek(`\)`) && p.flags&ParenOrdinary == 0 {
 			return nil, errUnmatchedRparen
 		}
 		n, err := p.piece(start, depth)
@@ -219,9 +231,13 @@ func (p *parser) piece(start bool, depth int) (*node, error) {
 	if err != nil || atom == nil {
 		return atom, err
 	}
+	repeated := false
 	for p.i < len(p.src) {
 		min, max := -2, 0
 		c := p.src[p.i]
+		if repeated && !p.ere() && p.flags&InvalidDup != 0 && (c == '*' || p.peek(`\{`)) {
+			return nil, errBadRpt
+		}
 		switch {
 		case c == '*', p.emacs() && (c == '+' || c == '?'):
 			if atom.op == opBOL && !p.ere() {
@@ -235,10 +251,10 @@ func (p *parser) piece(start bool, depth int) (*node, error) {
 				max = 1
 			}
 			p.i++
-		case p.ere() && c == '+', !p.ere() && !p.emacs() && p.peek(`\+`):
+		case p.ere() && c == '+', !p.ere() && !p.emacs() && p.flags&LimitedOps == 0 && p.peek(`\+`):
 			min, max = 1, -1
 			p.i += len(`\+`) - boolInt(p.ere())
-		case p.ere() && c == '?', !p.ere() && !p.emacs() && p.peek(`\?`):
+		case p.ere() && c == '?', !p.ere() && !p.emacs() && p.flags&LimitedOps == 0 && p.peek(`\?`):
 			min, max = 0, 1
 			p.i += len(`\?`) - boolInt(p.ere())
 		case p.ere() && c == '{':
@@ -278,6 +294,7 @@ func (p *parser) piece(start bool, depth int) (*node, error) {
 			continue
 		}
 		atom = &node{op: opRepeat, subs: []*node{atom}, min: min, max: max}
+		repeated = true
 	}
 	return atom, nil
 }
@@ -360,6 +377,9 @@ func (p *parser) atom(start bool, depth int) (*node, error) {
 			return p.group(depth, 1)
 		case ')':
 			if depth == 0 {
+				if p.flags&ParenError != 0 {
+					return nil, errUnmatchedRparen
+				}
 				p.i++
 				return &node{op: opLit, r: ')'}, nil
 			}
@@ -420,7 +440,7 @@ func (p *parser) atom(start bool, depth int) (*node, error) {
 // the expression or of a group or a branch, where it is an anchor.
 func (p *parser) bracketEnd(depth int) bool {
 	rest := p.src[p.i+1:]
-	return rest == "" || strings.HasPrefix(rest, `\|`) || depth > 0 && strings.HasPrefix(rest, `\)`)
+	return rest == "" || p.flags&LimitedOps == 0 && strings.HasPrefix(rest, `\|`) || depth > 0 && strings.HasPrefix(rest, `\)`)
 }
 
 // char returns the character at i: a byte outside UTF-8, and a character of
@@ -477,21 +497,21 @@ func (p *parser) escape() (*node, error) {
 		}
 		p.backrefs = true
 		return &node{op: opBackref, n: n}, nil
-	case c == '<':
+	case c == '<' && p.gnuOps():
 		return &node{op: opWordStart}, nil
-	case c == '>':
+	case c == '>' && p.gnuOps():
 		return &node{op: opWordEnd}, nil
-	case c == 'b':
+	case c == 'b' && p.gnuOps():
 		return &node{op: opWordB}, nil
-	case c == 'B':
+	case c == 'B' && p.gnuOps():
 		return &node{op: opNotWordB}, nil
-	case c == '`':
+	case c == '`' && p.gnuOps():
 		return &node{op: opBufStart}, nil
-	case c == '\'':
+	case c == '\'' && p.gnuOps():
 		return &node{op: opBufEnd}, nil
-	case c == 'w' || c == 'W':
+	case (c == 'w' || c == 'W') && p.gnuOps():
 		return &node{op: opClass, class: &charClass{negate: c == 'W', names: []string{"alnum"}, ranges: []rune{'_', '_'}}}, nil
-	case c == 's' || c == 'S':
+	case (c == 's' || c == 'S') && p.gnuOps():
 		return &node{op: opClass, class: &charClass{negate: c == 'S', names: []string{"space"}}}, nil
 	}
 	r, n := p.char(p.i - 1)

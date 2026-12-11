@@ -279,6 +279,61 @@ func TestNotNewline(t *testing.T) {
 	}
 }
 
+// TestSedSyntax checks the flags that GNU sed gives to glibc in its modes:
+// ParenError, ParenOrdinary, NoGNUOps and LimitedOps. An empty want is an
+// error.
+func TestSedSyntax(t *testing.T) {
+	tests := []struct {
+		expr  string
+		flags Flags
+		s     string
+		want  string
+	}{
+		{`a)`, Extended, "a)", "a)"},
+		{`a)`, Extended | ParenError, "a)", ""},
+		{`(a))`, Extended | ParenError, "a)", ""},
+		{`(a)`, Extended | ParenError, "a", "a"},
+		{`a\)`, 0, "a)", ""},
+		{`a\)`, ParenOrdinary, "a)", "a)"},
+		{`\(a\)\)`, ParenOrdinary, "a)", "a)"},
+		{`\<a`, 0, "ba a", "a"},
+		{`\<a`, NoGNUOps, "a <a", "<a"},
+		{`\ba\B`, NoGNUOps, "xbaB", "baB"},
+		{`\w\W\s\S`, NoGNUOps, "wWsS", "wWsS"},
+		{"\\`\\'", NoGNUOps, "`'", "`'"},
+		{`\<a`, Extended | NoGNUOps, "<a", "<a"},
+		{`a\+`, 0, "aa", "aa"},
+		{`a\+`, LimitedOps, "aa+", "a+"},
+		{`a\?b`, LimitedOps, "a?b", "a?b"},
+		{`a\|b`, LimitedOps, "b a|b", "a|b"},
+		{`a$\|b`, LimitedOps, "a$|b", "a$|b"},
+		{`a+|b?`, Extended | LimitedOps, "aa", "aa"},
+		{`x**`, 0, "xx", "xx"},
+		{`x**`, InvalidDup, "xx", ""},
+		{`x*\{1\}`, InvalidDup, "xx", ""},
+		{`x\{1\}*`, InvalidDup, "xx", ""},
+		{`\(x*\)*`, InvalidDup, "xx", "xx"},
+		{`x**`, Extended | InvalidDup, "xx", "xx"},
+	}
+	for _, test := range tests {
+		re, err := Compile(test.expr, test.flags)
+		if test.want == "" {
+			if err == nil {
+				t.Errorf("%q with the flags %#x: no error", test.expr, test.flags)
+			}
+			continue
+		}
+		if err != nil {
+			t.Errorf("%q with the flags %#x: %v", test.expr, test.flags, err)
+			continue
+		}
+		loc := re.Find(test.s)
+		if loc == nil || test.s[loc[0]:loc[1]] != test.want {
+			t.Errorf("%q with the flags %#x on %q: got %v, want %q", test.expr, test.flags, test.s, loc, test.want)
+		}
+	}
+}
+
 // TestMatchLiteral checks that Match and MatchBytes, which find an
 // expression of ASCII characters without a matcher, agree with Find. The
 // texts hold letters in both cases, a character of two bytes, the Kelvin

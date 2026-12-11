@@ -56,6 +56,25 @@ const (
 	// RE_DOT_NEWLINE clear and RE_HAT_LISTS_NOT_NEWLINE set. GNU sed gives
 	// it to an expression with the flag M, with NewlineAnchor.
 	NotNewline
+	// ParenError refuses a ) that closes no group in an ERE, as GNU sed
+	// does. Without it, such a ) is a literal, as in GNU grep.
+	ParenError
+	// ParenOrdinary takes a \) that closes no group in a BRE as a
+	// literal ), as RE_UNMATCHED_RIGHT_PAREN_ORD of glibc does. GNU sed
+	// gives it under --posix and POSIXLY_CORRECT.
+	ParenOrdinary
+	// NoGNUOps takes \<, \>, \b, \B, \`, \', \w, \W, \s and \S as the
+	// character after the backslash, as RE_NO_GNU_OPS of glibc does. GNU
+	// sed gives it under --posix.
+	NoGNUOps
+	// LimitedOps takes \+, \? and \| of a BRE as the character after the
+	// backslash, as RE_LIMITED_OPS of glibc does. GNU sed gives it under
+	// --posix.
+	LimitedOps
+	// InvalidDup refuses a * or a \{ just after a repetition in a BRE, as
+	// RE_CONTEXT_INVALID_DUP of glibc does. GNU sed gives it under
+	// --posix.
+	InvalidDup
 )
 
 // Regexp is a compiled expression.
