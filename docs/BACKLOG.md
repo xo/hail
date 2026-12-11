@@ -3279,3 +3279,33 @@ In the browser build, `$$` of the shell and of a nested shell is `-1`,
 because the process of the page has no ID. bash gives a positive number.
 Give the shell of a page a made-up ID above 1, as a job of hail gets one
 without a keeper, and a new one for each nested shell.
+
+## W132. The applet sdiff: Done
+
+The maintainer asked on 2026-12-11 for `sdiff` of GNU diffutils 3.12 as an
+applet, in `applets/sdiff`, with its flags, its output, its statuses and
+the merge of `-o`. APPLETS.md, in the section "sdiff", gives the design
+and the two ways in which the applet differs from GNU sdiff.
+
+- The applet runs the applet `diff` in its own process, as GNU sdiff runs
+  GNU diff: `diff -y` without `-o`, and `diff --sdiff-merge-assist` with
+  `-o`. The applet `diff` now takes `--sdiff-merge-assist`, and starts
+  each of its messages with a space under it, as GNU diff does.
+- Under `-y`, the applet `diff` now writes the lines of a hunk that `-B`
+  or `-I` ignores as GNU diff writes them, with the marks `(` and `)` for
+  the lines that do not pair up. Before, it wrote them with no mark. It now
+  writes the files when every change is ignored, and the line
+  `diff FLAGS A B` before two files of a directory that are the same. It
+  wrote nothing and no line in those cases before.
+- The merge reads the commands `l`, `r`, `1`, `2`, `s`, `v`, `q`, `e`,
+  `eb`, `ed`, `el`, `e1`, `er` and `e2` from the standard input. The
+  commands that start with `e` run `EDITOR`, or `ed`, through the runner on
+  a temporary file in `TMPDIR` or `/tmp`.
+
+On 2026-12-11 `testdata/applets/sdiff.yaml` held 94 cases, 42 of them of
+the merge, and 3 that are skipped for the help and the version. The cases
+of the commands that start with `e` set `EDITOR` to a script of the case.
+The test of the applet runs a program of the same name in its place. 16
+new cases of `diff` cover the fixes above. Both sets match GNU diffutils
+3.12 under Go and TinyGo. A unit test runs a merge with each command and
+checks the output file and the file that the editor gets.

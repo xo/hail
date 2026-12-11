@@ -1,0 +1,356 @@
+# The cases of the applet sdiff (D51, W132). internal/cmd/appletgolden
+# records the answers of GNU sdiff to them in golden/sdiff.yaml.
+#
+# The cases of -o give the commands of the merge on the standard input. The
+# cases of the commands that start with e set EDITOR to /w/edit.sh, a
+# script that adds a line to the file that it edits, and TMPDIR to /w/tmp.
+# The test of the applet runs a program of the same name in its place.
+cases:
+  - name: files that differ
+    args: [sdiff, a, b]
+    files: &f
+      - {path: a, data: "one\ntwo\nthree\nfour\nfive\n"}
+      - {path: b, data: "one\nTWO\nthree\nfive\nsix\n"}
+      - {path: c, data: "one\ntwo\nthree\nfour\nfive\n"}
+      - {path: t1, data: "a\tb\tc\nsame\n"}
+      - {path: t2, data: "a\tb\tC\nsame\n"}
+      - {path: s1, data: "x  y\nz \n"}
+      - {path: s2, data: "x y\nz\n"}
+      - {path: bl1, data: "a\n\n\nb\n"}
+      - {path: bl2, data: "a\nb\nc\n"}
+      - {path: n1, data: "one\ntwo"}
+      - {path: n2, data: "one\nTWO"}
+      - {path: bin, data: "\x00\x01\x02\n"}
+      - {path: cr, data: "one\r\nTWO\r\nthree\r\nfive\r\nsix\r\n"}
+      - {path: d1, dir: true}
+      - {path: d1/b, data: "one\ntwo\n"}
+      - {path: d2, dir: true}
+      - {path: tmp, dir: true}
+      - {path: edit.sh, data: "#!/bin/sh\necho edited >> \"$1\"\n", mode: "755"}
+      - {path: fail.sh, data: "#!/bin/sh\nexit 3\n", mode: "755"}
+  - name: a narrow width
+    args: [sdiff, -w, "40", a, b]
+    files: *f
+  - name: a long width
+    args: [sdiff, --width=60, a, b]
+    files: *f
+  - name: the same files
+    args: [sdiff, -w, "40", a, c]
+    files: *f
+  - name: suppress common lines
+    args: [sdiff, -s, -w, "40", a, b]
+    files: *f
+  - name: suppress common lines of the same files
+    args: [sdiff, --suppress-common-lines, a, c]
+    files: *f
+  - name: left column
+    args: [sdiff, -l, -w, "40", a, b]
+    files: *f
+  - name: left column and suppress
+    args: [sdiff, --left-column, -s, -w, "40", a, b]
+    files: *f
+  - name: tabs
+    args: [sdiff, -w, "40", t1, t2]
+    files: *f
+  - name: expand tabs
+    args: [sdiff, -t, -w, "40", t1, t2]
+    files: *f
+  - name: a tab size
+    args: [sdiff, --tabsize=4, -w, "40", t1, t2]
+    files: *f
+  - name: expand tabs with a tab size
+    args: [sdiff, --expand-tabs, --tabsize, "3", -w, "40", t1, t2]
+    files: *f
+  - name: ignore case
+    args: [sdiff, -i, -w, "40", a, b]
+    files: *f
+  - name: ignore space change
+    args: [sdiff, -b, -w, "40", s1, s2]
+    files: *f
+  - name: ignore all space is -W
+    args: [sdiff, -W, -w, "40", s1, s2]
+    files: *f
+  - name: ignore all space long
+    args: [sdiff, --ignore-all-space, -w, "40", s1, s2]
+    files: *f
+  - name: ignore trailing space
+    args: [sdiff, -Z, -w, "40", s1, s2]
+    files: *f
+  - name: ignore tab expansion
+    args: [sdiff, -E, -w, "40", t1, t2]
+    files: *f
+  - name: ignore blank lines
+    args: [sdiff, -B, -w, "40", bl1, bl2]
+    files: *f
+  - name: ignore blank lines the other way
+    args: [sdiff, --ignore-blank-lines, -w, "40", bl2, bl1]
+    files: *f
+  - name: ignore blank lines and left column
+    args: [sdiff, -B, -l, -w, "40", bl1, bl2]
+    files: *f
+  - name: ignore matching lines
+    args: [sdiff, -I, "^[tT]", -w, "40", a, b]
+    files: *f
+  - name: ignore matching lines long
+    args: [sdiff, --ignore-matching-lines=^f, -w, "40", a, b]
+    files: *f
+  - name: strip trailing cr
+    args: [sdiff, --strip-trailing-cr, -w, "40", b, cr]
+    files: *f
+  - name: minimal and speed large files
+    args: [sdiff, -d, -H, -w, "40", a, b]
+    files: *f
+  - name: no newline at the end
+    args: [sdiff, -w, "40", n1, n2]
+    files: *f
+  - name: no newline at the end of one file
+    args: [sdiff, -w, "40", n1, a]
+    files: *f
+  - name: binary files
+    args: [sdiff, bin, a]
+    files: *f
+  - name: binary files as text
+    args: [sdiff, -a, -w, "40", bin, a]
+    files: *f
+  - name: the standard input
+    args: [sdiff, -w, "40", "-", b]
+    stdin: "one\ntwo\nthree\nfour\nfive\n"
+    files: *f
+  - name: a directory and a file
+    args: [sdiff, -w, "40", d1, b]
+    files: *f
+  - name: two directories
+    args: [sdiff, d1, d2]
+    files: *f
+  - name: operands after flags
+    args: [sdiff, a, -w, "40", b]
+    files: *f
+  - name: double dash
+    args: [sdiff, -w, "40", --, a, b]
+    files: *f
+  - name: a missing file
+    args: [sdiff, missing, b]
+    files: *f
+  - name: a missing operand
+    args: [sdiff, a]
+    files: *f
+  - name: no operand
+    args: [sdiff]
+  - name: an extra operand
+    args: [sdiff, a, b, c]
+    files: *f
+  - name: an invalid option
+    args: [sdiff, -x, a, b]
+    files: *f
+  - name: an unrecognized option
+    args: [sdiff, --bogus, a, b]
+    files: *f
+  - name: an ambiguous option
+    args: [sdiff, --ignore, a, b]
+    files: *f
+  - name: an abbreviated option
+    args: [sdiff, --wid=40, --suppress, a, b]
+    files: *f
+  - name: a missing value
+    args: [sdiff, a, b, -w]
+    files: *f
+  - name: a width of zero
+    args: [sdiff, -w, "0", a, b]
+    files: *f
+  - name: a width that is not a number
+    args: [sdiff, -w, x, a, b]
+    files: *f
+  - name: a tab size of zero
+    args: [sdiff, --tabsize=0, a, b]
+    files: *f
+  - name: an invalid expression
+    args: [sdiff, -I, "[", a, b]
+    files: *f
+  - name: a diff program
+    args: [sdiff, --diff-program=diff, -w, "40", a, b]
+    files: *f
+  - name: a diff program that is missing
+    args: [sdiff, --diff-program=no-such-diff, a, b]
+    files: *f
+  - name: help
+    args: [sdiff, --help]
+    skip: "the help is in the words of hail"
+  - name: version
+    args: [sdiff, --version]
+    skip: "the version of hail differs from the version of GNU after the first line"
+  - name: version in short form
+    args: [sdiff, -v]
+    skip: "the version of hail differs from the version of GNU after the first line"
+
+  # The merge of -o.
+  - name: merge left then right
+    args: [sdiff, -w, "40", -o, out, a, b]
+    stdin: "l\nr\n"
+    files: *f
+  - name: merge right then left
+    args: [sdiff, -w, "40", -o, out, a, b]
+    stdin: "r\nl\n"
+    files: *f
+  - name: merge with 1 and 2
+    args: [sdiff, -w, "40", --output=out, a, b]
+    stdin: "2\n1\n"
+    files: *f
+  - name: merge with white space around the commands
+    args: [sdiff, -w, "40", -o, out, a, b]
+    stdin: "  l \t\n\tr\n"
+    files: *f
+  - name: merge and quit
+    args: [sdiff, -w, "40", -o, out, a, b]
+    stdin: "l\nq\n"
+    files: *f
+  - name: merge to the end of the input
+    args: [sdiff, -w, "40", -o, out, a, b]
+    stdin: "l\n"
+    files: *f
+  - name: merge with no input
+    args: [sdiff, -w, "40", -o, out, a, b]
+    files: *f
+  - name: merge with a command at the end without a newline
+    args: [sdiff, -w, "40", -o, out, a, b]
+    stdin: "l\nr"
+    files: *f
+  - name: merge with an unknown command
+    args: [sdiff, -w, "40", -o, out, a, b]
+    stdin: "x\nl\nr\n"
+    files: *f
+  - name: merge with an empty command
+    args: [sdiff, -w, "40", -o, out, a, b]
+    stdin: "\nl\nr\n"
+    files: *f
+  - name: merge with a command and more
+    args: [sdiff, -w, "40", -o, out, a, b]
+    stdin: "lr\nl x\nex\nebb\nl\nr\n"
+    files: *f
+  - name: merge silently and verbosely
+    args: [sdiff, -w, "40", -o, out, a, b]
+    stdin: "s\nl\nv\nr\n"
+    files: *f
+  - name: merge with suppress common lines
+    args: [sdiff, -s, -w, "40", -o, out, a, b]
+    stdin: "l\nr\n"
+    files: *f
+  - name: merge with left column
+    args: [sdiff, -l, -w, "40", -o, out, a, b]
+    stdin: "l\nr\n"
+    files: *f
+  - name: merge the same files
+    args: [sdiff, -w, "40", -o, out, a, c]
+    files: *f
+  - name: merge binary files
+    args: [sdiff, -o, out, bin, a]
+    stdin: "l\n"
+    files: *f
+  - name: merge with ignored blank lines
+    args: [sdiff, -B, -w, "40", -o, out, bl1, bl2]
+    stdin: "r\n"
+    files: *f
+  - name: merge with ignored blank lines and left column
+    args: [sdiff, -B, -l, -w, "40", -o, out, bl1, bl2]
+    stdin: "r\nr\nr\n"
+    files: *f
+  - name: merge without a newline at the end
+    args: [sdiff, -w, "40", -o, out, n1, n2]
+    stdin: "r\n"
+    files: *f
+  - name: merge without a newline at the end of one file
+    args: [sdiff, -w, "40", -o, out, n1, a]
+    stdin: "l\nl\n"
+    files: *f
+  - name: merge with ignore case
+    args: [sdiff, -i, -w, "40", -o, out, a, b]
+    stdin: "r\nr\n"
+    files: *f
+  - name: merge a directory and a file
+    args: [sdiff, -w, "40", -o, out, d1, b]
+    stdin: "l\nl\nl\n"
+    files: *f
+  - name: merge a file and a directory
+    args: [sdiff, -w, "40", -o, out, b, d1/]
+    stdin: "r\nr\nr\n"
+    files: *f
+  - name: merge two directories
+    args: [sdiff, -o, out, d1, d2]
+    files: *f
+  - name: merge the standard input
+    args: [sdiff, -o, out, "-", b]
+    files: *f
+  - name: merge with the standard input second
+    args: [sdiff, -o, out, a, "-"]
+    files: *f
+  - name: merge a missing file
+    args: [sdiff, -o, out, missing, b]
+    files: *f
+  - name: merge into a missing directory
+    args: [sdiff, -o, no/out, a, b]
+    files: *f
+  - name: merge with an error of diff
+    args: [sdiff, -w, "0", -o, out, a, b]
+    files: *f
+  - name: merge with a diff program
+    args: [sdiff, --diff-program=diff, -w, "40", -o, out, a, b]
+    stdin: "r\nl\n"
+    files: *f
+  - name: merge with a diff program that is missing
+    args: [sdiff, --diff-program=no-such-diff, -o, out, a, b]
+    stdin: "l\n"
+    files: *f
+  - name: edit both with headers
+    args: [sdiff, -w, "40", -o, out, a, b]
+    stdin: "ed\ned\n"
+    env: [EDITOR=/w/edit.sh, TMPDIR=/w/tmp]
+    files: *f
+  - name: edit both
+    args: [sdiff, -w, "40", -o, out, a, b]
+    stdin: "eb\neb\n"
+    env: [EDITOR=/w/edit.sh, TMPDIR=/w/tmp]
+    files: *f
+  - name: edit left
+    args: [sdiff, -w, "40", -o, out, a, b]
+    stdin: "el\ne1\n"
+    env: [EDITOR=/w/edit.sh, TMPDIR=/w/tmp]
+    files: *f
+  - name: edit right
+    args: [sdiff, -w, "40", -o, out, a, b]
+    stdin: "er\ne2\n"
+    env: [EDITOR=/w/edit.sh, TMPDIR=/w/tmp]
+    files: *f
+  - name: edit a new version
+    args: [sdiff, -w, "40", -o, out, a, b]
+    stdin: "e\n e \n"
+    env: [EDITOR=/w/edit.sh, TMPDIR=/w/tmp]
+    files: *f
+  - name: edit with headers of ranges
+    args: [sdiff, -w, "40", -o, out, a, bl2]
+    stdin: "ed\n"
+    env: [EDITOR=/w/edit.sh, TMPDIR=/w/tmp]
+    files: *f
+  - name: edit without a newline at the end
+    args: [sdiff, -w, "40", -o, out, n1, n2]
+    stdin: "ed\n"
+    env: [EDITOR=/w/edit.sh, TMPDIR=/w/tmp]
+    files: *f
+  - name: edit then quit
+    args: [sdiff, -w, "40", -o, out, a, b]
+    stdin: "eb\nq\n"
+    env: [EDITOR=/w/edit.sh, TMPDIR=/w/tmp]
+    files: *f
+  - name: an editor that fails
+    args: [sdiff, -w, "40", -o, out, a, b]
+    stdin: "eb\n"
+    env: [EDITOR=/w/fail.sh, TMPDIR=/w/tmp]
+    files: *f
+  - name: an editor that is missing
+    args: [sdiff, -w, "40", -o, out, a, b]
+    stdin: "eb\n"
+    env: [EDITOR=no-such-editor, TMPDIR=/w/tmp]
+    files: *f
+  - name: a temporary folder that is missing
+    args: [sdiff, -w, "40", -o, out, a, b]
+    stdin: "eb\n"
+    env: [EDITOR=/w/edit.sh, TMPDIR=/w/missing]
+    files: *f

@@ -385,6 +385,31 @@ detection, so the applets use the pure Go modules that magic uses,
 `github.com/ulikunitz/xz` and `github.com/klauspost/compress/zstd`, which
 read a stream in bounded memory (W121).
 
+### sdiff
+
+The maintainer decided on 2026-12-11 that `sdiff` is an applet, in the list
+`other` of the manifest (W132). Its reference is sdiff of GNU diffutils
+3.12. GNU sdiff starts GNU diff as a child. Without `-o`, it runs `diff -y`
+in its place. With `-o FILE`, it reads the output of
+`diff --sdiff-merge-assist`, shows each change side by side, and asks the
+user which lines go into FILE. The applet runs the applet `diff` in its own
+process in the same way. So the two applets share one engine, and the
+output, the messages and the statuses of `sdiff` are those of `diff`.
+`--diff-program` names another program, which the applet starts through
+the runner (D48).
+
+The commands `e`, `eb`, `ed`, `el` and `er` of the merge start an editor
+on a temporary file. The editor is the program that `EDITOR` names, or
+`ed`. The file is in `TMPDIR`, or in `/tmp`. The applet starts the editor
+through the runner, so a build that cannot start a program cannot edit.
+
+The applet differs from GNU sdiff in two ways. GNU sdiff ignores `SIGINT`
+while the editor runs. An applet cannot change how its process takes a
+signal (D49), so Ctrl-C in the editor also ends the applet. GNU sdiff
+reads the output of diff while diff runs. The applet runs diff to its end
+first, so a message of diff on the standard error comes before the first
+question.
+
 ## How hail finds an applet
 
 D48 holds the rules. They follow the idea of the maintainer, with the
