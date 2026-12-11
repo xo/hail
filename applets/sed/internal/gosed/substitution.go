@@ -42,6 +42,9 @@ func (s *substitute) run(svm *vm) (err error) {
 		n = s.which + 1
 	}
 	matches := re.FindAll(svm.pat, n)
+	if svm.e.debug && len(matches) > 0 {
+		debugRegisters(svm, svm.pat, matches[0])
+	}
 
 	// filter to the matches we want to replace
 	var end int = len(matches)

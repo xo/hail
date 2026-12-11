@@ -575,6 +575,16 @@ hail changed the copy in these ways:
 - With `M`, a `.` or a bracket that starts with `^` does not match a
   newline, as in GNU sed. The flag `NotNewline` of the package `regex`
   gives this, as `REG_NEWLINE` does in glibc.
+- `--debug` prints the program and a trace of each cycle, as GNU sed 4.10
+  prints them. The parser puts an instruction that prints a command
+  before the instructions of the command, and the commands that change
+  the pattern space or the hold space print them after they run. The
+  trace keeps the quirks of GNU sed: `g` prints the hold space, `w`
+  prints no blank before its file, a byte of 128 or more prints as the
+  octal of a signed char, and the depth of the blocks counts each `{` and
+  `}` that the trace prints. With `-i`, the trace goes to the standard
+  output and the text to the files.
+- A block can have no address, as in `{p;p}`.
 - `v` compares its version with the release of GNU sed that the applet
   follows, 4.10, as `strverscmp` compares them.
 - As in GNU sed, blanks can come between the flags of `s`, and the flags
@@ -594,7 +604,11 @@ remove each one:
 - `--posix` does not refuse the extensions of GNU sed, such as `v`.
 - A command can come after another without a `;` or a newline, as in
   `q x` or `}p`. GNU sed refuses such a script.
-- `--debug` fails.
+- The escapes `\dNNN`, `\oNNN`, `\xHH` and `\cX` do not give their
+  characters in an expression or in the replacement of `s`. `--debug`
+  prints them as GNU sed does.
+- A delimiter in a bracket ends the expression, as in `s/[/]x/y/`. GNU
+  sed takes it as a character of the bracket.
 - The messages of a bad script are those of Go.Sed, and do not name the
   place in the script as GNU sed does. The message of `--sandbox` is the
   exception.

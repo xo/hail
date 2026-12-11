@@ -877,6 +877,95 @@ cases:
   - name: e with -z
     args: [sed, -z, -e, "1e", -e, "2e echo X"]
     stdin: "echo hi\x00b\x00"
+  - name: a block without an address
+    args: [sed, -n, "{p;p}"]
+    stdin: "a\n"
+  # --debug
+  - name: --debug
+    args: [sed, --debug, -n, "p", f, g]
+    files:
+      - {path: f, data: "a\nb\n"}
+      - {path: g, data: "c\n"}
+  - name: --debug with the standard input and F
+    args: [sed, --debug, F, f, "-"]
+    stdin: "c\n"
+    files:
+      - {path: f, data: "a\n"}
+  - name: --debug with -s
+    args: [sed, --debug, -s, -n, "$p", f, g]
+    files:
+      - {path: f, data: "a\nb\n"}
+      - {path: g, data: "c\n"}
+  - name: --debug of the addresses
+    args: [sed, --debug, -n, -e, "1~3p;0~3p;2~0p;1,+2p;1,~4p;0,/x/p;/x/,$p;$!p;1,3!p", -e, '\%x/y%IMp;/a\/b/Ip']
+    stdin: "a\nx\nb\n"
+  - name: --debug of s
+    args: [sed, --debug, -e, 's/a\(b\)*/\1\n\t&/;s|a/b|x|;s/a/b/2gpI;s/a/b/Mw out', -e, 's/a\.b\/c/x\/y\&z\\w/;s/a/\U&\E\l\u\L/;s//x/']
+    stdin: "ab\n"
+  - name: --debug of the registers of s
+    args: [sed, --debug, 's/\(b\)\(x\)*\(c\)/[\1]/;s/a/X/2;s/z*/Y/;N;s/\(a\n\)/Z/']
+    stdin: "abcab\na\tb\n"
+  - name: --debug of s with an extended expression
+    args: [sed, --debug, -E, 's/(a)|(b)/X/;s/a{1,}|()/x/']
+    stdin: "ab\n"
+  - name: --debug of the text commands
+    args: [sed, --debug, -e, "1i I", -e, '1a\', -e, "A1\\", -e, "A2", -e, '2c\', -e, "$a\\"]
+    stdin: "a\nb\n"
+  - name: --debug of c on a range
+    args: [sed, --debug, "1,2c C;3!c D"]
+    stdin: "a\nb\nc\n"
+  - name: --debug of the blocks
+    args: [sed, --debug, -n, "2{p};2!{p};1{2{p};p};1,1{p};1,/x/!{p};{p}"]
+    stdin: "a\nb\n"
+  - name: --debug of a block that d leaves
+    args: [sed, --debug, "/a/,+2{/b/!d}"]
+    stdin: "a\nb\nc\n"
+  - name: --debug of the branches
+    args: [sed, --debug, "s/a/X/;ta;s/b/Y/;:a;s/x//;tb;Tc;:b;:c;bd;p;:d;b;p"]
+    stdin: "ab\n"
+  - name: --debug of the hold space
+    args: [sed, --debug, "h;s/a/X/;x;G;g;H;z;y/b/\\n/"]
+    stdin: "ab\n"
+  - name: --debug of N, P and D
+    args: [sed, --debug, "N;P;D"]
+    stdin: "a\nb\nc\n"
+  - name: --debug of D without a newline
+    args: [sed, --debug, "D"]
+    stdin: "a\nb\n"
+  - name: --debug of n
+    args: [sed, --debug, "n;n"]
+    stdin: "a\nb\nc\n"
+  - name: --debug of n and N at the end with -n
+    args: [sed, --debug, -n, "$!N;n"]
+    stdin: "a\n"
+  - name: --debug of q and Q
+    args: [sed, --debug, -e, "1a A", -e, "2q5;3Q 7;q0"]
+    stdin: "a\nb\n"
+  - name: --debug of the other commands
+    args: [sed, --debug, "=;l;l 0;F;r rf;R rf;w out;W out2;e echo hi;v 4.2;# comment"]
+    stdin: "ab\n"
+    files:
+      - {path: rf, data: "r1\nr2\n"}
+  - name: --debug of e and the flag e of s
+    args: [sed, --debug, -e, "1e", -e, "2s/x*/&/e"]
+    stdin: "echo hi\necho ho\n"
+  - name: --debug of the characters of the pattern space
+    args: [sed, --debug, -n, "p"]
+    stdin: "a\tb\\c\x01\x7fé/\n"
+  - name: --debug of a last line without a newline
+    args: [sed, --debug, "p"]
+    stdin: "ab"
+  - name: --debug with no input
+    args: [sed, --debug, -l, "5", "l;s/a/b/w /dev/stdout"]
+  - name: --debug with -z
+    args: [sed, --debug, -z, "p;N;l"]
+    stdin: "a\x00b\x00"
+  - name: --debug with -i
+    args: [sed, --debug, -i, "p", f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: --debug with -i and no file
+    args: [sed, --debug, -i, "p"]
   # the command line
   - name: --posix is accepted
     args: [sed, --posix, s/a/b/]

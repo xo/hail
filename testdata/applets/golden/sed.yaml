@@ -1991,6 +1991,166 @@ cases:
     b 
   stderr: ""
   status: 0
+- name: a block without an address
+  stdout: |
+    a
+    a
+  stderr: ""
+  status: 0
+- name: --debug
+  stdout: "SED PROGRAM:\n  p\nINPUT:   'f' line 1\nPATTERN: a\nCOMMAND: p\na\nEND-OF-CYCLE:\nINPUT:   'f' line 2\nPATTERN: b\nCOMMAND: p\nb\nEND-OF-CYCLE:\nINPUT:   'g' line 3\nPATTERN: c\nCOMMAND: p\nc\nEND-OF-CYCLE:\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+  - path: g
+    data: |
+      c
+    mode: "644"
+- name: --debug with the standard input and F
+  stdout: "SED PROGRAM:\n  F\nINPUT:   'f' line 1\nPATTERN: a\nCOMMAND: F\nf\nEND-OF-CYCLE:\na\nINPUT:   'STDIN' line 2\nPATTERN: c\nCOMMAND: F\n-\nEND-OF-CYCLE:\nc\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: --debug with -s
+  stdout: "SED PROGRAM:\n  $ p\nINPUT:   'f' line 1\nPATTERN: a\nCOMMAND: $ p\nEND-OF-CYCLE:\nINPUT:   'f' line 2\nPATTERN: b\nCOMMAND: $ p\nb\nEND-OF-CYCLE:\nINPUT:   'g' line 1\nPATTERN: c\nCOMMAND: $ p\nc\nEND-OF-CYCLE:\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+  - path: g
+    data: |
+      c
+    mode: "644"
+- name: --debug of the addresses
+  stdout: "SED PROGRAM:\n  1~3 p\n  0~3 p\n  2 p\n  1,+2 p\n  1,~4 p\n  0,/x/ p\n  /x/,$ p\n  $! p\n  1,3! p\n  /x\\/y/IM p\n  /a\\/b/I p\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: 1~3 p\na\nCOMMAND: 0~3 p\nCOMMAND: 2 p\nCOMMAND: 1,+2 p\na\nCOMMAND: 1,~4 p\na\nCOMMAND: 0,/x/ p\na\nCOMMAND: /x/,$ p\nCOMMAND: $! p\na\nCOMMAND: 1,3! p\nCOMMAND: /x\\/y/IM p\nCOMMAND: /a\\/b/I p\nEND-OF-CYCLE:\nINPUT:   'STDIN' line 2\nPATTERN: x\nCOMMAND: 1~3 p\nCOMMAND: 0~3 p\nCOMMAND: 2 p\nx\nCOMMAND: 1,+2 p\nx\nCOMMAND: 1,~4 p\nx\nCOMMAND: 0,/x/ p\nx\nCOMMAND: /x/,$ p\nx\nCOMMAND: $! p\nx\nCOMMAND: 1,3! p\nCOMMAND: /x\\/y/IM p\nCOMMAND: /a\\/b/I p\nEND-OF-CYCLE:\nINPUT:   'STDIN' line 3\nPATTERN: b\nCOMMAND: 1~3 p\nCOMMAND: 0~3 p\nb\nCOMMAND: 2 p\nCOMMAND: 1,+2 p\nb\nCOMMAND: 1,~4 p\nb\nCOMMAND: 0,/x/ p\nCOMMAND: /x/,$ p\nb\nCOMMAND: $! p\nCOMMAND: 1,3! p\nCOMMAND: /x\\/y/IM p\nCOMMAND: /a\\/b/I p\nEND-OF-CYCLE:\n"
+  stderr: ""
+  status: 0
+- name: --debug of s
+  stdout: "SED PROGRAM:\n  s/a\\\\(b\\\\)*/\\1\n\t&/\n  s/a\\/b/x/\n  s/a/b/igp2\n  s/a/b/mwout\n  s/a\\\\.b\\/c/x/y&z\\w/\n  s/a/\\U&\\E\\l\\u/\n  s//x/\nINPUT:   'STDIN' line 1\nPATTERN: ab\nCOMMAND: s/a\\\\(b\\\\)*/\\1\n\t&/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-2 'ab'\n  regex[1] = 1-2 'b'\nPATTERN: b\\n\\tab\nCOMMAND: s/a\\/b/x/\nPATTERN: b\\n\\tab\nCOMMAND: s/a/b/igp2\nMATCHED REGEX REGISTERS\n  regex[0] = 3-4 'a'\nPATTERN: b\\n\\tab\nCOMMAND: s/a/b/mwout\nMATCHED REGEX REGISTERS\n  regex[0] = 3-4 'a'\nPATTERN: b\\n\\tbb\nCOMMAND: s/a\\\\.b\\/c/x/y&z\\w/\nPATTERN: b\\n\\tbb\nCOMMAND: s/a/\\U&\\E\\l\\u/\nPATTERN: b\\n\\tbb\nCOMMAND: s//x/\nPATTERN: b\\n\\tbb\nEND-OF-CYCLE:\nb\n\tbb\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: out
+    data: |
+      b
+      	bb
+    mode: "644"
+- name: --debug of the registers of s
+  stdout: "SED PROGRAM:\n  s/\\\\(b\\\\)\\\\(x\\\\)*\\\\(c\\\\)/[\\1]/\n  s/a/X/2\n  s/z*/Y/\n  N\n  s/\\\\(a\\n\\\\)/Z/\nINPUT:   'STDIN' line 1\nPATTERN: abcab\nCOMMAND: s/\\\\(b\\\\)\\\\(x\\\\)*\\\\(c\\\\)/[\\1]/\nMATCHED REGEX REGISTERS\n  regex[0] = 1-3 'bc'\n  regex[1] = 1-2 'b'\nPATTERN: a[b]ab\nCOMMAND: s/a/X/2\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\nPATTERN: a[b]Xb\nCOMMAND: s/z*/Y/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-0 ''\nPATTERN: Ya[b]Xb\nCOMMAND: N\nPATTERN: Ya[b]Xb\\na\\tb\nCOMMAND: s/\\\\(a\\n\\\\)/Z/\nPATTERN: Ya[b]Xb\\na\\tb\nEND-OF-CYCLE:\nYa[b]Xb\na\tb\n"
+  stderr: ""
+  status: 0
+- name: --debug of s with an extended expression
+  stdout: "SED PROGRAM:\n  s/(a)|(b)/X/\n  s/a{1,}|()/x/\nINPUT:   'STDIN' line 1\nPATTERN: ab\nCOMMAND: s/(a)|(b)/X/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\n  regex[1] = 0-1 'a'\nPATTERN: Xb\nCOMMAND: s/a{1,}|()/x/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-0 ''\n  regex[1] = 0-0 ''\nPATTERN: xXb\nEND-OF-CYCLE:\nxXb\n"
+  stderr: ""
+  status: 0
+- name: --debug of the text commands
+  stdout: "SED PROGRAM:\n  1 i\\I\n\n  1 a\\A1\nA2\n\n  2 c\\$a\n\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: 1 i\\I\n\nI\nCOMMAND: 1 a\\A1\nA2\n\nCOMMAND: 2 c\\$a\n\nEND-OF-CYCLE:\na\nA1\nA2\nINPUT:   'STDIN' line 2\nPATTERN: b\nCOMMAND: 1 i\\I\n\nCOMMAND: 1 a\\A1\nA2\n\nCOMMAND: 2 c\\$a\n\n$a\nEND-OF-CYCLE:\n"
+  stderr: ""
+  status: 0
+- name: --debug of c on a range
+  stdout: "SED PROGRAM:\n  1,2 c\\C;3!c D\n\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: 1,2 c\\C;3!c D\n\nEND-OF-CYCLE:\nINPUT:   'STDIN' line 2\nPATTERN: b\nCOMMAND: 1,2 c\\C;3!c D\n\nC;3!c D\nEND-OF-CYCLE:\nINPUT:   'STDIN' line 3\nPATTERN: c\nCOMMAND: 1,2 c\\C;3!c D\n\nEND-OF-CYCLE:\nc\n"
+  stderr: ""
+  status: 0
+- name: --debug of the blocks
+  stdout: "SED PROGRAM:\n  2 {\n    p\n  }\n  2! {\n    p\n  }\n  1 {\n    2 {\n      p\n    }\n    p\n  }\n  1,1 {\n    p\n  }\n  1,/x/! {\n    p\n  }\n  {\n    p\n  }\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: 2 {\nCOMMAND: }\nCOMMAND: 2! {\nCOMMAND:   p\na\nCOMMAND: }\nCOMMAND: 1 {\nCOMMAND:   2 {\nCOMMAND:   }\nCOMMAND:   p\na\nCOMMAND: }\nCOMMAND: 1,1 {\nCOMMAND:   p\na\nCOMMAND: }\nCOMMAND: 1,/x/! {\nCOMMAND: }\nCOMMAND: {\nCOMMAND:   p\na\nCOMMAND: }\nEND-OF-CYCLE:\nINPUT:   'STDIN' line 2\nPATTERN: b\nCOMMAND: 2 {\nCOMMAND:   p\nb\nCOMMAND: }\nCOMMAND: 2! {\nCOMMAND: }\nCOMMAND: 1 {\nCOMMAND: }\nCOMMAND: 1,1 {\nCOMMAND: }\nCOMMAND: 1,/x/! {\nCOMMAND: }\nCOMMAND: {\nCOMMAND:   p\nb\nCOMMAND: }\nEND-OF-CYCLE:\n"
+  stderr: ""
+  status: 0
+- name: --debug of a block that d leaves
+  stdout: "SED PROGRAM:\n  /a/,+2 {\n    /b/! d\n  }\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: /a/,+2 {\nCOMMAND:   /b/! d\nEND-OF-CYCLE:\nINPUT:   'STDIN' line 2\nPATTERN: b\nCOMMAND:   /a/,+2 {\nCOMMAND:     /b/! d\nCOMMAND:   }\nEND-OF-CYCLE:\nb\nINPUT:   'STDIN' line 3\nPATTERN: c\nCOMMAND:   /a/,+2 {\nCOMMAND:     /b/! d\nEND-OF-CYCLE:\n"
+  stderr: ""
+  status: 0
+- name: --debug of the branches
+  stdout: "SED PROGRAM:\n  s/a/X/\n  t a\n  s/b/Y/\n  :a\n  s/x//\n  t b\n  T c\n  :b\n  :c\n  b d\n  p\n  :d\n  b\n  p\nINPUT:   'STDIN' line 1\nPATTERN: ab\nCOMMAND: s/a/X/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\nPATTERN: Xb\nCOMMAND: t a\nCOMMAND: :a\nCOMMAND: s/x//\nPATTERN: Xb\nCOMMAND: t b\nCOMMAND: T c\nCOMMAND: :c\nCOMMAND: b d\nCOMMAND: :d\nCOMMAND: b\nEND-OF-CYCLE:\nXb\n"
+  stderr: ""
+  status: 0
+- name: --debug of the hold space
+  stdout: "SED PROGRAM:\n  h\n  s/a/X/\n  x\n  G\n  g\n  H\n  z\n  y/b/\n/\nINPUT:   'STDIN' line 1\nPATTERN: ab\nCOMMAND: h\nHOLD:    ab\nCOMMAND: s/a/X/\nMATCHED REGEX REGISTERS\n  regex[0] = 0-1 'a'\nPATTERN: Xb\nCOMMAND: x\nPATTERN: ab\nHOLD:    Xb\nCOMMAND: G\nPATTERN: ab\\nXb\nCOMMAND: g\nHOLD:    Xb\nCOMMAND: H\nHOLD:    Xb\\nXb\nCOMMAND: z\nPATTERN: \nCOMMAND: y/b/\n/\nPATTERN: \nEND-OF-CYCLE:\n\n"
+  stderr: ""
+  status: 0
+- name: --debug of N, P and D
+  stdout: "SED PROGRAM:\n  N\n  P\n  D\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: N\nPATTERN: a\\nb\nCOMMAND: P\na\nCOMMAND: D\nPATTERN: b\nCOMMAND: N\nPATTERN: b\\nc\nCOMMAND: P\nb\nCOMMAND: D\nPATTERN: c\nCOMMAND: N\nEND-OF-CYCLE:\nc\n"
+  stderr: ""
+  status: 0
+- name: --debug of D without a newline
+  stdout: "SED PROGRAM:\n  D\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: D\nINPUT:   'STDIN' line 2\nPATTERN: b\nCOMMAND: D\n"
+  stderr: ""
+  status: 0
+- name: --debug of n
+  stdout: "SED PROGRAM:\n  n\n  n\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: n\na\nPATTERN: b\nCOMMAND: n\nb\nPATTERN: c\nEND-OF-CYCLE:\nc\n"
+  stderr: ""
+  status: 0
+- name: --debug of n and N at the end with -n
+  stdout: "SED PROGRAM:\n  $! N\n  n\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: $! N\nCOMMAND: n\nEND-OF-CYCLE:\n"
+  stderr: ""
+  status: 0
+- name: --debug of q and Q
+  stdout: "SED PROGRAM:\n  1 a\\A\n\n  2 q 5\n  3 Q 7\n  q 0\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: 1 a\\A\n\nCOMMAND: 2 q 5\nCOMMAND: 3 Q 7\nCOMMAND: q 0\na\nA\n"
+  stderr: ""
+  status: 0
+- name: --debug of the other commands
+  stdout: "SED PROGRAM:\n  =\n  l\n  l 0\n  F\n  r rf;R rf;w out;W out2;e echo hi;v 4.2;# comment\nINPUT:   'STDIN' line 1\nPATTERN: ab\nCOMMAND: =\n1\nCOMMAND: l\nab$\nCOMMAND: l 0\nab$\nCOMMAND: F\n-\nCOMMAND: r rf;R rf;w out;W out2;e echo hi;v 4.2;# comment\nEND-OF-CYCLE:\nab\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: rf
+    data: |
+      r1
+      r2
+    mode: "644"
+- name: --debug of e and the flag e of s
+  stdout: "SED PROGRAM:\n  1 e \n  2 s/x*/&/e\nINPUT:   'STDIN' line 1\nPATTERN: echo hi\nCOMMAND: 1 e \nCOMMAND: 2 s/x*/&/e\nEND-OF-CYCLE:\nhi\nINPUT:   'STDIN' line 2\nPATTERN: echo ho\nCOMMAND: 1 e \nCOMMAND: 2 s/x*/&/e\nMATCHED REGEX REGISTERS\n  regex[0] = 0-0 ''\nPATTERN: ho\nEND-OF-CYCLE:\nho\n"
+  stderr: ""
+  status: 0
+- name: --debug of the characters of the pattern space
+  stdout: "SED PROGRAM:\n  p\nINPUT:   'STDIN' line 1\nPATTERN: a\\tb\\\\c\\o001\\o177\\o37777777703\\o37777777651/\nCOMMAND: p\na\tb\\c\x01\x7fé/\nEND-OF-CYCLE:\n"
+  stderr: ""
+  status: 0
+- name: --debug of a last line without a newline
+  stdout: "SED PROGRAM:\n  p\nINPUT:   'STDIN' line 1\nPATTERN: ab\nCOMMAND: p\nabEND-OF-CYCLE:\n\nab"
+  stderr: ""
+  status: 0
+- name: --debug with no input
+  stdout: |
+    SED PROGRAM:
+      l
+      s/a/b/w/dev/stdout
+  stderr: ""
+  status: 0
+- name: --debug with -z
+  stdout: "SED PROGRAM:\n  p\n  N\n  l\nINPUT:   'STDIN' line 1\nPATTERN: a\nCOMMAND: p\na\x00COMMAND: N\nPATTERN: a\\o000b\nCOMMAND: l\na\\000b$\x00END-OF-CYCLE:\na\x00b\x00"
+  stderr: ""
+  status: 0
+- name: --debug with -i
+  stdout: "SED PROGRAM:\n  p\nINPUT:   'f' line 1\nPATTERN: a\nCOMMAND: p\nEND-OF-CYCLE:\nINPUT:   'f' line 2\nPATTERN: b\nCOMMAND: p\nEND-OF-CYCLE:\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      a
+      b
+      b
+    mode: "644"
+- name: --debug with -i and no file
+  stdout: |
+    SED PROGRAM:
+      p
+  stderr: "sed: no input files\n"
+  status: 4
 - name: --posix is accepted
   stdout: |
     b

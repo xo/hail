@@ -56,6 +56,8 @@ type cmd struct {
 	lineLen int
 	// nullData separates the lines with NUL bytes, as sed -z.
 	nullData bool
+	// debug prints the program and a trace of each cycle, as sed --debug.
+	debug bool
 
 	// outputs holds the files of w, which close at the end.
 	outputs []*output
@@ -89,7 +91,6 @@ func (e *writeError) Unwrap() error {
 func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	c := &cmd{inv: inv, lineLen: 70}
 	var s script
-	var refused string
 	ops, res, ok := inv.Parse(applet.Spec{
 		Usage:    "edit each line of the input files with a script",
 		Operands: "{SCRIPT-IF-NO-OTHER-SCRIPT} [FILE]...",
@@ -99,7 +100,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			"separate", "unbuffered", "version", "help", "follow-symlinks"},
 		Flags: ox.Flags().
 			Bool("quiet", "do not print the pattern space at the end of each cycle", ox.Short("n"), ox.Aliases("silent"), ox.Bind(&c.quiet)).
-			Hook("debug", "not supported", func(*ox.Context) { refused = "--debug" }).
+			Bool("debug", "print the program, and a trace of each cycle", ox.Bind(&c.debug)).
 			Var("expression", "add SCRIPT to the commands", ox.HookT, ox.Short("e"), ox.Spec("SCRIPT"),
 				ox.Default(func(_ *ox.Context, text string) { s.addExpr(text) })).
 			Var("file", "add the commands in SCRIPT-FILE, or of the standard input for -", ox.HookT, ox.Short("f"), ox.Spec("SCRIPT-FILE"),
@@ -120,10 +121,6 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if !ok {
 		return res
 	}
-	if refused != "" {
-		inv.Errorf("the option %s is not supported", refused)
-		return applet.Exit(statusBad)
-	}
 	if len(s.pieces) == 0 {
 		if len(ops) == 0 {
 			return inv.Usage(statusBad, "")
@@ -134,6 +131,12 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if res, ok := c.compile(ctx, &s); !ok {
 		c.closeOutputs()
 		return res
+	}
+	if c.debug {
+		if _, err := io.WriteString(inv.Stdout, c.engine.Program()); err != nil {
+			c.closeOutputs()
+			return inv.WriteError(err)
+		}
 	}
 	err := c.runAll(ctx, ops)
 	if cerr := c.closeOutputs(); err == nil {
@@ -230,6 +233,10 @@ func (c *cmd) compile(ctx context.Context, s *script) (res applet.Result, ok boo
 		LineLength: c.lineLen,
 		Version:    applet.Known("sed").Release,
 		NullData:   c.nullData,
+		Debug:      c.debug,
+		// with -i the output goes to the files, and the trace to the
+		// standard output, as in GNU sed
+		DebugOutput: c.debugOutput(),
 		Run: func(command string) ([]byte, error) {
 			return c.runShell(ctx, command)
 		},
@@ -253,6 +260,15 @@ func (c *cmd) compile(ctx context.Context, s *script) (res applet.Result, ok boo
 	}
 	c.engine = engine
 	return applet.Result{}, true
+}
+
+// debugOutput returns where the trace of --debug goes: the standard output
+// with -i, and nil, for the output of the stream, without it.
+func (c *cmd) debugOutput() io.Writer {
+	if c.inPlace {
+		return c.inv.Stdout
+	}
+	return nil
 }
 
 // delim returns the byte that ends a line: a newline, or a NUL byte for

@@ -266,6 +266,9 @@ func cmd_fillNext(svm *vm) error {
 func cmd_newFillNextAppend(quiet bool) instruction {
 	return func(svm *vm) error {
 		if svm.lastl {
+			if svm.e.debug {
+				endCycle(svm)
+			}
 			// the last instruction branches to the start, which ends
 			svm.ip = len(svm.ins) - 1
 			if quiet {

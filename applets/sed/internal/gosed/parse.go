@@ -31,12 +31,18 @@ type parseState struct {
 	blockLevel int             // how deeply nested are our blocks?
 	quiet      bool            // are we building a quiet engine (-n sed)?
 	err        error           // record any errors we encounter
+	stmt       int             // where the statement prints, for --debug
+	addr       string          // the address of the statement, for --debug
 }
 
 func parse(e *Engine, input []*token, quiet bool) ([]instruction, error) {
 	ps := &parseState{e: e, toks: input, labels: make(map[string]int), quiet: quiet}
 
-	ps.ins = append(ps.ins, cmd_fillNext)
+	if e.debug {
+		ps.ins = append(ps.ins, cmd_debugFillNext)
+	} else {
+		ps.ins = append(ps.ins, cmd_fillNext)
+	}
 	parse_toplevel(ps)
 	if ps.err == nil && ps.blockLevel > 0 {
 		ps.err = fmt.Errorf("It looks like you are missing a closing brace!")
@@ -48,6 +54,9 @@ func parse(e *Engine, input []*token, quiet bool) ([]instruction, error) {
 	}
 
 	ps.labels[end_of_program_label] = len(ps.ins)
+	if e.debug {
+		ps.ins = append(ps.ins, cmd_debugEnd)
+	}
 	if !ps.quiet {
 		ps.ins = append(ps.ins, cmd_print)
 	}
@@ -92,10 +101,19 @@ func parse_toplevel(ps *parseState) {
 	for tok, ok := ps.next(); ok; tok, ok = ps.next() {
 		switch tok.typ {
 		case tok_CMD, tok_CHANGE:
+			ps.beginStmt()
+			ps.endStmt(tok)
 			compile_cmd(ps, tok)
+		case tok_LBRACE:
+			// a block without an address
+			ps.beginStmt()
+			ps.endStmt(tok)
+			ps.blockLevel++
+			parse_toplevel(ps)
 		case tok_LABEL:
 			compile_label(ps, tok)
 		case tok_NUM:
+			ps.beginStmt()
 			if tok.letter == '+' || tok.letter == '~' {
 				ps.err = fmt.Errorf("invalid usage of +N or ~N as first address %v", &tok.location)
 				break
@@ -105,10 +123,15 @@ func parse_toplevel(ps *parseState) {
 			if ps.err != nil {
 				break
 			}
+			ps.addr = condText(c)
 			compile_cond(ps, c)
 		case tok_DOLLAR:
+			ps.beginStmt()
+			ps.addr = "$"
 			compile_cond(ps, eofcond{})
 		case tok_RX:
+			ps.beginStmt()
+			ps.addr = rxText(tok)
 			var rx condition
 			rx, ps.err = newRECondition(ps.e, tok.args[0], tok.args[1], tok.letter, &tok.location)
 			if ps.err != nil {
@@ -122,6 +145,7 @@ func parse_toplevel(ps *parseState) {
 				ps.err = fmt.Errorf("Unexpected brace %v", &tok.location)
 			}
 			ps.blockLevel--
+			ps.debugMark("}")
 			return
 		default:
 			ps.err = fmt.Errorf("Unexpected token '%c' %v", tok.letter, &tok.location)
@@ -286,15 +310,16 @@ func compile_cond(ps *parseState, c condition) {
 		if !ok {
 			return
 		}
+		ps.addr += "!"
 		sc := &cmd_simplecond{c, 0, len(ps.ins) + 1}
 		ps.ins = append(ps.ins, sc.run)
 		compile_block(ps, tok)
-		sc.metloc = len(ps.ins)
+		sc.metloc = ps.blockEnd(tok)
 	default:
 		sc := &cmd_simplecond{c, len(ps.ins) + 1, 0}
 		ps.ins = append(ps.ins, sc.run)
 		compile_block(ps, tok)
-		sc.unmetloc = len(ps.ins)
+		sc.unmetloc = ps.blockEnd(tok)
 	}
 }
 
@@ -312,13 +337,18 @@ func compile_twocond(ps *parseState, c1 condition) {
 	switch tok.typ {
 	case tok_NUM:
 		c2, ps.err = lineCondition(tok)
+		if ps.err == nil {
+			ps.addr += "," + condText(c2)
+		}
 	case tok_DOLLAR:
 		c2 = eofcond{}
+		ps.addr += ",$"
 	case tok_RX:
 		c2, ps.err = newRECondition(ps.e, tok.args[0], tok.args[1], tok.letter, &tok.location)
 		if ps.err != nil {
 			break
 		}
+		ps.addr += "," + rxText(tok)
 	default:
 		ps.err = fmt.Errorf("Expected a second condition after comma %v", &tok.location)
 	}
@@ -344,14 +374,16 @@ func compile_twocond(ps *parseState, c1 condition) {
 		if !ok {
 			return
 		}
+		ps.addr += "!"
 		tc := newTwoCond(ps.e, c1, c2, 0, len(ps.ins)+1)
 		ps.ins = append(ps.ins, tc.run)
 		compile_block(ps, tok)
-		tc.metloc = len(ps.ins)
+		tc.metloc = ps.blockEnd(tok)
 	case tok_CHANGE:
 		// special case for 2-condition change command...
 		// it has to be able to talk to the condition
 		// to know when it's the last line of the change
+		ps.endStmt(tok)
 		tc := newTwoCond(ps.e, c1, c2, len(ps.ins)+1, 0)
 		ps.ins = append(ps.ins, tc.run, cmd_newChanger(ps.e.endText(tok.args[0]), tc))
 		tc.unmetloc = len(ps.ins)
@@ -359,7 +391,7 @@ func compile_twocond(ps *parseState, c1 condition) {
 		tc := newTwoCond(ps.e, c1, c2, len(ps.ins)+1, 0)
 		ps.ins = append(ps.ins, tc.run)
 		compile_block(ps, tok)
-		tc.unmetloc = len(ps.ins)
+		tc.unmetloc = ps.blockEnd(tok)
 	}
 }
 
@@ -367,6 +399,7 @@ func compile_twocond(ps *parseState, c1 condition) {
 // LBRACE, or parses a single CMD as a block otherwise.
 // Anything other than LBRACE or CMD is not allowed here.
 func compile_block(ps *parseState, cmd *token) {
+	ps.endStmt(cmd)
 	switch cmd.typ {
 	case tok_LBRACE:
 		ps.blockLevel++
@@ -381,6 +414,13 @@ func compile_block(ps *parseState, cmd *token) {
 // compile_cmd compiles the individual sed commands
 // into instructions.
 func compile_cmd(ps *parseState, cmd *token) {
+	n := len(ps.ins)
+	defer func() {
+		// the trace that GNU sed writes after the command
+		if ps.e.debug && ps.err == nil && len(ps.ins) > n {
+			ps.ins[len(ps.ins)-1] = debugAfter(cmd.letter, ps.ins[len(ps.ins)-1])
+		}
+	}()
 	switch cmd.letter {
 	case '=':
 		ps.ins = append(ps.ins, cmd_lineno)
@@ -511,4 +551,5 @@ func compile_label(ps *parseState, lbl *token) {
 	// note the current location. The branches to it are inserted into
 	// the instruction stream in the parse_resolveBranches function.
 	ps.labels[name] = len(ps.ins)
+	ps.debugMark(":" + name)
 }
