@@ -4,6 +4,7 @@ go 1.27.4
 
 require (
 	github.com/goccy/go-yaml v1.19.2
+	github.com/mattn/go-runewidth v0.0.32
 	github.com/ulikunitz/xz v0.5.18
 	github.com/xo/hail/pattern v0.1.0
 	github.com/xo/inputrc v0.11.6
@@ -12,7 +13,7 @@ require (
 	github.com/xo/magic/compress/zstd v0.6.0
 	github.com/xo/ox v0.9.1
 	github.com/xo/ox/yaml v0.2.0
-	github.com/xo/rline v0.18.0
+	github.com/xo/rline v0.19.0
 	github.com/xo/terminfo v1.3.1
 	github.com/xo/transit v0.8.2
 	github.com/xo/transit/grammars/bash v0.8.2
@@ -25,7 +26,6 @@ require (
 require (
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
 	github.com/klauspost/compress v1.20.5 // indirect
-	github.com/mattn/go-runewidth v0.0.32 // indirect
 	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 )
