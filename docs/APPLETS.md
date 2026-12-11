@@ -572,6 +572,9 @@ hail changed the copy in these ways:
   `D`, `P`, `W` and `R`, and ends the output of `=`, `F`, `l`, `i` and
   `c`. The text of `a` and the files of `r` keep their newlines, and `M`
   no longer anchors at a newline. These follow GNU sed 4.10.
+- With `M`, a `.` or a bracket that starts with `^` does not match a
+  newline, as in GNU sed. The flag `NotNewline` of the package `regex`
+  gives this, as `REG_NEWLINE` does in glibc.
 - `v` compares its version with the release of GNU sed that the applet
   follows, 4.10, as `strverscmp` compares them.
 - As in GNU sed, blanks can come between the flags of `s`, and the flags
@@ -588,8 +591,6 @@ hail changed the copy in these ways:
 The applet differs from GNU sed in these ways. A change to the copy can
 remove each one:
 
-- With `M`, a `.` or a list such as `[^x]` matches a newline. In GNU
-  sed it does not. The package `regex` has no flag for this.
 - `--posix` does not refuse the extensions of GNU sed, such as `v`.
 - A command can come after another without a `;` or a newline, as in
   `q x` or `}p`. GNU sed refuses such a script.

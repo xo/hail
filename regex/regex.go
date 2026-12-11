@@ -51,6 +51,11 @@ const (
 	// [:alpha:], and a range that runs backward holds no character. A .
 	// matches any character but a newline.
 	EmacsSyntax
+	// NotNewline keeps a . and a bracket that starts with ^ from matching
+	// a newline, as REG_NEWLINE of glibc does with the syntax bits
+	// RE_DOT_NEWLINE clear and RE_HAT_LISTS_NOT_NEWLINE set. GNU sed gives
+	// it to an expression with the flag M, with NewlineAnchor.
+	NotNewline
 )
 
 // Regexp is a compiled expression.

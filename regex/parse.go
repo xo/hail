@@ -402,7 +402,7 @@ func (p *parser) atom(start bool, depth int) (*node, error) {
 	switch c {
 	case '.':
 		p.i++
-		if p.emacs() {
+		if p.emacs() || p.flags&NotNewline != 0 {
 			return &node{op: opClass, class: &charClass{negate: true, ranges: []rune{'\n', '\n'}}}, nil
 		}
 		return &node{op: opAny}, nil
@@ -608,6 +608,10 @@ func (p *parser) bracket() (*node, error) {
 			}
 		}
 		cc.ranges = append(cc.ranges, lo, hi)
+	}
+	if cc.negate && p.flags&NotNewline != 0 {
+		// a bracket that starts with ^ leaves out the newline too
+		cc.ranges = append(cc.ranges, '\n', '\n')
 	}
 	if p.flags&GrepSyntax != 0 {
 		body := p.src[start+1 : p.i-1]

@@ -137,7 +137,10 @@ func (e *Engine) compile(s string, delim rune, flags string) (*regex.Regexp, err
 		case 'I', 'i':
 			f |= regex.ICase
 		case 'M', 'm':
-			// GNU sed anchors at a newline only when it ends the lines
+			// a . or a bracket that starts with ^ does not match a
+			// newline, and GNU sed anchors at a newline only when it
+			// ends the lines
+			f |= regex.NotNewline
 			if e.delim == '\n' {
 				f |= regex.NewlineAnchor
 			}

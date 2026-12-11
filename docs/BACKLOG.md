@@ -3524,11 +3524,14 @@ and the differences from GNU sed 4.10.
   `T` now end at a closing brace, as in GNU sed.
 - The maintainer then asked on 2026-12-12 for the flag `e` of `s` and for
   `-z`. The copy has them.
+- The maintainer then asked on 2026-12-12 that with `M` a `.` and a
+  bracket that starts with `^` not match a newline, as in GNU sed. The
+  package `regex` has the flag `NotNewline` for this.
 - `internal/cmd/appletgolden` now gives the reference its plain name as
   argv[0] when it reads its version, as the cases do. GNU sed names itself
   by argv[0] in its version.
 
-On 2026-12-12 `testdata/applets/sed.yaml` held 257 cases. 247 of them match
+On 2026-12-12 `testdata/applets/sed.yaml` held 262 cases. 252 of them match
 GNU sed 4.10 under Go and TinyGo, in memory, through the standalone binary
 and through a link to hail. 10 are skipped: 6 for a difference of the
 copy, and 4 for the help, the version and the usage of hail (D53). Unit
@@ -3537,8 +3540,6 @@ tests in `applets/sed/internal/gosed` cover the replacements, the text of
 
 Open:
 
-- With `M`, a `.` or a list such as `[^x]` matches a newline, which it
-  does not in GNU sed. This needs a flag in the package `regex`.
 - `--posix`, which does not refuse the extensions of GNU sed.
 - The parser accepts a command after another without a `;` or a newline,
   which GNU sed refuses.

@@ -98,6 +98,18 @@ cases:
   - name: s with M
     args: [sed, 'N;s/^b/B/M']
     stdin: "a\nb\n"
+  - name: with M a dot does not match a newline
+    args: [sed, 'N;s/a.b/X/M;s/.*/[&]/Mg']
+    stdin: "a\nb\n"
+  - name: with M a bracket with ^ does not match a newline
+    args: [sed, 'N;s/a[^x]b/X/M;s/a[[:space:]]b/Y/M']
+    stdin: "a\nb\n"
+  - name: without M a dot matches a newline
+    args: [sed, 'N;s/a.b/X/']
+    stdin: "a\nb\n"
+  - name: an address with M
+    args: [sed, -n, 'N;/a.b/Mp;/a\nb/Mp']
+    stdin: "a\nb\n"
   - name: s with the last expression
     args: [sed, -n, '/o/s//0/gp']
     stdin: "foo\nbar\n"
@@ -856,6 +868,9 @@ cases:
     files:
       - {path: f, data: "a\x00b\x00"}
       - {path: g, data: "c\nd"}
+  - name: with M and -z a dot does not match a newline
+    args: [sed, -z, 's/a.b/X/M;s/a.b/Y/']
+    stdin: "a\nb\x00"
   - name: M does not anchor at a newline with -z
     args: [sed, -z, "s/^b/X/M;s/a$/Y/M"]
     stdin: "a\nb\x00"

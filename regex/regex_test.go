@@ -239,6 +239,46 @@ func TestNewlineAnchor(t *testing.T) {
 	}
 }
 
+// TestNotNewline checks that a . and a bracket that starts with ^ do not
+// match a newline under the flag NotNewline, in both matchers, and that
+// they match it without the flag.
+func TestNotNewline(t *testing.T) {
+	tests := []struct {
+		expr, s string
+		want    bool
+	}{
+		{`a.b`, "a\nb", false},
+		{`a.b`, "axb", true},
+		{`a[^x]b`, "a\nb", false},
+		{`a[^x]b`, "ayb", true},
+		{`a[^x]b`, "axb", false},
+		{`a[[:space:]]b`, "a\nb", true},
+		{`a\sb`, "a\nb", true},
+		{`a.*b`, "a\nb", false},
+		{`^.$`, "\n", false},
+	}
+	for _, test := range tests {
+		for _, flags := range []Flags{NotNewline, NotNewline | UTF8, NotNewline | NewlineAnchor, 0} {
+			want := test.want || flags == 0 && strings.Contains(test.s, "\n")
+			fast, err := Compile(test.expr, flags)
+			if err != nil {
+				t.Fatalf("%q: %v", test.expr, err)
+			}
+			// A back reference sends the expression to the backtracking
+			// matcher.
+			slow, err := Compile(`\(`+test.expr+`\)\(\)\`+strconv.Itoa(fast.NumSubexp()+2), flags)
+			if err != nil {
+				t.Fatalf("%q: %v", test.expr, err)
+			}
+			for _, re := range []*Regexp{fast, slow} {
+				if got := re.Match(test.s); got != want {
+					t.Errorf("%q with the flags %#x on %q: got %v, want %v", test.expr, flags, test.s, got, want)
+				}
+			}
+		}
+	}
+}
+
 // TestMatchLiteral checks that Match and MatchBytes, which find an
 // expression of ASCII characters without a matcher, agree with Find. The
 // texts hold letters in both cases, a character of two bytes, the Kelvin

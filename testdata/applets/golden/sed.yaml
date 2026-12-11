@@ -161,6 +161,26 @@ cases:
     B
   stderr: ""
   status: 0
+- name: with M a dot does not match a newline
+  stdout: "[a]\n[b]\n"
+  stderr: ""
+  status: 0
+- name: with M a bracket with ^ does not match a newline
+  stdout: |
+    Y
+  stderr: ""
+  status: 0
+- name: without M a dot matches a newline
+  stdout: |
+    X
+  stderr: ""
+  status: 0
+- name: an address with M
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
 - name: s with the last expression
   stdout: |
     f00
@@ -1954,6 +1974,10 @@ cases:
       c
       d
     mode: "644"
+- name: with M and -z a dot does not match a newline
+  stdout: Y 
+  stderr: ""
+  status: 0
 - name: M does not anchor at a newline with -z
   stdout: |-
     a
