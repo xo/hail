@@ -87,6 +87,9 @@ type family struct {
 	hub *sigHub
 	// ctl is the job control of the shell at the top (jobctl.go).
 	ctl jobControl
+	// now gives the time to the builtin z (builtin_z.go). nil is
+	// time.Now. A test sets it to fix the time.
+	now func() time.Time
 
 	mu sync.Mutex
 	// jobs holds the jobs that run, by process ID, so that kill finds the

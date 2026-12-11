@@ -245,6 +245,9 @@ func (st *startup) config() bool {
 		// chose.
 		st.sh.ReadBindings(file+": editor.bindings", strings.Join(conf.Bindings, "\n")+"\n")
 	}
+	if conf.Z {
+		st.sh.EnableZ()
+	}
 	for _, s := range conf.Source {
 		s = st.home(s)
 		if !vfs.IsAbs(s) {

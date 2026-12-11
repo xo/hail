@@ -103,9 +103,20 @@ func (s *Shell) LineInterrupted() bool {
 
 // BeforePrompt runs what bash runs before it shows PS1: the commands of
 // PROMPT_COMMAND, one for each element when it is an array. $? and $_ stay
-// as they were, as in bash. It reports whether the shell must end, because
-// a command of PROMPT_COMMAND ran exit. Finish then gives the status.
+// as they were, as in bash. Then it records the working directory for z,
+// when config.yaml turned z on, as the hook that z.sh adds at the end of
+// PROMPT_COMMAND does. It reports whether the shell must end, because a
+// command of PROMPT_COMMAND ran exit. Finish then gives the status.
 func (s *Shell) BeforePrompt() bool {
+	if s.promptCommand() {
+		return true
+	}
+	s.zRecord()
+	return false
+}
+
+// promptCommand runs the commands of PROMPT_COMMAND, as BeforePrompt says.
+func (s *Shell) promptCommand() bool {
 	s.fam.interrupted.Store(false)
 	// The jobs that changed since the last prompt.
 	s.notifyJobs()

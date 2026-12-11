@@ -3310,6 +3310,47 @@ new cases of `diff` cover the fixes above. Both sets match GNU diffutils
 3.12 under Go and TinyGo. A unit test runs a merge with each command and
 checks the output file and the file that the editor gets.
 
+## W134. z: Done
+
+Done on 2026-12-12. The maintainer asked on 2026-12-11 for `z` as a
+builtin of hail in Go, which runs no script and changes the directory as
+`cd` does (D7). The builtin `z` in `interp/builtin_z.go` follows z.sh of
+rupa/z at commit d37a763, which `applets/manifest.yaml` pins (D51):
+`--add`, `--complete`, `-c`, `-e`, `-h`, `-l`, `-r`, `-t` and `-x`, the
+data file `~/.z`, `_Z_DATA`, `_Z_MAX_SCORE`, `_Z_EXCLUDE_DIRS`, `_Z_OWNER`,
+the aging of the ranks and the matching rules. `interp/zawk.go` holds the
+rules of awk that z.sh depends on.
+
+The maintainer chose on 2026-12-12 that the key `z: true` of `config.yaml`
+turns `z` on, so that it is off by default. It then sets the completion of
+z.sh, and `BeforePrompt` records the working directory before each prompt,
+in Go, as the hook that z.sh adds to `PROMPT_COMMAND` does. The hook reads
+`_Z_NO_PROMPT_COMMAND` and `_Z_NO_RESOLVE_SYMLINKS` before each prompt,
+where z.sh reads them once. The builtin writes to the standard output what
+z.sh writes to the standard error, as the alias `z='_z 2>&1'` of z.sh
+does. hail makes no alias, so `_Z_CMD` changes only the help of `z -h`.
+
+`internal/cmd/golden --z` records the answers of z.sh under bash to the 57
+cases of `testdata/z/cases.yaml`. `TestZ` of `interp` compares the builtin
+with them under Go and TinyGo, and `TestZRecord` tests the record before a
+prompt. The session `config-yaml-z` of `app` records two directories on a
+terminal and goes back to one.
+
+What is not done:
+
+- A redirection of the standard error of `z`, as in `z -l 2>/dev/null`,
+  hides the list of z.sh, which its alias sends to the standard error
+  after `2>&1`. The builtin writes the list to the standard output, so the
+  redirection does not hide it.
+
+- A working directory that holds `:` breaks the expression of `sed -i` in
+  z.sh, and sed then fails or runs other commands. The builtin reads the
+  whole directory as the expression.
+- A tie in `z -l` sorts byte by byte, as `sort -n` does in the C locale.
+  In another locale, `sort` orders ties by the rules of that locale.
+- A regular expression that gawk takes and the package `regex` refuses,
+  or the other way, gives another answer.
+
 ## W135. The files of a system in the browser build: Done
 
 The maintainer asked on 2026-12-11 that the browser build look less

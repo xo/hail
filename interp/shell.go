@@ -292,6 +292,9 @@ type Shell struct {
 	disabled map[string]bool
 	// loaded holds the loadable builtins that enable -f turned on.
 	loaded map[string]bool
+	// zRecords is true when the shell records the working directory for
+	// the builtin z before each prompt (EnableZ).
+	zRecords bool
 	// aliases holds the aliases, and hash the paths of commands that the
 	// shell remembers, with the number of times each one ran.
 	aliases map[string]string

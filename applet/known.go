@@ -188,5 +188,6 @@ var known = map[string]Info{
 	"xxd":           {Program: "xxd of Vim", Release: "9.2.1453", Line: "", Job: JobStdin},
 	"xzcat":         {Program: "XZ Utils", Release: "5.8.4", Line: "xz (XZ Utils) 5.8.4", Job: JobStdin},
 	"yes":           {Program: "GNU coreutils", Release: "9.12", Line: "yes (GNU coreutils) 9.12", Job: JobAlways},
+	"z":             {Program: "z.sh of github.com/rupa/z", Release: "1.4", Commit: "d37a763a6a30e1b32766fecc3b8ffd6127f8a0fd", Line: ""},
 	"zcat":          {Program: "GNU gzip", Release: "1.15", Line: "zcat (GNU gzip) 1.15", Job: JobStdin},
 }

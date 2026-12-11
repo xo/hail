@@ -346,6 +346,38 @@ marks the parts that hold the time of the recording with `clock`. It prints
 how many cases it recorded, skipped and found unstable. Read the diff of the
 golden files before you keep it, and run `go test ./internal/compat`.
 
+### Recording the answers of z.sh
+
+The builtin `z` follows z.sh of rupa/z at a pinned commit (D51). Its cases
+are in `testdata/z/cases.yaml`, and the answers of z.sh are in
+`testdata/z/golden.yaml`. Record them again after you change a case. Fetch
+z.sh outside the repository, at the commit that `applets/manifest.yaml` and
+`internal/zcase` pin:
+
+```bash
+git clone https://github.com/rupa/z /var/tmp/hail-z/src && git -C /var/tmp/hail-z/src checkout d37a763a6a30e1b32766fecc3b8ffd6127f8a0fd
+```
+
+Then record with the bash of the pin, which also needs gawk, GNU sed and
+GNU coreutils on `PATH`:
+
+```bash
+go run ./internal/cmd/golden --bash /path/to/bash-5.3/install/bin/bash --z /var/tmp/hail-z/src/z.sh
+```
+
+The tool refuses a z.sh with another SHA-256 sum. It runs each case in a new
+folder, with `date` fixed at 1700000000, and writes the folder as `/w` in
+the answers. Then compare the builtin with the answers, under Go and under
+TinyGo:
+
+```bash
+go test -run 'TestZ$' ./interp
+```
+
+```bash
+tinygo test -stack-size=8MB -run 'TestZ$' ./interp
+```
+
 ## Running the tests of bash
 
 The tests of GNU bash are the scripts `tests/run-*` in the archive of bash.

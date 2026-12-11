@@ -264,6 +264,14 @@ references:
     release: "5.8.4"
     license: GPL-2.0-or-later AND 0BSD AND LicenseRef-Public-Domain AND LGPL-2.1-or-later
     arch: xz
+  z:
+    program: z.sh of github.com/rupa/z
+    release: "1.4"
+    # z.sh has no release after the tag v1.4 of 2012. The maintainer chose
+    # on 2026-12-11 that z follows the head of 2023-12-09, 120 commits
+    # later. internal/zcase pins the same commit and the SHA-256 of z.sh.
+    commit: "d37a763a6a30e1b32766fecc3b8ffd6127f8a0fd"
+    license: WTFPL
 
 suites:
   busybox: "The testsuite of BusyBox 1.38.0, under testsuite/ of its release."
@@ -2793,6 +2801,11 @@ applets:
     job: always
     suites: [coreutils]
     reason: Few options and no locale.
+  - name: z
+    lists: [other]
+    tier: Builtin
+    reference: z
+    reason: "The maintainer asked for z on 2026-12-11, as a builtin of hail in Go and not an applet, because it changes the directory of the shell (D7). `z: true` in config.yaml turns it on. It follows z.sh, and its cases are in testdata/z (W134)."
   - name: zcat
     lists: [busybox]
     tier: "2"

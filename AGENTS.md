@@ -91,7 +91,8 @@ of `docs/PLAN.md`. Ask the maintainers.
    `gnubash` (D38). The same holds for the external suites of D42: the spec
    tests of Oils, the suites of yash, smoosh and modernish, and the programs
    bats-core, bash-completion and git. The scripts under `contrib/` fetch
-   them outside the repository, and no file of them is committed.
+   them outside the repository, and no file of them is committed. The same
+   holds for z.sh of rupa/z, the reference of the builtin `z` (D51).
 7. A change that hail needs in ox, rline or transit goes to that repository,
    and not into a copy or a workaround here. Ask a maintainer to start a
    session in that repository.
@@ -112,7 +113,8 @@ of `docs/PLAN.md`. Ask the maintainers.
 13. `internal/cmd/probe` checks what the platform gives hail under Go and
     under TinyGo (W2). Run it with both compilers after a change to the
     version of Go, TinyGo, ox, rline or transit. `internal/cmd/golden`
-    records the answers of bash, `internal/cmd/compat` runs the cases under a
+    records the answers of bash, and with `--z` those of z.sh (D51).
+    `internal/cmd/compat` runs the cases under a
     shell, and `internal/compat` reads the cases and the golden files and
     compares the answers (D25). `internal/cmd/bench` measures the time, the
     memory and the size of hail against bash, brush and uutils (W17, W124).

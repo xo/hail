@@ -178,6 +178,7 @@ editor:
   bindings:               # key bindings, as lines of an inputrc file
     - '"\C-o": "> output"'
     - 'set completion-ignore-case on'
+z: false                  # turn on z, which jumps to a directory you use often
 source:                   # scripts to run, relative to the directory of the file
   - functions.sh
 ```
@@ -187,7 +188,34 @@ Put functions in a bash script, and name the script under `source`.
 
 hail applies the settings in this order: `env`, the prompts and the history,
 `set`, `shopt`, `aliases`, `editor.vi`, `editor.style`, `editor.bindings`,
-and then the scripts of `source`. A script can change what the keys set.
+`z`, and then the scripts of `source`. A script can change what the keys set.
+
+### Jumping to a directory with z
+
+`z: true` turns on `z`, which works as [z.sh][z] does in bash. At each
+prompt, hail records the working directory in the file `~/.z`. `z foo` then
+changes to the directory that matches `foo` and that you use most often and
+most recently:
+
+```bash
+z foo        # go to the best directory that matches foo
+z foo bar    # go to the best directory that matches foo, and then bar
+z -l foo     # list the directories that match foo, with their ranks
+z -e foo     # print the best match, and stay
+z -r foo     # rank by how often you used a directory
+z -t foo     # rank by how recently you used a directory
+z -c foo     # match only below the working directory
+z -x         # remove the working directory from ~/.z
+```
+
+`z` is a builtin of hail, written in Go, and hail runs no script for it. It
+reads the variables of z.sh: `_Z_DATA`, `_Z_MAX_SCORE`, `_Z_EXCLUDE_DIRS`
+and `_Z_OWNER`. Before each prompt, hail records the physical directory, or
+the logical one when `_Z_NO_RESOLVE_SYMLINKS` is set, and nothing when
+`_Z_NO_PROMPT_COMMAND` is set. `_Z_EXCLUDE_DIRS` is an array, so set it in
+a script of `source`. `_Z_CMD` changes only the name in the help of
+`z -h`, because the builtin is always named `z`. hail and bash with z.sh
+can share the same `~/.z`.
 
 hail reads your inputrc file first, and then the lines of
 `editor.bindings`, as one more inputrc file. So a binding in `config.yaml`
@@ -320,3 +348,4 @@ repository.
 [tinygo]: https://tinygo.org
 [transit]: https://github.com/xo/transit
 [usql]: https://github.com/xo/usql
+[z]: https://github.com/rupa/z

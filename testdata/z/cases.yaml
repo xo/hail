@@ -1,0 +1,484 @@
+# The cases of the builtin z (D51). internal/zcase says how a case runs.
+# internal/cmd/golden records the answers of z.sh to them in golden.yaml,
+# and TestZ of the package interp compares the builtin with those answers.
+# The time of every case is 1700000000. /w is the folder of the case.
+
+- name: add to a missing data file
+  dirs: [a/foo]
+  script: |
+    z --add "$W/a/foo"; echo "status $?"
+
+- name: add twice
+  dirs: [a/foo, b/bar]
+  script: |
+    z --add "$W/a/foo"
+    z --add "$W/b/bar"
+    z --add "$W/a/foo"; echo "status $?"
+
+- name: add raises the rank and the time
+  dirs: [a/foo, b/bar]
+  data: |
+    /w/a/foo|3|1699990000
+    /w/b/bar|2.5|1699000000
+  script: |
+    z --add "$W/a/foo"
+
+- name: add skips HOME and the root
+  dirs: [a]
+  data: |
+    /w/a|1|1699990000
+  script: |
+    z --add "$HOME"; echo "status $?"
+    z --add /; echo "status $?"
+
+- name: add joins its words with a space
+  dirs: [a b]
+  script: |
+    z --add "$W/a" b
+
+- name: add joins its words with the first character of IFS
+  dirs: ["a:b"]
+  script: |
+    IFS=:
+    z --add "$W/a" b
+
+- name: add skips the trees of _Z_EXCLUDE_DIRS
+  dirs: [a/foo, b/bar, c]
+  setup: |
+    _Z_EXCLUDE_DIRS=("$W/a" "$W/b/bar")
+  script: |
+    z --add "$W/a/foo"
+    z --add "$W/b/bar"
+    z --add "$W/c"
+
+- name: a scalar _Z_EXCLUDE_DIRS
+  dirs: [a/foo, c]
+  setup: |
+    _Z_EXCLUDE_DIRS=$W/a
+  script: |
+    z --add "$W/a/foo"
+    z --add "$W/c"
+
+- name: add drops the lines of directories that do not exist
+  dirs: [a]
+  data: |
+    /w/a|1|1699990000
+    /w/gone|10|1699990000
+  script: |
+    z --add "$W/a"
+
+- name: add drops the lines whose rank is below 1
+  dirs: [a, b, c, d]
+  data: |
+    /w/a|0.5|1699990000
+    /w/b|1|1699990000
+    /w/c|abc|1699990000
+    /w/d||1699990000
+  script: |
+    z --add "$W/a"
+
+- name: add ages the ranks above _Z_MAX_SCORE
+  dirs: [a, b, c]
+  setup: |
+    _Z_MAX_SCORE=10
+  data: |
+    /w/a|6|1699990000
+    /w/b|4.5|1699000000
+    /w/c|1.01|1698000000
+  script: |
+    z --add "$W/a"
+
+- name: add ages at the default score of 9000
+  dirs: [a, b]
+  data: |
+    /w/a|8999|1699990000
+    /w/b|2|1699000000
+  script: |
+    z --add "$W/b"
+
+- name: no aging at the score itself
+  dirs: [a, b]
+  setup: |
+    _Z_MAX_SCORE=12
+  data: |
+    /w/a|10|1699990000
+    /w/b|2|1699000000
+  script: |
+    z --add "$W/b"
+
+- name: _Z_DATA names the data file
+  dirs: [a, data]
+  file: data/z
+  setup: |
+    _Z_DATA=$W/data/z
+  script: |
+    z --add "$W/a"
+    z -e a; echo "status $?"
+
+- name: a data file that is a link
+  dirs: [a, data]
+  links:
+    home/.z: /w/data/real
+  file: data/real
+  script: |
+    z --add "$W/a"
+    z --add "$W/a"
+    test -L "$HOME/.z" && echo link
+
+- name: a data file that is a directory
+  dirs: [a, home/.z]
+  script: |
+    echo "status $?"
+
+- name: go to the most frecent match
+  dirs: [a/foo, b/foobar, c]
+  data: |
+    /w/a/foo|2|1699999000
+    /w/b/foobar|10|1690000000
+    /w/c|100|1699999999
+  script: |
+    z foo; echo "status $?"; pwd
+
+- name: frecency prefers a recent directory
+  dirs: [a/foo, b/foobar]
+  data: |
+    /w/a/foo|5|1699999900
+    /w/b/foobar|6|1690000000
+  script: |
+    z -e foo
+
+- name: -e prints the match and stays
+  dirs: [a/foo]
+  data: |
+    /w/a/foo|2|1699999000
+  script: |
+    z -e foo; echo "status $?"; pwd
+
+- name: -l lists the matches by rank
+  dirs: [a/foo, b/foobar, c/xfoo]
+  data: |
+    /w/a/foo|2|1699999000
+    /w/b/foobar|10|1690000000
+    /w/c/xfoo|3|1699000000
+  script: |
+    z -l foo; echo "status $?"
+
+- name: -l prints the common root
+  dirs: [a/foo, a/foo/bar, a/foo/baz]
+  data: |
+    /w/a/foo|2|1699999000
+    /w/a/foo/bar|10|1690000000
+    /w/a/foo/baz|3|1699000000
+  script: |
+    z -l foo
+
+- name: the common root wins without -r and -t
+  dirs: [a/foo, a/foo/bar]
+  data: |
+    /w/a/foo|1|1600000000
+    /w/a/foo/bar|50|1699999999
+  script: |
+    z -e foo
+    z -r -e foo
+    z -t -e foo
+
+- name: the common root is a prefix of text
+  dirs: [a/foo, a/foobar]
+  data: |
+    /w/a/foo|1|1600000000
+    /w/a/foobar|50|1699999999
+  script: |
+    z -e foo
+
+- name: -r ranks by the rank alone
+  dirs: [a/foo, b/foobar]
+  data: |
+    /w/a/foo|20|1600000000
+    /w/b/foobar|10|1699999999
+  script: |
+    z -r -e foo
+    z -r -l foo
+
+- name: -t ranks by the time alone
+  dirs: [a/foo, b/foobar]
+  data: |
+    /w/a/foo|20|1600000000
+    /w/b/foobar|10|1699999990
+  script: |
+    z -t -e foo
+    z -t -l foo
+
+- name: -t drops a match used now
+  dirs: [a/foo, b/foobar]
+  data: |
+    /w/a/foo|20|1600000000
+    /w/b/foobar|10|1700000000
+  script: |
+    z -t -e foo
+    z -t -l foo
+
+- name: -r keeps the text of the rank
+  dirs: [a/foo, b/foobar, c/foox]
+  data: |
+    /w/a/foo|1.50|1600000000
+    /w/b/foobar|abc|1699999990
+    /w/c/foox|0.0|1699999990
+  script: |
+    z -r -l foo
+    z -r -e foo
+
+- name: options can share a word
+  dirs: [a/foo, b/foobar]
+  data: |
+    /w/a/foo|20|1600000000
+    /w/b/foobar|10|1699999990
+  script: |
+    z -te foo
+    z -et foo
+
+- name: words match in order
+  dirs: [a/foo/x/bar, b/bar/foo]
+  data: |
+    /w/a/foo/x/bar|2|1699999000
+    /w/b/bar/foo|3|1699999000
+  script: |
+    z -e foo bar
+    z -e bar foo
+    z -e bar foo nothing; echo "status $?"
+
+- name: a word is a regular expression
+  dirs: [a/fox, b/fob]
+  data: |
+    /w/a/fox|2|1699999000
+    /w/b/fob|3|1699998000
+  script: |
+    z -e 'fo[x]'
+    z -e 'b$'
+    z -e 'a/f.x$'
+    z -e '^a'; echo "status $?"
+
+- name: a match that holds the case comes first
+  dirs: [a/Foo, b/foo]
+  data: |
+    /w/a/Foo|20|1699999000
+    /w/b/foo|1|1699999000
+  script: |
+    z -e foo
+    z -e Foo
+    z -e FOO
+
+- name: a match without regard to case
+  dirs: [a/Foo]
+  data: |
+    /w/a/Foo|20|1699999000
+  script: |
+    z -e foo
+    z -l FOO
+
+- name: no match
+  dirs: [a/foo]
+  data: |
+    /w/a/foo|2|1699999000
+  script: |
+    z bar; echo "status $?"; pwd
+    z -l bar; echo "status $?"
+
+- name: no data file
+  dirs: [a/foo]
+  script: |
+    z foo; echo "status $?"
+    z -l; echo "status $?"
+
+- name: an empty data file
+  dirs: [a/foo]
+  data: ""
+  script: |
+    z foo; echo "status $?"
+
+- name: no words lists every directory
+  dirs: [a/foo, b/bar]
+  data: |
+    /w/a/foo|2|1699999000
+    /w/b/bar|5|1699990000
+  script: |
+    z; echo "status $?"
+    z -r; echo "status $?"
+
+- name: -c matches only below the working directory
+  dirs: [a/foo, b/foo, b/c/foo]
+  data: |
+    /w/a/foo|20|1699999000
+    /w/b/foo|2|1699999000
+    /w/b/c/foo|1|1699999000
+  script: |
+    cd "$W/b"
+    z -c -e foo
+    z -c -l foo
+    z -c -l; echo "status $?"
+
+- name: -x removes the working directory
+  dirs: [a/foo, a/foobar, b]
+  data: |
+    /w/a/foo|2|1699999000
+    /w/a/foobar|3|1699999000
+    /w/b|4|1699999000
+  script: |
+    cd "$W/a/foo"
+    z -x; echo "status $?"
+
+- name: -x and then a list
+  dirs: [a/foo, b/foo]
+  data: |
+    /w/a/foo|2|1699999000
+    /w/b/foo|3|1699999000
+  script: |
+    cd "$W/b/foo"
+    z -xl foo; echo "status $?"
+
+- name: -x with no data file
+  dirs: [a]
+  script: |
+    cd "$W/a"
+    z -x; echo "status $?"
+
+- name: -h prints the usage
+  script: |
+    z -h; echo "status $?"
+
+- name: unknown options are ignored
+  dirs: [a/foo]
+  data: |
+    /w/a/foo|2|1699999000
+  script: |
+    z -qe foo; echo "status $?"
+
+- name: a path goes there at once
+  dirs: [a/foo, b]
+  data: |
+    /w/b|2|1699999000
+  script: |
+    z "$W/a/foo"; echo "status $?"; pwd
+    z -l "$W/b"; echo "status $?"; pwd
+
+- name: words after --
+  dirs: [a/foo, b/-l]
+  data: |
+    /w/a/foo|2|1699999000
+    /w/b/-l|3|1699999000
+  script: |
+    z -e -- -l; echo "status $?"
+    z -e -- foo; echo "status $?"
+
+- name: an empty word ends the words
+  dirs: [a/foo, b/bar]
+  data: |
+    /w/a/foo|2|1699999000
+    /w/b/bar|3|1699999000
+  script: |
+    z -e foo "" bar; echo "status $?"
+
+- name: complete matches without regard to case
+  dirs: [a/Foo, b/foo, c/bar]
+  data: |
+    /w/a/Foo|2|1699999000
+    /w/b/foo|3|1699999000
+    /w/c/bar|3|1699999000
+  script: |
+    z --complete "z foo"; echo "status $?"
+    z --complete "z Foo"; echo "status $?"
+    z --complete "z a f"; echo "status $?"
+
+- name: complete with no data file
+  script: |
+    z --complete "z foo"; echo "status $?"
+
+- name: the lines of read
+  dirs: ["a b", c, d]
+  data: "  /w/a b|2|1699999000  \n/w/c\\|3|1699999000\n/w/d|5|1699999000"
+  script: |
+    z -l; echo "status $?"
+    z --add "$W/c"
+
+- name: a directory that appears twice
+  dirs: [a]
+  data: |
+    /w/a|2|1699999000
+    /w/a|3|1699998000
+  script: |
+    z -l
+    z --add "$W/a"
+
+- name: awk reads the escapes of the words
+  dirs: [a/x.y, b/xzy]
+  data: |
+    /w/a/x.y|2|1699999000
+    /w/b/xzy|3|1699999000
+  script: |
+    z -l 'x\.y' '\q'; echo "status $?"
+    z -e 'x\\.y'; echo "status $?"
+    z -e 'x\x2ey'; echo "status $?"
+    z -e '\x'; echo "status $?"
+
+- name: add reads the escapes of its words
+  dirs: [a/x.y]
+  script: |
+    z --add "$W/a/x\.y"
+    z --add "$W/a/x\\.y"
+
+- name: equal ranks sort by the line
+  dirs: [a/foo, b/foo, c/foo]
+  data: |
+    /w/c/foo|2|1699999000
+    /w/a/foo|2|1699999000
+    /w/b/foo|2|1699999000
+  script: |
+    z -l foo
+    z -e foo
+
+- name: -x reads the working directory as an expression
+  dirs: ["a.b", axb, "a.bc"]
+  data: |
+    /w/a.b|2|1699999000
+    /w/axb|3|1699999000
+    /w/a.bc|4|1699999000
+  script: |
+    cd "$W/a.b"
+    z -x
+
+- name: -c reads the working directory as an expression
+  dirs: [a.b/foo, axb/foo]
+  data: |
+    /w/a.b/foo|2|1699999000
+    /w/axb/foo|3|1699999000
+  script: |
+    cd "$W/a.b"
+    z -c -l foo
+
+- name: add with an empty IFS
+  dirs: [ab]
+  script: |
+    IFS=
+    z --add "$W/a" b
+
+- name: the data file keeps its mode after -x
+  dirs: [a, b]
+  data: |
+    /w/a|2|1699999000
+    /w/b|2|1699999000
+  script: |
+    chmod 600 "$HOME/.z"
+    cd "$W/a"
+    z -x
+    stat -c %a "$HOME/.z"
+
+- name: frecency of large and old ranks
+  dirs: [a, b, c, d]
+  data: |
+    /w/a|8000.123|1500000000
+    /w/b|0.99|1699999999
+    /w/c|1e3|1699990000
+    /w/d|12|1600000000
+  script: |
+    z -l
+    z -t -l
+    z -r -l

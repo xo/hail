@@ -29,6 +29,7 @@
 //	  bindings:
 //	    - '"\C-o": "> output"'
 //	    - 'set completion-ignore-case on'
+//	z: true
 //	source:
 //	  - functions.sh
 package env
@@ -88,6 +89,13 @@ type Config struct {
 	// they were one more inputrc file (D14). A line that sets the keymap
 	// holds for the lines after it.
 	Bindings []string `ox:"the key bindings\\, as lines of an inputrc file,key:editor.bindings"`
+
+	// Z turns on the builtin z, which jumps to a directory that the user
+	// goes to often, as z.sh of github.com/rupa/z does (D51). The shell
+	// then sets the completion of z, and records the working directory
+	// before each prompt, as the hook of z.sh does. This happens after the
+	// settings and before the scripts of Source.
+	Z bool `ox:"turn on z\\, which jumps to a directory that the user goes to often,key:z"`
 
 	// Source holds the bash scripts that the shell runs after the settings,
 	// in order. A relative path is relative to the directory of the file.

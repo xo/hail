@@ -1,0 +1,77 @@
+# hail pseudo-terminal transcript
+session: config-yaml-z
+about: z: true in config.yaml turns on z: hail records each directory before the prompt, and z goes back to one, as z.sh does in bash
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: mkdir -p proj/foo proj/bar; cd proj/foo<Enter>
+screen:
+|test$ mkdir -p proj/foo proj/bar; cd proj/foo
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: cd ../bar<Enter>
+screen:
+|test$ mkdir -p proj/foo proj/bar; cd proj/foo
+|test$ cd ../bar
+|test$
+|(cursor at row 3, column 7)
+
+## step 3
+send: cd; sleep 0.5<Enter>
+screen:
+|test$ mkdir -p proj/foo proj/bar; cd proj/foo
+|test$ cd ../bar
+|test$ cd; sleep 0.5
+|test$
+|(cursor at row 4, column 7)
+
+## step 4
+send: z foo; echo ${PWD#$HOME}<Enter>
+screen:
+|test$ mkdir -p proj/foo proj/bar; cd proj/foo
+|test$ cd ../bar
+|test$ cd; sleep 0.5
+|test$ z foo; echo ${PWD#$HOME}
+|/proj/foo
+|test$
+|(cursor at row 6, column 7)
+
+## step 5
+send: z -e bar | wc -l; z nothing; echo $?<Enter>
+screen:
+|test$ mkdir -p proj/foo proj/bar; cd proj/foo
+|test$ cd ../bar
+|test$ cd; sleep 0.5
+|test$ z foo; echo ${PWD#$HOME}
+|/proj/foo
+|test$ z -e bar | wc -l; z nothing; echo $?
+|1
+|1
+|test$
+|(cursor at row 9, column 7)
+
+## step 6
+send: type z; complete -p z<Enter>
+screen:
+|test$ mkdir -p proj/foo proj/bar; cd proj/foo
+|test$ cd ../bar
+|test$ cd; sleep 0.5
+|test$ z foo; echo ${PWD#$HOME}
+|/proj/foo
+|test$ z -e bar | wc -l; z nothing; echo $?
+|1
+|1
+|test$ type z; complete -p z
+|z is a shell builtin
+|complete -o filenames -C 'z --complete "$COMP_LINE"' z
+|test$
+|(cursor at row 12, column 7)
+
+exit: signal: killed

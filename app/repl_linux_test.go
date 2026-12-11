@@ -540,6 +540,19 @@ func sessions() []session {
 			},
 		},
 		{
+			name:  "config-yaml-z",
+			about: "z: true in config.yaml turns on z: hail records each directory before the prompt, and z goes back to one, as z.sh does in bash",
+			files: map[string]string{".config/hail/config.yaml": "z: true\n"},
+			steps: []step{
+				{send: "mkdir -p proj/foo proj/bar; cd proj/foo" + keyEnter, expect: "test$ "},
+				{send: "cd ../bar" + keyEnter, expect: "test$ "},
+				{send: "cd; sleep 0.5" + keyEnter, expect: "test$ "},
+				{send: "z foo; echo ${PWD#$HOME}" + keyEnter, expect: "test$ "},
+				{send: "z -e bar | wc -l; z nothing; echo $?" + keyEnter, expect: "test$ "},
+				{send: "type z; complete -p z" + keyEnter, expect: "test$ "},
+			},
+		},
+		{
 			name:  "bash-name",
 			about: "under the name bash, hail reads ~/.bashrc and not config.yaml",
 			argv0: "bash",

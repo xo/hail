@@ -32,6 +32,29 @@ var loadables = map[string]loadable{
 		synopsis: "strmatch string pattern",
 		doc:      []string{"This is a builtin to test the behavior of strmatch"},
 	},
+	// z jumps to a directory that the user goes to often, as z.sh of
+	// github.com/rupa/z does (builtin_z.go). config.yaml turns it on.
+	// Its function is set in init, because it reaches this table through
+	// the dispatch of commands.
+	"z": {
+		synopsis: "z [-cehlrtx] args",
+		doc: []string{
+			"Change to the directory that best matches args.",
+			"",
+			"z ranks the directories that the shell records before each prompt",
+			"in the data file ${_Z_DATA:-$HOME/.z}, by how often and how",
+			"recently they were used.",
+			"",
+			"Options:",
+			"  -c  match only below the working directory",
+			"  -e  print the best match, and do not change to it",
+			"  -h  print a short help",
+			"  -l  list the matches and their ranks",
+			"  -r  rank by how often a directory was used",
+			"  -t  rank by how recently a directory was used",
+			"  -x  remove the working directory from the data file",
+		},
+	},
 }
 
 // loadedBuiltin returns the function of the builtin name when enable -f

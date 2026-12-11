@@ -17,7 +17,8 @@
 //
 //	go run ./internal/cmd/golden --bash /path/to/bash-5.3/bin/bash
 //
-// CONTRIBUTING.md says how to build that bash.
+// CONTRIBUTING.md says how to build that bash. With --z, it records the
+// answers of z.sh to the cases of the builtin z instead (D51, z.go).
 package main
 
 import (
@@ -62,7 +63,10 @@ func main() {
 			String("bash", "the bash to run, built from the pinned archive").
 			String("cases", "the folder of the YAML cases", ox.Default(filepath.Join("internal", "compat", "testdata", "brush", "cases", "compat"))).
 			String("out", "the folder of the golden files", ox.Default(filepath.Join("internal", "compat", "testdata", "golden", "compat"))).
-			Int("jobs", "how many cases run at once", ox.Default(runtime.NumCPU())),
+			Int("jobs", "how many cases run at once", ox.Default(runtime.NumCPU())).
+			String("z", "record the cases of z with this z.sh, at the pinned commit (D51)").
+			String("z-cases", "the file of the cases of z", ox.Default(filepath.Join("testdata", "z", "cases.yaml"))).
+			String("z-out", "the file of the answers of z.sh", ox.Default(filepath.Join("testdata", "z", "golden.yaml"))),
 		ox.Exec(run),
 	)
 }
@@ -84,6 +88,9 @@ func run(ctx context.Context) error {
 	}
 	if version != compat.PinnedBash {
 		return fmt.Errorf("checking the bash: %s is %s, and the pin is %s", bash, version, compat.PinnedBash)
+	}
+	if zsh := otx.String(ctx, "z"); zsh != "" {
+		return recordZ(ctx, bash, zsh, otx.String(ctx, "z-cases"), otx.String(ctx, "z-out"))
 	}
 	r := &recorder{
 		bash:    bash,

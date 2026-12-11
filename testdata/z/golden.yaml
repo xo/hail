@@ -1,0 +1,523 @@
+# The answers of z.sh at commit d37a763a6a30e1b32766fecc3b8ffd6127f8a0fd, sourced in bash 5.3.0(1)-release,
+# to the cases of testdata/z/cases.yaml. internal/cmd/golden writes this file (D51).
+- name: add to a missing data file
+  stdout: |
+    status 0
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo|1|1700000000
+- name: add twice
+  stdout: |
+    status 0
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo|2|1700000000
+  - /w/b/bar|1|1700000000
+- name: add raises the rank and the time
+  stdout: ""
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo|4|1700000000
+  - /w/b/bar|2.5|1699000000
+- name: add skips HOME and the root
+  stdout: |
+    status 0
+    status 0
+  stderr: ""
+  status: 0
+  data:
+  - /w/a|1|1699990000
+- name: add joins its words with a space
+  stdout: ""
+  stderr: ""
+  status: 0
+  data:
+  - /w/a b|1|1700000000
+- name: add joins its words with the first character of IFS
+  stdout: ""
+  stderr: ""
+  status: 0
+  data:
+  - /w/a:b|1|1700000000
+- name: add skips the trees of _Z_EXCLUDE_DIRS
+  stdout: ""
+  stderr: ""
+  status: 0
+  data:
+  - /w/c|1|1700000000
+- name: a scalar _Z_EXCLUDE_DIRS
+  stdout: ""
+  stderr: ""
+  status: 0
+  data:
+  - /w/c|1|1700000000
+- name: add drops the lines of directories that do not exist
+  stdout: ""
+  stderr: ""
+  status: 0
+  data:
+  - /w/a|2|1700000000
+- name: add drops the lines whose rank is below 1
+  stdout: ""
+  stderr: ""
+  status: 0
+  data:
+  - /w/a|1|1700000000
+  - /w/b|1|1699990000
+  - /w/c|abc|1699990000
+- name: add ages the ranks above _Z_MAX_SCORE
+  stdout: ""
+  stderr: ""
+  status: 0
+  data:
+  - /w/a|6.93|1700000000
+  - /w/b|4.455|1699000000
+  - /w/c|0.9999|1698000000
+- name: add ages at the default score of 9000
+  stdout: ""
+  stderr: ""
+  status: 0
+  data:
+  - /w/a|8909.01|1699990000
+  - /w/b|2.97|1700000000
+- name: no aging at the score itself
+  stdout: ""
+  stderr: ""
+  status: 0
+  data:
+  - /w/a|10|1699990000
+  - /w/b|3|1700000000
+- name: _Z_DATA names the data file
+  stdout: |
+    /w/a
+    status 0
+  stderr: ""
+  status: 0
+  data:
+  - /w/a|1|1700000000
+- name: a data file that is a link
+  stdout: |
+    link
+  stderr: ""
+  status: 0
+  data:
+  - /w/a|2|1700000000
+- name: a data file that is a directory
+  stdout: |
+    ERROR: z.sh's datafile (/w/home/.z) is a directory.
+    status 0
+  stderr: ""
+  status: 0
+  data: []
+- name: go to the most frecent match
+  stdout: |
+    status 0
+    /w/a/foo
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo|2|1699999000
+  - /w/b/foobar|10|1690000000
+  - /w/c|100|1699999999
+- name: frecency prefers a recent directory
+  stdout: |
+    /w/a/foo
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo|5|1699999900
+  - /w/b/foobar|6|1690000000
+- name: -e prints the match and stays
+  stdout: |
+    /w/a/foo
+    status 0
+    /w
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo|2|1699999000
+- name: -l lists the matches by rank
+  stdout: |
+    374        /w/b/foobar
+    1111       /w/c/xfoo
+    55555      /w/a/foo
+    status 0
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo|2|1699999000
+  - /w/b/foobar|10|1690000000
+  - /w/c/xfoo|3|1699000000
+- name: -l prints the common root
+  stdout: |
+    common:    /w/a/foo
+    374        /w/a/foo/bar
+    1111       /w/a/foo/baz
+    55555      /w/a/foo
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo/bar|10|1690000000
+  - /w/a/foo/baz|3|1699000000
+  - /w/a/foo|2|1699999000
+- name: the common root wins without -r and -t
+  stdout: |
+    /w/a/foo
+    /w/a/foo/bar
+    /w/a/foo/bar
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo/bar|50|1699999999
+  - /w/a/foo|1|1600000000
+- name: the common root is a prefix of text
+  stdout: |
+    /w/a/foo
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foobar|50|1699999999
+  - /w/a/foo|1|1600000000
+- name: -r ranks by the rank alone
+  stdout: |
+    /w/a/foo
+    10         /w/b/foobar
+    20         /w/a/foo
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo|20|1600000000
+  - /w/b/foobar|10|1699999999
+- name: -t ranks by the time alone
+  stdout: |
+    /w/b/foobar
+    -100000000 /w/a/foo
+    -10        /w/b/foobar
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo|20|1600000000
+  - /w/b/foobar|10|1699999990
+- name: -t drops a match used now
+  stdout: |
+    /w/a/foo
+    common:    /w/a/foo
+    -100000000 /w/a/foo
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo|20|1600000000
+  - /w/b/foobar|10|1700000000
+- name: -r keeps the text of the rank
+  stdout: |
+    abc        /w/b/foobar
+    1.50       /w/a/foo
+    /w/b/foobar
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo|1.50|1600000000
+  - /w/b/foobar|abc|1699999990
+  - /w/c/foox|0.0|1699999990
+- name: options can share a word
+  stdout: |
+    /w/b/foobar
+    /w/b/foobar
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo|20|1600000000
+  - /w/b/foobar|10|1699999990
+- name: words match in order
+  stdout: |
+    /w/a/foo/x/bar
+    /w/b/bar/foo
+    status 1
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo/x/bar|2|1699999000
+  - /w/b/bar/foo|3|1699999000
+- name: a word is a regular expression
+  stdout: |
+    /w/a/fox
+    /w/b/fob
+    /w/a/fox
+    status 1
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/fox|2|1699999000
+  - /w/b/fob|3|1699998000
+- name: a match that holds the case comes first
+  stdout: |
+    /w/b/foo
+    /w/a/Foo
+    /w/a/Foo
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/Foo|20|1699999000
+  - /w/b/foo|1|1699999000
+- name: a match without regard to case
+  stdout: |
+    /w/a/Foo
+    common:    /w/a/Foo
+    555555     /w/a/Foo
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/Foo|20|1699999000
+- name: no match
+  stdout: |
+    status 1
+    /w
+    status 1
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo|2|1699999000
+- name: no data file
+  stdout: |
+    status 1
+    status 1
+  stderr: ""
+  status: 0
+  data: []
+- name: an empty data file
+  stdout: |
+    status 1
+  stderr: ""
+  status: 0
+  data: []
+- name: no words lists every directory
+  stdout: |
+    55555      /w/a/foo
+    83333      /w/b/bar
+    status 0
+    2          /w/a/foo
+    5          /w/b/bar
+    status 0
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo|2|1699999000
+  - /w/b/bar|5|1699990000
+- name: -c matches only below the working directory
+  stdout: |
+    /w/b/foo
+    27777      /w/b/c/foo
+    55555      /w/b/foo
+    27777      /w/b/c/foo
+    55555      /w/b/foo
+    status 0
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo|20|1699999000
+  - /w/b/c/foo|1|1699999000
+  - /w/b/foo|2|1699999000
+- name: -x removes the working directory
+  stdout: |
+    83333      /w/a/foobar
+    111111     /w/b
+    status 0
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foobar|3|1699999000
+  - /w/b|4|1699999000
+- name: -x and then a list
+  stdout: |
+    common:    /w/a/foo
+    55555      /w/a/foo
+    status 0
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo|2|1699999000
+- name: -x with no data file
+  stdout: |
+    sed: can't read /w/home/.z: No such file or directory
+    status 1
+  stderr: ""
+  status: 0
+  data: []
+- name: -h prints the usage
+  stdout: |
+    z [-cehlrtx] args
+    status 0
+  stderr: ""
+  status: 0
+  data: []
+- name: unknown options are ignored
+  stdout: |
+    /w/a/foo
+    status 0
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo|2|1699999000
+- name: a path goes there at once
+  stdout: |
+    status 0
+    /w/a/foo
+    common:    /w/b
+    55555      /w/b
+    status 0
+    /w/a/foo
+  stderr: ""
+  status: 0
+  data:
+  - /w/b|2|1699999000
+- name: words after --
+  stdout: |
+    /w/b/-l
+    status 0
+    /w/a/foo
+    status 0
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo|2|1699999000
+  - /w/b/-l|3|1699999000
+- name: an empty word ends the words
+  stdout: |
+    /w/a/foo
+    status 0
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo|2|1699999000
+  - /w/b/bar|3|1699999000
+- name: complete matches without regard to case
+  stdout: |
+    /w/a/Foo
+    /w/b/foo
+    status 0
+    /w/a/Foo
+    status 0
+    /w/a/Foo
+    /w/b/foo
+    status 0
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/Foo|2|1699999000
+  - /w/b/foo|3|1699999000
+  - /w/c/bar|3|1699999000
+- name: complete with no data file
+  stdout: |
+    status 1
+  stderr: ""
+  status: 0
+  data: []
+- name: the lines of read
+  stdout: |
+    55555      /w/a b
+    83333      /w/c
+    status 0
+  stderr: ""
+  status: 0
+  data:
+  - /w/a b|2|1699999000
+  - /w/c|4|1700000000
+- name: a directory that appears twice
+  stdout: |
+    common:    /w/a
+    77586      /w/a
+  stderr: ""
+  status: 0
+  data:
+  - /w/a|4|1700000000
+- name: awk reads the escapes of the words
+  stdout: |
+    awk: warning: escape sequence `\.' treated as plain `.'
+    awk: warning: escape sequence `\q' treated as plain `q'
+    status 1
+    /w/a/x.y
+    status 0
+    /w/b/xzy
+    status 0
+    awk: warning: no hex digits in `\x' escape sequence
+    /w/b/xzy
+    status 0
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/x.y|2|1699999000
+  - /w/b/xzy|3|1699999000
+- name: add reads the escapes of its words
+  stdout: ""
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/x.y|2|1700000000
+- name: equal ranks sort by the line
+  stdout: |
+    55555      /w/a/foo
+    55555      /w/b/foo
+    55555      /w/c/foo
+    /w/c/foo
+  stderr: ""
+  status: 0
+  data:
+  - /w/a/foo|2|1699999000
+  - /w/b/foo|2|1699999000
+  - /w/c/foo|2|1699999000
+- name: -x reads the working directory as an expression
+  stdout: |
+    common:    /w/a.bc
+    111111     /w/a.bc
+  stderr: ""
+  status: 0
+  data:
+  - /w/a.bc|4|1699999000
+- name: -c reads the working directory as an expression
+  stdout: |
+    55555      /w/a.b/foo
+    83333      /w/axb/foo
+  stderr: ""
+  status: 0
+  data:
+  - /w/a.b/foo|2|1699999000
+  - /w/axb/foo|3|1699999000
+- name: add with an empty IFS
+  stdout: ""
+  stderr: ""
+  status: 0
+  data:
+  - /w/ab|1|1700000000
+- name: the data file keeps its mode after -x
+  stdout: |
+    common:    /w/b
+    55555      /w/b
+    600
+  stderr: ""
+  status: 0
+  data:
+  - /w/b|2|1699999000
+- name: frecency of large and old ranks
+  stdout: |
+    44         /w/d
+    14999      /w/a
+    29697      /w/b
+    16666666   /w/c
+    -200000000 /w/a
+    -100000000 /w/d
+    -10000     /w/c
+    -1         /w/b
+    0.99       /w/b
+    1e3        /w/c
+    12         /w/d
+    8000.123   /w/a
+  stderr: ""
+  status: 0
+  data:
+  - /w/a|8000.123|1500000000
+  - /w/b|0.99|1699999999
+  - /w/c|1e3|1699990000
+  - /w/d|12|1600000000
