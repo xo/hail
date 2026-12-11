@@ -91,6 +91,8 @@ func TestJobsCompat(t *testing.T) {
 			stdout: "[1]+  Running                    sleep 1 &\n\n", stderr: "bash: line 1: fg: no current jobs\n"},
 		{name: "a stopped program gives the status of its signal", script: `set -m; sh -c 'kill -STOP $$'; echo "st=$(kill -l $?)"; kill -9 %1`,
 			stdout: "st=STOP\n"},
+		{name: "a stopped job under a trap DEBUG has its own text", script: `set -m; trap 'x=1' DEBUG; sh -c 'kill -STOP $$'; jobs; kill -9 %1`,
+			stdout: "[1]+  Stopped                    sh -c 'kill -STOP $$'\n"},
 	})
 }
 

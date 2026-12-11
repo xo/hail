@@ -175,6 +175,11 @@ func (s *Shell) runTrap(n int, action string) error {
 	savedTag := s.trapTag
 	s.trapTag = trapTag(n)
 	defer func() { s.trapTag = savedTag }()
+	// The commands of the action are not the command that runs. jobs and
+	// the line of a stop name that command, as in bash, and not the last
+	// command of a trap DEBUG.
+	savedSimple := s.curSimple
+	defer func() { s.curSimple = savedSimple }()
 	if s.running == nil {
 		s.running = make(map[int]bool)
 	}
