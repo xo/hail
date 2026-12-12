@@ -8,11 +8,53 @@ import (
 	"testing"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/head"
 	"github.com/xo/hail/applets/id"
+	"github.com/xo/hail/applets/od"
 	"github.com/xo/hail/applets/stat"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/terminfo"
 )
+
+// TestHostedDevices checks the files of /dev that a hosted shell gets in a
+// file system in memory, and that each device gives what Linux gives
+// (W139).
+func TestHostedDevices(t *testing.T) {
+	withTestApplets(t, head.Head, od.Od, stat.Stat)
+	script := strings.Join([]string{
+		"stat -c '%A %t,%T %U:%G %n' /dev/null /dev/zero /dev/full /dev/random /dev/urandom",
+		"echo gone > /dev/null; head -c 10 /dev/null; echo null=$?",
+		"head -c 4 /dev/zero | od -An -tx1",
+		"head -c 4 /dev/full | od -An -tx1",
+		"echo x > /dev/full || echo full=$?",
+		`r=$(head -c 8 /dev/urandom | od -An -tx1); [ ${#r} = 24 ] && [ "$r" != " 00 00 00 00 00 00 00 00" ] && echo random`,
+		"stat -c '%N' /dev/stdin /dev/stdout /dev/stderr /dev/fd",
+		"echo out > /dev/stdout; head -c 2 /dev/stdin < /dev/zero | od -An -tx1",
+	}, "\n")
+	h := startHosted(t, "hail", "-c", script)
+	if st := h.wait(); st != 0 {
+		t.Errorf("status = %d, want 0: %q", st, h.scr.String())
+	}
+	out := h.scr.String()
+	for _, want := range []string{
+		"crw-rw-rw- 1,3 root:root /dev/null\r\n" +
+			"crw-rw-rw- 1,5 root:root /dev/zero\r\n" +
+			"crw-rw-rw- 1,7 root:root /dev/full\r\n" +
+			"crw-rw-rw- 1,8 root:root /dev/random\r\n" +
+			"crw-rw-rw- 1,9 root:root /dev/urandom\r\n",
+		"null=0\r\n",
+		" 00 00 00 00\r\n 00 00 00 00\r\n",
+		"echo: write error: No space left on device\r\nfull=1\r\n",
+		"random\r\n",
+		"/dev/stdin -> /proc/self/fd/0\r\n/dev/stdout -> /proc/self/fd/1\r\n" +
+			"/dev/stderr -> /proc/self/fd/2\r\n/dev/fd -> /proc/self/fd\r\n",
+		"out\r\n 00 00\r\n",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("screen = %q, want it to hold %q", out, want)
+		}
+	}
+}
 
 // TestHostedSystemFiles checks that a hosted shell finds a link in
 // /usr/bin for each applet and shell, through /bin, and runs the applet of

@@ -12,6 +12,11 @@ package app
 // The shell of the page runs as the user "user", with the ID 1000, and
 // /etc/passwd and /etc/group hold the users and groups that Debian gives
 // every system (W136). The files of the system belong to root.
+//
+// /dev holds null, zero, full, random and urandom, and the links stdin,
+// stdout, stderr and fd (W139). A command that the browser build cannot
+// run, such as ps, still has its link in /usr/bin, and says so when it
+// runs.
 
 import (
 	"errors"
@@ -96,8 +101,8 @@ func hostedFiles(ns vfs.Namespace, names []string) (vfs.Namespace, applet.Users,
 // systemFiles writes into ns the files that a system of Linux has: the
 // file at standInPath, a link to it in /usr/bin for each name of names,
 // /bin, /sbin and /usr/sbin, /etc/passwd and /etc/group, the directories
-// /root, /tmp and the home of the user, and the entries of
-// terminfoEntries. It writes only a file that does not exist, so that a
+// /root, /tmp and the home of the user, the entries of terminfoEntries,
+// and the files of devFiles. It writes only a file that does not exist, so that a
 // page can give its own file in place of one, and a shell that starts
 // after another one only looks.
 func systemFiles(ns vfs.Namespace, names []string) error {
@@ -170,6 +175,65 @@ func systemFiles(ns vfs.Namespace, names []string) error {
 			continue
 		}
 		if err := writeFile(ns, p, e.encode()); err != nil {
+			return err
+		}
+	}
+	return devFiles(ns)
+}
+
+// devices are the files of /dev that a host page gets, with the device
+// numbers of Linux. A file system in memory gives each one what Linux
+// gives (W139).
+var devices = []struct {
+	name         string
+	major, minor uint64
+}{
+	{"null", 1, 3},
+	{"zero", 1, 5},
+	{"full", 1, 7},
+	{"random", 1, 8},
+	{"urandom", 1, 9},
+}
+
+// devLinks are the symbolic links of /dev on Linux. The shell reads the
+// names /dev/stdin, /dev/stdout, /dev/stderr and /dev/fd/N itself, so they
+// work where /proc does not exist, as in the browser.
+var devLinks = [][2]string{
+	{"/proc/self/fd", "/dev/fd"},
+	{"/proc/self/fd/0", "/dev/stdin"},
+	{"/proc/self/fd/1", "/dev/stdout"},
+	{"/proc/self/fd/2", "/dev/stderr"},
+}
+
+// devFiles writes /dev into ns: the devices of devices, owned by root with
+// the mode 0666, and the links of devLinks. It writes only a file that
+// does not exist. A file system that cannot make a device gets the rest.
+func devFiles(ns vfs.Namespace) error {
+	if !exists(ns, "/dev") {
+		if err := mkdirAll(ns, "/dev"); err != nil {
+			return err
+		}
+	}
+	for _, d := range devices {
+		p := path.Join("/dev", d.name)
+		if exists(ns, p) {
+			continue
+		}
+		fsys, name, err := ns.Resolve(p)
+		if err != nil {
+			return err
+		}
+		dev := d.major<<8 | d.minor
+		err = vfs.Mknod(fsys, name, fs.ModeDevice|fs.ModeCharDevice|0o666, dev)
+		switch {
+		case errors.Is(err, errors.ErrUnsupported), errors.Is(err, fs.ErrPermission):
+			continue
+		case err != nil:
+			return err
+		}
+	}
+	for _, l := range devLinks {
+		if err := symlink(ns, l[0], l[1]); err != nil {
 			return err
 		}
 	}

@@ -35,7 +35,10 @@ import (
 // user. Mem checks the permission bits as Linux does for that user, and
 // checks none for the user 0. [Mem.As] gives the same files to another
 // user. A named pipe or a device file reads as an empty file, and takes and
-// drops each write. The size of a directory and the blocks of a file are
+// drops each write. The memory devices of Linux with the major number 1 are
+// the exception: /dev/zero (1, 5) and /dev/full (1, 7) read as zero bytes,
+// /dev/full refuses each write with ENOSPC, and /dev/random (1, 8) and
+// /dev/urandom (1, 9) read as random bytes. The size of a directory and the blocks of a file are
 // those that tmpfs of Linux gives, so that du and ls give what they give in
 // /tmp. A file holds at most 1 GiB.
 //
@@ -1163,6 +1166,9 @@ func (f *memFile) ReadAt(p []byte, off int64) (int, error) {
 
 // readAt reads from the offset off. The caller holds f.m.mu.
 func (f *memFile) readAt(p []byte, off int64) (int, error) {
+	if readDevice(f.n, p) {
+		return len(p), nil
+	}
 	if off >= int64(len(f.n.data)) {
 		return 0, io.EOF
 	}
@@ -1174,12 +1180,16 @@ func (f *memFile) readAt(p []byte, off int64) (int, error) {
 }
 
 // Write writes at the offset of f, or at the end with O_APPEND, and moves
-// the offset. A file that is not regular drops what it gets.
+// the offset. A file that is not regular drops what it gets, except
+// /dev/full, which refuses it.
 func (f *memFile) Write(p []byte) (int, error) {
 	f.m.mu.Lock()
 	defer f.m.mu.Unlock()
 	if err := f.check("write", O_WRONLY); err != nil {
 		return 0, err
+	}
+	if fullDevice(f.n) {
+		return 0, &fs.PathError{Op: "write", Path: f.name, Err: syscall.ENOSPC}
 	}
 	if !f.n.mode.IsRegular() {
 		return len(p), nil

@@ -5,6 +5,8 @@
 //     the reference of each, for the version and for the fast path of D48.
 //   - applets/all/<name>.go, one file for each applet that has a package,
 //     which adds the applet to the registry behind its build tags.
+//   - applets/all/<name>_js.go, one file for each name that the browser
+//     build lists and cannot run, which adds a command that fails (W139).
 //   - applets/cmd/<name>/main.go, the standalone binary of each applet that
 //     has a package.
 //
@@ -100,6 +102,15 @@ type row struct {
 	// Spec names the document that specifies an applet with no reference
 	// program, such as nano (D58).
 	Spec string `yaml:"spec"`
+	// Browser is false for a command that the browser build cannot run,
+	// such as ps (W139).
+	Browser *bool `yaml:"browser"`
+}
+
+// browserLacks reports whether the browser build lists the name of the row
+// r and does not run it (W139).
+func (r row) browserLacks() bool {
+	return r.Browser != nil && !*r.Browser
 }
 
 // shells are the names that start a shell, which are never applets (D48).
@@ -142,6 +153,16 @@ func generate(root string) (map[string][]byte, error) {
 	}
 	files[filepath.Join("applet", "known.go")] = known
 	for _, r := range m.Applets {
+		if r.browserLacks() {
+			if !validDir(r.Name) {
+				return nil, fmt.Errorf("%s cannot be the name of a file", r.Name)
+			}
+			stub, err := gofmt(lackFile(r))
+			if err != nil {
+				return nil, err
+			}
+			files[filepath.Join("applets", "all", r.Name+"_js.go")] = stub
+		}
 		if r.Package == "" {
 			continue
 		}
@@ -292,9 +313,14 @@ func allFile(r row) string {
 }
 
 // allFileAs returns the file of applets/all that adds the variable ident
-// of the package of the row r, behind the tag tag.
+// of the package of the row r, behind the tag tag. The browser build
+// leaves out an applet that it cannot run (W139).
 func allFileAs(r row, tag, ident string) string {
-	return header + fmt.Sprintf(`//go:build %s || applets
+	constraint := tag + " || applets"
+	if r.browserLacks() {
+		constraint = tag + " && !js || applets && !js"
+	}
+	return header + fmt.Sprintf(`//go:build %s
 
 package all
 
@@ -303,7 +329,22 @@ import "github.com/xo/hail/applets/%s"
 func init() {
 	add(%s.%s)
 }
-`, tag, r.Package, r.Package, ident)
+`, constraint, r.Package, r.Package, ident)
+}
+
+// lackFile returns applets/all/<name>_js.go for the row r, whose name the
+// browser build lists and does not run (W139). The name of the file limits
+// it to js. The tag of the name keeps it in the builds that ask for the
+// applet, as the file of the applet does in the other builds.
+func lackFile(r row) string {
+	return header + fmt.Sprintf(`//go:build %s || applets
+
+package all
+
+func init() {
+	addLacking(%q)
+}
+`, Tag(r.Name), r.Name)
 }
 
 // cmdFile returns applets/cmd/<name>/main.go for the row r.

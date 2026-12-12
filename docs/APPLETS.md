@@ -1154,7 +1154,21 @@ applets`. So `-tags applet_cp,applet_ls` builds two applets, and `-tags
 applets` builds every applet of tiers 1 to 3 that its milestone finished. Go
 has no tag that implies another, so the generator writes the `||`. An applet
 of tier "Later" or "Out" has no tag. `internal/cmd/appletgen` is the
-generator. It joins the tools of rule 13 of AGENTS.md, and rules 4, 12 and
+generator.
+
+A row of the manifest with `browser: false` names a command that the
+browser build cannot run, because it needs the processes, the kernel or the
+users of a real system, or starts a process of its own (W139). Examples are
+`ps`, `top`, `free`, `nice` and `nohup`. The file of such an applet in
+`applets/all` adds `&& !js` to each tag, so the browser build leaves the
+applet out. The generator also writes `applets/all/<name>_js.go`, under the
+same tags, which adds a command of that name that fails. It writes
+`ps: not available in the js/wasm build of hail: try a native build` and
+ends with the status 126, which bash gives to a command that it finds and
+cannot run. The name keeps its link in `/usr/bin`, so a user who types
+`ps aux` learns why it fails. A row of tier "Later" or "Out" can have the
+field too, such as `uptime`, `w` and `mount`. Its tag adds only the command
+that fails. It joins the tools of rule 13 of AGENTS.md, and rules 4, 12 and
 14 do not apply to it.
 
 A guest has the tag `guest_<name>`, and `-tags guests` builds them all. A

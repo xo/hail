@@ -29,6 +29,14 @@
 # go on. Any other applet runs in the process of the shell, with no copy of
 # hail. Ctrl-C ends it there too. The maintainer chose this on 2026-12-10.
 #
+# The field browser is false for a command that needs the processes, the
+# kernel or the users of a real system, such as ps and uptime, or that
+# starts a process of its own, such as nohup (W139). The browser build has
+# none of these. It leaves out the applet, and lists the name in /usr/bin
+# all the same. The name fails there with a message that names a native
+# build, and status 126. A row of tier Later or Out can have the field too,
+# so that the browser build lists a name that hail does not have yet.
+#
 # docs/APPLETS.md groups the rows in tables and gives the plan. Where the two
 # differ, this file holds the current state.
 
@@ -543,6 +551,7 @@ applets:
   - name: chroot
     lists: [coreutils, busybox]
     tier: Wrapper
+    browser: false
     reference: coreutils
     package: chroot
     suites: [coreutils]
@@ -550,6 +559,7 @@ applets:
   - name: chrt
     lists: [busybox]
     tier: Wrapper
+    browser: false
     reference: util-linux
     package: chrt
     suites: [util-linux]
@@ -687,6 +697,7 @@ applets:
   - name: df
     lists: [coreutils, busybox]
     tier: "3"
+    browser: false
     reference: coreutils
     package: df
     suites: [coreutils]
@@ -726,6 +737,7 @@ applets:
   - name: dmesg
     lists: [busybox]
     tier: "2"
+    browser: false
     reference: util-linux
     package: dmesg
     suites: [util-linux]
@@ -951,6 +963,7 @@ applets:
   - name: free
     lists: [busybox]
     tier: "2"
+    browser: false
     reference: procps-ng
     package: free
     suites: [procps-ng]
@@ -994,6 +1007,7 @@ applets:
   - name: fuser
     lists: [busybox]
     tier: "2"
+    browser: false
     reference: psmisc
     package: fuser
     suites: [psmisc]
@@ -1098,6 +1112,7 @@ applets:
   - name: hostid
     lists: [coreutils, busybox]
     tier: "2"
+    browser: false
     reference: coreutils
     package: hostid
     suites: [coreutils, busybox]
@@ -1203,6 +1218,7 @@ applets:
   - name: ionice
     lists: [busybox]
     tier: Wrapper
+    browser: false
     reference: util-linux
     package: ionice
     suites: [util-linux]
@@ -1215,6 +1231,7 @@ applets:
   - name: ip
     lists: [busybox]
     tier: "3"
+    browser: false
     reference: iproute2
     package: ip
     suites: [iproute2]
@@ -1222,6 +1239,7 @@ applets:
   - name: ipaddr
     lists: [busybox]
     tier: "3"
+    browser: false
     reference: iproute2
     package: ip
     suites: [iproute2]
@@ -1233,6 +1251,7 @@ applets:
   - name: ipcrm
     lists: [busybox]
     tier: "2"
+    browser: false
     reference: util-linux
     package: ipc
     suites: [util-linux]
@@ -1240,6 +1259,7 @@ applets:
   - name: ipcs
     lists: [busybox]
     tier: "2"
+    browser: false
     reference: util-linux
     package: ipc
     suites: [util-linux]
@@ -1247,6 +1267,7 @@ applets:
   - name: iplink
     lists: [busybox]
     tier: "3"
+    browser: false
     reference: iproute2
     package: ip
     suites: [iproute2]
@@ -1254,6 +1275,7 @@ applets:
   - name: ipneigh
     lists: [busybox]
     tier: "3"
+    browser: false
     reference: iproute2
     package: ip
     suites: [iproute2]
@@ -1261,6 +1283,7 @@ applets:
   - name: iproute
     lists: [busybox]
     tier: "3"
+    browser: false
     reference: iproute2
     package: ip
     suites: [iproute2]
@@ -1268,6 +1291,7 @@ applets:
   - name: iprule
     lists: [busybox]
     tier: "3"
+    browser: false
     reference: iproute2
     package: ip
     suites: [iproute2]
@@ -1298,6 +1322,7 @@ applets:
   - name: killall
     lists: [busybox]
     tier: "2"
+    browser: false
     reference: psmisc
     package: killall
     suites: [psmisc, toybox]
@@ -1313,6 +1338,7 @@ applets:
   - name: last
     lists: [busybox]
     tier: Later
+    browser: false
     reference: util-linux
     suites: [util-linux]
     reason: "A pseudo-terminal of their own, wtmp, or a format of BusyBox only."
@@ -1333,6 +1359,7 @@ applets:
   - name: linux32
     lists: [busybox]
     tier: Wrapper
+    browser: false
     reference: util-linux
     package: setarch
     suites: [util-linux]
@@ -1340,6 +1367,7 @@ applets:
   - name: linux64
     lists: [busybox]
     tier: Wrapper
+    browser: false
     reference: util-linux
     package: setarch
     suites: [util-linux]
@@ -1370,6 +1398,7 @@ applets:
   - name: logger
     lists: [busybox]
     tier: "2"
+    browser: false
     reference: util-linux
     package: logger
     suites: [util-linux]
@@ -1430,12 +1459,14 @@ applets:
   - name: lsmod
     lists: [busybox]
     tier: "2"
+    browser: false
     reference: kmod
     package: lsmod
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: lsof
     lists: [busybox]
     tier: Later
+    browser: false
     reference: lsof
     reason: "Many formats, and every kind of open file in `/proc`."
   - name: lspci
@@ -1602,6 +1633,7 @@ applets:
   - name: mount
     lists: [busybox]
     tier: Later
+    browser: false
     reference: util-linux
     suites: [util-linux, busybox, toybox]
     reason: "`mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks."
@@ -1671,6 +1703,7 @@ applets:
   - name: nice
     lists: [coreutils, busybox]
     tier: Wrapper
+    browser: false
     reference: coreutils
     package: nice
     suites: [coreutils]
@@ -1690,6 +1723,7 @@ applets:
   - name: nohup
     lists: [coreutils, busybox]
     tier: Wrapper
+    browser: false
     reference: coreutils
     package: nohup
     suites: [coreutils]
@@ -1779,6 +1813,7 @@ applets:
   - name: pgrep
     lists: [busybox]
     tier: "2"
+    browser: false
     reference: procps-ng
     package: pgrep
     suites: [procps-ng, toybox]
@@ -1786,6 +1821,7 @@ applets:
   - name: pidof
     lists: [busybox]
     tier: "2"
+    browser: false
     reference: procps-ng
     package: pidof
     suites: [procps-ng, busybox, toybox]
@@ -1817,6 +1853,7 @@ applets:
   - name: pkill
     lists: [busybox]
     tier: "2"
+    browser: false
     reference: procps-ng
     package: pgrep
     suites: [procps-ng, toybox]
@@ -1824,6 +1861,7 @@ applets:
   - name: pmap
     lists: [busybox]
     tier: "2"
+    browser: false
     reference: procps-ng
     package: pmap
     suites: [procps-ng]
@@ -1865,6 +1903,7 @@ applets:
   - name: ps
     lists: [busybox]
     tier: "3"
+    browser: false
     reference: procps-ng
     package: ps
     suites: [procps-ng, toybox]
@@ -1896,6 +1935,7 @@ applets:
   - name: pwdx
     lists: [busybox]
     tier: "2"
+    browser: false
     reference: procps-ng
     package: pwdx
     suites: [procps-ng]
@@ -1950,6 +1990,7 @@ applets:
   - name: renice
     lists: [busybox]
     tier: "2"
+    browser: false
     reference: util-linux
     package: renice
     suites: [util-linux, toybox]
@@ -2105,6 +2146,7 @@ applets:
   - name: setarch
     lists: [busybox]
     tier: Wrapper
+    browser: false
     reference: util-linux
     package: setarch
     suites: [util-linux]
@@ -2142,6 +2184,7 @@ applets:
   - name: setpriv
     lists: [busybox]
     tier: Wrapper
+    browser: false
     reference: util-linux
     package: setpriv
     suites: [util-linux]
@@ -2157,6 +2200,7 @@ applets:
   - name: setsid
     lists: [busybox]
     tier: Wrapper
+    browser: false
     reference: util-linux
     package: setsid
     suites: [util-linux]
@@ -2358,6 +2402,7 @@ applets:
   - name: sysctl
     lists: [busybox]
     tier: "2"
+    browser: false
     reference: procps-ng
     package: sysctl
     suites: [procps-ng]
@@ -2392,6 +2437,7 @@ applets:
   - name: taskset
     lists: [busybox]
     tier: Wrapper
+    browser: false
     reference: util-linux
     package: taskset
     suites: [util-linux, busybox, toybox]
@@ -2440,6 +2486,7 @@ applets:
   - name: time
     lists: [busybox]
     tier: "2"
+    browser: false
     reference: time
     package: timecmd
     suites: [busybox]
@@ -2447,6 +2494,7 @@ applets:
   - name: timeout
     lists: [coreutils, busybox]
     tier: Wrapper
+    browser: false
     reference: coreutils
     package: timeout
     suites: [coreutils, toybox]
@@ -2454,6 +2502,7 @@ applets:
   - name: top
     lists: [busybox]
     tier: "3"
+    browser: false
     reference: procps-ng
     package: top
     job: always
@@ -2653,6 +2702,7 @@ applets:
   - name: unshare
     lists: [busybox]
     tier: Wrapper
+    browser: false
     reference: util-linux
     package: unshare
     suites: [util-linux]
@@ -2674,12 +2724,14 @@ applets:
   - name: uptime
     lists: [coreutils, busybox]
     tier: Later
+    browser: false
     reference: procps-ng
     suites: [procps-ng, busybox, toybox]
     reason: "GNU reads utmp, or the sessions of systemd-logind in recent releases. An embedded image often has neither. `uptime` without the count of users is tier 2."
   - name: users
     lists: [coreutils, busybox]
     tier: Later
+    browser: false
     reference: coreutils
     suites: [coreutils]
     reason: "GNU reads utmp, or the sessions of systemd-logind in recent releases. An embedded image often has neither. `uptime` without the count of users is tier 2."
@@ -2728,6 +2780,7 @@ applets:
   - name: vmstat
     lists: [busybox]
     tier: "3"
+    browser: false
     reference: procps-ng
     package: vmstat
     suites: [procps-ng]
@@ -2739,6 +2792,7 @@ applets:
   - name: w
     lists: [busybox]
     tier: Later
+    browser: false
     reference: procps-ng
     suites: [procps-ng]
     reason: "utmp and `/proc`, with the format of procps-ng."
@@ -2784,6 +2838,7 @@ applets:
   - name: who
     lists: [coreutils, busybox]
     tier: Later
+    browser: false
     reference: coreutils
     suites: [coreutils]
     reason: "GNU reads utmp, or the sessions of systemd-logind in recent releases. An embedded image often has neither. `uptime` without the count of users is tier 2."

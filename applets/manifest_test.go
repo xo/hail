@@ -59,6 +59,9 @@ type row struct {
 	// that specifies an applet with no reference program, such as
 	// docs/EDITOR.md for nano (D58).
 	Spec string `yaml:"spec"`
+	// Browser is false for a command that the browser build lists and
+	// cannot run, such as ps (W139).
+	Browser *bool `yaml:"browser"`
 }
 
 // tiers are the tiers of D47.
@@ -132,6 +135,9 @@ func TestTheManifestIsConsistent(t *testing.T) {
 		}
 		if r.Job != "" && (r.Job != "always" && r.Job != "stdin" || r.Package == "") {
 			t.Errorf("%s: job %q needs the value always or stdin, on a row with a package", r.Name, r.Job)
+		}
+		if r.Browser != nil && (*r.Browser || r.Tier == "Builtin") {
+			t.Errorf("%s: browser can only be false, on a row that is not a builtin", r.Name)
 		}
 		for _, l := range r.Lists {
 			if !slices.Contains(lists, l) && l != other {

@@ -3565,3 +3565,49 @@ against the output of GNU sed, and it reads no source of GNU. The
 maintainer decided on 2026-12-12 that this does not port code of GNU.
 
 No difference from GNU sed 4.10 is known. Nothing is open.
+
+## W139. Commands and devices that the browser build lacks: Done
+
+The maintainer asked on 2026-12-12 that a command that the browser build
+cannot run still be listed in `/usr/bin`, and fail with a message that
+names a native build. A user of the page types `ps aux` out of habit.
+Before, `ps` failed with `Syscall.Open: O_DIRECTORY is not supported on
+Windows`, the text that Go gives on js for a file of `/proc`. `free`,
+`pgrep` and `top` failed the same way, `vmstat` printed zeros, and `uptime`
+was not found. The maintainer also asked on the same day for `/dev/null`,
+`/dev/zero` and the other simple devices. Before, `cmd < /dev/null` failed
+with `No such file or directory`.
+
+- A row of `applets/manifest.yaml` with `browser: false` names such a
+  command. "Packages and build tags" in [APPLETS.md](APPLETS.md) gives the
+  rule. 47 rows have it: the applets `ps`, `top`, `free`, `pgrep`, `pkill`,
+  `pidof`, `pmap`, `pwdx`, `vmstat`, `killall`, `fuser`, `sysctl`,
+  `dmesg`, `lsmod`, `ipcs`, `ipcrm`, `ip` and its five names, `ionice`,
+  `renice`, `chrt`, `taskset`, `nice`, `setsid`, `unshare`, `setarch`,
+  `linux32`, `linux64`, `setpriv`, `chroot`, `nohup`, `timeout`, `time`,
+  `logger`, `df` and `hostid`, and the names `uptime`, `w`, `who`,
+  `users`, `last`, `lsof` and `mount`, which are not applets yet. Each
+  failed in the browser on 2026-12-12, or printed nothing true.
+- The browser build leaves out the code of those applets. In its place,
+  `applets/all/lacking_js.go` adds a command that writes `ps: not
+  available in the js/wasm build of hail: try a native build` and ends
+  with the status 126.
+- A hosted shell writes `/dev/null`, `/dev/zero`, `/dev/full`,
+  `/dev/random` and `/dev/urandom`, owned by root with the mode 0666 and
+  the device numbers of Linux, and the links `/dev/stdin`, `/dev/stdout`,
+  `/dev/stderr` and `/dev/fd` to `/proc/self/fd`. The shell reads those
+  four names itself.
+- `vfs.Mem` gives each memory device of Linux what Linux gives
+  (`vfs/memdev.go`). `/dev/zero` and `/dev/full` read as zero bytes,
+  `/dev/full` refuses each write with ENOSPC, and `/dev/random` and
+  `/dev/urandom` read as random bytes. Any other device reads as an empty
+  file and drops each write, as before.
+
+`TestMemDevices` in `vfs` and `TestHostedDevices` in `app` cover the
+devices. `TestBrowser` runs `ps aux` and `uptime` in the js build under
+node, with Go and TinyGo. In the browser, each of the five devices worked,
+and `ps`, `top` and `uptime` gave the message.
+
+Not covered: `uname`, `hostname` and `dnsdomainname` still fail in the
+browser with `Uname: unsupported operation`. They could give a system of
+the page, as W136 gives a user. The page has no `/dev/tty`.

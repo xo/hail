@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -28,24 +29,30 @@ func wasmTest(t *testing.T) {
 // buildWasm builds hail with the compiler, "go" or "tinygo", for the
 // target, "wasip1", "wasip2" or "js", and returns the path of the build.
 // Only TinyGo builds "wasip2" (W31). It skips the test when the compiler is
-// not on the path.
+// not on the path. The build of js has the tags of ps and uptime, which the
+// browser build lists and cannot run, and so holds no code of an applet
+// (W139).
 func buildWasm(t *testing.T, compiler, target string) string {
 	t.Helper()
 	if _, err := exec.LookPath(compiler); err != nil {
 		t.Skipf("%s is not on the path", compiler)
 	}
 	out := filepath.Join(t.TempDir(), "hail.wasm")
+	var tags []string
+	if target == "js" {
+		tags = []string{"-tags", "applet_ps,applet_uptime"}
+	}
 	var cmd *exec.Cmd
 	if compiler == "go" {
 		// The command is the package main at the root of the module.
-		cmd = exec.Command("go", "build", "-o", out, "..")
+		cmd = exec.Command("go", slices.Concat([]string{"build"}, tags, []string{"-o", out, ".."})...)
 		cmd.Env = append(os.Environ(), "GOOS="+target, "GOARCH=wasm")
 	} else {
 		if target == "js" {
 			target = "wasm"
 		}
 		// D28: every build of TinyGo names the size of the stack.
-		cmd = exec.Command("tinygo", "build", "-stack-size=8MB", "-target", target, "-o", out, "..")
+		cmd = exec.Command("tinygo", slices.Concat([]string{"build", "-stack-size=8MB", "-target", target}, tags, []string{"-o", out, ".."})...)
 	}
 	if b, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("building for %s with %s: %v\n%s", target, compiler, err, b)
@@ -215,6 +222,7 @@ func TestBrowser(t *testing.T) {
 				"read x; echo \"got $x\"\r", "typed\r",
 				"while :; do :; done; echo after\r", "^C",
 				"echo \"int=$?\"; echo $COLUMNS\r",
+				"ps aux; echo \"ps=$?\"; uptime; echo \"uptime=$?\"\r",
 				"exit 7\r",
 			}
 			out, err := exec.Command("node", append([]string{"testdata/wasm/host.cjs", execJs, wasm}, inputs...)...).Output()
@@ -233,6 +241,8 @@ func TestBrowser(t *testing.T) {
 				"hello 42\r\n", "<f:a>\r\n", "v=text\r\n", "hi from a file\r\n",
 				"prog: cannot execute: this build of hail cannot start a process\r\nst=126\r\n",
 				"typed\r\ngot typed\r\n", "^C", "int=130\r\n100\r\n",
+				"ps: not available in the js/wasm build of hail: try a native build\r\nps=126\r\n",
+				"uptime: not available in the js/wasm build of hail: try a native build\r\nuptime=126\r\n",
 			} {
 				if !strings.Contains(screen, want) {
 					t.Errorf("the screen does not hold %q: %q", want, screen)
