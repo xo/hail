@@ -54,6 +54,10 @@ type host struct {
 	// shell, such as the user of a host page (W136), or nil for the users
 	// of the system.
 	users applet.Users
+	// system is the part System that the applets get, and the name of the
+	// host of the shell, such as the system of a host page (W140), or nil
+	// for the system of the process.
+	system applet.System
 	// signals is true when hail receives the signals of the system. A
 	// host page has none, and gives Ctrl-C through its console.
 	signals bool

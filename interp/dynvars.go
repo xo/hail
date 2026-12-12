@@ -152,7 +152,7 @@ func (s *Shell) initDynamicVars() {
 	}
 	s.setSpecialArray("DIRSTACK", []string{s.dir}, true)
 	s.vars.scopes[0].vars["DIRSTACK"].dynamic = dynDirStack
-	host := hostName()
+	host := s.hostName()
 	for name, value := range map[string]string{
 		"HOSTTYPE": hostType(),
 		"OSTYPE":   osType(),

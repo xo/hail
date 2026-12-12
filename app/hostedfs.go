@@ -13,6 +13,9 @@ package app
 // /etc/passwd and /etc/group hold the users and groups that Debian gives
 // every system (W136). The files of the system belong to root.
 //
+// The page makes up a system, as pageSystem gives it, and /etc/hostname
+// and /etc/hosts name its host as Debian names one (W140).
+//
 // /dev holds null, zero, full, random and urandom, and the links stdin,
 // stdout, stderr and fd (W139). A command that the browser build cannot
 // run, such as ps, still has its link in /usr/bin, and says so when it
@@ -82,6 +85,38 @@ var groupText = strings.Join([]string{
 	"user:x:1000:",
 }, "\n") + "\n"
 
+// pageHost is the name of the host of a host page (W140).
+const pageHost = "hail"
+
+// hostnameText and hostsText are /etc/hostname and /etc/hosts of a host
+// page, as the installer of Debian 12 writes them for the host pageHost.
+var (
+	hostnameText = pageHost + "\n"
+	hostsText    = "127.0.0.1\tlocalhost\n" +
+		"127.0.1.1\t" + pageHost + "\n" +
+		"\n" +
+		"# The following lines are desirable for IPv6 capable hosts\n" +
+		"::1     localhost ip6-localhost ip6-loopback\n" +
+		"ff02::1 ip6-allnodes\n" +
+		"ff02::2 ip6-allrouters\n"
+)
+
+// pageSystem returns the system of a host page, whose files ns holds. The
+// page has no kernel to ask, so the system is made up (W140): Linux, as
+// the files of the page are those of Linux, on the host pageHost and the
+// machine wasm32. The release of its kernel is the version of hail.
+// hostid and hostname -i find the address of the host in /etc/hosts.
+func pageSystem(ns vfs.Namespace) applet.System {
+	return &applet.NamedSystem{FS: ns, Info: applet.Uname{
+		Sysname:    "Linux",
+		Nodename:   pageHost,
+		Release:    strings.TrimPrefix(version(), "v"),
+		Version:    "#1 hail in a web page",
+		Machine:    "wasm32",
+		Domainname: "(none)",
+	}}
+}
+
 // hostedFiles writes the files of the system into ns as root, with
 // systemFiles, and returns the files of ns as the user of the page, with
 // the part Users that gives the IDs of that user. Only a file system in
@@ -100,7 +135,8 @@ func hostedFiles(ns vfs.Namespace, names []string) (vfs.Namespace, applet.Users,
 
 // systemFiles writes into ns the files that a system of Linux has: the
 // file at standInPath, a link to it in /usr/bin for each name of names,
-// /bin, /sbin and /usr/sbin, /etc/passwd and /etc/group, the directories
+// /bin, /sbin and /usr/sbin, /etc/passwd, /etc/group, /etc/hostname and
+// /etc/hosts, the directories
 // /root, /tmp and the home of the user, the entries of terminfoEntries,
 // and the files of devFiles. It writes only a file that does not exist, so that a
 // page can give its own file in place of one, and a shell that starts
@@ -140,6 +176,8 @@ func systemFiles(ns vfs.Namespace, names []string) error {
 		{standInPath, standInText, 0o755},
 		{"/etc/passwd", passwdText, 0o644},
 		{"/etc/group", groupText, 0o644},
+		{"/etc/hostname", hostnameText, 0o644},
+		{"/etc/hosts", hostsText, 0o644},
 	} {
 		if exists(ns, f.path) {
 			continue

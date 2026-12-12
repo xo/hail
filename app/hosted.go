@@ -75,6 +75,8 @@ func runHosted(cfg hostConfig) int {
 	// refuses the files still gets a shell, with its applets.
 	ns, users, err := hostedFiles(cfg.Files, hostedNames())
 	h.ns, h.users = ns, users
+	// The page has no kernel to ask, so it makes up a system (W140).
+	h.system = pageSystem(h.ns)
 	if err != nil {
 		_, _ = c.Write([]byte(cfg.Args[0] + ": " + interp.ErrorText(err) + "\n"))
 	} else {

@@ -9,12 +9,51 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/head"
+	"github.com/xo/hail/applets/hostid"
+	"github.com/xo/hail/applets/hostname"
 	"github.com/xo/hail/applets/id"
 	"github.com/xo/hail/applets/od"
 	"github.com/xo/hail/applets/stat"
+	"github.com/xo/hail/applets/uname"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/terminfo"
 )
+
+// TestHostedSystem checks the system that a hosted shell makes up: what
+// uname, hostname and hostid print, and the name of the host in $HOSTNAME
+// and in a prompt, in the shell and in a nested shell (W140).
+func TestHostedSystem(t *testing.T) {
+	withTestApplets(t, uname.Uname, uname.Arch, hostname.Hostname, hostname.Dnsdomainname, hostid.Hostid)
+	// sh runs as a nested shell, as in the browser
+	start := canStart
+	t.Cleanup(func() { canStart = start })
+	canStart = false
+	script := strings.Join([]string{
+		"uname -a; uname -snrm; arch",
+		"hostname; hostname -f; hostname -i; hostname -y; dnsdomainname; echo dns=$?",
+		"hostid",
+		`echo "host=$HOSTNAME"; PS1='\u@\h:\$ '; echo "prompt=${PS1@P}"`,
+		`sh -c 'echo "nested=$HOSTNAME"; uname -n'`,
+	}, "\n")
+	h := startHosted(t, "hail", "-c", script)
+	if st := h.wait(); st != 0 {
+		t.Errorf("status = %d, want 0: %q", st, h.scr.String())
+	}
+	release := strings.TrimPrefix(version(), "v")
+	out := h.scr.String()
+	for _, want := range []string{
+		"Linux hail " + release + " #1 hail in a web page wasm32 GNU/Linux\r\n" +
+			"Linux hail " + release + " wasm32\r\nwasm32\r\n",
+		"hail\r\nhail\r\n127.0.1.1\r\n(none)\r\n\r\ndns=0\r\n",
+		"007f0101\r\n",
+		"host=hail\r\nprompt=user@hail:$ \r\n",
+		"nested=hail\r\nhail\r\n",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("screen = %q, want it to hold %q", out, want)
+		}
+	}
+}
 
 // TestHostedDevices checks the files of /dev that a hosted shell gets in a
 // file system in memory, and that each device gives what Linux gives

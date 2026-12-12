@@ -3610,4 +3610,33 @@ and `ps`, `top` and `uptime` gave the message.
 
 Not covered: `uname`, `hostname` and `dnsdomainname` still fail in the
 browser with `Uname: unsupported operation`. They could give a system of
-the page, as W136 gives a user. The page has no `/dev/tty`.
+the page, as W136 gives a user. W140 does this. The page has no
+`/dev/tty`.
+
+## W140. A system in the browser build: Done
+
+The maintainer asked on 2026-12-12 that `uname` and `hostname` report a
+system for the page. Before, `uname`, `hostname`, `dnsdomainname` and
+`hostid` failed with `Uname: unsupported operation`, because the browser
+has no uname(2), and `$HOSTNAME` was not set.
+
+- A host page makes up a system (`pageSystem` in `app/hostedfs.go`), a
+  part System of type `applet.NamedSystem`. Its kernel is `Linux`, as the
+  files of the page are those of Linux (W135, W136). Its host is `hail`,
+  its machine `wasm32`, the release of its kernel the version of hail, and
+  its version `#1 hail in a web page`. So `uname -a` prints
+  `Linux hail 0.1.0 #1 hail in a web page wasm32 GNU/Linux` in the build of
+  v0.1.0. `nproc` counts the processors that Go counts.
+- The page writes `/etc/hostname` and `/etc/hosts`, as the installer of
+  Debian 12 writes them for the host `hail`. `hostname -f` prints `hail`,
+  `hostname -i` prints `127.0.1.1`, and `hostid` prints `007f0101`, as it
+  does on such a system.
+- `interp.Config.System` gives the part to the applets. The shell takes the
+  name of the host from it too, for `$HOSTNAME` and `\h` of a prompt. A
+  nested shell gets the same part.
+- `hostid` works in the browser now, so its row of the manifest lost
+  `browser: false` (W139).
+
+`TestHostedSystem` in `app` and `TestNamedSystem` in `applet` cover it,
+under Go and TinyGo. In the browser, each command printed what this item
+says, and a prompt of `\u@\h:\w\$ ` showed `user@hail:~$`.

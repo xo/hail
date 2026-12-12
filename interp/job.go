@@ -56,6 +56,9 @@ type family struct {
 	// users is Config.Users: the part Users of the host of the applets,
 	// and the IDs of the shell, or nil.
 	users applet.Users
+	// system is Config.System: the part System of the host of the applets,
+	// or nil.
+	system applet.System
 	// tasks counts the subshells that run on goroutines of their own, and
 	// keepers the keepers that run.
 	tasks, keepers atomic.Int32

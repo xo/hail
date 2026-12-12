@@ -285,8 +285,8 @@ func (s *Shell) appletInvocation(cmd *applet.Command, args []string) *applet.Inv
 }
 
 // appletHost returns the host of an applet: what the system gives, with the
-// terminals of Config.Terms and the users of Config.Users when the caller
-// gave them.
+// terminals of Config.Terms, the users of Config.Users and the system of
+// Config.System when the caller gave them.
 func (s *Shell) appletHost() applet.Host {
 	h := applet.SystemHost()
 	if s.fam.terms != nil {
@@ -295,7 +295,22 @@ func (s *Shell) appletHost() applet.Host {
 	if s.fam.users != nil {
 		h.Users = s.fam.users
 	}
+	if s.fam.system != nil {
+		h.System = s.fam.system
+	}
 	return h
+}
+
+// hostName returns the name of the host: the one of Config.System when it
+// gives one, or the one of the system. It is "" when neither gives one. A
+// system without uname(2), such as Windows, still has a name.
+func (s *Shell) hostName() string {
+	if s.fam.system != nil {
+		if u, err := s.fam.system.Uname(); err == nil && u.Nodename != "" {
+			return u.Nodename
+		}
+	}
+	return hostName()
 }
 
 // ids returns the IDs of the user of the shell: those of Config.Users when

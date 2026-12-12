@@ -203,7 +203,7 @@ func (s *Shell) decodePrompt(text string, vars bool) string {
 		case 'u':
 			b.WriteString(s.promptUser())
 		case 'h', 'H':
-			host := hostName()
+			host := s.hostName()
 			if c == 'h' {
 				host, _, _ = strings.Cut(host, ".")
 			}

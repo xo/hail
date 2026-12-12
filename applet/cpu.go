@@ -10,6 +10,8 @@ import (
 	"net/netip"
 	"strconv"
 	"strings"
+
+	"github.com/xo/hail/vfs"
 )
 
 // NumCPU returns the number of processors that the process can use: the
@@ -33,7 +35,12 @@ func (s systemInfo) NumCPU() (usable, installed int, err error) {
 
 // read reads at most limit bytes of the file p.
 func (s systemInfo) read(p string, limit int64) ([]byte, error) {
-	fsys, name, err := s.fs.Resolve(p)
+	return readLimit(s.fs, p, limit)
+}
+
+// readLimit reads at most limit bytes of the file p of ns.
+func readLimit(ns vfs.Namespace, p string, limit int64) ([]byte, error) {
+	fsys, name, err := ns.Resolve(p)
 	if err != nil {
 		return nil, err
 	}
@@ -115,14 +122,20 @@ func (s systemInfo) cpuQuota() int {
 // swapped. hail reads no module of NSS (D47), so it fails with an error
 // that wraps ErrNotFound when neither file gives an identifier.
 func (s systemInfo) HostID() (uint32, error) {
-	if buf, err := s.read("/etc/hostid", 4); err == nil && len(buf) == 4 {
+	return hostID(s.fs, uname)
+}
+
+// hostID returns the identifier of the host whose files ns holds, as
+// [systemInfo.HostID] finds it. uname gives the name of the host.
+func hostID(ns vfs.Namespace, uname func() (Uname, error)) (uint32, error) {
+	if buf, err := readLimit(ns, "/etc/hostid", 4); err == nil && len(buf) == 4 {
 		return binary.NativeEndian.Uint32(buf), nil
 	}
 	u, err := uname()
 	if err != nil {
 		return 0, err
 	}
-	buf, err := s.read("/etc/hosts", 1<<20)
+	buf, err := readLimit(ns, "/etc/hosts", 1<<20)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return 0, err
 	}
@@ -186,4 +199,29 @@ func (f *FixedSystem) NumCPU() (int, int, error) {
 
 func (f *FixedSystem) HostID() (uint32, error) {
 	return f.ID, f.Err
+}
+
+// NamedSystem is a part System whose fields of uname(2) the caller gives,
+// such as the system that a host page makes up for the browser build
+// (W140). Every processor that Go counts is usable and installed. HostID
+// reads /etc/hostid and /etc/hosts of FS, as [systemInfo.HostID] reads
+// those of the system.
+type NamedSystem struct {
+	// FS holds /etc/hostid and /etc/hosts.
+	FS vfs.Namespace
+	// Info holds the fields of uname(2).
+	Info Uname
+}
+
+func (s *NamedSystem) Uname() (Uname, error) {
+	return s.Info, nil
+}
+
+func (s *NamedSystem) NumCPU() (int, int, error) {
+	n := numCPU()
+	return n, n, nil
+}
+
+func (s *NamedSystem) HostID() (uint32, error) {
+	return hostID(s.FS, s.Uname)
 }

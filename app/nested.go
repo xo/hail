@@ -71,6 +71,7 @@ func runNested(ctx context.Context, inv *applet.Invocation) applet.Result {
 		ns:     inv.FS,
 		terms:  inv.Host.Terms,
 		users:  inv.Host.Users,
+		system: inv.Host.System,
 		started: func(s *interp.Shell) {
 			mu.Lock()
 			defer mu.Unlock()

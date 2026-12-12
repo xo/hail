@@ -104,6 +104,11 @@ type Config struct {
 	// $GROUPS, \u and \$ of a prompt, ~ and the tests -O and -G. nil gives
 	// the users of the system.
 	Users applet.Users
+	// System is the part System of the host that the applets get, such as
+	// the system that a host page makes up (W140). Its name of the host
+	// is $HOSTNAME and \h of a prompt too. nil gives the system of the
+	// process.
+	System applet.System
 	// Applets returns the applet of this build that a name runs, or nil.
 	// nil runs no applet. When it is set, shopt has the options
 	// applet_fallback and applet_process, and a file that the search finds
@@ -482,7 +487,7 @@ func New(cfg Config) *Shell {
 		umask:         cfg.Umask,
 		procUmask:     cfg.Umask,
 		self:          cfg.Self,
-		fam:           &family{win: hostWindows, fifo: !devFdNamesAll(), terms: cfg.Terms, users: cfg.Users},
+		fam:           &family{win: hostWindows, fifo: !devFdNamesAll(), terms: cfg.Terms, users: cfg.Users, system: cfg.System},
 		jobs:          newJobTable(),
 		files:         newFdTable(),
 		traps:         make(map[int]*trap),
