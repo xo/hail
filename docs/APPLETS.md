@@ -1163,8 +1163,8 @@ users of a real system, or starts a process of its own (W139). Examples are
 `applets/all` adds `&& !js` to each tag, so the browser build leaves the
 applet out. The generator also writes `applets/all/<name>_js.go`, under the
 same tags, which adds a command of that name that fails. It writes
-`ps: not available in the js/wasm build of hail: try a native build` and
-ends with the status 126, which bash gives to a command that it finds and
+`hail: ps: command not available in js/wasm build` and ends with the
+status 126 (W142), which bash gives to a command that it finds and
 cannot run. The name keeps its link in `/usr/bin`, so a user who types
 `ps aux` learns why it fails. A row of tier "Later" or "Out" can have the
 field too, such as `uptime`, `w` and `mount`. Its tag adds only the command

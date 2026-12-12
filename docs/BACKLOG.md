@@ -3591,7 +3591,7 @@ with `No such file or directory`.
 - The browser build leaves out the code of those applets. In its place,
   `applets/all/lacking_js.go` adds a command that writes `ps: not
   available in the js/wasm build of hail: try a native build` and ends
-  with the status 126.
+  with the status 126. W142 changes the message.
 - A hosted shell writes `/dev/null`, `/dev/zero`, `/dev/full`,
   `/dev/random` and `/dev/urandom`, owned by root with the mode 0666 and
   the device numbers of Linux, and the links `/dev/stdin`, `/dev/stdout`,
@@ -3665,3 +3665,16 @@ build gives the version that the embedding program requires.
 program that embeds hail found hail in the dependencies of its build, with
 Go and with TinyGo. hail and a standalone applet still give the version of
 hail.
+
+## W142. The message of a command that the browser build lacks: Done
+
+The maintainer asked on 2026-12-12 that a command that the browser build
+lists and cannot run write `hail: <name>: command not available in
+$GOOS/$GOARCH build`, for consistency (W139). Before, `ps` wrote `ps: not
+available in the js/wasm build of hail: try a native build`.
+
+`addLacking` in `applets/all/lacking_js.go` now writes `hail: ps: command
+not available in js/wasm build`, and still ends with the status 126. The
+message names the command as the manifest lists it, even when the user
+types its path, such as `/usr/bin/ps`. `TestBrowser` in `app` runs `ps` and
+`uptime` under Node and checks the message.

@@ -2,6 +2,7 @@ package all
 
 import (
 	"context"
+	"fmt"
 	"runtime"
 
 	"github.com/xo/hail/applet"
@@ -14,14 +15,14 @@ const lackingStatus = 126
 
 // addLacking adds to the build a command name that the browser build
 // lists in /usr/bin and cannot run, such as ps (W139). The command writes
-// a message that names a native build, and ends with lackingStatus. The
-// generated files <name>_js.go call it, for each row of
-// applets/manifest.yaml whose field browser is false.
+// "hail: ps: command not available in js/wasm build", and ends with
+// lackingStatus (W142). The generated files <name>_js.go call it, for
+// each row of applets/manifest.yaml whose field browser is false.
 func addLacking(name string) {
 	add(&applet.Command{
 		Name: name,
 		Run: func(_ context.Context, inv *applet.Invocation) applet.Result {
-			inv.Errorf("not available in the %s/%s build of hail: try a native build", runtime.GOOS, runtime.GOARCH)
+			_, _ = fmt.Fprintf(inv.Stderr, "hail: %s: command not available in %s/%s build\n", name, runtime.GOOS, runtime.GOARCH)
 			return applet.Exit(lackingStatus)
 		},
 	})

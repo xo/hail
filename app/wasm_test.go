@@ -241,8 +241,8 @@ func TestBrowser(t *testing.T) {
 				"hello 42\r\n", "<f:a>\r\n", "v=text\r\n", "hi from a file\r\n",
 				"prog: cannot execute: this build of hail cannot start a process\r\nst=126\r\n",
 				"typed\r\ngot typed\r\n", "^C", "int=130\r\n100\r\n",
-				"ps: not available in the js/wasm build of hail: try a native build\r\nps=126\r\n",
-				"uptime: not available in the js/wasm build of hail: try a native build\r\nuptime=126\r\n",
+				"hail: ps: command not available in js/wasm build\r\nps=126\r\n",
+				"hail: uptime: command not available in js/wasm build\r\nuptime=126\r\n",
 			} {
 				if !strings.Contains(screen, want) {
 					t.Errorf("the screen does not hold %q: %q", want, screen)
