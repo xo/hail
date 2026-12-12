@@ -31,6 +31,7 @@ func TestHostedConfig(t *testing.T) {
 	h.c.Input([]byte("exit\r"))
 	h.wait()
 	file := pageConfigDir + "/" + env.FileName
+	root := h.files.As(0, 0, nil)
 	for _, f := range []struct {
 		path string
 		mode fs.FileMode
@@ -38,7 +39,9 @@ func TestHostedConfig(t *testing.T) {
 		{pageConfigDir, fs.ModeDir | 0o700},
 		{file, 0o600},
 	} {
-		fsys, name, err := h.files.Resolve(f.path)
+		// The files of the page are read as root, because the directory is
+		// for the user of the page alone.
+		fsys, name, err := root.Resolve(f.path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -53,7 +56,7 @@ func TestHostedConfig(t *testing.T) {
 			t.Errorf("owner of %s = %+v, want %d", f.path, st, pageIDs.UID)
 		}
 	}
-	fsys, name, err := h.files.Resolve(file)
+	fsys, name, err := root.Resolve(file)
 	if err != nil {
 		t.Fatal(err)
 	}

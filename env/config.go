@@ -114,7 +114,14 @@ func Dir() (string, error) {
 // os.UserConfigDir, so that an applet finds the file of the shell from
 // the environment of its invocation (D58).
 func DirFrom(getenv func(string) string) (string, error) {
-	dir, err := userConfigDir(getenv)
+	return DirFor(runtime.GOOS, getenv)
+}
+
+// DirFor returns the directory of config.yaml as DirFrom does, by the rules
+// of the system goos. The shell of a web page looks like Linux on every
+// system, so it gives "linux" (W143).
+func DirFor(goos string, getenv func(string) string) (string, error) {
+	dir, err := userConfigDir(goos, getenv)
 	if err != nil {
 		return "", fmt.Errorf("finding the configuration directory: %w", err)
 	}
@@ -130,10 +137,11 @@ func PathFrom(getenv func(string) string) (string, error) {
 	return filepath.Join(dir, FileName), nil
 }
 
-// userConfigDir is os.UserConfigDir with the environment of getenv.
-func userConfigDir(getenv func(string) string) (string, error) {
+// userConfigDir is os.UserConfigDir on the system goos, with the
+// environment of getenv.
+func userConfigDir(goos string, getenv func(string) string) (string, error) {
 	var dir string
-	switch runtime.GOOS {
+	switch goos {
 	case "windows":
 		if dir = getenv("AppData"); dir == "" {
 			return "", errors.New("%AppData% is not defined")

@@ -64,8 +64,9 @@ func runHosted(cfg hostConfig) int {
 		},
 	}
 	// The shell of a page reads config.yaml from the files of the page,
-	// where hostedFiles writes one that turns on z (W143).
-	h.configDir = func() (string, error) { return env.DirFrom(h.getenv) }
+	// where hostedFiles writes one that turns on z (W143). The page looks
+	// like Linux, so the directory is that of Linux on every system.
+	h.configDir = func() (string, error) { return env.DirFor("linux", h.getenv) }
 	h.configInNS = true
 	h.dir = cfg.Dir
 	if h.dir == "" {

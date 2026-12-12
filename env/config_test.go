@@ -259,3 +259,22 @@ func indent(s string) string {
 	}
 	return b.String()
 }
+
+// TestDirFor checks that DirFor follows the rules of the system that it
+// names, and not those of the system that runs the test (W143).
+func TestDirFor(t *testing.T) {
+	vars := map[string]string{"HOME": "/home/user"}
+	getenv := func(name string) string { return vars[name] }
+	for _, tt := range []struct{ goos, want string }{
+		{"linux", "/home/user/.config"},
+		{"darwin", "/home/user/Library/Application Support"},
+	} {
+		got, err := DirFor(tt.goos, getenv)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if want := filepath.Join(tt.want, "hail"); got != want {
+			t.Errorf("DirFor(%q) = %q, want %q", tt.goos, got, want)
+		}
+	}
+}
