@@ -1,0 +1,63 @@
+# The configuration of hail. hail wrote this file when it first started at a
+# terminal, and it does not change it again. An interactive hail reads it at
+# start-up. A script does not read it, and neither does a hail that runs
+# under the name bash or sh.
+#
+# Every key is commented out, and shows its default. To change a key, remove
+# the # in front of it, and in front of its section, and change its value.
+# README.md of hail describes each key.
+
+# The primary prompt, PS1, and the secondary prompt, PS2.
+#prompt: '\s-\v\$ '
+#prompt2: '> '
+
+# The variables to set and export.
+#env:
+#  EDITOR: vim
+
+# The options of set -o and of shopt to turn on.
+#set: [noclobber]
+#shopt: [globstar]
+
+# The aliases.
+#aliases:
+#  ll: ls -l
+
+# The history: HISTFILE, HISTSIZE, HISTFILESIZE, HISTCONTROL and
+# HISTIGNORE. A list is joined with ":".
+#history:
+#  file: ~/.bash_history
+#  size: 500
+#  file_size: 500
+#  control: []
+#  ignore: []
+
+# The line editor. vi edits in vi mode, as set -o vi does. color colors the
+# line as you type it. style names the style of the colors, by its name or
+# by the path of a file. styles gives the style of a kind of word, over
+# style. bindings holds key bindings, as the lines of an inputrc file.
+#editor:
+#  vi: false
+#  color: true
+#  style: onedark
+#  styles:
+#    keyword: 'bold #c678dd'
+#  bindings:
+#    - '"\C-o": "> output"'
+
+# z jumps to a directory that you use often, as z.sh does. true turns on
+# the option hailz of shopt.
+#z: false
+
+# The bash scripts to run after the settings, in order. A relative path is
+# relative to the directory of this file.
+#source:
+#  - functions.sh
+
+# The applet nano, the small editor of hail.
+#nano:
+#  tabsize: 8
+#  tabstospaces: false
+#  finalnewline: false
+#  nohelp: false
+#  constantshow: false

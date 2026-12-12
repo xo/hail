@@ -223,6 +223,7 @@ func TestBrowser(t *testing.T) {
 				"while :; do :; done; echo after\r", "^C",
 				"echo \"int=$?\"; echo $COLUMNS\r",
 				"ps aux; echo \"ps=$?\"; uptime; echo \"uptime=$?\"\r",
+				"shopt -q hailz && echo \"z=$(type -t z)\"\r",
 				"exit 7\r",
 			}
 			out, err := exec.Command("node", append([]string{"testdata/wasm/host.cjs", execJs, wasm}, inputs...)...).Output()
@@ -243,6 +244,8 @@ func TestBrowser(t *testing.T) {
 				"typed\r\ngot typed\r\n", "^C", "int=130\r\n100\r\n",
 				"hail: ps: command not available in js/wasm build\r\nps=126\r\n",
 				"hail: uptime: command not available in js/wasm build\r\nuptime=126\r\n",
+				// The page writes a config.yaml that turns on z (W143).
+				"z=builtin\r\n",
 			} {
 				if !strings.Contains(screen, want) {
 					t.Errorf("the screen does not hold %q: %q", want, screen)

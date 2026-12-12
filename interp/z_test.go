@@ -2,6 +2,7 @@ package interp
 
 import (
 	"bytes"
+	"os"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -9,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/xo/hail/applet"
 	"github.com/xo/hail/internal/zcase"
 )
 
@@ -191,4 +193,98 @@ func runZCase(t *testing.T, c zcase.Case) zcase.Answer {
 		a.Data = []string{}
 	}
 	return a
+}
+
+// TestShoptHailz checks that shopt -s hailz turns on the builtin z, its
+// completion and the record of the working directory, and that shopt -u
+// hailz turns them off (W143).
+func TestShoptHailz(t *testing.T) {
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	sh := New(Config{
+		Name:   "bash",
+		Env:    []string{"HOME=" + dir, "PATH=/nonexistent"},
+		Dir:    dir,
+		Stdin:  strings.NewReader(""),
+		Stdout: &stdout,
+		Stderr: &stderr,
+		Umask:  0o022,
+	})
+	defer sh.close()
+	script := `shopt -q hailz; echo off=$?; type -t z; echo type=$?
+shopt -s hailz; shopt -q hailz; echo on=$?; type -t z; complete -p z
+shopt -u hailz; shopt -q hailz; echo off=$?; type -t z; echo type=$?; complete -p z 2>/dev/null; echo complete=$?
+`
+	sh.RunString(script)
+	want := `off=1
+type=1
+on=0
+builtin
+complete -o filenames -C 'z --complete "$COMP_LINE"' z
+off=1
+type=1
+complete=1
+`
+	if got := stdout.String(); got != want {
+		t.Errorf("stdout:\n%s\nwant:\n%s", got, want)
+	}
+	if stderr.Len() != 0 {
+		t.Errorf("stderr: %q", stderr.String())
+	}
+	if _, err := os.Stat(filepath.Join(dir, ".z")); err == nil {
+		t.Errorf("a shell that is not interactive wrote %s", filepath.Join(dir, ".z"))
+	}
+	// z.sh records no directory that is $HOME.
+	if err := os.Mkdir(filepath.Join(dir, "sub"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	sh.RunString("cd sub && shopt -s hailz\n")
+	if sh.BeforePrompt() {
+		t.Fatal("the shell ended")
+	}
+	if _, err := os.Stat(filepath.Join(dir, ".z")); err != nil {
+		t.Errorf("with hailz on, the prompt recorded no directory: %v", err)
+	}
+	sh.RunString("shopt -u hailz\n")
+	if err := os.Remove(filepath.Join(dir, ".z")); err != nil {
+		t.Fatal(err)
+	}
+	if sh.BeforePrompt() {
+		t.Fatal("the shell ended")
+	}
+	if _, err := os.Stat(filepath.Join(dir, ".z")); err == nil {
+		t.Errorf("with hailz off, the prompt recorded a directory")
+	}
+}
+
+// TestShoptHailzListed checks that shopt lists hailz in a build that holds
+// an applet, and not in a build without one, whose shopt lists what bash
+// lists (D48). Both take the name, and EnableZ turns it on in both.
+func TestShoptHailzListed(t *testing.T) {
+	for _, applets := range []bool{false, true} {
+		var stdout, stderr bytes.Buffer
+		cfg := Config{
+			Name:   "bash",
+			Env:    []string{"HOME=" + t.TempDir()},
+			Stdout: &stdout,
+			Stderr: &stderr,
+		}
+		if applets {
+			cfg.Applets = func(string) *applet.Command { return nil }
+		}
+		sh := New(cfg)
+		sh.EnableZ()
+		sh.RunString("[[ $(shopt) == *hailz* ]] && echo 1 || echo 0; type -t z; shopt hailz\n")
+		sh.close()
+		want := "0\nbuiltin\nhailz               \ton\n"
+		if applets {
+			want = "1\nbuiltin\nhailz               \ton\n"
+		}
+		if got := stdout.String(); got != want {
+			t.Errorf("with applets %t: %q, want %q", applets, got, want)
+		}
+	}
 }

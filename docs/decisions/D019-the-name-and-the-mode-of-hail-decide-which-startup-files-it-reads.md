@@ -1,6 +1,6 @@
 # D19. The name and the mode of hail decide which startup files it reads
 
-Status: Decided. Supersedes D3, D10, D13 and D18.
+Status: Decided. Supersedes D3, D10, D13 and D18. Amended by D59.
 
 This decision holds in one place the rules of D3, D10, D13 and D18, which the
 maintainer decided on 2026-11-28. It changes none of them. Read this one, and

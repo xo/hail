@@ -43,6 +43,9 @@ type host struct {
 	// configDir returns the directory of config.yaml. A nil configDir
 	// reads no config.yaml.
 	configDir func() (string, error)
+	// configInNS reads config.yaml through ns, and not through the file
+	// system of the OS, as for a page (W143).
+	configInNS bool
 	// term is the terminal of an interactive shell, when the host gives
 	// one, such as xterm.js in a web page. A nil term is the terminal of
 	// descriptors 0 and 2, if they are one.

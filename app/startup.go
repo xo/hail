@@ -8,6 +8,7 @@ package app
 import (
 	"context"
 	"fmt"
+	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
@@ -185,8 +186,17 @@ func (st *startup) config() bool {
 		st.warn("%v", err)
 		return false
 	}
+	// At the first start, hail makes the directory, with a config.yaml
+	// to fill in (W143). A directory that exists stays as it is.
+	if err := createConfigDir(st.h.ns, dir); err != nil {
+		st.warn("making the configuration directory %s: %s", dir, interp.ErrorText(err))
+	}
 	file := filepath.Join(dir, env.FileName)
-	conf, err := env.Load(file)
+	var fsys fs.FS
+	if st.h.configInNS {
+		fsys = nsFS{st.h.ns}
+	}
+	conf, err := env.LoadFS(fsys, file)
 	if err != nil {
 		st.warn("%v", err)
 		return false

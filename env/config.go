@@ -38,6 +38,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -199,14 +200,26 @@ var errNotYAML = errors.New("not valid YAML")
 // Load reads the configuration file at path through ox. A file that does
 // not exist gives the defaults and no error.
 func Load(path string) (*Config, error) {
+	return LoadFS(nil, path)
+}
+
+// LoadFS reads the configuration file at path in fsys through ox, as Load
+// does. fsys names the file at path without its leading "/". A nil fsys
+// reads the file system of the OS. A page that runs hail gives its own
+// file system (W143).
+func LoadFS(fsys fs.FS, path string) (*Config, error) {
 	var cfg Config
-	err := ox.RunError(context.Background(),
+	opts := []ox.Option{
 		ox.Usage("hail", "the configuration of hail"),
 		ox.Args(),
 		ox.ConfigFiles(path),
 		ox.From(&cfg),
 		ox.Exec(func() error { return nil }),
-	)
+	}
+	if fsys != nil {
+		opts = append(opts, ox.ConfigFS(fsys))
+	}
+	err := ox.RunError(context.Background(), opts...)
 	if err != nil {
 		return &cfg, fmt.Errorf("reading %s: %w", path, err)
 	}

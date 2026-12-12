@@ -16,7 +16,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 
 	"github.com/xo/hail/applet"
@@ -199,7 +198,7 @@ func run(h *host) int {
 	// bash checks the names of -O and +O after it reads every option, and
 	// before it reads the script.
 	for _, o := range cl.options {
-		if o.shopt && !slices.Contains(interp.ShoptNames(hasApplets()), o.name) {
+		if o.shopt && !interp.IsShopt(o.name, hasApplets()) {
 			fmt.Fprintf(h.stderr, "%s: line 0: %s: invalid shell option name\n", name, o.name)
 			return 2
 		}

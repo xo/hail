@@ -10,6 +10,7 @@ import (
 	"syscall"
 
 	"github.com/xo/hail/console"
+	"github.com/xo/hail/env"
 	"github.com/xo/hail/interp"
 	"github.com/xo/hail/vfs"
 )
@@ -62,6 +63,10 @@ func runHosted(cfg hostConfig) int {
 			})
 		},
 	}
+	// The shell of a page reads config.yaml from the files of the page,
+	// where hostedFiles writes one that turns on z (W143).
+	h.configDir = func() (string, error) { return env.DirFrom(h.getenv) }
+	h.configInNS = true
 	h.dir = cfg.Dir
 	if h.dir == "" {
 		h.dir = h.getenv("HOME")

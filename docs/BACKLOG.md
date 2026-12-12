@@ -3678,3 +3678,40 @@ not available in js/wasm build`, and still ends with the status 126. The
 message names the command as the manifest lists it, even when the user
 types its path, such as `/usr/bin/ps`. `TestBrowser` in `app` runs `ps` and
 `uptime` under Node and checks the message.
+
+## W143. A commented config.yaml, z in the browser build, and shopt hailz: Done
+
+The maintainer asked on 2026-12-12 that hail write its configuration file
+as usql does, that the browser build turn on z, and that an option of
+`shopt` turn on z. D59 holds the rules. The usql session asked on the same
+day for z in the demo of usql.app, which embeds hail.
+
+- `env/defaults/config.yaml` is the default file, with every key commented
+  out and set to its default, and the section `nano`. `env.DefaultConfig`
+  returns it.
+- `createConfigDir` in `app/configdir.go` makes the directory and writes
+  the file, when the directory does not exist. `startup.config` calls it
+  before it reads the file.
+- A page reads `config.yaml` through its files. `env.LoadFS` gives ox the
+  files with `ox.ConfigFS`, which ox v0.10.2 added at the request of hail.
+  hail moved from ox v0.9.1 to v0.10.2.
+- `pageConfig` in `app/hostedfs.go` writes
+  `/home/user/.config/hail/config.yaml` with `z: true`, owned by the user
+  of the page.
+- `shopt -s hailz` and `shopt -u hailz` turn z on and off, with its
+  completion and the record of directories. `EnableZ` sets the option.
+  Every build takes the name, and a build that holds an applet also lists
+  it. `interp.IsShopt` now takes whether the build holds an applet.
+
+Tests:
+
+- `TestDefaultConfig` in `env` makes sure that the default file sets
+  nothing, and that it holds each key of `Config`.
+- `TestCreateConfigDir` in `app` covers the first start, the modes, and a
+  directory that exists.
+- `TestHostedConfig` and `TestHostedConfigOwn` cover the file of a page,
+  its owner and its modes. They also cover z in the shell of the page, and
+  a page that gives its own file.
+- `TestShoptHailz` and `TestShoptHailzListed` in `interp` cover the option.
+- The transcript `complete-file` of the terminal tests now lists the
+  `.config` directory that the first start makes in the home directory.

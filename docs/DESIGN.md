@@ -1268,8 +1268,9 @@ command line, the environment, the standard descriptors, the directory,
 the namespace of files and the terminal. A build for a system fills it
 from its process, and `app/hosted.go` fills it for a page. So the browser build
 runs the same startup as every other build, and the tests run a hosted
-shell under Go and TinyGo on Linux. A hosted shell reads no `config.yaml`,
-and handles no signal.
+shell under Go and TinyGo on Linux. A hosted shell reads `config.yaml`
+through the files of the page, where the page writes one with `z: true`
+(D59). It handles no signal.
 
 A page runs hail on the thread of its event loop. The runtime of Go goes
 back to the page only when every goroutine waits, so a loop that never
@@ -1445,7 +1446,9 @@ under one license (D8).
 
 An interactive hail reads `config.yaml` from its directory under
 `os.UserConfigDir`, which is `~/.config/hail` on Linux. It never reads a
-bashrc, except under the names `bash` and `sh` (D19).
+bashrc, except under the names `bash` and `sh` (D19). When the directory
+does not exist, hail makes it, with a `config.yaml` whose keys are
+commented out, as usql does (D59).
 
 The models agreed that the file holds settings, not code. It names:
 

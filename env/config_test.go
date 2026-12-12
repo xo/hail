@@ -182,3 +182,80 @@ func TestPathFrom(t *testing.T) {
 		t.Errorf("PathFrom = %q, %v, want %q", got, err, filepath.Join(dir, FileName))
 	}
 }
+
+// TestDefaultConfig checks that the default config.yaml sets nothing, and
+// that each key of Config is in it, commented out (W143).
+func TestDefaultConfig(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, FileName)
+	if err := os.WriteFile(path, DefaultConfig(), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := Load(filepath.Join(dir, "missing.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("the default file gives %+v, want the defaults %+v", got, want)
+	}
+	// Each line that starts with "#" and then a key, or two spaces and a
+	// key, is a key that is commented out.
+	var lines []string
+	for line := range strings.Lines(string(DefaultConfig())) {
+		if rest, ok := strings.CutPrefix(line, "#"); ok && rest != "" && rest[0] != ' ' && rest[0] != '\n' || strings.HasPrefix(line, "#  ") {
+			line = rest
+		}
+		lines = append(lines, line)
+	}
+	open := strings.Join(lines, "")
+	if err := os.WriteFile(path, []byte(open), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(path); err != nil {
+		t.Fatalf("the default file without its #: %v\n%s", err, open)
+	}
+	typ := reflect.TypeFor[Config]()
+	for i := range typ.NumField() {
+		tag := typ.Field(i).Tag.Get("ox")
+		_, key, ok := strings.Cut(tag, "key:")
+		if !ok {
+			t.Fatalf("the field %s has no key", typ.Field(i).Name)
+		}
+		key, _, _ = strings.Cut(key, ",")
+		parent, child, nested := strings.Cut(key, ".")
+		var section map[string]any
+		var err error
+		if nested {
+			section, err = Section([]byte(open), parent)
+		} else {
+			section, err = Section([]byte("root:\n"+indent(open)), "root")
+			child = key
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, ok := section[child]; !ok {
+			t.Errorf("the default file has no key %s", key)
+		}
+	}
+	nano, err := Section([]byte(open), "nano")
+	if err != nil || len(nano) == 0 {
+		t.Errorf("the default file has no section nano: %v", err)
+	}
+}
+
+// indent puts two spaces before each line of s that is not empty.
+func indent(s string) string {
+	var b strings.Builder
+	for line := range strings.Lines(s) {
+		if strings.TrimSpace(line) != "" {
+			b.WriteString("  ")
+		}
+		b.WriteString(line)
+	}
+	return b.String()
+}

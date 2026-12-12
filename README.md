@@ -152,6 +152,11 @@ script that hail runs does not read it:
 | macOS | `~/Library/Application Support/hail` |
 | Windows | `%AppData%\hail` |
 
+When the directory does not exist, the first interactive hail makes it,
+with a `config.yaml` in which every key is commented out and shows its
+default. To change a key, remove the `#` in front of it. hail does not
+write the file again, even after you delete it.
+
 The file holds settings, and not code. Every key is optional:
 
 ```yaml
@@ -192,7 +197,10 @@ hail applies the settings in this order: `env`, the prompts and the history,
 
 ### Jumping to a directory with z
 
-`z: true` turns on `z`, which works as [z.sh][z] does in bash. At each
+`z: true` turns on `z`, which works as [z.sh][z] does in bash.
+`shopt -s hailz` turns it on in a shell, and `shopt -u hailz` turns it off.
+In the browser build, `z` is on, because the page writes a `config.yaml`
+with `z: true`. At each
 prompt, hail records the working directory in the file `~/.z`. `z foo` then
 changes to the directory that matches `foo` and that you use most often and
 most recently:

@@ -79,14 +79,30 @@ var shoptNames = []string{
 // applet_process runs each applet as a copy of hail.
 var appletShopts = []string{"applet_fallback", "applet_process"}
 
+// hailShopts lists the other options of shopt that only hail has. Every
+// build takes them by name, and a build that holds an applet also lists
+// them, as it lists appletShopts. So a build without an applet lists what
+// bash lists. hailz turns on the builtin z (builtin_z.go, W143).
+var hailShopts = []string{"hailz"}
+
+// IsShopt reports whether name is an option of shopt, in a build that holds
+// an applet when applets is true.
+func IsShopt(name string, applets bool) bool {
+	return slices.Contains(hailShopts, name) || slices.Contains(ShoptNames(applets), name)
+}
+
 // ShoptNames returns the options of shopt, in the order that shopt lists
 // them. With applets, the list holds the options of a build that holds an
-// applet (D48), which sort before the others.
+// applet (D48) and the other options of hail, each in its place in the
+// order.
 func ShoptNames(applets bool) []string {
 	if !applets {
 		return slices.Clone(shoptNames)
 	}
-	return append(slices.Clone(appletShopts), shoptNames...)
+	names := append(slices.Clone(appletShopts), shoptNames...)
+	names = append(names, hailShopts...)
+	slices.Sort(names)
+	return names
 }
 
 // options holds the options of a shell.
@@ -116,7 +132,7 @@ func (o options) names() []string {
 
 // isShopt reports whether name is an option of shopt of o.
 func (o options) isShopt(name string) bool {
-	return slices.Contains(o.names(), name)
+	return IsShopt(name, o.applets)
 }
 
 // newOptions returns the options that bash starts with.
@@ -223,12 +239,6 @@ func isSetOption(name string) bool {
 // line can refuse a name as bash does, before the shell exists.
 func IsOption(name string) bool {
 	return isSetOption(name)
-}
-
-// IsShopt reports whether name is an option of shopt in a build without
-// an applet. [ShoptNames] gives the options of a build with one.
-func IsShopt(name string) bool {
-	return slices.Contains(shoptNames, name)
 }
 
 // OptionDefault reports whether the option name of set -o, or of shopt
@@ -425,10 +435,7 @@ func (s *Shell) SetLetter(c byte, on bool) error {
 // Shopt turns the option of shopt name on or off, as shopt -s and the
 // command line option -O do.
 func (s *Shell) Shopt(name string, on bool) error {
-	for _, n := range s.opts.names() {
-		if n != name {
-			continue
-		}
+	if s.opts.isShopt(name) {
 		if name == "restricted_shell" {
 			// It tells whether the shell started restricted, and shopt
 			// does not change it, as in bash.
@@ -442,6 +449,9 @@ func (s *Shell) Shopt(name string, on bool) error {
 		}
 		if name == "hostcomplete" {
 			s.hostcompleteChanged(on)
+		}
+		if name == "hailz" {
+			s.zChanged(on)
 		}
 		if name == "extdebug" {
 			// bash turns set -T and set -E on or off with extdebug,

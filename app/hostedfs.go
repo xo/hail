@@ -22,6 +22,7 @@ package app
 // runs.
 
 import (
+	"bytes"
 	"errors"
 	"io/fs"
 	"path"
@@ -29,6 +30,7 @@ import (
 	"strings"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/env"
 	"github.com/xo/hail/vfs"
 )
 
@@ -126,11 +128,47 @@ func pageSystem(ns vfs.Namespace) applet.System {
 func hostedFiles(ns vfs.Namespace, names []string) (vfs.Namespace, applet.Users, error) {
 	m, ok := ns.(*vfs.Mem)
 	if !ok {
-		return ns, nil, systemFiles(ns, names)
+		if err := systemFiles(ns, names); err != nil {
+			return ns, nil, err
+		}
+		return ns, nil, pageConfig(ns)
 	}
 	user := m.As(pageIDs.UID, pageIDs.GID, pageIDs.Groups)
 	users := &applet.FileUsers{FS: user, Process: &pageIDs}
-	return user, users, systemFiles(m.As(0, 0, nil), names)
+	if err := systemFiles(m.As(0, 0, nil), names); err != nil {
+		return user, users, err
+	}
+	return user, users, pageConfig(user)
+}
+
+// pageConfigDir is the configuration directory of the user of a page.
+const pageConfigDir = pageHome + "/.config/hail"
+
+// pageConfig writes the config.yaml of a page in pageConfigDir, when the
+// directory does not exist (W143). It is the file that hail writes at its
+// first start, with z turned on. A page that gave its own directory keeps
+// it, and a shell that starts after another one only looks.
+func pageConfig(ns vfs.Namespace) error {
+	if exists(ns, pageConfigDir) {
+		return nil
+	}
+	if err := mkdirAll(ns, path.Dir(pageConfigDir)); err != nil {
+		return err
+	}
+	fsys, name, err := ns.Resolve(pageConfigDir)
+	if err != nil {
+		return err
+	}
+	if err := vfs.Mkdir(fsys, name, 0o700); err != nil {
+		return err
+	}
+	return writeNew(ns, path.Join(pageConfigDir, env.FileName), pageConfigText())
+}
+
+// pageConfigText returns the config.yaml of a page: the file that hail
+// writes at its first start, with the key z turned on.
+func pageConfigText() []byte {
+	return bytes.Replace(env.DefaultConfig(), []byte("\n#z: false\n"), []byte("\nz: true\n"), 1)
 }
 
 // systemFiles writes into ns the files that a system of Linux has: the

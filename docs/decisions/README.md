@@ -38,7 +38,7 @@ number means a decision of hail.
 | [D16](D016-ci-pins-tinygo-0-44-0-and-the-go-line-follows-it.md) | CI pins TinyGo 0.44.0, and the go line follows it | Decided. Superseded by D45 |
 | [D17](D017-ci-tests-linux-macos-windows-and-tinygo-on-linux.md) | CI tests Linux, macOS, Windows and TinyGo on Linux | Decided. Amended by D32 |
 | [D18](D018-started-as-sh-hail-acts-as-bash-does-under-that-name.md) | Started as sh, hail acts as bash does under that name | Decided. Amends D3. Superseded by D19 |
-| [D19](D019-the-name-and-the-mode-of-hail-decide-which-startup-files-it-reads.md) | The name and the mode of hail decide which startup files it reads | Decided. Supersedes D3, D10, D13 and D18 |
+| [D19](D019-the-name-and-the-mode-of-hail-decide-which-startup-files-it-reads.md) | The name and the mode of hail decide which startup files it reads | Decided. Supersedes D3, D10, D13 and D18. Amended by D59 |
 | [D20](D020-hail-has-a-browser-build-that-a-person-can-try.md) | hail has a browser build that a person can try | Decided |
 | [D21](D021-the-plumbing-of-a-browser-build-lives-in-a-shared-xo-repository.md) | The plumbing of a browser build lives in a shared xo repository | Decided. Amended by D31 |
 | [D22](D022-both-compilers-build-the-browser-build-and-the-page-ships-tinygo.md) | Both compilers build the browser build, and the page ships TinyGo | Decided |
@@ -78,3 +78,4 @@ number means a decision of hail.
 | [D56](D056-an-applet-gives-no-user-more-than-the-gnu-program-and-bash-give.md) | An applet gives no user more than the GNU program and bash give | Proposed. Amended by D58 for hail nano |
 | [D57](D057-a-wrapper-that-runs-as-a-whole-process-sets-the-attribute-on-itself-and-then-executes-its-program.md) | A wrapper that runs as a whole process sets the attribute on itself and then executes its program | Decided |
 | [D58](D058-hail-nano-is-an-applet-with-its-own-specification.md) | hail nano is an applet with its own specification | Decided. Amends D51 and D56 for this applet only |
+| [D59](D059-hail-writes-a-commented-config-yaml-at-its-first-start-and-a-page-turns-on-z.md) | hail writes a commented config.yaml at its first start, and a page turns on z | Decided. Amends D19 |

@@ -22,8 +22,8 @@ github.com/xo/magic/compress/xz v0.10.1 h1:ta394+fs+Tl0LIUMHIke6qEk+50lRSaObiM/c
 github.com/xo/magic/compress/xz v0.10.1/go.mod h1:Vg9ouVrn9AbLzTfQa8jgqM8NtGs/0gOWRuDNfjlTRH4=
 github.com/xo/magic/compress/zstd v0.6.0 h1:v/jZHke5gDcz3iJL7R53eQvCcXix3yi04YVbr1PwSI8=
 github.com/xo/magic/compress/zstd v0.6.0/go.mod h1:G+C87slkiuLhRQc4wwMNd/i5TCCi5YL2LdAQH4AiocE=
-github.com/xo/ox v0.9.1 h1:P8XzIIGoNR6LnYLw9uM8vTjGomznFgixiP1cUPvB2qQ=
-github.com/xo/ox v0.9.1/go.mod h1:wlOnzEIdFAQ2pMuDouyGrB+0anihcNQFzUVoWzTSRhg=
+github.com/xo/ox v0.10.2 h1:troaaSZ/hZuhSPRdXCXxytDLspipyWzHdQQvBE3C/zs=
+github.com/xo/ox v0.10.2/go.mod h1:wlOnzEIdFAQ2pMuDouyGrB+0anihcNQFzUVoWzTSRhg=
 github.com/xo/ox/yaml v0.2.0 h1:1vRr9VZ4Lgik+5nv9+5tTIOZvu0iIY6ZUIvO6DrdkXA=
 github.com/xo/ox/yaml v0.2.0/go.mod h1:OnvQRMMP/+Z3Yrxb24Ns47VcSgpGOWunhXCzHRVpn8Y=
 github.com/xo/rline v0.19.0 h1:P1OzEANxEkzTQCqVTw/95a2HMztn1nVG8Ukmx1lP/rU=

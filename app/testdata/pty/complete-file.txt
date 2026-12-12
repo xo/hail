@@ -56,7 +56,7 @@ screen:
 |test$ ls dir/inner.txt
 |dir/inner.txt
 |test$ cat
-|dir/          file-one.txt  other.txt
+|.config/      dir/          file-one.txt  other.txt
 |test$ cat
 |(cursor at row 7, column 11)
 
@@ -68,7 +68,7 @@ screen:
 |test$ ls dir/inner.txt
 |dir/inner.txt
 |test$ cat
-|dir/          file-one.txt  other.txt
+|.config/      dir/          file-one.txt  other.txt
 |test$ cat other.txt
 |(cursor at row 7, column 21)
 
@@ -80,7 +80,7 @@ screen:
 |test$ ls dir/inner.txt
 |dir/inner.txt
 |test$ cat
-|dir/          file-one.txt  other.txt
+|.config/      dir/          file-one.txt  other.txt
 |test$ cat other.txt
 |test$
 |(cursor at row 8, column 7)

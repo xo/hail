@@ -8,9 +8,10 @@ package interp
 // _z of z.sh under bash. z.sh is under the WTFPL, and no line of it is here.
 // zawk.go holds the rules of awk that z.sh depends on.
 //
-// The builtin is off until config.yaml turns it on (EnableZ), because bash
-// has no builtin of that name. enable -f also turns it on, as for the
-// other loadable builtins of hail.
+// The builtin is off until shopt -s hailz turns it on, because bash has no
+// builtin of that name. z: true in config.yaml turns on hailz (EnableZ).
+// enable -f also turns on the builtin, as for the other loadable builtins
+// of hail, but does not record the directories.
 
 import (
 	"cmp"
@@ -44,11 +45,29 @@ func init() {
 // best match starts in z.sh.
 const zMaxRank = -9999999999
 
-// EnableZ turns on the builtin z, its completion, and the record of the
-// working directory before each prompt (BeforePrompt). An interactive hail
-// calls it when config.yaml holds z: true. As z.sh does when bash sources
-// it, it warns when the data file is a directory. It keeps $?.
+// EnableZ turns on the option hailz of shopt. An interactive hail calls it
+// when config.yaml holds z: true. It turns on z in a build without an
+// applet too, whose shopt does not list hailz.
 func (s *Shell) EnableZ() {
+	s.opts.shopt["hailz"] = true
+	s.zChanged(true)
+}
+
+// zChanged turns on or off the builtin z, its completion, and the record of
+// the working directory before each prompt (BeforePrompt), as shopt turns
+// hailz on or off. On, it warns when the data file is a directory, as z.sh
+// does when bash sources it. It keeps $?.
+func (s *Shell) zChanged(on bool) {
+	status := s.status
+	defer func() { s.status = status }()
+	if !on {
+		if s.loaded["z"] {
+			s.RunString("complete -r z 2>/dev/null")
+		}
+		delete(s.loaded, "z")
+		s.zRecords = false
+		return
+	}
 	if s.loaded == nil {
 		s.loaded = make(map[string]bool)
 	}
@@ -61,9 +80,7 @@ func (s *Shell) EnableZ() {
 	if s.unaryTest(syntax.UnaryPredicateFileExistsAndIsDir, data) {
 		_, _ = s.writeOut("z", "ERROR: z.sh's datafile ("+data+") is a directory.\n")
 	}
-	status := s.status
 	s.RunString(zComplete)
-	s.status = status
 }
 
 // zRecord records the working directory in the data file of z, as the hook
