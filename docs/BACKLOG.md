@@ -3640,3 +3640,28 @@ has no uname(2), and `$HOSTNAME` was not set.
 `TestHostedSystem` in `app` and `TestNamedSystem` in `applet` cover it,
 under Go and TinyGo. In the browser, each command printed what this item
 says, and a prompt of `\u@\h:\w\$ ` showed `user@hail:~$`.
+
+## W141. The version of hail in a program that embeds it: Done
+
+The usql session found on 2026-12-12 that the demo of usql-site, which
+embeds hail v0.1.1, printed the version of usql-site as the release of the
+kernel in `uname -a` (W140). The maintainer asked for a fix on the same
+day.
+
+`app.version()` and `applet.Version()` took the version of the main module
+of the build. In the program of hail, that module is hail. In a program
+that embeds hail, such as usql, it is the embedding program. So there
+`hail --version`, `$HAIL_VERSION`, the `--version` of each applet and the
+release of the kernel of the page all named the version of that program.
+
+`applet.Version()` now takes the version of the module
+`github.com/xo/hail`, from the dependencies of the build when hail is not
+the main module, and from its replacement when a `replace` replaces it. A
+replacement by a directory has no version, so it gives `(devel)`.
+`app.version()` calls it. TinyGo does not record a `replace`, so a TinyGo
+build gives the version that the embedding program requires.
+
+`TestModuleVersion` in `applet` covers it, under Go and TinyGo. A small
+program that embeds hail found hail in the dependencies of its build, with
+Go and with TinyGo. hail and a standalone applet still give the version of
+hail.

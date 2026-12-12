@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"runtime/debug"
+	"slices"
 	"syscall"
 
 	"github.com/xo/hail/internal/sigdie"
@@ -78,12 +79,40 @@ func Process(cmd *Command) *Invocation {
 	}
 }
 
+// modulePath is the path of the module of hail.
+const modulePath = "github.com/xo/hail"
+
 // Version returns the version of hail, from the information of the build.
 func Version() string {
-	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" {
-		return info.Main.Version
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		return "(devel)"
 	}
-	return "(devel)"
+	return moduleVersion(info)
+}
+
+// moduleVersion returns the version of the module of hail in info. hail is
+// the main module of its own program. A program that embeds hail, such as
+// usql, is the main module of its build, and hail is one of its
+// dependencies. A replaced module gives the version of its replacement.
+func moduleVersion(info *debug.BuildInfo) string {
+	m := &info.Main
+	if m.Path != modulePath {
+		i := slices.IndexFunc(info.Deps, func(d *debug.Module) bool {
+			return d.Path == modulePath
+		})
+		if i < 0 {
+			return "(devel)"
+		}
+		m = info.Deps[i]
+	}
+	if m.Replace != nil {
+		m = m.Replace
+	}
+	if m.Version == "" {
+		return "(devel)"
+	}
+	return m.Version
 }
 
 // SIGPIPE is the signal 13, which ends a program that writes to a pipe with

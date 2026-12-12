@@ -16,10 +16,10 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"runtime/debug"
 	"slices"
 	"strings"
 
+	"github.com/xo/hail/applet"
 	"github.com/xo/hail/interp"
 	"github.com/xo/hail/repl"
 	"github.com/xo/hail/vfs"
@@ -757,8 +757,5 @@ func bashPath(ns vfs.Namespace, name, dir, path, exe string) string {
 
 // version returns the version of hail, from the information of the build.
 func version() string {
-	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" {
-		return info.Main.Version
-	}
-	return "(devel)"
+	return applet.Version()
 }
