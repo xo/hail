@@ -3715,3 +3715,21 @@ Tests:
 - `TestShoptHailz` and `TestShoptHailzListed` in `interp` cover the option.
 - The transcript `complete-file` of the terminal tests now lists the
   `.config` directory that the first start makes in the home directory.
+
+## W144. The dependencies on 2026-12-15: Done
+
+The maintainer asked on 2026-12-15 to update every dependency before the
+release v0.1.4.
+
+- magic moved from v0.10.3 to v0.10.4, which follows file at commit
+  10b79dc6. The reference of the applet `file` moved to that commit too
+  (D51). The answers of file to the cases did not change.
+- transit and its modules `grammars/bash` and `styles` moved from v0.8.2
+  to v0.9.0. The bundled styles in `repl/bundled.go` name v0.9.0.
+- go-runewidth moved to v0.0.33, klauspost/compress to v1.21.0,
+  `golang.org/x/crypto` to v0.61.0, `golang.org/x/sys` to v0.51.0,
+  `golang.org/x/tools` to v0.54.0 and `golang.org/x/mod` to v0.44.0.
+- In the module `test`, cdproto moved to v0.161.8.
+
+The probe passes under Go and TinyGo, as rule 13 of AGENTS.md asks after a
+change to the version of transit.

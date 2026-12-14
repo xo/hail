@@ -3,7 +3,7 @@ module github.com/xo/hail/test
 go 1.27.4
 
 require (
-	github.com/chromedp/cdproto v0.161.4
+	github.com/chromedp/cdproto v0.161.8
 	github.com/chromedp/chromedp v0.24.8
 )
 

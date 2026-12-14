@@ -355,7 +355,8 @@ and the peer session `magic` maintain it. A change that the applet needs in
 it goes to that repository, by rule 7 of AGENTS.md. The reference is file
 5.48, under the BSD license, and the applet gives its messages, flags and
 statuses (W120). On 2026-12-10 the maintainer moved the reference to file
-at commit 43504829, after 5.48, which magic v0.10.3 follows (D51).
+at commit 43504829, after 5.48, which magic v0.10.3 follows (D51). On
+2026-12-15 it moved to commit 10b79dc6, which magic v0.10.4 follows.
 
 On the same day the maintainer chose how the work splits:
 

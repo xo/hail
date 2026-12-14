@@ -691,15 +691,15 @@ compares the answer with the golden one.
    because the reference prints only its release:
 
    ```bash
-   git clone https://github.com/file/file /var/tmp/file-43504829/src
+   git clone https://github.com/file/file /var/tmp/file-10b79dc6/src
    ```
 
    ```bash
-   cd /var/tmp/file-43504829/src && git checkout 43504829 && autoreconf -fi && ./configure --prefix=/var/tmp/file-43504829/inst && make && make install
+   cd /var/tmp/file-10b79dc6/src && git checkout 10b79dc6 && autoreconf -fi && ./configure --prefix=/var/tmp/file-10b79dc6/inst && make && make install
    ```
 
    ```bash
-   TMPDIR=/dev/shm PATH=/var/tmp/file-43504829/inst/bin:$PATH go run ./internal/cmd/appletgolden -commit 43504829 file
+   TMPDIR=/dev/shm PATH=/var/tmp/file-10b79dc6/inst/bin:$PATH go run ./internal/cmd/appletgolden -commit 10b79dc6 file
    ```
 
    The reference of `icdiff` is the release that

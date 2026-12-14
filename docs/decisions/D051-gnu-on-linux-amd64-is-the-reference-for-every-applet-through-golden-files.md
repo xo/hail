@@ -61,6 +61,8 @@ of coreutils, findutils and diffutils. The maintainer stated this on
 - A reference can be pinned at a commit after its release, when a
   maintainer decides so. The maintainer decided on 2026-12-10 that `file`
   follows file at commit 43504829, after 5.48, which magic v0.10.3 follows.
+  On 2026-12-15 the maintainer moved it to commit 10b79dc6, which magic
+  v0.10.4 follows.
   The manifest gives the commit beside the release, and the version of the
   applet names it. The reference prints the version of its release, so
   `appletgolden` records it only with `-commit`, which names the commit.

@@ -1,6 +1,6 @@
-# The answers of file-5.48 at commit 43504829 to the cases in testdata/applets/file.yaml,
+# The answers of file-5.48 at commit 10b79dc6 to the cases in testdata/applets/file.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: file-5.48 at commit 43504829
+reference: file-5.48 at commit 10b79dc6
 cases:
 - name: kinds of files
   stdout: "a:      ASCII text\nempty:  empty\nd:      directory\nla:     symbolic link to a\nlb:     broken symbolic link to nope\nnofile: cannot open `nofile' (No such file or directory)\n"
@@ -1391,7 +1391,7 @@ cases:
 - name: the version
   stdout: |
     file-5.48
-    magic file from /var/tmp/file-43504829/inst/share/misc/magic
+    magic file from /var/tmp/file-10b79dc6/inst/share/misc/magic
     seccomp support included
     Landlock support included
   stderr: ""
