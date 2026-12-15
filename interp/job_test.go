@@ -35,11 +35,16 @@ func TestJobs(t *testing.T) {
 	})
 }
 
+// TestCoprocesses checks coprocesses. A coprocess that ended loses its
+// variables when the shell reaps it (reapCoprocs). On a busy host that can
+// happen before the next line of the script reads them. So each coprocess
+// that the script reads from waits for a last line from the shell before
+// it ends.
 func TestCoprocesses(t *testing.T) {
 	check(t, []scriptTest{
-		{name: "both ways", script: "coproc { read l; echo \"got $l\"; }\necho hi >&${COPROC[1]}\nread r <&${COPROC[0]}; echo $r; wait",
+		{name: "both ways", script: "coproc { read l; echo \"got $l\"; read; }\necho hi >&${COPROC[1]}\nread r <&${COPROC[0]}; echo $r; echo >&${COPROC[1]}; wait",
 			stdout: "got hi\n"},
-		{name: "named", script: "coproc C { echo named; }\nread r <&${C[0]}; echo $r; [ $C_PID = $! ]; echo $?; wait", stdout: "named\n0\n"},
+		{name: "named", script: "coproc C { echo named; read; }\nread r <&${C[0]}; echo $r; [ $C_PID = $! ]; echo $?; echo >&${C[1]}; wait", stdout: "named\n0\n"},
 		{name: "simple command", script: "coproc cat\necho line >&${COPROC[1]}\nread r <&${COPROC[0]}; echo $r\neval \"exec ${COPROC[1]}>&-\"; wait",
 			stdout: "line\n"},
 		{name: "status", script: "coproc { exit 4; }\necho $?; wait $!; echo $?", stdout: "0\n4\n"},
@@ -48,7 +53,7 @@ func TestCoprocesses(t *testing.T) {
 			stdout: "1\n", stderr: "bash: line 2: ${COPROC[1]}: Bad file descriptor\n"},
 		{name: "a child does not get the descriptors", script: "coproc { cat >out; }\nsh -c 'echo x >&60' 2>/dev/null || echo failed\neval \"exec ${COPROC[1]}>&-\"; wait; wc -c <out | tr -d ' '",
 			stdout: "failed\n0\n"},
-		{name: "in a function", script: "f() { coproc { echo in f; }; }\nf; read r <&${COPROC[0]}; echo $r; wait", stdout: "in f\n"},
+		{name: "in a function", script: "f() { coproc { echo in f; read; }; }\nf; read r <&${COPROC[0]}; echo $r; echo >&${COPROC[1]}; wait", stdout: "in f\n"},
 		{name: "wait unsets the variables", script: "coproc { :; }\nwait $!; echo \"[${COPROC[@]}] [$COPROC_PID]\"", stdout: "[] []\n"},
 	})
 }
