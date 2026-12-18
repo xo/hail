@@ -3472,8 +3472,7 @@ decision and the differences.
   files, the environment and the file system of the invocation.
 - `system()`, `cmd | getline` and `print | cmd` are off, because GoAWK
   starts a command with `os/exec`. They need a hook in GoAWK to run
-  through the runner of the invocation. A maintainer decides whether to
-  ask GoAWK for one.
+  through the runner of the invocation. W146 turns them on.
 - The manifest gives `awk` the tier 3 and the reference GNU awk 5.4.1.
   The applet does not print the version line of GNU awk.
 
@@ -3748,3 +3747,67 @@ often ended first.
 gives the keys at the next call. `TestConsoleSessionResizeFirst` in `app`
 resizes the console and types a key 100 times. Before the fix, it failed
 under TinyGo on the seventh pass.
+
+## W146. A copy of GoAWK, and the commands of awk: Done
+
+The maintainer decided on 2026-12-18 that hail keeps a copy of GoAWK, with
+the hook `Config.Exec` of benhoyt/goawk#329, and follows the commits of
+GoAWK (D60). The copy turns on `system()`, `cmd | getline` and
+`print | cmd` in the applet awk.
+
+- `applets/awk/internal/goawk` holds the packages of GoAWK v1.33.0 that the
+  applet uses, their tests and `LICENSE.txt`. `upstream.txt` names the
+  commit. go.mod no longer names the module.
+- The copy has no `os/exec` and no default of the operating system. A
+  `Config` with no `Exec` runs no command, and `Config.Now` gives the
+  clock to `srand()`. `host_test.go` gives the tests of GoAWK the parts of
+  the operating system. Five places in the tests of GoAWK changed: the
+  cases of `ShellCommand`, the test of the streams of `os/exec`, the test
+  of `os.Root` under TinyGo, and two lines that failed `go vet`.
+- The applet runs each command as `/bin/sh -c LINE` through the runner of
+  the invocation, and gives the status of GNU awk. Four cases of
+  `testdata/applets/awk.yaml` run commands, through a shell in memory, in
+  place of two cases that were skipped. `TestCommandStatus` checks the
+  status of an exit and of a signal.
+- `appletvet` checks the copy, with exceptions for `reflect`, a
+  `*rand.Rand` of each run, and the goroutine of a command of a pipe.
+- `contrib/goawk.sh` lists and applies the new commits of GoAWK.
+  CONTRIBUTING says when to run it.
+
+The tests of the copy and of the applet pass under Go. The tests of the
+applet pass under TinyGo. Under TinyGo, four cases of `TestInterp` of the
+copy fail on the format of NaN and on `%c` of 256. That code is the same as
+in the module. A script under hail gives the same answers as GNU awk for
+each form of command, its exit status and a signal.
+
+## W147. Errors, directories and functions of GNU awk in awk: Done
+
+The maintainer asked on 2026-12-18 for two groups of work on the applet
+awk. The first group makes the applet answer as GNU awk where it differed.
+The second adds the functions of GNU awk that scripts use most. Each change
+in the copy of GoAWK has a comment that starts with `hail:` (D60).
+
+- An error at run time names its line and the input, as in
+  `awk: cmd. line:3: (FILENAME=- FNR=1) fatal: division by zero attempted`.
+  `internal/compiler/lines.go` in the copy keeps the line of the first
+  opcode of each statement. `execute` reads it only when it returns an
+  error, through `atLine`. A `defer` in `execute` made each call of a
+  function of the program use more stack, and under TinyGo the test of
+  the limit on the depth of calls ran out of stack.
+  `interp.Error` gains `Line`, `Input` and `Unwrap`.
+- A directory operand gives the warning of GNU awk and is skipped, through
+  the new `Config.SkipOperand`.
+- `%c` of a number out of the range of a byte converts through `int64`, so
+  Go and TinyGo give the same byte.
+- `gensub` is a builtin of the copy, because its first argument can be a
+  regular expression. A third argument that is not "g" and less than 1
+  gives the warning of GNU awk through the new `Config.Warning`.
+- `strftime`, `systime`, `mktime`, `and`, `or`, `xor`, `compl`, `lshift`
+  and `rshift` are Go functions of `Config.Funcs`, in
+  `applets/awk/gawk.go`. They read the clock and the zone of the
+  invocation, and `strftime` uses `applets/internal/date`.
+
+Three cases of `testdata/applets/awk.yaml` that were skipped and 28 new
+cases run against GNU awk 5.4.1. The sign of NaN still differs between Go
+and TinyGo, as GoAWK marks it.
+

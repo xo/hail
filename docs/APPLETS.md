@@ -469,11 +469,12 @@ answered the questions of the applet on the same day:
 The maintainer decided on 2026-12-12 that `awk` is an applet that runs
 GoAWK, and that it does not have to give every answer of GNU awk (W137).
 This changes rule 3 of the request for `awk`. GoAWK is an interpreter of
-AWK in pure Go by Ben Hoyt, under the MIT license. hail imports it as the
-module `github.com/benhoyt/goawk`, at v1.33.0, and holds no copy of its
-code. The cases compare the applet with GNU awk 5.4.1, the `awk` of Arch
-Linux. The packages `interp`, `parser` and `lexer` of GoAWK are on the
-list of imports that `appletvet` allows.
+AWK in pure Go by Ben Hoyt, under the MIT license. The maintainer decided
+on 2026-12-18 that hail keeps a copy of its code, in
+`applets/awk/internal/goawk`, and follows its commits (D60, W146). The copy
+is at v1.33.0, with the hook `Config.Exec` that hail offered to GoAWK.
+`appletvet` checks the copy as a part of the applet. The cases compare the
+applet with GNU awk 5.4.1, the `awk` of Arch Linux.
 
 The applet takes `-F`, `-f` and `-v` of POSIX, with their long names of
 GNU awk. It also takes `-e`, `-k` (`--csv`), `--help` and `--version`.
@@ -485,25 +486,31 @@ world from the invocation (D49):
 - The files, for the file operands, `getline < FILE`, `print > FILE` and
   `print >> FILE`. The applet opens them through the invocation (rule 12
   of AGENTS.md).
+- The clock and the zone, for `srand()`, `systime()`, `strftime()` and
+  `mktime()`.
+- The commands of `system()`, `cmd | getline` and `print | cmd`. The
+  applet runs each one as `/bin/sh -c LINE` through the runner of the
+  invocation, as GNU awk runs it. `system()` and `close()` give its exit
+  status, or 256 plus the signal that ended it, as in GNU awk. An
+  invocation with no runner, such as one in a unit test, runs no command.
+  A program that uses one ends with the status 2 and a message such as
+  `awk: fatal: can't call system(): the applet awk does not run commands`.
 
-GoAWK starts a command for `system()`, `cmd | getline` and `print | cmd`
-with `os/exec`. Its configuration has no hook to give it another runner,
-and an applet does not start a process itself (rule 14 of AGENTS.md). So
-the applet turns these off with the option `NoExec` of GoAWK. A program
-that uses one ends with the status 2 and a message such as
-`awk: fatal: can't call system(): the applet awk does not run commands`.
-To run these commands through the runner of the invocation, GoAWK needs a
-hook for the start of a command. A maintainer decides whether to ask
-GoAWK for one.
+`contrib/goawk.sh` follows GoAWK. CONTRIBUTING says how.
 
 The applet also differs from GNU awk in these ways:
 
-- Most extensions of GNU awk are missing, such as `gensub`, `asort`,
-  `strftime`, `systime`, `IGNORECASE` and `PROCINFO`.
-- A syntax error and an error at run time have the words of GoAWK, and
-  an error at run time does not name the line of the program.
-- A directory operand ends the applet with an error. GNU awk warns and
-  skips it.
+- The applet has these extensions of GNU awk: `gensub`, `strftime`,
+  `systime`, `mktime`, `and`, `or`, `xor`, `compl`, `lshift` and `rshift`
+  (W147). As in GNU awk, a function of the program cannot take one of
+  their names. `mktime` reads the flag of daylight saving time and does
+  not use it, because the zone gives the offset.
+- Most other extensions of GNU awk are missing, such as `asort`, `asorti`,
+  `IGNORECASE`, `PROCINFO`, `BEGINFILE`, `FPAT` and `|&`.
+- A syntax error has the words of GoAWK.
+- An error at run time names the line of the program and the input, as
+  in GNU awk. A division by zero and a negative `NF` have the words of
+  GNU awk. Other errors at run time have the words of GoAWK.
 - Under its own name, an applet prints the version line of its reference
   first (D53). The applet awk does not print "GNU Awk", because a script
   that finds those words uses the extensions of GNU awk.
@@ -1572,7 +1579,8 @@ When the tests run:
   GNU programs only give the answers to compare. The same holds for icdiff
   and Python, which are under the PSF license. `icdiff` is written from
   the behavior of icdiff, and not from its code (W133).
-- The applet awk runs GoAWK, a module under the MIT license (W137).
+- The applet awk runs a copy of GoAWK, under the MIT license, in
+  `applets/awk/internal/goawk` (W137, D60).
   GNU programs only give the answers to compare.
 - The applet `sed` holds a copy of Go.Sed, under the MIT license, in
   `applets/sed/internal/gosed`, with the license of Go.Sed in that folder

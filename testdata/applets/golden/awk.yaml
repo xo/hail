@@ -391,6 +391,41 @@ cases:
   stdout: ""
   stderr: "awk: cmd. line:1: fatal: division by zero attempted\n"
   status: 2
+- name: a modulo by zero
+  stdout: ""
+  stderr: "awk: cmd. line:1: fatal: division by zero attempted in `%'\n"
+  status: 2
+- name: an error on the third line
+  stdout: ""
+  stderr: "awk: cmd. line:3: fatal: division by zero attempted\n"
+  status: 2
+- name: an error in a function
+  stdout: ""
+  stderr: "awk: cmd. line:2: fatal: division by zero attempted\n"
+  status: 2
+- name: an error in an action
+  stdout: |
+    a
+  stderr: "awk: cmd. line:2: (FILENAME=- FNR=1) fatal: division by zero attempted\n"
+  status: 2
+- name: an error in a file of -f
+  stdout: |
+    x
+  stderr: "awk: p.awk:3: fatal: NF set to negative value\n"
+  status: 2
+  files:
+  - path: p.awk
+    data: |
+      BEGIN {
+        print "x"
+        NF = -1
+      }
+    mode: "644"
+- name: an error in a second part of -e
+  stdout: |
+    1
+  stderr: "awk: cmd. line:2: fatal: division by zero attempted in `%'\n"
+  status: 2
 - name: a syntax error
   stdout: ""
   stderr: "awk: cmd. line:1: BEGIN { print\nawk: cmd. line:1:              ^ unexpected newline or end of string\n"
@@ -403,14 +438,29 @@ cases:
   stdout: ""
   stderr: "awk: `x' argument to `-v' not in `var=value' form\n\nUsage: awk [POSIX or GNU style options] -f progfile [--] file ...\nUsage: awk [POSIX or GNU style options] [--] 'program' file ...\nPOSIX options:\t\tGNU long options: (standard)\n\t-f progfile\t\t--file=progfile\n\t-F fs\t\t\t--field-separator=fs\n\t-v var=val\t\t--assign=var=val\nShort options:\t\tGNU long options: (extensions)\n\t-b\t\t\t--characters-as-bytes\n\t-c\t\t\t--traditional\n\t-C\t\t\t--copyright\n\t-d[file]\t\t--dump-variables[=file]\n\t-D[file]\t\t--debug[=file]\n\t-e 'program-text'\t--source='program-text'\n\t-E file\t\t\t--exec=file\n\t-g\t\t\t--gen-pot\n\t-h\t\t\t--help\n\t-i includefile\t\t--include=includefile\n\t-I\t\t\t--trace\n\t-k\t\t\t--csv\n\t-l library\t\t--load=library\n\t-L[fatal|invalid|no-ext]\t--lint[=fatal|invalid|no-ext]\n\t-M\t\t\t--bignum\n\t-N\t\t\t--use-lc-numeric\n\t-n\t\t\t--non-decimal-data\n\t-o[file]\t\t--pretty-print[=file]\n\t-O\t\t\t--optimize\n\t-p[file]\t\t--profile[=file]\n\t-P\t\t\t--posix\n\t-r\t\t\t--re-interval\n\t-s\t\t\t--no-optimize\n\t-S\t\t\t--sandbox\n\t-t\t\t\t--lint-old\n\t-V\t\t\t--version\n\nTo report bugs, use the `gawkbug' program.\nFor full instructions, see the node `Bugs' in `gawk.info'\nwhich is section `Reporting Problems and Bugs' in the\nprinted version.  This same information may be found at\nhttps://www.gnu.org/software/gawk/manual/html_node/Bugs.html.\nPLEASE do NOT try to report bugs by posting in comp.lang.awk,\nor by using a web forum such as Stack Overflow.\n\nSource code for gawk formal releases may be obtained from\nhttps://ftp.gnu.org/gnu/gawk/.\n\nSource code for gawk beta releases may be obtained from\nhttps://www.skeeve.com/gawk/.\n\nAlpha and beta releases have a version number >= 60 or that end in a letter.\n\ngawk is a pattern scanning and processing language.\nBy default it reads standard input and writes standard output.\n\nExamples:\n\tawk '{ sum += $1 }; END { print sum }' file\n\tawk -F: '{ print $1 }' /etc/passwd\n"
   status: 1
-- name: system is off
+- name: system runs a command
   stdout: |
+    a
     hi
+    0
   stderr: ""
   status: 0
-- name: a pipe to a command is off
+- name: a pipe from a command
   stdout: |
-    x
+    y
+    0
+  stderr: ""
+  status: 0
+- name: a pipe to a command
+  stdout: |
+    B
+    c
+  stderr: ""
+  status: 0
+- name: each record to a command
+  stdout: |
+    1
+    2
   stderr: ""
   status: 0
 - name: a file that does not open to write
@@ -430,6 +480,119 @@ cases:
     data: |
       line one
     mode: "644"
+- name: a directory operand alone
+  stdout: ""
+  stderr: "awk: warning: command line argument `d' is a directory: skipped\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: getline from a directory
+  stdout: |
+    -1
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: the functions of bits
+  stdout: |
+    8 14 6 3 9007199254740991 1099511627776 128 2 0
+  stderr: ""
+  status: 0
+- name: a negative value to and
+  stdout: ""
+  stderr: "awk: cmd. line:1: fatal: and: argument 1 negative value -1 is not allowed\n"
+  status: 2
+- name: and with one argument
+  stdout: ""
+  stderr: "awk: cmd. line:2: fatal: and: called with less than two arguments\n"
+  status: 2
+- name: a negative value to compl
+  stdout: ""
+  stderr: "awk: cmd. line:1: fatal: compl(-1.000000): negative value is not allowed\n"
+  status: 2
+- name: a negative shift
+  stdout: ""
+  stderr: "awk: cmd. line:1: fatal: lshift(1.000000, -1.000000): negative values are not allowed\n"
+  status: 2
+- name: strftime in UTC
+  stdout: |
+    1970-01-01 00:00:00 GMT
+  stderr: ""
+  status: 0
+- name: strftime in a zone
+  stdout: |
+    1970-01-01 09:00 JST +0900
+  stderr: ""
+  status: 0
+- name: strftime of a negative stamp
+  stdout: |
+    -1 1969-12-31 23:59:59
+  stderr: ""
+  status: 0
+- name: strftime with no argument
+  stdout: |
+    1 6
+  stderr: ""
+  status: 0
+- name: strftime of a stamp in a field
+  stdout: |
+    Tuesday 14 November 2023
+    Thursday 01 January 1970
+  stderr: ""
+  status: 0
+- name: mktime
+  stdout: |
+    86400 1709251200 1735783321 -1 1704067200
+  stderr: ""
+  status: 0
+- name: mktime in a zone
+  stdout: |
+    0
+  stderr: ""
+  status: 0
+- name: systime
+  stdout: |
+    1 1
+  stderr: ""
+  status: 0
+- name: gensub
+  stdout: "f00 b00 baab aba[b] -a-b-c- f\\o\\o\n"
+  stderr: ""
+  status: 0
+- name: gensub with the match and a missing group
+  stdout: |
+    a<b||>c<b||> a&c aqc
+  stderr: ""
+  status: 0
+- name: gensub on the record
+  stdout: |
+    aBcB abcb
+  stderr: ""
+  status: 0
+- name: gensub with a regex in a string
+  stdout: |
+    f0 b0 -a-b-
+  stderr: ""
+  status: 0
+- name: gensub past the last match
+  stdout: |
+    foo
+  stderr: ""
+  status: 0
+- name: gensub with a bad third argument
+  stdout: |
+    f0o
+    f0o
+  stderr: "awk: cmd. line:2: warning: gensub: third argument `x' treated as 1\nawk: cmd. line:3: warning: gensub: third argument `0' treated as 1\n"
+  status: 0
+- name: a function of the program named as a function of GNU awk
+  stdout: ""
+  stderr: "awk: cmd. line:1: function and(a, b) { return \"mine\" }\nawk: cmd. line:1:          ^ `and' is a built-in function, it cannot be redefined\n"
+  status: 1
 - name: the help
   stdout: "Usage: awk [POSIX or GNU style options] -f progfile [--] file ...\nUsage: awk [POSIX or GNU style options] [--] 'program' file ...\nPOSIX options:\t\tGNU long options: (standard)\n\t-f progfile\t\t--file=progfile\n\t-F fs\t\t\t--field-separator=fs\n\t-v var=val\t\t--assign=var=val\nShort options:\t\tGNU long options: (extensions)\n\t-b\t\t\t--characters-as-bytes\n\t-c\t\t\t--traditional\n\t-C\t\t\t--copyright\n\t-d[file]\t\t--dump-variables[=file]\n\t-D[file]\t\t--debug[=file]\n\t-e 'program-text'\t--source='program-text'\n\t-E file\t\t\t--exec=file\n\t-g\t\t\t--gen-pot\n\t-h\t\t\t--help\n\t-i includefile\t\t--include=includefile\n\t-I\t\t\t--trace\n\t-k\t\t\t--csv\n\t-l library\t\t--load=library\n\t-L[fatal|invalid|no-ext]\t--lint[=fatal|invalid|no-ext]\n\t-M\t\t\t--bignum\n\t-N\t\t\t--use-lc-numeric\n\t-n\t\t\t--non-decimal-data\n\t-o[file]\t\t--pretty-print[=file]\n\t-O\t\t\t--optimize\n\t-p[file]\t\t--profile[=file]\n\t-P\t\t\t--posix\n\t-r\t\t\t--re-interval\n\t-s\t\t\t--no-optimize\n\t-S\t\t\t--sandbox\n\t-t\t\t\t--lint-old\n\t-V\t\t\t--version\n\nTo report bugs, use the `gawkbug' program.\nFor full instructions, see the node `Bugs' in `gawk.info'\nwhich is section `Reporting Problems and Bugs' in the\nprinted version.  This same information may be found at\nhttps://www.gnu.org/software/gawk/manual/html_node/Bugs.html.\nPLEASE do NOT try to report bugs by posting in comp.lang.awk,\nor by using a web forum such as Stack Overflow.\n\nSource code for gawk formal releases may be obtained from\nhttps://ftp.gnu.org/gnu/gawk/.\n\nSource code for gawk beta releases may be obtained from\nhttps://www.skeeve.com/gawk/.\n\nAlpha and beta releases have a version number >= 60 or that end in a letter.\n\ngawk is a pattern scanning and processing language.\nBy default it reads standard input and writes standard output.\n\nExamples:\n\tawk '{ sum += $1 }; END { print sum }' file\n\tawk -F: '{ print $1 }' /etc/passwd\n"
   stderr: ""

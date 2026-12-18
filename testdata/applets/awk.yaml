@@ -177,7 +177,21 @@ cases:
     stdin: "a b c d\n"
   - name: a division by zero
     args: [awk, "BEGIN { x = 1 / 0 }"]
-    skip: "GoAWK writes \"division by zero\", and GNU awk names the line and writes \"division by zero attempted\""
+  - name: a modulo by zero
+    args: [awk, "BEGIN { x = 1 % 0 }"]
+  - name: an error on the third line
+    args: [awk, "BEGIN {\n  y = 2\n  x = 1 / 0\n}"]
+  - name: an error in a function
+    args: [awk, "function f(a) {\n  return a / 0\n}\nBEGIN { f(1) }"]
+  - name: an error in an action
+    args: [awk, "{ print }\n{ x = $1 / 0 }"]
+    stdin: "a\nb\n"
+  - name: an error in a file of -f
+    args: [awk, -f, p.awk]
+    files:
+      - {path: p.awk, data: "BEGIN {\n  print \"x\"\n  NF = -1\n}\n"}
+  - name: an error in a second part of -e
+    args: [awk, -e, "BEGIN { print 1 }", -e, "BEGIN {\n  x = 2 % 0\n}"]
   - name: a syntax error
     args: [awk, "BEGIN { print"]
     skip: "GoAWK writes other words and another column than GNU awk"
@@ -187,21 +201,78 @@ cases:
   - name: a value of -v with no equals sign
     args: [awk, -v, x, "BEGIN { print x }"]
     skip: "GNU awk writes its whole usage after the message"
-  - name: system is off
-    args: [awk, "BEGIN { system(\"echo hi\") }"]
-    skip: "GoAWK starts a command with os/exec, so the applet turns system() off (W137)"
-  - name: a pipe to a command is off
-    args: [awk, "BEGIN { print \"x\" | \"cat\" }"]
-    skip: "GoAWK starts a command with os/exec, so the applet turns pipes off (W137)"
+  - name: system runs a command
+    args: [awk, "BEGIN { print \"a\"; r = system(\"echo hi\"); print r }"]
+  - name: a pipe from a command
+    args: [awk, "BEGIN { \"echo x y\" | getline; print $2; print close(\"echo x y\") }"]
+  - name: a pipe to a command
+    args: [awk, "BEGIN { print \"b\" | \"tr a-z A-Z\"; close(\"tr a-z A-Z\"); print \"c\" }"]
+  - name: each record to a command
+    args: [awk, "{ print | \"cat\" }"]
+    stdin: "1\n2\n"
   - name: a file that does not open to write
     args: [awk, "BEGIN { print \"x\" > \"nodir/x\" }"]
-    skip: "GNU awk names the line of the program in the message, and the applet does not"
   - name: a directory operand
     args: [awk, "{ print }", d, f1]
     files:
       - {path: d, dir: true}
       - {path: f1, data: "line one\n"}
-    skip: "GNU awk warns and skips a directory operand, and the applet ends with an error"
+  - name: a directory operand alone
+    args: [awk, "{ print \"got\", $0 }", d]
+    stdin: "x\n"
+    files:
+      - {path: d, dir: true}
+  - name: getline from a directory
+    args: [awk, "BEGIN { print (getline l < \"d\") }"]
+    files:
+      - {path: d, dir: true}
+  - name: the functions of bits
+    args: [awk, "BEGIN { print and(12, 10), or(12, 10), xor(12, 10), and(15, 7, 3), compl(0), lshift(1, 40), rshift(1024, 3), and(2.9, 3.7), lshift(1, 64) }"]
+  - name: a negative value to and
+    args: [awk, "BEGIN { print and(-1, 3) }"]
+  - name: and with one argument
+    args: [awk, "BEGIN {\n  print and(1)\n}"]
+  - name: a negative value to compl
+    args: [awk, "BEGIN { print compl(-1) }"]
+  - name: a negative shift
+    args: [awk, "BEGIN { print lshift(1, -1) }"]
+  - name: strftime in UTC
+    args: [awk, "BEGIN { print strftime(\"%Y-%m-%d %H:%M:%S %Z\", 0, 1) }"]
+  - name: strftime in a zone
+    args: [awk, "BEGIN { print strftime(\"%Y-%m-%d %H:%M %Z %z\", 0) }"]
+    env: [TZ=JST-9]
+  - name: strftime of a negative stamp
+    args: [awk, "BEGIN { print strftime(\"%s %F %T\", -1) }"]
+    env: [TZ=UTC]
+  - name: strftime with no argument
+    args: [awk, "BEGIN { s = strftime(); print (length(s) > 20), split(s, a, \" \") }"]
+    env: [TZ=UTC]
+  - name: strftime of a stamp in a field
+    args: [awk, "{ print strftime(\"%A %d %B %Y\", $1) }"]
+    stdin: "1700000000\n0\n"
+    env: [TZ=UTC]
+  - name: mktime
+    args: [awk, "BEGIN { print mktime(\"1970 01 02 00 00 00\", 1), mktime(\"2024 02 30 00 00 00\", 1), mktime(\"2024 13 01 25 61 61\", 1), mktime(\"bad\"), mktime(\"2024 1 1 0 0 0 -1\", 1) }"]
+  - name: mktime in a zone
+    args: [awk, "BEGIN { print mktime(\"1970 01 01 09 00 00\") }"]
+    env: [TZ=JST-9]
+  - name: systime
+    args: [awk, "BEGIN { t = systime(); print (t > 1700000000), (t == int(t)) }"]
+  - name: gensub
+    args: [awk, "BEGIN { print gensub(/o/, \"0\", \"g\", \"foo boo\"), gensub(/(a)(b)/, \"\\\\2\\\\1\", 1, \"abab\"), gensub(/b/, \"[&]\", 2, \"abab\"), gensub(/x*/, \"-\", \"g\", \"abc\"), gensub(/o/, \"\\\\\\\\&\", \"g\", \"foo\") }"]
+  - name: gensub with the match and a missing group
+    args: [awk, "BEGIN { print gensub(/(x)?b/, \"<\\\\0|\\\\1|\\\\3>\", \"g\", \"abcb\"), gensub(/b/, \"\\\\&\", \"g\", \"abc\"), gensub(/b/, \"\\\\q\", \"g\", \"abc\") }"]
+  - name: gensub on the record
+    args: [awk, "{ x = gensub(/b/, \"B\", \"G\"); print x, $0 }"]
+    stdin: "abcb\n"
+  - name: gensub with a regex in a string
+    args: [awk, "BEGIN { r = \"o+\"; print gensub(r, \"0\", \"g\", \"fooo bo\"), gensub(\"\", \"-\", \"g\", \"ab\") }"]
+  - name: gensub past the last match
+    args: [awk, "BEGIN { print gensub(/o/, \"0\", 5, \"foo\") }"]
+  - name: gensub with a bad third argument
+    args: [awk, "BEGIN {\n  print gensub(/o/, \"0\", \"x\", \"foo\")\n  print gensub(/o/, \"0\", 0, \"foo\")\n}"]
+  - name: a function of the program named as a function of GNU awk
+    args: [awk, "function and(a, b) { return \"mine\" }\nBEGIN { print and(1, 2) }"]
   - name: the help
     args: [awk, --help]
     skip: "the help of hail has its own words (D53)"

@@ -1,12 +1,13 @@
-// Package awk is the applet awk. It runs the interpreter of GoAWK, a module
-// under the MIT license, and takes the flags of GNU awk that POSIX names
-// (W137). The maintainer decided on 2026-12-12 that awk wraps GoAWK and
-// need not give every answer of GNU awk, which is its reference (D51).
+// Package awk is the applet awk. It runs a copy of the interpreter of
+// GoAWK, under the MIT license, in internal/goawk, and takes the flags of
+// GNU awk that POSIX names (W137). The maintainer decided on 2026-12-12 that
+// awk wraps GoAWK and need not give every answer of GNU awk, which is its
+// reference (D51). The maintainer decided on 2026-12-18 that hail keeps the
+// copy (D60).
 //
-// GoAWK reaches the files through the invocation. It starts a command for
-// system() and for a pipe with os/exec, which no applet may use (rule 14 of
-// AGENTS.md, D49). So those are off, and a program that uses one ends with
-// an error.
+// GoAWK reaches the files through the invocation. It runs the commands of
+// system() and of a pipe through the runner of the invocation, with
+// /bin/sh -c (W146).
 package awk
 
 import (
@@ -19,10 +20,10 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/benhoyt/goawk/interp"
-	"github.com/benhoyt/goawk/lexer"
-	"github.com/benhoyt/goawk/parser"
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/awk/internal/goawk/interp"
+	"github.com/xo/hail/applets/awk/internal/goawk/lexer"
+	"github.com/xo/hail/applets/awk/internal/goawk/parser"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/ox"
 )
@@ -129,7 +130,18 @@ func readSource(inv *applet.Invocation, name string) (string, error) {
 // execute parses the program of o and runs it on the operands args.
 func execute(ctx context.Context, inv *applet.Invocation, o *options, args []string) applet.Result {
 	text, lines := join(o.sources)
-	prog, err := parser.ParseProgram([]byte(text), nil)
+	funcs := gawkFuncs(inv)
+	prog, err := parser.ParseProgram([]byte(text), &parser.ParserConfig{Funcs: funcs})
+	if err == nil {
+		// GNU awk does not let a function of the program take the name
+		// of one of its functions.
+		for _, f := range prog.Functions {
+			if _, ok := funcs[f.Name]; ok {
+				err = &parser.ParseError{Position: f.Pos, Message: fmt.Sprintf("%s is a built-in function, it cannot be redefined", gnuQuote(f.Name))}
+				break
+			}
+		}
+	}
 	if err != nil {
 		var pe *parser.ParseError
 		if !errors.As(err, &pe) {
@@ -173,10 +185,33 @@ func execute(ctx context.Context, inv *applet.Invocation, o *options, args []str
 		Vars:       vars,
 		Environ:    environ(inv.Env),
 		FileSystem: fsys,
-		NoExec:     true,
+		Funcs:      funcs,
+		Now:        inv.Now,
+		Warning: func(n int, msg string) {
+			if buf != nil {
+				_ = buf.Flush()
+			}
+			inv.Errorf("%swarning: %s", where(lines, n), msg)
+		},
+		// GNU awk warns about a directory operand and skips it.
+		SkipOperand: func(name string, err error) bool {
+			if !errors.Is(err, syscall.EISDIR) {
+				return false
+			}
+			if buf != nil {
+				_ = buf.Flush()
+			}
+			inv.Errorf("warning: command line argument %s is a directory: skipped", gnuQuote(name))
+			return true
+		},
 		// GoAWK writes CRLF on Windows by default. An applet writes what
 		// it writes on Linux on every system (D51).
 		NewlineOutput: interp.RawNewlineMode,
+	}
+	if inv.Runner != nil {
+		cfg.Exec = func(ctx context.Context, cmdline string, stdin io.Reader, stdout, stderr io.Writer) (int, error) {
+			return runCommand(ctx, inv, output, cmdline, stdin, stdout, stderr)
+		}
 	}
 	if o.csv {
 		cfg.InputMode = interp.CSVMode
@@ -196,7 +231,7 @@ func execute(ctx context.Context, inv *applet.Invocation, o *options, args []str
 	case out.err != nil:
 		return inv.WriteError(out.err)
 	case err != nil:
-		runError(inv, fsys, err)
+		runError(inv, fsys, lines, err)
 		return applet.Exit(2)
 	}
 	return applet.Exit(status & 0xff)
@@ -247,26 +282,82 @@ func parseError(inv *applet.Invocation, text string, lines []line, pe *parser.Pa
 }
 
 // runError writes the error err that ended the program, which used the
-// files fsys.
-func runError(inv *applet.Invocation, fsys *files, err error) {
+// files fsys. lines holds the place of each line of the program.
+func runError(inv *applet.Invocation, fsys *files, lines []line, err error) {
+	// GNU awk names the line of the statement that failed, as in
+	// "cmd. line:1: ", and the input after the first record, as in
+	// "(FILENAME=- FNR=1) ".
+	at := ""
+	var ie *interp.Error
+	if errors.As(err, &ie) {
+		at = where(lines, ie.Line())
+		if name, fnr := ie.Input(); fnr > 0 {
+			at += fmt.Sprintf("(FILENAME=%s FNR=%d) ", name, fnr)
+		}
+	}
 	var pe *fs.PathError
 	switch {
 	case errors.As(err, &pe):
 		// A file operand that does not open.
-		inv.Errorf("fatal: cannot open file %s for reading: %s", gnuQuote(pe.Path), applet.ErrorText(pe.Err))
+		inv.Errorf("%sfatal: cannot open file %s for reading: %s", at, gnuQuote(pe.Path), applet.ErrorText(pe.Err))
 		return
 	case fsys.failed != nil:
 		// GoAWK ends the program when print > FILE does not open, and
 		// keeps only the text of the error.
-		inv.Errorf("fatal: cannot redirect to %s: %s", gnuQuote(fsys.failed.Path), applet.ErrorText(fsys.failed.Err))
+		inv.Errorf("%sfatal: cannot redirect to %s: %s", at, gnuQuote(fsys.failed.Path), applet.ErrorText(fsys.failed.Err))
 		return
 	}
-	msg := err.Error()
-	if m, ok := strings.CutSuffix(msg, " due to NoExec"); ok {
-		// system(), cmd | getline and print | cmd.
-		msg = m + ": the applet awk does not run commands"
+	inv.Errorf("%sfatal: %s", at, gnuMessage(err.Error()))
+}
+
+// where returns the place of the line n of the joined program, as GNU awk
+// names it in a message, as in "cmd. line:1: ", or "" when n is 0.
+func where(lines []line, n int) string {
+	if n < 1 || n > len(lines) {
+		return ""
 	}
-	inv.Errorf("fatal: %s", msg)
+	return fmt.Sprintf("%s:%d: ", lines[n-1].name, lines[n-1].n)
+}
+
+// gnuMessage returns the message msg of GoAWK in the words of GNU awk, where
+// they differ.
+func gnuMessage(msg string) string {
+	switch {
+	case msg == "division by zero":
+		return "division by zero attempted"
+	case msg == "division by zero in mod":
+		return "division by zero attempted in `%'"
+	case strings.HasPrefix(msg, "NF set to negative value: "):
+		return "NF set to negative value"
+	}
+	if m, ok := strings.CutSuffix(msg, " due to NoExec"); ok {
+		// system(), cmd | getline and print | cmd, where the invocation
+		// has no runner.
+		return m + ": the applet awk does not run commands"
+	}
+	return msg
+}
+
+// runCommand runs the command line cmdline for system(), cmd | getline and
+// print | cmd, with /bin/sh -c through the runner of the invocation, as GNU
+// awk runs it. output is the standard output of the program, which the
+// command writes to without its buffer. It returns the status that GNU awk
+// gives: the exit status, or 256 plus the signal that ended the command.
+func runCommand(ctx context.Context, inv *applet.Invocation, output io.Writer, cmdline string, stdin io.Reader, stdout, stderr io.Writer) (int, error) {
+	if stdout == output {
+		// GoAWK flushed the buffer of output before the call.
+		stdout = inv.Stdout
+	}
+	child := *inv
+	child.Stdin, child.Stdout, child.Stderr = stdin, stdout, stderr
+	res, err := inv.Runner.Run(ctx, &child, []string{"/bin/sh", "-c", cmdline})
+	if err != nil {
+		return -1, err
+	}
+	if res.Signal != 0 {
+		return 256 + int(res.Signal), nil
+	}
+	return res.Status, nil
 }
 
 // gnuQuote quotes s as the messages of GNU awk do, as in `x'.

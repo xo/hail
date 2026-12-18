@@ -140,6 +140,34 @@ var hail = &policy{
 				"as applet.Go and Task.Wait do",
 		},
 		{
+			pkg:   "github.com/xo/hail/applets/awk/internal/goawk/interp",
+			files: []string{"functions.go"},
+			rules: []string{"import"},
+			reason: "the copy of GoAWK (D60) reads the types of the Go functions of Config.Funcs with reflect. " +
+				"The applet awk gives no Funcs",
+		},
+		{
+			pkg:   "github.com/xo/hail/applets/awk/internal/goawk/internal/resolver",
+			files: []string{"resolve.go"},
+			rules: []string{"import"},
+			reason: "the copy of GoAWK (D60) reads the types of the Go functions of Config.Funcs with reflect. " +
+				"The applet awk gives no Funcs",
+		},
+		{
+			pkg:   "github.com/xo/hail/applets/awk/internal/goawk/interp",
+			files: []string{"interp.go"},
+			rules: []string{"state"},
+			reason: "the copy of GoAWK (D60) gives each run a *rand.Rand of its own for rand() and srand(). " +
+				"It calls no function of math/rand that uses the state of the package",
+		},
+		{
+			pkg:   "github.com/xo/hail/applets/awk/internal/goawk/interp",
+			files: []string{"iostream.go"},
+			rules: []string{"go"},
+			reason: "the copy of GoAWK (D60) runs the command of cmd | getline and print | cmd in a goroutine, joined to the program by a pipe. " +
+				"close() and the end of the program wait for it, and a panic in it is raised again on the goroutine of the applet, as applet.Go does",
+		},
+		{
 			pkg:   "github.com/xo/hail/applets/timeout",
 			files: []string{"timeout.go"},
 			rules: []string{"clock"},

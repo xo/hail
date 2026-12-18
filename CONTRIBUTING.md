@@ -850,6 +850,42 @@ The tool does not check test files,
 follow an address of a variable that a package keeps, such as `p := &v`,
 so a write through `p` is not found.
 
+### Following GoAWK
+
+The applet awk runs a copy of GoAWK in `applets/awk/internal/goawk` (D60).
+`upstream.txt` in that folder names the commit of GoAWK that the copy
+follows. Each change of hail in the copy has a comment that starts with
+`hail:`. When you update the dependencies, also look for new commits of
+GoAWK:
+
+```bash
+contrib/goawk.sh check
+```
+
+The script keeps a clone of GoAWK in `/var/tmp/hail-goawk`. If it lists
+commits, apply them to the copy and pin the newest:
+
+```bash
+contrib/goawk.sh update
+```
+
+The script rewrites the imports of GoAWK to the path of the copy. A hunk
+that does not apply, usually one beside a change of hail, goes to a file
+with the suffix `.rej`. Merge each one by hand and delete it. Then delete
+`update.patch`, and run the tests of the copy and of the applet under Go
+and TinyGo:
+
+```bash
+go test ./applets/awk/...
+contrib/contain.sh tinygo test -tags noasm -stack-size=8MB ./applets/awk/
+go run ./internal/cmd/appletvet ./applets/awk/...
+```
+
+The tests of the copy are the tests of GoAWK. Under TinyGo, two cases of
+`TestInterp` fail on the sign of NaN, which GoAWK marks as different on
+each platform. TinyGo prints `-nan` there, as GNU awk does on amd64. CI
+runs the packages under `internal` with Go only.
+
 ## Running the applets outside memory
 
 `go test` runs the cases of an applet in a file system in memory. The

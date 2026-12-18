@@ -39,6 +39,7 @@ every other agent read the same rules. Edit this file, not that one.
 | Checking the list of applets against coreutils and BusyBox | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Writing an applet, and recording the answers of its reference | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Checking the rules of an applet with the analyzer | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Following GoAWK in the copy that the applet awk runs | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Running the cases of the applets through their binaries, the suites of coreutils, BusyBox and toybox, and the comparison on random runs | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Building with the texts of the help of bash, the tag gnubash | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Building and testing the WebAssembly builds | [CONTRIBUTING.md](CONTRIBUTING.md) |
