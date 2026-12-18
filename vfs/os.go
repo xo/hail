@@ -39,6 +39,13 @@ type OSNamespace struct {
 // osNamespace is the namespace that OS returns.
 var osNamespace = &OSNamespace{}
 
+// IsOS reports whether fsys is a volume of the os backend, whose files are
+// the files of the system, and not a file system in memory.
+func IsOS(fsys fs.FS) bool {
+	_, ok := fsys.(*osFS)
+	return ok
+}
+
 // OS returns the namespace of the files of the operating system. Each call
 // returns the same namespace.
 func OS() *OSNamespace {

@@ -437,11 +437,12 @@ func (inv *Invocation) Runnable(p string) bool {
 }
 
 // canRun reports whether the file name of fsys, which is not a directory,
-// can run. On Windows, Access reads only the mode bits, which never allow
-// a file to run, so canRun decides as Cygwin does, with the extensions
-// exts of PATHEXT.
+// can run. For a file of Windows, Access reads only the mode bits, which
+// never allow a file to run, so canRun decides as Cygwin does, with the
+// extensions exts of PATHEXT. A file in memory keeps its modes, so the
+// modes decide there.
 func (inv *Invocation) canRun(fsys fs.FS, name string, exts []string) bool {
-	if hostWindows {
+	if hostWindows && vfs.IsOS(fsys) {
 		return vfs.CanRunWindows(fsys, name, exts)
 	}
 	return vfs.Access(fsys, name, vfs.AccessExec) == nil
