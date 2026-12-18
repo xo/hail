@@ -46,6 +46,7 @@ cases:
     files:
       - {path: f, data: "x"}
   - name: a folder without write permission
+    skiprealos: &wrodir {windows: "Windows lets a user make a file in a folder that is read-only"}
     args: [touch, d/x]
     files:
       - {path: d, dir: true, mode: "555"}

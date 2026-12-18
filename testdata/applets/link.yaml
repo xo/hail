@@ -27,6 +27,7 @@ cases:
   - name: a missing file
     args: [link, nofile, x]
   - name: a directory
+    skiprealos: &wlinkdir {windows: "Windows refuses a hard link to a folder with ERROR_ACCESS_DENIED, which reads as Permission denied"}
     args: [link, d, e]
     files:
       - {path: d, dir: true}
@@ -53,6 +54,7 @@ cases:
     files:
       - {path: f, data: "x"}
   - name: a directory that cannot be written
+    skiprealos: &wrodir {windows: "Windows lets a user make a file in a folder that is read-only"}
     args: [link, f, ro/g]
     files:
       - {path: f, data: "x"}

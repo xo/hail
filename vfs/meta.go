@@ -176,8 +176,15 @@ func Sync(fsys fs.FS) error {
 // Statfs holds the statistics of a file system, as statfs(2) gives them.
 type Statfs struct {
 	// Type is the magic number of the kind of file system, such as
-	// 0x01021994 for tmpfs.
+	// 0x01021994 for tmpfs. On macOS and the BSD systems it is the
+	// number of f_type, which has no meaning past the running kernel, or
+	// 0 where statfs has no such field.
 	Type int64
+	// TypeName is the name of the kind of file system that the system
+	// gives, such as apfs or ufs, from f_fstypename of macOS and the BSD
+	// systems, or ntfs on Windows. It is empty on Linux, where Type names
+	// the kind.
+	TypeName string
 	// Bsize is the best size of a transfer, and Frsize is the size of the
 	// blocks that Blocks, Bfree and Bavail count.
 	Bsize, Frsize int64
@@ -253,18 +260,43 @@ func StatOf(info fs.FileInfo) (*FileStat, bool) {
 }
 
 // SameFile reports whether a and b describe one file. It compares the
-// device and the inode when [StatOf] gives them for both, as for a file in
-// memory, and asks os.SameFile otherwise, as for a file of Windows.
+// keys of [FileID] when it gives them for both, and asks os.SameFile
+// otherwise.
 func SameFile(a, b fs.FileInfo) bool {
 	if a == nil || b == nil {
 		return false
 	}
-	sa, ok1 := StatOf(a)
-	sb, ok2 := StatOf(b)
+	ka, _, ok1 := FileID(a)
+	kb, _, ok2 := FileID(b)
 	if ok1 && ok2 {
-		return sa.Dev == sb.Dev && sa.Ino == sb.Ino
+		return ka == kb
 	}
-	return osSameFile(a, b)
+	return osSameFile(plainInfo(a), plainInfo(b))
+}
+
+// FileID returns the key of the file that info describes, its device and
+// its inode, and its number of links. It reads them from [StatOf], and on
+// Windows, where StatOf gives nothing, from the serial number of the volume
+// and the index of the file, which the os backend reads when FileID asks
+// for them. ok is false when the system gives neither, as for a file that
+// went away.
+func FileID(info fs.FileInfo) (key [2]uint64, nlink uint64, ok bool) {
+	if info == nil {
+		return key, 0, false
+	}
+	if st, ok := StatOf(info); ok {
+		return [2]uint64{st.Dev, st.Ino}, st.Nlink, true
+	}
+	if f, ok := info.(fileIDer); ok {
+		return f.fileID()
+	}
+	return key, 0, false
+}
+
+// fileIDer is the information of a file that reads its key when it is
+// asked, as on Windows.
+type fileIDer interface {
+	fileID() (key [2]uint64, nlink uint64, ok bool)
 }
 
 // DirFS is a file system that opens directories for operations relative to

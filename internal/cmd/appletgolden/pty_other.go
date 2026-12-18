@@ -20,3 +20,6 @@ func openPTY(*applettest.Terminal) (master, slave *os.File, err error) {
 func sessionAttr(int) *syscall.SysProcAttr {
 	return nil
 }
+
+// hasPTY is false: openPTY always fails.
+const hasPTY = false

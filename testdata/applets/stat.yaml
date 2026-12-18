@@ -4,6 +4,7 @@
 # no case shows them. The unit tests in applets/stat test them.
 cases:
   - name: the kinds of files
+    skiprealos: &wmodes {windows: "Windows keeps no Unix modes. A file there reads as 666, or 444 when it is read-only, and a folder as 777"}
     args: [stat, -c, "%n|%s|%b|%B|%o|%F|%a|%A|%f|%h|%t|%T", f, e, d, l, p, d/s]
     files:
       - {path: f, data: "hello"}
@@ -24,6 +25,7 @@ cases:
       - {path: "a'b", data: "x"}
       - {path: l, link: "a b"}
   - name: widths and flags
+    skiprealos: *wmodes
     args: [stat, -c, "%5n|%-5s|%05s|%.3s|%#a|%-#6a|%+s|% s|%10F|%.3F|%04a", f]
     files:
       - {path: f, data: "xy"}
@@ -50,6 +52,7 @@ cases:
   - name: no operand
     args: [stat]
   - name: the size of directories
+    skiprealos: &wdirsize {windows: "Windows gives a folder a size of 0 and one link"}
     args: [stat, -c, "%n %s %h", d, d/e]
     files:
       - {path: d, dir: true}
@@ -57,10 +60,12 @@ cases:
       - {path: d/a, data: "x"}
       - {path: d/long-name-of-a-file, data: "x"}
   - name: the blocks of a large file
+    skiprealos: &wblocks {windows: "Windows gives no count of the blocks of a file, so the sizes in blocks differ"}
     args: [stat, -c, "%s %b", f]
     files:
       - {path: f, data: "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789"}
   - name: the type of the file system
+    skiprealos: &wfstype {windows: "The file system of the folder is NTFS on Windows, not tmpfs"}
     args: [stat, -f, -c, "%n|%T|%t|%s|%S|%l", .]
   - name: a missing file system
     args: [stat, -f, nowhere]

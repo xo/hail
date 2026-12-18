@@ -423,13 +423,18 @@ func (m *matcher) readPidfile() (int, applet.Result, bool) {
 	defer f.Close()
 	if m.o.logpid {
 		locks := inv.Host.Locks
-		got := true
+		got, held := true, false
 		if locks != nil {
-			got, _ = locks.TryLock(f, applet.Lock{Kind: applet.LockShared})
+			// A lock that fails for another reason than a conflict, as
+			// on a system without locks, counts as no lock, as in
+			// procps.
+			var err error
+			held, err = locks.TryLock(f, applet.Lock{Kind: applet.LockShared})
+			got = held || err != nil
 		}
 		if got {
 			// pgrep could take the lock, so no process holds it.
-			if locks != nil {
+			if held {
 				locks.TryLock(f, applet.Lock{Kind: applet.LockUnlock})
 			}
 			inv.Errorf("Locking check for pidfile failed: Success")

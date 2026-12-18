@@ -31,11 +31,13 @@ cases:
     args: [vdir, -l, -1, -gG, --time-style=+, d]
     files: *names
   - name: a bad QUOTING_STYLE gives the escapes of vdir
+    skiprealos: &wmodes {windows: "Windows keeps no Unix modes. A file there reads as 666, or 444 when it is read-only, and a folder as 777"}
     args: [vdir, -gG, --time-style=+, "a b"]
     env: [QUOTING_STYLE=bogus]
     files: &spaced
       - {path: "a b", data: ""}
   - name: TIME_STYLE gives the times of vdir
+    skiprealos: *wmodes
     args: [vdir, -gG, "a b"]
     env: ["TIME_STYLE=+recent\nold"]
     files: *spaced

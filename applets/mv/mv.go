@@ -235,18 +235,15 @@ func (m *mover) lstat(p string) (fs.FileInfo, error) {
 
 // id returns the device and the inode of the file that info describes.
 func id(info fs.FileInfo) ([2]uint64, bool) {
-	st, ok := vfs.StatOf(info)
-	if !ok {
-		return [2]uint64{}, false
-	}
-	return [2]uint64{st.Dev, st.Ino}, true
+	key, _, ok := vfs.FileID(info)
+	return key, ok
 }
 
 // sameFile reports whether info a and b describe one file.
 func sameFile(a, b fs.FileInfo) bool {
-	ia, aok := id(a)
-	ib, bok := id(b)
-	return aok && bok && ia == ib
+	// vfs.SameFile also compares the files of Windows, which have no
+	// device and inode in their information.
+	return vfs.SameFile(a, b)
 }
 
 // sameEntry reports whether the paths a and b name one entry of a
@@ -412,6 +409,11 @@ func (m *mover) renameOne(sfs fs.FS, sname, src string, dfs fs.FS, dname, dest s
 	}
 	if sfs != dfs {
 		return syscall.EXDEV
+	}
+	if srcInfo.IsDir() && (dname == sname || strings.HasPrefix(dname, sname+"/")) {
+		// rename(2) of Linux refuses a move of a directory into itself
+		// with EINVAL. Windows refuses it with another error, or none.
+		return syscall.EINVAL
 	}
 	return rename(sfs, sname, dname)
 }

@@ -293,3 +293,69 @@ func (m MSYS) NativeList(v string) string {
 	}
 	return strings.Join(elems, ";")
 }
+
+// envPaths are the variables that Git Bash converts as it starts, and
+// converts back for a program of Windows, whatever MSYS_NO_PATHCONV says.
+// A list is true.
+var envPaths = map[string]bool{
+	"PATH":            true,
+	"ORIGINAL_PATH":   true,
+	"LD_LIBRARY_PATH": true,
+	"HOME":            false,
+	"SHELL":           false,
+	"TMPDIR":          false,
+	"TMP":             false,
+	"TEMP":            false,
+}
+
+// EnvPath reports whether Git Bash converts the variable name of the
+// environment, and whether its value is a list, as PATH is.
+func EnvPath(name string) (list, ok bool) {
+	list, ok = envPaths[name]
+	return list, ok
+}
+
+// ShellVar returns the value of the shell of the variable name of the
+// environment of Windows, as Git Bash converts it as it starts. dir is
+// the working directory of the shell, against which a relative path of one
+// of these variables is made absolute. Another variable stays as it is.
+func (m MSYS) ShellVar(dir, name, value string) string {
+	list, ok := envPaths[name]
+	switch {
+	case !ok || value == "":
+		return value
+	case list:
+		return m.ShellList(value)
+	}
+	v := m.Shell(value)
+	if strings.HasPrefix(v, "/") {
+		return v
+	}
+	// A relative path is made absolute, without its leading ".", as in
+	// /c/x/ for "." and /c/x/rel for "./rel".
+	for strings.HasPrefix(v, "./") {
+		v = v[2:]
+	}
+	if v == "." {
+		v = ""
+	}
+	return strings.TrimSuffix(dir, "/") + "/" + v
+}
+
+// NativeVar returns the value of Windows of the variable name of the
+// environment of the shell, as Git Bash gives it to a program of Windows.
+// dir is the working directory of the shell, against which a relative path
+// is made absolute. Another variable stays as it is.
+func (m MSYS) NativeVar(dir, name, value string) string {
+	list, ok := envPaths[name]
+	switch {
+	case !ok || value == "":
+		return value
+	case list:
+		return m.NativeList(value)
+	}
+	if !strings.HasPrefix(value, "/") && !strings.HasPrefix(value, `\`) && !HasDrive(value) {
+		value = strings.TrimSuffix(dir, "/") + "/" + value
+	}
+	return m.NativeBackslash(value)
+}

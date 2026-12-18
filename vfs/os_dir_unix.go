@@ -41,9 +41,10 @@ func openDirAt(dirfd int, p, name string) (Dir, error) {
 		}
 	}
 	if err != nil {
-		if err == unix.ENOTDIR || err == unix.ELOOP {
-			// Linux gives ENOTDIR for a link with O_DIRECTORY and
-			// O_NOFOLLOW. The caller wants to know it was a link.
+		if err == unix.ENOTDIR || err == unix.ELOOP || err == unix.EMLINK || err == errNoFollow {
+			// For a link with O_DIRECTORY and O_NOFOLLOW, Linux gives
+			// ENOTDIR, FreeBSD and DragonFly BSD give EMLINK, and NetBSD
+			// gives EFTYPE. The caller wants to know it was a link.
 			var st unix.Stat_t
 			if unix.Fstatat(dirfd, p, &st, unix.AT_SYMLINK_NOFOLLOW) == nil && st.Mode&unix.S_IFMT == unix.S_IFLNK {
 				err = unix.ELOOP

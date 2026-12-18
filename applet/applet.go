@@ -187,7 +187,7 @@ func (inv *Invocation) OpenFile(p string, flag int, perm fs.FileMode) (vfs.File,
 	if err != nil {
 		return nil, &fs.PathError{Op: "open", Path: p, Err: unwrapPath(err)}
 	}
-	return f, nil
+	return guardDir(f, p, flag), nil
 }
 
 // Stat returns the information of the file at the path p, after it follows

@@ -1,4 +1,4 @@
-//go:build !linux || wasip2
+//go:build (!linux && !darwin && !freebsd && !netbsd) || wasip2
 
 package vfs
 

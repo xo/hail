@@ -920,6 +920,7 @@ cases:
       - {"path": "a10", "data": ""}
       - {"path": "a9", "data": ""}
   - name: "colors with an empty NO_COLOR"
+    skiprealos: &wexec {windows: "Windows has no execute bit. hail runs a file there by its extension or by its first line"}
     args: ["tree", "d"]
     env: ["CLICOLOR_FORCE=1", "TERM=xterm", "NO_COLOR="]
     files:
@@ -980,6 +981,7 @@ cases:
       - {"path": "a10", "data": ""}
       - {"path": "a9", "data": ""}
   - name: "colors with -C and empty LS_COLORS"
+    skiprealos: *wexec
     args: ["tree", "-C", "-a"]
     env: ["TERM=xterm", "LS_COLORS="]
     files:
@@ -1000,6 +1002,7 @@ cases:
       - {"path": "a10", "data": ""}
       - {"path": "a9", "data": ""}
   - name: "colors with -C and LS_COLORS"
+    skiprealos: *wexec
     args: ["tree", "-C"]
     env: ["TERM=xterm", "LS_COLORS=di=35:lc=<:rc=>:ec=E:no=7:fi=4:ex=32:*.c=33:or=41:mi=42"]
     files:
@@ -1020,6 +1023,7 @@ cases:
       - {"path": "a10", "data": ""}
       - {"path": "a9", "data": ""}
   - name: "colors with -C and NO_COLOR"
+    skiprealos: *wexec
     args: ["tree", "-C", "d"]
     env: ["TERM=xterm", "NO_COLOR=1"]
     files:
@@ -1040,6 +1044,7 @@ cases:
       - {"path": "a10", "data": ""}
       - {"path": "a9", "data": ""}
   - name: "colors with -C and -n"
+    skiprealos: *wexec
     args: ["tree", "-C", "-n", "d"]
     env: ["TERM=xterm"]
     files:
@@ -1060,6 +1065,7 @@ cases:
       - {"path": "a10", "data": ""}
       - {"path": "a9", "data": ""}
   - name: "colors with -n and -C"
+    skiprealos: *wexec
     args: ["tree", "-n", "-C", "d"]
     env: ["TERM=xterm"]
     files:
@@ -1160,6 +1166,7 @@ cases:
       - {"path": "a10", "data": ""}
       - {"path": "a9", "data": ""}
   - name: "colors with -f and -F"
+    skiprealos: *wexec
     args: ["tree", "-C", "-f", "-F", "d"]
     env: ["TERM=xterm"]
     files:
@@ -1200,6 +1207,7 @@ cases:
       - {"path": "a10", "data": ""}
       - {"path": "a9", "data": ""}
   - name: "permissions"
+    skiprealos: &wmodes {windows: "Windows keeps no Unix modes. A file there reads as 666, or 444 when it is read-only, and a folder as 777"}
     args: ["tree", "-p", "-L1"]
     files:
       - {"path": "a.txt", "data": "hello\n"}
@@ -1219,6 +1227,7 @@ cases:
       - {"path": "a10", "data": ""}
       - {"path": "a9", "data": ""}
   - name: "classify"
+    skiprealos: *wexec
     args: ["tree", "-F"]
     files:
       - {"path": "a.txt", "data": "hello\n"}
@@ -1238,6 +1247,7 @@ cases:
       - {"path": "a10", "data": ""}
       - {"path": "a9", "data": ""}
   - name: "classify a file and a link"
+    skiprealos: *wexec
     args: ["tree", "-F", "d/b.c", "dl"]
     files:
       - {"path": "a.txt", "data": "hello\n"}
@@ -1587,6 +1597,7 @@ cases:
       - {"path": "a10", "data": ""}
       - {"path": "a9", "data": ""}
   - name: "json with permissions"
+    skiprealos: *wmodes
     args: ["tree", "-J", "-p", "d"]
     files:
       - {"path": "a.txt", "data": "hello\n"}
@@ -1644,6 +1655,7 @@ cases:
       - {"path": "a10", "data": ""}
       - {"path": "a9", "data": ""}
   - name: "xml with permissions"
+    skiprealos: *wmodes
     args: ["tree", "-X", "-p", "d"]
     files:
       - {"path": "a.txt", "data": "hello\n"}
@@ -1884,14 +1896,17 @@ cases:
     files:
       - {"path": "list", "data": "a/b/c\na/d\ne\n"}
   - name: "fromfile with permissions"
+    skiprealos: *wmodes
     args: ["tree", "--fromfile", "-p", "list"]
     files:
       - {"path": "list", "data": "a/b/c\na/d\ne\n", "mode": "640"}
   - name: "fromfile with permissions and sizes in json"
+    skiprealos: *wmodes
     args: ["tree", "--fromfile", "-J", "-ps", "list"]
     files:
       - {"path": "list", "data": "a/b/c\na/d\ne\n", "mode": "644"}
   - name: "fromfile with permissions and sizes in xml"
+    skiprealos: *wmodes
     args: ["tree", "--fromfile", "-X", "-ps", "list"]
     files:
       - {"path": "list", "data": "a/b/c\na/d\ne\n", "mode": "644"}
@@ -1900,6 +1915,7 @@ cases:
     files:
       - {"path": "list", "data": "a/b/c\na/d\ne\n"}
   - name: "fromfile with human sizes, permissions and marks"
+    skiprealos: *wmodes
     args: ["tree", "--fromfile", "-h", "-p", "-F", "list"]
     files:
       - {"path": "list", "data": "a/b/c\na/d\ne\n", "mode": "755"}
@@ -1911,6 +1927,7 @@ cases:
     args: ["tree", "--fromfile", "-s", "."]
     stdin: "a/b\nc\n"
   - name: "fromtabfile with permissions and sizes"
+    skiprealos: *wmodes
     args: ["tree", "--fromtabfile", "-ps", "list"]
     files:
       - {"path": "list", "data": "a\n\tb\n\t\tc\nd\n", "mode": "600"}
@@ -2080,10 +2097,12 @@ cases:
     terminal: {stdout: true}
     files: *tf
   - name: "a pipe with CLICOLOR_FORCE"
+    skiprealos: *wexec
     args: ["tree"]
     env: ["TERM=xterm", "CLICOLOR_FORCE=1"]
     files: *tf
   - name: "a pipe with CLICOLOR_FORCE=0"
+    skiprealos: *wexec
     args: ["tree"]
     env: ["TERM=xterm", "CLICOLOR_FORCE=0"]
     files: *tf
@@ -2182,6 +2201,7 @@ cases:
     env: ["TERM=xterm", "LS_COLORS=ln=target:mi=42:di=35:fi=33"]
     files: *tf
   - name: "LS_COLORS of other writable folders and di"
+    skiprealos: *wmodes
     args: ["tree", "-C"]
     env: ["TERM=xterm", "LS_COLORS=di=35:ow=44:tw=45"]
     files: *tf
@@ -2360,6 +2380,7 @@ cases:
     files: *hf
   # The colors of the special bits.
   - name: "the colors of the special bits"
+    skiprealos: *wmodes
     args: ["tree", "-C"]
     env: ["TERM=xterm", "LS_COLORS=su=41:sg=42:st=43:ow=44:tw=45:ex=32:di=35"]
     files: &sb
@@ -2370,10 +2391,12 @@ cases:
       - {path: sticky, dir: true, mode: "1777"}
       - {path: suid, data: "", mode: "4755"}
   - name: "the colors of the special bits by default"
+    skiprealos: *wmodes
     args: ["tree", "-C"]
     env: ["TERM=xterm"]
     files: *sb
   - name: "the special bits of -p"
+    skiprealos: *wmodes
     args: ["tree", "-p"]
     files: *sb
   - name: "-J of a file on the command line"
@@ -2428,9 +2451,11 @@ cases:
     args: ["tree", "-X", "--filelimit", "3", "x"]
     files: *ef
   - name: "-J --du with a folder below the top over --filelimit"
+    skiprealos: &wdutree {windows: "Windows gives a folder a size of 0, so the sizes of tree --du differ"}
     args: ["tree", "-J", "--du", "--filelimit", "3", "x"]
     files: *ef
   - name: "-J --du with a top that does not exist"
+    skiprealos: *wdutree
     args: ["tree", "-J", "--du", "nosuch", "x"]
     files: *ef
   - name: "-J with a link that -l does not follow again"
@@ -2440,6 +2465,7 @@ cases:
     args: ["tree", "-X", "-l", "loop"]
     files: *ef
   - name: "-J --du with a link that -l does not follow again"
+    skiprealos: *wdutree
     args: ["tree", "-J", "--du", "-l", "loop"]
     files: *ef
   - name: "-J with a link that -l does not follow again after an error"

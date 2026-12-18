@@ -84,7 +84,7 @@ var hail = &policy{
 				"netconfig_dragonfly.go", "netconfig_freebsd.go",
 				"netconfig_linux.go", "netconfig_media_darwin.go",
 				"netconfig_netbsd.go", "netconfig_openbsd.go", "network.go",
-				"privs_linux.go", "rangelock_linux.go", "sched_linux.go",
+				"privs_linux.go", "rangelock_linux.go", "rangelock_other.go", "sched_linux.go",
 				"term_bsd.go", "term_linux.go", "term_other.go",
 				"term_windows.go", "timesync_linux.go", "uname_unix.go",
 			},

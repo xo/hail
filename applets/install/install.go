@@ -312,9 +312,9 @@ func (in *installer) makeDir(p string) bool {
 
 // same reports whether info a and b describe one file.
 func same(a, b fs.FileInfo) bool {
-	sa, aok := vfs.StatOf(a)
-	sb, bok := vfs.StatOf(b)
-	return aok && bok && sa.Dev == sb.Dev && sa.Ino == sb.Ino
+	// vfs.SameFile also compares the files of Windows, which have no
+	// device and inode in their information.
+	return vfs.SameFile(a, b)
 }
 
 // install copies the file src to dest. It reports whether it passed.

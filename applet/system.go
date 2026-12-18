@@ -3,6 +3,7 @@ package applet
 import (
 	"bufio"
 	"bytes"
+	"errors"
 	"fmt"
 	"io/fs"
 	"strconv"
@@ -97,13 +98,17 @@ func (u *FileUsers) LookupGroup(name string, gid int, byID bool) (Group, error) 
 
 // scan reads the file p, a table of fields split by ":", and calls match on
 // each line with n fields until it returns true. It fails with ErrNotFound
-// when no line matches.
+// when no line matches, and when the file does not exist, as on Windows,
+// where getpwnam of glibc finds no entry and sets no error.
 func (u *FileUsers) scan(p string, n int, match func([]string) bool) error {
 	fsys, name, err := u.FS.Resolve(p)
 	if err != nil {
 		return err
 	}
 	buf, err := fs.ReadFile(fsys, name)
+	if errors.Is(err, fs.ErrNotExist) {
+		return fmt.Errorf("%s: %w", p, ErrNotFound)
+	}
 	if err != nil {
 		return err
 	}

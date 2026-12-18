@@ -38,6 +38,7 @@ cases:
       - {path: ld, link: d}
       - {path: dangle, link: nowhere}
   - name: a mode that looks like a flag
+    skiprealos: &wchmod {windows: "Windows keeps only the read-only flag of a file, so chmod reads and sets no other bit of a mode"}
     args: [chmod, -w, f]
     files:
       - {path: f, data: "x"}
@@ -62,6 +63,7 @@ cases:
       - {path: ld, link: d}
       - {path: dangle, link: nowhere}
   - name: two modes that look like flags
+    skiprealos: *wchmod
     args: [chmod, -w, -x, f]
     files:
       - {path: f, data: "x"}
@@ -74,6 +76,7 @@ cases:
       - {path: ld, link: d}
       - {path: dangle, link: nowhere}
   - name: a mode after the end of the flags
+    skiprealos: *wchmod
     args: [chmod, --, -w, f]
     files:
       - {path: f, data: "x"}
@@ -86,6 +89,7 @@ cases:
       - {path: ld, link: d}
       - {path: dangle, link: nowhere}
   - name: the umask blocks a change
+    skiprealos: *wchmod
     args: [chmod, -w, f, d/g]
     files:
       - {path: f, data: "x"}
@@ -98,6 +102,7 @@ cases:
       - {path: ld, link: d}
       - {path: dangle, link: nowhere}
   - name: the umask blocks a change quietly
+    skiprealos: *wchmod
     args: [chmod, -f, -w, f]
     files:
       - {path: f, data: "x"}
@@ -123,6 +128,7 @@ cases:
       - {path: ld, link: d}
       - {path: dangle, link: nowhere}
   - name: verbose
+    skiprealos: *wchmod
     args: [chmod, -v, "644", f, d/g]
     files:
       - {path: f, data: "x"}
@@ -135,6 +141,7 @@ cases:
       - {path: ld, link: d}
       - {path: dangle, link: nowhere}
   - name: changes
+    skiprealos: *wchmod
     args: [chmod, -c, "644", f, d/g]
     files:
       - {path: f, data: "x"}
@@ -147,6 +154,7 @@ cases:
       - {path: ld, link: d}
       - {path: dangle, link: nowhere}
   - name: verbose with special bits
+    skiprealos: *wchmod
     args: [chmod, -v, "u+s,g+s,+t", f, d]
     files:
       - {path: f, data: "x"}
@@ -171,6 +179,7 @@ cases:
       - {path: ld, link: d}
       - {path: dangle, link: nowhere}
   - name: a link verbose
+    skiprealos: *wchmod
     args: [chmod, -v, "600", l]
     files:
       - {path: f, data: "x"}
@@ -219,6 +228,7 @@ cases:
       - {path: ld, link: d}
       - {path: dangle, link: nowhere}
   - name: recursive verbose
+    skiprealos: *wchmod
     args: [chmod, -Rv, "u+x", d]
     files:
       - {path: f, data: "x"}
@@ -231,6 +241,7 @@ cases:
       - {path: ld, link: d}
       - {path: dangle, link: nowhere}
   - name: recursive changes
+    skiprealos: *wchmod
     args: [chmod, -Rc, "u=rwx", d]
     files:
       - {path: f, data: "x"}

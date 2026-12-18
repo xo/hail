@@ -11,6 +11,7 @@ import (
 	"io"
 	"io/fs"
 	"regexp"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -205,6 +206,10 @@ func (r *runner) runAll(ctx context.Context, files []string) applet.Result {
 			continue
 		}
 		exec := info.Mode().Perm()&0o111 != 0
+		if runtime.GOOS == "windows" {
+			// Windows keeps no mode bits that allow a file to run.
+			exec = inv.Runnable(f)
+		}
 		if r.o.list || r.o.test {
 			if r.o.list || exec {
 				if _, err := io.WriteString(inv.Stdout, f+"\n"); err != nil {

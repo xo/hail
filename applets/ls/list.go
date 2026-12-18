@@ -155,7 +155,7 @@ func (l *lister) run(ctx context.Context, operands []string) applet.Result {
 		if ctx.Err() != nil {
 			break
 		}
-		l.listDir(ctx, d.path, d.st, header, true)
+		l.listDir(ctx, d.path, d.info, header, true)
 	}
 	if o.dired {
 		l.writeDired()
@@ -356,12 +356,11 @@ func unwrap(err error) error {
 	return err
 }
 
-// listDir lists the directory p. st is its information, for -R to find a
-// loop. header asks for the line with its name.
-func (l *lister) listDir(ctx context.Context, p string, st *vfs.FileStat, header, top bool) {
+// listDir lists the directory p. info is its information, for -R to find
+// a loop, or nil. header asks for the line with its name.
+func (l *lister) listDir(ctx context.Context, p string, info fs.FileInfo, header, top bool) {
 	inv, o := l.inv, l.o
-	if l.active != nil && st != nil {
-		key := [2]uint64{st.Dev, st.Ino}
+	if key, _, ok := vfs.FileID(info); l.active != nil && ok {
 		if l.active[key] {
 			inv.Errorf("%s: not listing already-listed directory", inv.QuoteFile(p))
 			l.fail(statusSerious)
@@ -419,11 +418,9 @@ func (l *lister) listDir(ctx context.Context, p string, st *vfs.FileStat, header
 		if e.name == "." || e.name == ".." || !e.isDir() {
 			continue
 		}
-		var sub *vfs.FileStat
-		if e.st != nil {
-			sub = e.st
-		} else if info, err := l.statDir(e.path); err == nil {
-			sub, _ = vfs.StatOf(info)
+		sub := e.info
+		if sub == nil {
+			sub, _ = l.statDir(e.path)
 		}
 		l.listDir(ctx, join(p, e.name), sub, true, false)
 	}

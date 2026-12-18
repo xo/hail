@@ -442,6 +442,7 @@ cases:
     args: [icdiff, --cols=60, -r, "--color-map=meta:red", d1, d2]
     files: *dirs
   - name: permissions that differ
+    skiprealos: &wmodes {windows: "Windows keeps no Unix modes. A file there reads as 666, or 444 when it is read-only, and a folder as 777"}
     args: [icdiff, --cols=80, -P, p1, p2]
     files: &perm
       - {path: p1, data: "text\n", mode: "644"}
@@ -449,6 +450,7 @@ cases:
       - {path: p3, data: "more text\n", mode: "600"}
       - {path: p4, data: "text\n", mode: "644"}
   - name: permissions and text that differ
+    skiprealos: *wmodes
     args: [icdiff, --cols=80, --permissions, p1, p3]
     files: *perm
   - name: permissions that are the same
@@ -461,6 +463,7 @@ cases:
     args: [icdiff, -P, -s, p1, p4]
     files: *perm
   - name: a symbolic link
+    skiprealos: *wmodes
     args: [icdiff, --cols=80, -P, p1, link]
     files:
       - {path: p1, data: "text\n", mode: "644"}

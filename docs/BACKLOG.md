@@ -3854,3 +3854,95 @@ runs found three faults, now fixed:
 
 OpenBSD and DragonFly BSD have no VM, and the part has not run there.
 DragonFly BSD does not build hail, because of `vfs`.
+
+## W149. The applets on macOS and the BSD systems: Done
+
+On 2026-12-19 a maintainer asked for a run of every applet in the VMs of
+macOS 15, FreeBSD 14.5 and NetBSD 11.1, through `appletgolden -check` and
+the links of one build of hail. The run found seven faults, now fixed:
+
+- A link opened with `O_NOFOLLOW` fails with `ELOOP` on Linux and
+  OpenBSD, with `EMLINK` on FreeBSD and DragonFly BSD, and with `EFTYPE`
+  on NetBSD. `vfs` gave only `ELOOP` the meaning of a link, so `ls ld`, of
+  a link to a directory, failed. `vfs/os_nofollow_unix.go` turns the other
+  two into `ELOOP` when the path is a link.
+- `link()` on macOS and the BSD systems follows a symbolic link, so `link`
+  and `ln` made a hard link to its target. `vfs/os_link_bsd.go` calls
+  `linkat` with no flags, which links the link itself, as on Linux.
+- `stat -f` and `df --output=fstype` failed, because `vfs` had no Statfs
+  there. A file of each system reads `statfs` or `statvfs1`. These systems
+  name the kind of a file system, such as `apfs`, `ufs` or `ffs`, and the
+  new field `TypeName` of `vfs.Statfs` holds that name.
+- NetBSD lets `read` take the raw entries of a directory. So `sed`,
+  `sort`, `xxd`, `dd`, `csplit`, `dircolors`, `file -f`, `find
+  -files0-from` and `tree --fromfile` printed them. On NetBSD
+  `Invocation.OpenFile` gives a directory opened to read a `Read` that
+  fails with `EISDIR`, as on Linux.
+- `flock --fcntl` needs `F_OFD_SETLK`, which only Linux has. These systems
+  take the lock of the process with `F_SETLK`. That lock ends when any
+  descriptor of the file closes, and does not conflict with another lock
+  of the same process.
+- `mv --exchange` calls `renamex_np` with `RENAME_SWAP` on macOS. FreeBSD
+  and NetBSD have no such call, and the option fails there as before.
+- `fallocate` uses `F_PREALLOCATE` and `F_PUNCHHOLE` on macOS,
+  `posix_fallocate` and `fspacectl` on FreeBSD, and `posix_fallocate` and
+  `fdiscard` on NetBSD. FreeBSD has no way to keep the size, so `-n`
+  fails there. FFS of NetBSD refuses `posix_fallocate`, so `fallocate`
+  fails there unless the file system takes it.
+
+A second run on the same day found no new failure. The cases that still
+fail there differ for reasons that the cases do not cover: the size and
+the link count of a directory, the block size, the name of the file system,
+the order of the entries of a directory, the group `wheel` of a new file,
+and the cases that need a terminal, which `appletgolden` opens only on
+Linux.
+
+## W150. The applets on Windows: Done
+
+On 2026-12-19 a maintainer asked for the same run on Windows 11, after
+W149. The first run failed 1278 cases. The faults, now fixed:
+
+- An applet that runs as a whole process takes its working directory and
+  its path variables in the forms of MSYS, such as `/c/Users`, as the shell
+  does (D36). It gives a child the forms of Windows. `applet/winpath.go`
+  converts them. A search of `PATH` tries the extensions of `PATHEXT`, and
+  a file without one runs when it starts with `#!` or `MZ`, as in Cygwin.
+- Windows does not remove or rename a file that is open. `gzip`, `bzip2`,
+  `xz`, `dos2unix` and `sed -i` now close the input first.
+- `vfs` turns the errors of Windows into the numbers of Unix, as Cygwin
+  does. It reads link targets with forward slashes, removes and renames a
+  read-only file, and sets the times of a link itself for `touch -h`.
+- `vfs.OpenDir` works on Windows, on `os.Root`. It opens a directory
+  through its parent, because `os.OpenRoot` does not let another handle
+  remove the directory, and `rm -r` failed.
+- `vfs.FileID` gives the identity of a file, its device and inode, and
+  its number of links. On Windows it reads the serial number of the volume
+  and the index of the file. `ls -RL`, `tree -l`, `du`, `cp` into itself,
+  `find`, `pwd`, `tail -F` and the walk of the applets find loops and hard
+  links with it. `vfs.SameFile` uses it.
+- `vfs.Statfs` works on Windows, for `df` and `stat -f`.
+- On Windows a directory opened to read gives `EISDIR` on a read, as on
+  NetBSD in W149.
+- `chown` and `chgrp` with an empty owner changed nothing but failed,
+  because Windows gives no owner. They now report the ownership as kept.
+- `chmod -L` changed a link that the walk followed through its parent,
+  which fails with `ELOOP`. This was a fault on every system when `chmod`
+  ran as a whole process. It now changes the file by its path, as `chown`
+  does.
+- `mv` of a directory into itself fails with `EINVAL` before the rename.
+- `pgrep -F` and `sync` work without locks and without a handle to write.
+
+The cases have a new field `skiprealos`, which skips a case on a real
+folder of one system and keeps its run in memory. 449 cases skip on
+Windows. They need what Windows lacks: the modes, block counts and owners
+of Unix, signals, sessions, nice values, file locks, named pipes, the
+attributes of ext2 and `/bin/sh`. Some depend on the sorted order of NTFS.
+The last run passed 8137 cases and failed none.
+
+Left for later:
+
+- `ls`, `stat` and `tree` could show the modes that Git Bash shows, with
+  the execute bit from the extension or the first line of a file.
+- `fallocate` has no version for Windows.
+- A program without an extension that is not a script cannot fall back to
+  `/bin/sh` on Windows.

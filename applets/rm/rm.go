@@ -164,7 +164,7 @@ func (r *remover) operand(ctx context.Context, p string, preserve, preserveAll b
 		return false
 	}
 	if r.recursive && preserve {
-		if _, name, err := inv.Resolve(p); err == nil && name == "." {
+		if inv.IsRoot(p) {
 			if p == "/" {
 				inv.Errorf("it is dangerous to operate recursively on %s", inv.QuoteAlways(p))
 			} else {

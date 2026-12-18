@@ -447,7 +447,7 @@ func (l *lister) find(p string, info fs.FileInfo, mounts []mount) mount {
 	fstype := "-"
 	if fsys, name, err := inv.Resolve(p); err == nil {
 		if sf, err := vfs.StatFilesystem(fsys, name); err == nil {
-			fstype = stat.FSName(sf.Type)
+			fstype = stat.TypeName(sf)
 		}
 	}
 	return mount{source: fstype, target: target, fstype: fstype}

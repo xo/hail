@@ -5,46 +5,65 @@
 # of the applet print it from a fake /proc.
 cases:
   - name: a program with the default adjustment
+    skiprealos: &wnice {windows: "Windows has no nice values of Unix"}
     args: [nice, printf, ok]
   - name: the status of the program
+    skiprealos: *wnice
     args: [nice, "false"]
   - name: an adjustment
+    skiprealos: *wnice
     args: [nice, -n, "5", printf, ok]
   - name: an adjustment in the same word
+    skiprealos: *wnice
     args: [nice, -n5, printf, ok]
   - name: the long option
+    skiprealos: *wnice
     args: [nice, --adjustment=3, printf, ok]
   - name: an abbreviation of the long option
+    skiprealos: *wnice
     args: [nice, --adj, "3", printf, ok]
   - name: the old form
+    skiprealos: *wnice
     args: [nice, "-5", printf, ok]
   - name: the old form with a plus
+    skiprealos: *wnice
     args: [nice, "-+5", printf, ok]
   - name: a negative old form
+    skiprealos: *wnice
     args: [nice, "--5", printf, ok]
   - name: a negative adjustment
+    skiprealos: *wnice
     args: [nice, -n, "-5", printf, ok]
   - name: a huge negative adjustment
+    skiprealos: *wnice
     args: [nice, -n, "-100", printf, ok]
   - name: a huge adjustment
+    skiprealos: *wnice
     args: [nice, -n, "100", printf, ok]
   - name: an adjustment that overflows
+    skiprealos: *wnice
     args: [nice, -n, "99999999999999999999", printf, ok]
   - name: an adjustment of zero
     args: [nice, -n, "0", printf, ok]
   - name: an adjustment of minus zero
     args: [nice, -n, "-0", printf, ok]
   - name: an adjustment with a plus
+    skiprealos: *wnice
     args: [nice, -n, "+3", printf, ok]
   - name: an adjustment with a leading space
+    skiprealos: *wnice
     args: [nice, -n, " 3", printf, ok]
   - name: an adjustment with a leading zero
+    skiprealos: *wnice
     args: [nice, -n, "05", printf, ok]
   - name: the last adjustment wins
+    skiprealos: *wnice
     args: [nice, -n, "-1", -n, "2", printf, ok]
   - name: an old form and then -n
+    skiprealos: *wnice
     args: [nice, "-10", -n, "2", printf, ok]
   - name: -n and then an old form
+    skiprealos: *wnice
     args: [nice, -n, "-2", "-10", printf, ok]
   - name: a bad adjustment
     args: [nice, -n, x, printf, ok]
@@ -83,10 +102,13 @@ cases:
   - name: an old form after --
     args: [nice, --, "-5", printf, ok]
   - name: the end of the options after an adjustment
+    skiprealos: *wnice
     args: [nice, -n, "5", --, printf, ok]
   - name: the options after the program are its own
+    skiprealos: *wnice
     args: [nice, printf, "-n"]
   - name: the input passes to the program
+    skiprealos: *wnice
     args: [nice, cat]
     stdin: "in\n"
   - name: an unknown option under POSIXLY_CORRECT

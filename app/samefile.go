@@ -4,10 +4,11 @@ package app
 
 import (
 	"io/fs"
-	"os"
+
+	"github.com/xo/hail/vfs"
 )
 
 // sameFile reports whether a and b describe the same file.
 func sameFile(a, b fs.FileInfo) bool {
-	return os.SameFile(a, b)
+	return vfs.SameFile(a, b)
 }

@@ -4,6 +4,7 @@
 # writes only zeros, with -n 0 -z.
 cases:
   - name: zeros
+    skiprealos: &wioblock {windows: "Windows gives an I/O block of 512 bytes, not 4096"}
     args: [shred, -v, -n, "0", -z, f]
     files:
       - {path: f, data: "hello"}

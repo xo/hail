@@ -675,9 +675,9 @@ func (s *sorter) mergeFiles(ctx context.Context, files []string) error {
 
 // sameFile reports whether the two infos name one file.
 func sameFile(a, b fs.FileInfo) bool {
-	sa, ok1 := vfs.StatOf(a)
-	sb, ok2 := vfs.StatOf(b)
-	return ok1 && ok2 && sa.Dev == sb.Dev && sa.Ino == sb.Ino
+	// vfs.SameFile also compares the files of Windows, which have no
+	// device and inode in their information.
+	return vfs.SameFile(a, b)
 }
 
 // mergeSources merges the runs srcs to the output, or to the writer to

@@ -202,12 +202,16 @@ cases:
     args: [awk, -v, x, "BEGIN { print x }"]
     skip: "GNU awk writes its whole usage after the message"
   - name: system runs a command
+    skiprealos: &wawk {windows: "awk runs a command through /bin/sh, which Windows lacks"}
     args: [awk, "BEGIN { print \"a\"; r = system(\"echo hi\"); print r }"]
   - name: a pipe from a command
+    skiprealos: *wawk
     args: [awk, "BEGIN { \"echo x y\" | getline; print $2; print close(\"echo x y\") }"]
   - name: a pipe to a command
+    skiprealos: *wawk
     args: [awk, "BEGIN { print \"b\" | \"tr a-z A-Z\"; close(\"tr a-z A-Z\"); print \"c\" }"]
   - name: each record to a command
+    skiprealos: *wawk
     args: [awk, "{ print | \"cat\" }"]
     stdin: "1\n2\n"
   - name: a file that does not open to write

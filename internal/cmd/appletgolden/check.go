@@ -181,7 +181,7 @@ func (r runner) check(name string) checkResult {
 			res.failed++
 			res.failures = append(res.failures, fmt.Sprintf("%s: no golden answer", c.Name))
 			continue
-		case c.SkipReal != "" || c.SkipOS[runtime.GOOS] != "" || c.Skip != "" && !r.skipped:
+		case c.SkipReal != "" || c.SkipOS[runtime.GOOS] != "" || c.SkipRealOS[runtime.GOOS] != "" || c.Skip != "" && !r.skipped || c.Terminal != nil && !hasPTY:
 			res.skipped++
 			continue
 		}
@@ -190,10 +190,17 @@ func (r runner) check(name string) checkResult {
 			continue
 		}
 		got, err := r.run(&c)
+		if badName(err) {
+			res.skipped++
+			continue
+		}
 		if err != nil {
 			res.failed++
 			res.failures = append(res.failures, fmt.Sprintf("%s: %v", c.Name, err))
 			continue
+		}
+		if runtime.GOOS == "windows" {
+			sameModes(got, &want)
 		}
 		if diffs := applettest.Diff(&c, got, &want); len(diffs) > 0 {
 			res.failed++
@@ -203,4 +210,19 @@ func (r runner) check(name string) checkResult {
 		res.passed++
 	}
 	return res
+}
+
+// sameModes gives each file of got the mode of the file of the same path in
+// want. Windows keeps no mode of Unix, and a file there reads as 666 or
+// 444, so the modes of the goldens cannot hold.
+func sameModes(got, want *applettest.Answer) {
+	modes := make(map[string]string, len(want.Files))
+	for _, f := range want.Files {
+		modes[f.Path] = f.Mode
+	}
+	for i, f := range got.Files {
+		if m, ok := modes[f.Path]; ok {
+			got.Files[i].Mode = m
+		}
+	}
 }

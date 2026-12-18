@@ -445,6 +445,9 @@ func (l *lister) long(cells []cell, n, wInode, wBlk, wCtx int) {
 			r.owner = l.userName(e.st.UID)
 			r.group = l.groupName(e.st.GID)
 			r.author = r.owner
+		} else if _, n, ok := vfs.FileID(e.info); ok {
+			// Windows gives the number of links, and no owner.
+			r.nlink = itoa(n)
 		}
 		if e.info != nil {
 			m := e.info.Mode()

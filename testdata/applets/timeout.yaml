@@ -57,10 +57,12 @@ cases:
   - name: a signal by number
     args: [timeout, -s, "1", "0.1", sleep, "2"]
   - name: KILL
+    skiprealos: &wsignal {windows: "Windows has no signals, so a program that timeout kills ends with no signal number"}
     args: [timeout, -s, KILL, "0.1", sleep, "2"]
   - name: verbose
     args: [timeout, -v, "0.1", sleep, "2"]
   - name: verbose with KILL
+    skiprealos: *wsignal
     args: [timeout, -v, -s, "9", "0.1", sleep, "2"]
   - name: a bad signal
     args: [timeout, -s, FOO, "1", "true"]

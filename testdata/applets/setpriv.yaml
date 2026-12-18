@@ -32,6 +32,7 @@ cases:
   - name: an ambiguous abbreviation of e
     args: ["setpriv", "--e", "x", "true"]
   - name: an abbreviation of no-new-privs
+    skiprealos: &wsetpriv {windows: "setpriv sets the credentials and capabilities of Linux, which Windows lacks"}
     args: ["setpriv", "--no", "true"]
   - name: dump with a program
     args: ["setpriv", "-d", "true"]
@@ -48,12 +49,15 @@ cases:
   - name: list-caps twice
     args: ["setpriv", "--list-caps", "--list-caps"]
   - name: no-new-privs
+    skiprealos: *wsetpriv
     args: ["setpriv", "--nnp", "true"]
   - name: the long name of no-new-privs
+    skiprealos: *wsetpriv
     args: ["setpriv", "--no-new-privs", "true"]
   - name: no-new-privs twice
     args: ["setpriv", "--nnp", "--no-new-privs", "true"]
   - name: the status of the program
+    skiprealos: *wsetpriv
     args: ["setpriv", "--nnp", "false"]
   - name: a missing program
     args: ["setpriv", "--nnp", "no-such-program"]
@@ -62,23 +66,31 @@ cases:
   - name: a program after the end of the options
     args: ["setpriv", "--nnp", "--", "-d"]
   - name: the options of the program
+    skiprealos: *wsetpriv
     args: ["setpriv", "true", "--nnp", "-d"]
   - name: ruid as a normal user
+    skiprealos: *wsetpriv
     args: ["setpriv", "--ruid", "0", "true"]
   - name: euid as a normal user
+    skiprealos: *wsetpriv
     args: ["setpriv", "--euid", "0", "true"]
   - name: reuid as a normal user
+    skiprealos: *wsetpriv
     args: ["setpriv", "--reuid", "0", "true"]
   - name: reuid as a name
     skipos: &skip1 {windows: "setpriv sets the credentials and capabilities of Linux, which Windows lacks"}
     args: ["setpriv", "--reuid", "root", "true"]
   - name: ruid -1 keeps the ID
+    skiprealos: *wsetpriv
     args: ["setpriv", "--ruid", "-1", "true"]
   - name: ruid 4294967295 keeps the ID
+    skiprealos: *wsetpriv
     args: ["setpriv", "--ruid", "4294967295", "true"]
   - name: ruid with a plus
+    skiprealos: *wsetpriv
     args: ["setpriv", "--ruid", "+0", "true"]
   - name: ruid with blanks
+    skiprealos: *wsetpriv
     args: ["setpriv", "--ruid", " 0", "true"]
   - name: a bad ruid
     args: ["setpriv", "--ruid", "1x", "true"]
@@ -87,6 +99,7 @@ cases:
   - name: a ruid that is too large
     args: ["setpriv", "--ruid", "99999999999999999999999", "true"]
   - name: a ruid that wraps
+    skiprealos: *wsetpriv
     args: ["setpriv", "--ruid", "4294967296", "true"]
   - name: an unknown user
     args: ["setpriv", "--euid", "no-such-user", "true"]
@@ -109,8 +122,10 @@ cases:
   - name: regid without groups
     args: ["setpriv", "--regid", "0", "true"]
   - name: rgid as a normal user
+    skiprealos: *wsetpriv
     args: ["setpriv", "--rgid", "0", "--keep-groups", "true"]
   - name: regid with clear-groups
+    skiprealos: *wsetpriv
     args: ["setpriv", "--regid", "0", "--clear-groups", "true"]
   - name: an unknown group
     args: ["setpriv", "--rgid", "no-such-group", "--keep-groups", "true"]
@@ -121,23 +136,30 @@ cases:
   - name: regid after rgid
     args: ["setpriv", "--rgid", "0", "--regid", "0", "true"]
   - name: ruid before rgid
+    skiprealos: *wsetpriv
     args: ["setpriv", "--ruid", "0", "--rgid", "0", "--keep-groups", "true"]
   - name: ruid before clear-groups
+    skiprealos: *wsetpriv
     args: ["setpriv", "--ruid", "0", "--clear-groups", "true"]
   - name: rgid before clear-groups
+    skiprealos: *wsetpriv
     args: ["setpriv", "--rgid", "0", "--clear-groups", "true"]
   - name: clear-groups as a normal user
+    skiprealos: *wsetpriv
     args: ["setpriv", "--clear-groups", "true"]
   - name: keep-groups
+    skiprealos: *wsetpriv
     args: ["setpriv", "--keep-groups", "true"]
   - name: keep-groups twice
     args: ["setpriv", "--keep-groups", "--keep-groups", "true"]
   - name: groups as a normal user
+    skiprealos: *wsetpriv
     args: ["setpriv", "--groups", "0", "true"]
   - name: groups as a name
     skipos: &skip2 {darwin: "setpriv sets the credentials and capabilities of Linux, which macOS lacks", windows: "setpriv sets the credentials and capabilities of Linux, which Windows lacks"}
     args: ["setpriv", "--groups", "root", "true"]
   - name: groups -1
+    skiprealos: *wsetpriv
     args: ["setpriv", "--groups", "-1", "true"]
   - name: a bad group
     args: ["setpriv", "--groups", "foo", "true"]
@@ -177,8 +199,10 @@ cases:
   - name: init-groups with an unknown user
     args: ["setpriv", "--ruid", "99999", "--init-groups", "true"]
   - name: securebits as a normal user
+    skiprealos: *wsetpriv
     args: ["setpriv", "--securebits", "+noroot", "true"]
   - name: securebits -all
+    skiprealos: *wsetpriv
     args: ["setpriv", "--securebits", "-all", "true"]
   - name: securebits -all without a program
     args: ["setpriv", "--securebits", "-all"]
@@ -187,6 +211,7 @@ cases:
   - name: securebits -keep_caps
     args: ["setpriv", "--securebits", "-keep_caps", "true"]
   - name: securebits keep_caps_locked
+    skiprealos: *wsetpriv
     args: ["setpriv", "--securebits", "+keep_caps_locked", "true"]
   - name: securebits +all
     args: ["setpriv", "--securebits", "+all", "true"]
@@ -207,27 +232,37 @@ cases:
   - name: securebits twice
     args: ["setpriv", "--securebits", "-noroot", "--securebits", "-noroot", "true"]
   - name: securebits after ruid
+    skiprealos: *wsetpriv
     args: ["setpriv", "--ruid", "0", "--securebits", "+noroot", "true"]
   - name: clear-groups before securebits
+    skiprealos: *wsetpriv
     args: ["setpriv", "--clear-groups", "--securebits", "+noroot", "true"]
   - name: securebits before the bounding set
     skipos: *skip2
     args: ["setpriv", "--securebits", "+noroot", "--bounding-set", "-chown", "true"]
   - name: pdeathsig
+    skiprealos: *wsetpriv
     args: ["setpriv", "--pdeathsig", "HUP", "true"]
   - name: pdeathsig keep
+    skiprealos: *wsetpriv
     args: ["setpriv", "--pdeathsig", "keep", "true"]
   - name: pdeathsig clear
+    skiprealos: *wsetpriv
     args: ["setpriv", "--pdeathsig", "clear", "true"]
   - name: pdeathsig with SIG
+    skiprealos: *wsetpriv
     args: ["setpriv", "--pdeathsig", "SIGTERM", "true"]
   - name: pdeathsig in lower case
+    skiprealos: *wsetpriv
     args: ["setpriv", "--pdeathsig", "sigkill", "true"]
   - name: pdeathsig IOT
+    skiprealos: *wsetpriv
     args: ["setpriv", "--pdeathsig", "IOT", "true"]
   - name: pdeathsig RTMIN+1
+    skiprealos: *wsetpriv
     args: ["setpriv", "--pdeathsig", "RTMIN+1", "true"]
   - name: pdeathsig RTMAX-30
+    skiprealos: *wsetpriv
     args: ["setpriv", "--pdeathsig", "RTMAX-30", "true"]
   - name: pdeathsig RTMIN+31
     args: ["setpriv", "--pdeathsig", "RTMIN+31", "true"]
@@ -244,8 +279,10 @@ cases:
   - name: pdeathsig twice
     args: ["setpriv", "--pdeathsig", "HUP", "--pdeathsig", "HUP", "true"]
   - name: ptracer any
+    skiprealos: *wsetpriv
     args: ["setpriv", "--ptracer", "any", "true"]
   - name: ptracer none
+    skiprealos: *wsetpriv
     args: ["setpriv", "--ptracer", "none", "true"]
   - name: ptracer 1
     skipos: *skip2
@@ -368,8 +405,11 @@ cases:
   - name: selinux before ruid
     args: ["setpriv", "--selinux-label", "x", "--ruid", "0", "true"]
   - name: reset-env
+    skiprealos: *wsetpriv
     args: ["setpriv", "--reset-env", "true"]
   - name: reset-env twice
+    skiprealos: *wsetpriv
     args: ["setpriv", "--reset-env", "--reset-env", "true"]
   - name: reset-env before ruid
+    skiprealos: *wsetpriv
     args: ["setpriv", "--reset-env", "--ruid", "0", "true"]

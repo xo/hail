@@ -126,6 +126,7 @@ func (f *osFS) path(op, name string) (string, error) {
 func fixErr(err error, name string) error {
 	if pe, ok := errors.AsType[*fs.PathError](err); ok {
 		pe.Path = name
+		pe.Err = unixErrno(pe.Err)
 	}
 	return err
 }
@@ -135,6 +136,7 @@ func fixErr(err error, name string) error {
 func fixLinkErr(err error, oldname, newname string) error {
 	if le, ok := errors.AsType[*os.LinkError](err); ok {
 		le.Old, le.New = oldname, newname
+		le.Err = unixErrno(le.Err)
 	}
 	return err
 }
@@ -181,6 +183,10 @@ func (f *osFS) OpenFile(name string, flag int, perm fs.FileMode) (File, error) {
 	}
 	file, err := os.OpenFile(p, flag|openCloexec, perm)
 	if err != nil {
+		if flag&O_NOFOLLOW != 0 {
+			err = noFollowErr(err, p)
+		}
+		err = exclErr(err, flag)
 		return nil, fixErr(err, name)
 	}
 	if emulated&O_DIRECTORY != 0 {
@@ -207,7 +213,7 @@ func (f *osFS) Stat(name string) (fs.FileInfo, error) {
 	if err != nil {
 		return nil, fixErr(err, name)
 	}
-	return info, nil
+	return withID(info, p, true), nil
 }
 
 // Lstat returns the information of the named file, and does not follow a
@@ -221,7 +227,7 @@ func (f *osFS) Lstat(name string) (fs.FileInfo, error) {
 	if err != nil {
 		return nil, fixErr(err, name)
 	}
-	return info, nil
+	return withID(info, p, false), nil
 }
 
 // ReadLink returns the text of the named symbolic link, as the operating
@@ -235,7 +241,7 @@ func (f *osFS) ReadLink(name string) (string, error) {
 	if err != nil {
 		return "", fixErr(err, name)
 	}
-	return target, nil
+	return linkText(target), nil
 }
 
 // ReadDir returns the entries of the named directory, sorted by name.
@@ -248,7 +254,7 @@ func (f *osFS) ReadDir(name string) ([]fs.DirEntry, error) {
 	if err != nil {
 		return entries, fixErr(err, name)
 	}
-	return entries, nil
+	return withIDs(entries, p), nil
 }
 
 // ReadFile returns the contents of the named file.
@@ -279,7 +285,7 @@ func (f *osFS) Remove(name string) error {
 	if err != nil {
 		return err
 	}
-	return fixErr(os.Remove(p), name)
+	return fixErr(remove(p), name)
 }
 
 // Rename moves the file oldname to newname.
@@ -292,7 +298,7 @@ func (f *osFS) Rename(oldname, newname string) error {
 	if err != nil {
 		return err
 	}
-	return fixLinkErr(os.Rename(oldp, newp), oldname, newname)
+	return fixLinkErr(rename(oldp, newp), oldname, newname)
 }
 
 // Symlink creates newname as a symbolic link to the text oldname.
@@ -301,5 +307,5 @@ func (f *osFS) Symlink(oldname, newname string) error {
 	if err != nil {
 		return err
 	}
-	return fixLinkErr(os.Symlink(oldname, p), oldname, newname)
+	return fixLinkErr(symlink(oldname, p), oldname, newname)
 }

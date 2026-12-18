@@ -266,6 +266,7 @@ cases:
       - {path: "a/b", dir: true}
       - {path: "a/b/c", data: "hi\n"}
   - name: "perm exact"
+    skiprealos: &wmodes {windows: "Windows keeps no Unix modes. A file there reads as 666, or 444 when it is read-only, and a folder as 777"}
     args: ["find", "a/b/c", "-perm", "644"]
     files:
       - {path: "a", dir: true}
@@ -338,6 +339,7 @@ cases:
       - {path: "a/b", dir: true}
       - {path: "a/b/c", data: "hi\n"}
   - name: "printf of a file"
+    skiprealos: *wmodes
     args: ["find", "a/b/c", "-printf", "%s|%m|%M|%5s|%-3f|\\t|%%|\\101\\n"]
     files:
       - {path: "a", dir: true}
@@ -749,6 +751,7 @@ cases:
       - {path: "a/b", dir: true}
       - {path: "a/b/c", data: "hi\n"}
   - name: "sparseness"
+    skiprealos: &wblocks {windows: "Windows gives no count of the blocks of a file, so the sizes in blocks differ"}
     args: ["find", "a", "e", "-type", "f", "-printf", "%S|%10S|%.2S|%-8S|%+.3S|%#S\\n"]
     files:
       - {path: "a", dir: true}

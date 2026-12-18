@@ -28,11 +28,11 @@ func (r *ProcessRunner) RunUsage(ctx context.Context, inv *Invocation, argv []st
 	if err != nil {
 		return Result{}, proc.Usage{}, err
 	}
-	file := inv.Abs(f)
 	files, closeChild, copies, input := r.files(inv)
+	file, dir, env := nativeForm(inv.Abs(f), inv.Dir, inv.Env)
 	pa := &proc.Attr{
-		Dir:     inv.Dir,
-		Env:     []string(inv.Env),
+		Dir:     dir,
+		Env:     env,
 		Files:   files,
 		Starter: r.Starter,
 	}

@@ -4,6 +4,7 @@
 # programs. The unit tests run them through a runner in memory.
 cases:
   - name: test
+    skiprealos: &wexec {windows: "Windows has no execute bit. hail runs a file there by its extension or by its first line"}
     args: [run-parts, --test, d]
     files: &tree
       - {path: d, dir: true}
@@ -27,6 +28,7 @@ cases:
     args: [run-parts, --list, d]
     files: *tree
   - name: reverse
+    skiprealos: *wexec
     args: [run-parts, --reverse, --test, d]
     files: *tree
   - name: a regular expression
@@ -36,9 +38,11 @@ cases:
     args: [run-parts, --regex, "\\.", --list, d]
     files: *tree
   - name: two folders merge by name
+    skiprealos: *wexec
     args: [run-parts, --test, e, d]
     files: *tree
   - name: two folders in reverse
+    skiprealos: *wexec
     args: [run-parts, --reverse, --test, d, e]
     files: *tree
   - name: a folder with a slash
@@ -67,6 +71,7 @@ cases:
   - name: a missing argument
     args: [run-parts, --arg]
   - name: lsbsysinit
+    skiprealos: *wexec
     args: [run-parts, --lsbsysinit, --test, l]
     files:
       - {path: l, dir: true}

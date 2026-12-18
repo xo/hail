@@ -18,6 +18,7 @@ cases:
     files:
       - {path: f, data: "x"}
   - name: a recursive walk
+    skiprealos: &wowner {windows: "Windows gives a file no owner or group of Unix"}
     args: [chown, -Rv, "", d]
     files:
       - {path: d, dir: true}
@@ -26,6 +27,7 @@ cases:
       - {path: d/e/b, data: "y"}
       - {path: d/l, link: a}
   - name: a recursive walk that follows links
+    skiprealos: *wowner
     args: [chown, -RLv, "", d]
     files:
       - {path: f, data: "x"}
@@ -46,6 +48,7 @@ cases:
     files:
       - {path: dangle, link: nowhere}
   - name: the owner of a reference file
+    skiprealos: *wowner
     args: [chown, -c, --reference=f, f, d]
     files:
       - {path: f, data: "x"}

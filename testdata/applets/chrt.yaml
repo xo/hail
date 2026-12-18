@@ -20,24 +20,33 @@ cases:
   - name: the ranges with an operand
     args: [chrt, -m, "1"]
   - name: SCHED_BATCH
+    skiprealos: &wchrt {windows: "Windows has no scheduling policies of Linux"}
     args: [chrt, -b, "0", printf, ok]
   - name: SCHED_IDLE
+    skiprealos: *wchrt
     args: [chrt, -i, "0", printf, ok]
   - name: SCHED_OTHER
+    skiprealos: *wchrt
     args: [chrt, -o, "0", printf, ok]
   - name: SCHED_OTHER without a priority
+    skiprealos: *wchrt
     args: [chrt, -o, printf, ok]
   - name: SCHED_BATCH with only a program
     args: [chrt, -b, "0"]
   - name: SCHED_EXT
+    skiprealos: *wchrt
     args: [chrt, -e, "0", printf, ok]
   - name: the status of the program
+    skiprealos: *wchrt
     args: [chrt, -b, "0", "false"]
   - name: SCHED_FIFO as a normal user
+    skiprealos: *wchrt
     args: [chrt, -f, "10", "true"]
   - name: SCHED_RR as a normal user
+    skiprealos: *wchrt
     args: [chrt, -r, "10", "true"]
   - name: the default policy as a normal user
+    skiprealos: *wchrt
     args: [chrt, "10", "true"]
   - name: a priority out of range for SCHED_BATCH
     args: [chrt, -b, "5", "true"]
@@ -52,22 +61,29 @@ cases:
   - name: a priority that overflows
     args: [chrt, -r, "99999999999", "true"]
   - name: SCHED_DEADLINE without times
+    skiprealos: *wchrt
     args: [chrt, -d, "0", "true"]
   - name: SCHED_DEADLINE with a runtime only
+    skiprealos: *wchrt
     args: [chrt, -d, -T, "1000000", "0", "true"]
   - name: SCHED_DEADLINE with every time
+    skiprealos: *wchrt
     args: [chrt, -d, -T, "1000000", -P, "2000000", -D, "1500000", "0", "true"]
   - name: a bad runtime
     args: [chrt, -T, x, -o, "0", "true"]
   - name: a bad period
     args: [chrt, -P, x, -o, "0", "true"]
   - name: a runtime with another policy
+    skiprealos: *wchrt
     args: [chrt, -o, -T, "5", "0", printf, ok]
   - name: the last policy wins
+    skiprealos: *wchrt
     args: [chrt, -f, -b, "0", printf, ok]
   - name: reset on fork with SCHED_BATCH
+    skiprealos: *wchrt
     args: [chrt, -R, -b, "0", printf, ok]
   - name: verbose with a program
+    skiprealos: *wchrt
     args: [chrt, -v, -b, "0", printf, ok]
   - name: all tasks with a program
     args: [chrt, -a, -b, "0", "true"]
@@ -90,4 +106,5 @@ cases:
   - name: a policy and one operand with -p
     args: [chrt, -b, -p, "0"]
   - name: the options after the program are its own
+    skiprealos: *wchrt
     args: [chrt, -b, "0", printf, -x]

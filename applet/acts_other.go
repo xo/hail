@@ -17,7 +17,7 @@ func (systemLocks) TryLock(f any, _ Lock) (bool, error) {
 	if _, ok := f.(interface{ Fd() uintptr }); !ok {
 		return true, nil
 	}
-	return false, fmt.Errorf("flock: %w", unsupported)
+	return false, unsupported
 }
 
 // systemSignals is the part Signals where the system has no kill(2).

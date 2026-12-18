@@ -6,7 +6,8 @@ package interp
 
 import (
 	"io/fs"
-	"os"
+
+	"github.com/xo/hail/vfs"
 )
 
 // fileOwner returns false: Windows gives a file no user ID or group ID.
@@ -17,7 +18,7 @@ func fileOwner(fs.FileInfo) (uid, gid int, ok bool) {
 // sameFile reports whether a and b describe the same file, by the volume
 // and the index of the file that Windows gives.
 func sameFile(a, b fs.FileInfo) bool {
-	return os.SameFile(a, b)
+	return vfs.SameFile(a, b)
 }
 
 // deviceNumber returns false: Windows gives a file no number of a device.

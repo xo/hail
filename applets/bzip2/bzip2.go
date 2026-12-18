@@ -315,6 +315,8 @@ func (b *bz) file(ctx context.Context, name string) error {
 		fmt.Fprintf(b.inv.Stderr, "  done\n")
 	}
 	if !b.o.keep {
+		// Windows refuses to remove a file that is open.
+		_ = f.Close()
 		if fsys, rel, err := b.inv.Resolve(name); err == nil {
 			_ = vfs.Remove(fsys, rel)
 		}

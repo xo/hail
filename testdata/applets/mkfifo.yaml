@@ -2,19 +2,26 @@
 # the answers of GNU mkfifo to them in golden/mkfifo.yaml.
 cases:
   - name: a pipe
+    skiprealos: &wfifo {windows: "Windows has no named pipes or device nodes in a folder"}
     args: [mkfifo, p]
   - name: many pipes
+    skiprealos: *wfifo
     args: [mkfifo, p, q]
   - name: the umask
+    skiprealos: *wfifo
     args: [mkfifo, p]
     umask: "027"
   - name: a mode in octal
+    skiprealos: *wfifo
     args: [mkfifo, -m, "600", p]
   - name: a symbolic mode
+    skiprealos: *wfifo
     args: [mkfifo, -m, "a=rwx", p]
   - name: a mode that adds
+    skiprealos: *wfifo
     args: [mkfifo, -m, "+x", p]
   - name: the long mode flag
+    skiprealos: *wfifo
     args: [mkfifo, --mode=640, p]
   - name: a mode with special bits
     args: [mkfifo, -m, g+s, p]
@@ -23,12 +30,15 @@ cases:
   - name: an invalid mode
     args: [mkfifo, -m, xyz, p]
   - name: the file exists
+    skiprealos: *wfifo
     args: [mkfifo, f, p]
     files:
       - {path: f, data: ""}
   - name: a missing directory
+    skiprealos: *wfifo
     args: [mkfifo, nodir/p]
   - name: a directory that cannot be written
+    skiprealos: *wfifo
     args: [mkfifo, ro/p]
     files:
       - {path: ro, dir: true, mode: "555"}
@@ -37,12 +47,14 @@ cases:
   - name: no operand
     args: [mkfifo]
   - name: the security context flag
+    skiprealos: *wfifo
     args: [mkfifo, -Z, p]
   - name: an unknown flag
     args: [mkfifo, -x, p]
   - name: a missing argument
     args: [mkfifo, -m]
   - name: a name that needs quotes
+    skiprealos: *wfifo
     args: [mkfifo, "a b", "a b"]
   - name: the name of the program in a message
     args: [/usr/bin/mkfifo]

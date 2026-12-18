@@ -13,15 +13,15 @@ import (
 // os.go.
 
 // Chtimes sets the times of the named file. A zero time stays as it is.
-// Without follow it fails with an error that wraps
-// [errors.ErrUnsupported].
+// Without follow it sets the times of a symbolic link itself on Windows,
+// and fails elsewhere with an error that wraps [errors.ErrUnsupported].
 func (f *osFS) Chtimes(name string, atime, mtime time.Time, follow bool) error {
 	p, err := f.path("chtimes", name)
 	if err != nil {
 		return err
 	}
 	if !follow {
-		return unsupported("chtimes", name)
+		return lchtimes(p, name, atime, mtime)
 	}
 	return fixErr(os.Chtimes(p, atime, mtime), name)
 }

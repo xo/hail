@@ -148,7 +148,16 @@ func (c *cmd) rewrite(in, target, out string, fi fs.FileInfo, old bool) {
 		c.fail(err)
 		return
 	}
-	defer src.Close()
+	// src closes before the rename, which Windows refuses over a file
+	// that is open.
+	closed := false
+	closeSrc := func() {
+		if !closed {
+			closed = true
+			_ = src.Close()
+		}
+	}
+	defer closeSrc()
 	dir := path.Dir(target)
 	tmp, f, err := c.createTemp(dir)
 	if err != nil {
@@ -164,6 +173,7 @@ func (c *cmd) rewrite(in, target, out string, fi fs.FileInfo, old bool) {
 	}
 	w := bufio.NewWriterSize(f, 64*1024)
 	enc, err := c.convert(c.ctx, bufio.NewReaderSize(src, 64*1024), w, in)
+	closeSrc()
 	if err == nil {
 		err = w.Flush()
 		if err != nil {

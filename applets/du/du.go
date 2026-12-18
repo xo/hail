@@ -418,11 +418,10 @@ func (c *counter) count(info fs.FileInfo) sum {
 // duplicate reports whether du counted the file of info already, and
 // records it.
 func (c *counter) duplicate(info fs.FileInfo) bool {
-	st, ok := vfs.StatOf(info)
-	if !ok || !info.IsDir() && (c.links || st.Nlink < 2 && !c.hashAll) {
+	key, nlink, ok := vfs.FileID(info)
+	if !ok || !info.IsDir() && (c.links || nlink < 2 && !c.hashAll) {
 		return false
 	}
-	key := [2]uint64{st.Dev, st.Ino}
 	if c.seen[key] {
 		return true
 	}

@@ -16,4 +16,5 @@ cases:
   - name: a long block size that is not valid
     args: [df, --block-size=0, .]
   - name: the type of a file system
+    skiprealos: &wfstype {windows: "The file system of the folder is NTFS on Windows, not tmpfs"}
     args: [df, --output=fstype, .]

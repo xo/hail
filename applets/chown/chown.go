@@ -337,7 +337,7 @@ func (c *changer) run(ctx context.Context, o *options, ops []string) applet.Resu
 			break
 		}
 		if o.recursive && o.preserve {
-			if _, name, err := inv.Resolve(p); err == nil && name == "." {
+			if inv.IsRoot(p) {
 				inv.Errorf("it is dangerous to operate recursively on %s", inv.QuoteAlways("/"))
 				inv.Errorf("use --no-preserve-root to override this failsafe")
 				status = 1
@@ -473,7 +473,15 @@ func (c *changer) entry(e *walk.Entry) bool {
 		return false
 	}
 	st, ok := vfs.StatOf(info)
-	if !ok {
+	switch {
+	case !ok && c.to.UID == -1 && c.to.GID == -1 && c.from.UID == -1 && c.from.GID == -1:
+		// An empty owner changes nothing, so it needs no owner to read,
+		// as on Windows.
+		if c.report == verbose {
+			c.line("ownership of %s retained\n", e.Path)
+		}
+		return true
+	case !ok:
 		c.fail("cannot access %s", e.Path, errors.ErrUnsupported)
 		return false
 	}

@@ -175,8 +175,7 @@ func noWho(s string) bool {
 
 // isRoot reports whether the path p names the root.
 func isRoot(inv *applet.Invocation, p string) bool {
-	_, name, err := inv.Resolve(p)
-	return err == nil && name == "."
+	return inv.IsRoot(p)
 }
 
 // file changes the file p, and the files under it with recursive. It
@@ -252,9 +251,17 @@ func (c *changer) entry(e *walk.Entry) bool {
 	}
 	var err error
 	if nm != old {
-		if e.Parent != nil {
+		switch {
+		case e.Parent != nil && followed(e):
+			// The walk followed this link, so the change goes to the file
+			// that it names, by its path.
+			fsys, name, rerr := c.inv.Resolve(e.Path)
+			if err = rerr; err == nil {
+				err = vfs.Chmod(fsys, name, mode.ToFileMode(nm))
+			}
+		case e.Parent != nil:
 			err = e.Parent.Chmod(e.Name, mode.ToFileMode(nm))
-		} else {
+		default:
 			err = vfs.Chmod(e.FS, e.FSName, mode.ToFileMode(nm))
 		}
 	}
@@ -299,4 +306,11 @@ func (c *changer) line(format string, args ...any) {
 // show returns the mode m as -v prints it, such as "0644 (rw-r--r--)".
 func show(m uint32) string {
 	return fmt.Sprintf("%04o (%s)", m, mode.String(m))
+}
+
+// followed reports whether the entry e of a walk is a symbolic link that the
+// walk followed.
+func followed(e *walk.Entry) bool {
+	li, err := e.Parent.Lstat(e.Name)
+	return err == nil && li.Mode()&fs.ModeSymlink != 0
 }

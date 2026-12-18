@@ -234,6 +234,7 @@ cases:
     files:
       - {path: ro, data: "abc", mode: "444"}
   - name: io blocks
+    skiprealos: &wioblock {windows: "Windows gives an I/O block of 512 bytes, not 4096"}
     args: [truncate, -o, -s, "1", f]
     files:
       - {path: f, data: "0123456789"}

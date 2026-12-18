@@ -14,8 +14,10 @@ cases:
   - name: an unknown long option
     args: [taskset, --x]
   - name: a mask
+    skiprealos: &wtaskset {windows: "hail cannot set the CPU affinity of a process on Windows"}
     args: [taskset, "1", printf, ok]
   - name: a mask with 0x
+    skiprealos: *wtaskset
     args: [taskset, "0x1", printf, ok]
   # taskset drops the comma, so "0,1" is the mask 01: CPU 0, which every
   # host has. The mask "1,0" is 10, CPU 4, which a runner of 4 CPUs lacks.
@@ -23,8 +25,10 @@ cases:
     skipos: &skip1 {darwin: "taskset sets the CPU affinity of Linux, which macOS lacks", windows: "taskset sets the CPU affinity of Linux, which Windows lacks"}
     args: [taskset, "0,1", printf, ok]
   - name: a long mask
+    skiprealos: *wtaskset
     args: [taskset, ffffffffffffffffffffffffffffff, printf, ok]
   - name: the status of the program
+    skiprealos: *wtaskset
     args: [taskset, "1", "false"]
   - name: a bad mask
     args: [taskset, x, "true"]
@@ -33,12 +37,16 @@ cases:
   - name: a mask with a space
     args: [taskset, " 1", "true"]
   - name: a list
+    skiprealos: *wtaskset
     args: [taskset, -c, "0", printf, ok]
   - name: a list with ranges
+    skiprealos: *wtaskset
     args: [taskset, -c, "0-0,0", printf, ok]
   - name: a list with a step
+    skiprealos: *wtaskset
     args: [taskset, -c, "0-1:1", printf, ok]
   - name: a list with a leading zero
+    skiprealos: *wtaskset
     args: [taskset, -c, "00", printf, ok]
   - name: a bad list
     args: [taskset, -c, x, "true"]
@@ -86,4 +94,5 @@ cases:
   - name: a bad mask with a pid
     args: [taskset, -p, x, "99999999"]
   - name: the options after the program are its own
+    skiprealos: *wtaskset
     args: [taskset, "1", printf, -c]

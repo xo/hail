@@ -46,18 +46,23 @@ cases:
   - name: dev of address without a name
     args: [ip, addr, show, dev]
   - name: a device that does not exist
+    skiprealos: &wip {windows: "Windows gives hail no table of network devices, so ip cannot tell that a device is missing"}
     args: [ip, link, show, dev, nosuch0]
   - name: a device without dev that does not exist
+    skiprealos: *wip
     args: [ip, link, show, nosuch0]
   - name: an address of a device that does not exist
+    skiprealos: *wip
     args: [ip, addr, show, dev, nosuch0]
   - name: a table without its name
     args: [ip, route, show, table]
   - name: a table that is not known
     args: [ip, route, show, table, nosuch]
   - name: the routes of a device that does not exist
+    skiprealos: *wip
     args: [ip, route, show, dev, nosuch0]
   - name: the neighbors of a device that does not exist
+    skiprealos: *wip
     args: [ip, neigh, show, dev, nosuch0]
   - name: a word after rule show
     args: [ip, rule, show, foo]
@@ -66,6 +71,7 @@ cases:
   - name: link set without a device
     args: [ip, link, set]
   - name: link set of a device that does not exist
+    skiprealos: *wip
     args: [ip, link, set, dev, nosuch0, up]
   - name: an MTU that is not a number
     args: [ip, link, set, lo, mtu, x]
@@ -74,6 +80,7 @@ cases:
   - name: address add without arguments
     args: [ip, addr, add]
   - name: address add of a device that does not exist
+    skiprealos: *wip
     args: [ip, addr, add, 192.0.2.1/24, dev, nosuch0]
   - name: a prefix that is too long
     args: [ip, addr, add, 192.0.2.1/33, dev, lo]
@@ -84,6 +91,7 @@ cases:
   - name: a prefix of IPv6 with -4
     args: [ip, "-4", route, add, "::/0", dev, lo]
   - name: a neighbor of a device that does not exist
+    skiprealos: *wip
     args: [ip, neigh, add, 192.0.2.1, dev, nosuch0]
   - name: a rule from a prefix that is not one
     args: [ip, rule, add, from, x]

@@ -506,9 +506,7 @@ func (i *typeInfo) Sys() any { return nil }
 
 // sameFile reports whether a and b describe one file.
 func sameFile(a, b fs.FileInfo) bool {
-	sa, ok1 := vfs.StatOf(a)
-	sb, ok2 := vfs.StatOf(b)
-	return ok1 && ok2 && sa.Dev == sb.Dev && sa.Ino == sb.Ino
+	return vfs.SameFile(a, b)
 }
 
 // join joins a directory and a name with one "/".

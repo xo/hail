@@ -82,6 +82,12 @@ type Case struct {
 	// number that the system gives two names. The recorder still records
 	// the case.
 	SkipOS map[string]string `yaml:"skipos,omitempty"`
+	// SkipRealOS says why the case does not run on a real folder of a
+	// system, by the name that runtime.GOOS gives it, as SkipReal does for
+	// every system. It is for an answer that the file system of that
+	// system decides, such as the modes of Unix that Windows does not
+	// keep. The case still runs in memory there.
+	SkipRealOS map[string]string `yaml:"skiprealos,omitempty"`
 }
 
 // File is one file of a tree, with a path relative to the working

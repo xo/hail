@@ -486,12 +486,7 @@ func (t *tester) sameFile(a, b string) bool {
 	if err1 != nil || err2 != nil {
 		return false
 	}
-	sa, ok1 := vfs.StatOf(fa)
-	sb, ok2 := vfs.StatOf(fb)
-	if ok1 && ok2 {
-		return sa.Dev == sb.Dev && sa.Ino == sb.Ino
-	}
-	return fs.FileInfo(fa) == fs.FileInfo(fb)
+	return vfs.SameFile(fa, fb)
 }
 
 // sprintf is fmt.Sprintf.

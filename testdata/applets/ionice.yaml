@@ -6,42 +6,58 @@
 # exist on any host.
 cases:
   - name: the class idle
+    skiprealos: &wionice {windows: "Windows has no I/O priorities of Linux"}
     args: [ionice, -c, "3", ionice]
   - name: the class best-effort with a priority
+    skiprealos: *wionice
     args: [ionice, -c, "2", -n, "7", ionice]
   - name: the class best-effort with the default priority
+    skiprealos: *wionice
     args: [ionice, -c, "2", ionice]
   - name: a priority alone
+    skiprealos: *wionice
     args: [ionice, -n, "3", ionice]
   - name: the class none
+    skiprealos: *wionice
     args: [ionice, -c, "0", ionice]
   - name: the class by its name
+    skiprealos: *wionice
     args: [ionice, -c, idle, ionice]
   - name: the class by its name in capitals
+    skiprealos: *wionice
     args: [ionice, -c, IDLE, ionice]
   - name: best-effort by its name
+    skiprealos: *wionice
     args: [ionice, -c, best-effort, -n, "2", ionice]
   - name: the class realtime as a normal user
+    skiprealos: *wionice
     args: [ionice, -c, "1", "true"]
   - name: realtime by its name
+    skiprealos: *wionice
     args: [ionice, -c, realtime, "true"]
   - name: realtime with a priority
+    skiprealos: *wionice
     args: [ionice, -c, "1", -n, "3", "true"]
   - name: realtime ignored
     args: [ionice, -t, -c, "1", printf, ok]
   - name: an unknown class
     args: [ionice, -c, x, "true"]
   - name: a class out of range
+    skiprealos: *wionice
     args: [ionice, -c, "4", "true"]
   - name: a bad priority
     args: [ionice, -n, x, "true"]
   - name: a priority with the class idle
+    skiprealos: *wionice
     args: [ionice, -c, "3", -n, "2", ionice]
   - name: a priority with the class none
+    skiprealos: *wionice
     args: [ionice, -c, "0", -n, "5", ionice]
   - name: the long options
+    skiprealos: *wionice
     args: [ionice, --class=2, --classdata=6, ionice]
   - name: the status of the program
+    skiprealos: *wionice
     args: [ionice, -c, "3", "false"]
   - name: a class without a program
     args: [ionice, -c, "2"]
@@ -72,4 +88,5 @@ cases:
   - name: an unknown long option
     args: [ionice, --x]
   - name: the options after the program are its own
+    skiprealos: *wionice
     args: [ionice, -c, "3", printf, -c]

@@ -16,36 +16,48 @@ cases:
   - name: a descriptor that is not open
     args: [flock, "7"]
   - name: a new file and true
+    skiprealos: &wflock {windows: "hail takes no file locks on Windows"}
     args: [flock, f, "true"]
     files:
       - path: d
         dir: true
   - name: a file that exists and false
+    skiprealos: *wflock
     args: [flock, f, "false"]
     files:
       - path: f
         data: "x\n"
   - name: a shared lock
+    skiprealos: *wflock
     args: [flock, -s, f, "true"]
     files:
       - path: f
   - name: a shared and then an exclusive lock
+    skiprealos: *wflock
     args: [flock, -s, -x, f, "true"]
   - name: an exclusive lock by -e
+    skiprealos: *wflock
     args: [flock, -e, f, "true"]
   - name: an unlock
+    skiprealos: *wflock
     args: [flock, -u, f, "true"]
   - name: no wait
+    skiprealos: *wflock
     args: [flock, -n, f, "true"]
   - name: no wait by --nb
+    skiprealos: *wflock
     args: [flock, --nb, f, "true"]
   - name: a timeout
+    skiprealos: *wflock
     args: [flock, -w, "2", f, "true"]
   - name: a timeout of zero
+    skiprealos: *wflock
     args: [flock, -w, "0", f, "true"]
   - name: a timeout in hex
+    skiprealos: *wflock
     args: [flock, -w, "0x10", f, "true"]
   - name: a timeout with an exponent
+    skiprealos: *wflock
     args: [flock, --wait=1e1, f, "true"]
   - name: a bad timeout
     args: [flock, -w, x, f, "true"]
@@ -60,6 +72,7 @@ cases:
   - name: a timeout that is not a number
     args: [flock, -w, nan, f, "true"]
   - name: a conflict status
+    skiprealos: *wflock
     args: [flock, -E, "7", f, "true"]
   - name: a bad conflict status
     args: [flock, -E, x, f, "true"]
@@ -70,6 +83,7 @@ cases:
   - name: a negative conflict status
     args: [flock, --conflict-exit-code=-1, f, "true"]
   - name: a folder
+    skiprealos: *wflock
     args: [flock, d, "true"]
     files:
       - path: d
@@ -77,14 +91,18 @@ cases:
   - name: a file in a folder that does not exist
     args: [flock, nonexist/x, "true"]
   - name: a program that does not exist
+    skiprealos: *wflock
     args: [flock, f, nosuchprog]
   - name: close and no fork
     args: [flock, -o, -F, f, "true"]
   - name: a lock of fcntl
+    skiprealos: *wflock
     args: [flock, --fcntl, f, "true"]
   - name: a start in hex
+    skiprealos: *wflock
     args: [flock, --start, "0x10", f, "true"]
   - name: a length of zero
+    skiprealos: *wflock
     args: [flock, --length, "0", f, "false"]
   - name: a bad start
     args: [flock, --start, x, f, "true"]
@@ -103,6 +121,7 @@ cases:
   - name: -c before the file
     args: [flock, -c, "true", f]
   - name: the flags end at the file
+    skiprealos: *wflock
     args: [flock, f, "true", -x]
   - name: an unknown flag
     args: [flock, --bogus]
@@ -111,10 +130,12 @@ cases:
   - name: an ambiguous flag
     args: [flock, --no, f, "true"]
   - name: an abbreviated flag
+    skiprealos: *wflock
     args: [flock, --non, f, "true"]
   - name: a timeout without a value
     args: [flock, -w]
   - name: a bool flag with a value
     args: [flock, --verbose=1, f, "true"]
   - name: double dash
+    skiprealos: *wflock
     args: [flock, --, f, "true"]

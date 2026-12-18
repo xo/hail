@@ -15,6 +15,7 @@ cases:
   - name: create an empty archive
     args: [tar, -cf, a.tar, --sort=name]
   - name: create
+    skiprealos: &wtar {windows: "tar records the Unix modes of each file, which Windows does not keep"}
     args: [tar, -cvf, a.tar, --owner=0, --group=0, --mtime=@0, d, --sort=name]
     env: [TZ=UTC0]
     files: &tree
@@ -24,18 +25,22 @@ cases:
       - {path: d/e, dir: true}
       - {path: l, link: d/a}
   - name: create in the old style
+    skiprealos: *wtar
     args: [tar, cvf, a.tar, --owner=0, --group=0, --mtime=@0, d, l, --sort=name]
     env: [TZ=UTC0]
     files: *tree
   - name: create with names
+    skiprealos: *wtar
     args: [tar, -cf, a.tar, --owner=root, --group=0, --mtime=@0, d/a, l, --sort=name]
     env: [TZ=UTC0]
     files: *tree
   - name: create with numbers
+    skiprealos: *wtar
     args: [tar, -cf, a.tar, --owner=bob:5, --group=staff:7, --mtime=@0, --numeric-owner, d/a, --sort=name]
     env: [TZ=UTC0]
     files: *tree
   - name: create in one record of blocks
+    skiprealos: *wtar
     args: [tar, -cf, a.tar, -b, "4", --owner=0, --group=0, --mtime=@0, d/a, --sort=name]
     env: [TZ=UTC0]
     files: *tree
@@ -43,22 +48,27 @@ cases:
     args: [tar, -cf, a.tar, -b, "0", d, --sort=name]
     files: *tree
   - name: create with -C
+    skiprealos: *wtar
     args: [tar, -cvf, a.tar, -C, d, --owner=0, --group=0, --mtime=@0, a, b, --sort=name]
     env: [TZ=UTC0]
     files: *tree
   - name: create without recursion
+    skiprealos: *wtar
     args: [tar, -cvf, a.tar, --no-recursion, --owner=0, --group=0, --mtime=@0, d, d/a, --sort=name]
     env: [TZ=UTC0]
     files: *tree
   - name: create with an exclude
+    skiprealos: *wtar
     args: [tar, -cvf, a.tar, "--exclude=*b", --owner=0, --group=0, --mtime=@0, d, --sort=name]
     env: [TZ=UTC0]
     files: *tree
   - name: create with an exclude of a folder
+    skiprealos: *wtar
     args: [tar, -cvf, a.tar, --exclude=d/e, --owner=0, --group=0, --mtime=@0, d, --sort=name]
     env: [TZ=UTC0]
     files: *tree
   - name: create with the names of a file
+    skiprealos: *wtar
     args: [tar, -cvf, a.tar, -T, list, --owner=0, --group=0, --mtime=@0, --sort=name]
     env: [TZ=UTC0]
     files:
@@ -67,6 +77,7 @@ cases:
       - {path: d/a, data: "a\n"}
       - {path: d/b, data: "bb\n"}
   - name: create with the names of a file that end with a NUL
+    skiprealos: *wtar
     args: [tar, -cvf, a.tar, --null, -T, list, --owner=0, --group=0, --mtime=@0, --sort=name]
     env: [TZ=UTC0]
     files:
@@ -75,18 +86,22 @@ cases:
       - {path: d/a, data: "a\n"}
       - {path: d/b, data: "bb\n"}
   - name: create with a dereference
+    skiprealos: *wtar
     args: [tar, -chvf, a.tar, --owner=0, --group=0, --mtime=@0, l, --sort=name]
     env: [TZ=UTC0]
     files: *tree
   - name: create with a missing file
+    skiprealos: *wtar
     args: [tar, -cvf, a.tar, --owner=0, --group=0, --mtime=@0, d/a, nosuch, --sort=name]
     env: [TZ=UTC0]
     files: *tree
   - name: create with dot dot
+    skiprealos: *wtar
     args: [tar, -cvf, a.tar, --owner=0, --group=0, --mtime=@0, d/../d/a, --sort=name]
     env: [TZ=UTC0]
     files: *tree
   - name: create a long name in the format gnu
+    skiprealos: *wtar
     args: [tar, -cvf, a.tar, --owner=0, --group=0, --mtime=@0, dddddddddddddddddddddddddddddddddddddddddddddddddd/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/f, --sort=name]
     env: [TZ=UTC0]
     files: &long
@@ -94,6 +109,7 @@ cases:
       - {path: dddddddddddddddddddddddddddddddddddddddddddddddddd/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee, dir: true}
       - {path: dddddddddddddddddddddddddddddddddddddddddddddddddd/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/f, data: "f\n"}
   - name: create a long name in the format ustar
+    skiprealos: *wtar
     args: [tar, -cvf, a.tar, --format=ustar, --owner=0, --group=0, --mtime=@0, dddddddddddddddddddddddddddddddddddddddddddddddddd/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/f, --sort=name]
     env: [TZ=UTC0]
     files: *long
@@ -104,10 +120,12 @@ cases:
       - {path: dddddddddddddddddddddddddddddddddddddddddddddddddd, dir: true}
       - {path: dddddddddddddddddddddddddddddddddddddddddddddddddd/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee, data: "f\n"}
   - name: create in the format oldgnu
+    skiprealos: *wtar
     args: [tar, -cf, a.tar, --format=oldgnu, --owner=0, --group=0, --mtime=@0, d/a, --sort=name]
     env: [TZ=UTC0]
     files: *tree
   - name: create in the format v7
+    skiprealos: *wtar
     args: [tar, -cf, a.tar, --format=v7, --owner=0, --group=0, --mtime=@0, d/a, l, --sort=name]
     env: [TZ=UTC0]
     files: *tree
@@ -115,6 +133,7 @@ cases:
     args: [tar, -cf, a.tar, --format=nosuch, d, --sort=name]
     files: *tree
   - name: create to the standard output
+    skiprealos: *wtar
     args: [tar, -cvf, "-", --owner=0, --group=0, --mtime=@0, d/a, --sort=name]
     env: [TZ=UTC0]
     files: *tree
@@ -275,6 +294,7 @@ cases:
     files:
       - {path: posix.tgz, data64: "H4sIAAAAAAACA+2ZQWrDMBBFtc4pdAJbI2msdpF9l72CHGtRSAk4LuT4cUyhxqE1KYxw0H8bCcswC/P+B7mq3+PlLcUu9ee6UyKYkcb7aR1ZrsYE/7O/PSfjDSt9URn4Og+xH8erMnFGx+HjM+0pvDbMHIgrJsfOcsO78fRwf0rEL97RToGnp6vlZ0yKM//u/3JP06I5p//96TT89d7a+dN+/1n+x+3kfzDIf+Q/kPc/is9Y9d/Ypf/knNImp/+F5n+ExYX7P+v/dkP9T+h/9D+Q978Vn7He/+6+/xn9n4O2hcbo/+/+Txvqf4/+R/8Def+T+A3wP+5/rfW4/81BNc//43byn/D/D/kPxDlmmDEpHsIj+e+oUdrmuJwuPP8BAACUyRXI+499ACgAAA=="}
   - name: append
+    skiprealos: *wtar
     args: [tar, -rvf, one.tar, -b, "4", --owner=0, --group=0, --mtime=@0, d/a]
     env: [TZ=UTC0]
     files: &one
@@ -282,6 +302,7 @@ cases:
       - {path: d, dir: true}
       - {path: d/a, data: "a\n"}
   - name: append to a new archive
+    skiprealos: *wtar
     args: [tar, -rvf, a.tar, -b, "4", --owner=0, --group=0, --mtime=@0, d/a]
     env: [TZ=UTC0]
     files: *one
@@ -328,10 +349,12 @@ cases:
       - {path: a.tgz, data64: "H4sIAAAAAAACA+3WSwqDMBSF4TvuKrKDPMxjPYpCBwXB2v1XOmstigMvLfm/SQIKGZyccHsrp3OLktJrXXyuX/alRCcmiYLHfW4nY2Qax3nrv73vf6q3rUr+OcaN/MN7/n65AY0YR/6nay+CivW2+4H+N+v+J/qvoet4AOru/2A1+n9o/vPO58j8p+GqcMb++7/KP8QgxmsMp5Xnf1PKv5RyKP+UxQTyBwAAAAAAAAAAOOwJnVX1cgAoAAA="}
       - {path: pats, data: "*b\nl\n"}
   - name: TAR_OPTIONS adds an option
+    skiprealos: *wtar
     args: [tar, -cf, a.tar, --owner=0, --group=0, --mtime=@0, d, --sort=name]
     env: [TZ=UTC0, TAR_OPTIONS=-v]
     files: *tree
   - name: TAR_OPTIONS with a backslash
+    skiprealos: *wtar
     args: [tar, -cf, a.tar, --owner=0, --group=0, --mtime=@0, d, --sort=name]
     env: [TZ=UTC0, "TAR_OPTIONS=--exclude=d/a\\ b -v"]
     files:
@@ -339,10 +362,12 @@ cases:
       - {path: "d/a b", data: "x"}
       - {path: d/c, data: "y"}
   - name: TAR_OPTIONS with a file
+    skiprealos: *wtar
     args: [tar, -cv, --owner=0, --group=0, --mtime=@0, d, --sort=name]
     env: [TZ=UTC0, "TAR_OPTIONS=-f a.tar"]
     files: *tree
   - name: TAR_OPTIONS with two dashes
+    skiprealos: *wtar
     args: [tar, -cvf, a.tar, --owner=0, --group=0, --mtime=@0, d, --sort=name]
     env: [TZ=UTC0, "TAR_OPTIONS=--"]
     files: *tree
@@ -367,6 +392,7 @@ cases:
     env: [TZ=UTC0, "TAR_OPTIONS=\"-v"]
     files: *tree
   - name: an empty TAR_OPTIONS
+    skiprealos: *wtar
     args: [tar, -cvf, a.tar, --owner=0, --group=0, --mtime=@0, d, --sort=name]
     env: [TZ=UTC0, "TAR_OPTIONS="]
     files: *tree

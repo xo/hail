@@ -17,15 +17,19 @@ cases:
   - name: a bool option with a value
     args: [chroot, --skip-chdir=1, /, "true"]
   - name: the root as a normal user
+    skiprealos: &wchroot {windows: "Windows has no chroot(2)"}
     args: [chroot, /, "true"]
   - name: the root without a program
+    skiprealos: *wchroot
     args: [chroot, /]
   - name: a folder as a normal user
+    skiprealos: *wchroot
     args: [chroot, d, "true"]
     files:
       - path: d
         dir: true
   - name: a missing folder
+    skiprealos: *wchroot
     args: [chroot, no-such-folder, "true"]
   - name: a file
     skipos: &notdir {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
@@ -34,8 +38,10 @@ cases:
       - path: f
         data: "x\n"
   - name: a missing folder in a path
+    skiprealos: *wchroot
     args: [chroot, no/such/folder, "true"]
   - name: a name that needs quoting
+    skiprealos: *wchroot
     args: [chroot, "a b", "true"]
   - name: an empty root
     args: [chroot, "", "true"]
@@ -45,22 +51,30 @@ cases:
       - path: d
         dir: true
   - name: skip-chdir with the root
+    skiprealos: *wchroot
     args: [chroot, --skip-chdir, /, "true"]
   - name: skip-chdir with a missing folder
     args: [chroot, --skip-chdir, no-such-folder, "true"]
   - name: a numeric userspec
+    skiprealos: *wchroot
     args: [chroot, --userspec=0:0, /, "true"]
   - name: groups as numbers
+    skiprealos: *wchroot
     args: [chroot, "--groups=0,1", /, "true"]
   - name: an empty list of groups
+    skiprealos: *wchroot
     args: [chroot, --groups=, /, "true"]
   - name: the options after the root are the program's
+    skiprealos: *wchroot
     args: [chroot, /, "true", -x]
   - name: an abbreviation of --userspec
+    skiprealos: *wchroot
     args: [chroot, --user=0, /, "true"]
   # W122: the quotes of the messages in each locale.
   - name: a missing root in C.UTF-8
+    skiprealos: *wchroot
     args: [chroot, "it's é"]
     env: [LC_ALL=C.UTF-8]
   - name: a missing root with quotes in C
+    skiprealos: *wchroot
     args: [chroot, "it's é"]

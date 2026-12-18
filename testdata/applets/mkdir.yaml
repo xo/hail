@@ -89,10 +89,12 @@ cases:
   - name: an invalid number
     args: [mkdir, -m, "8", d]
   - name: a directory that cannot be written
+    skiprealos: &wrodir {windows: "Windows lets a user make a file in a folder that is read-only"}
     args: [mkdir, ro/d]
     files:
       - {path: ro, dir: true, mode: "555"}
   - name: parents in a directory that cannot be written
+    skiprealos: *wrodir
     args: [mkdir, -p, ro/d/e]
     files:
       - {path: ro, dir: true, mode: "555"}

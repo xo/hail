@@ -1,4 +1,4 @@
-//go:build !linux || wasip2
+//go:build (!linux && !darwin) || wasip2
 
 package vfs
 
@@ -7,7 +7,7 @@ import (
 	"os"
 )
 
-// Exchange fails: only Linux swaps two files in one step.
+// Exchange fails: only Linux and macOS swap two files in one step.
 func (f *osFS) Exchange(name1, name2 string) error {
 	return &os.LinkError{Op: "exchange", Old: name1, New: name2, Err: errors.ErrUnsupported}
 }

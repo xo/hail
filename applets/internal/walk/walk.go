@@ -142,11 +142,8 @@ func devOf(info fs.FileInfo) uint64 {
 
 // id returns the device and the inode of the file that info describes.
 func id(info fs.FileInfo) ([2]uint64, bool) {
-	st, ok := vfs.StatOf(info)
-	if !ok {
-		return [2]uint64{}, false
-	}
-	return [2]uint64{st.Dev, st.Ino}, true
+	key, _, ok := vfs.FileID(info)
+	return key, ok
 }
 
 // ErrLoop is the error of a directory that a link of a Logical walk makes

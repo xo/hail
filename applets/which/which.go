@@ -11,6 +11,7 @@ import (
 	"io"
 	"io/fs"
 	"path"
+	"runtime"
 	"strings"
 
 	"github.com/xo/hail/applet"
@@ -239,6 +240,10 @@ func (w *finder) executable(name string) bool {
 	info, err := w.inv.Stat(name)
 	if err != nil || !info.Mode().IsRegular() {
 		return false
+	}
+	if runtime.GOOS == "windows" {
+		// Windows keeps no mode bits that allow a file to run.
+		return w.inv.Runnable(name)
 	}
 	mode := info.Mode().Perm()
 	st, ok := vfs.StatOf(info)

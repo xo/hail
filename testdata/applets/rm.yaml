@@ -33,6 +33,7 @@ cases:
       - {path: e, dir: true}
       - {path: e/x, data: "x"}
   - name: a tree
+    skiprealos: &worder {windows: "NTFS gives the names of a folder in sorted order, not in the order of their creation"}
     args: [rm, -rv, d]
     files:
       - {path: d, dir: true}
@@ -81,6 +82,7 @@ cases:
       - {path: g, data: ""}
       - {path: e, data: "z"}
   - name: interactive tree
+    skiprealos: *worder
     args: [rm, -ri, d]
     stdin: "y\ny\nn\ny\n"
     files:

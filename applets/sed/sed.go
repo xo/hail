@@ -377,6 +377,9 @@ func (c *cmd) closeOutputs() error {
 // writes to out. quit is true when the command q ended the script.
 func (c *cmd) stream(ctx context.Context, names []string, out *bufio.Writer) (quit bool, err error) {
 	src := &source{c: c, names: names}
+	// q ends the stream with the file still open. sed -i then renames
+	// over it, which Windows refuses while it is open.
+	defer src.close()
 	size := 32 * 1024
 	if c.unbuffered {
 		// The engine writes into the buffer of each Read until the buffer

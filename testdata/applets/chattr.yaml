@@ -4,14 +4,17 @@
 # in applets/chattr read the flags back.
 cases:
   - name: add a flag
+    skiprealos: &wattr {windows: "Windows has no file attributes of ext2"}
     args: [chattr, +A, f]
     files:
       - {path: f, data: "x"}
   - name: a flag that tmpfs does not keep
+    skiprealos: *wattr
     args: [chattr, +S, f]
     files:
       - {path: f, data: "x"}
   - name: a flag that needs root
+    skiprealos: *wattr
     args: [chattr, +i, f]
     files:
       - {path: f, data: "x"}
@@ -27,6 +30,7 @@ cases:
   - name: a missing file
     args: [chattr, +A, nowhere]
   - name: recursive
+    skiprealos: *wattr
     args: [chattr, -R, +d, a]
     files:
       - {path: a, dir: true}
@@ -34,6 +38,7 @@ cases:
       - {path: a/b, dir: true}
       - {path: a/b/g, data: "x"}
   - name: remove a flag that is not set
+    skiprealos: *wattr
     args: [chattr, -A, f]
     files:
       - {path: f, data: "x"}

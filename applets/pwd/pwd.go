@@ -73,8 +73,8 @@ func logicalDir(inv *applet.Invocation) string {
 	if err1 != nil || err2 != nil {
 		return ""
 	}
-	sa, ok1 := vfs.StatOf(a)
-	sb, ok2 := vfs.StatOf(b)
+	ka, _, ok1 := vfs.FileID(a)
+	kb, _, ok2 := vfs.FileID(b)
 	if !ok1 || !ok2 {
 		// Without the identity of the files, $PWD must be the directory
 		// itself.
@@ -83,7 +83,7 @@ func logicalDir(inv *applet.Invocation) string {
 		}
 		return ""
 	}
-	if sa.Dev != sb.Dev || sa.Ino != sb.Ino {
+	if ka != kb {
 		return ""
 	}
 	return p

@@ -221,7 +221,7 @@ func (s *stater) fileSystem(p, f string, terse, escapes bool) bool {
 		case 't':
 			str(b, flags, strconv.FormatInt(sf.Type, 16))
 		case 'T':
-			str(b, flags, FSName(sf.Type))
+			str(b, flags, TypeName(sf))
 		case 's':
 			num(b, flags, uint64(sf.Bsize))
 		case 'S':
@@ -285,6 +285,16 @@ var fsNames = map[int64]string{
 	0xde5e81e4: "efivarfs",
 	0x50495045: "pipefs",
 	0x534f434b: "sockfs",
+}
+
+// TypeName returns the name of the kind of the file system sf: the name
+// that the system gives, as on macOS and the BSD systems, or else the name
+// of its magic number.
+func TypeName(sf vfs.Statfs) string {
+	if sf.TypeName != "" {
+		return sf.TypeName
+	}
+	return FSName(sf.Type)
 }
 
 // FSName returns the name of the type t of a file system, as stat -f

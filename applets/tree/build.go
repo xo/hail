@@ -162,11 +162,8 @@ type visit struct {
 
 // id returns the device and the inode of the file that fi describes.
 func id(fi fs.FileInfo) ([2]uint64, bool) {
-	st, ok := vfs.StatOf(fi)
-	if !ok {
-		return [2]uint64{}, false
-	}
-	return [2]uint64{st.Dev, st.Ino}, true
+	key, _, ok := vfs.FileID(fi)
+	return key, ok
 }
 
 // read reads the children of the folder n at the depth depth, after the

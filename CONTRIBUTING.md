@@ -932,8 +932,11 @@ go run ./internal/cmd/appletgolden -check /var/tmp/hail-applets/hail
 A case on a terminal runs on a pseudo-terminal, as the recorder runs it.
 A case with `skip` does not run, and neither does a case with
 `skipreal`, which gives the reason that the case cannot pass on a real
-folder yet, or a case whose `skipos` names the system. `-skipped` also runs the cases with `skip`, to find the ones
-that only fail in memory. The cases of `unshare` need user namespaces. When
+folder yet, or a case whose `skipos` or `skiprealos` names the system.
+`skiprealos` is for an answer that the file system of one system
+decides, such as the modes of Unix that Windows does not keep. The case
+still runs in memory there. `-skipped` also runs the cases with `skip`, to
+find the ones that only fail in memory. The cases of `unshare` need user namespaces. When
 the `unshare` of the host cannot make one, the tool skips them and says
 why. In the same way it skips the cases of `setarch` when the
 `setarch linux32` of the host fails, as it does on an arm64 processor

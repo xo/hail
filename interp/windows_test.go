@@ -131,7 +131,7 @@ func TestWinExecutable(t *testing.T) {
 		{`dir.exe\file`, "", false},
 		{`noext`, "", false},
 	} {
-		if got := winExecutable(tt.name, []byte(tt.head), exts); got != tt.want {
+		if got := vfs.WinExecutable(tt.name, []byte(tt.head), exts); got != tt.want {
 			t.Errorf("%q %q: got %v, want %v", tt.name, tt.head, got, tt.want)
 		}
 	}

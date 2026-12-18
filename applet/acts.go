@@ -21,7 +21,9 @@ type Lock struct {
 	Kind LockKind
 	// Range takes a lock of an open file description with fcntl, on the
 	// bytes from Start, Len bytes long, in place of a lock of flock on the
-	// whole file. A Len of 0 runs to the end of the file.
+	// whole file. A Len of 0 runs to the end of the file. On macOS and the
+	// BSD systems, which have no locks of an open file description, it is
+	// a lock of the process.
 	Range      bool
 	Start, Len int64
 }

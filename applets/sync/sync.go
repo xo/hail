@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"io/fs"
+	"runtime"
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/vfs"
@@ -83,7 +84,11 @@ func syncFile(inv *applet.Invocation, p string, fileSystem bool) bool {
 			ok = false
 		}
 	} else if s, has := f.(syncer); has {
-		if err := s.Sync(); err != nil {
+		err := s.Sync()
+		if errors.Is(err, fs.ErrPermission) && runtime.GOOS == "windows" {
+			err = syncWindows(inv, p)
+		}
+		if err != nil {
 			inv.Errorf("error syncing %s: %s", inv.QuoteAlways(p), applet.ErrorText(err))
 			ok = false
 		}
@@ -93,4 +98,23 @@ func syncFile(inv *applet.Invocation, p string, fileSystem bool) bool {
 		ok = false
 	}
 	return ok
+}
+
+// syncWindows syncs the file p on Windows, where FlushFileBuffers needs a
+// handle that can write, and fsync of sync opens the file to read. A
+// directory cannot open to write there, and Cygwin, under which GNU sync
+// runs on Windows, reports no error for it.
+func syncWindows(inv *applet.Invocation, p string) error {
+	f, err := inv.OpenFile(p, vfs.O_WRONLY, 0)
+	if err != nil {
+		if fi, serr := inv.Stat(p); serr == nil && fi.IsDir() {
+			return nil
+		}
+		return err
+	}
+	defer f.Close()
+	if s, ok := f.(syncer); ok {
+		return s.Sync()
+	}
+	return nil
 }

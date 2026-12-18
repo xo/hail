@@ -3,6 +3,7 @@
 # from host to host, so the unit tests in applets/du test them.
 cases:
   - name: a tree
+    skiprealos: &wdu {windows: "Windows gives no count of blocks and a size of 0 for a folder and a link, and NTFS gives the names of a folder in sorted order"}
     args: [du, a]
     files:
       - {path: a, dir: true}
@@ -12,6 +13,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: all
+    skiprealos: *wdu
     args: [du, -a, a]
     files:
       - {path: a, dir: true}
@@ -21,6 +23,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: summarize
+    skiprealos: *wdu
     args: [du, -s, a, big]
     files:
       - {path: a, dir: true}
@@ -30,6 +33,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: bytes
+    skiprealos: *wdu
     args: [du, -ab, a]
     files:
       - {path: a, dir: true}
@@ -48,6 +52,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: human
+    skiprealos: *wdu
     args: [du, -sh, a]
     files:
       - {path: a, dir: true}
@@ -57,6 +62,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: si
+    skiprealos: *wdu
     args: [du, -s, --si, a]
     files:
       - {path: a, dir: true}
@@ -66,6 +72,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: block sizes
+    skiprealos: *wdu
     args: [du, -s, -B, K, a, -B, KB]
     files:
       - {path: a, dir: true}
@@ -75,6 +82,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: a block size of three
+    skiprealos: *wdu
     args: [du, -s, -B, "3", a]
     files:
       - {path: a, dir: true}
@@ -84,6 +92,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: a block size from the environment
+    skiprealos: *wdu
     args: [du, -s, a]
     env: [DU_BLOCK_SIZE=512]
     files:
@@ -94,6 +103,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: POSIXLY_CORRECT
+    skiprealos: *wdu
     args: [du, -s, a]
     env: [POSIXLY_CORRECT=1]
     files:
@@ -104,6 +114,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: k after a block size
+    skiprealos: *wdu
     args: [du, -s, -B, 1M, -k, a]
     files:
       - {path: a, dir: true}
@@ -149,6 +160,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: total and max depth
+    skiprealos: *wdu
     args: [du, -ac, -d, "1", a, big]
     files:
       - {path: a, dir: true}
@@ -158,6 +170,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: separate dirs
+    skiprealos: *wdu
     args: [du, -S, a]
     files:
       - {path: a, dir: true}
@@ -167,6 +180,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: inodes
+    skiprealos: *wdu
     args: [du, --inodes, -a, a]
     files:
       - {path: a, dir: true}
@@ -176,11 +190,13 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: hard links counted once
+    skiprealos: *wdu
     args: [du, -a, d]
     files:
       - {path: d, dir: true}
       - {path: d/f, data: "x"}
   - name: the same tree twice
+    skiprealos: *wdu
     args: [du, -s, a, a]
     files:
       - {path: a, dir: true}
@@ -190,6 +206,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: count links
+    skiprealos: *wdu
     args: [du, -al, a, a/f]
     files:
       - {path: a, dir: true}
@@ -199,6 +216,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: dereference
+    skiprealos: *wdu
     args: [du, -aL, a]
     files:
       - {path: a, dir: true}
@@ -208,6 +226,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: dereference args
+    skiprealos: *wdu
     args: [du, -sD, l]
     files:
       - {path: d, dir: true}
@@ -220,6 +239,7 @@ cases:
       - {path: d/f, data: "x"}
       - {path: l, link: d}
   - name: threshold
+    skiprealos: *wdu
     args: [du, -a, -t, 4K, a]
     files:
       - {path: a, dir: true}
@@ -256,6 +276,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: exclude
+    skiprealos: *wdu
     args: [du, -a, --exclude=g, --exclude=a/l, a]
     files:
       - {path: a, dir: true}
@@ -265,6 +286,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: exclude from a file
+    skiprealos: *wdu
     args: [du, -a, -X, pats, a]
     files:
       - {path: a, dir: true}
@@ -272,6 +294,7 @@ cases:
       - {path: a/g, data: "y"}
       - {path: pats, data: "f\n"}
   - name: a NUL after each line
+    skiprealos: *wdu
     args: [du, -0s, a, big]
     files:
       - {path: a, dir: true}
@@ -281,6 +304,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: no operand
+    skiprealos: *wdu
     args: [du]
     files:
       - {path: a, dir: true}
@@ -290,6 +314,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: a missing file
+    skiprealos: *wdu
     args: [du, nowhere, big]
     files:
       - {path: a, dir: true}
@@ -317,6 +342,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: summarize and a depth of zero
+    skiprealos: *wdu
     args: [du, -s, -d, "0", a]
     files:
       - {path: a, dir: true}
@@ -335,6 +361,7 @@ cases:
       - {path: a/l, link: f}
       - {path: big, data: "x"}
   - name: files0 from
+    skiprealos: *wdu
     args: [du, --files0-from=list]
     files:
       - {path: a, dir: true}

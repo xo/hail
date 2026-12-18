@@ -152,9 +152,11 @@ cases:
     args: [ls, -1]
     files: *names
   - name: -1 does not undo -l
+    skiprealos: &wlsmeta {windows: "Windows keeps no Unix modes and gives no count of blocks, so the long format and the sizes in blocks differ"}
     args: [ls, -l, -1, -gG, --time-style=+, a, bb]
     files: *names
   - name: -l after -1
+    skiprealos: *wlsmeta
     args: [ls, "-1", -lgG, --time-style=+, a, bb]
     files: *names
   - name: --format words
@@ -168,6 +170,7 @@ cases:
   - name: an ambiguous --format
     args: [ls, --format=v]
   - name: the long format without owner, group and time
+    skiprealos: *wlsmeta
     args: [ls, -lgG, --time-style=+]
     files:
       - {path: f, data: "hello\n"}
@@ -177,10 +180,12 @@ cases:
       - {path: l, link: f}
       - {path: big, data: "0123456789012345678901234567890123456789012345678901234567890123456789"}
   - name: long with -g, -o and -G
+    skiprealos: *wlsmeta
     args: [ls, -g, -o, -G, --time-style=+]
     files:
       - {path: f, data: "hello\n"}
   - name: the modes of special bits
+    skiprealos: *wlsmeta
     args: [ls, -lgG, --time-style=+]
     files:
       - {path: su, data: "", mode: "4755"}
@@ -190,36 +195,44 @@ cases:
       - {path: stnx, dir: true, mode: "1770"}
       - {path: rw, data: "", mode: "640"}
   - name: long with sizes in blocks
+    skiprealos: *wlsmeta
     args: [ls, -lsgG, --time-style=+]
     files:
       - {path: a, data: "x"}
       - {path: b, data: ""}
   - name: human sizes
+    skiprealos: *wlsmeta
     args: [ls, -lshgG, --time-style=+]
     files:
       - {path: a, data: "0123456789012345678901234567890123456789012345678901234567890123456789"}
       - {path: e, data: ""}
   - name: sizes in powers of 1000
+    skiprealos: *wlsmeta
     args: [ls, -ls, --si, -gG, --time-style=+]
     files:
       - {path: a, data: "x"}
   - name: a block size with a suffix
+    skiprealos: *wlsmeta
     args: [ls, -ls, --block-size=K, -gG, --time-style=+]
     files:
       - {path: a, data: "x"}
   - name: a block size of one byte
+    skiprealos: *wlsmeta
     args: [ls, -s, --block-size=1, a]
     files:
       - {path: a, data: "x"}
   - name: -k gives way to --block-size
+    skiprealos: *wlsmeta
     args: [ls, -s, --block-size=1, -k, a]
     files:
       - {path: a, data: "x"}
   - name: -k gives way to -h
+    skiprealos: *wlsmeta
     args: [ls, -s, -k, -h, a]
     files:
       - {path: a, data: "x"}
   - name: an abbreviation of human-readable
+    skiprealos: *wlsmeta
     args: [ls, -s, --block-size=hu, a]
     files:
       - {path: a, data: "x"}
@@ -232,46 +245,55 @@ cases:
   - name: a bad suffix of a block size
     args: [ls, --block-size=1KQ]
   - name: BLOCK_SIZE scales the sizes of -l
+    skiprealos: *wlsmeta
     args: [ls, -lsgG, --time-style=+]
     env: [BLOCK_SIZE=1K]
     files:
       - {path: a, data: "x"}
   - name: BLOCKSIZE scales only the blocks
+    skiprealos: *wlsmeta
     args: [ls, -lsgG, --time-style=+]
     env: [BLOCKSIZE=1]
     files:
       - {path: a, data: "x"}
   - name: BLOCK_SIZE takes an abbreviation of human-readable
+    skiprealos: *wlsmeta
     args: [ls, -lgG, --time-style=+, a]
     env: [BLOCK_SIZE=hu]
     files:
       - {path: a, data: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
   - name: LS_BLOCK_SIZE takes an abbreviation of si
+    skiprealos: *wlsmeta
     args: [ls, -lgG, --time-style=+, a]
     env: [LS_BLOCK_SIZE=s]
     files:
       - {path: a, data: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
   - name: LS_BLOCK_SIZE wins and a bad one is a byte
+    skiprealos: *wlsmeta
     args: [ls, -s, a]
     env: [LS_BLOCK_SIZE=y, BLOCK_SIZE=1K]
     files:
       - {path: a, data: "x"}
   - name: POSIXLY_CORRECT counts blocks of 512
+    skiprealos: *wlsmeta
     args: [ls, -s, a]
     env: [POSIXLY_CORRECT=1]
     files:
       - {path: a, data: "x"}
   - name: sizes in columns
+    skiprealos: *wlsmeta
     args: [ls, -s, -C]
     files:
       - {path: a, data: "x"}
       - {path: b, data: ""}
   - name: sizes with commas
+    skiprealos: *wlsmeta
     args: [ls, -s, -m]
     files:
       - {path: a, data: "x"}
       - {path: b, data: ""}
   - name: the total of a directory
+    skiprealos: *wlsmeta
     args: [ls, -s, d, a]
     files:
       - {path: a, data: "x"}
@@ -279,6 +301,7 @@ cases:
       - {path: d/b, data: "x"}
       - {path: d/c, data: "x"}
   - name: indicators of -F
+    skiprealos: &wexec {windows: "Windows has no execute bit. hail runs a file there by its extension or by its first line"}
     args: [ls, -F]
     files: &kinds
       - {path: f, data: ""}
@@ -295,6 +318,7 @@ cases:
     args: [ls, --file-type]
     files: *kinds
   - name: --indicator-style=classify
+    skiprealos: *wexec
     args: [ls, --indicator-style=classify]
     files: *kinds
   - name: --indicator-style=none after -F
@@ -313,9 +337,11 @@ cases:
       - {path: d/in, data: ""}
       - {path: ld, link: d}
   - name: the indicators of -l follow the link
+    skiprealos: *wlsmeta
     args: [ls, -lFgG, --time-style=+]
     files: *kinds
   - name: -lp shows no kind of a link
+    skiprealos: *wlsmeta
     args: [ls, -lpgG, --time-style=+]
     files: *kinds
   - name: a bad --classify
@@ -332,18 +358,21 @@ cases:
       - {path: d/in, data: ""}
       - {path: ld, link: d}
   - name: -l does not follow a link to a directory
+    skiprealos: *wlsmeta
     args: [ls, -lgG, --time-style=+, ld]
     files:
       - {path: d, dir: true}
       - {path: d/in, data: ""}
       - {path: ld, link: d}
   - name: --dereference-command-line-symlink-to-dir with -l
+    skiprealos: *wlsmeta
     args: [ls, -lgG, --time-style=+, --dereference-command-line-symlink-to-dir, ld]
     files:
       - {path: d, dir: true}
       - {path: d/in, data: ""}
       - {path: ld, link: d}
   - name: -H follows the links of the command line
+    skiprealos: *wlsmeta
     args: [ls, -lgGH, --time-style=+, ld, l]
     files:
       - {path: d, dir: true}
@@ -352,6 +381,7 @@ cases:
       - {path: ld, link: d}
       - {path: l, link: f}
   - name: -L follows every link
+    skiprealos: *wlsmeta
     args: [ls, -lgGL, --time-style=+]
     files:
       - {path: f, data: "abc"}
@@ -386,6 +416,7 @@ cases:
     args: [ls, -R, a/]
     files: *tree
   - name: recursive and long
+    skiprealos: *wlsmeta
     args: [ls, -RlgG, --time-style=+, a]
     files: *tree
   - name: recursive on a file
@@ -424,6 +455,7 @@ cases:
     args: [ls, -r]
     files: *names
   - name: sort by extension
+    skiprealos: &wtrail {windows: "Windows drops a dot or a space at the end of a name"}
     args: [ls, -aX]
     files: &exts
       - {path: .bashrc, data: ""}
@@ -434,6 +466,7 @@ cases:
       - {path: e., data: ""}
       - {path: .x.c, data: ""}
   - name: sort by extension in reverse
+    skiprealos: *wtrail
     args: [ls, -Xr]
     files: *exts
   - name: sort by size
@@ -467,6 +500,7 @@ cases:
     args: [ls, --sort=width]
     files: *names
   - name: no sort keeps the order of the directory
+    skiprealos: &worder {windows: "NTFS gives the names of a folder in sorted order, not in the order of their creation"}
     args: [ls, -U]
     files: &order
       - {path: b, data: ""}
@@ -474,15 +508,18 @@ cases:
       - {path: a, data: ""}
       - {path: d, dir: true}
   - name: no sort ignores -r and the directories first
+    skiprealos: *worder
     args: [ls, -U, -r, --group-directories-first]
     files: *order
   - name: no sort keeps the order of the operands
     args: [ls, -U, -r, a, b, c, d]
     files: *order
   - name: -f is -a -U
+    skiprealos: *worder
     args: [ls, -f]
     files: *order
   - name: -A after -f
+    skiprealos: *worder
     args: [ls, -f, -A]
     files: *order
   - name: a sort after -f
@@ -500,11 +537,13 @@ cases:
     args: [ls, --group-directories-first, -r]
     files: *order
   - name: -c with -l sorts by name
+    skiprealos: *wlsmeta
     args: [ls, -c, -lgG, --time-style=+]
     files:
       - {path: first, data: ""}
       - {path: second, data: ""}
   - name: -U after -c
+    skiprealos: *worder
     args: [ls, -c, -U]
     files: *order
   - name: --sort=name after -u
@@ -695,6 +734,7 @@ cases:
     env: [QUOTING_STYLE=shell-escape]
     files: *align
   - name: names in quotes align after the sizes
+    skiprealos: *wlsmeta
     args: [ls, -s, -C]
     env: [QUOTING_STYLE=shell-escape]
     files: *align
@@ -706,6 +746,7 @@ cases:
       - {path: c, dir: true}
       - {path: c/y, data: ""}
   - name: the default colors with TERM
+    skiprealos: *wlsmeta
     args: [ls, --color=always]
     env: [TERM=xterm]
     files: &colors
@@ -727,10 +768,12 @@ cases:
     env: [TERM=dumb]
     files: *colors
   - name: COLORTERM gives colors
+    skiprealos: *wlsmeta
     args: [ls, --color=always]
     env: [TERM=dumb, COLORTERM=truecolor]
     files: *colors
   - name: --color without a value is always
+    skiprealos: *wlsmeta
     args: [ls, --color, -d, dir]
     env: [TERM=xterm]
     files: *colors
@@ -739,70 +782,87 @@ cases:
     env: [TERM=xterm]
     files: *colors
   - name: LS_COLORS in columns
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -C, -w, "40"]
     env: ["LS_COLORS=di=01;34:*.tar=31:ln=target"]
     files: *colors
   - name: LS_COLORS in the long format
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -lgG, --time-style=+]
     env: ["LS_COLORS=di=01;34:*.tar=31:ln=target"]
     files: *colors
   - name: the color of the normal text
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -C, -w, "40"]
     env: ["LS_COLORS=no=33"]
     files: *colors
   - name: the color of the normal text in the long format
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -lgG, --time-style=+]
     env: ["LS_COLORS=no=33:fi=35"]
     files: *colors
   - name: the end sequence
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -1]
     env: ["LS_COLORS=ec=EE"]
     files: *colors
   - name: the reset sequence
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -1]
     env: ["LS_COLORS=rs=9"]
     files: *colors
   - name: the left and right sequences
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -lgG, --time-style=+]
     env: ["LS_COLORS=lc=L:rc=R"]
     files: *colors
   - name: orphans and missing files
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -lgG, --time-style=+]
     env: ["LS_COLORS=or=01;31:mi=05"]
     files: *colors
   - name: missing files with links as their targets
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -lgG, --time-style=+]
     env: ["LS_COLORS=ln=target:or=31"]
     files: *colors
   - name: missing files without orphans
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -lgG, --time-style=+]
     env: ["LS_COLORS=mi=05"]
     files: *colors
   - name: colors and indicators
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -F]
     env: ["LS_COLORS=fi=35"]
     files: *colors
   - name: colors and indicators in the long format
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -lFgG, --time-style=+]
     env: ["LS_COLORS=fi=35"]
     files: *colors
   - name: colors and slashes in the long format
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -lpgG, --time-style=+]
     env: ["LS_COLORS=or=31"]
     files: *colors
   - name: colors use no tabs
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -x, -w, "20"]
     env: ["LS_COLORS=fi=35"]
     files: *colors
   - name: colors with commas
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -m]
     env: ["LS_COLORS=fi=35"]
     files: *colors
   - name: colors that are 00 fall through
+    skiprealos: *wlsmeta
     args: [ls, --color=always]
     env: ["LS_COLORS=*.sh=33:ex=00:su=00:tw=00:ow=00"]
     files: *colors
   - name: the color of a directory that is 00
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -d, dir]
     env: ["LS_COLORS=di=00:*r=31"]
     files: *colors
@@ -828,6 +888,7 @@ cases:
     files:
       - {path: x.tar.gz, data: ""}
   - name: escapes in LS_COLORS
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -d, ., x.gz]
     env: ['LS_COLORS=di=3\x31:*.gz=\e[1m\_\^\?\a\101^a^@:ex=^?']
     files:
@@ -845,37 +906,46 @@ cases:
     args: [ls, --color=always, -d, .]
     env: ["LS_COLORS=*.gz"]
   - name: colons in LS_COLORS
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -d, .]
     env: ["LS_COLORS=::di=31::"]
   - name: empty sequences in LS_COLORS still color
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -1]
     env: ["LS_COLORS=di=:ln=:*.tar=:pi="]
     files: *colors
   - name: an empty fi with the color of the normal text
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -1]
     env: ["LS_COLORS=no=33:fi="]
     files: *colors
   - name: an empty suffix matches every file
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -1]
     env: ["LS_COLORS=*=:ex=32"]
     files: *colors
   - name: the target of a link takes an empty or
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -lgG, --time-style=+]
     env: ["LS_COLORS=or="]
     files: *colors
   - name: the target of a link takes or when ls does not read its kind
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -lgG, --time-style=+]
     env: ["LS_COLORS=or=0"]
     files: *colors
   - name: a missing file takes or when mi is 0
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -lgG, --time-style=+]
     env: ["LS_COLORS=or=31:mi=0"]
     files: *colors
   - name: an empty ln with an orphan
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -lgG, --time-style=+]
     env: ["LS_COLORS=ln=:or=31"]
     files: *colors
   - name: escapes with many digits in LS_COLORS
+    skiprealos: *wlsmeta
     args: [ls, --color=always, -d, ., x.gz, y.gz]
     env: ['LS_COLORS=di=\x4142:*x.gz=\0000101:*y.gz=\1011\x414']
     files:
@@ -895,10 +965,12 @@ cases:
     files:
       - {path: f, data: ""}
   - name: the context in the long format
+    skiprealos: *wlsmeta
     args: [ls, -lZgG, --time-style=+, f]
     files:
       - {path: f, data: ""}
   - name: the context in columns
+    skiprealos: *wlsmeta
     args: [ls, -Zs, -C]
     files:
       - {path: f, data: ""}
@@ -1074,11 +1146,13 @@ cases:
     files: [{path: "a b", data: ""}, {path: "c\x01d", data: ""}, {path: "e", data: ""}]
   # W122: the variables of ls beyond the colors.
   - name: TIME_STYLE with a format for recent files and one for old files
+    skiprealos: *wlsmeta
     args: [ls, -lgG, a]
     env: ["TIME_STYLE=+recent\nold"]
     files: &one
       - {path: a, data: ""}
   - name: TIME_STYLE with an empty format for old files
+    skiprealos: *wlsmeta
     args: [ls, -lgG, a]
     env: ["TIME_STYLE=+recent\n"]
     files: *one
@@ -1095,14 +1169,17 @@ cases:
     env: [TIME_STYLE=l]
     files: *one
   - name: TIME_STYLE posix- with a format in C.UTF-8
+    skiprealos: *wlsmeta
     args: [ls, -lgG, a]
     env: [LC_ALL=C.UTF-8, "TIME_STYLE=posix-+%%"]
     files: *one
   - name: TIME_STYLE posix- with a format in LC_TIME of C.UTF-8
+    skiprealos: *wlsmeta
     args: [ls, -lgG, a]
     env: [LC_ALL=, LC_TIME=C.UTF-8, "TIME_STYLE=posix-+%%"]
     files: *one
   - name: TIME_STYLE posix- with a format in LANG of C.UTF-8
+    skiprealos: *wlsmeta
     args: [ls, -lgG, a]
     env: [LC_ALL=, LANG=C.UTF-8, "TIME_STYLE=posix-+%%"]
     files: *one
@@ -1111,30 +1188,37 @@ cases:
     env: [LC_ALL=C.UTF-8, TIME_STYLE=bogus]
     files: *one
   - name: --time-style wins over TIME_STYLE
+    skiprealos: *wlsmeta
     args: [ls, -lgG, "--time-style=+flag", a]
     env: ["TIME_STYLE=+env"]
     files: *one
   - name: TIME_STYLE with the zone of TZ by name
+    skiprealos: *wlsmeta
     args: [ls, -lgG, a]
     env: ["TIME_STYLE=+%Z %z", TZ=Asia/Tokyo]
     files: *one
   - name: TIME_STYLE with the zone of TZ by name after a colon
+    skiprealos: *wlsmeta
     args: [ls, -lgG, a]
     env: ["TIME_STYLE=+%Z %z", TZ=:Asia/Kolkata]
     files: *one
   - name: TIME_STYLE with the zone of a POSIX TZ
+    skiprealos: *wlsmeta
     args: [ls, -lgG, a]
     env: ["TIME_STYLE=+%Z %z", TZ=<+0330>-3:30]
     files: *one
   - name: TIME_STYLE with the zone of a POSIX TZ west of UTC
+    skiprealos: *wlsmeta
     args: [ls, -lgG, a]
     env: ["TIME_STYLE=+%Z %z", TZ=ABC+5]
     files: *one
   - name: TIME_STYLE with an empty TZ
+    skiprealos: *wlsmeta
     args: [ls, -lgG, a]
     env: ["TIME_STYLE=+%Z %z", TZ=]
     files: *one
   - name: TIME_STYLE with a missing zone
+    skiprealos: *wlsmeta
     args: [ls, -lgG, a]
     env: ["TIME_STYLE=+%Z %z", TZ=Foo/Bar]
     files: *one
@@ -1158,43 +1242,53 @@ cases:
     env: [LC_ALL=C.UTF-8, QUOTING_STYLE=locale]
     files: *spaced
   - name: LS_BLOCK_SIZE in hexadecimal
+    skiprealos: *wlsmeta
     args: [ls, -lsgG, --time-style=+, a]
     env: [LS_BLOCK_SIZE=0x10]
     files: &hundred
       - {path: a, data: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"}
   - name: LS_BLOCK_SIZE in octal
+    skiprealos: *wlsmeta
     args: [ls, -lgG, --time-style=+, a]
     env: [LS_BLOCK_SIZE=010]
     files: *hundred
   - name: LS_BLOCK_SIZE with a bad suffix keeps its number
+    skiprealos: *wlsmeta
     args: [ls, -lgG, --time-style=+, a]
     env: [LS_BLOCK_SIZE=2x]
     files: *hundred
   - name: LS_BLOCK_SIZE without a number is the default
+    skiprealos: *wlsmeta
     args: [ls, -lgG, --time-style=+, a]
     env: [LS_BLOCK_SIZE=x, BLOCK_SIZE=1]
     files: *hundred
   - name: LS_BLOCK_SIZE too large is the largest block
+    skiprealos: *wlsmeta
     args: [ls, -lgG, --time-style=+, a]
     env: [LS_BLOCK_SIZE=99999999999999999999]
     files: *hundred
   - name: LS_BLOCK_SIZE of a suffix too large
+    skiprealos: *wlsmeta
     args: [ls, -lgG, --time-style=+, a]
     env: [LS_BLOCK_SIZE=Y]
     files: *hundred
   - name: an empty LS_BLOCK_SIZE hides BLOCK_SIZE
+    skiprealos: *wlsmeta
     args: [ls, -lgG, --time-style=+, a]
     env: [LS_BLOCK_SIZE=, BLOCK_SIZE=1]
     files: *hundred
   - name: an empty BLOCK_SIZE hides BLOCKSIZE
+    skiprealos: *wlsmeta
     args: [ls, -lgG, --time-style=+, a]
     env: [BLOCK_SIZE=, BLOCKSIZE=1]
     files: *hundred
   - name: a suffix as LS_BLOCK_SIZE
+    skiprealos: *wlsmeta
     args: [ls, -lgG, --time-style=+, a]
     env: [LS_BLOCK_SIZE=KiB]
     files: *hundred
   - name: POSIXLY_CORRECT with a bad LS_BLOCK_SIZE
+    skiprealos: *wlsmeta
     args: [ls, -lgG, --time-style=+, a]
     env: [LS_BLOCK_SIZE=x, POSIXLY_CORRECT=1]
     files: *hundred

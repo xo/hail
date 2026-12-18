@@ -23,10 +23,6 @@ import (
 // hostWindows is true when hail runs on Windows.
 var hostWindows = runtime.GOOS == "windows"
 
-// defaultPathExt is the value of PATHEXT that Windows 11 sets, for a shell
-// without PATHEXT.
-const defaultPathExt = ".COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC"
-
 // winNull is the path of the null device of Windows, which hail opens for
 // /dev/null there.
 const winNull = `\\.\NUL`
@@ -55,21 +51,8 @@ func (s *Shell) hasSlash(name string) bool {
 // pathExts returns the extensions of PATHEXT, in their order, with a dot
 // and in upper case.
 func (s *Shell) pathExts() []string {
-	v, ok := s.vars.get("PATHEXT")
-	if !ok || v == "" {
-		v = defaultPathExt
-	}
-	var exts []string
-	for _, e := range strings.Split(v, ";") {
-		if e = strings.TrimSpace(e); e == "" {
-			continue
-		}
-		if !strings.HasPrefix(e, ".") {
-			e = "." + e
-		}
-		exts = append(exts, strings.ToUpper(e))
-	}
-	return exts
+	v, _ := s.vars.get("PATHEXT")
+	return vfs.PathExts(v)
 }
 
 // extOf returns the extension of the last element of path, with its dot,
@@ -86,40 +69,14 @@ func extOf(path string) string {
 	return ""
 }
 
-// hasExt reports whether the extension of path is one of exts, in any
-// case.
-func hasExt(path string, exts []string) bool {
-	ext := extOf(path)
-	if ext == "" {
-		return false
-	}
-	for _, e := range exts {
-		if strings.EqualFold(ext, e) {
-			return true
-		}
-	}
-	return false
-}
-
-// winExecutable reports whether a file of Windows can run, as Cygwin
-// decides on a file system without permissions, which Git for Windows and
-// MSYS2 use: its extension is in PATHEXT, or it starts with "#!", a
-// script, or with "MZ", a program. head holds the first bytes of the file.
-func winExecutable(name string, head []byte, exts []string) bool {
-	return hasExt(name, exts) || bytes.HasPrefix(head, []byte("#!")) || bytes.HasPrefix(head, []byte("MZ"))
-}
-
 // canExec reports whether the user can run the file name of fsys, which is
 // not a directory. On Windows, Access reads only the mode bits, which
-// never allow a file to run (W21), so canExec decides by winExecutable.
+// never allow a file to run (W21), so canExec decides as Cygwin does.
 func (s *Shell) canExec(fsys fs.FS, name string) bool {
 	if !s.fam.win {
 		return vfs.Access(fsys, name, vfs.AccessExec) == nil
 	}
-	if hasExt(name, s.pathExts()) {
-		return true
-	}
-	return winExecutable(name, readHead(fsys, name, 2), nil)
+	return vfs.CanRunWindows(fsys, name, s.pathExts())
 }
 
 // readHead returns the first n bytes of the file name of fsys, or fewer.
@@ -226,7 +183,7 @@ var nativeExts = []string{".EXE", ".COM", ".BAT", ".CMD"}
 //   - Any other file is a script of the shell. winCommand returns ENOEXEC,
 //     and the shell runs it in a new shell, as bash does.
 func (s *Shell) winCommand(path string, args []string) (string, []string, error) {
-	if hasExt(path, nativeExts) {
+	if vfs.HasExt(path, nativeExts) {
 		return path, args, nil
 	}
 	fsys, name, err := s.resolve(path)

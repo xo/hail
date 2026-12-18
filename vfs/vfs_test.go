@@ -423,6 +423,55 @@ var behavior = []struct {
 			}
 		}
 	}},
+	{"a hard link to a symbolic link", func(t *testing.T, e env) {
+		needSymlink(t, e)
+		if runtime.GOOS == "windows" {
+			t.Skip("Windows makes no hard link to a symbolic link")
+		}
+		writeFile(t, e.fsys, e.name("f"), "x", O_CREATE)
+		if err := Symlink(e.fsys, "f", e.name("l")); err != nil {
+			t.Fatal(err)
+		}
+		if err := Symlink(e.fsys, "nowhere", e.name("dl")); err != nil {
+			t.Fatal(err)
+		}
+		// link(2) of macOS and the BSD systems follows the link, and
+		// linkat(2) without flags does not.
+		for _, name := range []string{"l", "dl"} {
+			if err := Link(e.fsys, e.name(name), e.name(name+"h")); err != nil {
+				t.Fatalf("link %s: %v", name, err)
+			}
+			info, err := fs.Lstat(e.fsys, e.name(name+"h"))
+			if err != nil || info.Mode()&fs.ModeSymlink == 0 {
+				t.Errorf("lstat of the hard link to %s = %v, %v, want a symbolic link", name, info, err)
+			}
+		}
+	}},
+	{"open a symbolic link without following it", func(t *testing.T, e env) {
+		needSymlink(t, e)
+		if err := Mkdir(e.fsys, e.name("d"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		writeFile(t, e.fsys, e.name("f"), "x", O_CREATE)
+		if err := Symlink(e.fsys, "f", e.name("l")); err != nil {
+			t.Fatal(err)
+		}
+		if err := Symlink(e.fsys, "d", e.name("ld")); err != nil {
+			t.Fatal(err)
+		}
+		// FreeBSD gives EMLINK here, and NetBSD gives EFTYPE.
+		if _, err := OpenFile(e.fsys, e.name("l"), O_RDONLY|O_NOFOLLOW, 0); !errors.Is(err, syscall.ELOOP) {
+			t.Errorf("open of a link with O_NOFOLLOW: error = %v, want ELOOP", err)
+		}
+		d, err := OpenDir(e.fsys, e.name("ld"))
+		switch {
+		case err == nil:
+			d.Close()
+			t.Error("opendir of a link to a directory: no error, want ELOOP")
+		case !errors.Is(err, syscall.ELOOP) && !errors.Is(err, errors.ErrUnsupported):
+			t.Errorf("opendir of a link to a directory: error = %v, want ELOOP", err)
+		}
+	}},
 }
 
 // TestBehavior runs the table behavior against each backend.

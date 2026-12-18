@@ -2,14 +2,17 @@
 # the answers of lsattr of e2fsprogs to them in golden/lsattr.yaml.
 cases:
   - name: a file
+    skiprealos: &wattr {windows: "Windows has no file attributes of ext2"}
     args: [lsattr, f]
     files:
       - {path: f, data: "x"}
   - name: long names
+    skiprealos: *wattr
     args: [lsattr, -l, f]
     files:
       - {path: f, data: "x"}
   - name: a directory
+    skiprealos: *wattr
     args: [lsattr, a]
     files:
       - {path: a, dir: true}
@@ -19,11 +22,13 @@ cases:
       - {path: a/b/g, data: "x"}
       - {path: a/.h, data: "x"}
   - name: a directory itself
+    skiprealos: *wattr
     args: [lsattr, -d, a, a/b]
     files:
       - {path: a, dir: true}
       - {path: a/b, dir: true}
   - name: recursive
+    skiprealos: *wattr
     args: [lsattr, -R, a]
     files:
       - {path: a, dir: true}
@@ -33,12 +38,14 @@ cases:
       - {path: a/b/g, data: "x"}
       - {path: a/.h, data: "x"}
   - name: all
+    skiprealos: *wattr
     args: [lsattr, -a, a]
     files:
       - {path: a, dir: true}
       - {path: a/f, data: "x"}
       - {path: a/.h, data: "x"}
   - name: no operand
+    skiprealos: *wattr
     args: [lsattr]
     files:
       - {path: f, data: "x"}
@@ -49,10 +56,12 @@ cases:
       - {path: f, data: "x"}
       - {path: l, link: f}
   - name: a missing file
+    skiprealos: *wattr
     args: [lsattr, nowhere, f]
     files:
       - {path: f, data: "x"}
   - name: the version
+    skiprealos: *wattr
     args: [lsattr, -v, f]
     files:
       - {path: f, data: "x"}

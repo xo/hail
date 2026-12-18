@@ -300,46 +300,55 @@ cases:
     stdin: "l\n"
     files: *f
   - name: edit both with headers
+    skiprealos: &wsdiff {windows: "The editor of the case is a script of sh, which Windows cannot start"}
     args: [sdiff, -w, "40", -o, out, a, b]
     stdin: "ed\ned\n"
     env: [EDITOR=/w/edit.sh, TMPDIR=/w/tmp]
     files: *f
   - name: edit both
+    skiprealos: *wsdiff
     args: [sdiff, -w, "40", -o, out, a, b]
     stdin: "eb\neb\n"
     env: [EDITOR=/w/edit.sh, TMPDIR=/w/tmp]
     files: *f
   - name: edit left
+    skiprealos: *wsdiff
     args: [sdiff, -w, "40", -o, out, a, b]
     stdin: "el\ne1\n"
     env: [EDITOR=/w/edit.sh, TMPDIR=/w/tmp]
     files: *f
   - name: edit right
+    skiprealos: *wsdiff
     args: [sdiff, -w, "40", -o, out, a, b]
     stdin: "er\ne2\n"
     env: [EDITOR=/w/edit.sh, TMPDIR=/w/tmp]
     files: *f
   - name: edit a new version
+    skiprealos: *wsdiff
     args: [sdiff, -w, "40", -o, out, a, b]
     stdin: "e\n e \n"
     env: [EDITOR=/w/edit.sh, TMPDIR=/w/tmp]
     files: *f
   - name: edit with headers of ranges
+    skiprealos: *wsdiff
     args: [sdiff, -w, "40", -o, out, a, bl2]
     stdin: "ed\n"
     env: [EDITOR=/w/edit.sh, TMPDIR=/w/tmp]
     files: *f
   - name: edit without a newline at the end
+    skiprealos: *wsdiff
     args: [sdiff, -w, "40", -o, out, n1, n2]
     stdin: "ed\n"
     env: [EDITOR=/w/edit.sh, TMPDIR=/w/tmp]
     files: *f
   - name: edit then quit
+    skiprealos: *wsdiff
     args: [sdiff, -w, "40", -o, out, a, b]
     stdin: "eb\nq\n"
     env: [EDITOR=/w/edit.sh, TMPDIR=/w/tmp]
     files: *f
   - name: an editor that fails
+    skiprealos: *wsdiff
     args: [sdiff, -w, "40", -o, out, a, b]
     stdin: "eb\n"
     env: [EDITOR=/w/fail.sh, TMPDIR=/w/tmp]

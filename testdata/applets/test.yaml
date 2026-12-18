@@ -311,6 +311,7 @@ cases:
       - {path: sg, data: "", mode: "2755"}
       - {path: st, dir: true, mode: "1777"}
   - name: '-x x'
+    skiprealos: &wexec {windows: "Windows has no execute bit. hail runs a file there by its extension or by its first line"}
     args: [test, '-x', 'x']
     files:
       - {path: f, data: "x"}
@@ -415,6 +416,7 @@ cases:
       - {path: sg, data: "", mode: "2755"}
       - {path: st, dir: true, mode: "1777"}
   - name: '-u su'
+    skiprealos: &wmodes {windows: "Windows keeps no Unix modes. A file there reads as 666, or 444 when it is read-only, and a folder as 777"}
     args: [test, '-u', 'su']
     files:
       - {path: f, data: "x"}
@@ -441,6 +443,7 @@ cases:
       - {path: sg, data: "", mode: "2755"}
       - {path: st, dir: true, mode: "1777"}
   - name: '-g sg'
+    skiprealos: *wmodes
     args: [test, '-g', 'sg']
     files:
       - {path: f, data: "x"}
@@ -454,6 +457,7 @@ cases:
       - {path: sg, data: "", mode: "2755"}
       - {path: st, dir: true, mode: "1777"}
   - name: '-k st'
+    skiprealos: *wmodes
     args: [test, '-k', 'st']
     files:
       - {path: f, data: "x"}

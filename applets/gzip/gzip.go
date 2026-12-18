@@ -447,6 +447,8 @@ func (g *gz) decompressFile(ctx context.Context, name string, fi fs.FileInfo) er
 	if err := g.decompressed(name, err); err != nil {
 		return err
 	}
+	// Windows refuses to remove a file that is open.
+	_ = f.Close()
 	g.done(name, outName, ratio(r.in-r.overhead, r.out))
 	return nil
 }
@@ -490,6 +492,8 @@ func (g *gz) compressFile(ctx context.Context, name string, fi fs.FileInfo) erro
 	if !g.write(outName, buf.Bytes(), fi, true, fi.ModTime()) {
 		return nil
 	}
+	// Windows refuses to remove a file that is open.
+	_ = f.Close()
 	g.done(name, outName, ratio(int64(buf.Len())-headerLen(h)-8, n))
 	return nil
 }

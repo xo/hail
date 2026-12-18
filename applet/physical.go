@@ -79,3 +79,19 @@ func hasMore(elems []string) bool {
 func isNotExist(err error) bool {
 	return errors.Is(err, fs.ErrNotExist)
 }
+
+// IsRoot reports whether the path p names the root directory "/", as
+// --preserve-root of GNU decides it: by the name that p resolves to, or by
+// the file that it names, which p does not follow when it is a link. On
+// Windows "/" is a folder of a drive, which the second test finds.
+func (inv *Invocation) IsRoot(p string) bool {
+	if _, name, err := inv.Resolve(p); err == nil && name == "." {
+		return true
+	}
+	fi, err := inv.Lstat(p)
+	if err != nil {
+		return false
+	}
+	root, err := inv.Stat("/")
+	return err == nil && vfs.SameFile(fi, root)
+}

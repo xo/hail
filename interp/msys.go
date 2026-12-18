@@ -80,7 +80,7 @@ const (
 type msysConv struct {
 	m vfs.MSYS
 	// off is true when MSYS_NO_PATHCONV is set, with any value: no
-	// argument and no variable outside the list of msysEnvPaths converts.
+	// argument and no variable outside the list of vfs.EnvPath converts.
 	off bool
 }
 
@@ -319,58 +319,15 @@ func msysExcluded(s, excl string) bool {
 	return false
 }
 
-// msysEnvPaths are the variables that Git Bash converts as it starts, and
-// converts back for a program of Windows, whatever MSYS_NO_PATHCONV says.
-// A list is true.
-var msysEnvPaths = map[string]bool{
-	"PATH":            true,
-	"ORIGINAL_PATH":   true,
-	"LD_LIBRARY_PATH": true,
-	"HOME":            false,
-	"SHELL":           false,
-	"TMPDIR":          false,
-	"TMP":             false,
-	"TEMP":            false,
-}
-
 // msysImport returns the value of the shell of the variable name of the
 // environment of Windows, as Git Bash converts it as it starts. dir is
-// the working directory of the shell, against which a relative path of one
-// of these variables is made absolute.
+// the working directory of the shell.
 func msysImport(m vfs.MSYS, dir, name, value string) string {
-	list, ok := msysEnvPaths[name]
-	switch {
-	case !ok || value == "":
-		return value
-	case list:
-		return m.ShellList(value)
-	}
-	v := m.Shell(value)
-	if strings.HasPrefix(v, "/") {
-		return v
-	}
-	// A relative path is made absolute, without its leading ".", as in
-	// /c/x/ for "." and /c/x/rel for "./rel".
-	for strings.HasPrefix(v, "./") {
-		v = v[2:]
-	}
-	if v == "." {
-		v = ""
-	}
-	return strings.TrimSuffix(dir, "/") + "/" + v
-}
-
-// msysAbs returns the path p of the shell or of Windows, made absolute
-// against the working directory dir of the shell when it is relative.
-func msysAbs(dir, p string) string {
-	if strings.HasPrefix(p, "/") || strings.HasPrefix(p, `\`) || vfs.HasDrive(p) {
-		return p
-	}
-	return strings.TrimSuffix(dir, "/") + "/" + p
+	return m.ShellVar(dir, name, value)
 }
 
 // msysEnviron returns the environment env of the shell as Git Bash gives
-// it to a program. The variables of msysEnvPaths take the form of Windows
+// it to a program. The variables of vfs.EnvPath take the form of Windows
 // for every program, and a program of MSYS2 converts them back as it
 // starts. For a program of Windows, native is true, and each other
 // variable converts as an argument does, unless MSYS2_ENV_CONV_EXCL
@@ -389,13 +346,11 @@ func msysEnviron(m vfs.MSYS, dir string, env []string, native bool) []string {
 	out := make([]string, len(env))
 	for i, kv := range env {
 		name, value, _ := strings.Cut(kv, "=")
-		list, ok := msysEnvPaths[name]
+		_, ok := vfs.EnvPath(name)
 		switch {
 		case value == "":
-		case ok && list:
-			kv = name + "=" + m.NativeList(value)
 		case ok:
-			kv = name + "=" + m.NativeBackslash(msysAbs(dir, value))
+			kv = name + "=" + m.NativeVar(dir, name, value)
 		case native && !msysExcluded(kv, excl):
 			kv = conv.msysArg(kv)
 		}

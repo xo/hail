@@ -135,9 +135,10 @@ func (r *ProcessRunner) RunAttr(ctx context.Context, inv *Invocation, argv []str
 		file = inv.Abs(f)
 	}
 	files, closeChild, copies, input := r.files(inv)
+	file, dir, env := nativeForm(file, inv.Dir, inv.Env)
 	pa := &proc.Attr{
-		Dir:        inv.Dir,
-		Env:        []string(inv.Env),
+		Dir:        dir,
+		Env:        env,
 		Files:      files,
 		Setpgid:    attr.NewGroup,
 		Setsid:     attr.Setsid,
@@ -253,9 +254,10 @@ func (r *ProcessRunner) replace(inv *Invocation, argv []string, attr ProcAttr) (
 			return Result{}, false, nil
 		}
 	}
+	_, dir, env := nativeForm("", inv.Dir, inv.Env)
 	pa := &proc.Attr{
-		Dir:      inv.Dir,
-		Env:      []string(inv.Env),
+		Dir:      dir,
+		Env:      env,
 		Files:    files,
 		Setpgid:  attr.NewGroup && !attr.Setsid,
 		Setsid:   attr.Setsid,
@@ -360,41 +362,89 @@ func sameWriter(a, b io.Writer) bool {
 // directory. Without PATH, the folders are /bin and /usr/bin. It returns a
 // path that inv resolves, or an *fs.PathError: ENOENT when no file of that
 // name exists, and EACCES when one exists but cannot run.
+//
+// On Windows, as in Git Bash, a name is tried as it is and then with each
+// extension of PATHEXT, and a file can run when its extension is in
+// PATHEXT or it starts with "#!" or "MZ" (W21). A name with a slash must
+// then exist.
 func (inv *Invocation) LookPath(name string) (string, error) {
 	if name == "" {
 		return "", &fs.PathError{Op: "exec", Path: name, Err: syscall.ENOENT}
 	}
-	if strings.Contains(name, "/") {
-		return name, nil
+	var exts []string
+	if hostWindows {
+		exts = vfs.PathExts(inv.Env.Get("PATHEXT"))
+	}
+	if hasSlash(name) {
+		if !hostWindows {
+			return name, nil
+		}
+		for _, p := range candidates(name, exts) {
+			if fi, err := inv.Stat(p); err == nil && !fi.IsDir() {
+				return p, nil
+			}
+		}
+		return "", &fs.PathError{Op: "exec", Path: name, Err: syscall.ENOENT}
 	}
 	path, ok := inv.Env.Lookup("PATH")
 	if !ok {
 		path = "/bin:/usr/bin"
+	}
+	if hostWindows {
+		path = vfs.HostMSYS().ShellList(path)
 	}
 	denied := false
 	for _, dir := range strings.Split(path, ":") {
 		if dir == "" {
 			dir = "."
 		}
-		p := dir + "/" + name
-		fi, err := inv.Stat(p)
-		if err != nil || fi.IsDir() {
-			continue
+		for _, c := range candidates(name, exts) {
+			p := dir + "/" + c
+			fi, err := inv.Stat(p)
+			if err != nil || fi.IsDir() {
+				continue
+			}
+			fsys, rel, err := inv.Resolve(p)
+			if err != nil {
+				continue
+			}
+			if !inv.canRun(fsys, rel, exts) {
+				denied = true
+				continue
+			}
+			return p, nil
 		}
-		fsys, rel, err := inv.Resolve(p)
-		if err != nil {
-			continue
-		}
-		if err := vfs.Access(fsys, rel, vfs.AccessExec); err != nil {
-			denied = true
-			continue
-		}
-		return p, nil
 	}
 	if denied {
 		return "", &fs.PathError{Op: "exec", Path: name, Err: syscall.EACCES}
 	}
 	return "", &fs.PathError{Op: "exec", Path: name, Err: syscall.ENOENT}
+}
+
+// Runnable reports whether the file p, which is not a directory, can run:
+// as access(2) with X_OK decides, and on Windows as Cygwin decides, by its
+// extension or its first bytes (W21).
+func (inv *Invocation) Runnable(p string) bool {
+	fsys, rel, err := inv.Resolve(p)
+	if err != nil {
+		return false
+	}
+	var exts []string
+	if hostWindows {
+		exts = vfs.PathExts(inv.Env.Get("PATHEXT"))
+	}
+	return inv.canRun(fsys, rel, exts)
+}
+
+// canRun reports whether the file name of fsys, which is not a directory,
+// can run. On Windows, Access reads only the mode bits, which never allow
+// a file to run, so canRun decides as Cygwin does, with the extensions
+// exts of PATHEXT.
+func (inv *Invocation) canRun(fsys fs.FS, name string, exts []string) bool {
+	if hostWindows {
+		return vfs.CanRunWindows(fsys, name, exts)
+	}
+	return vfs.Access(fsys, name, vfs.AccessExec) == nil
 }
 
 // lookPathIn finds the program name as LookPath does, inside the folder

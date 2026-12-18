@@ -239,10 +239,10 @@ func sameFile(a, b fs.FileInfo) bool {
 	if a == nil || b == nil {
 		return false
 	}
-	sa, ok1 := vfs.StatOf(a)
-	sb, ok2 := vfs.StatOf(b)
+	ka, _, ok1 := vfs.FileID(a)
+	kb, _, ok2 := vfs.FileID(b)
 	if !ok1 || !ok2 {
 		return true
 	}
-	return sa.Dev == sb.Dev && sa.Ino == sb.Ino
+	return ka == kb
 }

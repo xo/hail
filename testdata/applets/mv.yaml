@@ -365,17 +365,20 @@ cases:
     files:
       - {path: a, data: "a"}
   - name: exchange
+    skiprealos: &wexchange {windows: "Windows cannot exchange two names in one step"}
     args: [mv, -v, --exchange, a, b]
     files:
       - {path: a, data: "a"}
       - {path: b, data: "b"}
   - name: exchange a file and a directory
+    skiprealos: *wexchange
     args: [mv, -v, --exchange, -T, a, d]
     files:
       - {path: a, data: "a"}
       - {path: d, dir: true}
       - {path: d/f, data: "f"}
   - name: exchange with a missing target
+    skiprealos: *wexchange
     args: [mv, --exchange, a, b]
     files:
       - {path: a, data: "a"}
@@ -384,6 +387,7 @@ cases:
     files:
       - {path: a, data: "a"}
   - name: exchange into a directory
+    skiprealos: *wexchange
     args: [mv, -v, --exchange, a, d]
     files:
       - {path: a, data: "a"}
@@ -403,6 +407,7 @@ cases:
     files:
       - {path: a, data: "a"}
   - name: permission denied
+    skiprealos: &wrodir {windows: "Windows lets a user make a file in a folder that is read-only"}
     args: [mv, a, d/]
     files:
       - {path: a, data: "a"}

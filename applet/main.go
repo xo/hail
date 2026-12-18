@@ -60,6 +60,7 @@ func Process(cmd *Command) *Invocation {
 		dir = ""
 	}
 	umask := processUmask()
+	dir, env := shellForm(dir, Environ(os.Environ()))
 	return &Invocation{
 		Args:        os.Args,
 		Stdin:       os.Stdin,
@@ -68,7 +69,7 @@ func Process(cmd *Command) *Invocation {
 		Descriptors: processDescriptors{},
 		FS:          vfs.OS(),
 		Dir:         dir,
-		Env:         Environ(os.Environ()),
+		Env:         env,
 		Umask:       umask,
 		Runner:      &ProcessRunner{Umask: umask, Replace: true},
 		Host:        SystemHost(),

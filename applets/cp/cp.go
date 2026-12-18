@@ -379,18 +379,15 @@ func (c *copier) yes(q string) bool {
 
 // id returns the device and the inode of the file that info describes.
 func id(info fs.FileInfo) ([2]uint64, bool) {
-	st, ok := vfs.StatOf(info)
-	if !ok {
-		return [2]uint64{}, false
-	}
-	return [2]uint64{st.Dev, st.Ino}, true
+	key, _, ok := vfs.FileID(info)
+	return key, ok
 }
 
 // sameFile reports whether info a and b describe one file.
 func sameFile(a, b fs.FileInfo) bool {
-	ia, aok := id(a)
-	ib, bok := id(b)
-	return aok && bok && ia == ib
+	// vfs.SameFile also compares the files of Windows, which have no
+	// device and inode in their information.
+	return vfs.SameFile(a, b)
 }
 
 // root copies the operand src to dest. It reports whether it passed.

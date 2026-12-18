@@ -197,6 +197,10 @@ func (x *xzer) file(ctx context.Context, name string) {
 		x.progress(name, src.n, dst.n, size, start, true)
 	}
 	if dest != nil {
+		// Windows refuses to remove a file that is open.
+		if c, ok := in.(io.Closer); ok && name != stdinName {
+			_ = c.Close()
+		}
 		x.closeDest(name, destName, dest, srcInfo, err == nil)
 	}
 }

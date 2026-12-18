@@ -42,6 +42,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -323,17 +325,50 @@ func (r runner) run(c *applettest.Case) (*applettest.Answer, error) {
 	if stdout.over || stderr.over {
 		return nil, fmt.Errorf("%w of %d bytes", errTooLong, r.limit)
 	}
-	a.Stdout = strings.ReplaceAll(stdout.String(), work, applettest.Dir)
-	a.Stderr = strings.ReplaceAll(stderr.String(), work, applettest.Dir)
+	forms := workForms(work, cmd.Env)
+	a.Stdout = replaceWork(stdout.String(), forms)
+	a.Stderr = replaceWork(stderr.String(), forms)
 	files, err := applettest.ReadTree(fsys, base, len(c.Files) > 0)
 	if err != nil {
 		return nil, err
 	}
 	for i := range files {
-		files[i].Link = strings.ReplaceAll(files[i].Link, work, applettest.Dir)
+		files[i].Link = replaceWork(files[i].Link, forms)
 	}
 	a.Files = files
 	return a, nil
+}
+
+// workForms returns the forms in which a program can name the folder work,
+// longest first. On Windows, an applet of hail names it as Git Bash does,
+// as in /c/Users/me/w, and may write it with "/" (D36). env is the
+// environment of the program, whose TMP and TEMP give the mount /tmp.
+func workForms(work string, env []string) []string {
+	forms := []string{work}
+	if runtime.GOOS != "windows" {
+		return forms
+	}
+	getenv := func(name string) string {
+		for i := len(env) - 1; i >= 0; i-- {
+			if v, ok := strings.CutPrefix(env[i], name+"="); ok {
+				return v
+			}
+		}
+		return ""
+	}
+	m := vfs.MSYS{Root: vfs.InstallRoot(), Mounts: vfs.MountsFor(getenv)}
+	forms = append(forms, m.Shell(work), filepath.ToSlash(work))
+	slices.SortStableFunc(forms, func(a, b string) int { return len(b) - len(a) })
+	return slices.Compact(forms)
+}
+
+// replaceWork returns s with each of the forms of the folder of the case
+// replaced with the folder of the goldens.
+func replaceWork(s string, forms []string) string {
+	for _, f := range forms {
+		s = strings.ReplaceAll(s, f, applettest.Dir)
+	}
+	return s
 }
 
 // makeTree makes the tree of the case c under the folder base of fsys,
@@ -364,7 +399,7 @@ func (r runner) makeTree(c *applettest.Case, fsys fs.FS, base, work string, umas
 // program returns the path of the program name: the program of that name in
 // the folder of the programs under test, or on the PATH of the host. In
 // the folder, [ is the program test, which answers as [ when its argv[0]
-// is [ (D54).
+// is [ (D54). On Windows the program of the folder can end in .exe.
 func (r runner) program(name string) (string, error) {
 	if r.programs == "" {
 		return exec.LookPath(name)
@@ -377,6 +412,11 @@ func (r runner) program(name string) (string, error) {
 		p := filepath.Join(r.programs, n)
 		if _, err := os.Stat(p); err == nil {
 			return p, nil
+		}
+		if runtime.GOOS == "windows" {
+			if _, err := os.Stat(p + ".exe"); err == nil {
+				return p + ".exe", nil
+			}
 		}
 	}
 	return "", fmt.Errorf("%w: no program %s in %s", errNoProgram, base, r.programs)

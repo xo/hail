@@ -79,3 +79,6 @@ func sessionAttr(ctty int) *syscall.SysProcAttr {
 	}
 	return attr
 }
+
+// hasPTY is true: openPTY opens a pseudo-terminal.
+const hasPTY = true

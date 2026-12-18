@@ -38,7 +38,7 @@ func (f *osFS) Link(oldname, newname string) error {
 	if err != nil {
 		return err
 	}
-	return fixLinkErr(os.Link(oldp, newp), oldname, newname)
+	return fixLinkErr(hardLink(oldp, newp), oldname, newname)
 }
 
 // Truncate sets the size of the named file.

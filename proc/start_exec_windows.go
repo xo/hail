@@ -119,6 +119,11 @@ func start(path string, argv []string, attr *Attr) (*Process, error) {
 	}
 	setFiles(cmd, attr.Files)
 	if err := cmd.Start(); err != nil {
+		if errors.Is(err, exec.ErrNotFound) {
+			// os/exec finds no file of that name. execve of Unix gives
+			// ENOENT, which the callers know.
+			return nil, &os.PathError{Op: "exec", Path: path, Err: syscall.ENOENT}
+		}
 		return nil, err
 	}
 	p := &Process{Pid: cmd.Process.Pid, sys: sysProcess{cmd: cmd, group: group}}

@@ -8,6 +8,7 @@ cases:
     files:
       - {path: f, data: "x"}
   - name: the group of a reference file
+    skiprealos: &wowner {windows: "Windows gives a file no owner or group of Unix"}
     args: [chgrp, -c, --reference=f, f, d]
     files:
       - {path: f, data: "x"}

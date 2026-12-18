@@ -21,21 +21,30 @@ cases:
   - name: a name that needs quoting
     args: [setsid, -w, "a b"]
   - name: the program runs
+    skiprealos: &wsetsid {windows: "Windows has no sessions, so setsid cannot start a program in a new one"}
     args: [setsid, -w, printf, ok]
   - name: the status of the program
+    skiprealos: *wsetsid
     args: [setsid, -w, "false"]
   - name: the long options
+    skiprealos: *wsetsid
     args: [setsid, --wait, --fork, "false"]
   - name: grouped short options
+    skiprealos: *wsetsid
     args: [setsid, -fw, printf, ok]
   - name: abbreviations
+    skiprealos: *wsetsid
     args: [setsid, --wa, --fo, printf, ok]
   - name: a controlling terminal without a terminal
+    skiprealos: *wsetsid
     args: [setsid, -c, -w, "true"]
   - name: the end of the options
+    skiprealos: *wsetsid
     args: [setsid, -w, --, printf, ok]
   - name: the options after the program are its own
+    skiprealos: *wsetsid
     args: [setsid, -w, printf, -x]
   - name: the input passes to the program
+    skiprealos: *wsetsid
     args: [setsid, -w, cat]
     stdin: "in\n"
