@@ -76,9 +76,39 @@ On Linux, you can also build hail with TinyGo. Give TinyGo the flag
 tinygo build -stack-size=8MB .
 ```
 
-Each release on the [Releases][releases] page will hold builds for Linux,
+Each release on the [Releases][releases] page holds builds for Linux,
 macOS and Windows on amd64 and arm64, for FreeBSD and NetBSD on amd64, and
-the builds of TinyGo for WASI and for the browser. There is no release yet.
+the builds of TinyGo for WASI and for the browser.
+
+On macOS and Linux, install hail with Homebrew:
+
+```bash
+brew install xo/xo/hail
+```
+
+On Debian and Ubuntu, install hail from the apt repository at
+`apt.xoxo.sh`, for amd64 and arm64. The package holds the static binary of
+a release, so it depends on nothing:
+
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSLo /etc/apt/keyrings/hail.gpg https://apt.xoxo.sh/hail.gpg
+echo 'deb [signed-by=/etc/apt/keyrings/hail.gpg] https://apt.xoxo.sh stable main' \
+  | sudo tee /etc/apt/sources.list.d/hail.list
+sudo apt update
+sudo apt install hail
+```
+
+On RHEL, Fedora and other systems that use dnf, install hail from the RPM
+repository at `rpm.xoxo.sh`, for x86_64 and aarch64:
+
+```bash
+sudo curl -fsSLo /etc/yum.repos.d/hail.repo https://rpm.xoxo.sh/hail.repo
+sudo dnf install hail
+```
+
+Both repositories sign with the key whose fingerprint is
+`676217B50889051349CA59A528421EF60123BBBF`.
 
 The texts of `help` in GNU bash are under the GPL, so hail gives a short
 text of its own for each builtin. CONTRIBUTING.md says how to make a build

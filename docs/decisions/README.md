@@ -80,3 +80,4 @@ number means a decision of hail.
 | [D58](D058-hail-nano-is-an-applet-with-its-own-specification.md) | hail nano is an applet with its own specification | Decided. Amends D51 and D56 for this applet only |
 | [D59](D059-hail-writes-a-commented-config-yaml-at-its-first-start-and-a-page-turns-on-z.md) | hail writes a commented config.yaml at its first start, and a page turns on z | Decided. Amends D19 |
 | [D60](D060-hail-keeps-a-copy-of-goawk-and-follows-its-commits.md) | hail keeps a copy of GoAWK and follows its commits | Decided. Amends the decision of 2026-12-12 on awk in docs/APPLETS.md (W137) |
+| [D61](D061-a-release-publishes-hail-to-apt-rpm-and-homebrew.md) | A release publishes hail to apt, rpm and Homebrew | Decided |

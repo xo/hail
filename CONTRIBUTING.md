@@ -142,6 +142,14 @@ and the browser build with TinyGo and `-no-debug`. The archive of the browser bu
 `wasm_exec.js` of TinyGo. The job makes a draft release with the archives,
 and a maintainer publishes it.
 
+`apt.yml`, `rpm.yml` and `homebrew.yml` publish the latest published
+release to `apt.xoxo.sh`, to `rpm.xoxo.sh` and to the formula of hail in
+xo/homebrew-xo (D61). They run every 12 hours, and a maintainer can run
+each one by hand. They read the secrets that D61 lists. The apt and rpm
+repositories hold the programs of xo other than usql, so a change to
+`apt.yml` or `rpm.yml` must keep the rules of D61: a run writes and
+deletes only the files of hail.
+
 ## Checking the platform
 
 `internal/cmd/probe` checks what hail needs from the platform and from ox,

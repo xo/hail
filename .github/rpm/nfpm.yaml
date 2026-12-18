@@ -1,0 +1,40 @@
+# The nFPM configuration of the hail package for RHEL, CentOS Stream, Rocky,
+# Alma, Fedora and Amazon Linux (D61). The rpm workflow runs nFPM in a
+# directory that holds the binary hail and its LICENSE, from one release
+# archive, and sets the variables below.
+#
+# The binary is static, so the package depends on nothing, and one package for
+# each architecture installs on every release of these systems.
+#
+# nFPM signs the package with the key in RPM_KEY_FILE, which is the key of the
+# apt repository, and reads its passphrase from NFPM_RPM_PASSPHRASE.
+name: hail
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+release: 1
+maintainer: ${MAINTAINER}
+homepage: https://github.com/xo/hail
+license: MIT
+description: |-
+  a bash compatible shell
+  hail is a bash compatible shell in pure Go. It takes the command line of
+  bash 5.3, and runs scripts and interactive sessions as bash does.
+disable_globbing: true
+rpm:
+  # xz makes a smaller package than gzip, and rpm reads it on every release
+  # that dnf or yum can reach the repository from
+  compression: xz
+  signature:
+    key_file: ${RPM_KEY_FILE}
+contents:
+  - src: ./hail
+    dst: /usr/bin/hail
+    file_info:
+      mode: 0755
+  # an RPM package keeps its license in this directory
+  - src: ./LICENSE
+    dst: /usr/share/licenses/hail/LICENSE
+    type: license
+    file_info:
+      mode: 0644
