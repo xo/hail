@@ -567,10 +567,14 @@ BEGIN {
 		"x", "", "NF set to negative value: -1", "negative value"},
 	{`{ NF=1234567; }`, "x", "", "NF set too large: 1234567", ""},
 	{`BEGIN { $1234567=1 }`, "", "", "field index too large: 1234567", ""},
-	{`{ NF=1e20; }  # !darwin-gawk - gawk on macOS behaves differently`, "x", "", "NF set too large: " + strconv.Itoa(math.MaxInt), "NF set"},
-	{`BEGIN { $1e20=1 }  # !darwin-gawk - gawk on macOS behaves differently`, "", "", "field index too large: " + strconv.Itoa(math.MaxInt), "access field"},
-	{`BEGIN { $1e20++ }  # !darwin-gawk - gawk on macOS behaves differently`, "", "", "field index too large: " + strconv.Itoa(math.MaxInt), "access field"},
-	{`BEGIN { $1e20+=1 }  # !darwin-gawk - gawk on macOS behaves differently`, "", "", "field index too large: " + strconv.Itoa(math.MaxInt), "access field"},
+	// hail: gawk on Linux on arm64 gives no error here, as on macOS.
+	{`{ NF=1e20; }  # !darwin-gawk !arm64-gawk - gawk on macOS behaves differently`, "x", "", "NF set too large: " + strconv.Itoa(math.MaxInt), "NF set"},
+	// hail: gawk on Linux on arm64 gives no error here, as on macOS.
+	{`BEGIN { $1e20=1 }  # !darwin-gawk !arm64-gawk - gawk on macOS behaves differently`, "", "", "field index too large: " + strconv.Itoa(math.MaxInt), "access field"},
+	// hail: gawk on Linux on arm64 gives no error here, as on macOS.
+	{`BEGIN { $1e20++ }  # !darwin-gawk !arm64-gawk - gawk on macOS behaves differently`, "", "", "field index too large: " + strconv.Itoa(math.MaxInt), "access field"},
+	// hail: gawk on Linux on arm64 gives no error here, as on macOS.
+	{`BEGIN { $1e20+=1 }  # !darwin-gawk !arm64-gawk - gawk on macOS behaves differently`, "", "", "field index too large: " + strconv.Itoa(math.MaxInt), "access field"},
 	{`{ print "[" $1e20 "][" $(-1e20) "]" }  # !gawk - gawk errors on these`, "a b c", "[][]\n", "", ""},
 	{`0 in FS  # !awk - doesn't flag this as an error`, "x", "",
 		`parse error at 1:6: can't use scalar "FS" as array`, "array"},
@@ -986,7 +990,8 @@ BEGIN { x[1]=3; f5(x); print x[1] }
 	{`BEGIN { "echo foo" | getline a[1]; print a[1] }`, "", "foo\n", "", ""},
 	{`BEGIN { "echo foo" | getline $1; print $1 }`, "", "foo\n", "", ""},
 	{`BEGIN { $0 = "a b c"; x = 5 + ("echo foo" | getline $2); print x, $0, NF }`, "", "6 a foo c 3\n", "", ""},
-	{`BEGIN { "echo foo" | getline $1e20 }  # !darwin-gawk - gawk on macOS behaves differently`, "", "", "field index too large: " + strconv.Itoa(math.MaxInt), "access field"},
+	// hail: gawk on Linux on arm64 gives no error here, as on macOS.
+	{`BEGIN { "echo foo" | getline $1e20 }  # !darwin-gawk !arm64-gawk - gawk on macOS behaves differently`, "", "", "field index too large: " + strconv.Itoa(math.MaxInt), "access field"},
 	{`BEGIN { print "foo" |"sort"; print "bar" |"sort" }  # !fuzz`, "", "bar\nfoo\n", "", ""},
 	{`BEGIN { "cat" | getline; print }  # !fuzz`, "bar", "bar\n", "", ""},
 	{`BEGIN { print getline x < "/no/such/file" }  # !fuzz`, "", "-1\n", "", ""},
@@ -1259,6 +1264,11 @@ func TestInterp(t *testing.T) {
 				}
 				if f, ok = flags[runtime.GOOS+"-"+awkExe]; !f && ok {
 					t.Skipf("skipping on %s under %s", runtime.GOOS, awkExe)
+				}
+				// hail: a case can skip an architecture too, as
+				// !arm64-gawk.
+				if f, ok = flags[runtime.GOARCH+"-"+awkExe]; !f && ok {
+					t.Skipf("skipping on %s under %s", runtime.GOARCH, awkExe)
 				}
 				if f, ok = flags["posix"]; posix && !f && ok {
 					t.Skipf("skipping in --posix mode")
