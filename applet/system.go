@@ -28,7 +28,8 @@ func SystemHost() Host {
 		Kernel:   systemKernel{},
 		Privs:    systemPrivs{},
 		IPC:      systemIPC{},
-		// NetConfig speaks rtnetlink on Linux.
+		// NetConfig speaks rtnetlink on Linux, and reads the routing
+		// socket on macOS and the BSD systems.
 		NetConfig: systemNetConfig{},
 	}
 }

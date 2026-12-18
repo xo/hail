@@ -7,7 +7,9 @@ import (
 
 // NetConfig reads and changes the configuration of the network of the
 // system: the links, the addresses, the routes, the neighbors and the rules
-// of routing, for ip. On Linux it speaks rtnetlink. A test gives a fake.
+// of routing, for ip. On Linux it speaks rtnetlink. On macOS and the BSD
+// systems it reads the routing socket and changes nothing. A test gives a
+// fake.
 type NetConfig interface {
 	// Dump returns the objects of the kind kind for the address family
 	// family: unix.AF_INET, unix.AF_INET6, or 0 for every family.

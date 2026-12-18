@@ -222,7 +222,7 @@ of coreutils are not repeated.
 | `ps`, `top`, `vmstat`, `watch` | 3 | `ps` has three syntaxes of options and many formats. `top` and `watch` draw the screen. |
 | `pgrep`, `pkill`, `pidof`, `killall`, `free`, `fuser`, `sysctl`, `dmesg`, `lsmod`, `chattr`, `lsattr`, `ipcs`, `ipcrm`, `renice`, `clear`, `reset`, `time` | 2 | Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program. |
 | `setsid`, `chrt`, `taskset`, `ionice`, `setarch`, `linux32`, `linux64` | Wrapper | Each sets an attribute of a process for the program that it runs. |
-| `ip`, `ipaddr`, `iplink`, `iproute`, `iprule` | 3 | Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`. |
+| `ip`, `ipaddr`, `iplink`, `iproute`, `iprule` | 3 | Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`. On macOS and the BSD systems it reads the routing socket, and shows these four without changes (W148). |
 | `ping`, `ping6`, `nslookup`, `wget`, `nc` | Later | Each has its own output format and a network to test against. `nc` has two incompatible families, and follows openbsd-netcat, which Arch Linux installs. `ping` follows iputils (D51). |
 | `ifconfig`, `route`, `arp`, `netstat`, `nameif`, `iptunnel` | Later | net-tools, which iproute2 replaced. |
 | `uuencode`, `uudecode` | Later | Few systems use them now. |
@@ -920,7 +920,7 @@ type Host struct {
 	Users  Users  // the users and groups, by name and number
 	System System // uname, the host name, the number of processors
 	Procs  Procs  // the processes, for ps, pgrep and kill
-	Net    Net    // netlink and sockets, for ip and ping
+	Net    Net    // netlink, the routing socket and sockets, for ip and ping
 }
 ```
 

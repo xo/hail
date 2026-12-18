@@ -3811,3 +3811,46 @@ Three cases of `testdata/applets/awk.yaml` that were skipped and 28 new
 cases run against GNU awk 5.4.1. The sign of NaN still differs between Go
 and TinyGo, as GoAWK marks it.
 
+
+## W148. ip on macOS and the BSD systems: Done
+
+On 2026-12-19 a maintainer found that `ip a` and `ip r` on macOS failed
+with `Cannot open netlink socket: Operation not supported`, and chose that
+`ip` read the routing socket there. Only Linux has rtnetlink.
+
+- `applet/netconfig_bsd.go` gives NetConfig to macOS, FreeBSD, NetBSD,
+  OpenBSD and DragonFly BSD. It reads the links and their addresses, the
+  routes, and the caches of ARP and of the neighbors of IPv6 through
+  sysctl, with `golang.org/x/net/route`, a new module of go.mod. It
+  decodes the counters and the state of each link from the structs of
+  `golang.org/x/sys/unix`. On macOS it reads the state of the carrier with
+  the ioctl `SIOCGIFMEDIA`, as `ifconfig` does for its status. It changes
+  nothing: a change, `ip rule` and a namespace fail as before.
+- `applet/netconfig_route.go` turns each object into the numbers of Linux
+  that `ip` prints. It follows iproute2mac, which runs `ip` on macOS, where
+  iproute2 has no answer: a link with an address of 6 bytes is Ethernet,
+  a tunnel is `link/none`, and an entry of the ARP cache is a neighbor and
+  not a route. A route of a local address, of broadcast or of multicast
+  goes to the table `local`, as on Linux. A route of macOS bound to a
+  link, which repeats a route that is not bound, is left out. Each
+  address is permanent, with no end to its lifetime.
+- `netconfig_route_test.go` runs the conversion on a dump of a Mac, on
+  every system. `netconfig_bsd_test.go` reads the kernel on macOS and the
+  BSD systems.
+
+On 2026-12-19, `ip a`, `ip r`, `ip n` and `ip -s link` in the VMs of
+macOS 15, FreeBSD 14.5 and NetBSD 11.1 gave what `ifconfig`,
+`netstat -rn`, `netstat -ibn`, `arp -an` and `ndp -an` gave there. The
+runs found three faults, now fixed:
+
+- macOS leaves an old number of an error in each entry of the ARP cache.
+  The part read that as a failed message and dropped the entry, so `ip n`
+  was empty.
+- FreeBSD dumps the caches of neighbors of one family at a time, and
+  refused a dump of every family with `EINVAL`.
+- `golang.org/x/sys/unix` holds struct if_data of FreeBSD 10, whose
+  counters have the size of a long. FreeBSD 11 and later have counters
+  of 64 bits, so `netconfig_freebsd.go` holds that struct itself.
+
+OpenBSD and DragonFly BSD have no VM, and the part has not run there.
+DragonFly BSD does not build hail, because of `vfs`.

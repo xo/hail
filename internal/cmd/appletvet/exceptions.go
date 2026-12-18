@@ -80,7 +80,10 @@ var hail = &policy{
 			files: []string{
 				"acts_unix.go", "affinity_linux.go", "childkill_unix.go",
 				"descriptor_unix.go", "ids_unix.go", "ipc_linux.go",
-				"kernlog_linux.go", "netconfig_linux.go", "network.go",
+				"kernlog_linux.go", "netconfig_bsd.go", "netconfig_darwin.go",
+				"netconfig_dragonfly.go", "netconfig_freebsd.go",
+				"netconfig_linux.go", "netconfig_media_darwin.go",
+				"netconfig_netbsd.go", "netconfig_openbsd.go", "network.go",
 				"privs_linux.go", "rangelock_linux.go", "sched_linux.go",
 				"term_bsd.go", "term_linux.go", "term_other.go",
 				"term_windows.go", "timesync_linux.go", "uname_unix.go",
@@ -120,9 +123,9 @@ var hail = &policy{
 		},
 		{
 			pkg:   "github.com/xo/hail/applet",
-			files: []string{"ipc_linux.go", "privs_linux.go", "sched_linux.go"},
+			files: []string{"ipc_linux.go", "netconfig_media_darwin.go", "privs_linux.go", "sched_linux.go"},
 			rules: []string{"unsafe"},
-			reason: "the system calls of System V IPC, prctl and sched_setattr take pointers, " +
+			reason: "the system calls of System V IPC, prctl, sched_setattr and the ioctl SIOCGIFMEDIA of macOS take pointers, " +
 				"and golang.org/x/sys/unix has no wrapper that the parts need",
 		},
 		{

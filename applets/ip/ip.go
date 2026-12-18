@@ -2,8 +2,10 @@
 // D51), with the objects link, address, route, neighbor and rule. The
 // names ipaddr, iplink, ipneigh, iproute and iprule of BusyBox run ip with
 // one object. It reads and changes the network through the part
-// NetConfig of [applet.Host], which speaks rtnetlink on Linux. No code of
-// iproute2 is in it.
+// NetConfig of [applet.Host], which speaks rtnetlink on Linux. On macOS
+// and the BSD systems, NetConfig reads the routing socket, so ip shows
+// links, addresses, routes and neighbors there, and changes nothing. No
+// code of iproute2 is in it.
 package ip
 
 import (

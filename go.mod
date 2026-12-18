@@ -19,6 +19,7 @@ require (
 	github.com/xo/transit/grammars/bash v0.9.0
 	github.com/xo/transit/styles v0.9.0
 	golang.org/x/crypto v0.61.0
+	golang.org/x/net v0.65.0
 	golang.org/x/sys v0.51.0
 	golang.org/x/tools v0.54.0
 )
