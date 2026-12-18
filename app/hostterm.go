@@ -205,6 +205,19 @@ func (s *consoleSession) Next(ctx context.Context) (applet.Event, error) {
 	select {
 	case r := <-done:
 		cancel()
+		// When the read ended before this select started, a resize can
+		// wait beside the keys, and select picks one of the two at random.
+		// Give the resize first, and the keys at the next call. The resize
+		// gives the size of now, so it does no harm when it came after
+		// the keys.
+		if len(r.b) > 0 {
+			select {
+			case <-s.c.Resized():
+				s.pending = r.b
+				return s.resize(), nil
+			default:
+			}
+		}
 		return s.read(ctx, r.b, r.err)
 	case <-s.c.Resized():
 		cancel()

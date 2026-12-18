@@ -3733,3 +3733,18 @@ release v0.1.4.
 
 The probe passes under Go and TinyGo, as rule 13 of AGENTS.md asks after a
 change to the version of transit.
+
+## W145. A resize of the console before the keys: Done
+
+`TestHostedAppletTerminal` failed under TinyGo in CI on 2026-12-16. Its
+applet read the Enter key that the test typed after a resize of the
+console, and found no resize. `consoleSession.Next` in `app/hostterm.go`
+waits for the keys and for a resize in one `select`. When the read of the
+keys ended before the `select` started, both were ready, and `select`
+picked one at random. Under TinyGo each goroutine is a thread, so the read
+often ended first.
+
+`Next` now gives a resize that waits before the keys of the same read, and
+gives the keys at the next call. `TestConsoleSessionResizeFirst` in `app`
+resizes the console and types a key 100 times. Before the fix, it failed
+under TinyGo on the seventh pass.
