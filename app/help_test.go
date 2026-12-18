@@ -28,7 +28,7 @@ func TestHelpText(t *testing.T) {
 				t.Errorf("%s --help: status %d", name, st.Code)
 			case gnu && !strings.HasPrefix(stdout, "GNU bash, version ") && !strings.Contains(stdout, "\nUsage:\t"+name+" [GNU long option]"):
 				t.Errorf("%s --help does not give the help of bash: %q", name, stdout)
-			case !gnu && !strings.HasPrefix(stdout, name+" a shell that runs bash scripts\n\nUsage:\n  "+name+" [flags] [args]\n"):
+			case !gnu && !strings.HasPrefix(stdout, name+" a bash compatible shell\n\nUsage:\n  "+name+" [flags] [args]\n"):
 				t.Errorf("%s --help does not give the help of ox: %q", name, stdout)
 			case stdout != helpText(name):
 				t.Errorf("%s --help = %q, want %q", name, stdout, helpText(name))

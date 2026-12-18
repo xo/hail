@@ -1,6 +1,6 @@
 # Plan
 
-hail is a shell in pure Go that runs bash scripts and replaces bash at the
+hail is a bash compatible shell in pure Go that replaces bash at the
 terminal. It ports much of [brush](https://github.com/reubeno/brush), and it
 is the full example of the `xo` packages ox, rline and transit.
 

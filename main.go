@@ -1,4 +1,4 @@
-// Command hail is a shell in pure Go that runs bash scripts.
+// Command hail is a bash compatible shell in pure Go.
 //
 // The command is the package app, which another module can import to build
 // hail with commands of its own (W86).

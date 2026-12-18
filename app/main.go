@@ -461,7 +461,7 @@ func commandOptions(cl *cmdline, argv []string) []ox.Option {
 			String("preview-style", "show bash in a style, by name or file", ox.Spec("STYLE"))
 	}
 	return []ox.Option{
-		ox.Usage(commandName(argv), "a shell that runs bash scripts"),
+		ox.Usage(commandName(argv), "a bash compatible shell"),
 		ox.StopAtArg(),
 		ox.PlusWords(),
 		ox.LetterClusters(),

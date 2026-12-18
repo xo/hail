@@ -12,8 +12,8 @@ names is a proposal.
 
 ## What hail is
 
-hail is a shell, written in pure Go, that runs bash scripts and replaces bash
-at the terminal. Pure Go means that it uses no cgo and links no C library. It
+hail is a bash compatible shell, written in pure Go, that replaces bash at
+the terminal. Pure Go means that it uses no cgo and links no C library. It
 ports much of [brush][brush], a bash written in Rust under the MIT license.
 
 hail is also the full example of three `xo` packages:
