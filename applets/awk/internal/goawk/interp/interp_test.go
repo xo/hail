@@ -31,7 +31,16 @@ var (
 )
 
 func TestMain(m *testing.M) {
-	flag.StringVar(&awkExe, "awk", "gawk", "awk executable name")
+	// hail: the tests compare with gawk by default only where it is on the
+	// path, because the runners of hail on macOS and on arm64 have none.
+	// They never do on Windows by default. The gawk of Git for Windows, on
+	// the runners of hail, reads the quotes of its arguments in another way
+	// than the gawk that GoAWK installs.
+	defaultAwk := ""
+	if _, err := exec.LookPath("gawk"); err == nil && runtime.GOOS != "windows" {
+		defaultAwk = "gawk"
+	}
+	flag.StringVar(&awkExe, "awk", defaultAwk, "awk executable name")
 	flag.Parse()
 	os.Exit(m.Run())
 }
@@ -1890,8 +1899,8 @@ func TestExecContext(t *testing.T) {
 	if err != nil {
 		t.Fatalf("error executing: %v", err)
 	}
-	if out.String() != "7\n" {
-		t.Fatalf("expected %q, got %q", "7\n", out.String())
+	if got := normalizeNewlines(out.String()); got != "7\n" {
+		t.Fatalf("expected %q, got %q", "7\n", got)
 	}
 }
 
