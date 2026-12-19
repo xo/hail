@@ -1,0 +1,55 @@
+systemd-+-?---o3
+        |-?---o2
+        |-?---o1
+        |-agetty
+        |-cron-+-{cron}
+        |      |-{cron}
+        |      `-{cron}
+        |-dbus-daemon(dbus)
+        |-edge-+-a\\b---kid
+        |      |-c1
+        |      |-c2
+        |      |-c3
+        |      |-c4
+        |      |-c5
+        |      |-c6
+        |      |-c7
+        |      |-m---c1
+        |      |-m---c2
+        |      |-m---c1
+        |      |-m(ken)---c1
+        |      |-paren) x (y
+        |      |-tab\011name
+        |      |-th-+-kid(ken)---{kid}
+        |      |    |-{th}
+        |      |    |-{th}
+        |      |    `-{th}
+        |      |-t\303\251st
+        |      |-u1(ken)---u2(1001)---u3(ken)
+        |      |-w
+        |      |-w
+        |      |-w
+        |      |-x---y
+        |      `-zz
+        |-nginx-+-nginx(http)---cat
+        |       |-nginx(http)---cat
+        |       |-nginx(http)---cat
+        |       `-nginx(http)
+        |-sshd---sshd---sshd(ken)---bash-+-sleep
+        |                                |-sleep
+        |                                |-sleep
+        |                                |-sudo(root)---bash---top
+        |                                `-vim
+        |-systemd(ken)-+-(sd-pam)
+        |              |-a_process_with---x y
+        |              |-firefox-+-Isolated Web Co
+        |              |         |-Isolated Web Co
+        |              |         |-RDD Process
+        |              |         |-{firefox}
+        |              |         |-{firefox}
+        |              |         |-{firefox}
+        |              |         `-{firefox}
+        |              `-pipewire-+-{pipewire}
+        |                         `-{pipewire}
+        `-systemd-journal
+--- status 0

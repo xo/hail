@@ -1,0 +1,372 @@
+//go:build !tinygo
+
+// The servers of httptest and the listeners of the package net need the
+// package net of Go, which TinyGo does not give on a host. TestServer in
+// wget_test.go runs under TinyGo too, on the sockets of the host.
+
+package wget
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"sort"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applet/applettest"
+	"github.com/xo/hail/vfs"
+)
+
+// server returns a server of HTTP on 127.0.0.1 with the paths of the tests.
+func server(t *testing.T) *httptest.Server {
+	t.Helper()
+	mod := time.Date(2020, 1, 2, 3, 4, 5, 0, time.UTC)
+	big := strings.Repeat("0123456789abcdef", 8000)
+	mux := http.NewServeMux()
+	mux.HandleFunc("/hello", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/plain")
+		_, _ = io.WriteString(w, "hello\n")
+	})
+	mux.HandleFunc("/dir/", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, "index\n")
+	})
+	mux.HandleFunc("/redir", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/hello", http.StatusFound)
+	})
+	mux.HandleFunc("/redir2", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/redir", http.StatusMovedPermanently)
+	})
+	mux.HandleFunc("/loop", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/loop", http.StatusFound)
+	})
+	mux.HandleFunc("/404", http.NotFound)
+	mux.HandleFunc("/500", func(w http.ResponseWriter, _ *http.Request) {
+		http.Error(w, "boom", http.StatusInternalServerError)
+	})
+	mux.HandleFunc("/auth", func(w http.ResponseWriter, r *http.Request) {
+		u, p, ok := r.BasicAuth()
+		if !ok || u != "u" || p != "p" {
+			w.Header().Set("WWW-Authenticate", `Basic realm="x"`)
+			http.Error(w, "no", http.StatusUnauthorized)
+			return
+		}
+		_, _ = io.WriteString(w, "secret\n")
+	})
+	mux.HandleFunc("/cd", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Disposition", `attachment; filename="named.txt"`)
+		_, _ = io.WriteString(w, "named\n")
+	})
+	mux.HandleFunc("/echo", func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		_, _ = fmt.Fprintf(w, "%s %s\n", r.Method, r.URL.RequestURI())
+		keys := make([]string, 0, len(r.Header))
+		for k := range r.Header {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			_, _ = fmt.Fprintf(w, "%s: %s\n", k, strings.Join(r.Header[k], ","))
+		}
+		_, _ = fmt.Fprintf(w, "body=%q\n", b)
+	})
+	mux.HandleFunc("/lm", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeContent(w, r, "lm", mod, strings.NewReader("0123456789\n"))
+	})
+	mux.HandleFunc("/big", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeContent(w, r, "big", mod, strings.NewReader(big))
+	})
+	mux.HandleFunc("/chunked", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, "part1\n")
+		w.(http.Flusher).Flush()
+		_, _ = io.WriteString(w, "part2\n")
+	})
+	mux.HandleFunc("/html", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html")
+		_, _ = io.WriteString(w, "<p>x</p>\n")
+	})
+	s := httptest.NewServer(mux)
+	t.Cleanup(s.Close)
+	return s
+}
+
+// summary matches the times and the speed of the summary of a run.
+var summary = regexp.MustCompile(`(Total wall clock time:|in) [0-9.hms ]+s( \([0-9.]+ [KMG]?B/s\))?`)
+
+func TestFetch(t *testing.T) {
+	if runtime.GOOS == "js" || runtime.GOOS == "wasip1" {
+		t.Skip("the build has no sockets")
+	}
+	s := server(t)
+	tests := []struct {
+		args   []string
+		files  []applettest.File
+		status int
+		stderr string
+		file   string
+		data   string
+	}{
+		{args: []string{"-nv", "@U/hello"}, stderr: "TIME URL:@U/hello [6/6] -> \"hello\" [1]\n", file: "hello", data: "hello\n"},
+		{args: []string{"-q", "@U/hello"}, file: "hello", data: "hello\n"},
+		{args: []string{"-q", "@U/dir/"}, file: "index.html", data: "index\n"},
+		{args: []string{"-q", "@U/chunked"}, file: "chunked", data: "part1\npart2\n"},
+		{args: []string{"-q", "-O", "out", "@U/hello", "@U/dir/"}, file: "out", data: "hello\nindex\n"},
+		{args: []string{"-q", "-P", "a/b", "@U/hello"}, file: "a/b/hello", data: "hello\n"},
+		{args: []string{"-nv", "@U/redir2"}, stderr: "TIME URL:@U/hello [6/6] -> \"redir2\" [1]\n", file: "redir2", data: "hello\n"},
+		{args: []string{"-nv", "--max-redirect=1", "@U/redir2"}, status: 8, stderr: "1 redirections exceeded.\n"},
+		{args: []string{"-nv", "@U/404"}, status: 8, stderr: "@U/404:\nTIME ERROR 404: Not Found.\n"},
+		{args: []string{"-nv", "@U/500"}, status: 8, stderr: "@U/500:\nTIME ERROR 500: Internal Server Error.\n"},
+		{args: []string{"-nv", "@U/auth"}, status: 6, stderr: "Username/Password Authentication Failed.\n"},
+		{args: []string{"-q", "--user=u", "--password=p", "@U/auth"}, file: "auth", data: "secret\n"},
+		{args: []string{"-nv", "--user=u", "--password=x", "@U/auth"}, status: 6, stderr: "Authentication selected: Basic realm=\"x\"\nUsername/Password Authentication Failed.\n"},
+		{args: []string{"-q", "--content-disposition", "@U/cd"}, file: "named.txt", data: "named\n"},
+		{args: []string{"-nv", "--spider", "@U/hello"}, stderr: "TIME URL: @U/hello 200 OK\n"},
+		{args: []string{"-nv", "--spider", "@U/404"}, status: 8, stderr: "@U/404:\nRemote file does not exist -- broken link!!!\n"},
+		{
+			args: []string{"-q", "@U/hello"}, files: []applettest.File{{Path: "hello", Data: "old"}},
+			file: "hello.1", data: "hello\n",
+		},
+		{
+			args: []string{"-nv", "-nc", "@U/hello"}, files: []applettest.File{{Path: "hello", Data: "old"}},
+			file: "hello", data: "old",
+		},
+		{
+			args: []string{"-q", "-c", "@U/big"}, files: []applettest.File{{Path: "big", Data: "0123"}},
+			file: "big", data: strings.Repeat("0123456789abcdef", 8000),
+		},
+		{
+			args: []string{"-q", "-c", "@U/hello"}, files: []applettest.File{{Path: "hello", Data: "0123456789abcdef"}},
+			file: "hello", data: "0123456789abcdef",
+		},
+		{
+			args: []string{"-q", "-O", "-", "--header=X-A: 1", "--user-agent=ua", "--method=put", "--body-data=xy", "@U/echo"},
+		},
+		{args: []string{"-nv", "http://127.0.0.1:1/"}, status: 4, stderr: "failed: Connection refused.\n"},
+		{args: []string{"-nv", "http://"}, status: 1, stderr: "http://: Invalid host name.\n"},
+	}
+	for _, tt := range tests {
+		a := runCase(t, s.URL, tt.files, tt.args...)
+		if a.Status != tt.status {
+			t.Errorf("%q: status %d, want %d\n%s", tt.args, a.Status, tt.status, a.Stderr)
+		}
+		if tt.args[0] == "-nv" && runtime.GOOS != "windows" && a.Stderr != tt.stderr {
+			t.Errorf("%q: stderr\n%q\nwant\n%q", tt.args, a.Stderr, tt.stderr)
+		}
+		if tt.file != "" {
+			if got := fileData(a, tt.file); got != tt.data {
+				t.Errorf("%q: file %s = %q, want %q", tt.args, tt.file, got, tt.data)
+			}
+		}
+	}
+	a := runCase(t, s.URL, nil, "-q", "-O", "-", "--header=X-A: 1", "--user-agent=ua", "--method=put", "--body-data=xy", "@U/echo")
+	want := "PUT /echo\nAccept: */*\nAccept-Encoding: identity\nConnection: Keep-Alive\nContent-Length: 2\n" +
+		"Content-Type: application/x-www-form-urlencoded\nUser-Agent: ua\nX-A: 1\nbody=\"xy\"\n"
+	if a.Stdout != want {
+		t.Errorf("the request\n%s\nwant\n%s", a.Stdout, want)
+	}
+}
+
+// lockedBuffer is a buffer that two tasks of a runner write at once.
+type lockedBuffer struct {
+	mu  sync.Mutex
+	buf strings.Builder
+}
+
+func (b *lockedBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *lockedBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
+// realRun runs args in the folder dir, with the applet when cmd is not nil
+// and with the program on PATH when it is nil. It returns the status, the
+// standard output and the standard error.
+func realRun(t *testing.T, cmd *applet.Command, dir string, args ...string) (int, string, string) {
+	t.Helper()
+	self, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	stdout, stderr := &lockedBuffer{}, &lockedBuffer{}
+	inv := &applet.Invocation{
+		Args: args, Stdin: strings.NewReader(""), Stdout: stdout, Stderr: stderr,
+		FS: vfs.OS(), Dir: dir,
+		Env:   applet.Environ{"LC_ALL=C", "HOME=" + dir, "WGETRC=" + filepath.Join(dir, "wgetrc"), "PATH=" + os.Getenv("PATH")},
+		Umask: 0o22, Host: applet.SystemHost(), Runner: &applet.ProcessRunner{Umask: 0o22, Starter: self},
+		Applet: "wget",
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	var res applet.Result
+	if cmd != nil {
+		res = cmd.Run(ctx, inv)
+	} else {
+		r, err := inv.Runner.Run(ctx, inv, args)
+		if err != nil {
+			t.Skipf("%q: %v", args, err)
+		}
+		res = r
+	}
+	if res.Signal != 0 {
+		return 128 + int(res.Signal), stdout.String(), stderr.String()
+	}
+	return res.Status, stdout.String(), stderr.String()
+}
+
+// reference returns true when GNU Wget 1.25 is on PATH.
+func reference(t *testing.T) bool {
+	t.Helper()
+	found := false
+	for _, d := range filepath.SplitList(os.Getenv("PATH")) {
+		if _, err := os.Stat(filepath.Join(d, "wget")); err == nil {
+			found = true
+			break
+		}
+	}
+	if !found {
+		return false
+	}
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "wgetrc"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, out, _ := realRun(t, nil, dir, "wget", "--version")
+	return strings.HasPrefix(out, "GNU Wget 1.25")
+}
+
+// tree returns the files under dir, with their data.
+func tree(t *testing.T, dir string) string {
+	t.Helper()
+	var b strings.Builder
+	err := filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() || d.Name() == "wgetrc" {
+			return err
+		}
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(dir, p)
+		fmt.Fprintf(&b, "%s: %q\n", filepath.ToSlash(rel), data)
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b.String()
+}
+
+// TestReference runs GNU Wget and the applet against the same server, and
+// compares the statuses, the files, the lines of -nv and those of -S.
+func TestReference(t *testing.T) {
+	if testing.Short() {
+		t.Skip("the comparison with GNU Wget is long")
+	}
+	if runtime.GOOS != "linux" {
+		t.Skip("the comparison runs where GNU Wget 1.25 is on PATH, on Linux")
+	}
+	if !reference(t) {
+		t.Skip("GNU Wget 1.25 is not on PATH")
+	}
+	s := server(t)
+	port := s.Listener.Addr().(*net.TCPAddr).Port
+	tests := []struct {
+		args  []string
+		setup map[string]string
+	}{
+		{args: []string{"-nv", "@U/hello"}},
+		{args: []string{"-nv", "-S", "@U/hello"}},
+		{args: []string{"-nv", "-S", "@U/redir2"}},
+		{args: []string{"-nv", "@U/hello", "@U/dir/", "@U/404"}},
+		{args: []string{"-nv", "@U/chunked"}},
+		{args: []string{"-nv", "@U/404"}},
+		{args: []string{"-nv", "@U/500"}},
+		{args: []string{"-nv", "@U/loop"}},
+		{args: []string{"-nv", "--max-redirect=0", "@U/redir"}},
+		{args: []string{"-nv", "@U/auth"}},
+		{args: []string{"-nv", "--user=u", "--password=p", "@U/auth"}},
+		{args: []string{"-nv", "--user=u", "--password=x", "@U/auth"}},
+		{args: []string{"-nv", "--content-disposition", "@U/cd"}},
+		{args: []string{"-nv", "--spider", "@U/hello"}},
+		{args: []string{"-nv", "--spider", "@U/404"}},
+		{args: []string{"-nv", "-O", "out", "@U/hello", "@U/hello"}},
+		{args: []string{"-nv", "-O", "out", "@U/404"}},
+		{args: []string{"-nv", "-O", "-", "@U/hello"}},
+		{args: []string{"-nv", "-P", "sub", "@U/hello"}},
+		{args: []string{"-nv", "-O", "-", "--post-data=a=b", "@U/echo"}},
+		{args: []string{"-nv", "-O", "-", "--method=PATCH", "@U/echo"}},
+		{args: []string{"-nv", "-O", "-", "--method=put", "--body-data=xy", "--header=X-A: 1", "-U", "ua", "@U/echo"}},
+		{args: []string{"-nv", "@U/hello"}, setup: map[string]string{"hello": "old"}},
+		{args: []string{"-nv", "-nc", "@U/hello"}, setup: map[string]string{"hello": "old"}},
+		{args: []string{"-nv", "-c", "@U/big"}, setup: map[string]string{"big": "0123"}},
+		{args: []string{"-nv", "-c", "@U/hello"}, setup: map[string]string{"hello": "0123456789abcdef"}},
+		{args: []string{"-nv", "-N", "@U/lm"}},
+		{args: []string{"-nv", "-i", "list"}, setup: map[string]string{"list": "@U/hello\n\nhttp://# c\n@U/404\n"}},
+		{args: []string{"-nv", "-i", "nofile"}},
+		{args: []string{"-nv", "http://127.0.0.1:1/"}},
+		{args: []string{"-nv", "-4", "http://[::1]:1/"}},
+		{args: []string{"-nv", "foo:bar"}},
+		{args: []string{"-nv", "a.b:c"}},
+		{args: []string{"-q", "-o", "log", "@U/404"}},
+		{args: []string{"-nv", "-a", "log", "@U/hello"}, setup: map[string]string{"log": "old\n"}},
+		{args: []string{"--body-data=x", "@U/echo"}},
+		{args: []string{"-nc", "-N", "@U/hello"}},
+		{args: []string{"--bogus"}},
+		{args: []string{}},
+	}
+	clean := func(s, u string) string {
+		s = stamp.ReplaceAllString(s, "TIME")
+		s = strings.ReplaceAll(s, u, "@U")
+		s = strings.ReplaceAll(s, fmt.Sprint(port), "PORT")
+		s = summary.ReplaceAllString(s, "$1 TIME")
+		lines := strings.Split(s, "\n")
+		out := lines[:0]
+		for _, l := range lines {
+			if strings.HasPrefix(l, "  Date: ") {
+				continue
+			}
+			out = append(out, l)
+		}
+		return strings.Join(out, "\n")
+	}
+	for _, tt := range tests {
+		var got [2]string
+		for i, cmd := range []*applet.Command{nil, Wget} {
+			dir := t.TempDir()
+			if err := os.WriteFile(filepath.Join(dir, "wgetrc"), nil, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			for name, data := range tt.setup {
+				if err := os.WriteFile(filepath.Join(dir, name), []byte(strings.ReplaceAll(data, "@U", s.URL)), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			args := []string{"wget"}
+			for _, a := range tt.args {
+				args = append(args, strings.ReplaceAll(a, "@U", s.URL))
+			}
+			st, stdout, stderr := realRun(t, cmd, dir, args...)
+			stderr = strings.ReplaceAll(stderr, "/usr/bin/wget:", "wget:")
+			got[i] = fmt.Sprintf("status %d\nstdout:\n%s\nstderr:\n%s\nfiles:\n%s", st, clean(stdout, s.URL), clean(stderr, s.URL), clean(tree(t, dir), s.URL))
+		}
+		if got[0] != got[1] {
+			t.Errorf("%q:\nGNU Wget:\n%s\nthe applet:\n%s", tt.args, got[0], got[1])
+		}
+	}
+}

@@ -49,6 +49,7 @@ import (
 	"sync/atomic"
 	"syscall"
 	"time"
+	"unicode/utf8"
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
@@ -166,12 +167,28 @@ func referenceLine(name string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if known := applet.Known(name); known.Program == "moreutils" {
+		// The programs of moreutils print no version. sponge reads
+		// --version as flags that it warns of, and ts refuses it. The
+		// line names the release that the manifest pins, and the
+		// recorder trusts the program on PATH to be that release.
+		return fmt.Sprintf("%s (moreutils) %s", name, known.Release), nil
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	flag := "--version"
-	if name == "ip" {
+	switch name {
+	case "ip":
 		// ip of iproute2 takes only -V.
 		flag = "-V"
+	case "unzip", "zip":
+		// Info-ZIP reads --version as a group of short flags, and prints
+		// its version for -v alone.
+		flag = "-v"
+	case "nc", "netcat":
+		// netcat of Debian has no --version. -h prints its version
+		// first, on the standard error.
+		flag = "-h"
 	}
 	cmd := exec.CommandContext(ctx, p, flag)
 	// The cases give the reference its name as argv[0], and GNU sed names
@@ -181,12 +198,29 @@ func referenceLine(name string) (string, error) {
 	var stderr strings.Builder
 	cmd.Stderr = &stderr
 	out, _ := cmd.Output()
-	if len(out) == 0 {
+	if len(out) == 0 || !utf8.Valid(out) {
 		// A reference that writes its version to the standard error.
+		// bzip2 does, and then compresses its empty standard input to
+		// the standard output.
 		out = []byte(stderr.String())
 	}
 	first, _, _ := strings.Cut(string(out), "\n")
 	first = strings.TrimSpace(first)
+	switch name {
+	case "unzip":
+		// "UnZip 6.00 of 20 April 2009, by Info-ZIP.  Maintained by ..."
+		if i := strings.Index(first, ".  "); i >= 0 {
+			first = first[:i+1]
+		}
+	case "zip":
+		// Zip prints its copyright first, and then "This is Zip 3.0 ...".
+		for line := range strings.Lines(string(out)) {
+			if strings.HasPrefix(line, "This is Zip ") {
+				first = strings.TrimSpace(line)
+				break
+			}
+		}
+	}
 	if name == "test" {
 		first = "test" + strings.TrimPrefix(first, "[")
 	}

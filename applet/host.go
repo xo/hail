@@ -28,7 +28,7 @@ type Host struct {
 	// Priority reads and changes the priorities of processes, for
 	// renice.
 	Priority Prioritizer
-	// Net opens connections, for logger.
+	// Net opens connections that only write, for logger.
 	Net Network
 	// Terms reads and changes terminals, for mesg, stty, clear and
 	// reset.
@@ -47,6 +47,11 @@ type Host struct {
 	// NetConfig reads and changes the links, the addresses, the routes,
 	// the neighbors and the rules of routing, for ip.
 	NetConfig NetConfig
+	// Resolver looks up the addresses of names, for nc and wget.
+	Resolver Resolver
+	// Sockets opens connections, listeners and sockets of datagrams, for
+	// nc and wget.
+	Sockets Sockets
 }
 
 // Clock gives the time and sleeps.

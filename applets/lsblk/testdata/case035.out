@@ -1,0 +1,23 @@
+NAME          ALIGNMENT MIN-IO OPT-IO PHY-SEC LOG-SEC ROTA SCHED       RQ-SIZE  RA WSAME   SIZE OWNER GROUP   MODE
+loop0                 0    512      0     512     512    1 none             64 128    0B     1G root  disk    0660
+sda                   0    512      0     512     512    0 none             64 128    0B 238.5G root  disk    0660
+|-sda1                0    512      0     512     512    0 none             64 128    0B   512M root  disk    0660
+`-sda2                0    512      0     512     512    0 none             64 128    0B   238G root  disk    0660
+  `-cryptroot         0    512      0     512     512    0 none             64 128    0B   238G root  disk    0660
+    |-vg-root         0    512      0     512     512    0 none             64 128    0B    50G root  disk    0660
+    `-vg-home         0    512      0     512     512    0 none             64 128    0B   188G root  disk    0660
+sdb                   0    512      0     512     512    1 mq-deadline      64 128    0B  14.5G root  disk    0660
+`-sdb1                0    512      0     512     512    1 mq-deadline      64 128    0B  14.5G root  disk    0660
+sdc                   0   4096      0    4096     512    1 bfq              64 128    0B 931.5G root  disk    0660
+`-sdc1                0   4096      0    4096     512    1 bfq              64 128    0B 931.5G root  disk    0660
+  `-md0               0   4096      0    4096     512    1                  64 128    0B 931.4G root  disk    0660
+sdd                   0   4096      0    4096     512    1 bfq              64 128    0B 931.5G               
+`-sdd1                0   4096      0    4096     512    1 bfq              64 128    0B 931.5G root  disk    0660
+  `-md0               0   4096      0    4096     512    1                  64 128    0B 931.4G root  disk    0660
+sr0                   0   2048      0    2048    2048    1 none             64 128    0B  1024M root  optical 0660
+zram0                 0    512      0     512     512    0 none             64 128    0B     4G root  disk    0660
+nvme0n1               0    512      0     512     512    0 none           1023 128    0B   3.6T root  disk    0660
+|-nvme0n1p1           0    512      0     512     512    0 none           1023 128    0B     1G root  disk    0660
+|-nvme0n1p2           0    512      0     512     512    0 none           1023 128    0B    16G root  disk    0660
+`-nvme0n1p3           0    512      0     512     512    0 none           1023 128    0B   3.6T root  disk    0660
+--- status 0

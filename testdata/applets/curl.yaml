@@ -1,0 +1,128 @@
+# The cases of the applet curl (D51, D64). internal/cmd/appletgolden records
+# the answers of curl 8.24.0 to them in golden/curl.yaml. These cases need
+# no server: they cover the faults of the arguments, URLs that curl
+# refuses, and connections to the closed port 1 of 127.0.0.1. The cases
+# that talk to a server are in applets/curl/compare_test.go, which runs
+# curl and the applet against the same servers of httptest. A message of
+# a failed connection holds its time, so these cases hide it with -s.
+cases:
+  - name: no arguments
+    args: [curl]
+  - name: an unknown option
+    args: [curl, --bogus, x]
+  - name: an unknown short option
+    args: [curl, "-s!", http://127.0.0.1:1/]
+  - name: an unknown option after no-
+    args: [curl, --no-bogus, x]
+  - name: an option that cannot be turned off
+    args: [curl, --no-max-time, "5", x]
+  - name: a missing parameter
+    args: [curl, -o]
+  - name: a missing parameter in a group
+    args: [curl, -sSo]
+  - name: a missing parameter of a long option
+    args: [curl, -s, --url]
+  - name: a bad number
+    args: [curl, --max-time, abc, x]
+  - name: a bad number after =
+    args: [curl, --max-time=abc, x]
+  - name: a negative count
+    args: [curl, --retry, "-1", x]
+  - name: a negative time
+    args: [curl, -m, "-1", x]
+  - name: a bad offset
+    args: [curl, -C, x, x]
+  - name: a bad connect timeout
+    args: [curl, -s, --connect-timeout, "-1", x]
+  - name: no URL
+    args: [curl, -s]
+  - name: no URL after an option that takes it
+    args: [curl, -sX, http://127.0.0.1:1/]
+  - name: an unknown protocol
+    args: [curl, -sS, foo://x/]
+  - name: no host
+    args: [curl, -sS, "http://"]
+  - name: a bad port
+    args: [curl, -sS, "http://127.0.0.1:99999/"]
+  - name: a bad IPv6 address
+    args: [curl, -s, "http://[::1/"]
+  - name: a closed port
+    args: [curl, -s, http://127.0.0.1:1/]
+  - name: a closed port with an output
+    args: [curl, -s, -o, out, http://127.0.0.1:1/x]
+  - name: the variables of a failed transfer
+    args: [curl, -s, -o, out, -w, "%{http_code}|%{exitcode}|%{url_effective}|%{num_connects}|%{remote_port}|%{local_port}|%{content_type}|%{method}|%{scheme}|%{local_ip}|%{filename_effective}|%{redirect_url}|%{size_download}|%{http_version}|%{url.port}|%{urle.host}|%{url}\n", http://127.0.0.1:1/x]
+  - name: a failed transfer and onerror
+    args: [curl, -s, -w, "%{onerror}failed %{exitcode}\n", http://127.0.0.1:1/]
+  - name: the escapes of write-out
+    args: [curl, -s, -w, "a\\tb\\rc\\\\d %% %{\\n", http://127.0.0.1:1/]
+  - name: an unknown variable of write-out
+    args: [curl, -s, -w, "%{bogus}|%{http_code}\n", http://127.0.0.1:1/]
+  - name: write-out from a file
+    args: [curl, -s, -w, "@fmt", http://127.0.0.1:1/]
+    files:
+      - path: fmt
+        data: "code %{http_code} %{exitcode}\n"
+  - name: write-out from a file that does not exist
+    args: [curl, -s, -w, "@nofile", http://127.0.0.1:1/]
+  - name: a method with a body and HEAD
+    args: [curl, -I, -d, x, http://127.0.0.1:1/]
+  - name: silent HEAD and data
+    args: [curl, -s, -I, -d, x, http://127.0.0.1:1/]
+  - name: data from a file that does not exist
+    args: [curl, -d, "@nofile", http://127.0.0.1:1/]
+  - name: silent data from a file that does not exist
+    args: [curl, -s, -d, "@nofile", http://127.0.0.1:1/]
+  - name: a header file that does not exist
+    args: [curl, -s, -H, "@nofile", http://127.0.0.1:1/]
+  - name: an upload that does not exist
+    args: [curl, -s, -T, nofile, http://127.0.0.1:1/]
+  - name: a config file that does not exist
+    args: [curl, -s, -K, nofile, http://127.0.0.1:1/]
+  - name: a config file with a bad option
+    args: [curl, -K, cfg, http://127.0.0.1:1/]
+    files:
+      - path: cfg
+        data: "silent\nbogus\n"
+  - name: a config file with the URL
+    args: [curl, -K, cfg]
+    files:
+      - path: cfg
+        data: "# a comment\nsilent\nwrite-out = \"%{exitcode} %{url}\\n\"\nurl = \"http://127.0.0.1:1/c\"\n"
+  - name: a config file from the standard input
+    args: [curl, -K, "-", http://127.0.0.1:1/]
+    stdin: "-s\n-w \"%{exitcode}\\n\"\n"
+  - name: a CA file that does not exist
+    args: [curl, -s, --cacert, nofile, https://127.0.0.1:1/]
+  - name: two URLs that fail
+    args: [curl, -s, -w, "%{urlnum} %{exitcode}\n", http://127.0.0.1:1/a, http://127.0.0.1:1/b]
+  - name: a URL after --
+    args: [curl, -s, -w, "%{url}\n", --, http://127.0.0.1:1/]
+  - name: a closed proxy
+    args: [curl, -s, -x, "127.0.0.1:1", -w, "%{exitcode}\n", http://x.invalid/]
+  - name: a closed proxy from the environment
+    args: [curl, -s, -w, "%{exitcode}\n", http://x.invalid/]
+    env: [http_proxy=http://127.0.0.1:1]
+  - name: no proxy for a host
+    args: [curl, -s, --noproxy, "127.0.0.1", -w, "%{exitcode}\n", http://127.0.0.1:1/]
+    env: [http_proxy=http://127.0.0.1:2]
+  - name: retries of a refused connection
+    args: [curl, -s, --retry, "1", --retry-delay, "1", --retry-connrefused, -w, "%{num_retries} %{exitcode}\n", http://127.0.0.1:1/]
+  - name: no retry of a refused connection
+    args: [curl, -s, --retry, "2", -w, "%{num_retries} %{exitcode}\n", http://127.0.0.1:1/]
+  - name: a time out with a closed port
+    args: [curl, -s, -m, "5", --connect-timeout, "2", -w, "%{exitcode}\n", http://127.0.0.1:1/]
+  - name: options mixed with URLs
+    args: [curl, http://127.0.0.1:1/a, -s, -w, "%{url}\n", http://127.0.0.1:1/b]
+  - name: a URL with no scheme
+    args: [curl, -s, -w, "%{url_effective} %{scheme}\n", "127.0.0.1:1/x"]
+  - name: a URL with dots
+    args: [curl, -s, -w, "%{url_effective}\n", "http://127.0.0.1:1/a/../b/./c"]
+  - name: a URL with dots kept
+    args: [curl, -s, --path-as-is, -w, "%{url_effective}\n", "http://127.0.0.1:1/a/../b"]
+  - name: a URL with a query and a fragment
+    args: [curl, -s, -w, "%{url.query}|%{url.fragment}|%{url.path}|%{url_effective}\n", "http://127.0.0.1:1/p?q=1#f"]
+  - name: get with data on a closed port
+    args: [curl, -s, -G, -d, a=1, -d, b=2, -w, "%{url_effective}\n", "http://127.0.0.1:1/p?x"]
+  - name: get with a space in the data
+    args: [curl, -s, -G, -d, "a=b c", -w, "%{exitcode}\n", "http://127.0.0.1:1/p"]

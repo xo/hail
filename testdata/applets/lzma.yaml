@@ -1,0 +1,63 @@
+# The cases of the applet lzma (D51, W156). internal/cmd/appletgolden
+# records the answers of xz of XZ Utils 5.8.5, run as lzma, in
+# golden/lzma.yaml. The compressed bytes of the applet can differ from those
+# of xz (D63), so the cases compress only empty data, where the bytes are
+# the same, or stop before they compress. The cases that decompress hold
+# bytes that the applet wrote.
+cases:
+  - name: "compress an empty file"
+    args: ["lzma", "e"]
+    files:
+      - {"path": "e", "data": "", "mode": "640"}
+  - name: "compress an empty file and keep it"
+    args: ["lzma", "-k", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "compress an empty file verbosely"
+    args: ["lzma", "-vk", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "compress the empty standard input"
+    args: ["lzma"]
+  - name: "each level"
+    args: ["lzma", "-c", "-0"]
+  - name: "the largest level"
+    args: ["lzma", "-c", "-9e"]
+  - name: "a file that has the suffix"
+    args: ["lzma", "a.lzma", "b.tlz", "c.xz"]
+    files:
+      - {"path": "a.lzma", "data": ""}
+      - {"path": "b.tlz", "data": ""}
+      - {"path": "c.xz", "data": ""}
+  - name: "the format xz"
+    args: ["lzma", "-F", "xz", "-k", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "the output exists"
+    args: ["lzma", "e"]
+    files:
+      - {"path": "e", "data": ""}
+      - {"path": "e.lzma", "data": "old\n"}
+  - name: "decompress what the applet wrote"
+    args: ["lzma", "-dc"]
+    stdin64: "XQAAgAD//////////wA0GUnujd09Ot///90SAAA="
+  - name: "decompress a file that the applet wrote"
+    args: ["lzma", "-d", "a.lzma"]
+    files:
+      - {"path": "a.lzma", "data64": "XQAAgAD//////////wA0GUnujd09Ot///90SAAA="}
+  - name: "test what the applet wrote"
+    args: ["lzma", "-tv", "a.lzma"]
+    files:
+      - {"path": "a.lzma", "data64": "XQAAgAD//////////wA0GUnujd09Ot///90SAAA="}
+  - name: "decompress .xz as lzma"
+    args: ["lzma", "-dc", "a.xz"]
+    files:
+      - {"path": "a.xz", "data64": "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAFaGVsbG8KAAAApWCX8ZT2/eAAAR4GwS+kHR+2830BAAAAAARZWg=="}
+  - name: "list"
+    args: ["lzma", "-l", "a.lzma"]
+    files:
+      - {"path": "a.lzma", "data64": "XQAAgAD//////////wA0GUnujd09Ot///90SAAA="}
+  - name: "lzip cannot be written"
+    args: ["lzma", "--format=lzip", "e"]
+    files:
+      - {"path": "e", "data": ""}

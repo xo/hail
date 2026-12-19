@@ -92,6 +92,34 @@ var textWords = []string{
 // applet.
 var fuzzers = map[string]fuzzer{
 	"cat": {files: true, maxOperands: 3},
+	"column": {
+		values: map[string][]string{
+			"COLUMNS": {"0", "1", "2", "3", "-1", "1-2", "3-1", "2-9", "-", "A", "B", "a", "5", "1,3", ""},
+			"NAMES":   {"A,B,C", "A", "A,,B", "", "A,B,C,D,E"},
+			"WIDTH":   {"0", "1", "5", "8", "10", "13", "20", "40", "80", "unlimited", "x", "", " 5"},
+			"NUMBER":  {"0", "1", "2", "3", "x"},
+			"STRING":  {"|", " ", "", ",", "→"},
+			"CHARS":   delims,
+			"NAME":    {"t", "x\"y", ""},
+			"WHEN":    {"auto", "always", "never", "x", ""},
+		},
+		leave: map[string]string{
+			"table-column": "the applet does not take it",
+			"C":            "the applet does not take it",
+			"tree":         "the applet does not take it",
+			"r":            "the applet does not take it",
+		},
+		files: true, maxOperands: 2,
+	},
+	"look": {
+		values:   map[string][]string{"CHAR": {"a", "b", "", ":", " ", "é", "1"}},
+		operands: []string{"a", "b", "1", "", "A", "x:y", "1.", "-"},
+		files:    true, maxOperands: 2,
+	},
+	"rename": {
+		operands: []string{"f", "1", "2", "x", "", "d", "/", "f3", "e"},
+		files:    true, maxOperands: 4,
+	},
 	"cut": {
 		values: map[string][]string{
 			"LIST": lists, "DELIM": delims, "STRING": {":", "--", "", "\t", "ab"},

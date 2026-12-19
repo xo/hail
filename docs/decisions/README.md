@@ -84,3 +84,4 @@ number means a decision of hail.
 | [D62](D062-jq-is-an-applet-on-gojq.md) | jq is an applet on gojq | Decided. Amends rule 2 of D47 for this applet only |
 | [D63](D063-a-compression-applet-matches-the-interface-and-the-round-trip-not-the-bytes.md) | A compression applet matches the interface and the round trip, not the bytes | Decided. Amends rule 1 of D47 for the applets that compress |
 | [D64](D064-curl-is-an-applet-with-the-flags-that-scripts-use-most.md) | curl is an applet with the flags that scripts use most | Decided. Amends rule 1 of D47 for this applet only |
+| [D65](D065-python-and-perl-are-guests-of-the-full-build.md) | Python and Perl are guests of the full build | Decided. Amends rule 2 of D47 for these two guests only |

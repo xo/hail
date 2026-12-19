@@ -1,0 +1,64 @@
+//go:build !tinygo
+
+package applet
+
+import (
+	"context"
+	"crypto/tls"
+	"crypto/x509"
+	"errors"
+	"net"
+)
+
+// TLSClient starts TLS as a client on conn. It finishes the handshake even
+// when the certificate of the server has a fault, and returns each fault
+// that it found, so that the caller chooses whether a fault ends the
+// connection, as wget does for --no-check-certificate. The caller must not
+// send data on a connection whose faults it does not accept.
+func (inv *Invocation) TLSClient(ctx context.Context, conn net.Conn, o TLSOptions) (net.Conn, []CertProblem, error) {
+	var roots *x509.CertPool
+	if o.Roots != nil {
+		roots = x509.NewCertPool()
+		if !roots.AppendCertsFromPEM(o.Roots) {
+			return nil, nil, errors.New("no certificate in PEM")
+		}
+	}
+	// The check of the certificate follows the handshake, so that every
+	// fault is found and named.
+	c := tls.Client(conn, &tls.Config{ServerName: o.ServerName, InsecureSkipVerify: true})
+	if err := c.HandshakeContext(ctx); err != nil {
+		return nil, nil, err
+	}
+	certs := c.ConnectionState().PeerCertificates
+	if len(certs) == 0 {
+		return c, []CertProblem{CertInvalid}, nil
+	}
+	inter := x509.NewCertPool()
+	for _, cert := range certs[1:] {
+		inter.AddCert(cert)
+	}
+	now := inv.Now()
+	var problems []CertProblem
+	_, err := certs[0].Verify(x509.VerifyOptions{Roots: roots, Intermediates: inter, CurrentTime: now})
+	var unknown x509.UnknownAuthorityError
+	var invalid x509.CertificateInvalidError
+	switch {
+	case err == nil:
+	case errors.As(err, &unknown):
+		problems = append(problems, CertUnknownIssuer)
+	case errors.As(err, &invalid) && invalid.Reason == x509.Expired:
+		// the check of the times below names this fault
+	default:
+		problems = append(problems, CertInvalid)
+	}
+	switch {
+	case now.After(certs[0].NotAfter):
+		problems = append(problems, CertExpired)
+	case now.Before(certs[0].NotBefore):
+		problems = append(problems, CertNotYetValid)
+	}
+	if err := certs[0].VerifyHostname(o.ServerName); err != nil {
+		problems = append(problems, CertHostname)
+	}
+	return c, problems, nil
+}

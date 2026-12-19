@@ -1,0 +1,184 @@
+{
+   "blockdevices": [
+      {
+         "name": "loop0",
+         "maj:min": "7:0",
+         "rm": false,
+         "size": "1G",
+         "ro": true,
+         "type": "loop",
+         "mountpoints": [
+             "/hail-test/snap/core"
+         ]
+      },{
+         "name": "sda",
+         "maj:min": "8:0",
+         "rm": false,
+         "size": "238.5G",
+         "ro": false,
+         "type": "disk",
+         "mountpoints": []
+      },{
+         "name": "sda1",
+         "maj:min": "8:1",
+         "rm": false,
+         "size": "512M",
+         "ro": false,
+         "type": "part",
+         "mountpoints": []
+      },{
+         "name": "sda2",
+         "maj:min": "8:2",
+         "rm": false,
+         "size": "238G",
+         "ro": false,
+         "type": "part",
+         "mountpoints": []
+      },{
+         "name": "sdb",
+         "maj:min": "8:16",
+         "rm": true,
+         "size": "14.5G",
+         "ro": false,
+         "type": "disk",
+         "mountpoints": []
+      },{
+         "name": "sdb1",
+         "maj:min": "8:17",
+         "rm": true,
+         "size": "14.5G",
+         "ro": false,
+         "type": "part",
+         "mountpoints": [
+             "/hail-test/media/USB STICK"
+         ]
+      },{
+         "name": "sdc",
+         "maj:min": "8:32",
+         "rm": false,
+         "size": "931.5G",
+         "ro": false,
+         "type": "disk",
+         "mountpoints": []
+      },{
+         "name": "sdc1",
+         "maj:min": "8:33",
+         "rm": false,
+         "size": "931.5G",
+         "ro": false,
+         "type": "part",
+         "mountpoints": [
+             "/hail-test/raid\ttwo", "/hail-test/raid\\one"
+         ]
+      },{
+         "name": "sdd",
+         "maj:min": "8:48",
+         "rm": false,
+         "size": "931.5G",
+         "ro": false,
+         "type": "disk",
+         "mountpoints": []
+      },{
+         "name": "sdd1",
+         "maj:min": "8:49",
+         "rm": false,
+         "size": "931.5G",
+         "ro": false,
+         "type": "part",
+         "mountpoints": []
+      },{
+         "name": "md0",
+         "maj:min": "9:0",
+         "rm": false,
+         "size": "931.4G",
+         "ro": false,
+         "type": "raid1",
+         "mountpoints": [
+             "/hail-test/a-backup", "/hail-test/backup"
+         ]
+      },{
+         "name": "sr0",
+         "maj:min": "11:0",
+         "rm": true,
+         "size": "1024M",
+         "ro": false,
+         "type": "rom",
+         "mountpoints": []
+      },{
+         "name": "zram0",
+         "maj:min": "252:0",
+         "rm": false,
+         "size": "4G",
+         "ro": false,
+         "type": "disk",
+         "mountpoints": [
+             "[SWAP]"
+         ]
+      },{
+         "name": "cryptroot",
+         "maj:min": "254:0",
+         "rm": false,
+         "size": "238G",
+         "ro": false,
+         "type": "crypt",
+         "mountpoints": []
+      },{
+         "name": "vg-root",
+         "maj:min": "254:1",
+         "rm": false,
+         "size": "50G",
+         "ro": false,
+         "type": "lvm",
+         "mountpoints": [
+             "/hail-test"
+         ]
+      },{
+         "name": "vg-home",
+         "maj:min": "254:2",
+         "rm": false,
+         "size": "188G",
+         "ro": false,
+         "type": "lvm",
+         "mountpoints": [
+             "/hail-test/snap", "/hail-test/home"
+         ]
+      },{
+         "name": "nvme0n1",
+         "maj:min": "259:0",
+         "rm": false,
+         "size": "3.6T",
+         "ro": false,
+         "type": "disk",
+         "mountpoints": []
+      },{
+         "name": "nvme0n1p1",
+         "maj:min": "259:1",
+         "rm": false,
+         "size": "1G",
+         "ro": false,
+         "type": "part",
+         "mountpoints": [
+             "/hail-test/efi", "/hail-test/boot"
+         ]
+      },{
+         "name": "nvme0n1p2",
+         "maj:min": "259:2",
+         "rm": false,
+         "size": "16G",
+         "ro": false,
+         "type": "part",
+         "mountpoints": [
+             "[SWAP]"
+         ]
+      },{
+         "name": "nvme0n1p3",
+         "maj:min": "259:3",
+         "rm": false,
+         "size": "3.6T",
+         "ro": false,
+         "type": "part",
+         "mountpoints": []
+      }
+   ]
+}
+--- status 0

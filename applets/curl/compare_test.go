@@ -1,0 +1,458 @@
+//go:build !tinygo
+
+// The servers of httptest need the package net of Go, which TinyGo does
+// not give on a host. TestServer in curl_test.go runs under TinyGo too.
+
+package curl
+
+import (
+	"bytes"
+	"compress/gzip"
+	"compress/zlib"
+	"context"
+	"encoding/pem"
+	"fmt"
+	"io"
+	"log"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/xo/hail/applet"
+	"github.com/xo/hail/vfs"
+)
+
+// handler is the server of the tests. It answers each path in a fixed
+// way, so that curl and the applet get the same answers.
+func handler(t *testing.T, tlsURL func() string) http.Handler {
+	var mu sync.Mutex
+	tries := make(map[string]int)
+	m := http.NewServeMux()
+	m.HandleFunc("/echo", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain")
+		w.Header()["x-lower-case"] = []string{"yes"}
+		fmt.Fprintf(w, "%s %s %s\nHost: %s\n", r.Method, r.RequestURI, r.Proto, r.Host)
+		var keys []string
+		for k := range r.Header {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			fmt.Fprintf(w, "%s: %q\n", k, r.Header[k])
+		}
+		if len(r.TransferEncoding) > 0 {
+			fmt.Fprintf(w, "Transfer-Encoding: %q\n", r.TransferEncoding)
+		}
+		b, _ := io.ReadAll(r.Body)
+		fmt.Fprintf(w, "body %q\n", b)
+	})
+	m.HandleFunc("/status/", func(w http.ResponseWriter, r *http.Request) {
+		n, _ := strconv.Atoi(strings.TrimPrefix(r.URL.Path, "/status/"))
+		w.WriteHeader(n)
+		fmt.Fprintf(w, "status %d\n", n)
+	})
+	m.HandleFunc("/redir/", func(w http.ResponseWriter, r *http.Request) {
+		n, _ := strconv.Atoi(strings.TrimPrefix(r.URL.Path, "/redir/"))
+		if n <= 0 {
+			http.Redirect(w, r, "/echo", http.StatusFound)
+			return
+		}
+		http.Redirect(w, r, fmt.Sprintf("/redir/%d", n-1), http.StatusFound)
+	})
+	m.HandleFunc("/code/", func(w http.ResponseWriter, r *http.Request) {
+		n, _ := strconv.Atoi(strings.TrimPrefix(r.URL.Path, "/code/"))
+		w.Header().Set("Location", "../echo?from="+strconv.Itoa(n))
+		w.WriteHeader(n)
+	})
+	m.HandleFunc("/cookie", func(w http.ResponseWriter, r *http.Request) {
+		http.SetCookie(w, &http.Cookie{Name: "a", Value: "1"})
+		http.SetCookie(w, &http.Cookie{Name: "b", Value: "2", Path: "/", HttpOnly: true, Expires: time.Date(2040, 1, 1, 0, 0, 0, 0, time.UTC)})
+		http.SetCookie(w, &http.Cookie{Name: "c", Value: "3", Domain: "localhost", Path: "/x"})
+		http.SetCookie(w, &http.Cookie{Name: "dd", Value: "4", Path: "/echo"})
+		fmt.Fprintln(w, "ok")
+	})
+	m.HandleFunc("/gzip", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Encoding", "gzip")
+		z := gzip.NewWriter(w)
+		fmt.Fprintln(z, "hello gzip")
+		z.Close()
+	})
+	m.HandleFunc("/deflate", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Encoding", "deflate")
+		z := zlib.NewWriter(w)
+		fmt.Fprintln(z, "hello deflate")
+		z.Close()
+	})
+	m.HandleFunc("/chunked", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, "part1\n")
+		w.(http.Flusher).Flush()
+		fmt.Fprint(w, "part2\n")
+	})
+	m.HandleFunc("/slow", func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-time.After(3 * time.Second):
+		case <-r.Context().Done():
+		}
+		fmt.Fprint(w, "late\n")
+	})
+	m.HandleFunc("/range", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeContent(w, r, "f.txt", time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC), strings.NewReader("0123456789abcdefghij"))
+	})
+	m.HandleFunc("/retry", func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		tries[r.URL.RawQuery]++
+		n := tries[r.URL.RawQuery]
+		mu.Unlock()
+		if n == 1 {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			fmt.Fprintln(w, "busy")
+			return
+		}
+		fmt.Fprintf(w, "try %d\n", n)
+	})
+	m.HandleFunc("/short", func(w http.ResponseWriter, r *http.Request) {
+		c, buf, _ := w.(http.Hijacker).Hijack()
+		buf.WriteString("HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\nhalf\n")
+		buf.Flush()
+		c.Close()
+	})
+	m.HandleFunc("/empty", func(w http.ResponseWriter, r *http.Request) {
+		c, _, _ := w.(http.Hijacker).Hijack()
+		c.Close()
+	})
+	m.HandleFunc("/raw", func(w http.ResponseWriter, r *http.Request) {
+		c, buf, _ := w.(http.Hijacker).Hijack()
+		buf.WriteString("HTTP/1.1 200 OK\r\nX-First: 1\r\nset-cookie: s=1\r\nX-Multi: a\r\nX-Multi: b\r\nContent-Type: application/json\r\nContent-Length: 3\r\n\r\n{}\n")
+		buf.Flush()
+		c.Close()
+	})
+	m.HandleFunc("/to-tls", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, tlsURL()+"/echo", http.StatusMovedPermanently)
+	})
+	m.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.RequestURI, "http://") {
+			fmt.Fprintf(w, "proxied %s %s\nProxy-Authorization: %q\nProxy-Connection: %q\n", r.Method, r.RequestURI, r.Header.Get("Proxy-Authorization"), r.Header.Get("Proxy-Connection"))
+			return
+		}
+		http.NotFound(w, r)
+	})
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodConnect {
+			tunnel(t, w, r)
+			return
+		}
+		m.ServeHTTP(w, r)
+	})
+}
+
+// tunnel answers a request CONNECT as a proxy does.
+func tunnel(t *testing.T, w http.ResponseWriter, r *http.Request) {
+	dst, err := net.Dial("tcp", r.Host)
+	if err != nil {
+		w.WriteHeader(http.StatusBadGateway)
+		return
+	}
+	c, buf, err := w.(http.Hijacker).Hijack()
+	if err != nil {
+		dst.Close()
+		return
+	}
+	buf.WriteString("HTTP/1.1 200 Connection established\r\n\r\n")
+	buf.Flush()
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		_, _ = io.Copy(dst, buf)
+		dst.Close()
+	}()
+	go func() {
+		defer wg.Done()
+		_, _ = io.Copy(c, dst)
+		c.Close()
+	}()
+	wg.Wait()
+}
+
+// compareCase is one run of curl and of the applet.
+type compareCase struct {
+	args  []string
+	stdin string
+	files map[string]string
+	env   []string
+	// stderr compares the standard error too.
+	stderr bool
+}
+
+// normalizers make the parts of an answer that change from run to run
+// the same: the date, the boundary of a form, the times and the ports.
+var normalizers = []struct {
+	re   *regexp.Regexp
+	with string
+}{
+	{regexp.MustCompile(`(?i)Date: [^\r\n]*`), "Date: DATE"},
+	{regexp.MustCompile(`"date":\["[^"]*"\]`), `"date":["DATE"]`},
+	{regexp.MustCompile(`-{24}[A-Za-z0-9]{22}`), "BOUNDARY"},
+	{regexp.MustCompile(`"(time_[a-z]+|local_port|speed_download|speed_upload|curl_version)":("[^"]*"|[0-9.]+)`), `"$1":X`},
+	{regexp.MustCompile(`TIME=[0-9.]+`), "TIME=X"},
+}
+
+func normalize(s string) string {
+	for _, n := range normalizers {
+		s = n.re.ReplaceAllString(s, n.with)
+	}
+	return s
+}
+
+// answer is what one run gave.
+type answer struct {
+	stdout, stderr string
+	status         int
+	files          string
+}
+
+// runCompare runs args in a new folder with the files files, with the
+// applet when ref is false and with the curl of the host when it is true.
+func runCompare(t *testing.T, ref bool, k compareCase, repl *strings.Replacer) answer {
+	t.Helper()
+	dir := t.TempDir()
+	for name, data := range k.files {
+		p := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(repl.Replace(data)), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	run := "app"
+	if ref {
+		run = "ref"
+	}
+	args := []string{"curl"}
+	for _, a := range k.args {
+		args = append(args, strings.ReplaceAll(repl.Replace(a), "{N}", run))
+	}
+	var stdout, stderr bytes.Buffer
+	env := applet.Environ{"LC_ALL=C", "HOME=" + dir, "PATH=" + os.Getenv("PATH")}
+	for _, e := range k.env {
+		env = append(env, repl.Replace(e))
+	}
+	inv := &applet.Invocation{
+		Args: args, Stdin: strings.NewReader(k.stdin), Stdout: &stdout, Stderr: &stderr,
+		FS: vfs.OS(), Dir: dir, Env: env, Umask: 0o22, Host: applet.SystemHost(),
+		Runner: &applet.ProcessRunner{Umask: 0o22}, Applet: "curl", Direct: true,
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	var res applet.Result
+	if ref {
+		var err error
+		if res, err = inv.Runner.Run(ctx, inv, args); err != nil {
+			t.Fatal(err)
+		}
+	} else {
+		res = Curl.Run(ctx, inv)
+	}
+	return answer{
+		stdout: normalize(stdout.String()),
+		stderr: normalize(stderr.String()),
+		status: res.Status,
+		files:  normalize(treeOf(t, dir, k.files)),
+	}
+}
+
+// treeOf returns the files under dir, other than those of the case, with
+// their contents.
+func treeOf(t *testing.T, dir string, before map[string]string) string {
+	var b strings.Builder
+	err := filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		rel, _ := filepath.Rel(dir, p)
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		if old, ok := before[rel]; ok && old == string(data) {
+			return nil
+		}
+		fmt.Fprintf(&b, "%s: %q\n", rel, data)
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b.String()
+}
+
+// TestCompare runs curl of the host and the applet against the same
+// servers on 127.0.0.1, and compares the bodies, the headers of -i and
+// -D, the output of -w, the files and the exit statuses.
+func TestCompare(t *testing.T) {
+	finder := &applet.Invocation{FS: vfs.OS(), Dir: "/", Env: applet.Environ{"PATH=" + os.Getenv("PATH")}}
+	if _, err := finder.LookPath("curl"); err != nil {
+		t.Skip("no curl on PATH")
+	}
+	var tlsSrv *httptest.Server
+	tlsURL := func() string { return tlsSrv.URL }
+	srv := httptest.NewServer(handler(t, tlsURL))
+	defer srv.Close()
+	tlsSrv = httptest.NewUnstartedServer(handler(t, tlsURL))
+	// curl ends the handshake with a server that it does not trust, and
+	// the server logs that
+	tlsSrv.Config.ErrorLog = log.New(io.Discard, "", 0)
+	tlsSrv.StartTLS()
+	defer tlsSrv.Close()
+	ca := string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: tlsSrv.Certificate().Raw}))
+	sockDir, err := os.MkdirTemp("/tmp", "curlsock")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(sockDir)
+	sock := filepath.Join(sockDir, "s")
+	ul, err := net.Listen("unix", sock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	usrv := &http.Server{Handler: handler(t, tlsURL)}
+	go usrv.Serve(ul)
+	defer usrv.Close()
+	closed, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	closedAddr := closed.Addr().String()
+	closed.Close()
+	_, port, _ := net.SplitHostPort(strings.TrimPrefix(srv.URL, "http://"))
+	repl := strings.NewReplacer("{U}", srv.URL, "{S}", tlsSrv.URL, "{P}", port, "{H}", strings.TrimPrefix(srv.URL, "http://"), "{SOCK}", sock, "{CLOSED}", closedAddr)
+	cafile := map[string]string{"ca.pem": ca}
+	cases := []compareCase{
+		{args: []string{"-s", "{U}/echo"}},
+		{args: []string{"-si", "{U}/echo"}},
+		{args: []string{"{U}/echo", "-s", "--include"}},
+		{args: []string{"-sI", "{U}/status/404"}},
+		{args: []string{"-sf", "{U}/status/404"}},
+		{args: []string{"-sSf", "-i", "{U}/status/404"}, stderr: true},
+		{args: []string{"-s", "--fail-with-body", "{U}/status/500"}},
+		{args: []string{"-s", "{U}/status/500", "-w", "%{http_code}\\n"}},
+		{args: []string{"-siL", "{U}/redir/2"}},
+		{args: []string{"-s", "-L", "--max-redirs", "1", "{U}/redir/3", "-w", "%{num_redirects} %{redirect_url} %{url_effective} %{exitcode}\\n"}},
+		{args: []string{"-s", "-o", "/dev/null", "-w", "%{redirect_url}|%{num_redirects}|%{content_type}|%{size_download}|%{size_header}|%{size_request}|%{http_version}|%{scheme}|%{method}|%{response_code}|%{num_headers}\\n", "{U}/redir/1"}},
+		{args: []string{"-s", "-d", "a=1", "-d", "b=2", "-H", "X-A: b", "-H", "Accept:", "-H", "Empty;", "{U}/echo"}},
+		{args: []string{"-s", "-H", "@h.txt", "{U}/echo"}, files: map[string]string{"h.txt": "X-One: 1\nX-Two: 2\n"}},
+		{args: []string{"-s", "-c", "jar.txt", "{U}/cookie"}},
+		{args: []string{"-s", "-c", "jar.txt", "{U}/status/200"}},
+		{args: []string{"-s", "-b", "jar.txt", "{U}/echo"}, files: map[string]string{"jar.txt": "127.0.0.1\tFALSE\t/\tFALSE\t0\tz\t9\n#HttpOnly_127.0.0.1\tFALSE\t/echo\tFALSE\t0\tlong\t8\n127.0.0.1\tFALSE\t/x\tFALSE\t0\tnot\tsent\n"}},
+		{args: []string{"-s", "-b", "jar.txt", "-c", "out.txt", "-L", "{U}/cookie", "{U}/echo"}, files: map[string]string{"jar.txt": "127.0.0.1\tFALSE\t/\tFALSE\t0\tz\t9\n"}},
+		{args: []string{"-s", "-b", "x=1; y=2", "{U}/echo"}},
+		{args: []string{"-s", "-b", "", "-c", "-", "{U}/cookie"}},
+		{args: []string{"-s", "{U}/gzip", "-o", "g.gz"}},
+		{args: []string{"-s", "--compressed", "{U}/gzip", "-w", "%{size_download}\\n"}},
+		{args: []string{"-s", "--compressed", "{U}/deflate"}},
+		{args: []string{"-s", "--compressed", "-i", "{U}/chunked"}},
+		{args: []string{"-sG", "-d", "a=b", "-d", "c=d", "{U}/echo?x=1"}},
+		{args: []string{"-sG", "-d", "c=d e", "{U}/echo"}},
+		{args: []string{"-s", "--data-urlencode", "a=b c", "--data-urlencode", "=x&y", "--data-urlencode", "plain", "--data-urlencode", "f@d.txt", "{U}/echo"}, files: map[string]string{"d.txt": "1 2\n"}},
+		{args: []string{"-s", "-d", "@d.txt", "--data-binary", "@d.txt", "--data-raw", "@d.txt", "{U}/echo"}, files: map[string]string{"d.txt": "a\r\nb\n"}},
+		{args: []string{"-s", "-d", "@-", "{U}/echo"}, stdin: "from\nstdin\n"},
+		{args: []string{"-s", "--json", `{"a":1}`, "--json", "[2]", "{U}/echo"}},
+		{args: []string{"-s", "-u", "ken:pw", "-e", "http://ref/", "-A", "UA/1", "{U}/echo"}},
+		{args: []string{"-s", "http://ken:pw@{H}/echo"}},
+		{args: []string{"-s", "--url", "{U}/echo", "--url-query", "a=b c"}},
+		{args: []string{"-s", "-D", "-", "-o", "out1", "{U}/range"}},
+		{args: []string{"-s", "-D", "h.txt", "{U}/range"}},
+		{args: []string{"-s", "-O", "{U}/range"}},
+		{args: []string{"-s", "-O", "{U}/"}},
+		{args: []string{"-s", "--create-dirs", "-o", "d1/d2/f", "{U}/range"}},
+		{args: []string{"-s", "--output-dir", "od", "--create-dirs", "-O", "{U}/range"}},
+		{args: []string{"-s", "-o", "nod/f", "{U}/range"}},
+		{args: []string{"-s", "-o", "a", "-o", "b", "{U}/range", "{U}/status/201", "{U}/status/202"}},
+		{args: []string{"-s", "-sf", "-o", "f", "{U}/status/404"}},
+		{args: []string{"-s", "-C", "-", "-o", "part", "{U}/range"}, files: map[string]string{"part": "0123456789"}},
+		{args: []string{"-s", "-r", "2-5", "{U}/range"}},
+		{args: []string{"-s", "-T", "up.txt", "{U}/echo"}, files: map[string]string{"up.txt": "up"}},
+		{args: []string{"-s", "-T", "up.txt", "{U}/"}, files: map[string]string{"up.txt": "up"}},
+		{args: []string{"-s", "-T", "nofile", "{U}/echo"}},
+		{args: []string{"-s", "-F", "a=1", "-F", "f=@up.txt", "-F", "g=<up.txt", "-F", "h=@up.txt;type=text/x;filename=z.txt", "-F", "b=@x.bin", "--form-string", "s=@lit", "{U}/echo"}, files: map[string]string{"up.txt": "up", "x.bin": "\x00\x01"}},
+		{args: []string{"-s", "-o", "/dev/null", "-w", "%{json}\\n", "{U}/range"}},
+		{args: []string{"-s", "-o", "/dev/null", "-w", "%{header_json}\\n", "{U}/raw"}},
+		{args: []string{"-s", "-o", "/dev/null", "-w", "%header{x-multi}|%header{content-type}|%{header{x}}|%{content_type}\\n", "{U}/raw"}},
+		{args: []string{"-s", "-o", "/dev/null", "-w", "%{stderr}err\\n%{stdout}out %% \\\\t%{onerror}bad\\n", "{U}/range"}, stderr: true},
+		{args: []string{"-s", "-w", "%{onerror}bad %{exitcode} %{http_code} %{url.host} %{url.port} %{urle.path}\\n", "http://{CLOSED}/x"}},
+		{args: []string{"-s", "-w", "%{bogus}|%{\\n", "{U}/status/200"}, stderr: true},
+		{args: []string{"-s", "-m", "0.5", "{U}/slow"}},
+		{args: []string{"-s", "--retry", "1", "--retry-delay", "1", "{U}/retry?a{N}", "-w", "%{num_retries} %{http_code}\\n"}},
+		{args: []string{"-s", "--retry", "1", "--retry-delay", "1", "-o", "r.txt", "{U}/retry?b{N}"}},
+		{args: []string{"-s", "--retry", "1", "--retry-delay", "1", "--retry-connrefused", "http://{CLOSED}/", "-w", "%{num_retries} %{exitcode}\\n"}},
+		{args: []string{"-s", "-x", "{U}", "http://example.invalid/echo"}},
+		{args: []string{"-s", "-x", "{U}", "-U", "u:p", "http://example.invalid/echo"}},
+		{args: []string{"-s", "http://example.invalid/echo", "-w", "%{proxy_used}\\n"}, env: []string{"http_proxy={U}"}},
+		{args: []string{"-s", "{U}/echo", "-o", "/dev/null", "-w", "%{http_code}\\n"}, env: []string{"http_proxy=http://{CLOSED}", "NO_PROXY=127.0.0.1"}},
+		{args: []string{"-s", "--noproxy", "*", "{U}/echo", "-o", "/dev/null", "-w", "%{http_code}\\n"}, env: []string{"http_proxy=http://{CLOSED}"}},
+		{args: []string{"-s", "-x", "", "{U}/echo", "-o", "/dev/null", "-w", "%{http_code}\\n"}, env: []string{"http_proxy=http://{CLOSED}"}},
+		{args: []string{"-s", "--cacert", "ca.pem", "{S}/echo"}, files: cafile},
+		{args: []string{"-s", "{S}/echo", "-w", "%{exitcode}\\n"}},
+		{args: []string{"-sk", "{S}/echo", "-w", "%{exitcode} %{scheme}\\n"}},
+		{args: []string{"-si", "--cacert", "ca.pem", "-x", "{U}", "{S}/echo", "-w", "%{http_connect}\\n"}, files: cafile},
+		{args: []string{"-s", "--cacert", "ca.pem", "-L", "-u", "a:b", "{U}/to-tls"}, files: cafile},
+		{args: []string{"-s", "--cacert", "ca.pem", "{S}/echo"}, env: []string{"CURL_CA_BUNDLE=ca.pem"}, files: cafile},
+		{args: []string{"-s", "--resolve", "example.test:{P}:127.0.0.1", "http://example.test:{P}/echo"}},
+		{args: []string{"-s", "--unix-socket", "{SOCK}", "http://localhost/echo"}},
+		{args: []string{"-K", "cfg", "{U}/echo"}, files: map[string]string{"cfg": "# a comment\nheader = \"X-K: 1\"\n-A ua\nsilent\nurl = \"{U}/status/201\"\n--write-out=\"%{http_code}\\n\"\n"}},
+		{args: []string{"-s", "-K", "-", "{U}/echo"}, stdin: "user-agent: \"from stdin\"\n"},
+		{args: []string{"-s", "{U}/echo"}, files: map[string]string{".curlrc": "-A rc\n"}},
+		{args: []string{"-q", "-s", "{U}/echo"}, files: map[string]string{".curlrc": "-A rc\n"}},
+		{args: []string{"-s", "http://{CLOSED}/", "{U}/status/200"}},
+		{args: []string{"-s", "{U}/status/200", "http://{CLOSED}/", "-w", "%{urlnum}\\n"}},
+		{args: []string{"-s", "{U}/short", "-w", "%{size_download}\\n"}},
+		{args: []string{"-s", "{U}/empty"}},
+		{args: []string{"-s", "--netrc-file", "n", "{U}/echo"}, files: map[string]string{"n": "machine 127.0.0.1 login nu password np\n"}},
+		{args: []string{"-s", "-n", "{U}/echo"}, files: map[string]string{".netrc": "default login du password dp\n"}},
+		{args: []string{"-s", "-X", "PUT", "-d", "x", "{U}/echo"}},
+		{args: []string{"-s", "-X", "DELETE", "{U}/echo"}},
+		{args: []string{"-s", "-L", "-d", "x", "{U}/code/302"}},
+		{args: []string{"-s", "-L", "-d", "x", "{U}/code/303"}},
+		{args: []string{"-s", "-L", "-d", "x", "{U}/code/307"}},
+		{args: []string{"-s", "-L", "-d", "x", "--post302", "{U}/code/302"}},
+		{args: []string{"-s", "-L", "-X", "POST", "{U}/code/302"}},
+		{args: []string{"-s", "-L", "-e", ";auto", "{U}/redir/1"}},
+		{args: []string{"-s", "{U}/a/../echo/./x"}},
+		{args: []string{"-s", "--path-as-is", "{U}/a/../echo"}},
+		{args: []string{"-s", "-I", "{U}/range", "-o", "hdr"}},
+		{args: []string{"-s", "--http1.0", "{U}/echo"}},
+		{args: []string{"-s", "-0", "-i", "{U}/range"}},
+		{args: []string{"-s", "--max-filesize", "5", "{U}/range"}},
+		{args: []string{"-s", "{U}/echo#frag", "-w", "%{url_effective}\\n"}},
+		{args: []string{"-s", "{U}/echo?q=1&r", "-w", "%{url.query} %{urle.query}\\n"}},
+		{args: []string{"-s", "-o", "/dev/null", "-w", "%{remote_ip} %{remote_port} %{local_ip} %{num_connects}\\n", "{U}/range"}},
+	}
+	for i, k := range cases {
+		t.Run(strconv.Itoa(i)+" "+strings.Join(k.args, " "), func(t *testing.T) {
+			want := runCompare(t, true, k, repl)
+			got := runCompare(t, false, k, repl)
+			if got.stdout != want.stdout {
+				t.Errorf("stdout:\n%s\nwant:\n%s\n%q\n%q", got.stdout, want.stdout, got.stdout, want.stdout)
+			}
+			if got.status != want.status {
+				t.Errorf("status %d, want %d (stderr %q, curl %q)", got.status, want.status, got.stderr, want.stderr)
+			}
+			if got.files != want.files {
+				t.Errorf("files:\n%s\nwant:\n%s", got.files, want.files)
+			}
+			if k.stderr && got.stderr != want.stderr {
+				t.Errorf("stderr %q, want %q", got.stderr, want.stderr)
+			}
+		})
+	}
+}

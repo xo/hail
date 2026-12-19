@@ -75,6 +75,11 @@ references:
     release: "2.15"
     license: GPL-3.0-or-later
     arch: cpio
+  curl:
+    program: curl
+    release: "8.24.0"
+    license: curl
+    arch: curl
   debianutils:
     program: debianutils of Debian
     release: "5.24"
@@ -113,6 +118,11 @@ references:
     release: "5.4.1"
     license: GPL-3.0-or-later
     arch: gawk
+  gettext:
+    program: GNU gettext-runtime
+    release: "1.0"
+    license: GPL-3.0-or-later
+    arch: gettext
   grep:
     program: GNU grep
     release: "3.12"
@@ -142,6 +152,11 @@ references:
     release: "20250605"
     license: BSD-3-Clause GPL-2.0-or-later
     arch: iputils
+  jq:
+    program: jq
+    release: "1.8.2"
+    license: MIT
+    arch: jq
   kmod:
     program: kmod
     release: "34.4"
@@ -184,7 +199,7 @@ references:
     arch: net-tools
   openbsd-netcat:
     program: netcat-openbsd of Debian
-    release: 1.239_1
+    release: "1.239_1"
     license: BSD-2-Clause BSD-3-Clause
     arch: openbsd-netcat
   patch:
@@ -284,9 +299,14 @@ references:
     arch: whois
   xz:
     program: XZ Utils
-    release: "5.8.4"
+    release: "5.8.5"
     license: GPL-2.0-or-later AND 0BSD AND LicenseRef-Public-Domain AND LGPL-2.1-or-later
     arch: xz
+  zip:
+    program: Info-ZIP Zip
+    release: "3.0"
+    license: custom
+    arch: zip
   z:
     program: z.sh of github.com/rupa/z
     release: "1.4"
@@ -315,7 +335,7 @@ suites:
   tar: "The tests of GNU tar 1.35, from its release."
   toybox: "The tests of toybox 0.8.15, under tests/ of its release."
   util-linux: "The tests of util-linux 2.42.4, from its release."
-  xz: "The tests of XZ Utils 5.8.4, from its release."
+  xz: "The tests of XZ Utils 5.8.5, from its release."
 
 applets:
   - name: "["
@@ -487,9 +507,11 @@ applets:
     reason: "Go decompresses both formats, and the output is the same bytes."
   - name: bzip2
     lists: [busybox]
-    tier: Later
+    tier: "2"
     reference: bzip2
-    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+    package: bzip2
+    job: stdin
+    reason: "It compresses with a copy of the writer of github.com/dsnet/compress/bzip2 in applets/bzip2/internal/bzip2w. The compressed bytes differ from those of bzip2, which D63 allows. Each program reads what the other writes, and the flags, names, messages and statuses are those of bzip2 (W156)."
   - name: cal
     lists: [busybox]
     tier: "2"
@@ -590,6 +612,22 @@ applets:
     package: cmp
     suites: [diffutils, busybox, toybox]
     reason: "Byte streams. `rev` follows util-linux."
+  - name: colrm
+    lists: [other]
+    tier: "1"
+    reference: util-linux
+    package: colrm
+    job: stdin
+    suites: [util-linux]
+    reason: "A filter of lines by the position of each character. It follows util-linux, with tabs and backspaces as util-linux counts them (W151)."
+  - name: column
+    lists: [other]
+    tier: "3"
+    reference: util-linux
+    package: column
+    job: stdin
+    suites: [util-linux]
+    reason: "It follows util-linux. The layout of a table that is too wide follows the algorithm of libsmartcols, and the output depends on it. It has no -C, no -r, -i and -p for trees, and no colors (W151)."
   - name: comm
     lists: [coreutils, busybox]
     tier: "2"
@@ -645,6 +683,14 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "The start and the end of the system, and its first process."
+  - name: curl
+    lists: [other]
+    tier: "3"
+    browser: false
+    reference: curl
+    package: curl
+    job: always
+    reason: "The maintainer decided on 2026-12-19 that curl is an applet on net/http of Go, with the flags that scripts use most, over HTTP and HTTPS (D64, W159). Its body, the headers of -i and -D, the variables of -w and its exit statuses follow curl. Its meter of progress, the text of -v and the text of its errors need not."
   - name: cut
     lists: [coreutils, busybox]
     tier: "1"
@@ -819,6 +865,13 @@ applets:
     lists: [busybox]
     tier: Out
     reason: Supervisors of services.
+  - name: envsubst
+    lists: [other]
+    tier: "1"
+    reference: gettext
+    package: envsubst
+    job: stdin
+    reason: "The maintainer chose it on 2026-12-19 (W152). It copies the standard input and puts the values of the variables of the environment in place of `$NAME` and `${NAME}`. It follows the envsubst of GNU gettext-runtime."
   - name: envuidgid
     lists: [busybox]
     tier: Out
@@ -1068,12 +1121,12 @@ applets:
     reason: "Go decompresses both formats, and the output is the same bytes."
   - name: gzip
     lists: [busybox]
-    tier: "3"
+    tier: "2"
     reference: gzip
     package: gzip
     job: stdin
     suites: [gzip, busybox, toybox]
-    reason: "The compressed bytes of Go differ from those of GNU gzip. A script that compares checksums of `.gz` files sees it."
+    reason: "It compresses with compress/flate. The compressed bytes differ from those of GNU gzip, which D63 allows. Each program reads what the other writes, and the flags, names, messages and statuses are those of GNU gzip (W156)."
   - name: halt
     lists: [busybox]
     tier: Out
@@ -1308,6 +1361,13 @@ applets:
     package: join
     suites: [coreutils]
     reason: "Fields and `--check-order`. Only the C locale at first, because the order of glibc in other locales is not in Go."
+  - name: jq
+    lists: [other]
+    tier: "3"
+    reference: jq
+    package: jq
+    job: stdin
+    reason: "The maintainer decided on 2026-12-19 that jq is an applet that runs gojq, a module, with the exception to rule 2 of D47 that awk has (D62, W158). It follows the flags, the messages and the exit statuses of jq 1.8 where gojq allows it. \"jq\" in docs/APPLETS.md says what is off."
   - name: kbd_mode
     lists: [busybox]
     tier: Out
@@ -1418,6 +1478,13 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: look
+    lists: [other]
+    tier: "2"
+    reference: util-linux
+    package: look
+    suites: [util-linux]
+    reason: "A binary search of a sorted file. It follows util-linux, which has -a and no -b. It reads the dictionary through the file system of the invocation (W151)."
   - name: losetup
     lists: [busybox]
     tier: Later
@@ -1452,10 +1519,12 @@ applets:
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: lsblk
     lists: [busybox]
-    tier: Later
+    tier: "3"
+    browser: false
     reference: util-linux
+    package: lsblk
     suites: [util-linux]
-    reason: "`mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks."
+    reason: "The block devices from `/sys`, the mounts and the properties of udev, in the tree, list, raw, pairs and JSON formats of util-linux, with many columns."
   - name: lsmod
     lists: [busybox]
     tier: "2"
@@ -1491,13 +1560,15 @@ applets:
     package: xz
     job: stdin
     suites: [xz]
-    reason: "A decompressor on github.com/ulikunitz/xz, the module that github.com/xo/magic uses, which streams the exact bytes in bounded memory (W121). The applet reads the containers itself, for the messages of xz. It does not compress."
+    reason: "A decompressor on github.com/ulikunitz/xz, the module that github.com/xo/magic uses, which streams the exact bytes in bounded memory (W121). The applet reads the containers itself, for the messages of xz. It compresses as `xz` does (W156)."
   - name: lzma
     lists: [busybox]
-    tier: Later
+    tier: "2"
     reference: xz
+    package: xz
+    job: stdin
     suites: [xz]
-    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+    reason: "xz with the .lzma format. The compressed bytes differ from those of xz, which D63 allows. Each program reads what the other writes (W156)."
   - name: lzop
     lists: [busybox]
     tier: Later
@@ -1686,15 +1757,21 @@ applets:
     reason: "Network clients, daemons and setup tools that are rare or run for long."
   - name: nc
     lists: [busybox]
-    tier: Later
+    tier: "3"
+    job: always
+    browser: false
     reference: openbsd-netcat
-    reason: "Each has its own output format and a network to test against. `nc` has two incompatible families, and follows openbsd-netcat, which Arch Linux installs. `ping` follows iputils (D51)."
+    package: nc
+    reason: "`nc` has two incompatible families, and follows openbsd-netcat, which Arch Linux installs (D51). It connects and listens over TCP, UDP and sockets of Unix through the part Sockets of the host. \"nc\" below lists the flags that are in (W157)."
   - name: netcat
     lists: [busybox]
-    tier: Later
+    tier: "3"
+    job: always
+    browser: false
     reference: openbsd-netcat
+    package: nc
     suites: [toybox]
-    reason: "The same program as `nc`, which follows openbsd-netcat (D51)."
+    reason: "The same program as `nc`, which follows openbsd-netcat (D51, W157)."
   - name: netstat
     lists: [busybox]
     tier: Later
@@ -1838,10 +1915,12 @@ applets:
     reason: "Each has its own output format and a network to test against. `nc` has two incompatible families, and follows openbsd-netcat, which Arch Linux installs. `ping` follows iputils (D51)."
   - name: pinky
     lists: [coreutils]
-    tier: Later
+    tier: "2"
+    browser: false
     reference: coreutils
+    package: who
     suites: [coreutils]
-    reason: "GNU reads utmp, or the sessions of systemd-logind in recent releases. An embedded image often has neither. `uptime` without the count of users is tier 2."
+    reason: "They read the utmp file of glibc, `/var/run/utmp`, as GNU coreutils reads it when it is built without systemd, as Arch Linux builds it. A system with no utmp file, such as one with only systemd-logind, gives no users."
   - name: pipe_progress
     lists: [busybox]
     tier: Out
@@ -1914,10 +1993,12 @@ applets:
     reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
   - name: pstree
     lists: [busybox]
-    tier: Later
+    tier: "2"
+    browser: false
     reference: psmisc
+    package: pstree
     suites: [psmisc]
-    reason: "The tree of processes, drawn with the characters of the terminal, as psmisc does."
+    reason: "The tree of processes from `/proc`, drawn with the characters of the terminal, as psmisc does."
   - name: ptx
     lists: [coreutils]
     tier: "3"
@@ -1987,6 +2068,13 @@ applets:
     tier: Later
     reference: debianutils
     reason: "They edit `/etc/shells`, a file of the system, as debianutils does."
+  - name: rename
+    lists: [other]
+    tier: "2"
+    reference: util-linux
+    package: rename
+    suites: [util-linux]
+    reason: "It follows rename of util-linux, and not the rename of Perl. It renames through the file system of the invocation (W151)."
   - name: renice
     lists: [busybox]
     tier: "2"
@@ -2310,6 +2398,13 @@ applets:
     package: split
     suites: [coreutils, toybox]
     reason: "Suffixes and `-n`. `--filter` runs a command with `sh -c`, through the dispatch of D48."
+  - name: sponge
+    lists: [other]
+    tier: "1"
+    reference: moreutils
+    package: sponge
+    job: stdin
+    reason: "The maintainer chose it on 2026-12-19 (W152). It reads the whole standard input, and then writes it to a file, or adds it with `-a`. It writes the file in place and not through a temporary file and a rename, so it keeps the file, its links and its mode."
   - name: ssl_client
     lists: [busybox]
     tier: Out
@@ -2554,9 +2649,11 @@ applets:
     reason: "Each needs a part of `vfs` from W84. `touch -d` needs the date parser of `date`. `chmod` and `mkdir -m` share the parser of symbolic modes."
   - name: ts
     lists: [busybox]
-    tier: Later
+    tier: "2"
     reference: moreutils
-    reason: "The `ts` of moreutils, with formats of time."
+    package: ts
+    job: stdin
+    reason: "The `ts` of moreutils, with the formats of strftime and `%.S`, `%.s` and `%.T`. It reads the time from the clock of the invocation. `-r` reads five forms of timestamps with its own rules, in place of the module Date::Parse of Perl, and gives the time since then as Time::Duration gives it (W152)."
   - name: tsort
     lists: [coreutils, busybox]
     tier: "2"
@@ -2693,7 +2790,7 @@ applets:
     package: xz
     job: stdin
     suites: [xz, busybox]
-    reason: "A decompressor on github.com/ulikunitz/xz, the module that github.com/xo/magic uses, which streams the exact bytes in bounded memory (W121). The applet reads the containers itself, for the messages of xz. It does not compress."
+    reason: "A decompressor on github.com/ulikunitz/xz, the module that github.com/xo/magic uses, which streams the exact bytes in bounded memory (W121). The applet reads the containers itself, for the messages of xz. It compresses as `xz` does (W156)."
   - name: unlzop
     lists: [busybox]
     tier: Later
@@ -2714,43 +2811,50 @@ applets:
     package: xz
     job: stdin
     suites: [xz]
-    reason: "A decompressor on github.com/ulikunitz/xz, the module that github.com/xo/magic uses, which streams the exact bytes in bounded memory (W121). The applet reads the containers itself, for the messages of xz. It does not compress."
+    reason: "A decompressor on github.com/ulikunitz/xz, the module that github.com/xo/magic uses, which streams the exact bytes in bounded memory (W121). The applet reads the containers itself, for the messages of xz. It compresses as `xz` does (W156)."
   - name: unzip
     lists: [busybox]
-    tier: Later
+    tier: "3"
     reference: unzip
+    package: zip
     suites: [busybox, toybox]
-    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+    reason: "archive/zip of Go reads the format. The applet lists, tests and extracts, and never writes outside the folder of the extraction, as tar does (W153)."
   - name: uptime
     lists: [coreutils, busybox]
-    tier: Later
+    tier: "2"
     browser: false
     reference: procps-ng
+    package: uptime
     suites: [procps-ng, busybox, toybox]
-    reason: "GNU reads utmp, or the sessions of systemd-logind in recent releases. An embedded image often has neither. `uptime` without the count of users is tier 2."
+    reason: "It reads `/proc/uptime` and `/proc/loadavg`. It counts the sessions of systemd-logind, or the users of the utmp file when systemd-logind has none, as procps-ng built with systemd counts them."
   - name: users
     lists: [coreutils, busybox]
-    tier: Later
+    tier: "2"
     browser: false
     reference: coreutils
+    package: who
     suites: [coreutils]
-    reason: "GNU reads utmp, or the sessions of systemd-logind in recent releases. An embedded image often has neither. `uptime` without the count of users is tier 2."
+    reason: "They read the utmp file of glibc, `/var/run/utmp`, as GNU coreutils reads it when it is built without systemd, as Arch Linux builds it. A system with no utmp file, such as one with only systemd-logind, gives no users."
   - name: usleep
     lists: [busybox]
     tier: Out
     reason: Commands of BusyBox only. A script for a host does not use them.
   - name: uudecode
     lists: [busybox]
-    tier: Later
+    tier: "2"
     reference: sharutils
+    package: uuencode
+    job: stdin
     suites: [sharutils, toybox]
-    reason: "Few systems use them now. The maintainer moved them to later on 2026-12-06."
+    reason: "The maintainer moved it to later on 2026-12-06, and asked for it on 2026-12-19 (W152). It reads the forms of uuencode and of base64, and makes the file with the mode of the header. It reads no `.sharrc` and has no `--save-opts` and no `--load-opts`."
   - name: uuencode
     lists: [busybox]
-    tier: Later
+    tier: "2"
     reference: sharutils
+    package: uuencode
+    job: stdin
     suites: [sharutils, busybox, toybox]
-    reason: "Few systems use them now. The maintainer moved them to later on 2026-12-06."
+    reason: "The maintainer moved it to later on 2026-12-06, and asked for it on 2026-12-19 (W152). It writes the header with the mode of the file, and the forms of uuencode and of base64 with `-m`. It reads no `.sharrc` and has no `--save-opts` and no `--load-opts`."
   - name: uuidgen
     lists: [busybox]
     tier: "2"
@@ -2791,11 +2895,12 @@ applets:
     reason: They write disks or change the root of the system.
   - name: w
     lists: [busybox]
-    tier: Later
+    tier: "2"
     browser: false
     reference: procps-ng
+    package: uptime
     suites: [procps-ng]
-    reason: "utmp and `/proc`, with the format of procps-ng."
+    reason: "The sessions of systemd-logind, or the utmp file when systemd-logind has none, and `/proc`, with the format of procps-ng."
   - name: wall
     lists: [busybox]
     tier: Later
@@ -2824,10 +2929,13 @@ applets:
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
   - name: wget
     lists: [busybox]
-    tier: Later
+    tier: "3"
+    job: always
+    browser: false
     reference: wget
+    package: wget
     suites: [busybox]
-    reason: "Each has its own output format and a network to test against. `nc` has two incompatible families, and follows openbsd-netcat, which Arch Linux installs. `ping` follows iputils (D51)."
+    reason: "GNU Wget over HTTP and HTTPS, with the flags that scripts and Dockerfiles use. The files, the exit statuses and the lines of `-nv` and `-S` keep the form of wget, and the meter of progress need not match, in the spirit of D64. \"wget\" below lists what is out (W157)."
   - name: which
     lists: [busybox]
     tier: "2"
@@ -2837,11 +2945,12 @@ applets:
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: who
     lists: [coreutils, busybox]
-    tier: Later
+    tier: "2"
     browser: false
     reference: coreutils
+    package: who
     suites: [coreutils]
-    reason: "GNU reads utmp, or the sessions of systemd-logind in recent releases. An embedded image often has neither. `uptime` without the count of users is tier 2."
+    reason: "They read the utmp file of glibc, `/var/run/utmp`, as GNU coreutils reads it when it is built without systemd, as Arch Linux builds it. A system with no utmp file, such as one with only systemd-logind, gives no users."
   - name: whoami
     lists: [coreutils, busybox]
     tier: "1"
@@ -2872,10 +2981,12 @@ applets:
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: xz
     lists: [busybox]
-    tier: Later
+    tier: "2"
     reference: xz
+    package: xz
+    job: stdin
     suites: [xz]
-    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+    reason: "It compresses the .xz, .lzma and raw formats with github.com/ulikunitz/xz/lzma, and writes the .xz container itself. The compressed bytes differ from those of xz, which D63 allows. Each program reads what the other writes, and the flags, names, messages and statuses are those of xz (W156)."
   - name: xzcat
     lists: [busybox]
     tier: "2"
@@ -2883,7 +2994,7 @@ applets:
     package: xz
     job: stdin
     suites: [xz, toybox]
-    reason: "A decompressor on github.com/ulikunitz/xz, the module that github.com/xo/magic uses, which streams the exact bytes in bounded memory (W121). The applet reads the containers itself, for the messages of xz. It does not compress."
+    reason: "A decompressor on github.com/ulikunitz/xz, the module that github.com/xo/magic uses, which streams the exact bytes in bounded memory (W121). The applet reads the containers itself, for the messages of xz. It compresses as `xz` does (W156)."
   - name: "yes"
     lists: [coreutils, busybox]
     tier: "1"
@@ -2909,3 +3020,9 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: zip
+    lists: [other]
+    tier: "3"
+    reference: zip
+    package: zip
+    reason: "The maintainer asked for zip on 2026-12-19. It writes with archive/zip of Go, and its bytes can differ from those of Info-ZIP, while each reads what the other writes (D63, W153)."

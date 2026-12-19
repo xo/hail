@@ -1,0 +1,23 @@
+NAME          ZONED ZONE-SZ ZONE-NR ZONE-AMAX ZONE-OMAX ZONE-APP ZONE-WGRAN
+loop0         none       0B       0         0         0       0B         0B
+sda           none       0B       0         0         0       0B         0B
+|-sda1        none       0B       0         0         0       0B         0B
+`-sda2        none       0B       0         0         0       0B         0B
+  `-cryptroot none       0B       0         0         0       0B         0B
+    |-vg-root none       0B       0         0         0       0B         0B
+    `-vg-home none       0B       0         0         0       0B         0B
+sdb           none       0B       0         0         0       0B         0B
+`-sdb1        none       0B       0         0         0       0B         0B
+sdc           none       0B       0         0         0       0B         0B
+`-sdc1        none       0B       0         0         0       0B         0B
+  `-md0       none       0B       0         0         0       0B         0B
+sdd           none       0B       0         0         0       0B         0B
+`-sdd1        none       0B       0         0         0       0B         0B
+  `-md0       none       0B       0         0         0       0B         0B
+sr0           none       0B       0         0         0       0B         0B
+zram0         none       0B       0         0         0       0B         0B
+nvme0n1       none       0B       0         0         0       0B         0B
+|-nvme0n1p1   none       0B       0         0         0       0B         0B
+|-nvme0n1p2   none       0B       0         0         0       0B         0B
+`-nvme0n1p3   none       0B       0         0         0       0B         0B
+--- status 0

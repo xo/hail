@@ -1,0 +1,88 @@
+# The answers of lsblk from util-linux 2.42.4 to the cases in testdata/applets/lsblk.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: lsblk from util-linux 2.42.4
+cases:
+- name: a system with no devices
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a system with no devices as JSON
+  stdout: "{\n   \"blockdevices\": [\n\n   ]\n}\n"
+  stderr: ""
+  status: 0
+- name: a system with no devices as JSON with all the columns
+  stdout: "{\n   \"blockdevices\": [\n\n   ]\n}\n"
+  stderr: ""
+  status: 0
+- name: a system with no devices as pairs
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a system with no devices as a list
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a device that does not exist
+  stdout: ""
+  stderr: "lsblk: /dev/hail-no-such-device: No such file or directory\n"
+  status: 32
+- name: two devices that do not exist
+  stdout: "{\n   \"blockdevices\": [\n\n   ]\n}\n"
+  stderr: "lsblk: /dev/hail-no-such-device: No such file or directory\nlsblk: hail-no-such-device: No such file or directory\n"
+  status: 32
+- name: JSON and pairs
+  stdout: ""
+  stderr: "lsblk: options --json and --pairs cannot be combined\n"
+  status: 1
+- name: pairs and JSON
+  stdout: ""
+  stderr: "lsblk: options --pairs and --json cannot be combined\n"
+  status: 1
+- name: a list and a raw list
+  stdout: ""
+  stderr: "lsblk: options --raw and --list cannot be combined\n"
+  status: 1
+- name: the file systems and all the columns
+  stdout: ""
+  stderr: "lsblk: options --output-all and --fs cannot be combined\n"
+  status: 1
+- name: the columns and all the columns
+  stdout: ""
+  stderr: "lsblk: options --output and --output-all cannot be combined\n"
+  status: 1
+- name: majors to exclude and to include
+  stdout: ""
+  stderr: "lsblk: options --exclude and --include cannot be combined\n"
+  status: 1
+- name: a list of majors that is not a number
+  stdout: ""
+  stderr: "lsblk: failed to parse list 'x'\n"
+  status: 1
+- name: a list of majors with an empty item
+  stdout: ""
+  stderr: "lsblk: failed to parse list '1,,2'\n"
+  status: 1
+- name: a major past the range
+  stdout: ""
+  stderr: "lsblk: failed to parse list '99999999999999999999999': Numerical result out of range\n"
+  status: 1
+- name: an unknown column
+  stdout: ""
+  stderr: "lsblk: unknown column: HAIL\n"
+  status: 1
+- name: a column with a comma after it
+  stdout: ""
+  stderr: "lsblk: unknown column: NAME,\n"
+  status: 1
+- name: an empty list of columns
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "lsblk: invalid option -- 'Z'\nTry 'lsblk --help' for more information.\n"
+  status: 1
+- name: a flag with no value
+  stdout: ""
+  stderr: "lsblk: option requires an argument -- 'o'\nTry 'lsblk --help' for more information.\n"
+  status: 1

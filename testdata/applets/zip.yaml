@@ -1,0 +1,130 @@
+# The cases of the applet zip (D51). internal/cmd/appletgolden records the
+# answers of Info-ZIP Zip 3.0 to them in golden/zip.yaml. The bytes of an
+# archive that the applet writes can differ from those of Info-ZIP (D63),
+# so each case writes its archive outside the working folder, as ../a.zip,
+# or with --out ../o.zip. The answers then hold the messages, the status
+# and the files that zip leaves in the folder, and not the archive. The
+# unit tests check the archives: Info-ZIP unzip reads what the applet
+# writes, and the applet reads what Info-ZIP zip writes. Info-ZIP walks a
+# folder in the order of the file system, and the applet in the order of
+# the names. A tmpfs lists the newest file first, so each case makes the
+# files of a folder in the reverse order of their names. u.zip is the
+# archive of the same name in unzip.yaml.
+cases:
+  - name: add a file
+    args: [zip, ../a.zip, c]
+    files: &tree
+      - {path: d, dir: true}
+      - {path: d/e, dir: true}
+      - {path: d/b, data: "bb\n", mode: "0600"}
+      - {path: d/a, data: "a\n"}
+      - {path: c, data: "c\n"}
+  - name: add a folder without recursion
+    args: [zip, ../a.zip, d]
+    files: *tree
+  - name: add a folder with recursion
+    args: [zip, -r, ../a.zip, d, c]
+    files: *tree
+  - name: add without folders
+    args: [zip, -rD, ../a.zip, d]
+    files: *tree
+  - name: the flag after the archive
+    args: [zip, ../a.zip, -r, d]
+    files: *tree
+  - name: quiet
+    args: [zip, -qr, ../a.zip, d]
+    files: *tree
+  - name: junk the paths
+    args: [zip, -j, ../a.zip, d/a, c]
+    files: *tree
+  - name: junk the paths of a folder
+    args: [zip, -rj, ../a.zip, d]
+    files: *tree
+  - name: exclude
+    args: [zip, -r, ../a.zip, d, c, -x, "*b", c]
+    files: *tree
+  - name: exclude a folder
+    args: [zip, -r, ../a.zip, d, -x, "d/e/*"]
+    files: *tree
+  - name: move into the archive
+    args: [zip, -rm, ../a.zip, d, c]
+    files: *tree
+  - name: move one file
+    args: [zip, -m, ../a.zip, d/a]
+    files: *tree
+  - name: the names from the standard input
+    args: [zip, -@, ../a.zip]
+    stdin: "c\nd/a\n"
+    files: *tree
+  - name: the names from the standard input and the command line
+    args: [zip, ../a.zip, -@, d/b]
+    stdin: "c\n"
+    files: *tree
+  - name: compress
+    args: [zip, ../a.zip, big]
+    files: &big
+      - {path: big, data: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"}
+  - name: store
+    args: [zip, "-0", ../a.zip, big]
+    files: *big
+  - name: compress the most
+    args: [zip, "-9", ../a.zip, big]
+    files: *big
+  - name: compress the least
+    args: [zip, "-1", ../a.zip, big]
+    files: *big
+  - name: add a link
+    args: [zip, ../a.zip, l]
+    files: &link
+      - {path: l, link: d/a}
+      - {path: d, dir: true}
+      - {path: d/a, data: "a\n"}
+  - name: store a link
+    args: [zip, -y, ../a.zip, l]
+    files: *link
+  - name: the suffix of the archive
+    args: [zip, ../a, c]
+    files: *tree
+  - name: add to an archive
+    args: [zip, u.zip, c, --out, ../o.zip]
+    files: &u
+      - {path: u.zip, data64: "UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihnJgwDAwAAAAMAAAADABwAZC9iVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGJiClBLAwQUAAAACACDGCIo5xfumBQAAAC4CwAAAwAcAGJpZ1VUCQADJcBuOHEiJmt1eAsAAQToAwAABOgDAADtwTEBAAAAwqDai28ND6AAAIB3A1BLAwQKAAAAAACDGCIoHZ37BAoAAAAKAAAAAQAcAHhVVAkAAyXAbjhxIiZrdXgLAAEE6AMAAAToAwAAIyEvYmluL3NoClBLAQIeAwoAAAAAAIMYIigHoerdAgAAAAIAAAADABgAAAAAAAEAAACkgQAAAABkL2FVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwECHgMKAAAAAACDGCIoZyYMAwMAAAADAAAAAwAYAAAAAAABAAAAgIE/AAAAZC9iVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DFAAAAAgAgxgiKOcX7pgUAAAAuAsAAAMAGAAAAAAAAQAAAKSBfwAAAGJpZ1VUBQADJcBuOHV4CwABBOgDAAAE6AMAAFBLAQIeAwoAAAAAAIMYIigdnfsECgAAAAoAAAABABgAAAAAAAEAAADtgdAAAAB4VVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsFBgAAAAAEAAQAIgEAABUBAAAAAA=="}
+      - {path: d, dir: true}
+      - {path: d/a, data: "a\n"}
+      - {path: c, data: "c\n"}
+  - name: replace in an archive
+    args: [zip, u.zip, d/a, c, --out, ../o.zip]
+    files: *u
+  - name: update an archive
+    args: [zip, -u, u.zip, d/a, c, --out, ../o.zip]
+    files: *u
+  - name: delete from an archive
+    args: [zip, -d, u.zip, d/b, --out, ../o.zip]
+    files: *u
+  - name: delete with a pattern
+    args: [zip, u.zip, -d, "d/*", --out, ../o.zip]
+    files: *u
+  - name: delete a name that is not there
+    args: [zip, -d, u.zip, nothere, --out, ../o.zip]
+    files: *u
+  - name: delete every member
+    args: [zip, -d, u.zip, "*", --out, ../o.zip]
+    files: *u
+  - name: delete quietly
+    args: [zip, -qd, u.zip, x, --out, ../o.zip]
+    files: *u
+  - name: nothing to add
+    args: [zip, ../a.zip]
+    files: *tree
+  - name: a missing file
+    args: [zip, ../a.zip, nothere]
+    files: *tree
+  - name: a missing file and one that is there
+    args: [zip, ../a.zip, c, nothere]
+    files: *tree
+  - name: a bad flag
+    args: [zip, -Q, ../a.zip, c]
+    files: *tree
+  - name: an exclude without a pattern
+    args: [zip, ../a.zip, c, -x]
+    files: *tree

@@ -1,6 +1,6 @@
-# The answers of xz (XZ Utils) 5.8.4 to the cases in testdata/applets/unxz.yaml,
+# The answers of xz (XZ Utils) 5.8.5 to the cases in testdata/applets/unxz.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: xz (XZ Utils) 5.8.4
+reference: xz (XZ Utils) 5.8.5
 cases:
 - name: decompress
   stdout: ""

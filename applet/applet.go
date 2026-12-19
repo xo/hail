@@ -117,6 +117,8 @@ type Invocation struct {
 	argp bool
 	// synopsis is the line of Spec.Synopsis, after Parse.
 	synopsis string
+	// hint is the line of Spec.Hint, after Parse.
+	hint string
 }
 
 // Name returns the name that ran the applet, Args[0], as it is. The GNU

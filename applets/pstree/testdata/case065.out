@@ -1,0 +1,77 @@
+systemd splash
+  |-?
+  |  `-o3
+  |-?
+  |  `-o2
+  |-?
+  |  `-o1
+  |-agetty -o -p -- \\u --noclear -lin
+  |-cron -n
+  |   `-3*[{cron}]
+  |-dbus-daemon --system--address=
+  |-edge
+  |   |-a\\b x\\y
+  |   |   `-kid \\\\\\\\\\\\\\\\\\\\ ..+
+  |   |-c1  bc
+  |   |-c2 b c
+  |   |-c3 
+  |   |-c4 bc
+  |   |-c5 b
+  |   |-c6
+  |   |-c7
+  |   |-m
+  |   |  `-c1
+  |   |-m
+  |   |  `-c2
+  |   |-m
+  |   |  `-c1
+  |   |-m
+  |   |  `-c1
+  |   |-paren) x (y
+  |   |-tab\011name a\011b \177
+  |   |-th
+  |   |   |-kid
+  |   |   |   `-{kid}
+  |   |   `-3*[{th}]
+  |   |-t\303\251st
+  |   |-u1
+  |   |   `-u2
+  |   |       `-u3
+  |   |-w
+  |   |-w
+  |   |-w
+  |   |-x arg
+  |   |  `-y
+  |   `-zz...
+  |-nginx
+  |   |-nginx
+  |   |   `-cat
+  |   |-nginx
+  |   |   `-cat
+  |   |-nginx
+  |   |   `-cat
+  |   `-nginx
+  |-sshd
+  |   `-sshd
+  |       `-sshd
+  |           `-bash
+  |               |-sleep 100
+  |               |-sleep 100
+  |               |-sleep 200
+  |               |-sudo -s
+  |               |   `-bash
+  |               |       `-top -d ...
+  |               `-vim /etc/hosts
+  |-systemd --user
+  |   |-(sd-pam)
+  |   |-a_process_with
+  |   |   `-(x y)
+  |   |-firefox
+  |   |   |-Isolated Web Co ...
+  |   |   |-Isolated Web Co ...
+  |   |   |-RDD Process ...
+  |   |   `-4*[{firefox}]
+  |   `-pipewire
+  |       `-2*[{pipewire}]
+  `-systemd-journal
+--- status 0

@@ -1,0 +1,4 @@
+NAME      MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS
+nvme0n1p1 259:1    0   1G  0 part /hail-test/efi
+                                  /hail-test/boot
+--- status 0

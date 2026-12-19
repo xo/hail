@@ -1,13 +1,16 @@
-// Package bzip2 holds the applets bunzip2 and bzcat, which follow bzip2
-// 1.0.8 (D47, D51). They decompress with compress/bzip2. Go has no
-// compressor of bzip2, so -z is refused. bzip2 reads its flags by hand,
-// among the files and in any order, and so do the applets.
+// Package bzip2 holds the applets bzip2, bunzip2 and bzcat, which follow
+// bzip2 1.0.8 (D47, D51). They decompress with compress/bzip2, and compress
+// with the package bzip2w, a copy of the writer of
+// github.com/dsnet/compress/bzip2. The compressed bytes differ from those
+// of bzip2, which D63 allows: bzip2 reads them, and the applets read what
+// bzip2 writes. bzip2 reads its flags by hand, among the files and in
+// any order, and so do the applets.
 package bzip2
 
 import (
 	"bufio"
-	"compress/bzip2"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -20,27 +23,67 @@ import (
 
 // The applets.
 var (
+	// Bzip2 is the applet bzip2, which compresses by default.
+	Bzip2 = &applet.Command{Name: "bzip2", Run: func(ctx context.Context, inv *applet.Invocation) applet.Result {
+		return run(ctx, inv, opCompress, false)
+	}}
 	// Bunzip2 is the applet bunzip2.
 	Bunzip2 = &applet.Command{Name: "bunzip2", Run: func(ctx context.Context, inv *applet.Invocation) applet.Result {
-		return run(ctx, inv, false)
+		return run(ctx, inv, opDecompress, false)
 	}}
 	// Bzcat is the applet bzcat.
 	Bzcat = &applet.Command{Name: "bzcat", Run: func(ctx context.Context, inv *applet.Invocation) applet.Result {
-		return run(ctx, inv, true)
+		return run(ctx, inv, opDecompress, true)
 	}}
 )
 
 // recoverText ends the report of a damaged file.
 const recoverText = "You can use the `bzip2recover' program to attempt to recover\ndata from undamaged sections of corrupted files.\n\n"
 
+// adviseText is the advice of bzip2 after a damaged file.
+const adviseText = "\nIt is possible that the compressed file(s) have become corrupted.\nYou can use the -tvv option to test integrity of such files.\n\n" + recoverText
+
+// opMode is what bzip2 does.
+type opMode int
+
+// The operations.
+const (
+	opCompress opMode = iota
+	opDecompress
+	opTest
+)
+
+// srcMode says where the data comes from and goes to.
+type srcMode int
+
+// The modes of the sources: from the standard input to the standard
+// output, from a file to a file, and from a file to the standard output.
+const (
+	srcI2O srcMode = iota
+	srcF2F
+	srcF2O
+)
+
 // options holds the flags.
 type options struct {
-	stdout  bool
+	op      opMode
+	src     srcMode
 	force   bool
 	keep    bool
-	test    bool
+	small   bool
 	quiet   bool
-	verbose bool
+	verbose int
+	// level is the size of a block, in units of 100k.
+	level int
+}
+
+// bail ends bzip2 after the message of an error, with its status.
+type bail struct {
+	status int
+}
+
+func (b *bail) Error() string {
+	return fmt.Sprintf("bzip2 ends with the status %d", b.status)
 }
 
 // bz runs one command line.
@@ -49,27 +92,29 @@ type bz struct {
 	o      options
 	prog   string
 	status int
-	// errors counts the calls of setStatus, to know whether a file failed.
-	errors int
 	out    *bufio.Writer
-	// failed is true when a test with -t failed, and bad when the last
-	// file was damaged.
+	// failed is true when a test with -t failed.
 	failed bool
-	bad    bool
 	// garbage is true when the last file had trailing garbage.
 	garbage bool
-	// pad is the length of the longest name, to which -v pads.
-	pad int
+	// outExisted is true when the output file of the last file existed
+	// before.
+	outExisted bool
+	// longest is the length of the longest name, at least 7, to which -v
+	// pads.
+	longest int
+	// names counts the names of files, and processed the files started.
+	names, processed int
 }
 
 // spec returns the flags, for the help.
 func spec() applet.Spec {
 	return applet.Spec{
-		Usage:    "decompress each FILE, or the standard input, from the format of bzip2",
+		Usage:    "compress or decompress each FILE, or the standard input, in the format of bzip2",
 		Operands: "[FILE]...",
 		Flags: ox.Flags().
-			Bool("decompress", "decompress, which is the only action of hail", ox.Short("d")).
-			Bool("compress", "compress, which hail cannot do", ox.Short("z")).
+			Bool("decompress", "decompress", ox.Short("d")).
+			Bool("compress", "compress", ox.Short("z")).
 			Bool("keep", "keep the input files", ox.Short("k")).
 			Bool("force", "overwrite files that exist", ox.Short("f")).
 			Bool("test", "test the compressed files", ox.Short("t")).
@@ -77,9 +122,9 @@ func spec() applet.Spec {
 			Bool("quiet", "write fewer messages", ox.Short("q")).
 			Bool("verbose", "write the name of each file", ox.Short("v")).
 			Bool("license", "show the version", ox.Short("L")).
-			Bool("small", "do nothing more; hail does not save memory", ox.Short("s")).
-			Bool("fast", "do nothing; the block size matters only for compression", ox.Short("1")).
-			Bool("best", "do nothing; the block size matters only for compression", ox.Short("9")),
+			Bool("small", "compress in blocks of at most 200k", ox.Short("s")).
+			Bool("fast", "compress in blocks of 100k; -2 to -8 give the sizes between", ox.Short("1")).
+			Bool("best", "compress in blocks of 900k, which is the default", ox.Short("9")),
 	}
 }
 
@@ -91,117 +136,194 @@ func help(inv *applet.Invocation, w io.Writer) {
 	c.Parse(spec())
 }
 
-// run runs bunzip2, and bzcat with cat.
-func run(ctx context.Context, inv *applet.Invocation, cat bool) applet.Result {
-	b := &bz{inv: inv, prog: inv.ShortName()}
-	b.o.stdout = cat
-	var files []string
-	flags := true
+// run runs the applets, with the operation op, and with cat for bzcat.
+func run(ctx context.Context, inv *applet.Invocation, op opMode, cat bool) applet.Result {
+	b := &bz{inv: inv, prog: inv.ShortName(), longest: 7}
+	// bzip2 chooses what it does by the name that runs it.
+	if strings.Contains(b.prog, "unzip") || strings.Contains(b.prog, "UNZIP") {
+		op = opDecompress
+	}
+	for _, s := range []string{"z2cat", "Z2CAT", "zcat", "ZCAT"} {
+		if strings.Contains(b.prog, s) {
+			op, cat = opDecompress, true
+		}
+	}
 	// bzip2 reads the words of BZIP2 and then of BZIP before its command
 	// line, as if they came first on it.
 	args, _ := inv.EnvArgs(func(v string) ([]string, error) { return applet.Fields(v), nil }, "BZIP2", "BZIP")
-	for _, a := range args[1:] {
+	args = args[1:]
+	var files []string
+	flags := true
+	for _, a := range args {
 		switch {
-		case !flags || a == "-" || !strings.HasPrefix(a, "-"):
-			files = append(files, a)
-			continue
-		case a == "--":
+		case a == "--" && flags:
 			flags = false
-			continue
+		case flags && strings.HasPrefix(a, "-"):
+		default:
+			files = append(files, a)
+			b.longest = max(b.longest, len(a))
 		}
-		if res, ok := b.flag(a); !ok {
+	}
+	b.names = len(files)
+	b.o.op, b.o.level = op, 9
+	b.o.src = srcF2F
+	if cat {
+		b.o.src = srcF2O
+	}
+	if len(files) == 0 {
+		b.o.src = srcI2O
+	}
+	// bzip2 reads the short flags first, and then the long flags.
+	for _, a := range args {
+		if a == "--" {
+			break
+		}
+		if strings.HasPrefix(a, "-") && !strings.HasPrefix(a, "--") {
+			if res, ok := b.shortFlags(a); !ok {
+				return res
+			}
+		}
+	}
+	for _, a := range args {
+		if a == "--" {
+			break
+		}
+		if res, ok := b.longFlag(a); !ok {
 			return res
 		}
 	}
-	if b.o.stdout && b.o.test {
+	b.o.verbose = min(b.o.verbose, 4)
+	if b.o.op == opCompress && b.o.small && b.o.level > 2 {
+		b.o.level = 2
+	}
+	if b.o.op == opTest && b.o.src == srcF2O {
 		fmt.Fprintf(inv.Stderr, "%s: -c and -t cannot be used together.\n", b.prog)
 		return applet.Exit(1)
 	}
-	for _, f := range files {
-		b.pad = max(b.pad, len(f))
+	if b.o.src == srcF2O && len(files) == 0 {
+		b.o.src = srcI2O
 	}
 	b.out = bufio.NewWriterSize(inv.Stdout, 32*1024)
-	if len(files) == 0 {
-		files = []string{"-"}
+	if b.o.src == srcI2O {
+		files = []string{""}
 	}
 	for _, name := range files {
 		if ctx.Err() != nil {
 			return applet.Canceled(ctx)
 		}
-		if err := b.file(ctx, name); err != nil {
-			if ctx.Err() != nil {
-				return applet.Canceled(ctx)
-			}
-			return inv.WriteError(err)
+		if name != "" {
+			b.processed++
 		}
+		var err error
+		if b.o.op == opCompress {
+			err = b.compress(ctx, name)
+		} else {
+			err = b.file(ctx, name)
+		}
+		if err == nil {
+			continue
+		}
+		if ctx.Err() != nil {
+			return applet.Canceled(ctx)
+		}
+		var e *bail
+		if errors.As(err, &e) {
+			// bzip2 ends at once, and the standard output may be what
+			// failed.
+			_ = b.out.Flush()
+			return applet.Exit(max(b.status, e.status))
+		}
+		return inv.WriteError(err)
 	}
 	if err := b.out.Flush(); err != nil {
 		return inv.WriteError(err)
 	}
-	if b.failed && !b.o.quiet {
-		fmt.Fprintf(inv.Stderr, "\n%s", recoverText)
+	if b.failed {
+		if !b.o.quiet {
+			fmt.Fprintf(inv.Stderr, "\n%s", recoverText)
+		}
+		b.setStatus(2)
 	}
 	return applet.Exit(b.status)
 }
 
-// flag reads the flag word a. It returns false with the result of a
-// flag that ends the run.
-func (b *bz) flag(a string) (applet.Result, bool) {
-	if strings.HasPrefix(a, "--") {
-		switch a {
-		case "--stdout":
-			b.o.stdout = true
-		case "--decompress", "--small", "--fast", "--best", "--repetitive-fast", "--repetitive-best", "--exponential":
-		case "--force":
-			b.o.force = true
-		case "--keep":
-			b.o.keep = true
-		case "--test":
-			b.o.test = true
-		case "--quiet":
-			b.o.quiet = true
-		case "--verbose":
-			b.o.verbose = true
-		case "--help":
-			help(b.inv, b.inv.Stdout)
-			return applet.Exit(0), false
-		case "--version", "--license":
-			b.inv.WriteVersion()
-			return applet.Exit(0), false
-		case "--compress":
-			return b.noCompress(), false
-		default:
-			return b.badFlag(a), false
-		}
-		return applet.Result{}, true
-	}
+// shortFlags reads the word a of short flags. It returns false with the
+// result of a flag that ends the run.
+func (b *bz) shortFlags(a string) (applet.Result, bool) {
 	for _, c := range a[1:] {
 		switch c {
 		case 'c':
-			b.o.stdout = true
-		case 'd', 's':
+			b.o.src = srcF2O
+		case 'd':
+			b.o.op = opDecompress
+		case 'z':
+			b.o.op = opCompress
 		case 'f':
 			b.o.force = true
+		case 't':
+			b.o.op = opTest
 		case 'k':
 			b.o.keep = true
-		case 't':
-			b.o.test = true
+		case 's':
+			b.o.small = true
 		case 'q':
 			b.o.quiet = true
 		case 'v':
-			b.o.verbose = true
+			b.o.verbose++
 		case 'h':
 			help(b.inv, b.inv.Stdout)
 			return applet.Exit(0), false
 		case 'L', 'V':
 			b.inv.WriteVersion()
 			return applet.Exit(0), false
-		case 'z':
-			return b.noCompress(), false
 		default:
 			if c >= '1' && c <= '9' {
+				b.o.level = int(c - '0')
 				continue
 			}
+			return b.badFlag(a), false
+		}
+	}
+	return applet.Result{}, true
+}
+
+// longFlag reads the word a, when it is a long flag. It returns false
+// with the result of a flag that ends the run.
+func (b *bz) longFlag(a string) (applet.Result, bool) {
+	switch a {
+	case "--stdout":
+		b.o.src = srcF2O
+	case "--decompress":
+		b.o.op = opDecompress
+	case "--compress":
+		b.o.op = opCompress
+	case "--force":
+		b.o.force = true
+	case "--test":
+		b.o.op = opTest
+	case "--keep":
+		b.o.keep = true
+	case "--small":
+		b.o.small = true
+	case "--quiet":
+		b.o.quiet = true
+	case "--version", "--license":
+		b.inv.WriteVersion()
+		return applet.Exit(0), false
+	case "--exponential":
+	case "--repetitive-best", "--repetitive-fast":
+		fmt.Fprintf(b.inv.Stderr, "%s: %s is redundant in versions 0.9.5 and above\n", b.prog, a)
+	case "--fast":
+		b.o.level = 1
+	case "--best":
+		b.o.level = 9
+	case "--verbose":
+		b.o.verbose++
+	case "--help":
+		help(b.inv, b.inv.Stdout)
+		return applet.Exit(0), false
+	default:
+		if strings.HasPrefix(a, "--") {
 			return b.badFlag(a), false
 		}
 	}
@@ -215,18 +337,8 @@ func (b *bz) badFlag(a string) applet.Result {
 	return applet.Exit(1)
 }
 
-// noCompress refuses -z.
-func (b *bz) noCompress() applet.Result {
-	fmt.Fprintf(b.inv.Stderr, "%s: hail cannot compress in the format of bzip2\n", b.prog)
-	return applet.Exit(1)
-}
-
 // setStatus raises the status to s.
 func (b *bz) setStatus(s int) {
-	b.errors++
-	if s == 2 {
-		b.bad = true
-	}
 	b.status = max(b.status, s)
 }
 
@@ -236,157 +348,76 @@ var suffixes = []struct{ in, out string }{
 	{".bz2", ""}, {".bz", ""}, {".tbz2", ".tar"}, {".tbz", ".tar"},
 }
 
-// outName returns the name of the file that decompressing name gives.
-func outName(name string) (string, bool) {
-	for _, s := range suffixes {
-		if strings.HasSuffix(name, s.in) && len(name) > len(s.in) {
-			return name[:len(name)-len(s.in)] + s.out, true
-		}
+// verboseName writes the name of a file for -v, padded to the longest.
+func (b *bz) verboseName(name string) {
+	if b.o.verbose > 0 {
+		fmt.Fprintf(b.inv.Stderr, "  %s: %s", name, strings.Repeat(" ", max(b.longest-len(name), 0)))
 	}
-	return name + ".out", false
 }
 
-// file decompresses the file name, or the standard input for "-". It
-// returns only an error of the standard output.
-func (b *bz) file(ctx context.Context, name string) error {
-	if name == "-" {
-		var w io.Writer = b.out
-		if b.o.test {
-			w = io.Discard
-		}
-		return b.decompress(ctx, w, b.inv.Stdin, "(stdin)", "(stdout)", "")
-	}
-	fi, err := b.inv.Stat(name)
-	if err != nil {
-		fmt.Fprintf(b.inv.Stderr, "%s: Can't open input file %s: %s.\n", b.prog, name, applet.ErrorText(err))
-		b.setStatus(1)
-		return nil
-	}
-	if fi.IsDir() {
-		fmt.Fprintf(b.inv.Stderr, "%s: Input file %s is a directory.\n", b.prog, name)
-		b.setStatus(1)
-		return nil
-	}
-	if !fi.Mode().IsRegular() {
-		fmt.Fprintf(b.inv.Stderr, "%s: Input file %s is not a normal file.\n", b.prog, name)
-		b.setStatus(1)
-		return nil
-	}
-	f, err := b.inv.Open(name)
-	if err != nil {
-		fmt.Fprintf(b.inv.Stderr, "%s: Can't open input file %s: %s.\n", b.prog, name, applet.ErrorText(err))
-		b.setStatus(1)
-		return nil
-	}
-	defer f.Close()
-	switch {
-	case b.o.test:
-		b.verboseName(name)
-		return b.decompress(ctx, io.Discard, f, name, "", "")
-	case b.o.stdout:
-		b.verboseName(name)
-		before := b.errors
-		if err := b.decompress(ctx, b.out, f, name, "(stdout)", ""); err != nil || !b.o.verbose {
-			return err
-		}
-		if b.errors == before {
-			fmt.Fprintf(b.inv.Stderr, "  done\n")
-		}
-		return nil
-	}
-	out, ok := outName(name)
-	if !ok && !b.o.quiet {
-		fmt.Fprintf(b.inv.Stderr, "%s: Can't guess original name for %s -- using %s\n", b.prog, name, out)
-	}
-	if _, err := b.inv.Lstat(out); err == nil {
-		if !b.o.force {
-			fmt.Fprintf(b.inv.Stderr, "%s: Output file %s already exists.\n", b.prog, out)
-			b.setStatus(1)
-			return nil
-		}
-		if fsys, rel, err := b.inv.Resolve(out); err == nil {
-			_ = vfs.Remove(fsys, rel)
+// fail ends bzip2 with the status ec, as cleanUpAndFail of bzip2 does.
+// When remove is true, it deletes the output file out of the input file
+// in, if in still exists.
+func (b *bz) fail(ec int, remove bool, in, out string) error {
+	if remove && b.o.src == srcF2F && b.o.op != opTest {
+		if _, err := b.inv.Stat(in); err == nil {
+			if !b.o.quiet {
+				fmt.Fprintf(b.inv.Stderr, "%s: Deleting output file %s, if it exists.\n", b.prog, out)
+			}
+			fsys, rel, err := b.inv.Resolve(out)
+			if err == nil {
+				err = vfs.Remove(fsys, rel)
+			}
+			if err != nil && !errors.Is(err, fs.ErrNotExist) {
+				fmt.Fprintf(b.inv.Stderr, "%s: WARNING: deletion of output file (apparently) failed.\n", b.prog)
+			}
+		} else {
+			fmt.Fprintf(b.inv.Stderr, "%s: WARNING: deletion of output file suppressed\n", b.prog)
+			fmt.Fprintf(b.inv.Stderr, "%s:    since input file no longer exists.  Output file\n", b.prog)
+			fmt.Fprintf(b.inv.Stderr, "%s:    `%s' may be incomplete.\n", b.prog, out)
+			fmt.Fprintf(b.inv.Stderr, "%s:    I suggest doing an integrity test (bzip2 -tv) of it.\n", b.prog)
 		}
 	}
-	if !b.decompressFile(ctx, f, name, out, fi) {
-		return nil
+	if !b.o.quiet && b.names > 0 && b.processed < b.names {
+		fmt.Fprintf(b.inv.Stderr, "%s: WARNING: some files have not been processed:\n%s:    %d specified on command line, %d not processed yet.\n\n",
+			b.prog, b.prog, b.names, b.names-b.processed)
 	}
-	if b.o.verbose {
-		fmt.Fprintf(b.inv.Stderr, "  done\n")
+	return &bail{ec}
+}
+
+// ioError reports the error err of a read or a write, and ends bzip2, as
+// ioError of bzip2 does.
+func (b *bz) ioError(err error, remove bool, in, out string) error {
+	fmt.Fprintf(b.inv.Stderr, "\n%s: I/O or other error, bailing out.  Possible reason follows.\n%s: %s\n", b.prog, b.prog, applet.ErrorText(err))
+	b.showNames(in, out)
+	return b.fail(1, remove, in, out)
+}
+
+// writeFailed reports the error err of a write to the output out. A pipe
+// without a reader ends bzip2 as SIGPIPE does, so its error goes back to
+// run as it is.
+func (b *bz) writeFailed(err error, in, out string) error {
+	if out == "(stdout)" && applet.IsPipe(err) {
+		return err
 	}
-	if !b.o.keep {
-		// Windows refuses to remove a file that is open.
-		_ = f.Close()
-		if fsys, rel, err := b.inv.Resolve(name); err == nil {
-			_ = vfs.Remove(fsys, rel)
-		}
+	return b.ioError(err, true, in, out)
+}
+
+// flush writes what the standard output holds, as bzip2 does after each
+// file.
+func (b *bz) flush(in, out string) error {
+	if err := b.out.Flush(); err != nil {
+		return b.writeFailed(err, in, out)
 	}
 	return nil
 }
 
-// verboseName writes the name of a file for -v, padded to the longest.
-func (b *bz) verboseName(name string) {
-	if b.o.verbose {
-		fmt.Fprintf(b.inv.Stderr, "  %s: %s", name, strings.Repeat(" ", b.pad-len(name)))
+// showNames writes the names of the input and the output after an error.
+func (b *bz) showNames(in, out string) {
+	if !b.o.quiet {
+		fmt.Fprintf(b.inv.Stderr, "\tInput file = %s, output file = %s\n", in, out)
 	}
 }
-
-// decompressFile decompresses in into the new file out, a piece at a
-// time, and gives it the mode and the times of fi. Like bzip2, it creates
-// out with the mode 600 before it reads, keeps that mode after trailing
-// garbage, and deletes out after an error. It reports false after an
-// error.
-func (b *bz) decompressFile(ctx context.Context, in io.Reader, name, out string, fi fs.FileInfo) bool {
-	f, err := b.inv.OpenFile(out, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o600)
-	if err != nil {
-		b.createError(out, err)
-		return false
-	}
-	b.verboseName(name)
-	b.bad = false
-	w := bufio.NewWriterSize(f, 64*1024)
-	err = b.decompress(ctx, w, in, name, out, out)
-	if err == nil {
-		err = w.Flush()
-	}
-	if cerr := f.Close(); err == nil {
-		err = cerr
-	}
-	if err != nil || b.bad || ctx.Err() != nil {
-		if fsys, rel, rerr := b.inv.Resolve(out); rerr == nil {
-			_ = vfs.Remove(fsys, rel)
-		}
-		if err != nil && ctx.Err() == nil {
-			b.createError(out, err)
-		}
-		return false
-	}
-	if !b.garbage {
-		if fsys, rel, rerr := b.inv.Resolve(out); rerr == nil {
-			err = vfs.Chmod(fsys, rel, fi.Mode().Perm())
-			_ = vfs.Chtimes(fsys, rel, fi.ModTime(), fi.ModTime(), true)
-		}
-	}
-	if err != nil {
-		b.createError(out, err)
-		return false
-	}
-	return true
-}
-
-// createError reports that the output file name cannot be created or
-// written.
-func (b *bz) createError(name string, err error) {
-	fmt.Fprintf(b.inv.Stderr, "%s: Can't create output file %s: %s.\n", b.prog, name, applet.ErrorText(err))
-	b.setStatus(1)
-}
-
-// The errors of compress/bzip2, by their text.
-const (
-	errMagic        = "bzip2 data invalid: bad magic value"
-	errContinuation = "bzip2 data invalid: bad magic value in continuation file"
-	errChecksum     = "checksum mismatch"
-)
 
 // ctxReader stops a read when the context ends.
 type ctxReader struct {
@@ -401,110 +432,71 @@ func (c *ctxReader) Read(p []byte) (int, error) {
 	return c.r.Read(p)
 }
 
-// decompress writes the data of in to w. name names the input and out the
-// output in the messages, and remove names the file to delete after an
-// error, or "". It returns only an error of the output.
-func (b *bz) decompress(ctx context.Context, w io.Writer, in io.Reader, name, out, remove string) error {
-	// bzip2 reads the data in pieces of 5000 bytes, and writes each piece
-	// that it reads whole. It checks a block, and the end of the stream,
-	// in the read that gives the last byte of the block, and after an
-	// error it writes nothing of that read. So the data streams to w a
-	// piece at a time, one piece behind the reader. After an error, the
-	// piece that the error cut is left out, and so is the piece before
-	// it when the error came before any byte of the next piece. The
-	// garbage after the end of the stream is not an error of the data.
-	b.garbage = false
-	r := bzip2.NewReader(&ctxReader{ctx, in})
-	piece, held := make([]byte, 5000), make([]byte, 0, 5000)
-	var err error
-	for {
-		var n int
-		n, err = io.ReadFull(r, piece)
-		if err == io.EOF || err == io.ErrUnexpectedEOF {
-			err = nil
-		}
-		whole := err == nil && n == len(piece)
-		if whole || err == nil || err.Error() == errContinuation || n > 0 {
-			if _, werr := w.Write(held); werr != nil {
-				return werr
-			}
-		}
-		if whole {
-			piece, held = held[:cap(held)], piece
-			continue
-		}
-		if err == nil || err.Error() == errContinuation {
-			if _, werr := w.Write(piece[:n]); werr != nil {
-				return werr
-			}
-		}
-		break
+// otherLinks returns the number of other hard links to the file name, as
+// countHardLinks of bzip2 does with lstat.
+func (b *bz) otherLinks(name string) uint64 {
+	fi, err := b.inv.Lstat(name)
+	if err != nil {
+		return 0
 	}
-	switch {
-	case err == nil:
-		if b.o.test && b.o.verbose {
-			fmt.Fprintf(b.inv.Stderr, "  ok\n")
-		}
-		return nil
-	case ctx.Err() != nil:
-		return ctx.Err()
+	if st, ok := vfs.StatOf(fi); ok && st.Nlink > 1 {
+		return st.Nlink - 1
 	}
-	text := err.Error()
-	switch {
-	case text == errContinuation:
-		if !b.o.quiet {
-			if b.o.test && b.o.verbose {
-				fmt.Fprintf(b.inv.Stderr, "\n")
-			}
-			fmt.Fprintf(b.inv.Stderr, "\n%s: %s: trailing garbage after EOF ignored\n", b.prog, name)
-		}
-		if b.o.test && b.o.verbose {
-			fmt.Fprintf(b.inv.Stderr, "  ok\n")
-		}
-		b.garbage = true
-		return nil
-	case text == errMagic && b.o.test:
-		b.failed = true
-		if b.o.verbose {
-			fmt.Fprintf(b.inv.Stderr, "  bad magic number (file not created by bzip2)\n")
-		} else {
-			fmt.Fprintf(b.inv.Stderr, "%s: %s: bad magic number (file not created by bzip2)\n", b.prog, name)
-		}
-		b.setStatus(2)
-		return nil
-	case text == errMagic:
-		fmt.Fprintf(b.inv.Stderr, "%s: %s is not a bzip2 file.\n", b.prog, name)
-		b.setStatus(2)
-		return nil
+	return 0
+}
+
+// isRegular reports whether name is a regular file, by lstat, as
+// notAStandardFile of bzip2 does.
+func (b *bz) isRegular(name string) bool {
+	fi, err := b.inv.Lstat(name)
+	return err == nil && fi.Mode().IsRegular()
+}
+
+// exists reports whether the file name opens, as fileExists of bzip2
+// does with fopen.
+func (b *bz) exists(name string) bool {
+	f, err := b.inv.Open(name)
+	if err != nil {
+		return false
 	}
-	if b.o.test && strings.HasSuffix(text, errChecksum) {
-		b.failed = true
-		if b.o.verbose {
-			fmt.Fprintf(b.inv.Stderr, "  data integrity (CRC) error in data\n")
-		} else {
-			fmt.Fprintf(b.inv.Stderr, "%s: %s: data integrity (CRC) error in data\n", b.prog, name)
-		}
-		b.setStatus(2)
-		return nil
+	_ = f.Close()
+	return true
+}
+
+// remove deletes the file name, and returns the error.
+func (b *bz) remove(name string) error {
+	fsys, rel, err := b.inv.Resolve(name)
+	if err != nil {
+		return err
 	}
-	if b.o.test {
-		b.failed = true
-		if b.o.verbose {
-			fmt.Fprintf(b.inv.Stderr, "\n")
-		}
+	return vfs.Remove(fsys, rel)
+}
+
+// setTimes gives the file name the times of the input file fi, as
+// applySavedTimeInfoToOutputFile of bzip2 does.
+func (b *bz) setTimes(name string, fi fs.FileInfo) {
+	atime := fi.ModTime()
+	if st, ok := vfs.StatOf(fi); ok && !st.Atime.IsZero() {
+		atime = st.Atime
 	}
-	if strings.HasSuffix(text, errChecksum) {
-		fmt.Fprintf(b.inv.Stderr, "\n%s: Data integrity error when decompressing.\n", b.prog)
-	} else {
-		fmt.Fprintf(b.inv.Stderr, "\n%s: Compressed file ends unexpectedly;\n\tperhaps it is corrupted?  *Possible* reason follows.\n%s: Success\n", b.prog, b.prog)
+	if fsys, rel, err := b.inv.Resolve(name); err == nil {
+		_ = vfs.Chtimes(fsys, rel, atime, fi.ModTime(), true)
 	}
-	if out == "" {
-		out = "(none)"
+}
+
+// setMode gives the file name the mode and the owner of the input file fi,
+// as applySavedFileAttrToOutputFile of bzip2 does. It returns an error of
+// the mode. A failure to set the owner is not an error.
+func (b *bz) setMode(name string, fi fs.FileInfo) error {
+	fsys, rel, err := b.inv.Resolve(name)
+	if err != nil {
+		return err
 	}
-	fmt.Fprintf(b.inv.Stderr, "\tInput file = %s, output file = %s\n\nIt is possible that the compressed file(s) have become corrupted.\nYou can use the -tvv option to test integrity of such files.\n\n%s", name, out, recoverText)
-	if remove != "" {
-		fmt.Fprintf(b.inv.Stderr, "%s: Deleting output file %s, if it exists.\n", b.prog, remove)
+	if err := vfs.Chmod(fsys, rel, fi.Mode()&(fs.ModePerm|fs.ModeSetuid|fs.ModeSetgid|fs.ModeSticky)); err != nil {
+		return err
 	}
-	b.setStatus(2)
+	if st, ok := vfs.StatOf(fi); ok {
+		_ = vfs.Chown(fsys, rel, st.UID, st.GID)
+	}
 	return nil
 }

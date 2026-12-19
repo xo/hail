@@ -1,0 +1,255 @@
+# The answers of curl 8.24.0 (x86_64-pc-linux-gnu) libcurl/8.24.0 OpenSSL/4.1.1 zlib/1.4 brotli/1.2.1 zstd/1.6.0 libidn2/2.3.8 libpsl/0.21.5 libssh2/1.11.1 nghttp2/1.71.0 ngtcp2/1.26.0 nghttp3/1.19.0 mit-krb5/1.22.3 to the cases in testdata/applets/curl.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: curl 8.24.0 (x86_64-pc-linux-gnu) libcurl/8.24.0 OpenSSL/4.1.1 zlib/1.4 brotli/1.2.1 zstd/1.6.0 libidn2/2.3.8 libpsl/0.21.5 libssh2/1.11.1 nghttp2/1.71.0 ngtcp2/1.26.0 nghttp3/1.19.0 mit-krb5/1.22.3
+cases:
+- name: no arguments
+  stdout: ""
+  stderr: "curl: try 'curl --help' for more information\n"
+  status: 2
+- name: an unknown option
+  stdout: ""
+  stderr: "curl: option --bogus: is unknown\ncurl: try 'curl --help' for more information\n"
+  status: 2
+- name: an unknown short option
+  stdout: ""
+  stderr: "curl: option -s!: is unknown\ncurl: try 'curl --help' for more information\n"
+  status: 2
+- name: an unknown option after no-
+  stdout: ""
+  stderr: "curl: option --no-bogus: is unknown\ncurl: try 'curl --help' for more information\n"
+  status: 2
+- name: an option that cannot be turned off
+  stdout: ""
+  stderr: "curl: option --no-max-time: the given option cannot be reversed with a --no- prefix\ncurl: try 'curl --help' for more information\n"
+  status: 2
+- name: a missing parameter
+  stdout: ""
+  stderr: "curl: option -o: requires parameter\ncurl: try 'curl --help' for more information\n"
+  status: 2
+- name: a missing parameter in a group
+  stdout: ""
+  stderr: "curl: option -sSo: requires parameter\ncurl: try 'curl --help' for more information\n"
+  status: 2
+- name: a missing parameter of a long option
+  stdout: ""
+  stderr: "curl: option --url: requires parameter\ncurl: try 'curl --help' for more information\n"
+  status: 2
+- name: a bad number
+  stdout: ""
+  stderr: "curl: option --max-time: expected a proper numerical parameter\ncurl: try 'curl --help' for more information\n"
+  status: 2
+- name: a bad number after =
+  stdout: ""
+  stderr: "curl: option --max-time=abc: expected a proper numerical parameter\ncurl: try 'curl --help' for more information\n"
+  status: 2
+- name: a negative count
+  stdout: ""
+  stderr: "curl: option --retry: expected a positive numerical parameter\ncurl: try 'curl --help' for more information\n"
+  status: 2
+- name: a negative time
+  stdout: ""
+  stderr: "curl: option -m: expected a proper numerical parameter\ncurl: try 'curl --help' for more information\n"
+  status: 2
+- name: a bad offset
+  stdout: ""
+  stderr: "curl: option -C: expected a proper numerical parameter\ncurl: try 'curl --help' for more information\n"
+  status: 2
+- name: a bad connect timeout
+  stdout: ""
+  stderr: "curl: option --connect-timeout: expected a proper numerical parameter\ncurl: try 'curl --help' for more information\n"
+  status: 2
+- name: no URL
+  stdout: ""
+  stderr: "curl: (2) no URL specified\ncurl: try 'curl --help' for more information\n"
+  status: 2
+- name: no URL after an option that takes it
+  stdout: ""
+  stderr: "curl: (2) no URL specified\ncurl: try 'curl --help' for more information\n"
+  status: 2
+- name: an unknown protocol
+  stdout: ""
+  stderr: "curl: (1) Protocol \"foo\" not supported\n"
+  status: 1
+- name: no host
+  stdout: ""
+  stderr: "curl: (3) URL rejected: No host present\n"
+  status: 3
+- name: a bad port
+  stdout: ""
+  stderr: "curl: (3) URL rejected: Port number was not a decimal number between 0 and 65535\n"
+  status: 3
+- name: a bad IPv6 address
+  stdout: ""
+  stderr: ""
+  status: 3
+- name: a closed port
+  stdout: ""
+  stderr: ""
+  status: 7
+- name: a closed port with an output
+  stdout: ""
+  stderr: ""
+  status: 7
+- name: the variables of a failed transfer
+  stdout: |
+    000|7|http://127.0.0.1:1/x|0|-1|-1||GET|http||out||0|0|1|127.0.0.1|http://127.0.0.1:1/x
+  stderr: ""
+  status: 7
+- name: a failed transfer and onerror
+  stdout: |
+    failed 7
+  stderr: ""
+  status: 7
+- name: the escapes of write-out
+  stdout: "a\tb\rc\\\\d % %{\n"
+  stderr: ""
+  status: 7
+- name: an unknown variable of write-out
+  stdout: "|000\n"
+  stderr: "curl: unknown --write-out variable: 'bogus'\n"
+  status: 7
+- name: write-out from a file
+  stdout: code 000 7
+  stderr: ""
+  status: 7
+  files:
+  - path: fmt
+    data: |
+      code %{http_code} %{exitcode}
+    mode: "644"
+- name: write-out from a file that does not exist
+  stdout: ""
+  stderr: "curl: option -w: error encountered when reading a file\ncurl: try 'curl --help' for more information\n"
+  status: 26
+- name: a method with a body and HEAD
+  stdout: ""
+  stderr: "Warning: You can only select one HTTP request method! You asked for both POST \nWarning: (-d, --data) and HEAD (-I, --head).\n"
+  status: 2
+- name: silent HEAD and data
+  stdout: ""
+  stderr: ""
+  status: 2
+- name: data from a file that does not exist
+  stdout: ""
+  stderr: "curl: Failed to open nofile\ncurl: option -d: error encountered when reading a file\ncurl: try 'curl --help' for more information\n"
+  status: 26
+- name: silent data from a file that does not exist
+  stdout: ""
+  stderr: "curl: option -d: error encountered when reading a file\ncurl: try 'curl --help' for more information\n"
+  status: 26
+- name: a header file that does not exist
+  stdout: ""
+  stderr: "curl: option -H: error encountered when reading a file\ncurl: try 'curl --help' for more information\n"
+  status: 26
+- name: an upload that does not exist
+  stdout: ""
+  stderr: "curl: cannot open 'nofile'\ncurl: try 'curl --help' for more information\n"
+  status: 26
+- name: a config file that does not exist
+  stdout: ""
+  stderr: "curl: option -K: error encountered when reading a file\ncurl: try 'curl --help' for more information\n"
+  status: 26
+- name: a config file with a bad option
+  stdout: ""
+  stderr: "curl: option -K: found an unknown config option\ncurl: try 'curl --help' for more information\n"
+  status: 2
+  files:
+  - path: cfg
+    data: |
+      silent
+      bogus
+    mode: "644"
+- name: a config file with the URL
+  stdout: |
+    7 http://127.0.0.1:1/c
+  stderr: ""
+  status: 7
+  files:
+  - path: cfg
+    data: "# a comment\nsilent\nwrite-out = \"%{exitcode} %{url}\\n\"\nurl = \"http://127.0.0.1:1/c\"\n"
+    mode: "644"
+- name: a config file from the standard input
+  stdout: |
+    7
+  stderr: ""
+  status: 7
+- name: a CA file that does not exist
+  stdout: ""
+  stderr: "curl: option --cacert: is badly used here\ncurl: try 'curl --help' for more information\n"
+  status: 2
+- name: two URLs that fail
+  stdout: |
+    0 7
+    1 7
+  stderr: ""
+  status: 7
+- name: a URL after --
+  stdout: |
+    http://127.0.0.1:1/
+  stderr: ""
+  status: 7
+- name: a closed proxy
+  stdout: |
+    7
+  stderr: ""
+  status: 7
+- name: a closed proxy from the environment
+  stdout: |
+    7
+  stderr: ""
+  status: 7
+- name: no proxy for a host
+  stdout: |
+    7
+  stderr: ""
+  status: 7
+- name: retries of a refused connection
+  stdout: |
+    1 7
+  stderr: ""
+  status: 7
+- name: no retry of a refused connection
+  stdout: |
+    0 7
+  stderr: ""
+  status: 7
+- name: a time out with a closed port
+  stdout: |
+    7
+  stderr: ""
+  status: 7
+- name: options mixed with URLs
+  stdout: |
+    http://127.0.0.1:1/a
+    http://127.0.0.1:1/b
+  stderr: ""
+  status: 7
+- name: a URL with no scheme
+  stdout: |
+    http://127.0.0.1:1/x http
+  stderr: ""
+  status: 7
+- name: a URL with dots
+  stdout: |
+    http://127.0.0.1:1/b/c
+  stderr: ""
+  status: 7
+- name: a URL with dots kept
+  stdout: |
+    http://127.0.0.1:1/a/../b
+  stderr: ""
+  status: 7
+- name: a URL with a query and a fragment
+  stdout: "q=1|f|/p|http://127.0.0.1:1/p?q=1#f\n"
+  stderr: ""
+  status: 7
+- name: get with data on a closed port
+  stdout: |
+    http://127.0.0.1:1/p?x&a=1&b=2
+  stderr: ""
+  status: 7
+- name: get with a space in the data
+  stdout: |
+    3
+  stderr: ""
+  status: 3

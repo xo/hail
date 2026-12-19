@@ -1,0 +1,23 @@
+NAME                      KNAME          PKNAME       PATH
+/dev/loop0                /dev/loop0                  /dev/loop0
+/dev/sda                  /dev/sda                    /dev/sda
+|-/dev/sda1               /dev/sda1      /dev/sda     /dev/sda1
+`-/dev/sda2               /dev/sda2      /dev/sda     /dev/sda2
+  `-/dev/mapper/cryptroot /dev/dm-0      /dev/sda2    /dev/mapper/cryptroot
+    |-/dev/mapper/vg-root /dev/dm-1      /dev/dm-0    /dev/mapper/vg-root
+    `-/dev/mapper/vg-home /dev/dm-2      /dev/dm-0    /dev/mapper/vg-home
+/dev/sdb                  /dev/sdb                    /dev/sdb
+`-/dev/sdb1               /dev/sdb1      /dev/sdb     /dev/sdb1
+/dev/sdc                  /dev/sdc                    /dev/sdc
+`-/dev/sdc1               /dev/sdc1      /dev/sdc     /dev/sdc1
+  `-/dev/md0              /dev/md0       /dev/sdc1    /dev/md0
+/dev/sdd                  /dev/sdd                    /dev/sdd
+`-/dev/sdd1               /dev/sdd1      /dev/sdd     /dev/sdd1
+  `-/dev/md0              /dev/md0       /dev/sdd1    /dev/md0
+/dev/sr0                  /dev/sr0                    /dev/sr0
+/dev/zram0                /dev/zram0                  /dev/zram0
+/dev/nvme0n1              /dev/nvme0n1                /dev/nvme0n1
+|-/dev/nvme0n1p1          /dev/nvme0n1p1 /dev/nvme0n1 /dev/nvme0n1p1
+|-/dev/nvme0n1p2          /dev/nvme0n1p2 /dev/nvme0n1 /dev/nvme0n1p2
+`-/dev/nvme0n1p3          /dev/nvme0n1p3 /dev/nvme0n1 /dev/nvme0n1p3
+--- status 0

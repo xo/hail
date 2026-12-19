@@ -1,0 +1,112 @@
+pstree
+pstree -p
+pstree -a
+pstree -c
+pstree -n
+pstree -u
+pstree -l
+pstree -A
+pstree -U
+pstree -G
+pstree -g
+pstree -T
+pstree -t
+pstree -ap
+pstree -ac
+pstree -ag
+pstree -au
+pstree -at
+pstree -al
+pstree -np
+pstree -nc
+pstree -pu
+pstree -gu
+pstree -pg
+pstree -cu
+pstree -tT
+pstree -pT
+pstree 212
+pstree -p 212
+pstree -a 212
+pstree 2
+pstree 0
+pstree 131
+pstree -p 131
+pstree 950
+pstree 999
+pstree 00212
+pstree -s 213
+pstree -s -p 304
+pstree -s 542
+pstree -su 542
+pstree -s 9
+pstree -s 999
+pstree -u 540
+pstree ken
+pstree -u ken
+pstree -p ken
+pstree -a ken
+pstree root
+pstree http
+pstree dbus
+pstree nobody
+pstree 12abc
+pstree 1 2
+pstree -a 500
+pstree -A -a 500
+pstree -U -a 500
+pstree -G -a 500
+pstree -A -U
+pstree -U -A
+pstree -G -A
+pstree -U -G
+COLUMNS=40 pstree
+COLUMNS=40 pstree -p
+COLUMNS=40 pstree -a
+COLUMNS=40 pstree -U
+COLUMNS=40 pstree -G
+COLUMNS=40 pstree -l
+COLUMNS=40 pstree -al
+COLUMNS=17 pstree 500
+COLUMNS=16 pstree -U 500
+COLUMNS=6 pstree
+COLUMNS=5 pstree
+COLUMNS=1 pstree
+COLUMNS=8 pstree -a
+COLUMNS=3 pstree -a
+COLUMNS=12 pstree -a 405
+COLUMNS=30 pstree -a 405
+COLUMNS=60 pstree -a 405
+COLUMNS=61 pstree -a 405
+COLUMNS=62 pstree -a 405
+COLUMNS=63 pstree -a 405
+COLUMNS=64 pstree -a 405
+COLUMNS=65 pstree -a 405
+COLUMNS=18 pstree -a 502
+COLUMNS=23 pstree -a 502
+COLUMNS=20 pstree -a 506
+COLUMNS=0x20 pstree
+COLUMNS=040 pstree
+COLUMNS=0 pstree
+COLUMNS=-5 pstree
+COLUMNS=x pstree
+COLUMNS=+30 pstree
+COLUMNS=30x pstree
+TERM=xterm pstree -H 504
+TERM=xterm pstree -H 504 -a
+TERM=xterm pstree -H 504 -s 504
+TERM=xterm pstree -H 999
+TERM=xterm pstree -H 0
+TERM=xterm pstree -H x
+TERM=xterm pstree -H 504x
+TERM=xterm pstree -H -5
+TERM=xterm pstree -h -H 504
+TERM=xterm pstree -h
+pstree -H 504
+pstree -h
+TERM=nosuchterm pstree -H 504
+TERM=dumb pstree -H 504
+TERM=vt100 pstree -H 504
+pstree -C x
+pstree -x
+pstree -- -1

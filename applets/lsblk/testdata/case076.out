@@ -1,0 +1,4 @@
+NAME  MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS
+loop0   7:0    0   1G  1 loop /hail-test/snap/core
+loop1   7:1    0   0B  0 loop 
+--- status 0

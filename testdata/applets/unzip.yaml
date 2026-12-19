@@ -1,0 +1,259 @@
+# The cases of the applet unzip (D51). internal/cmd/appletgolden records
+# the answers of Info-ZIP UnZip 6.00 to them in golden/unzip.yaml. Info-ZIP
+# Zip 3.0 wrote the archives in base64, with TZ=UTC0, so that the applet
+# reads what the reference writes (D63). Each file in them has the time
+# 2000-01-02 03:04:05 UTC. a.zip holds d/, d/a, d/b with the mode 600,
+# big, which zip compressed, and x with the mode 755, without the extra
+# fields of Unix. u.zip holds d/a, d/b, big and x with those fields, and
+# no entry for d/. s.zip holds d/a and a symbolic link l to d/a. crc.zip
+# is a.zip with a wrong byte in d/a. Python wrote evil.zip, whose names
+# reach outside the folder, and whose link lnk to .. comes before the
+# member lnk/pwned. empty.zip has no member.
+cases:
+  - name: extract
+    args: [unzip, a.zip]
+    files:
+      - {path: a.zip, data64: &a "UEsDBAoAAAAAAIMYIigAAAAAAAAAAAAAAAACAAAAZC9QSwMECgAAAAAAgxgiKAeh6t0CAAAAAgAAAAMAAABkL2FhClBLAwQKAAAAAACDGCIoZyYMAwMAAAADAAAAAwAAAGQvYmJiClBLAwQUAAAACACDGCIo5xfumBQAAAC4CwAAAwAAAGJpZ+3BMQEAAADCoNqLbw0PoAAAgHcDUEsDBAoAAAAAAIMYIigdnfsECgAAAAoAAAABAAAAeCMhL2Jpbi9zaApQSwECHgMKAAAAAACDGCIoAAAAAAAAAAAAAAAAAgAAAAAAAAAAABAA7UEAAAAAZC9QSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAAAAAAAAABAAAApIEgAAAAZC9hUEsBAh4DCgAAAAAAgxgiKGcmDAMDAAAAAwAAAAMAAAAAAAAAAQAAAICBQwAAAGQvYlBLAQIeAxQAAAAIAIMYIijnF+6YFAAAALgLAAADAAAAAAAAAAEAAACkgWcAAABiaWdQSwECHgMKAAAAAACDGCIoHZ37BAoAAAAKAAAAAQAAAAAAAAABAAAA7YGcAAAAeFBLBQYAAAAABQAFAPIAAADFAAAAAAA="}
+  - name: extract into a new folder
+    args: [unzip, a.zip, -d, out]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: extract into a folder that exists
+    args: [unzip, -d, out, a.zip]
+    files:
+      - {path: a.zip, data64: *a}
+      - {path: out, dir: true}
+  - name: extract members with the fields of Unix
+    args: [unzip, u.zip]
+    files:
+      - {path: u.zip, data64: &u "UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihnJgwDAwAAAAMAAAADABwAZC9iVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGJiClBLAwQUAAAACACDGCIo5xfumBQAAAC4CwAAAwAcAGJpZ1VUCQADJcBuOHEiJmt1eAsAAQToAwAABOgDAADtwTEBAAAAwqDai28ND6AAAIB3A1BLAwQKAAAAAACDGCIoHZ37BAoAAAAKAAAAAQAcAHhVVAkAAyXAbjhxIiZrdXgLAAEE6AMAAAToAwAAIyEvYmluL3NoClBLAQIeAwoAAAAAAIMYIigHoerdAgAAAAIAAAADABgAAAAAAAEAAACkgQAAAABkL2FVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwECHgMKAAAAAACDGCIoZyYMAwMAAAADAAAAAwAYAAAAAAABAAAAgIE/AAAAZC9iVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DFAAAAAgAgxgiKOcX7pgUAAAAuAsAAAMAGAAAAAAAAQAAAKSBfwAAAGJpZ1VUBQADJcBuOHV4CwABBOgDAAAE6AMAAFBLAQIeAwoAAAAAAIMYIigdnfsECgAAAAoAAAABABgAAAAAAAEAAADtgdAAAAB4VVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsFBgAAAAAEAAQAIgEAABUBAAAAAA=="}
+  - name: junk the paths into a folder
+    args: [unzip, -j, u.zip, -d, out]
+    files:
+      - {path: u.zip, data64: *u}
+  - name: extract some members
+    args: [unzip, a.zip, d/a, x]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: extract with a pattern
+    args: [unzip, a.zip, "d/*"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: a pattern that matches across folders
+    args: [unzip, a.zip, "*a"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: a pattern with a set
+    args: [unzip, a.zip, "[bx]*"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: extract with excludes
+    args: [unzip, a.zip, -x, big, "d/*"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: excludes before a folder
+    args: [unzip, a.zip, -x, big, -d, out]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: an exclude that matches nothing
+    args: [unzip, -q, a.zip, -x, nothere]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: exclude every member
+    args: [unzip, a.zip, -x, "*"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: a name that matches nothing
+    args: [unzip, a.zip, nothere]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: a name that matches and one that does not
+    args: [unzip, a.zip, x, nothere]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: junk the paths
+    args: [unzip, -j, a.zip]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: quiet
+    args: [unzip, -q, a.zip]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: quieter
+    args: [unzip, -qq, a.zip]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: overwrite
+    args: [unzip, -o, a.zip, d/a]
+    files:
+      - {path: a.zip, data64: *a}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n"}
+  - name: never overwrite
+    args: [unzip, -n, a.zip]
+    files:
+      - {path: a.zip, data64: *a}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n"}
+  - name: no answer to the question
+    args: [unzip, a.zip]
+    files:
+      - {path: a.zip, data64: *a}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n"}
+  - name: answer no
+    args: [unzip, a.zip]
+    stdin: "n\n"
+    files:
+      - {path: a.zip, data64: *a}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n"}
+  - name: answer yes
+    args: [unzip, a.zip]
+    stdin: "y\n"
+    files:
+      - {path: a.zip, data64: *a}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n"}
+  - name: answer all
+    args: [unzip, a.zip]
+    stdin: "A\n"
+    files:
+      - {path: a.zip, data64: *a}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n"}
+      - {path: x, data: "old\n"}
+  - name: answer none
+    args: [unzip, a.zip]
+    stdin: "N\n"
+    files:
+      - {path: a.zip, data64: *a}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n"}
+      - {path: x, data: "old\n"}
+  - name: a folder in the place of a file
+    args: [unzip, -o, a.zip, x]
+    files:
+      - {path: a.zip, data64: *a}
+      - {path: x, dir: true}
+  - name: to the standard output
+    args: [unzip, -p, a.zip, d/b, d/a]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: every member to the standard output
+    args: [unzip, -p, a.zip]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: list
+    args: [unzip, -l, a.zip]
+    env: [TZ=UTC0]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: list in another zone
+    args: [unzip, -l, u.zip]
+    env: [TZ=EST5]
+    files:
+      - {path: u.zip, data64: *u}
+  - name: list some members
+    args: [unzip, -l, a.zip, "d/*", nothere]
+    env: [TZ=UTC0]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: list one member
+    args: [unzip, -l, a.zip, x]
+    env: [TZ=UTC0]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: list quietly
+    args: [unzip, -lq, a.zip]
+    env: [TZ=UTC0]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: list verbosely
+    args: [unzip, -v, a.zip]
+    env: [TZ=UTC0]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: list verbosely with the fields of Unix
+    args: [unzip, -v, u.zip]
+    env: [TZ=UTC0]
+    files:
+      - {path: u.zip, data64: *u}
+  - name: zipinfo
+    args: [unzip, -Z, a.zip]
+    env: [TZ=UTC0]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: zipinfo with the fields of Unix
+    args: [unzip, -Z, u.zip]
+    env: [TZ=UTC0]
+    files:
+      - {path: u.zip, data64: *u}
+  - name: zipinfo of some members
+    args: [unzip, -Z, a.zip, "d/*"]
+    env: [TZ=UTC0]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: zipinfo names
+    args: [unzip, -Z1, a.zip]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: zipinfo names as two flags
+    args: [unzip, -Z, "-1", a.zip, -x, big]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: zipinfo of a link
+    args: [unzip, -Z, s.zip]
+    env: [TZ=UTC0]
+    files:
+      - {path: s.zip, data64: &s "UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAAAAA"}
+  - name: test
+    args: [unzip, -t, a.zip]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: test quietly
+    args: [unzip, -tq, a.zip]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: test a bad CRC
+    args: [unzip, -t, crc.zip]
+    files:
+      - {path: crc.zip, data64: &crc "UEsDBAoAAAAAAIMYIigAAAAAAAAAAAAAAAACAAAAZC9QSwMECgAAAAAAgxgiKAeh6t0CAAAAAgAAAAMAAABkL2FjClBLAwQKAAAAAACDGCIoZyYMAwMAAAADAAAAAwAAAGQvYmJiClBLAwQUAAAACACDGCIo5xfumBQAAAC4CwAAAwAAAGJpZ+3BMQEAAADCoNqLbw0PoAAAgHcDUEsDBAoAAAAAAIMYIigdnfsECgAAAAoAAAABAAAAeCMhL2Jpbi9zaApQSwECHgMKAAAAAACDGCIoAAAAAAAAAAAAAAAAAgAAAAAAAAAAABAA7UEAAAAAZC9QSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAAAAAAAAABAAAApIEgAAAAZC9hUEsBAh4DCgAAAAAAgxgiKGcmDAMDAAAAAwAAAAMAAAAAAAAAAQAAAICBQwAAAGQvYlBLAQIeAxQAAAAIAIMYIijnF+6YFAAAALgLAAADAAAAAAAAAAEAAACkgWcAAABiaWdQSwECHgMKAAAAAACDGCIoHZ37BAoAAAAKAAAAAQAAAAAAAAABAAAA7YGcAAAAeFBLBQYAAAAABQAFAPIAAADFAAAAAAA="}
+  - name: extract a bad CRC
+    args: [unzip, crc.zip]
+    files:
+      - {path: crc.zip, data64: *crc}
+  - name: extract a link
+    args: [unzip, s.zip]
+    files:
+      - {path: s.zip, data64: *s}
+  - name: names outside the folder
+    args: [unzip, evil.zip]
+    files:
+      - {path: evil.zip, data64: &evil "UEsDBBQAAAAAAIMYIihB45FiAwAAAAMAAAAFAAAALi4vdXB1cApQSwMEFAAAAAAAgxgiKB+TSg0EAAAABAAAAAQAAAAvYWJzYWJzClBLAwQUAAAAAACDGCIojVrxJAQAAAAEAAAACwAAAGEvLi4vLi4vdXAydXAyClBLAwQUAAAAAACDGCIofQ4W2gMAAAADAAAAAgAAAG9rb2sKUEsDBBQAAAAAAIMYIigcFgiWAgAAAAIAAAADAAAAbG5rLi5QSwMEFAAAAAAAgxgiKGKubgAEAAAABAAAAAkAAABsbmsvcHduZWRwd24KUEsBAhQDFAAAAAAAgxgiKEHjkWIDAAAAAwAAAAUAAAAAAAAAAAAAAKSBAAAAAC4uL3VwUEsBAhQDFAAAAAAAgxgiKB+TSg0EAAAABAAAAAQAAAAAAAAAAAAAAKSBJgAAAC9hYnNQSwECFAMUAAAAAACDGCIojVrxJAQAAAAEAAAACwAAAAAAAAAAAAAApIFMAAAAYS8uLi8uLi91cDJQSwECFAMUAAAAAACDGCIofQ4W2gMAAAADAAAAAgAAAAAAAAAAAAAApIF5AAAAb2tQSwECFAMUAAAAAACDGCIoHBYIlgIAAAACAAAAAwAAAAAAAAAAAAAA/6GcAAAAbG5rUEsBAhQDFAAAAAAAgxgiKGKubgAEAAAABAAAAAkAAAAAAAAAAAAAAKSBvwAAAGxuay9wd25lZFBLBQYAAAAABgAGADYBAADqAAAAAAA="}
+  - name: list names outside the folder
+    args: [unzip, -l, evil.zip]
+    env: [TZ=UTC0]
+    files:
+      - {path: evil.zip, data64: *evil}
+  - name: an empty archive
+    args: [unzip, empty.zip]
+    files:
+      - {path: empty.zip, data64: &empty "UEsFBgAAAAAAAAAAAAAAAAAAAAAAAA=="}
+  - name: list an empty archive
+    args: [unzip, -l, empty.zip]
+    files:
+      - {path: empty.zip, data64: *empty}
+  - name: the suffix of the archive
+    args: [unzip, -l, a]
+    env: [TZ=UTC0]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: a missing archive
+    args: [unzip, nofile]
+  - name: a missing archive with the suffix
+    args: [unzip, -l, nofile.zip]
+  - name: not an archive
+    args: [unzip, bad.zip]
+    files:
+      - {path: bad.zip, data: "hi\n"}

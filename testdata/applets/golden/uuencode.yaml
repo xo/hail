@@ -1,0 +1,220 @@
+# The answers of uuencode (GNU sharutils) 4.15.2 to the cases in testdata/applets/uuencode.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: uuencode (GNU sharutils) 4.15.2
+cases:
+- name: the standard input
+  stdout: "begin 644 x\n%:&5L;&\\`\n`\nend\n"
+  stderr: ""
+  status: 0
+- name: the standard input with a umask
+  stdout: |
+    begin 600 x
+    !80``
+    `
+    end
+  stderr: ""
+  status: 0
+- name: a mode of one digit
+  stdout: |
+    begin 6 x
+    !80``
+    `
+    end
+  stderr: ""
+  status: 0
+- name: an empty input
+  stdout: |
+    begin 644 x
+    `
+    end
+  stderr: ""
+  status: 0
+- name: an empty input in base64
+  stdout: |
+    begin-base64 644 x
+    ====
+  stderr: ""
+  status: 0
+- name: a file
+  stdout: "begin 640 name\n,:&5L;&\\@=V]R;&0*\n`\nend\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      hello world
+    mode: "640"
+- name: a file in base64
+  stdout: |
+    begin-base64 640 name
+    aGVsbG8gd29ybGQK
+    ====
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      hello world
+    mode: "640"
+- name: the long flag of base64
+  stdout: |
+    begin-base64 644 name
+    eAo=
+    ====
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      x
+    mode: "644"
+- name: an abbreviation of a long flag
+  stdout: |
+    begin-base64 644 name
+    eAo=
+    ====
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      x
+    mode: "644"
+- name: a file with the set-user-ID bit
+  stdout: |
+    begin 755 n
+    !>```
+    `
+    end
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "4755"
+- name: lines of 45 bytes
+  stdout: "begin 644 x\nM,0HR\"C,*-`HU\"C8*-PHX\"CD*,3`*,3$*,3(*,3,*,30*,34*,38*,3<*,3@*\nM,3D*,C`*,C$*,C(*,C,*,C0*,C4*,C8*,C<*,C@*,CD*,S`*,S$*,S(*,S,*\n5,S0*,S4*,S8*,S<*,S@*,SD*-#`*\n`\nend\n"
+  stderr: ""
+  status: 0
+- name: lines of 45 bytes in base64
+  stdout: |
+    begin-base64 644 x
+    MQoyCjMKNAo1CjYKNwo4CjkKMTAKMTEKMTIKMTMKMTQKMTUKMTYKMTcKMTgK
+    MTkKMjAKMjEKMjIKMjMKMjQKMjUKMjYKMjcKMjgKMjkKMzAKMzEKMzIKMzMK
+    MzQKMzUKMzYKMzcKMzgKMzkKNDAK
+    ====
+  stderr: ""
+  status: 0
+- name: exactly 45 bytes
+  stdout: "begin 644 x\nM,3(S-#4V-S@Y,#$R,S0U-C<X.3`Q,C,T-38W.#DP,3(S-#4V-S@Y,#$R,S0U\n`\nend\n"
+  stderr: ""
+  status: 0
+- name: every byte
+  stdout: "begin 644 x\nM``$\"`P0%!@<(\"0H+#`T.#Q`1$A,4%187&!D:&QP='A\\@(2(C)\"4F)R@I*BLL\nM+2XO,#$R,S0U-C<X.3H[/#T^/T!!0D-$149'2$E*2TQ-3D]045)35%565UA9\nM6EM<75Y?8&%B8V1E9F=H:6IK;&UN;W!Q<G-T=79W>'EZ>WQ]?G^`@8*#A(6&\nMAXB)BHN,C8Z/D)&2DY25EI>8F9J;G)V>GZ\"AHJ.DI::GJ*FJJZRMKJ^PL;*S\nMM+6VM[BYNKN\\O;Z_P,'\"P\\3%QL?(R<K+S,W.S]#1TM/4U=;7V-G:V]S=WM_@\n?X>+CY.7FY^CIZNOL[>[O\\/'R\\_3U]O?X^?K[_/W^_P``\n`\nend\n"
+  stderr: ""
+  status: 0
+- name: an encoded name
+  stdout: "begin-encoded 640 YSBi\n,:&5L;&\\@=V]R;&0*\n`\nend\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      hello world
+    mode: "640"
+- name: an encoded name in base64
+  stdout: |
+    begin-base64-encoded 644 bg==
+    eA==
+    ====
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a name with spaces
+  stdout: ""
+  stderr: |
+    uuencode fatal error:
+    fserr 2 (No such file or directory) performing 'freopen of stdin' on x
+  status: 1
+- name: a dash is a file
+  stdout: ""
+  stderr: |
+    uuencode fatal error:
+    fserr 2 (No such file or directory) performing 'freopen of stdin' on -
+  status: 1
+- name: a dash dash
+  stdout: |
+    begin 644 n
+    !80``
+    `
+    end
+  stderr: ""
+  status: 0
+  files:
+  - path: -m
+    data: a
+    mode: "644"
+- name: a missing file
+  stdout: ""
+  stderr: |
+    uuencode fatal error:
+    fserr 2 (No such file or directory) performing 'freopen of stdin' on nofile
+  status: 1
+- name: a directory
+  stdout: |
+    begin 755 n
+  stderr: |
+    uuencode fatal error:
+    fserr 21 (Is a directory) performing 'fread' on d
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: no operands
+  stdout: ""
+  stderr: "uuencode (GNU sharutils) - encode a file into email friendly text\nUsage:  uuencode [ -<flag> | --<name> ]... [<in-file>] <output-name>\nTry 'uuencode --help' for more information.\n"
+  status: 64
+- name: three operands
+  stdout: ""
+  stderr: "uuencode (GNU sharutils) - encode a file into email friendly text\nUsage:  uuencode [ -<flag> | --<name> ]... [<in-file>] <output-name>\nTry 'uuencode --help' for more information.\n"
+  status: 64
+- name: a flag after an operand
+  stdout: ""
+  stderr: "uuencode (GNU sharutils) - encode a file into email friendly text\nUsage:  uuencode [ -<flag> | --<name> ]... [<in-file>] <output-name>\nTry 'uuencode --help' for more information.\n"
+  status: 64
+  files:
+  - path: f
+    data: a
+    mode: "644"
+- name: an unknown flag
+  stdout: ""
+  stderr: "/usr/bin/uuencode: illegal option -- z\nuuencode (GNU sharutils) - encode a file into email friendly text\nUsage:  uuencode [ -<flag> | --<name> ]... [<in-file>] <output-name>\nTry 'uuencode --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "/usr/bin/uuencode: illegal option -- foo\nuuencode (GNU sharutils) - encode a file into email friendly text\nUsage:  uuencode [ -<flag> | --<name> ]... [<in-file>] <output-name>\nTry 'uuencode --help' for more information.\n"
+  status: 1
+- name: a long flag of one letter
+  stdout: ""
+  stderr: "uuencode: invalid option name: e\nuuencode (GNU sharutils) - encode a file into email friendly text\nUsage:  uuencode [ -<flag> | --<name> ]... [<in-file>] <output-name>\nTry 'uuencode --help' for more information.\n"
+  status: 1
+- name: a value for a flag that takes none
+  stdout: ""
+  stderr: "/usr/bin/uuencode: The 'base64' option cannot have an argument.\nuuencode (GNU sharutils) - encode a file into email friendly text\nUsage:  uuencode [ -<flag> | --<name> ]... [<in-file>] <output-name>\nTry 'uuencode --help' for more information.\n"
+  status: 1
+- name: a flag twice
+  stdout: ""
+  stderr: "uuencode error:  only one base64 option allowed\nuuencode (GNU sharutils) - encode a file into email friendly text\nUsage:  uuencode [ -<flag> | --<name> ]... [<in-file>] <output-name>\nTry 'uuencode --help' for more information.\n"
+  status: 1
+- name: the long flag that loads no options
+  stdout: |
+    begin 644 x
+    !80``
+    `
+    end
+  stderr: ""
+  status: 0

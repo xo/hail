@@ -1,0 +1,6 @@
+NAME        SIZE OWNER GROUP MODE
+nvme0n1     3.6T root  disk  0660
+|-nvme0n1p1   1G root  disk  0660
+|-nvme0n1p2  16G root  disk  0660
+`-nvme0n1p3 3.6T root  disk  0660
+--- status 0

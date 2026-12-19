@@ -39,6 +39,15 @@ var winErrnoTexts = map[syscall.Errno]string{
 	windows.ERROR_NOT_SAME_DEVICE:       "Invalid cross-device link",
 	windows.ERROR_NOT_SUPPORTED:         "Function not implemented",
 	windows.ERROR_WRITE_PROTECT:         "Read-only file system",
+	windows.WSAEADDRINUSE:               "Address already in use",
+	windows.WSAEADDRNOTAVAIL:            "Cannot assign requested address",
+	windows.WSAEAFNOSUPPORT:             "Address family not supported by protocol",
+	windows.WSAECONNABORTED:             "Software caused connection abort",
+	windows.WSAECONNREFUSED:             "Connection refused",
+	windows.WSAECONNRESET:               "Connection reset by peer",
+	windows.WSAEHOSTUNREACH:             "No route to host",
+	windows.WSAENETUNREACH:              "Network is unreachable",
+	windows.WSAETIMEDOUT:                "Connection timed out",
 }
 
 // errnoText returns the text of the error number e as bash on Windows

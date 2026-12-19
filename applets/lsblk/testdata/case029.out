@@ -1,0 +1,23 @@
+NAME          DISC-ALN DISC-GRAN DISC-MAX DISC-ZERO
+loop0                0        0B       0B         0
+sda                  0        0B       0B         0
+|-sda1               0        0B       0B         0
+`-sda2               0        0B       0B         0
+  `-cryptroot        0        0B       0B         0
+    |-vg-root        0        0B       0B         0
+    `-vg-home        0        0B       0B         0
+sdb                  0        0B       0B         0
+`-sdb1               0        0B       0B         0
+sdc                  0        0B       0B         0
+`-sdc1               0        0B       0B         0
+  `-md0              0        0B       0B         0
+sdd                  0        0B       0B         0
+`-sdd1               0        0B       0B         0
+  `-md0              0        0B       0B         0
+sr0                  0        0B       0B         0
+zram0                0        0B       0B         0
+nvme0n1              0      512B       2T         0
+|-nvme0n1p1          0      512B       2T         0
+|-nvme0n1p2          0      512B       2T         0
+`-nvme0n1p3          0      512B       2T         0
+--- status 0

@@ -1,0 +1,204 @@
+# The cases of the applet bzip2 (D51). internal/cmd/appletgolden records
+# the answers of bzip2 1.0.8 to them in golden/bzip2.yaml. The compressed
+# bytes of the applet differ from those of bzip2 (D63), so no answer holds
+# bytes that the applet compressed, except for no data, where the bytes are
+# the same. The cases that decompress hold bytes that the applet wrote, so
+# that bzip2 reads them when the answers are recorded.
+cases:
+  - name: "decompress what the applet wrote"
+    args: ["bzip2", "-dc"]
+    stdin64: "QlpoOTFBWSZTWSe8ZnEAAARBAAAQAkSgACI/VGQYGqORceLuSKcKEgT3jM4g"
+  - name: "decompress a file that the applet wrote"
+    args: ["bzip2", "-d", "a.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHE", "mode": "640"}
+  - name: "test what the applet wrote"
+    args: ["bzip2", "-tv", "a.bz2", "b.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHE"}
+      - {"path": "b.bz2", "data64": "QlpoMTFBWSZTWfVoT5QAn8zRgAAQQAA////wMAFLbbbYKVVVP9qqD/1VH/lVD/yqjf5VP8yBSqVU//1VUDP9VH+qg/1Uf+mVUApUVVBj/Kof6qf5VH+qn+qj/9VUagqG8FQwCocQVDEFQ7BUNQVDqCoagqHgKhxBUO4KhoFQ5gVD2CofoKh0CobgVDkFQyCoewVDQKhuCoZBUPQVDSCobQVDuCoeQVDIKh5BUPoKhyCoYCoc/AqG8gqGQVDqhJLIKhkFQ+MUFZJlNZerrVLQAa/lGAABBAAD////AwAStttsJqqm1VQf+qof+qo//Sqg/9VT/zKqgTVSlVP/1VTB/5VR/6qj/yqj/9VUP/9SqgmqpVT/1VMH+qn+qg/9VQ/yqf7VU/85qIuhIt1EXYkWxIuaiLYkWhItiReVEXQkWBIuKiLASLIkXAkXlRF8JFn8JFoSLgSL0SLVRF+EiwSLyoi5Ei7Ei9Ei+EiwJFkSL0SLQkWBIuhIsEiwSLtKpV9URaqIti7kinChISDUlAg="}
+  - name: "test two blocks that the applet wrote"
+    args: ["bzip2", "-tvv", "b.bz2"]
+    skip: "-vv shows the blocks of bzip2, which the applet does not"
+    files:
+      - {"path": "b.bz2", "data64": "QlpoMTFBWSZTWfVoT5QAn8zRgAAQQAA////wMAFLbbbYKVVVP9qqD/1VH/lVD/yqjf5VP8yBSqVU//1VUDP9VH+qg/1Uf+mVUApUVVBj/Kof6qf5VH+qn+qj/9VUagqG8FQwCocQVDEFQ7BUNQVDqCoagqHgKhxBUO4KhoFQ5gVD2CofoKh0CobgVDkFQyCoewVDQKhuCoZBUPQVDSCobQVDuCoeQVDIKh5BUPoKhyCoYCoc/AqG8gqGQVDqhJLIKhkFQ+MUFZJlNZerrVLQAa/lGAABBAAD////AwAStttsJqqm1VQf+qof+qo//Sqg/9VT/zKqgTVSlVP/1VTB/5VR/6qj/yqj/9VUP/9SqgmqpVT/1VMH+qn+qg/9VQ/yqf7VU/85qIuhIt1EXYkWxIuaiLYkWhItiReVEXQkWBIuKiLASLIkXAkXlRF8JFn8JFoSLgSL0SLVRF+EiwSLyoi5Ei7Ei9Ei+EiwJFkSL0SLQkWBIuhIsEiwSLtKpV9URaqIti7kinChISDUlAg="}
+  - name: "compress an empty file"
+    args: ["bzip2", "e"]
+    files:
+      - {"path": "e", "data": "", "mode": "640"}
+  - name: "compress an empty file and keep it"
+    args: ["bzip2", "-k", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "compress an empty file verbosely"
+    args: ["bzip2", "-vk", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "compress the empty standard input"
+    args: ["bzip2"]
+  - name: "compress the empty standard input verbosely"
+    args: ["bzip2", "-v"]
+  - name: "compress a dash"
+    args: ["bzip2", "-z", "-"]
+  - name: "compress to the standard output"
+    args: ["bzip2", "-c", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "the block size"
+    args: ["bzip2", "-1c"]
+  - name: "the block size of --fast"
+    args: ["bzip2", "--fast", "-c"]
+  - name: "small blocks"
+    args: ["bzip2", "-sc"]
+  - name: "small blocks after a size"
+    args: ["bzip2", "-4", "-s", "-c"]
+  - name: "small blocks of size 1"
+    args: ["bzip2", "-s1c"]
+  - name: "a flag that does nothing"
+    args: ["bzip2", "--repetitive-fast", "--exponential", "-c"]
+  - name: "a file with the suffix"
+    args: ["bzip2", "a.bz2", "b.tbz2", "c.tbz", "d.bz"]
+    files:
+      - {"path": "a.bz2", "data": "a\n"}
+      - {"path": "b.tbz2", "data": "b\n"}
+      - {"path": "c.tbz", "data": "c\n"}
+      - {"path": "d.bz", "data": "d\n"}
+  - name: "a file with the suffix quietly"
+    args: ["bzip2", "-q", "a.bz2"]
+    files:
+      - {"path": "a.bz2", "data": "a\n"}
+  - name: "a file with the suffix to the standard output"
+    args: ["bzip2", "-c", "a.bz2"]
+    files:
+      - {"path": "a.bz2", "data": "a\n"}
+  - name: "a directory"
+    args: ["bzip2", "d"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "a directory to the standard output"
+    args: ["bzip2", "-c", "d"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "a missing file"
+    args: ["bzip2", "nofile"]
+  - name: "a missing file among others"
+    args: ["bzip2", "nofile", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "a symbolic link"
+    args: ["bzip2", "l"]
+    files:
+      - {"path": "e", "data": ""}
+      - {"path": "l", "link": "e"}
+  - name: "a symbolic link quietly"
+    args: ["bzip2", "-q", "l"]
+    files:
+      - {"path": "e", "data": ""}
+      - {"path": "l", "link": "e"}
+  - name: "a symbolic link with force"
+    args: ["bzip2", "-f", "l"]
+    files:
+      - {"path": "e", "data": ""}
+      - {"path": "l", "link": "e"}
+  - name: "a broken symbolic link"
+    args: ["bzip2", "l"]
+    files:
+      - {"path": "l", "link": "missing"}
+  - name: "an existing output"
+    args: ["bzip2", "-k", "e"]
+    files:
+      - {"path": "e", "data": ""}
+      - {"path": "e.bz2", "data": "old\n"}
+  - name: "an existing output with force"
+    args: ["bzip2", "-kf", "e"]
+    files:
+      - {"path": "e", "data": ""}
+      - {"path": "e.bz2", "data": "old\n"}
+  - name: "to a terminal"
+    args: ["bzip2"]
+    terminal: {stdout: true}
+  - name: "a file to a terminal"
+    args: ["bzip2", "-c", "e"]
+    terminal: {stdout: true}
+    files:
+      - {"path": "e", "data": ""}
+  - name: "from a terminal"
+    args: ["bzip2", "-d"]
+    terminal: {stdin: true}
+  - name: "-c and -t"
+    args: ["bzip2", "-tc", "a.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHE"}
+  - name: "the long flags"
+    args: ["bzip2", "--decompress", "--stdout", "--keep", "a.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHE"}
+  - name: "a long flag wins over a short flag"
+    args: ["bzip2", "--decompress", "-z", "-c", "a.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHE"}
+  - name: "-d then -z"
+    args: ["bzip2", "-d", "-z", "-c", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "a bad flag before a bad long flag"
+    args: ["bzip2", "--bogus", "-x"]
+    skip: "the help of hail has its own words (D53)"
+  - name: "decompress data that is not bzip2 with force"
+    args: ["bzip2", "-dcf", "x", "a.bz2"]
+    files:
+      - {"path": "x", "data": "not bzip2\n"}
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHE"}
+  - name: "decompress trailing garbage with force"
+    args: ["bzip2", "-dcf", "a.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHEZ2FyYmFnZQo="}
+  - name: "decompress a file that is not bzip2 in place with force"
+    args: ["bzip2", "-df", "x.bz2"]
+    files:
+      - {"path": "x.bz2", "data": "not bzip2\n", "mode": "640"}
+  - name: "decompress a cut file in place"
+    args: ["bzip2", "-d", "c.bz2", "a.bz2"]
+    files:
+      - {"path": "c.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFB"}
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHE"}
+  - name: "decompress a cut file quietly"
+    args: ["bzip2", "-dcq", "c.bz2"]
+    files:
+      - {"path": "c.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFB"}
+  - name: "test a cut file"
+    args: ["bzip2", "-t", "c.bz2"]
+    files:
+      - {"path": "c.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFB"}
+  - name: "test a cut file verbosely"
+    args: ["bzip2", "-tv", "c.bz2"]
+    files:
+      - {"path": "c.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFB"}
+  - name: "test trailing garbage quietly"
+    args: ["bzip2", "-tq", "a.bz2"]
+    files:
+      - {"path": "a.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHEZ2FyYmFnZQo="}
+  - name: "test a missing file"
+    args: ["bzip2", "-t", "nofile"]
+  - name: "test the standard input"
+    args: ["bzip2", "-tv"]
+    stdin64: "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHE"
+  - name: "decompress the standard input verbosely"
+    args: ["bzip2", "-dv"]
+    stdin64: "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHE"
+  - name: "decompress verbosely a long name"
+    args: ["bzip2", "-dkv", "a-long-name.bz2"]
+    files:
+      - {"path": "a-long-name.bz2", "data64": "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHE"}
+  - name: "decompress verbosely what is not bzip2"
+    args: ["bzip2", "-dv", "x.bz2"]
+    files:
+      - {"path": "x.bz2", "data": "not bzip2\n"}
+  - name: "BZIP2 adds -d"
+    args: ["bzip2", "-c"]
+    env: ["BZIP2=-d"]
+    stdin64: "QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHE"
+  - name: "two dashes"
+    args: ["bzip2", "-k", "--", "-e"]
+    files:
+      - {"path": "-e", "data": ""}

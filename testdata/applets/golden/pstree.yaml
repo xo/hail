@@ -1,0 +1,61 @@
+# The answers of pstree (PSmisc) 23.7 to the cases in testdata/applets/pstree.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: pstree (PSmisc) 23.7
+cases:
+- name: a process that does not exist
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a process that does not exist with its IDs
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a process that does not exist with its arguments
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a process ID with zeros before it
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a process ID too large for a process
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: the parents of a process that does not exist
+  stdout: ""
+  stderr: |
+    Process 4194303 not found.
+  status: 1
+- name: the parents of a process ID too large for a process
+  stdout: ""
+  stderr: |
+    Process 1215752191 not found.
+  status: 1
+- name: a user that does not exist
+  stdout: ""
+  stderr: "No such user name: nosuchuser\n"
+  status: 1
+- name: a user that does not exist with flags
+  stdout: ""
+  stderr: "No such user name: nosuchuser\n"
+  status: 1
+- name: a user that starts with a dash
+  stdout: ""
+  stderr: "No such user name: -1\n"
+  status: 1
+- name: a highlight with no TERM
+  stdout: ""
+  stderr: |
+    TERM is not set
+  status: 1
+- name: a highlight of a bad ID with no TERM
+  stdout: ""
+  stderr: |
+    TERM is not set
+  status: 1
+- name: a highlight with an unknown terminal
+  stdout: ""
+  stderr: |
+    Can't get terminal capabilities
+  status: 1

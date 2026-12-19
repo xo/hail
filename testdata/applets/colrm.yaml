@@ -1,0 +1,100 @@
+# The cases of the applet colrm (D51). internal/cmd/appletgolden records the
+# answers of colrm of util-linux to them in golden/colrm.yaml.
+cases:
+  - name: no columns copies the input
+    args: [colrm]
+    stdin: "abcdef\nxy\n"
+  - name: from a column to the end
+    args: [colrm, "3"]
+    stdin: "abcdef\nxy\nabc\n"
+  - name: a range of columns
+    args: [colrm, "2", "4"]
+    stdin: "abcdefg\nab\nabcd\nabcde\n"
+  - name: one column
+    args: [colrm, "3", "3"]
+    stdin: "abcdef\n"
+  - name: an end before the start
+    args: [colrm, "5", "3"]
+    stdin: "abcdefg\n"
+  - name: the start zero
+    args: [colrm, "0"]
+    stdin: "abcdef\n"
+  - name: the end zero
+    args: [colrm, "2", "0"]
+    stdin: "abcdef\n"
+  - name: a last line with no newline
+    args: [colrm, "2", "3"]
+    stdin: "abcdef\nxyz"
+  - name: tabs
+    args: [colrm, "3", "10"]
+    stdin: "a\tbcdefghijkl\n\tx\nab\tcd\tef\n"
+  - name: a tab across the start
+    args: [colrm, "5"]
+    stdin: "ab\tcd\n"
+  - name: a tab across the end
+    args: [colrm, "2", "5"]
+    stdin: "a\tbcd\n"
+  - name: backspaces
+    args: [colrm, "2", "3"]
+    stdin: "ab\bcdef\n\bxyz\n"
+  - name: control characters take no column
+    args: [colrm, "2", "3"]
+    stdin: "a\x01bcdef\n"
+  - name: carriage returns
+    args: [colrm, "3"]
+    stdin: "ab\rcdef\n"
+  - name: wide characters
+    args: [colrm, "3", "4"]
+    env: [LANG=C.UTF-8, LC_ALL=]
+    stdin: "中文字abc\na中bcd\n"
+  - name: a wide character across the start
+    args: [colrm, "2", "3"]
+    env: [LANG=C.UTF-8, LC_ALL=]
+    stdin: "a中bc\n"
+  - name: combining characters
+    args: [colrm, "2"]
+    env: [LANG=C.UTF-8, LC_ALL=]
+    stdin: "éabc\n"
+  - name: bytes past ASCII in the C locale
+    args: [colrm, "2"]
+    stdin: "ab\ncd\xe9f\nlost\n"
+  - name: bytes that are not UTF-8
+    args: [colrm, "2"]
+    env: [LANG=C.UTF-8, LC_ALL=]
+    stdin: "ab\n\xffa\n"
+  - name: empty input
+    args: [colrm, "2"]
+  - name: empty lines
+    args: [colrm, "1", "2"]
+    stdin: "\n\nabc\n"
+  - name: extra operands
+    args: [colrm, "2", "3", "4"]
+    stdin: "abcdef\n"
+  - name: a start with blanks before it
+    args: [colrm, " 3"]
+    stdin: "abcdef\n"
+  - name: a start that is not a number
+    args: [colrm, "3x"]
+    stdin: "abc\n"
+  - name: a start in hexadecimal
+    args: [colrm, "0x3"]
+    stdin: "abc\n"
+  - name: an end that is not a number
+    args: [colrm, "3", "y"]
+    stdin: "abc\n"
+  - name: a negative start
+    args: [colrm, "-1"]
+    stdin: "abc\n"
+  - name: a start out of range
+    args: [colrm, "99999999999999999999"]
+    stdin: "abc\n"
+  - name: an empty start
+    args: [colrm, ""]
+    stdin: "abc\n"
+  - name: the end of the flags
+    args: [colrm, --, "2"]
+    stdin: "abc\n"
+  - name: an unknown flag
+    args: [colrm, -x]
+  - name: an unknown long flag
+    args: [colrm, --foo]

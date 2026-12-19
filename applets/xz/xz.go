@@ -1,15 +1,18 @@
-// Package xz holds the applets unxz, xzcat, unlzma and lzcat, which follow
-// xz of XZ Utils 5.8.4 when it decompresses (D47, D51, W121). They read
-// the .xz, .lzma and .lz formats. The module github.com/ulikunitz/xz
-// decodes the LZMA and LZMA2 data, and the applet reads the containers,
-// so that each fault gives the message of xz.
+// Package xz holds the applets xz, lzma, unxz, xzcat, unlzma and lzcat,
+// which follow xz of XZ Utils 5.8.5 (D47, D51, W121, W156). They read the
+// .xz, .lzma and .lz formats, and write the .xz and .lzma formats. The
+// module github.com/ulikunitz/xz codes the LZMA and LZMA2 data, and the
+// applets read and write the containers, so that each fault gives the
+// message of xz.
 //
-// The applets do not compress: the bytes of a compressor must match those
-// of xz, and the module gives other bytes. -z, and the names xz and lzma,
-// are errors. The raw format, which needs a chain of filters from the
-// command line, is not read. The filters of the .xz format that the
-// applets read are LZMA2 and delta. A file with a filter for executables,
-// such as --x86, gives "Unsupported options".
+// The compressed bytes differ from those of xz, which D63 allows: xz reads
+// them, and the applets read what xz writes. A level from -0 to -9 sets the
+// size of the dictionary of its preset, and -e, the chains of filters and
+// --block-list are taken and change nothing. The raw format reads and
+// writes LZMA2 with the dictionary of the preset, and refuses a chain of
+// filters. The filters of the .xz format that the applets read are LZMA2
+// and delta. A file with a filter for executables, such as --x86, gives
+// "Unsupported options".
 //
 // The command line and the messages follow the source of xz, which is
 // under the BSD Zero Clause License.
@@ -22,6 +25,7 @@ import (
 	"fmt"
 	"io"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/xo/hail/applet"
@@ -38,6 +42,10 @@ var (
 	Unlzma = &applet.Command{Name: "unlzma", Run: run}
 	// Lzcat is the applet lzcat, which is xz -dc --format=lzma.
 	Lzcat = &applet.Command{Name: "lzcat", Run: run}
+	// Xz is the applet xz, which compresses by default.
+	Xz = &applet.Command{Name: "xz", Run: run}
+	// Lzma is the applet lzma, which is xz --format=lzma.
+	Lzma = &applet.Command{Name: "lzma", Run: run}
 )
 
 // mode is the operation of xz.
@@ -92,6 +100,15 @@ type options struct {
 	filesDelim byte
 	// unsupported is a flag that the applet does not do.
 	unsupported string
+	// preset is the level, from 0 to 9, check the ID of the check of a
+	// new .xz file, and blockSize the size of the input of each block,
+	// or 0 for one block.
+	preset    int
+	check     int
+	blockSize uint64
+	// filters is true when a chain of filters was given, and blockList
+	// when --block-list was.
+	filters, blockList bool
 }
 
 // xzer runs one invocation.
@@ -104,9 +121,15 @@ type xzer struct {
 	// filesTotal is the number of names, or 0 for --files, and filesPos
 	// the place of the current one.
 	filesTotal, filesPos int
+	// totals sums the files of --list, headingDone is set when the
+	// heading of --list was written, and namePrinted when a name of a
+	// file was.
+	totals                   listTotals
+	headingDone, namePrinted bool
 	// killed is set when a write to the standard output found a pipe
-	// without a reader.
-	killed bool
+	// without a reader, and outFailed when another error of a write to
+	// it was reported.
+	killed, outFailed bool
 	// operands holds the operands of the command line.
 	operands []string
 }
@@ -121,6 +144,7 @@ func (fatal) Error() string {
 // run runs one of the applets.
 func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	x := &xzer{inv: inv, verbosity: vWarning, out: bufio.NewWriterSize(inv.Stdout, 64<<10)}
+	x.o.preset, x.o.check = 6, checkCRC64
 	name := inv.ShortName()
 	switch {
 	case strings.Contains(name, "xzcat"):
@@ -159,12 +183,22 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if len(operands) == 0 && !x.o.filesSet {
 		operands = []string{"-"}
 	}
+	compress := x.o.mode == modeCompress
+	if compress && (x.o.stdout || len(operands) == 1 && operands[0] == "-") && x.inv.IsTerminal(1) {
+		x.errorf("Compressed data cannot be written to a terminal")
+		x.message(vWarning, "Try '%s --help' for more information.", inv.Name())
+		return x.end(exitError)
+	}
 	for _, name := range operands {
 		if ctx.Err() != nil || x.killed {
 			break
 		}
 		if name == "-" {
-			if x.inv.IsTerminal(0) {
+			switch {
+			case compress && x.inv.IsTerminal(1):
+				x.errorf("Compressed data cannot be written to a terminal")
+				continue
+			case !compress && x.inv.IsTerminal(0):
 				x.errorf("Compressed data cannot be read from a terminal")
 				continue
 			}
@@ -178,6 +212,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	}
 	if x.o.filesSet && !x.killed {
 		x.names(ctx)
+	}
+	if x.o.mode == modeList {
+		x.listTotals()
 	}
 	if ctx.Err() != nil {
 		_ = x.out.Flush()
@@ -202,7 +239,7 @@ func (x *xzer) end(status int) applet.Result {
 	if x.killed {
 		return applet.Killed(applet.SIGPIPE)
 	}
-	if err := x.out.Flush(); err != nil {
+	if err := x.out.Flush(); err != nil && !x.outFailed {
 		return x.inv.WriteError(err)
 	}
 	return applet.Exit(status)
@@ -221,21 +258,55 @@ func (x *xzer) check(operands []string) error {
 	case o.unsupported != "":
 		x.errorf("%s", o.unsupported)
 		return fatal{}
-	case o.mode == modeCompress:
-		x.errorf("Compression support was disabled at build time")
-		return fatal{}
-	case o.mode != modeList && o.robot:
-		x.errorf("Compression and decompression with --robot are not supported yet.")
-		return fatal{}
-	case o.format == formatRaw && o.mode != modeList:
-		x.errorf("Decompression of the raw format is not supported by this applet")
-		return fatal{}
-	case o.mode == modeList:
-		x.errorf("--list is not supported by this applet")
+	case o.mode == modeCompress && o.format == formatLzip:
+		x.errorf("Compression of lzip files (.lz) is not supported")
 		return fatal{}
 	}
 	if o.stdout || o.mode == modeTest {
 		o.keep, o.stdout = true, true
+	}
+	if o.mode == modeCompress && o.format == formatAuto {
+		o.format = formatXZ
+	}
+	if o.blockList && (o.mode != modeCompress || o.format != formatXZ) {
+		x.message(vWarning, "--block-list is ignored unless compressing to the .xz format")
+	}
+	if o.format == formatRaw && o.suffix == "" && !o.stdout && (o.mode == modeCompress || o.mode == modeDecompress) {
+		bad := o.filesSet
+		for _, name := range operands {
+			bad = bad || name != "-"
+		}
+		if bad {
+			x.errorf("With --format=raw, --suffix=.SUF is required unless writing to stdout")
+			return fatal{}
+		}
+	}
+	if o.mode == modeCompress || o.format == formatRaw && o.mode != modeList {
+		if o.format == formatRaw && o.filters {
+			x.errorf("A chain of filters with --format=raw is not supported by this applet")
+			return fatal{}
+		}
+		if o.format == formatRaw {
+			x.message(vWarning, "Using a preset in raw mode is discouraged.")
+			x.message(vWarning, "The exact options of the presets may vary between software versions.")
+		}
+	}
+	switch {
+	case o.mode != modeList && o.robot:
+		x.errorf("Compression and decompression with --robot are not supported yet.")
+		return fatal{}
+	case o.mode == modeList && o.format != formatXZ && o.format != formatAuto:
+		x.errorf("--list works only on .xz files (--format=xz or --format=auto)")
+		if o.format == formatLZMA {
+			x.errorf("Try 'lzmainfo' with .lzma files.")
+		}
+		return fatal{}
+	case o.mode == modeList && x.verbosity >= vDebug:
+		x.errorf("--list with -vv is not supported by this applet")
+		return fatal{}
+	}
+	if o.mode == modeList {
+		o.force, o.stdout = true, false
 	}
 	return nil
 }
@@ -254,10 +325,14 @@ func (x *xzer) parse(args []string) (applet.Result, bool) {
 	value := func(f func(string) error) ox.Option {
 		return ox.Default(func(_ *ox.Context, s string) error { return f(s) })
 	}
-	uint64Flag := func(name string, lo, hi uint64) func(string) error {
+	uint64Flag := func(name string, lo, hi uint64, v *uint64) func(string) error {
 		return func(s string) error {
-			if _, err := x.uint64(name, s, lo, hi); err != nil {
+			n, err := x.uint64(name, s, lo, hi)
+			if err != nil {
 				return stop()
+			}
+			if v != nil {
+				*v = n
 			}
 			return nil
 		}
@@ -304,18 +379,24 @@ func (x *xzer) parse(args []string) (applet.Result, bool) {
 			}
 		}
 	}
-	filter := func(*ox.Context, string) error { return nil }
+	filter := func(*ox.Context, string) error {
+		o.filters = true
+		return nil
+	}
+	preset := func(n int) func(*ox.Context) {
+		return func(*ox.Context) { o.preset = n }
+	}
 	var longHelp bool
 	var stderr bytes.Buffer
 	pinv := *inv
 	pinv.Args = args
 	pinv.Stderr = &stderr
 	fs := ox.Flags().
-		Hook("compress", "compress, which this applet cannot do", set(func() { o.mode = modeCompress }), ox.Short("z")).
+		Hook("compress", "compress", set(func() { o.mode = modeCompress }), ox.Short("z")).
 		Hook("decompress", "decompress", set(func() { o.mode = modeDecompress }), ox.Short("d")).
 		Hook("uncompress", "decompress", set(func() { o.mode = modeDecompress })).
 		Hook("test", "test the integrity of compressed files", set(func() { o.mode = modeTest }), ox.Short("t")).
-		Hook("list", "list what .xz files hold, which this applet cannot do", set(func() { o.mode = modeList }), ox.Short("l")).
+		Hook("list", "list what .xz files hold", set(func() { o.mode = modeList }), ox.Short("l")).
 		Hook("keep", "keep the input files", set(func() { o.keep = true }), ox.Short("k")).
 		Hook("force", "overwrite output files, follow links, and copy data in an unknown format with -c", set(func() { o.force = true }), ox.Short("f")).
 		Hook("stdout", "write to the standard output and keep the input files", set(func() { o.stdout = true }), ox.Short("c")).
@@ -336,7 +417,7 @@ func (x *xzer) parse(args []string) (applet.Result, bool) {
 		Var("files", "read the names of the files from FILE, or from the standard input, one on each line", ox.HookT,
 			ox.OptionalValue("FILE"), ox.Default(files('\n'))).
 		Var("files0", "as --files, with names that end with a NUL", ox.HookT, ox.OptionalValue("FILE"), ox.Default(files(0))).
-		Var("format", "read the format FORMAT: auto, xz, lzma, alone, lzip or raw", ox.HookT, ox.Short("F"), ox.Spec("FORMAT"),
+		Var("format", "the format FORMAT: auto, xz, lzma, alone, lzip or raw", ox.HookT, ox.Short("F"), ox.Spec("FORMAT"),
 			value(func(s string) error {
 				f, ok := map[string]format{"auto": formatAuto, "xz": formatXZ, "lzma": formatLZMA, "alone": formatLZMA,
 					"lzip": formatLzip, "raw": formatRaw}[s]
@@ -349,42 +430,46 @@ func (x *xzer) parse(args []string) (applet.Result, bool) {
 			})).
 		Var("check", "the check of new files: none, crc32, crc64 or sha256", ox.HookT, ox.Short("C"), ox.Spec("NAME"),
 			value(func(s string) error {
-				switch s {
-				case "none", "crc32", "crc64", "sha256":
-					return nil
+				id, ok := map[string]int{"none": checkNone, "crc32": checkCRC32, "crc64": checkCRC64, "sha256": checkSHA256}[s]
+				if !ok {
+					x.errorf("%s: Unsupported integrity check type", x.mask(s))
+					return stop()
 				}
-				x.errorf("%s: Unsupported integrity check type", x.mask(s))
-				return stop()
+				o.check = id
+				return nil
 			})).
 		Hook("ignore-check", "do not verify the check of each block", set(func() { o.ignoreCheck = true })).
-		Var("block-size", "ignored when decompressing", ox.HookT, ox.Spec("SIZE"), value(uint64Flag("block-size", 0, 1<<63-1))).
-		Var("block-list", "ignored when decompressing", ox.HookT, ox.Spec("BLOCKS"), value(func(string) error { return nil })).
-		Var("memlimit-compress", "ignored when decompressing", ox.HookT, ox.Spec("LIMIT"), value(memlimit("memlimit-compress"))).
+		Var("block-size", "start a new block of .xz after each SIZE bytes of input", ox.HookT, ox.Spec("SIZE"), value(uint64Flag("block-size", 0, 1<<63-1, &o.blockSize))).
+		Var("block-list", "taken, and the blocks follow --block-size", ox.HookT, ox.Spec("BLOCKS"), value(func(string) error {
+			o.blockList = true
+			return nil
+		})).
+		Var("memlimit-compress", "taken and not applied", ox.HookT, ox.Spec("LIMIT"), value(memlimit("memlimit-compress"))).
 		Var("memlimit-decompress", "taken and not applied", ox.HookT, ox.Spec("LIMIT"), value(memlimit("memlimit-decompress"))).
 		Var("memlimit-mt-decompress", "taken and not applied", ox.HookT, ox.Spec("LIMIT"), value(memlimit("memlimit-mt-decompress"))).
 		Var("memlimit", "taken and not applied", ox.HookT, ox.Short("M"), ox.Spec("LIMIT"), value(memlimit("memlimit"))).
 		Var("memory", "same as --memlimit", ox.HookT, ox.Spec("LIMIT"), value(memlimit("memlimit"))).
-		Hook("no-adjust", "ignored when decompressing", set(func() {})).
-		Var("threads", "taken: the applet decompresses with one thread", ox.HookT, ox.Short("T"), ox.Spec("NUM"), value(func(s string) error {
+		Hook("no-adjust", "taken and not applied", set(func() {})).
+		Var("threads", "taken: the applet codes with one thread", ox.HookT, ox.Short("T"), ox.Spec("NUM"), value(func(s string) error {
 			if _, err := x.uint64("threads", strings.TrimPrefix(s, "+"), 0, 16384); err != nil {
 				return stop()
 			}
 			return nil
 		})).
-		Var("flush-timeout", "ignored when decompressing", ox.HookT, ox.Spec("NUM"), value(uint64Flag("flush-timeout", 0, 1<<64-1))).
-		Hook("extreme", "ignored when decompressing", set(func() {}), ox.Short("e")).
-		Hook("fast", "ignored when decompressing", set(func() {})).
-		Hook("best", "ignored when decompressing", set(func() {}))
-	for d := '0'; d <= '9'; d++ {
-		fs = fs.Hook(string(d), "ignored when decompressing", set(func() {}), ox.Short(string(d)), ox.ShortOnly())
+		Var("flush-timeout", "taken and not applied", ox.HookT, ox.Spec("NUM"), value(uint64Flag("flush-timeout", 0, 1<<64-1, nil))).
+		Hook("extreme", "taken: the level alone sets the dictionary", set(func() {}), ox.Short("e")).
+		Hook("fast", "the level 0", preset(0)).
+		Hook("best", "the level 9", preset(9))
+	for d := 0; d <= 9; d++ {
+		fs = fs.Hook(strconv.Itoa(d), "the level, which sets the size of the dictionary", preset(d), ox.Short(strconv.Itoa(d)), ox.ShortOnly())
 	}
 	for _, f := range []string{"filters", "filters1", "filters2", "filters3", "filters4", "filters5", "filters6",
 		"filters7", "filters8", "filters9"} {
-		fs = fs.Var(f, "ignored when decompressing", ox.HookT, ox.Spec("FILTERS"), ox.Default(filter))
+		fs = fs.Var(f, "taken, and the applet uses LZMA2 alone", ox.HookT, ox.Spec("FILTERS"), ox.Default(filter))
 	}
 	fs = fs.Hook("filters-help", "not supported by this applet", unsupported("--filters-help"))
 	for _, f := range []string{"lzma1", "lzma2", "x86", "powerpc", "ia64", "arm", "armthumb", "arm64", "sparc", "riscv", "delta"} {
-		fs = fs.Var(f, "ignored when decompressing", ox.HookT, ox.OptionalValue("OPTS"), ox.Default(filter))
+		fs = fs.Var(f, "taken, and the applet uses LZMA2 or LZMA1 alone", ox.HookT, ox.OptionalValue("OPTS"), ox.Default(filter))
 	}
 	fs = fs.
 		Hook("quiet", "show fewer messages; twice, show no errors", set(func() { x.verbosity = max(x.verbosity-1, vSilent) }), ox.Short("q")).
@@ -400,7 +485,7 @@ func (x *xzer) parse(args []string) (applet.Result, bool) {
 	// of the flags from before.
 	own := slices.Clone(fs.Flags)
 	operands, res, ok := pinv.Parse(applet.Spec{
-		Usage:        "decompress .xz, .lzma and .lz files",
+		Usage:        "compress or decompress .xz and .lzma files, and decompress .lz files",
 		Operands:     "[FILE]...",
 		HelpShort:    "h",
 		VersionShort: "V",
@@ -418,7 +503,7 @@ func (x *xzer) parse(args []string) (applet.Result, bool) {
 		pinv.Args = []string{args[0], "--help"}
 		pinv.Stderr = inv.Stderr
 		_, res, _ = pinv.Parse(applet.Spec{
-			Usage: "decompress .xz, .lzma and .lz files", Operands: "[FILE]...",
+			Usage: "compress or decompress .xz and .lzma files, and decompress .lz files", Operands: "[FILE]...",
 			HelpShort: "h", VersionShort: "V", Flags: &ox.FlagSet{Flags: own},
 		})
 		return res, false

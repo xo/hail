@@ -1,0 +1,24 @@
+m(536)---c1(537)
+
+kid(554)---{kid}(555)
+
+u1(540)---u2(541)---u3(542)
+
+sshd(211)---bash(212)-+-sleep(213)
+                      |-sleep(214)
+                      |-sleep(215)
+                      |-sudo(217)---bash(218)---top(219)
+                      `-vim(216)
+
+systemd(400)-+-(sd-pam)(401)
+             |-a_process_with(405)---x y(406)
+             |-firefox(407)-+-Isolated Web Co(412)
+             |              |-Isolated Web Co(413)
+             |              |-RDD Process(414)
+             |              |-{firefox}(408)
+             |              |-{firefox}(409)
+             |              |-{firefox}(410)
+             |              `-{firefox}(411)
+             `-pipewire(402)-+-{pipewire}(403)
+                             `-{pipewire}(404)
+--- status 0

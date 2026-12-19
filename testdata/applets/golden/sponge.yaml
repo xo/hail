@@ -1,0 +1,194 @@
+# The answers of sponge (moreutils) 0.70 to the cases in testdata/applets/sponge.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: sponge (moreutils) 0.70
+cases:
+- name: the standard output
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: a new file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+- name: a new file with a umask
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "600"
+- name: a file that exists keeps its mode
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      new
+    mode: "600"
+- name: append
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      old
+      new
+    mode: "640"
+- name: append to a new file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      new
+    mode: "644"
+- name: an empty input empties the file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: an empty input and append
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      old
+    mode: "644"
+- name: no newline at the end
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: bytes that are not text
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data64: AP8KAQ==
+    mode: "644"
+- name: a flag after the file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      old
+      new
+    mode: "644"
+- name: only the first file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: a dash dash
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: -a
+    data: |
+      a
+    mode: "644"
+- name: a dash is a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: "-"
+    data: |
+      a
+    mode: "644"
+- name: a link to a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      new
+    mode: "600"
+  - path: l
+    link: f
+- name: an unknown flag warns and goes on
+  stdout: ""
+  stderr: "sponge: invalid option -- 'x'\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+- name: an unknown flag in a cluster
+  stdout: ""
+  stderr: "sponge: invalid option -- 'x'\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      old
+      a
+    mode: "644"
+- name: the usage
+  stdout: "sponge [-a] <file>: soak up all input from stdin and write it to <file>\n"
+  stderr: ""
+  status: 0
+- name: the usage after a flag
+  stdout: "sponge [-a] <file>: soak up all input from stdin and write it to <file>\n"
+  stderr: ""
+  status: 0
+- name: a missing folder
+  stdout: ""
+  stderr: "error opening output file: No such file or directory\n"
+  status: 1
+- name: a directory
+  stdout: ""
+  stderr: "error opening output file: Is a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a file that cannot be written
+  stdout: ""
+  stderr: "error opening output file: Permission denied\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      old
+    mode: "444"
+- name: the flags end at the file with POSIXLY_CORRECT
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      new
+    mode: "644"

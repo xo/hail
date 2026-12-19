@@ -1,0 +1,5 @@
+NAME MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS
+nvme0n1p1 259:1 0 1G 0 part /hail-test/efi\x0a/hail-test/boot
+--- status 64
+lsblk: /dev/nosuch: No such file or directory
+lsblk: /dev/null: not a block device

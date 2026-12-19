@@ -1,0 +1,22 @@
+NAME      TYPE  PARTTYPE                             PARTTYPENAME          PARTN PARTFLAGS
+loop0     loop                                                                   
+sda       disk                                                                   
+sda1      part  c12a7328-f81f-11d2-ba4b-00a0c93ec93b EFI System                1 0x1
+sda2      part  0fc63daf-8483-4772-8e79-3d69d8477de4 Linux filesystem          2 
+sdb       disk                                                                   
+sdb1      part  0x7                                  HPFS/NTFS/exFAT           1 0x80
+sdc       disk                                                                   
+sdc1      part  0xfd                                 Linux raid autodetect     1 
+sdd       disk                                                                   
+sdd1      part  0xfd                                 Linux raid autodetect     1 
+md0       raid1                                                                  
+sr0       rom                                                                    
+zram0     disk                                                                   
+cryptroot crypt                                                                  
+vg-root   lvm                                                                    
+vg-home   lvm                                                                    
+nvme0n1   disk                                                                   
+nvme0n1p1 part  c12a7328-f81f-11d2-ba4b-00a0c93ec93b EFI System                1 
+nvme0n1p2 part  0657fd6d-a4ab-43c4-84e5-0933c84b4f4f Linux swap                2 
+nvme0n1p3 part  0fc63daf-8483-4772-8e79-3d69d8477de4 Linux filesystem          3 
+--- status 0

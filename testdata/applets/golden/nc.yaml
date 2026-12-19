@@ -1,0 +1,124 @@
+# The answers of OpenBSD netcat (Debian patchlevel 1.239-1) to the cases in testdata/applets/nc.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: OpenBSD netcat (Debian patchlevel 1.239-1)
+cases:
+- name: no arguments
+  stdout: ""
+  stderr: "usage: nc [-46CDdFhklNnrStUuvZz] [-I length] [-i interval] [-M ttl]\n\t  [-m minttl] [-O length] [-P proxy_username] [-p source_port]\n\t  [-q seconds] [-s sourceaddr] [-T keyword] [-V rtable] [-W recvlimit]\n\t  [-w timeout] [-X proxy_protocol] [-x proxy_address[:port]]\n\t  [destination] [port]\n"
+  status: 1
+- name: an unknown option
+  stdout: ""
+  stderr: "nc: invalid option -- 'Q'\nusage: nc [-46CDdFhklNnrStUuvZz] [-I length] [-i interval] [-M ttl]\n\t  [-m minttl] [-O length] [-P proxy_username] [-p source_port]\n\t  [-q seconds] [-s sourceaddr] [-T keyword] [-V rtable] [-W recvlimit]\n\t  [-w timeout] [-X proxy_protocol] [-x proxy_address[:port]]\n\t  [destination] [port]\n"
+  status: 1
+- name: an option without its value
+  stdout: ""
+  stderr: "nc: option requires an argument -- 'w'\nusage: nc [-46CDdFhklNnrStUuvZz] [-I length] [-i interval] [-M ttl]\n\t  [-m minttl] [-O length] [-P proxy_username] [-p source_port]\n\t  [-q seconds] [-s sourceaddr] [-T keyword] [-V rtable] [-W recvlimit]\n\t  [-w timeout] [-X proxy_protocol] [-x proxy_address[:port]]\n\t  [destination] [port]\n"
+  status: 1
+- name: a bad timeout
+  stdout: ""
+  stderr: "nc: timeout invalid: x\n"
+  status: 1
+- name: a timeout of zero
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a bad quit timer
+  stdout: ""
+  stderr: "nc: quit timer invalid: x\n"
+  status: 1
+- name: a bad interval
+  stdout: ""
+  stderr: "nc: interval invalid: x\n"
+  status: 1
+- name: a bad receive limit
+  stdout: ""
+  stderr: "nc: receive limit invalid: x\n"
+  status: 1
+- name: scan and listen
+  stdout: ""
+  stderr: "nc: cannot use -z and -l\n"
+  status: 1
+- name: keep without listen
+  stdout: ""
+  stderr: "nc: must use -l with -k\n"
+  status: 1
+- name: no port
+  stdout: ""
+  stderr: "nc: missing port number\n"
+  status: 1
+- name: listen without a port
+  stdout: ""
+  stderr: "nc: missing port number\n"
+  status: 1
+- name: listen with a source and an operand
+  stdout: ""
+  stderr: "usage: nc [-46CDdFhklNnrStUuvZz] [-I length] [-i interval] [-M ttl]\n\t  [-m minttl] [-O length] [-P proxy_username] [-p source_port]\n\t  [-q seconds] [-s sourceaddr] [-T keyword] [-V rtable] [-W recvlimit]\n\t  [-w timeout] [-X proxy_protocol] [-x proxy_address[:port]]\n\t  [destination] [port]\n"
+  status: 1
+- name: listen with a port and a host
+  stdout: ""
+  stderr: "usage: nc [-46CDdFhklNnrStUuvZz] [-I length] [-i interval] [-M ttl]\n\t  [-m minttl] [-O length] [-P proxy_username] [-p source_port]\n\t  [-q seconds] [-s sourceaddr] [-T keyword] [-V rtable] [-W recvlimit]\n\t  [-w timeout] [-X proxy_protocol] [-x proxy_address[:port]]\n\t  [destination] [port]\n"
+  status: 1
+- name: listen with three operands
+  stdout: ""
+  stderr: "usage: nc [-46CDdFhklNnrStUuvZz] [-I length] [-i interval] [-M ttl]\n\t  [-m minttl] [-O length] [-P proxy_username] [-p source_port]\n\t  [-q seconds] [-s sourceaddr] [-T keyword] [-V rtable] [-W recvlimit]\n\t  [-w timeout] [-X proxy_protocol] [-x proxy_address[:port]]\n\t  [destination] [port]\n"
+  status: 1
+- name: a closed port
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a closed port with -v
+  stdout: ""
+  stderr: "nc: connect to 127.0.0.1 port 1 (tcp) failed: Connection refused\n"
+  status: 1
+- name: a range of closed ports
+  stdout: ""
+  stderr: "nc: connect to 127.0.0.1 port 1 (tcp) failed: Connection refused\nnc: connect to 127.0.0.1 port 2 (tcp) failed: Connection refused\nnc: connect to 127.0.0.1 port 3 (tcp) failed: Connection refused\n"
+  status: 1
+- name: a reversed range
+  stdout: ""
+  stderr: "nc: connect to 127.0.0.1 port 1 (tcp) failed: Connection refused\nnc: connect to 127.0.0.1 port 2 (tcp) failed: Connection refused\nnc: connect to 127.0.0.1 port 3 (tcp) failed: Connection refused\n"
+  status: 1
+- name: a timeout to a closed port
+  stdout: ""
+  stderr: "nc: connect to 127.0.0.1 port 1 (tcp) failed: Connection refused\n"
+  status: 1
+- name: a port that is too large
+  stdout: ""
+  stderr: "nc: port number too large: 70000\n"
+  status: 1
+- name: a port that is too small
+  stdout: ""
+  stderr: "nc: port number too small: 0\n"
+  status: 1
+- name: a port that is not a number
+  stdout: ""
+  stderr: "nc: port number invalid: no-such-service\n"
+  status: 1
+- name: a name with -n
+  stdout: ""
+  stderr: "nc: getaddrinfo for host \"localhost\" port 1: Name or service not known\n"
+  status: 1
+- name: an address of IPv6 with -4
+  stdout: ""
+  stderr: "nc: getaddrinfo for host \"::1\" port 1: Address family for hostname not supported\n"
+  status: 1
+- name: an address of IPv4 with -6
+  stdout: ""
+  stderr: "nc: getaddrinfo for host \"127.0.0.1\" port 1: Address family for hostname not supported\n"
+  status: 1
+- name: a socket of Unix that is not there
+  stdout: ""
+  stderr: "nc: nosock: No such file or directory\n"
+  status: 1
+- name: a socket of Unix without a path
+  stdout: ""
+  stderr: "usage: nc [-46CDdFhklNnrStUuvZz] [-I length] [-i interval] [-M ttl]\n\t  [-m minttl] [-O length] [-P proxy_username] [-p source_port]\n\t  [-q seconds] [-s sourceaddr] [-T keyword] [-V rtable] [-W recvlimit]\n\t  [-w timeout] [-X proxy_protocol] [-x proxy_address[:port]]\n\t  [destination] [port]\n"
+  status: 1
+- name: a flag that the applet does not have
+  stdout: ""
+  stderr: "nc: getaddrinfo for host \"h\" port 1: Name or service not known\n"
+  status: 1
+- name: the help
+  stdout: ""
+  stderr: "OpenBSD netcat (Debian patchlevel 1.239-1)\nusage: nc [-46CDdFhklNnrStUuvZz] [-I length] [-i interval] [-M ttl]\n\t  [-m minttl] [-O length] [-P proxy_username] [-p source_port]\n\t  [-q seconds] [-s sourceaddr] [-T keyword] [-V rtable] [-W recvlimit]\n\t  [-w timeout] [-X proxy_protocol] [-x proxy_address[:port]]\n\t  [destination] [port]\n\tCommand Summary:\n\t\t-4\t\tUse IPv4\n\t\t-6\t\tUse IPv6\n\t\t-b\t\tAllow broadcast\n\t\t-C\t\tSend CRLF as line-ending\n\t\t-D\t\tEnable the debug socket option\n\t\t-d\t\tDetach from stdin\n\t\t-F\t\tPass socket fd\n\t\t-h\t\tThis help text\n\t\t-I length\tTCP receive buffer length\n\t\t-i interval\tDelay interval for lines sent, ports scanned\n\t\t-k\t\tKeep inbound sockets open for multiple connects\n\t\t-l\t\tListen mode, for inbound connects\n\t\t-M ttl\t\tOutgoing TTL / Hop Limit\n\t\t-m minttl\tMinimum incoming TTL / Hop Limit\n\t\t-N\t\tShutdown the network socket after EOF on stdin\n\t\t-n\t\tSuppress name/port resolutions\n\t\t-O length\tTCP send buffer length\n\t\t-P proxyuser\tUsername for proxy authentication\n\t\t-p port\t\tSpecify local port for remote connects\n\t\t-q secs\t\tquit after EOF on stdin and delay of secs\n\t\t-r\t\tRandomize remote ports\n\t\t-S\t\tEnable the TCP MD5 signature option\n\t\t-s sourceaddr\tLocal source address\n\t\t-T keyword\tTOS value\n\t\t-t\t\tAnswer TELNET negotiation\n\t\t-U\t\tUse UNIX domain socket\n\t\t-u\t\tUDP mode\n\t\t-V rtable\tSpecify alternate routing table\n\t\t-v\t\tVerbose\n\t\t-W recvlimit\tTerminate after receiving a number of packets\n\t\t-w timeout\tTimeout for connects and final net reads\n\t\t-X proto\tProxy protocol: \"4\", \"4A\", \"5\" (SOCKS) or \"connect\"\n\t\t-x addr[:port]\tSpecify proxy address and port\n\t\t-Z\t\tDCCP mode\n\t\t-z\t\tZero-I/O mode [used for scanning]\n\tPort numbers can be individual or ranges: lo-hi [inclusive]\n"
+  status: 0

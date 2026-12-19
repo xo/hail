@@ -1,0 +1,7 @@
+NAME HCTL       TYPE VENDOR   MODEL                      REV SERIAL          TRAN
+sda  0:0:0:0    disk ATA      Samsung_SSD_860_EVO_250GB 4B6Q S3Z9NB0K123456X sata
+sdb  6:0:0:0    disk Generic  Flash Drive               1.00                 usb
+sdc  1:0:0:0    disk ATA      WDC WD10EZEX-08W          1A01                 sata
+sdd  2:0:0:0    disk ATA        Spaced Model            1A01 S_FULL          sata
+sr0  4:0:0:0    rom  Optiarc  DVD-RW DRU-840A           1.00                 sata
+--- status 0

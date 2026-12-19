@@ -82,6 +82,15 @@ func (s *sharedInput) read(p []byte, stop <-chan struct{}) (n int, err error, st
 	}
 }
 
+// ReadInput reads the standard input of inv as Read does, but returns
+// stopped when stop closes before any byte comes, as for nc, which ends
+// while a read of its input waits. That read goes on in a task of its own,
+// and its bytes stay for the next reader of the input of inv.
+func (inv *Invocation) ReadInput(p []byte, stop <-chan struct{}) (n int, stopped bool, err error) {
+	n, err, stopped = shareInput(inv).read(p, stop)
+	return n, stopped, err
+}
+
 // fill reads the input once, keeps what it read, and closes ready.
 func (s *sharedInput) fill(ready chan struct{}) {
 	b := make([]byte, 32*1024)

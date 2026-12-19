@@ -1,0 +1,169 @@
+# The answers of colrm from util-linux 2.42.4 to the cases in testdata/applets/colrm.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: colrm from util-linux 2.42.4
+cases:
+- name: no columns copies the input
+  stdout: |
+    abcdef
+    xy
+  stderr: ""
+  status: 0
+- name: from a column to the end
+  stdout: |
+    ab
+    xy
+    ab
+  stderr: ""
+  status: 0
+- name: a range of columns
+  stdout: |
+    aefg
+    a
+    a
+    ae
+  stderr: ""
+  status: 0
+- name: one column
+  stdout: |
+    abdef
+  stderr: ""
+  status: 0
+- name: an end before the start
+  stdout: |
+    abcd  fg
+  stderr: ""
+  status: 0
+- name: the start zero
+  stdout: |
+    abcdef
+  stderr: ""
+  status: 0
+- name: the end zero
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+- name: a last line with no newline
+  stdout: |-
+    adef
+    x
+  stderr: ""
+  status: 0
+- name: tabs
+  stdout: |
+    a defghijkl
+      
+    ab	ef
+  stderr: ""
+  status: 0
+- name: a tab across the start
+  stdout: ""
+  stdout64: YWIgIAo=
+  stderr: ""
+  status: 0
+- name: a tab across the end
+  stdout: |
+    a   bcd
+  stderr: ""
+  status: 0
+- name: backspaces
+  stdout: |
+    aef
+    x
+  stderr: ""
+  status: 0
+- name: control characters take no column
+  stdout: |
+    adef
+  stderr: ""
+  status: 0
+- name: carriage returns
+  stdout: ""
+  stdout64: YWINCg==
+  stderr: ""
+  status: 0
+- name: wide characters
+  stdout: |
+    中字abc
+    a cd
+  stderr: ""
+  status: 0
+- name: a wide character across the start
+  stdout: |
+    abc
+  stderr: ""
+  status: 0
+- name: combining characters
+  stdout: |
+    é
+  stderr: ""
+  status: 0
+- name: bytes past ASCII in the C locale
+  stdout: |-
+    a
+    c
+  stderr: "colrm: fgetwc() failed: Invalid or incomplete multibyte or wide character\n"
+  status: 1
+- name: bytes that are not UTF-8
+  stdout: |
+    a
+    ÿ
+  stderr: ""
+  status: 0
+- name: empty input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: empty lines
+  stdout: |
+    
+    
+    c
+  stderr: ""
+  status: 0
+- name: extra operands
+  stdout: |
+    adef
+  stderr: ""
+  status: 0
+- name: a start with blanks before it
+  stdout: |
+    ab
+  stderr: ""
+  status: 0
+- name: a start that is not a number
+  stdout: ""
+  stderr: "colrm: invalid first argument: '3x'\n"
+  status: 1
+- name: a start in hexadecimal
+  stdout: ""
+  stderr: "colrm: invalid first argument: '0x3'\n"
+  status: 1
+- name: an end that is not a number
+  stdout: ""
+  stderr: "colrm: invalid second argument: 'y'\n"
+  status: 1
+- name: a negative start
+  stdout: ""
+  stderr: "colrm: invalid option -- '1'\nTry 'colrm --help' for more information.\n"
+  status: 1
+- name: a start out of range
+  stdout: ""
+  stderr: "colrm: invalid first argument: '99999999999999999999': Numerical result out of range\n"
+  status: 1
+- name: an empty start
+  stdout: ""
+  stderr: "colrm: invalid first argument: ''\n"
+  status: 1
+- name: the end of the flags
+  stdout: ""
+  stderr: "colrm: invalid first argument: '--'\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "colrm: invalid option -- 'x'\nTry 'colrm --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "colrm: unrecognized option '--foo'\nTry 'colrm --help' for more information.\n"
+  status: 1

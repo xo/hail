@@ -1,0 +1,25 @@
+NAME          MODE OWNER GROUP
+ram0          0660 root  disk
+loop0         0660 root  disk
+loop1         0660 root  disk
+sda           0660 root  disk
+|-sda1        0660 root  disk
+`-sda2        0660 root  disk
+  `-cryptroot 0660 root  disk
+    |-vg-root 0660 root  disk
+    `-vg-home 0660 root  disk
+sdb           0660 root  disk
+`-sdb1        0660 root  disk
+sdc           0660 root  disk
+`-sdc1        0660 root  disk
+  `-md0       0660 root  disk
+sdd                      
+`-sdd1        0660 root  disk
+  `-md0       0660 root  disk
+sr0           0660 root  optical
+zram0         0660 root  disk
+nvme0n1       0660 root  disk
+|-nvme0n1p1   0660 root  disk
+|-nvme0n1p2   0660 root  disk
+`-nvme0n1p3   0660 root  disk
+--- status 0

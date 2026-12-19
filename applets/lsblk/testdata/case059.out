@@ -1,0 +1,174 @@
+{
+   "blockdevices": [
+      {
+         "name": "loop0",
+         "fsroots": [
+             "/"
+         ],
+         "mountpoint": "/hail-test/snap/core",
+         "mountpoints": [
+             "/hail-test/snap/core"
+         ]
+      },{
+         "name": "sda",
+         "fsroots": [],
+         "mountpoint": null,
+         "mountpoints": [],
+         "children": [
+            {
+               "name": "sda1",
+               "fsroots": [],
+               "mountpoint": null,
+               "mountpoints": []
+            },{
+               "name": "sda2",
+               "fsroots": [],
+               "mountpoint": null,
+               "mountpoints": [],
+               "children": [
+                  {
+                     "name": "cryptroot",
+                     "fsroots": [],
+                     "mountpoint": null,
+                     "mountpoints": [],
+                     "children": [
+                        {
+                           "name": "vg-root",
+                           "fsroots": [
+                               "/"
+                           ],
+                           "mountpoint": "/hail-test",
+                           "mountpoints": [
+                               "/hail-test"
+                           ]
+                        },{
+                           "name": "vg-home",
+                           "fsroots": [
+                               "/@snap", "/@home"
+                           ],
+                           "mountpoint": "/hail-test/snap",
+                           "mountpoints": [
+                               "/hail-test/snap", "/hail-test/home"
+                           ]
+                        }
+                     ]
+                  }
+               ]
+            }
+         ]
+      },{
+         "name": "sdb",
+         "fsroots": [],
+         "mountpoint": null,
+         "mountpoints": [],
+         "children": [
+            {
+               "name": "sdb1",
+               "fsroots": [
+                   "/"
+               ],
+               "mountpoint": "/hail-test/media/USB STICK",
+               "mountpoints": [
+                   "/hail-test/media/USB STICK"
+               ]
+            }
+         ]
+      },{
+         "name": "sdc",
+         "fsroots": [],
+         "mountpoint": null,
+         "mountpoints": [],
+         "children": [
+            {
+               "name": "sdc1",
+               "fsroots": [
+                   "/sub", "/"
+               ],
+               "mountpoint": "/hail-test/raid\\one",
+               "mountpoints": [
+                   "/hail-test/raid\ttwo", "/hail-test/raid\\one"
+               ],
+               "children": [
+                  {
+                     "name": "md0",
+                     "fsroots": [
+                         "/", "/"
+                     ],
+                     "mountpoint": "/hail-test/a-backup",
+                     "mountpoints": [
+                         "/hail-test/a-backup", "/hail-test/backup"
+                     ]
+                  }
+               ]
+            }
+         ]
+      },{
+         "name": "sdd",
+         "fsroots": [],
+         "mountpoint": null,
+         "mountpoints": [],
+         "children": [
+            {
+               "name": "sdd1",
+               "fsroots": [],
+               "mountpoint": null,
+               "mountpoints": [],
+               "children": [
+                  {
+                     "name": "md0",
+                     "fsroots": [
+                         "/", "/"
+                     ],
+                     "mountpoint": "/hail-test/a-backup",
+                     "mountpoints": [
+                         "/hail-test/a-backup", "/hail-test/backup"
+                     ]
+                  }
+               ]
+            }
+         ]
+      },{
+         "name": "sr0",
+         "fsroots": [],
+         "mountpoint": null,
+         "mountpoints": []
+      },{
+         "name": "zram0",
+         "fsroots": [],
+         "mountpoint": "[SWAP]",
+         "mountpoints": [
+             "[SWAP]"
+         ]
+      },{
+         "name": "nvme0n1",
+         "fsroots": [],
+         "mountpoint": null,
+         "mountpoints": [],
+         "children": [
+            {
+               "name": "nvme0n1p1",
+               "fsroots": [
+                   "/", "/"
+               ],
+               "mountpoint": "/hail-test/efi",
+               "mountpoints": [
+                   "/hail-test/efi", "/hail-test/boot"
+               ]
+            },{
+               "name": "nvme0n1p2",
+               "fsroots": [],
+               "mountpoint": "[SWAP]",
+               "mountpoints": [
+                   "[SWAP]"
+               ]
+            },{
+               "name": "nvme0n1p3",
+               "fsroots": [],
+               "mountpoint": null,
+               "mountpoints": []
+            }
+         ]
+      }
+   ]
+}
+--- status 0

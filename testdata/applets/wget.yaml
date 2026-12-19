@@ -1,0 +1,77 @@
+# The cases of the applet wget (D51, W157). internal/cmd/appletgolden
+# records the answers of GNU Wget to them in golden/wget.yaml. A case does
+# not reach the network: a URL is not valid, or names the closed port 1 of
+# 127.0.0.1. The tests in applets/wget run GNU Wget and the applet against
+# a server of the test. There is no case of --help or --version, because
+# the texts of GNU Wget for them are under the GPL (AGENTS.md rule 6).
+cases:
+  - name: no URL
+    args: [wget]
+  - name: an unknown option
+    args: [wget, --bogus]
+  - name: an unknown short option
+    args: [wget, -j, "http://127.0.0.1:1/"]
+  - name: the name of the program in a message
+    args: [/usr/bin/wget, --bogus]
+  - name: an unknown letter of -n
+    args: [wget, -nz, "http://127.0.0.1:1/"]
+  - name: an option without its value
+    args: [wget, -O]
+  - name: no-clobber with timestamping
+    args: [wget, -nc, -N, "http://127.0.0.1:1/"]
+  - name: body-data without a method
+    args: [wget, --body-data=x, "http://127.0.0.1:1/"]
+  - name: a negative count of tries
+    args: [wget, -t, "-1", "http://127.0.0.1:1/"]
+  - name: a bad timeout
+    args: [wget, -T, x, "http://127.0.0.1:1/"]
+  - name: a bad count of redirections
+    args: [wget, --max-redirect=-2, "http://127.0.0.1:1/"]
+  - name: no host
+    args: [wget, "http://"]
+  - name: a bad port
+    args: [wget, "http://a:b/"]
+  - name: an unterminated IPv6 address
+    args: [wget, "http://[::1/"]
+  - name: an unsupported scheme
+    args: [wget, "gopher://h/"]
+  - name: a closed port
+    args: [wget, -nv, "http://127.0.0.1:1/"]
+  - name: a closed port with -q
+    args: [wget, -q, "http://127.0.0.1:1/"]
+  - name: a closed port and a bad URL
+    args: [wget, -nv, "http://127.0.0.1:1/", "http://"]
+  - name: a closed port with tries
+    args: [wget, -nv, -t, "3", "http://127.0.0.1:1/"]
+  - name: a closed port with spider
+    args: [wget, -nv, --spider, "http://127.0.0.1:1/"]
+  - name: a closed port over HTTPS
+    args: [wget, -nv, "https://127.0.0.1:1/"]
+  - name: an address of IPv6 with -4
+    args: [wget, -nv, "-4", "http://[::1]:1/"]
+  - name: a URL without a scheme
+    args: [wget, -nv, "127.0.0.1:1"]
+  - name: a list that is not there
+    args: [wget, -nv, -i, nofile]
+  - name: a list with bad URLs
+    args: [wget, -nv, -i, list]
+    files:
+      - {path: list, data: "http://# c\nhttp://127.0.0.1:1/x\n\ngopher://h/\n"}
+  - name: a list on the standard input
+    args: [wget, -nv, -i, "-"]
+    stdin: "http://127.0.0.1:1/a\n"
+  - name: an output document in a folder that is not there
+    args: [wget, -nv, -O, nodir/x, "http://127.0.0.1:1/"]
+  - name: an output document that is made before the fetch
+    args: [wget, -q, -O, out, "http://127.0.0.1:1/"]
+  - name: a log file in a folder that is not there
+    args: [wget, -o, nodir/log, "http://127.0.0.1:1/"]
+  - name: a log file
+    args: [wget, -nv, -o, log, "http://127.0.0.1:1/"]
+  - name: a log file that grows
+    args: [wget, -nv, -a, log, "http://127.0.0.1:1/"]
+    files:
+      - {path: log, data: "old\n"}
+  - name: a flag that the applet does not have
+    args: [wget, -r, "http://127.0.0.1:1/"]
+    skip: "the applet does not recurse, and ends with a message"

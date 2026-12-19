@@ -1,0 +1,85 @@
+systemd,1 splash
+  |-?,960
+  |  `-o3,602
+  |-?,940
+  |  `-o2,601
+  |-?,950
+  |  `-o1,600
+  |-agetty,110 -o -p -- \\u --noclear - linux
+  |-cron,130 -n
+  |   |-{cron},131
+  |   |-{cron},132
+  |   `-{cron},133
+  |-dbus-daemon,120 --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+  |-edge,500
+  |   |-a\\b,501 x\\y
+  |   |   `-kid,502 \\\\\\\\\\\\\\\\\\\\ q
+  |   |-c1,510  bc
+  |   |-c2,511 b c
+  |   |-c3,512 
+  |   |-c4,513 bc
+  |   |-c5,514 b
+  |   |-c6,515
+  |   |-c7,516
+  |   |-m,530
+  |   |  `-c1,531
+  |   |-m,532
+  |   |  `-c2,533
+  |   |-m,534
+  |   |  `-c1,535
+  |   |-m,536
+  |   |  `-c1,537
+  |   |-paren) x (y,507
+  |   |-tab\011name,506 a\011b \177
+  |   |-th,550
+  |   |   |-kid,554
+  |   |   |   `-{kid},555
+  |   |   |-{th},551
+  |   |   |-{th},552
+  |   |   `-{th},553
+  |   |-t\303\251st,505
+  |   |-u1,540
+  |   |   `-u2,541
+  |   |       `-u3,542
+  |   |-w,520
+  |   |-w,521
+  |   |-w,522
+  |   |-x,503 arg
+  |   |  `-y,504
+  |   `-zz,508...
+  |-nginx,300
+  |   |-nginx,301
+  |   |   `-cat,304
+  |   |-nginx,302
+  |   |   `-cat,305
+  |   |-nginx,303
+  |   |   `-cat,306
+  |   `-nginx,307
+  |-sshd,200
+  |   `-sshd,210
+  |       `-sshd,211
+  |           `-bash,212
+  |               |-sleep,213 100
+  |               |-sleep,214 100
+  |               |-sleep,215 200
+  |               |-sudo,217 -s
+  |               |   `-bash,218
+  |               |       `-top,219 -d 1
+  |               `-vim,216 /etc/hosts
+  |-systemd,400 --user
+  |   |-(sd-pam),401
+  |   |-a_process_with,405 --with --many --arguments --that --make --the --line --longer --than --the--
+  |   |   `-(x y,406)
+  |   |-firefox,407
+  |   |   |-Isolated Web Co,412 -contentproc -isForBrowser -prefsHandle 0:1 tab
+  |   |   |-Isolated Web Co,413 -contentproc -isForBrowser -prefsHandle 0:1 tab
+  |   |   |-RDD Process,414 -contentproc rdd
+  |   |   |-{firefox},408
+  |   |   |-{firefox},409
+  |   |   |-{firefox},410
+  |   |   `-{firefox},411
+  |   `-pipewire,402
+  |       |-{pipewire},403
+  |       `-{pipewire},404
+  `-systemd-journal,100
+--- status 0

@@ -1,0 +1,108 @@
+
+-a
+-l
+-r
+-P
+-J
+-J -l
+-n
+-i
+-p
+LC_ALL=C.UTF-8
+LC_ALL=C.UTF-8 -a -o NAME,LABEL,MOUNTPOINTS
+LC_ALL=C.UTF-8 -l -o NAME,LABEL,MODEL
+LC_ALL=C.UTF-8 -i
+LC_ALL=C.UTF-8 -J -o NAME,LABEL
+LC_ALL=C.UTF-8 -P -o NAME,LABEL
+-O
+-O -a
+-O -l
+-O -P -a
+-O -r -a
+-O -J -a
+-O -J -l -b
+-O -b
+-n -O
+-f
+-m
+-t
+-D
+-z
+-S
+-N
+-v
+-S -l
+-t -m
+-D -f
+-S -f
+-d
+-d -a
+-b
+-b -J
+-y
+-y -P
+-y -J -o NAME,MAJ:MIN,FSUSE%,ID-LINK
+-y -O -p
+-p -l
+-p -J
+-p -o NAME,KNAME,PKNAME,PATH
+-o NAME,SIZE
+-o +UUID
+-o name,NAME,size
+-o SIZE,NAME
+-o MOUNTPOINTS,NAME
+-o SIZE,MAJ:MIN
+-o SIZE,MAJ:MIN -J
+-o SIZE,KNAME -r
+-n -o NAME,FSAVAIL,NAME
+-o NAME,FSROOTS,MOUNTPOINT,MOUNTPOINTS
+-o NAME,FSROOTS,MOUNTPOINT,MOUNTPOINTS -J
+-o NAME,HCTL,TRAN,SUBSYSTEMS,HOTPLUG,RM
+-o NAME,MODEL,SERIAL,WWN,VENDOR,REV,STATE
+-o NAME,LABEL -P
+-o NAME,LABEL -r
+-o NAME,LABEL -J
+-o NAME,TYPE,PARTTYPE,PARTTYPENAME,PARTN,PARTFLAGS -l
+-o NAME -o SIZE
+-f -o NAME
+-o NAME,MQ,DISK-SEQ,RQ-SIZE -J
+-o NAME,MODE,OWNER,GROUP -a
+-e 8
+-I 8,9
+-I 259
+-e 7,252 -a
+-e 254
+-I 1
+-a -I 7
+-I ' 8,9'
+-J -P
+-P -J
+-r -l
+-l -T
+-O -f
+-o NAME -O
+-e 1 -I 2
+-I x
+-I 1,,2
+-I 99999999999999999999999
+-o FOO
+-o NAME,
+-o ,NAME
+-o +
+-o -SIZE
+-Z
+-o
+/dev/nvme0n1
+/dev/nvme0n1p2 /dev/zram0
+/dev/nvme0n1p2 /dev/nosuch
+/dev/null
+/dev/nvme0n1 /dev/nvme0n1p1
+-d /dev/nvme0n1p1
+-l /dev/nvme0n1 /dev/zram0
+-J /dev/nosuch
+nvme0n1
+-e 259 /dev/nvme0n1
+/dev/dm-0
+-r /dev/nvme0n1p1 /dev/nosuch /dev/null
+-m /dev/nvme0n1
+-H

@@ -1,0 +1,38 @@
+systemd(0qwq(B?(0qqq(Bo3
+        (0tq(B?(0qqq(Bo2
+        (0tq(B?(0qqq(Bo1
+        (0tq(Bagetty
+        (0tq(Bcron(0qqq(B3*[{cron}]
+        (0tq(Bdbus-daemon
+        (0tq(Bedge(0qwq(Ba\\b(0qqq(Bkid
+        (0x(B      (0tq(Bc1
+        (0x(B      (0tq(Bc2
+        (0x(B      (0tq(Bc3
+        (0x(B      (0tq(Bc4
+        (0x(B      (0tq(Bc5
+        (0x(B      (0tq(Bc6
+        (0x(B      (0tq(Bc7
+        (0x(B      (0tq(B3*[m(0qqq(Bc1]
+        (0x(B      (0tq(Bm(0qqq(Bc2
+        (0x(B      (0tq(Bparen) x (y
+        (0x(B      (0tq(Btab\011name
+        (0x(B      (0tq(Bth(0qwq(Bkid(0qqq(B{kid}
+        (0x(B      (0x(B    (0mq(B3*[{th}]
+        (0x(B      (0tq(Bt\303\251st
+        (0x(B      (0tq(Bu1(0qqq(Bu2(0qqq(Bu3
+        (0x(B      (0tq(B3*[w]
+        (0x(B      (0tq(Bx(0qqq(By
+        (0x(B      (0mq(Bzz
+        (0tq(Bnginx(0qwq(B3*[nginx(0qqq(Bcat]
+        (0x(B       (0mq(Bnginx
+        (0tq(Bsshd(0qqq(Bsshd(0qqq(Bsshd(0qqq(Bbash(0qwq(B3*[sleep]
+        (0x(B                           (0tq(Bsudo(0qqq(Bbash(0qqq(Btop
+        (0x(B                           (0mq(Bvim
+        (0tq(Bsystemd(0qwq(B(sd-pam)
+        (0x(B         (0tq(Ba_process_with(0qqq(Bx y
+        (0x(B         (0tq(Bfirefox(0qwq(B2*[Isolated Web Co]
+        (0x(B         (0x(B         (0tq(BRDD Process
+        (0x(B         (0x(B         (0mq(B4*[{firefox}]
+        (0x(B         (0mq(Bpipewire(0qqq(B2*[{pipewire}]
+        (0mq(Bsystemd-journal
+--- status 0

@@ -1,0 +1,17 @@
+m---c1
+
+kid---{kid}
+
+u1---u2---u3
+
+sshd---bash-+-3*[sleep]
+            |-sudo---bash---top
+            `-vim
+
+systemd-+-(sd-pam)
+        |-a_process_with---x y
+        |-firefox-+-2*[Isolated Web Co]
+        |         |-RDD Process
+        |         `-4*[{firefox}]
+        `-pipewire---2*[{pipewire}]
+--- status 0

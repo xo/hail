@@ -1,0 +1,23 @@
+NAME          NAME        SIZE
+loop0         loop0         1G
+sda           sda       238.5G
+|-sda1        sda1        512M
+`-sda2        sda2        238G
+  `-cryptroot cryptroot   238G
+    |-vg-root vg-root      50G
+    `-vg-home vg-home     188G
+sdb           sdb        14.5G
+`-sdb1        sdb1       14.5G
+sdc           sdc       931.5G
+`-sdc1        sdc1      931.5G
+  `-md0       md0       931.4G
+sdd           sdd       931.5G
+`-sdd1        sdd1      931.5G
+  `-md0       md0       931.4G
+sr0           sr0        1024M
+zram0         zram0         4G
+nvme0n1       nvme0n1     3.6T
+|-nvme0n1p1   nvme0n1p1     1G
+|-nvme0n1p2   nvme0n1p2    16G
+`-nvme0n1p3   nvme0n1p3   3.6T
+--- status 0

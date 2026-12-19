@@ -64,6 +64,10 @@ type Spec struct {
 	// points to --help, as GNU grep writes "Usage: grep [OPTION]...
 	// PATTERNS [FILE]...". It has no newline at its end.
 	Synopsis string
+	// Hint is the line that a usage error writes in place of the line
+	// that points to --help, such as "Try `wget --help' for more
+	// options." of GNU Wget. It has no newline at its end.
+	Hint string
 }
 
 // stopError stops a parse after --help or --version, which the GNU
@@ -90,6 +94,7 @@ func (inv *Invocation) Parse(s Spec) (operands []string, res Result, ok bool) {
 		flags = ox.Flags()
 	}
 	inv.synopsis = s.Synopsis
+	inv.hint = s.Hint
 	if s.Argp {
 		inv.argp = true
 		if s.Status == 0 {

@@ -1,0 +1,2 @@
+--- status 1
+lsblk: options --json and --pairs cannot be combined

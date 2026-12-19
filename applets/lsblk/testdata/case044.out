@@ -1,0 +1,138 @@
+{
+   "blockdevices": [
+      {
+         "name": "loop0",
+         "maj_min": "7:0",
+         "fsuse_pct": null,
+         "id_link": null
+      },{
+         "name": "sda",
+         "maj_min": "8:0",
+         "fsuse_pct": null,
+         "id_link": null,
+         "children": [
+            {
+               "name": "sda1",
+               "maj_min": "8:1",
+               "fsuse_pct": null,
+               "id_link": null
+            },{
+               "name": "sda2",
+               "maj_min": "8:2",
+               "fsuse_pct": null,
+               "id_link": null,
+               "children": [
+                  {
+                     "name": "cryptroot",
+                     "maj_min": "254:0",
+                     "fsuse_pct": null,
+                     "id_link": null,
+                     "children": [
+                        {
+                           "name": "vg-root",
+                           "maj_min": "254:1",
+                           "fsuse_pct": null,
+                           "id_link": null
+                        },{
+                           "name": "vg-home",
+                           "maj_min": "254:2",
+                           "fsuse_pct": null,
+                           "id_link": null
+                        }
+                     ]
+                  }
+               ]
+            }
+         ]
+      },{
+         "name": "sdb",
+         "maj_min": "8:16",
+         "fsuse_pct": null,
+         "id_link": null,
+         "children": [
+            {
+               "name": "sdb1",
+               "maj_min": "8:17",
+               "fsuse_pct": null,
+               "id_link": null
+            }
+         ]
+      },{
+         "name": "sdc",
+         "maj_min": "8:32",
+         "fsuse_pct": null,
+         "id_link": null,
+         "children": [
+            {
+               "name": "sdc1",
+               "maj_min": "8:33",
+               "fsuse_pct": null,
+               "id_link": null,
+               "children": [
+                  {
+                     "name": "md0",
+                     "maj_min": "9:0",
+                     "fsuse_pct": null,
+                     "id_link": null
+                  }
+               ]
+            }
+         ]
+      },{
+         "name": "sdd",
+         "maj_min": "8:48",
+         "fsuse_pct": null,
+         "id_link": null,
+         "children": [
+            {
+               "name": "sdd1",
+               "maj_min": "8:49",
+               "fsuse_pct": null,
+               "id_link": null,
+               "children": [
+                  {
+                     "name": "md0",
+                     "maj_min": "9:0",
+                     "fsuse_pct": null,
+                     "id_link": null
+                  }
+               ]
+            }
+         ]
+      },{
+         "name": "sr0",
+         "maj_min": "11:0",
+         "fsuse_pct": null,
+         "id_link": null
+      },{
+         "name": "zram0",
+         "maj_min": "252:0",
+         "fsuse_pct": null,
+         "id_link": null
+      },{
+         "name": "nvme0n1",
+         "maj_min": "259:0",
+         "fsuse_pct": null,
+         "id_link": null,
+         "children": [
+            {
+               "name": "nvme0n1p1",
+               "maj_min": "259:1",
+               "fsuse_pct": null,
+               "id_link": null
+            },{
+               "name": "nvme0n1p2",
+               "maj_min": "259:2",
+               "fsuse_pct": null,
+               "id_link": null
+            },{
+               "name": "nvme0n1p3",
+               "maj_min": "259:3",
+               "fsuse_pct": null,
+               "id_link": null
+            }
+         ]
+      }
+   ]
+}
+--- status 0

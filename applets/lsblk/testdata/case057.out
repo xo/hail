@@ -1,0 +1,22 @@
+loop0          loop0
+sda            sda
+|-sda1         sda1
+`-sda2         sda2
+  `-cryptroot  cryptroot
+    |-vg-root  vg-root
+    `-vg-home  vg-home
+sdb            sdb
+`-sdb1         sdb1
+sdc            sdc
+`-sdc1         sdc1
+  `-md0        md0
+sdd            sdd
+`-sdd1         sdd1
+  `-md0        md0
+sr0            sr0
+zram0          zram0
+nvme0n1        nvme0n1
+|-nvme0n1p1    nvme0n1p1
+|-nvme0n1p2    nvme0n1p2
+`-nvme0n1p3    nvme0n1p3
+--- status 0

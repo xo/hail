@@ -1,0 +1,9 @@
+bash
+  |-sleep 100
+  |-sleep 100
+  |-sleep 200
+  |-sudo -s
+  |   `-bash
+  |       `-top -d 1
+  `-vim /etc/hosts
+--- status 0

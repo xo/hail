@@ -62,7 +62,7 @@ func testSuffix(suffix, name string) int {
 // file name, or "" after a warning when name has no known suffix.
 func (x *xzer) destName(name string) string {
 	for _, s := range suffixes {
-		if n := testSuffix(s.compressed, name); n != 0 {
+		if n := testSuffix(s.compressed, name); n != 0 && x.o.format != formatRaw {
 			return name[:n] + s.plain
 		}
 	}
@@ -73,6 +73,32 @@ func (x *xzer) destName(name string) string {
 	}
 	x.warnf("%s: Filename has an unknown suffix, skipping", x.mask(name))
 	return ""
+}
+
+// compressedName returns the name of the compressed file for the file
+// name, as compressed_name of xz does, or "" after a warning when name
+// has a suffix of the format already.
+func (x *xzer) compressedName(name string) string {
+	var known []string
+	switch x.o.format {
+	case formatXZ:
+		known = []string{".xz", ".txz"}
+	case formatLZMA:
+		known = []string{".lzma", ".tlz"}
+	}
+	if x.o.suffix != "" {
+		known = append(known, x.o.suffix)
+	}
+	for _, s := range known {
+		if testSuffix(s, name) != 0 {
+			x.warnf("%s: File already has '%s' suffix, skipping", x.mask(name), x.mask(s))
+			return ""
+		}
+	}
+	if x.o.suffix != "" {
+		return name + x.o.suffix
+	}
+	return name + known[0]
 }
 
 // errText returns the text of strerror of glibc for err.
@@ -93,6 +119,10 @@ func (x *xzer) file(ctx context.Context, name string) {
 		return
 	}
 	o := &x.o
+	if o.mode == modeList {
+		x.list(name)
+		return
+	}
 	var in io.Reader
 	var srcInfo fs.FileInfo
 	if name == stdinName {
@@ -127,12 +157,17 @@ func (x *xzer) file(ctx context.Context, name string) {
 		in, srcInfo = f, fi
 	}
 	src := &source{r: bufio.NewReaderSize(in, 64<<10)}
-	f, head, err := x.detect(src)
-	if err != nil {
-		x.decodeError(name, "", err)
-		return
+	compress := o.mode == modeCompress
+	f, head := o.format, []byte(nil)
+	if !compress {
+		var err error
+		if f, head, err = x.detect(src); err != nil {
+			x.decodeError(name, "", err)
+			return
+		}
 	}
 	var dest vfs.File
+	var err error
 	destName := ""
 	var w io.Writer = x.out
 	switch {
@@ -140,6 +175,15 @@ func (x *xzer) file(ctx context.Context, name string) {
 		w = io.Discard
 	case o.stdout || name == stdinName:
 		destName = stdoutName
+	case compress:
+		destName = x.compressedName(name)
+		if destName == "" {
+			return
+		}
+		if dest, err = x.openDest(destName); err != nil {
+			return
+		}
+		w = bufio.NewWriterSize(dest, 64<<10)
 	default:
 		destName = x.destName(name)
 		if destName == "" {
@@ -155,6 +199,8 @@ func (x *xzer) file(ctx context.Context, name string) {
 		x.warnf("%s: %s", x.mask(name), e)
 	}}
 	switch {
+	case compress:
+		err = encode(ctx, src, dst, encoding{format: f, preset: o.preset, check: o.check, blockSize: int64(o.blockSize)})
 	case f == formatAuto:
 		// Copy data in an unknown format, for -dcf.
 		err = dst.write(head)
@@ -179,8 +225,12 @@ func (x *xzer) file(ctx context.Context, name string) {
 		err = decodeLZMA(src, dst)
 	case f == formatLzip:
 		err = decodeLzip(src, dst, o.single)
+	case f == formatRaw:
+		err = decodeRaw(src, dst, o.preset)
 	}
-	if bw, ok := w.(*bufio.Writer); ok && dest != nil && err == nil {
+	if bw, ok := w.(*bufio.Writer); ok && err == nil {
+		// xz writes the standard output as it codes, so its errors
+		// belong to the file.
 		if ferr := bw.Flush(); ferr != nil {
 			err = &writeError{ferr}
 		}
@@ -189,12 +239,17 @@ func (x *xzer) file(ctx context.Context, name string) {
 	if srcInfo != nil && srcInfo.Mode().IsRegular() {
 		size = srcInfo.Size()
 	}
+	// The line of -v gives the compressed size first.
+	comp, plain := src.n, dst.n
+	if compress {
+		comp, plain = dst.n, src.n
+	}
 	if err != nil {
-		x.progress(name, src.n, dst.n, size, start, false)
+		x.progress(name, comp, plain, src.n, size, start, false)
 		x.decodeError(name, destName, err)
-		x.progress(name, src.n, dst.n, size, start, false)
+		x.progress(name, comp, plain, src.n, size, start, false)
 	} else {
-		x.progress(name, src.n, dst.n, size, start, true)
+		x.progress(name, comp, plain, src.n, size, start, true)
 	}
 	if dest != nil {
 		// Windows refuses to remove a file that is open.
@@ -264,6 +319,9 @@ func (x *xzer) detect(src *source) (format, []byte, error) {
 		if isLzip(head) {
 			f = formatLzip
 		}
+	case formatRaw:
+		// Raw data has no header to find.
+		return formatRaw, head, nil
 	}
 	if f == formatAuto {
 		if x.o.mode == modeDecompress && x.o.stdout && x.o.force {
@@ -297,6 +355,9 @@ func (x *xzer) decodeError(name, dest string, err error) {
 		if dest == stdoutName && applet.IsPipe(we.err) && !x.inv.PipeIgnored {
 			x.killed = true
 			return
+		}
+		if dest == stdoutName {
+			x.outFailed = true
 		}
 		x.errorf("%s: Write error: %s", x.mask(dest), errText(we.err))
 	case errors.As(err, &re):
@@ -439,8 +500,10 @@ func (x *xzer) names(ctx context.Context) {
 }
 
 // progress writes the line of -v for the input name when the standard
-// error is not a terminal, as progress_flush of xz does.
-func (x *xzer) progress(name string, in, out, size int64, start time.Time, finished bool) {
+// error is not a terminal, as progress_flush of xz does. in and out are
+// the compressed and the uncompressed sizes, and pos the bytes read of the
+// input file of the size size.
+func (x *xzer) progress(name string, in, out, pos, size int64, start time.Time, finished bool) {
 	if x.verbosity < vVerbose {
 		return
 	}
@@ -449,8 +512,8 @@ func (x *xzer) progress(name string, in, out, size int64, start time.Time, finis
 	}
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s: ", x.mask(name))
-	if !finished && size > 0 && in <= size {
-		fmt.Fprintf(&b, "%.1f %%, ", float64(in)/float64(size)*99.9)
+	if !finished && size > 0 && pos <= size {
+		fmt.Fprintf(&b, "%.1f %%, ", float64(pos)/float64(size)*99.9)
 	}
 	ratio := 16.0
 	if out > 0 {

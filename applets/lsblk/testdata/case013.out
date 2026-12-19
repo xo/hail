@@ -1,0 +1,22 @@
+NAME      LABEL              MODEL
+loop0                        
+sda                          Samsung_SSD_860_EVO_250GB
+sda1      EFI                
+sda2                         
+sdb                          Flash Drive     
+sdb1      USB STICK          
+sdc                          WDC WD10EZEX-08W
+sdc1      host:0             
+sdd       Ab\x5cx5\x5cxzz      Spaced Model  
+sdd1      host:0             
+md0       backup             
+sr0       a"b\c$d`e\x09fég'h DVD-RW DRU-840A 
+zram0     zram0              
+cryptroot                    
+vg-root   root               
+vg-home   my home            
+nvme0n1                      WD_BLACK SN850X 4000GB                  
+nvme0n1p1                    
+nvme0n1p2                    
+nvme0n1p3 data               
+--- status 0

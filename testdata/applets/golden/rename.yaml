@@ -1,0 +1,459 @@
+# The answers of rename from util-linux 2.42.4 to the cases in testdata/applets/rename.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: rename from util-linux 2.42.4
+cases:
+- name: one file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: bar.txt
+    data: x
+    mode: "644"
+- name: many files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.html
+    data: a
+    mode: "644"
+  - path: b.html
+    data: b
+    mode: "644"
+  - path: c.txt
+    data: c
+    mode: "644"
+- name: only the first match
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: bXnana
+    data: x
+    mode: "644"
+- name: the last match
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: bananX
+    data: x
+    mode: "644"
+- name: every match
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: bXnXnX
+    data: x
+    mode: "644"
+- name: every match long
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: bXXa
+    data: x
+    mode: "644"
+- name: no match
+  stdout: ""
+  stderr: ""
+  status: 4
+  files:
+  - path: a
+    data: x
+    mode: "644"
+- name: some match
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: x
+    mode: "644"
+  - path: c
+    data: "y"
+    mode: "644"
+- name: an empty from
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: pre-a
+    data: x
+    mode: "644"
+- name: an empty from with all
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: -a-b-
+    data: x
+    mode: "644"
+- name: an empty to
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: the same name
+  stdout: ""
+  stderr: ""
+  status: 4
+  files:
+  - path: a
+    data: x
+    mode: "644"
+- name: verbose
+  stdout: "`a1' -> `b1'\n`a2' -> `b2'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: b1
+    data: "1"
+    mode: "644"
+  - path: b2
+    data: "2"
+    mode: "644"
+- name: no act
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a1
+    data: "1"
+    mode: "644"
+- name: no act and verbose
+  stdout: "`a1' -> `b1'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a1
+    data: "1"
+    mode: "644"
+  - path: c
+    data: "2"
+    mode: "644"
+- name: only the last part of a path
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/X
+    data: x
+    mode: "644"
+- name: a from with a slash works on the whole path
+  stdout: "`d/a' -> `d/b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/b
+    data: x
+    mode: "644"
+- name: a directory with slashes at the end
+  stdout: "`dir' -> `top'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: top
+    dir: true
+    mode: "755"
+  - path: top/f
+    data: x
+    mode: "644"
+- name: replaces an existing file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: new
+    mode: "644"
+- name: no overwrite
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: new
+    mode: "644"
+  - path: b
+    data: old
+    mode: "644"
+  - path: b2
+    data: "2"
+    mode: "644"
+- name: no overwrite verbose
+  stdout: "Skipping existing file: `b'\n"
+  stderr: ""
+  status: 4
+  files:
+  - path: a
+    data: new
+    mode: "644"
+  - path: b
+    data: old
+    mode: "644"
+- name: interactive yes
+  stdout: "rename: overwrite `b'? "
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: new
+    mode: "644"
+- name: interactive no
+  stdout: "rename: overwrite `b'? Skipping existing file: `b'\n"
+  stderr: ""
+  status: 4
+  files:
+  - path: a
+    data: new
+    mode: "644"
+  - path: b
+    data: old
+    mode: "644"
+- name: interactive at the end of the input
+  stdout: "rename: overwrite `b'? n\n"
+  stderr: ""
+  status: 4
+  files:
+  - path: a
+    data: new
+    mode: "644"
+  - path: b
+    data: old
+    mode: "644"
+- name: interactive with two answers
+  stdout: "rename: overwrite `b1'? rename: overwrite `b2'? "
+  stderr: ""
+  status: 0
+  files:
+  - path: a2
+    data: "2"
+    mode: "644"
+  - path: b1
+    data: "1"
+    mode: "644"
+  - path: b2
+    data: old2
+    mode: "644"
+- name: interactive and a new name that does not exist
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: new
+    mode: "644"
+- name: no act with no overwrite
+  stdout: "Skipping existing file: `b'\n`a' -> `b'\n`a2' -> `b2'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: new
+    mode: "644"
+  - path: a2
+    data: "2"
+    mode: "644"
+  - path: b
+    data: old
+    mode: "644"
+- name: a missing file
+  stdout: ""
+  stderr: "rename: nofile: not accessible: No such file or directory\n"
+  status: 2
+  files:
+  - path: b
+    data: x
+    mode: "644"
+- name: only a missing file
+  stdout: ""
+  stderr: "rename: nofile: not accessible: No such file or directory\n"
+  status: 1
+- name: a rename that fails
+  stdout: ""
+  stderr: "rename: a: rename to nodir/a failed: No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: x
+    mode: "644"
+- name: a symbolic link is renamed itself
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: m
+    link: t
+  - path: t
+    data: x
+    mode: "644"
+- name: the target of a symbolic link
+  stdout: "l: `old' -> `new'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    link: new
+  - path: old
+    data: x
+    mode: "644"
+- name: the target of a link in a directory
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: l
+    link: d/nld
+- name: the target of a link with no match
+  stdout: ""
+  stderr: ""
+  status: 4
+  files:
+  - path: l
+    link: t
+- name: the target of a link that is not a link
+  stdout: ""
+  stderr: "rename: a: not a symbolic link\n"
+  status: 1
+  files:
+  - path: a
+    data: x
+    mode: "644"
+- name: the target of a link with no act
+  stdout: "l: `t' -> `u'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    link: t
+- name: the target of a link with no overwrite
+  stdout: "Skipping existing link: `l' -> `t'\n"
+  stderr: ""
+  status: 4
+  files:
+  - path: l
+    link: t
+  - path: u
+    data: x
+    mode: "644"
+- name: the target of a link with every match
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    link: bbb
+- name: all and last
+  stdout: ""
+  stderr: "rename: options --all and --last cannot be combined\n"
+  status: 1
+- name: interactive and no overwrite
+  stdout: ""
+  stderr: "rename: options --interactive and --no-overwrite cannot be combined\n"
+  status: 1
+- name: a file onto a directory
+  stdout: ""
+  stderr: "rename: f1: rename to d failed: Is a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f1
+    data: x
+    mode: "644"
+- name: a directory onto an empty directory
+  stdout: "`e1' -> `d'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: x
+    mode: "644"
+- name: a directory onto a directory that is not empty
+  stdout: ""
+  stderr: "rename: e1: rename to d failed: Directory not empty\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: x
+    mode: "644"
+  - path: e1
+    dir: true
+    mode: "755"
+- name: no overwrite of a new name that ends in a slash
+  stdout: ""
+  stderr: "rename: d: rename to f1/ failed: Not a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f1
+    data: x
+    mode: "644"
+- name: last and all
+  stdout: ""
+  stderr: "rename: options --last and --all cannot be combined\n"
+  status: 1
+- name: no overwrite and interactive
+  stdout: ""
+  stderr: "rename: options --no-overwrite and --interactive cannot be combined\n"
+  status: 1
+- name: the same from and to with a missing file
+  stdout: ""
+  stderr: ""
+  status: 4
+- name: not enough operands
+  stdout: ""
+  stderr: "rename: not enough arguments\nTry 'rename --help' for more information.\n"
+  status: 1
+- name: no operands
+  stdout: ""
+  stderr: "rename: not enough arguments\nTry 'rename --help' for more information.\n"
+  status: 1
+- name: the end of the flags
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: x
+    mode: "644"
+- name: an unknown flag
+  stdout: ""
+  stderr: "rename: invalid option -- 'x'\nTry 'rename --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "rename: unrecognized option '--foo'\nTry 'rename --help' for more information.\n"
+  status: 1
+- name: verbose long
+  stdout: "`a' -> `b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "644"

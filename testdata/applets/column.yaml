@@ -1,0 +1,532 @@
+# The cases of the applet column (D51). internal/cmd/appletgolden records
+# the answers of column of util-linux to them in golden/column.yaml.
+cases:
+  - name: fill columns
+    args: [column, -c, "40"]
+    stdin: "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n"
+  - name: fill rows
+    args: [column, -x, -c, "40"]
+    stdin: "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n"
+  - name: fill rows long
+    args: [column, --fillrows, --output-width=30]
+    stdin: "a\nb\nc\nd\ne\n"
+  - name: the default width
+    args: [column]
+    stdin: "alpha\nbeta\ngamma\ndelta\nepsilon\nzeta\neta\ntheta\niota\nkappa\nlambda\nmu\n"
+  - name: the width of COLUMNS
+    args: [column]
+    env: [COLUMNS=20]
+    stdin: "alpha\nbeta\ngamma\ndelta\n"
+  - name: a COLUMNS that is not a number
+    args: [column]
+    env: [COLUMNS=wide]
+    stdin: "alpha\nbeta\ngamma\ndelta\n"
+  - name: a terminal
+    args: [column]
+    terminal: {stdout: true, cols: 30, rows: 10}
+    stdin: "alpha\nbeta\ngamma\ndelta\nepsilon\nzeta\n"
+  - name: entries wider than the output
+    args: [column, -c, "10"]
+    stdin: "a long entry\nb\n"
+  - name: entries of one tab stop
+    args: [column, -c, "16"]
+    stdin: "1234567\nab\ncd\n"
+  - name: entries of exactly a tab stop
+    args: [column, -c, "40"]
+    stdin: "12345678\nab\ncd\nef\n"
+  - name: fill with spaces
+    args: [column, -S, "2", -c, "30"]
+    stdin: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"
+  - name: fill rows with spaces
+    args: [column, -x, --use-spaces, "1", -c, "20"]
+    stdin: "a\nbb\nccc\nd\ne\nf\n"
+  - name: fill with no spaces
+    args: [column, -S, "0", -c, "20"]
+    stdin: "a\nbb\nccc\nd\n"
+  - name: fill keeps blanks in lines
+    args: [column, -c, "40"]
+    stdin: "  a b\nc  \nd\n"
+  - name: fill skips empty lines
+    args: [column, -c, "40"]
+    stdin: "a\n\n  \nb\n"
+  - name: fill keeps empty lines
+    args: [column, -L, -c, "40"]
+    stdin: "a\n\n  \nb\n"
+  - name: fill with an unlimited width
+    args: [column, -c, unlimited]
+    stdin: "a\nb\nc\n"
+  - name: fill with the width zero
+    args: [column, -c, "0"]
+    stdin: "a\nb\nc\n"
+  - name: fill with tabs in entries
+    args: [column, -c, "40"]
+    stdin: "a\tb\nc\nd\n"
+  - name: fill with wide characters
+    args: [column, -c, "30"]
+    env: [LANG=C.UTF-8, LC_ALL=]
+    stdin: "中文\nab\n日本語\ncd\nx\n"
+  - name: fill with bytes past ASCII in the C locale
+    args: [column, -c, "40"]
+    stdin: "caf\xe9\nab\n"
+  - name: fill with bytes that are not UTF-8
+    args: [column, -c, "40"]
+    env: [LANG=C.UTF-8, LC_ALL=]
+    stdin: "caf\xe9\nab\n"
+  - name: fill with a last line with no newline
+    args: [column, -c, "40"]
+    stdin: "a\nb"
+  - name: fill ignores the options of a table that it does not need
+    args: [column, -d, -o, "|", -s, ",", -l, "2", -m, -e, -c, "40"]
+    stdin: "a,b\nc\n"
+  - name: empty input
+    args: [column]
+  - name: an empty table
+    args: [column, -t]
+  - name: a table
+    args: [column, -t]
+    stdin: "name size kind\nalpha 10 file\nb 2000 dir\n"
+  - name: a table with runs of blanks
+    args: [column, -t]
+    stdin: "  a   b\t\tc  \nd e f\n"
+  - name: rows of different lengths
+    args: [column, -t]
+    stdin: "a b c d\ne\nf g\n"
+  - name: a table skips empty lines
+    args: [column, -t]
+    stdin: "a b\n\n \t\nc d\n"
+  - name: a table keeps empty lines
+    args: [column, -t, -L]
+    stdin: "a b\n\n \t\nc d\n"
+  - name: a table keeps empty lines long
+    args: [column, -t, --keep-empty-lines]
+    stdin: "a b\n\nc d\n"
+  - name: carriage returns and form feeds in a table
+    args: [column, -t]
+    stdin: "a b\n\r\n\f\nc d\n"
+  - name: an input separator
+    args: [column, -t, -s, ":"]
+    stdin: "root:x:0:0:root:/root:/bin/bash\nbin:x:1:1::/:/usr/bin/nologin\n"
+  - name: many input separators
+    args: [column, -t, -s, ":,"]
+    stdin: "a:b,c\nd,,e\n"
+  - name: input separators at the ends
+    args: [column, -t, -s, ","]
+    stdin: ",a,\nb,c\n"
+  - name: an input separator long
+    args: [column, --table, --separator, "|"]
+    stdin: "a|b\nccc|d\n"
+  - name: an input separator by its other name
+    args: [column, -t, --input-separator, "|"]
+    stdin: "a|b\nccc|d\n"
+  - name: an empty input separator
+    args: [column, -t, -s, ""]
+    stdin: "a b\nc d\n"
+  - name: a wide input separator
+    args: [column, -t, -s, "→"]
+    env: [LANG=C.UTF-8, LC_ALL=]
+    stdin: "a→b\ncc→d\n"
+  - name: an input separator past ASCII in the C locale
+    args: [column, -t, -s, "\xe9"]
+    stdin: "a\n"
+  - name: an output separator
+    args: [column, -t, -o, " | "]
+    stdin: "a b c\ndd e ff\n"
+  - name: an empty output separator
+    args: [column, -t, -o, ""]
+    stdin: "a b c\ndd e ff\n"
+  - name: an output separator long
+    args: [column, -t, --output-separator, ","]
+    stdin: "a b\ncc d\n"
+  - name: a limit of columns
+    args: [column, -t, -l, "2"]
+    stdin: "a b c d\nee f  g\n"
+  - name: a limit of columns with a separator
+    args: [column, -t, -s, ",", -l, "2"]
+    stdin: "a,b,,c\nd,,e\n"
+  - name: a limit of one column
+    args: [column, -t, --table-columns-limit, "1"]
+    stdin: "  a b  c\nd\n"
+  - name: a limit of zero columns
+    args: [column, -t, -l, "0"]
+    stdin: "a\n"
+  - name: a limit that is not a number
+    args: [column, -t, -l, x]
+    stdin: "a\n"
+  - name: names of columns
+    args: [column, -t, -N, "NAME,SIZE,KIND"]
+    stdin: "alpha 10 file\nb 2000 directory\n"
+  - name: names wider than the cells
+    args: [column, -t, --table-columns, "LONGNAME,X"]
+    stdin: "a b\nc d\n"
+  - name: fewer names than columns
+    args: [column, -t, -N, "A"]
+    stdin: "a b c\n"
+  - name: empty names are skipped
+    args: [column, -t, -N, "A,,B,"]
+    stdin: "a b c\n"
+  - name: an empty list of names
+    args: [column, -t, -N, ""]
+    stdin: "a b\n"
+  - name: names given twice
+    args: [column, -t, -N, "A,B,C", -N, "X,Y"]
+    stdin: "a b c\n"
+  - name: no headings
+    args: [column, -t, -N, "A,B", -d]
+    stdin: "a b\nccc d\n"
+  - name: no headings long
+    args: [column, -t, -N, "A,B", --table-noheadings]
+    stdin: "a b\n"
+  - name: names from the first line
+    args: [column, -K]
+    stdin: "NAME SIZE\na 1\nb 22\n"
+  - name: names from the first line with a separator
+    args: [column, -t, --table-header-as-columns, -s, ","]
+    stdin: "A,B\n1,2\n"
+  - name: names from the first line and names
+    args: [column, -t, -K, -N, "A,B"]
+    stdin: "a b\n"
+  - name: right alignment
+    args: [column, -t, -R, "2"]
+    stdin: "a 1 x\nb 100 y\n"
+  - name: right alignment by name
+    args: [column, -t, -N, "A,B,C", -R, "B,C"]
+    stdin: "a 1 x\nb 100 yyy\n"
+  - name: right alignment of every column
+    args: [column, -t, -R, "0"]
+    stdin: "a 1\nbbb 100\n"
+  - name: right alignment of the last column
+    args: [column, -t, --table-right, "-1"]
+    stdin: "a 1\nbbb 100\n"
+  - name: right alignment of a range
+    args: [column, -t, -R, "2-3"]
+    stdin: "a 1 x z\nbbb 100 yyy zzz\n"
+  - name: right alignment of a reversed range
+    args: [column, -t, -R, "3-2"]
+    stdin: "a 1 x\nbbb 100 yyy\n"
+  - name: right alignment of a range past the end
+    args: [column, -t, -R, "2-9"]
+    stdin: "a 1 x\nbbb 100 yyy\n"
+  - name: right alignment given twice
+    args: [column, -t, -R, "1", -R, "2"]
+    stdin: "a b c\naa bb cc\n"
+  - name: hide columns
+    args: [column, -t, -H, "2"]
+    stdin: "a b c\naa bb cc\n"
+  - name: hide columns by name
+    args: [column, -t, -N, "A,B,C", --table-hide, "A,C"]
+    stdin: "a b c\naa bb cc\n"
+  - name: hide the columns with no name
+    args: [column, -t, -N, "A", -H, "-"]
+    stdin: "a b c\naa bb cc\n"
+  - name: hide every column
+    args: [column, -t, -H, "0"]
+    stdin: "a b\nc d\n"
+  - name: hide the last column
+    args: [column, -t, -H, "-1"]
+    stdin: "a b c\naa bb cc\n"
+  - name: a column that does not exist
+    args: [column, -t, -R, "4"]
+    stdin: "a b c\n"
+  - name: a name that does not exist
+    args: [column, -t, -N, "A,B", -R, "C"]
+    stdin: "a b\n"
+  - name: names are case sensitive
+    args: [column, -t, -N, "A,B", -R, "a"]
+    stdin: "a b\n"
+  - name: the order of columns
+    args: [column, -t, -N, "A,B,C", -O, "C,A"]
+    stdin: "a b c\naa bb cc\n"
+  - name: the order of columns by number
+    args: [column, -t, --table-order, "3"]
+    stdin: "a b c\naa bb cc\n"
+  - name: an order with a column that does not exist
+    args: [column, -t, -O, "5"]
+    stdin: "a b c\n"
+  - name: truncate a column
+    args: [column, -t, -T, "2", -c, "16"]
+    stdin: "a long-text-here x\nbb y z\n"
+  - name: truncate by name
+    args: [column, -t, -N, "A,B,C", --table-truncate, "B", -c, "18"]
+    stdin: "a long-text-here x\nbb y z\n"
+  - name: truncate the last column
+    args: [column, -t, -T, "2", -c, "10"]
+    stdin: "a long-text-here\nbb y\n"
+  - name: truncate wide characters
+    args: [column, -t, -T, "2", -c, "10"]
+    env: [LANG=C.UTF-8, LC_ALL=]
+    stdin: "a 中文中文中文\nb x\n"
+  - name: truncate keeps a name whole
+    args: [column, -t, -N, "A,LONGNAME", -T, "2", -c, "8"]
+    stdin: "a bbbbbbbbbbbb\nc d\n"
+  - name: wrap a column
+    args: [column, -t, -W, "2", -c, "16"]
+    stdin: "a long-text-here x\nbb y z\n"
+  - name: wrap the last column
+    args: [column, -t, --table-wrap, "2", -c, "10"]
+    stdin: "a long-text-here\nbb y\n"
+  - name: wrap a right aligned column
+    args: [column, -t, -W, "2", -R, "2", -c, "16"]
+    stdin: "a long-text-here x\nbb y z\n"
+  - name: wrap at a separator
+    args: [column, -t, -W, "2", --wrap-separator, ",", -c, "16"]
+    stdin: "a one,two,three x\nbb y z\n"
+  - name: the last column runs past the width
+    args: [column, -t, -c, "10"]
+    stdin: "a long-text-here\nbb y\n"
+  - name: a column that cannot shrink
+    args: [column, -t, -c, "10", -E, "1"]
+    stdin: "long-text-here y\nbb z\n"
+  - name: a column with long text that shrinks
+    args: [column, -t, -c, "12", -E, "1"]
+    stdin: "long-text-here y\nbb z\nc d\nd e\n"
+  - name: the width of the output fills the table
+    args: [column, -t, -m, -c, "20"]
+    stdin: "a b\ncc d\n"
+  - name: the width of the output fills the table long
+    args: [column, -t, --table-maxout, -c, "16", -N, "A,B,C"]
+    stdin: "a b c\n"
+  - name: an unlimited width for a table
+    args: [column, -t, -c, unlimited]
+    stdin: "a b\nc d\n"
+  - name: a width of columns
+    args: [column, -t, --columns, "30"]
+    stdin: "a b\nc d\n"
+  - name: a width that is not a number
+    args: [column, -t, -c, x]
+    stdin: "a\n"
+  - name: an empty width
+    args: [column, -t, -c, ""]
+    stdin: "a\n"
+  - name: a width with blanks before it
+    args: [column, -t, -c, " 5", -T, "0"]
+    stdin: "a b c\naa bb cc\n"
+  - name: a width out of range
+    args: [column, -c, "99999999999"]
+    stdin: "a\n"
+  - name: a negative number of spaces
+    args: [column, -S, "-1"]
+    stdin: "a\n"
+  - name: a number of spaces that is not a number
+    args: [column, -S, x]
+    stdin: "a\n"
+  - name: the header is repeated on a terminal
+    args: [column, -t, -N, "A,B", -e]
+    terminal: {stdout: true, cols: 30, rows: 4}
+    stdin: "a b\nc d\ne f\ng h\ni j\nk l\nm n\n"
+  - name: a table that shrinks to a terminal
+    args: [column, -t, -T, "1"]
+    terminal: {stdout: true, cols: 12, rows: 10}
+    stdin: "a-long-cell-text b\nc d\n"
+  - name: the header is repeated only on a terminal
+    args: [column, -t, -N, "A,B", -e]
+    stdin: "a b\nc d\n"
+  - name: a table with wide characters
+    args: [column, -t]
+    env: [LANG=C.UTF-8, LC_ALL=]
+    stdin: "中文 a\nb 日本語\nc d\n"
+  - name: a table with combining characters
+    args: [column, -t]
+    env: [LANG=C.UTF-8, LC_ALL=]
+    stdin: "é x\nab y\n"
+  - name: a table with control characters
+    args: [column, -t]
+    stdin: "a\x01b c\nd e\n"
+  - name: a table with bytes past ASCII in the C locale
+    args: [column, -t]
+    stdin: "caf\xe9 a\nb c\n"
+  - name: a table with bytes that are not UTF-8
+    args: [column, -t]
+    env: [LANG=C.UTF-8, LC_ALL=]
+    stdin: "caf\xe9 a\nb c\n"
+  - name: JSON
+    args: [column, -J, -N, "Name,Size"]
+    stdin: "alpha 10\nb 2000\n"
+  - name: JSON with a table name
+    args: [column, -J, -N, "A,B", -n, "files"]
+    stdin: "a b\n"
+  - name: JSON with a table name long
+    args: [column, --json, --table-columns, "A,B", --table-name, "x\"y"]
+    stdin: "a b\n"
+  - name: JSON with missing cells
+    args: [column, -J, -N, "A,B,C"]
+    stdin: "a\nb c\n"
+  - name: JSON with empty cells
+    args: [column, -J, -N, "A,B,C", -s, ","]
+    stdin: "a,,c\n,b,\n"
+  - name: JSON escapes
+    args: [column, -J, -N, "A,B", -s, ","]
+    stdin: "a\"b\\c,\x01\x7f\b\f\r\t\n"
+  - name: JSON with wide characters
+    args: [column, -J, -N, "A"]
+    env: [LANG=C.UTF-8, LC_ALL=]
+    stdin: "中文\n"
+  - name: JSON hides columns
+    args: [column, -J, -N, "A,B,C", -H, "B"]
+    stdin: "a b c\n"
+  - name: JSON with names from the first line
+    args: [column, -J, -K]
+    stdin: "One TWO\na b\n"
+  - name: JSON ignores alignment and headings
+    args: [column, -J, -N, "A,B", -R, "1", -d, -o, "|"]
+    stdin: "a b\nccc d\n"
+  - name: JSON with more cells than names
+    args: [column, -J, -N, "A"]
+    stdin: "a\nb c\n"
+  - name: JSON with more cells than names on a later line
+    args: [column, -J, -N, "A,B"]
+    stdin: "a b\nc d\n\ne f g\n"
+  - name: JSON with no names
+    args: [column, -J]
+    stdin: "a\n"
+  - name: JSON of an empty table
+    args: [column, -J, -N, "A"]
+  - name: JSON and fill rows
+    args: [column, -J, -N, "A", -x]
+    stdin: "a\n"
+  - name: fill rows and a table
+    args: [column, -x, -t]
+    stdin: "a\n"
+  - name: a table and fill rows
+    args: [column, -t, -x]
+    stdin: "a\n"
+  - name: names and names from the first line
+    args: [column, -N, "A", -K]
+    stdin: "a\n"
+  - name: the last of the modes decides fill rows
+    args: [column, -K, -x, -c, "30"]
+    stdin: "H1 H2\na b c\nd e\n"
+  - name: the last of the modes decides a table
+    args: [column, -x, -K]
+    stdin: "H1 H2\na b c\nd e\n"
+  - name: JSON with names from the first line and more cells
+    args: [column, -K, -J]
+    stdin: "H1 H2\na b c\n"
+  - name: NUL bytes end a line
+    args: [column, -c, "40"]
+    stdin: "a\nb\x00c\n\x00\nd\n"
+  - name: NUL bytes end a line of a table
+    args: [column, -t]
+    stdin: "a b\x00c d\ne f\n"
+  - name: properties of a column are not taken
+    args: [column, -t, -C, "name=A"]
+    stdin: "a\n"
+    skip: "the applet does not take --table-column"
+  - name: an input separator that fails before other errors
+    args: [column, -s, "\xff", -N, "A"]
+    stdin: "a\n"
+  - name: the options of a table need a table
+    args: [column, -N, "A,B"]
+    stdin: "a b\n"
+  - name: right alignment needs a table
+    args: [column, -R, "1"]
+    stdin: "a b\n"
+  - name: hiding needs a table
+    args: [column, -H, "1"]
+    stdin: "a b\n"
+  - name: a table name needs a table
+    args: [column, -n, "x"]
+    stdin: "a b\n"
+  - name: files
+    args: [column, -t, f, g]
+    files:
+      - {path: f, data: "a b\n"}
+      - {path: g, data: "ccc d\n"}
+  - name: a missing file in a table
+    args: [column, -t, nofile, f]
+    files:
+      - {path: f, data: "a b\n"}
+  - name: only a missing file in a table
+    args: [column, -t, nofile]
+  - name: a missing file in fill mode
+    args: [column, nofile, f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: only missing files in fill mode
+    args: [column, nofile, other]
+  - name: a directory
+    args: [column, f, .]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: a dash is a file
+    args: [column, "-"]
+  - name: an empty color mode
+    args: [column, --color=]
+    stdin: "a\n"
+  - name: an empty line of names
+    args: [column, -K, -L, -o, "|"]
+    stdin: "\na b\nc d\n"
+  - name: an empty line of names and an empty row
+    args: [column, -K, -L, -o, "|"]
+    stdin: "\n\na b\nc d e\n"
+  - name: an empty line of names in JSON
+    args: [column, -K, -L, -J]
+    stdin: "\n\nH1\nx\na b\n"
+  - name: an empty line of names with no headings
+    args: [column, -K, -L, -d, -o, "|"]
+    stdin: "\na b\nc d\n"
+  - name: an empty list of names in JSON
+    args: [column, -t, -N, ",", -J]
+    stdin: "a b\n"
+  - name: only a line of names
+    args: [column, -K]
+    stdin: "H1 H2\n"
+  - name: names from the first line are not limited
+    args: [column, -K, -l, "2"]
+    stdin: "zz DEC a b\n2K x y\nfeb\n"
+  - name: the stages of shrinking
+    args: [column, -t, -c, "20", -T, "0"]
+    stdin: "aaaaaaaaaaaaaaaaaaaa bbbbbbbbbb cccc\naa b c\naa b c\naa b c\n"
+  - name: the stages of shrinking with long text
+    args: [column, -t, -c, "20", -E, "0"]
+    stdin: "aaaaaaaaaaaaaaaaaaaa bbbbbbbbbb cc\naa b c\naa b c\naa b c\n"
+  - name: shrinking cells that differ little
+    args: [column, -t, -c, "20", -T, "0"]
+    stdin: "aaaaaaaaaa bbbbbbbbb ccccccccccccc\naaaaaaaa bbbbbbb ccccccccccc\n"
+  - name: shrinking a column of names
+    args: [column, -t, -c, "8", -N, "LONGNAME,X", -T, "1"]
+    stdin: "a b\nccc d\n"
+  - name: filling the width in the order of the deviation
+    args: [column, -t, -m, -o, "|"]
+    stdin: "\n2K\tJan x:y:10 x:y\n\n1M a b\t1e3\ta b \t\n"
+  - name: an empty cell of a last column aligned to the right
+    args: [column, -K, --table-right, "2-9"]
+    stdin: "N Abc 2K\n1.2.10 0x1f:a b 1e3\n"
+  - name: text past the last column with the width filled
+    args: [column, -t, -c, "10", -m]
+    stdin: "aaaa b c\nx y zzzz\n"
+  - name: every column hidden with names
+    args: [column, -K, -H, "1"]
+    stdin: "zz\n\n0x1f\n"
+  - name: a lost line makes no column
+    args: [column, -K, -L]
+    stdin: "\nx y z\n+4 b\nq\n"
+  - name: fill rows with an empty last entry
+    args: [column, -x, -L, -c, "40"]
+    stdin: "a\nb\nc\nd\ne\nf\n\n"
+  - name: fill rows with a last entry of no width
+    args: [column, -x, -c, "40"]
+    stdin: "\x01\n"
+  - name: colors do nothing
+    args: [column, -t, --color=always]
+    stdin: "a b\n"
+  - name: a color mode that does not exist
+    args: [column, --color=bad]
+    stdin: "a\n"
+  - name: a color scheme does nothing
+    args: [column, -t, --table-colorscheme, x]
+    stdin: "a b\n"
+  - name: an unknown flag
+    args: [column, -y]
+  - name: an unknown long flag
+    args: [column, --foo]
+  - name: an abbreviation that is not unique
+    args: [column, --table-n, x]
+  - name: an abbreviation
+    args: [column, -t, --output-s, "|", --table-ri, "1"]
+    stdin: "a b\n"
+  - name: a missing argument
+    args: [column, -t, -s]
+  - name: the end of the flags
+    args: [column, --, -t]
+    files:
+      - {path: -t, data: "a\nb\n"}

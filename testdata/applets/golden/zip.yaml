@@ -1,0 +1,657 @@
+# The answers of This is Zip 3.0 (July 5th 2008), by Info-ZIP. to the cases in testdata/applets/zip.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: This is Zip 3.0 (July 5th 2008), by Info-ZIP.
+cases:
+- name: add a file
+  stdout: "  adding: c (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: d/b
+    data: |
+      bb
+    mode: "600"
+  - path: d/e
+    dir: true
+    mode: "755"
+- name: add a folder without recursion
+  stdout: "  adding: d/ (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: d/b
+    data: |
+      bb
+    mode: "600"
+  - path: d/e
+    dir: true
+    mode: "755"
+- name: add a folder with recursion
+  stdout: "  adding: d/ (stored 0%)\n  adding: d/a (stored 0%)\n  adding: d/b (stored 0%)\n  adding: d/e/ (stored 0%)\n  adding: c (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: d/b
+    data: |
+      bb
+    mode: "600"
+  - path: d/e
+    dir: true
+    mode: "755"
+- name: add without folders
+  stdout: "  adding: d/a (stored 0%)\n  adding: d/b (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: d/b
+    data: |
+      bb
+    mode: "600"
+  - path: d/e
+    dir: true
+    mode: "755"
+- name: the flag after the archive
+  stdout: "  adding: d/ (stored 0%)\n  adding: d/a (stored 0%)\n  adding: d/b (stored 0%)\n  adding: d/e/ (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: d/b
+    data: |
+      bb
+    mode: "600"
+  - path: d/e
+    dir: true
+    mode: "755"
+- name: quiet
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: d/b
+    data: |
+      bb
+    mode: "600"
+  - path: d/e
+    dir: true
+    mode: "755"
+- name: junk the paths
+  stdout: "  adding: a (stored 0%)\n  adding: c (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: d/b
+    data: |
+      bb
+    mode: "600"
+  - path: d/e
+    dir: true
+    mode: "755"
+- name: junk the paths of a folder
+  stdout: "  adding: a (stored 0%)\n  adding: b (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: d/b
+    data: |
+      bb
+    mode: "600"
+  - path: d/e
+    dir: true
+    mode: "755"
+- name: exclude
+  stdout: "  adding: d/ (stored 0%)\n  adding: d/a (stored 0%)\n  adding: d/e/ (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: d/b
+    data: |
+      bb
+    mode: "600"
+  - path: d/e
+    dir: true
+    mode: "755"
+- name: exclude a folder
+  stdout: "  adding: d/ (stored 0%)\n  adding: d/a (stored 0%)\n  adding: d/b (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: d/b
+    data: |
+      bb
+    mode: "600"
+  - path: d/e
+    dir: true
+    mode: "755"
+- name: move into the archive
+  stdout: "  adding: d/ (stored 0%)\n  adding: d/a (stored 0%)\n  adding: d/b (stored 0%)\n  adding: d/e/ (stored 0%)\n  adding: c (stored 0%)\n"
+  stderr: ""
+  status: 0
+- name: move one file
+  stdout: "  adding: d/a (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/b
+    data: |
+      bb
+    mode: "600"
+  - path: d/e
+    dir: true
+    mode: "755"
+- name: the names from the standard input
+  stdout: "  adding: c (stored 0%)\n  adding: d/a (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: d/b
+    data: |
+      bb
+    mode: "600"
+  - path: d/e
+    dir: true
+    mode: "755"
+- name: the names from the standard input and the command line
+  stdout: "  adding: c (stored 0%)\n  adding: d/b (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: d/b
+    data: |
+      bb
+    mode: "600"
+  - path: d/e
+    dir: true
+    mode: "755"
+- name: compress
+  stdout: "  adding: big (deflated 99%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: big
+    data: |
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+- name: store
+  stdout: "  adding: big (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: big
+    data: |
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+- name: compress the most
+  stdout: "  adding: big (deflated 99%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: big
+    data: |
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+- name: compress the least
+  stdout: "  adding: big (deflated 99%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: big
+    data: |
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+- name: add a link
+  stdout: "  adding: l (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: l
+    link: d/a
+- name: store a link
+  stdout: "  adding: l (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: l
+    link: d/a
+- name: the suffix of the archive
+  stdout: "  adding: c (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: d/b
+    data: |
+      bb
+    mode: "600"
+  - path: d/e
+    dir: true
+    mode: "755"
+- name: add to an archive
+  stdout: "  adding: c (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: u.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihnJgwDAwAAAAMAAAADABwAZC9iVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGJiClBLAwQUAAAACACDGCIo5xfumBQAAAC4CwAAAwAcAGJpZ1VUCQADJcBuOHEiJmt1eAsAAQToAwAABOgDAADtwTEBAAAAwqDai28ND6AAAIB3A1BLAwQKAAAAAACDGCIoHZ37BAoAAAAKAAAAAQAcAHhVVAkAAyXAbjhxIiZrdXgLAAEE6AMAAAToAwAAIyEvYmluL3NoClBLAQIeAwoAAAAAAIMYIigHoerdAgAAAAIAAAADABgAAAAAAAEAAACkgQAAAABkL2FVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwECHgMKAAAAAACDGCIoZyYMAwMAAAADAAAAAwAYAAAAAAABAAAAgIE/AAAAZC9iVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DFAAAAAgAgxgiKOcX7pgUAAAAuAsAAAMAGAAAAAAAAQAAAKSBfwAAAGJpZ1VUBQADJcBuOHV4CwABBOgDAAAE6AMAAFBLAQIeAwoAAAAAAIMYIigdnfsECgAAAAoAAAABABgAAAAAAAEAAADtgdAAAAB4VVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsFBgAAAAAEAAQAIgEAABUBAAAAAA==
+    mode: "644"
+- name: replace in an archive
+  stdout: "updating: d/a (stored 0%)\n  adding: c (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: u.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihnJgwDAwAAAAMAAAADABwAZC9iVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGJiClBLAwQUAAAACACDGCIo5xfumBQAAAC4CwAAAwAcAGJpZ1VUCQADJcBuOHEiJmt1eAsAAQToAwAABOgDAADtwTEBAAAAwqDai28ND6AAAIB3A1BLAwQKAAAAAACDGCIoHZ37BAoAAAAKAAAAAQAcAHhVVAkAAyXAbjhxIiZrdXgLAAEE6AMAAAToAwAAIyEvYmluL3NoClBLAQIeAwoAAAAAAIMYIigHoerdAgAAAAIAAAADABgAAAAAAAEAAACkgQAAAABkL2FVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwECHgMKAAAAAACDGCIoZyYMAwMAAAADAAAAAwAYAAAAAAABAAAAgIE/AAAAZC9iVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DFAAAAAgAgxgiKOcX7pgUAAAAuAsAAAMAGAAAAAAAAQAAAKSBfwAAAGJpZ1VUBQADJcBuOHV4CwABBOgDAAAE6AMAAFBLAQIeAwoAAAAAAIMYIigdnfsECgAAAAoAAAABABgAAAAAAAEAAADtgdAAAAB4VVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsFBgAAAAAEAAQAIgEAABUBAAAAAA==
+    mode: "644"
+- name: update an archive
+  stdout: "updating: d/a (stored 0%)\n  adding: c (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: u.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihnJgwDAwAAAAMAAAADABwAZC9iVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGJiClBLAwQUAAAACACDGCIo5xfumBQAAAC4CwAAAwAcAGJpZ1VUCQADJcBuOHEiJmt1eAsAAQToAwAABOgDAADtwTEBAAAAwqDai28ND6AAAIB3A1BLAwQKAAAAAACDGCIoHZ37BAoAAAAKAAAAAQAcAHhVVAkAAyXAbjhxIiZrdXgLAAEE6AMAAAToAwAAIyEvYmluL3NoClBLAQIeAwoAAAAAAIMYIigHoerdAgAAAAIAAAADABgAAAAAAAEAAACkgQAAAABkL2FVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwECHgMKAAAAAACDGCIoZyYMAwMAAAADAAAAAwAYAAAAAAABAAAAgIE/AAAAZC9iVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DFAAAAAgAgxgiKOcX7pgUAAAAuAsAAAMAGAAAAAAAAQAAAKSBfwAAAGJpZ1VUBQADJcBuOHV4CwABBOgDAAAE6AMAAFBLAQIeAwoAAAAAAIMYIigdnfsECgAAAAoAAAABABgAAAAAAAEAAADtgdAAAAB4VVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsFBgAAAAAEAAQAIgEAABUBAAAAAA==
+    mode: "644"
+- name: delete from an archive
+  stdout: "deleting: d/b\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: u.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihnJgwDAwAAAAMAAAADABwAZC9iVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGJiClBLAwQUAAAACACDGCIo5xfumBQAAAC4CwAAAwAcAGJpZ1VUCQADJcBuOHEiJmt1eAsAAQToAwAABOgDAADtwTEBAAAAwqDai28ND6AAAIB3A1BLAwQKAAAAAACDGCIoHZ37BAoAAAAKAAAAAQAcAHhVVAkAAyXAbjhxIiZrdXgLAAEE6AMAAAToAwAAIyEvYmluL3NoClBLAQIeAwoAAAAAAIMYIigHoerdAgAAAAIAAAADABgAAAAAAAEAAACkgQAAAABkL2FVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwECHgMKAAAAAACDGCIoZyYMAwMAAAADAAAAAwAYAAAAAAABAAAAgIE/AAAAZC9iVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DFAAAAAgAgxgiKOcX7pgUAAAAuAsAAAMAGAAAAAAAAQAAAKSBfwAAAGJpZ1VUBQADJcBuOHV4CwABBOgDAAAE6AMAAFBLAQIeAwoAAAAAAIMYIigdnfsECgAAAAoAAAABABgAAAAAAAEAAADtgdAAAAB4VVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsFBgAAAAAEAAQAIgEAABUBAAAAAA==
+    mode: "644"
+- name: delete with a pattern
+  stdout: "deleting: d/a\ndeleting: d/b\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: u.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihnJgwDAwAAAAMAAAADABwAZC9iVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGJiClBLAwQUAAAACACDGCIo5xfumBQAAAC4CwAAAwAcAGJpZ1VUCQADJcBuOHEiJmt1eAsAAQToAwAABOgDAADtwTEBAAAAwqDai28ND6AAAIB3A1BLAwQKAAAAAACDGCIoHZ37BAoAAAAKAAAAAQAcAHhVVAkAAyXAbjhxIiZrdXgLAAEE6AMAAAToAwAAIyEvYmluL3NoClBLAQIeAwoAAAAAAIMYIigHoerdAgAAAAIAAAADABgAAAAAAAEAAACkgQAAAABkL2FVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwECHgMKAAAAAACDGCIoZyYMAwMAAAADAAAAAwAYAAAAAAABAAAAgIE/AAAAZC9iVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DFAAAAAgAgxgiKOcX7pgUAAAAuAsAAAMAGAAAAAAAAQAAAKSBfwAAAGJpZ1VUBQADJcBuOHV4CwABBOgDAAAE6AMAAFBLAQIeAwoAAAAAAIMYIigdnfsECgAAAAoAAAABABgAAAAAAAEAAADtgdAAAAB4VVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsFBgAAAAAEAAQAIgEAABUBAAAAAA==
+    mode: "644"
+- name: delete a name that is not there
+  stdout: "\tzip warning: name not matched: nothere\n\nzip error: Nothing to do! (u.zip)\n"
+  stderr: ""
+  status: 12
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: u.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihnJgwDAwAAAAMAAAADABwAZC9iVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGJiClBLAwQUAAAACACDGCIo5xfumBQAAAC4CwAAAwAcAGJpZ1VUCQADJcBuOHEiJmt1eAsAAQToAwAABOgDAADtwTEBAAAAwqDai28ND6AAAIB3A1BLAwQKAAAAAACDGCIoHZ37BAoAAAAKAAAAAQAcAHhVVAkAAyXAbjhxIiZrdXgLAAEE6AMAAAToAwAAIyEvYmluL3NoClBLAQIeAwoAAAAAAIMYIigHoerdAgAAAAIAAAADABgAAAAAAAEAAACkgQAAAABkL2FVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwECHgMKAAAAAACDGCIoZyYMAwMAAAADAAAAAwAYAAAAAAABAAAAgIE/AAAAZC9iVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DFAAAAAgAgxgiKOcX7pgUAAAAuAsAAAMAGAAAAAAAAQAAAKSBfwAAAGJpZ1VUBQADJcBuOHV4CwABBOgDAAAE6AMAAFBLAQIeAwoAAAAAAIMYIigdnfsECgAAAAoAAAABABgAAAAAAAEAAADtgdAAAAB4VVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsFBgAAAAAEAAQAIgEAABUBAAAAAA==
+    mode: "644"
+- name: delete every member
+  stdout: "deleting: d/a\ndeleting: d/b\ndeleting: big\ndeleting: x\n\tzip warning: zip file empty\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: u.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihnJgwDAwAAAAMAAAADABwAZC9iVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGJiClBLAwQUAAAACACDGCIo5xfumBQAAAC4CwAAAwAcAGJpZ1VUCQADJcBuOHEiJmt1eAsAAQToAwAABOgDAADtwTEBAAAAwqDai28ND6AAAIB3A1BLAwQKAAAAAACDGCIoHZ37BAoAAAAKAAAAAQAcAHhVVAkAAyXAbjhxIiZrdXgLAAEE6AMAAAToAwAAIyEvYmluL3NoClBLAQIeAwoAAAAAAIMYIigHoerdAgAAAAIAAAADABgAAAAAAAEAAACkgQAAAABkL2FVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwECHgMKAAAAAACDGCIoZyYMAwMAAAADAAAAAwAYAAAAAAABAAAAgIE/AAAAZC9iVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DFAAAAAgAgxgiKOcX7pgUAAAAuAsAAAMAGAAAAAAAAQAAAKSBfwAAAGJpZ1VUBQADJcBuOHV4CwABBOgDAAAE6AMAAFBLAQIeAwoAAAAAAIMYIigdnfsECgAAAAoAAAABABgAAAAAAAEAAADtgdAAAAB4VVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsFBgAAAAAEAAQAIgEAABUBAAAAAA==
+    mode: "644"
+- name: delete quietly
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: u.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihnJgwDAwAAAAMAAAADABwAZC9iVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGJiClBLAwQUAAAACACDGCIo5xfumBQAAAC4CwAAAwAcAGJpZ1VUCQADJcBuOHEiJmt1eAsAAQToAwAABOgDAADtwTEBAAAAwqDai28ND6AAAIB3A1BLAwQKAAAAAACDGCIoHZ37BAoAAAAKAAAAAQAcAHhVVAkAAyXAbjhxIiZrdXgLAAEE6AMAAAToAwAAIyEvYmluL3NoClBLAQIeAwoAAAAAAIMYIigHoerdAgAAAAIAAAADABgAAAAAAAEAAACkgQAAAABkL2FVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwECHgMKAAAAAACDGCIoZyYMAwMAAAADAAAAAwAYAAAAAAABAAAAgIE/AAAAZC9iVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DFAAAAAgAgxgiKOcX7pgUAAAAuAsAAAMAGAAAAAAAAQAAAKSBfwAAAGJpZ1VUBQADJcBuOHV4CwABBOgDAAAE6AMAAFBLAQIeAwoAAAAAAIMYIigdnfsECgAAAAoAAAABABgAAAAAAAEAAADtgdAAAAB4VVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsFBgAAAAAEAAQAIgEAABUBAAAAAA==
+    mode: "644"
+- name: nothing to add
+  stdout: "\nzip error: Nothing to do! (../a.zip)\n"
+  stderr: ""
+  status: 12
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: d/b
+    data: |
+      bb
+    mode: "600"
+  - path: d/e
+    dir: true
+    mode: "755"
+- name: a missing file
+  stdout: "\tzip warning: name not matched: nothere\n\nzip error: Nothing to do! (../a.zip)\n"
+  stderr: ""
+  status: 12
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: d/b
+    data: |
+      bb
+    mode: "600"
+  - path: d/e
+    dir: true
+    mode: "755"
+- name: a missing file and one that is there
+  stdout: "\tzip warning: name not matched: nothere\n  adding: c (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: d/b
+    data: |
+      bb
+    mode: "600"
+  - path: d/e
+    dir: true
+    mode: "755"
+- name: a bad flag
+  stdout: "\nzip error: Invalid command arguments (short option 'Q' not supported)\n"
+  stderr: ""
+  status: 16
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: d/b
+    data: |
+      bb
+    mode: "600"
+  - path: d/e
+    dir: true
+    mode: "755"
+- name: an exclude without a pattern
+  stdout: "\nzip error: Invalid command arguments (option 'x' (exclude files matching patterns) requires a value)\n"
+  stderr: ""
+  status: 16
+  files:
+  - path: c
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: d/b
+    data: |
+      bb
+    mode: "600"
+  - path: d/e
+    dir: true
+    mode: "755"

@@ -1,0 +1,166 @@
+# The cases of the applet uudecode (D51). internal/cmd/appletgolden records
+# the answers of uudecode of GNU sharutils to them in golden/uudecode.yaml.
+cases:
+  - name: the standard input
+    args: [uudecode]
+    stdin: "begin 640 n\n,:&5L;&\\@=V]R;&0*\n`\nend\n"
+  - name: base64
+    args: [uudecode]
+    stdin: "begin-base64 640 n\naGVsbG8gd29ybGQK\n====\n"
+  - name: a file
+    args: [uudecode, f.uu]
+    files:
+      - {path: f.uu, data: "begin 644 out\n%:&5L;&\\`\n`\nend\n"}
+  - name: lines before and after
+    args: [uudecode]
+    stdin: "From: a\n\nbegin 755 e\n%:&5L;&\\`\n`\nend\ntrailer\n"
+  - name: the mode does not follow the umask
+    args: [uudecode]
+    stdin: "begin 666 b\n%:&5L;&\\`\n`\nend\n"
+    umask: "077"
+  - name: the set-user-ID bit goes
+    args: [uudecode]
+    stdin: "begin 4755 e\n%:&5L;&\\`\n`\nend\n"
+    skiprealos: {windows: "Windows keeps no modes of Unix"}
+  - name: a file that exists takes the mode
+    args: [uudecode]
+    stdin: "begin 644 c\n%:&5L;&\\`\n`\nend\n"
+    files:
+      - {path: c, data: "old old\n", mode: "600"}
+  - name: the output file
+    args: [uudecode, -o, out]
+    stdin: "begin 644 n\n%:&5L;&\\`\n`\nend\n"
+  - name: the output file in the same word
+    args: [uudecode, -oout]
+    stdin: "begin 644 n\n%:&5L;&\\`\n`\nend\n"
+  - name: the long flag of the output file
+    args: [uudecode, --output-file=out]
+    stdin: "begin 644 n\n%:&5L;&\\`\n`\nend\n"
+  - name: the long flag with its value after it
+    args: [uudecode, --output-file, out]
+    stdin: "begin 644 n\n%:&5L;&\\`\n`\nend\n"
+  - name: the standard output by -o
+    args: [uudecode, -o, /dev/stdout]
+    stdin: "begin 644 n\n%:&5L;&\\`\n`\nend\n"
+  - name: the standard output by a dash
+    args: [uudecode, -o, "-"]
+    stdin: "begin-base64 644 n\naGVsbG8=\n====\n"
+  - name: the standard output by the header
+    args: [uudecode]
+    stdin: "begin 644 /dev/stdout\n%:&5L;&\\`\n`\nend\n"
+  - name: a dash in the header
+    args: [uudecode]
+    stdin: "begin 644 -\n%:&5L;&\\`\n`\nend\n"
+  - name: an encoded name
+    args: [uudecode]
+    stdin: "begin-encoded 644 YSBi\n%:&5L;&\\`\n`\nend\n"
+  - name: an encoded name in base64
+    args: [uudecode]
+    stdin: "begin-base64-encoded 644 bg==\naGVsbG8=\n====\n"
+  - name: spaces in the header
+    args: [uudecode]
+    stdin: "begin  644  sp  x\n`\nend\n"
+  - name: a carriage return
+    args: [uudecode]
+    stdin: "begin 644 a\r\n%:&5L;&\\`\r\n`\r\nend\r\n"
+  - name: a space ends the data
+    args: [uudecode, -o, "-"]
+    stdin: "begin 644 a\n%:&5L;&\\`\n \nend\n"
+  - name: base64 over lines
+    args: [uudecode, -o, "-"]
+    stdin: "begin-base64 644 a\naGVs\nbG8=\n====\n"
+  - name: base64 with a group over two lines
+    args: [uudecode, -o, "-"]
+    stdin: "begin-base64 644 a\naGVsbG\n8=\n====\n"
+  - name: base64 with padding inside a line
+    args: [uudecode, -o, "-"]
+    stdin: "begin-base64 644 a\naGVsbG8=aGk=\n====\n"
+  - name: base64 with a space
+    args: [uudecode, -o, "-"]
+    stdin: "begin-base64 644 a\naGVs bG8=\n====\n"
+  - name: base64 with a short group
+    args: [uudecode, -o, "-"]
+    stdin: "begin-base64 644 a\naGVsbG8\n====\n"
+  - name: base64 with a long end
+    args: [uudecode, -o, "-"]
+    stdin: "begin-base64 644 a\naGVsbG8=\n=====\n"
+  - name: base64 that is not valid
+    args: [uudecode, -o, "-"]
+    stdin: "begin-base64 644 a\naGV!sbG8=\n====\n"
+  - name: an empty file in base64
+    args: [uudecode]
+    stdin: "begin-base64 644 a\n====\n"
+  - name: only the first file of an input
+    args: [uudecode]
+    stdin: "begin 644 a\n%:&5L;&\\`\n`\nend\nbegin 644 z\n%:&5L;&\\`\n`\nend\n"
+  - name: two inputs
+    args: [uudecode, a.uu, b.uu]
+    files:
+      - {path: a.uu, data: "begin 644 a\n%:&5L;&\\`\n`\nend\n"}
+      - {path: b.uu, data: "begin 644 b\n!80``\n`\nend\n"}
+  - name: every byte
+    args: [uudecode, -o, "-"]
+    stdin: |
+      begin 644 x
+      M``$"`P0%!@<("0H+#`T.#Q`1$A,4%187&!D:&QP='A\@(2(C)"4F)R@I*BLL
+      M+2XO,#$R,S0U-C<X.3H[/#T^/T!!0D-$149'2$E*2TQ-3D]045)35%565UA9
+      M6EM<75Y?8&%B8V1E9F=H:6IK;&UN;W!Q<G-T=79W>'EZ>WQ]?G^`@8*#A(6&
+      MAXB)BHN,C8Z/D)&2DY25EI>8F9J;G)V>GZ"AHJ.DI::GJ*FJJZRMKJ^PL;*S
+      MM+6VM[BYNKN\O;Z_P,'"P\3%QL?(R<K+S,W.S]#1TM/4U=;7V-G:V]S=WM_@
+      ?X>+CY.7FY^CIZNOL[>[O\/'R\_3U]O?X^?K[_/W^_P``
+      `
+      end
+  - name: no begin line
+    args: [uudecode]
+    stdin: "junk\n"
+  - name: an empty input
+    args: [uudecode]
+  - name: a begin with another word
+    args: [uudecode]
+    stdin: "beginx 644 a\n`\nend\n"
+  - name: a begin line with spaces in front
+    args: [uudecode]
+    stdin: "  begin 644 a\n`\nend\n"
+  - name: a begin line with no name
+    args: [uudecode]
+    stdin: "begin 644\n`\nend\n"
+  - name: no end line
+    args: [uudecode, -o, "-"]
+    stdin: "begin 644 a\n%:&5L;&\\`\n`\n"
+  - name: another end line
+    args: [uudecode, -o, "-"]
+    stdin: "begin 644 a\n%:&5L;&\\`\n`\nendx\n"
+  - name: a short file
+    args: [uudecode]
+    stdin: "begin 644 q\n,:&5L;&\\@=V]R;&0*\n"
+  - name: a missing input
+    args: [/usr/bin/uudecode, nofile]
+  - name: a missing input among others
+    args: [uudecode, a.uu, nofile, b.uu]
+    files:
+      - {path: a.uu, data: "begin 644 a\n%:&5L;&\\`\n`\nend\n"}
+      - {path: b.uu, data: "begin 644 b\n!80``\n`\nend\n"}
+  - name: a bad input stops the others
+    args: [uudecode, j, a.uu]
+    files:
+      - {path: j, data: "junk\n"}
+      - {path: a.uu, data: "begin 644 a\n%:&5L;&\\`\n`\nend\n"}
+  - name: a missing folder for the output
+    args: [uudecode]
+    stdin: "begin 644 no/x\n%:&5L;&\\`\n`\nend\n"
+  - name: ignore chmod
+    args: [uudecode, -c]
+    stdin: "begin 644 a\n%:&5L;&\\`\n`\nend\n"
+  - name: ignore chmod twice
+    args: [uudecode, -c, --ignore-chmod]
+    stdin: "begin 644 a\n`\nend\n"
+  - name: an unknown flag
+    args: [/usr/bin/uudecode, -z]
+  - name: an unknown long flag
+    args: [/usr/bin/uudecode, --foo]
+  - name: a long flag of one letter
+    args: [uudecode, --o, "-"]
+  - name: an output file with no name
+    args: [/usr/bin/uudecode, -o]
+  - name: a long output file with no name
+    args: [/usr/bin/uudecode, --output-file]

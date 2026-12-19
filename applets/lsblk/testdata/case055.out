@@ -1,0 +1,69 @@
+{
+   "blockdevices": [
+      {
+         "size": "1G",
+         "maj:min": "7:0"
+      },{
+         "size": "238.5G",
+         "maj:min": "8:0"
+      },{
+         "size": "512M",
+         "maj:min": "8:1"
+      },{
+         "size": "238G",
+         "maj:min": "8:2"
+      },{
+         "size": "14.5G",
+         "maj:min": "8:16"
+      },{
+         "size": "14.5G",
+         "maj:min": "8:17"
+      },{
+         "size": "931.5G",
+         "maj:min": "8:32"
+      },{
+         "size": "931.5G",
+         "maj:min": "8:33"
+      },{
+         "size": "931.5G",
+         "maj:min": "8:48"
+      },{
+         "size": "931.5G",
+         "maj:min": "8:49"
+      },{
+         "size": "931.4G",
+         "maj:min": "9:0"
+      },{
+         "size": "931.4G",
+         "maj:min": "9:0"
+      },{
+         "size": "1024M",
+         "maj:min": "11:0"
+      },{
+         "size": "4G",
+         "maj:min": "252:0"
+      },{
+         "size": "238G",
+         "maj:min": "254:0"
+      },{
+         "size": "50G",
+         "maj:min": "254:1"
+      },{
+         "size": "188G",
+         "maj:min": "254:2"
+      },{
+         "size": "3.6T",
+         "maj:min": "259:0"
+      },{
+         "size": "1G",
+         "maj:min": "259:1"
+      },{
+         "size": "16G",
+         "maj:min": "259:2"
+      },{
+         "size": "3.6T",
+         "maj:min": "259:3"
+      }
+   ]
+}
+--- status 0

@@ -1,0 +1,94 @@
+# The cases of the applet sponge (D51). internal/cmd/appletgolden records
+# the answers of sponge of moreutils to them in golden/sponge.yaml.
+cases:
+  - name: the standard output
+    args: [sponge]
+    stdin: "a\nb\n"
+  - name: a new file
+    args: [sponge, f]
+    stdin: "a\nb\n"
+  - name: a new file with a umask
+    args: [sponge, f]
+    stdin: "a\n"
+    umask: "077"
+  - name: a file that exists keeps its mode
+    args: [sponge, f]
+    stdin: "new\n"
+    files:
+      - {path: f, data: "old old old\n", mode: "600"}
+  - name: append
+    args: [sponge, -a, f]
+    stdin: "new\n"
+    files:
+      - {path: f, data: "old\n", mode: "640"}
+  - name: append to a new file
+    args: [sponge, -a, f]
+    stdin: "new\n"
+  - name: an empty input empties the file
+    args: [sponge, f]
+    files:
+      - {path: f, data: "old\n"}
+  - name: an empty input and append
+    args: [sponge, -a, f]
+    files:
+      - {path: f, data: "old\n"}
+  - name: no newline at the end
+    args: [sponge, f]
+    stdin: "x"
+  - name: bytes that are not text
+    args: [sponge, f]
+    stdin64: "AP8KAQ=="
+  - name: a flag after the file
+    args: [sponge, f, -a]
+    stdin: "new\n"
+    files:
+      - {path: f, data: "old\n"}
+  - name: only the first file
+    args: [sponge, f, g]
+    stdin: "a\n"
+  - name: a dash dash
+    args: [sponge, --, -a]
+    stdin: "a\n"
+  - name: a dash is a file
+    args: [sponge, "-"]
+    stdin: "a\n"
+  - name: a link to a file
+    args: [sponge, l]
+    stdin: "new\n"
+    files:
+      - {path: f, data: "old\n", mode: "600"}
+      - {path: l, link: f}
+  - name: an unknown flag warns and goes on
+    args: [sponge, -x, f]
+    stdin: "a\n"
+  - name: an unknown flag in a cluster
+    args: [sponge, -ax, f]
+    stdin: "a\n"
+    files:
+      - {path: f, data: "old\n"}
+  - name: the usage
+    args: [sponge, -h, f]
+    stdin: "a\n"
+  - name: the usage after a flag
+    args: [sponge, -ah]
+    stdin: "a\n"
+  - name: a missing folder
+    args: [sponge, nodir/f]
+    stdin: "a\n"
+  - name: a directory
+    args: [sponge, d]
+    stdin: "a\n"
+    files:
+      - {path: d, dir: true}
+  - name: a file that cannot be written
+    args: [sponge, f]
+    stdin: "a\n"
+    files:
+      - {path: f, data: "old\n", mode: "444"}
+    skipreal: "root can write a file of mode 444, and CI can run as root"
+  - name: the flags end at the file with POSIXLY_CORRECT
+    args: [sponge, f, -a]
+    stdin: "new\n"
+    env: [POSIXLY_CORRECT=1]
+    files:
+      - {path: f, data: "old\n"}

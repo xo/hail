@@ -1,0 +1,6 @@
+NAME      MAJ:MIN RM SIZE RO TYPE  MOUNTPOINTS
+cryptroot 254:0    0 238G  0 crypt 
+|-vg-root 254:1    0  50G  0 lvm   /hail-test
+`-vg-home 254:2    0 188G  0 lvm   /hail-test/snap
+                                   /hail-test/home
+--- status 0

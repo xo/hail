@@ -1,0 +1,23 @@
+NAME LABEL
+loop0 
+sda 
+sda1 EFI
+sda2 
+cryptroot 
+vg-root root
+vg-home my\x20home
+sdb 
+sdb1 USB\x20STICK
+sdc 
+sdc1 host:0
+md0 backup
+sdd Ab\x5cx5\x5cxzz\x20
+sdd1 host:0
+md0 backup
+sr0 a"b\x5cc$d`e\x09f\xc3\xa9g'h
+zram0 zram0
+nvme0n1 
+nvme0n1p1 
+nvme0n1p2 
+nvme0n1p3 data
+--- status 0

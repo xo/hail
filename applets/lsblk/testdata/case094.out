@@ -1,0 +1,3 @@
+--- status 1
+lsblk: option requires an argument -- 'o'
+Try 'lsblk --help' for more information.

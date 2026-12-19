@@ -1,0 +1,28 @@
+NAME          MAJ:MIN RM   SIZE RO TYPE  MOUNTPOINTS                UUID
+loop0           7:0    0     1G  1 loop  /hail-test/snap/core       
+sda             8:0    0 238.5G  0 disk                             
+|-sda1          8:1    0   512M  0 part                             C754-7AD3
+`-sda2          8:2    0   238G  0 part                             e914f1cf-c9d8-4c8d-8602-f7964494be52
+  `-cryptroot 254:0    0   238G  0 crypt                            Xy12Ab-Cd34-Ef56-Gh78-Ij90-Kl12-Mn34Op
+    |-vg-root 254:1    0    50G  0 lvm   /hail-test                 77bc3263-547d-41d8-aff9-ea5d5451f9c8
+    `-vg-home 254:2    0   188G  0 lvm   /hail-test/snap            1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9
+                                         /hail-test/home            
+sdb             8:16   1  14.5G  0 disk                             
+`-sdb1          8:17   1  14.5G  0 part  /hail-test/media/USB STICK 1A2B-3C4D
+sdc             8:32   0 931.5G  0 disk                             
+`-sdc1          8:33   0 931.5G  0 part  /hail-test/raid\x09two     aaaa1111-bbbb-2222-cccc-3333dddd4444
+  |                                      /hail-test/raid\one        
+  `-md0         9:0    0 931.4G  0 raid1 /hail-test/a-backup        5555aaaa-6666-bbbb-7777-cccc8888dddd
+                                         /hail-test/backup          
+sdd             8:48   0 931.5G  0 disk                             
+`-sdd1          8:49   0 931.5G  0 part                             aaaa1111-bbbb-2222-cccc-3333dddd4444
+  `-md0         9:0    0 931.4G  0 raid1 /hail-test/a-backup        5555aaaa-6666-bbbb-7777-cccc8888dddd
+                                         /hail-test/backup          
+sr0            11:0    1  1024M  0 rom                              2024-01-15-10-20-30-00
+zram0         252:0    0     4G  0 disk  [SWAP]                     3e3e3e3e-1111-2222-3333-444444444444
+nvme0n1       259:0    0   3.6T  0 disk                             
+|-nvme0n1p1   259:1    0     1G  0 part  /hail-test/efi             ABCD-1234
+|                                        /hail-test/boot            
+|-nvme0n1p2   259:2    0    16G  0 part  [SWAP]                     40f9bc5c-72f2-45d3-8eb1-e29adb64faa5
+`-nvme0n1p3   259:3    0   3.6T  0 part                             99999999-8888-7777-6666-555555555555
+--- status 0

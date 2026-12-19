@@ -1,0 +1,43 @@
+systemd-+-?---o3
+        |-?---o2
+        |-?---o1
+        |-agetty
+        |-cron-+-{cron worker}
+        |      `-2*[{cron}]
+        |-dbus-daemon
+        |-edge-+-a\\b---kid
+        |      |-c1
+        |      |-c2
+        |      |-c3
+        |      |-c4
+        |      |-c5
+        |      |-c6
+        |      |-c7
+        |      |-3*[m---c1]
+        |      |-m---c2
+        |      |-paren) x (y
+        |      |-tab\011name
+        |      |-th-+-kid---{k}
+        |      |    |-{th}
+        |      |    `-2*[{worker}]
+        |      |-t\303\251st
+        |      |-u1---u2---u3
+        |      |-3*[w]
+        |      |-x---y
+        |      `-zz
+        |-nginx-+-3*[nginx---cat]
+        |       `-nginx
+        |-sshd---sshd---sshd---bash-+-3*[sleep]
+        |                           |-sudo---bash---top
+        |                           `-vim
+        |-systemd-+-(sd-pam)
+        |         |-a_process_with---x y
+        |         |-firefox-+-2*[Isolated Web Co]
+        |         |         |-RDD Process
+        |         |         |-{AsyncSi~lThread}
+        |         |         |-{DOM Worker}
+        |         |         `-2*[{Isolated Servic}]
+        |         `-pipewire-+-{data-loop.0}
+        |                    `-{pipewire}
+        `-systemd-journal
+--- status 0

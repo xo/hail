@@ -1,5 +1,5 @@
 # The cases of the applet unxz (D51, W121), with unlzma. internal/cmd/appletgolden
-# records the answers of xz of XZ Utils 5.8.4 in golden/unxz.yaml.
+# records the answers of xz of XZ Utils 5.8.5 in golden/unxz.yaml.
 cases:
   - name: decompress
     args: ["unxz", "h.xz"]

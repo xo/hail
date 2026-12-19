@@ -1,0 +1,329 @@
+# The answers of uudecode (GNU sharutils) 4.15.2 to the cases in testdata/applets/uudecode.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: uudecode (GNU sharutils) 4.15.2
+cases:
+- name: the standard input
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: "n"
+    data: |
+      hello world
+    mode: "640"
+- name: base64
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: "n"
+    data: |
+      hello world
+    mode: "640"
+- name: a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f.uu
+    data: "begin 644 out\n%:&5L;&\\`\n`\nend\n"
+    mode: "644"
+  - path: out
+    data: hello
+    mode: "644"
+- name: lines before and after
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    data: hello
+    mode: "755"
+- name: the mode does not follow the umask
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: hello
+    mode: "666"
+- name: the set-user-ID bit goes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    data: hello
+    mode: "755"
+- name: a file that exists takes the mode
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: hello
+    mode: "644"
+- name: the output file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: out
+    data: hello
+    mode: "644"
+- name: the output file in the same word
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: out
+    data: hello
+    mode: "644"
+- name: the long flag of the output file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: out
+    data: hello
+    mode: "644"
+- name: the long flag with its value after it
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: out
+    data: hello
+    mode: "644"
+- name: the standard output by -o
+  stdout: hello
+  stderr: ""
+  status: 0
+- name: the standard output by a dash
+  stdout: hello
+  stderr: ""
+  status: 0
+- name: the standard output by the header
+  stdout: hello
+  stderr: ""
+  status: 0
+- name: a dash in the header
+  stdout: hello
+  stderr: ""
+  status: 0
+- name: an encoded name
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    data: hello
+    mode: "644"
+- name: an encoded name in base64
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: "n"
+    data: hello
+    mode: "644"
+- name: spaces in the header
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: sp  x
+    mode: "644"
+- name: a carriage return
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: hello
+    mode: "644"
+- name: a space ends the data
+  stdout: hello
+  stderr: ""
+  status: 0
+- name: base64 over lines
+  stdout: hello
+  stderr: ""
+  status: 0
+- name: base64 with a group over two lines
+  stdout: hello
+  stderr: ""
+  status: 0
+- name: base64 with padding inside a line
+  stdout: hellohi
+  stderr: ""
+  status: 0
+- name: base64 with a space
+  stdout: ""
+  stderr: "uudecode fatal error:\nstandard input: invalid input"
+  status: 2
+- name: base64 with a short group
+  stdout: hel
+  stderr: ""
+  status: 0
+- name: base64 with a long end
+  stdout: hello
+  stderr: ""
+  status: 0
+- name: base64 that is not valid
+  stdout: ""
+  stderr: "uudecode fatal error:\nstandard input: invalid input"
+  status: 2
+- name: an empty file in base64
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+- name: only the first file of an input
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: hello
+    mode: "644"
+- name: two inputs
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: hello
+    mode: "644"
+  - path: a.uu
+    data: "begin 644 a\n%:&5L;&\\`\n`\nend\n"
+    mode: "644"
+  - path: b
+    data: a
+    mode: "644"
+  - path: b.uu
+    data: |
+      begin 644 b
+      !80``
+      `
+      end
+    mode: "644"
+- name: every byte
+  stdout: ""
+  stdout64: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==
+  stderr: ""
+  status: 0
+- name: no begin line
+  stdout: ""
+  stderr: "uudecode fatal error:\nstandard input: Invalid or missing 'begin' line\n"
+  status: 2
+- name: an empty input
+  stdout: ""
+  stderr: "uudecode fatal error:\nstandard input: Invalid or missing 'begin' line\n"
+  status: 2
+- name: a begin with another word
+  stdout: ""
+  stderr: "uudecode fatal error:\nstandard input: Invalid or missing 'begin' line\n"
+  status: 2
+- name: a begin line with spaces in front
+  stdout: ""
+  stderr: "uudecode fatal error:\nstandard input: Invalid or missing 'begin' line\n"
+  status: 2
+- name: a begin line with no name
+  stdout: ""
+  stderr: "uudecode fatal error:\nstandard input: Invalid or missing 'begin' line\n"
+  status: 2
+- name: no end line
+  stdout: hello
+  stderr: "uudecode fatal error:\nstandard input: No `end' line"
+  status: 2
+- name: another end line
+  stdout: hello
+  stderr: "uudecode fatal error:\nstandard input: No `end' line"
+  status: 2
+- name: a short file
+  stdout: ""
+  stderr: "uudecode fatal error:\nstandard input: Short file"
+  status: 2
+  files:
+  - path: q
+    data: |
+      hello world
+    mode: "644"
+- name: a missing input
+  stdout: ""
+  stderr: "/usr/bin/uudecode: nofile: No such file or directory\n"
+  status: 4
+- name: a missing input among others
+  stdout: ""
+  stderr: "uudecode: nofile: No such file or directory\n"
+  status: 4
+  files:
+  - path: a
+    data: hello
+    mode: "644"
+  - path: a.uu
+    data: "begin 644 a\n%:&5L;&\\`\n`\nend\n"
+    mode: "644"
+  - path: b
+    data: a
+    mode: "644"
+  - path: b.uu
+    data: |
+      begin 644 b
+      !80``
+      `
+      end
+    mode: "644"
+- name: a bad input stops the others
+  stdout: ""
+  stderr: "uudecode fatal error:\nj: Invalid or missing 'begin' line\n"
+  status: 2
+  files:
+  - path: a.uu
+    data: "begin 644 a\n%:&5L;&\\`\n`\nend\n"
+    mode: "644"
+  - path: j
+    data: |
+      junk
+    mode: "644"
+- name: a missing folder for the output
+  stdout: ""
+  stderr: |
+    uudecode fatal error:
+    fserr 2 (No such file or directory) performing 'freopen' on no/x
+  status: 8
+- name: ignore chmod
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: hello
+    mode: "644"
+- name: ignore chmod twice
+  stdout: ""
+  stderr: "uudecode error:  only one ignore-chmod option allowed\nuudecode (GNU sharutils) - decode an encoded file\nUsage:  uudecode [ -<flag> [<val>] | --<name>[{=| }<val>] ]... [<file>...]\nTry 'uudecode --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "/usr/bin/uudecode: illegal option -- z\nuudecode (GNU sharutils) - decode an encoded file\nUsage:  uudecode [ -<flag> [<val>] | --<name>[{=| }<val>] ]... [<file>...]\nTry 'uudecode --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "/usr/bin/uudecode: illegal option -- foo\nuudecode (GNU sharutils) - decode an encoded file\nUsage:  uudecode [ -<flag> [<val>] | --<name>[{=| }<val>] ]... [<file>...]\nTry 'uudecode --help' for more information.\n"
+  status: 1
+- name: a long flag of one letter
+  stdout: ""
+  stderr: "uudecode: invalid option name: o\nuudecode (GNU sharutils) - decode an encoded file\nUsage:  uudecode [ -<flag> [<val>] | --<name>[{=| }<val>] ]... [<file>...]\nTry 'uudecode --help' for more information.\n"
+  status: 1
+- name: an output file with no name
+  stdout: ""
+  stderr: "/usr/bin/uudecode: The 'output-file' option requires an argument.\nuudecode (GNU sharutils) - decode an encoded file\nUsage:  uudecode [ -<flag> [<val>] | --<name>[{=| }<val>] ]... [<file>...]\nTry 'uudecode --help' for more information.\n"
+  status: 1
+- name: a long output file with no name
+  stdout: ""
+  stderr: "/usr/bin/uudecode: The 'output-file' option requires an argument.\nuudecode (GNU sharutils) - decode an encoded file\nUsage:  uudecode [ -<flag> [<val>] | --<name>[{=| }<val>] ]... [<file>...]\nTry 'uudecode --help' for more information.\n"
+  status: 1

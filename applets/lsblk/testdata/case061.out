@@ -1,0 +1,23 @@
+NAME          MODEL                                    SERIAL               WWN                VENDOR    REV STATE
+loop0                                                                                                        
+sda           Samsung_SSD_860_EVO_250GB                S3Z9NB0K123456X      0x5002538e40a1b2c3 ATA      4B6Q running
+|-sda1                                                                                                       
+`-sda2                                                                                                       
+  `-cryptroot                                                                                                suspended
+    |-vg-root                                                                                                running
+    `-vg-home                                                                                                
+sdb           Flash Drive                                                                      Generic  1.00 running
+`-sdb1                                                                                                       
+sdc           WDC WD10EZEX-08W                                                                 ATA      1A01 running
+`-sdc1                                                                                                       
+  `-md0                                                                                                      
+sdd             Spaced Model                           S_FULL               W_EXT              ATA      1A01 running
+`-sdd1                                                                                                       
+  `-md0                                                                                                      
+sr0           DVD-RW DRU-840A                                                                  Optiarc  1.00 running
+zram0                                                                                                        
+nvme0n1       WD_BLACK SN850X 4000GB                   23456789ABCD                                          live
+|-nvme0n1p1                                                                                                  
+|-nvme0n1p2                                                                                                  
+`-nvme0n1p3                                                                                                  
+--- status 0

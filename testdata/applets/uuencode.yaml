@@ -1,0 +1,97 @@
+# The cases of the applet uuencode (D51). internal/cmd/appletgolden records
+# the answers of uuencode of GNU sharutils to them in golden/uuencode.yaml.
+cases:
+  - name: the standard input
+    args: [uuencode, x]
+    stdin: "hello"
+  - name: the standard input with a umask
+    args: [uuencode, x]
+    stdin: "a"
+    umask: "077"
+  - name: a mode of one digit
+    args: [uuencode, x]
+    stdin: "a"
+    umask: "770"
+  - name: an empty input
+    args: [uuencode, x]
+  - name: an empty input in base64
+    args: [uuencode, -m, x]
+  - name: a file
+    args: [uuencode, f, name]
+    files:
+      - {path: f, data: "hello world\n", mode: "640"}
+  - name: a file in base64
+    args: [uuencode, -m, f, name]
+    files:
+      - {path: f, data: "hello world\n", mode: "640"}
+  - name: the long flag of base64
+    args: [uuencode, --base64, f, name]
+    files:
+      - {path: f, data: "x\n"}
+  - name: an abbreviation of a long flag
+    args: [uuencode, --ba, f, name]
+    files:
+      - {path: f, data: "x\n"}
+  - name: a file with the set-user-ID bit
+    args: [uuencode, f, n]
+    files:
+      - {path: f, data: "x", mode: "4755"}
+    skiprealos: {windows: "Windows keeps no modes of Unix"}
+  - name: lines of 45 bytes
+    args: [uuencode, x]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n"
+  - name: lines of 45 bytes in base64
+    args: [uuencode, -m, x]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n"
+  - name: exactly 45 bytes
+    args: [uuencode, x]
+    stdin: "123456789012345678901234567890123456789012345"
+  - name: every byte
+    args: [uuencode, x]
+    stdin64: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w=="
+  - name: an encoded name
+    args: [uuencode, -e, f, "a b"]
+    files:
+      - {path: f, data: "hello world\n", mode: "640"}
+  - name: an encoded name in base64
+    args: [uuencode, -me, f, "n"]
+    files:
+      - {path: f, data: "x"}
+  - name: a name with spaces
+    args: [uuencode, x, "a b c"]
+    stdin: "a"
+  - name: a dash is a file
+    args: [uuencode, "-", n]
+    stdin: "a"
+  - name: a dash dash
+    args: [uuencode, --, "-m", n]
+    files:
+      - {path: "-m", data: "a"}
+  - name: a missing file
+    args: [uuencode, nofile, x]
+  - name: a directory
+    args: [uuencode, d, n]
+    files:
+      - {path: d, dir: true}
+    skiprealos: {windows: "Windows gives a directory another error"}
+  - name: no operands
+    args: [uuencode]
+  - name: three operands
+    args: [uuencode, a, b, c]
+  - name: a flag after an operand
+    args: [uuencode, f, -m, n]
+    files:
+      - {path: f, data: "a"}
+  - name: an unknown flag
+    args: [/usr/bin/uuencode, -z, x]
+  - name: an unknown long flag
+    args: [/usr/bin/uuencode, --foo, x]
+  - name: a long flag of one letter
+    args: [uuencode, --e, x]
+  - name: a value for a flag that takes none
+    args: [/usr/bin/uuencode, --base64=1, x]
+  - name: a flag twice
+    args: [uuencode, -mm, x]
+  - name: the long flag that loads no options
+    args: [uuencode, --no-load-opts, x]
+    stdin: "a"

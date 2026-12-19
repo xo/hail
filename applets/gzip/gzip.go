@@ -2,8 +2,9 @@
 // gzip (D47, D51). gunzip and zcat of GNU are scripts that run gzip -d
 // and gzip -dc, so all three name gzip in their messages. The compressed
 // bytes come from compress/flate, and differ from the bytes of GNU gzip,
-// but the file format, the names, the messages and the decompressed bytes
-// are the same.
+// which D63 allows. The file format, the names, the messages and the
+// decompressed bytes are the same, and each program reads what the other
+// writes (W156).
 package gzip
 
 import (
@@ -101,12 +102,12 @@ func run(ctx context.Context, inv *applet.Invocation, decompress, cat bool) appl
 		Bool("list", "list the sizes of each compressed file", ox.Short("l"), ox.Bind(&g.o.list)).
 		Bool("no-name", "do not save the name and the time of the file, or do not use them when decompressing", ox.Short("n"), ox.Bind(&g.o.noName)).
 		Bool("name", "save the name and the time of the file, or use them when decompressing", ox.Short("N"), ox.Bind(&g.o.name)).
-		Bool("quiet", "write no warnings", ox.Short("q"), ox.Bind(&g.o.quiet)).
+		Hook("quiet", "write no warnings", func(*ox.Context) { g.o.quiet, g.o.verbose = true, false }, ox.Short("q")).
 		Bool("recursive", "compress the files in each directory, and below it", ox.Short("r"), ox.Bind(&g.o.recursive)).
 		String("suffix", "use the suffix SUF in place of .gz", ox.Short("S"), ox.Spec("SUF"), ox.Bind(&g.o.suffix)).
 		Bool("synchronous", "do nothing more; hail does not sync the files").
 		Bool("test", "test the compressed files", ox.Short("t"), ox.Bind(&g.o.test)).
-		Bool("verbose", "write the name and the ratio of each file", ox.Short("v"), ox.Bind(&g.o.verbose)).
+		Hook("verbose", "write the name and the ratio of each file", func(*ox.Context) { g.o.quiet, g.o.verbose = false, true }, ox.Short("v")).
 		Hook("fast", "compress faster", level(1), ox.Short("1")).
 		Hook("best", "compress better", level(9), ox.Short("9")).
 		Bool("rsyncable", "do nothing more; hail does not make rsyncable files")
@@ -153,7 +154,10 @@ func run(ctx context.Context, inv *applet.Invocation, decompress, cat bool) appl
 			return inv.WriteError(err)
 		}
 	}
-	if g.o.list && g.listed > 1 {
+	if g.o.list && g.listed > 1 && !g.o.quiet {
+		if g.o.verbose {
+			fmt.Fprint(g.out, strings.Repeat(" ", 28))
+		}
 		g.listLine(g.sumIn, g.sumOut, g.sumIn-g.lastOverhead, "(totals)")
 	}
 	if err := g.out.Flush(); err != nil {
@@ -311,7 +315,13 @@ func (g *gz) stream(ctx context.Context) error {
 			g.dataError("stdin", err)
 			return nil
 		}
-		g.listOne(r, "stdout")
+		var mtime time.Time
+		if st, ok := g.inv.Stdin.(interface{ Stat() (fs.FileInfo, error) }); ok {
+			if fi, err := st.Stat(); err == nil {
+				mtime = fi.ModTime()
+			}
+		}
+		g.listOne(r, "stdout", mtime)
 		return nil
 	}
 	var w io.Writer = g.out
@@ -357,10 +367,22 @@ func ratio(in, out int64) string {
 	return fmt.Sprintf("%5.1f%%", r)
 }
 
-// listOne writes the line of -l for the result r of the file name.
-func (g *gz) listOne(r result, name string) {
-	if g.listed == 0 {
+// listOne writes the line of -l for the result r of the file name, whose
+// time is mtime. With -v, the line starts with the method, the check and
+// the time, which GNU gzip takes from the header only with -N.
+func (g *gz) listOne(r result, name string, mtime time.Time) {
+	if g.listed == 0 && !g.o.quiet {
+		if g.o.verbose {
+			fmt.Fprint(g.out, "method  crc     date  time  ")
+		}
 		fmt.Fprintf(g.out, "         compressed        uncompressed  ratio uncompressed_name\n")
+	}
+	if g.o.verbose {
+		if g.o.name && !r.mtime.IsZero() && r.mtime.Unix() != 0 {
+			mtime = r.mtime
+		}
+		t := mtime.In(g.inv.Zone())
+		fmt.Fprintf(g.out, "defla %08x %s%3d %02d:%02d ", r.crc, t.Format("Jan"), t.Day(), t.Hour(), t.Minute())
 	}
 	data := r.in
 	if r.members == 1 {
@@ -404,7 +426,7 @@ func (g *gz) decompressFile(ctx context.Context, name string, fi fs.FileInfo) er
 		if g.o.name && r.name != "" {
 			base = r.name
 		}
-		g.listOne(r, base)
+		g.listOne(r, base, fi.ModTime())
 		return nil
 	case g.o.test:
 		_, err := decompress(ctx, io.Discard, in, false)
@@ -641,6 +663,8 @@ type result struct {
 	overhead int64
 	name     string
 	mtime    time.Time
+	// crc holds the check in the last trailer, which -lv shows.
+	crc uint32
 }
 
 // countReader counts the bytes that a reader gives, and keeps the last 8
@@ -693,7 +717,7 @@ func decompress(ctx context.Context, w io.Writer, in *bufio.Reader, pass bool) (
 			switch {
 			case r.members > 0:
 				_, _ = io.Copy(io.Discard, c)
-				r.in = c.n
+				r.in, r.crc = c.n, binary.LittleEndian.Uint32(c.tail[:4])
 				return r, errGarbage
 			case pass:
 				n, err := io.Copy(&outWriter{w}, cr)
@@ -728,7 +752,7 @@ func decompress(ctx context.Context, w io.Writer, in *bufio.Reader, pass bool) (
 			return r, ctx.Err()
 		}
 	}
-	r.in = c.n
+	r.in, r.crc = c.n, binary.LittleEndian.Uint32(c.tail[:4])
 	return r, nil
 }
 

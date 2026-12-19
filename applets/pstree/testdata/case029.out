@@ -1,0 +1,6 @@
+bash(212)-+-sleep(213)
+          |-sleep(214)
+          |-sleep(215)
+          |-sudo(217)---bash(218)---top(219)
+          `-vim(216)
+--- status 0

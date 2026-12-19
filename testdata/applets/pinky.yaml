@@ -1,0 +1,30 @@
+# The cases of the applet pinky (D51). internal/cmd/appletgolden records the
+# answers of pinky of GNU coreutils to them in golden/pinky.yaml. pinky reads
+# only the utmp file of the system, whose users differ from host to host. So
+# the cases name users that are not logged in and that do not exist, and
+# pinky writes only its headings or "???". pinky_test.go checks the lines
+# of users with a utmp file and a /dev in memory.
+cases:
+  - name: a user who is not logged in
+    args: [pinky, hail_no_such_user]
+  - name: the headings in a UTF-8 locale
+    args: [pinky, hail_no_such_user]
+    env: [LC_ALL=, LANG=C.UTF-8]
+  - name: no headings
+    args: [pinky, -f, hail_no_such_user]
+  - name: no full name
+    args: [pinky, -w, hail_no_such_user]
+  - name: no full name and no host
+    args: [pinky, -i, hail_no_such_user]
+  - name: no full name, no host and no idle time
+    args: [pinky, -q, hail_no_such_user]
+  - name: the short format after the long one
+    args: [pinky, -l, -s, hail_no_such_user]
+  - name: the long format of a user who does not exist
+    args: [pinky, -l, hail_no_such_user]
+  - name: the long format of two users who do not exist
+    args: [pinky, -l, -b, -h, -p, hail_no_such_user, hail_other_user]
+  - name: the long format without a user
+    args: [pinky, -l]
+  - name: an option that does not exist
+    args: [pinky, -x]

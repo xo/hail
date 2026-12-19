@@ -27,7 +27,8 @@ The maintainer asked on 2026-12-06 for these properties:
 2. `--help` comes from ox, as for hail itself, with a text close to the text
    of the original command.
 3. A command that interprets a language, such as awk, sed, perl or python,
-   stays out. Its real binary goes into the image.
+   stays out. Its real binary goes into the image. D65 makes python and
+   perl guests of the full build.
 4. Other common commands, such as `ip`, can be applets too.
 5. The code is pure Go, with no cgo.
 6. Each applet sits behind a build tag. One build can hold every applet, and
@@ -137,6 +138,12 @@ their names: `groups` follows shadow, `hostname` GNU inetutils, `kill`
 util-linux, and `uptime` procps-ng. The maintainer added `file` later that day, in
 the list `other` of names that neither release has (W120). On 2026-12-11
 the maintainer added `icdiff` and `git-icdiff` to that list (D51, W133).
+On 2026-12-19 the maintainer added nine names to that list: `colrm`,
+`column`, `look` and `rename` (W151), `envsubst` and `sponge` (W152), `zip`
+(D63, W153), `jq` (D62, W158) and `curl` (D64, W159). "curl" below lists
+what is in and what is out. The same day the maintainer moved the names of
+coreutils and BusyBox that W152 to W157 add, such as `ts`, `who`, `bzip2`
+and `wget`, from later to tier 2 or 3.
 `applets/manifest_test.go`
 fails on a name of either release with no row, when the variables
 `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched sources.
@@ -190,7 +197,8 @@ and `cut -c`, and the patch is not the reference.
 | `tail -f`, `tail -F` | 3 | Rotation, truncation, `--pid`, and inotify with polling as the fallback. |
 | `stty` | 3 | The table of settings is long. `stty` changes the terminal, which the shell shares, as it does today. |
 | `fmt`, `pr`, `ptx` | 3 | Each has an algorithm of layout that the output depends on. |
-| `who`, `users`, `pinky`, `uptime` | Later | GNU reads utmp, or the sessions of systemd-logind in recent releases. An embedded image often has neither. `uptime` without the count of users is tier 2. |
+| `who`, `users`, `pinky` | 2 | They read the utmp file of glibc, as GNU reads it when it is built without systemd, as Arch Linux builds it. A system without a utmp file gives no users. "utmp and the sessions of systemd-logind" below gives the design (W154). |
+| `uptime` | 2 | It follows procps-ng, as the manifest says. It reads `/proc/uptime` and `/proc/loadavg`, and counts the users as `w` does (W154). |
 | `chcon`, `runcon` | Out | SELinux, through libselinux. |
 | `kill`, `hostname` | 2 | Not in coreutils on most systems. `kill` is a builtin. `hostname` follows the GNU inetutils program, which Arch Linux installs (D51). |
 
@@ -215,18 +223,22 @@ of coreutils are not repeated.
 | `find`, `xargs` | 3 | `find` walks and evaluates a fixed expression. `-exec` and `xargs` run programs through the dispatch of D48. |
 | `strings`, `hexdump`, `hd`, `xxd`, `dos2unix`, `unix2dos`, `tree`, `getopt`, `which`, `run-parts`, `mountpoint`, `flock`, `logger`, `mesg`, `cal` | 2 | Small programs with one reference each: binutils, util-linux, vim, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each. |
 | `gunzip`, `zcat`, `bunzip2`, `bzcat` | 2 | Go decompresses both formats, and the output is the same bytes. |
-| `gzip` | 3 | The compressed bytes of Go differ from those of GNU gzip. A script that compares checksums of `.gz` files sees it. |
+| `gzip`, `bzip2` | 2 | The compressed bytes differ from those of GNU gzip and bzip2 1.0.8, which D63 allows. Each program reads what the other writes, and the flags, names, messages and statuses are those of the reference. "Compressors" below says what differs (W156). |
+| `xz`, `unxz`, `lzma`, `unlzma`, `lzcat` | 2 | One applet on `github.com/ulikunitz/xz` reads and writes the `.xz`, `.lzma` and raw formats, and reads `.lz`. The compressed bytes differ from those of XZ Utils 5.8.5, which D63 allows. "Compressors" below says what differs (W121, W156). |
 | `tar` | 3 | GNU tar formats, `--transform`, sparse files, and the safety of extraction. |
-| `cpio`, `unzip`, `ar`, `bzip2`, `xz`, `unxz`, `lzma`, `unlzma`, `lzcat`, `lzop`, `uncompress` | Later | Each needs a format that Go does not have, or a pure Go module whose output is not yet compared. |
+| `unzip` | 3 | archive/zip of Go reads the format. The applet follows Info-ZIP UnZip 6.00, and extracts as safely as `tar`. "unzip and zip" below gives the design (W153). |
+| `cpio`, `ar`, `lzop`, `uncompress` | Later | Each needs a format that Go does not have, or a pure Go module whose output is not yet compared. |
 | `rpm`, `rpm2cpio`, `dpkg`, `dpkg-deb`, `makemime`, `reformime` | Out | Package managers and mail tools. |
 | `ps`, `top`, `vmstat`, `watch` | 3 | `ps` has three syntaxes of options and many formats. `top` and `watch` draw the screen. |
 | `pgrep`, `pkill`, `pidof`, `killall`, `free`, `fuser`, `sysctl`, `dmesg`, `lsmod`, `chattr`, `lsattr`, `ipcs`, `ipcrm`, `renice`, `clear`, `reset`, `time` | 2 | Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program. |
 | `setsid`, `chrt`, `taskset`, `ionice`, `setarch`, `linux32`, `linux64` | Wrapper | Each sets an attribute of a process for the program that it runs. |
 | `ip`, `ipaddr`, `iplink`, `iproute`, `iprule` | 3 | Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`. On macOS and the BSD systems it reads the routing socket, and shows these four without changes (W148). |
-| `ping`, `ping6`, `nslookup`, `wget`, `nc` | Later | Each has its own output format and a network to test against. `nc` has two incompatible families, and follows openbsd-netcat, which Arch Linux installs. `ping` follows iputils (D51). |
+| `wget`, `nc` | 3 | Each reaches the network through the parts `Resolver` and `Sockets` of the host (D49). `wget` follows GNU Wget, and `nc` follows openbsd-netcat, which Arch Linux installs (D51). "wget" and "nc" below list what each does (W157). |
+| `ping`, `ping6`, `nslookup` | Later | Each has its own output format and a network to test against. `ping` follows iputils (D51). |
 | `ifconfig`, `route`, `arp`, `netstat`, `nameif`, `iptunnel` | Later | net-tools, which iproute2 replaced. |
-| `uuencode`, `uudecode` | Later | Few systems use them now. |
-| `blkid`, `findfs`, `losetup`, `lsblk`, `mount`, `umount` | Later | `mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks. |
+| `uuencode`, `uudecode` | 2 | The maintainer moved them to later on 2026-12-06, and asked for them on 2026-12-19 (W152). They follow GNU sharutils 4.15.2: the forms of uuencode and of base64, the mode in the header, and the messages of AutoOpts. "uuencode and uudecode" below lists what differs. |
+| `blkid`, `findfs`, `losetup`, `mount`, `umount` | Later | `mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks. |
+| `lsblk` | 3 | It reads `/sys` and `/proc/self/mountinfo`, and has many columns and the formats of libsmartcols. "pstree and lsblk" below says what is off (W155). |
 | `init`, `linuxrc`, `runlevel`, `getty`, `login`, `su`, `sulogin`, `passwd`, `chpasswd`, `cryptpw`, `mkpasswd`, `adduser`, `addgroup`, `deluser`, `delgroup` | Out | Login, users and the first process. A fault there locks a system. |
 | `crond`, `crontab`, `syslogd`, `klogd`, `logread`, `httpd`, `ftpd`, `telnetd`, `tftpd`, `dnsd`, `inetd`, `tcpsvd`, `udpsvd`, `udhcpc`, `udhcpd`, `dhcprelay`, `dumpleases`, `zcip`, `fakeidentd`, `lpd`, `acpid`, `inotifyd`, `watchdog`, `ifplugd` | Out | Daemons. They run once, for a long time, so the shell saves nothing. |
 | `runsv`, `runsvdir`, `sv`, `svlogd`, `chpst`, `envdir`, `envuidgid`, `setuidgid`, `softlimit`, `start-stop-daemon` | Out | Supervisors of services. |
@@ -255,13 +267,14 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `iostat`, `mpstat` | Later | The formats of sysstat, and the statistics of the kernel over time. |
 | `lsof` | Later | Many formats, and every kind of open file in `/proc`. |
 | `lspci`, `lsscsi`, `lsusb` | Later | The names of devices come from databases of IDs that the image does not hold. |
-| `lzopcat`, `unlzop`, `xzcat` | Later | Each needs a format that Go does not have, as for `lzop` and `xz`. |
-| `netcat` | Later | The same program as `nc`, which follows openbsd-netcat (D51). |
-| `pstree` | Later | The tree of processes, drawn with the characters of the terminal, as psmisc does. |
+| `lzopcat`, `unlzop` | Later | Each needs a format that Go does not have, as for `lzop`. |
+| `xzcat` | 2 | `xz -dc` of the applet `xz` (W121, W156). |
+| `pstree` | 2 | The tree of processes, drawn with the characters of the terminal, as psmisc does (W155). |
+| `netcat` | 3 | The same program as `nc`, which follows openbsd-netcat (D51, W157). |
 | `rfkill` | Later | Radio devices, with the format of util-linux. |
 | `tc` | Later | Traffic control of iproute2, a large language of options. |
-| `ts` | Later | The `ts` of moreutils, with formats of time. |
-| `w` | Later | utmp and `/proc`, with the format of procps-ng. |
+| `ts` | 2 | The `ts` of moreutils 0.70, with formats of time. It reads the clock of the invocation. "ts" below gives the design of `-r` (W152). |
+| `w` | 2 | The sessions of systemd-logind, or utmp when there are none, and `/proc`, with the format of procps-ng (W154). |
 | `wall` | Later | It writes to the terminals of other users. |
 | `whois` | Later | A network client with its own format, as the whois package gives it. |
 | `[[` | Out | A keyword of bash, which the parser of hail reads. It is not a command. |
@@ -388,7 +401,89 @@ have applets: `unxz`, `xzcat`, `unlzma`, `lzcat` and `unzstd`, and others
 that a maintainer chooses. The packages of magic only decode for its
 detection, so the applets use the pure Go modules that magic uses,
 `github.com/ulikunitz/xz` and `github.com/klauspost/compress/zstd`, which
-read a stream in bounded memory (W121).
+read a stream in bounded memory (W121). Since D63, `xz` and `lzma` also
+compress, with the same module. "Compressors" below gives the details
+(W156).
+
+### Compressors
+
+D63 lets an applet that compresses write other bytes than its reference.
+The applets `gzip`, `bzip2`, `xz` and `lzma` use this rule (W156):
+
+- `gzip` compresses with `compress/flate`. `bzip2` compresses with a copy
+  of the writer of `github.com/dsnet/compress/bzip2`, under the BSD
+  license, in `applets/bzip2/internal/bzip2w`. The module is not
+  maintained, and the maintainer decided on 2026-12-19 that hail keeps
+  only the writer and does not follow the module. The copy keeps the
+  license of dsnet, and the package comment names the commit. `bzip2`
+  decompresses with `compress/bzip2`.
+- `xz` and `lzma` code the LZMA and LZMA2 data with
+  `github.com/ulikunitz/xz`, under the BSD license. The applet writes the
+  container of `.xz` itself, as xz does with one thread: one block, or a
+  block for each `--block-size` bytes, and no block for no data.
+- Each module and the copy build and run under TinyGo.
+
+The flags, the names of the files, the messages and the statuses follow
+the reference. These differ:
+
+- The compressed bytes. So do the numbers that depend on them: the
+  compressed size and the ratio in the line of `-v`, and the sizes and the
+  ratios that `xz -l` and `gzip -l` show for a file that the applet wrote.
+  The golden answers hold none of these numbers. The cases that list or
+  test a file hold bytes that the reference or the applet wrote, and both
+  programs read the same bytes.
+- For no data, the bytes are the same as those of the reference, in each
+  format. The cases that compress use no data.
+- A level of `xz` from `-0` to `-9` sets only the size of the dictionary
+  of its preset. `-e`, the chains of filters such as `--lzma2=` and `--x86`,
+  `--block-list`, `-M` and the other limits of memory are taken and change
+  nothing. `-T` is taken, and the applet uses one thread.
+- `xz --format=raw` writes and reads LZMA2 with the dictionary of the
+  preset. With a chain of filters, the applet refuses the raw format.
+- `xz -lvv` reads the header of each block, and the applet refuses it.
+- `bzip2 -dcf` on data that is not bzip2 copies the rest of the standard
+  input, and does not read it again from its start, as bzip2 does with a
+  file that it can rewind.
+- `bzip2 -V` writes the version and ends. bzip2 writes its license and
+  then compresses the standard input.
+
+The tests check the round trip both ways, as D63 asks. `TestRoundTrip` in
+each package runs the reference when it is on the path. The reference
+decompresses what the applet wrote, and the applet decompresses what the
+reference wrote, and both give back the data.
+
+### pstree and lsblk
+
+`pstree` follows psmisc 23.7, and `lsblk` follows util-linux 2.42 (W155).
+Both read the files of the invocation through vfs. `pstree` reads `/proc`
+with the reader of `ps`. `lsblk` reads `/sys/block`, `/sys/dev/block`,
+`/proc/self/mountinfo` and `/proc/swaps`. macOS and the BSD systems have
+no `/proc` and no `/sys`, so there each applet fails as `ps` does. The
+tests give each applet a `/proc` or a `/sys` in memory. The answers came
+from psmisc and util-linux with the same files, and `lsblk --sysroot`
+read them for util-linux.
+
+`pstree` takes the name of the user from the user ID in
+`/proc/PID/status`. It does not support `-C`, `-N`, `-S` and `-Z`, which
+need SELinux and the namespaces of a process.
+
+`lsblk` differs from util-linux in these ways:
+
+- It does not probe the superblocks with libblkid. The labels, the UUIDs
+  and the types of file systems come from the database of udev in
+  `/run/udev/data`, or from the files in `dev` under `--sysroot`, as
+  util-linux reads them there.
+- It does not cut the columns to the width of the terminal.
+- It does not support `-A`, `-E`, `-M`, `-Q`, `-s`, `-T`, `-w`, `-x`,
+  `--highlight`, `--ct`, `--ct-filter`, `--hyperlink` and
+  `--properties-by`. Each gives an error with status 1.
+- util-linux applies `-I` and `-e` to the entries of `/sys/block` in the
+  order that the directory gives them. When it drops a holder, such as a
+  RAID, it drops it from the parents that it read before, but a parent
+  that it reads later still shows it. The applet hides such a holder
+  under every parent.
+- Without `--sysroot`, a system with no `/sys/block` is an error with
+  status 32. util-linux shows nothing there.
 
 ### sdiff
 
@@ -464,6 +559,187 @@ answered the questions of the applet on the same day:
   `ICDIFF_OPTIONS` is only the name that the script gives to the value of
   `icdiff.options`. icdiff reads no variable of that name.
 
+### unzip and zip
+
+The maintainer decided on 2026-12-19 that `unzip` and `zip` are applets on
+archive/zip of Go. `unzip` follows Info-ZIP UnZip 6.00, and `zip` follows
+Info-ZIP Zip 3.0, which is in the list `other` (W153). Under D63, `zip`
+need not write the bytes of Info-ZIP. The unit tests check the round trip
+in both directions: Info-ZIP UnZip reads what the applet `zip` writes, and
+the applet `unzip` reads what Info-ZIP Zip writes. Both give back the
+files, their modes and their times. The golden answers hold the messages,
+the statuses, the listings and the extracted files, and not the bytes of
+an archive that `zip` writes.
+
+`unzip` lists with `-l`, `-v`, `-Z` and `-Z1`, tests with `-t`, writes
+the data to the standard output with `-p`, and extracts. It takes `-d`,
+`-o`, `-n`, `-q`, `-j`, `-x` and the wildcards of Info-ZIP, in which `*`
+also matches `/`. It reads its flags as Info-ZIP does: flags before the
+archive, and only `-x` and `-d` after it. Without `-o` or `-n`, it asks
+before it replaces a file, as Info-ZIP asks. An extraction never writes
+outside its folder:
+
+- A leading `/` and each `..` part of a name are removed, with the
+  warnings of Info-ZIP.
+- A symbolic link of the archive is made only at the end. Until then an
+  empty file holds its place, so a later member under the link fails with
+  the error of Info-ZIP and is not written. The applet `tar` does the
+  same.
+- A file that is in the place of a member is removed before the member is
+  written. A member is never written through it.
+
+`zip` adds files to a new archive or to one that exists. It takes `-r`,
+`-j`, `-q`, `-0` to `-9`, `-x`, `-m`, `-u`, `-f`, `-@`, `-d`, `-y`, `-D`
+and `--out`. It writes the archive to a temporary file beside it, and
+renames that file at the end, as Info-ZIP does. The archive `-` goes to
+the standard output.
+
+The applets differ from Info-ZIP in these ways:
+
+- `zip` walks a folder in the order of the names, and Info-ZIP walks it in
+  the order of the file system.
+- `zip` compresses with compress/flate, so the sizes, and the percentage
+  of a member in the messages, can differ from those of Info-ZIP. Its
+  archive has no field of the owner and the group, and does not mark text
+  members, so `zipinfo` shows each of its members as binary.
+- The help of each applet is the help of hail, after `-h` and after a bad
+  flag (D53).
+- `unzip` has no passwords. It skips an encrypted member, and a member of
+  a method other than Store and Deflate, with the status 81. It has no
+  `-f`, `-u`, `-z`, `-a`, `-C`, `-L`, `-X` or `-K`, and zipinfo takes only
+  `-1`, `-2` and `-s`. The question offers the answer `r`, to rename a
+  file, as Info-ZIP does, but the applet does not take it, and asks again.
+- `zip` has no comments, no encryption, no split archives and no `-i`,
+  `-T`, `-F`, `-l` or `-t`.
+### column, colrm, look and rename
+
+A maintainer asked on 2026-12-19 for `column`, `colrm`, `look` and
+`rename` as applets, in the list `other` of the manifest (W151). Each
+follows util-linux 2.42, which Arch Linux installs (D51). `rename` is the
+program of util-linux, and not the `rename` of Perl. `colrm` is of tier 1,
+`look` and `rename` are of tier 2, and `column` is of tier 3.
+
+`column -t` lays out a table as the library libsmartcols does, and the
+output depends on that layout. When the table is wider than the output,
+libsmartcols shrinks the columns of `-T`, `-W` and `-E`, and the last
+column, in stages. It takes the columns in the order of the mean of the
+widths of their cells plus three standard deviations. The applet follows
+the stages that the debug output of libsmartcols shows, with
+`LIBSMARTCOLS_DEBUG=all`. A column whose cells differ a lot shrinks first.
+The applet counts that as a deviation of more than the mean divided by 2.2,
+a limit that runs of libsmartcols showed, and not a limit read from its
+code. `-m` widens the columns in the same order.
+
+The applets differ from util-linux in these ways:
+
+- `look` has no `-b`, because util-linux 2.42 has none. It has `-a`, which
+  reads `/usr/share/dict/web2`.
+- `column` does not take `-C` (`--table-column`) or the trees of `-r`,
+  `-i` and `-p`, and says so. `--color` and `--table-colorscheme` do
+  nothing, because only `-C` gives colors.
+- `column` takes `--color` and `--color=` from ox as one empty value, and
+  reads the arguments again to tell them apart.
+### curl
+
+The maintainer decided on 2026-12-19 that `curl` is an applet with the
+flags that scripts use most, over HTTP and HTTPS (D64, W159). The reference
+is curl 8.24.0, as Arch Linux installs it. curl is in neither coreutils nor
+BusyBox, so its row in the manifest has the list `other`.
+
+The applet writes each request itself, and reads each response with
+`http.ReadResponse` of net/http. It does not use the client or the
+transport of net/http, for three reasons:
+
+- The transport of net/http stores the headers in a map. It loses their
+  order and the case of their names, and `-i` and `-D` must write them as
+  the server sent them. The applet records the bytes of the headers as
+  they come.
+- The transport dials by itself. An applet reaches the network only
+  through the part `Sockets` of the host, and TLS only through
+  `inv.TLSClient` (D49). W157 added both for `nc` and `wget`, and curl uses
+  them as they are.
+- The package net/http of TinyGo has no transport.
+
+What is in:
+
+- HTTP/1.1 and HTTP/1.0 over TCP and over a Unix socket, and HTTPS with
+  the authorities of the system, of `--cacert`, of `CURL_CA_BUNDLE` or of
+  `SSL_CERT_FILE`.
+- Output: `-o`, `-O`, `--remote-name-all`, `--output-dir`,
+  `--create-dirs`, `-i`, `-I`, `-D`, `-w`, `-s`, `-S`, `-v` and
+  `--stderr`.
+- Requests: `-X`, `-H` with `@FILE`, `-A`, `-e` with `;auto`, `-d`,
+  `--data-ascii`, `--data-binary`, `--data-raw`, `--data-urlencode`,
+  `--json`, `-F`, `--form-string`, `-G`, `--url-query`, `-T`, `-r`, `-C`,
+  `-u`, `-n`, `--netrc-file`, `--netrc-optional` and `--compressed` for
+  gzip and deflate.
+- Errors and redirects: `-f`, `--fail-with-body`, `-L`,
+  `--location-trusted`, `--max-redirs` and `--post301`, `--post302` and
+  `--post303`.
+- Time and retries: `-m`, `--connect-timeout`, `--retry`, `--retry-delay`,
+  `--retry-max-time`, `--retry-all-errors`, `--retry-connrefused` and
+  `--max-filesize`.
+- Cookies: `-b` with text or a file, and `-c`, in the format of Netscape.
+  A cookie lasts 400 days at most, as in curl.
+- Connections: `-x` and `-U` for a proxy of HTTP, with CONNECT for HTTPS,
+  the variables `http_proxy`, `https_proxy`, `all_proxy` and `no_proxy`,
+  `--noproxy`, `-4`, `-6`, `--resolve` and `--unix-socket`.
+- `-K` and `.curlrc` in `CURL_HOME`, `XDG_CONFIG_HOME` or `HOME`, unless
+  `-q` comes first. Several URLs in one call, and `--url`.
+- The variables of `-w` that curl 8.24.0 has, `%{json}`,
+  `%{header_json}`, `%header{NAME}`, `%{stderr}`, `%{stdout}` and
+  `%{onerror}`.
+- `-#`, `--no-progress-meter`, `-g`, `-N`, `--http1.1` and `--http2`. The
+  applet takes them and changes nothing.
+
+What is out:
+
+- HTTP/2 and HTTP/3. The applet speaks HTTP/1.1 even when a server offers
+  HTTP/2, so `-i` writes `HTTP/1.1 200 OK` where curl writes `HTTP/2 200`.
+  `--http2` is accepted, because curl falls back to HTTP/1.1 too.
+  `--http2-prior-knowledge` and `--http3` are out.
+- Every protocol other than HTTP and HTTPS, such as FTP, SCP and SMTP.
+- A proxy of HTTPS and a proxy of SOCKS.
+- The certificate of a client: `--cert`, `--key` and their kin. The part
+  of TLS of the invocation has no certificate of a client yet.
+- Other authentication than basic: `--digest`, `--ntlm`, `--negotiate`
+  and `--aws-sigv4`.
+- The expansion of `{}` and `[]` in a URL, `--next`, `--parallel`,
+  `--limit-rate`, `--trace`, `-J`, `-R` and `-z`.
+- brotli and zstd. `--compressed` asks for `deflate, gzip` only, where
+  curl asks for `deflate, gzip, br, zstd`.
+
+An option that is out ends the applet with the status 2 and the message
+`curl: option NAME: is not supported by the applet curl of hail`. An
+option that curl does not know ends it as curl ends.
+
+The applet differs from curl in these ways, which D64 allows:
+
+- It writes no meter of progress.
+- The text of `-v` and of some errors differs.
+- `-u USER` without a password sends an empty password. curl asks for the
+  password at the terminal.
+- `-T -` sends the standard input in chunks with no `Expect:
+  100-continue`.
+- `Expect: 100-continue` is never sent, so a large `-d` or `-F` goes in
+  one request.
+- `%{certs}`, `%{num_certs}` and the times of `%{json}` are not those of
+  curl. The times follow the clock of the invocation.
+
+Under TinyGo the applet speaks HTTP, and fails for HTTPS with the status 1
+and `Protocol "https" not supported`, as a curl built without TLS fails.
+The package crypto/tls of TinyGo leaves TLS to the network device of a
+board, and on a host it sends the data without TLS. The part `Sockets` of
+TinyGo on Linux reaches the network with system calls.
+
+`applets/curl/compare_test.go` runs the curl of the host and the applet
+against the same servers of httptest on 127.0.0.1. It compares the bodies,
+the headers of `-i` and `-D` with the header `Date` hidden, the output of
+`-w` without the times and the ports, the files and the exit statuses. The
+YAML cases need no server. They cover the faults of the arguments and
+connections to the closed port 1 of 127.0.0.1. No test needs the
+internet.
+
 ### awk
 
 The maintainer decided on 2026-12-12 that `awk` is an applet that runs
@@ -514,6 +790,83 @@ The applet also differs from GNU awk in these ways:
 - Under its own name, an applet prints the version line of its reference
   first (D53). The applet awk does not print "GNU Awk", because a script
   that finds those words uses the extensions of GNU awk.
+
+### jq
+
+The maintainer decided on 2026-12-19 that `jq` is an applet that runs
+gojq, with the exception to rule 2 of D47 that `awk` has (D62, W158).
+gojq is a jq in pure Go by itchyny, under the MIT license. hail imports
+the module `github.com/itchyny/gojq` at v0.12.21, and keeps no copy,
+because the options of gojq are enough for the rules of an applet. The
+cases compare the applet with jq 1.8.2, the `jq` of Arch Linux. Its tier
+is 3.
+
+The applet reads its command line as `main.c` of jq 1.8.2 reads it, and
+not with ox. It takes every flag of jq 1.8 but `--run-tests` and the flags
+for debugging: `-n`, `-R`, `-s`, `-c`, `-r`, `--raw-output0`, `-j`, `-a`,
+`-S`, `-C`, `-M`, `--tab`, `--indent`, `--unbuffered`, `--stream`,
+`--stream-errors`, `--seq`, `-f`, `-L`, `--arg`, `--argjson`,
+`--slurpfile`, `--rawfile`, `--args`, `--jsonargs`, `-e`, `-b`, `-h` and
+`-V`. Short flags join, as in `-nr`, and the flags can follow the filter.
+The messages of a usage error, the exit statuses 0 to 5 and the status of
+the last input are those of jq. gojq parses and runs the program. The
+applet reads the input, writes the output and gives gojq each part of its
+world from the invocation (D49):
+
+- The input, through `WithInputIter`, for `input` and `inputs`. The applet
+  reads the files and the standard input one line at a time, as jq does,
+  so that an error names the file and the line as jq names them.
+- The environment, through `WithEnvironLoader`, for `$ENV` and `env`.
+- The files, for the file operands, `-f`, `--slurpfile`, `--rawfile` and
+  the modules. A loader of modules finds `import` and `include` in the
+  folders of `-L`, or of `~/.jq`, `$ORIGIN/../lib/jq` and `$ORIGIN/../lib`.
+  It also loads `~/.jq` when it is a file.
+- The clock and the zone. gojq reads the clock of the process for `now`
+  and the zone of the process for `localtime`, `strflocaltime` and the `%Z`
+  of `strptime`. A module that the applet loads first hides these
+  functions with functions that read the invocation. `appletvet` does not
+  check the module, so `TestClock` runs the applet on a fixed clock and
+  zone.
+- The functions `debug`, `stderr`, `input_filename`, `input_line_number`,
+  `get_search_list`, `have_literal_numbers` and `have_decnum`, through
+  `WithFunction`, and `$__loc__`, which the applet writes into the program
+  before gojq parses it.
+
+The applet writes each value as jq 1.8 writes it, with its indents, its
+escapes and the colors of `JQ_COLORS`. A number of the input keeps its
+digits, as in jq, such as `1.10` and `1E+2` for `1e2`. A number that the
+program computes has the form of jq, such as `1e-05`. gojq differs from jq
+in these ways, and the applet gives the answer of gojq:
+
+- gojq keeps the keys of an object in order. jq keeps the order of the
+  input or of the program. So `keys_unsorted` gives the keys in order, and
+  `-S` changes nothing.
+- gojq computes with integers of any size, and jq with floats, so
+  `100000000000000000000 + 1` gives `100000000000000000001`.
+- gojq reads a number of the program as a float or an integer, and jq
+  keeps its digits. So `3.0` gives `3`, `1.10` gives `1.1` and `1E+100`
+  gives `1e+100`. `tostring`, `tojson` and `"\(.)"` write numbers in the
+  form of gojq, such as `1e-7` where jq writes `1e-07`.
+- An error at run time, a syntax error and a function that is not defined
+  have the words of gojq, such as `expected an object but got: number (1)`
+  for `Cannot index number with string ("a")`. The status, the prefix and
+  the place of the input are those of jq. A function that is not defined
+  has no place in the program.
+- An error in a text of the input has the words of Go, such as
+  `invalid character ']' looking for beginning of value`, with the line
+  and the column of jq.
+- `have_decnum` gives `false`, because gojq has no decimal numbers.
+  `gamma` is the gamma function, and jq gives its logarithm.
+  `$JQ_BUILD_CONFIGURATION` and `$__prog_args` are not defined.
+- `strptime` gives the first day of 1900 for a time with no date, and jq
+  gives the day and the day of the week that glibc gives.
+- `--seq` reads a record separator as a space. jq reads only a text that
+  follows a record separator, and ignores a text that it cut short.
+  `--stream` reads each value whole, so a value that does not end gives no
+  event. `--stream-errors` is `--stream`.
+- Under its own name, the applet prints the version line `jq-1.8.2` first
+  (D53). Its help has the words of hail.
+
 ### sed
 
 The maintainer decided on 2026-12-12 that `sed` is an applet on the engine
@@ -657,6 +1010,209 @@ hail changed the copy in these ways:
 
 No difference from GNU sed 4.10 is known in what the applet does. The
 help and the version of the applet are those of hail (D53).
+
+### envsubst and sponge
+
+The maintainer added `envsubst` and `sponge` on 2026-12-19, in the list
+`other` of the manifest (W152). Both are tier 1.
+
+- `envsubst` follows envsubst of GNU gettext-runtime 1.0. It replaces
+  `$NAME` and `${NAME}` with the value of the variable in the environment of
+  the invocation, and a variable that is not set with nothing. A `$` before
+  a character that cannot start a name stays, and so do the forms of the
+  shell such as `${NAME:-x}`. A SHELL-FORMAT limits the names that it
+  replaces, and `-v` prints the names of a SHELL-FORMAT.
+- `sponge` follows sponge of moreutils 0.70. It reads its whole input
+  before it opens the file, so a pipeline can read and write the same
+  file. It writes into the file itself, where sponge writes a temporary
+  file and renames it. So a file with a second hard link keeps the link,
+  and the file keeps its mode in both. It reads its flags as getopt(3)
+  does: it warns of a flag that it does not know, and goes on.
+
+The help and the version of both are those of hail (D53). sponge and `ts`
+read `--help` and `--version` as flags that they do not know.
+
+### ts
+
+`ts` follows ts of moreutils 0.70 (W152). It reads the time from the clock
+of the invocation, as `date` does, so a unit test fixes it. A YAML case
+uses a format without the time of day, or the times in its input with
+`-r`. The formats are those of strftime of glibc, which the package of
+`date` writes, with `%.S`, `%.s` and `%.T`, which add the microseconds.
+`-i` and `-s` write the time since the last line or since the start. `-m`
+changes nothing, because the clock of the invocation already gives a
+monotonic time to the durations.
+
+ts reads `-r` with the module Date::Parse of Perl. The applet has its own
+reader of the five forms of timestamps that ts finds in a line:
+
+- `21 dec 17:05`, `21-dec 17:05:33 +0100` and `19/Dec/2026:10:00:00 +0000`.
+- `Dec 19 10:00:00`, as syslog writes it.
+- `2026-12-19T10:00:00.123Z`, with a fraction of a second.
+- `Sat, 16 Jun 94 07:29:35 GMT`, as RFC 822 writes it, with an offset or
+  a name of a zone of three letters.
+- `Sat Jun 16 07:29`, as lastlog writes it.
+
+A form without a year takes this year, or the last year when its day comes
+after today. A year of two digits from 69 is in the 1900s, and below 69 in
+the 2000s. A timestamp that a form matches and that is not a time, such as
+`31 Feb 94 07:29:35`, gives the start of 1970, as in ts. ts then also
+writes a warning of Perl, and the applet does not. Without a format, the
+applet writes the time since then as `concise(ago(N, 2))` of the module
+Time::Duration writes it, such as `1d3h ago` or `5m from now`. These cases
+of Date::Parse give another answer from the applet:
+
+- `21 dec/93 17:05`, with a year after a space, which Date::Parse refuses.
+  The applet also refuses it. It reads the year only in `21/dec/93`.
+- `Dec 99 01:02:03`, which Date::Parse reads as December 1999. The applet
+  refuses the day 99, and gives the start of 1970.
+- A name of a zone that the applet does not know, which gives the start of
+  1970. The applet knows the common names of Europe, North America and
+  Asia.
+
+### uuencode and uudecode
+
+`uuencode` and `uudecode` follow GNU sharutils 4.15.2 (W152). They read
+their arguments as AutoOpts does, and write its messages: an option that
+they do not know, an option twice, and a usage error with the status 64
+for `uuencode`. The applets differ in these points:
+
+- They read no `.sharrc` from `HOME`. They do not take `--save-opts` and
+  `--load-opts`, and they take `--no-load-opts` and do nothing.
+- `--version=MODE` writes the version of hail for every MODE (D53).
+- A line of uuencode that is shorter than its count gives zeros for the
+  missing characters. sharutils reads what is left in its buffer from the
+  line before.
+- Both take the numbers of the errors of the system from the
+  errors of Linux, as sharutils writes them in `fserr 2 (No such file or
+  directory)`, on every system.
+### utmp and the sessions of systemd-logind
+
+`who`, `users`, `pinky`, `uptime` and `w` share the package
+`applets/internal/utmp`. It reads the utmp file of glibc, a file of records
+of 384 bytes, through the file system of the invocation. It also reads the
+sessions of systemd-logind, the files in `/run/systemd/sessions`.
+
+- `who`, `users` and `pinky` read only the utmp file, as GNU coreutils
+  does when it is built without systemd. Arch Linux builds it so (D51).
+  The default file is `/var/run/utmp`. A file that is missing or that
+  cannot be read gives no records and no error, as glibc gives. On a
+  system with only systemd-logind they print no users and end with
+  status 0.
+- In the default file, a user process whose process does not exist is
+  left out, as gnulib does. On Linux, a file with no record of the boot
+  gets one with the time of the first boot file of gnulib, such as
+  `/var/lib/systemd/random-seed`.
+- `uptime` and `w` follow procps-ng built with systemd. When
+  `/run/systemd/sessions` has a session, they read the sessions and not
+  utmp. `uptime` counts the sessions whose class starts with `user`. When
+  there is no session, they read the user processes of the utmp file.
+- `pinky` and `w` find a user in `/etc/passwd` only. NSS modules, such as
+  that of systemd for the user `nobody`, are not read.
+
+macOS and the BSD systems keep their records in other files with other
+layouts, and NetBSD and OpenBSD have a `/var/run/utmp` of another layout.
+So on a system other than Linux the default file gives no records, and
+`who`, `users` and `pinky` print nothing. A file named as an operand is
+read as glibc records on every system. Without `/proc`, `uptime` and `w`
+fail with the messages of procps-ng.
+### wget
+
+`wget` follows GNU Wget 1.25.0 (W157). It fetches files over HTTP and
+HTTPS with the flags that scripts and Dockerfiles use. In the spirit of
+D64, the files that it writes, its exit statuses and the lines of `-nv`
+and `-S` keep the form of wget, because scripts read them. The meter of
+progress and the other lines of the log can differ.
+
+- The applet speaks HTTP/1.1 itself over a connection of the part
+  `Sockets`, with its own writer of requests and reader of responses. It
+  does not use `net/http`. So it sends the fields of a request in the order
+  of wget, prints the fields of a response in the order that the server
+  sent them for `-S`, writes each redirection in the log, and keeps the
+  connection for the next request to the same host. A build by TinyGo also
+  fetches over HTTP, because its `net/http` follows no redirection and
+  ignores the dialer.
+- HTTPS starts through `inv.TLSClient`, which checks the certificate of the
+  server with `crypto/x509` and returns each fault. The applet writes the
+  faults as wget does, and ends with the status 5, unless
+  `--no-check-certificate` is given. `--ca-certificate` names a file of
+  PEM that replaces the authorities of the system. The `crypto/tls` of
+  TinyGo sends the data without TLS. So a build by TinyGo has no HTTPS, and
+  `wget` there fails with a message and the status 4.
+- The flags that are in: `-O`, `-q`, `-nv`, `-v`, `-S`, `-c`, `-t`,
+  `--retry-connrefused`, `--waitretry`, `-T`, `--timeout`, `--dns-timeout`,
+  `--connect-timeout`, `--read-timeout`, `-P`, `-U`, `--user-agent`,
+  `--header`, `--referer`, `--post-data`, `--post-file`, `--method`,
+  `--body-data`, `--body-file`, `--no-check-certificate`,
+  `--ca-certificate`, `-i`, `-nc`, `--spider`, `--max-redirect`, `--user`,
+  `--password`, `--auth-no-challenge`, `-o`, `-a`, `--content-disposition`,
+  `-N`, `--no-use-server-timestamps`, `--save-headers`, `--no-cache`,
+  `--default-page`, `--bind-address`, `-4`, `-6` and `--no-proxy`.
+  `--progress`, `--show-progress`, `-nd`, `-nH` and `-np` are taken and
+  change nothing, because the applet has one meter, makes no folders and
+  does not recurse.
+- The applet reads `http_proxy`, `https_proxy` and `no_proxy`. It sends a
+  request for HTTP to the proxy, and asks the proxy for a tunnel with
+  `CONNECT` for HTTPS.
+- The flags that are out: the recursion and the mirror (`-r`, `-l`, `-m`,
+  `-k`, `-K`, `-p`, `-A`, `-R`, `-D`, `-H`, `-L`, `-I`, `-X` and the
+  rest), FTP, cookies, WARC, HSTS, `-e` and `.wgetrc`, `-b`, `-d`, `-F`,
+  `-B`, `-x`, `-E`, `-w`, `--random-wait`, `-Q`, `--limit-rate`,
+  `--compression`, the certificates of the client, `--crl-file`,
+  `--pinnedpubkey`, `--secure-protocol`, `--https-only`, `--proxy-user`,
+  `--proxy-password`, `--retry-on-http-error`, `--start-pos`, `--xattr`
+  and the other flags of names of files. Each fails with the message
+  `wget: --NAME is not supported by this wget` and the status 2, so that a
+  script does not go on with a wrong result. An unknown flag fails as in
+  wget, with its usage and the status 2.
+- The authentication is Basic only. Digest and NTLM are out.
+- A URL with a scheme other than `http` or `https`, such as `ftp`, fails
+  with "Unsupported scheme." and the status 1. wget fetches `ftp` and
+  `ftps`.
+- The meter of progress is always the style `dot` of wget, with a dot for
+  each kilobyte. The applet has no bar.
+
+The applet reads no `.wgetrc` and no `/etc/wgetrc`. A test in
+`applets/wget` runs GNU Wget and the applet against the same server on
+127.0.0.1, and compares the statuses, the files, the lines of `-nv` and
+those of `-S`. The YAML cases hold no `--help` and no `--version`, because
+the texts of GNU Wget for them are under the GPL (AGENTS.md rule 6).
+
+### nc
+
+`nc` and `netcat` follow OpenBSD netcat, the build 1.239 of Debian, which
+Arch Linux installs as openbsd-netcat (W157). The data goes from the
+standard input to the socket and from the socket to the standard output,
+as `readwrite` of netcat moves it.
+
+- The flags that are in: `-4`, `-6`, `-C`, `-d`, `-h`, `-i`, `-k`, `-l`,
+  `-N`, `-n`, `-p`, `-q`, `-s`, `-U`, `-u`, `-v`, `-W`, `-w` and `-z`.
+  `-l` with `-s` and `-p` and no operand listens on that address, as in
+  Debian.
+- The flags that are out: `-b`, `-D`, `-F`, `-I`, `-M`, `-m`, `-O`, `-P`,
+  `-r`, `-S`, `-T`, `-t`, `-V`, `-X`, `-x` and `-Z`. These are the
+  broadcast, the socket options, the passing of a descriptor, the random
+  order of ports, MD5 signatures, TOS, telnet, the routing table, the
+  proxies and DCCP. Each fails with the message
+  `nc: the flag -X is not supported by this nc` and the status 1.
+- `-U` works on Unix. Windows has no sockets of Unix for `nc`.
+- `nc -zu` against an open port of UDP prints its success at once. netcat
+  waits without end there unless `-w` is given.
+- The name of a host in a message comes from `/etc/hosts`, and a loopback
+  address that `/etc/hosts` does not name is `localhost`, as
+  nss-myhostname gives it. The applet does not look up other names of
+  addresses.
+- A port above 65535 with `-l` fails with "port number too large". netcat
+  waits without end there.
+- `-i` waits between ports only, not between the lines that it sends.
+- `-U -u` sends datagrams to a socket of Unix, and receives no answer.
+- A build by TinyGo on Linux makes the system calls of the sockets itself,
+  because the package `net` of TinyGo has no sockets of Unix, no local
+  address and no `CloseWrite`.
+
+The tests in `applets/nc` run netcat and the applet against listeners on
+127.0.0.1 and compare what each sends, receives and writes. `-h` writes the
+help of hail (D53) to the standard error, as netcat does.
 
 ## How hail finds an applet
 
@@ -921,6 +1477,9 @@ type Host struct {
 	System System // uname, the host name, the number of processors
 	Procs  Procs  // the processes, for ps, pgrep and kill
 	Net    Net    // netlink, the routing socket and sockets, for ip and ping
+
+	Resolver Resolver // the addresses of names, for nc and wget
+	Sockets  Sockets  // connections, listeners and datagrams, for nc and wget
 }
 ```
 
@@ -1266,6 +1825,53 @@ with the guest, less the size without it, for Go and for TinyGo. Modules that
 two guests share count once, so W88 also measures the full build. The
 maintainer decided on 2026-12-06 that no build has a limit of size for
 now.
+
+### Python and Perl
+
+D65 holds the rules. The module `full` adds three guests: `python3` and
+`python` run CPython 3.14.6 from `github.com/goccy/go-python`, and `perl`
+runs Perl 5.44.0 from `github.com/goccy/go-perl`. Each module is the
+interpreter compiled to WebAssembly and translated to Go. The guests build
+with Go only, and stay out of the browser build. Perl also stays out of
+the builds for 32 bits. Build the full binary in `full/`:
+
+```sh
+go build -tags applets,guests -o hail .
+```
+
+Each guest runs as a copy of hail, from a link with its name or as
+`hail --applet=python3`. The interpreter gets the files of the host, the
+environment, the directory, the standard streams, the network, the
+resolver and the programs of the host.
+
+`python3` takes:
+
+- `-c cmd`, `-m mod`, a program file and its arguments, and `-` or a
+  standard input that is not a terminal for a program on the standard
+  input.
+- `-u`, `-V`, `--version`, `-h` and `--help`.
+- `-B`, `-b`, `-d`, `-E`, `-I`, `-O`, `-P`, `-q`, `-R`, `-s`, `-S`, `-v`,
+  `-x`, `-W arg` and `-X opt`, which change nothing.
+
+`python3` has no interactive mode. go-python has no fork, so the guest
+gives `subprocess` a `_fork_exec` and gives `os` a `system`, both on
+`os.posix_spawn`. A child cannot get `preexec_fn`, a new session, a
+process group, a user, groups or a umask. An error of a child gives the
+numbers of errors of WASI, such as 44 for a file that does not exist,
+where CPython gives 2.
+
+`perl` takes the switches of perlrun: `-0`, `-a`, `-C`, `-c`, `-e`, `-E`,
+`-f`, `-F`, `-g`, `-h`, `-i`, `-I`, `-l`, `-m`, `-M`, `-n`, `-p`, `-s`,
+`-S`, `-t`, `-T`, `-U`, `-v`, `-w`, `-W`, `-x` and `-X`, a program file,
+`-` and `--`, and the variable `PERL5OPT`. It has no `-d`, `-D`, `-u` and
+`-V`. The program is the process, as for the perl of the host: its process
+ID, its signals, its descriptors and its user are those of the copy of
+hail, and `fork` makes a pseudo-process in that copy. `system`, `exec`,
+`qx` and pipes start the programs of the host. A command line that perl
+refuses ends with status 255.
+
+In both modules, the code of the module starts the children, and not the
+package `proc` of hail (D65). W160 holds the sizes and the tests.
 
 ## How the applets are tested
 

@@ -500,6 +500,40 @@ jobs:
           GOOS=linux GOARCH=386 go build -o /dev/null .
           GOOS=linux GOARCH=386 go vet ./...
 
+  # The module full: hail with every applet and the guests python3, python
+  # and perl (W86, D65). The guests build with Go only, and perl leaves out
+  # the targets of 32 bits
+  full:
+    name: Full build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: full
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: full/go.mod
+          cache-dependency-path: full/go.sum
+
+      - name: Build
+        run: go build -tags applets,guests -o /dev/null .
+
+      - name: Test
+        run: go test -tags applets,guests ./...
+
+      - name: Vet
+        run: |
+          go vet -tags applets,guests ./...
+          for pair in windows/amd64 darwin/arm64 linux/386; do
+            echo "== $pair"
+            GOOS=${pair%/*} GOARCH=${pair#*/} go vet -tags applets,guests ./...
+          done
+
   # The YAML cases of brush, under a build of hail by Go and by TinyGo
   # (W5, D25). The job fails when the count of the cases that pass falls
   # below the floor of the build.

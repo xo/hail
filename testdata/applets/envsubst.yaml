@@ -1,0 +1,94 @@
+# The cases of the applet envsubst (D51). internal/cmd/appletgolden records
+# the answers of envsubst of GNU gettext-runtime to them in
+# golden/envsubst.yaml.
+cases:
+  - name: both forms of a reference
+    args: [envsubst]
+    stdin: "a $FOO b ${FOO} c\n"
+    env: [FOO=foo]
+  - name: a variable that is not set is empty
+    args: [envsubst]
+    stdin: "[$NOPE] [${NOPE}]\n"
+  - name: a variable that is set and empty
+    args: [envsubst]
+    stdin: "[$EMPTY].\n"
+    env: [EMPTY=]
+  - name: a dollar before a character that is not a name
+    args: [envsubst]
+    stdin: "$ $1 $9a $- $$FOO ${} ${1} $\n"
+    env: [FOO=foo]
+  - name: the forms of the shell stay
+    args: [envsubst]
+    stdin: "${FOO:-x} ${FOO-x} ${FOO:=x} ${#FOO} ${FOO\n"
+    env: [FOO=foo]
+  - name: the longest name
+    args: [envsubst]
+    stdin: "$FOO_x $FOOx ${FOO}x $_A $_\n"
+    env: [FOO=foo, _A=a]
+  - name: a backslash does not quote
+    args: [envsubst]
+    stdin: "\\$FOO\n"
+    env: [FOO=foo]
+  - name: a brace after the name
+    args: [envsubst]
+    stdin: "${FOO}} {$FOO}\n"
+    env: [FOO=foo]
+  - name: no newline at the end
+    args: [envsubst]
+    stdin: "tail $FOO"
+    env: [FOO=foo]
+  - name: a dollar at the end
+    args: [envsubst]
+    stdin: "end $"
+  - name: a value with a newline and a dollar
+    args: [envsubst]
+    stdin: "$V|$V\n"
+    env: ["V=a\n$FOO"]
+  - name: bytes that are not text
+    args: [envsubst]
+    stdin64: "/yRBACRBCg=="
+    env: [A=z]
+  - name: a shell format limits the names
+    args: [envsubst, "$FOO ${NOPE}"]
+    stdin: "x $FOO $BAR ${BAR} $NOPE\n"
+    env: [FOO=foo, BAR=bar]
+  - name: a shell format with names side by side
+    args: [envsubst, "$A$B,${C}"]
+    stdin: "$A $B $C $D\n"
+    env: [A=1, B=2, C=3, D=4]
+  - name: an empty shell format
+    args: [envsubst, ""]
+    stdin: "$A\n"
+    env: [A=1]
+  - name: a shell format with no names
+    args: [envsubst, "$ ${A"]
+    stdin: "$A\n"
+    env: [A=1]
+  - name: the variables of a shell format
+    args: [envsubst, -v, "$FOO ${BAR} $FOO x$Y ${Z $1 ${W}"]
+  - name: the long flag of the variables
+    args: [envsubst, --variables, "$A"]
+  - name: an abbreviation of the flag
+    args: [envsubst, --var, "$A"]
+  - name: the variables ignore the input
+    args: [envsubst, -v, "$A"]
+    stdin: "$B\n"
+  - name: the variables of an empty format
+    args: [envsubst, -v, ""]
+  - name: the variables need a format
+    args: [envsubst, -v]
+  - name: too many arguments
+    args: [envsubst, a, b]
+  - name: too many arguments with the variables
+    args: [envsubst, -v, a, b]
+  - name: an unknown flag
+    args: [envsubst, -z]
+  - name: an unknown long flag
+    args: [envsubst, --nope]
+  - name: a flag after the format
+    args: [envsubst, "$A", -v]
+  - name: a dash dash
+    args: [envsubst, --, "-v"]
+    stdin: "-v\n"
+  - name: an empty input
+    args: [envsubst]

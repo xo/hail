@@ -1,5 +1,8 @@
 # The cases of the applet gzip (D51). internal/cmd/appletgolden records
-# the answers of GNU gzip to them in golden/gzip.yaml.
+# the answers of GNU gzip to them in golden/gzip.yaml. The compressed bytes
+# of the applet differ from those of GNU gzip (D63), so no answer holds
+# bytes that the applet compressed. The last cases hold bytes that the
+# applet wrote, so that GNU gzip reads them when the answers are recorded.
 cases:
   - name: "decompress"
     args: ["gzip", "-d", "a.gz"]
@@ -85,3 +88,31 @@ cases:
     args: ["gzip", "-dc"]
     env: ["GZIP=-t -l"]
     stdin64: "H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA=="
+  - name: "decompress what the applet wrote"
+    args: ["gzip", "-dc"]
+    stdin64: "H4sIAAAAAAAAAwASAO3/aGVsbG8KaGVsbG8KaGVsbG8KAwA6N2Y9EgAAAA=="
+  - name: "decompress a file that the applet wrote"
+    args: ["gzip", "-d", "a.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAACAxzQSQ3AQBADwX+jWXtu/sQihUIJEyRFMyyHHhIyCpSoUKNBiw4/LGwcOHHhxoMXH/EIESaCSKKIJoZY4shHijQZZJJFNjnkkkc9SpSpoJIqqqmhljr60aJNB5100U0PvfQxjxFjJphkimlmmGWOfaxYs8EmW2yzwy573OPEmQsuueKaG265Q++hJ/SMXqCX6BV6jd6gt+gd+tmEZKRASqRCaqRBWqRDfshCNnIgJ3IhN/IgL/KheCiEwigCRaIoFI1iUCyKQ/lQCqVRBspEWSgb5aBclIfqoRIqowpUiapQNapBtagO9UMt1EYdqBN1oW7Ug3pRH5qHRmiMJtAkmkLTaAbNojm0D63QGm2gTbSFttEO2kV76B46oTO6QJfoCl2jG3SL7vB7+Ak/4xf4JX6FX+M3+C1+h/WwhGWswEqswmqswVqsw37YwjZ2YCd2YTf2YC/24Xg4hMM4AkfiKByNY3AsjsP5cAqncQbOxFk4G+fgXJyH6+ESLuMKXImrcDWuwbW4DvfDLdzGHbgTd+Fu3IN7cR+eh0d4jCfwJJ7C03gGz+I5vA+v8Bpv4E28hbfxDt7Fe/gePuEzvsCX+Apf4xt8i++I9/gGAHYFpIhEBAAA", "mode": "640"}
+  - name: "test and list what the applet wrote"
+    args: ["gzip", "-tv", "a.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAAwASAO3/aGVsbG8KaGVsbG8KaGVsbG8KAwA6N2Y9EgAAAA=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAACAxzQSQ3AQBADwX+jWXtu/sQihUIJEyRFMyyHHhIyCpSoUKNBiw4/LGwcOHHhxoMXH/EIESaCSKKIJoZY4shHijQZZJJFNjnkkkc9SpSpoJIqqqmhljr60aJNB5100U0PvfQxjxFjJphkimlmmGWOfaxYs8EmW2yzwy573OPEmQsuueKaG265Q++hJ/SMXqCX6BV6jd6gt+gd+tmEZKRASqRCaqRBWqRDfshCNnIgJ3IhN/IgL/KheCiEwigCRaIoFI1iUCyKQ/lQCqVRBspEWSgb5aBclIfqoRIqowpUiapQNapBtagO9UMt1EYdqBN1oW7Ug3pRH5qHRmiMJtAkmkLTaAbNojm0D63QGm2gTbSFttEO2kV76B46oTO6QJfoCl2jG3SL7vB7+Ak/4xf4JX6FX+M3+C1+h/WwhGWswEqswmqswVqsw37YwjZ2YCd2YTf2YC/24Xg4hMM4AkfiKByNY3AsjsP5cAqncQbOxFk4G+fgXJyH6+ESLuMKXImrcDWuwbW4DvfDLdzGHbgTd+Fu3IN7cR+eh0d4jCfwJJ7C03gGz+I5vA+v8Bpv4E28hbfxDt7Fe/gePuEzvsCX+Apf4xt8i++I9/gGAHYFpIhEBAAA"}
+  - name: "list what the applet wrote"
+    args: ["gzip", "-l", "a.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAAwASAO3/aGVsbG8KaGVsbG8KaGVsbG8KAwA6N2Y9EgAAAA=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAACAxzQSQ3AQBADwX+jWXtu/sQihUIJEyRFMyyHHhIyCpSoUKNBiw4/LGwcOHHhxoMXH/EIESaCSKKIJoZY4shHijQZZJJFNjnkkkc9SpSpoJIqqqmhljr60aJNB5100U0PvfQxjxFjJphkimlmmGWOfaxYs8EmW2yzwy573OPEmQsuueKaG265Q++hJ/SMXqCX6BV6jd6gt+gd+tmEZKRASqRCaqRBWqRDfshCNnIgJ3IhN/IgL/KheCiEwigCRaIoFI1iUCyKQ/lQCqVRBspEWSgb5aBclIfqoRIqowpUiapQNapBtagO9UMt1EYdqBN1oW7Ug3pRH5qHRmiMJtAkmkLTaAbNojm0D63QGm2gTbSFttEO2kV76B46oTO6QJfoCl2jG3SL7vB7+Ak/4xf4JX6FX+M3+C1+h/WwhGWswEqswmqswVqsw37YwjZ2YCd2YTf2YC/24Xg4hMM4AkfiKByNY3AsjsP5cAqncQbOxFk4G+fgXJyH6+ESLuMKXImrcDWuwbW4DvfDLdzGHbgTd+Fu3IN7cR+eh0d4jCfwJJ7C03gGz+I5vA+v8Bpv4E28hbfxDt7Fe/gePuEzvsCX+Apf4xt8i++I9/gGAHYFpIhEBAAA"}
+  - name: "list verbosely with the time of the header"
+    args: ["gzip", "-lvN", "a.gz", "b.gz"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "a.gz", "data64": "H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA=="}
+      - {"path": "b.gz", "data64": "H4sICADxU2UAA2IAK88vyknhAgCoYTjdBgAAAA=="}
+  - name: "list quietly"
+    args: ["gzip", "-lq", "a.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA=="}
+      - {"path": "b.gz", "data64": "H4sICADxU2UAA2IAK88vyknhAgCoYTjdBgAAAA=="}

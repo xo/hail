@@ -1,0 +1,30 @@
+NAME          LABEL              MOUNTPOINTS
+ram0                             
+loop0                            /hail-test/snap/core
+loop1                            
+sda                              
+├─sda1        EFI                
+└─sda2                           
+  └─cryptroot                    
+    ├─vg-root root               /hail-test
+    └─vg-home my home            /hail-test/snap
+                                 /hail-test/home
+sdb                              
+└─sdb1        USB STICK          /hail-test/media/USB STICK
+sdc                              
+└─sdc1        host:0             /hail-test/raid\x09two
+  │                              /hail-test/raid\one
+  └─md0       backup             /hail-test/a-backup
+                                 /hail-test/backup
+sdd           Ab\x5cx5\x5cxzz    
+└─sdd1        host:0             
+  └─md0       backup             /hail-test/a-backup
+                                 /hail-test/backup
+sr0           a"b\c$d`e\x09fég'h 
+zram0         zram0              [SWAP]
+nvme0n1                          
+├─nvme0n1p1                      /hail-test/efi
+│                                /hail-test/boot
+├─nvme0n1p2                      [SWAP]
+└─nvme0n1p3   data               
+--- status 0

@@ -1,0 +1,138 @@
+{
+   "blockdevices": [
+      {
+         "name": "loop0",
+         "mq": "1",
+         "disk-seq": null,
+         "rq-size": 64
+      },{
+         "name": "sda",
+         "mq": "1",
+         "disk-seq": 1,
+         "rq-size": 64,
+         "children": [
+            {
+               "name": "sda1",
+               "mq": "1",
+               "disk-seq": 1,
+               "rq-size": 64
+            },{
+               "name": "sda2",
+               "mq": "1",
+               "disk-seq": 1,
+               "rq-size": 64,
+               "children": [
+                  {
+                     "name": "cryptroot",
+                     "mq": "1",
+                     "disk-seq": 5,
+                     "rq-size": 64,
+                     "children": [
+                        {
+                           "name": "vg-root",
+                           "mq": "1",
+                           "disk-seq": 6,
+                           "rq-size": 64
+                        },{
+                           "name": "vg-home",
+                           "mq": "1",
+                           "disk-seq": 7,
+                           "rq-size": 64
+                        }
+                     ]
+                  }
+               ]
+            }
+         ]
+      },{
+         "name": "sdb",
+         "mq": "1",
+         "disk-seq": 9,
+         "rq-size": 64,
+         "children": [
+            {
+               "name": "sdb1",
+               "mq": "1",
+               "disk-seq": 9,
+               "rq-size": 64
+            }
+         ]
+      },{
+         "name": "sdc",
+         "mq": "1",
+         "disk-seq": null,
+         "rq-size": 64,
+         "children": [
+            {
+               "name": "sdc1",
+               "mq": "1",
+               "disk-seq": null,
+               "rq-size": 64,
+               "children": [
+                  {
+                     "name": "md0",
+                     "mq": "1",
+                     "disk-seq": null,
+                     "rq-size": 64
+                  }
+               ]
+            }
+         ]
+      },{
+         "name": "sdd",
+         "mq": "1",
+         "disk-seq": null,
+         "rq-size": 64,
+         "children": [
+            {
+               "name": "sdd1",
+               "mq": "1",
+               "disk-seq": null,
+               "rq-size": 64,
+               "children": [
+                  {
+                     "name": "md0",
+                     "mq": "1",
+                     "disk-seq": null,
+                     "rq-size": 64
+                  }
+               ]
+            }
+         ]
+      },{
+         "name": "sr0",
+         "mq": "1",
+         "disk-seq": null,
+         "rq-size": 64
+      },{
+         "name": "zram0",
+         "mq": "1",
+         "disk-seq": null,
+         "rq-size": 64
+      },{
+         "name": "nvme0n1",
+         "mq": "  4",
+         "disk-seq": 2,
+         "rq-size": 1023,
+         "children": [
+            {
+               "name": "nvme0n1p1",
+               "mq": "  4",
+               "disk-seq": 2,
+               "rq-size": 1023
+            },{
+               "name": "nvme0n1p2",
+               "mq": "  4",
+               "disk-seq": 2,
+               "rq-size": 1023
+            },{
+               "name": "nvme0n1p3",
+               "mq": "  4",
+               "disk-seq": 2,
+               "rq-size": 1023
+            }
+         ]
+      }
+   ]
+}
+--- status 0

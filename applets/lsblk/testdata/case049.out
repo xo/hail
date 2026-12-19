@@ -1,0 +1,23 @@
+NAME            SIZE
+loop0             1G
+sda           238.5G
+|-sda1          512M
+`-sda2          238G
+  `-cryptroot   238G
+    |-vg-root    50G
+    `-vg-home   188G
+sdb            14.5G
+`-sdb1         14.5G
+sdc           931.5G
+`-sdc1        931.5G
+  `-md0       931.4G
+sdd           931.5G
+`-sdd1        931.5G
+  `-md0       931.4G
+sr0            1024M
+zram0             4G
+nvme0n1         3.6T
+|-nvme0n1p1       1G
+|-nvme0n1p2      16G
+`-nvme0n1p3     3.6T
+--- status 0

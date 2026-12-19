@@ -1,0 +1,48 @@
+# The answers of w from procps-ng 4.0.8 to the cases in testdata/applets/w.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: w from procps-ng 4.0.8
+cases:
+- name: a user who is not logged in
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: the short format
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: every flag of the format
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a second user is not read
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a short width of the user
+  stdout: ""
+  stderr: "w: User length environment PROCPS_USERLEN must be between 8 and 32, ignoring.\n\n"
+  status: 0
+- name: a long width of the user
+  stdout: ""
+  stderr: "w: User length environment PROCPS_USERLEN must be between 8 and 32, ignoring.\n\n"
+  status: 0
+- name: a width of the user that is not a number
+  stdout: ""
+  stderr: "w: User length environment PROCPS_USERLEN must be between 8 and 32, ignoring.\n\n"
+  status: 0
+- name: a width of the user that fits
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a short width of the host
+  stdout: ""
+  stderr: "w: from length environment PROCPS_FROMLEN must be between 8 and 256, ignoring\n\n"
+  status: 0
+- name: a long width of the host
+  stdout: ""
+  stderr: "w: from length environment PROCPS_FROMLEN must be between 8 and 256, ignoring\n\n"
+  status: 0
+- name: both widths wrong
+  stdout: ""
+  stderr: "w: User length environment PROCPS_USERLEN must be between 8 and 32, ignoring.\n\nw: from length environment PROCPS_FROMLEN must be between 8 and 256, ignoring\n\n"
+  status: 0

@@ -1,0 +1,140 @@
+# The answers of envsubst (GNU gettext-runtime) 1.0 to the cases in testdata/applets/envsubst.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: envsubst (GNU gettext-runtime) 1.0
+cases:
+- name: both forms of a reference
+  stdout: |
+    a foo b foo c
+  stderr: ""
+  status: 0
+- name: a variable that is not set is empty
+  stdout: "[] []\n"
+  stderr: ""
+  status: 0
+- name: a variable that is set and empty
+  stdout: "[].\n"
+  stderr: ""
+  status: 0
+- name: a dollar before a character that is not a name
+  stdout: "$ $1 $9a $- $foo ${} ${1} $\n"
+  stderr: ""
+  status: 0
+- name: the forms of the shell stay
+  stdout: "${FOO:-x} ${FOO-x} ${FOO:=x} ${#FOO} ${FOO\n"
+  stderr: ""
+  status: 0
+- name: the longest name
+  stdout: "  foox a \n"
+  stderr: ""
+  status: 0
+- name: a backslash does not quote
+  stdout: "\\foo\n"
+  stderr: ""
+  status: 0
+- name: a brace after the name
+  stdout: |
+    foo} {foo}
+  stderr: ""
+  status: 0
+- name: no newline at the end
+  stdout: tail foo
+  stderr: ""
+  status: 0
+- name: a dollar at the end
+  stdout: end $
+  stderr: ""
+  status: 0
+- name: a value with a newline and a dollar
+  stdout: |
+    a
+    $FOO|a
+    $FOO
+  stderr: ""
+  status: 0
+- name: bytes that are not text
+  stdout: ""
+  stdout64: /3oAego=
+  stderr: ""
+  status: 0
+- name: a shell format limits the names
+  stdout: |
+    x foo $BAR ${BAR} 
+  stderr: ""
+  status: 0
+- name: a shell format with names side by side
+  stdout: |
+    1 2 3 $D
+  stderr: ""
+  status: 0
+- name: an empty shell format
+  stdout: |
+    $A
+  stderr: ""
+  status: 0
+- name: a shell format with no names
+  stdout: |
+    $A
+  stderr: ""
+  status: 0
+- name: the variables of a shell format
+  stdout: |
+    FOO
+    BAR
+    FOO
+    Y
+    W
+  stderr: ""
+  status: 0
+- name: the long flag of the variables
+  stdout: |
+    A
+  stderr: ""
+  status: 0
+- name: an abbreviation of the flag
+  stdout: |
+    A
+  stderr: ""
+  status: 0
+- name: the variables ignore the input
+  stdout: |
+    A
+  stderr: ""
+  status: 0
+- name: the variables of an empty format
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: the variables need a format
+  stdout: ""
+  stderr: "envsubst: missing arguments\n"
+  status: 1
+- name: too many arguments
+  stdout: ""
+  stderr: "envsubst: too many arguments\n"
+  status: 1
+- name: too many arguments with the variables
+  stdout: ""
+  stderr: "envsubst: too many arguments\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "envsubst: invalid option -- 'z'\nTry 'envsubst --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "envsubst: unrecognized option '--nope'\nTry 'envsubst --help' for more information.\n"
+  status: 1
+- name: a flag after the format
+  stdout: |
+    A
+  stderr: ""
+  status: 0
+- name: a dash dash
+  stdout: |
+    -v
+  stderr: ""
+  status: 0
+- name: an empty input
+  stdout: ""
+  stderr: ""
+  status: 0

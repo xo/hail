@@ -1,0 +1,148 @@
+# The answers of GNU Wget 1.25.0 built on linux-gnu. to the cases in testdata/applets/wget.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: GNU Wget 1.25.0 built on linux-gnu.
+cases:
+- name: no URL
+  stdout: ""
+  stderr: "wget: missing URL\nUsage: wget [OPTION]... [URL]...\n\nTry `wget --help' for more options.\n"
+  status: 1
+- name: an unknown option
+  stdout: ""
+  stderr: "wget: unrecognized option '--bogus'\nUsage: wget [OPTION]... [URL]...\n\nTry `wget --help' for more options.\n"
+  status: 2
+- name: an unknown short option
+  stdout: ""
+  stderr: "wget: invalid option -- 'j'\nUsage: wget [OPTION]... [URL]...\n\nTry `wget --help' for more options.\n"
+  status: 2
+- name: the name of the program in a message
+  stdout: ""
+  stderr: "/usr/bin/wget: unrecognized option '--bogus'\nUsage: wget [OPTION]... [URL]...\n\nTry `wget --help' for more options.\n"
+  status: 2
+- name: an unknown letter of -n
+  stdout: ""
+  stderr: "wget: illegal option -- `-nz'\nUsage: wget [OPTION]... [URL]...\n\nTry `wget --help' for more options.\n"
+  status: 1
+- name: an option without its value
+  stdout: ""
+  stderr: "wget: option requires an argument -- 'O'\nUsage: wget [OPTION]... [URL]...\n\nTry `wget --help' for more options.\n"
+  status: 2
+- name: no-clobber with timestamping
+  stdout: ""
+  stderr: "Can't timestamp and not clobber old files at the same time.\nUsage: wget [OPTION]... [URL]...\n"
+  status: 1
+- name: body-data without a method
+  stdout: ""
+  stderr: |
+    You must specify a method through --method=HTTPMethod to use with --body-data or --body-file.
+  status: 1
+- name: a negative count of tries
+  stdout: ""
+  stderr: "wget: --tries: Invalid number '-1'.\n"
+  status: 2
+- name: a bad timeout
+  stdout: ""
+  stderr: "wget: --timeout: Invalid time period 'x'\n"
+  status: 2
+- name: a bad count of redirections
+  stdout: ""
+  stderr: "wget: --max-redirect: Invalid number '-2'.\n"
+  status: 2
+- name: no host
+  stdout: ""
+  stderr: "http://: Invalid host name.\n"
+  status: 1
+- name: a bad port
+  stdout: ""
+  stderr: "http://a:b/: Bad port number.\n"
+  status: 1
+- name: an unterminated IPv6 address
+  stdout: ""
+  stderr: "http://[::1/: Unterminated IPv6 numeric address.\n"
+  status: 1
+- name: an unsupported scheme
+  stdout: ""
+  stderr: "gopher://h/: Unsupported scheme.\n"
+  status: 1
+- name: a closed port
+  stdout: ""
+  stderr: "failed: Connection refused.\n"
+  status: 4
+- name: a closed port with -q
+  stdout: ""
+  stderr: ""
+  status: 4
+- name: a closed port and a bad URL
+  stdout: ""
+  stderr: "failed: Connection refused.\nhttp://: Invalid host name.\n"
+  status: 4
+- name: a closed port with tries
+  stdout: ""
+  stderr: "failed: Connection refused.\n"
+  status: 4
+- name: a closed port with spider
+  stdout: ""
+  stderr: "failed: Connection refused.\n"
+  status: 4
+- name: a closed port over HTTPS
+  stdout: ""
+  stderr: "failed: Connection refused.\n"
+  status: 4
+- name: an address of IPv6 with -4
+  stdout: ""
+  stderr: "wget: unable to resolve host address '::1'\n"
+  status: 4
+- name: a URL without a scheme
+  stdout: ""
+  stderr: "Prepended http:// to '127.0.0.1:1'\nfailed: Connection refused.\n"
+  status: 4
+- name: a list that is not there
+  stdout: ""
+  stderr: "nofile: No such file or directory\nNo URLs found in nofile.\n"
+  status: 0
+- name: a list with bad URLs
+  stdout: ""
+  stderr: "list: Invalid URL http://# c: Invalid host name\nlist: Invalid URL gopher://h/: Unsupported scheme\nfailed: Connection refused.\n"
+  status: 4
+  files:
+  - path: list
+    data: "http://# c\nhttp://127.0.0.1:1/x\n\ngopher://h/\n"
+    mode: "644"
+- name: a list on the standard input
+  stdout: ""
+  stderr: "failed: Connection refused.\n"
+  status: 4
+- name: an output document in a folder that is not there
+  stdout: ""
+  stderr: "nodir/x: No such file or directory\n"
+  status: 1
+- name: an output document that is made before the fetch
+  stdout: ""
+  stderr: ""
+  status: 4
+  files:
+  - path: out
+    mode: "644"
+- name: a log file in a folder that is not there
+  stdout: ""
+  stderr: "wget: nodir/log: No such file or directory\n"
+  status: 1
+- name: a log file
+  stdout: ""
+  stderr: ""
+  status: 4
+  files:
+  - path: log
+    data: "failed: Connection refused.\n"
+    mode: "644"
+- name: a log file that grows
+  stdout: ""
+  stderr: ""
+  status: 4
+  files:
+  - path: log
+    data: "old\nfailed: Connection refused.\n"
+    mode: "644"
+- name: a flag that the applet does not have
+  stdout: ""
+  stderr: "--2026-12-19 16:31:11--  http://127.0.0.1:1/\nConnecting to 127.0.0.1:1... failed: Connection refused.\n"
+  status: 4

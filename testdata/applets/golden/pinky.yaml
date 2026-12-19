@@ -1,0 +1,54 @@
+# The answers of pinky (GNU coreutils) 9.12 to the cases in testdata/applets/pinky.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: pinky (GNU coreutils) 9.12
+cases:
+- name: a user who is not logged in
+  stdout: |
+    Login    Name                 TTY      Idle   When         Where
+  stderr: ""
+  status: 0
+- name: the headings in a UTF-8 locale
+  stdout: |
+    Login    Name                 TTY      Idle   When             Where
+  stderr: ""
+  status: 0
+- name: no headings
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: no full name
+  stdout: |
+    Login     TTY      Idle   When         Where
+  stderr: ""
+  status: 0
+- name: no full name and no host
+  stdout: ""
+  stdout64: TG9naW4gICAgIFRUWSAgICAgIElkbGUgICBXaGVuICAgICAgICAK
+  stderr: ""
+  status: 0
+- name: no full name, no host and no idle time
+  stdout: ""
+  stdout64: TG9naW4gICAgIFRUWSAgICAgIFdoZW4gICAgICAgIAo=
+  stderr: ""
+  status: 0
+- name: the short format after the long one
+  stdout: |
+    Login    Name                 TTY      Idle   When         Where
+  stderr: ""
+  status: 0
+- name: the long format of a user who does not exist
+  stdout: "Login name: hail_no_such_user           In real life:  ???\n"
+  stderr: ""
+  status: 0
+- name: the long format of two users who do not exist
+  stdout: "Login name: hail_no_such_user           In real life:  ???\nLogin name: hail_other_user             In real life:  ???\n"
+  stderr: ""
+  status: 0
+- name: the long format without a user
+  stdout: ""
+  stderr: "pinky: no username specified; at least one must be specified when using -l\nTry 'pinky --help' for more information.\n"
+  status: 1
+- name: an option that does not exist
+  stdout: ""
+  stderr: "pinky: invalid option -- 'x'\nTry 'pinky --help' for more information.\n"
+  status: 1

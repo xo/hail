@@ -1,0 +1,77 @@
+systemd splash
+  |-?
+  |  `-o3
+  |-?
+  |  `-o2
+  |-?
+  |  `-o1
+  |-agetty -o -p -- \\u --noclear - linux
+  |-cron -n
+  |   `-3*[{cron}]
+  |-dbus-daemon,dbus --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+  |-edge
+  |   |-a\\b x\\y
+  |   |   `-kid \\\\\\\\\\\\\\\\\\\\ q
+  |   |-c1  bc
+  |   |-c2 b c
+  |   |-c3 
+  |   |-c4 bc
+  |   |-c5 b
+  |   |-c6
+  |   |-c7
+  |   |-m
+  |   |  `-c1
+  |   |-m
+  |   |  `-c2
+  |   |-m
+  |   |  `-c1
+  |   |-m,ken
+  |   |  `-c1
+  |   |-paren) x (y
+  |   |-tab\011name a\011b \177
+  |   |-th
+  |   |   |-kid,ken
+  |   |   |   `-{kid}
+  |   |   `-3*[{th}]
+  |   |-t\303\251st
+  |   |-u1,ken
+  |   |   `-u2,1001
+  |   |       `-u3,ken
+  |   |-w
+  |   |-w
+  |   |-w
+  |   |-x arg
+  |   |  `-y
+  |   `-zz...
+  |-nginx
+  |   |-nginx,http
+  |   |   `-cat
+  |   |-nginx,http
+  |   |   `-cat
+  |   |-nginx,http
+  |   |   `-cat
+  |   `-nginx,http
+  |-sshd
+  |   `-sshd
+  |       `-sshd,ken
+  |           `-bash
+  |               |-sleep 100
+  |               |-sleep 100
+  |               |-sleep 200
+  |               |-sudo,root -s
+  |               |   `-bash
+  |               |       `-top -d 1
+  |               `-vim /etc/hosts
+  |-systemd,ken --user
+  |   |-(sd-pam)
+  |   |-a_process_with --with --many --arguments --that --make --the --line --longer --than --the--
+  |   |   `-(x y)
+  |   |-firefox
+  |   |   |-Isolated Web Co -contentproc -isForBrowser -prefsHandle 0:1 tab
+  |   |   |-Isolated Web Co -contentproc -isForBrowser -prefsHandle 0:1 tab
+  |   |   |-RDD Process -contentproc rdd
+  |   |   `-4*[{firefox}]
+  |   `-pipewire
+  |       `-2*[{pipewire}]
+  `-systemd-journal
+--- status 0

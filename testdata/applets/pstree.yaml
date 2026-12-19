@@ -1,0 +1,40 @@
+# The cases of the applet pstree (D51). internal/cmd/appletgolden records
+# the answers of pstree of psmisc to them in golden/pstree.yaml. The
+# processes of a host change, so no case here draws a process. pstree_test.go
+# checks the trees with a /proc in memory. A usage error makes pstree write
+# its help, which is under the GPL, so no case here has one.
+cases:
+  - name: a process that does not exist
+    skipos: &skip1 {darwin: "macOS has no /proc, where the applet reads the processes", windows: "Windows has no /proc, where the applet reads the processes"}
+    args: [pstree, "4194303"]
+  - name: a process that does not exist with its IDs
+    skipos: *skip1
+    args: [pstree, -p, "4194303"]
+  - name: a process that does not exist with its arguments
+    skipos: *skip1
+    args: [pstree, -a, -l, "4194303"]
+  - name: a process ID with zeros before it
+    skipos: *skip1
+    args: [pstree, "004194303"]
+  - name: a process ID too large for a process
+    skipos: *skip1
+    args: [pstree, "99999999999"]
+  - name: the parents of a process that does not exist
+    skipos: *skip1
+    args: [pstree, -s, "4194303"]
+  - name: the parents of a process ID too large for a process
+    skipos: *skip1
+    args: [pstree, -s, -p, "99999999999"]
+  - name: a user that does not exist
+    args: [pstree, nosuchuser]
+  - name: a user that does not exist with flags
+    args: [pstree, -a, -p, -u, nosuchuser]
+  - name: a user that starts with a dash
+    args: [pstree, --, -1]
+  - name: a highlight with no TERM
+    args: [pstree, -H, "1"]
+  - name: a highlight of a bad ID with no TERM
+    args: [pstree, -H, x]
+  - name: a highlight with an unknown terminal
+    args: [pstree, -H, "1"]
+    env: [TERM=hail-no-such-terminal]

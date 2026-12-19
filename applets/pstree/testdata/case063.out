@@ -1,0 +1,38 @@
+systemd-+-?---o3
+        |-?---o2
+        |-?---o1
+        |-agetty
+        |-cron---3*[{cron}]
+        |-dbus-daemon
+        |-edge-+-a\\b---kid
+        |      |-c1
+        |      |-c2
+        |      |-c3
+        |      |-c4
+        |      |-c5
+        |      |-c6
+        |      |-c7
+        |      |-3*[m---c1]
+        |      |-m---c2
+        |      |-paren) x (y
+        |      |-tab\011name
+        |      |-th-+-kid---{kid}
+        |      |    `-3*[{th}]
+        |      |-t\303\251st
+        |      |-u1---u2---u3
+        |      |-3*[w]
+        |      |-x---y
+        |      `-zz
+        |-nginx-+-3*[nginx---cat]
+        |       `-nginx
+        |-sshd---sshd---sshd---bash-+-3+
+        |                           |-s+
+        |                           `-v+
+        |-systemd-+-(sd-pam)
+        |         |-a_process_with---x +
+        |         |-firefox-+-2*[Isolat+
+        |         |         |-RDD Proce+
+        |         |         `-4*[{firef+
+        |         `-pipewire---2*[{pipe+
+        `-systemd-journal
+--- status 0

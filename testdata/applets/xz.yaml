@@ -1,0 +1,274 @@
+# The cases of the applet xz (D51, W156). internal/cmd/appletgolden records
+# the answers of xz of XZ Utils 5.8.5 in golden/xz.yaml. The compressed
+# bytes of the applet differ from those of xz (D63), so the cases compress
+# only empty data, where the bytes are the same, or stop before they
+# compress. The cases that decompress or test hold bytes that the applet
+# wrote, so that xz reads them when the answers are recorded. The cases of
+# --list hold bytes that xz wrote, because the sizes that it shows depend
+# on the compressed bytes.
+cases:
+  - name: "compress an empty file"
+    args: ["xz", "e"]
+    files:
+      - {"path": "e", "data": "", "mode": "640"}
+  - name: "compress an empty file and keep it"
+    args: ["xz", "-k", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "compress an empty file verbosely"
+    args: ["xz", "-vk", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "compress the empty standard input"
+    args: ["xz"]
+  - name: "compress with -z from the standard input"
+    args: ["xz", "-z", "-"]
+  - name: "compress two empty files to the standard output"
+    args: ["xz", "-c", "e", "f"]
+    files:
+      - {"path": "e", "data": ""}
+      - {"path": "f", "data": ""}
+  - name: "each check"
+    args: ["xz", "-k", "-S", ".n", "-C", "none", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "the check crc32"
+    args: ["xz", "-c", "--check=crc32"]
+  - name: "the check sha256"
+    args: ["xz", "-c", "-C", "sha256"]
+  - name: "an unknown check"
+    args: ["xz", "-C", "bogus", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "the levels"
+    args: ["xz", "-c", "-0", "-9e", "--fast", "--best"]
+  - name: "threads"
+    args: ["xz", "-c", "-T0"]
+  - name: "four threads and blocks"
+    args: ["xz", "-c", "-T4", "--block-size=50000"]
+  - name: "the format lzma"
+    args: ["xz", "--format=lzma", "-k", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "the format alone"
+    args: ["xz", "-F", "alone", "-c", "-1"]
+  - name: "the raw format to the standard output"
+    args: ["xz", "--format=raw", "-c"]
+  - name: "the raw format needs a suffix"
+    args: ["xz", "--format=raw", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "the raw format with a suffix"
+    args: ["xz", "--format=raw", "-S", ".raw", "-k", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "lzip cannot be written"
+    args: ["xz", "--format=lzip", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "a suffix of its own"
+    args: ["xz", "-S", ".foo", "-k", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "a file with the suffix of its own"
+    args: ["xz", "-S", ".foo", "a.foo"]
+    files:
+      - {"path": "a.foo", "data": ""}
+  - name: "an empty suffix"
+    args: ["xz", "-S", "", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "a file that has the suffix"
+    args: ["xz", "a.xz", "b.txz", "e"]
+    files:
+      - {"path": "a.xz", "data": ""}
+      - {"path": "b.txz", "data": ""}
+      - {"path": "e", "data": ""}
+  - name: "a file that has the suffix, quietly"
+    args: ["xz", "-q", "a.xz"]
+    files:
+      - {"path": "a.xz", "data": ""}
+  - name: "a file that has the suffix, and no warn"
+    args: ["xz", "-Q", "a.xz"]
+    files:
+      - {"path": "a.xz", "data": ""}
+  - name: "a file with the suffix of lzma"
+    args: ["xz", "-k", "a.lzma", "b.tlz"]
+    files:
+      - {"path": "a.lzma", "data": ""}
+      - {"path": "b.tlz", "data": ""}
+  - name: "the format lzma and its suffixes"
+    args: ["xz", "-F", "lzma", "-k", "a.lzma", "b.tlz", "c.xz"]
+    files:
+      - {"path": "a.lzma", "data": ""}
+      - {"path": "b.tlz", "data": ""}
+      - {"path": "c.xz", "data": ""}
+  - name: "a folder"
+    args: ["xz", "d"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "a missing file"
+    args: ["xz", "nofile", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "the output exists"
+    args: ["xz", "e"]
+    files:
+      - {"path": "e", "data": ""}
+      - {"path": "e.xz", "data": "old\n"}
+  - name: "force over the output"
+    args: ["xz", "-f", "e"]
+    files:
+      - {"path": "e", "data": ""}
+      - {"path": "e.xz", "data": "old\n"}
+  - name: "a symbolic link"
+    args: ["xz", "l"]
+    files:
+      - {"path": "e", "data": ""}
+      - {"path": "l", "link": "e"}
+  - name: "force a symbolic link"
+    args: ["xz", "-f", "l"]
+    files:
+      - {"path": "e", "data": ""}
+      - {"path": "l", "link": "e"}
+  - name: "block-list when decompressing"
+    args: ["xz", "-dc", "--block-list=10", "a.xz"]
+    files:
+      - {"path": "a.xz", "data64": "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAFaGVsbG8KAAAApWCX8ZT2/eAAAR4GwS+kHR+2830BAAAAAARZWg=="}
+  - name: "block-list when compressing"
+    args: ["xz", "-c", "--block-list=10,20"]
+  - name: "block-list with the format lzma"
+    args: ["xz", "-c", "-F", "lzma", "--block-list=10"]
+  - name: "an unknown flag"
+    args: ["xz", "-x", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "robot when compressing"
+    args: ["xz", "--robot", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "the last mode wins"
+    args: ["xz", "-d", "-z", "-k", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "compress then decompress"
+    args: ["xz", "-z", "-d", "a.xz"]
+    files:
+      - {"path": "a.xz", "data64": "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAFaGVsbG8KAAAApWCX8ZT2/eAAAR4GwS+kHR+2830BAAAAAARZWg=="}
+  - name: "flags from XZ_OPT"
+    args: ["xz", "e"]
+    env: ["XZ_OPT=-k -9"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "flags that change nothing"
+    args: ["xz", "-k", "--no-sync", "-M", "1MiB", "--memlimit-compress=1GiB", "--no-adjust", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "decompress what the applet wrote"
+    args: ["xz", "-dc"]
+    stdin64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAFaGVsbG8KAAAApWCX8ZT2/eAAAR4GwS+kHR+2830BAAAAAARZWg=="
+  - name: "decompress a file that the applet wrote"
+    args: ["xz", "-d", "a.xz"]
+    files:
+      - {"path": "a.xz", "data64": "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4AARAAtdADQZSe6N3U7FheAAAADllV68ttCsCQABJxIGdvoJH7bzfQEAAAAABFla"}
+  - name: "decompress blocks that the applet wrote"
+    args: ["xz", "-dc", "a.xz"]
+    files:
+      - {"path": "a.xz", "data64": "/Td6WFoAAAFpIt42AgAhARYAAAB0L+Wj4A+fA0FdABiCgo8iTvimVffwmaUlDZBFkVpRtJvKrNwFMuyFUp+xSG3v3OhLuWG64JxTf5jIqVQO/D0q0wbXZkQ9VmSmzT3Xxx9E9BjfAgs/4sbGe+Hnf3lEHHm3Qq5luBu1DoThmoIGIzlaf3KqQ/qlmh+SwL5FcXlK1ZPGkAo5rZxlhyq2GjjH4ZMXytA+CeqwUvAQYCbAXl8QkQ27rJAZsPH6TP+o20xT9EIk4XGR6ljXJreB+yoA68bBJdZslJOufQEITRkLlI/h8y1djVcY5tkiNTn2fnhryIrqof2+Cmngu88Hdshl+e5hisXMEOdJTjuOsfTDZdzqpIe4stmw6C/MDUYEmfIhHEkGiR+rJntfz1kwPenBDRAipCiZs2x+7RbNUY6a2sbAbdUPyDrqXBOSJ9fKE8ex5kJwBV/dkqTIhhhoPJhxCN9o+QjzJWBiD+qjpnEdfDOUJohwAfLbjsHHKeDNTQdLLCryKFVJfnI1oAdbB5xXQ8alSzJSE+HnQFLxL1R4nTYOyv/ACPwIu+mXM0l6/OaN4rdisZMtVSs3Jk+nxOtVvBwuyNPJXSYGPoOgmNiJn+7+kkqETIFACtX92oD0KQHa8sDARdvgIiez8rBNN5CBrHpvM8dEireOBQZH7Do8TAQn6nIw2A8OVLjLkFbXmMg0vPUXcimiqrQpSbGRoBEZz8C2HOHrcoYOpAirts+h7V57AO1lH23qUvOnsYnadvO/mByX7Gnquq/bf90ILBbCqo3287awYTZNEoac6x+NbH5x35QAqONft7kSh+CrqZujaOHntn/FK1iB6i+s+6c8H7GaN0g9KRhKbved47zHYKwnOHCtLoS02lioe7UX/83prl1LBkg9+stwFFg8QmS2yMktYY0/7a5akQj+2jfCFGrnA1avt8SYMez3FIlR39ZELrxceY06JazwZ5zt0M/O0Qb285sK24e+n8UVPxU9KesQeUlCWrxLX28DJbnqCSiv02/lg/q3YEsmb234xjV0McyXIgAZqOtsnPPjimTqONGXtYQlhi6DY/5DUswM5kgVApBf320hQJDTDDXFhdFIxnfXlPPgwNy/oN3sUB6285oOfFkMQyskFVRGqpm4AAAAADwlcOMCACEBFgAAAHQv5aPgD58Bb10AGWAkZnuZLEqY0PKrk40LwiS3WGzPBcVxj+kLpKRrKeGvGm2XAEly79yo4VxXxBCIJ/MdVOCkPiBPy26Ge3E1sy/gQDtE3VAvyJnaCj2lS7NbBKOx0ONvsAbt/GQxD84rCuzzoE4rftbCmtahmVoaBIv0U3Uski/DMfhtN8GmmdRQW5tuq7h2mkaHbCkSbI4ufxQwMryUMs32Lwo/1XfdrwyDlIJePT+FknUTdy1ZH1vqrC2rPq4c/knG+cBQFGzBDq4uOmPP80M4Hfifdvq3/IMZYMsDSFZGzo3lrtmhiiLtqrDNwfVurs6Lz9mLahL7BhkPopv7Of+GJ48dY2lsnvHcavL5wulqcNGe6xsc/T56yQwVLigm+59c7tRCM4k5jGhXarO5e07qV+kW81qMQsuy+jQQp4bujIOp8VlD35u5Ry+JaAXL9ohpYz1hf2TKDq2Tr9Ir+yCme4eMQB20RjGohN2ehOBCOTxl4BMqmgAAajGnVwIAIQEWAAAAdC/lo+ADfAC3XQAZYCRmhOtBOdYNNCpBnCS/+bfAtg7VRvLg4s08S0ZwWiB48wJhSdEjnFuuCaVN2n2MS8PabRVtWVXow4hg84YgDZkqW/3u09+s4DiGs3dM8UcD5M8fJBzwn+RYTgxNjuhwHjdf+BAYzdU1sn9wn8MHoXsbFWhFkTeuCUzF5MkmbTF+R+Ae+4sA4SczFk/JraI1orAsTcvWgh7cxA4iSZSRnDAGwXKHZF3ztjPd/y6A8kcyhuar1uAAADzEJ24AA9kGoB+HA6AfzwH9BgAA1LMluSPTVF0EAAAAAAFZWg=="}
+  - name: "decompress two streams that the applet wrote"
+    args: ["xz", "-dc", "a.xz"]
+    files:
+      - {"path": "a.xz", "data64": "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAFaGVsbG8KAAAApWCX8ZT2/eAAAR4GwS+kHR+2830BAAAAAARZWv03elhaAAAK4fsMoQIAIQEWAAAAdC/lowEABWhlbGxvCgAAAFiRtbUi1d8IbQ/wsRD72dIbtPxxY6800IKGouhG9r4DAAE2BmuB+UAYm0uaAQAAAAAKWVo="}
+  - name: "test what the applet wrote"
+    args: ["xz", "-tv", "a.xz", "b.xz"]
+    files:
+      - {"path": "a.xz", "data64": "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4AARAAtdADQZSe6N3U7FheAAAADllV68ttCsCQABJxIGdvoJH7bzfQEAAAAABFla"}
+      - {"path": "b.xz", "data64": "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"}
+  - name: "decompress lzma that the applet wrote"
+    args: ["xz", "-dc", "--format=lzma", "a.lzma"]
+    files:
+      - {"path": "a.lzma", "data64": "XQAAgAD//////////wA0GUnujd09Ot///90SAAA="}
+  - name: "decompress raw data that the applet wrote"
+    args: ["xz", "-dc", "--format=raw"]
+    stdin64: "AQAFaGVsbG8KAA=="
+  - name: "decompress a raw file that the applet wrote"
+    args: ["xz", "-dk", "--format=raw", "-S", ".raw", "a.raw"]
+    files:
+      - {"path": "a.raw", "data64": "AQAFaGVsbG8KAA=="}
+  - name: "list a file"
+    args: ["xz", "-l", "a.xz"]
+    files:
+      - {"path": "a.xz", "data64": "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+  - name: "list files"
+    args: ["xz", "-l", "a.xz", "b.xz", "c.xz", "d.xz"]
+    files:
+      - {"path": "a.xz", "data64": "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+      - {"path": "b.xz", "data64": "/Td6WFoAAAD/EtlBBMAKBiEBFgAAAAAAAAAAAKowjqYBAAV3b3JsZAoAAAAAAR4GwS+kHQZynnoBAAAAAABZWg=="}
+      - {"path": "c.xz", "data64": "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"}
+      - {"path": "d.xz", "data64": "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFlaAAAAAP03elhaAAAA/xLZQQTACgYhARYAAAAAAAAAAACqMI6mAQAFd29ybGQKAAAAAAEeBsEvpB0Gcp56AQAAAAAAWVo="}
+  - name: "list files verbosely"
+    args: ["xz", "-lv", "a.xz", "b.xz", "c.xz", "d.xz"]
+    files:
+      - {"path": "a.xz", "data64": "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+      - {"path": "b.xz", "data64": "/Td6WFoAAAD/EtlBBMAKBiEBFgAAAAAAAAAAAKowjqYBAAV3b3JsZAoAAAAAAR4GwS+kHQZynnoBAAAAAABZWg=="}
+      - {"path": "c.xz", "data64": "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"}
+      - {"path": "d.xz", "data64": "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFlaAAAAAP03elhaAAAA/xLZQQTACgYhARYAAAAAAAAAAACqMI6mAQAFd29ybGQKAAAAAAEeBsEvpB0Gcp56AQAAAAAAWVo="}
+  - name: "list a file verbosely"
+    args: ["xz", "-lv", "c.xz"]
+    files:
+      - {"path": "c.xz", "data64": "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"}
+  - name: "list for a program"
+    args: ["xz", "-l", "--robot", "a.xz", "d.xz"]
+    files:
+      - {"path": "a.xz", "data64": "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+      - {"path": "d.xz", "data64": "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFlaAAAAAP03elhaAAAA/xLZQQTACgYhARYAAAAAAAAAAACqMI6mAQAFd29ybGQKAAAAAAEeBsEvpB0Gcp56AQAAAAAAWVo="}
+  - name: "list for a program verbosely"
+    args: ["xz", "-lv", "--robot", "c.xz", "d.xz"]
+    files:
+      - {"path": "c.xz", "data64": "/Td6WFoAAArh+wyhA8DzBIgnIQEWAAAAZDBTBeAThwJrXQAYgoKPIk74plX38JmlJQ2QRZFaUbSbyqzcBTLshVKfsUht79zoS7lhuuCcU3+YyKlUDvw9KtMG12ZEPVZkps0918cfRPQY3wILP+LGxnvh5395RBx5t0KuZbgbtQ6E4ZqCBiM5Wn9yqkP6pZofksC+RXF5StWTxpAKOa2cZYcqtho4x+GTF8rQPgnqsFLwEGAmwF5fEJENuXl4fZdCYNCmOHfhI+i7KE+IUi11WCY/Zv3inOvTr2HZNXr/+2KxPHyTHPJkuE0chSqxXAAGNgFK67wFSO9caLU8cYGeLGzkZwbPhSp1CRmMvBdEDc08acY2xJ6c0u47NRI+k1KXnZHhTVYxXsrlloKvQAyFo0lWyJFqQDX5FORVLVE1JFKEgBcgLVwDjMHoei11elyExOk3/ocae0XElADgGG2ftyfCj9jMK02AbKgjfca9OO9n1BHiMJjj/0MhEj1lo5dhLKfmj5HnGqZLUyNjMFihcD6xkQNpT4o2mG1ErHJEoH7Wt6UG/+08923p3aL8H+x6DCdh8PXb3+Bmv8FQ+2BWZjKoeBjG7oFCkcnUnkCSmSp+42fPA6MgwMOQQDnIzRaswKVvHlNMD9Z5SrCH11cjSJVlIU6JsoWELLwQsdl6dmMtrCZVnvmUUY2J8KCvsQ601lHtANSxQ7PreLtC8b9XeXAPOnsnr4RGvJ6/AbX7iAx3FfKqxvMs5mb2HGBv02jvrM9pEBrneCDfaH/6vLbfzRjeCQM4P1BAdHqpDqJTA6O/LpmSsfx0KkwBy0yK8TQjxgps4a8d8f8p39RTEjCPo8A5VWe4yGn2hI342HE0AACChEOwChQfSN1/cCxXtb/+bYtSZZkM/vl/w6q8pFQotQPAtgOIJyEBFgAAAEmRoRngE4cBrl0AGWAkZ25J2Kz/pE3GBNSVfQRe3RnG2qyA2hYoi9M930NRFnGpQSZXJc3vO3LIe6xIyb910QZMTjTfQRorPCx4gfndV82pkBM0Bm7fBlTDp2zbfVrqhoG/QcAV4Oi+vvsNGnzbp0/pfHjnJ5uXukqsrsTD78YgXE8C6luIUdDufSHyyZrtRjaNa5vjR2hG4fVO1GpuG2vmv5qWi6fRP2mBnRg0wtTqH90dtHAVHlUoH3gJ6HAGGiygwf8UY2LlYqTR0e43VfgNfGBw7mgO+dgFJeuDS/D7zJ3He86/tvtysXfInNg+HNmsEi4duYNyr6AJsW3k+snjXk0SoNftC1PpUSsVntqzUJ36GxtC69M97eY8wrqgaY9K3B6Yy9PMHtjE8w0dXh7DSAi1ThDJYjNzP7jvRTSYBjxu2XHKXQKG83rYkHjJ+PD+UKKSVuLJzD2AFYJg8ObwmqhJg3t/zFXO5VSOOS0ETnotsVTncITxC9SmUTk/uFwRfnUZjIwwlihWNbh/duSburQ/10AkXdDPhic2s7Uzq6iBGGAY0bw2kt968fclaHax/t2gr9fqzAAAAPFFkWule6B6hBucB6EY0uhrYFgFaArCPLD4hzpPB3mMA8DKArUeIQEWAAAAMUacweAPNAFCXQAZYCRqrILCCdErDF3rCGFaw4NIYSJ8J4m8PhbekiWN9B7CpQA917nCuze+o9gcNlxk8aWU5dv2QgIWNRuSbdUm4aQAsB/THG0H0Z+PqDcG2DdvqraRK52+v9lhe/egrYzgUXMnMAXJzjbcqiaTPs38hnczgKJgNHnIL7Y+Yg22RDHJJsU24++tasab+0/5Nw73JmNud1edx/EwCq818c+Oek3+Mvdud094u8pH1NhUHXzinpdhr++PxfBHEOBv3Qyak/xT7XjvnjoGt5ig9kJ3/ZRYCbp1hJyRiwHqTOIdnW66qNGhON1qv32fFCtHqazNzv4LcP+8KyyaK87x4oqrDZJ5UnKNp5kmoAQwg75EKwzNIWtQPBju4XvP4dY11oYRJPxE48O939OYJmWkTtCriVzOh64OU77ylqnsMwTbc5MeAAAAmxJrOItxzbsq8QzsaZ3ulMFS0V0mcSVy9evc7CMGdskAA6MFiCfmA4gn+gK1HgAA1yKbYKsKhsoEAAAAAApZWg=="}
+      - {"path": "d.xz", "data64": "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFlaAAAAAP03elhaAAAA/xLZQQTACgYhARYAAAAAAAAAAACqMI6mAQAFd29ybGQKAAAAAAEeBsEvpB0Gcp56AQAAAAAAWVo="}
+  - name: "list an empty .xz file"
+    args: ["xz", "-lv", "e.xz"]
+    files:
+      - {"path": "e.xz", "data64": "/Td6WFoAAATm1rRGAAAAABzfRCEftvN9AQAAAAAEWVo="}
+  - name: "list the standard input"
+    args: ["xz", "-l"]
+    stdin64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"
+  - name: "list the standard input and a file verbosely"
+    args: ["xz", "-lv", "-", "a.xz"]
+    stdin64: "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"
+    files:
+      - {"path": "a.xz", "data64": "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+  - name: "list with the format lzma"
+    args: ["xz", "-l", "-F", "lzma", "a.xz"]
+    files:
+      - {"path": "a.xz", "data64": "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+  - name: "list a missing file"
+    args: ["xz", "-l", "nofile", "a.xz"]
+    files:
+      - {"path": "a.xz", "data64": "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+  - name: "list a missing file quietly"
+    args: ["xz", "-lq", "nofile", "a.xz"]
+    files:
+      - {"path": "a.xz", "data64": "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+  - name: "list a folder"
+    args: ["xz", "-l", "d"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "list a symbolic link"
+    args: ["xz", "-l", "l"]
+    files:
+      - {"path": "a.xz", "data64": "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}
+      - {"path": "l", "link": "a.xz"}
+  - name: "list files that are not .xz"
+    args: ["xz", "-l", "e", "s", "t", "u"]
+    files:
+      - {"path": "e", "data": ""}
+      - {"path": "s", "data": "abc"}
+      - {"path": "t", "data": "this is not a file of the format .xz\n"}
+      - {"path": "u", "data64": "XQAAgAD//////////wA0GUnujd09Ot///90SAAA="}
+  - name: "list with debug output"
+    args: ["xz", "-lvv", "a.xz"]
+    skip: "-vv reads the block headers, which the applet does not"
+    files:
+      - {"path": "a.xz", "data64": "/Td6WFoAAATm1rRGBMAKBiEBFgAAAAAAAAAAAKowjqYBAAVoZWxsbwoAAAClYJfxlPb94AABJgY6kzsKH7bzfQEAAAAABFla"}

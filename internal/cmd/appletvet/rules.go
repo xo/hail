@@ -184,6 +184,20 @@ var members = map[string]memberPolicy{
 			"CIDRMask", "JoinHostPort", "SplitHostPort"),
 		other: "network",
 	},
+	// curl reads the responses of HTTP with net/http, from a connection
+	// that the part Sockets of the host opened (D64). The client, the
+	// transport and the server of net/http reach the network and the
+	// environment by themselves, so an applet uses only the functions
+	// that read the bytes that it hands them.
+	"net/http": {
+		deny: map[string]string{
+			"DefaultClient":    "network",
+			"DefaultTransport": "network",
+		},
+		allow: set("ReadResponse", "ReadRequest", "ParseTime",
+			"CanonicalHeaderKey", "StatusText", "ParseHTTPVersion"),
+		other: "network",
+	},
 	"github.com/xo/ox": {
 		deny: map[string]string{
 			"Run":                       "process",
@@ -282,6 +296,14 @@ var sysPolicy = memberPolicy{
 // methods maps the full name of a method to the rule that its use breaks.
 var methods = map[string]string{
 	"(*os.File).Chdir": "dir",
+	// the client and the transport of net/http dial by themselves
+	"(*net/http.Client).Do":             "network",
+	"(*net/http.Client).Get":            "network",
+	"(*net/http.Client).Head":           "network",
+	"(*net/http.Client).Post":           "network",
+	"(*net/http.Client).PostForm":       "network",
+	"(*net/http.Transport).RoundTrip":   "network",
+	"(*net/http.Server).ListenAndServe": "network",
 }
 
 // builtins maps a builtin function to the rule that its use breaks.
@@ -319,7 +341,7 @@ var allowImports = set(
 	"encoding/hex", "encoding/json", "errors", "hash", "hash/adler32",
 	"hash/crc32", "hash/crc64", "hash/fnv", "html", "io", "io/fs", "iter",
 	"maps", "math", "math/big", "math/bits", "math/cmplx", "math/rand/v2",
-	"net/netip", "path", "regexp", "regexp/syntax", "slices", "sort",
+	"net/netip", "net/url", "path", "regexp", "regexp/syntax", "slices", "sort",
 	"strconv", "strings", "sync", "sync/atomic", "text/tabwriter",
 	"unicode", "unicode/utf16", "unicode/utf8",
 	// the packages of hail that the applets share, which follow the rules
@@ -338,6 +360,13 @@ var allowImports = set(
 	// RUNEWIDTH_EASTASIAN and the locale of the process, so an applet
 	// makes a Condition of its own and does not use the defaults.
 	"github.com/mattn/go-runewidth",
+	// gojq and its package of time formats, for the applet jq (D62). gojq
+	// reads the environment, the modules and the input only through the
+	// options that the applet gives it. Its functions now, localtime,
+	// strflocaltime and strptime read the clock or the zone of the
+	// process, and the applet hides each one with a function that reads
+	// the invocation. The applet calls timefmt only with a zone.
+	"github.com/itchyny/gojq", "github.com/itchyny/timefmt-go",
 )
 
 // set returns a set of the strings s.

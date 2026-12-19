@@ -1,0 +1,420 @@
+# The answers of bzip2, a block-sorting file compressor.  Version 1.0.8, 13-Jul-2019. to the cases in testdata/applets/bzip2.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: bzip2, a block-sorting file compressor.  Version 1.0.8, 13-Jul-2019.
+cases:
+- name: decompress what the applet wrote
+  stdout: |
+    hello
+    hello
+    hello
+  stderr: ""
+  status: 0
+- name: decompress a file that the applet wrote
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "640"
+- name: test what the applet wrote
+  stdout: ""
+  stderr: "  a.bz2:   ok\n  b.bz2:   ok\n"
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHE
+    mode: "644"
+  - path: b.bz2
+    data64: QlpoMTFBWSZTWfVoT5QAn8zRgAAQQAA////wMAFLbbbYKVVVP9qqD/1VH/lVD/yqjf5VP8yBSqVU//1VUDP9VH+qg/1Uf+mVUApUVVBj/Kof6qf5VH+qn+qj/9VUagqG8FQwCocQVDEFQ7BUNQVDqCoagqHgKhxBUO4KhoFQ5gVD2CofoKh0CobgVDkFQyCoewVDQKhuCoZBUPQVDSCobQVDuCoeQVDIKh5BUPoKhyCoYCoc/AqG8gqGQVDqhJLIKhkFQ+MUFZJlNZerrVLQAa/lGAABBAAD////AwAStttsJqqm1VQf+qof+qo//Sqg/9VT/zKqgTVSlVP/1VTB/5VR/6qj/yqj/9VUP/9SqgmqpVT/1VMH+qn+qg/9VQ/yqf7VU/85qIuhIt1EXYkWxIuaiLYkWhItiReVEXQkWBIuKiLASLIkXAkXlRF8JFn8JFoSLgSL0SLVRF+EiwSLyoi5Ei7Ei9Ei+EiwJFkSL0SLQkWBIuhIsEiwSLtKpV9URaqIti7kinChISDUlAg=
+    mode: "644"
+- name: test two blocks that the applet wrote
+  stdout: ""
+  stderr: "  b.bz2:   \n    [1: huff+mtf rt+rld]\n    [2: huff+mtf rt+rld]\n    ok\n"
+  status: 0
+  files:
+  - path: b.bz2
+    data64: QlpoMTFBWSZTWfVoT5QAn8zRgAAQQAA////wMAFLbbbYKVVVP9qqD/1VH/lVD/yqjf5VP8yBSqVU//1VUDP9VH+qg/1Uf+mVUApUVVBj/Kof6qf5VH+qn+qj/9VUagqG8FQwCocQVDEFQ7BUNQVDqCoagqHgKhxBUO4KhoFQ5gVD2CofoKh0CobgVDkFQyCoewVDQKhuCoZBUPQVDSCobQVDuCoeQVDIKh5BUPoKhyCoYCoc/AqG8gqGQVDqhJLIKhkFQ+MUFZJlNZerrVLQAa/lGAABBAAD////AwAStttsJqqm1VQf+qof+qo//Sqg/9VT/zKqgTVSlVP/1VTB/5VR/6qj/yqj/9VUP/9SqgmqpVT/1VMH+qn+qg/9VQ/yqf7VU/85qIuhIt1EXYkWxIuaiLYkWhItiReVEXQkWBIuKiLASLIkXAkXlRF8JFn8JFoSLgSL0SLVRF+EiwSLyoi5Ei7Ei9Ei+EiwJFkSL0SLQkWBIuhIsEiwSLtKpV9URaqIti7kinChISDUlAg=
+    mode: "644"
+- name: compress an empty file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: e.bz2
+    data64: QlpoORdyRThQkAAAAAA=
+    mode: "640"
+- name: compress an empty file and keep it
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    mode: "644"
+  - path: e.bz2
+    data64: QlpoORdyRThQkAAAAAA=
+    mode: "644"
+- name: compress an empty file verbosely
+  stdout: ""
+  stderr: "  e:        no data compressed.\n"
+  status: 0
+  files:
+  - path: e
+    mode: "644"
+  - path: e.bz2
+    data64: QlpoORdyRThQkAAAAAA=
+    mode: "644"
+- name: compress the empty standard input
+  stdout: ""
+  stdout64: QlpoORdyRThQkAAAAAA=
+  stderr: ""
+  status: 0
+- name: compress the empty standard input verbosely
+  stdout: ""
+  stdout64: QlpoORdyRThQkAAAAAA=
+  stderr: "  (stdin):  no data compressed.\n"
+  status: 0
+- name: compress a dash
+  stdout: ""
+  stdout64: QlpoORdyRThQkAAAAAA=
+  stderr: ""
+  status: 0
+- name: compress to the standard output
+  stdout: ""
+  stdout64: QlpoORdyRThQkAAAAAA=
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    mode: "644"
+- name: the block size
+  stdout: ""
+  stdout64: QlpoMRdyRThQkAAAAAA=
+  stderr: ""
+  status: 0
+- name: the block size of --fast
+  stdout: ""
+  stdout64: QlpoMRdyRThQkAAAAAA=
+  stderr: ""
+  status: 0
+- name: small blocks
+  stdout: ""
+  stdout64: QlpoMhdyRThQkAAAAAA=
+  stderr: ""
+  status: 0
+- name: small blocks after a size
+  stdout: ""
+  stdout64: QlpoMhdyRThQkAAAAAA=
+  stderr: ""
+  status: 0
+- name: small blocks of size 1
+  stdout: ""
+  stdout64: QlpoMRdyRThQkAAAAAA=
+  stderr: ""
+  status: 0
+- name: a flag that does nothing
+  stdout: ""
+  stdout64: QlpoORdyRThQkAAAAAA=
+  stderr: "bzip2: --repetitive-fast is redundant in versions 0.9.5 and above\n"
+  status: 0
+- name: a file with the suffix
+  stdout: ""
+  stderr: "bzip2: Input file a.bz2 already has .bz2 suffix.\nbzip2: Input file b.tbz2 already has .tbz2 suffix.\nbzip2: Input file c.tbz already has .tbz suffix.\nbzip2: Input file d.bz already has .bz suffix.\n"
+  status: 1
+  files:
+  - path: a.bz2
+    data: |
+      a
+    mode: "644"
+  - path: b.tbz2
+    data: |
+      b
+    mode: "644"
+  - path: c.tbz
+    data: |
+      c
+    mode: "644"
+  - path: d.bz
+    data: |
+      d
+    mode: "644"
+- name: a file with the suffix quietly
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a.bz2
+    data: |
+      a
+    mode: "644"
+- name: a file with the suffix to the standard output
+  stdout: ""
+  stderr: "bzip2: Input file a.bz2 already has .bz2 suffix.\n"
+  status: 1
+  files:
+  - path: a.bz2
+    data: |
+      a
+    mode: "644"
+- name: a directory
+  stdout: ""
+  stderr: "bzip2: Input file d is a directory.\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a directory to the standard output
+  stdout: ""
+  stderr: "bzip2: Input file d is a directory.\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a missing file
+  stdout: ""
+  stderr: "bzip2: Can't open input file nofile: No such file or directory.\n"
+  status: 1
+- name: a missing file among others
+  stdout: ""
+  stderr: "bzip2: Can't open input file nofile: No such file or directory.\n"
+  status: 1
+  files:
+  - path: e.bz2
+    data64: QlpoORdyRThQkAAAAAA=
+    mode: "644"
+- name: a symbolic link
+  stdout: ""
+  stderr: "bzip2: Input file l is not a normal file.\n"
+  status: 1
+  files:
+  - path: e
+    mode: "644"
+  - path: l
+    link: e
+- name: a symbolic link quietly
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: e
+    mode: "644"
+  - path: l
+    link: e
+- name: a symbolic link with force
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    mode: "644"
+  - path: l.bz2
+    data64: QlpoORdyRThQkAAAAAA=
+    mode: "644"
+- name: a broken symbolic link
+  stdout: ""
+  stderr: "bzip2: Can't open input file l: No such file or directory.\n"
+  status: 1
+  files:
+  - path: l
+    link: missing
+- name: an existing output
+  stdout: ""
+  stderr: "bzip2: Output file e.bz2 already exists.\n"
+  status: 1
+  files:
+  - path: e
+    mode: "644"
+  - path: e.bz2
+    data: |
+      old
+    mode: "644"
+- name: an existing output with force
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    mode: "644"
+  - path: e.bz2
+    data64: QlpoORdyRThQkAAAAAA=
+    mode: "644"
+- name: to a terminal
+  stdout: ""
+  stderr: "bzip2: I won't write compressed data to a terminal.\nbzip2: For help, type: `bzip2 --help'.\n"
+  status: 1
+- name: a file to a terminal
+  stdout: ""
+  stderr: "bzip2: I won't write compressed data to a terminal.\nbzip2: For help, type: `bzip2 --help'.\n"
+  status: 1
+  files:
+  - path: e
+    mode: "644"
+- name: from a terminal
+  stdout: ""
+  stderr: "bzip2: I won't read compressed data from a terminal.\nbzip2: For help, type: `bzip2 --help'.\n"
+  status: 1
+- name: -c and -t
+  stdout: ""
+  stderr: "bzip2: -c and -t cannot be used together.\n"
+  status: 1
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHE
+    mode: "644"
+- name: the long flags
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHE
+    mode: "644"
+- name: a long flag wins over a short flag
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHE
+    mode: "644"
+- name: -d then -z
+  stdout: ""
+  stdout64: QlpoORdyRThQkAAAAAA=
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    mode: "644"
+- name: a bad flag before a bad long flag
+  stdout: ""
+  stderr: "bzip2: Bad flag `-x'\nbzip2, a block-sorting file compressor.  Version 1.0.8, 13-Jul-2019.\n\n   usage: bzip2 [flags and input files in any order]\n\n   -h --help           print this message\n   -d --decompress     force decompression\n   -z --compress       force compression\n   -k --keep           keep (don't delete) input files\n   -f --force          overwrite existing output files\n   -t --test           test compressed file integrity\n   -c --stdout         output to standard out\n   -q --quiet          suppress noncritical error messages\n   -v --verbose        be verbose (a 2nd -v gives more)\n   -L --license        display software version & license\n   -V --version        display software version & license\n   -s --small          use less memory (at most 2500k)\n   -1 .. -9            set block size to 100k .. 900k\n   --fast              alias for -1\n   --best              alias for -9\n\n   If invoked as `bzip2', default action is to compress.\n              as `bunzip2',  default action is to decompress.\n              as `bzcat', default action is to decompress to stdout.\n\n   If no file names are given, bzip2 compresses or decompresses\n   from standard input to standard output.  You can combine\n   short flags, so `-v -4' means the same as -v4 or -4v, &c.\n\n"
+  status: 1
+- name: decompress data that is not bzip2 with force
+  stdout: |
+    not bzip2
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHE
+    mode: "644"
+  - path: x
+    data: |
+      not bzip2
+    mode: "644"
+- name: decompress trailing garbage with force
+  stdout: ""
+  stdout64: aGVsbG8KQlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHEZ2FyYmFnZQo=
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHEZ2FyYmFnZQo=
+    mode: "644"
+- name: decompress a file that is not bzip2 in place with force
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: x
+    data: |
+      not bzip2
+    mode: "640"
+- name: decompress a cut file in place
+  stdout: ""
+  stderr: "\nbzip2: Compressed file ends unexpectedly;\n\tperhaps it is corrupted?  *Possible* reason follows.\nbzip2: No such file or directory\n\tInput file = c.bz2, output file = c\n\nIt is possible that the compressed file(s) have become corrupted.\nYou can use the -tvv option to test integrity of such files.\n\nYou can use the `bzip2recover' program to attempt to recover\ndata from undamaged sections of corrupted files.\n\nbzip2: Deleting output file c, if it exists.\nbzip2: WARNING: some files have not been processed:\nbzip2:    2 specified on command line, 1 not processed yet.\n\n"
+  status: 2
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHE
+    mode: "644"
+  - path: c.bz2
+    data64: QlpoOTFBWSZTWcHAgOIAAAFB
+    mode: "644"
+- name: decompress a cut file quietly
+  stdout: ""
+  stderr: ""
+  status: 2
+  files:
+  - path: c.bz2
+    data64: QlpoOTFBWSZTWcHAgOIAAAFB
+    mode: "644"
+- name: test a cut file
+  stdout: ""
+  stderr: "bzip2: c.bz2: file ends unexpectedly\n\nYou can use the `bzip2recover' program to attempt to recover\ndata from undamaged sections of corrupted files.\n\n"
+  status: 2
+  files:
+  - path: c.bz2
+    data64: QlpoOTFBWSZTWcHAgOIAAAFB
+    mode: "644"
+- name: test a cut file verbosely
+  stdout: ""
+  stderr: "  c.bz2:   file ends unexpectedly\n\nYou can use the `bzip2recover' program to attempt to recover\ndata from undamaged sections of corrupted files.\n\n"
+  status: 2
+  files:
+  - path: c.bz2
+    data64: QlpoOTFBWSZTWcHAgOIAAAFB
+    mode: "644"
+- name: test trailing garbage quietly
+  stdout: ""
+  stderr: "bzip2: a.bz2: "
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHEZ2FyYmFnZQo=
+    mode: "644"
+- name: test a missing file
+  stdout: ""
+  stderr: "bzip2: Can't open input nofile: No such file or directory.\n"
+  status: 1
+- name: test the standard input
+  stdout: ""
+  stderr: "  (stdin): ok\n"
+  status: 0
+- name: decompress the standard input verbosely
+  stdout: |
+    hello
+  stderr: "  (stdin): done\n"
+  status: 0
+- name: decompress verbosely a long name
+  stdout: ""
+  stderr: "  a-long-name.bz2: done\n"
+  status: 0
+  files:
+  - path: a-long-name
+    data: |
+      hello
+    mode: "644"
+  - path: a-long-name.bz2
+    data64: QlpoOTFBWSZTWcHAgOIAAAFBAAAQAkSgACGjZBgZKMwu5IpwoSGDgQHE
+    mode: "644"
+- name: decompress verbosely what is not bzip2
+  stdout: ""
+  stderr: "  x.bz2:   not a bzip2 file.\n"
+  status: 2
+  files:
+  - path: x.bz2
+    data: |
+      not bzip2
+    mode: "644"
+- name: BZIP2 adds -d
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+- name: two dashes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: -e
+    mode: "644"
+  - path: -e.bz2
+    data64: QlpoORdyRThQkAAAAAA=
+    mode: "644"

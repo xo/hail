@@ -1,0 +1,500 @@
+package zip
+
+import (
+	"archive/zip"
+	"errors"
+	"fmt"
+	"hash/crc32"
+	"io"
+	"io/fs"
+	"path"
+	"strings"
+	"time"
+
+	"github.com/xo/hail/applet"
+	"github.com/xo/hail/vfs"
+)
+
+// deferredLink is a symbolic link that unzip makes at the end.
+type deferredLink struct {
+	// name is the path of the link, and shown the name in the messages.
+	name, shown, target string
+}
+
+// dirTime is a folder whose mode and time unzip sets at the end, after
+// it made the files in it.
+type dirTime struct {
+	name  string
+	mode  fs.FileMode
+	mtime time.Time
+}
+
+// errStop ends an extraction after an error that Info-ZIP does not go on
+// after.
+var errStop = errors.New("stop")
+
+// readable reports whether unzip can read the data of f. It writes why
+// not, and raises the status.
+func (u *unzipper) readable(f *zip.File, shown string) bool {
+	switch {
+	case f.Flags&1 != 0:
+		u.warn("   skipping: %-22s  encrypted (unzip of hail has no passwords)\n", shown)
+	case f.Method != zip.Store && f.Method != zip.Deflate:
+		u.warn("   skipping: %-22s  unsupported compression method %d\n", shown, f.Method)
+	default:
+		return true
+	}
+	u.raise(statusMethod)
+	return false
+}
+
+// copyData copies the data of f to w and returns its CRC.
+func copyData(w io.Writer, f *zip.File) (uint32, error) {
+	r, err := f.Open()
+	if err != nil {
+		return 0, err
+	}
+	defer r.Close()
+	h := crc32.NewIEEE()
+	_, err = io.Copy(io.MultiWriter(w, h), r)
+	if errors.Is(err, zip.ErrChecksum) {
+		err = nil
+	}
+	return h.Sum32(), err
+}
+
+// test tests the members sel for -t.
+func (u *unzipper) test(sel []int) {
+	bad := false
+	for _, i := range sel {
+		if u.ctx.Err() != nil {
+			return
+		}
+		f := u.files[i]
+		if !u.readable(f, f.Name) {
+			bad = true
+			continue
+		}
+		if u.o.quiet == 0 {
+			fmt.Fprintf(u.out, "    testing: %-22s   ", f.Name)
+		}
+		sum, err := copyData(io.Discard, f)
+		switch {
+		case err != nil:
+			bad = true
+			if u.o.quiet == 0 {
+				fmt.Fprintf(u.out, "error:  %s\n", applet.ErrorText(err))
+			}
+		case sum != f.CRC32:
+			bad = true
+			if u.o.quiet == 0 {
+				fmt.Fprintf(u.out, "bad CRC %08x  (should be %08x)\n", sum, f.CRC32)
+			}
+		case u.o.quiet == 0:
+			fmt.Fprintln(u.out, "OK")
+		}
+	}
+	if bad {
+		u.raise(statusError)
+		if u.o.quiet < 2 {
+			fmt.Fprintf(u.out, "At least one error was detected in %s.\n", u.o.archive)
+		}
+		return
+	}
+	if u.o.quiet < 2 {
+		fmt.Fprintf(u.out, "No errors detected in compressed data of %s.\n", u.o.archive)
+	}
+}
+
+// pipe writes the data of the members sel to the standard output, for -p.
+func (u *unzipper) pipe(sel []int) {
+	for _, i := range sel {
+		if u.ctx.Err() != nil {
+			return
+		}
+		f := u.files[i]
+		if strings.HasSuffix(f.Name, "/") || !u.readable(f, f.Name) {
+			continue
+		}
+		sum, err := copyData(u.out, f)
+		if err == nil && sum != f.CRC32 {
+			u.warn(" bad CRC %08x  (should be %08x)\n", sum, f.CRC32)
+			u.raise(statusError)
+		}
+		if err != nil {
+			u.warn("error:  %s\n", applet.ErrorText(err))
+			u.raise(statusError)
+		}
+	}
+}
+
+// safeName returns the name of the member name as unzip extracts it,
+// without a leading "/" and without its ".." parts, as Info-ZIP does, and
+// without its folders for -j. It writes a warning for each part it
+// removes.
+func (u *unzipper) safeName(name string) string {
+	if strings.HasPrefix(name, "/") {
+		u.warn("warning:  stripped absolute path spec from %s\n", name)
+	}
+	dir := strings.HasSuffix(name, "/")
+	var parts []string
+	dots := false
+	for _, p := range strings.Split(name, "/") {
+		switch p {
+		case "", ".":
+		case "..":
+			dots = true
+		default:
+			parts = append(parts, p)
+		}
+	}
+	if dots {
+		fmt.Fprintf(u.out, "warning:  skipped \"../\" path component(s) in %s\n", name)
+	}
+	if u.o.junk {
+		if dir || len(parts) == 0 {
+			return ""
+		}
+		parts = parts[len(parts)-1:]
+	}
+	s := strings.Join(parts, "/")
+	if dir && s != "" {
+		s += "/"
+	}
+	return s
+}
+
+// extract extracts the members sel.
+func (u *unzipper) extract(sel []int) {
+	if u.o.dir != "" && !u.makeDir(u.o.dir) {
+		return
+	}
+	var links []deferredLink
+	var dirs []dirTime
+	for _, i := range sel {
+		if u.ctx.Err() != nil {
+			return
+		}
+		f := u.files[i]
+		name := u.safeName(f.Name)
+		if name == "" {
+			continue
+		}
+		shown := name
+		if u.o.dir != "" {
+			shown = strings.TrimSuffix(u.o.dir, "/") + "/" + name
+		}
+		if err := u.member(f, name, shown, &links, &dirs); err != nil {
+			break
+		}
+	}
+	if len(links) > 0 && u.o.quiet == 0 {
+		fmt.Fprintln(u.out, "finishing deferred symbolic links:")
+	}
+	for _, l := range links {
+		if u.o.quiet == 0 {
+			fmt.Fprintf(u.out, "  %-22s -> %s\n", l.shown, l.target)
+		}
+		u.makeLink(l)
+	}
+	for i := len(dirs) - 1; i >= 0; i-- {
+		d := dirs[i]
+		fsys, rel, err := u.inv.Resolve(d.name)
+		if err != nil {
+			continue
+		}
+		_ = vfs.Chmod(fsys, rel, d.mode)
+		_ = vfs.Chtimes(fsys, rel, d.mtime, d.mtime, false)
+	}
+}
+
+// mode returns the mode that the member f gets: the mode of Unix that it
+// holds, without the bits of set-user-ID, set-group-ID and sticky, or
+// else the mode of a new file, less the umask.
+func (u *unzipper) mode(f *zip.File, dir bool) fs.FileMode {
+	if isUnix(&f.FileHeader) {
+		return fs.FileMode(f.ExternalAttrs >> 16 & 0o777)
+	}
+	m := fs.FileMode(0o666)
+	if dir {
+		m = 0o777
+	}
+	if f.ExternalAttrs&1 != 0 {
+		m &^= 0o222
+	}
+	return m &^ u.inv.Umask
+}
+
+// isLink reports whether the member f is a symbolic link.
+func isLink(f *zip.File) bool {
+	return isUnix(&f.FileHeader) && f.ExternalAttrs>>16&0o170000 == 0o120000
+}
+
+// member extracts the member f to the path name, which the messages show
+// as shown. It returns errStop when unzip must stop.
+func (u *unzipper) member(f *zip.File, name, shown string, links *[]deferredLink, dirs *[]dirTime) error {
+	target := shown
+	if strings.HasSuffix(name, "/") {
+		target = strings.TrimSuffix(target, "/")
+		if !u.parents(shown, target) {
+			return nil
+		}
+		fi, err := u.inv.Stat(target)
+		if err != nil {
+			fsys, rel, rerr := u.inv.Resolve(target)
+			if rerr == nil {
+				err = vfs.Mkdir(fsys, rel, 0o700)
+			} else {
+				err = rerr
+			}
+			if err != nil {
+				u.warn("checkdir error:  cannot create %s\n                 %s\n                 unable to process %s.\n", target, applet.ErrorText(err), shown)
+				u.raise(statusError)
+				return nil
+			}
+			if u.o.quiet == 0 {
+				fmt.Fprintf(u.out, "   creating: %s\n", shown)
+			}
+		} else if !fi.IsDir() {
+			u.warn("checkdir error:  %s exists but is not directory\n                 unable to process %s.\n", target, shown)
+			u.raise(statusError)
+			return nil
+		}
+		*dirs = append(*dirs, dirTime{target, u.mode(f, true), modTime(&f.FileHeader, u.loc)})
+		return nil
+	}
+	if !u.readable(f, shown) {
+		return nil
+	}
+	if !u.parents(shown, target) {
+		return nil
+	}
+	fsys, rel, err := u.inv.Resolve(target)
+	if err != nil {
+		u.warn("error:  cannot create %s\n        %s\n", shown, applet.ErrorText(err))
+		u.raise(statusDisk)
+		return nil
+	}
+	if fi, err := fs.Lstat(fsys, rel); err == nil {
+		replace, err := u.replace(shown)
+		if err != nil || !replace {
+			return err
+		}
+		if fi.IsDir() {
+			u.warn("error:  cannot delete old %s\n        Is a directory\n", shown)
+			u.raise(statusDisk)
+			return errStop
+		}
+		if err := vfs.Remove(fsys, rel); err != nil {
+			u.warn("error:  cannot delete old %s\n        %s\n", shown, applet.ErrorText(err))
+			u.raise(statusDisk)
+			return errStop
+		}
+	}
+	if isLink(f) {
+		return u.link(f, fsys, rel, target, shown, links)
+	}
+	verb := "extracting"
+	if f.Method == zip.Deflate {
+		verb = "inflating"
+	}
+	if u.o.quiet == 0 {
+		fmt.Fprintf(u.out, "%11s: %-22s  ", verb, shown)
+	}
+	mode := u.mode(f, false)
+	w, err := vfs.OpenFile(fsys, rel, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o600)
+	if err != nil {
+		u.endLine()
+		u.warn("error:  cannot create %s\n        %s\n", shown, applet.ErrorText(err))
+		u.raise(statusDisk)
+		return nil
+	}
+	sum, err := copyData(w, f)
+	cerr := w.Close()
+	switch {
+	case err != nil:
+		u.endLine()
+		u.warn("  error:  %s\n", applet.ErrorText(err))
+		u.raise(statusError)
+	case cerr != nil:
+		u.endLine()
+		u.warn("error:  cannot write %s\n        %s\n", shown, applet.ErrorText(cerr))
+		u.raise(statusDisk)
+		return errStop
+	case sum != f.CRC32:
+		u.warn(" bad CRC %08x  (should be %08x)\n", sum, f.CRC32)
+		u.raise(statusError)
+	case u.o.quiet == 0:
+		fmt.Fprintln(u.out)
+	}
+	_ = vfs.Chmod(fsys, rel, mode)
+	t := modTime(&f.FileHeader, u.loc)
+	_ = vfs.Chtimes(fsys, rel, t, t, false)
+	return nil
+}
+
+// endLine ends the line of a member that unzip writes, before an error.
+func (u *unzipper) endLine() {
+	if u.o.quiet == 0 {
+		fmt.Fprintln(u.out)
+	}
+}
+
+// link makes an empty file in the place of the symbolic link f, and
+// adds the link to links, to make it at the end.
+func (u *unzipper) link(f *zip.File, fsys fs.FS, rel, target, shown string, links *[]deferredLink) error {
+	r, err := f.Open()
+	if err != nil {
+		u.warn("error:  %s\n", applet.ErrorText(err))
+		u.raise(statusError)
+		return nil
+	}
+	b, err := io.ReadAll(io.LimitReader(r, 4096))
+	_ = r.Close()
+	if err != nil && !errors.Is(err, zip.ErrChecksum) {
+		u.warn("error:  %s\n", applet.ErrorText(err))
+		u.raise(statusError)
+		return nil
+	}
+	dest := string(b)
+	if u.o.quiet == 0 {
+		fmt.Fprintf(u.out, "    linking: %-22s  -> %s \n", shown, dest)
+	}
+	w, err := vfs.OpenFile(fsys, rel, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o600)
+	if err != nil {
+		u.warn("error:  cannot create %s\n        %s\n", shown, applet.ErrorText(err))
+		u.raise(statusDisk)
+		return nil
+	}
+	_ = w.Close()
+	*links = append(*links, deferredLink{name: target, shown: shown, target: dest})
+	return nil
+}
+
+// makeLink replaces the empty file of the link l with the link.
+func (u *unzipper) makeLink(l deferredLink) {
+	fsys, rel, err := u.inv.Resolve(l.name)
+	if err != nil {
+		return
+	}
+	if fi, err := fs.Lstat(fsys, rel); err == nil && fi.Mode().IsRegular() && fi.Size() == 0 {
+		_ = vfs.Remove(fsys, rel)
+	}
+	if err := vfs.Symlink(fsys, l.target, rel); err != nil {
+		u.warn("error:  cannot create symlink %s\n        %s\n", l.shown, applet.ErrorText(err))
+		u.raise(statusDisk)
+	}
+}
+
+// replace asks whether to replace the file shown, as Info-ZIP asks,
+// unless -o or -n answers. It returns errStop when the input ends.
+func (u *unzipper) replace(shown string) (bool, error) {
+	switch {
+	case u.o.overwrite || u.all:
+		return true, nil
+	case u.o.never || u.none:
+		return false, nil
+	}
+	// Each answer that is not one of the five asks again, up to a bound
+	// that holds when the input never ends.
+	for range 100 {
+		_ = u.out.Flush()
+		fmt.Fprintf(u.inv.Stderr, "replace %s? [y]es, [n]o, [A]ll, [N]one, [r]ename: ", shown)
+		line, err := u.in.ReadString('\n')
+		if err != nil && line == "" {
+			fmt.Fprint(u.inv.Stderr, " NULL\n(EOF or read error, treating as \"[N]one\" ...)\n")
+			u.none = true
+			u.raise(statusWarn)
+			return false, nil
+		}
+		switch strings.TrimSpace(line) {
+		case "y", "Y":
+			return true, nil
+		case "n":
+			return false, nil
+		case "A":
+			u.all = true
+			return true, nil
+		case "N":
+			u.none = true
+			return false, nil
+		default:
+			fmt.Fprintf(u.inv.Stderr, "error:  invalid response [%s]\n", strings.TrimSpace(line))
+		}
+	}
+	return false, errStop
+}
+
+// parents makes the folders above the path target that do not exist, as
+// Info-ZIP does, without a message. A part that is a file, or the empty
+// file in the place of a link of the archive, stops the member.
+func (u *unzipper) parents(shown, target string) bool {
+	dir := path.Dir(target)
+	if dir == "." || dir == "/" {
+		return true
+	}
+	var missing []string
+	for d := dir; d != "." && d != "/"; d = path.Dir(d) {
+		fi, err := u.inv.Stat(d)
+		if err == nil {
+			if !fi.IsDir() {
+				u.warn("checkdir error:  %s exists but is not directory\n                 unable to process %s.\n", d, shown)
+				u.raise(statusError)
+				return false
+			}
+			break
+		}
+		missing = append(missing, d)
+	}
+	for i := len(missing) - 1; i >= 0; i-- {
+		if !u.makeOne(missing[i], shown) {
+			return false
+		}
+	}
+	return true
+}
+
+// makeOne makes the folder d, for the member shown.
+func (u *unzipper) makeOne(d, shown string) bool {
+	fsys, rel, err := u.inv.Resolve(d)
+	if err == nil {
+		err = vfs.Mkdir(fsys, rel, 0o777&^u.inv.Umask)
+	}
+	if err != nil && !errors.Is(err, fs.ErrExist) {
+		u.warn("checkdir error:  cannot create %s\n                 %s\n                 unable to process %s.\n", d, applet.ErrorText(err), shown)
+		u.raise(statusError)
+		return false
+	}
+	return true
+}
+
+// makeDir makes the folder of -d and the folders above it.
+func (u *unzipper) makeDir(dir string) bool {
+	if fi, err := u.inv.Stat(dir); err == nil {
+		if fi.IsDir() {
+			return true
+		}
+		u.warn("checkdir:  cannot create extraction directory: %s\n           Not a directory\n", dir)
+		u.raise(statusError + 1)
+		return false
+	}
+	var missing []string
+	for d := path.Clean(dir); d != "." && d != "/"; d = path.Dir(d) {
+		if _, err := u.inv.Stat(d); err == nil {
+			break
+		}
+		missing = append(missing, d)
+	}
+	for i := len(missing) - 1; i >= 0; i-- {
+		fsys, rel, err := u.inv.Resolve(missing[i])
+		if err == nil {
+			err = vfs.Mkdir(fsys, rel, 0o777&^u.inv.Umask)
+		}
+		if err != nil && !errors.Is(err, fs.ErrExist) {
+			u.warn("checkdir:  cannot create extraction directory: %s\n           %s\n", dir, applet.ErrorText(err))
+			u.raise(statusError + 1)
+			return false
+		}
+	}
+	return true
+}

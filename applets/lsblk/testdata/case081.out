@@ -1,0 +1,2 @@
+--- status 1
+lsblk: options --list and --tree cannot be combined

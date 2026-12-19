@@ -18,6 +18,19 @@ func TestGolden(t *testing.T) {
 	applettest.Golden(t, Zcat)
 }
 
+// TestRoundTrip checks that GNU gzip decompresses what the applet
+// compresses, and the other way, at three levels (D63).
+func TestRoundTrip(t *testing.T) {
+	for _, level := range []string{"-1", "-6", "-9"} {
+		applettest.RoundTrip(t, Gzip, applettest.Codec{
+			Compress:      []string{"gzip", "-c", level},
+			Decompress:    []string{"gzip", "-dc"},
+			RefCompress:   []string{"gzip", "-c", level},
+			RefDecompress: []string{"gzip", "-dc"},
+		}, applettest.Inputs(300_000))
+	}
+}
+
 // TestCompress compresses with gzip and reads the result back. The bytes
 // of compress/flate differ from those of GNU gzip, so the golden cases
 // cannot hold them.

@@ -1,0 +1,121 @@
+# The answers of ts (moreutils) 0.70 to the cases in testdata/applets/ts.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: ts (moreutils) 0.70
+cases:
+- name: a format with no time
+  stdout: |-
+    X a
+    X 
+    X b
+  stderr: ""
+  status: 0
+- name: an empty format
+  stdout: " a\n"
+  stderr: ""
+  status: 0
+- name: a percent sign
+  stdout: "% a\n"
+  stderr: ""
+  status: 0
+- name: an empty input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: incremental
+  stdout: |
+    00:00 a
+    00:00 b
+  stderr: ""
+  status: 0
+- name: since the start
+  stdout: |
+    00:00 a
+    00:00 b
+  stderr: ""
+  status: 0
+- name: monotonic with a format
+  stdout: "- a\n"
+  stderr: ""
+  status: 0
+- name: two dashes before a flag
+  stdout: |
+    00:00 a
+  stderr: ""
+  status: 0
+- name: a flag in capitals
+  stdout: |
+    00:00 a
+  stderr: ""
+  status: 0
+- name: a dash dash
+  stdout: |
+    -r a
+  stderr: ""
+  status: 0
+- name: a flag after the format
+  stdout: |
+    00:00 a
+  stderr: ""
+  status: 0
+- name: relative to a format
+  stdout: |
+    2026-12-19 19:00:00 +0900 iso
+    2026-12-19T10:00:00Z needs a fraction
+    2026-12-19 10:00:00 plain
+    1994-06-16 16:29:35 +0900 rfc
+    1994-06-16 14:29:35 +0900 rfc with an offset
+    1994-06-17 00:29:35 +0900 rfc with a zone
+    1994-06-01 15:29:35 +0900 one digit of the day
+    2094-06-16 07:29:35 +0900 a later year
+    1969-06-16 07:29:35 +0900 69
+    2068-06-16 07:29:35 +0900 68
+    [2026-12-19 19:00:00 +0900] apache
+    1993-12-21 17:05:00 +0900 a year after a slash
+    1797661142 a number
+    no time here 12:00
+    1994-06-16 07:29:35 +0900 GMTX a word after the zone
+    xDec 19 10:00:00 no boundary
+  stderr: ""
+  status: 0
+- name: relative in another zone
+  stdout: |
+    2026-12-19 10:00:00 EST local
+    2026-12-19 05:00:00 EST utc
+    1994-06-16 02:29:35 EDT
+    1994-06-16 07:29:35 EDT
+  stderr: ""
+  status: 0
+- name: relative with no stamp
+  stdout: |
+    nothing here
+  stderr: ""
+  status: 0
+- name: two stamps on a line
+  stdout: |
+    from 1994 to 1995.
+  stderr: ""
+  status: 0
+- name: an unknown flag
+  stdout: ""
+  stderr: "Unknown option: x\nusage: ts [-r] [-i | -s] [-m] [format]\n"
+  status: 255
+- name: two unknown flags
+  stdout: ""
+  stderr: "Unknown option: x\nUnknown option: yy\nusage: ts [-r] [-i | -s] [-m] [format]\n"
+  status: 255
+- name: a cluster of flags
+  stdout: ""
+  stderr: "Unknown option: ri\nusage: ts [-r] [-i | -s] [-m] [format]\n"
+  status: 255
+- name: a flag with a value
+  stdout: ""
+  stderr: "Option r does not take an argument\nusage: ts [-r] [-i | -s] [-m] [format]\n"
+  status: 255
+- name: two formats
+  stdout: ""
+  stderr: "usage: ts [-r] [-i | -s] [-m] [format]\n"
+  status: 255
+- name: the flags end at the format with POSIXLY_CORRECT
+  stdout: ""
+  stderr: "usage: ts [-r] [-i | -s] [-m] [format]\n"
+  status: 255

@@ -1,0 +1,23 @@
+SIZE KNAME
+1G loop0
+238.5G sda
+512M sda1
+238G sda2
+238G dm-0
+50G dm-1
+188G dm-2
+14.5G sdb
+14.5G sdb1
+931.5G sdc
+931.5G sdc1
+931.4G md0
+931.5G sdd
+931.5G sdd1
+931.4G md0
+1024M sr0
+4G zram0
+3.6T nvme0n1
+1G nvme0n1p1
+16G nvme0n1p2
+3.6T nvme0n1p3
+--- status 0

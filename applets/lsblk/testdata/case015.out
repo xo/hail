@@ -1,0 +1,96 @@
+{
+   "blockdevices": [
+      {
+         "name": "loop0",
+         "label": null
+      },{
+         "name": "sda",
+         "label": null,
+         "children": [
+            {
+               "name": "sda1",
+               "label": "EFI"
+            },{
+               "name": "sda2",
+               "label": null,
+               "children": [
+                  {
+                     "name": "cryptroot",
+                     "label": null,
+                     "children": [
+                        {
+                           "name": "vg-root",
+                           "label": "root"
+                        },{
+                           "name": "vg-home",
+                           "label": "my home"
+                        }
+                     ]
+                  }
+               ]
+            }
+         ]
+      },{
+         "name": "sdb",
+         "label": null,
+         "children": [
+            {
+               "name": "sdb1",
+               "label": "USB STICK"
+            }
+         ]
+      },{
+         "name": "sdc",
+         "label": null,
+         "children": [
+            {
+               "name": "sdc1",
+               "label": "host:0",
+               "children": [
+                  {
+                     "name": "md0",
+                     "label": "backup"
+                  }
+               ]
+            }
+         ]
+      },{
+         "name": "sdd",
+         "label": "Ab\\x5\\xzz ",
+         "children": [
+            {
+               "name": "sdd1",
+               "label": "host:0",
+               "children": [
+                  {
+                     "name": "md0",
+                     "label": "backup"
+                  }
+               ]
+            }
+         ]
+      },{
+         "name": "sr0",
+         "label": "a\"b\\c$d`e\tfég'h"
+      },{
+         "name": "zram0",
+         "label": "zram0"
+      },{
+         "name": "nvme0n1",
+         "label": null,
+         "children": [
+            {
+               "name": "nvme0n1p1",
+               "label": null
+            },{
+               "name": "nvme0n1p2",
+               "label": null
+            },{
+               "name": "nvme0n1p3",
+               "label": "data"
+            }
+         ]
+      }
+   ]
+}
+--- status 0

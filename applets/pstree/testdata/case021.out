@@ -1,0 +1,55 @@
+systemd-+-systemd-journal
+        |-agetty
+        |-dbus-daemon
+        |-cron-+-{cron}
+        |      |-{cron}
+        |      `-{cron}
+        |-sshd---sshd---sshd---bash-+-sleep
+        |                           |-sleep
+        |                           |-sleep
+        |                           |-vim
+        |                           `-sudo---bash---top
+        |-nginx-+-nginx---cat
+        |       |-nginx---cat
+        |       |-nginx---cat
+        |       `-nginx
+        |-systemd-+-(sd-pam)
+        |         |-pipewire-+-{pipewire}
+        |         |          `-{pipewire}
+        |         |-a_process_with---x y
+        |         `-firefox-+-{firefox}
+        |                   |-{firefox}
+        |                   |-{firefox}
+        |                   |-{firefox}
+        |                   |-Isolated Web Co
+        |                   |-Isolated Web Co
+        |                   `-RDD Process
+        |-edge-+-a\\b---kid
+        |      |-x---y
+        |      |-t\303\251st
+        |      |-tab\011name
+        |      |-paren) x (y
+        |      |-zz
+        |      |-c1
+        |      |-c2
+        |      |-c3
+        |      |-c4
+        |      |-c5
+        |      |-c6
+        |      |-c7
+        |      |-w
+        |      |-w
+        |      |-w
+        |      |-m---c1
+        |      |-m---c2
+        |      |-m---c1
+        |      |-m---c1
+        |      |-u1---u2---u3
+        |      `-th-+-{th}
+        |           |-{th}
+        |           |-{th}
+        |           `-kid---{kid}
+        |-?---o2
+        |-?---o1
+        `-?---o3
+--- status 0

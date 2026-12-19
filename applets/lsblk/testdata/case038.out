@@ -1,0 +1,10 @@
+NAME    MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS
+loop0     7:0    0     1G  1 loop /hail-test/snap/core
+sda       8:0    0 238.5G  0 disk 
+sdb       8:16   1  14.5G  0 disk 
+sdc       8:32   0 931.5G  0 disk 
+sdd       8:48   0 931.5G  0 disk 
+sr0      11:0    1  1024M  0 rom  
+zram0   252:0    0     4G  0 disk [SWAP]
+nvme0n1 259:0    0   3.6T  0 disk 
+--- status 0

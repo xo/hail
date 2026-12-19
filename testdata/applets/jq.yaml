@@ -1,0 +1,481 @@
+# The cases of the applet jq (D51, D62, W158). internal/cmd/appletgolden
+# records the answers of jq 1.8.2 to them in golden/jq.yaml. The applet runs
+# gojq, and the maintainer accepts that it differs from jq where gojq gives
+# another answer. A case where it differs is skipped with the reason, and
+# "jq" in docs/APPLETS.md lists each difference.
+cases:
+  - name: the identity
+    args: [jq, .]
+    stdin: "{\"a\":1,\"b\":[1,2,{\"c\":null}],\"d\":\"x\"}\n"
+  - name: the identity with no program
+    args: [jq]
+    stdin: "[1,2]\n"
+  - name: a field
+    args: [jq, .a]
+    stdin: "{\"a\":{\"b\":2}}\n"
+  - name: a field that is missing
+    args: [jq, .x]
+    stdin: "{\"a\":1}\n"
+  - name: nested fields and an index
+    args: [jq, ".a.b[1]"]
+    stdin: "{\"a\":{\"b\":[10,20,30]}}\n"
+  - name: the values of an array
+    args: [jq, ".[]"]
+    stdin: "[1,\"two\",null,true]\n"
+  - name: several texts on one line
+    args: [jq, -c, .]
+    stdin: "1 \"a\" [2] {\"b\":3}\n"
+  - name: texts on several lines
+    args: [jq, -c, .]
+    stdin: "{\n  \"a\": [\n    1,\n    2\n  ]\n}\n[\n]\n"
+  - name: compact output
+    args: [jq, -c, .]
+    stdin: "{\"a\":[1,2,{\"b\":null}],\"c\":\"d\"}\n"
+  - name: tabs
+    args: [jq, --tab, .]
+    stdin: "{\"a\":[1,{\"b\":2}]}\n"
+  - name: an indent of four
+    args: [jq, --indent, "4", .]
+    stdin: "{\"a\":[1,{\"b\":2}]}\n"
+  - name: an indent of zero
+    args: [jq, --indent, "0", .]
+    stdin: "{\"a\":[1,{\"b\":2}]}\n"
+  - name: an indent of -1 is a tab
+    args: [jq, --indent, "-1", .]
+    stdin: "[1,[2]]\n"
+  - name: tabs after compact output
+    args: [jq, -c, --tab, .]
+    stdin: "[1,[2]]\n"
+  - name: compact output after tabs
+    args: [jq, --tab, -c, .]
+    stdin: "[1,[2]]\n"
+  - name: empty containers
+    args: [jq, .]
+    stdin: "[[],{},[{}]]\n"
+  - name: raw output
+    args: [jq, -r, ".[]"]
+    stdin: "[\"a b\",\"c\\nd\",1,null,[\"e\"]]\n"
+  - name: join output
+    args: [jq, -j, ".[]"]
+    stdin: "[\"a\",\"b\",1,[2]]\n"
+  - name: raw output with NUL
+    args: [jq, --raw-output0, ".[]"]
+    stdin: "[\"a\",\"b\",1]\n"
+  - name: raw output with NUL of a string that holds NUL
+    args: [jq, --raw-output0, ".[]"]
+    stdin: "[\"a\",\"b\\u0000c\",\"d\"]\n"
+  - name: ASCII output
+    args: [jq, -a, .]
+    stdin: "\"x\\u00e9\\u4e2d\\ud83d\\ude00\"\n"
+  - name: ASCII raw output keeps the quotes
+    args: [jq, -r, -a, .]
+    stdin: "\"x\\u00e9\"\n"
+  - name: escapes of control characters
+    args: [jq, .]
+    stdin: "\"\\u0001\\b\\t\\n\\f\\r\\u001f\\u007f\\\"\\\\/\"\n"
+  - name: characters outside ASCII
+    args: [jq, -c, .]
+    stdin: "[\"\\u00e9\",\"\\ud83d\\ude00\",\"é\"]\n"
+  - name: sorted keys
+    args: [jq, -S, -c, .]
+    stdin: "{\"b\":1,\"a\":{\"d\":2,\"c\":3}}\n"
+  - name: the order of the keys of the input
+    args: [jq, -c, .]
+    stdin: "{\"b\":1,\"a\":2}\n"
+    skip: "gojq keeps the keys of an object in order, and jq keeps the order of the input"
+  - name: keys_unsorted
+    args: [jq, -c, keys_unsorted]
+    stdin: "{\"b\":1,\"a\":2}\n"
+    skip: "gojq keeps the keys of an object in order, so keys_unsorted gives the keys in order"
+  - name: keys
+    args: [jq, -c, keys]
+    stdin: "{\"b\":1,\"a\":2}\n"
+  - name: colors
+    args: [jq, -C, .]
+    stdin: "{\"a\":[1,\"x\",null,true,false,{},[]],\"b\":{\"c\":1.5}}\n"
+  - name: compact colors
+    args: [jq, -C, -c, .]
+    stdin: "[1,{\"a\":\"b\"},[null]]\n"
+  - name: colors of JQ_COLORS
+    args: [jq, -C, -c, .]
+    env: ["JQ_COLORS=1;31:2:3:4:5:6:7:8"]
+    stdin: "[null,false,true,1,\"s\",{\"k\":[]}]\n"
+  - name: some colors of JQ_COLORS
+    args: [jq, -C, -c, .]
+    env: ["JQ_COLORS=1;31::"]
+    stdin: "[null,false,true]\n"
+  - name: a bad JQ_COLORS
+    args: [jq, -C, -c, .]
+    env: ["JQ_COLORS=red"]
+    stdin: "[null,1]\n"
+  - name: monochrome output after colors
+    args: [jq, -C, -M, -c, .]
+    stdin: "[1,\"a\"]\n"
+  - name: colors on a terminal
+    args: [jq, -c, .]
+    stdin: "[1,\"a\",{\"b\":null}]\n"
+    terminal: {stdout: true}
+  - name: NO_COLOR on a terminal
+    args: [jq, -c, .]
+    env: [NO_COLOR=1]
+    stdin: "[1,\"a\"]\n"
+    terminal: {stdout: true}
+  - name: colors of debug
+    args: [jq, -n, -C, "[1,\"a\"] | debug | empty"]
+  - name: numbers of the input keep their digits
+    args: [jq, -c, .]
+    stdin: "1e2 100 0.0001 0.0000001 1.000 100e-2 1.5e300 -0 0e5 1E+2 0.000001 12.5e-1 1e1000 1.10 100000000000000000001\n"
+  - name: numbers that the program computes
+    args: [jq, -nc, "[1e-7*1, 1e21*1, 1e-5*1, 0.1+0.2, 1/3, 1e17*1, 1e16*1, 1e15*1, 5e-324*1, -1e-7*1, 2.5e-3*1, 1.5e300*1]"]
+  - name: infinities and NaN
+    args: [jq, -nc, "[infinite, -infinite, nan]"]
+  - name: a number literal of the program
+    args: [jq, -nc, "[3.0, 1.10, 1E+100]"]
+    skip: "gojq reads a number of the program as a float, and jq keeps its digits"
+  - name: arithmetic on large integers
+    args: [jq, -c, ". + 1"]
+    stdin: "100000000000000000000\n"
+    skip: "gojq computes with integers of any size, and jq with floats"
+  - name: arithmetic
+    args: [jq, -c, "[.a + .b, .a - .b, .a * .b, .a / .b, .a % .b]"]
+    stdin: "{\"a\":7,\"b\":2}\n"
+  - name: strings and arrays add
+    args: [jq, -c, "[.s + \"!\", .l + [3], .o + {\"y\":2}]"]
+    stdin: "{\"l\":[1,2],\"o\":{\"x\":1},\"s\":\"hi\"}\n"
+  - name: map and select
+    args: [jq, -c, "map(select(.n > 1) | .name)"]
+    stdin: "[{\"n\":1,\"name\":\"a\"},{\"n\":2,\"name\":\"b\"},{\"n\":3,\"name\":\"c\"}]\n"
+  - name: an object construction
+    args: [jq, -c, "{n: (.items | length), name: .user}"]
+    stdin: "{\"items\":[1,2,3],\"user\":\"u\"}\n"
+  - name: string interpolation
+    args: [jq, -r, "\"\\(.a) and \\(.b)\""]
+    stdin: "{\"a\":1,\"b\":[2]}\n"
+  - name: formats
+    args: [jq, -r, "@base64, @uri, @html, @sh, @csv, @tsv, @json"]
+    stdin: "[\"a b\",\"<&>\",\"it's\"]\n"
+    skip: "jq does not apply @base64, @uri and @html to an array"
+  - name: formats of a string
+    args: [jq, -r, "@base64, (@base64 | @base64d), @uri, @html, @sh, @json, @text"]
+    stdin: "\"a b <&> it's\"\n"
+  - name: formats of an array
+    args: [jq, -r, "@sh, @csv, @tsv"]
+    stdin: "[\"a b\",1,\"it's\"]\n"
+  - name: reduce and range
+    args: [jq, -n, "reduce range(1; 11) as $i (0; . + $i)"]
+  - name: paths and the paths of scalars
+    args: [jq, -c, "[paths], [paths(scalars)]"]
+    stdin: "{\"a\":[1,{\"b\":2}]}\n"
+  - name: to_entries and from_entries
+    args: [jq, -c, "to_entries, (to_entries | from_entries), with_entries(.value += 1)"]
+    stdin: "{\"a\":1,\"b\":2}\n"
+  - name: sort, group and unique
+    args: [jq, -c, "sort, sort_by(-.), unique, group_by(. % 2), min, max, add, length"]
+    stdin: "[3,1,2,3]\n"
+  - name: regular expressions
+    args: [jq, -c, "test(\"b+\"), [match(\"b+\"; \"g\") | .offset], sub(\"b+\"; \"X\"), gsub(\"[ac]\"; \"-\"), [scan(\"b\")], capture(\"(?<x>a)(?<y>b)\")"]
+    stdin: "\"abbcab\"\n"
+  - name: split and join
+    args: [jq, -c, "split(\",\"), (split(\",\") | join(\"+\")), ascii_upcase, ltrimstr(\"a\"), rtrimstr(\"c\"), startswith(\"a\"), endswith(\"x\")"]
+    stdin: "\"a,b,c\"\n"
+  - name: try and catch
+    args: [jq, -c, "[.[] | try (if . > 1 then error(\"big\") else . end) catch \"caught: \\(.)\"]"]
+    stdin: "[1,2]\n"
+  - name: the alternative and the optional operators
+    args: [jq, -c, "[.a // \"d\", (.b // \"d\"), (.[0]? // \"none\")]"]
+    stdin: "{\"a\":false,\"b\":0}\n"
+  - name: path updates
+    args: [jq, -c, ".z.b = 1 | .c += 2 | .d |= . + [3] | del(.e)"]
+    stdin: "{\"c\":1,\"d\":[],\"e\":5}\n"
+  - name: limit, first, last and until
+    args: [jq, -nc, "[limit(3; range(10))], first(range(5; 9)), last(range(3)), (0 | until(. > 4; . + 2))"]
+  - name: a function definition
+    args: [jq, -nc, "def double: . * 2; def f(g): [g, g]; [3 | double], f(1, 2)"]
+  - name: label and break
+    args: [jq, -nc, "[label $out | range(10) | if . > 2 then break $out else . end]"]
+  - name: tostream and fromstream
+    args: [jq, -c, "[tostream], fromstream(tostream)"]
+    stdin: "{\"a\":[1,{\"b\":2}]}\n"
+  - name: getpath, setpath and paths
+    args: [jq, -c, "getpath([\"a\",1,\"b\"]), setpath([\"x\"]; 1), [paths(type == \"number\")]"]
+    stdin: "{\"a\":[1,{\"b\":2}]}\n"
+  - name: tojson and fromjson
+    args: [jq, -c, "tojson, (tojson | fromjson)"]
+    stdin: "{\"a\":[1,\"x\"]}\n"
+  - name: tostring and tonumber
+    args: [jq, -c, "[.[] | tostring], (.[0] | tostring | tonumber)"]
+    stdin: "[12,\"s\",[1],{\"a\":null}]\n"
+  - name: dates in UTC
+    args: [jq, -c, "todate, (todate | fromdate), gmtime, (gmtime | mktime), strftime(\"%Y-%m-%d %H:%M:%S %A\")"]
+    stdin: "1425599507\n"
+  - name: strptime in UTC
+    args: [jq, -c, "strptime(\"%Y-%m-%dT%H:%M:%SZ\"), (strptime(\"%Y-%m-%dT%H:%M:%SZ\") | mktime)"]
+    stdin: "\"2015-03-05T23:51:47Z\"\n"
+  - name: local time in a zone
+    args: [jq, -c, "localtime, strflocaltime(\"%Y-%m-%d %H:%M %Z\"), (gmtime | strflocaltime(\"%H:%M\"))"]
+    env: [TZ=Asia/Tokyo]
+    stdin: "1425599507\n"
+  - name: local time in another zone
+    args: [jq, -c, "localtime, strflocaltime(\"%H:%M %Z\")"]
+    env: [TZ=America/New_York]
+    stdin: "1425599507\n"
+  - name: strptime of a zone name
+    args: [jq, -c, "strptime(\"%H:%M %Z\")"]
+    env: [TZ=Asia/Tokyo]
+    stdin: "\"10:00 JST\"\n"
+    skip: "glibc gives the day and the week day of an empty date, and gojq gives the first day of 1900"
+  - name: now is a number
+    args: [jq, -n, "now | type, (. > 1700000000)"]
+  - name: the environment
+    args: [jq, -n, "$ENV.HAILVAR, env.HAILVAR, ($ENV | type)"]
+    env: [HAILVAR=value]
+  - name: arg
+    args: [jq, -n, --arg, x, "a b", "$x, $ARGS.named.x"]
+  - name: the first of two args of one name wins
+    args: [jq, -n, --arg, x, "1", --arg, x, "2", "$x"]
+  - name: argjson
+    args: [jq, -nc, --argjson, x, "{\"a\":[1,2]}", "$x.a[1], $x"]
+  - name: args after the program
+    args: [jq, -nc, "$ARGS.positional", --args, a, b]
+  - name: args before the program
+    args: [jq, -nc, --args, "$ARGS.positional", a, b]
+  - name: jsonargs
+    args: [jq, -nc, "$ARGS.positional", --jsonargs, "1", "{\"a\":2}", "null"]
+  - name: the whole of ARGS
+    args: [jq, -nc, "$ARGS", --arg, x, "1", --args, a]
+    skip: "gojq keeps the keys of an object in order, and jq writes positional before named"
+  - name: slurpfile and rawfile
+    args: [jq, -nc, --slurpfile, s, a.json, --rawfile, r, a.json, "$s, $r"]
+    files:
+      - {path: a.json, data: "1 [2]\n{\"a\":3}\n"}
+  - name: a slurpfile that does not open
+    args: [jq, -n, --slurpfile, s, nofile, "$s"]
+  - name: a rawfile that does not open
+    args: [jq, -n, --rawfile, s, nofile, "$s"]
+  - name: a program from a file
+    args: [jq, -f, p.jq, a.json]
+    files:
+      - {path: p.jq, data: "# double each number\n.[] | . * 2\n"}
+      - {path: a.json, data: "[1,2]\n"}
+  - name: a program from a file that does not open
+    args: [jq, -n, -f, nofile.jq]
+  - name: a program file is the first operand after -f
+    args: [jq, p.jq, -f, a.json]
+    files:
+      - {path: p.jq, data: ".a\n"}
+      - {path: a.json, data: "{\"a\":5}\n"}
+  - name: several files
+    args: [jq, -c, ., a.json, b.json]
+    files:
+      - {path: a.json, data: "1\n"}
+      - {path: b.json, data: "[2]\n"}
+  - name: a value across two files
+    args: [jq, -c, ., a.json, b.json]
+    files:
+      - {path: a.json, data: "[1,\n"}
+      - {path: b.json, data: "2]\n"}
+  - name: a file that does not open
+    args: [jq, -c, ., a.json, nofile, b.json]
+    files:
+      - {path: a.json, data: "1\n"}
+      - {path: b.json, data: "2\n"}
+  - name: input_filename
+    args: [jq, input_filename, a.json, "-"]
+    stdin: "2\n"
+    files:
+      - {path: a.json, data: "1\n"}
+  - name: input_filename with no input
+    args: [jq, -n, input_filename]
+  - name: input_line_number
+    args: [jq, -c, "[., input_line_number]"]
+    stdin: "1\n2 3\n{\n\"a\":4}\n"
+  - name: the place of the program
+    args: [jq, -nc, "$__loc__, \"\\($__loc__.line)\", (1 |\n$__loc__)"]
+  - name: null input
+    args: [jq, -n, "1 + 1"]
+    stdin: "5\n"
+  - name: input and inputs with null input
+    args: [jq, -nc, "input, [inputs]"]
+    stdin: "1 2 3\n"
+  - name: inputs after the first value
+    args: [jq, -c, "[., input]"]
+    stdin: "1 2 3 4\n"
+  - name: input after the last value
+    args: [jq, -n, "input, input"]
+    stdin: "1\n"
+  - name: slurp
+    args: [jq, -c, -s, .]
+    stdin: "1 [2]\n{\"a\":3}\n"
+  - name: slurp of no input
+    args: [jq, -c, -s, .]
+  - name: raw input
+    args: [jq, -c, -R, .]
+    stdin: "a b\n\nc\\d\nlast"
+  - name: raw input slurped
+    args: [jq, -R, -s, .]
+    stdin: "a\nb\n"
+  - name: raw input with null input
+    args: [jq, -nR, "[inputs]"]
+    stdin: "x\ny\n"
+  - name: stream
+    args: [jq, -c, --stream, .]
+    stdin: "{\"a\":[1,{\"b\":2}],\"c\":[]}\n3\n[]\n"
+  - name: stream with null input
+    args: [jq, -nc, --stream, "[inputs | select(length == 2)]"]
+    stdin: "[1,[2]]\n"
+  - name: seq output
+    args: [jq, --seq, .]
+    stdin: "\u001e1\n\u001e[2]\n"
+  - name: seq output of raw strings
+    args: [jq, --seq, -r, ".[]"]
+    stdin: "\u001e[\"a\",1]\n"
+  - name: seq input
+    args: [jq, -c, --seq, .]
+    stdin: "\u001e1\n\u001e[2]\n"
+  - name: seq input without a separator
+    args: [jq, -c, --seq, .]
+    stdin: "1 2\n"
+    skip: "jq reads only a text after a record separator, and the applet reads a separator as a space"
+  - name: debug
+    args: [jq, -c, "debug, debug(\"msg: \\(.)\")"]
+    stdin: "[1,\"a\"]\n"
+  - name: stderr
+    args: [jq, -n, "\"text\\n\", {\"a\":1} | stderr | empty"]
+  - name: exit status of the last value true
+    args: [jq, -e, .]
+    stdin: "1\n"
+  - name: exit status of the last value null
+    args: [jq, -e, .]
+    stdin: "null\n"
+  - name: exit status of the last value false
+    args: [jq, -e, .]
+    stdin: "1 false\n"
+  - name: exit status of no value
+    args: [jq, -e, empty]
+    stdin: "1\n"
+  - name: exit status of a value and then no value
+    args: [jq, -e, "if . == 1 then . else empty end"]
+    stdin: "1 2\n"
+  - name: exit status of no input
+    args: [jq, --exit-status, .]
+  - name: exit status of a raw string
+    args: [jq, -e, -r, .]
+    stdin: "\"s\"\n"
+  - name: an error of the program
+    args: [jq, .a]
+    stdin: "1\n"
+    skip: "gojq gives other words for the error"
+  - name: the status of an error of the program
+    args: [jq, "try .a catch \"error\""]
+    stdin: "1\n"
+  - name: the status after an error and a value
+    args: [jq, "try .a catch error(\"x\")"]
+    stdin: "1 {}\n"
+  - name: the status after a value and an error
+    args: [jq, "try .a catch error(\"x\")"]
+    stdin: "{} 1\n"
+  - name: error with a string
+    args: [jq, "error(\"boom\")"]
+    stdin: "1\n2\n"
+  - name: error with an object
+    args: [jq, "error({\"a\":1})"]
+    stdin: "1\n"
+  - name: error with null
+    args: [jq, -n, "error(null)"]
+  - name: error with no input
+    args: [jq, -n, "error(\"x\")"]
+  - name: error on a later line
+    args: [jq, "if . == 3 then error(\"three\") else . end"]
+    stdin: "1\n2\n3\n4\n"
+  - name: halt
+    args: [jq, "., halt"]
+    stdin: "1 2\n"
+  - name: halt_error with a string
+    args: [jq, "\"bye\\n\" | halt_error"]
+    stdin: "1\n"
+  - name: halt_error with an object
+    args: [jq, "{\"a\":1} | halt_error"]
+    stdin: "1\n"
+  - name: halt_error with a status
+    args: [jq, "\"bye\" | halt_error(3)"]
+    stdin: "1\n"
+  - name: halt_error with null
+    args: [jq, "null | halt_error"]
+    stdin: "1\n"
+  - name: a parse error of the input
+    args: [jq, -c, .]
+    stdin: "1 [2,]\n3\n"
+    skip: "Go and jq give other words for an error in a text of JSON"
+  - name: the status of a parse error of the input
+    args: [jq, -c, "."]
+    stdin: "{\"a\":1}\n{\n"
+  - name: a byte order mark
+    args: [jq, -c, .]
+    stdin: "\ufeff[1]\n"
+  - name: a syntax error of the program
+    args: [jq, -n, ".a |"]
+    skip: "gojq gives other words for a syntax error"
+  - name: a function that is not defined
+    args: [jq, -n, foo]
+    skip: "gojq gives other words, and no place, for a function that is not defined"
+  - name: a module
+    args: [jq, -nc, -L, lib, "import \"m\" as m; include \"n\"; [1 | m::inc, dec]"]
+    files:
+      - {path: lib, dir: true}
+      - {path: lib/m.jq, data: "def inc: . + 1;\n"}
+      - {path: lib/n, dir: true}
+      - {path: lib/n/n.jq, data: "def dec: . - 1;\n"}
+  - name: a module of data
+    args: [jq, -nc, -Llib, "import \"d\" as $d; $d, $d::d"]
+    files:
+      - {path: lib, dir: true}
+      - {path: lib/d.json, data: "[1,2]\n3\n"}
+  - name: a module that is not found
+    args: [jq, -n, "import \"nope\" as n; 1"]
+    env: [HOME=/w]
+  - name: the search list
+    args: [jq, -nc, get_search_list]
+  - name: the home module
+    args: [jq, -n, "hello"]
+    env: [HOME=/w]
+    files:
+      - {path: .jq, data: "def hello: \"hi\";\n"}
+  - name: an unknown long flag
+    args: [jq, --foo, .]
+  - name: an unknown short flag
+    args: [jq, -nX, "1"]
+  - name: arg with one parameter
+    args: [jq, -n, --arg, x]
+  - name: argjson with one parameter
+    args: [jq, -n, --argjson, x]
+  - name: argjson that is not JSON
+    args: [jq, -n, --argjson, x, "{", "$x"]
+  - name: jsonargs that is not JSON
+    args: [jq, -n, "$ARGS", --jsonargs, "{x"]
+  - name: slurpfile with one parameter
+    args: [jq, -n, --slurpfile, x]
+  - name: an indent too large
+    args: [jq, -n, --indent, "8", "1"]
+  - name: an indent that is not a number
+    args: [jq, -n, --indent, "2x", "1"]
+  - name: an indent with no number
+    args: [jq, --indent]
+  - name: L with no folder
+    args: [jq, -L]
+  - name: the end of the flags
+    args: [jq, -n, --, "-1", "-c"]
+  - name: flags after the program
+    args: [jq, ".[0]", -c]
+    stdin: "[[1,2]]\n"
+  - name: combined short flags
+    args: [jq, -nrc, "\"a\", [1]"]
+  - name: no program on a terminal
+    args: [jq]
+    terminal: {stdin: true, stdout: true}
+    skip: "jq writes its whole usage, and the applet writes a short one"
+  - name: the help
+    args: [jq, --help]
+    skip: "the help of hail has its own words (D53)"
+  - name: the version
+    args: [jq, --version]
+    skip: "the version of hail names hail on its second line"

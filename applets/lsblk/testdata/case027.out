@@ -1,0 +1,23 @@
+NAME            SIZE OWNER GROUP   MODE
+loop0             1G root  disk    0660
+sda           238.5G root  disk    0660
+|-sda1          512M root  disk    0660
+`-sda2          238G root  disk    0660
+  `-cryptroot   238G root  disk    0660
+    |-vg-root    50G root  disk    0660
+    `-vg-home   188G root  disk    0660
+sdb            14.5G root  disk    0660
+`-sdb1         14.5G root  disk    0660
+sdc           931.5G root  disk    0660
+`-sdc1        931.5G root  disk    0660
+  `-md0       931.4G root  disk    0660
+sdd           931.5G               
+`-sdd1        931.5G root  disk    0660
+  `-md0       931.4G root  disk    0660
+sr0            1024M root  optical 0660
+zram0             4G root  disk    0660
+nvme0n1         3.6T root  disk    0660
+|-nvme0n1p1       1G root  disk    0660
+|-nvme0n1p2      16G root  disk    0660
+`-nvme0n1p3     3.6T root  disk    0660
+--- status 0

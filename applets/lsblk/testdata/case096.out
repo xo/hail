@@ -1,0 +1,4 @@
+NAME      MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS
+zram0     252:0    0   4G  0 disk [SWAP]
+nvme0n1p2 259:2    0  16G  0 part [SWAP]
+--- status 0

@@ -46,6 +46,10 @@ func (inv *Invocation) usage(status int) Result {
 	if inv.synopsis != "" {
 		_, _ = fmt.Fprintln(inv.Stderr, inv.synopsis)
 	}
+	if inv.hint != "" {
+		_, _ = fmt.Fprintln(inv.Stderr, inv.hint)
+		return Exit(status)
+	}
 	if inv.argp {
 		_, _ = fmt.Fprintf(inv.Stderr, "Try '%s --help' or '%s --usage' for more information.\n", inv.Name(), inv.Name())
 		return Exit(status)

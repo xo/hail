@@ -1,0 +1,7 @@
+NAME        MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS
+nvme0n1     259:0    0 3.6T  0 disk 
+|-nvme0n1p1 259:1    0   1G  0 part /hail-test/efi
+|                                   /hail-test/boot
+|-nvme0n1p2 259:2    0  16G  0 part [SWAP]
+`-nvme0n1p3 259:3    0 3.6T  0 part 
+--- status 0

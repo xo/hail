@@ -1,0 +1,4 @@
+NAME      MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS
+nvme0n1p2 259:2    0  16G  0 part [SWAP]
+--- status 64
+lsblk: /dev/nosuch: No such file or directory

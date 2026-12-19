@@ -1,0 +1,146 @@
+# The cases of the applet look (D51). internal/cmd/appletgolden records the
+# answers of look of util-linux to them in golden/look.yaml. No case reads
+# the dictionary of the host, because its words differ from host to host.
+cases:
+  - name: lines that start with a string
+    args: [look, ab, f]
+    files:
+      - {path: f, data: "a\naa\nab\nabc\nabd\nb\nba\nc\n"}
+  - name: the first line
+    args: [look, a, f]
+    files:
+      - {path: f, data: "a\naa\nab\nb\n"}
+  - name: the last line
+    args: [look, c, f]
+    files:
+      - {path: f, data: "a\nb\nc\n"}
+  - name: no line
+    args: [look, bb, f]
+    files:
+      - {path: f, data: "a\nb\nba\nc\n"}
+  - name: a key after every line
+    args: [look, z, f]
+    files:
+      - {path: f, data: "a\nb\nc\n"}
+  - name: a key before every line
+    args: [look, "0", f]
+    files:
+      - {path: f, data: "a\nb\nc\n"}
+  - name: a last line with no newline
+    args: [look, c, f]
+    files:
+      - {path: f, data: "a\nb\nca\ncb"}
+  - name: an empty key
+    args: [look, "", f]
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: a key longer than the line
+    args: [look, abcd, f]
+    files:
+      - {path: f, data: "a\nab\nabc\nb\n"}
+  - name: a long file
+    args: [look, m1, f]
+    files:
+      - {path: f, data: "a0\na1\na2\nb0\nb1\nc0\nc1\nd0\ne0\nf0\ng0\nh0\ni0\nj0\nk0\nl0\nm0\nm1\nm10\nm11\nm2\nn0\no0\np0\nq0\nr0\ns0\nt0\nu0\nv0\nw0\n"}
+  - name: case counts by default
+    args: [look, Ab, f]
+    files:
+      - {path: f, data: "Ab\nAbc\nab\nabc\n"}
+  - name: ignore case
+    args: [look, -f, AB, f]
+    files:
+      - {path: f, data: "Ab\naB\nabc\nb\n"}
+  - name: ignore case long
+    args: [look, --ignore-case, aB, f]
+    files:
+      - {path: f, data: "ab\nAbc\nb\n"}
+  - name: only letters digits and blanks
+    args: [look, -d, "a-b", f]
+    files:
+      - {path: f, data: "a\na-b\nab\nab-c\nb\n"}
+  - name: only letters digits and blanks long
+    args: [look, --alphanum, "a.b", f]
+    files:
+      - {path: f, data: "a b\na.b\nab\nb\n"}
+  - name: d and f together
+    args: [look, -df, "A'B", f]
+    files:
+      - {path: f, data: "a\nab\naB'c\nb\n"}
+  - name: a terminating character
+    args: [look, -t, b, abc, f]
+    files:
+      - {path: f, data: "a\nab\nabd\nac\nb\n"}
+  - name: a terminating character not in the key
+    args: [look, -t, z, abc, f]
+    files:
+      - {path: f, data: "ab\nabc\nabcd\n"}
+  - name: only the first byte of the terminating character
+    args: [look, -t, bc, abc, f]
+    files:
+      - {path: f, data: "a\nab\nabd\nb\n"}
+  - name: an empty terminating character
+    args: [look, -t, "", abc, f]
+    files:
+      - {path: f, data: "ab\nabc\nabcd\n"}
+  - name: a terminating character long
+    args: [look, --terminate=., a.b, f]
+    files:
+      - {path: f, data: "a\na.\na.c\nb\n"}
+  - name: the word list of WORDLIST ignores case and marks
+    args: [look, "AB-"]
+    env: [WORDLIST=/w/words]
+    files:
+      - {path: words, data: "a\nab\nAbc\nab-d\nb\n"}
+  - name: WORDLIST names a missing file
+    args: [look, ab, f]
+    env: [WORDLIST=/w/none]
+    files:
+      - {path: f, data: "ab\n"}
+  - name: an unsorted file
+    args: [look, b, f]
+    files:
+      - {path: f, data: "c\nb\na\nb\n"}
+  - name: lines of only the key
+    args: [look, ab, f]
+    files:
+      - {path: f, data: "ab\nab\nab\n"}
+  - name: blanks in the key
+    args: [look, "a b", f]
+    files:
+      - {path: f, data: "a\na b\na bc\nab\n"}
+  - name: bytes past ASCII
+    args: [look, "\xe9", f]
+    files:
+      - {path: f, data: "a\nb\n\xe9a\n\xe9b\n"}
+  - name: bytes past ASCII with d
+    args: [look, -d, "a\xe9b", f]
+    files:
+      - {path: f, data: "a\nab\na\xe9bc\nb\n"}
+  - name: a NUL byte in a line
+    args: [look, ab, f]
+    files:
+      - {path: f, data: "a\nab\x00c\nabd\n"}
+  - name: a missing file
+    args: [look, a, nofile]
+  - name: a directory
+    args: [look, a, .]
+  - name: an empty file
+    args: [look, a, f]
+    files:
+      - {path: f, data: ""}
+  - name: no operands
+    args: [look]
+  - name: too many operands
+    args: [look, a, f, g]
+  - name: b is not an option
+    args: [look, -b, a, f]
+    files:
+      - {path: f, data: "a\n"}
+  - name: the end of the flags
+    args: [look, --, -a, f]
+    files:
+      - {path: f, data: "-a\n-ab\na\n"}
+  - name: an unknown long flag
+    args: [look, --foo, a]
+  - name: a missing argument
+    args: [look, a, -t]

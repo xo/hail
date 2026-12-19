@@ -1,0 +1,50 @@
+# The cases of the applet lsblk (D51). internal/cmd/appletgolden records
+# the answers of lsblk of util-linux to them in golden/lsblk.yaml. The disks
+# of a host differ, so a case here reads a /sys that does not exist, or
+# stops before it reads one. lsblk_test.go checks the listings with a /sys
+# in memory, which the cases in applets/lsblk/testdata hold.
+cases:
+  - name: a system with no devices
+    args: [lsblk, --sysroot, /hail-no-such-root]
+  - name: a system with no devices as JSON
+    args: [lsblk, --sysroot, /hail-no-such-root, -J]
+  - name: a system with no devices as JSON with all the columns
+    args: [lsblk, --sysroot, /hail-no-such-root, -J, -O, -a]
+  - name: a system with no devices as pairs
+    args: [lsblk, --sysroot, /hail-no-such-root, -P, -f]
+  - name: a system with no devices as a list
+    args: [lsblk, --sysroot, /hail-no-such-root, -l, -o, "NAME,SIZE"]
+  - name: a device that does not exist
+    skipos: &skip1 {windows: "Windows has no /dev"}
+    args: [lsblk, --sysroot, /hail-no-such-root, /dev/hail-no-such-device]
+  - name: two devices that do not exist
+    skipos: *skip1
+    args: [lsblk, --sysroot, /hail-no-such-root, -J, /dev/hail-no-such-device, hail-no-such-device]
+  - name: JSON and pairs
+    args: [lsblk, -J, -P]
+  - name: pairs and JSON
+    args: [lsblk, -P, -J]
+  - name: a list and a raw list
+    args: [lsblk, -r, -l, -J]
+  - name: the file systems and all the columns
+    args: [lsblk, -O, -f]
+  - name: the columns and all the columns
+    args: [lsblk, -o, NAME, -O]
+  - name: majors to exclude and to include
+    args: [lsblk, -e, "1", -I, "2"]
+  - name: a list of majors that is not a number
+    args: [lsblk, -I, x]
+  - name: a list of majors with an empty item
+    args: [lsblk, -e, "1,,2"]
+  - name: a major past the range
+    args: [lsblk, -I, "99999999999999999999999"]
+  - name: an unknown column
+    args: [lsblk, -o, "NAME,HAIL"]
+  - name: a column with a comma after it
+    args: [lsblk, -o, "NAME,"]
+  - name: an empty list of columns
+    args: [lsblk, -o, "+"]
+  - name: an unknown flag
+    args: [lsblk, -Z]
+  - name: a flag with no value
+    args: [lsblk, -o]

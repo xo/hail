@@ -1,0 +1,28 @@
+NAME          FSROOTS MOUNTPOINT                 MOUNTPOINTS
+loop0         /       /hail-test/snap/core       /hail-test/snap/core
+sda                                              
+|-sda1                                           
+`-sda2                                           
+  `-cryptroot                                    
+    |-vg-root /       /hail-test                 /hail-test
+    `-vg-home /@snap  /hail-test/snap            /hail-test/snap
+              /@home                             /hail-test/home
+sdb                                              
+`-sdb1        /       /hail-test/media/USB STICK /hail-test/media/USB STICK
+sdc                                              
+`-sdc1        /sub    /hail-test/raid\one        /hail-test/raid\x09two
+  |           /                                  /hail-test/raid\one
+  `-md0       /       /hail-test/a-backup        /hail-test/a-backup
+              /                                  /hail-test/backup
+sdd                                              
+`-sdd1                                           
+  `-md0       /       /hail-test/a-backup        /hail-test/a-backup
+              /                                  /hail-test/backup
+sr0                                              
+zram0                 [SWAP]                     [SWAP]
+nvme0n1                                          
+|-nvme0n1p1   /       /hail-test/efi             /hail-test/efi
+|             /                                  /hail-test/boot
+|-nvme0n1p2           [SWAP]                     [SWAP]
+`-nvme0n1p3                                      
+--- status 0

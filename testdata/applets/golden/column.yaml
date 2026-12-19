@@ -1,0 +1,965 @@
+# The answers of column from util-linux 2.42.4 to the cases in testdata/applets/column.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: column from util-linux 2.42.4
+cases:
+- name: fill columns
+  stdout: |
+    one	three	five	seven	nine
+    two	four	six	eight	ten
+  stderr: ""
+  status: 0
+- name: fill rows
+  stdout: |
+    one	two	three	four	five
+    six	seven	eight	nine	ten
+  stderr: ""
+  status: 0
+- name: fill rows long
+  stdout: |
+    a	b	c
+    d	e
+  stderr: ""
+  status: 0
+- name: the default width
+  stdout: |
+    alpha	gamma	epsilon	eta	iota	lambda
+    beta	delta	zeta	theta	kappa	mu
+  stderr: ""
+  status: 0
+- name: the width of COLUMNS
+  stdout: |
+    alpha	gamma
+    beta	delta
+  stderr: ""
+  status: 0
+- name: a COLUMNS that is not a number
+  stdout: |
+    alpha	beta	gamma	delta
+  stderr: ""
+  status: 0
+- name: a terminal
+  stdout: |
+    alpha	gamma	epsilon
+    beta	delta	zeta
+  stderr: ""
+  status: 0
+- name: entries wider than the output
+  stdout: |
+    a long entry
+    b
+  stderr: ""
+  status: 0
+- name: entries of one tab stop
+  stdout: |
+    1234567	cd
+    ab
+  stderr: ""
+  status: 0
+- name: entries of exactly a tab stop
+  stdout: |
+    12345678	cd
+    ab		ef
+  stderr: ""
+  status: 0
+- name: fill with spaces
+  stdout: |
+    one    three  five   seven
+    two    four   six
+  stderr: ""
+  status: 0
+- name: fill rows with spaces
+  stdout: |
+    a   bb  ccc d   e
+    f
+  stderr: ""
+  status: 0
+- name: fill with no spaces
+  stdout: |
+    a  bb cccd
+  stderr: ""
+  status: 0
+- name: fill keeps blanks in lines
+  stdout: "  a b\tc  \td\n"
+  stderr: ""
+  status: 0
+- name: fill skips empty lines
+  stdout: |
+    a	b
+  stderr: ""
+  status: 0
+- name: fill keeps empty lines
+  stdout: |
+    a			b
+  stderr: ""
+  status: 0
+- name: fill with an unlimited width
+  stdout: |
+    a
+    b
+    c
+  stderr: ""
+  status: 0
+- name: fill with the width zero
+  stdout: |
+    a
+    b
+    c
+  stderr: ""
+  status: 0
+- name: fill with tabs in entries
+  stdout: |
+    a	b	c	d
+  stderr: ""
+  status: 0
+- name: fill with wide characters
+  stdout: |
+    中文	日本語	x
+    ab	cd
+  stderr: ""
+  status: 0
+- name: fill with bytes past ASCII in the C locale
+  stdout: "caf\\xc3\\xa9\tab\n"
+  stderr: ""
+  status: 0
+- name: fill with bytes that are not UTF-8
+  stdout: |
+    café	ab
+  stderr: ""
+  status: 0
+- name: fill with a last line with no newline
+  stdout: |
+    a	b
+  stderr: ""
+  status: 0
+- name: fill ignores the options of a table that it does not need
+  stdout: |
+    a,b	c
+  stderr: ""
+  status: 0
+- name: empty input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: an empty table
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a table
+  stdout: |
+    name   size  kind
+    alpha  10    file
+    b      2000  dir
+  stderr: ""
+  status: 0
+- name: a table with runs of blanks
+  stdout: |
+    a  b  c
+    d  e  f
+  stderr: ""
+  status: 0
+- name: rows of different lengths
+  stdout: ""
+  stdout64: YSAgYiAgYyAgZAplICAgICAgICAKZiAgZyAgICAgCg==
+  stderr: ""
+  status: 0
+- name: a table skips empty lines
+  stdout: |
+    a  b
+    c  d
+  stderr: ""
+  status: 0
+- name: a table keeps empty lines
+  stdout: |
+    a  b
+       
+       
+    c  d
+  stderr: ""
+  status: 0
+- name: a table keeps empty lines long
+  stdout: |
+    a  b
+       
+    c  d
+  stderr: ""
+  status: 0
+- name: carriage returns and form feeds in a table
+  stdout: |
+    a  b
+    c  d
+  stderr: ""
+  status: 0
+- name: an input separator
+  stdout: |
+    root  x  0  0  root  /root  /bin/bash
+    bin   x  1  1        /      /usr/bin/nologin
+  stderr: ""
+  status: 0
+- name: many input separators
+  stdout: |
+    a  b  c
+    d     e
+  stderr: ""
+  status: 0
+- name: input separators at the ends
+  stdout: "   a  \nb  c  \n"
+  stderr: ""
+  status: 0
+- name: an input separator long
+  stdout: |
+    a    b
+    ccc  d
+  stderr: ""
+  status: 0
+- name: an input separator by its other name
+  stdout: |
+    a    b
+    ccc  d
+  stderr: ""
+  status: 0
+- name: an empty input separator
+  stdout: |
+    a b
+    c d
+  stderr: ""
+  status: 0
+- name: a wide input separator
+  stdout: |
+    a   b
+    cc  d
+  stderr: ""
+  status: 0
+- name: an input separator past ASCII in the C locale
+  stdout: ""
+  stderr: "column: failed to parse input separator: Invalid or incomplete multibyte or wide character\n"
+  status: 1
+- name: an output separator
+  stdout: |
+    a  | b | c
+    dd | e | ff
+  stderr: ""
+  status: 0
+- name: an empty output separator
+  stdout: |
+    a bc
+    ddeff
+  stderr: ""
+  status: 0
+- name: an output separator long
+  stdout: |
+    a ,b
+    cc,d
+  stderr: ""
+  status: 0
+- name: a limit of columns
+  stdout: |
+    a   b c d
+    ee  f  g
+  stderr: ""
+  status: 0
+- name: a limit of columns with a separator
+  stdout: |
+    a  b,,c
+    d  ,e
+  stderr: ""
+  status: 0
+- name: a limit of one column
+  stdout: |
+    a b  c
+    d
+  stderr: ""
+  status: 0
+- name: a limit of zero columns
+  stdout: ""
+  stderr: "column: columns limit must be greater than zero\n"
+  status: 1
+- name: a limit that is not a number
+  stdout: ""
+  stderr: "column: invalid columns limit argument: 'x'\n"
+  status: 1
+- name: names of columns
+  stdout: |
+    NAME   SIZE  KIND
+    alpha  10    file
+    b      2000  directory
+  stderr: ""
+  status: 0
+- name: names wider than the cells
+  stdout: |
+    LONGNAME  X
+    a         b
+    c         d
+  stderr: ""
+  status: 0
+- name: fewer names than columns
+  stdout: |
+    A     
+    a  b  c
+  stderr: ""
+  status: 0
+- name: empty names are skipped
+  stdout: |
+    A  B  
+    a  b  c
+  stderr: ""
+  status: 0
+- name: an empty list of names
+  stdout: "   \na  b\n"
+  stderr: ""
+  status: 0
+- name: names given twice
+  stdout: |
+    X  Y  
+    a  b  c
+  stderr: ""
+  status: 0
+- name: no headings
+  stdout: |
+    a    b
+    ccc  d
+  stderr: ""
+  status: 0
+- name: no headings long
+  stdout: |
+    a  b
+  stderr: ""
+  status: 0
+- name: names from the first line
+  stdout: |
+    NAME  SIZE
+    a     1
+    b     22
+  stderr: ""
+  status: 0
+- name: names from the first line with a separator
+  stdout: |
+    A  B
+    1  2
+  stderr: ""
+  status: 0
+- name: names from the first line and names
+  stdout: ""
+  stderr: "column: options --table-header-as-columns and --table-columns cannot be combined\n"
+  status: 1
+- name: right alignment
+  stdout: |
+    a    1  x
+    b  100  y
+  stderr: ""
+  status: 0
+- name: right alignment by name
+  stdout: |
+    A    B    C
+    a    1    x
+    b  100  yyy
+  stderr: ""
+  status: 0
+- name: right alignment of every column
+  stdout: "  a    1\nbbb  100\n"
+  stderr: ""
+  status: 0
+- name: right alignment of the last column
+  stdout: |
+    a      1
+    bbb  100
+  stderr: ""
+  status: 0
+- name: right alignment of a range
+  stdout: |
+    a      1    x  z
+    bbb  100  yyy  zzz
+  stderr: ""
+  status: 0
+- name: right alignment of a reversed range
+  stdout: |
+    a    1    x
+    bbb  100  yyy
+  stderr: ""
+  status: 0
+- name: right alignment of a range past the end
+  stdout: |
+    a      1    x
+    bbb  100  yyy
+  stderr: ""
+  status: 0
+- name: right alignment given twice
+  stdout: |
+    a    b  c
+    aa  bb  cc
+  stderr: ""
+  status: 0
+- name: hide columns
+  stdout: |
+    a   c
+    aa  cc
+  stderr: ""
+  status: 0
+- name: hide columns by name
+  stdout: |
+    B
+    b
+    bb
+  stderr: ""
+  status: 0
+- name: hide the columns with no name
+  stdout: |
+    A
+    a
+    aa
+  stderr: ""
+  status: 0
+- name: hide every column
+  stdout: |+
+    
+
+  stderr: ""
+  status: 0
+- name: hide the last column
+  stdout: |
+    a   b
+    aa  bb
+  stderr: ""
+  status: 0
+- name: a column that does not exist
+  stdout: ""
+  stderr: "column: undefined column name '4'\n"
+  status: 1
+- name: a name that does not exist
+  stdout: ""
+  stderr: "column: undefined column name 'C'\n"
+  status: 1
+- name: names are case sensitive
+  stdout: ""
+  stderr: "column: undefined column name 'a'\n"
+  status: 1
+- name: the order of columns
+  stdout: |
+    C   A   B
+    c   a   b
+    cc  aa  bb
+  stderr: ""
+  status: 0
+- name: the order of columns by number
+  stdout: |
+    c   a   b
+    cc  aa  bb
+  stderr: ""
+  status: 0
+- name: an order with a column that does not exist
+  stdout: ""
+  stderr: "column: undefined column name '5'\n"
+  status: 1
+- name: truncate a column
+  stdout: |
+    a   long-text  x
+    bb  y          z
+  stderr: ""
+  status: 0
+- name: truncate by name
+  stdout: |
+    A   B            C
+    a   long-text-h  x
+    bb  y            z
+  stderr: ""
+  status: 0
+- name: truncate the last column
+  stdout: |
+    a   long-t
+    bb  y
+  stderr: ""
+  status: 0
+- name: truncate wide characters
+  stdout: |
+    a  中文中
+    b  x
+  stderr: ""
+  status: 0
+- name: truncate keeps a name whole
+  stdout: |
+    A  LONGNAME
+    a  bbbbbbbb
+    c  d
+  stderr: ""
+  status: 0
+- name: wrap a column
+  stdout: |
+    a   long-text  x
+        -here      
+    bb  y          z
+  stderr: ""
+  status: 0
+- name: wrap the last column
+  stdout: |
+    a   long-t
+        ext-he
+        re
+    bb  y
+  stderr: ""
+  status: 0
+- name: wrap a right aligned column
+  stdout: |
+    a   long-text  x
+        -here      
+    bb          y  z
+  stderr: ""
+  status: 0
+- name: wrap at a separator
+  stdout: |
+    a   one    x
+        two    
+        three  
+    bb  y      z
+  stderr: ""
+  status: 0
+- name: the last column runs past the width
+  stdout: |
+    a   long-text-here
+    bb  y
+  stderr: ""
+  status: 0
+- name: a column that cannot shrink
+  stdout: |
+    long-text-here
+             y
+    bb       z
+  stderr: ""
+  status: 0
+- name: a column with long text that shrinks
+  stdout: |
+    long-text-here
+               y
+    bb         z
+    c          d
+    d          e
+  stderr: ""
+  status: 0
+- name: the width of the output fills the table
+  stdout: ""
+  stdout64: YSAgICAgICAgICAgYiAgICAgICAKY2MgICAgICAgICAgZCAgICAgICAK
+  stderr: ""
+  status: 0
+- name: the width of the output fills the table long
+  stdout: ""
+  stdout64: QSAgICAgQiAgICAgQyAgIAphICAgICBiICAgICBjICAgCg==
+  stderr: ""
+  status: 0
+- name: an unlimited width for a table
+  stdout: |
+    a  b
+    c  d
+  stderr: ""
+  status: 0
+- name: a width of columns
+  stdout: |
+    a  b
+    c  d
+  stderr: ""
+  status: 0
+- name: a width that is not a number
+  stdout: ""
+  stderr: "column: invalid columns argument: 'x'\n"
+  status: 1
+- name: an empty width
+  stdout: ""
+  stderr: "column: invalid columns argument: ''\n"
+  status: 1
+- name: a width with blanks before it
+  stdout: |
+    a  b  c
+    a  b  c
+  stderr: ""
+  status: 0
+- name: a width out of range
+  stdout: ""
+  stderr: "column: invalid columns argument: '99999999999': Numerical result out of range\n"
+  status: 1
+- name: a negative number of spaces
+  stdout: ""
+  stderr: "column: invalid spaces argument: '-1': Numerical result out of range\n"
+  status: 1
+- name: a number of spaces that is not a number
+  stdout: ""
+  stderr: "column: invalid spaces argument: 'x'\n"
+  status: 1
+- name: the header is repeated on a terminal
+  stdout: |
+    A  B
+    a  b
+    c  d
+    e  f
+    g  h
+    A  B
+    i  j
+    k  l
+    m  n
+  stderr: ""
+  status: 0
+- name: a table that shrinks to a terminal
+  stdout: |
+    a-long-ce  b
+    c          d
+  stderr: ""
+  status: 0
+- name: the header is repeated only on a terminal
+  stdout: |
+    A  B
+    a  b
+    c  d
+  stderr: ""
+  status: 0
+- name: a table with wide characters
+  stdout: |
+    中文  a
+    b     日本語
+    c     d
+  stderr: ""
+  status: 0
+- name: a table with combining characters
+  stdout: |
+    é   x
+    ab  y
+  stderr: ""
+  status: 0
+- name: a table with control characters
+  stdout: |
+    ab  c
+    d   e
+  stderr: ""
+  status: 0
+- name: a table with bytes past ASCII in the C locale
+  stdout: "caf\\xc3\\xa9  a\nb            c\n"
+  stderr: ""
+  status: 0
+- name: a table with bytes that are not UTF-8
+  stdout: |
+    café  a
+    b     c
+  stderr: ""
+  status: 0
+- name: JSON
+  stdout: "{\n   \"table\": [\n      {\n         \"name\": \"alpha\",\n         \"size\": \"10\"\n      },{\n         \"name\": \"b\",\n         \"size\": \"2000\"\n      }\n   ]\n}\n"
+  stderr: ""
+  status: 0
+- name: JSON with a table name
+  stdout: "{\n   \"files\": [\n      {\n         \"a\": \"a\",\n         \"b\": \"b\"\n      }\n   ]\n}\n"
+  stderr: ""
+  status: 0
+- name: JSON with a table name long
+  stdout: "{\n   \"x\\\"y\": [\n      {\n         \"a\": \"a\",\n         \"b\": \"b\"\n      }\n   ]\n}\n"
+  stderr: ""
+  status: 0
+- name: JSON with missing cells
+  stdout: "{\n   \"table\": [\n      {\n         \"a\": \"a\",\n         \"b\": null,\n         \"c\": null\n      },{\n         \"a\": \"b\",\n         \"b\": \"c\",\n         \"c\": null\n      }\n   ]\n}\n"
+  stderr: ""
+  status: 0
+- name: JSON with empty cells
+  stdout: "{\n   \"table\": [\n      {\n         \"a\": \"a\",\n         \"b\": null,\n         \"c\": \"c\"\n      },{\n         \"a\": null,\n         \"b\": \"b\",\n         \"c\": null\n      }\n   ]\n}\n"
+  stderr: ""
+  status: 0
+- name: JSON escapes
+  stdout: "{\n   \"table\": [\n      {\n         \"a\": \"a\\\"b\\\\c\",\n         \"b\": \"\\u0001\x7f\\b\\f\\r\\t\"\n      }\n   ]\n}\n"
+  stderr: ""
+  status: 0
+- name: JSON with wide characters
+  stdout: "{\n   \"table\": [\n      {\n         \"a\": \"中文\"\n      }\n   ]\n}\n"
+  stderr: ""
+  status: 0
+- name: JSON hides columns
+  stdout: "{\n   \"table\": [\n      {\n         \"a\": \"a\",\n         \"c\": \"c\"\n      }\n   ]\n}\n"
+  stderr: ""
+  status: 0
+- name: JSON with names from the first line
+  stdout: "{\n   \"table\": [\n      {\n         \"one\": \"a\",\n         \"two\": \"b\"\n      }\n   ]\n}\n"
+  stderr: ""
+  status: 0
+- name: JSON ignores alignment and headings
+  stdout: "{\n   \"table\": [\n      {\n         \"a\": \"a\",\n         \"b\": \"b\"\n      },{\n         \"a\": \"ccc\",\n         \"b\": \"d\"\n      }\n   ]\n}\n"
+  stderr: ""
+  status: 0
+- name: JSON with more cells than names
+  stdout: ""
+  stderr: "column: line 3: for JSON the name of the column 2 is required\n"
+  status: 1
+- name: JSON with more cells than names on a later line
+  stdout: ""
+  stderr: "column: line 4: for JSON the name of the column 3 is required\n"
+  status: 1
+- name: JSON with no names
+  stdout: ""
+  stderr: "column: option --table-columns or --table-column required for --json\n"
+  status: 1
+- name: JSON of an empty table
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: JSON and fill rows
+  stdout: ""
+  stderr: "column: options --json and --fillrows cannot be combined\n"
+  status: 1
+- name: fill rows and a table
+  stdout: ""
+  stderr: "column: options --fillrows and --table cannot be combined\n"
+  status: 1
+- name: a table and fill rows
+  stdout: ""
+  stderr: "column: options --table and --fillrows cannot be combined\n"
+  status: 1
+- name: names and names from the first line
+  stdout: ""
+  stderr: "column: options --table-columns and --table-header-as-columns cannot be combined\n"
+  status: 1
+- name: the last of the modes decides fill rows
+  stdout: |
+    H1 H2	a b c	d e
+  stderr: ""
+  status: 0
+- name: the last of the modes decides a table
+  stdout: ""
+  stdout64: SDEgIEgyICAKYSAgIGIgICBjCmQgICBlICAgCg==
+  stderr: ""
+  status: 0
+- name: JSON with names from the first line and more cells
+  stdout: ""
+  stderr: "column: line 2: for JSON the name of the column 3 is required\n"
+  status: 1
+- name: NUL bytes end a line
+  stdout: |
+    a	b	d
+  stderr: ""
+  status: 0
+- name: NUL bytes end a line of a table
+  stdout: |
+    a  b
+    e  f
+  stderr: ""
+  status: 0
+- name: properties of a column are not taken
+  stdout: |
+    A
+    a
+  stderr: ""
+  status: 0
+- name: an input separator that fails before other errors
+  stdout: ""
+  stderr: "column: failed to parse input separator: Invalid or incomplete multibyte or wide character\n"
+  status: 1
+- name: the options of a table need a table
+  stdout: ""
+  stderr: "column: option --table required for all --table-*\n"
+  status: 1
+- name: right alignment needs a table
+  stdout: ""
+  stderr: "column: option --table required for all --table-*\n"
+  status: 1
+- name: hiding needs a table
+  stdout: ""
+  stderr: "column: option --table required for all --table-*\n"
+  status: 1
+- name: a table name needs a table
+  stdout: ""
+  stderr: "column: option --table required for all --table-*\n"
+  status: 1
+- name: files
+  stdout: |
+    a    b
+    ccc  d
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a b
+    mode: "644"
+  - path: g
+    data: |
+      ccc d
+    mode: "644"
+- name: a missing file in a table
+  stdout: |
+    a  b
+  stderr: "column: nofile: No such file or directory\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      a b
+    mode: "644"
+- name: only a missing file in a table
+  stdout: ""
+  stderr: "column: nofile: No such file or directory\n"
+  status: 1
+- name: a missing file in fill mode
+  stdout: |
+    a	b
+  stderr: "column: nofile: No such file or directory\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+- name: only missing files in fill mode
+  stdout: ""
+  stderr: "column: nofile: No such file or directory\ncolumn: other: No such file or directory\n"
+  status: 2
+- name: a directory
+  stdout: ""
+  stderr: "column: read failed: Is a directory\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      a
+      b
+    mode: "644"
+- name: a dash is a file
+  stdout: ""
+  stderr: "column: -: No such file or directory\n"
+  status: 1
+- name: an empty color mode
+  stdout: ""
+  stderr: "column: unsupported color mode: \n"
+  status: 1
+- name: an empty line of names
+  stdout: " |\nc|d\n"
+  stderr: ""
+  status: 0
+- name: an empty line of names and an empty row
+  stdout: " | |\n | |\nc|d|e\n"
+  stderr: ""
+  status: 0
+- name: an empty line of names in JSON
+  stdout: ""
+  stderr: "column: line 3: for JSON the name of the column 1 is required\n"
+  status: 1
+- name: an empty line of names with no headings
+  stdout: " |\nc|d\n"
+  stderr: ""
+  status: 0
+- name: an empty list of names in JSON
+  stdout: ""
+  stderr: "column: line 1: for JSON the name of the column 1 is required\n"
+  status: 1
+- name: only a line of names
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: names from the first line are not limited
+  stdout: ""
+  stdout64: enogICBERUMgIGEgIGIKMksgICB4IHkgICAgIApmZWIgICAgICAgICAgCg==
+  stderr: ""
+  status: 0
+- name: the stages of shrinking
+  stdout: |
+    aaaaaaa  bbbbbbbb  c
+    aa       b         c
+    aa       b         c
+    aa       b         c
+  stderr: ""
+  status: 0
+- name: the stages of shrinking with long text
+  stdout: |
+    aaaaaaaaaaaaaaaaaaaa
+               bbbbbbbbbb
+                      cc
+    aa         b      c
+    aa         b      c
+    aa         b      c
+  stderr: ""
+  status: 0
+- name: shrinking cells that differ little
+  stdout: |
+    aaaaaaa  bbbbbb  ccc
+    aaaaaaa  bbbbbb  ccc
+  stderr: ""
+  status: 0
+- name: shrinking a column of names
+  stdout: |
+    LONGNAME  X
+    a         b
+    ccc       d
+  stderr: ""
+  status: 0
+- name: filling the width in the order of the deviation
+  stdout: ""
+  stdout64: MksgICAgICAgICB8SmFuICAgICAgICAgIHx4Onk6MTAgICAgICAgICAgfHg6eSAgICAgICAgICB8ICAgICAgICAgICB8ICAgICAgICAgICAKMU0gICAgICAgICB8YSAgICAgICAgICAgIHxiICAgICAgICAgICAgICAgfDFlMyAgICAgICAgICB8YSAgICAgICAgICB8YiAgICAgICAgICAK
+  stderr: ""
+  status: 0
+- name: an empty cell of a last column aligned to the right
+  stdout: |
+    N          Abc  2K  
+    1.2.10  0x1f:a   b  1e3
+  stderr: ""
+  status: 0
+- name: text past the last column with the width filled
+  stdout: ""
+  stdout64: YWFhYSAgYiAgYwp4ICAgICB5ICB6enp6CiAgICAgICAgICAK
+  stderr: ""
+  status: 0
+- name: every column hidden with names
+  stdout: |+
+    
+
+  stderr: ""
+  status: 0
+- name: a lost line makes no column
+  stdout: "    \n+4  b\nq   \n"
+  stderr: ""
+  status: 0
+- name: fill rows with an empty last entry
+  stdout: |
+    a	b	c	d	e
+    f	
+  stderr: ""
+  status: 0
+- name: fill rows with a last entry of no width
+  stdout: 
+  stderr: ""
+  status: 0
+- name: colors do nothing
+  stdout: |
+    a  b
+  stderr: ""
+  status: 0
+- name: a color mode that does not exist
+  stdout: ""
+  stderr: "column: unsupported color mode: bad\n"
+  status: 1
+- name: a color scheme does nothing
+  stdout: |
+    a  b
+  stderr: ""
+  status: 0
+- name: an unknown flag
+  stdout: ""
+  stderr: "column: invalid option -- 'y'\nTry 'column --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "column: unrecognized option '--foo'\nTry 'column --help' for more information.\n"
+  status: 1
+- name: an abbreviation that is not unique
+  stdout: ""
+  stderr: "column: option '--table-n' is ambiguous; possibilities: '--table-name' '--table-noextreme' '--table-noheadings'\nTry 'column --help' for more information.\n"
+  status: 1
+- name: an abbreviation
+  stdout: |
+    a|b
+  stderr: ""
+  status: 0
+- name: a missing argument
+  stdout: ""
+  stderr: "column: option requires an argument -- 's'\nTry 'column --help' for more information.\n"
+  status: 1
+- name: the end of the flags
+  stdout: |
+    a	b
+  stderr: ""
+  status: 0
+  files:
+  - path: -t
+    data: |
+      a
+      b
+    mode: "644"

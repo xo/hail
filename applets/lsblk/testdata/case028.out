@@ -1,0 +1,23 @@
+NAME          ALIGNMENT MIN-IO OPT-IO PHY-SEC LOG-SEC ROTA SCHED       RQ-SIZE  RA WSAME
+loop0                 0    512      0     512     512    1 none             64 128    0B
+sda                   0    512      0     512     512    0 none             64 128    0B
+|-sda1                0    512      0     512     512    0 none             64 128    0B
+`-sda2                0    512      0     512     512    0 none             64 128    0B
+  `-cryptroot         0    512      0     512     512    0 none             64 128    0B
+    |-vg-root         0    512      0     512     512    0 none             64 128    0B
+    `-vg-home         0    512      0     512     512    0 none             64 128    0B
+sdb                   0    512      0     512     512    1 mq-deadline      64 128    0B
+`-sdb1                0    512      0     512     512    1 mq-deadline      64 128    0B
+sdc                   0   4096      0    4096     512    1 bfq              64 128    0B
+`-sdc1                0   4096      0    4096     512    1 bfq              64 128    0B
+  `-md0               0   4096      0    4096     512    1                  64 128    0B
+sdd                   0   4096      0    4096     512    1 bfq              64 128    0B
+`-sdd1                0   4096      0    4096     512    1 bfq              64 128    0B
+  `-md0               0   4096      0    4096     512    1                  64 128    0B
+sr0                   0   2048      0    2048    2048    1 none             64 128    0B
+zram0                 0    512      0     512     512    0 none             64 128    0B
+nvme0n1               0    512      0     512     512    0 none           1023 128    0B
+|-nvme0n1p1           0    512      0     512     512    0 none           1023 128    0B
+|-nvme0n1p2           0    512      0     512     512    0 none           1023 128    0B
+`-nvme0n1p3           0    512      0     512     512    0 none           1023 128    0B
+--- status 0

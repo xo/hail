@@ -1,0 +1,2 @@
+--- status 1
+lsblk: options --output and --output-all cannot be combined

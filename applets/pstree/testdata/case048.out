@@ -1,0 +1,32 @@
+m
+ `-c1
+
+kid
+  `-{kid}
+
+u1
+  `-u2
+      `-u3
+
+sshd
+  `-bash
+      |-sleep 100
+      |-sleep 100
+      |-sleep 200
+      |-sudo -s
+      |   `-bash
+      |       `-top -d 1
+      `-vim /etc/hosts
+
+systemd --user
+  |-(sd-pam)
+  |-a_process_with --with --many --arguments --that --make --the --line --longer --than --the--
+  |   `-(x y)
+  |-firefox
+  |   |-Isolated Web Co -contentproc -isForBrowser -prefsHandle 0:1 tab
+  |   |-Isolated Web Co -contentproc -isForBrowser -prefsHandle 0:1 tab
+  |   |-RDD Process -contentproc rdd
+  |   `-4*[{firefox}]
+  `-pipewire
+      `-2*[{pipewire}]
+--- status 0

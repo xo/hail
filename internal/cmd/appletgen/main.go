@@ -258,6 +258,14 @@ func versionLine(r row, ref reference) string {
 	case r.Reference == "time":
 		// GNU time names itself with a capital T
 		return fmt.Sprintf("time (GNU Time) %s", ref.Release)
+	case r.Reference == "wget":
+		// GNU Wget names itself and the system that it was built on
+		return fmt.Sprintf("GNU Wget %s built on linux-gnu.", ref.Release)
+	case r.Reference == "openbsd-netcat":
+		// netcat of Debian has no --version, and -h prints this line
+		// first. Arch Linux writes the patch level with "_", and Debian
+		// with "-".
+		return fmt.Sprintf("OpenBSD netcat (Debian patchlevel %s)", strings.ReplaceAll(ref.Release, "_", "-"))
 	case strings.HasPrefix(ref.Program, "GNU "):
 		return fmt.Sprintf("%s (%s) %s", r.Name, ref.Program, ref.Release)
 	case r.Reference == "file":
@@ -290,6 +298,17 @@ func versionLine(r row, ref reference) string {
 		// less adds the library of its regular expressions, which the
 		// manifest does not pin.
 		return fmt.Sprintf("less %s", ref.Release)
+	case r.Reference == "unzip":
+		// UnZip writes its release with two digits after the point, and
+		// then its date and its maintainer, which the manifest does not
+		// pin.
+		return fmt.Sprintf("UnZip %s0", ref.Release)
+	case r.Reference == "zip":
+		// Zip prints its copyright first, then this line and its date.
+		return fmt.Sprintf("This is Zip %s", ref.Release)
+	case r.Reference == "jq":
+		// jq joins its name and its release with a dash
+		return fmt.Sprintf("jq-%s", ref.Release)
 	case r.Reference == "icdiff":
 		// optparse of Python prints the version that icdiff gives it
 		return fmt.Sprintf("icdiff version %s", ref.Release)
@@ -297,6 +316,10 @@ func versionLine(r row, ref reference) string {
 		// ncurses adds the date of its patch, which the manifest does
 		// not pin.
 		return fmt.Sprintf("ncurses %s", ref.Release)
+	case r.Reference == "curl":
+		// curl adds the system, its libraries and their releases, which
+		// the manifest does not pin.
+		return fmt.Sprintf("curl %s", ref.Release)
 	}
 	return ""
 }

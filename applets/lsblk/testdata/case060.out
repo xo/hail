@@ -1,0 +1,23 @@
+NAME          HCTL       TRAN SUBSYSTEMS         HOTPLUG RM
+loop0                         block                    0  0
+sda           0:0:0:0    sata block:scsi:pci           0  0
+|-sda1                        block:scsi:pci           0  0
+`-sda2                        block:scsi:pci           0  0
+  `-cryptroot                 block                    0  0
+    |-vg-root                 block                    0  0
+    `-vg-home                 block                    0  0
+sdb           6:0:0:0    usb  block:scsi:usb:pci       1  1
+`-sdb1                        block:scsi:usb:pci       1  1
+sdc           1:0:0:0    sata block:scsi:pci           0  0
+`-sdc1                        block:scsi:pci           0  0
+  `-md0                       block                    0  0
+sdd           2:0:0:0    sata block:scsi:pci           0  0
+`-sdd1                        block:scsi:pci           0  0
+  `-md0                       block                    0  0
+sr0           4:0:0:0    sata block:scsi:pci           0  1
+zram0                         block                    0  0
+nvme0n1                  nvme block:nvme:pci           0  0
+|-nvme0n1p1              nvme block:nvme:pci           0  0
+|-nvme0n1p2              nvme block:nvme:pci           0  0
+`-nvme0n1p3              nvme block:nvme:pci           0  0
+--- status 0

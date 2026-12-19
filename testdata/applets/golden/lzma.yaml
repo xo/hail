@@ -1,0 +1,125 @@
+# The answers of xz (XZ Utils) 5.8.5 to the cases in testdata/applets/lzma.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: xz (XZ Utils) 5.8.5
+cases:
+- name: compress an empty file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: e.lzma
+    data64: XQAAgAD//////////wCD//v//8AAAAA=
+    mode: "640"
+- name: compress an empty file and keep it
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    mode: "644"
+  - path: e.lzma
+    data64: XQAAgAD//////////wCD//v//8AAAAA=
+    mode: "644"
+- name: compress an empty file verbosely
+  stdout: ""
+  stderr: "e: 23 B / 0 B > 9.999\n"
+  status: 0
+  files:
+  - path: e
+    mode: "644"
+  - path: e.lzma
+    data64: XQAAgAD//////////wCD//v//8AAAAA=
+    mode: "644"
+- name: compress the empty standard input
+  stdout: ""
+  stdout64: XQAAgAD//////////wCD//v//8AAAAA=
+  stderr: ""
+  status: 0
+- name: each level
+  stdout: ""
+  stdout64: XQAABAD//////////wCD//v//8AAAAA=
+  stderr: ""
+  status: 0
+- name: the largest level
+  stdout: ""
+  stdout64: XQAAAAT//////////wCD//v//8AAAAA=
+  stderr: ""
+  status: 0
+- name: a file that has the suffix
+  stdout: ""
+  stderr: "lzma: a.lzma: File already has '.lzma' suffix, skipping\nlzma: b.tlz: File already has '.tlz' suffix, skipping\n"
+  status: 2
+  files:
+  - path: a.lzma
+    mode: "644"
+  - path: b.tlz
+    mode: "644"
+  - path: c.xz.lzma
+    data64: XQAAgAD//////////wCD//v//8AAAAA=
+    mode: "644"
+- name: the format xz
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    mode: "644"
+  - path: e.xz
+    data64: /Td6WFoAAATm1rRGAAAAABzfRCEftvN9AQAAAAAEWVo=
+    mode: "644"
+- name: the output exists
+  stdout: ""
+  stderr: "lzma: e.lzma: File exists\n"
+  status: 1
+  files:
+  - path: e
+    mode: "644"
+  - path: e.lzma
+    data: |
+      old
+    mode: "644"
+- name: decompress what the applet wrote
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+- name: decompress a file that the applet wrote
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: test what the applet wrote
+  stdout: ""
+  stderr: "a.lzma: 29 B / 6 B = 4.833\n"
+  status: 0
+  files:
+  - path: a.lzma
+    data64: XQAAgAD//////////wA0GUnujd09Ot///90SAAA=
+    mode: "644"
+- name: decompress .xz as lzma
+  stdout: ""
+  stderr: "lzma: a.xz: File format not recognized\n"
+  status: 1
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAFaGVsbG8KAAAApWCX8ZT2/eAAAR4GwS+kHR+2830BAAAAAARZWg==
+    mode: "644"
+- name: list
+  stdout: ""
+  stderr: "lzma: --list works only on .xz files (--format=xz or --format=auto)\nlzma: Try 'lzmainfo' with .lzma files.\n"
+  status: 1
+  files:
+  - path: a.lzma
+    data64: XQAAgAD//////////wA0GUnujd09Ot///90SAAA=
+    mode: "644"
+- name: lzip cannot be written
+  stdout: ""
+  stderr: "lzma: Compression of lzip files (.lz) is not supported\n"
+  status: 1
+  files:
+  - path: e
+    mode: "644"

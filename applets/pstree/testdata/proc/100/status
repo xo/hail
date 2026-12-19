@@ -1,0 +1,7 @@
+Name:	systemd-journal
+State:	S
+Tgid:	100
+Pid:	100
+PPid:	1
+Uid:	0	0	0	0
+Gid:	0	0	0	0

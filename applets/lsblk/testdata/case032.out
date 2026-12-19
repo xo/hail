@@ -1,0 +1,3 @@
+NAME    TYPE MODEL                                    SERIAL               REV TRAN RQ-SIZE  MQ
+nvme0n1 disk WD_BLACK SN850X 4000GB                   23456789ABCD             nvme    1023   4
+--- status 0

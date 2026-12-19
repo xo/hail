@@ -2138,7 +2138,7 @@ the names and kinds of the flags. Write the help of each applet in the
 words of hail, and the tool that writes the texts of the reference programs
 for the tag `gnuapplets` into files that git ignores (D53).
 
-## W86. The main function as a package, and the module of the full build
+## W86. The main function as a package, and the module of the full build: Done
 
 Move the main function of hail into a package that another module can
 import, and keep `main.go` as the call to it. Make the module
@@ -2150,8 +2150,14 @@ The first part was done on 2026-12-11. Package main is now the package
 `app`, and `main.go` at the root calls `app.Main`. `app.WithApplets` adds
 commands, such as a guest of D52, and `app.WithFiles` gives the files of
 the browser build. The tests of the package main moved with it, under
-`app/`, with `app/testdata/pty` and `app/testdata/wasm`. The module
-`full` is still to make.
+`app/`, with `app/testdata/pty` and `app/testdata/wasm`.
+
+The second part was done on 2026-12-19, in W160. The module
+`github.com/xo/hail/full` is in the folder `full/`. Its `go.mod` requires
+hail with a `replace` to `..`, and its package main calls `app.Main` with
+`app.WithApplets` for its guests. `go build -tags applets,guests` in
+`full/` gives every applet and every guest. `go mod tidy` in the root
+module adds no module of a guest.
 
 ## W87. The cases of the applets and their harness
 
@@ -3946,3 +3952,359 @@ Left for later:
 - `fallocate` has no version for Windows.
 - A program without an extension that is not a script cannot fall back to
   `/bin/sh` on Windows.
+
+## W151. The applets column, colrm, look and rename: Done
+
+A maintainer asked on 2026-12-19 for `column`, `colrm`, `look` and
+`rename` of util-linux 2.42 as applets, in `applets/column`,
+`applets/colrm`, `applets/look` and `applets/rename`. APPLETS.md, in the
+section "column, colrm, look and rename", gives the tiers, the layout of
+`column -t` and the ways in which the applets differ from util-linux.
+
+- `column` fills columns, or rows with `-x`, and makes tables with `-t`,
+  `-J` and `-K`. It takes `-s`, `-o`, `-c`, `-n`, `-N`, `-R`, `-H`, `-T`,
+  `-W`, `-E`, `-O`, `-d`, `-e`, `-l`, `-L`, `-m`, `-S` and
+  `--wrap-separator`. The last of `-t`, `-x`, `-K` and `-J` sets the mode,
+  as in util-linux.
+- `colrm` counts a tab to the next stop of 8 and a backspace as one column
+  back, as util-linux does.
+- `look` searches with the binary search of 4.4BSD. Without a file it
+  reads the file of `WORDLIST`, or `/usr/share/dict/words`, through the
+  file system of the invocation.
+- `rename` renames through the file system of the invocation. The rename
+  of Go refuses a directory as the new name, so the applet gives the
+  errors of rename(2), and replaces an empty directory as rename(2) does.
+- `applets/internal/ulopt` holds the parts that the four share: the
+  message of a wrong flag, and the numbers of `strtoul`.
+
+`appletgolden -fuzz` now knows `column`, `look` and `rename`. On
+2026-12-19 the four files of cases held 296 cases. 9000 random runs of
+each of the three, on three seeds, differed from util-linux in three ways
+only:
+
+- `--=`, which glibc reads as an abbreviation of every long flag.
+- `-C`, which the applet does not take.
+- A rename to or from `/`, whose error depends on the file systems of the
+  host.
+
+## W152. The applets envsubst, sponge, ts, uuencode and uudecode: Done
+
+On 2026-12-19 a maintainer asked for five applets. `envsubst` and `sponge`
+went into the list `other` of the manifest, as tier 1. `ts`, `uuencode`
+and `uudecode` moved from later to tier 2. Each reads its standard input,
+so each has the job `stdin` (D29, W83).
+
+- `applets/envsubst` follows envsubst of GNU gettext-runtime 1.0. The new
+  reference `gettext` of the manifest names it.
+- `applets/sponge` follows sponge of moreutils 0.70. It writes into the
+  file itself, and not through a temporary file and a rename.
+- `applets/ts` follows ts of moreutils 0.70. It reads the clock of the
+  invocation, and reads the timestamps of `-r` with its own rules in
+  place of Date::Parse of Perl. APPLETS.md lists where the two differ.
+- `applets/uuencode` holds `uuencode` and `uudecode`, which follow GNU
+  sharutils 4.15.2. They read their arguments as AutoOpts does, and read
+  no `.sharrc`.
+
+moreutils prints no version, so `appletgolden` names the release that
+the manifest pins in the golden files of `sponge` and `ts`. The goldens
+came from the programs of Arch Linux on the host: gettext 1.0-2,
+moreutils 0.70-1 and sharutils 4.15.2-6. The 153 cases pass in memory
+under Go and TinyGo. Through the standalone binaries and the links to
+hail, 152 pass and one case of `sponge` skips, because root can write a
+file of mode 444.
+
+## W153. The applets unzip and zip: Done
+
+On 2026-12-19 a maintainer asked for `unzip` and `zip` as applets on
+archive/zip of Go. They follow Info-ZIP UnZip 6.00 and Info-ZIP Zip 3.0.
+`unzip` moved from tier Later to tier 3, because Go reads the format.
+`zip` is a new name in the list `other`. Both are in the package
+`applets/zip`. "unzip and zip" in [APPLETS.md](APPLETS.md) gives the
+design and the differences from Info-ZIP.
+
+- `unzip` lists, tests and extracts, with `-l`, `-v`, `-Z`, `-Z1`, `-t`,
+  `-p`, `-d`, `-o`, `-n`, `-q`, `-j`, `-x` and the wildcards of Info-ZIP.
+  An extraction never writes outside its folder, and never writes through
+  a symbolic link of the archive, as `tar` does.
+- `zip` adds, replaces, updates and deletes members, with `-r`, `-j`,
+  `-q`, `-0` to `-9`, `-x`, `-m`, `-u`, `-f`, `-@`, `-d`, `-y`, `-D` and
+  `--out`.
+- Under D63, `zip` writes the bytes of Go. The cases of `zip` write the
+  archive outside the working folder, with `../a.zip` or `--out`, so that
+  the golden answers hold no bytes of an archive. Info-ZIP Zip 3.0 wrote
+  the archives of the cases of `unzip`, so the cases check that the
+  applet reads them. A unit test runs Info-ZIP on a real folder, when it
+  is on `PATH`, and checks the round trip in both directions.
+- `appletgolden` reads the version of Info-ZIP with `-v`, because Info-ZIP
+  reads `--version` as a group of short flags. `appletgen` gives the lines
+  `UnZip 6.00` and `This is Zip 3.0`.
+
+## W154. who, users, pinky, uptime and w: Done
+
+`who`, `users` and `pinky` follow GNU coreutils 9.12. `uptime` and `w`
+follow procps-ng. Each was Later in the manifest, and is now tier 2. The
+section "utmp and the sessions of systemd-logind" of
+[APPLETS.md](APPLETS.md) gives the design.
+
+- `applets/internal/utmp` reads the records of the utmp file of glibc and
+  the sessions of systemd-logind. It applies the rules of gnulib to the
+  default file: it drops a user process that no longer runs, and adds a
+  record of the boot when the file has none.
+- `applets/who` holds `who`, `users` and `pinky`. `applets/uptime` holds
+  `uptime` and `w`.
+- The cases of `who`, `users`, `pinky` and `w` give a utmp file of their
+  own. Their golden answers come from GNU coreutils 9.12 and from
+  procps-ng 4.0.8 with `-any`. The host has 4.0.8, and `src/w.c` is the
+  same in 4.0.7. `uptime` has no cases, because its answer depends on the
+  time up of the host. Its unit tests give it a `/proc` in memory.
+- The unit tests hold what the references wrote in a namespace of mounts,
+  with fixed files over `/proc/uptime`, `/proc/loadavg`, `/run/utmp`,
+  `/run/systemd/sessions`, `/dev/pts`, `/etc/passwd` and `/home`.
+
+What differs from the references:
+
+- `uptime -c` takes the time up from `/proc/uptime`, and procps-ng from
+  `CLOCK_BOOTTIME`.
+- `who --lookup` and `pinky` do no lookup of the name of a host.
+- `pinky` and `w` read `/etc/passwd` only, with no NSS.
+- When a session of systemd-logind has no file, `w -t` prints a login
+  time of 0, where procps-ng prints a number that it did not set.
+- A usage error of `uptime` and `w` prints a line that names `--help`, and
+  not the whole help.
+
+## W155. The applets pstree and lsblk: Done
+
+Both rows of the manifest had the tier Later. `pstree` now has the tier 2
+and follows psmisc 23.7. `lsblk` has the tier 3 and follows util-linux
+2.42. Neither is in the browser build. "pstree and lsblk" in
+[APPLETS.md](APPLETS.md) says what each does and what is off.
+
+- `pstree` reads `/proc` with the reader of the applet `ps`. It draws the
+  default tree with the merged children, as in `2*[sleep]`, and supports
+  `-a`, `-c`, `-g`, `-l`, `-n`, `-p`, `-s`, `-T`, `-u`, `-A`, `-G`, `-U`,
+  and a process ID or a user as the operand.
+- `lsblk` reads `/sys/block`, `/sys/dev/block`, `/proc/self/mountinfo` and
+  `/proc/swaps`, with the properties of udev. It supports the default
+  columns, every column of `-o` and `-O`, `-a`, `-b`, `-d`, `-D`, `-e`,
+  `-f`, `-i`, `-I`, `-J`, `-l`, `-m`, `-n`, `-N`, `-p`, `-P`, `-r`, `-S`,
+  `-t`, `-v`, `-y`, `-z`, `--sysroot` and device operands. The names of
+  the types of partitions came from util-linux.
+- `applets/pstree/testdata/proc` holds a `/proc` of 77 entries.
+  `applets/pstree/testdata/caseNNN.out` holds what psmisc printed with it
+  mounted on `/proc` in a namespace of a user, for 112 cases.
+- `applets/lsblk/testdata/sysroot.yaml` holds a system with SATA, USB,
+  NVMe, RAID, LUKS, LVM, loop, DVD, zram and RAM disks.
+  `applets/lsblk/testdata/caseNNN.out` holds what `lsblk --sysroot` of
+  util-linux printed with it, for 107 cases.
+- The cases in `testdata/applets` hold the errors and the systems with no
+  devices. Their answers do not depend on the host.
+
+Left for later: the flags of each applet that "pstree and lsblk" lists as
+not supported.
+
+## W156. Compression in bzip2, xz and lzma, and gzip under D63: Done
+
+On 2026-12-19 a maintainer asked that `bzip2`, `xz` and `lzma` compress,
+and that `gzip` leave tier 3 under D63. The rows `gzip`, `bzip2`, `xz`,
+`lzma`, `unlzma`, `lzcat` and `xzcat` are now in tier 2.
+
+- `bzip2` follows bzip2 1.0.8. The package `applets/bzip2` holds `bzip2`,
+  `bunzip2` and `bzcat`, with the passes of the flags, the messages and
+  the statuses of bzip2.c. It compresses with
+  `github.com/dsnet/compress/bzip2`, which is under the BSD license.
+- `xz` and `lzma` follow XZ Utils 5.8.5. They compress with
+  `github.com/ulikunitz/xz`, and the applet writes the container of `.xz`
+  itself, with the checks none, CRC32, CRC64 and SHA-256 and
+  `--block-size`. The raw format reads and writes LZMA2 with the preset.
+  `xz --list` reads the index of each stream from the end of the file, and
+  writes the table, the table of `-v` and the lines of `--robot`.
+- `gzip` compresses as before. `gzip -lv` now writes the method, the check
+  and the time, `-q` hides the heading and the totals of `-l`, and the
+  last of `-q` and `-v` wins, as in GNU gzip.
+- `applettest.RoundTrip` runs the reference when it is on the path. Each
+  package checks that the reference reads what the applet writes, and
+  that the applet reads what the reference writes.
+- The golden answers hold no compressed bytes of the applets, except for
+  no data, where the bytes are the same. The cases that decompress hold
+  bytes that the applet wrote.
+
+docs/APPLETS.md, under "Compressors", lists what differs from the
+references. The module of `xz` and the copy of the writer of `bzip2` build
+and run under TinyGo.
+
+Left for later:
+
+- `xz -lvv`, which reads the header of each block.
+- The chains of filters of `xz`, such as `--x86` and `--lzma2=dict=`.
+
+On 2026-12-19 the maintainer decided that hail copies only the writer of
+`github.com/dsnet/compress/bzip2` and drops the module, because the module
+is not maintained. Its only tag is from 2019. The copy is in
+`applets/bzip2/internal/bzip2w`, at commit 39efe44ab707, with the license
+of dsnet. It holds the writer, the transforms and the prefix encoder, and
+not the reader. Each change of hail in it has a comment that starts with
+`hail:`, and the copy does not follow the module. Its tests write with the
+copy and read with `compress/bzip2`.
+
+## W157. wget, nc and netcat: Done
+
+The applets `wget`, `nc` and `netcat` reach the network. Before W157, the
+host gave an applet only connections that write, for `logger`. Two new
+parts of `Host` hold the network now (D49): `Resolver` looks up the
+addresses of a name, and `Sockets` opens connections, listeners and
+sockets of datagrams over TCP, UDP and sockets of Unix. Each socket closes
+when the context of the applet ends. `inv.TLSClient` starts TLS on a
+connection and returns each fault of the certificate of the server.
+`inv.ReadInput` reads the standard input until a channel closes, for the
+copy of `nc` in both directions.
+
+- `wget` follows GNU Wget 1.25.0. It speaks HTTP/1.1 itself, and keeps the
+  files, the exit statuses and the lines of `-nv` and `-S` of wget (D64).
+  docs/APPLETS.md lists the flags that are in and out.
+- `nc` and `netcat` follow OpenBSD netcat 1.239 of Debian, in connect mode
+  and listen mode, over TCP, UDP and sockets of Unix.
+- A build by TinyGo on Linux makes the system calls of the sockets itself,
+  because the package `net` of TinyGo has no sockets of Unix, no local
+  address and no `CloseWrite`. Its `crypto/tls` sends data without TLS, so
+  `inv.TLSClient` fails there, and `wget` has no HTTPS. The other builds
+  of TinyGo and the WebAssembly builds have no sockets.
+- `internal/errtext` gives the text of glibc for the errors of sockets on
+  every system, such as "Connection refused".
+- The tests of both packages run the reference and the applet against
+  servers on 127.0.0.1, and need no other network.
+
+Left for later:
+
+- `wget` has no recursion, no FTP, no cookies and no authentication other
+  than Basic.
+- `nc` has no proxy, and no options of sockets such as `-T` and `-I`.
+
+## W158. The applet jq, on gojq: Done
+
+The maintainer decided on 2026-12-19 that `jq` is an applet that runs
+gojq, the module `github.com/itchyny/gojq`, with the exception to rule 2
+of D47 that `awk` has (D62). "jq" in [APPLETS.md](APPLETS.md) holds the
+decision and the differences.
+
+- `applets/jq` reads its command line as jq 1.8.2 reads it. It writes
+  each value, the colors of `JQ_COLORS` and the messages as jq writes
+  them.
+- hail imports gojq v0.12.21 and keeps no copy. The options of gojq give
+  it the input, the environment and the modules from the invocation. A
+  module that the applet loads first hides `now`, `localtime`,
+  `strflocaltime` and `strptime` of gojq, which read the clock and the
+  zone of the process.
+- The manifest gives `jq` the list `other`, the tier 3 and the reference
+  jq 1.8.2. `appletvet` allows gojq and `github.com/itchyny/timefmt-go`.
+
+The 143 cases in `testdata/applets/jq.yaml` that run pass under Go and
+TinyGo against the answers of jq 1.8.2. Fifteen more record a difference
+and are skipped. `TestOwnAnswers` checks the answers of the applet where
+it differs, and `TestClock` checks the clock and the zone.
+
+## W159. The applet curl: Done
+
+The maintainer decided on 2026-12-19 that `curl` is an applet with the
+flags that scripts use most, over HTTP and HTTPS (D64). Its reference is
+curl 8.24.0. Its row in `applets/manifest.yaml` has the list `other` and
+tier 3. The section "curl" of [APPLETS.md](APPLETS.md) lists what is in and
+what is out.
+
+- `applets/curl` writes each request itself and reads each response with
+  `http.ReadResponse` of net/http. It records the bytes of the headers as
+  they come, so that `-i` and `-D` write them as the server sent them.
+- The applet reaches the network through the part `Sockets` of the host,
+  and starts TLS through `inv.TLSClient`. W157 added both for `nc` and
+  `wget`. This worktree holds a copy of those files of W157, which must be
+  the same when the two merge. `internal/cmd/appletvet` allows them the
+  rules network, system and import.
+- `internal/cmd/appletvet` allows the functions of net/http that read the
+  bytes that an applet hands them, such as `ReadResponse` and
+  `ParseTime`. It refuses the client, the transport and their variables.
+- `applets/curl/compare_test.go` runs the curl of the host and the applet
+  against the same servers of httptest on 127.0.0.1, over HTTP, HTTPS, a
+  proxy and a Unix socket. The YAML cases cover the faults of the
+  arguments and connections to a closed port. No test needs the internet.
+- Under TinyGo the applet speaks HTTP. HTTPS fails with the status 1, as a
+  curl built without TLS fails, because the crypto/tls of TinyGo sends the
+  data without TLS on a host.
+
+Left for later:
+
+- The certificate of a client, `--cert` and `--key`, needs a field in
+  `applet.TLSOptions`.
+- HTTP/2, brotli, zstd and the expansion of `{}` and `[]` in a URL.
+
+## W160. Python and Perl as guests of the full build: Done
+
+Add `python3`, `python` and `perl` as guests of the module `full`, as D65
+decides. Each is an `applet.Command` that runs as a copy of hail (D52).
+
+Done on 2026-12-19, with go-python v0.4.0 (pythonwasm2go v0.4.0) and
+go-perl v0.4.0 (perlwasm2go v0.3.2):
+
+- `full/main.go` is the package main of the module `full` (W86). The files
+  `full/guest_python.go` and `full/guest_perl.go` add each guest behind
+  its tag, `guest_python`, `guest_perl` or `guests`.
+- `full/guests/python` has a front end of its own on the API of go-python.
+  The package `cli` of go-python starts each interpreter in the directory
+  `/`, and unpacks the standard library into a new directory under the
+  temporary directory at each start without removing it. The guest starts
+  in the directory of the process, keeps the library in memory at
+  `/usr/lib/hail/python3.14`, and adds `-m`, a program on the standard
+  input and `-u`.
+- go-python has no `subprocess._fork_exec` and no `os.system`, because
+  CPython on WebAssembly has no fork. A short program of Python gives
+  both through `os.posix_spawn` before the program runs, so that
+  `subprocess.run(["ls"])`, `cwd=` and `os.system` work.
+- `full/guests/perl` reads the command line of perl in `switches.go`,
+  because go-perl keeps its own reader in an internal package. It takes
+  the switches of perlrun except `-d`, `-D`, `-u` and `-V`, and the
+  variable `PERL5OPT`. The program is the process (`HostProcess`), with
+  `fork`, the descriptors of the process and the system logger.
+- The tests in `full/` run each guest as a copy of the test binary, with
+  a limit of time, and compare it with the `python3` and the `perl` of the
+  host where they are on PATH. They cover `-c`, a script with arguments,
+  the standard input, `-m`, `import json, re, os, subprocess`, `sys.exit`,
+  an uncaught exception, `perl -e`, `-ne`, `-lane`, `-F`, `-pi`, `-0777`,
+  `-M`, `system`, `exit`, `die`, a signal, and the guests through the
+  shell from a link on PATH. The job `full` of CI builds and tests the
+  module on Linux, and vets it for Windows and macOS.
+
+The sizes on Linux on amd64, in MB, for W88:
+
+| Build of `full` | Size | Without symbols |
+| --- | ---: | ---: |
+| `-tags applets` | 30.42 | 21.50 |
+| `-tags applets,guest_python` | 67.45 | 46.69 |
+| `-tags applets,guest_perl` | 70.35 | 52.44 |
+| `-tags applets,guests` | 107.24 | 77.52 |
+
+Python adds 25.19 MB without symbols, and Perl 30.94 MB. On the same
+host, `python3 -c pass` took 0.05 s and 74 MB of memory, and `perl -e 1`
+took 0.10 s and 42 MB. Perl unpacks its standard library once for each
+user, 38 MB under `~/.cache/go-perl`.
+
+What does not work:
+
+- A child of a guest does not start through `proc` (D65). Each module
+  starts it in its own code, with `os/exec` or `syscall.StartProcess`.
+- `python3` has no interactive mode. A command line with no program
+  reads the program from the standard input only when that is not a
+  terminal.
+- `-B`, `-b`, `-d`, `-E`, `-I`, `-O`, `-P`, `-q`, `-R`, `-s`, `-S`, `-v`,
+  `-x`, `-W` and `-X` of python change nothing.
+- An error of a child in Python gives the numbers of errors of WASI, as
+  in `[Errno 44] No such file or directory`, where CPython gives 2.
+- subprocess cannot give a child `preexec_fn`, a session, a process group,
+  a user, groups or a umask.
+- `sys.executable` and `$^X` name the guest only when a link named after
+  it started it. Under `hail --applet=python3` `sys.executable` is empty,
+  and `$^X` names hail.
+- perl ends with status 255 for a command line that it refuses, where
+  perl gives the value of `errno`, such as 25.
+- Perl is not in the builds for 32 bits (D65), and neither guest is in a
+  build of TinyGo or of the browser.
+
+A fix for 32 bits is open upstream as goccy/go-perl#29. When it is in a
+release of go-perl, Perl can go into the builds for 32 bits.

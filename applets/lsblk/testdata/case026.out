@@ -1,0 +1,28 @@
+NAME          FSTYPE            FSVER            LABEL                     UUID                                   FSAVAIL FSUSE% MOUNTPOINTS
+loop0         squashfs          4.0                                                                                              /hail-test/snap/core
+sda                                                                                                                              
+|-sda1        vfat              FAT32            EFI                       C754-7AD3                                             
+`-sda2        crypto_LUKS       2                                          e914f1cf-c9d8-4c8d-8602-f7964494be52                  
+  `-cryptroot LVM2_member       LVM2 001                                   Xy12Ab-Cd34-Ef56-Gh78-Ij90-Kl12-Mn34Op                
+    |-vg-root ext4              1.0              root                      77bc3263-547d-41d8-aff9-ea5d5451f9c8                  /hail-test
+    `-vg-home btrfs             1                my home                   1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9                  /hail-test/snap
+                                                                                                                                 /hail-test/home
+sdb                                                                                                                              
+`-sdb1        exfat             1.0              USB STICK                 1A2B-3C4D                                             /hail-test/media/USB STICK
+sdc                                                                                                                              
+`-sdc1        linux_raid_member 1.2              host:0                    aaaa1111-bbbb-2222-cccc-3333dddd4444                  /hail-test/raid\x09two
+  |                                                                                                                              /hail-test/raid\one
+  `-md0       ext4              1.0              backup                    5555aaaa-6666-bbbb-7777-cccc8888dddd                  /hail-test/a-backup
+                                                                                                                                 /hail-test/backup
+sdd                                              Ab\x5cx5\x5cxzz                                                                 
+`-sdd1        linux_raid_member 1.2              host:0                    aaaa1111-bbbb-2222-cccc-3333dddd4444                  
+  `-md0       ext4              1.0              backup                    5555aaaa-6666-bbbb-7777-cccc8888dddd                  /hail-test/a-backup
+                                                                                                                                 /hail-test/backup
+sr0           iso9660           Joliet Extension a"b\c$d`e\x09f\xc3\xa9g'h 2024-01-15-10-20-30-00                                
+zram0         swap              1                zram0                     3e3e3e3e-1111-2222-3333-444444444444                  [SWAP]
+nvme0n1                                                                                                                          
+|-nvme0n1p1   vfat              FAT32                                      ABCD-1234                                             /hail-test/efi
+|                                                                                                                                /hail-test/boot
+|-nvme0n1p2   swap              1                                          40f9bc5c-72f2-45d3-8eb1-e29adb64faa5                  [SWAP]
+`-nvme0n1p3   xfs                                data                      99999999-8888-7777-6666-555555555555                  
+--- status 0

@@ -109,6 +109,21 @@ var hail = &policy{
 			reason: "ReadConsoleInputW takes pointers, and golang.org/x/sys/windows has no wrapper for it",
 		},
 		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"sockets_net.go", "sockets_tinygo_linux.go"},
+			rules: []string{"network", "system", "import"},
+			reason: "the sockets of the system are the part of Host that looks up names and opens connections, listeners and sockets of datagrams " +
+				"for nc and wget (D49, W157). A build by TinyGo on Linux makes the system calls of the sockets itself, " +
+				"because its package net has no sockets of Unix, no local address and no CloseWrite",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"tls_go.go"},
+			rules: []string{"import"},
+			reason: "inv.TLSClient starts TLS on a connection that the sockets of Host opened, and checks the chain of the server with crypto/x509, " +
+				"so that wget writes each fault of the certificate as GNU Wget does (W157)",
+		},
+		{
 			pkg:    "github.com/xo/hail/applet",
 			files:  []string{"debug_on.go"},
 			rules:  []string{"system"},

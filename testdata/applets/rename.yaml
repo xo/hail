@@ -1,0 +1,228 @@
+# The cases of the applet rename (D51). internal/cmd/appletgolden records
+# the answers of rename of util-linux to them in golden/rename.yaml.
+cases:
+  - name: one file
+    args: [rename, foo, bar, foo.txt]
+    files:
+      - {path: foo.txt, data: "x"}
+  - name: many files
+    args: [rename, .htm, .html, a.htm, b.htm, c.txt]
+    files:
+      - {path: a.htm, data: "a"}
+      - {path: b.htm, data: "b"}
+      - {path: c.txt, data: "c"}
+  - name: only the first match
+    args: [rename, a, X, banana]
+    files:
+      - {path: banana, data: "x"}
+  - name: the last match
+    args: [rename, -l, a, X, banana]
+    files:
+      - {path: banana, data: "x"}
+  - name: every match
+    args: [rename, -a, a, X, banana]
+    files:
+      - {path: banana, data: "x"}
+  - name: every match long
+    args: [rename, --all, an, X, banana]
+    files:
+      - {path: banana, data: "x"}
+  - name: no match
+    args: [rename, z, y, a]
+    files:
+      - {path: a, data: "x"}
+  - name: some match
+    args: [rename, a, b, a, c]
+    files:
+      - {path: a, data: "x"}
+      - {path: c, data: "y"}
+  - name: an empty from
+    args: [rename, "", pre-, a]
+    files:
+      - {path: a, data: "x"}
+  - name: an empty from with all
+    args: [rename, -a, "", "-", ab]
+    files:
+      - {path: ab, data: "x"}
+  - name: an empty to
+    args: [rename, .bak, "", f.bak]
+    files:
+      - {path: f.bak, data: "x"}
+  - name: the same name
+    args: [rename, a, a, a]
+    files:
+      - {path: a, data: "x"}
+  - name: verbose
+    args: [rename, -v, a, b, a1, a2]
+    files:
+      - {path: a1, data: "1"}
+      - {path: a2, data: "2"}
+  - name: no act
+    args: [rename, -n, a, b, a1]
+    files:
+      - {path: a1, data: "1"}
+  - name: no act and verbose
+    args: [rename, -nv, a, b, a1, c]
+    files:
+      - {path: a1, data: "1"}
+      - {path: c, data: "2"}
+  - name: only the last part of a path
+    args: [rename, d, X, d/d]
+    files:
+      - {path: d, dir: true}
+      - {path: d/d, data: "x"}
+  - name: a from with a slash works on the whole path
+    args: [rename, -v, d/a, d/b, d/a]
+    files:
+      - {path: d, dir: true}
+      - {path: d/a, data: "x"}
+  - name: a directory with slashes at the end
+    args: [rename, -v, dir, top, dir//]
+    files:
+      - {path: dir, dir: true}
+      - {path: dir/f, data: "x"}
+  - name: replaces an existing file
+    args: [rename, a, b, a]
+    files:
+      - {path: a, data: "new"}
+      - {path: b, data: "old"}
+  - name: no overwrite
+    args: [rename, -o, a, b, a, a2]
+    files:
+      - {path: a, data: "new"}
+      - {path: a2, data: "2"}
+      - {path: b, data: "old"}
+  - name: no overwrite verbose
+    args: [rename, -vo, a, b, a]
+    files:
+      - {path: a, data: "new"}
+      - {path: b, data: "old"}
+  - name: interactive yes
+    args: [rename, -i, a, b, a]
+    stdin: "y\n"
+    files:
+      - {path: a, data: "new"}
+      - {path: b, data: "old"}
+  - name: interactive no
+    args: [rename, -iv, a, b, a]
+    stdin: "n\n"
+    files:
+      - {path: a, data: "new"}
+      - {path: b, data: "old"}
+  - name: interactive at the end of the input
+    args: [rename, -i, a, b, a]
+    files:
+      - {path: a, data: "new"}
+      - {path: b, data: "old"}
+  - name: interactive with two answers
+    args: [rename, -i, a, b, a1, a2]
+    stdin: "Yes\nno\n"
+    files:
+      - {path: a1, data: "1"}
+      - {path: a2, data: "2"}
+      - {path: b1, data: "old1"}
+      - {path: b2, data: "old2"}
+  - name: interactive and a new name that does not exist
+    args: [rename, -i, a, b, a]
+    files:
+      - {path: a, data: "new"}
+  - name: no act with no overwrite
+    args: [rename, -nvo, a, b, a, a2]
+    files:
+      - {path: a, data: "new"}
+      - {path: a2, data: "2"}
+      - {path: b, data: "old"}
+  - name: a missing file
+    args: [rename, a, b, nofile, a]
+    files:
+      - {path: a, data: "x"}
+  - name: only a missing file
+    args: [rename, a, b, nofile]
+  - name: a rename that fails
+    args: [rename, a, nodir/a, a]
+    files:
+      - {path: a, data: "x"}
+  - name: a symbolic link is renamed itself
+    args: [rename, l, m, l]
+    files:
+      - {path: t, data: "x"}
+      - {path: l, link: t}
+  - name: the target of a symbolic link
+    args: [rename, -sv, old, new, l]
+    files:
+      - {path: old, data: "x"}
+      - {path: l, link: old}
+  - name: the target of a link in a directory
+    args: [rename, -s, o, n, l]
+    files:
+      - {path: d, dir: true}
+      - {path: l, link: d/old}
+  - name: the target of a link with no match
+    args: [rename, -s, z, n, l]
+    files:
+      - {path: l, link: t}
+  - name: the target of a link that is not a link
+    args: [rename, -s, a, b, a]
+    files:
+      - {path: a, data: "x"}
+  - name: the target of a link with no act
+    args: [rename, -snv, t, u, l]
+    files:
+      - {path: l, link: t}
+  - name: the target of a link with no overwrite
+    args: [rename, -svo, t, u, l]
+    files:
+      - {path: l, link: t}
+      - {path: u, data: "x"}
+  - name: the target of a link with every match
+    args: [rename, -sa, a, b, l]
+    files:
+      - {path: l, link: aaa}
+  - name: all and last
+    args: [rename, -a, -l, a, b, a]
+  - name: interactive and no overwrite
+    args: [rename, -i, -o, a, b, a]
+  - name: a file onto a directory
+    args: [rename, f1, d, f1]
+    files:
+      - {path: f1, data: "x"}
+      - {path: d, dir: true}
+  - name: a directory onto an empty directory
+    args: [rename, -v, e1, d, e1]
+    files:
+      - {path: e1, dir: true}
+      - {path: e1/f, data: "x"}
+      - {path: d, dir: true}
+  - name: a directory onto a directory that is not empty
+    args: [rename, e1, d, e1]
+    files:
+      - {path: e1, dir: true}
+      - {path: d, dir: true}
+      - {path: d/f, data: "x"}
+  - name: no overwrite of a new name that ends in a slash
+    args: [rename, -v, -o, d, f1/, d]
+    files:
+      - {path: d, dir: true}
+      - {path: f1, data: "x"}
+  - name: last and all
+    args: [rename, -l, -a, a, b, a]
+  - name: no overwrite and interactive
+    args: [rename, -l, -o, -i, -a, a, b, a]
+  - name: the same from and to with a missing file
+    args: [rename, -v, m, m, missing]
+  - name: not enough operands
+    args: [rename, a, b]
+  - name: no operands
+    args: [rename]
+  - name: the end of the flags
+    args: [rename, --, -a, b, -a]
+    files:
+      - {path: -a, data: "x"}
+  - name: an unknown flag
+    args: [rename, -x, a, b, c]
+  - name: an unknown long flag
+    args: [rename, --foo, a, b, c]
+  - name: verbose long
+    args: [rename, --verbose, --no-act, a, b, a]
+    files:
+      - {path: a, data: "x"}

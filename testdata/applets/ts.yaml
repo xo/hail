@@ -1,0 +1,87 @@
+# The cases of the applet ts (D51). internal/cmd/appletgolden records the
+# answers of ts of moreutils to them in golden/ts.yaml. ts reads the clock,
+# so the cases give a format without the time of day, or times in the
+# input with -r. The unit tests fix the clock for the rest.
+cases:
+  - name: a format with no time
+    args: [ts, X]
+    stdin: "a\n\nb"
+  - name: an empty format
+    args: [ts, ""]
+    stdin: "a\n"
+  - name: a percent sign
+    args: [ts, "%%"]
+    stdin: "a\n"
+  - name: an empty input
+    args: [ts]
+  - name: incremental
+    args: [ts, -i, "%H:%M"]
+    stdin: "a\nb\n"
+  - name: since the start
+    args: [ts, -s, "%H:%M"]
+    stdin: "a\nb\n"
+  - name: monotonic with a format
+    args: [ts, -m, "-"]
+    stdin: "a\n"
+  - name: two dashes before a flag
+    args: [ts, --i, "%H:%M"]
+    stdin: "a\n"
+  - name: a flag in capitals
+    args: [ts, -I, "%H:%M"]
+    stdin: "a\n"
+  - name: a dash dash
+    args: [ts, --, "-r"]
+    stdin: "a\n"
+  - name: a flag after the format
+    args: [ts, "%H:%M", -i]
+    stdin: "a\n"
+  - name: relative to a format
+    args: [ts, -r, "%Y-%m-%d %H:%M:%S %z"]
+    stdin: |
+      2026-12-19T10:00:00.123Z iso
+      2026-12-19T10:00:00Z needs a fraction
+      2026-12-19 10:00:00 plain
+      Sat, 16 Jun 94 07:29:35 GMT rfc
+      16 Jun 1994 07:29:35 +0200 rfc with an offset
+      Sat 16 Jun 94 07:29:35 PST rfc with a zone
+      1 Jun 94 07:29:35 +0100 one digit of the day
+      16 Jun 2094 07:29:35 a later year
+      16 Jun 69 07:29:35 69
+      16 Jun 68 07:29:35 68
+      [19/Dec/2026:10:00:00 +0000] apache
+      21/dec/93 17:05 a year after a slash
+      1797661142 a number
+      no time here 12:00
+      16 Jun 94 07:29:35 GMTX a word after the zone
+      xDec 19 10:00:00 no boundary
+    env: [TZ=Asia/Tokyo]
+  - name: relative in another zone
+    args: [ts, -r, "%F %T %Z"]
+    stdin: "2026-12-19T10:00:00.5 local\n2026-12-19T10:00:00,5Z utc\n16 Jun 94 07:29:35 CET\n16 Jun 94 07:29:35 EDT\n"
+    env: [TZ=America/New_York]
+  - name: relative with no stamp
+    args: [ts, -r]
+    stdin: "nothing here\n"
+  - name: two stamps on a line
+    args: [ts, -r, "%Y"]
+    stdin: "from 16 Jun 1994 07:29:35 to 17 Jun 1995 08:00:00 +0000.\n"
+    env: [TZ=UTC]
+  - name: an unknown flag
+    args: [ts, -x]
+    stdin: "a\n"
+  - name: two unknown flags
+    args: [ts, -x, --yy]
+    stdin: "a\n"
+  - name: a cluster of flags
+    args: [ts, -ri]
+    stdin: "a\n"
+  - name: a flag with a value
+    args: [ts, -r=1]
+    stdin: "a\n"
+  - name: two formats
+    args: [ts, a, b]
+    stdin: "a\n"
+  - name: the flags end at the format with POSIXLY_CORRECT
+    args: [ts, X, -r]
+    stdin: "a\n"
+    env: [POSIXLY_CORRECT=1]

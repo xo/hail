@@ -1,0 +1,70 @@
+# The cases of the applet netcat, the same program as nc (D51, W157).
+# internal/cmd/appletgolden records the answers of OpenBSD netcat, the
+# build of Debian, to them in golden/netcat.yaml. A case does not reach
+# the network: it fails before it connects, or names the closed port 1 of
+# 127.0.0.1. The tests in applets/nc run netcat and the applet against
+# listeners of the test.
+cases:
+  - name: no arguments
+    args: [netcat]
+  - name: an unknown option
+    args: [netcat, -Q]
+  - name: an option without its value
+    args: [netcat, -w]
+  - name: a bad timeout
+    args: [netcat, -w, x, 127.0.0.1, "1"]
+  - name: a timeout of zero
+    args: [netcat, -w, "0", 127.0.0.1, "1"]
+  - name: a bad quit timer
+    args: [netcat, -q, x, 127.0.0.1, "1"]
+  - name: a bad interval
+    args: [netcat, -i, x, 127.0.0.1, "1"]
+  - name: a bad receive limit
+    args: [netcat, -W, x, 127.0.0.1, "1"]
+  - name: scan and listen
+    args: [netcat, -z, -l, -p, "1"]
+  - name: keep without listen
+    args: [netcat, -k, 127.0.0.1, "1"]
+  - name: no port
+    args: [netcat, 127.0.0.1]
+  - name: listen without a port
+    args: [netcat, -l, -s, 127.0.0.1]
+  - name: listen with a source and an operand
+    args: [netcat, -l, -s, 127.0.0.1, "1"]
+  - name: listen with a port and a host
+    args: [netcat, -l, -p, "1", 127.0.0.1]
+  - name: listen with three operands
+    args: [netcat, -l, 127.0.0.1, "1", "2"]
+  - name: a closed port
+    args: [netcat, -z, 127.0.0.1, "1"]
+  - name: a closed port with -v
+    args: [netcat, -zv, 127.0.0.1, "1"]
+  - name: a range of closed ports
+    args: [netcat, -zv, 127.0.0.1, "1-3"]
+  - name: a reversed range
+    args: [netcat, -zv, 127.0.0.1, "3-1"]
+  - name: a timeout to a closed port
+    args: [netcat, -zvw, "1", 127.0.0.1, "1"]
+  - name: a port that is too large
+    args: [netcat, -zv, 127.0.0.1, "70000"]
+  - name: a port that is too small
+    args: [netcat, -zv, 127.0.0.1, "0"]
+  - name: a port that is not a number
+    args: [netcat, -zv, 127.0.0.1, "no-such-service"]
+  - name: a name with -n
+    args: [netcat, -n, -zv, localhost, "1"]
+  - name: an address of IPv6 with -4
+    args: [netcat, "-4", -zv, "::1", "1"]
+  - name: an address of IPv4 with -6
+    args: [netcat, "-6", -zv, 127.0.0.1, "1"]
+  - name: a socket of Unix that is not there
+    args: [netcat, -U, nosock]
+    skipos: {windows: "Windows has no sockets of Unix for nc"}
+  - name: a socket of Unix without a path
+    args: [netcat, -U]
+  - name: a flag that the applet does not have
+    args: [netcat, -x, "h:1", 127.0.0.1, "1"]
+    skip: "the applet has no proxy, and ends with a message"
+  - name: the help
+    args: [netcat, -h]
+    skip: "the help of hail has its own words (D53)"

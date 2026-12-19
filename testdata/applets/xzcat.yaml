@@ -1,5 +1,5 @@
 # The cases of the applet xzcat (D51, W121), with lzcat. internal/cmd/appletgolden
-# records the answers of xzcat of XZ Utils 5.8.4 in golden/xzcat.yaml.
+# records the answers of xzcat of XZ Utils 5.8.5 in golden/xzcat.yaml.
 cases:
   - name: one stream
     args: ["xzcat", "h.xz"]
