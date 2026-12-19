@@ -276,6 +276,7 @@ func (b *byteReader) signaled() bool {
 			// Ctrl-C ends the line on the screen, as in bash.
 			_, _ = io.WriteString(s.files.writer(2), "\n")
 		}
+		s.fam.dropInterrupt()
 		b.status = 130
 		return false
 	}

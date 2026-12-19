@@ -245,11 +245,12 @@ func (h *sigHub) receive(n int, ch chan os.Signal) {
 		if h.expected(n) || n == sigPIPE && h.ownPipe() {
 			continue
 		}
-		if n == sigINT && !h.intTrap.Load() {
+		if n == sigINT {
 			// Ctrl-C stops the loops of an interactive shell at once, and
 			// a command that waits for input. With a trap, bash runs the
 			// trap instead, and goes on with the command.
-			h.fam.interruptIfInteractive()
+			h.fam.receiveInt(!h.intTrap.Load())
+			continue
 		}
 		h.fam.top.push(n)
 	}

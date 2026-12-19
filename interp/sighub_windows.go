@@ -50,7 +50,8 @@ func (h *sigHub) receive() {
 		if n == sigINT {
 			// Ctrl-C stops the loops of an interactive shell at once, and
 			// a command that waits for input.
-			h.fam.interruptIfInteractive()
+			h.fam.receiveInt(true)
+			continue
 		}
 		h.fam.top.push(n)
 	}

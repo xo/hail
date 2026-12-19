@@ -68,6 +68,10 @@ type family struct {
 	// interrupted is true after the user pressed Ctrl-C while a command of
 	// an interactive shell ran (Shell.Interrupt).
 	interrupted atomic.Bool
+	// intMu holds together the two steps of a SIGINT that reaches the
+	// shell at the top (receiveInt), so that a read that gave up its line
+	// for the signal drops the queued copy of it (dropInterrupt).
+	intMu sync.Mutex
 	// interactive is true when the shell at the top is interactive, for
 	// the receiver of signals.
 	interactive atomic.Bool
@@ -110,6 +114,30 @@ func (f *family) interruptIfInteractive() {
 		f.interrupted.Store(true)
 		f.top.wake()
 	}
+}
+
+// receiveInt acts on a SIGINT that reached the shell at the top: when
+// interrupt is true, it abandons the command that runs, as
+// interruptIfInteractive does. Then it queues the signal for its trap or its
+// default action.
+func (f *family) receiveInt(interrupt bool) {
+	f.intMu.Lock()
+	defer f.intMu.Unlock()
+	if interrupt {
+		f.interruptIfInteractive()
+	}
+	f.top.push(sigINT)
+}
+
+// dropInterrupt drops the SIGINT that waits in the queue of the shell at the
+// top, after a read gave up its line for it. The default action of the
+// queued copy would interrupt the next read, and the shell would show its
+// prompt twice. It waits for receiveInt to queue the signal, when the read
+// woke between its two steps.
+func (f *family) dropInterrupt() {
+	f.intMu.Lock()
+	defer f.intMu.Unlock()
+	f.top.drop(sigINT)
 }
 
 // takeTask counts a new goroutine of a subshell. It fails past maxTasks.
