@@ -4308,3 +4308,27 @@ What does not work:
 
 A fix for 32 bits is open upstream as goccy/go-perl#29. When it is in a
 release of go-perl, Perl can go into the builds for 32 bits.
+
+## W161. A universal build for macOS in each release: Done
+
+The maintainer asked on 2026-12-20 for a universal build for macOS in each
+release. A universal binary holds the code for amd64 and for arm64, and
+macOS runs the half for its processor.
+
+- The job `build_for_macos_universal` of `.github/workflows/release.yml`
+  runs on a macOS runner after the job `build`. It takes the two archives
+  for darwin, joins the two binaries with `lipo`, and archives the result
+  as `hail-VERSION-darwin-universal.tar.bz2` with `LICENSE`. Only macOS
+  has `lipo`, so this is the one job of a release that does not run on
+  Linux.
+- The job makes sure that the binary holds `x86_64 arm64` and that it
+  prints the version of the tag. It runs the half for arm64, and the half
+  for amd64 through Rosetta when the runner has it.
+- The release keeps the two archives for darwin. The workflows `APT`,
+  `RPM` and `Homebrew` do not read an archive for darwin, so they do not
+  change.
+- On 2026-12-20 the steps that join and archive ran on Linux against the
+  darwin archives of v0.2.0, with `llvm-lipo` in place of `lipo`. The
+  universal binary ran in the macOS VM, which is on x86_64. Its half for
+  arm64 keeps the ad hoc signature that Go gives it. The next tag runs the
+  half for arm64 on the runner.

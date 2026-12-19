@@ -90,6 +90,65 @@ jobs:
             build/*/*/*.zip
           if-no-files-found: error
 
+  # the universal build for macOS joins the builds for amd64 and arm64 into
+  # one binary. lipo joins them, and only macOS has lipo. The runner runs the
+  # half for arm64, and the half for amd64 through Rosetta when it has it
+  build_for_macos_universal:
+    name: Build for darwin/universal
+    needs: build
+    runs-on: macos-15
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: dist-darwin-*
+      - name: Join
+        run: |
+          dir=build/darwin/universal
+          mkdir -p "$dir"
+          for arch in amd64 arm64; do
+            mkdir -p "unpack/$arch"
+            tar -C "unpack/$arch" -xjf "dist-darwin-$arch/darwin/$arch/$APP-${VER#v}-darwin-$arch.tar.bz2"
+          done
+          lipo -create -output "$dir/$APP" "unpack/amd64/$APP" "unpack/arm64/$APP"
+          cp unpack/arm64/LICENSE "$dir"
+          echo "DIR=$dir" >> "$GITHUB_ENV"
+      - name: Check the binary
+        run: |
+          archs=$(lipo -archs "$DIR/$APP")
+          if [ "$archs" != "x86_64 arm64" ]; then
+            echo "::error::$DIR/$APP has the architectures '$archs', want 'x86_64 arm64'"
+            exit 1
+          fi
+          want="hail, version $VER"
+          got=$("$DIR/$APP" --version | head -1)
+          if [ "$got" != "$want" ]; then
+            echo "::error::$DIR/$APP on arm64 printed '$got', want '$want'"
+            exit 1
+          fi
+          if arch -x86_64 /usr/bin/true 2>/dev/null; then
+            got=$(arch -x86_64 "$DIR/$APP" --version | head -1)
+            if [ "$got" != "$want" ]; then
+              echo "::error::$DIR/$APP on x86_64 printed '$got', want '$want'"
+              exit 1
+            fi
+          else
+            echo "::notice::the runner has no Rosetta, so the half for amd64 did not run"
+          fi
+          echo "$DIR/$APP: $archs, $got"
+      - name: Archive
+        run: |
+          name=$APP-${VER#v}-darwin-universal
+          tar -C "$DIR" -cjf "$DIR/$name.tar.bz2" "$APP" LICENSE
+          tar -jvtf "$DIR/$name.tar.bz2"
+          shasum -a 256 "$DIR"/*
+      - name: Archive artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-darwin-universal
+          path: build/*/*/*.tar.bz2
+          if-no-files-found: error
+
   # the builds for WebAssembly by TinyGo, without debug information. The page
   # of the browser build ships the build of TinyGo (D22). Only TinyGo builds
   # wasip2 (W31)
@@ -150,6 +209,7 @@ jobs:
     name: Draft Release
     needs:
       - build
+      - build_for_macos_universal
       - build_for_wasm
     runs-on: ubuntu-latest
     permissions:
