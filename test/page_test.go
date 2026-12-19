@@ -83,6 +83,14 @@ func TestPage(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
+			// The page gives the shell the time zone of the browser in TZ.
+			err := chromedp.Do(ctx, chromedp.Func(func(ctx context.Context, tg *chromedp.Target) error {
+				_, err := cdp.Call(ctx, tg, emulation.SetTimezoneOverride, emulation.SetTimezoneOverrideParams{TimezoneID: zone})
+				return err
+			}))
+			if err != nil {
+				t.Fatal(err)
+			}
 			if err := chromedp.Do(ctx, chromedp.Navigate(url)); err != nil {
 				t.Fatal(err)
 			}
@@ -209,6 +217,10 @@ func servePage(t *testing.T, compiler string) string {
 	return srv.URL + "/"
 }
 
+// zone is the time zone that the test gives the browser. Japan has no
+// summer time, so its name is JST all year.
+const zone = "Asia/Tokyo"
+
 // wait is how long a check waits for the screen to show what it wants. A
 // runner of CI is several times slower than a desktop.
 const wait = 30 * time.Second
@@ -312,6 +324,7 @@ func drive(t *testing.T, p *page) {
 
 	p.run("a file of the home directory", `echo "$(<welcome.txt)"`, regexp.MustCompile(`(?m)^Welcome to hail\.$`))
 	p.run("echo", "echo hi", regexp.MustCompile(`(?m)^hi$`))
+	p.run("the time zone of the browser", `echo "<$TZ> $(printf '%(%Z)T' -1)"`, regexp.MustCompile(`(?m)^<`+zone+`> JST$`))
 	p.run("a pipeline", `echo a b c | while read x y z; do echo "$z-$y-$x"; done`, regexp.MustCompile(`(?m)^c-b-a$`))
 
 	got := regexp.MustCompile(`(?m)^got <typed text>$`)

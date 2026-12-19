@@ -35,6 +35,23 @@ if (session.title) {
   document.title = session.title;
 }
 
+// The shell gets the time zone of the browser in TZ, such as Asia/Tokyo,
+// when session.json sets no TZ. The browser gives hail no /etc/localtime,
+// and without TZ hail shows the time in UTC. hail has the database of time
+// zones built in, so the name gives the rules of the zone.
+const withZone = (env) => {
+  let zone = "";
+  try {
+    zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  } catch (err) {
+    console.warn("time zone:", err);
+  }
+  if (zone === "" || env.some((v) => v.startsWith("TZ="))) {
+    return env;
+  }
+  return env.concat(`TZ=${zone}`);
+};
+
 // The colors of onedark, the default style of hail, stay where theme.json
 // gives no color.
 const theme = { background: "#282c34", foreground: "#abb2bf", cursor: "#abb2bf", cursorAccent: "#282c34" };
@@ -80,7 +97,11 @@ const startSession = () => {
     type: "start",
     runtime: "wasm_exec.js",
     module: "main.wasm",
-    options: Object.assign({}, session.options, { cols: term.cols, rows: term.rows }),
+    options: Object.assign({}, session.options, {
+      env: withZone(session.options?.env ?? []),
+      cols: term.cols,
+      rows: term.rows,
+    }),
   });
 };
 

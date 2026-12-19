@@ -1588,7 +1588,8 @@ chromedp stays out of the `go.mod` of hail. `go test ./...` at the root
 does not enter it. The test packs the page with each compiler through
 `go run ./web`, serves it, and types into the terminal. It checks `echo`,
 a pipeline, `read`, the arrows, history, Tab, a resize, Ctrl-C on a loop
-and `exit`. It runs only when `HAIL_WASM_TEST` is set. It looks for Chrome
+and `exit`. It gives Chrome the time zone Asia/Tokyo, and checks that the
+shell gets it in `TZ`. It runs only when `HAIL_WASM_TEST` is set. It looks for Chrome
 on the path, or at the path in `HAIL_CHROME`, and skips when it finds
 none. Run it inside limits, because it starts Chrome:
 
