@@ -326,10 +326,14 @@ func TestListenUDP(t *testing.T) {
 			continue
 		}
 		_ = c.SetReadDeadline(time.Now().Add(100 * time.Millisecond))
-		if n, err := c.Read(buf); err == nil && string(buf[:n]) == "back\n" {
+		n, err := c.Read(buf)
+		if err == nil && string(buf[:n]) == "back\n" {
 			answered = true
 			break
 		}
+		// Before nc listens, a read fails at once with ECONNREFUSED,
+		// so wait, or the tries end before nc starts.
+		time.Sleep(25 * time.Millisecond)
 	}
 	if !answered {
 		t.Fatal("nc did not answer")
