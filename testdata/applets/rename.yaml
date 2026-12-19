@@ -201,6 +201,7 @@ cases:
       - {path: d/f, data: "x"}
   - name: no overwrite of a new name that ends in a slash
     args: [rename, -v, -o, d, f1/, d]
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     files:
       - {path: d, dir: true}
       - {path: f1, data: "x"}

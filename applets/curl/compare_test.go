@@ -296,6 +296,24 @@ func treeOf(t *testing.T, dir string, before map[string]string) string {
 	return b.String()
 }
 
+// refVersion returns the first line of curl --version, of the curl on PATH.
+func refVersion(t *testing.T) string {
+	t.Helper()
+	var stdout bytes.Buffer
+	inv := &applet.Invocation{
+		Args: []string{"curl", "--version"}, Stdin: strings.NewReader(""), Stdout: &stdout, Stderr: io.Discard,
+		FS: vfs.OS(), Dir: t.TempDir(), Env: applet.Environ{"LC_ALL=C", "PATH=" + os.Getenv("PATH")}, Umask: 0o22,
+		Host: applet.SystemHost(), Runner: &applet.ProcessRunner{Umask: 0o22}, Applet: "curl", Direct: true,
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if _, err := inv.Runner.Run(ctx, inv, inv.Args); err != nil {
+		t.Fatal(err)
+	}
+	first, _, _ := strings.Cut(stdout.String(), "\n")
+	return first
+}
+
 // TestCompare runs curl of the host and the applet against the same
 // servers on 127.0.0.1, and compares the bodies, the headers of -i and
 // -D, the output of -w, the files and the exit statuses.
@@ -303,6 +321,11 @@ func TestCompare(t *testing.T) {
 	finder := &applet.Invocation{FS: vfs.OS(), Dir: "/", Env: applet.Environ{"PATH=" + os.Getenv("PATH")}}
 	if _, err := finder.LookPath("curl"); err != nil {
 		t.Skip("no curl on PATH")
+	}
+	if v := refVersion(t); !strings.HasPrefix(v, "curl 8.24.") {
+		// The answers name the release, as in User-Agent, so only the
+		// release of the reference compares (D51).
+		t.Skipf("curl on PATH is not curl 8.24, the reference: %q", v)
 	}
 	var tlsSrv *httptest.Server
 	tlsURL := func() string { return tlsSrv.URL }
