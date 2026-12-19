@@ -81,3 +81,6 @@ number means a decision of hail.
 | [D59](D059-hail-writes-a-commented-config-yaml-at-its-first-start-and-a-page-turns-on-z.md) | hail writes a commented config.yaml at its first start, and a page turns on z | Decided. Amends D19 |
 | [D60](D060-hail-keeps-a-copy-of-goawk-and-follows-its-commits.md) | hail keeps a copy of GoAWK and follows its commits | Decided. Amends the decision of 2026-12-12 on awk in docs/APPLETS.md (W137) |
 | [D61](D061-a-release-publishes-hail-to-apt-rpm-and-homebrew.md) | A release publishes hail to apt, rpm and Homebrew | Decided |
+| [D62](D062-jq-is-an-applet-on-gojq.md) | jq is an applet on gojq | Decided. Amends rule 2 of D47 for this applet only |
+| [D63](D063-a-compression-applet-matches-the-interface-and-the-round-trip-not-the-bytes.md) | A compression applet matches the interface and the round trip, not the bytes | Decided. Amends rule 1 of D47 for the applets that compress |
+| [D64](D064-curl-is-an-applet-with-the-flags-that-scripts-use-most.md) | curl is an applet with the flags that scripts use most | Decided. Amends rule 1 of D47 for this applet only |
