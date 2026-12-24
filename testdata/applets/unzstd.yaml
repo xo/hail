@@ -1,0 +1,50 @@
+# The cases of the applet unzstd, which is zstd -d (D51).
+cases:
+  - name: "decompress a file"
+    args: ["unzstd", "a.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "decompress into a name"
+    args: ["unzstd", "c", "-o", "x"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "decompress the standard input"
+    args: ["unzstd"]
+    stdin64: "KLUv/STwdQAAOHdvcmxkIAoBAOZQpQhfZ1gw"
+  - name: "a file with no suffix"
+    args: ["unzstd", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "compress with -z"
+    args: ["unzstd", "-z", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "several files"
+    args: ["unzstd", "a.zst", "b.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "b.zst", "data64": "KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM="}
+  - name: "-c"
+    args: ["unzstd", "-c", "a.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "-t"
+    args: ["unzstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "a bad file"
+    args: ["unzstd", "a.zst"]
+    files:
+      - {"path": "a.zst", "data": "hello\n"}
+  - name: "--rm"
+    args: ["unzstd", "--rm", "a.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "-l"
+    args: ["unzstd", "-l", "a.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "the console as the output"
+    args: ["unzstd"]
+    stdin64: "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="
+    terminal: {"stdout": true}

@@ -1,6 +1,9 @@
 // Package sysctl is the applet sysctl, which follows sysctl of procps-ng
 // (D47, D51). It reads and writes the parameters of the kernel under
-// /proc/sys, through the file system of the invocation.
+// /proc/sys, through the file system of the invocation. macOS and the BSD
+// systems have no such folder. There the applet reads and sets the parameters
+// through the part Params of the host, by the names of that system, and keeps
+// the flags and the form "name = value" of procps-ng.
 package sysctl
 
 import (
@@ -81,7 +84,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if !ok {
 		return res
 	}
-	s := &sysctl{inv: inv, o: o, out: bufio.NewWriter(inv.Stdout)}
+	s := &sysctl{inv: inv, o: o, out: bufio.NewWriter(inv.Stdout), params: inv.Host.Params}
 	if o.pattern != "" {
 		re, err := regex.Compile(o.pattern, regex.Extended)
 		if err != nil {
@@ -104,6 +107,8 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 				status = st
 			}
 		}
+	case o.all && s.params != nil:
+		status = s.showNames(ctx, "", false)
 	case o.all:
 		s.walk(ctx, "")
 	case len(args) == 0:
@@ -142,6 +147,9 @@ type sysctl struct {
 	o   options
 	out *bufio.Writer
 	re  *regex.Regexp
+	// params is the part of the host that has the parameters, or nil on a
+	// system with /proc/sys.
+	params applet.Params
 }
 
 // toPath returns the path under /proc/sys of the parameter key. A key
@@ -173,6 +181,9 @@ func toKey(p string) string {
 // folder. It returns the status.
 func (s *sysctl) read(key string, quietMissing bool) int {
 	inv := s.inv
+	if s.params != nil {
+		return s.showNames(context.Background(), paramName(key), !quietMissing)
+	}
 	p := toPath(key)
 	fi, err := inv.Stat(p)
 	if err != nil {
@@ -218,6 +229,13 @@ func (s *sysctl) show(p string, loud bool) int {
 		}
 		return 0
 	}
+	s.write(key, data)
+	return 0
+}
+
+// write writes the value data of the parameter key, in the form that the
+// flags ask for.
+func (s *sysctl) write(key string, data []byte) {
 	switch {
 	case s.o.binary:
 		s.out.Write(bytes.TrimSuffix(data, []byte("\n")))
@@ -232,7 +250,6 @@ func (s *sysctl) show(p string, loud bool) int {
 			fmt.Fprintf(s.out, "%s = %s\n", key, line)
 		}
 	}
-	return 0
 }
 
 // deprecated holds the parameters that -a leaves out without
@@ -283,6 +300,9 @@ func (s *sysctl) set(a string) int {
 	// procps-ng 4.0.7 drops a "-" before a key, and still reports a key
 	// that does not exist.
 	key = strings.TrimPrefix(key, "-")
+	if s.params != nil {
+		return s.setParam(paramName(key), val)
+	}
 	p := toPath(key)
 	if _, err := inv.Stat(p); err != nil {
 		if s.o.ignore {
@@ -304,17 +324,21 @@ func (s *sysctl) set(a string) int {
 			return 1
 		}
 	}
-	if !s.o.quiet {
-		switch {
-		case s.o.values:
-			s.out.WriteString(val + "\n")
-		case s.o.names:
-			s.out.WriteString(toKey(p) + "\n")
-		default:
-			fmt.Fprintf(s.out, "%s = %s\n", toKey(p), val)
-		}
-	}
+	s.wrote(toKey(p), val)
 	return 0
+}
+
+// wrote writes the parameter key that now has the value val.
+func (s *sysctl) wrote(key, val string) {
+	switch {
+	case s.o.quiet:
+	case s.o.values:
+		s.out.WriteString(val + "\n")
+	case s.o.names:
+		s.out.WriteString(key + "\n")
+	default:
+		fmt.Fprintf(s.out, "%s = %s\n", key, val)
+	}
 }
 
 // loadFile reads the settings of the file name.

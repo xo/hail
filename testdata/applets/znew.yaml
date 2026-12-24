@@ -1,0 +1,52 @@
+# The cases of the applet znew. internal/cmd/appletgolden records the answers
+# of znew of GNU gzip 1.15 to them in golden/znew.yaml. Compressed files are in base64.
+# No answer holds bytes that the applet compressed, because they differ from
+# those of GNU gzip (D63). The tests of the package cover those.
+cases:
+  - name: "no file"
+    args: ["znew"]
+  - name: "no file and a flag"
+    args: ["znew", "-t"]
+  - name: "a missing file"
+    args: ["znew", "a.Z"]
+  - name: "a missing file without a suffix"
+    args: ["znew", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a damaged file"
+    args: ["znew", "bad.Z"]
+    files:
+      - {path: "bad.Z", data64: "H52Q/////w=="}
+  - name: "a damaged file with -t"
+    args: ["znew", "-t", "bad.Z"]
+    files:
+      - {path: "bad.Z", data64: "H52Q/////w=="}
+  - name: "a damaged file with -K"
+    args: ["znew", "-K", "bad.Z"]
+    files:
+      - {path: "bad.Z", data64: "H52Q/////w=="}
+  - name: "the flag -P"
+    args: ["znew", "-P", "nof.Z"]
+  - name: "a flag that gzip does not know"
+    args: ["znew", "-j", "a.Z"]
+    files:
+      - {path: "a.Z", data64: "H52Qb9yUUUDnzhsF"}
+  - name: "a flag that gzip does not know with -t"
+    args: ["znew", "-t", "-j", "a.Z"]
+    files:
+      - {path: "a.Z", data64: "H52Qb9yUUUDnzhsF"}
+  - name: "a file that is smaller"
+    args: ["znew", "-K", "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.Z"]
+    files:
+      - {path: "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.Z", data64: "H52QYcKIESimYMCBBg0KDHhwIUGHCRsmLIjwYUSCFRUyxHgRoUeKDzcOZJjx4MiFFEFyROmwZceLED2KlEgTpEqUGTVu5BhxZEmWJmW6nNmSp0+SKX3mPMoyJ86iNJEqPGmyqFKSPC1WdHnzKsavDVcyndp1qM2tEyFijTnxKFWlKpOmxVkyZdOQYnvelYq06te2bM2etBsW7E7CEjWe1Rl0a1iyh81m7auXKlfBT53qXQn0rNSkfOWK/Ij47ePIcf+GTDu1sV23nF2/dtxW9E3UQ1dbxPr6sWetVWEb/aiW7eCdQQsTbn2Z9lXNNpHXvst4OeSaoqGW/jx8bWvneYXiNSxzLFHLzN/GZT23dlnvlg03dVsZrGm1g50jnj+6717dtql2m4CrqQdacn4phtZ1zPUXG1PSkTbaS0uRRhZ02JHHl2yFJUicawTKp91hx733oXSnJYjchIn1ppNcAdI2E2BCQXigfsX519h/DpqWX3LERUefi8ERyVqE5S31VGJ4PWcekZkNmCSI6Alp3U/K0WVhagvCiOJ0HypIHW8DZnjZaUfy1t9i+7HoppC5wfbTdCnCZx+Yf/XWYollbTZXZCSiBSJ3M8rJmXjlwQfnnX6+tKSMjuWJ5WwkOkhddV7tqdiGKEJVU3fjOclpdOepF1VWoI214KNHpkdlocDhdx5+cFlnXKox2UeUikmuVxpMne2oXHaeWqhblLuJ6WSiFypZ4oqUoQnpZ6ryZ6qLBmbmX35dyUgejEpOqGpdWgWJKp6f0qfmkuUi+B25YgFl7ay5htYrbvZSK6GgU9qm4Gah/mmnVT5COGOsklLW03FMPidfraFG9e+puqKZ78JAjodwvNfJ6zGCO3op6LAEr/nsv77WaB6tIQcHKGOw6gruWt7lpbDMvwYm7qteqmamwl2amidwLy4KU10oy+xycVvu6lt2c3bZoaJyvljoyOPSnKW6URfZoHhcQU3xiZumdjWHQ+fMrZlcp/0wr8ZaWiu4c3OMHWSzYb3bq0DiyrWepKor23ffUiorau4FGWmBe2e8ot+rpmxrnXARanW/fGqoY6kPI83wfdtVGCGT8gbd8oUb9vuorLdBniG3He2679+tSthjs93SGrhklMdrldexYskomYNXqjXaNvIbH9iiE//b05+je/ON+gJ2duzTlt3kxsqS3jKrJhqeJvV+fR+wlRgXCDGASNPcc5gnBlzspg0nS/R6T/sMsrQfoyx8+ZUjXI2ghTdgZa4z/prPAMmVNKcIZlyxQ+CwmIWzFmlJaOZqkqHGB6fFhexHFaPLXkAIP890LVJPalxuYMUlEL4MKw=="}
+  - name: "a folder"
+    args: ["znew", "d.Z"]
+    files:
+      - {path: "d.Z", dir: true}
+  - name: "the plain file is there"
+    args: ["znew", "a.Z"]
+    files:
+      - {path: "a.Z", data64: "H52Qb9yUUUDnzhsF"}
+      - {path: "a", data: "one\nthree\n"}
+  - name: "two missing files"
+    args: ["znew", "a.Z", "b.Z"]

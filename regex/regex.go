@@ -101,6 +101,9 @@ type Regexp struct {
 	// strs finds the strings of a list of expressions that are each only
 	// a string of ASCII characters, or is nil.
 	strs *stringsMatcher
+	// texts finds the branches of an expression that are each only a
+	// string of ASCII characters, with or without a ^ and a $, or is nil.
+	texts *textMatcher
 	// isWordLit is true for an expression that is only a string of ASCII
 	// characters, which is not empty, with the flag Word. lit holds it.
 	isWordLit bool
@@ -162,6 +165,10 @@ func CompileAll(exprs []string, flags Flags) (*Regexp, error) {
 		re.lit, re.isLit = literalText(root, flags&ICase != 0)
 		if len(alts) > 1 {
 			re.strs = stringsOf(alts, flags&ICase != 0)
+		}
+		// With NewlineAnchor, a ^ and a $ also match inside the text.
+		if !re.isLit && re.strs == nil && !re.none && flags&NewlineAnchor == 0 {
+			re.texts = textsOf(root, flags&ICase != 0)
 		}
 	}
 	if flags&(Line|Anchored|Word) == Word {
@@ -334,6 +341,9 @@ func (re *Regexp) Match(s string) bool {
 	if re.strs != nil && litWorks(re, s) {
 		return stringsMatch(re.strs, s)
 	}
+	if re.texts != nil && litWorks(re, s) {
+		return textMatch(re.texts, s)
+	}
 	if re.isLit && litWorks(re, s) {
 		return indexLit(s, re.lit, re.flags&ICase != 0) >= 0
 	}
@@ -353,6 +363,9 @@ func (re *Regexp) MatchBytes(b []byte) bool {
 	}
 	if re.strs != nil && litWorks(re, b) {
 		return stringsMatch(re.strs, b)
+	}
+	if re.texts != nil && litWorks(re, b) {
+		return textMatch(re.texts, b)
 	}
 	if re.isLit && litWorks(re, b) {
 		return indexLit(b, re.lit, re.flags&ICase != 0) >= 0

@@ -74,6 +74,7 @@ func (f *osFS) Statfs(name string) (Statfs, error) {
 		Namelen:  int64(maxLen),
 		ID:       uint64(serial),
 	}
+	st.Source, st.Target = volumeNames(HostMSYS(), windows.UTF16ToString(buf))
 	if flags&windows.FILE_READ_ONLY_VOLUME != 0 {
 		// ST_RDONLY of statvfs(3).
 		st.Flags = 1

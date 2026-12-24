@@ -1,0 +1,184 @@
+# The cases of the applet xzdiff. internal/cmd/appletgolden records the answers
+# of xzdiff of XZ Utils 5.8.5 to them in golden/xzdiff.yaml. Compressed files are in base64.
+cases:
+  - name: "one file"
+    args: ["xzdiff", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "one file that differs"
+    args: ["xzdiff", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "a", data: "one\nthree\n"}
+  - name: "two files"
+    args: ["xzdiff", "a.xz", "b.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="}
+  - name: "two equal files"
+    args: ["xzdiff", "a.xz", "c.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "c.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "two plain files"
+    args: ["xzdiff", "a", "b"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "the first compressed"
+    args: ["xzdiff", "a.xz", "b"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "the second compressed"
+    args: ["xzdiff", "a", "b.xz"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+      - {path: "b.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="}
+  - name: "a file with itself"
+    args: ["xzdiff", "a.xz", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "three files"
+    args: ["xzdiff", "a", "b", "a.xz"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+      - {path: "b", data: "one\nthree\n"}
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "no file"
+    args: ["xzdiff"]
+  - name: "a missing file"
+    args: ["xzdiff", "nof.xz"]
+  - name: "a missing file of two"
+    args: ["xzdiff", "a.xz", "nof"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "one plain file"
+    args: ["xzdiff", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "one file without the plain one"
+    args: ["xzdiff", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "a file that is not compressed"
+    args: ["xzdiff", "j.xz", "a"]
+    files:
+      - {path: "j.xz", data: "junkjunk\n"}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a file that is not compressed alone"
+    args: ["xzdiff", "j.xz"]
+    files:
+      - {path: "j.xz", data: "junkjunk\n"}
+      - {path: "j", data: "one\ntwo\n"}
+  - name: "a name with a space"
+    args: ["xzdiff", "x y.xz", "a"]
+    files:
+      - {path: "x y.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a folder"
+    args: ["xzdiff", "d", "a"]
+    files:
+      - {path: "d", dir: true}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "unified"
+    args: ["xzdiff", "-U1", "--label", "A", "--label", "B", "a.xz", "b.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="}
+  - name: "brief"
+    args: ["xzdiff", "-q", "a.xz", "b"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "an unknown flag"
+    args: ["xzdiff", "--foo", "a.xz", "b"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "normal with a flag"
+    args: ["xzdiff", "-w", "a.xz", "b"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "two flags"
+    args: ["xzdiff", "-i", "-w", "a", "b.xz"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+      - {path: "b.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="}
+  - name: "the end of the flags"
+    args: ["xzdiff", "--", "a.xz", "b"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "the standard input"
+    args: ["xzdiff", "-", "a"]
+    stdin64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "the standard input second"
+    args: ["xzdiff", "a.xz", "-"]
+    stdin64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "the standard input twice"
+    args: ["xzdiff", "-", "-"]
+    stdin64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="
+  - name: "the standard input with a file"
+    args: ["xzdiff", "-", "a.xz"]
+    stdin64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "another program"
+    args: ["xzdiff", "a.xz", "b"]
+    env: ["DIFF=echo x"]
+    skip: "the tests in memory have no runner of programs"
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "a gzip file"
+    args: ["xzdiff", "a.gz", "b.xz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="}
+  - name: "a bzip2 file"
+    args: ["xzdiff", "a.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a file .txz"
+    args: ["xzdiff", "a.txz"]
+    files:
+      - {path: "a.txz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "a.tar", data: "one\ntwo\n"}
+  - name: "a file .tbz2"
+    args: ["xzdiff", "a.tbz2"]
+    files:
+      - {path: "a.tbz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "a.tar", data: "one\ntwo\n"}
+  - name: "a file .tgz"
+    args: ["xzdiff", "a.tgz"]
+    files:
+      - {path: "a.tgz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "a.tar", data: "one\ntwo\n"}
+  - name: "a file .lzma"
+    args: ["xzdiff", "a.lzma"]
+    files:
+      - {path: "a.lzma", data64: "XQAAgAD//////////wA3m4jM9sZgMdka6wv//2hIAAA="}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a file of compress"
+    args: ["xzdiff", "a.Z", "b"]
+    files:
+      - {path: "a.Z", data64: "H52Qb9yUUUDnzhsF"}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "a cut file"
+    args: ["xzdiff", "t.xz", "a"]
+    files:
+      - {path: "t.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEk="}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a flag after the files"
+    args: ["xzdiff", "a.xz", "b", "-s"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b", data: "one\nthree\n"}

@@ -1,8 +1,10 @@
 // Package hostid is the applet hostid, which follows hostid of GNU
 // coreutils (D47, D51). The identifier comes from the part System of the
-// host, which reads /etc/hostid and /etc/hosts. hail reads no module of
+// host. On Linux it reads /etc/hostid and /etc/hosts. hail reads no module of
 // NSS, so where neither file gives an identifier, hostid prints 00000000,
-// as gethostid of glibc does for a host name without an address.
+// as gethostid of glibc does for a host name without an address. On macOS and
+// the BSD systems the identifier is kern.hostid, and on Windows it is the
+// start of the identifier that Windows gives the machine.
 package hostid
 
 import (

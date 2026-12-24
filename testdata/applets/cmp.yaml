@@ -147,3 +147,13 @@ cases:
   - name: version in short form
     args: [cmp, -v]
     skip: "the version of hail differs from the version of GNU after the first line"
+  - name: "the flags -s and -l"
+    args: ["cmp", "-s", "-l", "a", "b"]
+    files:
+      - {path: a, data: "a\n"}
+      - {path: b, data: "b\n"}
+  - name: "a folder with -s"
+    args: ["cmp", "-s", "a", "d"]
+    files:
+      - {path: a, data: "a\n"}
+      - {path: d, dir: true}

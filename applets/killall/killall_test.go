@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"runtime"
 	"slices"
 	"strings"
 	"syscall"
@@ -104,6 +105,11 @@ func TestSignals(t *testing.T) {
 	if !ok {
 		t.Fatal("no signal USR1")
 	}
+	// Windows does not tell vim from Vim.
+	vim, noVim, vimStatus := []sent(nil), "vim: no process found\n", 1
+	if runtime.GOOS == "windows" {
+		vim, noVim, vimStatus = []sent{{30, 15}}, "", 0
+	}
 	tests := []struct {
 		args   []string
 		want   []sent
@@ -115,7 +121,7 @@ func TestSignals(t *testing.T) {
 		{[]string{"-g", "sleep"}, []sent{{-10, 15}}, "", 0},
 		{[]string{"-o", "10m", "sleep"}, []sent{{10, 15}}, "", 0},
 		{[]string{"-y", "1m", "sleep"}, []sent{{11, 15}}, "", 0},
-		{[]string{"vim"}, nil, "vim: no process found\n", 1},
+		{[]string{"vim"}, vim, noVim, vimStatus},
 		{[]string{"-I", "vim"}, []sent{{30, 15}}, "", 0},
 		{[]string{"-r", "sl.*"}, []sent{{10, 15}, {11, 15}}, "", 0},
 		{[]string{"/usr/bin/vim"}, nil, "/usr/bin/vim: No such file or directory\n", 1},

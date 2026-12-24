@@ -1,0 +1,126 @@
+# The cases of the applet uncompress (D51). internal/cmd/appletgolden records
+# the answers of ncompress 5.0 to them in golden/uncompress.yaml. The applet writes
+# the bytes of ncompress, so the answers hold them too.
+cases:
+  - name: "a file"
+    args: ["uncompress", "a.Z"]
+    files:
+      - {"path": "a.Z", "data64": "H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C", "mode": "640"}
+  - name: "a file, verbosely"
+    args: ["uncompress", "-v", "a.Z"]
+    files:
+      - {"path": "a.Z", "data64": "H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C", "mode": "640"}
+  - name: "a name without the suffix"
+    args: ["uncompress", "-v", "a"]
+    files:
+      - {"path": "a.Z", "data64": "H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C", "mode": "640"}
+  - name: "keep the file"
+    args: ["uncompress", "-k", "a.Z"]
+    files:
+      - {"path": "a.Z", "data64": "H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C", "mode": "640"}
+  - name: "to the standard output"
+    args: ["uncompress", "-cv", "a.Z", "b"]
+    files:
+      - {"path": "a.Z", "data64": "H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C", "mode": "640"}
+      - {"path": "b.Z", "data64": "H52QaMqwYfNGAQ=="}
+  - name: "the standard input"
+    args: ["uncompress"]
+    stdin64: "H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C"
+  - name: "the standard input, verbosely"
+    args: ["uncompress", "-v"]
+    stdin64: "H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C"
+  - name: "the empty standard input"
+    args: ["uncompress"]
+  - name: "a header alone"
+    args: ["uncompress", "-v", "a"]
+    files:
+      - {"path": "a.Z", "data64": "H52Q"}
+  - name: "an empty file"
+    args: ["uncompress", "-v", "a"]
+    files:
+      - {"path": "a.Z", "data": ""}
+  - name: "another format"
+    args: ["uncompress", "-v", "a", "b"]
+    files:
+      - {"path": "a.Z", "data": "hello\n"}
+      - {"path": "b.Z", "data64": "H52QaMqwYfNGAQ=="}
+  - name: "another format to the standard output"
+    args: ["uncompress", "-c", "a", "b"]
+    files:
+      - {"path": "a.Z", "data": "hello\n"}
+      - {"path": "b.Z", "data64": "H52QaMqwYfNGAQ=="}
+  - name: "another format on the standard input"
+    args: ["uncompress"]
+    stdin: "hello\n"
+  - name: "two bytes"
+    args: ["uncompress"]
+    stdin64: "H50="
+  - name: "codes that are too wide"
+    args: ["uncompress"]
+    stdin64: "H52RaGVsbG8="
+  - name: "codes that are too wide in a file"
+    args: ["uncompress", "-c", "a"]
+    files:
+      - {"path": "a.Z", "data64": "H52faGVsbG8="}
+  - name: "a bad first code"
+    args: ["uncompress"]
+    stdin64: "H52Q////"
+  - name: "a code that is not in the table"
+    args: ["uncompress", "a.Z", "b.Z"]
+    files:
+      - {"path": "a.Z", "data64": "H52QaMqw/////w=="}
+      - {"path": "b.Z", "data64": "H52QaMqwYfNGAQ=="}
+  - name: "the codes end early"
+    args: ["uncompress"]
+    stdin64: "H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAAw=="
+  - name: "codes of 12 bits"
+    args: ["uncompress"]
+    stdin64: "H52MMRTIUDBDAQ0FNRTYUHBDAQ4FORTEgCExYIyBMQrGOBgjYYyFMRrGeBgjogyKMgLKGCijoIyDMhLKWCijoYyHMiLOoDgj4IyBMwrOODgj4YyFMxrOeDgjIg2KNALSGEijII2DNBLSWEijIY2HNCLWoFgjYI2BNQrWOFgjYY2FNRrWeFgjog2KNgLaGGijoI2DNhLaWGijoY2HNiLeoHgj4I2BNwreOHgj4Y2FNxreeHgjIg6KOALiGIijII6DOBLiWIijIY6HOCLmoJgjYI6BOQrmOJgjYY6FORrmeJgj4kSKEy3CwAhDIwyOMDzCAAlDJAySMIxPrGjxYkWNGyt6/FhR5MiKxk9KTLkeY8v1HGOuB1lzPcmcEnfmt/gzv8ah+Xl0VH4iLZWfcU9JFJWCGFWlIEdZKQhSVwqSFJZEY2Fo0VkYarQWhh69haFIc2Fo3F0S5ZUiRn2lyFFgKYJUWIokJSbRYjda9NiNGk12o0eX3SjSZjca95lEoSGJUWlIcpQakiC1hiRJsUk0m5UW3WalRrtZ6dFvVoo0nJUmwYASDCotJ1Bza8IU3Zo0VbcmTtkJtF1KKnmXkkvhpSQTeSnZdF5KJqm3kkorCfTeSjDJtxJN9a2EE34todSTQP215BKALck0YEs2GdiSSQm+pNJUAjn4EkwRvkQThS/hdGFMKJUlEIcxufRhTDKJGJNNJcZkEoozqbSXQC3OBBOMM9E040w42VgTSo0JtGNNLvlYk0xB1mQTkTWZdORNKo0mEJM3wfTkTTRJeRNOVeaEUm0CaZmTS13mJBOYOdk0Zk46mUkQmgMDxeZORL25E1Jy7sRUnT3xFINP3vUkVHg9GUVeT0qd15NO6v3kU6I/CfUSQfL9hFR9PzGFX1A8XRoUUEERBGBQRg0YlFIGBqVTgkP5hOpQQl1FUIRDIUXhUExdWBRPthYFVFoEfViUUSIWpVSJRemE4lE+HXuUUH8RBONRSM14FFM2JsVTtUkBFRlBPiZlVJBJKUVkUjoduZRP5i4l1GkEPbkUUlIuxVSVTfFEb1NA5UZQl00ZBWZTSo3ZVEQ="
+  - name: "codes of 10 bits, and the table is full"
+    args: ["uncompress"]
+    stdin64: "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"
+  - name: "no code clears the table"
+    args: ["uncompress"]
+    stdin64: "H50QYQAC"
+  - name: "the output exists"
+    args: ["uncompress", "a.Z"]
+    files:
+      - {"path": "a.Z", "data64": "H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C", "mode": "640"}
+      - {"path": "a", "data": "old"}
+  - name: "overwrite the output"
+    args: ["uncompress", "-f", "a.Z"]
+    files:
+      - {"path": "a.Z", "data64": "H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C", "mode": "640"}
+      - {"path": "a", "data": "old"}
+  - name: "no suffix"
+    args: ["uncompress", "a"]
+    files:
+      - {"path": "a", "data": "x"}
+  - name: "no suffix, verbosely"
+    args: ["uncompress", "-v", "a"]
+    files:
+      - {"path": "a", "data": "x"}
+  - name: "no suffix to the standard output"
+    args: ["uncompress", "-c", "a"]
+    files:
+      - {"path": "a", "data64": "H52QaMqwYfNGAQ=="}
+  - name: "a file that is not there"
+    args: ["uncompress", "x"]
+  - name: "a file with the suffix that is not there"
+    args: ["uncompress", "x.Z"]
+  - name: "an empty name"
+    args: ["uncompress", ""]
+  - name: "a directory with the suffix"
+    args: ["uncompress", "x"]
+    files:
+      - {"path": "x.Z", "dir": true}
+  - name: "the files of a directory"
+    args: ["uncompress", "-rv", "d"]
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/a.Z", "data64": "H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C"}
+  - name: "the files of a directory that are done"
+    args: ["uncompress", "-rv", "d"]
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/a", "data": "x"}

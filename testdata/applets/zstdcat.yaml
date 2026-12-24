@@ -1,0 +1,87 @@
+# The cases of the applet zstdcat, which is zstd -dcfq (D51).
+cases:
+  - name: "one file"
+    args: ["zstdcat", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "several files"
+    args: ["zstdcat", "a.zst", "b.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "b.zst", "data64": "KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM="}
+  - name: "data of another format"
+    args: ["zstdcat", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "data of another format among the files"
+    args: ["zstdcat", "a.zst", "a", "b.zst"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "b.zst", "data64": "KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM="}
+  - name: "a frame and data of another format"
+    args: ["zstdcat", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kWFub3RoZXIgbGluZQo="}
+  - name: "the standard input"
+    args: ["zstdcat"]
+    stdin64: "KLUv/STwdQAAOHdvcmxkIAoBAOZQpQhfZ1gw"
+  - name: "a missing file"
+    args: ["zstdcat", "x", "a.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "an empty file"
+    args: ["zstdcat", "e", "a.zst"]
+    files:
+      - {"path": "e", "data": ""}
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "a short file"
+    args: ["zstdcat", "c"]
+    files:
+      - {"path": "c", "data": "abc"}
+  - name: "compress with -z"
+    args: ["zstdcat", "-z", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--rm"
+    args: ["zstdcat", "--rm", "a.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "a dash"
+    args: ["zstdcat", "-"]
+    stdin64: "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="
+  - name: "-v"
+    args: ["zstdcat", "-v", "a.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "-vv with two files"
+    args: ["zstdcat", "-v", "-v", "a.zst", "b.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "b.zst", "data64": "KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM="}
+  - name: "a cut frame"
+    args: ["zstdcat", "c"]
+    skip: "the applet writes the last block only when its checksum is complete"
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9"}
+  - name: "a link"
+    args: ["zstdcat", "l"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "l", "link": "a.zst"}
+  - name: "-o"
+    args: ["zstdcat", "a.zst", "-o", "x"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "no pass-through"
+    args: ["zstdcat", "--no-pass-through", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "gzip"
+    args: ["zstdcat", "c"]
+    files:
+      - {"path": "c", "data64": "H4sIAAAAAAAAAyvPL8pJUSgfKSQXAIEWAZTwAAAA"}
+  - name: "a folder"
+    args: ["zstdcat", "d"]
+    files:
+      - {"path": "d", "dir": true}

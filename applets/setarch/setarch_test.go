@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"path"
+	"strings"
 	"testing"
 
 	"github.com/xo/hail/applet"
@@ -50,6 +51,58 @@ func TestList(t *testing.T) {
 		inv := &applet.Invocation{Args: []string{"setarch", "--list"}, Stdout: &out, Stderr: &out, Host: applet.Host{System: system(machine)}}
 		if res := Setarch.Run(context.Background(), inv); res.Status != 0 || out.String() != want {
 			t.Errorf("%s: got %d, %q", machine, res.Status, out.String())
+		}
+	}
+}
+
+// recorder is a runner that keeps the program and its settings.
+type recorder struct {
+	argv []string
+	attr applet.ProcAttr
+}
+
+func (r *recorder) Run(ctx context.Context, inv *applet.Invocation, argv []string) (applet.Result, error) {
+	return r.RunAttr(ctx, inv, argv, applet.ProcAttr{})
+}
+
+func (r *recorder) RunAttr(_ context.Context, _ *applet.Invocation, argv []string, attr applet.ProcAttr) (applet.Result, error) {
+	r.argv, r.attr = argv, attr
+	return applet.Exit(0), nil
+}
+
+// TestSystems runs setarch on systems without personality(2).
+func TestSystems(t *testing.T) {
+	freebsd := applet.Uname{Sysname: "FreeBSD", Machine: "amd64"}
+	darwin := applet.Uname{Sysname: "Darwin", Machine: "arm64"}
+	windows := applet.Uname{Sysname: "MINGW64_NT-10.0-22631", Machine: "x86_64"}
+	for _, tt := range []struct {
+		info    applet.Uname
+		args    string
+		want    string
+		argv    string
+		set     bool
+		persona uint32
+	}{
+		{freebsd, "--list", "linux64\nx86_64\namd64\n", "", false, 0},
+		{freebsd, "amd64 true", "", "true", false, 0},
+		{freebsd, "x86_64 true", "", "true", false, 0},
+		{freebsd, "-R true", "", "true", true, 0x0040000},
+		{freebsd, "linux32 true", "", "true", true, 8},
+		{darwin, "--list", "linux64\naarch64\narm64\nx86_64\n", "", false, 0},
+		{darwin, "arm64 true", "", "true", false, 0},
+		{darwin, "x86_64 true a", "", "/usr/bin/arch -x86_64 true a", false, 0},
+		{windows, "x86_64 true", "", "true", false, 0},
+	} {
+		var out bytes.Buffer
+		rec := &recorder{}
+		inv := &applet.Invocation{
+			Args: append([]string{"setarch"}, strings.Fields(tt.args)...), Stdout: &out, Stderr: &out,
+			Host: applet.Host{System: &applet.FixedSystem{Info: tt.info}}, Runner: rec,
+		}
+		st := Setarch.Run(context.Background(), inv).Status
+		s := rec.attr.Settings
+		if st != 0 || out.String() != tt.want || strings.Join(rec.argv, " ") != tt.argv || s.SetPersonality != tt.set || s.Personality != tt.persona {
+			t.Errorf("%s %s: got %d %q %q %v %#x", tt.info.Sysname, tt.args, st, out.String(), rec.argv, s.SetPersonality, s.Personality)
 		}
 	}
 }

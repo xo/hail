@@ -847,3 +847,11 @@ cases:
   - name: no group separators without context
     args: [grep, foo, a, b]
     files: *gs
+  - name: "no count with -q"
+    args: ["grep", "-cq", "x", "a"]
+    files:
+      - {path: a, data: "b\n"}
+  - name: "no names with -q"
+    args: ["grep", "-Lq", "x", "a"]
+    files:
+      - {path: a, data: "b\n"}

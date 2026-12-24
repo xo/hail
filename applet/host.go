@@ -39,6 +39,15 @@ type Host struct {
 	// Kernel reads and controls the ring buffer of the messages of the
 	// kernel, for dmesg.
 	Kernel KernelLog
+	// Params reads and sets the parameters of the kernel by name, for
+	// sysctl. It is nil on Linux, which has /proc/sys.
+	Params Params
+	// Mounts reads the table of mounts, for df and lsblk. It is nil on
+	// Linux, which has /proc/self/mountinfo.
+	Mounts Mounts
+	// Blocks lists the block devices, for lsblk. It is nil on Linux, which
+	// has /sys/block.
+	Blocks Blocks
 	// Privs reads the privileges of the process, for setpriv.
 	Privs Privileges
 	// IPC removes the objects of System V IPC and POSIX message queues,
@@ -66,6 +75,10 @@ type Clock interface {
 // Uname holds the fields of uname(2).
 type Uname struct {
 	Sysname, Nodename, Release, Version, Machine, Domainname string
+	// Processor is the architecture that the programs of the system are
+	// built for, as hw.machine_arch of macOS and the BSD systems gives it.
+	// It is empty where uname(2) is all that the system says, as on Linux.
+	Processor string
 }
 
 // System gives what the kernel says about the system.
@@ -76,9 +89,9 @@ type System interface {
 	// after its affinity and the quota of its control group, and the
 	// number that the system has installed.
 	NumCPU() (usable, installed int, err error)
-	// HostID returns the identifier of the host, as gethostid of glibc
-	// gives it: the four bytes of /etc/hostid, or the IPv4 address of the
-	// host name with its halves swapped.
+	// HostID returns the identifier of the host, as gethostid(3) of the
+	// system gives it. glibc takes the four bytes of /etc/hostid, or the
+	// IPv4 address of the host name with its halves swapped.
 	HostID() (uint32, error)
 }
 

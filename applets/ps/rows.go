@@ -175,6 +175,10 @@ func (r *row) wchan() string {
 // userName returns the name of the user uid, or its number when it has
 // none.
 func (ps *lister) userName(uid int) string {
+	if uid < 0 {
+		// Windows has no IDs of users.
+		return "?"
+	}
 	if s, ok := ps.users[uid]; ok {
 		return s
 	}

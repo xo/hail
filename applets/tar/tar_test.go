@@ -12,6 +12,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
+	"github.com/xo/hail/applets/internal/mode"
 	"github.com/xo/hail/vfs"
 )
 
@@ -201,9 +202,100 @@ func TestUnknownOwner(t *testing.T) {
 	}
 }
 
+// rootUsers is the database of the tests with root as the user who runs
+// the applet.
+type rootUsers struct {
+	applet.Users
+}
+
+func (rootUsers) IDs() (applet.IDs, error) {
+	return applet.IDs{}, nil
+}
+
+// TestExtractAsRoot extracts files with the bits setuid, setgid and sticky
+// as root and as another user. GNU tar 1.35 gave the same modes on
+// 2026-12-25, with the umask 022. debootstrap found that the applet left
+// /tmp without its sticky bit.
+func TestExtractAsRoot(t *testing.T) {
+	var buf bytes.Buffer
+	tw := stdtar.NewWriter(&buf)
+	for _, h := range []*stdtar.Header{
+		{Name: "tmp/", Typeflag: stdtar.TypeDir, Mode: 0o1777, Uid: 7, Gid: 8},
+		{Name: "shared/", Typeflag: stdtar.TypeDir, Mode: 0o2775},
+		{Name: "su", Typeflag: stdtar.TypeReg, Mode: 0o4775, Uid: 7, Gid: 8},
+		{Name: "link", Typeflag: stdtar.TypeSymlink, Linkname: "su", Mode: 0o777, Uid: 7, Gid: 8},
+	} {
+		if err := tw.WriteHeader(h); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := tw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		args              string
+		root              bool
+		tmp, shared, file uint32
+		uid               int
+	}{
+		{"-xf", true, 0o1777, 0o2775, 0o4775, 7},
+		{"--no-same-permissions -xf", true, 0o755, 0o755, 0o755, 7},
+		{"--no-same-owner -xf", true, 0o1777, 0o2775, 0o4775, 0},
+		{"-xf", false, 0o755, 0o755, 0o755, 0},
+		{"-xpf", false, 0o1777, 0o2775, 0o4775, 0},
+	} {
+		mem := vfs.NewMemAs(0, 0, nil)
+		if err := mem.Mkdir("w", 0o755); err != nil {
+			t.Fatal(err)
+		}
+		f, err := vfs.OpenFile(mem, "w/a.tar", vfs.O_WRONLY|vfs.O_CREATE, 0o644)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := f.Write(buf.Bytes()); err != nil {
+			t.Fatal(err)
+		}
+		if err := f.Close(); err != nil {
+			t.Fatal(err)
+		}
+		inv := &applet.Invocation{
+			Args:  append(append([]string{"tar"}, strings.Fields(test.args)...), "a.tar"),
+			Stdin: strings.NewReader(""), Stdout: io.Discard, Stderr: io.Discard,
+			FS: mem, Dir: "/w", Umask: 0o022, Host: applet.SystemHost(), Applet: "tar",
+		}
+		inv.Host.Users = applettest.Users()
+		if test.root {
+			inv.Host.Users = rootUsers{inv.Host.Users}
+		} else if ids, err := inv.Host.Users.IDs(); err == nil && ids.EUID == 0 {
+			continue
+		}
+		if res := Tar.Run(context.Background(), inv); res.Status != 0 {
+			t.Errorf("%s, root %t: status %d", test.args, test.root, res.Status)
+		}
+		for name, want := range map[string]uint32{"tmp": test.tmp, "shared": test.shared, "su": test.file} {
+			fi, err := fs.Lstat(mem, "w/"+name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := mode.FromFileMode(fi.Mode()); got != want {
+				t.Errorf("%s, root %t: %s has the mode %o, want %o", test.args, test.root, name, got, want)
+			}
+		}
+		for _, name := range []string{"tmp", "su", "link"} {
+			fi, err := fs.Lstat(mem, "w/"+name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if st, ok := vfs.StatOf(fi); test.uid != 0 && (!ok || st.UID != 7 || st.GID != 8) {
+				t.Errorf("%s, root %t: %s belongs to %+v, want 7 and 8", test.args, test.root, name, st)
+			}
+		}
+	}
+}
+
 // TestExtractInside extracts archives whose members take each other's place,
-// and makes sure that a symbolic link never leads tar out of the folder. A
-// tar before v0.2.1 gave the mode of a folder to the file that a link of the
+// and checks that a symbolic link never leads tar out of the folder. A tar
+// before v0.2.1 gave the mode of a folder to the file that a link of the
 // same name points to. GNU tar 1.35 leaves the same files, except where a
 // comment says so.
 func TestExtractInside(t *testing.T) {
@@ -217,6 +309,7 @@ func TestExtractInside(t *testing.T) {
 		file    = stdtar.TypeReg
 		dir     = stdtar.TypeDir
 		symlink = stdtar.TypeSymlink
+		hard    = stdtar.TypeLink
 	)
 	for _, test := range []struct {
 		name    string
@@ -226,79 +319,90 @@ func TestExtractInside(t *testing.T) {
 		want string
 	}{
 		{"link, folder", []entry{{"x", symlink, 0o777, "../secret"}, {"x/", dir, 0o777, ""}}, "", "x drwxrwxrwx"},
+		{"folder, link", []entry{{"x/", dir, 0o777, ""}, {"x", symlink, 0o777, "../secret"}}, "", "x -> ../secret"},
 		{"file, folder", []entry{{"x", file, 0o644, ""}, {"x/", dir, 0o755, ""}}, "", "x drwxr-xr-x"},
 		{"link, folder without a slash", []entry{{"x", symlink, 0o777, "../secret"}, {"./x", dir, 0o777, ""}}, "", "x drwxrwxrwx"},
 		{"link, file", []entry{{"x", symlink, 0o777, "../secret"}, {"x", file, 0o644, ""}}, "", "x -rw-r--r--"},
 		// GNU tar keeps the first of two links.
 		{"two links", []entry{{"x", symlink, 0o777, "../out"}, {"x", symlink, 0o777, "../secret"}}, "", "x -> ../secret"},
+		{"hard link to a link", []entry{{"x", symlink, 0o777, "../secret"}, {"y", hard, 0, "x"}}, "", "x -> ../secret, y -> ../secret"},
 		{"old link to a file", []entry{{"x/", dir, 0o777, ""}}, "../secret", "x drwxrwxrwx"},
 		{"old link to a folder", []entry{{"x/", dir, 0o777, ""}}, "../out", "x drwxrwxrwx"},
+		{"closed folder", []entry{{"x/", dir, 0o555, ""}, {"x/f", file, 0o644, ""}}, "", "x dr-xr-xr-x, x/f -rw-r--r--"},
 	} {
-		var buf bytes.Buffer
-		tw := stdtar.NewWriter(&buf)
-		for _, e := range test.entries {
-			if err := tw.WriteHeader(&stdtar.Header{Name: e.name, Typeflag: e.typ, Mode: e.mode, Linkname: e.link}); err != nil {
+		for _, root := range []bool{false, true} {
+			var buf bytes.Buffer
+			tw := stdtar.NewWriter(&buf)
+			for _, e := range test.entries {
+				if err := tw.WriteHeader(&stdtar.Header{Name: e.name, Typeflag: e.typ, Mode: e.mode, Linkname: e.link}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := tw.Close(); err != nil {
 				t.Fatal(err)
 			}
-		}
-		if err := tw.Close(); err != nil {
-			t.Fatal(err)
-		}
-		mem := vfs.NewMemAs(1000, 1000, nil)
-		for _, err := range []error{mem.Mkdir("w", 0o755), mem.Mkdir("out", 0o700)} {
+			mem := vfs.NewMemAs(1000, 1000, nil)
+			if root {
+				mem = vfs.NewMemAs(0, 0, nil)
+			}
+			for _, err := range []error{mem.Mkdir("w", 0o755), mem.Mkdir("out", 0o700)} {
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			f, err := vfs.OpenFile(mem, "secret", vfs.O_WRONLY|vfs.O_CREATE, 0o600)
 			if err != nil {
 				t.Fatal(err)
 			}
-		}
-		f, err := vfs.OpenFile(mem, "secret", vfs.O_WRONLY|vfs.O_CREATE, 0o600)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := f.Close(); err != nil {
-			t.Fatal(err)
-		}
-		if test.old != "" {
-			if err := vfs.Symlink(mem, test.old, "w/x"); err != nil {
+			if err := f.Close(); err != nil {
 				t.Fatal(err)
 			}
-		}
-		var stderr bytes.Buffer
-		inv := &applet.Invocation{
-			Args: []string{"tar", "-xpf", "-"}, Stdin: &buf, Stdout: io.Discard, Stderr: &stderr,
-			FS: mem, Dir: "/w", Umask: 0o022, Host: applet.SystemHost(), Applet: "tar",
-		}
-		inv.Host.Users = applettest.Users()
-		if res := Tar.Run(context.Background(), inv); res.Status != 0 {
-			t.Errorf("%s: status %d, %s", test.name, res.Status, stderr.String())
-		}
-		var got []string
-		if err := fs.WalkDir(mem, "w", func(name string, d fs.DirEntry, err error) error {
-			if err != nil || name == "w" {
-				return err
+			if test.old != "" {
+				if err := vfs.Symlink(mem, test.old, "w/x"); err != nil {
+					t.Fatal(err)
+				}
 			}
-			fi, err := d.Info()
-			if err != nil {
-				return err
+			var stderr bytes.Buffer
+			inv := &applet.Invocation{
+				Args: []string{"tar", "-xpf", "-"}, Stdin: &buf, Stdout: io.Discard, Stderr: &stderr,
+				FS: mem, Dir: "/w", Umask: 0o022, Host: applet.SystemHost(), Applet: "tar",
 			}
-			s := strings.TrimPrefix(name, "w/") + " " + fi.Mode().String()
-			if fi.Mode()&fs.ModeSymlink != 0 {
-				to, err := fs.ReadLink(mem, name)
+			inv.Host.Users = applettest.Users()
+			if root {
+				inv.Host.Users = rootUsers{inv.Host.Users}
+			}
+			if res := Tar.Run(context.Background(), inv); res.Status != 0 {
+				t.Errorf("%s, root %t: status %d, %s", test.name, root, res.Status, stderr.String())
+			}
+			var got []string
+			if err := fs.WalkDir(mem, "w", func(name string, d fs.DirEntry, err error) error {
+				if err != nil || name == "w" {
+					return err
+				}
+				fi, err := d.Info()
 				if err != nil {
 					return err
 				}
-				s = strings.TrimPrefix(name, "w/") + " -> " + to
+				s := strings.TrimPrefix(name, "w/") + " " + fi.Mode().String()
+				if fi.Mode()&fs.ModeSymlink != 0 {
+					to, err := fs.ReadLink(mem, name)
+					if err != nil {
+						return err
+					}
+					s = strings.TrimPrefix(name, "w/") + " -> " + to
+				}
+				got = append(got, s)
+				return nil
+			}); err != nil {
+				t.Fatal(err)
 			}
-			got = append(got, s)
-			return nil
-		}); err != nil {
-			t.Fatal(err)
-		}
-		if s := strings.Join(got, ", "); s != test.want {
-			t.Errorf("%s: %s, want %s", test.name, s, test.want)
-		}
-		for name, want := range map[string]fs.FileMode{"secret": 0o600, "out": 0o700} {
-			if fi, err := fs.Stat(mem, name); err != nil || fi.Mode().Perm() != want {
-				t.Errorf("%s: %s has the mode %v, %v", test.name, name, fi.Mode(), err)
+			if s := strings.Join(got, ", "); s != test.want {
+				t.Errorf("%s, root %t: %s, want %s", test.name, root, s, test.want)
+			}
+			for name, want := range map[string]fs.FileMode{"secret": 0o600, "out": 0o700} {
+				if fi, err := fs.Stat(mem, name); err != nil || fi.Mode().Perm() != want {
+					t.Errorf("%s, root %t: %s has the mode %v, %v", test.name, root, name, fi.Mode(), err)
+				}
 			}
 		}
 	}

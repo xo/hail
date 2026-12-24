@@ -304,7 +304,7 @@ func TestRedirections(t *testing.T) {
 		{name: "a move from a bad descriptor", script: "echo hi >&9-; echo \"a $?\"; fd=9; echo hi >&$fd-; echo \"b $?\"\n",
 			stdout: "a 1\nb 1\n",
 			stderr: "bash: redirection error: cannot duplicate fd: Bad file descriptor\nbash: line 1: 9: Bad file descriptor\nbash: redirection error: cannot duplicate fd: Bad file descriptor\nbash: line 1: 1: Bad file descriptor\n"},
-		{name: "a process substitution as the word of for and case", script: "for f in <(echo hi) x; do case $f in x) echo x;; *) read l <$f; echo \"$l\";; esac; done; case <(:) in /dev/fd/*) echo fd;; esac\n",
+		{name: "a process substitution as the word of for and case", script: "for f in <(echo hi) x; do case $f in x) echo x;; *) read l <$f; echo \"$l\";; esac; done; case <(:) in /dev/fd/*|/tmp/sh-np.*) echo fd;; esac\n",
 			stdout: "hi\nx\nfd\n", windows: "a process substitution is a temporary file on Windows"},
 		// A shell that ends waits until each job runs a program or ends,
 		// as the job of bash goes on after the shell.

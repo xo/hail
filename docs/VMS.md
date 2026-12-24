@@ -1,215 +1,229 @@
 # The VMs that test hail
 
 hail runs on Linux, macOS and Windows (D17), and builds of Go also run on
-FreeBSD and NetBSD. Four virtual machines test it on Windows, macOS, FreeBSD
-and NetBSD, on the incus of the development host of a maintainer. They are
-in the incus project `hail`. `contrib/vm/hail-vm.sh` starts and stops them,
-runs a command in them, and runs the tests of hail in them.
+FreeBSD and NetBSD. Four virtual machines test it on Windows, FreeBSD,
+NetBSD and OpenBSD. They run on the cluster of the maintainer, which is
+managed by incus, in a project that other work shares.
+`contrib/vm/hail-vm.sh` starts and stops them, runs a command in them, and
+runs the tests of hail in them.
 
-| VM | System | Profiles | Memory |
-| --- | --- | --- | --- |
-| `hail-win11` | Windows 11 Pro, with Office Professional Plus 2024 | `windows11`: 8 CPUs, Secure Boot, a vTPM, a root of 128 GiB | 12 GiB |
-| `hail-macos` | macOS 15 on Intel (x86_64) | `default` and `macos`: 4 CPUs, a root of 80 GiB | 8 GiB |
-| `hail-freebsd` | FreeBSD 14.5 on amd64 | `default`: 4 CPUs, a root of 24 GiB | 4 GiB |
-| `hail-netbsd` | NetBSD 11.1 on amd64 | `default`: 4 CPUs, a root of 24 GiB | 4 GiB |
+| VM | System | CPUs | Memory | Root |
+| --- | --- | --- | --- | --- |
+| `hail-win11` | Windows 11 Pro | 4 | 12 GiB | 64 GiB |
+| `hail-freebsd` | FreeBSD 14.5-RELEASE-p5 on amd64 | 4 | 4 GiB | 32 GiB |
+| `hail-netbsd` | NetBSD 11.1 on amd64 | 4 | 4 GiB | 32 GiB |
+| `hail-openbsd` | OpenBSD 8.0 on amd64 | 2 | 4 GiB | 32 GiB |
 
-The user of each VM is `user`. In Windows and macOS it logs in by itself at
-boot. Each of these two VMs has the snapshot `copied`, from before its first
-start, which a test can go back to. The section on FreeBSD and NetBSD says
-how those two VMs were made, and names their snapshots. `boot.autostart` is
-`false` on each VM, so a restart of the host starts none.
+The user of each VM is `user`. Each VM has the snapshot `setup`, which holds
+the VM stopped, after the setup that this document describes.
+`boot.autostart` is `false` on each VM, so a restart of the cluster starts
+none.
 
-## Logging in, and SSH
+The VMs were made new on 2026-12-25. The VMs before them, on the development
+host of the maintainer, are gone. There is no VM for macOS now. The section
+on macOS says why.
 
-On 2026-11-28 `hail-win11` stopped at the lock screen at each start. The
-password of `user` expired on 2026-11-25, 42 days after it was set, and
-Windows refused the automatic login with "the specified account's password
-has expired". The ivy VMs have the same password and the same limit. The
-maintainer then changed `hail-win11` in two ways:
+## Access
 
-1. The password of `user` never expires
-   (`Set-LocalUser user -PasswordNeverExpires $true`). The password itself did
-   not change.
-2. Fast Startup is off (`powercfg /hibernate off`, and `HiberbootEnabled` is
-   0). With Fast Startup, a stop through ACPI, such as `incus stop`, put
-   Windows into hibernation, and the next start did not boot. The task that
-   sets up the incus agent runs at boot only, so the agent then did not run.
+The names of the remote and of the project of incus, the key of SSH and the
+password of Windows are private. They are in the folder
+`~/.config/hail-vms` on the development host, and not in this repository:
 
-The snapshot `autologon` holds the VM after these changes.
+| File | What it holds |
+| --- | --- |
+| `env` | `HAIL_VM_REMOTE` and `HAIL_VM_PROJECT`, the remote and the project |
+| `id_ed25519` | A key that opens these VMs only |
+| `ssh_config` | The options of SSH for each VM |
+| `known_hosts` | The host keys of the VMs |
+| `win11-password` | The password of `user` in Windows |
 
-The public keys of the maintainer are in
-`C:\ProgramData\ssh\administrators_authorized_keys` and in
-`C:\Users\user\.ssh\authorized_keys`. `user` is an administrator, so
-OpenSSH reads the first file. SSH reaches the VM at its address on the
-bridge, as `user`:
+`hail-vm.sh` reads `env` and `ssh_config`. `HAIL_VM_CONFIG` names another
+folder. The commands in this document need the two names in the shell:
 
 ```bash
-ssh user@"$(incus list hail-win11 --project hail -f csv -c 4 | cut -d' ' -f1)" cmd /c ver
+. ~/.config/hail-vms/env
 ```
 
-The default shell of OpenSSH in `hail-win11` is pwsh, PowerShell 7, as
-`DefaultShell` in `HKLM\SOFTWARE\OpenSSH` says. pwsh ends with status 1 for
-any command that fails, whatever its status. A command line that ends with
-`; exit $LASTEXITCODE` passes the status of the command on.
-`hail-vm.sh` sends each script as PowerShell 5.1 with `-EncodedCommand`,
-UTF-16LE in base64, so that no shell on the way reads its quotes.
-
-The VM holds Git for Windows, with bash 5.3.15 of MSYS2 and the programs of
-Unix in `C:\Program Files\Git\usr\bin`, and Python 3.13. The YAML cases
-run their programs of Unix from Git for Windows.
-
-The tests of hail on Windows need the folder `C:\hail`, because the root
-`/` of the shell names it (D36, W118). The Windows job of CI makes it.
-Make it in the VM with `mkdir C:\hail` before a run of the tests.
-
-The incus agent of Windows does not stay up. After each start of its
-service, it answers four or five calls of `incus exec`, and then each
-connection to it over vsock times out. The process of the agent keeps
-running. The cause is not known:
-
-- The VirtIO socket driver was version 100.101.104.28500, of virtio-win
-  0.1.285, and the other VirtIO drivers were of 0.1.302. On 2026-11-28 the
-  driver of 0.1.302 was installed with `pnputil`, from the RPM of virtio-win
-  0.1.302 on fedorapeople.org. The agent failed in the same way. The snapshot
-  `viosock-302` holds the VM with this driver.
-- The development host runs incus 7.7, installed on 2026-11-28, and the host
-  of the ivy VMs runs incus 7.6. The agent of 7.6 failed sooner on the
-  development host, so that test did not separate the two versions.
-- The development host has an AMD processor, and the host of the ivy VMs has
-  an Intel processor.
-
-`hail-vm.sh` reaches Windows over SSH for everything but the start and the
-stop of the VM.
-
-## Where the VMs came from
-
-The VMs are copies of the VMs of the review of the `xo/ivy` project, which
-were copies of the VMs of the `topi` project. The README of
-`test/cmd/review/vm` in ivy says how those were made, and why the macOS VM
-needs the QEMU scriptlet of the profile `macos`. A copy keeps the name of its
-source inside the system: Windows calls itself IVY-WIN11, and macOS calls
-itself ivy-macos.
-
-VMs cannot run on the host of the ivy VMs, so the copies run on the
-development host. On 2026-11-28 they were copied in these steps:
-
-1. On the host of the ivy VMs, the instances were copied into a project
-   `hail` there, without their snapshots, with `incus copy --instance-only`.
-   The profiles `default`, `windows11` and `macos` were copied with
-   `incus profile show` and `incus profile edit`.
-2. On the development host, the project `hail` was made with
-   `features.profiles=true` and no images or networks of its own, and the
-   three profiles were copied into it over SSH, in the same way. A `diff` of
-   each one against its source found no difference.
-3. Each VM was exported on the host of the ivy VMs and read on the
-   development host, with no file on the first host:
-
-   ```bash
-   ssh HOST 'incus export hail-win11 - --project hail --instance-only --optimized-storage --compression zstd --quiet' > /var/tmp/hail-vms/hail-win11.tar.zst
-   ```
-
-   ```bash
-   incus import /var/tmp/hail-vms/hail-win11.tar.zst --project hail
-   ```
-
-   `--optimized-storage` writes the stream of btrfs, so both pools must be
-   btrfs. Write the file to a disk, not to `/tmp`, when `/tmp` is a tmpfs.
-   The Windows export was 31.9 GB, and took 114 minutes over the tunnel
-   between the hosts.
-4. The snapshot `copied` was taken, and `boot.autostart` was set to `false`.
-5. Each VM was started alone, and checked as below, then stopped.
-
-## The checks after a copy
-
-- Windows: `incus exec hail-win11 --project hail -- cmd /c ver` answers.
-  `cscript "C:\Program Files\Microsoft Office\Office16\OSPP.VBS" /dstatus`
-  says `LICENSED`, Windows is activated, and the VM reaches the network.
-- macOS: `incus exec hail-macos --project hail -- true` answers, and `en0` has
-  an address and reaches the network.
-
-On 2026-11-28 `hail-macos` passed each check on the development host, after
-one change. The development host has an AMD processor, and the host of the
-ivy VMs has an Intel processor. With the processor of the host, macOS stopped
-at the Apple logo and did not use the CPU. The kernel of macOS for x86_64
-runs only on Intel processors, unless the boot loader patches it, and the
-EFI partition of the VM must not change. The VM now presents an Intel model
-to macOS, through `raw.qemu` on the instance and not on the profile:
+SSH reaches each VM from the development host, as `user`:
 
 ```bash
-incus config set hail-macos --project hail raw.qemu='-cpu Haswell-noTSX,vendor=GenuineIntel,+invtsc,+hypervisor,kvm=on,+avx2,+fma,+bmi1,+bmi2,+aes,+popcnt,+ssse3,+sse4.2,+xsave,+xsaveopt,check'
+ssh -F ~/.config/hail-vms/ssh_config hail-freebsd uname -a
 ```
 
-QEMU uses the last `-cpu` option, so this one replaces the `-cpu host` of
-incus. macOS then started, and the agent answered, in about 40 seconds. The
-snapshot `intel-cpu` holds the VM with this setting. On a host with an Intel
-processor, remove the setting with `incus config unset hail-macos raw.qemu
---project hail`. The public keys of the maintainer are in
-`/Users/user/.ssh/authorized_keys`, and Remote Login is on.
+The network of the project gives each VM its address, and `ssh_config`
+holds the addresses of 2026-12-25. `hail-vm.sh` asks incus for the address
+at each call. If `ssh` does not reach a VM that runs, compare its address
+with the one that `hail-vm.sh status` prints.
 
-On 2026-11-28 `hail-win11` passed each check on the development host. The
-agent of Windows answers about 20 seconds after a start, and then stops, as
-the section above says. `incus query "/1.0/instances/hail-win11/console?project=hail&type=vga" --raw`
-writes a picture of the screen, as PNG.
+The incus agent does not run in these VMs, so `incus exec` fails with "VM
+agent isn't currently running". `hail-vm.sh` uses incus to start and to
+stop a VM, and SSH for the rest.
 
-## FreeBSD and NetBSD
+The VMs reach the internet and the KMS server of the maintainer. They do not
+reach the development host, its network or each other.
 
-The maintainer asked for the VMs `hail-freebsd` and `hail-netbsd`, and they
-were made on 2026-11-29 from the images of the standard incus image
-server. A build of TinyGo needs to work only on Linux and WebAssembly (D30),
-so these two VMs test builds of Go.
+## The size of a packet
 
-| VM | Image | Address on the bridge on 2026-11-29 | Snapshot |
-| --- | --- | --- | --- |
-| `hail-freebsd` | `images:freebsd/14.5/cloud`, FreeBSD 14.5-RELEASE-p4 | 10.28.155.131 | `setup` |
-| `hail-netbsd` | `images:netbsd/11.1`, NetBSD 11.1 | 10.28.155.89 | `setup` |
+The network of the project carries packets of at most 1442 bytes, and not
+the usual 1500. A system that sends larger packets connects, and then its
+downloads stop or are slow. FreeBSD takes the size from DHCP. NetBSD, OpenBSD
+and Windows did not, so their setup writes it down.
 
-Each VM was made with this command, with the name and the image of the
-VM:
+## How the VMs were made
+
+Give each new VM its limits, and turn off its automatic start.
+`security.secureboot` is `false` for the BSD systems, because their boot
+loaders have no signature that the firmware accepts.
+
+### FreeBSD and NetBSD
+
+Both VMs came from the images of the standard incus image server:
 
 ```bash
-incus init images:freebsd/14.5/cloud hail-freebsd --vm --project hail -c limits.cpu=4 -c limits.memory=4GiB -c boot.autostart=false -c security.secureboot=false -d root,size=24GiB
+incus init images:freebsd/14.5/cloud "$HAIL_VM_REMOTE:hail-freebsd" --vm --project "$HAIL_VM_PROJECT" -c limits.cpu=4 -c limits.memory=4GiB -c boot.autostart=false -c security.secureboot=false
 ```
 
-The project `hail` has no images of its own, so incus keeps each image in
-the cache of the project `default`.
-
-The incus agent does not run in either VM. Each image starts an agent at
-boot, but incus 7.7 on the development host gives agents for Linux, macOS
-and Windows only, and FreeBSD 14.5 has no driver for the VirtIO socket. So
-`incus exec` fails with "VM agent isn't currently running", and
-`hail-vm.sh` reaches both VMs over SSH. The image of FreeBSD reads cloud-init
-data with nuageinit only at its first boot, and that boot had no data, so
-the VMs were set up from the serial console instead. `root` logs in there
-without a password:
+The image of NetBSD is `images:netbsd/11.1`. The setup ran on the serial
+console, where `root` logs in without a password:
 
 ```bash
-incus console hail-freebsd --project hail
+incus console "$HAIL_VM_REMOTE:hail-freebsd" --project "$HAIL_VM_PROJECT"
 ```
 
-The setup did these steps in each VM, as `root` on the console:
+FreeBSD installs its updates at its first start, and gives a login prompt
+after about ten minutes. The setup did these steps in each VM, as `root`:
 
 1. It made the user `user`, in the group `wheel`, with `/bin/sh` as its
    shell.
-2. It wrote the public keys of the maintainer, from `~/.ssh/authorized_keys`
-   and `~/.ssh/id_ed25519.pub` of the development host, into
-   `/home/user/.ssh/authorized_keys`.
-3. It let the group `wheel` run sudo without a password, so that
+2. It wrote the public key into `/home/user/.ssh/authorized_keys`.
+3. It set the host name to the name of the VM, and turned on sshd.
+4. It installed bash 5.3.20 and git. FreeBSD has bash, git 2.56.1 and sudo
+   from pkg. NetBSD has bash and git-base 2.55.0 from pkgin. The image of
+   NetBSD has sudo, but no file `sudoers`, so the setup copied the example
+   from `/usr/pkg/share/examples/sudo`.
+5. It let the group `wheel` run sudo without a password, so that
    `hail-vm.sh stop` can shut the system down.
-4. It set the host name to the name of the VM.
-5. It installed bash 5.3.20 and git. FreeBSD has bash, git 2.56.1 and sudo
-   from pkg. NetBSD has bash and git-base 2.55.0 from pkgin, and sudo was
-   already there.
-
-The snapshot `setup` holds each VM after these steps, stopped. SSH reaches
-each VM at its address on the bridge, as `user`:
-
-```bash
-ssh user@"$(incus list hail-freebsd --project hail -f csv -c 4 | cut -d' ' -f1)" uname -a
-```
+6. In NetBSD, it wrote `ifconfig_vioif0="up mtu 1442"` into `/etc/rc.conf`.
 
 The bash of FreeBSD is `/usr/local/bin/bash`, and the bash of NetBSD is
-`/usr/pkg/bin/bash`. Both systems have `timeout`, and `hail-vm.sh` uses it
+`/usr/pkg/bin/bash`. The systems have `timeout`, and `hail-vm.sh` uses it
 for the limit of time.
+
+### OpenBSD
+
+The image server has no image of OpenBSD. The VM was installed from
+`install80.iso`. The signature of `SHA256.sig` was good for the key
+`openbsd-80-base.pub`, and the checksum of the ISO matched.
+
+1. `incus storage volume import` with `--type=iso` put the ISO into the
+   pool.
+2. `incus init --empty --vm` made the VM, with the ISO as a disk with
+   `boot.priority=10`.
+3. At `boot>`, `set tty com0` moved the console to the serial port.
+4. The installer wrote the whole disk with its automatic layout, and left
+   out the sets of X and of the games. It made the user `user`.
+5. `/etc/hostname.vio0` holds `mtu 1442` and then `inet autoconf`.
+6. `pkg_add` installed bash 5.3.20, git 2.55.0 and sudo. The group `wheel`
+   runs sudo and doas without a password.
+7. `/etc/login.conf.d/hail` holds the login class `hail`, and `user` is in
+   it. The default class allows 256 processes and 1.5 GiB of data, which is
+   less than the limits that `hail-vm.sh` sets.
+8. `syspatch` installed the patches, up to `043_unbound1263`.
+
+The setup then removed the ISO from the VM and from the pool. The bash of
+OpenBSD is `/usr/local/bin/bash`.
+
+### Windows
+
+`hail-win11` runs Windows 11 Pro, version 26H2, build 26300.9457. It has a
+vTPM, which is a security chip in software, and Secure Boot. Windows 11
+requires both. No Office is installed.
+
+1. `incus init --empty --vm` made the VM, with `limits.memory=12GiB` and
+   `root,size=64GiB`. `incus config device add` with `tpm` and
+   `path=/dev/tpm0` added the vTPM.
+2. Three ISOs were disks of the VM with `io.bus=usb`: the installer of
+   Windows, the drivers of virtio-win, and a small ISO made for this VM.
+   Setup of Windows has no driver for VirtIO at its start, so it sees an ISO
+   only over USB.
+3. The small ISO held `autounattend.xml`, `setup.ps1` and the public key.
+   `autounattend.xml` answers each question of Setup, loads the drivers
+   `vioscsi` and `NetKVM`, and makes the user `user`, an administrator that
+   logs in by itself at boot.
+4. The copy of the files took more than an hour over USB. Setup then restarted
+   from the installer again, and asked about an upgrade. The VM was stopped,
+   the installer was removed from it, and Setup continued from the disk.
+5. At the first login, `setup.ps1` installed the drivers of virtio-win and
+   OpenSSH Server, wrote the public key into
+   `C:\ProgramData\ssh\administrators_authorized_keys`, opened port 22 for
+   every kind of network, and made `C:\hail`. The tests need that folder,
+   because the root `/` of the shell names it (D36, W118).
+6. `netsh interface ipv4 set subinterface Ethernet mtu=1442 store=persistent`
+   set the size of a packet.
+7. Git for Windows 2.56.1.2, with bash 5.3.20, and Python 3.13.17 were
+   installed over SSH. The setup compared the checksum of Git and made sure
+   that the signature of Python was good. The tests and the YAML cases run
+   their programs of Unix from Git for Windows.
+8. The ISOs were removed from the VM. The small ISO and the answer files in
+   `C:\Windows\Panther` were deleted, because they held the password.
+
+`setup.ps1` also made two changes that keep the VM able to start:
+
+- The password of `user` never expires
+  (`Set-LocalUser user -PasswordNeverExpires $true`). In the old VM it
+  expired after 42 days, and Windows then refused the automatic login.
+- Fast Startup is off (`powercfg /hibernate off`, and `HiberbootEnabled` is
+  0). With Fast Startup, a stop through ACPI put the old VM into hibernation,
+  and its next start did not boot.
+
+The default shell of OpenSSH is Windows PowerShell 5.1, as `DefaultShell` in
+`HKLM\SOFTWARE\OpenSSH` says. A command line that ends with
+`; exit $LASTEXITCODE` passes the status of the command on. `hail-vm.sh` sends
+each script with `-EncodedCommand`, UTF-16LE in base64, so that no shell on
+the way reads its quotes.
+
+This command writes a picture of the screen, as PNG:
+
+```bash
+incus query "$HAIL_VM_REMOTE:/1.0/instances/hail-win11/console?project=$HAIL_VM_PROJECT&type=vga" --raw > /tmp/win11.png
+```
+
+### The activation of Windows
+
+Windows is activated through the KMS server of the maintainer. KMS is the
+service of Microsoft that activates the machines of an organization. The VM
+has the setup key that Microsoft publishes for KMS clients of Windows 11 Pro.
+The name of the server is not in this repository:
+
+```bash
+cscript //nologo C:\Windows\System32\slmgr.vbs /skms SERVER
+cscript //nologo C:\Windows\System32\slmgr.vbs /ato
+cscript //nologo C:\Windows\System32\slmgr.vbs /xpr
+```
+
+On 2026-12-25 `/ato` answered "Product activated successfully", and `/xpr`
+said that the activation ends on 2027-06-22. Windows renews it every seven
+days while the VM runs and reaches the server. If the VM does not run for 180
+days, or you restore an old snapshot, run `/ato` again. If the activation
+fails, tell a maintainer, and use no other way.
+
+## The systems that have no VM
+
+- macOS: Apple allows macOS in a VM only on Apple hardware, and a maintainer
+  must decide where the VM runs. The kernel of macOS for x86_64 runs only on
+  Intel processors, unless QEMU presents one. The old VM did this with
+  `raw.qemu`, which a restricted project of incus refuses. `hail-vm.sh`
+  still knows the name `mac`, for a VM `hail-macos`.
+- DragonFly BSD: version 6.4.2 has no driver for the VirtIO devices of the
+  cluster, which follow VirtIO 1.0 without the older interface. On
+  2026-12-25 its ISO started with each disk on NVMe (`io.bus=nvme`), but the
+  system saw no network device, also with `io.bus=usb` on the network device.
+  Without a network, SSH does not reach it. hail also does not build for
+  DragonFly.
+- OmniOS: on 2026-12-25 the servers of omnios.org did not answer, so there
+  was no medium and no checksum. hail also does not build for illumos.
+
+## The systems of the BSD family
 
 The systems differ from Linux in ways that the tests meet:
 
@@ -217,12 +231,30 @@ The systems differ from Linux in ways that the tests meet:
   `/dev/fd`, and the VM does not mount it. So hail gives a process
   substitution a named pipe there, as bash does. NetBSD has a node in
   `/dev/fd` for each descriptor up to 63.
-- Neither system has `/proc`, and the YAML cases that read it fail under
+- No BSD system has `/proc`, and the YAML cases that read it fail under
   bash too.
 - Signals have the numbers of BSD, such as 30 for SIGUSR1, and `wc` puts
   spaces before its count.
 - The sh of NetBSD names the limit of processes `ulimit -p`, and the sh of
   FreeBSD names it `ulimit -u`.
+- The sh of OpenBSD names the limit of processes `ulimit -p`, and has no
+  `ulimit -v`. `hail-vm.sh` sets the limit of the data segment there, with
+  `ulimit -d`.
+- The `timeout` of OpenBSD fails with "setpgid: Operation not permitted" when
+  it leads a session. SSH starts a shell that leads one, so `hail-vm.sh` runs
+  `timeout` as a child of that shell.
+
+### The results of 2026-12-25
+
+`hail-vm.sh test` ran the test binaries of `./applets/uname` and `./vfs` in
+each VM. Both passed in Windows, FreeBSD, NetBSD and OpenBSD.
+The other packages and the YAML cases did not run in the new VMs.
+
+### The results in the old VMs
+
+These results came from the VMs `hail-freebsd` and `hail-netbsd` on the
+development host. Both had the same releases of FreeBSD and NetBSD, and bash
+5.3.20.
 
 On 2026-11-29 every test of Go passed in each VM. The YAML cases gave
 these counts. A build of Go on the development host passed 3614 cases on
@@ -265,77 +297,56 @@ does not reap it.
 
 ## The rules
 
-- Run one VM at a time, in any project. Windows takes 12 GiB, macOS takes
-  8 GiB, and FreeBSD and NetBSD take 4 GiB each. `hail-vm.sh start` refuses
-  to start a VM while another one runs.
+- Run one VM at a time. `hail-vm.sh start` refuses to start a VM while
+  another VM of hail runs. `ALLOW_MORE_VMS=1` turns this off.
+- Each run of `hail-vm.sh` takes the lock `/var/tmp/hail-vm.lock` with
+  `flock`, and gives it back when it ends. A second run waits. Do not hold
+  the lock between two runs. The lock holds on one host only.
+- Other work shares the limits of the project. Leave at least 2 instances
+  and 24 GiB of memory free. A stopped VM also counts in these limits.
+- Name each VM and each volume `hail-` and a word, and do not touch the
+  others.
+- Do not go round a refusal of incus. Ask a maintainer.
 - Run a build of hail only inside limits of processes and memory (rule 15
-  of AGENTS.md). On 2026-11-28 the development host froze while
-  `hail-win11` ran. A build of hail that started copies of itself without end
-  took the memory of the host.
+  of AGENTS.md). On 2026-11-28 the development host froze while a VM ran
+  there. A build of hail that started copies of itself without end took the
+  memory of the host.
 - Stop a VM when a test ends. `hail-vm.sh stop` shuts each system down from
-  inside: Windows with `shutdown /s /t 0` over SSH, macOS with
-  `shutdown -h now`, and FreeBSD and NetBSD with `sudo /sbin/shutdown -p now`
-  over SSH. It waits until incus says STOPPED, and then stops the VM
-  through ACPI.
-- Stop macOS through the incus agent, as `hail-vm.sh stop` does:
-  `incus exec hail-macos --project hail -- shutdown -h now`. On 2026-11-30,
-  `sudo shutdown -h now` over SSH as `user` asked for a password there, and
-  `incus stop --timeout 120`, which stops it through ACPI, timed out with
-  the VM still running.
-- The macOS VM has MacPorts at `/opt/local/bin/port`, with the Command
-  Line Tools, and bash 5.3.20 of MacPorts at `/opt/local/bin/bash`, which
-  was installed on 2026-10-14 with about 30 other ports. It has no Homebrew.
-  `port install` runs `rev-upgrade`, which can rebuild other ports: on
-  2026-11-30 it rebuilt neovim. The snapshot `before-bash-5.3` holds the VM
-  from before that run.
-- Over SSH, `command -v bash` in the macOS VM prints `/opt/local/bin/bash`,
-  which is bash 5.3. The login shell of `user` is that bash, and
-  `~/.bashrc` puts the folders of MacPorts first in PATH. Through
-  `incus exec`, PATH has no folder of MacPorts, and `command -v bash`
-  prints `/bin/bash`, which is bash 3.2. `hail-vm.sh test` runs the tests
-  of macOS through `incus exec`, so a test that looks for bash 5.3 on PATH
-  finds none there and skips.
-- Give each run in a VM a limit of time. A runaway there can only take the
-  VM, and the VM still holds a share of the memory of the host.
-  `hail-vm.sh exec` and `test` end a command in Windows, FreeBSD and
-  NetBSD, with each process that it started, after `HAIL_VM_TIMEOUT`
-  seconds, 600 by default.
-- The macOS copy has the serial number, the MLB, the UUID and the ROM of
-  ivy-macos. Do not sign in to the App Store or to iCloud in it, and do not
-  change its EFI partition. Apple allows macOS in a VM only on Apple
-  hardware, and the maintainers decide where the VM runs.
-- The Windows copy has the license and the activation of ivy-win11. Do not
-  sign out of Office, and do not change the activation.
-- Ask a maintainer before you delete a VM or the project.
+  inside over SSH: Windows with `shutdown /s /t 0`, and the BSD systems with
+  `/sbin/shutdown -p now`. It waits until incus says STOPPED, and then stops
+  the VM through ACPI.
+- Give each run in a VM a limit of time. `hail-vm.sh exec` and `test` end a
+  command after `HAIL_VM_TIMEOUT` seconds, 600 by default.
+- To go back to the state after the setup, stop the VM and restore the
+  snapshot with `incus snapshot restore`.
+- Ask a maintainer before you delete a VM or a snapshot.
 
 ## How to build and test hail in a VM
 
 No Go toolchain runs in the VMs. Go and TinyGo build hail and its test
 binaries for the system of the VM on the development host. `hail-vm.sh`
-copies them into Windows with scp, into macOS with `incus file push`, and
-into FreeBSD and NetBSD with tar over SSH.
-`hail-vm.sh test` does each step:
+copies them into Windows with scp, and into the BSD systems with tar over
+SSH. `hail-vm.sh test` does each step:
 
 ```bash
 contrib/vm/hail-vm.sh test win
 ```
 
 ```bash
-TINYGO=1 contrib/vm/hail-vm.sh test mac ./vfs ./proc
+RUN=TestFSTest contrib/vm/hail-vm.sh test win ./vfs
 ```
 
-It builds the test binary of each package with `GOOS=windows` or
-`GOOS=darwin` and `GOARCH=amd64`. Under TinyGo it adds `-stack-size=8MB`
-(D28). It copies the files of the repository that git does not ignore
-into `C:\hail` or `/Users/user/hail`, in place of what was there, because
-some tests read files outside their package, such as the documents and
-`repl/bundled.go`. It puts each binary in the folder of its package, runs
-it there with `-test.v`, and under Go with `-test.timeout`, and stops with
-a status that says whether every package passed. `RUN` passes
-`-test.run`. The default packages are `./syntax ./vfs ./proc
-./internal/compat`. Name the packages to run more, such as `.` and
-`./interp`. The VM starts first if it is not running. Stop it after with
-`hail-vm.sh stop`.
+It builds the test binary of each package with `GOOS=windows`, or with the
+name of the BSD system, and with `GOARCH=amd64`. It copies the files of the
+repository that git does not ignore into `C:\hail` or `/home/user/hail`, in
+place of what was there, because some tests read files outside their package,
+such as the documents and `repl/bundled.go`. It puts each binary in the folder
+of its package, runs it there with `-test.v` and `-test.timeout`, and stops
+with a status that says whether every package passed. `RUN` passes
+`-test.run`. In Windows, the default packages are `./syntax ./vfs ./proc
+./internal/compat`. Name the packages to run more, such as `.` and `./interp`.
+The VM starts first if it is not running. Stop it after with `hail-vm.sh
+stop`.
 
 The tests of Windows itself are in the files that end with
 `_windows_test.go`. Run them alone in `interp` with `RUN`:
@@ -362,17 +373,17 @@ To run hail itself, build it for the VM and copy it in. `hail-vm.sh exec`
 runs a command in `C:\hail`, or in the folder of `HAIL_VM_DIR`:
 
 ```bash
-GOOS=windows GOARCH=amd64 go build -o /tmp/hail.exe . && scp /tmp/hail.exe user@"$(incus list hail-win11 --project hail -f csv -c 4 | cut -d' ' -f1)":C:/hail/
+GOOS=windows GOARCH=amd64 go build -o /tmp/hail.exe . && scp -F ~/.config/hail-vms/ssh_config /tmp/hail.exe hail-win11:C:/hail/
 ```
 
 ```bash
 contrib/vm/hail-vm.sh exec win 'C:\hail\hail.exe' -c 'echo hi'
 ```
 
-### FreeBSD and NetBSD
+### Tests in the BSD systems
 
-`hail-vm.sh test freebsd` and `hail-vm.sh test netbsd` build the test
-binaries with Go, with `GOOS=freebsd` or `GOOS=netbsd`. They copy the files
+`hail-vm.sh test freebsd`, `test netbsd` and `test openbsd` build the test
+binaries with Go, with the `GOOS` of the system. They copy the files
 of the repository that git does not ignore into `/home/user/hail`, as some
 tests read files outside their package, such as the documents. Then they
 put each test binary in the folder of its package, and run it there. The
@@ -389,9 +400,9 @@ RUN=TestProcSubstFifo contrib/vm/hail-vm.sh test freebsd ./interp
 
 No systemd runs in these VMs, so `contrib/contain.sh` cannot contain a
 run there. `hail-vm.sh` runs each command in them through sh, with
-`ulimit -u` (`ulimit -p` in NetBSD) at the processes of `user` and
-`HAIL_TASKS`, 1024 by default, with `ulimit -v` at `HAIL_MEMORY`, 4G by
-default, and under `timeout` with `HAIL_VM_TIMEOUT`. The VM itself has
+`ulimit -u` (`ulimit -p` in NetBSD and OpenBSD) at the processes of `user`
+and `HAIL_TASKS`, 1024 by default, with `ulimit -v` (`ulimit -d` in OpenBSD)
+at `HAIL_MEMORY`, 4G by default, and under `timeout` with `HAIL_VM_TIMEOUT`. The VM itself has
 4 GiB, so a runaway takes the VM and not the host. `internal/cmd/compat`
 also lowers the limit of processes itself.
 
@@ -407,7 +418,7 @@ contrib/vm/hail-vm.sh compat netbsd --shell /usr/pkg/bin/bash > /tmp/compat-netb
 `HAIL_VM_DIR`, with the same limits:
 
 ```bash
-GOOS=freebsd GOARCH=amd64 go build -o /tmp/hail-freebsd . && scp /tmp/hail-freebsd user@"$(incus list hail-freebsd --project hail -f csv -c 4 | cut -d' ' -f1)":hail/hail
+GOOS=freebsd GOARCH=amd64 go build -o /tmp/hail-freebsd . && scp -F ~/.config/hail-vms/ssh_config /tmp/hail-freebsd hail-freebsd:hail/hail
 ```
 
 ```bash

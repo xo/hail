@@ -1,0 +1,126 @@
+# The cases of the applet xzgrep. internal/cmd/appletgolden records the answers
+# of xzgrep of XZ Utils 5.8.5 to them in golden/xzgrep.yaml. Compressed files are in base64.
+cases:
+  - name: "a file"
+    args: ["xzgrep", "one", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "a plain file"
+    args: ["xzgrep", "one", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "no match"
+    args: ["xzgrep", "x", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "two files"
+    args: ["xzgrep", "one", "a.xz", "b"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "two files without names"
+    args: ["xzgrep", "-h", "one", "a.xz", "b"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "one file with its name"
+    args: ["xzgrep", "-H", "one", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "a gzip file, a bzip2 file and an lzma file"
+    args: ["xzgrep", "one", "a.gz", "b.bz2", "a.lzma"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b.bz2", data64: "QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA="}
+      - {path: "a.lzma", data64: "XQAAgAD//////////wA3m4jM9sZgMdka6wv//2hIAAA="}
+  - name: "a file of compress"
+    args: ["xzgrep", "one", "a.Z"]
+    files:
+      - {path: "a.Z", data64: "H52Qb9yUUUDnzhsF"}
+  - name: "names"
+    args: ["xzgrep", "-l", "two", "a.xz", "b.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="}
+  - name: "names without a match"
+    args: ["xzgrep", "-L", "two", "a.xz", "b.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="}
+  - name: "no pattern"
+    args: ["xzgrep"]
+  - name: "no value of -e"
+    args: ["xzgrep", "-e"]
+  - name: "a missing file"
+    args: ["xzgrep", "one", "nof.xz"]
+  - name: "a missing file among others"
+    args: ["xzgrep", "one", "nof.xz", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "a cut file"
+    args: ["xzgrep", "one", "t.xz"]
+    files:
+      - {path: "t.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEk="}
+  - name: "the flag -e"
+    args: ["xzgrep", "-e", "two", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "the flag -f"
+    args: ["xzgrep", "-f", "pat", "a.xz"]
+    files:
+      - {path: "pat", data: "two\n"}
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "the flag --file"
+    args: ["xzgrep", "--file=pat", "a.xz"]
+    files:
+      - {path: "pat", data: "two\n"}
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "a cluster"
+    args: ["xzgrep", "-inA1", "ONE", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "the flag -r"
+    args: ["xzgrep", "-r", "one", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "the flag --include"
+    args: ["xzgrep", "--include=x", "a"]
+  - name: "the end of the flags"
+    args: ["xzgrep", "--", "-x", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "count"
+    args: ["xzgrep", "-c", "one", "a.xz", "b.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="}
+  - name: "a bad expression"
+    args: ["xzgrep", "\\(", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "quiet"
+    args: ["xzgrep", "-q", "x", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "a folder"
+    args: ["xzgrep", "one", "d"]
+    files:
+      - {path: "d", dir: true}
+  - name: "the flag -E"
+    args: ["xzgrep", "-E", "one|x", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "the standard input"
+    args: ["xzgrep", "one"]
+    stdin64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="
+  - name: "the standard input among files"
+    args: ["xzgrep", "one", "a.xz", "-"]
+    stdin64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "another program"
+    args: ["xzgrep", "one", "a.xz"]
+    env: ["GREP=grep -n"]
+    skip: "the tests in memory have no runner of programs"
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}

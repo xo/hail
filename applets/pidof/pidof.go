@@ -6,10 +6,12 @@ package pidof
 import (
 	"bufio"
 	"context"
+	"errors"
 	"path"
 	"slices"
 	"strconv"
 	"strings"
+	"syscall"
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/proc"
@@ -143,16 +145,21 @@ func shells() []string {
 // the name of the command.
 func matches(procs applet.Procs, p *proc.Proc, name string, o options) bool {
 	args := p.Cmdline()
-	if len(args) == 0 {
-		return o.workers && p.Comm == name
-	}
 	exe, _ := procs.ReadLink(p.PID, "exe")
 	exe = strings.TrimSuffix(exe, " (deleted)")
+	if len(args) == 0 {
+		// Linux shows the arguments of every process. macOS and Windows
+		// hide those of another user, and the name is what is left.
+		if _, err := procs.ReadFile(p.PID, "cmdline"); errors.Is(err, syscall.EPERM) {
+			return proc.SameName(exe, name) || proc.SameName(p.Comm, name)
+		}
+		return o.workers && proc.SameName(p.Comm, name)
+	}
 	if strings.Contains(name, "/") {
-		if args[0] == name || exe == name {
+		if args[0] == name || proc.SameName(exe, name) {
 			return true
 		}
-	} else if path.Base(args[0]) == name || exe != "" && path.Base(exe) == name {
+	} else if proc.SameName(proc.Base(args[0]), name) || exe != "" && proc.SameName(path.Base(exe), name) {
 		return true
 	}
 	if o.scripts && len(args) > 1 && slices.Contains(shells(), path.Base(args[0])) {

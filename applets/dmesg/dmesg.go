@@ -6,10 +6,16 @@
 // util-linux does, unless NO_COLOR or a file of terminal-colors.d turns the
 // colors off. With -H on a terminal, it writes through the pager of PAGER,
 // or less, which it starts through the runner of the invocation.
+//
+// The part Kernel of macOS and of the BSD systems gives the messages in the
+// same form. A message there can have no time, and then dmesg writes none. On
+// FreeBSD and DragonFly BSD, the buffer also holds what programs log, which
+// dmesg hides unless the flag -a asks for it.
 package dmesg
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -99,6 +105,8 @@ type options struct {
 	// the filters let through. A filter is on when its set is true.
 	levels, facilities       uint32
 	levelsSet, facilitiesSet bool
+	// all is -a, which only the systems of [hidesPrograms] have.
+	all bool
 }
 
 // run runs dmesg.
@@ -144,12 +152,24 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			o.formats = append(o.formats, f)
 		}
 	}
+	// A host that gives no name is one of a test, and stands for Linux.
+	sysname := "Linux"
+	if inv.Host.System != nil {
+		if u, err := inv.Host.System.Uname(); err == nil && u.Sysname != "" {
+			sysname = u.Sysname
+		}
+	}
+	hides := hidesPrograms(sysname)
+	flags := ox.Flags()
+	if hides {
+		flags = flags.Hook("all", "write the messages of the programs too", flag("all", func() { o.all = true }), ox.Short("a"))
+	}
 	operands, res, ok := inv.Parse(applet.Spec{
 		Usage:        "write or control the ring buffer of the kernel",
 		HelpShort:    "h",
 		VersionShort: "V",
 		Status:       1,
-		Flags: ox.Flags().
+		Flags: flags.
 			Hook("clear", "clear the ring buffer", flag("clear", func() { o.clear = true }), ox.Short("C")).
 			Hook("read-clear", "write the messages, then clear the ring buffer", flag("read-clear", func() { o.readClear = true }), ox.Short("c")).
 			Hook("console-off", "stop the messages to the console", flag("console-off", func() { o.console, o.consoleSet = applet.ConsoleOff, true }), ox.Short("D")).
@@ -272,6 +292,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if !ok {
 		return res
 	}
+	if hides && !o.all && !o.facilitiesSet && !o.fileSet {
+		buf = dropPrograms(buf)
+	}
 	colored := !o.raw && termcolors.Enabled(inv, "dmesg", o.color)
 	w := io.Writer(inv.Stdout)
 	pg := startPager(ctx, inv, &o)
@@ -283,6 +306,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		writeRaw(out, &o, buf)
 	} else {
 		p := printer{o: &o, out: out, formats: timeFormats(&o)}
+		p.untimed = sysname != "Linux" && !o.fileSet
 		if colored {
 			p.colors = loadColors(inv)
 		}
@@ -320,6 +344,28 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		}
 	}
 	return applet.Exit(0)
+}
+
+// hidesPrograms reports whether dmesg on the system sysname hides the
+// messages that are not from the kernel, and has the flag -a to show them.
+//
+// The maintainer decided on 2026-12-25 that FreeBSD and DragonFly BSD do, as
+// dmesg of FreeBSD does. Their buffer also holds what programs write to the
+// console and to syslog. Linux and NetBSD write the whole buffer.
+func hidesPrograms(sysname string) bool {
+	return sysname == "FreeBSD" || sysname == "DragonFly"
+}
+
+// dropPrograms returns the lines of the buffer buf that are from the kernel:
+// those with the facility 0, and those without a priority.
+func dropPrograms(buf []byte) []byte {
+	var kept []byte
+	for line := range bytes.Lines(buf) {
+		if r := parseLine(string(line)); r.pri < len(levels) {
+			kept = append(kept, line...)
+		}
+	}
+	return kept
 }
 
 // contains reports whether list holds s.
@@ -456,11 +502,16 @@ func bufferSize(inv *applet.Invocation, s string) error {
 	return nil
 }
 
-// boot returns the time at which the system started: the time now less
-// the first field of /proc/uptime. It returns the time now when it cannot
-// read that file.
+// boot returns the time at which the system started, as the part Kernel
+// gives it, or the time now less the first field of /proc/uptime. It returns
+// the time now when it cannot read that file.
 func boot(inv *applet.Invocation) time.Time {
 	now := inv.Now()
+	if b, ok := inv.Host.Kernel.(applet.BootTimer); ok {
+		if t, err := b.BootTime(); err == nil {
+			return t.In(now.Location())
+		}
+	}
 	if inv.Host.Procs == nil {
 		return now
 	}
@@ -487,6 +538,8 @@ type record struct {
 	// sec and usec are the time of the message since the start of the
 	// system, as the buffer writes them.
 	sec, usec int64
+	// timed is true when the buffer writes a time for the message.
+	timed bool
 	// text is the text of the message. A line of the buffer that does
 	// not start with < goes on the message before it, after a newline.
 	text string
@@ -522,6 +575,7 @@ func parseLine(line string) record {
 			if digits(sec) && (usec == "" || digits(usec)) {
 				r.sec, _ = strconv.ParseInt(sec, 10, 64)
 				r.usec, _ = strconv.ParseInt(usec, 10, 64)
+				r.timed = true
 				line = strings.TrimPrefix(rest[end+1:], " ")
 			}
 		}
@@ -551,6 +605,9 @@ type printer struct {
 	// minuteSet is true after the first.
 	minute    time.Time
 	minuteSet bool
+	// untimed is true when a message without a time prints none. On Linux
+	// such a message prints the time 0.
+	untimed bool
 	// colors holds the colors, or nil without colors.
 	colors *colors
 }
@@ -642,7 +699,11 @@ func (p *printer) write(r record) {
 	// line up with the last of them alone.
 	var tm, piece string
 	timeBreak := false
-	for _, f := range p.formats {
+	formats := p.formats
+	if p.untimed && !r.timed {
+		formats = nil
+	}
+	for _, f := range formats {
 		var brk bool
 		piece, brk = p.timeText(f, r, delta)
 		timeBreak = timeBreak || brk

@@ -1,0 +1,43 @@
+# The cases of the applet unlz4, which is lz4 -d (D51).
+cases:
+  - name: "decompress a file"
+    args: ["unlz4", "a.lz4"]
+    files:
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "decompress into a name"
+    args: ["unlz4", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "decompress the standard input"
+    args: ["unlz4"]
+    stdin64: "BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y="
+  - name: "a file with no suffix"
+    args: ["unlz4", "c"]
+    skip: "the help of hail has its own words (D53)"
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "compress with -z"
+    args: ["unlz4", "-z", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "several files"
+    args: ["unlz4", "-m", "a.lz4", "b.lz4"]
+    files:
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+      - {"path": "b.lz4", "data64": "BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y="}
+  - name: "-c"
+    args: ["unlz4", "-c", "a.lz4"]
+    files:
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "-t"
+    args: ["unlz4", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "a bad file"
+    args: ["unlz4", "a", "o"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--rm"
+    args: ["unlz4", "--rm", "a.lz4"]
+    files:
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}

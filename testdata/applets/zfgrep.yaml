@@ -1,0 +1,23 @@
+# The cases of the applet zfgrep. internal/cmd/appletgolden records the answers
+# of zfgrep of GNU gzip 1.15 to them in golden/zfgrep.yaml. Compressed files are in base64.
+cases:
+  - name: "a file"
+    args: ["zfgrep", "o.e", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "two files"
+    args: ["zfgrep", "one", "a.gz", "b.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b.gz", data64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"}
+  - name: "no pattern"
+    args: ["zfgrep"]
+  - name: "a flag that is not supported"
+    args: ["zfgrep", "-r", "x"]
+  - name: "a missing file"
+    args: ["zfgrep", "x", "nof"]
+  - name: "names"
+    args: ["zfgrep", "-l", "two", "a.gz", "b.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b.gz", data64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"}

@@ -1,0 +1,38 @@
+# The cases of the applet xzless. internal/cmd/appletgolden records the answers
+# of xzless of XZ Utils 5.8.5 to them in golden/xzless.yaml. Compressed files are in base64.
+cases:
+  - name: "a file"
+    args: ["xzless", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "a plain file"
+    args: ["xzless", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a missing file"
+    args: ["xzless", "nof.xz"]
+  - name: "a line without its end"
+    args: ["xzless", "n.xz"]
+    files:
+      - {path: "n.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQACb25lAAB+5RDF1WpsmgABGwMLL7kQH7bzfQEAAAAABFla"}
+  - name: "a long file"
+    args: ["xzless", "s.xz"]
+    files:
+      - {path: "s.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4ACnAGZdABiCgo8iTvimVffwmaUlDZBFkVpRtJvKrNwFMuyFUp+xSG3v3OhLuWG64JxTf5jIqVQO/D0q0wbXZkQ9VmSmzT3Xxx9E9BjfAgs/4sbGe+Hnf3lEHHm3Qq5luBu1DoThmoIGFiEwAAAAAAIanN6vK7MgAAGCAagBAABjE1AkscRn+wIAAAAABFla"}
+  - name: "a cut file"
+    args: ["xzless", "t.xz"]
+    files:
+      - {path: "t.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEk="}
+  - name: "two files"
+    args: ["xzless", "a.xz", "b"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "a missing file and a file"
+    args: ["xzless", "nof", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "a gzip file"
+    args: ["xzless", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}

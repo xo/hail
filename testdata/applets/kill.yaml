@@ -7,7 +7,7 @@ cases:
   - name: no arguments
     args: [kill]
   - name: the list
-    skipos: &skip1 {darwin: "macOS numbers and names its signals in another way than Linux", windows: "Windows has no signals. hail names the signals of Linux there, without the real-time signals and the second names CLD and POLL"}
+    skipos: &skip1 {dragonfly: "DragonFly BSD numbers and names its signals in another way than Linux", darwin: "macOS numbers and names its signals in another way than Linux", freebsd: "FreeBSD numbers and names its signals in another way than Linux", netbsd: "NetBSD numbers and names its signals in another way than Linux", openbsd: "OpenBSD numbers and names its signals in another way than Linux", windows: "Windows has no signals. hail names the signals of Linux there, without the real-time signals and the second names CLD and POLL"}
     args: [kill, -l]
   - name: the table
     skipos: *skip1

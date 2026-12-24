@@ -14,8 +14,9 @@ func uname() (Uname, error) {
 		Sysname:    unix.ByteSliceToString(u.Sysname[:]),
 		Nodename:   unix.ByteSliceToString(u.Nodename[:]),
 		Release:    unix.ByteSliceToString(u.Release[:]),
-		Version:    unix.ByteSliceToString(u.Version[:]),
+		Version:    unameVersion(&u),
 		Machine:    unix.ByteSliceToString(u.Machine[:]),
 		Domainname: domainname(&u),
+		Processor:  processor(),
 	}, nil
 }

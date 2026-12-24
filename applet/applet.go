@@ -102,6 +102,11 @@ type Invocation struct {
 	// It is false for an applet in the shell.
 	Whole bool
 
+	// Self is the command that starts this applet as a process of its own,
+	// without the arguments, for an applet that goes on in the background,
+	// such as ssh-agent. It is empty where no process can start.
+	Self []string
+
 	// Gate holds the applet when its job stops, for an applet that runs
 	// in the process of the shell (W83). It is nil for a whole process,
 	// which the system stops itself.

@@ -1,6 +1,8 @@
-// Package zip holds the applets unzip and zip, which follow Info-ZIP UnZip
-// 6.00 and Info-ZIP Zip 3.0 (D47, D51). Both read and write the format
-// with archive/zip.
+// Package zip holds the applets unzip, zipinfo and funzip, which follow
+// Info-ZIP UnZip 6.00, and zip, which follows Info-ZIP Zip 3.0 (D47, D51).
+// unzip and zip read and write the format with archive/zip. zipinfo, which
+// unzip -Z runs too, reads the central directory itself, because it shows
+// fields that archive/zip does not give.
 //
 // unzip lists, tests and extracts an archive. It never writes outside the
 // folder of the extraction, as the applet tar does (D56). It removes a
@@ -17,7 +19,6 @@ package zip
 import (
 	"archive/zip"
 	"encoding/binary"
-	"io"
 	"time"
 
 	"github.com/xo/hail/applet"
@@ -27,6 +28,10 @@ import (
 var (
 	// Unzip is the applet unzip.
 	Unzip = &applet.Command{Name: "unzip", Run: runUnzip}
+	// Zipinfo is the applet zipinfo.
+	Zipinfo = &applet.Command{Name: "zipinfo", Run: runZipinfo}
+	// Funzip is the applet funzip.
+	Funzip = &applet.Command{Name: "funzip", Run: runFunzip}
 	// Zip is the applet zip.
 	Zip = &applet.Command{Name: "zip", Run: runZip}
 )
@@ -86,52 +91,6 @@ func dosTime(t time.Time) (date, clock uint16) {
 // isUnix reports whether the member f holds the mode of a Unix file.
 func isUnix(f *zip.FileHeader) bool {
 	return f.CreatorVersion>>8 == creatorUnix && f.ExternalAttrs>>16 != 0
-}
-
-// internalAttrs returns the internal attributes of each member of the
-// archive r of the size size, in the order of its central directory.
-// archive/zip does not give them. Bit 0 says that a member is text. It
-// returns nil when it cannot read them.
-func internalAttrs(r io.ReaderAt, size int64, count int) []uint16 {
-	const eocdLen = 22
-	start := max(size-eocdLen-65535, 0)
-	buf := make([]byte, size-start)
-	if _, err := r.ReadAt(buf, start); err != nil && err != io.EOF {
-		return nil
-	}
-	i := len(buf) - eocdLen
-	for ; i >= 0; i-- {
-		if binary.LittleEndian.Uint32(buf[i:]) == 0x06054b50 {
-			break
-		}
-	}
-	if i < 0 {
-		return nil
-	}
-	dirSize := int64(binary.LittleEndian.Uint32(buf[i+12:]))
-	dirOff := int64(binary.LittleEndian.Uint32(buf[i+16:]))
-	if dirOff+dirSize > size || dirSize > 64<<20 {
-		return nil
-	}
-	dir := make([]byte, dirSize)
-	if _, err := r.ReadAt(dir, dirOff); err != nil && err != io.EOF {
-		return nil
-	}
-	attrs := make([]uint16, 0, count)
-	for p := 0; p+46 <= len(dir) && len(attrs) < count; {
-		if binary.LittleEndian.Uint32(dir[p:]) != 0x02014b50 {
-			return nil
-		}
-		attrs = append(attrs, binary.LittleEndian.Uint16(dir[p+36:]))
-		n := int(binary.LittleEndian.Uint16(dir[p+28:]))
-		m := int(binary.LittleEndian.Uint16(dir[p+30:]))
-		k := int(binary.LittleEndian.Uint16(dir[p+32:]))
-		p += 46 + n + m + k
-	}
-	if len(attrs) != count {
-		return nil
-	}
-	return attrs
 }
 
 // match reports whether the name name matches the wildcard p of Info-ZIP.
@@ -243,10 +202,16 @@ func permille(n, m uint64) int {
 	if n == 0 {
 		return 0
 	}
-	if n >= m {
-		return int((1000*(n-m) + n/2) / n)
+	// scale and unit keep a large product inside 64 bits. The result has
+	// 32 bits, as in Info-ZIP.
+	scale, unit := uint64(1000), n
+	if n > 2000000 {
+		scale, unit = 1, n/1000
 	}
-	return -int((1000*(m-n) + n/2) / n)
+	if n >= m {
+		return int(int32((scale*(n-m) + unit/2) / unit))
+	}
+	return -int(int32((scale*(m-n) + unit/2) / unit))
 }
 
 // percent returns the permille p as a percentage, rounded.

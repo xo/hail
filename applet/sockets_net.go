@@ -4,9 +4,13 @@ package applet
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io/fs"
 	"net"
+	"runtime"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -39,9 +43,22 @@ func (systemSockets) Dial(ctx context.Context, network, local, address string, t
 	}
 	c, err := d.DialContext(ctx, network, address)
 	if err != nil {
-		return nil, err
+		return nil, socketError("dial", network, address, err)
 	}
 	return watchConn(ctx, c), nil
+}
+
+// wsaENETDOWN is the error of Windows for a dead network. Windows also gives
+// it for the path of a socket of Unix that is not there.
+const wsaENETDOWN syscall.Errno = 10050
+
+// socketError returns err, the failure of op on address, or the error of a
+// file that is not there when Windows means that.
+func socketError(op, network, address string, err error) error {
+	if runtime.GOOS == "windows" && strings.HasPrefix(network, "unix") && errors.Is(err, wsaENETDOWN) {
+		return &fs.PathError{Op: op, Path: address, Err: syscall.ENOENT}
+	}
+	return err
 }
 
 // localAddr returns the local address local on the network network.
@@ -62,7 +79,7 @@ func (systemSockets) Listen(ctx context.Context, network, address string) (net.L
 	var lc net.ListenConfig
 	l, err := lc.Listen(ctx, network, address)
 	if err != nil {
-		return nil, err
+		return nil, socketError("listen", network, address, err)
 	}
 	if u, ok := l.(*net.UnixListener); ok {
 		// nc leaves the file of the socket, as OpenBSD netcat does.

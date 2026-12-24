@@ -335,8 +335,9 @@ var allowImports = set(
 	"archive/tar", "archive/zip", "bufio", "bytes", "cmp",
 	"compress/bzip2", "compress/flate", "compress/gzip", "compress/lzw",
 	"compress/zlib", "container/heap", "container/list", "container/ring",
-	"context", "crypto/md5", "crypto/rand", "crypto/sha1", "crypto/sha256",
-	"crypto/sha3", "crypto/sha512", "encoding", "encoding/ascii85",
+	"context", "crypto/aes", "crypto/cipher", "crypto/md5", "crypto/rand",
+	"crypto/sha1", "crypto/sha256",
+	"crypto/sha3", "crypto/sha512", "debug/elf", "encoding", "encoding/ascii85",
 	"encoding/base32", "encoding/base64", "encoding/binary", "encoding/csv",
 	"encoding/hex", "encoding/json", "errors", "hash", "hash/adler32",
 	"hash/crc32", "hash/crc64", "hash/fnv", "html", "io", "io/fs", "iter",
@@ -354,7 +355,21 @@ var allowImports = set(
 	"github.com/xo/magic/compress/bzip2", "github.com/xo/magic/compress/xz",
 	"github.com/xo/magic/compress/zlib", "github.com/xo/magic/compress/zstd",
 	"github.com/ulikunitz/xz", "github.com/ulikunitz/xz/lzma",
+	// the coder of brotli, read on 2026-12-25. Its functions for net/http
+	// are not used.
+	"github.com/andybalholm/brotli",
 	"golang.org/x/crypto/blake2b",
+	// the format of Zstandard, for the applets zstd, unzstd and zstdcat,
+	// read on 2026-12-25. It starts no goroutine with a concurrency of 1,
+	// and reads no file and no environment.
+	"github.com/klauspost/compress/zstd",
+	// the protocol of SSH, for the applets ssh and sshd. The packages work
+	// on a connection that the applet gives them. The applets do not call
+	// knownhosts.New, which opens files.
+	"crypto/hmac", "crypto/rsa", "golang.org/x/crypto/ssh",
+	// the reader of a key in a build by TinyGo (sshconf)
+	"crypto/ecdsa", "crypto/ed25519", "crypto/elliptic", "encoding/pem",
+	"golang.org/x/crypto/ssh/agent", "golang.org/x/crypto/ssh/knownhosts",
 	// the widths of characters on a terminal, for hail nano (D58). The
 	// module is in every build of hail through rline. Its init reads
 	// RUNEWIDTH_EASTASIAN and the locale of the process, so an applet
@@ -367,6 +382,14 @@ var allowImports = set(
 	// process, and the applet hides each one with a function that reads
 	// the invocation. The applet calls timefmt only with a zone.
 	"github.com/itchyny/gojq", "github.com/itchyny/timefmt-go",
+	// the keys, the certificates and the agent of OpenSSH, for ssh-keygen,
+	// ssh-add and ssh-agent. Each package only computes, and takes its
+	// randomness from crypto/rand.
+	"crypto", "crypto/aes", "crypto/cipher", "crypto/ecdsa",
+	"crypto/ed25519", "crypto/elliptic", "crypto/hmac", "crypto/pbkdf2",
+	"crypto/rsa", "crypto/x509", "crypto/x509/pkix", "encoding/asn1",
+	"encoding/pem", "golang.org/x/crypto/blowfish",
+	"golang.org/x/crypto/ssh",
 )
 
 // set returns a set of the strings s.

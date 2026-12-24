@@ -1,0 +1,327 @@
+# The cases of the applet scp. internal/cmd/appletgolden records the answers
+# of scp of OpenSSH to them in golden/scp.yaml. No case reaches a network: each
+# one ends before it starts ssh, or starts the script ./ssh of the case. The
+# script writes its arguments to the file args, and ./run does not. Then it runs sftp-server, or
+# for the old protocol the command scp of its last argument, here. The golden
+# tests in memory run the applets for these programs. The test TestCompare in
+# applets/scp compares more copies with scp of OpenSSH.
+cases:
+  - name: no arguments
+    args: ["scp"]
+  - name: one operand
+    args: ["scp", "a"]
+  - name: an unknown option
+    args: ["scp", "-z", "a", "b"]
+  - name: the option for help
+    args: ["scp", "-h"]
+  - name: an option without its value
+    args: ["scp", "a", "b", "-P"]
+  - name: an option that getopt knows and scp does not
+    args: ["scp", "-M", "x", "a", "b"]
+  - name: version 1
+    args: ["scp", "-1", "a", "b"]
+  - name: a bad port
+    args: ["scp", "-P", "x y", "127.0.0.1:a", "b"]
+  - name: the port zero
+    args: ["scp", "-P", "0", "127.0.0.1:a", "b"]
+  - name: a bad limit
+    args: ["scp", "-l", "0", "127.0.0.1:a", "b"]
+  - name: a limit that is too large
+    args: ["scp", "-l", "999999999999", "127.0.0.1:a", "b"]
+  - name: a wrong option of the protocol
+    args: ["scp", "-X", "foo", "127.0.0.1:a", "b"]
+  - name: a wrong size with a unit
+    args: ["scp", "-X", "buffer=1x", "127.0.0.1:a", "b"]
+  - name: a program that ends at once
+    args: ["scp", "-S", "false", "127.0.0.1:a", "b"]
+  - name: an address with a wrong port
+    args: ["scp", "scp://127.0.0.1:x/a", "b"]
+  - name: a target with a wrong address
+    args: ["scp", "a", "scp:///b"]
+  - name: a wrong name of a user
+    args: ["scp", "a'b@127.0.0.1:x", "y"]
+  - name: a target that is not there
+    args: ["scp", "a", "b", "nope"]
+  - name: a target that is no directory
+    skipos: &notdir {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
+    args: ["scp", "f", "ssh", "d/one"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: the arguments of ssh
+    args: ["scp", "-46ACqv", "-F", "cfg", "-J", "jump", "-c", "aes", "-i", "id", "-o", "A b", "-P", "2222", "-S", "./ssh", "-l", "100", "f", "me@127.0.0.1:g"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: the arguments of ssh with -B and an address
+    args: ["scp", "-Bq", "-S", "./ssh", "scp://a%20b;x=y@127.0.0.1:22/f", "h"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: the arguments of ssh with an IPv6 address
+    args: ["scp", "-S", "./ssh", "[::1]:f", "h"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: the arguments of ssh with the old protocol
+    args: ["scp", "-Orp", "-S", "./ssh", "-P", "22", "me@127.0.0.1:d", "g"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: the arguments of ssh with the old protocol to a host
+    args: ["scp", "-O", "-S", "./ssh", "f", "d/one", "127.0.0.1:e"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: a direct server
+    args: ["scp", "-D", "/usr/lib/ssh/sftp-server", "f", "127.0.0.1:g"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: a direct server that is not there
+    args: ["scp", "-D", "./nope", "f", "127.0.0.1:g"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: a tree to a host
+    args: ["scp", "-r", "-S", "./ssh", "d", "127.0.0.1:e"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: a tree from a host
+    args: ["scp", "-r", "-S", "./ssh", "127.0.0.1:d", "g"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: a directory without -r
+    args: ["scp", "-S", "./ssh", "127.0.0.1:d", "e"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: files that a pattern matches
+    args: ["scp", "-S", "./ssh", "127.0.0.1:d/*", "e"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: files that a pattern matches with the old protocol
+    args: ["scp", "-O", "-S", "./ssh", "127.0.0.1:d/one", "e"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: a file that is not there
+    args: ["scp", "-S", "./ssh", "127.0.0.1:nope", "127.0.0.1:f", "e"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: a local file that is not there
+    args: ["scp", "-S", "./ssh", "nope", "f", "127.0.0.1:e"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: a local copy
+    args: ["scp", "-p", "f", "g"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: between two hosts
+    args: ["scp", "-3", "-S", "./ssh", "127.0.0.1:f", "me@127.0.0.1:g"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: between two hosts with the old protocol
+    args: ["scp", "-3O", "-S", "./run", "127.0.0.1:f", "127.0.0.1:g"]
+    files:
+      - {path: run, mode: "755", data: "#!/bin/sh\nfor a; do :; done\nexec /bin/sh -c \"$a\"\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: the messages of -v
+    args: ["scp", "-v", "-D", "/nope/server", "-S", "false", "f", "g"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: a source
+    args: ["scp", "-f", "f"]
+    stdin: "\u0000\u0000\u0000"
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: a source of a tree
+    args: ["scp", "-rf", "d/one", "d/nope"]
+    stdin: "\u0000\u0000\u0000\u0000\u0000"
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: a source of a directory without -r
+    args: ["scp", "-f", "d"]
+    stdin: "\u0000"
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: a source that gets an error
+    args: ["scp", "-f", "f"]
+    stdin: "\u0000\u0001scp: no\n"
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: a sink
+    args: ["scp", "-t", "e"]
+    stdin: "C0640 2 x\nab\u0000C0600 0 y\n\u0000"
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: a sink of a tree
+    args: ["scp", "-rpt", "e"]
+    stdin: "T1 0 2 0\nD0750 0 x\nT3 0 4 0\nC0604 1 y\na\u0000E\n"
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: a sink with a wrong name
+    args: ["scp", "-t", "e"]
+    stdin: "C0640 2 ../x\nab\u0000"
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: a sink with a wrong record
+    args: ["scp", "-t", "e"]
+    stdin: "C0640 0 x\n\u0000X\n"
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: a sink with a wrong mode
+    args: ["scp", "-t", "e"]
+    stdin: "C0890 2 x\nab\u0000"
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: a sink without a directory
+    skipos: *notdir
+    args: ["scp", "-dt", "f"]
+    stdin: ""
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}
+  - name: a sink with two targets
+    args: ["scp", "-t", "e", "f"]
+    stdin: ""
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"}
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+      - {path: e, dir: true}

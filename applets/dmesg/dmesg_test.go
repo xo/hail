@@ -184,3 +184,50 @@ func TestNoKernel(t *testing.T) {
 		t.Errorf("got %q, %d", out.String(), st)
 	}
 }
+
+// bootKernel is a kernel of a BSD system, which knows when it started.
+type bootKernel struct{ fakeKernel }
+
+func (*bootKernel) BootTime() (time.Time, error) {
+	return time.Date(2026, 12, 5, 9, 0, 0, 0, time.UTC), nil
+}
+
+// TestSystems runs dmesg on the buffers that the part Kernel gives on the BSD
+// systems and on macOS. FreeBSD and DragonFly BSD hide what programs log.
+func TestSystems(t *testing.T) {
+	const freebsd = "<5>CPU: Intel\n<30>dhclient[5]: bound\n<6>ada0: <disk>\n"
+	const netbsd = "<5>[    2.277000] wd0 at atabus0\n<30>[    3.000000] cron: start\n"
+	for _, tt := range []struct {
+		sysname, buf, args, want string
+		status                   int
+	}{
+		{"FreeBSD", freebsd, "", "CPU: Intel\nada0: <disk>\n", 0},
+		{"DragonFly", freebsd, "", "CPU: Intel\nada0: <disk>\n", 0},
+		{"FreeBSD", freebsd, "-a", "CPU: Intel\ndhclient[5]: bound\nada0: <disk>\n", 0},
+		{"FreeBSD", freebsd, "-u", "dhclient[5]: bound\n", 0},
+		{"FreeBSD", freebsd, "-r", "<5>CPU: Intel\n<6>ada0: <disk>\n", 0},
+		{"FreeBSD", freebsd, "-ar", freebsd, 0},
+		{"FreeBSD", freebsd, "-x", "kern  :notice: CPU: Intel\nkern  :info  : ada0: <disk>\n", 0},
+		{"FreeBSD", "<5>[    1.500000] a\n", "-T", "[Sat Dec  5 09:00:01 2026] a\n", 0},
+		{"NetBSD", netbsd, "", "[    2.277000] wd0 at atabus0\n[    3.000000] cron: start\n", 0},
+		{"NetBSD", netbsd, "-T", "[Sat Dec  5 09:00:02 2026] wd0 at atabus0\n[Sat Dec  5 09:00:03 2026] cron: start\n", 0},
+		{"NetBSD", netbsd, "-a", "dmesg: invalid option -- 'a'\nTry 'dmesg --help' for more information.\n", 1},
+		{"Linux", "<5>a\n<30>b\n", "", "[    0.000000] a\n[    0.000000] b\n", 0},
+		{"Linux", netbsd, "-a", "dmesg: invalid option -- 'a'\nTry 'dmesg --help' for more information.\n", 1},
+	} {
+		var out bytes.Buffer
+		inv := &applet.Invocation{
+			Args: append([]string{"dmesg"}, strings.Fields(tt.args)...), Stdin: strings.NewReader(""),
+			Stdout: &out, Stderr: &out, FS: applettest.System(vfs.NewMem()), Dir: "/", Applet: "dmesg",
+			Host: applet.Host{
+				Kernel: &bootKernel{fakeKernel{buf: tt.buf}},
+				System: &applet.FixedSystem{Info: applet.Uname{Sysname: tt.sysname}},
+				Clock:  fakeClock{now: time.Date(2026, 12, 5, 10, 0, 0, 0, time.UTC)},
+			},
+		}
+		st := Dmesg.Run(context.Background(), inv).Status
+		if st != tt.status || out.String() != tt.want {
+			t.Errorf("%s %q: got %d %q, want %q", tt.sysname, tt.args, st, out.String(), tt.want)
+		}
+	}
+}

@@ -33,6 +33,11 @@ type ProcAttr struct {
 	// sends each one to the program, or to its group with NewGroup.
 	Signals <-chan syscall.Signal
 
+	// Arg0 replaces argv[0] in the arguments that the program sees, when
+	// it is not "", as sshd names a login shell "-bash". argv[0] still
+	// names the file. It has no effect with Replace.
+	Arg0 string
+
 	// Replace says that the wrapper ends when its program starts, as
 	// nice, nohup and chroot do. In a whole process, the runner then sets
 	// the attributes on that process and replaces it with the program
@@ -134,6 +139,10 @@ func (r *ProcessRunner) RunAttr(ctx context.Context, inv *Invocation, argv []str
 		}
 		file = inv.Abs(f)
 	}
+	name := argv[0]
+	if attr.Arg0 != "" {
+		argv = append([]string{attr.Arg0}, argv[1:]...)
+	}
 	files, closeChild, copies, input := r.files(inv)
 	file, dir, env := nativeForm(file, inv.Dir, inv.Env)
 	pa := &proc.Attr{
@@ -168,7 +177,7 @@ func (r *ProcessRunner) RunAttr(ctx context.Context, inv *Invocation, argv []str
 		for _, t := range copies {
 			_ = t.Wait()
 		}
-		return Result{}, execError(argv[0], err)
+		return Result{}, execError(name, err)
 	}
 	if attr.Detach && (attr.Fork || r.Replace) {
 		// The program goes on alone. A task reaps it when it ends, and

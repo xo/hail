@@ -8,8 +8,10 @@ package fuser
 import (
 	"bufio"
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"slices"
 	"strconv"
 	"strings"
@@ -221,9 +223,14 @@ func (f *finder) name(name string) bool {
 		return false
 	}
 	self, whole := proc.Self(inv)
+	users := f.openers(procs, self, t)
 	var found []use
 	for _, p := range all {
-		if u := f.uses(procs, p, t); u != 0 {
+		u := f.uses(procs, p, t)
+		if slices.Contains(users, p.PID) {
+			u |= useFile
+		}
+		if u != 0 {
 			found = append(found, use{p, u})
 		}
 	}
@@ -253,6 +260,43 @@ func (f *finder) name(name string) bool {
 	return len(found) > 0
 }
 
+// fileUsers is a part Procs that finds the processes that have a file open,
+// as the part of Windows does, which cannot list the files of a process.
+type fileUsers interface {
+	FileUsers(name string) ([]int, error)
+}
+
+// openers returns the processes that have the file of t open, when procs
+// finds them itself. When the system gives no way to see the open files,
+// it writes that, because an answer without them is not whole.
+func (f *finder) openers(procs applet.Procs, self int, t target) []int {
+	if t.sockets != nil {
+		return nil
+	}
+	if fu, ok := procs.(fileUsers); ok && t.mount == "" {
+		pids, err := fu.FileUsers(t.path)
+		// A file that the system does not hold, such as one in memory, has
+		// no user.
+		if err != nil && !errors.Is(err, fs.ErrNotExist) && !f.o.silent {
+			fmt.Fprintf(f.inv.Stderr, "Cannot read the users of %s: %s\n", t.path, applet.ErrorText(err))
+		}
+		return pids
+	}
+	rd, ok := procs.(dirReader)
+	if !ok {
+		return nil
+	}
+	if _, err := rd.ReadDir(self, "fd"); errors.Is(err, errors.ErrUnsupported) && !f.o.silent {
+		io.WriteString(f.inv.Stderr, "Cannot read the open files of the processes on this system.\n")
+	}
+	return nil
+}
+
+// dirReader is a part Procs that lists a folder of a process.
+type dirReader interface {
+	ReadDir(pid int, name string) ([]string, error)
+}
+
 // resolve reads the name name as a path or a port.
 func (f *finder) resolve(name string) (target, bool) {
 	inv := f.inv
@@ -268,7 +312,12 @@ func (f *finder) resolve(name string) (target, bool) {
 			fmt.Fprintf(inv.Stderr, "Cannot resolve local port %s: Servname not supported for ai_socktype\n", port)
 			return target{}, false
 		}
-		return target{label: port + "/" + space, sockets: f.sockets(space, int(n))}, true
+		sockets, err := f.sockets(space, int(n))
+		if err != nil {
+			fmt.Fprintf(inv.Stderr, "Cannot read the sockets of the system: %s\n", applet.ErrorText(err))
+			return target{}, false
+		}
+		return target{label: port + "/" + space, sockets: sockets}, true
 	}
 	real, err := inv.PhysicalPath(name, true)
 	if err != nil {
@@ -343,11 +392,12 @@ func within(p, dir string) bool {
 }
 
 // sockets returns the inodes of the sockets of the protocol space bound to
-// the local port port, from /proc/net.
-func (f *finder) sockets(space string, port int) []string {
+// the local port port, from /proc/net. It fails when the system does not
+// give the sockets.
+func (f *finder) sockets(space string, port int) ([]string, error) {
 	procs := f.inv.Host.Procs
 	if procs == nil {
-		return nil
+		return nil, nil
 	}
 	var inodes []string
 	files := []string{space, space + "6"}
@@ -358,6 +408,9 @@ func (f *finder) sockets(space string, port int) []string {
 	}
 	for _, file := range files {
 		buf, err := procs.ReadFile(0, "net/"+file)
+		if errors.Is(err, errors.ErrUnsupported) {
+			return nil, err
+		}
 		if err != nil {
 			continue
 		}
@@ -372,7 +425,7 @@ func (f *finder) sockets(space string, port int) []string {
 			}
 		}
 	}
-	return inodes
+	return inodes, nil
 }
 
 // uses returns the uses of the target t by the process p.
@@ -385,7 +438,7 @@ func (f *finder) uses(procs applet.Procs, p *proc.Proc, t target) int {
 		case t.mount != "":
 			return strings.HasPrefix(link, "/") && within(link, t.mount) && f.mountOf(link) == t.mount
 		}
-		return link == t.path
+		return proc.SameName(link, t.path)
 	}
 	u := 0
 	for _, l := range []struct {
@@ -396,9 +449,7 @@ func (f *finder) uses(procs applet.Procs, p *proc.Proc, t target) int {
 			u |= l.use
 		}
 	}
-	if rd, ok := procs.(interface {
-		ReadDir(int, string) ([]string, error)
-	}); ok {
+	if rd, ok := procs.(dirReader); ok {
 		fds, _ := rd.ReadDir(p.PID, "fd")
 		for _, fd := range fds {
 			link, err := procs.ReadLink(p.PID, "fd/"+fd)
@@ -439,6 +490,10 @@ func writable(info string) bool {
 // userName returns the name of the real user of p, or its number.
 func (f *finder) userName(p *proc.Proc) string {
 	uid := p.IDs("Uid")[0]
+	if uid < 0 {
+		// Windows has no IDs of users.
+		return "?"
+	}
 	if users := f.inv.Host.Users; users != nil {
 		if u, err := users.LookupUser("", uid, true); err == nil {
 			return u.Name

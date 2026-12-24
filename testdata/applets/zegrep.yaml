@@ -1,0 +1,23 @@
+# The cases of the applet zegrep. internal/cmd/appletgolden records the answers
+# of zegrep of GNU gzip 1.15 to them in golden/zegrep.yaml. Compressed files are in base64.
+cases:
+  - name: "a file"
+    args: ["zegrep", "one|x", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "two files"
+    args: ["zegrep", "one", "a.gz", "b.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b.gz", data64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"}
+  - name: "no pattern"
+    args: ["zegrep"]
+  - name: "a flag that is not supported"
+    args: ["zegrep", "-r", "x"]
+  - name: "a missing file"
+    args: ["zegrep", "x", "nof"]
+  - name: "names"
+    args: ["zegrep", "-l", "two", "a.gz", "b.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b.gz", data64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"}

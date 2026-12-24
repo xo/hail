@@ -1,0 +1,47 @@
+# The cases of the applet xzmore. internal/cmd/appletgolden records the answers
+# of xzmore of XZ Utils 5.8.5 to them in golden/xzmore.yaml. Compressed files are in base64.
+cases:
+  - name: "a file"
+    args: ["xzmore", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "a plain file"
+    args: ["xzmore", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a missing file"
+    args: ["xzmore", "nof.xz"]
+  - name: "a line without its end"
+    args: ["xzmore", "n.xz"]
+    files:
+      - {path: "n.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQACb25lAAB+5RDF1WpsmgABGwMLL7kQH7bzfQEAAAAABFla"}
+  - name: "a long file"
+    args: ["xzmore", "s.xz"]
+    files:
+      - {path: "s.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4ACnAGZdABiCgo8iTvimVffwmaUlDZBFkVpRtJvKrNwFMuyFUp+xSG3v3OhLuWG64JxTf5jIqVQO/D0q0wbXZkQ9VmSmzT3Xxx9E9BjfAgs/4sbGe+Hnf3lEHHm3Qq5luBu1DoThmoIGFiEwAAAAAAIanN6vK7MgAAGCAagBAABjE1AkscRn+wIAAAAABFla"}
+  - name: "a cut file"
+    args: ["xzmore", "t.xz"]
+    files:
+      - {path: "t.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEk="}
+  - name: "two files"
+    args: ["xzmore", "a.xz", "b"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "a missing file and a file"
+    args: ["xzmore", "nof", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "a gzip file"
+    args: ["xzmore", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "the standard input"
+    args: ["xzmore"]
+    stdin64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="
+  - name: "another pager"
+    args: ["xzmore", "a.xz"]
+    env: ["PAGER=sed -n 2p"]
+    skip: "the tests in memory have no runner of programs"
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}

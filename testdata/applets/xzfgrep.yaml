@@ -1,0 +1,23 @@
+# The cases of the applet xzfgrep. internal/cmd/appletgolden records the answers
+# of xzfgrep of XZ Utils 5.8.5 to them in golden/xzfgrep.yaml. Compressed files are in base64.
+cases:
+  - name: "a file"
+    args: ["xzfgrep", "o.e", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "two files"
+    args: ["xzfgrep", "one", "a.xz", "b.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="}
+  - name: "no pattern"
+    args: ["xzfgrep"]
+  - name: "a flag that is not supported"
+    args: ["xzfgrep", "-r", "x"]
+  - name: "a missing file"
+    args: ["xzfgrep", "x", "nof"]
+  - name: "names"
+    args: ["xzfgrep", "-l", "two", "a.xz", "b.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="}

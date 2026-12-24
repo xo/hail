@@ -1,0 +1,47 @@
+# The cases of the applet sftp-server. internal/cmd/appletgolden records the
+# answers of sftp-server of OpenSSH to them in golden/sftp-server.yaml. The
+# program is not on PATH, so record with PATH=/usr/lib/ssh:$PATH. It drops
+# its replies when its input ends, so these cases hold only the flags and
+# the packets that end it. The test TestServerReplies in
+# applets/internal/sftp compares the replies to each request, and the tests
+# in applets/sftpserver run the client of OpenSSH with the applet.
+cases:
+  - name: the requests
+    args: [sftp-server, -Q, requests]
+  - name: the requests in another case
+    args: [sftp-server, -Q, REQUESTS]
+  - name: a wrong query
+    args: [sftp-server, -Q, foo]
+  - name: an unknown option
+    args: [sftp-server, -z]
+  - name: the option for help
+    args: [sftp-server, -h]
+  - name: an option without its value
+    args: [sftp-server, -d]
+  - name: an option without its value in a group
+    args: [sftp-server, -eRu]
+  - name: a wrong level
+    args: [sftp-server, -e, -l, foo]
+  - name: a wrong facility
+    args: [sftp-server, -f, foo]
+  - name: a wrong facility and -e
+    args: [sftp-server, -e, -f, foo]
+  - name: no input
+    args: [sftp-server]
+  - name: no input with flags
+    args: [sftp-server, -R, -l, ERROR, -f, LOCAL7, -u, "077", -p, "open,close", -P, remove]
+  - name: a command of a shell
+    args: [sftp-server, -c, -z]
+  - name: a query before a wrong option
+    args: [sftp-server, -Q, requests, -z]
+  - name: a request before the first packet
+    args: [sftp-server, -e]
+    stdin64: AAAABQMAAAAB
+  - name: an extended request before the first packet
+    args: [sftp-server, -e]
+    stdin64: AAAABcgAAAAB
+  - name: a start directory that is not there
+    args: [sftp-server, -e, -d, "%%nope"]
+  - name: a wrong SSH_CONNECTION
+    args: [sftp-server, -e]
+    env: ["SSH_CONNECTION=192.0.2.1"]

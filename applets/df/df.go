@@ -1,7 +1,8 @@
 // Package df is the applet df, which follows df of GNU coreutils (D47,
-// D51). It reads the mounts from /proc/self/mountinfo, or from
-// /proc/self/mounts. Without either, it knows one file system: the one of
-// each file, mounted where the device of the file starts.
+// D51). It reads the mounts from the part Mounts of the host, which macOS,
+// the BSD systems and Windows have, or from /proc/self/mountinfo, or from
+// /proc/self/mounts. Without any of them, it knows one file system: the one
+// of each file, mounted where the device of the file starts.
 package df
 
 import (
@@ -32,6 +33,9 @@ type mount struct {
 	source, target, fstype string
 	dev                    uint64
 	hasDev                 bool
+	// remote is true when the system says that the mount is on another
+	// host.
+	remote bool
 }
 
 // dummies are the types of file systems that hold no files on a disk,
@@ -44,6 +48,9 @@ var dummies = map[string]bool{
 	"configfs": true, "efivarfs": true, "hugetlbfs": true, "pstore": true,
 	"securityfs": true, "selinuxfs": true, "tracefs": true, "nsfs": true,
 	"rootfs": true,
+	// The types of macOS and of the BSD systems.
+	"procfs": true, "fdescfs": true, "fdesc": true, "ptyfs": true,
+	"linprocfs": true, "linsysfs": true,
 }
 
 // remotes are the types of file systems on another host, which -l skips.
@@ -315,7 +322,7 @@ func (l *lister) wanted(m mount) bool {
 			return false
 		}
 	}
-	if l.local && remotes[m.fstype] {
+	if l.local && (m.remote || remotes[m.fstype]) {
 		return false
 	}
 	return l.all || len(l.types) > 0 || !dummies[m.fstype]
@@ -323,6 +330,15 @@ func (l *lister) wanted(m mount) bool {
 
 // mounts reads the table of mounts. It returns nil when there is none.
 func (l *lister) mounts() []mount {
+	if h := l.inv.Host.Mounts; h != nil {
+		if points, err := h.Mounts(); err == nil {
+			list := make([]mount, 0, len(points))
+			for _, p := range points {
+				list = append(list, mount{source: p.Source, target: p.Target, fstype: p.Type, remote: p.Remote})
+			}
+			return list
+		}
+	}
 	if data, err := l.read("/proc/self/mountinfo"); err == nil {
 		return parseMountinfo(data)
 	}
@@ -408,6 +424,9 @@ func parseMounts(data []byte) []mount {
 // mount with the longest target above the path of p on its device.
 func (l *lister) find(p string, info fs.FileInfo, mounts []mount) mount {
 	inv := l.inv
+	if m, ok := l.mountOf(p, mounts); ok {
+		return m
+	}
 	c, err := realpath.Canonicalize(inv, p, realpath.Options{Missing: realpath.Existing})
 	if err != nil {
 		c = inv.Abs(p)
@@ -451,6 +470,28 @@ func (l *lister) find(p string, info fs.FileInfo, mounts []mount) mount {
 		}
 	}
 	return mount{source: fstype, target: target, fstype: fstype}
+}
+
+// mountOf returns the mount that the file system of the file p names itself,
+// as statfs(2) of macOS and of the BSD systems does, and false when it names
+// none. On macOS the path of a file does not tell its mount: /Users is a
+// folder of /System/Volumes/Data.
+func (l *lister) mountOf(p string, mounts []mount) (mount, bool) {
+	fsys, name, err := l.inv.Resolve(p)
+	if err != nil {
+		return mount{}, false
+	}
+	sf, err := vfs.StatFilesystem(fsys, name)
+	if err != nil || sf.Target == "" {
+		return mount{}, false
+	}
+	m := mount{source: sf.Source, target: sf.Target, fstype: sf.TypeName}
+	for _, e := range mounts {
+		if e.target == m.target && e.source == m.source {
+			m.remote = e.remote
+		}
+	}
+	return m, true
 }
 
 // percent returns used of used+avail in percent, rounded up, or "-".

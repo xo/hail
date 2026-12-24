@@ -38,10 +38,12 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"slices"
 	"strings"
@@ -174,6 +176,20 @@ func referenceLine(name string) (string, error) {
 		// recorder trusts the program on PATH to be that release.
 		return fmt.Sprintf("%s (moreutils) %s", name, known.Release), nil
 	}
+	switch name {
+	case "funzip", "bzcmp", "bzdiff", "bzgrep", "bzless", "bzmore":
+		// funzip takes any flag as a password, and prints no version, as
+		// the scripts of bzip2 print none. The recorder trusts them to be
+		// of the same package as unzip and bzip2.
+		return applet.Known(name).Line, nil
+	}
+	if applet.Known(name).Program == "OpenSSH" {
+		// Only ssh of OpenSSH prints its version, with -V, and the release
+		// of OpenSSL after a comma.
+		out, err := exec.Command("ssh", "-V").CombinedOutput()
+		line, _, _ := strings.Cut(string(out), ",")
+		return strings.TrimSpace(line), err
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	flag := "--version"
@@ -181,14 +197,26 @@ func referenceLine(name string) (string, error) {
 	case "ip":
 		// ip of iproute2 takes only -V.
 		flag = "-V"
+	case "zipinfo":
+		// zipinfo prints its version only at the top of its help.
+		flag = "-h"
 	case "unzip", "zip":
 		// Info-ZIP reads --version as a group of short flags, and prints
 		// its version for -v alone.
 		flag = "-v"
+	case "7z":
+		// 7-Zip has no --version. i prints its version first.
+		flag = "i"
+	case "compress", "uncompress":
+		// ncompress has no long flags.
+		flag = "-V"
 	case "nc", "netcat":
 		// netcat of Debian has no --version. -h prints its version
 		// first, on the standard error.
 		flag = "-h"
+	case "ssh", "sshd":
+		// The programs of OpenSSH take only -V.
+		flag = "-V"
 	}
 	cmd := exec.CommandContext(ctx, p, flag)
 	// The cases give the reference its name as argv[0], and GNU sed names
@@ -207,7 +235,7 @@ func referenceLine(name string) (string, error) {
 	first, _, _ := strings.Cut(string(out), "\n")
 	first = strings.TrimSpace(first)
 	switch name {
-	case "unzip":
+	case "unzip", "zipinfo":
 		// "UnZip 6.00 of 20 April 2009, by Info-ZIP.  Maintained by ..."
 		if i := strings.Index(first, ".  "); i >= 0 {
 			first = first[:i+1]
@@ -221,10 +249,32 @@ func referenceLine(name string) (string, error) {
 			}
 		}
 	}
+	if name == "7z" {
+		first = sevenZipFacts(strings.TrimPrefix(string(out), "\n"))
+		first, _, _ = strings.Cut(first, "\n")
+	}
 	if name == "test" {
 		first = "test" + strings.TrimPrefix(first, "[")
 	}
 	return first, nil
+}
+
+// sevenZipFacts returns the output s of 7-Zip without the facts of its build
+// and of the machine in its first lines: the copyright, the date, the size
+// of a pointer, the processors and the limits. The applet does not print
+// them.
+func sevenZipFacts(s string) string {
+	lines := strings.SplitAfterN(s, "\n", 4)
+	for i, l := range lines[:min(len(lines), 3)] {
+		if head, _, ok := strings.Cut(l, " : Copyright (c)"); ok && strings.HasPrefix(l, "7-Zip (z)") {
+			lines[i] = head + "\n"
+		}
+		if rest, ok := strings.CutPrefix(l, " 64-bit locale="); ok {
+			locale, _, _ := strings.Cut(strings.TrimSuffix(rest, "\n"), " ")
+			lines[i] = " locale=" + locale + "\n"
+		}
+	}
+	return strings.Join(lines, "")
 }
 
 // runner says how a case runs: under the reference on the PATH of the
@@ -246,9 +296,25 @@ type runner struct {
 var recorder = runner{timeout: 20 * time.Second, limit: 64 << 20}
 
 // umaskLock guards the umask of the process. A run takes it to set the
-// umask of its child, and a run that makes a tree takes it to read, so
-// that the trees of the runs that happen at once keep their modes.
+// umask of its child, and a run that makes folders or a tree takes it to
+// read, so that the files of the runs that happen at once keep their modes.
 var umaskLock sync.RWMutex
+
+// makeFolders makes a temporary folder and the working directory of a run in
+// it, and returns their paths.
+func makeFolders() (tmp, work string, err error) {
+	umaskLock.RLock()
+	defer umaskLock.RUnlock()
+	if tmp, err = os.MkdirTemp("", "appletgolden-"); err != nil {
+		return "", "", err
+	}
+	work = filepath.Join(tmp, "w")
+	if err := os.Mkdir(work, 0o755); err != nil {
+		_ = os.RemoveAll(tmp)
+		return "", "", err
+	}
+	return tmp, work, nil
+}
 
 // runCase runs the case c under the reference, in a new temporary folder.
 func runCase(c *applettest.Case) (*applettest.Answer, error) {
@@ -261,19 +327,15 @@ var errTooLong = errors.New("the run wrote more than the limit")
 // run runs the case c in a new temporary folder, under the program that r
 // names.
 func (r runner) run(c *applettest.Case) (*applettest.Answer, error) {
-	tmp, err := os.MkdirTemp("", "appletgolden-")
-	if err != nil {
-		return nil, err
-	}
-	defer os.RemoveAll(tmp)
 	umask, err := c.UmaskMode()
 	if err != nil {
 		return nil, err
 	}
-	work := filepath.Join(tmp, "w")
-	if err := os.Mkdir(work, 0o755); err != nil {
+	tmp, work, err := makeFolders()
+	if err != nil {
 		return nil, err
 	}
+	defer os.RemoveAll(tmp)
 	fsys, base, err := vfs.OS().Resolve(work)
 	if err != nil {
 		return nil, err
@@ -362,6 +424,12 @@ func (r runner) run(c *applettest.Case) (*applettest.Answer, error) {
 	forms := workForms(work, cmd.Env)
 	a.Stdout = replaceWork(stdout.String(), forms)
 	a.Stderr = replaceWork(stderr.String(), forms)
+	if c.Args[0] == "7z" {
+		a.Stdout, a.Stderr = sevenZipFacts(a.Stdout), sevenZipFacts(a.Stderr)
+	}
+	if r.programs == "" && isScript(p) {
+		a.Stdout, a.Stderr = scriptName(a.Stdout, p), scriptName(a.Stderr, p)
+	}
 	files, err := applettest.ReadTree(fsys, base, len(c.Files) > 0)
 	if err != nil {
 		return nil, err
@@ -371,6 +439,27 @@ func (r runner) run(c *applettest.Case) (*applettest.Answer, error) {
 	}
 	a.Files = files
 	return a, nil
+}
+
+// isScript reports whether the program p is a script, such as zgrep of gzip.
+func isScript(p string) bool {
+	f, err := os.Open(p)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	var b [2]byte
+	_, err = io.ReadFull(f, b[:])
+	return err == nil && string(b[:]) == "#!"
+}
+
+// scriptName returns the messages s of the script p, or of a script beside
+// it that it runs, as a program would write them. A script knows only its
+// whole path and not its argv[0], and the shell adds the number of a line
+// to its own messages.
+func scriptName(s, p string) string {
+	s = strings.ReplaceAll(s, filepath.Dir(p)+string(filepath.Separator), "")
+	return regexp.MustCompile(`(?m)^([a-z0-9]+): line [0-9]+: `).ReplaceAllString(s, "$1: ")
 }
 
 // workForms returns the forms in which a program can name the folder work,

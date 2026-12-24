@@ -58,7 +58,8 @@ type Spec struct {
 	// Argp reads the arguments as argp of glibc does, for the programs
 	// of GNU inetutils: -? is --help, -V is --version, --usage prints
 	// the line of usage, and a usage error has the status 64 and points
-	// to --help and --usage.
+	// to --help and --usage. --version has no -V when Flags has a flag -V
+	// of its own, as for cpio.
 	Argp bool
 	// Synopsis is a line that a usage error writes before the line that
 	// points to --help, as GNU grep writes "Usage: grep [OPTION]...
@@ -101,6 +102,9 @@ func (inv *Invocation) Parse(s Spec) (operands []string, res Result, ok bool) {
 			s.Status = 64
 		}
 		s.HelpShort, s.VersionShort = "?", "V"
+		if slices.ContainsFunc(flags.Flags, func(f *ox.Flag) bool { return f.Short == "V" }) {
+			s.VersionShort = ""
+		}
 		flags = flags.Hook("usage", "show a short line of usage and exit", func(*ox.Context) error {
 			_, _ = fmt.Fprintf(inv.Stdout, "Usage: %s [OPTION...] %s\n", base(inv.Name()), s.Operands)
 			return &Stop{Status: 0}

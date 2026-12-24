@@ -14,8 +14,10 @@ import (
 
 // Procs is the part of the host that reads the processes, as /proc of
 // Linux shows them. The applets that list or inspect processes, such as ps,
-// pgrep, pidof and pwdx, read it. A platform without /proc fails with an
-// error that wraps errors.ErrUnsupported.
+// pgrep, pidof and pwdx, read it. On FreeBSD, NetBSD, macOS and Windows,
+// hostProcs writes the same files from the calls of the system. Another
+// platform without /proc fails with an error that wraps
+// errors.ErrUnsupported.
 type Procs interface {
 	// PIDs returns the IDs of the processes, in increasing order.
 	PIDs() ([]int, error)
@@ -32,8 +34,8 @@ type Procs interface {
 const procLimit = 16 << 20
 
 // FileProcs is the part Procs over the folder /proc of a file system. The
-// system part is a FileProcs on the file system of the operating system.
-// A test fills a file system in memory instead.
+// system part on Linux is a FileProcs on the file system of the operating
+// system. A test fills a file system in memory instead.
 type FileProcs struct {
 	// FS holds the folder /proc.
 	FS vfs.Namespace

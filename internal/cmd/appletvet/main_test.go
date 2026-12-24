@@ -2,6 +2,7 @@ package main
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -49,6 +50,9 @@ func TestExceptions(t *testing.T) {
 // testdata call functions of syscall that Windows lacks, such as Umask.
 func linuxPackages(t *testing.T) {
 	t.Helper()
+	if _, err := exec.LookPath("go"); err != nil {
+		t.Skip("analysistest loads the packages with the go command")
+	}
 	t.Setenv("GOOS", "linux")
 }
 

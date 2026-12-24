@@ -25,14 +25,16 @@ const null int64 = -1
 // little as it can: it scrolls the terminal and draws the new rows, as less
 // does, so that the bytes that the terminal gets are those of less.
 type pager struct {
-	ctx  context.Context
-	inv  *applet.Invocation
-	o    *options
-	out  *bufio.Writer
-	crlf *crlf
-	tc   *caps
-	kb   *keyboard
-	mode lineMode
+	ctx context.Context
+	inv *applet.Invocation
+	o   *options
+	// filter starts a program for each file, or is nil.
+	filter Filter
+	out    *bufio.Writer
+	crlf   *crlf
+	tc     *caps
+	kb     *keyboard
+	mode   lineMode
 
 	rows, cols int
 

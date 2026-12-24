@@ -62,6 +62,9 @@ type row struct {
 	// Browser is false for a command that the browser build lists and
 	// cannot run, such as ps (W139).
 	Browser *bool `yaml:"browser"`
+	// Windows is true for a command that a build with every applet has only
+	// on Windows, such as cygpath.
+	Windows bool `yaml:"windows"`
 }
 
 // tiers are the tiers of D47.

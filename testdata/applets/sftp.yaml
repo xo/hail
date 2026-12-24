@@ -1,0 +1,150 @@
+# The cases of the applet sftp. internal/cmd/appletgolden records the
+# answers of sftp of OpenSSH to them in golden/sftp.yaml. No case reaches a
+# network: each one ends before it starts ssh, or starts the script ./ssh of
+# the case, which writes its arguments to the file args and runs sftp-server
+# here, or gives the server with -D. The golden tests in memory run the
+# applet sftp-server for both. A path of the server is absolute, so the
+# cases use -b or -q, which print none. The test TestCompare in applets/sftp
+# compares every command with sftp of OpenSSH.
+cases:
+  - name: no arguments
+    args: ["sftp"]
+  - name: an unknown option
+    args: ["sftp", "-z", "127.0.0.1"]
+  - name: the option for help
+    args: ["sftp", "-h"]
+  - name: an option without its value
+    args: ["sftp", "-P"]
+  - name: an unknown option in a group
+    args: ["sftp", "-qrz"]
+  - name: three operands
+    args: ["sftp", "127.0.0.1:a", "b", "c"]
+  - name: version 1
+    args: ["sftp", "-1", "127.0.0.1"]
+  - name: a bad port
+    args: ["sftp", "-P", "x y", "127.0.0.1"]
+  - name: the port zero
+    args: ["sftp", "-P", "0", "127.0.0.1"]
+  - name: a bad buffer
+    args: ["sftp", "-B", "0", "127.0.0.1"]
+  - name: a buffer that is no number
+    args: ["sftp", "-B", "12x", "127.0.0.1"]
+  - name: a bad number of requests
+    args: ["sftp", "-R", "x", "127.0.0.1"]
+  - name: a bad limit
+    args: ["sftp", "-l", "0", "127.0.0.1"]
+  - name: a limit that is too large
+    args: ["sftp", "-l", "999999999999", "127.0.0.1"]
+  - name: a wrong option of the protocol
+    args: ["sftp", "-X", "foo", "127.0.0.1"]
+  - name: a wrong size with a unit
+    args: ["sftp", "-X", "buffer=1x", "127.0.0.1"]
+  - name: a size that is too large
+    args: ["sftp", "-X", "buffer=1M", "127.0.0.1"]
+  - name: a wrong number of requests with -X
+    args: ["sftp", "-X", "nrequests=0", "127.0.0.1"]
+  - name: a batch file that is not there
+    args: ["sftp", "-b", "nope", "127.0.0.1"]
+  - name: two batch files
+    args: ["sftp", "-b", "-", "-b", "-", "127.0.0.1"]
+  - name: no host
+    args: ["sftp", "user@:x"]
+  - name: an address with a wrong port
+    args: ["sftp", "sftp://127.0.0.1:x/"]
+  - name: an address without a host
+    args: ["sftp", "sftp:///x"]
+  - name: an empty direct server
+    args: ["sftp", "-D", "", "x"]
+  - name: a direct server that is not there
+    args: ["sftp", "-q", "-D", "./nope -x"]
+  - name: a direct server with an open quote
+    args: ["sftp", "-D", "'x"]
+  - name: a program that ends at once
+    args: ["sftp", "-q", "-S", "false", "127.0.0.1"]
+  - name: the arguments of ssh
+    args: ["sftp", "-46ACqv", "-F", "cfg", "-J", "jump", "-c", "aes", "-i", "id", "-o", "A b", "-P", "2222", "-S", "./ssh", "-l", "100", "me@127.0.0.1"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done > args\nexec /usr/lib/ssh/sftp-server\n"}
+      - {path: f, data: "file\n"}
+  - name: the arguments of ssh with a path of a server
+    args: ["sftp", "-b", "-", "-s", "/x/y", "-S", "./ssh", "[::1]"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done > args\nexec /usr/lib/ssh/sftp-server\n"}
+      - {path: f, data: "file\n"}
+  - name: the arguments of ssh with a subsystem
+    args: ["sftp", "-qs", "sub", "-S", "./ssh", "--", "-dash@-host:f", "g"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done > args\nexec /usr/lib/ssh/sftp-server\n"}
+      - {path: f, data: "file\n"}
+  - name: the arguments of ssh with an address
+    args: ["sftp", "-qS", "./ssh", "sftp://a%20b;x=y@127.0.0.1:22/f", "h"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done > args\nexec /usr/lib/ssh/sftp-server\n"}
+      - {path: f, data: "file\n"}
+  - name: the messages of a connection
+    args: ["sftp", "-S", "./ssh", "me@127.0.0.1"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done > args\nexec /usr/lib/ssh/sftp-server\n"}
+      - {path: f, data: "file\n"}
+  - name: a file of the server
+    args: ["sftp", "-qS", "./ssh", "127.0.0.1:f", "copy"]
+    files:
+      - {path: ssh, mode: "755", data: "#!/bin/sh\nfor a; do echo \"$a\"; done > args\nexec /usr/lib/ssh/sftp-server\n"}
+      - {path: f, data: "file\n"}
+  - name: two files that are not there
+    args: ["sftp", "-bnope"]
+  - name: the messages of a direct server
+    args: ["sftp", "-D", "/usr/lib/ssh/sftp-server"]
+    stdin: "version\nbye\nversion\n"
+  - name: copies in a batch
+    args: ["sftp", "-b", "-", "-D", "/usr/lib/ssh/sftp-server"]
+    stdin: "cd d\nget one\nput f up\n@get two\nlcd d\nget -p ../f\n!exit 1\nls\nls -a1\n"
+    files:
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+  - name: a batch that ends on an error
+    args: ["sftp", "-b", "-", "-D", "/usr/lib/ssh/sftp-server"]
+    stdin: "mkdir a\nrm nope?\nmkdir b\n"
+    files:
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+  - name: a batch that goes on after an error
+    args: ["sftp", "-b", "-", "-D", "/usr/lib/ssh/sftp-server"]
+    stdin: "mkdir a\n-rm nope?\n-@rmdir d\n@mkdir b\n"
+    files:
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+  - name: a batch in a file
+    args: ["sftp", "-b", "cmds", "-pr", "-D", "/usr/lib/ssh/sftp-server"]
+    files:
+      - {path: cmds, data: "put d e\nchmod 700 e/*\nrename e/one e/three\nln -s three e/link\nls -1 e\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+  - name: commands that are wrong
+    args: ["sftp", "-q", "-D", "/usr/lib/ssh/sftp-server"]
+    stdin: "foo\nget\nput -x a\ncd a\\\nchmod x f\nrename a\nls 'x\nmkdir\nlumask 9\nls -Q\n"
+  - name: the help
+    args: ["sftp", "-q", "-D", "/usr/lib/ssh/sftp-server"]
+    stdin: "?\n"
+  - name: the umask
+    args: ["sftp", "-q", "-D", "/usr/lib/ssh/sftp-server"]
+    stdin: "lumask 077\nget f g\nlmkdir h\nlmkdir -p i/j\n"
+    files:
+      - {path: f, data: "file\n"}
+      - {path: d, dir: true}
+      - {path: d/one, data: "1\n"}
+      - {path: d/two, data: "22\n", mode: "600"}
+  - name: a file that goes on
+    args: ["sftp", "-q", "-D", "/usr/lib/ssh/sftp-server"]
+    stdin: "reget big part\nreget big part\nput -a part big2\n"
+    files:
+      - {path: big, data: "0123456789"}
+      - {path: part, data: "0123"}
+      - {path: big2, data: "01"}

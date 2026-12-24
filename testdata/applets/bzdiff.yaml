@@ -1,0 +1,111 @@
+# The cases of the applet bzdiff. internal/cmd/appletgolden records the answers
+# of bzdiff of bzip2 1.0.8 to them in golden/bzdiff.yaml. Compressed files are in base64.
+cases:
+  - name: "one file"
+    args: ["bzdiff", "a.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "one file that differs"
+    args: ["bzdiff", "a.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "a", data: "one\nthree\n"}
+  - name: "two files"
+    args: ["bzdiff", "a.bz2", "b.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b.bz2", data64: "QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA="}
+  - name: "two equal files"
+    args: ["bzdiff", "a.bz2", "c.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "c.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "two plain files"
+    args: ["bzdiff", "a", "b"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "the first compressed"
+    args: ["bzdiff", "a.bz2", "b"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "the second compressed"
+    args: ["bzdiff", "a", "b.bz2"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+      - {path: "b.bz2", data64: "QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA="}
+  - name: "a file with itself"
+    args: ["bzdiff", "a.bz2", "a.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "three files"
+    args: ["bzdiff", "a", "b", "a.bz2"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+      - {path: "b", data: "one\nthree\n"}
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "no file"
+    args: ["bzdiff"]
+  - name: "a missing file"
+    args: ["bzdiff", "nof.bz2"]
+  - name: "a missing file of two"
+    args: ["bzdiff", "a.bz2", "nof"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "one plain file"
+    args: ["bzdiff", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "one file without the plain one"
+    args: ["bzdiff", "a.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "a file that is not compressed"
+    args: ["bzdiff", "j.bz2", "a"]
+    files:
+      - {path: "j.bz2", data: "junkjunk\n"}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a file that is not compressed alone"
+    args: ["bzdiff", "j.bz2"]
+    files:
+      - {path: "j.bz2", data: "junkjunk\n"}
+      - {path: "j", data: "one\ntwo\n"}
+  - name: "a folder"
+    args: ["bzdiff", "d", "a"]
+    files:
+      - {path: "d", dir: true}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "unified"
+    args: ["bzdiff", "-U1", "--label", "A", "--label", "B", "a.bz2", "b.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b.bz2", data64: "QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA="}
+  - name: "brief"
+    args: ["bzdiff", "-q", "a.bz2", "b"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "an unknown flag"
+    args: ["bzdiff", "--foo", "a.bz2", "b"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "normal with a flag"
+    args: ["bzdiff", "-w", "a.bz2", "b"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "two flags"
+    args: ["bzdiff", "-i", "-w", "a", "b.bz2"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+      - {path: "b.bz2", data64: "QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA="}
+  - name: "another program"
+    args: ["bzdiff", "a.bz2", "b"]
+    env: ["DIFF=echo x"]
+    skip: "the tests in memory have no runner of programs"
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b", data: "one\nthree\n"}

@@ -1,0 +1,1042 @@
+# The answers of GNU ar (GNU Binutils) 2.47 to the cases in testdata/applets/ar.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: GNU ar (GNU Binutils) 2.47
+cases:
+- name: list
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: list with a dash
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: list verbosely
+  stdout: |
+    rwxr-x--x 1000/100      2 Jan  2 00:00 1970 a
+    rwsr-xr-x 0/0      2 Nov 14 22:13 2023 b
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              86400       1000  100   100751  2         `\n1\nb/              1700000000  0     0     104755  2         `\n2\n"
+    mode: "644"
+- name: list in a zone
+  stdout: |
+    rwxr-x--x 1000/100      2 Jan  1 19:00 1970 a
+    rwsr-xr-x 0/0      2 Nov 14 17:13 2023 b
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              86400       1000  100   100751  2         `\n1\nb/              1700000000  0     0     104755  2         `\n2\n"
+    mode: "644"
+- name: list the offsets
+  stdout: |
+    a 0x44
+    b 0x86
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: list verbosely with the offsets
+  stdout: |
+    rwxr-x--x 1000/100      2 Jan  2 00:00 1970 a 0x44
+    rwsr-xr-x 0/0      2 Nov 14 22:13 2023 b 0x82
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              86400       1000  100   100751  2         `\n1\nb/              1700000000  0     0     104755  2         `\n2\n"
+    mode: "644"
+- name: list one member
+  stdout: |
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: list a member twice
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     2         `\n1\nb/              0           0     0     644     2         `\n2\na/              0           0     0     644     2         `\n3\n"
+    mode: "644"
+- name: list a member that is not there
+  stdout: |
+    a
+  stderr: |
+    no entry nope in archive
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: list by the last part of a path
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: list by the whole path
+  stdout: ""
+  stderr: |
+    no entry some/a in archive
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: print
+  stdout: |-
+    hello
+    odd
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: print verbosely
+  stdout: |-
+    
+    <a>
+    
+    hello
+    
+    <b>
+    
+    odd
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: print one member
+  stdout: odd
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: print a missing member
+  stdout: ""
+  stderr: |
+    no entry nope in archive
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: extract
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: odd
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: extract verbosely
+  stdout: "x - a\nx - b\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: odd
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: extract one member
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: odd
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: extract with the modes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      1
+    mode: "751"
+  - path: x.a
+    data: "!<arch>\na/              86400       1000  100   100751  2         `\n1\nb/              1700000000  0     0     104755  2         `\n2\n"
+    mode: "644"
+- name: extract with the times
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: odd
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: extract a missing member
+  stdout: ""
+  stderr: |
+    no entry nope in archive
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: extract the second instance
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      3
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     2         `\n1\nb/              0           0     0     644     2         `\n2\na/              0           0     0     644     2         `\n3\n"
+    mode: "644"
+- name: extract over a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: extract the last of two
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      3
+    mode: "644"
+  - path: b
+    data: |
+      2
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     2         `\n1\nb/              0           0     0     644     2         `\n2\na/              0           0     0     644     2         `\n3\n"
+    mode: "644"
+- name: extract into a folder
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: out
+    dir: true
+    mode: "755"
+  - path: out/a
+    data: |
+      hello
+    mode: "644"
+  - path: out/b
+    data: odd
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: extract into a folder with =
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: out
+    dir: true
+    mode: "755"
+  - path: out/a
+    data: |
+      hello
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: extract into a missing folder
+  stdout: ""
+  stderr: "out/a: No such file or directory\n"
+  status: 1
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: extract with a small umask
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: odd
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "600"
+- name: a name that leaves the folder
+  stdout: "x - evil\nx - long name\n"
+  stderr: "ar: illegal output pathname for archive member: ../../evil, using 'evil' instead\n"
+  status: 0
+  files:
+  - path: evil
+    data: |
+      e
+    mode: "644"
+  - path: long name
+    data: |
+      l
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\n//              0           0     0     644     24        `\n../../evil/\nlong name/\n\n/0              0           0     0     644     2         `\ne\n/12             0           0     0     644     2         `\nl\n"
+    mode: "644"
+- name: list long names
+  stdout: |
+    ../../evil
+    long name
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\n//              0           0     0     644     24        `\n../../evil/\nlong name/\n\n/0              0           0     0     644     2         `\ne\n/12             0           0     0     644     2         `\nl\n"
+    mode: "644"
+- name: make
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a_long_name_of_a_member.txt
+    data: xx
+    mode: "644"
+  - path: b
+    data: odd
+    mode: "644"
+  - path: n.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: make with a message
+  stdout: ""
+  stderr: "ar: creating n.a\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a_long_name_of_a_member.txt
+    data: xx
+    mode: "644"
+  - path: b
+    data: odd
+    mode: "644"
+  - path: n.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\n"
+    mode: "644"
+- name: make verbosely
+  stdout: "a - a\na - b\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a_long_name_of_a_member.txt
+    data: xx
+    mode: "644"
+  - path: b
+    data: odd
+    mode: "644"
+  - path: n.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: make with long names
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a_long_name_of_a_member.txt
+    data: xx
+    mode: "644"
+  - path: b
+    data: odd
+    mode: "644"
+  - path: n.a
+    data: "!<arch>\n//                                              30        `\na_long_name_of_a_member.txt/\n\na/              0           0     0     644     6         `\nhello\n/0              0           0     0     644     2         `\nxxb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: make with cut names
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a_long_name_for_object.o
+    mode: "644"
+  - path: a_long_name_of_a_member.txt
+    data: xx
+    mode: "644"
+  - path: b
+    data: odd
+    mode: "644"
+  - path: n.a
+    data: "!<arch>\na_long_name_of_/0           0     0     644     2         `\nxxa_long_name_for/0           0     0     644     0         `\n"
+    mode: "644"
+- name: names of 15 and 16 characters
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: "123456789012345"
+    data: |
+      1
+    mode: "644"
+  - path: "1234567890123456"
+    data: |
+      2
+    mode: "644"
+  - path: n.a
+    data: "!<arch>\n//                                              18        `\n1234567890123456/\n123456789012345/0           0     0     644     2         `\n1\n/0              0           0     0     644     2         `\n2\n"
+    mode: "644"
+- name: make an empty archive
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: n.a
+    data: "!<arch>\n"
+    mode: "644"
+- name: make from a path
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      x
+    mode: "644"
+  - path: n.a
+    data: "!<arch>\nf/              0           0     0     644     2         `\nx\n"
+    mode: "644"
+- name: make with a small umask
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "600"
+  - path: a_long_name_of_a_member.txt
+    data: xx
+    mode: "600"
+  - path: b
+    data: odd
+    mode: "600"
+  - path: n.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\n"
+    mode: "600"
+- name: make in a missing folder
+  stdout: ""
+  stderr: "ar: no/n.a: No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a_long_name_of_a_member.txt
+    data: xx
+    mode: "644"
+  - path: b
+    data: odd
+    mode: "644"
+- name: make with a file that is not there
+  stdout: ""
+  stderr: "ar: creating n.a\nar: nope: No such file or directory\n"
+  status: 1
+- name: add a file that is not there
+  stdout: ""
+  stderr: "ar: nope: No such file or directory\n"
+  status: 1
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: replace
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      new
+    mode: "644"
+  - path: c
+    data: |
+      sea
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     4         `\nnew\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: replace and add verbosely
+  stdout: "r - a\na - c\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      new
+    mode: "644"
+  - path: c
+    data: |
+      sea
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     4         `\nnew\nb/              0           0     0     644     3         `\nodd\nc/              0           0     0     644     4         `\nsea\n"
+    mode: "644"
+- name: replace the first of two
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      new
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     4         `\nnew\nb/              0           0     0     644     2         `\n2\na/              0           0     0     644     2         `\n3\n"
+    mode: "644"
+- name: add after a member
+  stdout: "a - c\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      new
+    mode: "644"
+  - path: c
+    data: |
+      sea
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nc/              0           0     0     644     4         `\nsea\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: add before a member
+  stdout: "a - c\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      new
+    mode: "644"
+  - path: c
+    data: |
+      sea
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\nc/              0           0     0     644     4         `\nsea\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: add with i
+  stdout: "a - c\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      new
+    mode: "644"
+  - path: c
+    data: |
+      sea
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nc/              0           0     0     644     4         `\nsea\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: add two after a member
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      new
+    mode: "644"
+  - path: c
+    data: |
+      sea
+    mode: "644"
+  - path: d
+    data: |
+      d
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nd/              0           0     0     644     2         `\nd\nc/              0           0     0     644     4         `\nsea\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: add two before a member
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      new
+    mode: "644"
+  - path: c
+    data: |
+      sea
+    mode: "644"
+  - path: d
+    data: |
+      d
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nc/              0           0     0     644     4         `\nsea\nd/              0           0     0     644     2         `\nd\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: replace before a member
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      new
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\nb/              0           0     0     644     4         `\nnew\na/              0           0     0     644     6         `\nhello\n"
+    mode: "644"
+- name: add beside a missing member
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      new
+    mode: "644"
+  - path: c
+    data: |
+      sea
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\nc/              0           0     0     644     4         `\nsea\n"
+    mode: "644"
+- name: append
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      new
+    mode: "644"
+  - path: c
+    data: |
+      sea
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\na/              0           0     0     644     4         `\nnew\n"
+    mode: "644"
+- name: append verbosely
+  stdout: "a - a\na - c\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      new
+    mode: "644"
+  - path: c
+    data: |
+      sea
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\na/              0           0     0     644     4         `\nnew\nc/              0           0     0     644     4         `\nsea\n"
+    mode: "644"
+- name: append to a new archive
+  stdout: ""
+  stderr: "ar: creating n.a\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      new
+    mode: "644"
+  - path: c
+    data: |
+      sea
+    mode: "644"
+  - path: n.a
+    data: "!<arch>\na/              0           0     0     644     4         `\nnew\n"
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: u without U
+  stdout: ""
+  stderr: "ar: `u' modifier ignored since `D' is the default (see `U')\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      new
+    mode: "644"
+  - path: c
+    data: |
+      sea
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     4         `\nnew\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: keep the metadata of the others
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      sea
+    mode: "644"
+  - path: x.a
+    data: "!<arch>\na/              86400       1000  100   100751  2         `\n1\nb/              1700000000  0     0     104755  2         `\n2\nc/              0           0     0     644     4         `\nsea\n"
+    mode: "644"
+- name: delete
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: delete verbosely
+  stdout: "d - b\nNo member named `nope'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\n"
+    mode: "644"
+- name: delete the second instance
+  stdout: "d - a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     2         `\n1\nb/              0           0     0     644     2         `\n2\n"
+    mode: "644"
+- name: delete the first of two
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\nb/              0           0     0     644     2         `\n2\na/              0           0     0     644     2         `\n3\n"
+    mode: "644"
+- name: delete from a missing archive
+  stdout: ""
+  stderr: "ar: creating n.a\n"
+  status: 0
+  files:
+  - path: n.a
+    data: "!<arch>\n"
+    mode: "644"
+- name: delete every member
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\n"
+    mode: "644"
+- name: move to the end
+  stdout: "m - a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\nb/              0           0     0     644     3         `\nodd\na/              0           0     0     644     6         `\nhello\n"
+    mode: "644"
+- name: move before a member
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\nb/              0           0     0     644     3         `\nodd\na/              0           0     0     644     6         `\nhello\n"
+    mode: "644"
+- name: move after a member
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\nb/              0           0     0     644     3         `\nodd\na/              0           0     0     644     6         `\nhello\n"
+    mode: "644"
+- name: move a missing member
+  stdout: ""
+  stderr: "ar: no entry nope in archive x.a!\n"
+  status: 1
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: move two
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     2         `\na\nc/              0           0     0     644     2         `\nc\nb/              0           0     0     644     2         `\nb\nd/              0           0     0     644     2         `\nd\n"
+    mode: "644"
+- name: s on an archive with no objects
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: a missing archive
+  stdout: ""
+  stderr: "ar: n.a: No such file or directory\n"
+  status: 9
+- name: print a missing archive
+  stdout: ""
+  stderr: "ar: n.a: No such file or directory\n"
+  status: 9
+- name: s on a missing archive
+  stdout: ""
+  stderr: "ar: 'n.a': No such file\n"
+  status: 1
+- name: a file that is no archive
+  stdout: ""
+  stderr: "ar: x.a: file format not recognized\n"
+  status: 1
+  files:
+  - path: x.a
+    data: junk junk
+    mode: "644"
+- name: an empty file
+  stdout: ""
+  stderr: "ar: x.a: file format not recognized\n"
+  status: 1
+  files:
+  - path: x.a
+    mode: "644"
+- name: replace in a file that is no archive
+  stdout: ""
+  stderr: "ar: x.a: file format not recognized\n"
+  status: 1
+  files:
+  - path: a
+    mode: "644"
+  - path: x.a
+    data: junk junk junk
+    mode: "644"
+- name: an archive with no members
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\n"
+    mode: "644"
+- name: a short header
+  stdout: ""
+  stderr: "ar: x.a: file format not recognized\n"
+  status: 1
+  files:
+  - path: x.a
+    data: "!<arch>\nshort"
+    mode: "644"
+- name: a short second header
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\nshort"
+    mode: "644"
+- name: a damaged header
+  stdout: ""
+  stderr: "ar: x.a: malformed archive\n"
+  status: 1
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     2         xx1\n"
+    mode: "644"
+- name: a damaged second header
+  stdout: ""
+  stderr: "ar: x.a: malformed archive\n"
+  status: 1
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\na/              0           0     0     644     2         xx1\n"
+    mode: "644"
+- name: list data that ends early
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     100       `\n1\n"
+    mode: "644"
+- name: print data that ends early
+  stdout: ""
+  stderr: "ar: x.a is not a valid archive\n"
+  status: 1
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     100       `\n1\n"
+    mode: "644"
+- name: extract data that ends early
+  stdout: ""
+  stderr: "ar: x.a is not a valid archive\n"
+  status: 1
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     100       `\n1\n"
+    mode: "644"
+- name: a long name with no table
+  stdout: ""
+  stdout64: Cg==
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\n/99             0           0     0     644     2         `\n1\n"
+    mode: "644"
+- name: a name of BSD
+  stdout: "rw-r--r-- 0/0      2 Jan  1 00:00 1970 ab\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\n#1/4            0           0     0     644     6         `\nab\x00\x001\n"
+    mode: "644"
+- name: print a member of BSD
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\n#1/4            0           0     0     644     6         `\nab\x00\x001\n"
+    mode: "644"
+- name: a name with spaces for padding
+  stdout: |
+    ab
+  stderr: ""
+  status: 0
+  files:
+  - path: x.a
+    data: "!<arch>\nab              0           0     0     644     2         `\n1\n"
+    mode: "644"
+- name: two operations
+  stdout: ""
+  stderr: "ar: two different operation options specified\n"
+  status: 1
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: N with t
+  stdout: ""
+  stderr: "ar: `N' is only meaningful with the `x' and `d' options.\n"
+  status: 1
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: N of 0
+  stdout: ""
+  stderr: "ar: Value for `N' must be positive.\n"
+  status: 1
+  files:
+  - path: x.a
+    data: "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"
+    mode: "644"
+- name: no arguments
+  stdout: ""
+  stderr: "Usage: ar [emulation options] [-]{dmpqrstx}[abcDfilMNoOPsSTuvV] [--plugin <name>] [member-name] [count] archive-file file...\n       ar -M [<mri-script]\n commands:\n  d            - delete file(s) from the archive\n  m[ab]        - move file(s) in the archive\n  p            - print file(s) found in the archive\n  q[f]         - quick append file(s) to the archive\n  r[ab][f][u]  - replace existing or insert new file(s) into the archive\n  s            - act as ranlib\n  t[O][v]      - display contents of the archive\n  x[o]         - extract file(s) from the archive\n command specific modifiers:\n  [a]          - put file(s) after [member-name]\n  [b]          - put file(s) before [member-name] (same as [i])\n  [D]          - use zero for timestamps and uids/gids (default)\n  [U]          - use actual timestamps and uids/gids\n  [N]          - use instance [count] of name\n  [f]          - truncate inserted file names\n  [P]          - use full path names when matching\n  [o]          - preserve original dates\n  [O]          - display offsets of files in the archive\n  [u]          - only replace files that are newer than current archive contents\n generic modifiers:\n  [c]          - do not warn if the library had to be created\n  [s]          - create an archive index (cf. ranlib)\n  [l <text> ]  - specify the dependencies of this library\n  [S]          - do not build a symbol table\n  [T]          - deprecated, use --thin instead\n  [v]          - be verbose\n  [V]          - display the version number\n  @<file>      - read options from <file>\n  --target=BFDNAME - specify the target object format as BFDNAME\n  --output=DIRNAME - specify the output directory for extraction operations\n  --record-libdeps=<text> - specify the dependencies of this library\n  --thin       - make a thin archive\n optional:\n  --plugin <p> - load the specified plugin\n emulation options: \n  No emulation specific options\nar: supported targets: elf64-x86-64 elf32-i386 elf32-x86-64 pei-i386 pe-x86-64 pei-x86-64 elf64-little elf64-big elf32-little elf32-big pe-bigobj-x86-64 pe-i386 pe-bigobj-i386 pdb elf64-bpfle elf64-bpfbe srec symbolsrec verilog tekhex binary ihex plugin\n"
+  status: 1
+- name: a bad letter
+  stdout: ""
+  stderr: "ar: invalid option -- 'z'\nUsage: ar [emulation options] [-]{dmpqrstx}[abcDfilMNoOPsSTuvV] [--plugin <name>] [member-name] [count] archive-file file...\n       ar -M [<mri-script]\n commands:\n  d            - delete file(s) from the archive\n  m[ab]        - move file(s) in the archive\n  p            - print file(s) found in the archive\n  q[f]         - quick append file(s) to the archive\n  r[ab][f][u]  - replace existing or insert new file(s) into the archive\n  s            - act as ranlib\n  t[O][v]      - display contents of the archive\n  x[o]         - extract file(s) from the archive\n command specific modifiers:\n  [a]          - put file(s) after [member-name]\n  [b]          - put file(s) before [member-name] (same as [i])\n  [D]          - use zero for timestamps and uids/gids (default)\n  [U]          - use actual timestamps and uids/gids\n  [N]          - use instance [count] of name\n  [f]          - truncate inserted file names\n  [P]          - use full path names when matching\n  [o]          - preserve original dates\n  [O]          - display offsets of files in the archive\n  [u]          - only replace files that are newer than current archive contents\n generic modifiers:\n  [c]          - do not warn if the library had to be created\n  [s]          - create an archive index (cf. ranlib)\n  [l <text> ]  - specify the dependencies of this library\n  [S]          - do not build a symbol table\n  [T]          - deprecated, use --thin instead\n  [v]          - be verbose\n  [V]          - display the version number\n  @<file>      - read options from <file>\n  --target=BFDNAME - specify the target object format as BFDNAME\n  --output=DIRNAME - specify the output directory for extraction operations\n  --record-libdeps=<text> - specify the dependencies of this library\n  --thin       - make a thin archive\n optional:\n  --plugin <p> - load the specified plugin\n emulation options: \n  No emulation specific options\nar: supported targets: elf64-x86-64 elf32-i386 elf32-x86-64 pei-i386 pe-x86-64 pei-x86-64 elf64-little elf64-big elf32-little elf32-big pe-bigobj-x86-64 pe-i386 pe-bigobj-i386 pdb elf64-bpfle elf64-bpfbe srec symbolsrec verilog tekhex binary ihex plugin\n"
+  status: 1
+- name: a bad long option
+  stdout: ""
+  stderr: "ar: unrecognized option '--bogus'\nUsage: ar [emulation options] [-]{dmpqrstx}[abcDfilMNoOPsSTuvV] [--plugin <name>] [member-name] [count] archive-file file...\n       ar -M [<mri-script]\n commands:\n  d            - delete file(s) from the archive\n  m[ab]        - move file(s) in the archive\n  p            - print file(s) found in the archive\n  q[f]         - quick append file(s) to the archive\n  r[ab][f][u]  - replace existing or insert new file(s) into the archive\n  s            - act as ranlib\n  t[O][v]      - display contents of the archive\n  x[o]         - extract file(s) from the archive\n command specific modifiers:\n  [a]          - put file(s) after [member-name]\n  [b]          - put file(s) before [member-name] (same as [i])\n  [D]          - use zero for timestamps and uids/gids (default)\n  [U]          - use actual timestamps and uids/gids\n  [N]          - use instance [count] of name\n  [f]          - truncate inserted file names\n  [P]          - use full path names when matching\n  [o]          - preserve original dates\n  [O]          - display offsets of files in the archive\n  [u]          - only replace files that are newer than current archive contents\n generic modifiers:\n  [c]          - do not warn if the library had to be created\n  [s]          - create an archive index (cf. ranlib)\n  [l <text> ]  - specify the dependencies of this library\n  [S]          - do not build a symbol table\n  [T]          - deprecated, use --thin instead\n  [v]          - be verbose\n  [V]          - display the version number\n  @<file>      - read options from <file>\n  --target=BFDNAME - specify the target object format as BFDNAME\n  --output=DIRNAME - specify the output directory for extraction operations\n  --record-libdeps=<text> - specify the dependencies of this library\n  --thin       - make a thin archive\n optional:\n  --plugin <p> - load the specified plugin\n emulation options: \n  No emulation specific options\nar: supported targets: elf64-x86-64 elf32-i386 elf32-x86-64 pei-i386 pe-x86-64 pei-x86-64 elf64-little elf64-big elf32-little elf32-big pe-bigobj-x86-64 pe-i386 pe-bigobj-i386 pdb elf64-bpfle elf64-bpfbe srec symbolsrec verilog tekhex binary ihex plugin\n"
+  status: 1
+- name: no archive
+  stdout: ""
+  stderr: "Usage: ar [emulation options] [-]{dmpqrstx}[abcDfilMNoOPsSTuvV] [--plugin <name>] [member-name] [count] archive-file file...\n       ar -M [<mri-script]\n commands:\n  d            - delete file(s) from the archive\n  m[ab]        - move file(s) in the archive\n  p            - print file(s) found in the archive\n  q[f]         - quick append file(s) to the archive\n  r[ab][f][u]  - replace existing or insert new file(s) into the archive\n  s            - act as ranlib\n  t[O][v]      - display contents of the archive\n  x[o]         - extract file(s) from the archive\n command specific modifiers:\n  [a]          - put file(s) after [member-name]\n  [b]          - put file(s) before [member-name] (same as [i])\n  [D]          - use zero for timestamps and uids/gids (default)\n  [U]          - use actual timestamps and uids/gids\n  [N]          - use instance [count] of name\n  [f]          - truncate inserted file names\n  [P]          - use full path names when matching\n  [o]          - preserve original dates\n  [O]          - display offsets of files in the archive\n  [u]          - only replace files that are newer than current archive contents\n generic modifiers:\n  [c]          - do not warn if the library had to be created\n  [s]          - create an archive index (cf. ranlib)\n  [l <text> ]  - specify the dependencies of this library\n  [S]          - do not build a symbol table\n  [T]          - deprecated, use --thin instead\n  [v]          - be verbose\n  [V]          - display the version number\n  @<file>      - read options from <file>\n  --target=BFDNAME - specify the target object format as BFDNAME\n  --output=DIRNAME - specify the output directory for extraction operations\n  --record-libdeps=<text> - specify the dependencies of this library\n  --thin       - make a thin archive\n optional:\n  --plugin <p> - load the specified plugin\n emulation options: \n  No emulation specific options\nar: supported targets: elf64-x86-64 elf32-i386 elf32-x86-64 pei-i386 pe-x86-64 pei-x86-64 elf64-little elf64-big elf32-little elf32-big pe-bigobj-x86-64 pe-i386 pe-bigobj-i386 pdb elf64-bpfle elf64-bpfbe srec symbolsrec verilog tekhex binary ihex plugin\n"
+  status: 1

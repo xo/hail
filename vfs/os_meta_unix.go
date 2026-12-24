@@ -48,6 +48,8 @@ func (f *osFS) Mknod(name string, mode fs.FileMode, dev uint64) error {
 		m |= unix.S_IFBLK
 	case mode&fs.ModeNamedPipe != 0:
 		m |= unix.S_IFIFO
+	case mode&fs.ModeSocket != 0:
+		m |= unix.S_IFSOCK
 	case runtime.GOOS != "linux":
 		// mknod(2) of macOS and the BSD systems makes a regular file
 		// only for root, or not at all. open(2) makes the same file.

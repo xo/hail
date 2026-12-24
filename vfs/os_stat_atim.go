@@ -1,4 +1,4 @@
-//go:build (linux && !wasip2) || openbsd
+//go:build (linux && !wasip2) || openbsd || dragonfly
 
 package vfs
 
@@ -9,8 +9,8 @@ import (
 )
 
 // This file reads the details of a file of the os backend from the
-// *syscall.Stat_t of Linux and OpenBSD. It is part of the os backend. See
-// os.go.
+// *syscall.Stat_t of Linux, OpenBSD and DragonFly BSD. It is part of the os
+// backend. See os.go.
 
 // sysStat returns the details of the file that info describes.
 func sysStat(info fs.FileInfo) (*FileStat, bool) {

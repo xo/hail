@@ -1,0 +1,244 @@
+# The answers of bzcmp (bzip2) 1.0.8 to the cases in testdata/applets/bzcmp.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: bzcmp (bzip2) 1.0.8
+cases:
+- name: one file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: one file that differs
+  stdout: "- a differ: char 6, line 2\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      three
+    mode: "644"
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: two equal files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: c.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: two plain files
+  stdout: "a b differ: char 6, line 2\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: the first compressed
+  stdout: "- b differ: char 6, line 2\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: the second compressed
+  stdout: "a - differ: char 6, line 2\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: b.bz2
+    data64: QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA=
+    mode: "644"
+- name: a file with itself
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: three files
+  stdout: "Usage: bzcmp [cmp_options] file [file]\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: no file
+  stdout: "Usage: bzcmp [cmp_options] file [file]\n"
+  stderr: ""
+  status: 1
+- name: a missing file
+  stdout: "bzcmp: nof.bz2 not found or not a regular file\n"
+  stderr: ""
+  status: 1
+- name: a missing file of two
+  stdout: "bzcmp: nof not found or not a regular file\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: one plain file
+  stdout: ""
+  stderr: "bzip2: Can't open input file a.bz2: No such file or directory.\ncmp: EOF on '-' which is empty\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+- name: one file without the plain one
+  stdout: ""
+  stderr: "cmp: a: No such file or directory\n"
+  status: 2
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: a file that is not compressed
+  stdout: "- a differ: char 1, line 1\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: j.bz2
+    data: |
+      junkjunk
+    mode: "644"
+- name: a file that is not compressed alone
+  stdout: ""
+  stderr: "bzip2: j.bz2 is not a bzip2 file.\ncmp: EOF on '-' which is empty\n"
+  status: 1
+  files:
+  - path: j
+    data: |
+      one
+      two
+    mode: "644"
+  - path: j.bz2
+    data: |
+      junkjunk
+    mode: "644"
+- name: a folder
+  stdout: "bzcmp: d not found or not a regular file\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: silent
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b.bz2
+    data64: QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA=
+    mode: "644"
+- name: all bytes
+  stdout: " 6 167 150\n 7 157 162\n 8  12 145\n"
+  stderr: "cmp: EOF on '-' after byte 8\n"
+  status: 1
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: an end
+  stdout: ""
+  stderr: "cmp: EOF on 'n' after byte 3, in line 1\n"
+  status: 1
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: "n"
+    data: one
+    mode: "644"
+- name: an unknown flag
+  stdout: ""
+  stderr: "cmp: unrecognized option '--foo'\ncmp: Try 'cmp --help' for more information.\n"
+  status: 2
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: another program
+  stdout: "x - b\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"

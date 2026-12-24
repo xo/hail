@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/proc"
 )
 
 // This file runs an applet in the process of the shell, on the state of the
@@ -281,6 +282,9 @@ func (s *Shell) appletInvocation(cmd *applet.Command, args []string) *applet.Inv
 	// as a file on PATH, and runs an applet in the shell when that file is
 	// hail (D48).
 	inv.Runner = s.wrapperRunner()
+	if s.self != "" && s.applets != nil && proc.CanStart {
+		inv.Self = []string{s.self, appletOption + cmd.Name}
+	}
 	return inv
 }
 

@@ -136,3 +136,54 @@ early:
    file is there, at the path where hail finds it. No variable of the
    environment and no other setting carries the section. hail nano is a
    simple editor, and not a full replacement of GNU nano.
+
+The work of 2026-12-25 (W200 to W224) asks these questions. Each names what
+hail does now, and what the agent that wrote it recommends. None of it is
+decided. The number 4 belongs to an old question that D36 answered.
+
+5. When does a release hold the fix of security of `tar` and `unzip` (W200)?
+   Answered on 2026-12-25: v0.2.1 holds that fix alone, before the rest of
+   this work.
+6. Can `github.com/klauspost/compress` and `github.com/andybalholm/brotli` be
+   direct modules of hail (W203, W204)? They are in `go.mod` now.
+   Recommended: yes.
+7. Is an applet right to be safer than its reference, where the reference
+   can write outside its folder or lose a file? hail does so in `cpio`,
+   `scp`, `uncompress -f` and `7z`, as [APPLETS.md](APPLETS.md) lists.
+   Recommended: yes.
+8. Must `gzip` end at the first damaged file, as GNU gzip does? The applet
+   goes on with the next file. Recommended: follow GNU gzip.
+9. Can `zgrep` take flags after the pattern, where the script stops there
+   when `sh` is bash? The applet takes them. Recommended: keep it.
+10. D47 keeps daemons out. Can it have an exception for `sshd` (W209)?
+    Recommended: yes, for one user and with keys only, as it is now.
+11. Can `Invocation.Self`, `WatchSignals` and `GuardMemory` be parts of the
+    package `applet`, as an exception to D49 for an applet that goes on in
+    the background? `ssh-agent` uses them. `sshd` ends at once on SIGTERM
+    and leaves the file of its process ID. Recommended: yes, and use
+    `WatchSignals` in `sshd` too.
+12. Can the terminal of `sshd` wait for W214? Recommended: yes.
+13. On Windows, is the priority class of real time right for `nice -n -20`?
+    A program with it can stop the rest of the machine. Recommended: the
+    class high.
+14. On Windows, must `ps` show the name of the account in place of `?`? And
+    is `.exe` right in the names that `ps` and `top` show? With it,
+    `pgrep -x ping` does not find `PING.EXE`, and `pidof ping` does.
+    Recommended: yes to both, and `pgrep` and `pkill` compare a name without
+    `.exe` and without its case, as `killall` does.
+15. Must `uptime`, `w` and `top` read the logged-in users of the BSD systems
+    and of macOS? They count none now. This changes the rule of
+    `applets/internal/utmp`.
+16. Is the first part of `MachineGuid` right for `hostid` on Windows, which
+    has no such number?
+17. Are the limits of memory right? `brotli` refuses a window above 28 bits.
+    `lzip` has no limit below the 512 MiB that its format allows.
+18. `scp` and `sftp` follow a symbolic link that the local target already
+    holds, as OpenSSH does. Must they refuse it? Recommended: keep it.
+19. The generator names the Go variables `SshKeygen`, `SshAgent` and `Sshd`.
+    Go style asks for `SSHKeygen`. Does the generator need a field for the
+    name?
+20. Where do the tests of macOS run now, and are VMs for DragonFly BSD and
+    OmniOS wanted? [VMS.md](VMS.md) says why there are none.
+21. Are the numbers from D73 and W200 right? D66 to D72 and W162 to W199
+    are not in use.

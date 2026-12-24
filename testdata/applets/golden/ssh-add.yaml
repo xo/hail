@@ -1,0 +1,89 @@
+# The answers of OpenSSH_10.6p2 to the cases in testdata/applets/ssh-add.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: OpenSSH_10.6p2
+cases:
+- name: no agent
+  stdout: ""
+  stderr: |
+    Could not open a connection to your authentication agent.
+  status: 2
+- name: no agent for a file
+  stdout: ""
+  stderr: |
+    Could not open a connection to your authentication agent.
+  status: 2
+  files:
+  - path: ed
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMwAAAJB4p/uueKf7
+      rgAAAAtzc2gtZWQyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMw
+      AAAECzurh+QIOz4253b5SH2ZG7MLSrO9XoyjTXV6sF+ZYusQc2ntbQuRh1ZA5sgXopvM89
+      cxtDT4WDnXHXtUyKhRMzAAAABmVkIGtleQECAwQFBgc=
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: an agent that is not there
+  stdout: ""
+  stderr: "Error connecting to agent: No such file or directory\n"
+  status: 2
+- name: an empty name of an agent
+  stdout: ""
+  stderr: |
+    Could not open a connection to your authentication agent.
+  status: 2
+- name: an agent that is a file
+  stdout: ""
+  stderr: "Error connecting to agent: Connection refused\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      x
+    mode: "644"
+- name: an unknown option
+  stdout: ""
+  stderr: "unknown option -- %\r\nusage: ssh-add [-CcDdKkLlqvXx] [-E fingerprint_hash] [-H hostkey_file]\n               [-h destination_constraint] [-S provider] [-t life]\n               [file ...]\n       ssh-add -s pkcs11 [-Cv] [certificate ...]\n       ssh-add -e pkcs11\n       ssh-add -T pubkey ...\n"
+  status: 1
+- name: a long option
+  stdout: ""
+  stderr: "unknown option -- -\r\nusage: ssh-add [-CcDdKkLlqvXx] [-E fingerprint_hash] [-H hostkey_file]\n               [-h destination_constraint] [-S provider] [-t life]\n               [file ...]\n       ssh-add -s pkcs11 [-Cv] [certificate ...]\n       ssh-add -e pkcs11\n       ssh-add -T pubkey ...\n"
+  status: 1
+- name: an option without its value
+  stdout: ""
+  stderr: "option requires an argument -- t\r\nusage: ssh-add [-CcDdKkLlqvXx] [-E fingerprint_hash] [-H hostkey_file]\n               [-h destination_constraint] [-S provider] [-t life]\n               [file ...]\n       ssh-add -s pkcs11 [-Cv] [certificate ...]\n       ssh-add -e pkcs11\n       ssh-add -T pubkey ...\n"
+  status: 1
+- name: a bad lifetime
+  stdout: ""
+  stderr: |
+    Invalid lifetime
+  status: 1
+- name: a bad hash
+  stdout: ""
+  stderr: "Invalid hash algorithm \"crc\"\r\n"
+  status: 255
+- name: -l twice
+  stdout: ""
+  stderr: "-l flag already specified\r\n"
+  status: 255
+- name: -l and -L
+  stdout: ""
+  stderr: "-L flag already specified\r\n"
+  status: 255
+- name: -x and -X
+  stdout: ""
+  stderr: "-x flag already specified\r\n"
+  status: 255
+- name: -l and -D
+  stdout: ""
+  stderr: "Invalid combination of actions\r\n"
+  status: 255
+- name: -x and -Q
+  stdout: ""
+  stderr: "Invalid combination of actions\r\n"
+  status: 255
+- name: test with no keys and no agent
+  stdout: ""
+  stderr: |
+    Could not open a connection to your authentication agent.
+  status: 2

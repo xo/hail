@@ -3,8 +3,10 @@
 This document plans a build of hail for small images of embedded Linux. In
 that build, one `hail` binary runs the standard commands, such as `cp`, `ls`
 and `cat`, inside the shell, without a process for each. BusyBox does the
-same in C. Nothing in this document is built yet. The decisions it proposes
-are D47 to D52, and its work items are W80 to W105.
+same in C. The plan began on 2026-12-06 with the decisions D47 to D52 and
+the work items W80 to W105.
+[applets/manifest.yaml](../applets/manifest.yaml) says which applets exist
+now.
 
 The maintainer decided on 2026-12-06 that TinyGo builds the release for
 embedded use. hail and every applet also build with Go, by rule 1 of
@@ -144,6 +146,9 @@ On 2026-12-19 the maintainer added nine names to that list: `colrm`,
 what is in and what is out. The same day the maintainer moved the names of
 coreutils and BusyBox that W152 to W157 add, such as `ts`, `who`, `bzip2`
 and `wget`, from later to tier 2 or 3.
+On 2026-12-25 the manifest had 45 more applets: the archivers and the
+compressors of W202 to W206, the programs of SSH (W207 to W209) and
+`cygpath` (D74).
 `applets/manifest_test.go`
 fails on a name of either release with no row, when the variables
 `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched sources.
@@ -170,7 +175,7 @@ and `cut -c`, and the patch is not the reference.
 | `mkdir`, `mkfifo` | 1 | `-m` with special bits needs the change of mode of W84. |
 | `readlink`, `realpath` | 2 | `-f`, `-e`, `-m`, `--relative-to` and the rules of `..` after a link. |
 | `nproc`, `arch`, `uname`, `tty`, `whoami`, `sync` | 1 | One system call each. `tty` names the terminal of the real descriptor behind the virtual one. |
-| `logname`, `hostid` | 2 | They follow `getlogin` and `gethostid` of glibc: `/proc/self/loginuid`, `/etc/hostid` and the address of the host. |
+| `logname`, `hostid` | 2 | They follow `getlogin` and `gethostid` of glibc: `/proc/self/loginuid`, `/etc/hostid` and the address of the host. Outside Linux, `hostid` asks the system. "The system commands outside Linux" below says how. |
 | `env`, `timeout` | Wrapper | Without a program, `env` is tier 1. With one, both run the program through the dispatch of D48, so an applet runs in hail. `timeout` ends it with status 124. |
 | `nice`, `nohup`, `chroot` | Wrapper | A priority, an ignored SIGHUP and a root directory belong to a process. In the shell, the program runs through the starter with the attribute, even when it is an applet. In a whole process, the wrapper sets the attribute on itself and executes the program (D57). |
 | `stdbuf` | Out | It works through `LD_PRELOAD` of `libstdbuf.so` into a C program. A Go program cannot do that, and the real `stdbuf` needs the library from coreutils. |
@@ -227,10 +232,12 @@ of coreutils are not repeated.
 | `xz`, `unxz`, `lzma`, `unlzma`, `lzcat` | 2 | One applet on `github.com/ulikunitz/xz` reads and writes the `.xz`, `.lzma` and raw formats, and reads `.lz`. The compressed bytes differ from those of XZ Utils 5.8.5, which D63 allows. "Compressors" below says what differs (W121, W156). |
 | `tar` | 3 | GNU tar formats, `--transform`, sparse files, and the safety of extraction. |
 | `unzip` | 3 | archive/zip of Go reads the format. The applet follows Info-ZIP UnZip 6.00, and extracts as safely as `tar`. "unzip and zip" below gives the design (W153). |
-| `cpio`, `ar`, `lzop`, `uncompress` | Later | Each needs a format that Go does not have, or a pure Go module whose output is not yet compared. |
+| `ar`, `cpio` | 3 | Each format is small, and the applet reads and writes it itself. "ar and cpio" below says what differs (W202). |
+| `uncompress` | 2 | It is `compress -d` of ncompress 5.0. The `uncompress` that Arch Linux installs is a script of GNU gzip. "Compressors" below says what differs (W204). |
+| `lzop` | Later | It needs a format that Go does not have, or a pure Go module whose output is not yet compared. |
 | `rpm`, `rpm2cpio`, `dpkg`, `dpkg-deb`, `makemime`, `reformime` | Out | Package managers and mail tools. |
 | `ps`, `top`, `vmstat`, `watch` | 3 | `ps` has three syntaxes of options and many formats. `top` and `watch` draw the screen. |
-| `pgrep`, `pkill`, `pidof`, `killall`, `free`, `fuser`, `sysctl`, `dmesg`, `lsmod`, `chattr`, `lsattr`, `ipcs`, `ipcrm`, `renice`, `clear`, `reset`, `time` | 2 | Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program. |
+| `pgrep`, `pkill`, `pidof`, `killall`, `free`, `fuser`, `sysctl`, `dmesg`, `lsmod`, `chattr`, `lsattr`, `ipcs`, `ipcrm`, `renice`, `clear`, `reset`, `time` | 2 | Each reads `/proc`, `/sys` or one system call, and has one format. Outside Linux, the host gives what `/proc` gives there (W210, W211). `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program. |
 | `setsid`, `chrt`, `taskset`, `ionice`, `setarch`, `linux32`, `linux64` | Wrapper | Each sets an attribute of a process for the program that it runs. |
 | `ip`, `ipaddr`, `iplink`, `iproute`, `iprule` | 3 | Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`. On macOS and the BSD systems it reads the routing socket, and shows these four without changes (W148). |
 | `wget`, `nc` | 3 | Each reaches the network through the parts `Resolver` and `Sockets` of the host (D49). `wget` follows GNU Wget, and `nc` follows openbsd-netcat, which Arch Linux installs (D51). "wget" and "nc" below list what each does (W157). |
@@ -238,7 +245,7 @@ of coreutils are not repeated.
 | `ifconfig`, `route`, `arp`, `netstat`, `nameif`, `iptunnel` | Later | net-tools, which iproute2 replaced. |
 | `uuencode`, `uudecode` | 2 | The maintainer moved them to later on 2026-12-06, and asked for them on 2026-12-19 (W152). They follow GNU sharutils 4.15.2: the forms of uuencode and of base64, the mode in the header, and the messages of AutoOpts. "uuencode and uudecode" below lists what differs. |
 | `blkid`, `findfs`, `losetup`, `mount`, `umount` | Later | `mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks. |
-| `lsblk` | 3 | It reads `/sys` and `/proc/self/mountinfo`, and has many columns and the formats of libsmartcols. "pstree and lsblk" below says what is off (W155). |
+| `lsblk` | 3 | It reads `/sys` and `/proc/self/mountinfo`, and has many columns and the formats of libsmartcols. "pstree and lsblk" below says what is off (W155). Outside Linux it is partial (W211). |
 | `init`, `linuxrc`, `runlevel`, `getty`, `login`, `su`, `sulogin`, `passwd`, `chpasswd`, `cryptpw`, `mkpasswd`, `adduser`, `addgroup`, `deluser`, `delgroup` | Out | Login, users and the first process. A fault there locks a system. |
 | `crond`, `crontab`, `syslogd`, `klogd`, `logread`, `httpd`, `ftpd`, `telnetd`, `tftpd`, `dnsd`, `inetd`, `tcpsvd`, `udpsvd`, `udhcpc`, `udhcpd`, `dhcprelay`, `dumpleases`, `zcip`, `fakeidentd`, `lpd`, `acpid`, `inotifyd`, `watchdog`, `ifplugd` | Out | Daemons. They run once, for a long time, so the shell saves nothing. |
 | `runsv`, `runsvdir`, `sv`, `svlogd`, `chpst`, `envdir`, `envuidgid`, `setuidgid`, `softlimit`, `start-stop-daemon` | Out | Supervisors of services. |
@@ -295,6 +302,22 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `readahead` | Out | A tool of the start of the system. |
 | `sha3sum` | Out | A command of BusyBox only. GNU gives SHA-3 through `cksum -a sha3`. |
 | `svc`, `svok` | Out | Supervisors of services. |
+
+The names that neither release has, in the list `other` of the manifest,
+that W203 to W211 add:
+
+| Commands | Tier | Reason |
+| --- | --- | --- |
+| `zstd`, `unzstd`, `zstdcat`, `lz4`, `unlz4`, `lz4cat` | 2 | The compressed bytes differ from those of the references, which D63 allows (W203). |
+| `compress` | 2 | The bytes are those of ncompress 5.0, except with `-b 9` (W204). |
+| `brotli`, `lzip` | 3 | The compressed bytes can differ, which D63 allows (W204). |
+| `zgrep`, `zegrep`, `zfgrep`, `zcmp`, `zdiff`, `zless`, `zmore`, `zforce`, `znew` | 3 | The scripts of GNU gzip, as applets that run other applets in the same process (W205). |
+| `bzgrep`, `bzcmp`, `bzdiff`, `bzless`, `bzmore` | 3 | The scripts of bzip2, in the same way (W205). |
+| `xzgrep`, `xzegrep`, `xzfgrep`, `xzcmp`, `xzdiff`, `xzless`, `xzmore` | 3 | The scripts of XZ Utils, in the same way (W205). |
+| `zipinfo`, `funzip` | 3 | The other programs of Info-ZIP UnZip 6.00 (W205). |
+| `7z` | 3 | 7-Zip 26.06, with a reader and a writer of `.7z` of its own (W206). |
+| `ssh`, `sshd`, `scp`, `sftp`, `sftp-server`, `ssh-keygen`, `ssh-agent`, `ssh-add` | 3 | OpenSSH 10.6p2, on `golang.org/x/crypto/ssh`. "The programs of SSH" below says what is in and what is out (W207 to W209). |
+| `cygpath` | 2 | On Windows only, for the scripts of Git Bash (D74, W211). |
 
 ### patch
 
@@ -452,14 +475,100 @@ each package runs the reference when it is on the path. The reference
 decompresses what the applet wrote, and the applet decompresses what the
 reference wrote, and both give back the data.
 
+The applets of W203 and W204 follow the same rules:
+
+- `zstd`, `unzstd` and `zstdcat` follow Zstandard 1.6.0. They read and
+  write the blocks with `github.com/klauspost/compress/zstd`, under the BSD
+  license. The applet reads the header of each frame first, so the limit
+  of `--memory`, 128 MiB by default as in zstd, holds before it takes any
+  memory. When it writes, it replaces the header of the module, so that the
+  size, the window and the ID of the dictionary follow the flags.
+  `--format=` with `gzip`, `xz`, `lzma` or `lz4` writes that format, and
+  the applet reads all of them.
+- `lz4`, `unlz4` and `lz4cat` follow LZ4 1.11.1. The package
+  `applets/internal/lz4` holds the block format, the frame format, the
+  legacy format and the checksum XXH32. It is written from the documents of
+  the format.
+- `brotli` follows brotli 1.2.1, on `github.com/andybalholm/brotli`, under
+  the MIT license. That module has no comment, so the applet writes and
+  checks the block of `-C` itself.
+- `lzip` follows lzip 1.26. It compresses with
+  `github.com/ulikunitz/xz/lzma`, and decodes the format itself. The table
+  of the decoder starts at 64 KiB and grows with the data. A header that
+  declares a dictionary of 512 MiB for a short file costs nothing.
+- `compress` and `uncompress` follow ncompress 5.0. The applet holds a coder
+  of its own, because `compress/lzw` of Go stops at 12 bits and does not
+  write the groups of `.Z`.
+- `gzip`, `gunzip` and `zcat` read `.Z` files too, as GNU gzip does.
+
+`zstd` differs from its reference in these ways:
+
+- `--patch-from` finds less, because the module does not look for matches
+  at a long distance. The patch of a large file can be much larger than
+  the patch of zstd. The applet uses level 12 for every patch. `--long`
+  gives a larger window, up to 2^29, and nothing more.
+- The applet uses one thread. `-T`, `-B`, `--adapt`, `--rsyncable`,
+  `--sparse` and `--asyncio` are checked, and change nothing.
+- `-b`, `--train`, `--trace` and `--show-default-cparams` end with a
+  message and the status 1 (W217).
+- `zstd -dc` of a frame with a cut checksum writes only the message. zstd
+  writes the last block first.
+- There is no line of progress, and `-vv` shows no load of the processor.
+- `-r` works in the order of the names. zstd uses the order of the folder.
+- A damaged dictionary leaves no output file. zstd leaves an empty one.
+
+`lz4` differs in the bytes, in the order of `-r` and in the texts that
+name threads, as `zstd` does. `-b` ends with a message. After a fault, the
+applet writes the data that it decoded, and lz4 drops the last part.
+
+`brotli` differs in these ways:
+
+- `-D` ends with a message, because the module has no dictionaries (W218).
+- `--large_window` above 24 writes a window of 24 bits. The applet reads
+  windows of up to 28 bits and refuses 29 and 30, to bound the memory.
+- `-C` with `-d` compares only a comment at the start of the stream.
+- The time that `-v` shows is that of the clock, not of the processor.
+
+`lzip` checks `-m` and does not use it. A level sets only the size of the
+dictionary. There is no line of progress on a terminal, and no message
+after an interrupt, which removes the output as lzip does.
+
+`compress` writes the bytes of ncompress at each width but 9. For `-b 9`,
+ncompress writes a file that no program reads, and the applet writes a
+good one. `uncompress -f` of a file that is empty or not in the format
+`.Z` keeps the input and ends with status 2. ncompress deletes the input
+and leaves an empty file. A new file of `compress` or `lzip` keeps the
+fraction of a second of its time.
+
+The package `applets/zwrap` holds the applets for the scripts of gzip,
+bzip2 and XZ Utils. A decompressor writes to a pipe of 64 KiB in memory,
+and `grep`, `cmp`, `diff`, `less` or `more` reads it in the same process.
+The variables `GREP`, `CMP`, `DIFF` and `PAGER` name another program, which
+`sh -c` runs, as in the scripts. They differ from the scripts in these
+ways:
+
+- `zgrep` and `xzgrep` take flags after the pattern and the files. The
+  scripts stop at the pattern when bash runs them as `sh`, as on Arch
+  Linux, and do not stop there under dash.
+- With two compressed files, the messages name `/dev/fd/5`. `bzdiff` names
+  a temporary file. The applets take names with spaces, which `bzcmp`
+  and `bzdiff` split.
+- `xzgrep` and `xzdiff` start `lzop`, `zstd` and `lz4` from `PATH` for the
+  files of those programs.
+- `gzexe`, `bzegrep` and `bzfgrep` are not applets.
+
+`gzip` goes on with the next file after damaged data. GNU gzip ends there.
+It does not read the formats of pack, lzh and zip.
+
 ### pstree and lsblk
 
 `pstree` follows psmisc 23.7, and `lsblk` follows util-linux 2.42 (W155).
 Both read the files of the invocation through vfs. `pstree` reads `/proc`
 with the reader of `ps`. `lsblk` reads `/sys/block`, `/sys/dev/block`,
-`/proc/self/mountinfo` and `/proc/swaps`. macOS and the BSD systems have
-no `/proc` and no `/sys`, so there each applet fails as `ps` does. The
-tests give each applet a `/proc` or a `/sys` in memory. The answers came
+`/proc/self/mountinfo` and `/proc/swaps`. Outside Linux, the host gives
+the processes and the devices instead. "The process commands outside
+Linux" and "The system commands outside Linux" below say where. The tests
+give each applet a `/proc` or a `/sys` in memory. The answers came
 from psmisc and util-linux with the same files, and `lsblk --sysroot`
 read them for util-linux.
 
@@ -606,11 +715,119 @@ The applets differ from Info-ZIP in these ways:
   flag (D53).
 - `unzip` has no passwords. It skips an encrypted member, and a member of
   a method other than Store and Deflate, with the status 81. It has no
-  `-f`, `-u`, `-z`, `-a`, `-C`, `-L`, `-X` or `-K`, and zipinfo takes only
-  `-1`, `-2` and `-s`. The question offers the answer `r`, to rename a
-  file, as Info-ZIP does, but the applet does not take it, and asks again.
+  `-f`, `-u`, `-z`, `-a`, `-C`, `-L`, `-X` or `-K`. The question offers the
+  answer `r`, to rename a file, as Info-ZIP does, but the applet does not
+  take it, and asks again. `unzip -Z` runs the applet `zipinfo`.
 - `zip` has no comments, no encryption, no split archives and no `-i`,
   `-T`, `-F`, `-l` or `-t`.
+- A folder that is there before `unzip` keeps its mode and its time, as
+  with Info-ZIP (W201).
+
+### zipinfo and funzip
+
+`zipinfo` and `funzip` follow Info-ZIP UnZip 6.00 (W205). `zipinfo` reads
+the central directory of the archive itself, because archive/zip of Go
+refuses or hides much of what it shows. It takes `-1`, `-2`, `-s`, `-m`,
+`-l`, `-v`, `-h`, `-t`, `-C`, `-T`, `-W`, `-z`, `-U`, `-M` and `-Z`. `-M`
+changes nothing. `funzip` writes the first member of a zip archive, or the
+data of a gzip file, to the standard output. It also reads a member with
+the old encryption of zip, with the password in its argument.
+
+They differ from Info-ZIP in these ways:
+
+- For the last entry of an archive that is cut, `zipinfo` stops with the
+  status 51. The reference has the same status, and prints random text
+  first.
+- For the numbers 20 to 29 of a host, `zipinfo` prints `unknown (N)`, and
+  the reference prints `(null)`.
+- After a zip64 field that is too short, `zipinfo -v` goes on. The
+  reference ends the listing.
+- `funzip` writes what it could decode of a damaged file. It does not ask
+  for a password. It has no Deflate64.
+
+The texts of the verbose listing follow Info-ZIP, so `zipinfo.go` names
+the license of Info-ZIP, which is in `applets/zip/LICENSE.infozip`.
+
+### ar and cpio
+
+`ar` follows GNU binutils 2.47, and `cpio` follows GNU cpio 2.15 (W202).
+Each applet reads and writes its formats itself.
+
+`ar` has the operations `d`, `m`, `p`, `q`, `r`, `s`, `t` and `x`, the
+modifiers `a`, `b`, `c`, `D`, `f`, `i`, `N`, `o`, `O`, `P`, `S`, `u`, `U`,
+`v` and `V`, and `--output`. It writes the table of symbols that a linker
+reads, with debug/elf of Go. The table holds the symbols of ELF files
+only. A thin archive, a script of MRI (`-M`) and the dependencies of a
+library (`-l`) end with a message. An extraction takes the last part of
+the name of a member, as in GNU ar.
+
+`cpio` reads and writes the formats bin, odc, newc, crc, tar, ustar, hpbin
+and hpodc, with `-i`, `-o`, `-p` and `-t`. An extraction is safer than that
+of GNU cpio:
+
+- `-i` removes a leading `/` from a name, and refuses a name with a part
+  `..` with the status 2. GNU cpio keeps both, unless
+  `--no-absolute-filenames` is given. `--absolute-filenames` keeps them in
+  the applet.
+- An empty file holds the place of each symbolic link until the end of the
+  run, so no file goes through a link of the archive. The link is made
+  only when that file is still in its place.
+- `-pu` of a file onto itself keeps the file and writes a message. GNU cpio
+  deletes the file.
+
+`cpio` also differs in these ways:
+
+- An archive on another host, `HOST:FILE`, ends with a message, and cpio
+  does not ask for the next volume. `--rsh-command` and `-M` do nothing.
+- `--only-verify-crc` checks the sums of the format crc only. GNU cpio
+  reports false errors for newc and ustar.
+- Of a cut archive, the applet keeps every byte that it read of the last
+  file. GNU cpio keeps whole blocks of 512 bytes.
+- The headers `L` and `x` of GNU tar and of pax are read as regular files,
+  as in GNU cpio. The applet `tar` reads them.
+
+`vfs.Mknod` makes a socket for `cpio`. Before, it made a regular file.
+
+### 7z
+
+`7z` follows 7-Zip 26.06 (W206). The package
+`applets/sevenzip/internal/sz` reads and writes the container `.7z`. It is
+written from the documents of the format, the public domain C code of the
+LZMA SDK, and runs of the program. LZMA and LZMA2 come from
+`github.com/ulikunitz/xz/lzma`.
+
+| Part | What works |
+| --- | --- |
+| Commands | `a`, `u`, `d`, `rn`, `e`, `x`, `t`, `l`, `h` and `i` |
+| Read `.7z` | LZMA, LZMA2, Copy, Deflate, BZip2, the filters for x86, ARM and ARM64, Delta, BCJ2, AES-256 and encrypted headers |
+| Write `.7z` | LZMA2, LZMA, Deflate, Copy, the same filters without BCJ2, solid blocks, AES-256 and `-mhe` |
+| zip | Read and write, with the old encryption ZipCrypto |
+| tar, gzip and xz | Read and write |
+| bzip2 | Read |
+
+An extraction never writes outside its folder. A name loses a leading `/`
+and each part `..`. The links are made after the last archive, and a link
+with `..` in its target is refused. The set-user-ID, set-group-ID and
+sticky bits are never set. A folder that was there before keeps its mode
+and its time, where 7-Zip changes them. Every size of a header has a
+limit, and data that `7z` holds in memory has a limit of 1 GiB.
+
+`7z` differs from 7-Zip in these ways:
+
+- The compressed bytes differ (D63). The output of LZMA is about 15 %
+  larger, and `7z` uses at most 4 threads by default.
+- The first lines show the version and the locale, and no copyright and no
+  facts of the machine.
+- A password with tar, gzip or xz is an error. 7-Zip writes the data
+  without encryption and says nothing.
+- `-spf` is refused for `x` and `e`, because it lets a name leave the
+  folder.
+- `-v`, `-sfx`, `-seml`, `-bt`, `-sse`, `-snld` and `-u` end with the
+  status 7. `-scc`, `-scs`, `-slp`, `-stm`, `-w`, `-ssp`, `-ssw` and `-sni`
+  are read and change nothing.
+- PPMd, Deflate64, the filter for RISC-V and AES in a zip archive end with
+  a message (W219).
+
 ### column, colrm, look and rename
 
 A maintainer asked on 2026-12-19 for `column`, `colrm`, `look` and
@@ -1114,8 +1331,11 @@ macOS and the BSD systems keep their records in other files with other
 layouts, and NetBSD and OpenBSD have a `/var/run/utmp` of another layout.
 So on a system other than Linux the default file gives no records, and
 `who`, `users` and `pinky` print nothing. A file named as an operand is
-read as glibc records on every system. Without `/proc`, `uptime` and `w`
-fail with the messages of procps-ng.
+read as glibc records on every system. On FreeBSD, NetBSD, macOS and
+Windows, `uptime`, `w` and `top` take the rest of their answer from the
+host, and count no users (W210). On OpenBSD and DragonFly BSD, which have
+no such part, `uptime` and `w` fail with the messages of procps-ng.
+
 ### wget
 
 `wget` follows GNU Wget 1.25.0 (W157). It fetches files over HTTP and
@@ -1213,6 +1433,207 @@ as `readwrite` of netcat moves it.
 The tests in `applets/nc` run netcat and the applet against listeners on
 127.0.0.1 and compare what each sends, receives and writes. `-h` writes the
 help of hail (D53) to the standard error, as netcat does.
+
+### The programs of SSH
+
+`ssh`, `sshd`, `scp`, `sftp`, `sftp-server`, `ssh-keygen`, `ssh-agent` and
+`ssh-add` follow OpenSSH 10.6p2 (W207 to W209). They use
+`golang.org/x/crypto/ssh`, which hail had already. The version string of
+the protocol is `SSH-2.0-hail`, because a peer turns on workarounds for the
+name OpenSSH. The keys are Ed25519, ECDSA, RSA and ML-DSA-44 with Ed25519.
+No applet has keys of a FIDO device or PKCS #11.
+
+| Package | What it holds |
+| --- | --- |
+| `applets/internal/sshkey` | Key files, `known_hosts`, `authorized_keys`, certificates, signatures of files, and the client of the agent |
+| `applets/internal/sshconf` | The lines, patterns and forwardings of `ssh_config` and `sshd_config` |
+| `applets/internal/sshpipe` | The messages and the copies of a forwarding |
+| `applets/internal/sftp` | The SFTP protocol, version 3, as a client and as a server, with the extensions of OpenSSH |
+| `applets/internal/sshrun` | How `scp` and `sftp` start `ssh` |
+
+The home folder of a user comes from the database of users and not from
+`$HOME`, as in OpenSSH.
+
+#### ssh
+
+`ssh` runs a command or a shell on another host. It reads `ssh_config` with
+`Host`, `Match` and `Include`, and takes `-L`, `-R`, `-D`, `-J`, `-W`, `-A`
+and `-t`. The methods are publickey, keyboard-interactive and password.
+Forwardings are over TCP, sockets of Unix, and SOCKS 4, 4A and 5.
+
+- `ssh` refuses a changed key of a host with every value of
+  `StrictHostKeyChecking`. OpenSSH goes on for `no`.
+- `-B`, `-f`, `-I`, `-K`, `-M`, `-O`, `-w`, `-y` and `-Z` end with a
+  message. So `ssh` has no shared connection of ControlMaster, no
+  compression, no GSSAPI, no X11 and no tunnel.
+- `-t` gives a basic terminal: raw mode, the keys, and the size of the
+  window. The escape character does not work yet (W214).
+- `ssh -G` prints only the keywords that are set.
+- In a build by TinyGo, `ssh` reads a private key only in the form of
+  OpenSSH and without a passphrase. A key with a passphrase works through
+  an agent (W215).
+
+#### sshd
+
+`sshd` serves one user, the user that runs it, because no applet changes
+the user of a process (D47, D56). Only a key of `authorized_keys` lets the
+user in. Started from hail, its sessions run in hail:
+`hail -c COMMAND`, or a login shell `-hail`. A standalone binary of `sshd`
+runs the shell of the user, and needs `-D`, because it cannot start itself
+again.
+
+- `sshd` does not run on Windows, which has no IDs of Unix. `ssh`, `scp` and
+  `sftp` do.
+- `sshd` refuses a request for a terminal. So `ssh HOST` from a terminal
+  fails, and `ssh -T HOST` and `ssh HOST COMMAND` work (W214).
+- `PermitRootLogin` is `no` by default. OpenSSH has `prohibit-password`.
+- Each failure gives the client the same answer. The files are read for a
+  wrong user too, so that the time says nothing. `MaxAuthTries` counts each
+  key that a client offers.
+- `StrictModes` checks `authorized_keys` and each folder up to the home
+  folder. A key of the host that others can read is refused.
+- An option of `authorized_keys` that `sshd` does not know, or cannot
+  keep, refuses the line. A keyword such as `ChrootDirectory`, which would
+  let a user do more than the file says when it is ignored, stops the
+  start. A keyword that only adds something goes to the log.
+- `Subsystem sftp internal-sftp` runs `sftp-server` of hail, and needs a
+  `sshd` that runs from hail.
+- The PATH of a session holds `/usr/local/sbin`, `/usr/local/bin`,
+  `/usr/sbin`, `/usr/bin`, `/sbin` and `/bin`. FreeBSD has `cat` and `ls`
+  only in `/bin`.
+- Certificates, X11, `~/.ssh/rc`, `PerSourcePenalties`, and `-R` to a
+  socket of Unix do not work.
+- SIGTERM ends `sshd` at once. The file of the process ID stays, and the
+  programs of the sessions get no SIGHUP. PLAN.md asks about it.
+
+#### scp, sftp and sftp-server
+
+`scp` copies over SFTP, or over the old protocol of rcp with `-O`. `sftp`
+takes commands or a batch file. Both start the program `ssh` of `PATH`,
+where OpenSSH has a fixed path.
+
+Two rules of `scp` are stricter than OpenSSH, against a hostile server:
+
+- `scp -O -r` checks the first name of each tree that the server sends.
+  OpenSSH checks the names only without `-r`. `-T` turns the check off.
+- For `host:~user/file`, `scp` asks the server only for `~user`, and adds
+  the rest itself. OpenSSH lets the server expand the whole path, and so
+  choose the name of the local file.
+
+A name of a listing that is empty, holds `/` or is `..` is never used, and
+every length and count from the other side has a limit. A symbolic link that
+the local target already holds is followed, as in OpenSSH. The other
+differences:
+
+- `sftp` has no line editor, no history and no completion. SIGINT ends
+  `sftp`, and not only the command that runs (W216).
+- A folder is copied in the order of the names. OpenSSH uses the order of
+  the file system.
+- `sftp-server` answers every request before it ends at the end of its
+  input. OpenSSH drops the answers that wait.
+
+#### ssh-keygen, ssh-agent and ssh-add
+
+`ssh-keygen` makes, reads, changes and converts keys, signs certificates
+and files, and edits `known_hosts`. `-D`, `-K`, `-k`, `-M`, `-Q`, `-u` and
+`-w` end with a message. It encrypts a private key with AES only.
+
+`ssh-agent` cannot fork, because it is a Go program. It starts itself again
+as a new process with the argument `--hail-agent=`, through
+`Invocation.Self`. The new process makes the socket with the umask 077,
+forbids core files, and on Linux forbids tracing. It has a limit of 2048
+keys and 256 connections. It does not ask the system for the user of a
+client. The mode of the socket keeps other users out. `-O` and `-P` are
+taken and change nothing.
+
+`ssh-add` lists, adds, removes and locks keys. `-e`, `-h`, `-H`, `-K`, `-s`
+and `-S` do not work. Go can copy a secret in memory, so a secret can stay
+in memory after the applet clears it.
+
+### The system commands outside Linux
+
+`uname`, `arch`, `hostid`, `df`, `sysctl`, `dmesg`, `setarch` and `lsblk`
+run on Linux, macOS, Windows and the BSD systems (W211). Linux keeps its
+files in `/proc` and `/sys`. Elsewhere three parts of `applet.Host` serve
+the applets: `Params` for `sysctl`, `Mounts` for `df` and `lsblk`, and
+`Blocks` for `lsblk`. Each part is nil on Linux. The flags and the form of
+the output stay those of the reference on Linux (D51), and the facts come
+from the system. W212 holds the results on the real systems.
+
+| Applet | FreeBSD | NetBSD | OpenBSD | DragonFly BSD | macOS | Windows |
+| --- | --- | --- | --- | --- | --- | --- |
+| `uname`, `arch`, `df` | yes | yes | yes | yes | yes | yes |
+| `hostid` | `kern.hostid` | `kern.hostid` | `kern.hostid` | `kern.hostid` | `kern.hostid` | from `MachineGuid` |
+| `sysctl` | read and set | read and set | reads a fixed table of names | read and set | read and set | no |
+| `dmesg` | yes, with `-a` | yes | no (W220) | yes, with `-a` | as root, without `-C` | no |
+| `lsblk` | partial | partial | partial | partial | partial | partial |
+| `setarch` | the machine itself, and `-R` on 64 bits | the machine itself | the machine itself | the machine itself | the machine itself, and `x86_64` on arm64 | the machine itself |
+
+- `uname -p` prints the architecture that the system gives, such as
+  `amd64` on FreeBSD. Linux still prints `unknown`. On Windows, `uname`
+  names Git Bash, as in `MINGW64_NT-10.0-22631` (D74).
+- `hostid` on FreeBSD read `/etc/hostid` before, which holds text there,
+  and printed a wrong number. It now asks the kernel. Windows has no such
+  number, so `hostid` prints the first 32 bits of `MachineGuid`.
+- `df` shows a suffix such as `K` when `BLOCKSIZE` holds a unit, as GNU
+  `df` does. FreeBSD sets `BLOCKSIZE=K` for a login.
+- `sysctl` writes `name = value`, as procps-ng does, with the names and
+  the text of a value of the system. A structure that hail does not know
+  is left out of a list, and is an error when it is named.
+- `dmesg` on FreeBSD and DragonFly BSD leaves out the messages of programs
+  unless `-a` is given (D73). A message that has no time prints none.
+
+`lsblk` shows less than on Linux, and leaves a value empty when the system
+does not give it:
+
+| System | What it shows | What is missing |
+| --- | --- | --- |
+| FreeBSD | Disks, partitions, labels, geli and mirrors | The model, the serial number, swap and the mounts of ZFS |
+| NetBSD | Disks and wedges, with sizes for a user who can read the devices | The model, and partitions of a disklabel that are not mounted |
+| OpenBSD, DragonFly BSD | Disks, and the partitions that are mounted | Most sizes, and the other partitions |
+| macOS | The devices `/dev/disk*`, with sizes for root or from a mount | The model, and the disk under a container of APFS |
+| Windows | Disks, partitions, volumes and CD drives, with the names of Cygwin, such as `sda1` | Swap, and volumes with no letter |
+
+`cygpath` turns a path from one form of D36 into another, for scripts that
+Git Bash runs (D74). It has `-u`, `-w` and `-m`, and the last one counts.
+A path under `C:\hail` shows as `/c/hail/x`, and not as `/x` (D36). A build
+with every applet has `cygpath` only on Windows, because scripts look for
+it to find out if they run in Git Bash. The key `windows: true` of the
+manifest says so. The tag `applet_cygpath` adds it on any system.
+
+### The process commands outside Linux
+
+`ps`, `pgrep`, `pkill`, `pidof`, `killall`, `kill`, `pstree`, `pwdx`,
+`pmap`, `fuser`, `free`, `uptime`, `w`, `vmstat`, `top`, `renice` and
+`tail --pid` work on FreeBSD, NetBSD, macOS and Windows (W210). OpenBSD and
+DragonFly BSD have no such part yet.
+
+The part `Procs` of the host reads the processes through the calls of the
+system, and writes them in the layout of `/proc` of Linux
+(`applet/hostprocs.go`). So the applets keep one reader. A page is 4 KiB
+and a clock tick is 10 ms on every system. On macOS, hail calls libSystem
+without cgo.
+
+These limits hold on all four systems: `ps -L` and `top -H` show no
+threads, `fuser` finds no sockets, `vmstat -d` shows no disks, and there are
+no control groups and no namespaces. `fuser` says when it cannot read the
+sockets or the open files. Each system has more limits:
+
+| System | Limits |
+| --- | --- |
+| FreeBSD | 64-bit builds only. |
+| NetBSD | `fuser` sees the working folder, the program and the maps of a process, and no other open files. `pmap -x` shows no resident pages. |
+| macOS | The times, sizes and files of a process show only to its user and to root. There is one line for all processors. A user of Open Directory shows as a number. |
+| Windows | There are no user IDs, so the user is `?` and `pgrep -u` finds nothing. The load is 0. Most signals end the process, and STOP and CONT fail. `fuser -m` does not find every open file. |
+
+On Windows, a nice value becomes a priority class: -20 is real time, -19 to
+-11 high, -10 to -1 above normal, 0 normal, 1 to 14 below normal, and 15 to
+19 idle. `ps` and `top` show a name with `.exe`. `kill`, `killall`, `pidof`
+and `fuser` compare a name without `.exe` and without its case.
+
+`pgrep` and `killall` cut a name at 15 characters on Linux. FreeBSD keeps
+19. The message of `pgrep` about a long pattern names the length of the
+system.
 
 ## How hail finds an applet
 
@@ -1347,7 +1768,8 @@ Windows has hard links, and few programs follow a symbolic link to an
 executable. A hard link `cp.exe` to `hail.exe` matches by `os.SameFile`. A
 copy does not match, and runs as a program. The embedded image is Linux, so
 Windows and macOS are places to test the applets, and not targets of the
-image.
+image. "The system commands outside Linux" and "The process commands
+outside Linux" above say which applets read these systems in another way.
 
 ## How an applet runs without a process
 
@@ -1461,6 +1883,9 @@ type Invocation struct {
 	Host Host
 	// Runner runs another command through the dispatch of hail.
 	Runner Runner
+	// Self is the command that starts this applet as a process of its own,
+	// for an applet that goes on in the background, such as ssh-agent.
+	Self []string
 }
 
 // Result is how an applet ended: with a status, or by a signal.
@@ -1480,6 +1905,10 @@ type Host struct {
 
 	Resolver Resolver // the addresses of names, for nc and wget
 	Sockets  Sockets  // connections, listeners and datagrams, for nc and wget
+
+	Params Params // the parameters of the kernel, for sysctl outside Linux
+	Mounts Mounts // the table of mounts, for df and lsblk outside Linux
+	Blocks Blocks // the block devices, for lsblk outside Linux
 }
 ```
 
@@ -1916,10 +2345,11 @@ D51 holds the rules.
   programs over the links: `make`, `git`, a GNU `xargs` and the external
   suites of D42 (W89). The image holds hail, its links, and the real `sed`
   and `awk`.
-- The VMs of docs/VMS.md run the golden cases on FreeBSD, NetBSD, macOS and
-  Windows. A case that needs a part that a system lacks, such as `chown` on
-  Windows, says so in the case, and is skipped there. No OpenBSD VM exists
-  yet, and W105 adds one.
+- The VMs of docs/VMS.md run the golden cases on Windows, FreeBSD, NetBSD
+  and OpenBSD. A case that needs a part that a system lacks, such as `chown`
+  on Windows, says so in the case, and is skipped there. There is no VM for
+  macOS now. W212 holds the results of the applets that W210 and W211
+  changed.
 
 ### What an applet reads beyond its flags
 
@@ -2191,12 +2621,25 @@ When the tests run:
 - The applet `sed` holds a copy of Go.Sed, under the MIT license, in
   `applets/sed/internal/gosed`, with the license of Go.Sed in that folder
   (W138).
+- `zstd` uses `github.com/klauspost/compress`, under the BSD license, and
+  `brotli` uses `github.com/andybalholm/brotli`, under the MIT license
+  (W203, W204).
+- OpenSSH, ncompress, brotli, and zstd under its BSD option have licenses
+  that let the author of an applet read the code. The applets for lz4 and
+  lzip come from the documents of the format and from runs of the program,
+  because those programs are under the GPL. The code of 7-Zip in C++ is
+  under the LGPL and was not read.
+- `applets/zip/zipinfo.go` follows the texts of Info-ZIP, and names the
+  license in `applets/zip/LICENSE.infozip` (W205).
 
 ## What the plan does not promise
 
 - Byte-for-byte output in every locale. Locales other than C and UTF-8, and
   the order of glibc for `sort`, `join` and `comm` in them, come later or
   never.
+- The same compressed bytes as a reference (D63).
+- An `sshd` for a whole system. It serves the user that runs it, and no
+  other user.
 - A sandbox. An applet is trusted code in the shell. hail is never
   installed setuid, and `chroot` is not a jail.
 - A smaller image than BusyBox. BusyBox is about 1 MB. hail with its applets
@@ -2236,4 +2679,4 @@ Linux (rules 1 and 8 of AGENTS.md).
    as `iv`, `kubectl` and `podman-remote`, each as a copy of hail (W104). The standalone binaries (W107) and the fuzz targets (W108) come
    with each applet from milestone 4 on, and the fuzzing against GNU (W109)
    starts with tier 1.
-8. The VM for OpenBSD (W105), and a run of every case on every VM.
+8. A run of every case on every VM (W105, W212).

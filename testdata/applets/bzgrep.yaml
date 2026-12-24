@@ -1,0 +1,98 @@
+# The cases of the applet bzgrep. internal/cmd/appletgolden records the answers
+# of bzgrep of bzip2 1.0.8 to them in golden/bzgrep.yaml. Compressed files are in base64.
+cases:
+  - name: "a file"
+    args: ["bzgrep", "one", "a.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "a plain file"
+    args: ["bzgrep", "one", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "no match"
+    args: ["bzgrep", "x", "a.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "two files"
+    args: ["bzgrep", "one", "a.bz2", "b"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "two files without names"
+    args: ["bzgrep", "-h", "one", "a.bz2", "b"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "names"
+    args: ["bzgrep", "-l", "two", "a.bz2", "b.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b.bz2", data64: "QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA="}
+  - name: "a file without its suffix"
+    args: ["bzgrep", "one", "a"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "a missing file"
+    args: ["bzgrep", "one", "nof"]
+  - name: "a missing file among others"
+    args: ["bzgrep", "one", "a.bz2", "nof"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "the flag -e"
+    args: ["bzgrep", "-e", "one|two", "a.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "the flag -f"
+    args: ["bzgrep", "-f", "pat", "a.bz2"]
+    files:
+      - {path: "pat", data: "two\n"}
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "the flag -A"
+    args: ["bzgrep", "-A", "1", "one", "a.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "the flag -n"
+    args: ["bzgrep", "-n", "two", "a.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "a pattern of two words"
+    args: ["bzgrep", "two x", "a.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "a match in the first file only"
+    args: ["bzgrep", "two", "a.bz2", "b.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b.bz2", data64: "QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA="}
+  - name: "a match in the second file only"
+    args: ["bzgrep", "two", "b.bz2", "a.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b.bz2", data64: "QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA="}
+  - name: "a line without its end"
+    args: ["bzgrep", "one", "n.bz2", "a.bz2"]
+    files:
+      - {path: "n.bz2", data64: "QlpoOTFBWSZTWbtwGxAAAAEBAAIBoAAhmBmBYXckU4UJC7cBsQA="}
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "no pattern"
+    args: ["bzgrep"]
+  - name: "a flag only"
+    args: ["bzgrep", "-i"]
+  - name: "count"
+    args: ["bzgrep", "-c", "one", "a.bz2", "b.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b.bz2", data64: "QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA="}
+  - name: "a damaged file"
+    args: ["bzgrep", "one", "t.bz2"]
+    files:
+      - {path: "t.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5Ig=="}
+  - name: "the standard input"
+    args: ["bzgrep", "one"]
+    stdin64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"
+  - name: "another program"
+    args: ["bzgrep", "one", "a.bz2"]
+    env: ["GREP=grep -n"]
+    skip: "the tests in memory have no runner of programs"
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}

@@ -4,7 +4,8 @@
 // bytes come from compress/flate, and differ from the bytes of GNU gzip,
 // which D63 allows. The file format, the names, the messages and the
 // decompressed bytes are the same, and each program reads what the other
-// writes (W156).
+// writes (W156). gzip -d reads the .Z files of compress too, and not the
+// files of pack and of lzh, nor a zip archive, which GNU gzip also reads.
 package gzip
 
 import (
@@ -18,6 +19,7 @@ import (
 	"hash/crc32"
 	"io"
 	"io/fs"
+	"math"
 	"path"
 	"strings"
 	"syscall"
@@ -189,6 +191,7 @@ func (g *gz) warnf(format string, args ...any) {
 func (g *gz) dataError(name string, err error) {
 	_ = g.out.Flush()
 	var msg string
+	var bits bitsError
 	switch {
 	case errors.Is(err, errNotGzip):
 		msg = "not in gzip format"
@@ -198,10 +201,14 @@ func (g *gz) dataError(name string, err error) {
 		msg = "invalid compressed data--length error"
 	case errors.Is(err, gzip.ErrChecksum):
 		msg = "invalid compressed data--crc error"
+	case errors.Is(err, errCorrupt):
+		msg = "corrupt input."
+	case errors.As(err, &bits):
+		msg = bits.Error()
 	default:
 		msg = "invalid compressed data--format violated"
 	}
-	fmt.Fprintf(g.inv.Stderr, "\ngzip: %s: %s\n", name, msg)
+	fmt.Fprintf(g.inv.Stderr, "\ngzip: %s: %s\n", g.inv.QuoteFile(name), msg)
 	g.status = 1
 }
 
@@ -243,16 +250,16 @@ func (g *gz) operand(ctx context.Context, name string) error {
 		}
 	}
 	if err != nil {
-		g.errorf("%s: %s", name, applet.ErrorText(err))
+		g.errorf("%s: %s", g.inv.QuoteFile(name), applet.ErrorText(err))
 		return nil
 	}
 	if fi.Mode()&fs.ModeSymlink != 0 && !g.o.stdout && !g.o.force {
-		g.errorf("%s: %s", name, applet.ErrorText(syscall.ELOOP))
+		g.errorf("%s: %s", g.inv.QuoteFile(name), applet.ErrorText(syscall.ELOOP))
 		return nil
 	}
 	if fi.Mode()&fs.ModeSymlink != 0 {
 		if fi, err = g.inv.Stat(name); err != nil {
-			g.errorf("%s: %s", name, applet.ErrorText(err))
+			g.errorf("%s: %s", g.inv.QuoteFile(name), applet.ErrorText(err))
 			return nil
 		}
 	}
@@ -260,11 +267,11 @@ func (g *gz) operand(ctx context.Context, name string) error {
 		if g.o.recursive {
 			return g.directory(ctx, name)
 		}
-		g.warnf("%s is a directory -- ignored", name)
+		g.warnf("%s is a directory -- ignored", g.inv.QuoteFile(name))
 		return nil
 	}
 	if !fi.Mode().IsRegular() {
-		g.warnf("%s is not a directory or a regular file - ignored", name)
+		g.warnf("%s is not a directory or a regular file - ignored", g.inv.QuoteFile(name))
 		return nil
 	}
 	if g.o.decompress {
@@ -286,7 +293,7 @@ func (g *gz) directory(ctx context.Context, name string) error {
 		}
 	}
 	if err != nil {
-		g.errorf("%s: %s", name, applet.ErrorText(err))
+		g.errorf("%s: %s", g.inv.QuoteFile(name), applet.ErrorText(err))
 	}
 	return nil
 }
@@ -311,7 +318,7 @@ func (g *gz) stream(ctx context.Context) error {
 	}
 	if g.o.list {
 		r, err := decompress(ctx, io.Discard, in, g.o.force && g.o.stdout)
-		if err != nil && r.out == 0 && !errors.Is(err, errGarbage) {
+		if err != nil && !errors.Is(err, errGarbage) {
 			g.dataError("stdin", err)
 			return nil
 		}
@@ -343,7 +350,7 @@ func (g *gz) decompressed(name string, err error) error {
 	case errors.Is(err, errGarbage):
 		_ = g.out.Flush()
 		if !g.o.quiet {
-			fmt.Fprintf(g.inv.Stderr, "\ngzip: %s: decompression OK, trailing garbage ignored\n", name)
+			fmt.Fprintf(g.inv.Stderr, "\ngzip: %s: decompression OK, trailing garbage ignored\n", g.inv.QuoteFile(name))
 		}
 		if g.status == 0 {
 			g.status = 2
@@ -382,7 +389,12 @@ func (g *gz) listOne(r result, name string, mtime time.Time) {
 			mtime = r.mtime
 		}
 		t := mtime.In(g.inv.Zone())
-		fmt.Fprintf(g.out, "defla %08x %s%3d %02d:%02d ", r.crc, t.Format("Jan"), t.Day(), t.Hour(), t.Minute())
+		method, crc := "defla", uint64(r.crc)
+		if r.lzw {
+			// The format of compress has no CRC, and gzip writes -1.
+			method, crc = "compr", math.MaxUint64
+		}
+		fmt.Fprintf(g.out, "%s %08x %s%3d %02d:%02d ", method, crc, t.Format("Jan"), t.Day(), t.Hour(), t.Minute())
 	}
 	data := r.in
 	if r.members == 1 {
@@ -406,12 +418,12 @@ func (g *gz) listLine(in, out, data int64, name string) {
 func (g *gz) decompressFile(ctx context.Context, name string, fi fs.FileInfo) error {
 	base, ok := g.strip(name)
 	if !ok && !g.o.stdout && !g.o.test && !g.o.list {
-		g.warnf("%s: unknown suffix -- ignored", name)
+		g.warnf("%s: unknown suffix -- ignored", g.inv.QuoteFile(name))
 		return nil
 	}
 	f, err := g.inv.Open(name)
 	if err != nil {
-		g.errorf("%s: %s", name, applet.ErrorText(err))
+		g.errorf("%s: %s", g.inv.QuoteFile(name), applet.ErrorText(err))
 		return nil
 	}
 	defer f.Close()
@@ -430,8 +442,8 @@ func (g *gz) decompressFile(ctx context.Context, name string, fi fs.FileInfo) er
 		return nil
 	case g.o.test:
 		_, err := decompress(ctx, io.Discard, in, false)
-		if g.o.verbose {
-			fmt.Fprintf(g.inv.Stderr, "%s:\t", name)
+		if g.o.verbose && !errors.Is(err, errNotGzip) {
+			fmt.Fprintf(g.inv.Stderr, "%s:\t", g.inv.QuoteFile(name))
 		}
 		if err := g.decompressed(name, err); err != nil {
 			return err
@@ -442,7 +454,7 @@ func (g *gz) decompressFile(ctx context.Context, name string, fi fs.FileInfo) er
 		return nil
 	case g.o.stdout:
 		if g.o.verbose {
-			fmt.Fprintf(g.inv.Stderr, "%s:\t", name)
+			fmt.Fprintf(g.inv.Stderr, "%s:\t", g.inv.QuoteFile(name))
 		}
 		r, err := decompress(ctx, g.out, in, g.o.force)
 		if err := g.decompressed(name, err); err != nil {
@@ -479,13 +491,13 @@ func (g *gz) decompressFile(ctx context.Context, name string, fi fs.FileInfo) er
 func (g *gz) compressFile(ctx context.Context, name string, fi fs.FileInfo) error {
 	if strings.HasSuffix(name, g.o.suffix) && !g.o.stdout {
 		if !g.o.quiet {
-			fmt.Fprintf(g.inv.Stderr, "gzip: %s already has %s suffix -- unchanged\n", name, g.o.suffix)
+			fmt.Fprintf(g.inv.Stderr, "gzip: %s already has %s suffix -- unchanged\n", g.inv.QuoteFile(name), g.o.suffix)
 		}
 		return nil
 	}
 	f, err := g.inv.Open(name)
 	if err != nil {
-		g.errorf("%s: %s", name, applet.ErrorText(err))
+		g.errorf("%s: %s", g.inv.QuoteFile(name), applet.ErrorText(err))
 		return nil
 	}
 	defer f.Close()
@@ -500,14 +512,14 @@ func (g *gz) compressFile(ctx context.Context, name string, fi fs.FileInfo) erro
 			if errors.As(err, &oe) {
 				return oe.err
 			}
-			g.errorf("%s: %s", name, applet.ErrorText(err))
+			g.errorf("%s: %s", g.inv.QuoteFile(name), applet.ErrorText(err))
 		}
 		return nil
 	}
 	var buf bytes.Buffer
 	n, err := compress(ctx, &buf, f, h, g.o.level)
 	if err != nil {
-		g.errorf("%s: %s", name, applet.ErrorText(err))
+		g.errorf("%s: %s", g.inv.QuoteFile(name), applet.ErrorText(err))
 		return nil
 	}
 	outName := name + g.o.suffix
@@ -526,7 +538,7 @@ func (g *gz) compressFile(ctx context.Context, name string, fi fs.FileInfo) erro
 func (g *gz) write(name string, data []byte, fi fs.FileInfo, setTime bool, mtime time.Time) bool {
 	if _, err := g.inv.Lstat(name); err == nil {
 		if !g.o.force {
-			fmt.Fprintf(g.inv.Stderr, "gzip: %s already exists;\tnot overwritten\n", name)
+			fmt.Fprintf(g.inv.Stderr, "gzip: %s already exists;\tnot overwritten\n", g.inv.QuoteFile(name))
 			if g.status == 0 {
 				g.status = 2
 			}
@@ -538,7 +550,7 @@ func (g *gz) write(name string, data []byte, fi fs.FileInfo, setTime bool, mtime
 	}
 	f, err := g.inv.OpenFile(name, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o600)
 	if err != nil {
-		g.errorf("%s: %s", name, applet.ErrorText(err))
+		g.errorf("%s: %s", g.inv.QuoteFile(name), applet.ErrorText(err))
 		return false
 	}
 	_, err = f.Write(data)
@@ -553,7 +565,7 @@ func (g *gz) write(name string, data []byte, fi fs.FileInfo, setTime bool, mtime
 		}
 	}
 	if err != nil {
-		g.errorf("%s: %s", name, applet.ErrorText(err))
+		g.errorf("%s: %s", g.inv.QuoteFile(name), applet.ErrorText(err))
 		if rerr == nil {
 			_ = vfs.Remove(fsys, rel)
 		}
@@ -569,12 +581,12 @@ func (g *gz) done(name, outName, ratio string) {
 		verb = "replaced with"
 		if fsys, rel, err := g.inv.Resolve(name); err == nil {
 			if err := vfs.Remove(fsys, rel); err != nil {
-				g.errorf("%s: %s", name, applet.ErrorText(err))
+				g.errorf("%s: %s", g.inv.QuoteFile(name), applet.ErrorText(err))
 			}
 		}
 	}
 	if g.o.verbose {
-		fmt.Fprintf(g.inv.Stderr, "%s:\t%s -- %s %s\n", name, ratio, verb, outName)
+		fmt.Fprintf(g.inv.Stderr, "%s:\t%s -- %s %s\n", g.inv.QuoteFile(name), ratio, verb, g.inv.QuoteFile(outName))
 	}
 }
 
@@ -665,6 +677,8 @@ type result struct {
 	mtime    time.Time
 	// crc holds the check in the last trailer, which -lv shows.
 	crc uint32
+	// lzw is true for a file of compress, which has no crc.
+	lzw bool
 }
 
 // countReader counts the bytes that a reader gives, and keeps the last 8
@@ -715,6 +729,10 @@ func decompress(ctx context.Context, w io.Writer, in *bufio.Reader, pass bool) (
 		}
 		if len(magic) < 2 || magic[0] != 0x1f || magic[1] != 0x8b {
 			switch {
+			case r.members == 0 && len(magic) == 2 && magic[0] == 0x1f && magic[1] == 0x9d:
+				n, err := unlzw(&outWriter{w}, cr)
+				r.in, r.out, r.members, r.lzw = c.n, n, 1, true
+				return r, err
 			case r.members > 0:
 				_, _ = io.Copy(io.Discard, c)
 				r.in, r.crc = c.n, binary.LittleEndian.Uint32(c.tail[:4])

@@ -62,7 +62,7 @@ var hail = &policy{
 		},
 		{
 			pkg:   "github.com/xo/hail/applet",
-			files: []string{"runner.go", "usage.go", "childkill_windows.go"},
+			files: []string{"runner.go", "usage.go", "childkill_windows.go", "acts_windows.go"},
 			rules: []string{"exec", "files", "import"},
 			reason: "the runner of the wrappers (D57) starts a program through proc, the one package that starts a child (AGENTS.md rule 14). " +
 				"It makes the pipes that join the child to the files of the invocation. " +
@@ -84,9 +84,11 @@ var hail = &policy{
 				"netconfig_dragonfly.go", "netconfig_freebsd.go",
 				"netconfig_linux.go", "netconfig_media_darwin.go",
 				"netconfig_netbsd.go", "netconfig_openbsd.go", "network.go",
+				"acts_windows.go", "procs_cptime.go", "procs_darwin.go", "procs_freebsd.go",
+				"procs_netbsd.go", "procs_sysctl.go", "procs_windows.go",
 				"privs_linux.go", "rangelock_linux.go", "rangelock_other.go", "sched_linux.go",
 				"term_bsd.go", "term_linux.go", "term_other.go",
-				"term_windows.go", "timesync_linux.go", "uname_unix.go",
+				"term_windows.go", "timesync_linux.go", "uname_openbsd.go", "uname_unix.go",
 			},
 			rules: []string{"system", "process", "import"},
 			reason: "these files are the system parts of Host and of the invocation (D49), which a test replaces. " +
@@ -103,10 +105,25 @@ var hail = &policy{
 				"An applet in the shell gets SIGINT, SIGTERM and SIGHUP from the shell through its context, and stops at the gate of its job",
 		},
 		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"background.go", "guard_linux.go", "guard_bsd.go"},
+			rules: []string{"signal", "privilege", "import"},
+			reason: "an applet that goes on as a process of its own, such as ssh-agent, catches the signals that end it, " +
+				"so that it can remove its socket, and keeps its memory from a debugger and a core file. " +
+				"Both do nothing for an applet in the shell",
+		},
+		{
 			pkg:    "github.com/xo/hail/applet",
 			files:  []string{"session_windows.go"},
 			rules:  []string{"unsafe"},
 			reason: "ReadConsoleInputW takes pointers, and golang.org/x/sys/windows has no wrapper for it",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"procs_darwin.go", "procs_windows.go"},
+			rules: []string{"unsafe", "linkname"},
+			reason: "the calls that read the processes of macOS and Windows take pointers, and golang.org/x/sys has no wrapper for them. " +
+				"procs_darwin.go links to syscall.syscall6, as golang.org/x/sys/unix does",
 		},
 		{
 			pkg:   "github.com/xo/hail/applet",
@@ -142,6 +159,28 @@ var hail = &policy{
 			rules: []string{"unsafe"},
 			reason: "the system calls of System V IPC, prctl, sched_setattr and the ioctl SIOCGIFMEDIA of macOS take pointers, " +
 				"and golang.org/x/sys/unix has no wrapper that the parts need",
+		},
+		{
+			pkg: "github.com/xo/hail/applet",
+			files: []string{
+				"blocks_bsd.go", "blocks_darwin.go", "blocks_dragonfly.go", "blocks_freebsd.go",
+				"blocks_netbsd.go", "blocks_openbsd.go", "blocks_windows.go",
+				"hostid_bsd.go", "hostid_windows.go",
+				"kernlog_bsd.go", "kernlog_darwin.go", "kernlog_sysctl.go",
+				"mounts_bsd.go", "mounts_netbsd.go", "mounts_openbsd.go", "mounts_statfs.go", "mounts_windows.go",
+				"params_call.go", "params_netbsd.go", "params_oid.go", "params_openbsd.go",
+				"params_trap_bsd.go", "params_trap_darwin.go", "processor_bsd.go", "uname_windows.go",
+			},
+			rules: []string{"system", "process", "import"},
+			reason: "these files are the system parts of Host of macOS, the BSD systems and Windows (D49), which a test replaces: " +
+				"the parameters and the messages of the kernel, the mounts, the block devices and the names of the system",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"blocks_darwin.go", "blocks_netbsd.go", "kernlog_darwin.go", "params_call.go", "params_netbsd.go"},
+			rules: []string{"unsafe"},
+			reason: "the system calls sysctl(3) by number, proc_info and the ioctls of the disks take pointers, " +
+				"and golang.org/x/sys/unix has no wrapper for them",
 		},
 		{
 			pkg:   "github.com/xo/hail/applet",

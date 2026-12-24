@@ -1,0 +1,50 @@
+# The answers of xzegrep (XZ Utils) 5.8.5 to the cases in testdata/applets/xzegrep.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: xzegrep (XZ Utils) 5.8.5
+cases:
+- name: a file
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: two files
+  stdout: |
+    a.xz:one
+    b.xz:one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: b.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo=
+    mode: "644"
+- name: no pattern
+  stdout: ""
+  stderr: "xzegrep: 1: Missing pattern; try 'xzegrep --help' for help\n"
+  status: 1
+- name: a flag that is not supported
+  stdout: ""
+  stderr: "xzegrep: -r: Option not supported\n"
+  status: 2
+- name: a missing file
+  stdout: ""
+  stderr: "xz: nof: No such file or directory\n"
+  status: 2
+- name: names
+  stdout: |
+    a.xz
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: b.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo=
+    mode: "644"

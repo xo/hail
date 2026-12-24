@@ -150,7 +150,7 @@ func (r *appletRunner) applet(inv *applet.Invocation, name string) (cmd *applet.
 // shell cannot end in the middle of a read until W83.
 func plainAttr(attr *applet.ProcAttr) bool {
 	return !attr.NewGroup && !attr.Setsid && !attr.Replace && !attr.Ctty && !attr.Fork && !attr.Detach &&
-		len(attr.Ignore) == 0 && len(attr.Default) == 0 && attr.Signals == nil &&
+		attr.Arg0 == "" && len(attr.Ignore) == 0 && len(attr.Default) == 0 && attr.Signals == nil &&
 		!attr.Settings.Changes() && attr.Namespaces == nil
 }
 
@@ -174,6 +174,7 @@ func runHere(ctx context.Context, cmd *applet.Command, inv *applet.Invocation, a
 		PipeIgnored: inv.PipeIgnored,
 		Applet:      cmd.Name,
 		Direct:      true,
+		Self:        inv.SelfOf(cmd.Name),
 	}
 	defer func() {
 		if v := recover(); v != nil {

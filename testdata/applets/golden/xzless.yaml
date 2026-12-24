@@ -1,0 +1,152 @@
+# The answers of xzless (XZ Utils) 5.8.5 to the cases in testdata/applets/xzless.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: xzless (XZ Utils) 5.8.5
+cases:
+- name: a file
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: a plain file
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+- name: a missing file
+  stdout: ""
+  stderr: "xz: nof.xz: No such file or directory\nnof.xz: No such file or directory\n"
+  status: 1
+- name: a line without its end
+  stdout: one
+  stderr: ""
+  status: 0
+  files:
+  - path: n.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQACb25lAAB+5RDF1WpsmgABGwMLL7kQH7bzfQEAAAAABFla
+    mode: "644"
+- name: a long file
+  stdout: |
+    1
+    2
+    3
+    4
+    5
+    6
+    7
+    8
+    9
+    10
+    11
+    12
+    13
+    14
+    15
+    16
+    17
+    18
+    19
+    20
+    21
+    22
+    23
+    24
+    25
+    26
+    27
+    28
+    29
+    30
+    31
+    32
+    33
+    34
+    35
+    36
+    37
+    38
+    39
+    40
+    41
+    42
+    43
+    44
+    45
+    46
+    47
+    48
+    49
+    50
+    51
+    52
+    53
+    54
+    55
+    56
+    57
+    58
+    59
+  stderr: ""
+  status: 0
+  files:
+  - path: s.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4ACnAGZdABiCgo8iTvimVffwmaUlDZBFkVpRtJvKrNwFMuyFUp+xSG3v3OhLuWG64JxTf5jIqVQO/D0q0wbXZkQ9VmSmzT3Xxx9E9BjfAgs/4sbGe+Hnf3lEHHm3Qq5luBu1DoThmoIGFiEwAAAAAAIanN6vK7MgAAGCAagBAABjE1AkscRn+wIAAAAABFla
+    mode: "644"
+- name: a cut file
+  stdout: |
+    one
+    two
+    Input preprocessor failed (status 1)
+  stderr: "xz: t.xz: Unexpected end of input\n"
+  status: 0
+  files:
+  - path: t.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEk=
+    mode: "644"
+- name: two files
+  stdout: |
+    one
+    two
+    one
+    three
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: a missing file and a file
+  stdout: |
+    one
+    two
+  stderr: "xz: nof: No such file or directory\nnof: No such file or directory\n"
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: a gzip file
+  stdout: ""
+  stdout64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"

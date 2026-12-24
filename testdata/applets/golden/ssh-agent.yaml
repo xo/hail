@@ -1,0 +1,119 @@
+# The answers of OpenSSH_10.6p2 to the cases in testdata/applets/ssh-agent.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: OpenSSH_10.6p2
+cases:
+- name: an unknown option
+  stdout: ""
+  stderr: "unknown option -- %\r\nusage: ssh-agent [-c | -s] [-DdU] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life]\n       ssh-agent [-U] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life] command [arg ...]\n       ssh-agent [-c | -s] -k\n       ssh-agent -u\n       ssh-agent -V\n"
+  status: 1
+- name: a long option
+  stdout: ""
+  stderr: "unknown option -- -\r\nusage: ssh-agent [-c | -s] [-DdU] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life]\n       ssh-agent [-U] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life] command [arg ...]\n       ssh-agent [-c | -s] -k\n       ssh-agent -u\n       ssh-agent -V\n"
+  status: 1
+- name: an option without its value
+  stdout: ""
+  stderr: "option requires an argument -- a\r\nusage: ssh-agent [-c | -s] [-DdU] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life]\n       ssh-agent [-U] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life] command [arg ...]\n       ssh-agent [-c | -s] -k\n       ssh-agent -u\n       ssh-agent -V\n"
+  status: 1
+- name: -c and -s
+  stdout: ""
+  stderr: "usage: ssh-agent [-c | -s] [-DdU] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life]\n       ssh-agent [-U] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life] command [arg ...]\n       ssh-agent [-c | -s] -k\n       ssh-agent -u\n       ssh-agent -V\n"
+  status: 1
+- name: -s and -c
+  stdout: ""
+  stderr: "usage: ssh-agent [-c | -s] [-DdU] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life]\n       ssh-agent [-U] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life] command [arg ...]\n       ssh-agent [-c | -s] -k\n       ssh-agent -u\n       ssh-agent -V\n"
+  status: 1
+- name: -d and -D
+  stdout: ""
+  stderr: "usage: ssh-agent [-c | -s] [-DdU] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life]\n       ssh-agent [-U] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life] command [arg ...]\n       ssh-agent [-c | -s] -k\n       ssh-agent -u\n       ssh-agent -V\n"
+  status: 1
+- name: -D twice
+  stdout: ""
+  stderr: "usage: ssh-agent [-c | -s] [-DdU] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life]\n       ssh-agent [-U] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life] command [arg ...]\n       ssh-agent [-c | -s] -k\n       ssh-agent -u\n       ssh-agent -V\n"
+  status: 1
+- name: -s and a command
+  stdout: ""
+  stderr: "usage: ssh-agent [-c | -s] [-DdU] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life]\n       ssh-agent [-U] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life] command [arg ...]\n       ssh-agent [-c | -s] -k\n       ssh-agent -u\n       ssh-agent -V\n"
+  status: 1
+- name: -k and a command
+  stdout: ""
+  stderr: "usage: ssh-agent [-c | -s] [-DdU] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life]\n       ssh-agent [-U] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life] command [arg ...]\n       ssh-agent [-c | -s] -k\n       ssh-agent -u\n       ssh-agent -V\n"
+  status: 1
+- name: two places for the socket
+  stdout: ""
+  stderr: "usage: ssh-agent [-c | -s] [-DdU] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life]\n       ssh-agent [-U] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life] command [arg ...]\n       ssh-agent [-c | -s] -k\n       ssh-agent -u\n       ssh-agent -V\n"
+  status: 1
+- name: a bad lifetime
+  stdout: ""
+  stderr: "Invalid lifetime\nusage: ssh-agent [-c | -s] [-DdU] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life]\n       ssh-agent [-U] [-T | -A directory | -a bind_address]\n                 [-E fingerprint_hash] [-O option]\n                 [-P allowed_providers] [-t life] command [arg ...]\n       ssh-agent [-c | -s] -k\n       ssh-agent -u\n       ssh-agent -V\n"
+  status: 1
+- name: a bad hash
+  stdout: ""
+  stderr: "Invalid hash algorithm \"crc\"\r\n"
+  status: 255
+- name: a bad -O
+  stdout: ""
+  stderr: "Unknown -O option\r\n"
+  status: 255
+- name: kill with no variable
+  stdout: ""
+  stderr: |
+    SSH_AGENT_PID not set, cannot kill agent
+  status: 1
+- name: kill with an empty variable
+  stdout: ""
+  stderr: "SSH_AGENT_PID=\"\", which is not a good PID: invalid\n"
+  status: 1
+- name: kill with a bad number
+  stdout: ""
+  stderr: "SSH_AGENT_PID=\"12x\", which is not a good PID: invalid\n"
+  status: 1
+- name: kill with a number that is too small
+  stdout: ""
+  stderr: "SSH_AGENT_PID=\"1\", which is not a good PID: too small\n"
+  status: 1
+- name: kill with a negative number
+  stdout: ""
+  stderr: "SSH_AGENT_PID=\"-5\", which is not a good PID: too small\n"
+  status: 1
+- name: kill with a number that is too large
+  stdout: ""
+  stderr: "SSH_AGENT_PID=\"99999999999\", which is not a good PID: too large\n"
+  status: 1
+- name: kill with a number of 30 digits
+  stdout: ""
+  stderr: "SSH_AGENT_PID=\"999999999999999999999999999999\", which is not a good PID: too large\n"
+  status: 1
+- name: kill with a space
+  stdout: ""
+  stderr: "SSH_AGENT_PID=\"1 \", which is not a good PID: invalid\n"
+  status: 1
+- name: a socket at a file that is there
+  stdout: ""
+  stderr: "unix_listener: cannot bind to path f: Address already in use\r\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      x
+    mode: "644"
+- name: a socket in a folder that is not there
+  stdout: ""
+  stderr: "unix_listener: cannot bind to path no/s: No such file or directory\r\n"
+  status: 1
+- name: a socket with a long name
+  stdout: ""
+  stderr: "unix_listener: path \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\" too long for Unix domain socket\r\n"
+  status: 1
+- name: remove old sockets
+  stdout: |
+    Deleted stale agent sockets in ~/user:.ssh/agent
+  stderr: ""
+  status: 0
+- name: a socket in a bad place
+  stdout: ""
+  stderr: "agent_listener: unsupported agent path specification dog\r\nmain: Couldn't prepare agent socket\r\n"
+  status: 255
+- name: a shared folder that is not absolute
+  stdout: ""
+  stderr: "agent_listener: shared agent socket paths must be absolute\r\nmain: Couldn't prepare agent socket\r\n"
+  status: 255

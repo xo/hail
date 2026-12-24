@@ -1,0 +1,73 @@
+# The cases of the applet ssh-agent (D51). internal/cmd/appletgolden records
+# the answers of ssh-agent of OpenSSH to them in golden/ssh-agent.yaml. No
+# case starts an agent that goes on, and none sends a signal. The tests in
+# applets/sshagent run agents.
+cases:
+  - name: "an unknown option"
+    args: ["ssh-agent", "-%"]
+  - name: "a long option"
+    args: ["ssh-agent", "--bogus"]
+  - name: "an option without its value"
+    args: ["ssh-agent", "-a"]
+  - name: "-c and -s"
+    args: ["ssh-agent", "-c", "-s"]
+  - name: "-s and -c"
+    args: ["ssh-agent", "-s", "-c"]
+  - name: "-d and -D"
+    args: ["ssh-agent", "-d", "-D"]
+  - name: "-D twice"
+    args: ["ssh-agent", "-D", "-D"]
+  - name: "-s and a command"
+    args: ["ssh-agent", "-s", "true"]
+  - name: "-k and a command"
+    args: ["ssh-agent", "-k", "true"]
+  - name: "two places for the socket"
+    args: ["ssh-agent", "-T", "-a", "x"]
+  - name: "a bad lifetime"
+    args: ["ssh-agent", "-t", "dog"]
+  - name: "a bad hash"
+    args: ["ssh-agent", "-E", "crc"]
+  - name: "a bad -O"
+    args: ["ssh-agent", "-O", "dog"]
+  - name: "kill with no variable"
+    args: ["ssh-agent", "-k"]
+  - name: "kill with an empty variable"
+    args: ["ssh-agent", "-k"]
+    env: ["SSH_AGENT_PID="]
+  - name: "kill with a bad number"
+    args: ["ssh-agent", "-k"]
+    env: ["SSH_AGENT_PID=12x"]
+  - name: "kill with a number that is too small"
+    args: ["ssh-agent", "-k"]
+    env: ["SSH_AGENT_PID=1"]
+  - name: "kill with a negative number"
+    args: ["ssh-agent", "-c", "-k"]
+    env: ["SSH_AGENT_PID=-5"]
+  - name: "kill with a number that is too large"
+    args: ["ssh-agent", "-k"]
+    env: ["SSH_AGENT_PID=99999999999"]
+  - name: "kill with a number of 30 digits"
+    args: ["ssh-agent", "-k"]
+    env: ["SSH_AGENT_PID=999999999999999999999999999999"]
+  - name: "kill with a space"
+    args: ["ssh-agent", "-k"]
+    env: ["SSH_AGENT_PID=1 "]
+  - name: "a socket at a file that is there"
+    args: ["ssh-agent", "-D", "-a", "f"]
+    files:
+      - path: "f"
+        data: "x\n"
+        mode: "644"
+  - name: "a socket in a folder that is not there"
+    args: ["ssh-agent", "-D", "-a", "no/s"]
+  - name: "a socket with a long name"
+    args: ["ssh-agent", "-D", "-a", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]
+  - name: "remove old sockets"
+    args: ["ssh-agent", "-u"]
+    env: ["HOME=/w"]
+  - name: "a socket in a bad place"
+    args: ["ssh-agent", "-D", "-A", "dog"]
+    env: ["HOME=/w"]
+  - name: "a shared folder that is not absolute"
+    args: ["ssh-agent", "-D", "-A", "shared:x"]
+    env: ["HOME=/w"]

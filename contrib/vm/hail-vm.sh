@@ -1,16 +1,23 @@
 #!/bin/bash
-# hail-vm.sh drives the four VMs that test hail on Windows, macOS, FreeBSD
-# and NetBSD, on the local incus. The VMs are in the incus project hail:
-# hail-win11 (Windows 11), hail-macos (macOS 15 on Intel), hail-freebsd
-# (FreeBSD 14.5) and hail-netbsd (NetBSD 11.1). docs/VMS.md says how they
-# were made and the rules for using them.
+# hail-vm.sh drives the VMs that test hail on Windows, FreeBSD, NetBSD and
+# OpenBSD, and the VM for macOS when there is one. The VMs are in a project
+# of incus on the cluster of the maintainer. docs/VMS.md says how they were
+# made and the rules for using them.
 #
 #   hail-vm.sh status
-#   hail-vm.sh start win|mac|freebsd|netbsd
-#   hail-vm.sh stop win|mac|freebsd|netbsd
-#   hail-vm.sh exec win|mac|freebsd|netbsd COMMAND [ARGS]
-#   hail-vm.sh test win|mac|freebsd|netbsd [PACKAGE...]
-#   hail-vm.sh compat win|freebsd|netbsd [FLAG...]
+#   hail-vm.sh start win|mac|freebsd|netbsd|openbsd
+#   hail-vm.sh stop win|mac|freebsd|netbsd|openbsd
+#   hail-vm.sh exec win|mac|freebsd|netbsd|openbsd COMMAND [ARGS]
+#   hail-vm.sh test win|mac|freebsd|netbsd|openbsd [PACKAGE...]
+#   hail-vm.sh compat win|freebsd|netbsd|openbsd [FLAG...]
+#
+# The folder ~/.config/hail-vms, or the folder of HAIL_VM_CONFIG, holds what
+# is private to the maintainer:
+#
+#   env         sets HAIL_VM_REMOTE, the remote of the client of incus, and
+#               HAIL_VM_PROJECT, the project. A variable that is set already
+#               wins.
+#   ssh_config  the options of SSH for each VM, with the user and the key.
 #
 # `test` builds the test binary of each package for the VM on this host, with
 # Go, or with TinyGo and -stack-size=8MB when TINYGO=1 (D28). It copies the
@@ -18,45 +25,48 @@
 # ignore, runs each binary there in the folder of its package, and prints
 # its output. In Windows and macOS the default packages are ./syntax ./vfs
 # ./proc ./internal/compat. RUN=regexp passes -test.run to each binary. No
-# Go toolchain is needed in the VM.
+# Go toolchain is needed in the VM. Go builds at most HAIL_VM_JOBS packages
+# at a time, 4 by default.
 #
-# `compat` builds hail and internal/cmd/compat for Windows with Go, copies
+# `compat` builds hail and internal/cmd/compat for the VM with Go, copies
 # them into the VM with the YAML cases and the golden files, runs the cases
 # there, and prints the report of compat -v. The flags go to compat, such as
 # --run compat/arrays. A build of TinyGo for Windows cannot run there
 # (docs/DESIGN.md), so compat uses Go.
 #
-# The incus agent of Windows stops answering after a few calls (docs/VMS.md),
-# so `exec` and `test` reach Windows over SSH and copy files with scp, as
-# the user user, with the key in HAIL_VM_KEY (~/.ssh/id_ed25519 by default).
-# incus still starts and stops the VM. Each command in Windows runs with a
-# limit of time, HAIL_VM_TIMEOUT seconds (600 by default), after which it
-# ends with every process that it started.
+# `exec` and `test` reach Windows and the BSD systems over SSH and copy files
+# with scp or tar, as the user user, because the incus agent does not run in
+# them (docs/VMS.md). incus still starts and stops the VM. Each command runs
+# with a limit of time, HAIL_VM_TIMEOUT seconds (600 by default), after which
+# it ends. In Windows, each process that it started ends with it.
 #
-# The incus agent does not run in FreeBSD or NetBSD (docs/VMS.md), so each
-# step in them goes over SSH too, as the user user. Each command there runs
-# in a shell with a limit of processes (ulimit -u, or -p in NetBSD: the
-# processes of the user and HAIL_TASKS, 1024 by default) and of the memory
-# of each process (ulimit -v, HAIL_MEMORY, 4G by default), as
-# contrib/contain.sh does on this host without systemd. The limit of time
-# is HAIL_VM_TIMEOUT. `test`
-# copies the files of the repository that git does not ignore into
-# /home/user/hail first, and by default runs every package that has tests.
-# A build of TinyGo needs to work on Linux and WebAssembly only, so the BSD
-# VMs test builds of Go.
+# Each command in a BSD system runs in a shell with a limit of processes
+# (ulimit -u, or -p in NetBSD and OpenBSD: the processes of the user and
+# HAIL_TASKS, 1024 by default) and of the memory of each process (ulimit -v,
+# or -d in OpenBSD, HAIL_MEMORY, 4G by default), as contrib/contain.sh does
+# on this host without systemd. `test` copies the files of the repository
+# that git does not ignore into /home/user/hail first, and by default runs
+# every package that has tests. A build of TinyGo needs to work on Linux and
+# WebAssembly only, so the BSD VMs test builds of Go.
 #
-# Run one VM at a time. `start` refuses to start a VM while another VM runs,
-# in any project, unless ALLOW_MORE_VMS=1. Windows takes 12 GiB of memory,
-# macOS takes 8 GiB, and FreeBSD and NetBSD take 4 GiB each.
+# Only one hail-vm.sh works with the VMs at a time. Each run takes the lock
+# HAIL_VM_LOCK (/var/tmp/hail-vm.lock by default) with flock, waits for it at
+# most HAIL_VM_LOCK_WAIT seconds (3600 by default), and gives it back when it
+# ends. `status` takes no lock. The lock holds on this host only.
+#
+# Run one VM at a time. `start` refuses to start a VM while another VM of
+# hail runs, unless ALLOW_MORE_VMS=1. Windows takes 12 GiB of memory, and
+# each BSD system takes 4 GiB.
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../.." && pwd)
-PROJECT=${PROJECT:-hail}
+CONFIG=${HAIL_VM_CONFIG:-$HOME/.config/hail-vms}
 WIN=hail-win11
 MAC=hail-macos
 FREEBSD=hail-freebsd
 NETBSD=hail-netbsd
+OPENBSD=hail-openbsd
 
 die() {
 	echo "hail-vm: $*" >&2
@@ -69,25 +79,54 @@ vm() {
 		mac) echo "$MAC" ;;
 		freebsd) echo "$FREEBSD" ;;
 		netbsd) echo "$NETBSD" ;;
-		*) die "unknown VM $1, want win, mac, freebsd or netbsd" ;;
+		openbsd) echo "$OPENBSD" ;;
+		*) die "unknown VM $1, want win, mac, freebsd, netbsd or openbsd" ;;
 	esac
 }
 
-# is_bsd says whether the short name names FreeBSD or NetBSD.
+# is_bsd says whether the short name names a BSD system.
 is_bsd() {
 	case "$1" in
-		freebsd | netbsd) return 0 ;;
+		freebsd | netbsd | openbsd) return 0 ;;
 	esac
 	return 1
 }
 
-KEY=${HAIL_VM_KEY:-$HOME/.ssh/id_ed25519}
+# The file env gives the remote and the project, but does not replace a
+# variable that is set already.
+remote=${HAIL_VM_REMOTE:-} project=${HAIL_VM_PROJECT:-}
+if [ -f "$CONFIG/env" ]; then
+	# shellcheck source=/dev/null
+	. "$CONFIG/env"
+fi
+REMOTE=${remote:-${HAIL_VM_REMOTE:-}}
+PROJECT=${project:-${HAIL_VM_PROJECT:-}}
+[ -n "$REMOTE" ] && [ -n "$PROJECT" ] || die "set HAIL_VM_REMOTE and HAIL_VM_PROJECT, or write them in $CONFIG/env"
+
 TIMEOUT=${HAIL_VM_TIMEOUT:-600}
-SSH_OPTS=(-i "$KEY" -o BatchMode=yes -o ConnectTimeout=10 -o LogLevel=ERROR -o StrictHostKeyChecking=accept-new)
+JOBS=${HAIL_VM_JOBS:-4}
+LOCK=${HAIL_VM_LOCK:-/var/tmp/hail-vm.lock}
+
+# lock takes the lock of the VMs until this script ends.
+lock() {
+	exec 9>> "$LOCK"
+	flock -w "${HAIL_VM_LOCK_WAIT:-3600}" 9 || die "another hail-vm.sh holds $LOCK"
+}
+
+# vm_list prints the columns $2 of the VM with the full name in $1.
+vm_list() {
+	incus list "$REMOTE:" "^$1\$" --project "$PROJECT" -f csv -c "$2" < /dev/null
+}
 
 # vm_ip prints the IPv4 address of the VM with the full name in $1.
 vm_ip() {
-	incus list "$1" --project "$PROJECT" -f csv -c 4 < /dev/null | cut -d' ' -f1
+	vm_list "$1" 4 | cut -d' ' -f1
+}
+
+# vm_ssh runs ssh to the VM with the full name $1 and the address $2. The
+# rest of its arguments are the command.
+vm_ssh() {
+	ssh -F "$CONFIG/ssh_config" -o HostName="$2" "$1" "${@:3}"
 }
 
 # win_ip prints the IPv4 address of the Windows VM.
@@ -111,7 +150,7 @@ bsd_sh() {
 	name=$(vm "$1")
 	ip=$(vm_ip "$name")
 	[ -n "$ip" ] || die "$name has no address"
-	ssh "${SSH_OPTS[@]}" user@"$ip" "$2"
+	vm_ssh "$name" "$ip" "$2"
 }
 
 # kbytes prints a size such as 4G or 512M in KiB, for ulimit -v.
@@ -129,14 +168,19 @@ kbytes() {
 # goes to the folder $2, sets the limits of processes and of memory, and
 # runs the rest of the line with the limit of time. A build of hail can
 # start copies of itself without end (AGENTS.md, rule 15), and the limits
-# stop it before it takes the VM. The sh of NetBSD names the limit of
-# processes -p, and the sh of FreeBSD names it -u.
+# stop it before it takes the VM. The sh of NetBSD and of OpenBSD names the
+# limit of processes -p, and the sh of FreeBSD names it -u. The sh of OpenBSD
+# has no limit -v, so the limit of the data segment, -d, takes its place. It
+# cannot rise above the hard limit of the login class of the user.
+# timeout runs as a child of the shell, because the timeout of OpenBSD fails in
+# the leader of a session, which the shell of SSH is.
 bsd_guard() {
-	local tasks=${HAIL_TASKS:-1024} mem procs=-u
-	[ "$1" = netbsd ] && procs=-p
+	local tasks=${HAIL_TASKS:-1024} mem procs=-u vmem=-v
+	[ "$1" != freebsd ] && procs=-p
+	[ "$1" = openbsd ] && vmem=-d
 	mem=$(kbytes "${HAIL_MEMORY:-4G}")
-	printf 'cd %s && ulimit %s $(($(ps -U "$(id -u)" -o pid= | wc -l) + %d)) && ulimit -v %d && exec timeout -k 10 %d ' \
-		"$(sh_quote "$2")" "$procs" "$tasks" "$mem" "$TIMEOUT"
+	printf 'cd %s && ulimit %s $(($(ps -U "$(id -u)" -o pid= | wc -l) + %d)) && ulimit %s %d && timeout -k 10 %d ' \
+		"$(sh_quote "$2")" "$procs" "$tasks" "$vmem" "$mem" "$TIMEOUT"
 }
 
 # win_ps runs a PowerShell script in Windows over SSH. The script goes as
@@ -148,7 +192,7 @@ win_ps() {
 	enc=$(printf '$ProgressPreference="SilentlyContinue"; %s' "$1" | iconv -f utf-8 -t utf-16le | base64 -w0)
 	# The default shell of SSH in hail-win11 is pwsh, which gives 1 for any
 	# status but 0 unless the command line passes it on.
-	ssh "${SSH_OPTS[@]}" user@"$ip" "powershell -NoProfile -NonInteractive -EncodedCommand $enc; exit \$LASTEXITCODE" < /dev/null
+	vm_ssh "$WIN" "$ip" "powershell -NoProfile -NonInteractive -EncodedCommand $enc; exit \$LASTEXITCODE" < /dev/null
 }
 
 # win_copy copies the files and folders before the last argument into the
@@ -156,13 +200,14 @@ win_ps() {
 win_copy() {
 	local ip
 	ip=$(win_ip)
-	scp -q -r "${SSH_OPTS[@]}" "${@:1:$#-1}" user@"$ip":"${!#}" < /dev/null
+	scp -q -r -F "$CONFIG/ssh_config" -o HostName="$ip" "${@:1:$#-1}" "$WIN:${!#}" < /dev/null
 }
 
 # win_runner is the PowerShell function Run DIR PROGRAM ARGS. It runs the
 # program in the folder DIR with its output on that of SSH, waits for it at
 # most $TIMEOUT seconds, then ends it with each process that it started,
-# and exits with its status. Q quotes an argument as the C runtime of
+# and exits with its status. The programs of Git for Windows come first on
+# the path, as in the CI of hail. Q quotes an argument as the C runtime of
 # Microsoft reads it.
 win_runner() {
 	cat << EOF
@@ -183,6 +228,8 @@ function Run(\$dir, \$prog, [string[]] \$rest) {
 	\$p.StartInfo.Arguments = (\$rest | ForEach-Object { Q \$_ }) -join ' '
 	\$p.StartInfo.WorkingDirectory = \$dir
 	\$p.StartInfo.UseShellExecute = \$false
+	\$git = 'C:\Program Files\Git\usr\bin'
+	if (Test-Path \$git) { \$p.StartInfo.EnvironmentVariables['PATH'] = \$git + ';' + \$env:PATH }
 	[void]\$p.Start()
 	if (-not \$p.WaitForExit(${TIMEOUT}000)) {
 		taskkill /T /F /PID \$p.Id | Out-Null
@@ -205,8 +252,8 @@ win_args() {
 }
 
 # run runs a command in the VM, with standard input closed: over SSH in
-# Windows, FreeBSD and NetBSD, within the limit of time, and through the
-# incus agent in macOS. In FreeBSD and NetBSD, the command runs in
+# Windows and the BSD systems, within the limit of time, and through the
+# incus agent in macOS. In a BSD system, the command runs in
 # /home/user/hail, or in the folder of HAIL_VM_DIR, within the limits of
 # bsd_guard.
 run() {
@@ -218,23 +265,23 @@ run() {
 			local dir=${HAIL_VM_DIR:-C:\\hail}
 			win_ps "$(win_runner); \$a = $(win_args "$@"); \$r = @(); if (\$a.Length -gt 1) { \$r = \$a[1..(\$a.Length - 1)] }; Run '$dir' \$a[0] \$r"
 			;;
-		freebsd | netbsd)
-			bsd_sh "$which" "mkdir -p hail && $(bsd_guard "$which" "${HAIL_VM_DIR:-/home/user/hail}")$(sh_quote "$@")" < /dev/null
+		freebsd | netbsd | openbsd)
+			bsd_sh "$which" "mkdir -p hail && $(bsd_guard "$which" "${HAIL_VM_DIR:-/home/user/hail}")$(sh_quote "$@"); exit \$?" < /dev/null
 			;;
-		*) incus exec "$name" --project "$PROJECT" -- "$@" < /dev/null ;;
+		*) incus exec "$REMOTE:$name" --project "$PROJECT" -- "$@" < /dev/null ;;
 	esac
 }
 
-# wait_agent waits until the VM answers: SSH for Windows, FreeBSD and
-# NetBSD, and the incus agent for macOS.
+# wait_agent waits until the VM answers: SSH for Windows and the BSD
+# systems, and the incus agent for macOS.
 wait_agent() {
 	local name
 	name=$(vm "$1")
 	for _ in $(seq 1 120); do
 		case "$1" in
 			win) [ -n "$(win_ip)" ] && win_ps 'exit 0' > /dev/null 2>&1 && return 0 ;;
-			mac) incus exec "$name" --project "$PROJECT" -- true < /dev/null > /dev/null 2>&1 && return 0 ;;
-			freebsd | netbsd) [ -n "$(vm_ip "$name")" ] && bsd_sh "$1" true < /dev/null > /dev/null 2>&1 && return 0 ;;
+			mac) incus exec "$REMOTE:$name" --project "$PROJECT" -- true < /dev/null > /dev/null 2>&1 && return 0 ;;
+			freebsd | netbsd | openbsd) [ -n "$(vm_ip "$name")" ] && bsd_sh "$1" true < /dev/null > /dev/null 2>&1 && return 0 ;;
 		esac
 		sleep 5
 	done
@@ -242,21 +289,22 @@ wait_agent() {
 }
 
 status() {
-	incus list --project "$PROJECT" -f table -c nsP
-	echo "running in any project: $(incus list --all-projects status=running -f csv -c en < /dev/null | tr '\n' ' ')"
+	incus list "$REMOTE:" '^hail-' --project "$PROJECT" -f table -c nst4S < /dev/null
 }
 
 start() {
-	local name others
+	local name others state
 	name=$(vm "$1")
-	if [ "$(incus list "$name" --project "$PROJECT" -f csv -c s)" != RUNNING ]; then
+	state=$(vm_list "$name" s)
+	[ -n "$state" ] || die "there is no VM $name (docs/VMS.md)"
+	if [ "$state" != RUNNING ]; then
 		# Three VMs at a time once took all the memory of a host and stopped
-		# it, so start a VM only when no other VM runs, in any project.
-		others=$(incus list --all-projects type=virtual-machine status=running -f csv -c en < /dev/null | tr '\n' ' ')
+		# it, so start a VM only when no other VM of hail runs.
+		others=$(incus list "$REMOTE:" '^hail-' status=running --project "$PROJECT" -f csv -c n < /dev/null | tr '\n' ' ')
 		if [ -n "$others" ] && [ "${ALLOW_MORE_VMS:-}" != 1 ]; then
 			die "other VMs run ($others), so $name does not start. Stop them, or set ALLOW_MORE_VMS=1"
 		fi
-		incus start "$name" --project "$PROJECT" < /dev/null
+		incus start "$REMOTE:$name" --project "$PROJECT" < /dev/null
 	fi
 	wait_agent "$1"
 	echo "$name is running"
@@ -265,17 +313,17 @@ start() {
 stop() {
 	local name
 	name=$(vm "$1")
-	if [ "$(incus list "$name" --project "$PROJECT" -f csv -c s)" = STOPPED ]; then
+	if [ "$(vm_list "$name" s)" = STOPPED ]; then
 		echo "$name is stopped"
 		return 0
 	fi
 	case "$1" in
 		win) win_ps 'shutdown /s /t 0' 2> /dev/null || true ;;
 		mac) run mac shutdown -h now 2> /dev/null || true ;;
-		freebsd | netbsd) bsd_sh "$1" 'sudo -n /sbin/shutdown -p now' < /dev/null > /dev/null 2>&1 || true ;;
+		freebsd | netbsd | openbsd) bsd_sh "$1" 'sudo -n /sbin/shutdown -p now || doas -n /sbin/shutdown -p now' < /dev/null > /dev/null 2>&1 || true ;;
 	esac
 	for _ in $(seq 1 60); do
-		if [ "$(incus list "$name" --project "$PROJECT" -f csv -c s)" = STOPPED ]; then
+		if [ "$(vm_list "$name" s)" = STOPPED ]; then
 			echo "$name is stopped"
 			return 0
 		fi
@@ -283,11 +331,11 @@ stop() {
 	done
 	# Fast Startup is off in hail-win11, so Windows shuts down on the ACPI
 	# request when SSH does not answer.
-	if incus stop "$name" --project "$PROJECT" --timeout 120 < /dev/null; then
+	if incus stop "$REMOTE:$name" --project "$PROJECT" --timeout 120 < /dev/null; then
 		echo "$name is stopped, through ACPI"
 		return 0
 	fi
-	incus stop --force "$name" --project "$PROJECT" < /dev/null
+	incus stop --force "$REMOTE:$name" --project "$PROJECT" < /dev/null
 	echo "$name is stopped, by force"
 }
 
@@ -301,8 +349,8 @@ bsd_push() {
 		bsd_sh "$1" 'rm -rf hail && mkdir hail && tar -xzf - -C hail'
 }
 
-# test_bsd builds, copies and runs the test binaries of the packages in
-# FreeBSD or NetBSD, in their folders in a copy of the repository.
+# test_bsd builds, copies and runs the test binaries of the packages in a
+# BSD system, in their folders in a copy of the repository.
 test_bsd() {
 	local which=$1 name goos tmp
 	shift
@@ -324,7 +372,7 @@ test_bsd() {
 		[ "$rel" = . ] && rel=
 		bin=$(basename "${rel:-hail}").test
 		mkdir -p "$tmp/hail/$rel"
-		(cd "$REPO" && GOOS=$goos GOARCH=amd64 CGO_ENABLED=0 go test -c -o "$tmp/hail/$rel/$bin" "$pkg")
+		(cd "$REPO" && GOOS=$goos GOARCH=amd64 CGO_ENABLED=0 go test -p "$JOBS" -c -o "$tmp/hail/$rel/$bin" "$pkg")
 		[ -f "$tmp/hail/$rel/$bin" ] && built+=("$pkg")
 	done
 	bsd_push "$which"
@@ -412,7 +460,7 @@ test_vm() {
 			;;
 		mac)
 			run mac sh -c "rm -rf '$dir' && mkdir -p '$dir'"
-			incus file push "$tmp/hail.tgz" "$name$dir/hail.tgz" --project "$PROJECT" < /dev/null > /dev/null
+			incus file push "$tmp/hail.tgz" "$REMOTE:$name$dir/hail.tgz" --project "$PROJECT" < /dev/null > /dev/null
 			run mac tar -xzf "$dir/hail.tgz" -C "$dir"
 			;;
 	esac
@@ -435,7 +483,7 @@ test_vm() {
 				fi
 				;;
 			mac)
-				if ! incus exec "$name" --project "$PROJECT" --cwd "$vmdir" -- "$vmdir$sep$bin" "${args[@]}" < /dev/null; then
+				if ! incus exec "$REMOTE:$name" --project "$PROJECT" --cwd "$vmdir" -- "$vmdir$sep$bin" "${args[@]}" < /dev/null; then
 					failed=$((failed + 1))
 				fi
 				;;
@@ -446,7 +494,7 @@ test_vm() {
 	[ "$failed" = 0 ]
 }
 
-# compat_bsd runs the YAML cases in FreeBSD or NetBSD, in /home/user/compat,
+# compat_bsd runs the YAML cases in a BSD system, in /home/user/compat,
 # against hail, or against the shell that a flag --shell names, such as the
 # bash of the system. compat contains itself with a limit of processes, and
 # bsd_guard adds the limit of memory and of time.
@@ -457,8 +505,8 @@ compat_bsd() {
 	tmp=$(mktemp -d)
 	trap 'rm -rf "$tmp"; trap - RETURN' RETURN
 	mkdir -p "$tmp/compat/internal/compat"
-	(cd "$REPO" && GOOS=$goos GOARCH=amd64 CGO_ENABLED=0 go build -o "$tmp/compat/hail" .)
-	(cd "$REPO" && GOOS=$goos GOARCH=amd64 CGO_ENABLED=0 go build -o "$tmp/compat/compat" ./internal/cmd/compat)
+	(cd "$REPO" && GOOS=$goos GOARCH=amd64 CGO_ENABLED=0 go build -p "$JOBS" -o "$tmp/compat/hail" .)
+	(cd "$REPO" && GOOS=$goos GOARCH=amd64 CGO_ENABLED=0 go build -p "$JOBS" -o "$tmp/compat/compat" ./internal/cmd/compat)
 	cp -r "$REPO/internal/compat/testdata" "$tmp/compat/internal/compat/"
 	rm -rf "$tmp/compat/internal/compat/testdata/bash"
 	(cd "$tmp" && tar -czf - compat) | bsd_sh "$which" 'rm -rf compat && tar -xzf -'
@@ -473,21 +521,21 @@ compat_bsd() {
 	HAIL_VM_DIR=/home/user/compat run "$which" ./compat "${shell[@]}" -v "$@"
 }
 
-# compat_vm runs the YAML cases in Windows against hail.exe, or in FreeBSD
-# or NetBSD (compat_bsd).
+# compat_vm runs the YAML cases in Windows against hail.exe, or in a BSD
+# system (compat_bsd).
 compat_vm() {
-	local which=${1:?win, freebsd or netbsd} tmp
+	local which=${1:?win, freebsd, netbsd or openbsd} tmp
 	shift
 	if is_bsd "$which"; then
 		compat_bsd "$which" "$@"
 		return
 	fi
-	[ "$which" = win ] || die "compat runs only in win, freebsd and netbsd"
+	[ "$which" = win ] || die "compat runs only in win, freebsd, netbsd and openbsd"
 	start win
 	tmp=$(mktemp -d)
 	trap 'rm -rf "$tmp"' RETURN
-	(cd "$REPO" && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o "$tmp/hail.exe" .)
-	(cd "$REPO" && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o "$tmp/compat.exe" ./internal/cmd/compat)
+	(cd "$REPO" && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -p "$JOBS" -o "$tmp/hail.exe" .)
+	(cd "$REPO" && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -p "$JOBS" -o "$tmp/compat.exe" ./internal/cmd/compat)
 	(cd "$REPO/internal/compat" && tar -czf "$tmp/data.tgz" testdata)
 	win_ps "Remove-Item -Recurse -Force -ErrorAction SilentlyContinue 'C:\hail\compat'; New-Item -ItemType Directory -Force 'C:\hail\compat\internal\compat' | Out-Null"
 	win_copy "$tmp/hail.exe" "$tmp/compat.exe" "$tmp/data.tgz" C:/hail/compat/
@@ -499,7 +547,10 @@ compat_vm() {
 
 cmd=${1:-}
 shift || true
-VMS='win, mac, freebsd or netbsd'
+VMS='win, mac, freebsd, netbsd or openbsd'
+case "$cmd" in
+	start | stop | exec | test | compat) lock ;;
+esac
 case "$cmd" in
 	status) status ;;
 	start) start "${1:?$VMS}" ;;
@@ -511,5 +562,5 @@ case "$cmd" in
 		;;
 	test) test_vm "$@" ;;
 	compat) compat_vm "$@" ;;
-	*) die "usage: hail-vm.sh status, start|stop win|mac|freebsd|netbsd, exec win|mac|freebsd|netbsd COMMAND, test win|mac|freebsd|netbsd [PACKAGE...], or compat win|freebsd|netbsd [FLAG...]" ;;
+	*) die "usage: hail-vm.sh status, start|stop VM, exec VM COMMAND, test VM [PACKAGE...], or compat VM [FLAG...], where VM is $VMS" ;;
 esac

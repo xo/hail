@@ -1,0 +1,380 @@
+# The cases of the applet brotli (D51). internal/cmd/appletgolden records the
+# answers of brotli 1.2.1 to them in golden/brotli.yaml. The compressed bytes
+# of the applet can differ from those of brotli (D63), and they do at the
+# levels 0 to 2. For the inputs here they are the same at the other levels.
+# After an error in the flags brotli writes its help, so those messages are in
+# a test of the package.
+cases:
+  - name: "a file"
+    args: ["brotli", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n", "mode": "640"}
+  - name: "remove the file"
+    args: ["brotli", "-j", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "keep the mode of a new file"
+    args: ["brotli", "-n", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n", "mode": "640"}
+  - name: "two files"
+    args: ["brotli", "-9", "a", "b"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+      - {"path": "b", "data": "hi\n"}
+  - name: "to the standard output"
+    args: ["brotli", "-c", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "an output file"
+    args: ["brotli", "-o", "x", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "an output file with a long flag"
+    args: ["brotli", "--output=x", "-q", "5", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "one output file for two inputs"
+    args: ["brotli", "-o", "x", "a", "b"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+      - {"path": "b", "data": "hi\n"}
+  - name: "an empty file"
+    args: ["brotli", "a"]
+    files:
+      - {"path": "a", "data": ""}
+  - name: "the standard input"
+    args: ["brotli"]
+    stdin: "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"
+  - name: "a dash"
+    args: ["brotli", "-"]
+    stdin: "hi\n"
+  - name: "the empty standard input"
+    args: ["brotli", "-c"]
+  - name: "a name of no bytes"
+    args: ["brotli", "", "a", ""]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "a level"
+    args: ["brotli", "-q3", "a"]
+    skip: "the help of hail has its own words (D53)"
+  - name: "the level 3"
+    args: ["brotli", "-q", "3", "-c", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "the level 4"
+    args: ["brotli", "-q", "4", "-c", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "the level 5"
+    args: ["brotli", "-q", "5", "-c", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "the level 6"
+    args: ["brotli", "-q", "6", "-c", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "the level 7"
+    args: ["brotli", "-q", "7", "-c", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "the level 8"
+    args: ["brotli", "-q", "8", "-c", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "the level 9"
+    args: ["brotli", "-q", "9", "-c", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "the level 10"
+    args: ["brotli", "-q", "10", "-c", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "the level 11"
+    args: ["brotli", "-q", "11", "-c", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "the best level"
+    args: ["brotli", "-Zc", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "the window 0"
+    args: ["brotli", "-w", "0", "-c"]
+    stdin: "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"
+  - name: "the window 10"
+    args: ["brotli", "-w", "10", "-c"]
+    stdin: "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"
+  - name: "the window 16"
+    args: ["brotli", "-w", "16", "-c"]
+    stdin: "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"
+  - name: "the window 17"
+    args: ["brotli", "-w", "17", "-c"]
+    stdin: "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"
+  - name: "the window 18"
+    args: ["brotli", "-w", "18", "-c"]
+    stdin: "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"
+  - name: "the window 24"
+    args: ["brotli", "-w", "24", "-c"]
+    stdin: "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"
+  - name: "a large window that is not large"
+    args: ["brotli", "--large_window=20", "-c"]
+    stdin: "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"
+  - name: "a comment"
+    args: ["brotli", "-C", "aGVsbG8=", "-c"]
+    stdin: "hi\n"
+  - name: "a comment with a small window"
+    args: ["brotli", "--comment=aGVsbG8", "-w", "10"]
+    stdin: "hi\n"
+  - name: "a comment with a window of 16 bits"
+    args: ["brotli", "--c=aG Vs\tbG8==", "-w", "16"]
+    stdin: "hi\n"
+  - name: "a suffix"
+    args: ["brotli", "-S", ".x", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "a file that is not there"
+    args: ["brotli", "x", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "a directory"
+    args: ["brotli", "d"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "the output exists"
+    args: ["brotli", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+      - {"path": "a.br", "data": "old"}
+  - name: "overwrite the output"
+    args: ["brotli", "-f", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+      - {"path": "a.br", "data": "old"}
+  - name: "the output is a directory"
+    args: ["brotli", "-f", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+      - {"path": "a.br", "dir": true}
+  - name: "an output below a file that is not there"
+    args: ["brotli", "-o", "x/y", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "squash a file that gets larger"
+    args: ["brotli", "-s", "a"]
+    files:
+      - {"path": "a", "data": "hi\n"}
+  - name: "squash and remove a file that gets larger"
+    args: ["brotli", "-sj", "a"]
+    files:
+      - {"path": "a", "data": "hi\n"}
+  - name: "squash a file that gets smaller"
+    args: ["brotli", "-sj", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "two dashes"
+    args: ["brotli", "--", "-a"]
+    files:
+      - {"path": "-a", "data": "hi\n"}
+  - name: "verbosely"
+    args: ["brotli", "-v", "a"]
+    skip: "the message holds a time"
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "help"
+    args: ["brotli", "-h"]
+    skip: "the help of hail has its own words (D53)"
+  - name: "decompress a file"
+    args: ["brotli", "-d", "t.br"]
+    files:
+      - {"path": "t.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi", "mode": "600"}
+  - name: "decompress and remove a file"
+    args: ["brotli", "--decompress", "--rm", "t.br"]
+    files:
+      - {"path": "t.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi"}
+  - name: "decompress to the standard output"
+    args: ["brotli", "-dc", "t.br"]
+    files:
+      - {"path": "t.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi"}
+  - name: "decompress the standard input"
+    args: ["brotli", "-d"]
+    stdin64: "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi"
+  - name: "decompress to an output file"
+    args: ["brotli", "-do", "x", "t.br"]
+    files:
+      - {"path": "t.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi"}
+  - name: "decompress a file without the suffix"
+    args: ["brotli", "-d", "a", "t.br"]
+    files:
+      - {"path": "a", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi"}
+      - {"path": "t.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi"}
+  - name: "decompress a file with a name that is only the suffix"
+    args: ["brotli", "-d", ".br"]
+    files:
+      - {"path": ".br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi"}
+  - name: "decompress a file with another suffix"
+    args: ["brotli", "-d", "-S", ".x", "t.x"]
+    files:
+      - {"path": "t.x", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi"}
+  - name: "decompress over a file"
+    args: ["brotli", "-d", "t.br"]
+    files:
+      - {"path": "t.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi"}
+      - {"path": "t", "data": "old"}
+  - name: "decompress a file that is not there"
+    args: ["brotli", "-d", "x.br", "t.br"]
+    files:
+      - {"path": "t.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi"}
+  - name: "test a file"
+    args: ["brotli", "-t", "t.br", "h.br"]
+    files:
+      - {"path": "t.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi"}
+      - {"path": "h.br", "data64": "DwGAaGkKAw=="}
+  - name: "test a file without the suffix"
+    args: ["brotli", "-t", "a"]
+    files:
+      - {"path": "a", "data64": "DwGAaGkKAw=="}
+  - name: "a good comment"
+    args: ["brotli", "-dc", "-C", "aGVsbG8=", "c.br"]
+    files:
+      - {"path": "c.br", "data64": "bxEAaGVsbG8QAAhoaQoD"}
+  - name: "test an empty file"
+    args: ["brotli", "-tv", "a.br"]
+    files:
+      - {"path": "a.br", "data64": ""}
+  - name: "decompress an empty file"
+    args: ["brotli", "-d", "a.br", "t.br"]
+    files:
+      - {"path": "t.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi"}
+      - {"path": "a.br", "data64": ""}
+  - name: "decompress with -c an empty file"
+    args: ["brotli", "-dc", "a.br"]
+    files:
+      - {"path": "a.br", "data64": ""}
+  - name: "test a file that ends early"
+    args: ["brotli", "-tv", "a.br"]
+    files:
+      - {"path": "a.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5Bs="}
+  - name: "decompress a file that ends early"
+    args: ["brotli", "-d", "a.br", "t.br"]
+    files:
+      - {"path": "t.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi"}
+      - {"path": "a.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5Bs="}
+  - name: "decompress with -c a file that ends early"
+    args: ["brotli", "-dc", "a.br"]
+    files:
+      - {"path": "a.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5Bs="}
+  - name: "test extra data"
+    args: ["brotli", "-tv", "a.br"]
+    files:
+      - {"path": "a.br", "data64": "DwGAaGkKA2dhcmJhZ2U="}
+  - name: "decompress extra data"
+    args: ["brotli", "-d", "a.br", "t.br"]
+    files:
+      - {"path": "t.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi"}
+      - {"path": "a.br", "data64": "DwGAaGkKA2dhcmJhZ2U="}
+  - name: "decompress with -c extra data"
+    args: ["brotli", "-dc", "a.br"]
+    files:
+      - {"path": "a.br", "data64": "DwGAaGkKA2dhcmJhZ2U="}
+  - name: "test two streams"
+    args: ["brotli", "-tv", "a.br"]
+    files:
+      - {"path": "a.br", "data64": "DwGAaGkKAx/bAIiMlG7mItCD9Ze0HqBoBOQbWhhswIFDAnmb2B06rXA2Ox4nKiwFG+HV6g+Tog=="}
+  - name: "decompress two streams"
+    args: ["brotli", "-d", "a.br", "t.br"]
+    files:
+      - {"path": "t.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi"}
+      - {"path": "a.br", "data64": "DwGAaGkKAx/bAIiMlG7mItCD9Ze0HqBoBOQbWhhswIFDAnmb2B06rXA2Ox4nKiwFG+HV6g+Tog=="}
+  - name: "decompress with -c two streams"
+    args: ["brotli", "-dc", "a.br"]
+    files:
+      - {"path": "a.br", "data64": "DwGAaGkKAx/bAIiMlG7mItCD9Ze0HqBoBOQbWhhswIFDAnmb2B06rXA2Ox4nKiwFG+HV6g+Tog=="}
+  - name: "test another format"
+    args: ["brotli", "-tv", "a.br"]
+    files:
+      - {"path": "a.br", "data64": "aGVsbG8sIGhlbGxvLCBoZWxsbwo="}
+  - name: "decompress another format"
+    args: ["brotli", "-d", "a.br", "t.br"]
+    files:
+      - {"path": "t.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi"}
+      - {"path": "a.br", "data64": "aGVsbG8sIGhlbGxvLCBoZWxsbwo="}
+  - name: "decompress with -c another format"
+    args: ["brotli", "-dc", "a.br"]
+    files:
+      - {"path": "a.br", "data64": "aGVsbG8sIGhlbGxvLCBoZWxsbwo="}
+  - name: "test a bad window"
+    args: ["brotli", "-tv", "a.br"]
+    files:
+      - {"path": "a.br", "data64": "kR8f2wCIjJRu5iLQg/WXtB6gaATkG1oYbMCBQwJ5m9gdOq1wNjseJyosBRvh1eoPk6I="}
+  - name: "decompress a bad window"
+    args: ["brotli", "-d", "a.br", "t.br"]
+    files:
+      - {"path": "t.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi"}
+      - {"path": "a.br", "data64": "kR8f2wCIjJRu5iLQg/WXtB6gaATkG1oYbMCBQwJ5m9gdOq1wNjseJyosBRvh1eoPk6I="}
+  - name: "decompress with -c a bad window"
+    args: ["brotli", "-dc", "a.br"]
+    files:
+      - {"path": "a.br", "data64": "kR8f2wCIjJRu5iLQg/WXtB6gaATkG1oYbMCBQwJ5m9gdOq1wNjseJyosBRvh1eoPk6I="}
+  - name: "test a bad padding"
+    args: ["brotli", "-tv", "a.br"]
+    files:
+      - {"path": "a.br", "data64": "If////8="}
+  - name: "decompress a bad padding"
+    args: ["brotli", "-d", "a.br", "t.br"]
+    files:
+      - {"path": "t.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi"}
+      - {"path": "a.br", "data64": "If////8="}
+  - name: "decompress with -c a bad padding"
+    args: ["brotli", "-dc", "a.br"]
+    files:
+      - {"path": "a.br", "data64": "If////8="}
+  - name: "test a byte of the end that is missing"
+    args: ["brotli", "-tv", "a.br"]
+    files:
+      - {"path": "a.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5M="}
+  - name: "decompress a byte of the end that is missing"
+    args: ["brotli", "-d", "a.br", "t.br"]
+    files:
+      - {"path": "t.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi"}
+      - {"path": "a.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5M="}
+  - name: "decompress with -c a byte of the end that is missing"
+    args: ["brotli", "-dc", "a.br"]
+    files:
+      - {"path": "a.br", "data64": "H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5M="}
+  - name: "a comment that is too short"
+    args: ["brotli", "-dvc", "-C", "aGVs", "c.br"]
+    files:
+      - {"path": "c.br", "data64": "bxEAaGVsbG8QAAhoaQoD"}
+  - name: "another comment"
+    args: ["brotli", "-d", "-C", "aGVsbGE=", "c.br"]
+    files:
+      - {"path": "c.br", "data64": "bxEAaGVsbG8QAAhoaQoD"}
+  - name: "a comment that is not there"
+    args: ["brotli", "-dc", "-C", "aGVs", "h.br"]
+    files:
+      - {"path": "h.br", "data64": "DwGAaGkKAw=="}
+  - name: "streams one after the other"
+    args: ["brotli", "-dcK", "a.br"]
+    files:
+      - {"path": "a.br", "data64": "DwGAaGkKAx/bAIiMlG7mItCD9Ze0HqBoBOQbWhhswIFDAnmb2B06rXA2Ox4nKiwFG+HV6g+Tog8BgGhpCgM="}
+  - name: "streams and other data"
+    args: ["brotli", "-dK", "a.br"]
+    files:
+      - {"path": "a.br", "data64": "DwGAaGkKAx/bAIiMlG7mItCD9Ze0HqBoBOQbWhhswIFDAnmb2B06rXA2Ox4nKiwFG+HV6g+TomdhcmJhZ2U="}
+  - name: "a stream that ends early after another one"
+    args: ["brotli", "-dcvK", "a.br"]
+    files:
+      - {"path": "a.br", "data64": "DwGAaGkKAx/bAIiMlG7mIg=="}
+  - name: "a terminal"
+    args: ["brotli", "a"]
+    terminal: {"stdout": true}
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "the standard output is a terminal"
+    args: ["brotli", "-c", "a"]
+    terminal: {"stdout": true}
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "the standard input is a terminal"
+    args: ["brotli", "-d"]
+    terminal: {"stdin": true}

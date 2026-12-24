@@ -1,0 +1,101 @@
+# The cases of the applet bzcmp. internal/cmd/appletgolden records the answers
+# of bzcmp of bzip2 1.0.8 to them in golden/bzcmp.yaml. Compressed files are in base64.
+cases:
+  - name: "one file"
+    args: ["bzcmp", "a.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "one file that differs"
+    args: ["bzcmp", "a.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "a", data: "one\nthree\n"}
+  - name: "two equal files"
+    args: ["bzcmp", "a.bz2", "c.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "c.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "two plain files"
+    args: ["bzcmp", "a", "b"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "the first compressed"
+    args: ["bzcmp", "a.bz2", "b"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "the second compressed"
+    args: ["bzcmp", "a", "b.bz2"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+      - {path: "b.bz2", data64: "QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA="}
+  - name: "a file with itself"
+    args: ["bzcmp", "a.bz2", "a.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "three files"
+    args: ["bzcmp", "a", "b", "a.bz2"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+      - {path: "b", data: "one\nthree\n"}
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "no file"
+    args: ["bzcmp"]
+  - name: "a missing file"
+    args: ["bzcmp", "nof.bz2"]
+  - name: "a missing file of two"
+    args: ["bzcmp", "a.bz2", "nof"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "one plain file"
+    args: ["bzcmp", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "one file without the plain one"
+    args: ["bzcmp", "a.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "a file that is not compressed"
+    args: ["bzcmp", "j.bz2", "a"]
+    files:
+      - {path: "j.bz2", data: "junkjunk\n"}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a file that is not compressed alone"
+    args: ["bzcmp", "j.bz2"]
+    files:
+      - {path: "j.bz2", data: "junkjunk\n"}
+      - {path: "j", data: "one\ntwo\n"}
+  - name: "a folder"
+    args: ["bzcmp", "d", "a"]
+    files:
+      - {path: "d", dir: true}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "silent"
+    args: ["bzcmp", "-s", "a.bz2", "b.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b.bz2", data64: "QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA="}
+  - name: "all bytes"
+    args: ["bzcmp", "-l", "a.bz2", "b"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "an end"
+    args: ["bzcmp", "a.bz2", "n"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "n", data: "one"}
+  - name: "an unknown flag"
+    args: ["bzcmp", "--foo", "a.bz2", "b"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "another program"
+    args: ["bzcmp", "a.bz2", "b"]
+    env: ["CMP=echo x"]
+    skip: "the tests in memory have no runner of programs"
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b", data: "one\nthree\n"}

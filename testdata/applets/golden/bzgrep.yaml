@@ -1,0 +1,226 @@
+# The answers of bzgrep (bzip2) 1.0.8 to the cases in testdata/applets/bzgrep.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: bzgrep (bzip2) 1.0.8
+cases:
+- name: a file
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: a plain file
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+- name: no match
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: two files
+  stdout: |
+    a.bz2:one
+    b:one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: two files without names
+  stdout: |
+    one
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: names
+  stdout: |
+    a.bz2
+  stderr: ""
+  status: 1
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b.bz2
+    data64: QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA=
+    mode: "644"
+- name: a file without its suffix
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: a missing file
+  stdout: ""
+  stderr: "bzip2: Can't open input file nof: No such file or directory.\n"
+  status: 1
+- name: a missing file among others
+  stdout: |
+    a.bz2:one
+  stderr: "bzip2: Can't open input file nof: No such file or directory.\n"
+  status: 1
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: the flag -e
+  stdout: |
+    one
+    two
+  stderr: "egrep: warning: egrep is obsolescent; using grep -E\n"
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: the flag -f
+  stdout: |
+    two
+  stderr: "egrep: warning: egrep is obsolescent; using grep -E\n"
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: pat
+    data: |
+      two
+    mode: "644"
+- name: the flag -A
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: the flag -n
+  stdout: |
+    2:two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: a pattern of two words
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: a match in the first file only
+  stdout: |
+    a.bz2:two
+  stderr: ""
+  status: 1
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b.bz2
+    data64: QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA=
+    mode: "644"
+- name: a match in the second file only
+  stdout: |
+    a.bz2:two
+  stderr: ""
+  status: 1
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b.bz2
+    data64: QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA=
+    mode: "644"
+- name: a line without its end
+  stdout: |
+    n.bz2:one
+    a.bz2:one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: n.bz2
+    data64: QlpoOTFBWSZTWbtwGxAAAAEBAAIBoAAhmBmBYXckU4UJC7cBsQA=
+    mode: "644"
+- name: no pattern
+  stdout: "grep through bzip2 files\nusage: bzgrep [grep_options] pattern [files]\n"
+  stderr: ""
+  status: 1
+- name: a flag only
+  stdout: "grep through bzip2 files\nusage: bzgrep [grep_options] pattern [files]\n"
+  stderr: ""
+  status: 1
+- name: count
+  stdout: |
+    a.bz2:1
+    b.bz2:1
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b.bz2
+    data64: QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA=
+    mode: "644"
+- name: a damaged file
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: t.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5Ig==
+    mode: "644"
+- name: the standard input
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+- name: another program
+  stdout: |
+    1:one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"

@@ -1,0 +1,52 @@
+# The cases of the applet zless. internal/cmd/appletgolden records the answers
+# of zless of GNU gzip 1.15 to them in golden/zless.yaml. Compressed files are in base64.
+cases:
+  - name: "a file"
+    args: ["zless", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "two files"
+    args: ["zless", "a.gz", "b"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "a missing file"
+    args: ["zless", "nof"]
+  - name: "a missing file and a file"
+    args: ["zless", "nof", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a cut file"
+    args: ["zless", "t.gz"]
+    files:
+      - {path: "t.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oS"}
+  - name: "a file that is not compressed"
+    args: ["zless", "j.gz"]
+    files:
+      - {path: "j.gz", data: "junkjunk\n"}
+  - name: "a folder"
+    args: ["zless", "d"]
+    files:
+      - {path: "d", dir: true}
+  - name: "an empty file"
+    args: ["zless", "e.gz"]
+    files:
+      - {path: "e.gz", data64: "H4sIAAAAAAAC/wMAAAAAAAAAAAA="}
+  - name: "a line without its end"
+    args: ["zless", "n"]
+    files:
+      - {path: "n", data: "one"}
+  - name: "a file of compress"
+    args: ["zless", "a.Z"]
+    files:
+      - {path: "a.Z", data64: "H52Qb9yUUUDnzhsF"}
+  - name: "a name with a space"
+    args: ["zless", "x y.gz"]
+    files:
+      - {path: "x y.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "the standard input"
+    args: ["zless"]
+    stdin64: "b25lCnR3bwo="
+  - name: "the plain standard input by name"
+    args: ["zless", "-"]
+    stdin64: "b25lCnR3bwo="

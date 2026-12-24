@@ -1,0 +1,1377 @@
+# The answers of OpenSSH_10.6p2 to the cases in testdata/applets/ssh-keygen.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: OpenSSH_10.6p2
+cases:
+- name: an unknown option
+  stdout: ""
+  stderr: "unknown option -- %\r\nusage: ssh-keygen [-q] [-a rounds] [-b bits] [-C comment] [-f output_keyfile]\n                  [-m format] [-N new_passphrase] [-O option]\n                  [-t ecdsa|ecdsa-sk|ed25519|ed25519-sk|mldsa44-ed25519|rsa]\n                  [-w provider] [-Z cipher]\n       ssh-keygen -p [-a rounds] [-f keyfile] [-m format] [-N new_passphrase]\n                   [-P old_passphrase] [-Z cipher]\n       ssh-keygen -i [-f input_keyfile] [-m key_format]\n       ssh-keygen -e [-f input_keyfile] [-m key_format]\n       ssh-keygen -y [-f input_keyfile]\n       ssh-keygen -c [-a rounds] [-C comment] [-f keyfile] [-P passphrase]\n       ssh-keygen -l [-v] [-E fingerprint_hash] [-f input_keyfile]\n       ssh-keygen -B [-f input_keyfile]\n       ssh-keygen -D pkcs11\n       ssh-keygen -F hostname [-lv] [-f known_hosts_file]\n       ssh-keygen -H [-f known_hosts_file]\n       ssh-keygen -K [-a rounds] [-w provider]\n       ssh-keygen -R hostname [-f known_hosts_file]\n       ssh-keygen -r hostname [-g] [-f input_keyfile]\n       ssh-keygen -M generate [-O option] output_file\n       ssh-keygen -M screen [-f input_file] [-O option] output_file\n       ssh-keygen -I certificate_identity -s ca_key [-hU] [-D pkcs11_provider]\n                  [-n principals] [-O option] [-V validity_interval]\n                  [-z serial_number] file ...\n       ssh-keygen -L [-f input_keyfile]\n       ssh-keygen -A [-a rounds] [-f prefix_path]\n       ssh-keygen -k -f krl_file [-u] [-s ca_public] [-z version_number]\n                  file ...\n       ssh-keygen -Q [-l] -f krl_file [file ...]\n       ssh-keygen -Y find-principals -s signature_file -f allowed_signers_file\n       ssh-keygen -Y match-principals -I signer_identity -f allowed_signers_file\n       ssh-keygen -Y check-novalidate -n namespace -s signature_file\n       ssh-keygen -Y sign -f key_file -n namespace file [-O option] ...\n       ssh-keygen -Y verify -f allowed_signers_file -I signer_identity\n                  -n namespace -s signature_file [-r krl_file] [-O option]\n"
+  status: 1
+- name: an option without its value
+  stdout: ""
+  stderr: "option requires an argument -- f\r\nusage: ssh-keygen [-q] [-a rounds] [-b bits] [-C comment] [-f output_keyfile]\n                  [-m format] [-N new_passphrase] [-O option]\n                  [-t ecdsa|ecdsa-sk|ed25519|ed25519-sk|mldsa44-ed25519|rsa]\n                  [-w provider] [-Z cipher]\n       ssh-keygen -p [-a rounds] [-f keyfile] [-m format] [-N new_passphrase]\n                   [-P old_passphrase] [-Z cipher]\n       ssh-keygen -i [-f input_keyfile] [-m key_format]\n       ssh-keygen -e [-f input_keyfile] [-m key_format]\n       ssh-keygen -y [-f input_keyfile]\n       ssh-keygen -c [-a rounds] [-C comment] [-f keyfile] [-P passphrase]\n       ssh-keygen -l [-v] [-E fingerprint_hash] [-f input_keyfile]\n       ssh-keygen -B [-f input_keyfile]\n       ssh-keygen -D pkcs11\n       ssh-keygen -F hostname [-lv] [-f known_hosts_file]\n       ssh-keygen -H [-f known_hosts_file]\n       ssh-keygen -K [-a rounds] [-w provider]\n       ssh-keygen -R hostname [-f known_hosts_file]\n       ssh-keygen -r hostname [-g] [-f input_keyfile]\n       ssh-keygen -M generate [-O option] output_file\n       ssh-keygen -M screen [-f input_file] [-O option] output_file\n       ssh-keygen -I certificate_identity -s ca_key [-hU] [-D pkcs11_provider]\n                  [-n principals] [-O option] [-V validity_interval]\n                  [-z serial_number] file ...\n       ssh-keygen -L [-f input_keyfile]\n       ssh-keygen -A [-a rounds] [-f prefix_path]\n       ssh-keygen -k -f krl_file [-u] [-s ca_public] [-z version_number]\n                  file ...\n       ssh-keygen -Q [-l] -f krl_file [file ...]\n       ssh-keygen -Y find-principals -s signature_file -f allowed_signers_file\n       ssh-keygen -Y match-principals -I signer_identity -f allowed_signers_file\n       ssh-keygen -Y check-novalidate -n namespace -s signature_file\n       ssh-keygen -Y sign -f key_file -n namespace file [-O option] ...\n       ssh-keygen -Y verify -f allowed_signers_file -I signer_identity\n                  -n namespace -s signature_file [-r krl_file] [-O option]\n"
+  status: 1
+- name: a long option
+  stdout: ""
+  stderr: "unknown option -- -\r\nusage: ssh-keygen [-q] [-a rounds] [-b bits] [-C comment] [-f output_keyfile]\n                  [-m format] [-N new_passphrase] [-O option]\n                  [-t ecdsa|ecdsa-sk|ed25519|ed25519-sk|mldsa44-ed25519|rsa]\n                  [-w provider] [-Z cipher]\n       ssh-keygen -p [-a rounds] [-f keyfile] [-m format] [-N new_passphrase]\n                   [-P old_passphrase] [-Z cipher]\n       ssh-keygen -i [-f input_keyfile] [-m key_format]\n       ssh-keygen -e [-f input_keyfile] [-m key_format]\n       ssh-keygen -y [-f input_keyfile]\n       ssh-keygen -c [-a rounds] [-C comment] [-f keyfile] [-P passphrase]\n       ssh-keygen -l [-v] [-E fingerprint_hash] [-f input_keyfile]\n       ssh-keygen -B [-f input_keyfile]\n       ssh-keygen -D pkcs11\n       ssh-keygen -F hostname [-lv] [-f known_hosts_file]\n       ssh-keygen -H [-f known_hosts_file]\n       ssh-keygen -K [-a rounds] [-w provider]\n       ssh-keygen -R hostname [-f known_hosts_file]\n       ssh-keygen -r hostname [-g] [-f input_keyfile]\n       ssh-keygen -M generate [-O option] output_file\n       ssh-keygen -M screen [-f input_file] [-O option] output_file\n       ssh-keygen -I certificate_identity -s ca_key [-hU] [-D pkcs11_provider]\n                  [-n principals] [-O option] [-V validity_interval]\n                  [-z serial_number] file ...\n       ssh-keygen -L [-f input_keyfile]\n       ssh-keygen -A [-a rounds] [-f prefix_path]\n       ssh-keygen -k -f krl_file [-u] [-s ca_public] [-z version_number]\n                  file ...\n       ssh-keygen -Q [-l] -f krl_file [file ...]\n       ssh-keygen -Y find-principals -s signature_file -f allowed_signers_file\n       ssh-keygen -Y match-principals -I signer_identity -f allowed_signers_file\n       ssh-keygen -Y check-novalidate -n namespace -s signature_file\n       ssh-keygen -Y sign -f key_file -n namespace file [-O option] ...\n       ssh-keygen -Y verify -f allowed_signers_file -I signer_identity\n                  -n namespace -s signature_file [-r krl_file] [-O option]\n"
+  status: 1
+- name: two operands
+  stdout: ""
+  stderr: "Too many arguments.\r\nusage: ssh-keygen [-q] [-a rounds] [-b bits] [-C comment] [-f output_keyfile]\n                  [-m format] [-N new_passphrase] [-O option]\n                  [-t ecdsa|ecdsa-sk|ed25519|ed25519-sk|mldsa44-ed25519|rsa]\n                  [-w provider] [-Z cipher]\n       ssh-keygen -p [-a rounds] [-f keyfile] [-m format] [-N new_passphrase]\n                   [-P old_passphrase] [-Z cipher]\n       ssh-keygen -i [-f input_keyfile] [-m key_format]\n       ssh-keygen -e [-f input_keyfile] [-m key_format]\n       ssh-keygen -y [-f input_keyfile]\n       ssh-keygen -c [-a rounds] [-C comment] [-f keyfile] [-P passphrase]\n       ssh-keygen -l [-v] [-E fingerprint_hash] [-f input_keyfile]\n       ssh-keygen -B [-f input_keyfile]\n       ssh-keygen -D pkcs11\n       ssh-keygen -F hostname [-lv] [-f known_hosts_file]\n       ssh-keygen -H [-f known_hosts_file]\n       ssh-keygen -K [-a rounds] [-w provider]\n       ssh-keygen -R hostname [-f known_hosts_file]\n       ssh-keygen -r hostname [-g] [-f input_keyfile]\n       ssh-keygen -M generate [-O option] output_file\n       ssh-keygen -M screen [-f input_file] [-O option] output_file\n       ssh-keygen -I certificate_identity -s ca_key [-hU] [-D pkcs11_provider]\n                  [-n principals] [-O option] [-V validity_interval]\n                  [-z serial_number] file ...\n       ssh-keygen -L [-f input_keyfile]\n       ssh-keygen -A [-a rounds] [-f prefix_path]\n       ssh-keygen -k -f krl_file [-u] [-s ca_public] [-z version_number]\n                  file ...\n       ssh-keygen -Q [-l] -f krl_file [file ...]\n       ssh-keygen -Y find-principals -s signature_file -f allowed_signers_file\n       ssh-keygen -Y match-principals -I signer_identity -f allowed_signers_file\n       ssh-keygen -Y check-novalidate -n namespace -s signature_file\n       ssh-keygen -Y sign -f key_file -n namespace file [-O option] ...\n       ssh-keygen -Y verify -f allowed_signers_file -I signer_identity\n                  -n namespace -s signature_file [-r krl_file] [-O option]\n"
+  status: 1
+- name: a fingerprint of a public key
+  stdout: |
+    256 SHA256:99dkyH27YZCpaH3pvED72ZVglIp+nu4Gp1q4gd9bQsI ed key (ED25519)
+  stderr: ""
+  status: 0
+  files:
+  - path: ed.pub
+    data: |
+      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz ed key
+    mode: "644"
+- name: a fingerprint of a private key
+  stdout: |
+    256 SHA256:99dkyH27YZCpaH3pvED72ZVglIp+nu4Gp1q4gd9bQsI ed key (ED25519)
+  stderr: ""
+  status: 0
+  files:
+  - path: ed
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMwAAAJB4p/uueKf7
+      rgAAAAtzc2gtZWQyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMw
+      AAAECzurh+QIOz4253b5SH2ZG7MLSrO9XoyjTXV6sF+ZYusQc2ntbQuRh1ZA5sgXopvM89
+      cxtDT4WDnXHXtUyKhRMzAAAABmVkIGtleQECAwQFBgc=
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a fingerprint of a locked key
+  stdout: |
+    256 SHA256:kNg4xOF6n4K3vfBeO7E8T32NChm/o4BzdLeAY/ug7AU no comment (ED25519)
+  stderr: ""
+  status: 0
+  files:
+  - path: enc
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAACmFlczI1Ni1jdHIAAAAGYmNyeXB0AAAAGAAAABAVCiZOkC
+      DhmZ9XL8zNImgfAAAAAgAAAAEAAAAzAAAAC3NzaC1lZDI1NTE5AAAAIOg7Z//ltCkAOqQL
+      lvPnKYwTwvTaVdVvYRU1LFss6T8pAAAAkInMLJjmdK8IfXmXuvxh7v9VViDgV4VtHvV1NB
+      6i7sDvLr5EWeLHrWCYn1wfVmsMZM4QZMnZ9LD2aESvSdjL74SzMOvkuRA6qFiU1iVZUoWe
+      DVfu41zaCrW7Ufgo0u8T+AU1SholfHrwlefFTp2sY04XzyNtkKJqJUijzMTym+dKKN/dcT
+      yGAjvzQJKJep3K7w==
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a fingerprint of a PEM key
+  stdout: |
+    1024 SHA256:pBpd/sqpUty/odr276bLNnBPglseHfDC/YiYmyt0SOA no comment (RSA)
+  stderr: ""
+  status: 0
+  files:
+  - path: pem
+    data: |
+      -----BEGIN RSA PRIVATE KEY-----
+      MIICXQIBAAKBgQDnQ1KRZn4oTrKZBqz2BQmiTvILmEEA1D36m5AUB22hJaO1dpA9
+      XhTEXsPmeUKx0Z5pD18FU3ZMhCEYEOnwQ3KxPpnnxCRjt6Wfhw32nmglPnYSurHc
+      8ZXqMESVFQ4ARhdhXD8DSdCO4+AqNQ1SbJxSxw6115uTBnNxscG1EZNWMQIDAQAB
+      AoGAKZ1KsVFhKD2pE7JI02hqqGNOWNnH8K9Ai+UMUx5XEuVkBRZVtEVGtWNcGw/8
+      +WR//eW/MoUnR3OLRPpeLlbkvzqscZYF+QV6mEiHYWV3LsGib05M4mo0DndfhhRa
+      m+MAbzNXCRn/ic43+h2Z0T3O2mSfUgMRuRUCDmfMNhv0YAECQQD5v6eUggsq3F0h
+      z035NTbjuLwlWq4XEvdcvl1u47uOh/O5/EXXCCNirDkX2tR3z3y+CEDFn0qSOmy/
+      8Cl7u9IBAkEA7Q03CXWxJr8EuJEKnazsjoIvjvneDiTlVh5bg1SzshrJs5QRzdra
+      p2RBkoHyKovs56qkKu75DX+apQvgSRgkMQJBAMpqJuwaKernByRr3Apqsr4F75dm
+      00ooOQuVziwdrtlqHoNSj1gkZGmIpA1Ncn5YUAXEspp46/twFsvJXhXGuAECQQCi
+      L4NzVnGxB8pMGPhBbvmeexXc5bn2xWmfZT/JeB9GASv1UJ5p0I3/LwnqGjw8veWF
+      j2uo8D237ZE50QlQGVNRAkAeSTqVEfuW82KGf6rn7gs/dUWNxZJ5jRASwFnv6oDd
+      kBnaoMz/6EkVi+Tm4R59GARNN3/u0CrLy/OQxR545fsO
+      -----END RSA PRIVATE KEY-----
+    mode: "600"
+- name: a fingerprint with MD5
+  stdout: |
+    2048 MD5:29:5c:c3:89:b9:bb:3b:40:d7:b6:0b:e9:9c:36:ac:65 rsa (RSA)
+  stderr: ""
+  status: 0
+  files:
+  - path: rsa.pub
+    data: |
+      ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R rsa
+    mode: "644"
+- name: a fingerprint with SHA512
+  stdout: |
+    384 SHA512:6Al3XS7F0n7KiPGREM1nFm5F6Q4eMA/jmaHdQwCqZCuHYz/RUwDeKoqYRRrLvyjI24y3qBJQL6g7XNELRu2BKg ec (ECDSA)
+  stderr: ""
+  status: 0
+  files:
+  - path: ec.pub
+    data: |
+      ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ== ec
+    mode: "644"
+- name: a bad hash
+  stdout: ""
+  stderr: "Invalid hash algorithm \"crc\"\r\n"
+  status: 255
+  files:
+  - path: ec.pub
+    data: |
+      ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ== ec
+    mode: "644"
+- name: randomart
+  stdout: |
+    256 SHA256:99dkyH27YZCpaH3pvED72ZVglIp+nu4Gp1q4gd9bQsI ed key (ED25519)
+    +--[ED25519 256]--+
+    |                 |
+    |              .  |
+    |             o   |
+    |      .   . o.oo |
+    |       ESo.o *o =|
+    |      . =o+o+ +++|
+    |     . o *+B.o.=o|
+    |      . *.=.B.+ +|
+    |       +.o== *.o |
+    +----[SHA256]-----+
+  stderr: ""
+  status: 0
+  files:
+  - path: ed.pub
+    data: |
+      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz ed key
+    mode: "644"
+- name: randomart of RSA with MD5
+  stdout: |
+    2048 MD5:29:5c:c3:89:b9:bb:3b:40:d7:b6:0b:e9:9c:36:ac:65 rsa (RSA)
+    +---[RSA 2048]----+
+    |                 |
+    |       + .       |
+    |      o.=        |
+    |    ...ooo       |
+    |   . .+oS.       |
+    |    . oo.        |
+    |     =Eo .       |
+    |     oO..        |
+    |    .oo+         |
+    +------[MD5]------+
+  stderr: ""
+  status: 0
+  files:
+  - path: rsa.pub
+    data: |
+      ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R rsa
+    mode: "644"
+- name: bubblebabble
+  stdout: |
+    384 xukov-zemim-gimun-fykof-sabut-gazul-libop-vuhap-fekyz-zynuh-zaxux ec (ECDSA)
+  stderr: ""
+  status: 0
+  files:
+  - path: ec.pub
+    data: |
+      ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ== ec
+    mode: "644"
+- name: fingerprints of many keys
+  stdout: |
+    256 SHA256:99dkyH27YZCpaH3pvED72ZVglIp+nu4Gp1q4gd9bQsI plain.example,10.0.0.1 (ED25519)
+    384 SHA256:PHS4IBBepcVi/jDcFjVdDKAQBQ2VpLrgkzxKDmxqz2A [port.example]:2222 (ECDSA)
+  stderr: ""
+  status: 0
+  files:
+  - path: known
+    data: "plain.example,10.0.0.1 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n# note\n[port.example]:2222 ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n@cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo\n@revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R\n"
+    mode: "644"
+- name: a fingerprint of the standard input
+  stdout: |
+    256 SHA256:99dkyH27YZCpaH3pvED72ZVglIp+nu4Gp1q4gd9bQsI ed key (ED25519)
+  stderr: ""
+  status: 0
+- name: a fingerprint of a certificate
+  stdout: |
+    256 SHA256:99dkyH27YZCpaH3pvED72ZVglIp+nu4Gp1q4gd9bQsI ed key (ED25519-CERT)
+  stderr: ""
+  status: 0
+  files:
+  - path: user-cert.pub
+    data: |
+      ssh-ed25519-cert-v01@openssh.com AAAAIHNzaC1lZDI1NTE5LWNlcnQtdjAxQG9wZW5zc2guY29tAAAAIClVgj/iInsHID5NtaxAYzorT9rUED1Oq0WMYjIv5VmTAAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMzAAAAAAAAACoAAAABAAAAB3VzZXIgaWQAAAAQAAAABWFsaWNlAAAAA2JvYgAAAABeC+EAAAAAAHDb2IAAAABGAAAADWZvcmNlLWNvbW1hbmQAAAANAAAACS9iaW4vdHJ1ZQAAAA5zb3VyY2UtYWRkcmVzcwAAAA4AAAAKMTAuMC4wLjAvOAAAABIAAAAKcGVybWl0LXB0eQAAAAAAAAAAAAAAMwAAAAtzc2gtZWQyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaAAAAFMAAAALc3NoLWVkMjU1MTkAAABA7k8sUIhqt0YZixj2xMxylb64eGHUFIkhsC5xvVM7XrfQMa3Lalu5jiK9oICYkV2QMjHalB/wAiLzO61Gvl+XDQ== ed key
+    mode: "644"
+- name: a fingerprint of a missing file
+  stdout: ""
+  stderr: "ssh-keygen: none: No such file or directory\r\n"
+  status: 255
+- name: a fingerprint of a file with no key
+  stdout: ""
+  stderr: "x is not a public key file.\r\n"
+  status: 255
+  files:
+  - path: x
+    data: |
+      no key here
+    mode: "644"
+- name: a fingerprint of an empty file
+  stdout: ""
+  stderr: "x is not a public key file.\r\n"
+  status: 255
+  files:
+  - path: x
+    mode: "644"
+- name: the public key
+  stdout: |
+    ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz ed key
+  stderr: ""
+  status: 0
+  files:
+  - path: ed
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMwAAAJB4p/uueKf7
+      rgAAAAtzc2gtZWQyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMw
+      AAAECzurh+QIOz4253b5SH2ZG7MLSrO9XoyjTXV6sF+ZYusQc2ntbQuRh1ZA5sgXopvM89
+      cxtDT4WDnXHXtUyKhRMzAAAABmVkIGtleQECAwQFBgc=
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: the public key of RSA
+  stdout: |
+    ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R rsa
+  stderr: ""
+  status: 0
+  files:
+  - path: rsa
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAABFwAAAAdzc2gtcn
+      NhAAAAAwEAAQAAAQEA5T2snqVua5YYxYzL+0rs/OUalHDG/5DLR7hEjz38cCL8gPgP3vPZ
+      +29uou8J/ZedXbE1lbr1IxTZfyC+ytt1NmqCg6tE96mkyjKVTiUopjilwlt0BlojysYR1n
+      spSDoAVBgklt+dLHi7kykjh4N4tDDLJfYmwtnZxMwEXVdacePopS4R00p5RQ199tByPSYk
+      qg7cCvUW/lq/0CX5/Ifqm/B7hXkRvKRebH638dAq7JU/eVVoy7opOhogsbbMFuJ2DtmKp7
+      UnIFpbvl0fzSinFXgys3/00Z/4Anflig7ckK3xcvYcSzer26HAuALTV519m09YSl6DYfuC
+      L1Fhda6fUQAAA7gVx81vFcfNbwAAAAdzc2gtcnNhAAABAQDlPayepW5rlhjFjMv7Suz85R
+      qUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3
+      qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzA
+      RdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0Crs
+      lT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9h
+      xLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9RAAAAAwEAAQAAAQBJKsGtUyTmrt4SM4mp
+      l7UDVMaCiWpiiJ7xMbWkOIcZbXlFWqeKJC+3ak4YMA5yw9EE5fox4525SD7RLiznR1tmdm
+      FY0DHvkFRZ+wIfkomiYCM74P+rxVp2LnjkCaRX+rc/IAORqiaa2qAX7MH7zzEX5hj48VNW
+      zryMbQeZmTdzcM2COAaxes62efNKuiXD4OjNZUddHwtRPdAklJILq+/3fyI+R/OoXStHxF
+      GEwloYU2tUR+4J/mWHGFmw5pHlKEch4EWPXT7xJLjTS98Gm1ikANxtjg3O9mqfv2nxOtXp
+      BKlkSJ/RyfdKon+p8F1uqWpTIUFyM5khz1uc+sih6rEfAAAAgAZvgYpyf0AZkh1NrsBd+G
+      p04qXou+B9DPw/a0sawOomXN2zAudwcxKAIoK1eKF1iyNg30o9CkvRhMVKvsEQdpgVSygO
+      uXtqPg5hmZ3/cxMeJxThVfciPIcXtuB9ONYZniUxt4eC1/mtihEK1dFmAvpWdm+9omX089
+      kWrBGdP7GrAAAAgQD7Rj18ISnrwAhsdBwdAaje5SwgTHMzIWamTETAa2veM/azZ4aJSH7I
+      aTshTbvIjzPo/Yi1nD42BoGK+mZFUhpHc4EUiTtfPDnP5jlkKmdrdUmwrD5x7DXVeK7BhR
+      iTSoECGZ+mi/nwTpxJJV/7/cbqNbwaue4WR1p2J5MIV8t6UwAAAIEA6Y1apSi+RMttHHfQ
+      Fw9o+QFQA68CJREOvQFVqTQ4GPhHf+3MbEOyTZqnXBpcWUaEt7RIkx8URVQXRMw7sVsnrQ
+      wuGsM+6m3/ox2djsaN3VqckGELVsnG9QoU/8LKeHF8pVGQ6PfN47wkcgFI1yegEL5XJfNQ
+      XPsYuP/vxauX80sAAAADcnNh
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: the public key of ECDSA
+  stdout: |
+    ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ== ec
+  stderr: ""
+  status: 0
+  files:
+  - path: ec
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAiAAAABNlY2RzYS
+      1zaGEyLW5pc3RwMzg0AAAACG5pc3RwMzg0AAAAYQR+KWJfgSUQCMUCR4Hb/HWetonNvL6z
+      0ZUR/ibv6Sebbd2X0PqJXg8PI1fMUFjp1A/KoYnAaDHPDwC2g3pLEL/uJ9uoGWpwk9RpBL
+      +OfmmiZNWmBFwL8ymvlIxZBdS9r1EAAADQCim+2gopvtoAAAATZWNkc2Etc2hhMi1uaXN0
+      cDM4NAAAAAhuaXN0cDM4NAAAAGEEfiliX4ElEAjFAkeB2/x1nraJzby+s9GVEf4m7+knm2
+      3dl9D6iV4PDyNXzFBY6dQPyqGJwGgxzw8AtoN6SxC/7ifbqBlqcJPUaQS/jn5pomTVpgRc
+      C/Mpr5SMWQXUva9RAAAAMFSnbW4GvxhdkQcJ5oewytnOV0klycefQtrvwehMDHq1sF0HRY
+      MlQsqXcXv2p1tqQgAAAAJlYwECAwQFBg==
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: the public key of a PEM key
+  stdout: |
+    ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQDnQ1KRZn4oTrKZBqz2BQmiTvILmEEA1D36m5AUB22hJaO1dpA9XhTEXsPmeUKx0Z5pD18FU3ZMhCEYEOnwQ3KxPpnnxCRjt6Wfhw32nmglPnYSurHc8ZXqMESVFQ4ARhdhXD8DSdCO4+AqNQ1SbJxSxw6115uTBnNxscG1EZNWMQ==
+  stderr: ""
+  status: 0
+  files:
+  - path: pem
+    data: |
+      -----BEGIN RSA PRIVATE KEY-----
+      MIICXQIBAAKBgQDnQ1KRZn4oTrKZBqz2BQmiTvILmEEA1D36m5AUB22hJaO1dpA9
+      XhTEXsPmeUKx0Z5pD18FU3ZMhCEYEOnwQ3KxPpnnxCRjt6Wfhw32nmglPnYSurHc
+      8ZXqMESVFQ4ARhdhXD8DSdCO4+AqNQ1SbJxSxw6115uTBnNxscG1EZNWMQIDAQAB
+      AoGAKZ1KsVFhKD2pE7JI02hqqGNOWNnH8K9Ai+UMUx5XEuVkBRZVtEVGtWNcGw/8
+      +WR//eW/MoUnR3OLRPpeLlbkvzqscZYF+QV6mEiHYWV3LsGib05M4mo0DndfhhRa
+      m+MAbzNXCRn/ic43+h2Z0T3O2mSfUgMRuRUCDmfMNhv0YAECQQD5v6eUggsq3F0h
+      z035NTbjuLwlWq4XEvdcvl1u47uOh/O5/EXXCCNirDkX2tR3z3y+CEDFn0qSOmy/
+      8Cl7u9IBAkEA7Q03CXWxJr8EuJEKnazsjoIvjvneDiTlVh5bg1SzshrJs5QRzdra
+      p2RBkoHyKovs56qkKu75DX+apQvgSRgkMQJBAMpqJuwaKernByRr3Apqsr4F75dm
+      00ooOQuVziwdrtlqHoNSj1gkZGmIpA1Ncn5YUAXEspp46/twFsvJXhXGuAECQQCi
+      L4NzVnGxB8pMGPhBbvmeexXc5bn2xWmfZT/JeB9GASv1UJ5p0I3/LwnqGjw8veWF
+      j2uo8D237ZE50QlQGVNRAkAeSTqVEfuW82KGf6rn7gs/dUWNxZJ5jRASwFnv6oDd
+      kBnaoMz/6EkVi+Tm4R59GARNN3/u0CrLy/OQxR545fsO
+      -----END RSA PRIVATE KEY-----
+    mode: "600"
+- name: the public key of a locked key
+  stdout: |
+    ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOg7Z//ltCkAOqQLlvPnKYwTwvTaVdVvYRU1LFss6T8p locked
+  stderr: ""
+  status: 0
+  files:
+  - path: enc
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAACmFlczI1Ni1jdHIAAAAGYmNyeXB0AAAAGAAAABAVCiZOkC
+      DhmZ9XL8zNImgfAAAAAgAAAAEAAAAzAAAAC3NzaC1lZDI1NTE5AAAAIOg7Z//ltCkAOqQL
+      lvPnKYwTwvTaVdVvYRU1LFss6T8pAAAAkInMLJjmdK8IfXmXuvxh7v9VViDgV4VtHvV1NB
+      6i7sDvLr5EWeLHrWCYn1wfVmsMZM4QZMnZ9LD2aESvSdjL74SzMOvkuRA6qFiU1iVZUoWe
+      DVfu41zaCrW7Ufgo0u8T+AU1SholfHrwlefFTp2sY04XzyNtkKJqJUijzMTym+dKKN/dcT
+      yGAjvzQJKJep3K7w==
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a wrong passphrase
+  stdout: ""
+  stderr: "Load key \"enc\": incorrect passphrase supplied to decrypt private key\r\n"
+  status: 255
+  files:
+  - path: enc
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAACmFlczI1Ni1jdHIAAAAGYmNyeXB0AAAAGAAAABAVCiZOkC
+      DhmZ9XL8zNImgfAAAAAgAAAAEAAAAzAAAAC3NzaC1lZDI1NTE5AAAAIOg7Z//ltCkAOqQL
+      lvPnKYwTwvTaVdVvYRU1LFss6T8pAAAAkInMLJjmdK8IfXmXuvxh7v9VViDgV4VtHvV1NB
+      6i7sDvLr5EWeLHrWCYn1wfVmsMZM4QZMnZ9LD2aESvSdjL74SzMOvkuRA6qFiU1iVZUoWe
+      DVfu41zaCrW7Ufgo0u8T+AU1SholfHrwlefFTp2sY04XzyNtkKJqJUijzMTym+dKKN/dcT
+      yGAjvzQJKJep3K7w==
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: an open mode
+  stdout: ""
+  stderr: "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\r\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\r\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\r\nPermissions 0644 for 'ed' are too open.\r\nIt is required that your private key files are NOT accessible by others.\r\nThis private key will be ignored.\r\nLoad key \"ed\": bad permissions\r\n"
+  status: 255
+  files:
+  - path: ed
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMwAAAJB4p/uueKf7
+      rgAAAAtzc2gtZWQyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMw
+      AAAECzurh+QIOz4253b5SH2ZG7MLSrO9XoyjTXV6sF+ZYusQc2ntbQuRh1ZA5sgXopvM89
+      cxtDT4WDnXHXtUyKhRMzAAAABmVkIGtleQECAwQFBgc=
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "644"
+- name: a mode open to the group
+  stdout: ""
+  stderr: "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\r\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\r\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\r\nPermissions 0640 for 'ed' are too open.\r\nIt is required that your private key files are NOT accessible by others.\r\nThis private key will be ignored.\r\nLoad key \"ed\": bad permissions\r\n"
+  status: 255
+  files:
+  - path: ed
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMwAAAJB4p/uueKf7
+      rgAAAAtzc2gtZWQyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMw
+      AAAECzurh+QIOz4253b5SH2ZG7MLSrO9XoyjTXV6sF+ZYusQc2ntbQuRh1ZA5sgXopvM89
+      cxtDT4WDnXHXtUyKhRMzAAAABmVkIGtleQECAwQFBgc=
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "640"
+- name: the public key of a missing file
+  stdout: ""
+  stderr: "none: No such file or directory\r\n"
+  status: 255
+- name: the public key of a public key
+  stdout: ""
+  stderr: "Load key \"k\": invalid format\r\n"
+  status: 255
+  files:
+  - path: k
+    data: |
+      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz ed key
+    mode: "600"
+- name: a wrong old passphrase
+  stdout: ""
+  stderr: "Failed to load key enc: incorrect passphrase supplied to decrypt private key\r\n"
+  status: 255
+  files:
+  - path: enc
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAACmFlczI1Ni1jdHIAAAAGYmNyeXB0AAAAGAAAABAVCiZOkC
+      DhmZ9XL8zNImgfAAAAAgAAAAEAAAAzAAAAC3NzaC1lZDI1NTE5AAAAIOg7Z//ltCkAOqQL
+      lvPnKYwTwvTaVdVvYRU1LFss6T8pAAAAkInMLJjmdK8IfXmXuvxh7v9VViDgV4VtHvV1NB
+      6i7sDvLr5EWeLHrWCYn1wfVmsMZM4QZMnZ9LD2aESvSdjL74SzMOvkuRA6qFiU1iVZUoWe
+      DVfu41zaCrW7Ufgo0u8T+AU1SholfHrwlefFTp2sY04XzyNtkKJqJUijzMTym+dKKN/dcT
+      yGAjvzQJKJep3K7w==
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a wrong passphrase for the comment
+  stdout: ""
+  stderr: "Cannot load private key \"enc\": incorrect passphrase supplied to decrypt private key\r\n"
+  status: 255
+  files:
+  - path: enc
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAACmFlczI1Ni1jdHIAAAAGYmNyeXB0AAAAGAAAABAVCiZOkC
+      DhmZ9XL8zNImgfAAAAAgAAAAEAAAAzAAAAC3NzaC1lZDI1NTE5AAAAIOg7Z//ltCkAOqQL
+      lvPnKYwTwvTaVdVvYRU1LFss6T8pAAAAkInMLJjmdK8IfXmXuvxh7v9VViDgV4VtHvV1NB
+      6i7sDvLr5EWeLHrWCYn1wfVmsMZM4QZMnZ9LD2aESvSdjL74SzMOvkuRA6qFiU1iVZUoWe
+      DVfu41zaCrW7Ufgo0u8T+AU1SholfHrwlefFTp2sY04XzyNtkKJqJUijzMTym+dKKN/dcT
+      yGAjvzQJKJep3K7w==
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: an unknown type
+  stdout: ""
+  stderr: "unknown key type dog\r\n"
+  status: 255
+- name: the old type DSA
+  stdout: ""
+  stderr: "unknown key type dsa\r\n"
+  status: 255
+- name: too few bits of RSA
+  stdout: ""
+  stderr: "Invalid RSA key length: minimum is 1024 bits\r\n"
+  status: 255
+- name: too many bits of RSA
+  stdout: ""
+  stderr: "Invalid RSA key length: maximum is 16384 bits\r\n"
+  status: 255
+- name: bad bits of ECDSA
+  stdout: ""
+  stderr: "Invalid ECDSA key length: valid lengths are 256, 384 or 521 bits\r\n"
+  status: 255
+- name: bits that are no number
+  stdout: ""
+  stderr: "Bits has bad value x (invalid)\r\n"
+  status: 255
+- name: a file that is there
+  stdout: "Generating public/private ed25519 key pair.\ned already exists.\nOverwrite (y/n)? "
+  stderr: ""
+  status: 1
+  files:
+  - path: ed
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMwAAAJB4p/uueKf7
+      rgAAAAtzc2gtZWQyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMw
+      AAAECzurh+QIOz4253b5SH2ZG7MLSrO9XoyjTXV6sF+ZYusQc2ntbQuRh1ZA5sgXopvM89
+      cxtDT4WDnXHXtUyKhRMzAAAABmVkIGtleQECAwQFBgc=
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a folder that is not there
+  stdout: ""
+  stderr: "Saving key \"no/x\" failed: No such file or directory\r\n"
+  status: 1
+- name: export to PKCS8
+  stdout: |
+    -----BEGIN PUBLIC KEY-----
+    MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5T2snqVua5YYxYzL+0rs
+    /OUalHDG/5DLR7hEjz38cCL8gPgP3vPZ+29uou8J/ZedXbE1lbr1IxTZfyC+ytt1
+    NmqCg6tE96mkyjKVTiUopjilwlt0BlojysYR1nspSDoAVBgklt+dLHi7kykjh4N4
+    tDDLJfYmwtnZxMwEXVdacePopS4R00p5RQ199tByPSYkqg7cCvUW/lq/0CX5/Ifq
+    m/B7hXkRvKRebH638dAq7JU/eVVoy7opOhogsbbMFuJ2DtmKp7UnIFpbvl0fzSin
+    FXgys3/00Z/4Anflig7ckK3xcvYcSzer26HAuALTV519m09YSl6DYfuCL1Fhda6f
+    UQIDAQAB
+    -----END PUBLIC KEY-----
+  stderr: ""
+  status: 0
+  files:
+  - path: rsa.pub
+    data: |
+      ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R rsa
+    mode: "644"
+- name: export to PEM
+  stdout: |
+    -----BEGIN RSA PUBLIC KEY-----
+    MIIBCgKCAQEA5T2snqVua5YYxYzL+0rs/OUalHDG/5DLR7hEjz38cCL8gPgP3vPZ
+    +29uou8J/ZedXbE1lbr1IxTZfyC+ytt1NmqCg6tE96mkyjKVTiUopjilwlt0Bloj
+    ysYR1nspSDoAVBgklt+dLHi7kykjh4N4tDDLJfYmwtnZxMwEXVdacePopS4R00p5
+    RQ199tByPSYkqg7cCvUW/lq/0CX5/Ifqm/B7hXkRvKRebH638dAq7JU/eVVoy7op
+    OhogsbbMFuJ2DtmKp7UnIFpbvl0fzSinFXgys3/00Z/4Anflig7ckK3xcvYcSzer
+    26HAuALTV519m09YSl6DYfuCL1Fhda6fUQIDAQAB
+    -----END RSA PUBLIC KEY-----
+  stderr: ""
+  status: 0
+  files:
+  - path: rsa.pub
+    data: |
+      ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R rsa
+    mode: "644"
+- name: export of ECDSA to PKCS8
+  stdout: |
+    -----BEGIN PUBLIC KEY-----
+    MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEfiliX4ElEAjFAkeB2/x1nraJzby+s9GV
+    Ef4m7+knm23dl9D6iV4PDyNXzFBY6dQPyqGJwGgxzw8AtoN6SxC/7ifbqBlqcJPU
+    aQS/jn5pomTVpgRcC/Mpr5SMWQXUva9R
+    -----END PUBLIC KEY-----
+  stderr: ""
+  status: 0
+  files:
+  - path: ec.pub
+    data: |
+      ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ== ec
+    mode: "644"
+- name: export of Ed25519 to PEM
+  stdout: ""
+  stderr: "do_convert_to_pem: unsupported key type ED25519\r\n"
+  status: 255
+  files:
+  - path: ed.pub
+    data: |
+      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz ed key
+    mode: "644"
+- name: export to a bad format
+  stdout: ""
+  stderr: "Unsupported conversion format \"dog\"\r\n"
+  status: 255
+  files:
+  - path: ed.pub
+    data: |
+      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz ed key
+    mode: "644"
+- name: import from RFC 4716
+  stdout: |
+    ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+  stderr: ""
+  status: 0
+  files:
+  - path: ed.rfc
+    data: "---- BEGIN SSH2 PUBLIC KEY ----\nComment: \"256-bit ED25519, converted by user@host from OpenSSH\"\nAAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n---- END SSH2 PUBLIC KEY ----\n"
+    mode: "644"
+- name: import from PKCS8
+  stdout: |
+    ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R
+  stderr: ""
+  status: 0
+  files:
+  - path: rsa.pkcs8
+    data: |
+      -----BEGIN PUBLIC KEY-----
+      MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5T2snqVua5YYxYzL+0rs
+      /OUalHDG/5DLR7hEjz38cCL8gPgP3vPZ+29uou8J/ZedXbE1lbr1IxTZfyC+ytt1
+      NmqCg6tE96mkyjKVTiUopjilwlt0BlojysYR1nspSDoAVBgklt+dLHi7kykjh4N4
+      tDDLJfYmwtnZxMwEXVdacePopS4R00p5RQ199tByPSYkqg7cCvUW/lq/0CX5/Ifq
+      m/B7hXkRvKRebH638dAq7JU/eVVoy7opOhogsbbMFuJ2DtmKp7UnIFpbvl0fzSin
+      FXgys3/00Z/4Anflig7ckK3xcvYcSzer26HAuALTV519m09YSl6DYfuCL1Fhda6f
+      UQIDAQAB
+      -----END PUBLIC KEY-----
+    mode: "644"
+- name: import of ECDSA from PKCS8
+  stdout: |
+    ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==
+  stderr: ""
+  status: 0
+  files:
+  - path: ec.pkcs8
+    data: |
+      -----BEGIN PUBLIC KEY-----
+      MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEfiliX4ElEAjFAkeB2/x1nraJzby+s9GV
+      Ef4m7+knm23dl9D6iV4PDyNXzFBY6dQPyqGJwGgxzw8AtoN6SxC/7ifbqBlqcJPU
+      aQS/jn5pomTVpgRcC/Mpr5SMWQXUva9R
+      -----END PUBLIC KEY-----
+    mode: "644"
+- name: import from PEM
+  stdout: |
+    ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R
+  stderr: ""
+  status: 0
+  files:
+  - path: rsa.pem
+    data: |
+      -----BEGIN RSA PUBLIC KEY-----
+      MIIBCgKCAQEA5T2snqVua5YYxYzL+0rs/OUalHDG/5DLR7hEjz38cCL8gPgP3vPZ
+      +29uou8J/ZedXbE1lbr1IxTZfyC+ytt1NmqCg6tE96mkyjKVTiUopjilwlt0Bloj
+      ysYR1nspSDoAVBgklt+dLHi7kykjh4N4tDDLJfYmwtnZxMwEXVdacePopS4R00p5
+      RQ199tByPSYkqg7cCvUW/lq/0CX5/Ifqm/B7hXkRvKRebH638dAq7JU/eVVoy7op
+      OhogsbbMFuJ2DtmKp7UnIFpbvl0fzSinFXgys3/00Z/4Anflig7ckK3xcvYcSzer
+      26HAuALTV519m09YSl6DYfuCL1Fhda6fUQIDAQAB
+      -----END RSA PUBLIC KEY-----
+    mode: "644"
+- name: import of a file with no key
+  stdout: ""
+  stderr: "do_convert_from_ssh2: base64 decode: invalid format\r\n"
+  status: 255
+  files:
+  - path: msg
+    data: |
+      hello
+    mode: "644"
+- name: import of a missing file
+  stdout: ""
+  stderr: "ssh-keygen: none: No such file or directory\r\n"
+  status: 255
+- name: find a host
+  stdout: "# Host plain.example found: line 1 \nplain.example,10.0.0.1 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: known
+    data: "plain.example,10.0.0.1 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n# note\n[port.example]:2222 ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n@cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo\n@revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R\n"
+    mode: "644"
+- name: find an address
+  stdout: "# Host 10.0.0.1 found: line 1 \nplain.example,10.0.0.1 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: known
+    data: "plain.example,10.0.0.1 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n# note\n[port.example]:2222 ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n@cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo\n@revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R\n"
+    mode: "644"
+- name: find a host with a port
+  stdout: "# Host [port.example]:2222 found: line 3 \n[port.example]:2222 ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: known
+    data: "plain.example,10.0.0.1 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n# note\n[port.example]:2222 ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n@cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo\n@revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R\n"
+    mode: "644"
+- name: find a host of an authority
+  stdout: "# Host a.ca.example found: line 4 CA\n@cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: known
+    data: "plain.example,10.0.0.1 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n# note\n[port.example]:2222 ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n@cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo\n@revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R\n"
+    mode: "644"
+- name: find a revoked host
+  stdout: "# Host bad.example found: line 5 REVOKED\n@revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: known
+    data: "plain.example,10.0.0.1 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n# note\n[port.example]:2222 ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n@cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo\n@revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R\n"
+    mode: "644"
+- name: find a host that is not there
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: known
+    data: "plain.example,10.0.0.1 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n# note\n[port.example]:2222 ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n@cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo\n@revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R\n"
+    mode: "644"
+- name: find a hashed host
+  stdout: "# Host plain.example found: line 1 \n|1|VEP8Vde6dDDRLCqvFfjqPaG8xMk=|d6R6j/ZA/RqlR+AtP8A8f8ldO2k= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: hashed
+    data: "|1|VEP8Vde6dDDRLCqvFfjqPaG8xMk=|d6R6j/ZA/RqlR+AtP8A8f8ldO2k= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n|1|1/X68h3YlsNxtx9ORtT/lhV8st0=|HlZH2SpC6dSYdrKBwp75lsJFVtw= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n# note\n|1|+JCjr3DtpptBs0PcjFVm6zXwEwU=|5GehFJ2fE8OFnHaa8ARKx3PG4U0= ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n@cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo\n@revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R\n"
+    mode: "644"
+- name: find a hashed host with a port
+  stdout: "# Host [port.example]:2222 found: line 4 \n|1|+JCjr3DtpptBs0PcjFVm6zXwEwU=|5GehFJ2fE8OFnHaa8ARKx3PG4U0= ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: hashed
+    data: "|1|VEP8Vde6dDDRLCqvFfjqPaG8xMk=|d6R6j/ZA/RqlR+AtP8A8f8ldO2k= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n|1|1/X68h3YlsNxtx9ORtT/lhV8st0=|HlZH2SpC6dSYdrKBwp75lsJFVtw= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n# note\n|1|+JCjr3DtpptBs0PcjFVm6zXwEwU=|5GehFJ2fE8OFnHaa8ARKx3PG4U0= ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n@cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo\n@revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R\n"
+    mode: "644"
+- name: find with fingerprints
+  stdout: "# Host plain.example found: line 1 \nplain.example ED25519 SHA256:99dkyH27YZCpaH3pvED72ZVglIp+nu4Gp1q4gd9bQsI\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: known
+    data: "plain.example,10.0.0.1 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n# note\n[port.example]:2222 ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n@cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo\n@revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R\n"
+    mode: "644"
+- name: find with randomart
+  stdout: "# Host 10.0.0.1 found: line 2 \n10.0.0.1 ED25519 SHA256:99dkyH27YZCpaH3pvED72ZVglIp+nu4Gp1q4gd9bQsI\n+--[ED25519 256]--+\n|                 |\n|              .  |\n|             o   |\n|      .   . o.oo |\n|       ESo.o *o =|\n|      . =o+o+ +++|\n|     . o *+B.o.=o|\n|      . *.=.B.+ +|\n|       +.o== *.o |\n+----[SHA256]-----+\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: hashed
+    data: "|1|VEP8Vde6dDDRLCqvFfjqPaG8xMk=|d6R6j/ZA/RqlR+AtP8A8f8ldO2k= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n|1|1/X68h3YlsNxtx9ORtT/lhV8st0=|HlZH2SpC6dSYdrKBwp75lsJFVtw= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n# note\n|1|+JCjr3DtpptBs0PcjFVm6zXwEwU=|5GehFJ2fE8OFnHaa8ARKx3PG4U0= ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n@cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo\n@revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R\n"
+    mode: "644"
+- name: find quietly
+  stdout: |
+    plain.example,10.0.0.1 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+  stderr: ""
+  status: 0
+  files:
+  - path: known
+    data: "plain.example,10.0.0.1 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n# note\n[port.example]:2222 ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n@cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo\n@revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R\n"
+    mode: "644"
+- name: find in a missing file
+  stdout: ""
+  stderr: "Cannot stat none: No such file or directory\r\n"
+  status: 255
+- name: remove a host
+  stdout: "# Host plain.example found: line 1\nknown updated.\nOriginal contents retained as known.old\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: known
+    data: "# note\n[port.example]:2222 ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n@cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo\n@revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R\n"
+    mode: "644"
+  - path: known.old
+    data: "plain.example,10.0.0.1 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n# note\n[port.example]:2222 ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n@cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo\n@revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R\n"
+    mode: "644"
+- name: remove a hashed host
+  stdout: "# Host plain.example found: line 1\nhashed updated.\nOriginal contents retained as hashed.old\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: hashed
+    data: "|1|1/X68h3YlsNxtx9ORtT/lhV8st0=|HlZH2SpC6dSYdrKBwp75lsJFVtw= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n# note\n|1|+JCjr3DtpptBs0PcjFVm6zXwEwU=|5GehFJ2fE8OFnHaa8ARKx3PG4U0= ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n@cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo\n@revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R\n"
+    mode: "644"
+  - path: hashed.old
+    data: "|1|VEP8Vde6dDDRLCqvFfjqPaG8xMk=|d6R6j/ZA/RqlR+AtP8A8f8ldO2k= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n|1|1/X68h3YlsNxtx9ORtT/lhV8st0=|HlZH2SpC6dSYdrKBwp75lsJFVtw= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n# note\n|1|+JCjr3DtpptBs0PcjFVm6zXwEwU=|5GehFJ2fE8OFnHaa8ARKx3PG4U0= ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n@cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo\n@revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R\n"
+    mode: "644"
+- name: remove a host that is not there
+  stdout: ""
+  stderr: "Host none.example not found in known\r\n"
+  status: 0
+  files:
+  - path: known
+    data: "plain.example,10.0.0.1 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n# note\n[port.example]:2222 ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n@cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo\n@revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R\n"
+    mode: "644"
+- name: find in a damaged file
+  stdout: "# Host a.example found: line 1 \na.example ssh-ed25519 AAAA\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: k
+    data: |
+      a.example ssh-ed25519 AAAA
+      b.example
+    mode: "644"
+- name: hash a hashed file
+  stdout: |
+    hashed updated.
+    Original contents retained as hashed.old
+  stderr: "hashed:5: ignoring host name with wildcard: *.ca.example\r\n"
+  status: 0
+  files:
+  - path: hashed
+    data: "|1|VEP8Vde6dDDRLCqvFfjqPaG8xMk=|d6R6j/ZA/RqlR+AtP8A8f8ldO2k= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n|1|1/X68h3YlsNxtx9ORtT/lhV8st0=|HlZH2SpC6dSYdrKBwp75lsJFVtw= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n# note\n|1|+JCjr3DtpptBs0PcjFVm6zXwEwU=|5GehFJ2fE8OFnHaa8ARKx3PG4U0= ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n@cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo\n@revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R\n"
+    mode: "644"
+  - path: hashed.old
+    data: "|1|VEP8Vde6dDDRLCqvFfjqPaG8xMk=|d6R6j/ZA/RqlR+AtP8A8f8ldO2k= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n|1|1/X68h3YlsNxtx9ORtT/lhV8st0=|HlZH2SpC6dSYdrKBwp75lsJFVtw= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz\n# note\n|1|+JCjr3DtpptBs0PcjFVm6zXwEwU=|5GehFJ2fE8OFnHaa8ARKx3PG4U0= ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==\n@cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo\n@revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R\n"
+    mode: "644"
+- name: print a certificate of a user
+  stdout: "user-cert.pub:\n        Type: ssh-ed25519-cert-v01@openssh.com user certificate\n        Public key: ED25519-CERT SHA256:99dkyH27YZCpaH3pvED72ZVglIp+nu4Gp1q4gd9bQsI\n        Signing CA: ED25519 SHA256:4GZuKc0oHTBgOQaovEUZvB3+o52MapeHDAjwsy8Nl28 (using ssh-ed25519)\n        Key ID: \"user id\"\n        Serial: 42\n        Valid: from 2020-01-01T00:00:00 to 2030-01-01T00:00:00\n        Principals: \n                alice\n                bob\n        Critical Options: \n                force-command /bin/true\n                source-address 10.0.0.0/8\n        Extensions: \n                permit-pty\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: user-cert.pub
+    data: |
+      ssh-ed25519-cert-v01@openssh.com AAAAIHNzaC1lZDI1NTE5LWNlcnQtdjAxQG9wZW5zc2guY29tAAAAIClVgj/iInsHID5NtaxAYzorT9rUED1Oq0WMYjIv5VmTAAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMzAAAAAAAAACoAAAABAAAAB3VzZXIgaWQAAAAQAAAABWFsaWNlAAAAA2JvYgAAAABeC+EAAAAAAHDb2IAAAABGAAAADWZvcmNlLWNvbW1hbmQAAAANAAAACS9iaW4vdHJ1ZQAAAA5zb3VyY2UtYWRkcmVzcwAAAA4AAAAKMTAuMC4wLjAvOAAAABIAAAAKcGVybWl0LXB0eQAAAAAAAAAAAAAAMwAAAAtzc2gtZWQyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaAAAAFMAAAALc3NoLWVkMjU1MTkAAABA7k8sUIhqt0YZixj2xMxylb64eGHUFIkhsC5xvVM7XrfQMa3Lalu5jiK9oICYkV2QMjHalB/wAiLzO61Gvl+XDQ== ed key
+    mode: "644"
+- name: print a certificate of a host
+  stdout: "host-cert.pub:\n        Type: ssh-ed25519-cert-v01@openssh.com host certificate\n        Public key: ED25519-CERT SHA256:99dkyH27YZCpaH3pvED72ZVglIp+nu4Gp1q4gd9bQsI\n        Signing CA: ED25519 SHA256:4GZuKc0oHTBgOQaovEUZvB3+o52MapeHDAjwsy8Nl28 (using ssh-ed25519)\n        Key ID: \"host\"\n        Serial: 0\n        Valid: forever\n        Principals: \n                h.example\n        Critical Options: (none)\n        Extensions: (none)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: host-cert.pub
+    data: |
+      ssh-ed25519-cert-v01@openssh.com AAAAIHNzaC1lZDI1NTE5LWNlcnQtdjAxQG9wZW5zc2guY29tAAAAICB7ZMyrngvMjtGIs9dYPfswoed978pNmo3V5FN53itxAAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMzAAAAAAAAAAAAAAACAAAABGhvc3QAAAANAAAACWguZXhhbXBsZQAAAAAAAAAA//////////8AAAAAAAAAAAAAAAAAAAAzAAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdoAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBttIY8nFdKubX9CpOutGlxwBDYWCyy/N9fo7evLLhgFd+G/BIkbc1kIHvqprv8JCweorLYajH0ATHeA0kRm2QM ed key
+    mode: "644"
+- name: print a key that is no certificate
+  stdout: ""
+  stderr: "ed.pub:1 is not a certificate\r\n"
+  status: 1
+  files:
+  - path: ed.pub
+    data: |
+      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz ed key
+    mode: "644"
+- name: print a missing certificate
+  stdout: ""
+  stderr: "ssh-keygen: none: No such file or directory\r\n"
+  status: 255
+- name: sign with no identity
+  stdout: ""
+  stderr: "Must specify key id (-I) when certifying\r\n"
+  status: 255
+  files:
+  - path: ca
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaAAAAIgoVNaOKFTW
+      jgAAAAtzc2gtZWQyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaA
+      AAAEAbkms9EMoFeiqTzmbszQ0ooZNbcVsv0aqG45EgrnYdtKvJIkMEWC6xUpwFmyUDmlL8
+      sqQFkNXEVlvsNG1rGIdoAAAAAmNhAQID
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+  - path: ed.pub
+    data: |
+      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz ed key
+    mode: "644"
+- name: sign with a missing authority
+  stdout: ""
+  stderr: "Warning: certificate will contain no principals (-n)\r\nLoad key \"none\": No such file or directory\r\n"
+  status: 255
+  files:
+  - path: ed.pub
+    data: |
+      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz ed key
+    mode: "644"
+- name: sign a missing key
+  stdout: ""
+  stderr: "Warning: certificate will contain no principals (-n)\r\nload pubkey \"none.pub\": No such file or directory\r\n"
+  status: 255
+  files:
+  - path: ca
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaAAAAIgoVNaOKFTW
+      jgAAAAtzc2gtZWQyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaA
+      AAAEAbkms9EMoFeiqTzmbszQ0ooZNbcVsv0aqG45EgrnYdtKvJIkMEWC6xUpwFmyUDmlL8
+      sqQFkNXEVlvsNG1rGIdoAAAAAmNhAQID
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: sign a certificate
+  stdout: ""
+  stderr: "Warning: certificate will contain no principals (-n)\r\ndo_ca_sign: key \"user-cert.pub\" type ED25519-CERT cannot be certified\r\n"
+  status: 255
+  files:
+  - path: ca
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaAAAAIgoVNaOKFTW
+      jgAAAAtzc2gtZWQyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaA
+      AAAEAbkms9EMoFeiqTzmbszQ0ooZNbcVsv0aqG45EgrnYdtKvJIkMEWC6xUpwFmyUDmlL8
+      sqQFkNXEVlvsNG1rGIdoAAAAAmNhAQID
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+  - path: user-cert.pub
+    data: |
+      ssh-ed25519-cert-v01@openssh.com AAAAIHNzaC1lZDI1NTE5LWNlcnQtdjAxQG9wZW5zc2guY29tAAAAIClVgj/iInsHID5NtaxAYzorT9rUED1Oq0WMYjIv5VmTAAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMzAAAAAAAAACoAAAABAAAAB3VzZXIgaWQAAAAQAAAABWFsaWNlAAAAA2JvYgAAAABeC+EAAAAAAHDb2IAAAABGAAAADWZvcmNlLWNvbW1hbmQAAAANAAAACS9iaW4vdHJ1ZQAAAA5zb3VyY2UtYWRkcmVzcwAAAA4AAAAKMTAuMC4wLjAvOAAAABIAAAAKcGVybWl0LXB0eQAAAAAAAAAAAAAAMwAAAAtzc2gtZWQyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaAAAAFMAAAALc3NoLWVkMjU1MTkAAABA7k8sUIhqt0YZixj2xMxylb64eGHUFIkhsC5xvVM7XrfQMa3Lalu5jiK9oICYkV2QMjHalB/wAiLzO61Gvl+XDQ== ed key
+    mode: "644"
+- name: sign with a bad validity
+  stdout: ""
+  stderr: "Invalid certificate life specification dog\r\n"
+  status: 255
+  files:
+  - path: ca
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaAAAAIgoVNaOKFTW
+      jgAAAAtzc2gtZWQyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaA
+      AAAEAbkms9EMoFeiqTzmbszQ0ooZNbcVsv0aqG45EgrnYdtKvJIkMEWC6xUpwFmyUDmlL8
+      sqQFkNXEVlvsNG1rGIdoAAAAAmNhAQID
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+  - path: ed.pub
+    data: |
+      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz ed key
+    mode: "644"
+- name: sign with a validity that ends first
+  stdout: ""
+  stderr: "Empty certificate validity interval\r\n"
+  status: 255
+  files:
+  - path: ca
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaAAAAIgoVNaOKFTW
+      jgAAAAtzc2gtZWQyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaA
+      AAAEAbkms9EMoFeiqTzmbszQ0ooZNbcVsv0aqG45EgrnYdtKvJIkMEWC6xUpwFmyUDmlL8
+      sqQFkNXEVlvsNG1rGIdoAAAAAmNhAQID
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+  - path: ed.pub
+    data: |
+      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz ed key
+    mode: "644"
+- name: sign with a bad serial
+  stdout: ""
+  stderr: "Invalid serial number \"x\"\r\n"
+  status: 255
+  files:
+  - path: ca
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaAAAAIgoVNaOKFTW
+      jgAAAAtzc2gtZWQyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaA
+      AAAEAbkms9EMoFeiqTzmbszQ0ooZNbcVsv0aqG45EgrnYdtKvJIkMEWC6xUpwFmyUDmlL8
+      sqQFkNXEVlvsNG1rGIdoAAAAAmNhAQID
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+  - path: ed.pub
+    data: |
+      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz ed key
+    mode: "644"
+- name: sign with a bad option
+  stdout: ""
+  stderr: "Warning: certificate will contain no principals (-n)\r\nUnsupported certificate option \"dog\"\r\n"
+  status: 255
+  files:
+  - path: ca
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaAAAAIgoVNaOKFTW
+      jgAAAAtzc2gtZWQyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaA
+      AAAEAbkms9EMoFeiqTzmbszQ0ooZNbcVsv0aqG45EgrnYdtKvJIkMEWC6xUpwFmyUDmlL8
+      sqQFkNXEVlvsNG1rGIdoAAAAAmNhAQID
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+  - path: ed.pub
+    data: |
+      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz ed key
+    mode: "644"
+- name: sign with an open mode
+  stdout: ""
+  stderr: "Warning: certificate will contain no principals (-n)\r\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\r\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\r\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\r\nPermissions 0644 for 'ca' are too open.\r\nIt is required that your private key files are NOT accessible by others.\r\nThis private key will be ignored.\r\nLoad key \"ca\": bad permissions\r\n"
+  status: 255
+  files:
+  - path: ca
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaAAAAIgoVNaOKFTW
+      jgAAAAtzc2gtZWQyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaA
+      AAAEAbkms9EMoFeiqTzmbszQ0ooZNbcVsv0aqG45EgrnYdtKvJIkMEWC6xUpwFmyUDmlL8
+      sqQFkNXEVlvsNG1rGIdoAAAAAmNhAQID
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "644"
+  - path: ed.pub
+    data: |
+      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz ed key
+    mode: "644"
+- name: sign the standard input
+  stdout: |
+    -----BEGIN SSH SIGNATURE-----
+    U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgBzae1tC5GHVkDmyBeim8zz1zG0
+    NPhYOdcde1TIqFEzMAAAAEZmlsZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUx
+    OQAAAEDTSLOWWHPgsEvh1AJYwUxelSIKvM+8+4PHEPAnJHtEBuNdnB90p0ZgQsc3C0s6A4
+    9oJzhVpJ9KUCONyU22/coO
+    -----END SSH SIGNATURE-----
+  stderr: |
+    Signing data on standard input
+  status: 0
+  files:
+  - path: ed
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMwAAAJB4p/uueKf7
+      rgAAAAtzc2gtZWQyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMw
+      AAAECzurh+QIOz4253b5SH2ZG7MLSrO9XoyjTXV6sF+ZYusQc2ntbQuRh1ZA5sgXopvM89
+      cxtDT4WDnXHXtUyKhRMzAAAABmVkIGtleQECAwQFBgc=
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: sign with SHA256
+  stdout: |
+    -----BEGIN SSH SIGNATURE-----
+    U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgBzae1tC5GHVkDmyBeim8zz1zG0
+    NPhYOdcde1TIqFEzMAAAAEZmlsZQAAAAAAAAAGc2hhMjU2AAAAUwAAAAtzc2gtZWQyNTUx
+    OQAAAEDocQ/dUtDxD4nJdHdaSYjgf9bOupIMsuRN/GKZDNbDOCwqzrLYfKKAf0jAGBpVXV
+    8DmtVem+muLZOuFUozMPsH
+    -----END SSH SIGNATURE-----
+  stderr: |
+    Signing data on standard input
+  status: 0
+  files:
+  - path: ed
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMwAAAJB4p/uueKf7
+      rgAAAAtzc2gtZWQyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMw
+      AAAECzurh+QIOz4253b5SH2ZG7MLSrO9XoyjTXV6sF+ZYusQc2ntbQuRh1ZA5sgXopvM89
+      cxtDT4WDnXHXtUyKhRMzAAAABmVkIGtleQECAwQFBgc=
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: sign with RSA
+  stdout: |
+    -----BEGIN SSH SIGNATURE-----
+    U1NIU0lHAAAAAQAAARcAAAAHc3NoLXJzYQAAAAMBAAEAAAEBAOU9rJ6lbmuWGMWMy/tK7P
+    zlGpRwxv+Qy0e4RI89/HAi/ID4D97z2ftvbqLvCf2XnV2xNZW69SMU2X8gvsrbdTZqgoOr
+    RPeppMoylU4lKKY4pcJbdAZaI8rGEdZ7KUg6AFQYJJbfnSx4u5MpI4eDeLQwyyX2JsLZ2c
+    TMBF1XWnHj6KUuEdNKeUUNffbQcj0mJKoO3Ar1Fv5av9Al+fyH6pvwe4V5EbykXmx+t/HQ
+    KuyVP3lVaMu6KToaILG2zBbidg7Ziqe1JyBaW75dH80opxV4MrN/9NGf+AJ35YoO3JCt8X
+    L2HEs3q9uhwLgC01edfZtPWEpeg2H7gi9RYXWun1EAAAAEZmlsZQAAAAAAAAAGc2hhNTEy
+    AAABFAAAAAxyc2Etc2hhMi01MTIAAAEAzMda5ZjJF/EE4m2nnzxbvAfUMYCLXXoKcIGa3W
+    ZFbEWq3knSaaTyN1rReETzGI9M0YQSSjrruRGBM65eeeirmXfmjln78e0B/IqLJRHRPZEM
+    2KM0oBMUiBkO62kItjmtfoGPr8dWC7d5kWt1bZ/yRR7QRoeVijXfRzxq77WSeuea70SaiU
+    +QvnFPyNey1yYByqv6DmSlNKedfYTUEDL0VYseAuYJlxJ38lZdhybH5U4a1U125Bkh4uQz
+    4S+Gf7zduz/bxwGVhr8FAV1OF5b78aARLgmoaEUw1Ctmlm0NAKDHspzxamPJIDZaez7FbW
+    B1m5krWf0Ob7mOIK9hexV67A==
+    -----END SSH SIGNATURE-----
+  stderr: |
+    Signing data on standard input
+  status: 0
+  files:
+  - path: rsa
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAABFwAAAAdzc2gtcn
+      NhAAAAAwEAAQAAAQEA5T2snqVua5YYxYzL+0rs/OUalHDG/5DLR7hEjz38cCL8gPgP3vPZ
+      +29uou8J/ZedXbE1lbr1IxTZfyC+ytt1NmqCg6tE96mkyjKVTiUopjilwlt0BlojysYR1n
+      spSDoAVBgklt+dLHi7kykjh4N4tDDLJfYmwtnZxMwEXVdacePopS4R00p5RQ199tByPSYk
+      qg7cCvUW/lq/0CX5/Ifqm/B7hXkRvKRebH638dAq7JU/eVVoy7opOhogsbbMFuJ2DtmKp7
+      UnIFpbvl0fzSinFXgys3/00Z/4Anflig7ckK3xcvYcSzer26HAuALTV519m09YSl6DYfuC
+      L1Fhda6fUQAAA7gVx81vFcfNbwAAAAdzc2gtcnNhAAABAQDlPayepW5rlhjFjMv7Suz85R
+      qUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3
+      qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzA
+      RdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0Crs
+      lT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9h
+      xLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9RAAAAAwEAAQAAAQBJKsGtUyTmrt4SM4mp
+      l7UDVMaCiWpiiJ7xMbWkOIcZbXlFWqeKJC+3ak4YMA5yw9EE5fox4525SD7RLiznR1tmdm
+      FY0DHvkFRZ+wIfkomiYCM74P+rxVp2LnjkCaRX+rc/IAORqiaa2qAX7MH7zzEX5hj48VNW
+      zryMbQeZmTdzcM2COAaxes62efNKuiXD4OjNZUddHwtRPdAklJILq+/3fyI+R/OoXStHxF
+      GEwloYU2tUR+4J/mWHGFmw5pHlKEch4EWPXT7xJLjTS98Gm1ikANxtjg3O9mqfv2nxOtXp
+      BKlkSJ/RyfdKon+p8F1uqWpTIUFyM5khz1uc+sih6rEfAAAAgAZvgYpyf0AZkh1NrsBd+G
+      p04qXou+B9DPw/a0sawOomXN2zAudwcxKAIoK1eKF1iyNg30o9CkvRhMVKvsEQdpgVSygO
+      uXtqPg5hmZ3/cxMeJxThVfciPIcXtuB9ONYZniUxt4eC1/mtihEK1dFmAvpWdm+9omX089
+      kWrBGdP7GrAAAAgQD7Rj18ISnrwAhsdBwdAaje5SwgTHMzIWamTETAa2veM/azZ4aJSH7I
+      aTshTbvIjzPo/Yi1nD42BoGK+mZFUhpHc4EUiTtfPDnP5jlkKmdrdUmwrD5x7DXVeK7BhR
+      iTSoECGZ+mi/nwTpxJJV/7/cbqNbwaue4WR1p2J5MIV8t6UwAAAIEA6Y1apSi+RMttHHfQ
+      Fw9o+QFQA68CJREOvQFVqTQ4GPhHf+3MbEOyTZqnXBpcWUaEt7RIkx8URVQXRMw7sVsnrQ
+      wuGsM+6m3/ox2djsaN3VqckGELVsnG9QoU/8LKeHF8pVGQ6PfN47wkcgFI1yegEL5XJfNQ
+      XPsYuP/vxauX80sAAAADcnNh
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: sign a file
+  stdout: ""
+  stderr: |
+    Signing file msg
+    Write signature to msg.sig
+  status: 0
+  files:
+  - path: ed
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMwAAAJB4p/uueKf7
+      rgAAAAtzc2gtZWQyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMw
+      AAAECzurh+QIOz4253b5SH2ZG7MLSrO9XoyjTXV6sF+ZYusQc2ntbQuRh1ZA5sgXopvM89
+      cxtDT4WDnXHXtUyKhRMzAAAABmVkIGtleQECAwQFBgc=
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+  - path: msg
+    data: |
+      hello
+    mode: "644"
+  - path: msg.sig
+    data: |
+      -----BEGIN SSH SIGNATURE-----
+      U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgBzae1tC5GHVkDmyBeim8zz1zG0
+      NPhYOdcde1TIqFEzMAAAAEZmlsZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUx
+      OQAAAEDTSLOWWHPgsEvh1AJYwUxelSIKvM+8+4PHEPAnJHtEBuNdnB90p0ZgQsc3C0s6A4
+      9oJzhVpJ9KUCONyU22/coO
+      -----END SSH SIGNATURE-----
+    mode: "644"
+- name: sign a missing file
+  stdout: ""
+  stderr: "Cannot open none for signing: No such file or directory\r\n"
+  status: 255
+  files:
+  - path: ed
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMwAAAJB4p/uueKf7
+      rgAAAAtzc2gtZWQyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMw
+      AAAECzurh+QIOz4253b5SH2ZG7MLSrO9XoyjTXV6sF+ZYusQc2ntbQuRh1ZA5sgXopvM89
+      cxtDT4WDnXHXtUyKhRMzAAAABmVkIGtleQECAwQFBgc=
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: sign with no namespace
+  stdout: ""
+  stderr: "Too few arguments for sign: missing namespace\r\n"
+  status: 1
+  files:
+  - path: ed
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMwAAAJB4p/uueKf7
+      rgAAAAtzc2gtZWQyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMw
+      AAAECzurh+QIOz4253b5SH2ZG7MLSrO9XoyjTXV6sF+ZYusQc2ntbQuRh1ZA5sgXopvM89
+      cxtDT4WDnXHXtUyKhRMzAAAABmVkIGtleQECAwQFBgc=
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: check a signature
+  stdout: |
+    Good "file" signature with ED25519 key SHA256:99dkyH27YZCpaH3pvED72ZVglIp+nu4Gp1q4gd9bQsI
+  stderr: ""
+  status: 0
+  files:
+  - path: msg.sig
+    data: |
+      -----BEGIN SSH SIGNATURE-----
+      U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgBzae1tC5GHVkDmyBeim8zz1zG0
+      NPhYOdcde1TIqFEzMAAAAEZmlsZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUx
+      OQAAAEDTSLOWWHPgsEvh1AJYwUxelSIKvM+8+4PHEPAnJHtEBuNdnB90p0ZgQsc3C0s6A4
+      9oJzhVpJ9KUCONyU22/coO
+      -----END SSH SIGNATURE-----
+    mode: "644"
+- name: check a signature of another text
+  stdout: |
+    Could not verify signature.
+  stderr: "Signature verification failed: incorrect signature\r\n"
+  status: 255
+  files:
+  - path: msg.sig
+    data: |
+      -----BEGIN SSH SIGNATURE-----
+      U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgBzae1tC5GHVkDmyBeim8zz1zG0
+      NPhYOdcde1TIqFEzMAAAAEZmlsZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUx
+      OQAAAEDTSLOWWHPgsEvh1AJYwUxelSIKvM+8+4PHEPAnJHtEBuNdnB90p0ZgQsc3C0s6A4
+      9oJzhVpJ9KUCONyU22/coO
+      -----END SSH SIGNATURE-----
+    mode: "644"
+- name: check a signature of another namespace
+  stdout: |
+    Could not verify signature.
+  stderr: "Couldn't verify signature: namespace does not match\r\n"
+  status: 255
+  files:
+  - path: msg.sig
+    data: |
+      -----BEGIN SSH SIGNATURE-----
+      U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgBzae1tC5GHVkDmyBeim8zz1zG0
+      NPhYOdcde1TIqFEzMAAAAEZmlsZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUx
+      OQAAAEDTSLOWWHPgsEvh1AJYwUxelSIKvM+8+4PHEPAnJHtEBuNdnB90p0ZgQsc3C0s6A4
+      9oJzhVpJ9KUCONyU22/coO
+      -----END SSH SIGNATURE-----
+    mode: "644"
+- name: check a missing signature
+  stdout: |
+    Could not verify signature.
+  stderr: "Couldn't read signature file: No such file or directory\r\n"
+  status: 255
+- name: check a file that is no signature
+  stdout: |
+    Could not verify signature.
+  stderr: "Couldn't parse signature: missing header\r\nsig_verify: sshsig_armor: incomplete message\r\n"
+  status: 255
+  files:
+  - path: msg
+    data: |
+      hello
+    mode: "644"
+- name: verify a signature
+  stdout: |
+    Good "file" signature for alice@example with ED25519 key SHA256:99dkyH27YZCpaH3pvED72ZVglIp+nu4Gp1q4gd9bQsI
+  stderr: ""
+  status: 0
+  files:
+  - path: msg.sig
+    data: |
+      -----BEGIN SSH SIGNATURE-----
+      U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgBzae1tC5GHVkDmyBeim8zz1zG0
+      NPhYOdcde1TIqFEzMAAAAEZmlsZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUx
+      OQAAAEDTSLOWWHPgsEvh1AJYwUxelSIKvM+8+4PHEPAnJHtEBuNdnB90p0ZgQsc3C0s6A4
+      9oJzhVpJ9KUCONyU22/coO
+      -----END SSH SIGNATURE-----
+    mode: "644"
+  - path: signers
+    data: |
+      alice@example namespaces="file" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+      *@ca.example cert-authority ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo
+      old@example valid-before="20200101" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+    mode: "644"
+- name: verify quietly
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: msg.sig
+    data: |
+      -----BEGIN SSH SIGNATURE-----
+      U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgBzae1tC5GHVkDmyBeim8zz1zG0
+      NPhYOdcde1TIqFEzMAAAAEZmlsZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUx
+      OQAAAEDTSLOWWHPgsEvh1AJYwUxelSIKvM+8+4PHEPAnJHtEBuNdnB90p0ZgQsc3C0s6A4
+      9oJzhVpJ9KUCONyU22/coO
+      -----END SSH SIGNATURE-----
+    mode: "644"
+  - path: signers
+    data: |
+      alice@example namespaces="file" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+      *@ca.example cert-authority ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo
+      old@example valid-before="20200101" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+    mode: "644"
+- name: verify another identity
+  stdout: |
+    Could not verify signature.
+  stderr: ""
+  status: 255
+  files:
+  - path: msg.sig
+    data: |
+      -----BEGIN SSH SIGNATURE-----
+      U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgBzae1tC5GHVkDmyBeim8zz1zG0
+      NPhYOdcde1TIqFEzMAAAAEZmlsZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUx
+      OQAAAEDTSLOWWHPgsEvh1AJYwUxelSIKvM+8+4PHEPAnJHtEBuNdnB90p0ZgQsc3C0s6A4
+      9oJzhVpJ9KUCONyU22/coO
+      -----END SSH SIGNATURE-----
+    mode: "644"
+  - path: signers
+    data: |
+      alice@example namespaces="file" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+      *@ca.example cert-authority ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo
+      old@example valid-before="20200101" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+    mode: "644"
+- name: verify an expired identity
+  stdout: |
+    Could not verify signature.
+  stderr: "signers:3: key has expired: verify time 2025-01-01T00:00:00 > valid-before 2020-01-01T00:00:00\r\n"
+  status: 255
+  files:
+  - path: msg.sig
+    data: |
+      -----BEGIN SSH SIGNATURE-----
+      U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgBzae1tC5GHVkDmyBeim8zz1zG0
+      NPhYOdcde1TIqFEzMAAAAEZmlsZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUx
+      OQAAAEDTSLOWWHPgsEvh1AJYwUxelSIKvM+8+4PHEPAnJHtEBuNdnB90p0ZgQsc3C0s6A4
+      9oJzhVpJ9KUCONyU22/coO
+      -----END SSH SIGNATURE-----
+    mode: "644"
+  - path: signers
+    data: |
+      alice@example namespaces="file" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+      *@ca.example cert-authority ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo
+      old@example valid-before="20200101" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+    mode: "644"
+- name: verify another text
+  stdout: |
+    Could not verify signature.
+  stderr: "Signature verification failed: incorrect signature\r\n"
+  status: 255
+  files:
+  - path: msg.sig
+    data: |
+      -----BEGIN SSH SIGNATURE-----
+      U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgBzae1tC5GHVkDmyBeim8zz1zG0
+      NPhYOdcde1TIqFEzMAAAAEZmlsZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUx
+      OQAAAEDTSLOWWHPgsEvh1AJYwUxelSIKvM+8+4PHEPAnJHtEBuNdnB90p0ZgQsc3C0s6A4
+      9oJzhVpJ9KUCONyU22/coO
+      -----END SSH SIGNATURE-----
+    mode: "644"
+  - path: signers
+    data: |
+      alice@example namespaces="file" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+      *@ca.example cert-authority ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo
+      old@example valid-before="20200101" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+    mode: "644"
+- name: verify a revoked key
+  stdout: |
+    Could not verify signature.
+  stderr: ""
+  status: 255
+  files:
+  - path: ed.pub
+    data: |
+      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz ed key
+    mode: "644"
+  - path: msg.sig
+    data: |
+      -----BEGIN SSH SIGNATURE-----
+      U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgBzae1tC5GHVkDmyBeim8zz1zG0
+      NPhYOdcde1TIqFEzMAAAAEZmlsZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUx
+      OQAAAEDTSLOWWHPgsEvh1AJYwUxelSIKvM+8+4PHEPAnJHtEBuNdnB90p0ZgQsc3C0s6A4
+      9oJzhVpJ9KUCONyU22/coO
+      -----END SSH SIGNATURE-----
+    mode: "644"
+  - path: signers
+    data: |
+      alice@example namespaces="file" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+      *@ca.example cert-authority ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo
+      old@example valid-before="20200101" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+    mode: "644"
+- name: verify with no identity
+  stdout: ""
+  stderr: "Too few arguments for verify: missing principal identity\r\n"
+  status: 1
+  files:
+  - path: msg.sig
+    data: |
+      -----BEGIN SSH SIGNATURE-----
+      U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgBzae1tC5GHVkDmyBeim8zz1zG0
+      NPhYOdcde1TIqFEzMAAAAEZmlsZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUx
+      OQAAAEDTSLOWWHPgsEvh1AJYwUxelSIKvM+8+4PHEPAnJHtEBuNdnB90p0ZgQsc3C0s6A4
+      9oJzhVpJ9KUCONyU22/coO
+      -----END SSH SIGNATURE-----
+    mode: "644"
+  - path: signers
+    data: |
+      alice@example namespaces="file" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+      *@ca.example cert-authority ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo
+      old@example valid-before="20200101" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+    mode: "644"
+- name: find the principals
+  stdout: |
+    alice@example
+  stderr: ""
+  status: 0
+  files:
+  - path: msg.sig
+    data: |
+      -----BEGIN SSH SIGNATURE-----
+      U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgBzae1tC5GHVkDmyBeim8zz1zG0
+      NPhYOdcde1TIqFEzMAAAAEZmlsZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUx
+      OQAAAEDTSLOWWHPgsEvh1AJYwUxelSIKvM+8+4PHEPAnJHtEBuNdnB90p0ZgQsc3C0s6A4
+      9oJzhVpJ9KUCONyU22/coO
+      -----END SSH SIGNATURE-----
+    mode: "644"
+  - path: signers
+    data: |
+      alice@example namespaces="file" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+      *@ca.example cert-authority ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo
+      old@example valid-before="20200101" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+    mode: "644"
+- name: match the principals
+  stdout: "*@ca.example\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: signers
+    data: |
+      alice@example namespaces="file" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+      *@ca.example cert-authority ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo
+      old@example valid-before="20200101" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+    mode: "644"
+- name: match no principals
+  stdout: ""
+  stderr: |
+    No principal matched.
+  status: 210
+  files:
+  - path: signers
+    data: |
+      alice@example namespaces="file" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+      *@ca.example cert-authority ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo
+      old@example valid-before="20200101" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+    mode: "644"
+- name: an unknown operation of a signature
+  stdout: ""
+  stderr: "Unsupported operation for -Y: \"dog\"\r\nusage: ssh-keygen [-q] [-a rounds] [-b bits] [-C comment] [-f output_keyfile]\n                  [-m format] [-N new_passphrase] [-O option]\n                  [-t ecdsa|ecdsa-sk|ed25519|ed25519-sk|mldsa44-ed25519|rsa]\n                  [-w provider] [-Z cipher]\n       ssh-keygen -p [-a rounds] [-f keyfile] [-m format] [-N new_passphrase]\n                   [-P old_passphrase] [-Z cipher]\n       ssh-keygen -i [-f input_keyfile] [-m key_format]\n       ssh-keygen -e [-f input_keyfile] [-m key_format]\n       ssh-keygen -y [-f input_keyfile]\n       ssh-keygen -c [-a rounds] [-C comment] [-f keyfile] [-P passphrase]\n       ssh-keygen -l [-v] [-E fingerprint_hash] [-f input_keyfile]\n       ssh-keygen -B [-f input_keyfile]\n       ssh-keygen -D pkcs11\n       ssh-keygen -F hostname [-lv] [-f known_hosts_file]\n       ssh-keygen -H [-f known_hosts_file]\n       ssh-keygen -K [-a rounds] [-w provider]\n       ssh-keygen -R hostname [-f known_hosts_file]\n       ssh-keygen -r hostname [-g] [-f input_keyfile]\n       ssh-keygen -M generate [-O option] output_file\n       ssh-keygen -M screen [-f input_file] [-O option] output_file\n       ssh-keygen -I certificate_identity -s ca_key [-hU] [-D pkcs11_provider]\n                  [-n principals] [-O option] [-V validity_interval]\n                  [-z serial_number] file ...\n       ssh-keygen -L [-f input_keyfile]\n       ssh-keygen -A [-a rounds] [-f prefix_path]\n       ssh-keygen -k -f krl_file [-u] [-s ca_public] [-z version_number]\n                  file ...\n       ssh-keygen -Q [-l] -f krl_file [file ...]\n       ssh-keygen -Y find-principals -s signature_file -f allowed_signers_file\n       ssh-keygen -Y match-principals -I signer_identity -f allowed_signers_file\n       ssh-keygen -Y check-novalidate -n namespace -s signature_file\n       ssh-keygen -Y sign -f key_file -n namespace file [-O option] ...\n       ssh-keygen -Y verify -f allowed_signers_file -I signer_identity\n                  -n namespace -s signature_file [-r krl_file] [-O option]\n"
+  status: 1
+  files:
+  - path: ed
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMwAAAJB4p/uueKf7
+      rgAAAAtzc2gtZWQyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMw
+      AAAECzurh+QIOz4253b5SH2ZG7MLSrO9XoyjTXV6sF+ZYusQc2ntbQuRh1ZA5sgXopvM89
+      cxtDT4WDnXHXtUyKhRMzAAAABmVkIGtleQECAwQFBgc=
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: the records of DNS
+  stdout: |
+    host.example IN SSHFP 4 1 1897061c436067e9a3d957cd138d72132484724c
+    host.example IN SSHFP 4 2 f7d764c87dbb6190a9687de9bc40fbd99560948a7e9eee06a75ab881df5b42c2
+  stderr: ""
+  status: 0
+  files:
+  - path: ed.pub
+    data: |
+      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz ed key
+    mode: "644"
+- name: the generic records of DNS
+  stdout: "host.example IN TYPE44 \\# 22 03 01 dbef20846093da3c03d47f7740ae55a39affe75f\nhost.example IN TYPE44 \\# 34 03 02 3c74b820105ea5c562fe30dc16355d0ca010050d95a4bae0933c4a0e6c6acf60\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: ec.pub
+    data: |
+      ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ== ec
+    mode: "644"
+- name: the records of DNS of a missing file
+  stdout: ""
+  stderr: "none: No such file or directory\r\n"
+  status: 255

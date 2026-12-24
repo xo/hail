@@ -40,9 +40,11 @@ func (systemNetwork) Dial(_ context.Context, network, address string) (io.WriteC
 // socket is a connected socket.
 type socket int
 
+// Write sends p. A peer that is gone gives the error EPIPE and not SIGPIPE,
+// which ends a program by TinyGo.
 func (s socket) Write(p []byte) (int, error) {
 	for {
-		n, err := unix.Write(int(s), p)
+		n, err := unix.SendmsgN(int(s), p, nil, nil, unix.MSG_NOSIGNAL)
 		if err != unix.EINTR {
 			if n < 0 {
 				n = 0

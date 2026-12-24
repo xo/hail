@@ -187,3 +187,19 @@ func TestUserTemp(t *testing.T) {
 		}
 	}
 }
+
+// TestVolumeNames tests the source and the folder that df shows for a
+// volume of Windows.
+func TestVolumeNames(t *testing.T) {
+	m := MSYS{Root: `C:\hail`, Mounts: []Mount{{Path: "/tmp", Native: `D:\`}}}
+	for _, tt := range []struct{ root, source, target string }{
+		{`C:\`, "C:", "/c"},
+		{`D:\`, "D:", "/d"},
+		{`C:\mnt\data\`, "C:/mnt/data", "/c/mnt/data"},
+		{`\\server\share\`, "//server/share", "//server/share"},
+	} {
+		if s, d := volumeNames(m, tt.root); s != tt.source || d != tt.target {
+			t.Errorf("volumeNames(%q) = %q, %q, want %q, %q", tt.root, s, d, tt.source, tt.target)
+		}
+	}
+}

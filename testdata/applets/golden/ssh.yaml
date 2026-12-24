@@ -1,0 +1,218 @@
+# The answers of OpenSSH_10.6p2 to the cases in testdata/applets/ssh.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: OpenSSH_10.6p2
+cases:
+- name: no arguments
+  stdout: ""
+  stderr: "usage: ssh [-46AaCfGgKkMNnqsTtVvXxYyZ] [-B bind_interface] [-b bind_address]\n           [-c cipher_spec] [-D [bind_address:]port] [-E log_file]\n           [-e escape_char] [-F configfile] [-I pkcs11] [-i identity_file]\n           [-J destination] [-L address] [-l login_name] [-m mac_spec]\n           [-O ctl_cmd] [-o option] [-P tag] [-p port] [-R address]\n           [-S ctl_path] [-W host:port] [-w local_tun[:remote_tun]]\n           destination [command [argument ...]]\n       ssh [-Q query_option]\n"
+  status: 255
+- name: an unknown option
+  stdout: ""
+  stderr: "unknown option -- 3\r\nusage: ssh [-46AaCfGgKkMNnqsTtVvXxYyZ] [-B bind_interface] [-b bind_address]\n           [-c cipher_spec] [-D [bind_address:]port] [-E log_file]\n           [-e escape_char] [-F configfile] [-I pkcs11] [-i identity_file]\n           [-J destination] [-L address] [-l login_name] [-m mac_spec]\n           [-O ctl_cmd] [-o option] [-P tag] [-p port] [-R address]\n           [-S ctl_path] [-W host:port] [-w local_tun[:remote_tun]]\n           destination [command [argument ...]]\n       ssh [-Q query_option]\n"
+  status: 255
+- name: an option without its value
+  stdout: ""
+  stderr: "option requires an argument -- p\r\nusage: ssh [-46AaCfGgKkMNnqsTtVvXxYyZ] [-B bind_interface] [-b bind_address]\n           [-c cipher_spec] [-D [bind_address:]port] [-E log_file]\n           [-e escape_char] [-F configfile] [-I pkcs11] [-i identity_file]\n           [-J destination] [-L address] [-l login_name] [-m mac_spec]\n           [-O ctl_cmd] [-o option] [-P tag] [-p port] [-R address]\n           [-S ctl_path] [-W host:port] [-w local_tun[:remote_tun]]\n           destination [command [argument ...]]\n       ssh [-Q query_option]\n"
+  status: 255
+- name: a bad port
+  stdout: ""
+  stderr: |
+    Bad port 'x'
+  status: 255
+- name: a port that is too large
+  stdout: ""
+  stderr: |
+    Bad port '70000'
+  status: 255
+- name: protocol 1
+  stdout: ""
+  stderr: "SSH protocol v.1 is no longer supported\r\n"
+  status: 255
+- name: an unknown keyword of -o
+  stdout: ""
+  stderr: "command-line: line 0: Bad configuration option: foo\r\n"
+  status: 255
+- name: a keyword of -o without a value
+  stdout: ""
+  stderr: "command-line line 0: no argument after keyword \"port\"\r\n"
+  status: 255
+- name: a bad port in -o
+  stdout: ""
+  stderr: "command-line line 0: Bad port 'x'.\r\n"
+  status: 255
+- name: a bad flag in -o
+  stdout: ""
+  stderr: "command-line line 0: unsupported option \"bad\".\r\n"
+  status: 255
+- name: a bad value of StrictHostKeyChecking
+  stdout: ""
+  stderr: "command-line line 0: unsupported option \"bad\".\r\n"
+  status: 255
+- name: a bad time in -o
+  stdout: ""
+  stderr: "command-line line 0: invalid time value.\r\n"
+  status: 255
+- name: a configuration file that is not there
+  stdout: ""
+  stderr: "Can't open user config file nofile: No such file or directory\r\n"
+  status: 255
+- name: an unknown keyword in a file
+  stdout: ""
+  stderr: "conf: line 2: Bad configuration option: hos\r\nconf: line 4: Bad configuration option: nope\r\nconf: terminating, 2 bad configuration options\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      Host *
+       Hos x
+       Port 1
+       Nope y
+    mode: "600"
+- name: a bad port in a file
+  stdout: ""
+  stderr: "conf line 3: Bad port 'x'.\r\nconf: terminating, 1 bad configuration options\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: "# a comment\n\nPort x\n"
+    mode: "600"
+- name: an open quote in a file
+  stdout: ""
+  stderr: "conf line 1: invalid quotes\r\nconf: terminating, 1 bad configuration options\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      User "x
+    mode: "600"
+- name: a configuration file that others can write
+  stdout: ""
+  stderr: "Pseudo-terminal will not be allocated because stdin is not a terminal.\r\nssh: connect to host 127.0.0.1 port 1: Connection refused\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      User x
+      Port 1
+      IdentityFile none
+      IdentityAgent none
+    mode: "666"
+- name: a bad local forwarding
+  stdout: ""
+  stderr: |
+    Bad local forwarding specification 'x'
+  status: 255
+- name: a bad remote forwarding
+  stdout: ""
+  stderr: |
+    Bad remote forwarding specification 'a:b:c:d:e'
+  status: 255
+- name: a bad dynamic forwarding
+  stdout: ""
+  stderr: |
+    Bad dynamic forwarding specification 'x:y'
+  status: 255
+- name: a bad stdio forwarding
+  stdout: ""
+  stderr: |
+    Bad stdio forwarding specification 'x'
+  status: 255
+- name: a bad jump
+  stdout: ""
+  stderr: "parse_jump: invalid hostname \"a b\"\r\nInvalid -J argument\r\n"
+  status: 255
+- name: two jumps
+  stdout: ""
+  stderr: "Only a single -J option is permitted (use commas to separate multiple jump hops)\r\n"
+  status: 255
+- name: a jump and a proxy command
+  stdout: ""
+  stderr: "Cannot specify -J with ProxyCommand\r\n"
+  status: 255
+- name: a bad escape character
+  stdout: ""
+  stderr: |
+    Bad escape character 'xx'.
+  status: 255
+- name: a bad cipher
+  stdout: ""
+  stderr: |
+    Unknown cipher type 'nope'
+  status: 255
+- name: a bad MAC
+  stdout: ""
+  stderr: |
+    Unknown mac type 'nope'
+  status: 255
+- name: a host with a wrong character
+  stdout: ""
+  stderr: "hostname contains invalid characters\r\n"
+  status: 255
+- name: a host that starts with a dash
+  stdout: ""
+  stderr: "hostname contains invalid characters\r\n"
+  status: 255
+- name: a user with a wrong character
+  stdout: ""
+  stderr: "remote username contains invalid characters\r\n"
+  status: 255
+- name: no subsystem
+  stdout: ""
+  stderr: "You must specify a subsystem to invoke.\nusage: ssh [-46AaCfGgKkMNnqsTtVvXxYyZ] [-B bind_interface] [-b bind_address]\n           [-c cipher_spec] [-D [bind_address:]port] [-E log_file]\n           [-e escape_char] [-F configfile] [-I pkcs11] [-i identity_file]\n           [-J destination] [-L address] [-l login_name] [-m mac_spec]\n           [-O ctl_cmd] [-o option] [-P tag] [-p port] [-R address]\n           [-S ctl_path] [-W host:port] [-w local_tun[:remote_tun]]\n           destination [command [argument ...]]\n       ssh [-Q query_option]\n"
+  status: 255
+- name: a command twice
+  stdout: ""
+  stderr: "Cannot execute command-line and remote command.\r\n"
+  status: 255
+- name: a closed port
+  stdout: ""
+  stderr: "ssh: connect to host 127.0.0.1 port 1: Connection refused\r\n"
+  status: 255
+- name: a closed port by a file
+  stdout: ""
+  stderr: "ssh: connect to host 127.0.0.1 port 1: Connection refused\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      Host far
+       Port 2
+      Host n?ar !nea
+       HostName 127.0.0.1
+       Port 1
+    mode: "600"
+- name: a closed port by Match
+  stdout: ""
+  stderr: "ssh: connect to host 127.0.0.1 port 1: Connection refused\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      Match host far
+       Port 2
+      Match originalhost near user other
+       Port 3
+      Match all
+       HostName 127.0.0.1
+       Port 1
+    mode: "600"
+- name: a closed port by an address of ssh
+  stdout: ""
+  stderr: "ssh: connect to host 127.0.0.1 port 1: Connection refused\r\n"
+  status: 255
+- name: quiet to a closed port
+  stdout: ""
+  stderr: ""
+  status: 255
+- name: a log file that does not open
+  stdout: ""
+  stderr: "Couldn't open logfile no/file: No such file or directory\n"
+  status: 1
+- name: an identity file that is not there
+  stdout: ""
+  stderr: "Warning: Identity file nofile not accessible: No such file or directory.\nssh: connect to host 127.0.0.1 port 1: Connection refused\r\n"
+  status: 255
+- name: a proxy command that ends
+  stdout: ""
+  stderr: "Connection closed by UNKNOWN port 65535\r\n"
+  status: 255

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"io/fs"
 	"strings"
 	"testing"
 
@@ -163,6 +164,70 @@ func TestHeader(t *testing.T) {
 		header, _, _ := strings.Cut(stdout.String(), "\n")
 		if res.Status != 0 || strings.TrimSpace(header) != test.want {
 			t.Errorf("%q %q: %d %q\n%q\nwant\n%q", test.env, args, res.Status, stderr.String(), header, test.want)
+		}
+	}
+}
+
+// fakeMounts is a table of mounts for the tests.
+type fakeMounts []applet.MountPoint
+
+func (m fakeMounts) Mounts() ([]applet.MountPoint, error) { return m, nil }
+
+// namedFS is a file system whose statistics name its mount, as those of
+// macOS, the BSD systems and Windows do.
+type namedFS struct{ *vfs.Mem }
+
+// Resolve returns the file system for every path.
+func (f namedFS) Resolve(p string) (fs.FS, string, error) {
+	_, name, err := f.Mem.Resolve(p)
+	return f, name, err
+}
+
+// Statfs names the mount of /Users as macOS does, and of every other file as
+// the root.
+func (f namedFS) Statfs(name string) (vfs.Statfs, error) {
+	st, err := f.Mem.Statfs(name)
+	st.TypeName, st.Source, st.Target = "apfs", "/dev/disk3s1s1", "/"
+	if strings.HasPrefix(name, "Users") || strings.HasPrefix(name, "System/Volumes/Data") {
+		st.Source, st.Target = "/dev/disk3s5", "/System/Volumes/Data"
+	}
+	return st, err
+}
+
+// TestHostMounts runs df on a system that gives its mounts by a call.
+func TestHostMounts(t *testing.T) {
+	mem := vfs.NewMem()
+	files := []applettest.File{
+		{Path: "dev", Dir: true}, {Path: "net", Dir: true}, {Path: "home", Dir: true},
+		{Path: "Users", Dir: true}, {Path: "Users/a", Data: "x"},
+		{Path: "System", Dir: true}, {Path: "System/Volumes", Dir: true}, {Path: "System/Volumes/Data", Dir: true},
+	}
+	if err := applettest.MakeTree(mem, ".", files, 0o022); err != nil {
+		t.Fatal(err)
+	}
+	host := applet.Host{Mounts: fakeMounts{
+		{Source: "/dev/disk3s1s1", Target: "/", Type: "apfs"},
+		{Source: "devfs", Target: "/dev", Type: "devfs"},
+		{Source: "/dev/disk3s5", Target: "/System/Volumes/Data", Type: "apfs"},
+		{Source: "//u@host/x", Target: "/net", Type: "smbfs", Remote: true},
+		{Source: "map auto_home", Target: "/home", Type: "autofs"},
+	}}
+	tests := []struct {
+		args []string
+		want string
+	}{
+		{nil, "Filesystem     Type  Mounted on\n/dev/disk3s1s1 apfs  /\n/dev/disk3s5   apfs  /System/Volumes/Data\n//u@host/x     smbfs /net\n"},
+		{[]string{"-l"}, "Filesystem     Type Mounted on\n/dev/disk3s1s1 apfs /\n/dev/disk3s5   apfs /System/Volumes/Data\n"},
+		{[]string{"/Users/a"}, "Filesystem     Type Mounted on\n/dev/disk3s5   apfs /System/Volumes/Data\n"},
+		{[]string{"/"}, "Filesystem     Type Mounted on\n/dev/disk3s1s1 apfs /\n"},
+	}
+	for _, test := range tests {
+		var stdout, stderr bytes.Buffer
+		args := append([]string{"df", "--output=source,fstype,target"}, test.args...)
+		inv := &applet.Invocation{Args: args, Stdout: &stdout, Stderr: &stderr, FS: namedFS{mem}, Dir: "/", Host: host, Applet: "df"}
+		res := Df.Run(context.Background(), inv)
+		if res.Status != 0 || stdout.String() != test.want {
+			t.Errorf("%q: %d %q\n%s\nwant\n%s", args, res.Status, stderr.String(), stdout.String(), test.want)
 		}
 	}
 }

@@ -1,0 +1,4856 @@
+# The answers of *** Zstandard CLI (64-bit) v1.6.0, by Yann Collet *** to the cases in testdata/applets/zstd.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***"
+cases:
+- name: compress a file
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "640"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "640"
+- name: compress a file into a name
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, c) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: compress an empty file
+  stdout: ""
+  stderr: "e                    :  (     0 B =>     13 B, e.zst) \n"
+  status: 0
+  files:
+  - path: e
+    mode: "644"
+  - path: e.zst
+    data64: KLUv/SQAAQAAmenYUQ==
+    mode: "644"
+- name: compress the standard input
+  stdout: ""
+  stdout64: KLUv/QRYMQAAaGVsbG8KU4i9kQ==
+  stderr: ""
+  status: 0
+- name: compress the empty standard input
+  stdout: ""
+  stdout64: KLUv/SQAAQAAmenYUQ==
+  stderr: ""
+  status: 0
+- name: compress a dash
+  stdout: ""
+  stdout64: KLUv/QRYMQAAaGVsbG8KU4i9kQ==
+  stderr: ""
+  status: 0
+- name: compress a dash into a name
+  stdout: ""
+  stderr: "/*stdin*\\            :316.67%   (     6 B =>     19 B, c) \n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/QRYMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: compress to the standard output
+  stdout: ""
+  stdout64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: compress a file and a dash
+  stdout: ""
+  stdout64: KLUv/QRYaQAAYW5vdGhlciBsaW5lCqXNMFM=
+  stderr: "  2 files compressed : 236.84% (    19   B =>     45   B)\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: two dashes with -c
+  stdout: ""
+  stdout64: KLUv/QRYMQAAaGVsbG8KU4i9kQ==
+  stderr: "zstd: error 37 : Read error \n"
+  status: 37
+- name: compress into /dev/null
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, /dev/null) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: two files
+  stdout: ""
+  stderr: "  2 files compressed : 236.84% (    19   B =>     45   B)\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+  - path: b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: two files with -c
+  stdout: ""
+  stdout64: KLUv/SQGMQAAaGVsbG8KU4i9kSi1L/0kDWkAAGFub3RoZXIgbGluZQqlzTBT
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+- name: two files with -v
+  stdout: ""
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\na                    :316.67%   (     6 B =>     19 B, a.zst) \nb                    :200.00%   (    13 B =>     26 B, b.zst) \n  2 files compressed : 236.84% (    19   B =>     45   B)\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+  - path: b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: two files with -v and -c
+  stdout: ""
+  stdout64: KLUv/SQGMQAAaGVsbG8KU4i9kSi1L/0kDWkAAGFub3RoZXIgbGluZQqlzTBT
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\nzstd: WARNING: all input files will be processed and concatenated into stdout. \nThe concatenated output CANNOT regenerate original file names nor directory structure. \na                    :316.67%   (     6 B =>     19 B, /*stdout*\\) \nb                    :200.00%   (    13 B =>     26 B, /*stdout*\\) \n  2 files compressed : 236.84% (    19   B =>     45   B)\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+- name: two empty files
+  stdout: ""
+  stderr: "  2 files compressed : (     0   B =>     26   B)\n"
+  status: 0
+  files:
+  - path: e
+    mode: "644"
+  - path: e.zst
+    data64: KLUv/SQAAQAAmenYUQ==
+    mode: "644"
+  - path: g
+    mode: "644"
+  - path: g.zst
+    data64: KLUv/SQAAQAAmenYUQ==
+    mode: "644"
+- name: two files into a name
+  stdout: ""
+  stderr: "zstd: WARNING: all input files will be processed and concatenated into a single output file: c \nThe concatenated output CANNOT regenerate original file names nor directory structure. \nProceed? (y/n): Aborting... \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+- name: two files into a name and yes
+  stdout: ""
+  stderr: "zstd: WARNING: all input files will be processed and concatenated into a single output file: c \nThe concatenated output CANNOT regenerate original file names nor directory structure. \nProceed? (y/n):   2 files compressed : 236.84% (    19   B =>     45   B)\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kSi1L/0kDWkAAGFub3RoZXIgbGluZQqlzTBT
+    mode: "644"
+- name: two files into a name and no
+  stdout: ""
+  stderr: "zstd: WARNING: all input files will be processed and concatenated into a single output file: c \nThe concatenated output CANNOT regenerate original file names nor directory structure. \nProceed? (y/n): Aborting... \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+- name: two files into a name with -f
+  stdout: ""
+  stderr: "zstd: WARNING: all input files will be processed and concatenated into a single output file: c \nThe concatenated output CANNOT regenerate original file names nor directory structure. \n  2 files compressed : 236.84% (    19   B =>     45   B)\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kSi1L/0kDWkAAGFub3RoZXIgbGluZQqlzTBT
+    mode: "644"
+- name: two files into a name with -q
+  stdout: ""
+  stderr: |
+    Concatenating multiple processed inputs into a single output loses file metadata. 
+    Aborting. 
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+- name: two files into a name with --rm
+  stdout: ""
+  stderr: "zstd: WARNING: all input files will be processed and concatenated into a single output file: c \nThe concatenated output CANNOT regenerate original file names nor directory structure. \nSince it's a destructive operation, input files will not be removed. \n  2 files compressed : 236.84% (    19   B =>     45   B)\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kSi1L/0kDWkAAGFub3RoZXIgbGluZQqlzTBT
+    mode: "644"
+- name: two inputs into a name with a dash
+  stdout: ""
+  stderr: "zstd: WARNING: all input files will be processed and concatenated into a single output file: c \nThe concatenated output CANNOT regenerate original file names nor directory structure. \nstdin is an input - not proceeding.\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: two files into a name that exists
+  stdout: ""
+  stderr: "zstd: WARNING: all input files will be processed and concatenated into a single output file: c \nThe concatenated output CANNOT regenerate original file names nor directory structure. \nProceed? (y/n): zstd: c already exists; overwrite (y/n) ? Not overwritten  \n \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+  - path: c
+    data: |
+      another line
+    mode: "644"
+- name: a missing file
+  stdout: ""
+  stderr: "zstd: can't stat nofile : No such file or directory -- ignored \n"
+  status: 1
+- name: a missing file and a file
+  stdout: ""
+  stderr: "zstd: can't stat nofile : No such file or directory -- ignored \n  1 files compressed : 316.67% (     6   B =>     19   B)\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: two missing files
+  stdout: ""
+  stderr: "zstd: can't stat x : No such file or directory -- ignored \nzstd: can't stat y : No such file or directory -- ignored \n"
+  status: 1
+- name: an empty name
+  stdout: ""
+  stderr: "zstd: can't stat  : No such file or directory -- ignored \n"
+  status: 1
+- name: a directory
+  stdout: ""
+  stderr: "zstd: d is a directory -- ignored \n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a directory as the output
+  stdout: ""
+  stderr: "zstd: d: Is a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: a missing folder of the output
+  stdout: ""
+  stderr: "zstd: nodir/c: No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: a device
+  stdout: ""
+  stderr: "zstd: /dev/null is not a regular file -- ignored \n"
+  status: 1
+- name: a device with -f
+  stdout: ""
+  stderr: "zstd: /dev/null is not a regular file -- ignored \n"
+  status: 1
+- name: an output that exists
+  stdout: ""
+  stderr: "zstd: a.zst already exists; overwrite (y/n) ? Not overwritten  \n \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: an output that exists and yes
+  stdout: ""
+  stderr: "zstd: a.zst already exists; overwrite (y/n) ? a                    :316.67%   (     6 B =>     19 B, a.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: an output that exists and Yes
+  stdout: ""
+  stderr: "zstd: a already exists; overwrite (y/n) ? b                    :200.00%   (    13 B =>     26 B, a) \n"
+  status: 0
+  files:
+  - path: a
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+- name: an output that exists and no
+  stdout: ""
+  stderr: "zstd: a.zst already exists; overwrite (y/n) ? Not overwritten  \n \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: an output that exists and a space
+  stdout: ""
+  stderr: "zstd: a already exists; overwrite (y/n) ? Not overwritten  \n \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+- name: an output that exists with -q
+  stdout: ""
+  stderr: "zstd: a already exists; not overwritten  \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+- name: an output that exists with -qq
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+- name: an output that exists with -f
+  stdout: ""
+  stderr: |
+    b                    :200.00%   (    13 B =>     26 B, a) 
+  status: 0
+  files:
+  - path: a
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+- name: an output that exists and the standard input
+  stdout: ""
+  stderr: "zstd: a already exists; stdin is an input - not proceeding.\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the input as the output
+  stdout: ""
+  stderr: "zstd: Refusing to open an output file which will overwrite the input file \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the input as the output with -f
+  stdout: ""
+  stderr: "zstd: Refusing to open an output file which will overwrite the input file \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: a link
+  stdout: ""
+  stderr: "Warning : l is a symbolic link, ignoring \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: l
+    link: a
+- name: a link and a file
+  stdout: ""
+  stderr: "Warning : l is a symbolic link, ignoring \nb                    :200.00%   (    13 B =>     26 B, b.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+  - path: b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+  - path: l
+    link: a
+- name: a link with -f
+  stdout: ""
+  stderr: |
+    l                    :316.67%   (     6 B =>     19 B, l.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: a link with -c
+  stdout: ""
+  stderr: "Warning : l is a symbolic link, ignoring \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: l
+    link: a
+- name: a link as the output
+  stdout: ""
+  stderr: "zstd: l already exists; overwrite (y/n) ? Not overwritten  \n \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+  - path: l
+    link: b
+- name: a link as the output with -f
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, l) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+  - path: l
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: a dangling link as the output
+  stdout: ""
+  stderr: "zstd: l already exists; overwrite (y/n) ? Not overwritten  \n \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: l
+    link: nowhere
+- name: a dangling link as the output with -f
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, l) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: l
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the mode of the input
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "4751"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "751"
+- name: the mode of the standard input
+  stdout: ""
+  stderr: "/*stdin*\\            :316.67%   (     6 B =>     19 B, c) \n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/QRYMQAAaGVsbG8KU4i9kQ==
+    mode: "640"
+- name: the mode of two files
+  stdout: ""
+  stderr: "zstd: WARNING: all input files will be processed and concatenated into a single output file: c \nThe concatenated output CANNOT regenerate original file names nor directory structure. \n  2 files compressed : 236.84% (    19   B =>     45   B)\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "600"
+  - path: b
+    data: |
+      another line
+    mode: "640"
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kSi1L/0kDWkAAGFub3RoZXIgbGluZQqlzTBT
+    mode: "640"
+- name: --rm
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --rm with -c
+  stdout: ""
+  stdout64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: --rm with -c and -v
+  stdout: ""
+  stdout64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\nNote: src files are not removed when output is stdout \na                    :316.67%   (     6 B =>     19 B, /*stdout*\\) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: --rm and then -k
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --rm with -t
+  stdout: ""
+  stderr: "c                   : 6 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --rm with several files
+  stdout: ""
+  stderr: "zstd: can't stat nofile : No such file or directory -- ignored \n  2 files compressed : 236.84% (    19   B =>     45   B)\n"
+  status: 1
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: --rm with a dash
+  stdout: ""
+  stderr: "/*stdin*\\            :316.67%   (     6 B =>     19 B, c) \n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/QRYMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --rm with a bad file
+  stdout: ""
+  stderr: "c.zst : Read error (39) : premature end \n"
+  status: 1
+  files:
+  - path: c.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4g=
+    mode: "644"
+- name: a name after --
+  stdout: ""
+  stderr: |
+    -x                   :316.67%   (     6 B =>     19 B, -x.zst) 
+  status: 0
+  files:
+  - path: -x
+    data: |
+      hello
+    mode: "644"
+  - path: -x.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: a flag after a name
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: a dash after --
+  stdout: ""
+  stderr: "zstd: can't stat - : No such file or directory -- ignored \n"
+  status: 1
+- name: the level -1
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the level -9
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the level -19
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the level -20
+  stdout: ""
+  stderr: "Warning : compression level higher than max, reduced to 19. Specify --ultra to raise the limit to 22 and use --long=31 for maximum compression. Note that this requires high amounts of memory, and the resulting data might be rejected by third-party decoders and is therefore only recommended for archival purposes. \na                    :316.67%   (     6 B =>     19 B, a.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the level -22 --ultra
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the level -99 --ultra
+  stdout: ""
+  stderr: "Warning : compression level higher than max, reduced to 22. Specify --ultra to raise the limit to 22 and use --long=31 for maximum compression. Note that this requires high amounts of memory, and the resulting data might be rejected by third-party decoders and is therefore only recommended for archival purposes. \na                    :316.67%   (     6 B =>     19 B, a.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the level -0
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the level --fast
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the level --fast=3
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the level --fast=999999999
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the level -3K
+  stdout: ""
+  stderr: "Warning : compression level higher than max, reduced to 19. Specify --ultra to raise the limit to 22 and use --long=31 for maximum compression. Note that this requires high amounts of memory, and the resulting data might be rejected by third-party decoders and is therefore only recommended for archival purposes. \na                    :316.67%   (     6 B =>     19 B, a.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the level -4294967295
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: a level that is too large
+  stdout: ""
+  stderr: "error: numeric value overflows 32-bit unsigned int \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: --fast=0
+  stdout: ""
+  stderr: "Incorrect parameter: --fast=0 \nCompress or decompress the INPUT file(s); reads from STDIN if INPUT is `-` or not provided.\n\nUsage: zstd [OPTIONS...] [INPUT... | -] [-o OUTPUT]\n\nOptions:\n  -o OUTPUT                     Write output to a single file, OUTPUT.\n  -c, --stdout                  Write to STDOUT (even if it is a console) and keep the INPUT file(s).\n  -k, --keep                    Preserve INPUT file(s). [Default] \n  --rm                          Remove INPUT file(s) after successful (de)compression to file.\n\n  -#                            Desired compression level, where `#` is a number between 1 and 19;\n                                lower numbers provide faster compression, higher numbers yield\n                                better compression ratios. [Default: 3]\n\n  -d, --decompress              Perform decompression.\n  -D DICT                       Use DICT as the dictionary for compression or decompression.\n\n  -f, --force                   Disable input and output checks. Allows overwriting existing files,\n                                receiving input from the console, printing output to STDOUT, and\n                                operating on links, block devices, etc. Unrecognized formats will be\n                                passed-through through as-is.\n\n  -h                            Display short usage and exit.\n  -H, --help                    Display full help and exit.\n  -V, --version                 Display the program version and exit.\n\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: --fastx
+  stdout: ""
+  stderr: "Incorrect parameter: --fastx \nCompress or decompress the INPUT file(s); reads from STDIN if INPUT is `-` or not provided.\n\nUsage: zstd [OPTIONS...] [INPUT... | -] [-o OUTPUT]\n\nOptions:\n  -o OUTPUT                     Write output to a single file, OUTPUT.\n  -c, --stdout                  Write to STDOUT (even if it is a console) and keep the INPUT file(s).\n  -k, --keep                    Preserve INPUT file(s). [Default] \n  --rm                          Remove INPUT file(s) after successful (de)compression to file.\n\n  -#                            Desired compression level, where `#` is a number between 1 and 19;\n                                lower numbers provide faster compression, higher numbers yield\n                                better compression ratios. [Default: 3]\n\n  -d, --decompress              Perform decompression.\n  -D DICT                       Use DICT as the dictionary for compression or decompression.\n\n  -f, --force                   Disable input and output checks. Allows overwriting existing files,\n                                receiving input from the console, printing output to STDOUT, and\n                                operating on links, block devices, etc. Unrecognized formats will be\n                                passed-through through as-is.\n\n  -h                            Display short usage and exit.\n  -H, --help                    Display full help and exit.\n  -V, --version                 Display the program version and exit.\n\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: --fast that is too large
+  stdout: ""
+  stderr: "error: numeric value overflows 32-bit unsigned int \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: an unknown flag
+  stdout: ""
+  stderr: "Incorrect parameter: -y \nCompress or decompress the INPUT file(s); reads from STDIN if INPUT is `-` or not provided.\n\nUsage: zstd [OPTIONS...] [INPUT... | -] [-o OUTPUT]\n\nOptions:\n  -o OUTPUT                     Write output to a single file, OUTPUT.\n  -c, --stdout                  Write to STDOUT (even if it is a console) and keep the INPUT file(s).\n  -k, --keep                    Preserve INPUT file(s). [Default] \n  --rm                          Remove INPUT file(s) after successful (de)compression to file.\n\n  -#                            Desired compression level, where `#` is a number between 1 and 19;\n                                lower numbers provide faster compression, higher numbers yield\n                                better compression ratios. [Default: 3]\n\n  -d, --decompress              Perform decompression.\n  -D DICT                       Use DICT as the dictionary for compression or decompression.\n\n  -f, --force                   Disable input and output checks. Allows overwriting existing files,\n                                receiving input from the console, printing output to STDOUT, and\n                                operating on links, block devices, etc. Unrecognized formats will be\n                                passed-through through as-is.\n\n  -h                            Display short usage and exit.\n  -H, --help                    Display full help and exit.\n  -V, --version                 Display the program version and exit.\n\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: an unknown flag with -q
+  stdout: ""
+  stderr: "Incorrect parameter: -y \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: an unknown long flag
+  stdout: ""
+  stderr: "Incorrect parameter: --bes \nCompress or decompress the INPUT file(s); reads from STDIN if INPUT is `-` or not provided.\n\nUsage: zstd [OPTIONS...] [INPUT... | -] [-o OUTPUT]\n\nOptions:\n  -o OUTPUT                     Write output to a single file, OUTPUT.\n  -c, --stdout                  Write to STDOUT (even if it is a console) and keep the INPUT file(s).\n  -k, --keep                    Preserve INPUT file(s). [Default] \n  --rm                          Remove INPUT file(s) after successful (de)compression to file.\n\n  -#                            Desired compression level, where `#` is a number between 1 and 19;\n                                lower numbers provide faster compression, higher numbers yield\n                                better compression ratios. [Default: 3]\n\n  -d, --decompress              Perform decompression.\n  -D DICT                       Use DICT as the dictionary for compression or decompression.\n\n  -f, --force                   Disable input and output checks. Allows overwriting existing files,\n                                receiving input from the console, printing output to STDOUT, and\n                                operating on links, block devices, etc. Unrecognized formats will be\n                                passed-through through as-is.\n\n  -h                            Display short usage and exit.\n  -H, --help                    Display full help and exit.\n  -V, --version                 Display the program version and exit.\n\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: an unknown long flag with -q
+  stdout: ""
+  stderr: "Incorrect parameter: --bes \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: an unknown flag with -qq
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: an unknown flag among others
+  stdout: ""
+  stderr: "Incorrect parameter: -y \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: --version
+  stdout: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\n"
+  stderr: ""
+  status: 0
+- name: --help
+  stdout: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\n\nCompress or decompress the INPUT file(s); reads from STDIN if INPUT is `-` or not provided.\n\nUsage: zstd [OPTIONS...] [INPUT... | -] [-o OUTPUT]\n\nOptions:\n  -o OUTPUT                     Write output to a single file, OUTPUT.\n  -c, --stdout                  Write to STDOUT (even if it is a console) and keep the INPUT file(s).\n  -k, --keep                    Preserve INPUT file(s). [Default] \n  --rm                          Remove INPUT file(s) after successful (de)compression to file.\n\n  -#                            Desired compression level, where `#` is a number between 1 and 19;\n                                lower numbers provide faster compression, higher numbers yield\n                                better compression ratios. [Default: 3]\n\n  -d, --decompress              Perform decompression.\n  -D DICT                       Use DICT as the dictionary for compression or decompression.\n\n  -f, --force                   Disable input and output checks. Allows overwriting existing files,\n                                receiving input from the console, printing output to STDOUT, and\n                                operating on links, block devices, etc. Unrecognized formats will be\n                                passed-through through as-is.\n\n  -h                            Display short usage and exit.\n  -H, --help                    Display full help and exit.\n  -V, --version                 Display the program version and exit.\n\nAdvanced options:\n  -v, --verbose                 Enable verbose output; pass multiple times to increase verbosity.\n  -q, --quiet                   Suppress warnings; pass twice to suppress errors.\n  --trace LOG                   Log tracing information to LOG.\n\n  --[no-]progress               Forcibly show/hide the progress counter. NOTE: Any (de)compressed\n                                output to terminal will mix with progress counter text.\n\n  -r                            Operate recursively on directories.\n  --filelist LIST               Read a list of files to operate on from LIST.\n  --output-dir-flat DIR         Store processed files in DIR.\n  --output-dir-mirror DIR       Store processed files in DIR, respecting original directory structure.\n  --[no-]asyncio                Use asynchronous IO. [Default: Enabled]\n\n  --[no-]check                  Add XXH64 integrity checksums during compression. [Default: Add, Validate]\n                                If `-d` is present, ignore/validate checksums during decompression.\n\n  --                            Treat remaining arguments after `--` as files.\n\nAdvanced compression options:\n  --ultra                       Enable levels beyond 19, up to 22; requires more memory.\n  --max                         Enable the maximum compression settings.\n  --fast[=#]                    Use to very fast compression levels. [Default: 1]\n  --adapt                       Dynamically adapt compression level to I/O conditions.\n  --long[=#]                    Enable long distance matching with window log #. [Default: 27]\n  --patch-from=REF              Use REF as the reference point for Zstandard's diff engine. \n  --patch-apply                 Equivalent for `-d --patch-from` \n\n  -T#                           Spawn # compression threads. [Default: 4; pass 0 for core count.]\n  --single-thread               Share a single thread for I/O and compression (slightly different than `-T1`).\n  --auto-threads={physical|logical}\n                                Use physical/logical cores when using `-T0`. [Default: Physical]\n\n  --jobsize=#                   Set job size to #. [Default: 0 (automatic)]\n  --rsyncable                   Compress using a rsync-friendly method (`--jobsize=#` sets unit size). \n\n  --exclude-compressed          Only compress files that are not already compressed.\n\n  --stream-size=#               Specify size of streaming input from STDIN.\n  --size-hint=#                 Optimize compression parameters for streaming input of approximately size #.\n  --target-compressed-block-size=#\n                                Generate compressed blocks of approximately # size.\n\n  --no-dictID                   Don't write `dictID` into the header (dictionary compression only).\n  --[no-]compress-literals      Force (un)compressed literals.\n  --[no-]row-match-finder       Explicitly enable/disable the fast, row-based matchfinder for\n                                the 'greedy', 'lazy', and 'lazy2' strategies.\n\n  --format=zstd                 Compress files to the `.zst` format. [Default]\n  --[no-]mmap-dict              Memory-map dictionary file rather than mallocing and loading all at once\n  --format=gzip                 Compress files to the `.gz` format.\n  --format=xz                   Compress files to the `.xz` format.\n  --format=lzma                 Compress files to the `.lzma` format.\n  --format=lz4                  Compress files to the `.lz4` format.\n\nAdvanced decompression options:\n  -l                            Print information about Zstandard-compressed files.\n  --test                        Test compressed file integrity.\n  -M#                           Set the memory usage limit to # megabytes.\n  --[no-]sparse                 Enable sparse mode. [Default: Enabled for files, disabled for STDOUT.]\n  --[no-]pass-through           Pass through uncompressed files as-is. [Default: Disabled]\n\nDictionary builder:\n  --train                       Create a dictionary from a training set of files.\n\n  --train-cover[=k=#,d=#,steps=#,split=#,shrink[=#]]\n                                Use the cover algorithm (with optional arguments).\n  --train-fastcover[=k=#,d=#,f=#,steps=#,split=#,accel=#,shrink[=#]]\n                                Use the fast cover algorithm (with optional arguments).\n\n  --train-legacy[=s=#]          Use the legacy algorithm with selectivity #. [Default: 9]\n  -o NAME                       Use NAME as dictionary name. [Default: dictionary]\n  --maxdict=#                   Limit dictionary to specified size #. [Default: 112640]\n  --dictID=#                    Force dictionary ID to #. [Default: Random]\n\nBenchmark options:\n  -b#                           Perform benchmarking with compression level #. [Default: 3]\n  -e#                           Test all compression levels up to #; starting level is `-b#`. [Default: 1]\n  -i#                           Set the minimum evaluation to time # seconds. [Default: 3]\n  --split=#                     Split input into independent chunks of size #. [Default: No chunking]\n  -S                            Output one benchmark result per input file. [Default: Consolidated result]\n  -D dictionary                 Benchmark using dictionary \n  --priority=rt                 Set process priority to real-time.\n"
+  stderr: ""
+  status: 0
+- name: -qV
+  stdout: |
+    1.6.0
+  stderr: ""
+  status: 0
+- name: -o without a value
+  stdout: ""
+  stderr: "error: missing command argument \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: -o and a flag
+  stdout: ""
+  stderr: "error: command cannot be separated from its argument by another command \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: -o= and a name
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, c) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: -o with a flag after it
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, c) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: -o and a dash
+  stdout: ""
+  stderr: "error: command cannot be separated from its argument by another command \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: -o twice
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, c) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: -o and then -c
+  stdout: ""
+  stdout64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: -c and then -o
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, b) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: ZSTD_CLEVEL is 'x'
+  stdout: ""
+  stderr: "Ignore environment variable setting ZSTD_CLEVEL=x: not a valid integer value \na                    :316.67%   (     6 B =>     19 B, a.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: ZSTD_CLEVEL is '-5'
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: ZSTD_CLEVEL is '+4'
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: ZSTD_CLEVEL is ''
+  stdout: ""
+  stderr: "Ignore environment variable setting ZSTD_CLEVEL=: not a valid integer value \na                    :316.67%   (     6 B =>     19 B, a.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: ZSTD_CLEVEL is '-'
+  stdout: ""
+  stderr: "Ignore environment variable setting ZSTD_CLEVEL=-: not a valid integer value \na                    :316.67%   (     6 B =>     19 B, a.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: ZSTD_CLEVEL is '3K'
+  stdout: ""
+  stderr: "Warning : compression level higher than max, reduced to 19. Specify --ultra to raise the limit to 22 and use --long=31 for maximum compression. Note that this requires high amounts of memory, and the resulting data might be rejected by third-party decoders and is therefore only recommended for archival purposes. \na                    :316.67%   (     6 B =>     19 B, a.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: ZSTD_CLEVEL is '3x'
+  stdout: ""
+  stderr: "Ignore environment variable setting ZSTD_CLEVEL=3x: not a valid integer value \na                    :316.67%   (     6 B =>     19 B, a.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: ZSTD_CLEVEL is '99999999999'
+  stdout: ""
+  stderr: "Ignore environment variable setting ZSTD_CLEVEL=99999999999: numeric value too large \na                    :316.67%   (     6 B =>     19 B, a.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: ZSTD_CLEVEL is '30'
+  stdout: ""
+  stderr: "Warning : compression level higher than max, reduced to 19. Specify --ultra to raise the limit to 22 and use --long=31 for maximum compression. Note that this requires high amounts of memory, and the resulting data might be rejected by third-party decoders and is therefore only recommended for archival purposes. \na                    :316.67%   (     6 B =>     19 B, a.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: ZSTD_NBTHREADS is 'x'
+  stdout: ""
+  stderr: "Ignore environment variable setting ZSTD_NBTHREADS=x: not a valid unsigned value \nIgnore environment variable setting ZSTD_NBTHREADS=x: not a valid unsigned value \na                    :316.67%   (     6 B =>     19 B, a.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: ZSTD_NBTHREADS is '2'
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: ZSTD_NBTHREADS is ''
+  stdout: ""
+  stderr: "Ignore environment variable setting ZSTD_NBTHREADS=: not a valid unsigned value \nIgnore environment variable setting ZSTD_NBTHREADS=: not a valid unsigned value \na                    :316.67%   (     6 B =>     19 B, a.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: ZSTD_NBTHREADS is '-1'
+  stdout: ""
+  stderr: "Ignore environment variable setting ZSTD_NBTHREADS=-1: not a valid unsigned value \nIgnore environment variable setting ZSTD_NBTHREADS=-1: not a valid unsigned value \na                    :316.67%   (     6 B =>     19 B, a.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: ZSTD_NBTHREADS is '99999999999'
+  stdout: ""
+  stderr: "Ignore environment variable setting ZSTD_NBTHREADS=99999999999: numeric value too large \nIgnore environment variable setting ZSTD_NBTHREADS=99999999999: numeric value too large \na                    :316.67%   (     6 B =>     19 B, a.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: ZSTD_NBTHREADS is '0'
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: ZSTD_NBTHREADS that is bad with -d
+  stdout: ""
+  stderr: "Ignore environment variable setting ZSTD_NBTHREADS=x: not a valid unsigned value \na.zst               : 6 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: ZSTD_NBTHREADS that is bad with -T
+  stdout: ""
+  stderr: "Ignore environment variable setting ZSTD_NBTHREADS=x: not a valid unsigned value \na                    :316.67%   (     6 B =>     19 B, a.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: ZSTD_NBTHREADS and --rsyncable
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag -T0
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag -T2
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --threads=2
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --threads 2
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --single-thread
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --auto-threads=logical
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --auto-threads physical
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --adapt
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --adapt=min=1,max=5
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --rsyncable
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --sparse
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --no-sparse
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --asyncio
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --no-asyncio
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --jobsize=1M
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag -B1M
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --long
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --long=20
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --ultra --long=31
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --zstd=wlog=20,strat=6
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --zstd=windowLog=12,chainLog=10,hashLog=10,searchLog=2,minMatch=4,targetLength=4,strategy=9,overlapLog=2,ldmHashLog=8,ldmMinMatch=16,ldmBucketSizeLog=3,ldmHashRateLog=2
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --size-hint=99
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --target-compressed-block-size=2000
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --no-row-match-finder
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --row-match-finder
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --compress-literals
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --no-compress-literals
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --no-progress
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --no-check
+  stdout: ""
+  stderr: |
+    a                    :250.00%   (     6 B =>     15 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SAGMQAAaGVsbG8K
+    mode: "644"
+- name: the flag --check
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag -C
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --no-content-size
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/QQAMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --no-dictID
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --content-size
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --mmap-dict
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag -n
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag -M9
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --memory=1GiB
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the flag --format=zstd
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --progress
+  stdout: ""
+  stderr: "\r                                                                               \rRead:     6   B /     6   B ==> 250%\r                                                                               \ra                    :316.67%   (     6 B =>     19 B, a.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --progress with -c
+  stdout: ""
+  stdout64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+  stderr: "\r                                                                               \rRead:     6   B /     6   B ==> 250%\r                                                                               \ra                    :316.67%   (     6 B =>     19 B, /*stdout*\\) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: --progress with -d
+  stdout: ""
+  stderr: "\ra.zst                : 0 B...     \r                                                                               \ra.zst               : 6 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --progress with -q
+  stdout: ""
+  stderr: "\r                                                                               \rRead:     6   B /     6   B ==> 250%\r                                                                               \ra                    :316.67%   (     6 B =>     19 B, a.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the bad flag -T99999999999
+  stdout: ""
+  stderr: "error: numeric value overflows 32-bit unsigned int \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --threads=x
+  stdout: ""
+  stderr: "error: only numeric values with optional suffixes K, KB, KiB, M, MB, MiB, G, GB, GiB are allowed \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --threads
+  stdout: ""
+  stderr: "error: missing command argument \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --threads -k
+  stdout: ""
+  stderr: "error: command cannot be separated from its argument by another command \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --maxdict=x
+  stdout: ""
+  stderr: "error: only numeric values with optional suffixes K, KB, KiB, M, MB, MiB, G, GB, GiB are allowed \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --memory=1T
+  stdout: ""
+  stderr: "error: only numeric values with optional suffixes K, KB, KiB, M, MB, MiB, G, GB, GiB are allowed \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --stream-size=x
+  stdout: ""
+  stderr: "error: only numeric values with optional suffixes K, KB, KiB, M, MB, MiB, G, GB, GiB are allowed \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --adapt --single-thread
+  stdout: ""
+  stderr: "zstd: error 1 : Adaptive mode is not compatible with single thread mode \n \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --rsyncable --single-thread
+  stdout: ""
+  stderr: "zstd: error 1 : Rsyncable mode is not compatible with single thread mode \n \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --jobsize=5 --single-thread
+  stdout: ""
+  stderr: |
+    Setting block size is useless in single-thread mode 
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the bad flag --long=5
+  stdout: ""
+  stderr: "zstd: error 11 : Parameter is out of bound \n"
+  status: 11
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --long=32
+  stdout: ""
+  stderr: "zstd: error 11 : Parameter is out of bound \n"
+  status: 11
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --zstd=wlog=9
+  stdout: ""
+  stderr: "zstd: error 11 : Parameter is out of bound \n"
+  status: 11
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --zstd=strat=10
+  stdout: ""
+  stderr: "zstd: error 11 : Parameter is out of bound \n"
+  status: 11
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --zstd=clog=99
+  stdout: ""
+  stderr: "zstd: error 11 : Parameter is out of bound \n"
+  status: 11
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --zstd=mml=2
+  stdout: ""
+  stderr: "zstd: error 11 : Parameter is out of bound \n"
+  status: 11
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --zstd=slog=99999999999
+  stdout: ""
+  stderr: "error: numeric value overflows 32-bit unsigned int \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --jobsize=2G
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the bad flag --adapt=min=5,max=3 with -q
+  stdout: ""
+  stderr: "Incorrect parameter: --adapt=min=5,max=3 \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --adapt=x with -q
+  stdout: ""
+  stderr: "Incorrect parameter: --adapt=x \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --zstd=foo=1 with -q
+  stdout: ""
+  stderr: "Incorrect parameter: --zstd=foo=1 \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --zstd=wlog with -q
+  stdout: ""
+  stderr: "Incorrect parameter: --zstd=wlog \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --zstd=wlog=20x with -q
+  stdout: ""
+  stderr: "Incorrect parameter: --zstd=wlog=20x \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --longx with -q
+  stdout: ""
+  stderr: "Incorrect parameter: --longx \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --train-x with -q
+  stdout: ""
+  stderr: "Incorrect parameter: --train-x \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the bad flag --format=zip with -q
+  stdout: ""
+  stderr: "Incorrect parameter: --format=zip \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: --stream-size
+  stdout: ""
+  stdout64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+  stderr: ""
+  status: 0
+- name: --stream-size that is too large
+  stdout: ""
+  stderr: "zstd: error 11 : Src size is incorrect \n"
+  status: 11
+- name: --stream-size that is too small
+  stdout: ""
+  stderr: "zstd: error 11 : Src size is incorrect \n"
+  status: 11
+- name: --stream-size with a file
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --format=gzip
+  stdout: ""
+  stderr: |
+    a                    :433.33%   (     6 B =>     26 B, a.gz) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8tIzcnJ5wIAIDA6NgYAAAA=
+    mode: "644"
+- name: --format=xz
+  stdout: ""
+  stderr: |
+    a                    :1066.67%   (     6 B =>     64 B, a.xz) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARQAAAD/5+wJAQAFaGVsbG8KAAAApWCX8ZT2/eAAAR4GwS+kHR+2830BAAAAAARZWg==
+    mode: "644"
+- name: --format=lzma
+  stdout: ""
+  stderr: |
+    a                    :483.33%   (     6 B =>     29 B, a.lzma) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lzma
+    data64: XQAAQAD//////////wA0GUnbhVuZcaz///2+gAA=
+    mode: "644"
+- name: --format=lz4
+  stdout: ""
+  stderr: |
+    a                    :550.00%   (     6 B =>     33 B, a.lz4) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGExABgAAAAAAAADuBgAAgGhlbGxvCgAAAAD5W2uU
+    mode: "644"
+- name: --format=lz4 of an empty file
+  stdout: ""
+  stderr: "e                    :  (     0 B =>     15 B, e.lz4) \n"
+  status: 0
+  files:
+  - path: e
+    mode: "644"
+  - path: e.lz4
+    data64: BCJNGERAXgAAAAAFXcwC
+    mode: "644"
+- name: --format=lz4 with --no-check
+  stdout: ""
+  stderr: |
+    a                    :483.33%   (     6 B =>     29 B, a.lz4) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGEhABgAAAAAAAADIBgAAgGhlbGxvCgAAAAA=
+    mode: "644"
+- name: --format=lz4 of the standard input
+  stdout: ""
+  stdout64: BCJNGERAXgYAAIBoZWxsbwoAAAAA+VtrlA==
+  stderr: ""
+  status: 0
+- name: -r
+  stdout: ""
+  stderr: |
+    d/x                  :316.67%   (     6 B =>     19 B, d/x.zst) 
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      hello
+    mode: "644"
+  - path: d/x.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: -r with two folders
+  stdout: ""
+  stderr: "  2 files compressed : 236.84% (    19   B =>     45   B)\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      hello
+    mode: "644"
+  - path: d/x.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/y
+    data: |
+      another line
+    mode: "644"
+  - path: o/y.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: -r with a folder in a folder
+  stdout: ""
+  stderr: |
+    d//s/x               :316.67%   (     6 B =>     19 B, d//s/x.zst) 
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/s
+    dir: true
+    mode: "755"
+  - path: d/s/x
+    data: |
+      hello
+    mode: "644"
+  - path: d/s/x.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: -r with an empty folder
+  stdout: ""
+  stderr: "please provide correct input file(s) or non-empty directories -- ignored \n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: -r with a file
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: -r with a missing file
+  stdout: ""
+  stderr: "zstd: can't stat x : No such file or directory -- ignored \n  1 files compressed : 316.67% (     6   B =>     19   B)\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: -r with a link in the folder
+  stdout: ""
+  stderr: "Warning : d/l is a symbolic link, ignoring\nd/x                  :200.00%   (    13 B =>     26 B, d/x.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/l
+    link: ../a
+  - path: d/x
+    data: |
+      another line
+    mode: "644"
+  - path: d/x.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: -r and -f with a link in the folder
+  stdout: ""
+  stderr: "  2 files compressed : 236.84% (    19   B =>     45   B)\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/l
+    link: ../a
+  - path: d/l.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: d/x
+    data: |
+      another line
+    mode: "644"
+  - path: d/x.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: --filelist
+  stdout: ""
+  stderr: "  2 files compressed : 236.84% (    19   B =>     45   B)\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+  - path: b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+  - path: l
+    data: |
+      a
+      b
+    mode: "644"
+- name: --filelist with no last newline
+  stdout: ""
+  stderr: "  2 files compressed : 236.84% (    19   B =>     45   B)\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+  - path: b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+  - path: l
+    data: |-
+      a
+      b
+    mode: "644"
+- name: --filelist with an empty line
+  stdout: ""
+  stderr: "zstd: can't stat  : No such file or directory -- ignored \n  1 files compressed : 316.67% (     6   B =>     19   B)\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: l
+    data: |+
+      a
+
+    mode: "644"
+- name: an empty --filelist
+  stdout: ""
+  stderr: "zstd: error reading l \n"
+  status: 1
+  files:
+  - path: l
+    mode: "644"
+- name: a missing --filelist
+  stdout: ""
+  stderr: "zstd: error reading l \n"
+  status: 1
+- name: a folder as --filelist
+  stdout: ""
+  stderr: "zstd: error reading d \n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: two lists and a name
+  stdout: ""
+  stderr: "  3 files compressed : 305.26% (    19   B =>     58   B)\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+  - path: b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: e.zst
+    data64: KLUv/SQAAQAAmenYUQ==
+    mode: "644"
+  - path: l
+    data: |
+      a
+    mode: "644"
+  - path: m
+    data: |
+      e
+    mode: "644"
+- name: --output-dir-flat
+  stdout: ""
+  stderr: "  2 files compressed : 236.84% (    19   B =>     45   B)\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      another line
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: o/x.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: --output-dir-flat with a slash
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, o/a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --output-dir-flat with two equal names
+  stdout: ""
+  stderr: "zstd: a: multiple input files map to the same output file name\nzstd: no files were processed; --output-dir-mirror can preserve the input directory structure\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      another line
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+- name: a missing --output-dir-flat
+  stdout: ""
+  stderr: "zstd: o/a.zst: No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: an empty --output-dir-flat
+  stdout: ""
+  stderr: "error: output dir cannot be empty string (did you mean to pass '.' instead?)\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: --output-dir-flat with -d
+  stdout: ""
+  stderr: "zstd: x: unknown suffix (.zst/.tzst/.gz/.tgz/.lzma/.xz/.txz/.lz4/.tlz4 expected). Can't derive the output file name. Specify it with -o dstFileName. Ignoring.\n2 files decompressed :     19 bytes total \n"
+  status: 1
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/a
+    data: |
+      hello
+    mode: "644"
+  - path: o/b
+    data: |
+      another line
+    mode: "644"
+- name: --output-dir-flat with -d and two equal names
+  stdout: ""
+  stderr: "zstd: a.tar: multiple input files map to the same output file name\nzstd: no files were processed; --output-dir-mirror can preserve the input directory structure\n"
+  status: 1
+  files:
+  - path: a.tar.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: a.tzst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+- name: --output-dir-flat with --exclude-compressed
+  stdout: ""
+  stderr: "  3 files compressed : 316.67% (     6   B =>     19   B)\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.gz
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.gz
+    data: |
+      another line
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --output-dir-flat with -o
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, c) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+- name: --output-dir-mirror
+  stdout: ""
+  stderr: "  2 files compressed : 236.84% (    19   B =>     45   B)\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "750"
+  - path: d/x
+    data: |
+      another line
+    mode: "644"
+  - path: m
+    dir: true
+    mode: "755"
+  - path: m/a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: m/d
+    dir: true
+    mode: "750"
+  - path: m/d/x.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: --output-dir-mirror with -r
+  stdout: ""
+  stderr: "  2 files compressed : 236.84% (    19   B =>     45   B)\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/s
+    dir: true
+    mode: "755"
+  - path: d/s/x
+    data: |
+      hello
+    mode: "644"
+  - path: d/y
+    data: |
+      another line
+    mode: "644"
+  - path: m
+    dir: true
+    mode: "755"
+  - path: m/d
+    dir: true
+    mode: "755"
+  - path: m/d/s
+    dir: true
+    mode: "755"
+  - path: m/d/s/x.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: m/d/y.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: --output-dir-mirror with ..
+  stdout: ""
+  stderr: "zstd: --output-dir-mirror cannot compress 'd/../a' into 'm' \n  1 files compressed : 200.00% (    13   B =>     26   B)\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: m
+    dir: true
+    mode: "755"
+  - path: m/b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: --output-dir-mirror with ./
+  stdout: ""
+  stderr: |
+    ./d/x                :200.00%   (    13 B =>     26 B, m/d/x.zst) 
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      another line
+    mode: "644"
+  - path: m
+    dir: true
+    mode: "755"
+  - path: m/d
+    dir: true
+    mode: "755"
+  - path: m/d/x.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: --output-dir-mirror with -d
+  stdout: ""
+  stderr: "zstd: --output-dir-mirror cannot decompress 'd/../a.zst' into 'm'\n1 files decompressed :      6 bytes total \n"
+  status: 1
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: m
+    dir: true
+    mode: "755"
+  - path: m/d
+    dir: true
+    mode: "755"
+  - path: m/d/a
+    data: |
+      hello
+    mode: "644"
+- name: --output-dir-mirror in a missing folder
+  stdout: ""
+  stderr: "zstd: failed to create DIR x/m: No such file or directory\nzstd: failed to create DIR x/m/.: No such file or directory\nzstd: x/m/a.zst: No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: an empty --output-dir-mirror
+  stdout: ""
+  stderr: "error: output dir cannot be empty string (did you mean to pass '.' instead?)\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: --exclude-compressed
+  stdout: ""
+  stderr: "  3 files compressed : 316.67% (     6   B =>     19   B)\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b.gz
+    data: |
+      another line
+    mode: "644"
+  - path: c.jpg
+    data: |
+      another line
+    mode: "644"
+- name: --exclude-compressed alone
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: b.gz
+    data: |
+      another line
+    mode: "644"
+- name: a missing dictionary
+  stdout: ""
+  stderr: "zstd: error 31 : Stat failed on dictionary file x: No such file or directory \n"
+  status: 31
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: a folder as the dictionary
+  stdout: ""
+  stderr: "zstd: error 32 : Dictionary d must be a regular file. \n"
+  status: 32
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: no dictionary
+  stdout: ""
+  stderr: "error: missing command argument \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the input as the dictionary
+  stdout: ""
+  stderr: "zstd: cannot use a as an input file and dictionary \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: a short dictionary
+  stdout: ""
+  stderr: |
+    b                    :200.00%   (    13 B =>     26 B, b.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+  - path: b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: an empty dictionary
+  stdout: ""
+  stderr: |
+    b                    :200.00%   (    13 B =>     26 B, b.zst) 
+  status: 0
+  files:
+  - path: b
+    data: |
+      another line
+    mode: "644"
+  - path: b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+  - path: e
+    mode: "644"
+- name: a dictionary with another content
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+- name: decompress with a dictionary
+  stdout: ""
+  stderr: "c.zst               : 6 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+  - path: c.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: r
+    data: |
+      world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+    mode: "644"
+- name: a bad dictionary
+  stdout: ""
+  stderr: "zstd: error 11 : Dictionary is corrupted \n"
+  status: 11
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: c
+    data64: N6Qw7AEAAABhYmNkZWZnaGlqa2w=
+    mode: "644"
+- name: a bad dictionary and -c
+  stdout: ""
+  stderr: "zstd: error 11 : Dictionary is corrupted \n"
+  status: 11
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: c
+    data64: N6Qw7AEAAABhYmNkZWZnaGlqa2w=
+    mode: "644"
+- name: -D and --patch-from
+  stdout: ""
+  stderr: "error : can't use -D and --patch-from=# at the same time \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+- name: --patch-from with two files
+  stdout: ""
+  stderr: "error : can't use --patch-from=# on multiple files \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+  - path: e
+    mode: "644"
+- name: --patch-from with the standard input
+  stdout: ""
+  stderr: "zstd: error 42 : Using --patch-from with stdin requires --stream-size \n"
+  status: 42
+  files:
+  - path: b
+    data: |
+      another line
+    mode: "644"
+- name: --patch-from with the standard input and its size
+  stdout: ""
+  stdout64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      another line
+    mode: "644"
+- name: --patch-from
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+- name: a missing --patch-from
+  stdout: ""
+  stderr: "zstd: error 31 : Stat failed on dictionary file b: No such file or directory \n"
+  status: 31
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: --patch-apply
+  stdout: ""
+  stderr: "a.zst               : 6 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+- name: decompress a patch
+  stdout: ""
+  stderr: "n.zst               : 733 bytes \n"
+  status: 0
+  files:
+  - path: "n"
+    data: |
+      world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+      world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+      world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+      another line
+    mode: "644"
+  - path: n.zst
+    data64: KLUv/WTdAS0BAJggCiAKIAphbm90aGVyIGxpbmUKBgBgQAUYBwaUAUPAgN6NEgRIbT2D
+    mode: "644"
+  - path: r
+    data: |
+      world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+    mode: "644"
+- name: decompress a patch with --patch-apply
+  stdout: ""
+  stderr: "n.zst               : 733 bytes \n"
+  status: 0
+  files:
+  - path: "n"
+    data: |
+      world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+      world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+      world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+      another line
+    mode: "644"
+  - path: n.zst
+    data64: KLUv/WTdAS0BAJggCiAKIAphbm90aGVyIGxpbmUKBgBgQAUYBwaUAUPAgN6NEgRIbT2D
+    mode: "644"
+  - path: r
+    data: |
+      world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+    mode: "644"
+- name: decompress a patch without its file
+  stdout: ""
+  stderr: "n.zst : Decoding error (36) : Data corruption detected \n"
+  status: 1
+  files:
+  - path: n.zst
+    data64: KLUv/WTdAS0BAJggCiAKIAphbm90aGVyIGxpbmUKBgBgQAUYBwaUAUPAgN6NEgRIbT2D
+    mode: "644"
+- name: decompress
+  stdout: ""
+  stderr: "a.zst               : 6 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "640"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "640"
+- name: decompress into a name
+  stdout: ""
+  stderr: "c                   : 6 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: x
+    data: |
+      hello
+    mode: "644"
+- name: decompress the standard input
+  stdout: |
+    world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+  stderr: ""
+  status: 0
+- name: decompress to the standard output
+  stdout: |
+    world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/STwdQAAOHdvcmxkIAoBAOZQpQhfZ1gw
+    mode: "644"
+- name: decompress with -v
+  stdout: ""
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\na.zst               : 6 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: decompress a repeat
+  stdout: ""
+  stderr: "r.zst               : 240 bytes \n"
+  status: 0
+  files:
+  - path: r
+    data: |
+      world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+    mode: "644"
+  - path: r.zst
+    data64: KLUv/STwdQAAOHdvcmxkIAoBAOZQpQhfZ1gw
+    mode: "644"
+- name: decompress two files
+  stdout: ""
+  stderr: "2 files decompressed :     19 bytes total \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+  - path: b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: decompress two files with -c
+  stdout: |
+    hello
+    another line
+  stderr: ""
+  status: 0
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: decompress two files into a name
+  stdout: ""
+  stderr: "zstd: WARNING: all input files will be processed and concatenated into a single output file: c \nThe concatenated output CANNOT regenerate original file names nor directory structure. \nProceed? (y/n): 2 files decompressed :     19 bytes total \n"
+  status: 0
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+  - path: c
+    data: |
+      hello
+      another line
+    mode: "644"
+- name: decompress two files into a folder
+  stdout: ""
+  stderr: "zstd: WARNING: all input files will be processed and concatenated into a single output file: d \nThe concatenated output CANNOT regenerate original file names nor directory structure. \nzstd: d: Is a directory\nzstd: error 19 : cannot open d \n"
+  status: 19
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: decompress an output that exists
+  stdout: ""
+  stderr: "zstd: a already exists; overwrite (y/n) ? Not overwritten  \n \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: decompress with -f
+  stdout: ""
+  stderr: "a.zst               : 6 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: decompress a directory
+  stdout: ""
+  stderr: "zstd: d: unknown suffix (.zst/.tzst/.gz/.tgz/.lzma/.xz/.txz/.lz4/.tlz4 expected). Can't derive the output file name. Specify it with -o dstFileName. Ignoring.\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: decompress a missing file
+  stdout: ""
+  stderr: "zstd: can't stat x.zst : No such file or directory -- ignored \n"
+  status: 1
+- name: decompress a missing file and a file
+  stdout: ""
+  stderr: "zstd: can't stat x.zst : No such file or directory -- ignored \n1 files decompressed :      6 bytes total \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: decompress with -T
+  stdout: ""
+  stderr: "Warning : decompression does not support multi-threading\na.zst               : 6 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: decompress with -T1
+  stdout: ""
+  stderr: "a.zst               : 6 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: decompress with --rm
+  stdout: ""
+  stderr: "a.zst               : 6 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the suffix .zstd
+  stdout: ""
+  stderr: "a.zstd              : 6 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zstd
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the suffix .tzst
+  stdout: ""
+  stderr: "a.tzst              : 6 bytes \n"
+  status: 0
+  files:
+  - path: a.tar
+    data: |
+      hello
+    mode: "644"
+  - path: a.tzst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the suffix .tgz
+  stdout: ""
+  stderr: "a.tgz               : 240 bytes \n"
+  status: 0
+  files:
+  - path: a.tar
+    data: |
+      world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+    mode: "644"
+  - path: a.tgz
+    data64: H4sIAAAAAAAAAyvPL8pJUSgfKSQXAIEWAZTwAAAA
+    mode: "644"
+- name: the suffix .txz
+  stdout: ""
+  stderr: "a.txz               : 240 bytes \n"
+  status: 0
+  files:
+  - path: a.tar
+    data: |
+      world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+    mode: "644"
+  - path: a.txz
+    data64: /Td6WFoAAATm1rRGBMAW8AEhARYAAAAAAAAAAODut9TgAO8ADl0AO5vKq3QE/KVZwq70AAAAAAC4DiSQxy6XtwABMvABAAAAQ0VverHEZ/sCAAAAAARZWg==
+    mode: "644"
+- name: the suffix .tlz4
+  stdout: ""
+  stderr: "a.tlz4              : 240 bytes \n"
+  status: 0
+  files:
+  - path: a.tar
+    data: |
+      world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+    mode: "644"
+  - path: a.tlz4
+    data64: BCJNGGRApxAAAABvd29ybGQgBgDSUG9ybGQKAAAAADuI2pY=
+    mode: "644"
+- name: the suffix .gz
+  stdout: ""
+  stderr: "a.gz                : 240 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+    mode: "644"
+  - path: a.gz
+    data64: H4sIAAAAAAAAAyvPL8pJUSgfKSQXAIEWAZTwAAAA
+    mode: "644"
+- name: the suffix .xz
+  stdout: ""
+  stderr: "a.xz                : 240 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+    mode: "644"
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGBMAW8AEhARYAAAAAAAAAAODut9TgAO8ADl0AO5vKq3QE/KVZwq70AAAAAAC4DiSQxy6XtwABMvABAAAAQ0VverHEZ/sCAAAAAARZWg==
+    mode: "644"
+- name: the suffix .lzma
+  stdout: ""
+  stderr: "a.lzma              : 240 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+    mode: "644"
+  - path: a.lzma
+    data64: XQAAgAD//////////wA7m8qrdAT8pVnC5epv///mKQAA
+    mode: "644"
+- name: the suffix .lz4
+  stdout: ""
+  stderr: "a.lz4               : 240 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApxAAAABvd29ybGQgBgDSUG9ybGQKAAAAADuI2pY=
+    mode: "644"
+- name: no suffix
+  stdout: ""
+  stderr: "zstd: a: unknown suffix (.zst/.tzst/.gz/.tgz/.lzma/.xz/.txz/.lz4/.tlz4 expected). Can't derive the output file name. Specify it with -o dstFileName. Ignoring.\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: another suffix
+  stdout: ""
+  stderr: "zstd: a.b: unknown suffix (.zst/.tzst/.gz/.tgz/.lzma/.xz/.txz/.lz4/.tlz4 expected). Can't derive the output file name. Specify it with -o dstFileName. Ignoring.\n"
+  status: 1
+  files:
+  - path: a.b
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: a name that is only the suffix
+  stdout: ""
+  stderr: "zstd: .zst: unknown suffix (.zst/.tzst/.gz/.tgz/.lzma/.xz/.txz/.lz4/.tlz4 expected). Can't derive the output file name. Specify it with -o dstFileName. Ignoring.\n"
+  status: 1
+  files:
+  - path: .zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: a suffix in a folder
+  stdout: ""
+  stderr: "zstd: d.zst/a: unknown suffix (.zst/.tzst/.gz/.tgz/.lzma/.xz/.txz/.lz4/.tlz4 expected). Can't derive the output file name. Specify it with -o dstFileName. Ignoring.\n"
+  status: 1
+  files:
+  - path: d.zst
+    dir: true
+    mode: "755"
+  - path: d.zst/a
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: test
+  stdout: ""
+  stderr: "c                   : 6 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: test with -q
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: test with -o
+  stdout: ""
+  stderr: "c                   : 6 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: test with -c
+  stdout: ""
+  stderr: "c                   : 6 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: test two files
+  stdout: ""
+  stderr: "2 files decompressed :     19 bytes total \n"
+  status: 0
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: test a good and a bad file
+  stdout: ""
+  stderr: "zstd: e: unexpected end of file \n1 files decompressed :      6 bytes total \n"
+  status: 1
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: e
+    mode: "644"
+- name: test with -v
+  stdout: ""
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\nc                   : 6 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: an empty file
+  stdout: ""
+  stderr: "zstd: c: unexpected end of file \n"
+  status: 1
+  files:
+  - path: c
+    mode: "644"
+- name: a short file
+  stdout: ""
+  stderr: "zstd: c: unknown header \n"
+  status: 1
+  files:
+  - path: c
+    data: abc
+    mode: "644"
+- name: another format
+  stdout: ""
+  stderr: "zstd: c: unsupported format \n"
+  status: 1
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+- name: another format with -dc
+  stdout: ""
+  stderr: "zstd: c: unsupported format \n"
+  status: 1
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+- name: another format with -dcf
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+- name: a short file with -dcf
+  stdout: ab
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: ab
+    mode: "644"
+- name: an empty file with -dcf
+  stdout: ""
+  stderr: "zstd: c: unexpected end of file \n"
+  status: 1
+  files:
+  - path: c
+    mode: "644"
+- name: another format with --no-pass-through
+  stdout: ""
+  stderr: "zstd: c: unsupported format \n"
+  status: 1
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+- name: another format with --pass-through
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+  - path: x
+    data: |
+      hello
+    mode: "644"
+- name: a frame and another format with --pass-through
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kWFub3RoZXIgbGluZQo=
+    mode: "644"
+  - path: x
+    data: |
+      hello
+      another line
+    mode: "644"
+- name: another format into a name with -f
+  stdout: ""
+  stderr: "zstd: c: unsupported format \n"
+  status: 1
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+- name: two frames
+  stdout: |
+    hello
+    another line
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kSi1L/0kDWkAAGFub3RoZXIgbGluZQqlzTBT
+    mode: "644"
+- name: a frame and other data
+  stdout: ""
+  stderr: "zstd: c: unsupported format \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kWhlbGxvCg==
+    mode: "644"
+- name: a frame and other data with -d
+  stdout: ""
+  stderr: "zstd: c: unsupported format \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kWhlbGxvCg==
+    mode: "644"
+- name: a frame and a short rest
+  stdout: ""
+  stderr: "zstd: c: unknown header \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kWFi
+    mode: "644"
+- name: frames of each format
+  stdout: |
+    hello
+    world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+    world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+    world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+    world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+    another line
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kR+LCAAAAAAAAAMrzy/KSVEoHykkFwCBFgGU8AAAAP03elhaAAAE5ta0RgTAFvABIQEWAAAAAAAAAADg7rfU4ADvAA5dADubyqt0BPylWcKu9AAAAAAAuA4kkMcul7cAATLwAQAAAENFb3qxxGf7AgAAAAAEWVpdAACAAP//////////ADubyqt0BPylWcLl6m///+YpAAAEIk0YZECnEAAAAG93b3JsZCAGANJQb3JsZAoAAAAAO4jalii1L/0kDWkAAGFub3RoZXIgbGluZQqlzTBT
+    mode: "644"
+- name: frames of each format with -t
+  stdout: ""
+  stderr: "c                   : 979 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kR+LCAAAAAAAAAMrzy/KSVEoHykkFwCBFgGU8AAAAP03elhaAAAE5ta0RgTAFvABIQEWAAAAAAAAAADg7rfU4ADvAA5dADubyqt0BPylWcKu9AAAAAAAuA4kkMcul7cAATLwAQAAAENFb3qxxGf7AgAAAAAEWVpdAACAAP//////////ADubyqt0BPylWcLl6m///+YpAAAEIk0YZECnEAAAAG93b3JsZCAGANJQb3JsZAoAAAAAO4jallAqTRgDAAAAYWJjKLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: a frame cut to 4 bytes
+  stdout: ""
+  stderr: "c : Read error (39) : premature end \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/Q==
+    mode: "644"
+- name: a frame cut to 5 bytes
+  stdout: ""
+  stderr: "c : Read error (39) : premature end \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQ=
+    mode: "644"
+- name: a frame cut to 6 bytes
+  stdout: ""
+  stderr: "c : Read error (39) : premature end \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQG
+    mode: "644"
+- name: a frame cut to 8 bytes
+  stdout: ""
+  stderr: "c : Read error (39) : premature end \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQA=
+    mode: "644"
+- name: a frame cut to 9 bytes
+  stdout: ""
+  stderr: "c : Read error (39) : premature end \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAA
+    mode: "644"
+- name: a frame cut to 12 bytes
+  stdout: ""
+  stderr: "c : Read error (39) : premature end \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVs
+    mode: "644"
+- name: a frame cut to 15 bytes
+  stdout: ""
+  stderr: "c : Read error (39) : premature end \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8K
+    mode: "644"
+- name: a frame cut to 18 bytes
+  stdout: ""
+  stderr: "c : Read error (39) : premature end \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9
+    mode: "644"
+- name: a cut frame with -d
+  stdout: ""
+  stderr: "c : Read error (39) : premature end \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9
+    mode: "644"
+- name: a bad checksum
+  stdout: ""
+  stderr: "c : Decoding error (36) : Restored data doesn't match checksum \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9AA==
+    mode: "644"
+- name: a bad checksum with --no-check
+  stdout: ""
+  stderr: "c                   : 6 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9AA==
+    mode: "644"
+- name: a bad checksum with -dc
+  stdout: ""
+  stderr: "c : Decoding error (36) : Restored data doesn't match checksum \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9AA==
+    mode: "644"
+- name: a wrong size
+  stdout: ""
+  stderr: "c : Decoding error (36) : Data corruption detected \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQHMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: a size that is too small
+  stdout: ""
+  stderr: "c : Decoding error (36) : Data corruption detected \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQFMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: a frame with a reserved bit
+  stdout: ""
+  stderr: "c : Decoding error (36) : Unsupported frame parameter \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SwGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: a frame with a reserved block
+  stdout: ""
+  stderr: "c : Decoding error (36) : Data corruption detected \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGNwAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: a block that is too large
+  stdout: ""
+  stderr: "c : Decoding error (36) : Data corruption detected \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/QAA////eHh4eHh4eHh4
+    mode: "644"
+- name: bad literals
+  stdout: ""
+  stderr: "c : Decoding error (36) : Dictionary is corrupted \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/QAAJQAA/////w==
+    mode: "644"
+- name: a repeat of a byte
+  stdout: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/QBQA0AAeA==
+    mode: "644"
+- name: a frame with a dictionary
+  stdout: ""
+  stderr: "c : Decoding error (36) : Dictionary mismatch \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/QEABwEAAA==
+    mode: "644"
+- name: a window of 128 MB
+  stdout: ""
+  stderr: "c                   : 0 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/QCIAQAA
+    mode: "644"
+- name: a window of 144 MB
+  stdout: ""
+  stderr: "c : Decoding error (36) : Frame requires too much memory for decoding \nc : Window size larger than maximum : 150994944 > 134217728 \nc : Use --long=28 or --memory=144MB \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/QCJAQAA
+    mode: "644"
+- name: a window of 256 MB with --long=28
+  stdout: ""
+  stderr: "c                   : 0 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/QCQAQAA
+    mode: "644"
+- name: a window of 1.375 GB
+  stdout: ""
+  stderr: "c : Decoding error (36) : Frame requires too much memory for decoding \nc : Window size larger than maximum : 1476395008 > 134217728 \nc : Use --long=31 or --memory=1408MB \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/QCjAQAA
+    mode: "644"
+- name: a window of 3 GB
+  stdout: ""
+  stderr: "c : Decoding error (36) : Frame requires too much memory for decoding \nc : Window size larger than maximum : 3221225472 > 134217728 \nc : Window log larger than ZSTD_WINDOWLOG_MAX=31; not supported \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/QCsAQAA
+    mode: "644"
+- name: a window that is too large
+  stdout: ""
+  stderr: "c : Decoding error (36) : Frame requires too much memory for decoding \nc : Window log larger than ZSTD_WINDOWLOG_MAX=31; not supported \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/QCwAQAA
+    mode: "644"
+- name: a window above --memory
+  stdout: ""
+  stderr: "c                   : 0 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/QBQAQAA
+    mode: "644"
+- name: a window above -M
+  stdout: ""
+  stderr: "c : Decoding error (36) : Frame requires too much memory for decoding \nc : Window size larger than maximum : 1048576 > 100000 \nc : Use --long=20 or --memory=1MB \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/QBQAQAA
+    mode: "644"
+- name: data that needs all its size as the window
+  stdout: ""
+  stderr: "c : Decoding error (36) : Frame requires too much memory for decoding \nc : Window size larger than maximum : 1099511627776 > 134217728 \nc : Window log larger than ZSTD_WINDOWLOG_MAX=31; not supported \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/eAAAAAAAAEAAAEAAA==
+    mode: "644"
+- name: data of 200 MB as the window
+  stdout: ""
+  stderr: "c : Decoding error (36) : Frame requires too much memory for decoding \nc : Window size larger than maximum : 209715200 > 134217728 \nc : Use --long=28 or --memory=200MB \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/aAAAIAMAQAA
+    mode: "644"
+- name: --memory that is too small
+  stdout: ""
+  stderr: "zstd: error 11 : Parameter is out of bound \n"
+  status: 11
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --long=5 with -t
+  stdout: ""
+  stderr: "zstd: error 11 : Parameter is out of bound \n"
+  status: 11
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --long=31 with -t
+  stdout: ""
+  stderr: "c                   : 6 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: a skippable frame
+  stdout: ""
+  stderr: "c                   : 0 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data: P*M   abc
+    mode: "644"
+- name: a skippable frame and a frame
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: UCpNGAMAAABhYmMotS/9JAYxAABoZWxsbwpTiL2R
+    mode: "644"
+- name: a cut skippable frame
+  stdout: ""
+  stderr: "c : Read error (39) : premature end \n"
+  status: 1
+  files:
+  - path: c
+    data: P*M   ab
+    mode: "644"
+- name: a cut size of a skippable frame
+  stdout: ""
+  stderr: "c : Read error (39) : premature end \n"
+  status: 1
+  files:
+  - path: c
+    data: P*M 
+    mode: "644"
+- name: a skippable frame of 4 GB
+  stdout: ""
+  stderr: "c : Read error (39) : premature end \n"
+  status: 1
+  files:
+  - path: c
+    data64: UCpNGP////9hYmM=
+    mode: "644"
+- name: gzip
+  stdout: |
+    world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: H4sIAAAAAAAAAyvPL8pJUSgfKSQXAIEWAZTwAAAA
+    mode: "644"
+- name: a cut gzip file
+  stdout: ""
+  stderr: "zstd: c: premature gz end \n"
+  status: 1
+  files:
+  - path: c
+    data64: H4sIAAAAAAAAAyvPL8pJUSgfKSQX
+    mode: "644"
+- name: a cut header of gzip
+  stdout: ""
+  stderr: "zstd: c: premature gz end \n"
+  status: 1
+  files:
+  - path: c
+    data64: H4sIAAAAAAA=
+    mode: "644"
+- name: a cut end of gzip
+  stdout: ""
+  stderr: "zstd: c: premature gz end \n"
+  status: 1
+  files:
+  - path: c
+    data64: H4sIAAAAAAAAAyvPL8pJUSgfKSQXAIEWAZTwAA==
+    mode: "644"
+- name: a bad checksum of gzip
+  stdout: ""
+  stderr: "zstd: c: inflate error -3 \n"
+  status: 1
+  files:
+  - path: c
+    data64: H4sIAAAAAAAAAyvPL8pJUSgfKSQXAIEWAXh4eHh4
+    mode: "644"
+- name: a bad block of gzip
+  stdout: ""
+  stderr: "zstd: c: inflate error -3 \n"
+  status: 1
+  files:
+  - path: c
+    data64: H4sIAAAAAAAAA////////////w==
+    mode: "644"
+- name: a bad method of gzip
+  stdout: ""
+  stderr: "zstd: c: inflate error -3 \n"
+  status: 1
+  files:
+  - path: c
+    data64: H4sHAAAAAAAAAyvPL8pJUSgfKSQXAIEWAZTwAAAA
+    mode: "644"
+- name: two members of gzip
+  stdout: ""
+  stderr: "c                   : 480 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: H4sIAAAAAAAAAyvPL8pJUSgfKSQXAIEWAZTwAAAAH4sIAAAAAAAAAyvPL8pJUSgfKSQXAIEWAZTwAAAA
+    mode: "644"
+- name: gzip and other data
+  stdout: ""
+  stderr: "zstd: c: unsupported format \n"
+  status: 1
+  files:
+  - path: c
+    data64: H4sIAAAAAAAAAyvPL8pJUSgfKSQXAIEWAZTwAAAAaGVsbG8K
+    mode: "644"
+- name: gzip and zeros
+  stdout: ""
+  stderr: "zstd: c: unsupported format \n"
+  status: 1
+  files:
+  - path: c
+    data64: H4sIAAAAAAAAAyvPL8pJUSgfKSQXAIEWAZTwAAAAAAAAAAAAAAA=
+    mode: "644"
+- name: xz
+  stdout: |
+    world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: /Td6WFoAAATm1rRGBMAW8AEhARYAAAAAAAAAAODut9TgAO8ADl0AO5vKq3QE/KVZwq70AAAAAAC4DiSQxy6XtwABMvABAAAAQ0VverHEZ/sCAAAAAARZWg==
+    mode: "644"
+- name: a cut xz file
+  stdout: ""
+  stderr: "zstd: c: premature lzma end \n"
+  status: 1
+  files:
+  - path: c
+    data64: /Td6WFoAAATm1rRGBMAW8AEhARYAAAAAAAAAAODut9TgAO8ADl0AO5vKq3QE/KVZwq70AAAAAAC4DiSQxy6XtwABMvABAAAAQ0VverHEZw==
+    mode: "644"
+- name: a cut header of xz
+  stdout: ""
+  stderr: "zstd: c: premature lzma end \n"
+  status: 1
+  files:
+  - path: c
+    data64: /Td6WFoAAAQ=
+    mode: "644"
+- name: a bad check of xz
+  stdout: ""
+  stderr: "zstd: c: lzma_code decoding error 9 \n"
+  status: 1
+  files:
+  - path: c
+    data64: /Td6WFoAAATm1rRGBMAW8AEhARYAAAAAAAAAAODut9TgAO8ADl0AO5vKq3QE/KVZeHh4eAAAAAC4DiSQxy6XtwABMvABAAAAQ0VverHEZ/sCAAAAAARZWg==
+    mode: "644"
+- name: a bad header of xz
+  stdout: ""
+  stderr: "zstd: c: lzma_code decoding error 9 \n"
+  status: 1
+  files:
+  - path: c
+    data64: /Td6WFoAAP/m1rRGBMAW8AEhARYAAAAAAAAAAODut9TgAO8ADl0AO5vKq3QE/KVZwq70AAAAAAC4DiSQxy6XtwABMvABAAAAQ0VverHEZ/sCAAAAAARZWg==
+    mode: "644"
+- name: a bad magic number of xz
+  stdout: ""
+  stderr: "zstd: c: lzma_code decoding error 7 \n"
+  status: 1
+  files:
+  - path: c
+    data64: /TdhYmNkZWZnaGlqa2xtbg==
+    mode: "644"
+- name: two streams of xz
+  stdout: ""
+  stderr: "c                   : 480 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: /Td6WFoAAATm1rRGBMAW8AEhARYAAAAAAAAAAODut9TgAO8ADl0AO5vKq3QE/KVZwq70AAAAAAC4DiSQxy6XtwABMvABAAAAQ0VverHEZ/sCAAAAAARZWv03elhaAAAE5ta0RgTAFvABIQEWAAAAAAAAAADg7rfU4ADvAA5dADubyqt0BPylWcKu9AAAAAAAuA4kkMcul7cAATLwAQAAAENFb3qxxGf7AgAAAAAEWVo=
+    mode: "644"
+- name: xz and zeros
+  stdout: ""
+  stderr: "zstd: c: unsupported format \n"
+  status: 1
+  files:
+  - path: c
+    data64: /Td6WFoAAATm1rRGBMAW8AEhARYAAAAAAAAAAODut9TgAO8ADl0AO5vKq3QE/KVZwq70AAAAAAC4DiSQxy6XtwABMvABAAAAQ0VverHEZ/sCAAAAAARZWgAAAAA=
+    mode: "644"
+- name: xz and other data
+  stdout: ""
+  stderr: "zstd: c: unsupported format \n"
+  status: 1
+  files:
+  - path: c
+    data64: /Td6WFoAAATm1rRGBMAW8AEhARYAAAAAAAAAAODut9TgAO8ADl0AO5vKq3QE/KVZwq70AAAAAAC4DiSQxy6XtwABMvABAAAAQ0VverHEZ/sCAAAAAARZWmhlbGxvCg==
+    mode: "644"
+- name: xz above --memory
+  stdout: ""
+  stderr: "c : Memory needed by xz/lzma decoder larger than maximum : 67175064 > 33554432 \nc : Use --memory=65MB \n"
+  status: 1
+  files:
+  - path: c
+    data64: /Td6WFoAAATm1rRGBMAW8AEhARwAAAAAAAAAAH5kmUHgAO8ADl0AO5vKq3QE/KVZwq70AAAAAAC4DiSQxy6XtwABMvABAAAAQ0VverHEZ/sCAAAAAARZWg==
+    mode: "644"
+- name: lzma above --memory
+  stdout: ""
+  stderr: "c : Memory needed by xz/lzma decoder larger than maximum : 67174880 > 33554432 \nc : Use --memory=65MB \n"
+  status: 1
+  files:
+  - path: c
+    data64: XQAAAAT//////////wA7m8qrdAT8pVnC5epv///mKQAA
+    mode: "644"
+- name: lzma
+  stdout: |
+    world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: XQAAgAD//////////wA7m8qrdAT8pVnC5epv///mKQAA
+    mode: "644"
+- name: a cut lzma file
+  stdout: ""
+  stderr: "zstd: c: premature lzma end \n"
+  status: 1
+  files:
+  - path: c
+    data64: XQAAgAD//////////wA7m8qrdAT8pVnC
+    mode: "644"
+- name: a cut header of lzma
+  stdout: ""
+  stderr: "zstd: c: premature lzma end \n"
+  status: 1
+  files:
+  - path: c
+    data64: XQAAgAD/////
+    mode: "644"
+- name: bad data of lzma
+  stdout: ""
+  stderr: "zstd: c: lzma_code decoding error 9 \n"
+  status: 1
+  files:
+  - path: c
+    data64: XQAAgAD//////////wA7eHh4eHh4pVnC5epv///mKQAA
+    mode: "644"
+- name: two streams of lzma
+  stdout: ""
+  stderr: "c                   : 480 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: XQAAgAD//////////wA7m8qrdAT8pVnC5epv///mKQAAXQAAgAD//////////wA7m8qrdAT8pVnC5epv///mKQAA
+    mode: "644"
+- name: lzma and other data
+  stdout: ""
+  stderr: "zstd: c: unsupported format \n"
+  status: 1
+  files:
+  - path: c
+    data64: XQAAgAD//////////wA7m8qrdAT8pVnC5epv///mKQAAaGVsbG8K
+    mode: "644"
+- name: lz4
+  stdout: |
+    world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: BCJNGGRApxAAAABvd29ybGQgBgDSUG9ybGQKAAAAADuI2pY=
+    mode: "644"
+- name: a cut lz4 file
+  stdout: ""
+  stderr: "zstd: c: unfinished lz4 stream \n"
+  status: 1
+  files:
+  - path: c
+    data64: BCJNGGRApxAAAABvd29ybGQgBgDSUG9ybGQ=
+    mode: "644"
+- name: a cut header of lz4
+  stdout: ""
+  stderr: "zstd: c: unfinished lz4 stream \n"
+  status: 1
+  files:
+  - path: c
+    data: "Md
+    mode: "644"
+- name: a bad checksum of lz4
+  stdout: ""
+  stderr: "zstd: c: lz4 decompression error : ERROR_contentChecksum_invalid \n"
+  status: 1
+  files:
+  - path: c
+    data64: BCJNGGRApxAAAABvd29ybGQgBgDSUG9ybGQKAAAAADuI2gA=
+    mode: "644"
+- name: a bad header of lz4
+  stdout: ""
+  stderr: "zstd: c: lz4 decompression error : ERROR_headerChecksum_invalid \n"
+  status: 1
+  files:
+  - path: c
+    data64: BCJNGGRAABAAAABvd29ybGQgBgDSUG9ybGQKAAAAADuI2pY=
+    mode: "644"
+- name: two frames of lz4
+  stdout: ""
+  stderr: "c                   : 480 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: BCJNGGRApxAAAABvd29ybGQgBgDSUG9ybGQKAAAAADuI2pYEIk0YZECnEAAAAG93b3JsZCAGANJQb3JsZAoAAAAAO4jalg==
+    mode: "644"
+- name: lz4 and other data
+  stdout: ""
+  stderr: "zstd: c: unsupported format \n"
+  status: 1
+  files:
+  - path: c
+    data64: BCJNGGRApxAAAABvd29ybGQgBgDSUG9ybGQKAAAAADuI2pZoZWxsbwo=
+    mode: "644"
+- name: the legacy format of lz4
+  stdout: ""
+  stderr: "zstd: c: unsupported format \n"
+  status: 1
+  files:
+  - path: c
+    data64: AiFMGBAAAABvd29ybGQgBgDSUG9ybGQK
+    mode: "644"
+- name: --list
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+         1      0      19   B         6   B  0.316  XXH64  a.zst
+  stderr: ""
+  status: 0
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --list of two files
+  stdout: "Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename\n     1      0      19   B         6   B  0.316  XXH64  a.zst\n     1      0      26   B        13   B  0.500  XXH64  b.zst\n----------------------------------------------------------------- \n     2      0      45   B        19   B  0.422  XXH64  2 files\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: --list with -v
+  stdout: "r.zst \n# Zstandard Frames: 1\nDictID: 0\nWindow Size: 240 B (240 B)\nCompressed Size: 27 B (27 B)\nDecompressed Size: 240 B (240 B)\nRatio: 8.8889\nCheck: XXH64 3058675f\n\n"
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\n"
+  status: 0
+  files:
+  - path: r.zst
+    data64: KLUv/STwdQAAOHdvcmxkIAoBAOZQpQhfZ1gw
+    mode: "644"
+- name: --list with -vv
+  stdout: "r.zst \n# Zstandard Frames: 1\nDictID: 0\nWindow Size: 240 B (240 B)\nCompressed Size: 27 B (27 B)\nDecompressed Size: 240 B (240 B)\nRatio: 8.8889\nCheck: XXH64 3058675f\n\n"
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\n"
+  status: 0
+  files:
+  - path: r.zst
+    data64: KLUv/STwdQAAOHdvcmxkIAoBAOZQpQhfZ1gw
+    mode: "644"
+- name: --list with -q
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+         1      0      19   B         6   B  0.316  XXH64  a.zst
+  stderr: ""
+  status: 0
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --list with -r
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+         1      0      19   B         6   B  0.316  XXH64  d/x
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --list of a frame with no size
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+         1      0      19   B                       XXH64  c
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/QRYMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --list -v of a frame with no size
+  stdout: "c \n# Zstandard Frames: 1\nDictID: 0\nWindow Size: 2.00 MiB (2097152 B)\nCompressed Size: 19 B (19 B)\nCheck: XXH64 91bd8853\n\n"
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/QRYMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --list of a frame with no checksum
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+         1      0      23   B       240   B  10.435   None  c
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SDwdQAAOHdvcmxkIAoBAOZQpQg=
+    mode: "644"
+- name: --list -v of a frame with no checksum
+  stdout: "c \n# Zstandard Frames: 1\nDictID: 0\nWindow Size: 240 B (240 B)\nCompressed Size: 23 B (23 B)\nDecompressed Size: 240 B (240 B)\nRatio: 10.4348\nCheck: None\n\n"
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SDwdQAAOHdvcmxkIAoBAOZQpQg=
+    mode: "644"
+- name: --list of two frames
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+         2      0      46   B       246   B  5.348  XXH64  c
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kSi1L/0k8HUAADh3b3JsZCAKAQDmUKUIX2dYMA==
+    mode: "644"
+- name: --list -v of two frames
+  stdout: "c \n# Zstandard Frames: 2\nDictID: 0\nWindow Size: 240 B (240 B)\nCompressed Size: 46 B (46 B)\nDecompressed Size: 246 B (246 B)\nRatio: 5.3478\nCheck: XXH64\n\n"
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kSi1L/0k8HUAADh3b3JsZCAKAQDmUKUIX2dYMA==
+    mode: "644"
+- name: --list of a frame and a skippable frame
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+         2      1      30   B         6   B  0.200  XXH64  c
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kVAqTRgDAAAAYWJj
+    mode: "644"
+- name: --list -v of a frame and a skippable frame
+  stdout: "c \n# Zstandard Frames: 1\n# Skippable Frames: 1\nDictID: 0\nWindow Size: 6 B (6 B)\nCompressed Size: 30 B (30 B)\nDecompressed Size: 6 B (6 B)\nRatio: 0.2000\nCheck: XXH64 91bd8853\n\n"
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kVAqTRgDAAAAYWJj
+    mode: "644"
+- name: --list of a skippable frame
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+         1      1      11   B         0   B  0.000   None  c
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: P*M   abc
+    mode: "644"
+- name: --list -v of a skippable frame
+  stdout: "c \n# Zstandard Frames: 0\n# Skippable Frames: 1\nDictID: 0\nWindow Size: 0 B (0 B)\nCompressed Size: 11 B (11 B)\nDecompressed Size: 0 B (0 B)\nRatio: 0.0000\nCheck: None\n\n"
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\n"
+  status: 0
+  files:
+  - path: c
+    data: P*M   abc
+    mode: "644"
+- name: --list of a cut skippable frame
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+    File "c" is truncated 
+  stderr: "Error: seeked to position 30, which is beyond file size of 29\n \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kVAqTRgDAAAAYWI=
+    mode: "644"
+- name: --list -v of a cut skippable frame
+  stdout: |+
+    File "c" is truncated 
+
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\nError: seeked to position 30, which is beyond file size of 29\n \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kVAqTRgDAAAAYWI=
+    mode: "644"
+- name: --list of a cut size of a skippable frame
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+    File "c" is truncated 
+  stderr: "Error: reached end of file with incomplete skippable frame \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kVAqTRgDAAA=
+    mode: "644"
+- name: --list -v of a cut size of a skippable frame
+  stdout: |+
+    File "c" is truncated 
+
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\nError: reached end of file with incomplete skippable frame \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kVAqTRgDAAA=
+    mode: "644"
+- name: --list of a cut frame
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+         0      0       9   B       240   B  26.667  XXH64  c
+  stderr: "Error: could not read checksum \nError while parsing \"c\" \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/STwdQAA
+    mode: "644"
+- name: --list -v of a cut frame
+  stdout: "c \n# Zstandard Frames: 0\nDictID: 0\nWindow Size: 240 B (240 B)\nCompressed Size: 9 B (9 B)\nDecompressed Size: 240 B (240 B)\nRatio: 26.6667\nCheck: XXH64\n\n"
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\nError: could not read checksum \nError while parsing \"c\" \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/STwdQAA
+    mode: "644"
+- name: --list of a cut checksum
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+         0      0      18   B         6   B  0.333  XXH64  c
+  stderr: "Error: could not read checksum \nError while parsing \"c\" \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9
+    mode: "644"
+- name: --list -v of a cut checksum
+  stdout: "c \n# Zstandard Frames: 0\nDictID: 0\nWindow Size: 6 B (6 B)\nCompressed Size: 18 B (18 B)\nDecompressed Size: 6 B (6 B)\nRatio: 0.3333\nCheck: XXH64\n\n"
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\nError: could not read checksum \nError while parsing \"c\" \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9
+    mode: "644"
+- name: --list of a cut block
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+         0      0      13   B         6   B  0.462  XXH64  c
+  stderr: "Error: could not read checksum \nError while parsing \"c\" \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbA==
+    mode: "644"
+- name: --list -v of a cut block
+  stdout: "c \n# Zstandard Frames: 0\nDictID: 0\nWindow Size: 6 B (6 B)\nCompressed Size: 13 B (13 B)\nDecompressed Size: 6 B (6 B)\nRatio: 0.4615\nCheck: XXH64\n\n"
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\nError: could not read checksum \nError while parsing \"c\" \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbA==
+    mode: "644"
+- name: --list of an empty file
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+    File "c" not compressed by zstd 
+  stderr: "Error: reached end of file with incomplete frame \n"
+  status: 1
+  files:
+  - path: c
+    mode: "644"
+- name: --list -v of an empty file
+  stdout: |+
+    File "c" not compressed by zstd 
+
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\nError: reached end of file with incomplete frame \n"
+  status: 1
+  files:
+  - path: c
+    mode: "644"
+- name: --list of a short file
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+    File "c" not compressed by zstd 
+  stderr: "Error: reached end of file with incomplete frame \n"
+  status: 1
+  files:
+  - path: c
+    data: abcde
+    mode: "644"
+- name: --list -v of a short file
+  stdout: |+
+    File "c" not compressed by zstd 
+
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\nError: reached end of file with incomplete frame \n"
+  status: 1
+  files:
+  - path: c
+    data: abcde
+    mode: "644"
+- name: --list of another format
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+    File "c" not compressed by zstd 
+  stderr: ""
+  status: 1
+  files:
+  - path: c
+    data: |
+      hello
+      another line
+    mode: "644"
+- name: --list -v of another format
+  stdout: |+
+    File "c" not compressed by zstd 
+
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\n"
+  status: 1
+  files:
+  - path: c
+    data: |
+      hello
+      another line
+    mode: "644"
+- name: --list of a frame and other data
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+    File "c" not compressed by zstd 
+  stderr: ""
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kWhlbGxvCg==
+    mode: "644"
+- name: --list -v of a frame and other data
+  stdout: |+
+    File "c" not compressed by zstd 
+
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kWhlbGxvCg==
+    mode: "644"
+- name: --list of a frame and a short rest
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+    File "c" not compressed by zstd 
+  stderr: "Error: reached end of file with incomplete frame \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kWFi
+    mode: "644"
+- name: --list -v of a frame and a short rest
+  stdout: |+
+    File "c" not compressed by zstd 
+
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\nError: reached end of file with incomplete frame \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kWFi
+    mode: "644"
+- name: --list of a frame with a reserved bit
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+         0      0      19   B                        None  c
+  stderr: "Error: could not decode frame header \nError while parsing \"c\" \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SwGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --list -v of a frame with a reserved bit
+  stdout: "c \n# Zstandard Frames: 0\nDictID: 0\nWindow Size: 0 B (0 B)\nCompressed Size: 19 B (19 B)\nCheck: None\n\n"
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\nError: could not decode frame header \nError while parsing \"c\" \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SwGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --list of a frame with a dictionary
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+         1      0      10   B                        None  c
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/QEABwEAAA==
+    mode: "644"
+- name: --list -v of a frame with a dictionary
+  stdout: "c \n# Zstandard Frames: 1\nDictID: 7\nWindow Size: 1.000 KiB (1024 B)\nCompressed Size: 10 B (10 B)\nCheck: None\n\n"
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/QEABwEAAA==
+    mode: "644"
+- name: --list of frames with two dictionaries
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+         2      0      20   B                        None  c
+  stderr: "WARNING: File contains multiple frames with different dictionary IDs. Showing dictID 0 instead"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/QEABwEAACi1L/0BAAgBAAA=
+    mode: "644"
+- name: --list -v of frames with two dictionaries
+  stdout: "c \n# Zstandard Frames: 2\nDictID: 0\nWindow Size: 1.000 KiB (1024 B)\nCompressed Size: 20 B (20 B)\nCheck: None\n\n"
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\nWARNING: File contains multiple frames with different dictionary IDs. Showing dictID 0 instead"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/QEABwEAACi1L/0BAAgBAAA=
+    mode: "644"
+- name: --list of a large size
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+         1      0      16   B      1.50 TiB  103079215104.000   None  c
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/eAAAAAAgAEAAAEAAA==
+    mode: "644"
+- name: --list -v of a large size
+  stdout: "c \n# Zstandard Frames: 1\nDictID: 0\nWindow Size: 1.50 TiB (1649267441664 B)\nCompressed Size: 16 B (16 B)\nDecompressed Size: 1.50 TiB (1649267441664 B)\nRatio: 103079215104.0000\nCheck: None\n\n"
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/eAAAAAAgAEAAAEAAA==
+    mode: "644"
+- name: --list of a window of 7 MB
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+         1      0       9   B                        None  c
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/QBmAQAA
+    mode: "644"
+- name: --list -v of a window of 7 MB
+  stdout: "c \n# Zstandard Frames: 1\nDictID: 0\nWindow Size: 7.00 MiB (7340032 B)\nCompressed Size: 9 B (9 B)\nCheck: None\n\n"
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/QBmAQAA
+    mode: "644"
+- name: --list of a missing file
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+  stderr: "Error : x is not a file \n"
+  status: 1
+- name: --list of a missing file and a file
+  stdout: "\na.zst \n# Zstandard Frames: 1\nDictID: 0\nWindow Size: 6 B (6 B)\nCompressed Size: 19 B (19 B)\nDecompressed Size: 6 B (6 B)\nRatio: 0.3158\nCheck: XXH64 91bd8853\n\n"
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\nError : x is not a file \n"
+  status: 1
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --list of a folder
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+  stderr: "Error : d is not a file \n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: --list of files with a fault
+  stdout: "Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename\n     1      0      19   B         6   B  0.316  XXH64  a.zst\nFile \"a\" not compressed by zstd \n     1      0      26   B        13   B  0.500  XXH64  b.zst\n----------------------------------------------------------------- \n     2      0      45   B        19   B  0.422  XXH64  2 files\n"
+  stderr: "Error : x is not a file \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: --list without a file
+  stdout: ""
+  stderr: "zstd: --list does not support reading from standard input \nNo files given \n"
+  status: 1
+- name: --list of a dash
+  stdout: ""
+  stderr: "zstd: --list does not support reading from standard input \n"
+  status: 1
+- name: --list of files with no size
+  stdout: "Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename\n     1      0      19   B                       XXH64  c\n     1      0      19   B         6   B  0.316  XXH64  a.zst\n----------------------------------------------------------------- \n     2      0      38   B                       XXH64  2 files\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: c
+    data64: KLUv/QRYMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --list of files with no checksum
+  stdout: "Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename\n     1      0      15   B         6   B  0.400   None  c\n     1      0      19   B         6   B  0.316  XXH64  a.zst\n----------------------------------------------------------------- \n     2      0      34   B        12   B  0.353         2 files\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: c
+    data64: KLUv/SAGMQAAaGVsbG8K
+    mode: "644"
+- name: the console as the input
+  stdout: ""
+  stderr: |
+    stdin is a console, aborting
+  status: 1
+- name: the console as the output
+  stdout: ""
+  stderr: |
+    stdout is a console, aborting
+  status: 1
+- name: the console as the output of a file
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the console as the output of a file with -c
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the console as the output of a dash and a file
+  stdout: ""
+  stderr: |
+    stdout is a console, aborting
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the console as the input of --list
+  stdout: ""
+  stderr: |
+    No files given 
+  status: 1
+- name: -vv
+  stdout: ""
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\nCompressing with 4294967295 worker threads \n--zstd=wlog=10,clog=6,hlog=7,slog=2,mml=4,tlen=0,strat=2\n--format=.zst --no-sparse --jobsize=0 --memory=134217728 --threads=4 --content-size\nDecompression will require 6 B of memory\na                    :316.67%   (     6 B =>     19 B, a.zst) \na                    : Completed in 0.00 sec  (cpu load : 95%)\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --show-default-cparams
+  stdout: ""
+  stderr: "a (6 bytes)\n - windowLog     : 10\n - chainLog      : 6\n - hashLog       : 7\n - searchLog     : 2\n - minMatch      : 4\n - targetLength  : 0\n - strategy      : ZSTD_dfast (2)\na                    :316.67%   (     6 B =>     19 B, a.zst) \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --show-default-cparams with -d
+  stdout: ""
+  stderr: "error : can't use --show-default-cparams in decompression mode \n"
+  status: 1
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: --train
+  stdout: ""
+  stderr: "!  Warning : nb of samples too low for proper processing !\n!  Please provide _one file per sample_.\n!  Alternatively, split file(s) into fixed-size samples, with --split=#\nError 14 : nb of samples too low\n"
+  status: 14
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+- name: --trace
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: t
+    data: |
+      Algorithm, Version, Method, Mode, Level, Workers, Dictionary Size, Uncompressed Size, Compressed Size, Duration Nanos, Compression Ratio, Speed MB/s
+      zstd, 10600, compress, streaming, 3, 0, 0, 6, 19, 22835, 0.32, 0.26
+    mode: "644"
+- name: -p
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+    Press enter to continue... 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: -p with a number
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"

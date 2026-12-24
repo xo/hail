@@ -1,0 +1,70 @@
+# The cases of the applet zmore. internal/cmd/appletgolden records the answers
+# of zmore of GNU gzip 1.15 to them in golden/zmore.yaml. Compressed files are in base64.
+cases:
+  - name: "a file"
+    args: ["zmore", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "two files"
+    args: ["zmore", "a.gz", "b"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "a missing file"
+    args: ["zmore", "nof"]
+  - name: "a missing file and a file"
+    args: ["zmore", "nof", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a cut file"
+    args: ["zmore", "t.gz"]
+    files:
+      - {path: "t.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oS"}
+  - name: "a file that is not compressed"
+    args: ["zmore", "j.gz"]
+    files:
+      - {path: "j.gz", data: "junkjunk\n"}
+  - name: "an unknown flag"
+    args: ["zmore", "-x"]
+  - name: "the end of the flags"
+    args: ["zmore", "--", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a long file"
+    args: ["zmore", "s.gz"]
+    files:
+      - {path: "s.gz", data64: "H4sIAAAAAAAC/w3OyQHAMBDCwL+qMbD46L+xpAGNhAlD2RwuDy0kZBQ0qGijgy56eGFh4+DBxRsffPEji4j8yZAhJZsccsljFiPGzC8OU2Yzh7nMo4uKmob+Q6WbHnrp4wNejBp2qAAAAA=="}
+  - name: "an empty file"
+    args: ["zmore", "e.gz"]
+    files:
+      - {path: "e.gz", data64: "H4sIAAAAAAAC/wMAAAAAAAAAAAA="}
+  - name: "the standard input"
+    args: ["zmore"]
+    stdin64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="
+  - name: "the standard input by name"
+    args: ["zmore", "-"]
+    stdin64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="
+  - name: "another pager"
+    args: ["zmore", "a.gz"]
+    env: ["PAGER=cat"]
+    skip: "the tests in memory have no runner of programs"
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "an empty pager"
+    args: ["zmore", "a.gz"]
+    env: ["PAGER="]
+    skip: "the tests in memory have no runner of programs"
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a pager that fails"
+    args: ["zmore", "a.gz"]
+    env: ["PAGER=false"]
+    skip: "the tests in memory have no runner of programs"
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a pager with a flag"
+    args: ["zmore", "a.gz"]
+    env: ["PAGER=sed -n 2p"]
+    skip: "the tests in memory have no runner of programs"
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}

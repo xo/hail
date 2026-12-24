@@ -136,6 +136,18 @@ type sink struct {
 	n int64
 	// ignoreCheck skips the check of each block (--ignore-check).
 	ignoreCheck bool
+	// limit is the most memory for a dictionary, or 0 for no limit. need is
+	// the memory that was above it.
+	limit, need uint64
+}
+
+// reserve returns errMem when need bytes of memory are above the limit.
+func (k *sink) reserve(need uint64) error {
+	if k.limit > 0 && need > k.limit {
+		k.need = need
+		return errMem
+	}
+	return nil
 }
 
 // writeError is an error of a write of the output.
@@ -423,6 +435,9 @@ func lzma2Dict(b byte) uint32 {
 // check h, and returns the number of bytes decoded. delta is the distance
 // of the delta filter, or 0.
 func decodeLZMA2(src *source, dst *sink, h hash.Hash, dict uint32, size int64, delta int) (int64, error) {
+	if err := dst.reserve(uint64(dict) + streamMemory); err != nil {
+		return 0, err
+	}
 	dictCap := int64(dict)
 	if size >= 0 && size < dictCap {
 		dictCap = size

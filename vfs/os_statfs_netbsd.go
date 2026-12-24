@@ -34,5 +34,7 @@ func (f *osFS) Statfs(name string) (Statfs, error) {
 		Namelen:  int64(st.Namemax),
 		ID:       fsidOf(st.Fsidx.X__fsid_val),
 		Flags:    mountFlags(uint64(st.Flag)&unix.MNT_RDONLY != 0),
+		Source:   cString(st.Mntfromname[:]),
+		Target:   cString(st.Mntonname[:]),
 	}, nil
 }

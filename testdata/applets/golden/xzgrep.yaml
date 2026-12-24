@@ -1,0 +1,286 @@
+# The answers of xzgrep (XZ Utils) 5.8.5 to the cases in testdata/applets/xzgrep.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: xzgrep (XZ Utils) 5.8.5
+cases:
+- name: a file
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: a plain file
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+- name: no match
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: two files
+  stdout: |
+    a.xz:one
+    b:one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: two files without names
+  stdout: |
+    one
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: one file with its name
+  stdout: |
+    a.xz:one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: a gzip file, a bzip2 file and an lzma file
+  stdout: |
+    a.gz:one
+    b.bz2:one
+    a.lzma:one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: a.lzma
+    data64: XQAAgAD//////////wA3m4jM9sZgMdka6wv//2hIAAA=
+    mode: "644"
+  - path: b.bz2
+    data64: QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA=
+    mode: "644"
+- name: a file of compress
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.Z
+    data64: H52Qb9yUUUDnzhsF
+    mode: "644"
+- name: names
+  stdout: |
+    a.xz
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: b.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo=
+    mode: "644"
+- name: names without a match
+  stdout: |
+    b.xz
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: b.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo=
+    mode: "644"
+- name: no pattern
+  stdout: ""
+  stderr: "xzgrep: 1: Missing pattern; try 'xzgrep --help' for help\n"
+  status: 1
+- name: no value of -e
+  stdout: ""
+  stderr: "xzgrep: 1: -e option requires an argument\n"
+  status: 1
+- name: a missing file
+  stdout: ""
+  stderr: "xz: nof.xz: No such file or directory\n"
+  status: 2
+- name: a missing file among others
+  stdout: |
+    a.xz:one
+  stderr: "xz: nof.xz: No such file or directory\n"
+  status: 2
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: a cut file
+  stdout: |
+    one
+  stderr: "xz: t.xz: Unexpected end of input\n"
+  status: 2
+  files:
+  - path: t.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEk=
+    mode: "644"
+- name: the flag -e
+  stdout: |
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: the flag -f
+  stdout: |
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: pat
+    data: |
+      two
+    mode: "644"
+- name: the flag --file
+  stdout: |
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: pat
+    data: |
+      two
+    mode: "644"
+- name: a cluster
+  stdout: |
+    1:one
+    2-two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: the flag -r
+  stdout: ""
+  stderr: "xzgrep: -r: Option not supported\n"
+  status: 2
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: the flag --include
+  stdout: ""
+  stderr: "xzgrep: --include=x: Option not supported\n"
+  status: 2
+- name: the end of the flags
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: count
+  stdout: |
+    a.xz:1
+    b.xz:1
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: b.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo=
+    mode: "644"
+- name: a bad expression
+  stdout: ""
+  stderr: "grep: Unmatched ( or \\(\n"
+  status: 2
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: quiet
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: a folder
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: the flag -E
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: the standard input
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+- name: the standard input among files
+  stdout: |
+    a.xz:one
+    (standard input):one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: another program
+  stdout: |
+    1:one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"

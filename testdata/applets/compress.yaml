@@ -1,0 +1,201 @@
+# The cases of the applet compress (D51). internal/cmd/appletgolden records
+# the answers of ncompress 5.0 to them in golden/compress.yaml. The applet writes
+# the bytes of ncompress, so the answers hold them too.
+cases:
+  - name: "a file"
+    args: ["compress", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n", "mode": "640"}
+  - name: "a file, verbosely"
+    args: ["compress", "-v", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "keep the file"
+    args: ["compress", "-kv", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "quiet after verbose"
+    args: ["compress", "-vq", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "to the standard output"
+    args: ["compress", "-c", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "to the standard output, verbosely"
+    args: ["compress", "-cv", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "two files to the standard output"
+    args: ["compress", "-c", "a", "b"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+      - {"path": "b", "data": "hello\n"}
+  - name: "a file that does not get smaller"
+    args: ["compress", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "a file that does not get smaller, verbosely"
+    args: ["compress", "-v", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "a file that does not get smaller, by force"
+    args: ["compress", "-fv", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "an empty file"
+    args: ["compress", "-v", "a"]
+    files:
+      - {"path": "a", "data": ""}
+  - name: "an empty file by force"
+    args: ["compress", "-vF", "a"]
+    files:
+      - {"path": "a", "data": ""}
+  - name: "an empty file to the standard output"
+    args: ["compress", "-c", "a"]
+    files:
+      - {"path": "a", "data": ""}
+  - name: "a file after one that does not get smaller"
+    args: ["compress", "b", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+      - {"path": "b", "data": "hello\n"}
+  - name: "the standard input"
+    args: ["compress"]
+    stdin: "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"
+  - name: "the standard input, verbosely"
+    args: ["compress", "-v"]
+    stdin: "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"
+  - name: "the standard input that does not get smaller"
+    args: ["compress", "-v"]
+    stdin: "hello\n"
+  - name: "the standard input by force"
+    args: ["compress", "-fv"]
+    stdin: "hello\n"
+  - name: "the empty standard input"
+    args: ["compress"]
+  - name: "a dash is no name"
+    args: ["compress", "-"]
+    stdin: "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"
+  - name: "the width of the codes"
+    args: ["compress", "-b", "12", "-c"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n101\n102\n103\n104\n105\n106\n107\n108\n109\n110\n111\n112\n113\n114\n115\n116\n117\n118\n119\n120\n121\n122\n123\n124\n125\n126\n127\n128\n129\n130\n131\n132\n133\n134\n135\n136\n137\n138\n139\n140\n141\n142\n143\n144\n145\n146\n147\n148\n149\n150\n151\n152\n153\n154\n155\n156\n157\n158\n159\n160\n161\n162\n163\n164\n165\n166\n167\n168\n169\n170\n171\n172\n173\n174\n175\n176\n177\n178\n179\n180\n181\n182\n183\n184\n185\n186\n187\n188\n189\n190\n191\n192\n193\n194\n195\n196\n197\n198\n199\n200\n201\n202\n203\n204\n205\n206\n207\n208\n209\n210\n211\n212\n213\n214\n215\n216\n217\n218\n219\n220\n221\n222\n223\n224\n225\n226\n227\n228\n229\n230\n231\n232\n233\n234\n235\n236\n237\n238\n239\n240\n241\n242\n243\n244\n245\n246\n247\n248\n249\n250\n251\n252\n253\n254\n255\n256\n257\n258\n259\n260\n261\n262\n263\n264\n265\n266\n267\n268\n269\n270\n271\n272\n273\n274\n275\n276\n277\n278\n279\n280\n281\n282\n283\n284\n285\n286\n287\n288\n289\n290\n291\n292\n293\n294\n295\n296\n297\n298\n299\n300\n301\n302\n303\n304\n305\n306\n307\n308\n309\n310\n311\n312\n313\n314\n315\n316\n317\n318\n319\n320\n321\n322\n323\n324\n325\n326\n327\n328\n329\n330\n331\n332\n333\n334\n335\n336\n337\n338\n339\n340\n341\n342\n343\n344\n345\n346\n347\n348\n349\n350\n351\n352\n353\n354\n355\n356\n357\n358\n359\n360\n361\n362\n363\n364\n365\n366\n367\n368\n369\n370\n371\n372\n373\n374\n375\n376\n377\n378\n379\n380\n381\n382\n383\n384\n385\n386\n387\n388\n389\n390\n391\n392\n393\n394\n395\n396\n397\n398\n399\n"
+  - name: "the width in the word of the flag"
+    args: ["compress", "-cb10"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n101\n102\n103\n104\n105\n106\n107\n108\n109\n110\n111\n112\n113\n114\n115\n116\n117\n118\n119\n120\n121\n122\n123\n124\n125\n126\n127\n128\n129\n130\n131\n132\n133\n134\n135\n136\n137\n138\n139\n140\n141\n142\n143\n144\n145\n146\n147\n148\n149\n150\n151\n152\n153\n154\n155\n156\n157\n158\n159\n160\n161\n162\n163\n164\n165\n166\n167\n168\n169\n170\n171\n172\n173\n174\n175\n176\n177\n178\n179\n180\n181\n182\n183\n184\n185\n186\n187\n188\n189\n190\n191\n192\n193\n194\n195\n196\n197\n198\n199\n200\n201\n202\n203\n204\n205\n206\n207\n208\n209\n210\n211\n212\n213\n214\n215\n216\n217\n218\n219\n220\n221\n222\n223\n224\n225\n226\n227\n228\n229\n230\n231\n232\n233\n234\n235\n236\n237\n238\n239\n240\n241\n242\n243\n244\n245\n246\n247\n248\n249\n250\n251\n252\n253\n254\n255\n256\n257\n258\n259\n260\n261\n262\n263\n264\n265\n266\n267\n268\n269\n270\n271\n272\n273\n274\n275\n276\n277\n278\n279\n280\n281\n282\n283\n284\n285\n286\n287\n288\n289\n290\n291\n292\n293\n294\n295\n296\n297\n298\n299\n300\n301\n302\n303\n304\n305\n306\n307\n308\n309\n310\n311\n312\n313\n314\n315\n316\n317\n318\n319\n320\n321\n322\n323\n324\n325\n326\n327\n328\n329\n330\n331\n332\n333\n334\n335\n336\n337\n338\n339\n340\n341\n342\n343\n344\n345\n346\n347\n348\n349\n350\n351\n352\n353\n354\n355\n356\n357\n358\n359\n360\n361\n362\n363\n364\n365\n366\n367\n368\n369\n370\n371\n372\n373\n374\n375\n376\n377\n378\n379\n380\n381\n382\n383\n384\n385\n386\n387\n388\n389\n390\n391\n392\n393\n394\n395\n396\n397\n398\n399\n"
+  - name: "a width that is too large"
+    args: ["compress", "-b99", "-c"]
+    stdin: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n101\n102\n103\n104\n105\n106\n107\n108\n109\n110\n111\n112\n113\n114\n115\n116\n117\n118\n119\n120\n121\n122\n123\n124\n125\n126\n127\n128\n129\n130\n131\n132\n133\n134\n135\n136\n137\n138\n139\n140\n141\n142\n143\n144\n145\n146\n147\n148\n149\n150\n151\n152\n153\n154\n155\n156\n157\n158\n159\n160\n161\n162\n163\n164\n165\n166\n167\n168\n169\n170\n171\n172\n173\n174\n175\n176\n177\n178\n179\n180\n181\n182\n183\n184\n185\n186\n187\n188\n189\n190\n191\n192\n193\n194\n195\n196\n197\n198\n199\n200\n201\n202\n203\n204\n205\n206\n207\n208\n209\n210\n211\n212\n213\n214\n215\n216\n217\n218\n219\n220\n221\n222\n223\n224\n225\n226\n227\n228\n229\n230\n231\n232\n233\n234\n235\n236\n237\n238\n239\n240\n241\n242\n243\n244\n245\n246\n247\n248\n249\n250\n251\n252\n253\n254\n255\n256\n257\n258\n259\n260\n261\n262\n263\n264\n265\n266\n267\n268\n269\n270\n271\n272\n273\n274\n275\n276\n277\n278\n279\n280\n281\n282\n283\n284\n285\n286\n287\n288\n289\n290\n291\n292\n293\n294\n295\n296\n297\n298\n299\n300\n301\n302\n303\n304\n305\n306\n307\n308\n309\n310\n311\n312\n313\n314\n315\n316\n317\n318\n319\n320\n321\n322\n323\n324\n325\n326\n327\n328\n329\n330\n331\n332\n333\n334\n335\n336\n337\n338\n339\n340\n341\n342\n343\n344\n345\n346\n347\n348\n349\n350\n351\n352\n353\n354\n355\n356\n357\n358\n359\n360\n361\n362\n363\n364\n365\n366\n367\n368\n369\n370\n371\n372\n373\n374\n375\n376\n377\n378\n379\n380\n381\n382\n383\n384\n385\n386\n387\n388\n389\n390\n391\n392\n393\n394\n395\n396\n397\n398\n399\n"
+  - name: "a width that is not a number"
+    args: ["compress", "-bx", "-c"]
+    stdin: "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"
+  - name: "no width"
+    args: ["compress", "-b"]
+    skip: "the help of hail has its own words (D53)"
+  - name: "flags after the name"
+    args: ["compress", "a", "-k", "-v"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "two dashes"
+    args: ["compress", "--", "-v"]
+    files:
+      - {"path": "-v", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "a flag that ncompress does not have"
+    args: ["compress", "-dX", "a"]
+    skip: "the help of hail has its own words (D53)"
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "a long flag"
+    args: ["compress", "--version"]
+    skip: "the help of hail has its own words (D53)"
+  - name: "a flag for files without a header"
+    args: ["compress", "-ncs", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "help"
+    args: ["compress", "-h"]
+    skip: "the help of hail has its own words (D53)"
+  - name: "a file with the suffix"
+    args: ["compress", "a.Z"]
+    files:
+      - {"path": "a.Z", "data": "x"}
+  - name: "a file with the suffix to the standard output"
+    args: ["compress", "-cf", "a.Z"]
+    files:
+      - {"path": "a.Z", "data": "x"}
+  - name: "a file that is not there"
+    args: ["compress", "x", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "an empty name"
+    args: ["compress", ""]
+  - name: "the output exists"
+    args: ["compress", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+      - {"path": "a.Z", "data": "old"}
+  - name: "overwrite the output"
+    args: ["compress", "-vf", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+      - {"path": "a.Z", "data": "old", "mode": "600"}
+  - name: "the output is a directory"
+    args: ["compress", "-f", "a"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+      - {"path": "a.Z", "dir": true}
+  - name: "a question, and the answer yes"
+    args: ["compress", "a"]
+    terminal: {"stdin": true, "stderr": true, "keys": ["yes\n"]}
+    skip: "the keys of a case need a terminal that the applet opens"
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+      - {"path": "a.Z", "data": "old"}
+  - name: "a question, and no answer"
+    args: ["compress", "a"]
+    terminal: {"stdin": true}
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+      - {"path": "a.Z", "data": "old"}
+  - name: "a link"
+    args: ["compress", "l"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+      - {"path": "l", "link": "a"}
+  - name: "a link by force"
+    args: ["compress", "-f", "l"]
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+      - {"path": "l", "link": "a"}
+  - name: "a directory"
+    args: ["compress", "d"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "a directory, verbosely"
+    args: ["compress", "-v", "d"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "the files of a directory"
+    args: ["compress", "-rv", "d"]
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/e", "dir": true}
+      - {"path": "d/e/a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n"}
+  - name: "the files of a directory that are done"
+    args: ["compress", "-rv", "d"]
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/a.Z", "data64": "H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C"}
+  - name: "an empty directory"
+    args: ["compress", "-R", "d"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "the mode"
+    args: ["compress", "a"]
+    umask: "077"
+    files:
+      - {"path": "a", "data": "the quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\nthe quick brown fox jumps over the lazy dog\n", "mode": "600"}
+  - name: "decompress with -d"
+    args: ["compress", "-dv", "a.Z"]
+    files:
+      - {"path": "a.Z", "data64": "H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C"}

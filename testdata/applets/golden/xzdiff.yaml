@@ -1,0 +1,500 @@
+# The answers of xzdiff (XZ Utils) 5.8.5 to the cases in testdata/applets/xzdiff.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: xzdiff (XZ Utils) 5.8.5
+cases:
+- name: one file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: one file that differs
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      three
+    mode: "644"
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: two files
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: b.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo=
+    mode: "644"
+- name: two equal files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: c.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: two plain files
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: the first compressed
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: the second compressed
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: b.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo=
+    mode: "644"
+- name: a file with itself
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: three files
+  stdout: ""
+  stderr: "xzdiff: Invalid number of operands; try 'xzdiff --help' for help\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: no file
+  stdout: ""
+  stderr: "xzdiff: Invalid number of operands; try 'xzdiff --help' for help\n"
+  status: 2
+- name: a missing file
+  stdout: ""
+  stderr: "xzdiff: nof.xz: No such file or directory\n"
+  status: 2
+- name: a missing file of two
+  stdout: ""
+  stderr: "xzdiff: nof: No such file or directory\n"
+  status: 2
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: one plain file
+  stdout: ""
+  stderr: "xzdiff: a: Unknown compressed file name suffix\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+- name: one file without the plain one
+  stdout: ""
+  stderr: "diff: a: No such file or directory\n"
+  status: 2
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: a file that is not compressed
+  stdout: |
+    1c1,2
+    < junkjunk
+    ---
+    > one
+    > two
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: j.xz
+    data: |
+      junkjunk
+    mode: "644"
+- name: a file that is not compressed alone
+  stdout: |
+    0a1,2
+    > one
+    > two
+  stderr: "xz: j.xz: File format not recognized\n"
+  status: 2
+  files:
+  - path: j
+    data: |
+      one
+      two
+    mode: "644"
+  - path: j.xz
+    data: |
+      junkjunk
+    mode: "644"
+- name: a name with a space
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: x y.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: a folder
+  stdout: ""
+  stderr: "diff: d/a: No such file or directory\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: unified
+  stdout: ""
+  stderr: "xzdiff: A: No such file or directory\n"
+  status: 2
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: b.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo=
+    mode: "644"
+- name: brief
+  stdout: "Files - and b differ\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: an unknown flag
+  stdout: ""
+  stderr: "diff: unrecognized option '--foo'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: normal with a flag
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: two flags
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: b.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo=
+    mode: "644"
+- name: the end of the flags
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: the standard input
+  stdout: |
+    2c2
+    < three
+    ---
+    > two
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+- name: the standard input second
+  stdout: |
+    1,2d0
+    < one
+    < two
+  stderr: ""
+  status: 1
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: the standard input twice
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: the standard input with a file
+  stdout: |
+    2c2
+    < three
+    ---
+    > two
+  stderr: ""
+  status: 1
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: another program
+  stdout: "x -- - b\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: a gzip file
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo=
+    mode: "644"
+- name: a bzip2 file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: a file .txz
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.tar
+    data: |
+      one
+      two
+    mode: "644"
+  - path: a.txz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+- name: a file .tbz2
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.tar
+    data: |
+      one
+      two
+    mode: "644"
+  - path: a.tbz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: a file .tgz
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.tar
+    data: |
+      one
+      two
+    mode: "644"
+  - path: a.tgz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a file .lzma
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: a.lzma
+    data64: XQAAgAD//////////wA3m4jM9sZgMdka6wv//2hIAAA=
+    mode: "644"
+- name: a file of compress
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a.Z
+    data64: H52Qb9yUUUDnzhsF
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: a cut file
+  stdout: ""
+  stderr: "xz: t.xz: Unexpected end of input\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: t.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEk=
+    mode: "644"
+- name: a flag after the files
+  stdout: ""
+  stderr: "xzdiff: -s: No such file or directory\n"
+  status: 2
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"

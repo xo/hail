@@ -37,6 +37,7 @@ func TestIdent(t *testing.T) {
 		"md5sum":    "Md5sum",
 		"run-parts": "RunParts",
 		"mkfs.vfat": "MkfsVfat",
+		"7z":        "SevenZip",
 	} {
 		if got := Ident(name); got != want {
 			t.Errorf("Ident(%q) = %q, want %q", name, got, want)

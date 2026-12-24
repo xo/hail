@@ -1,0 +1,181 @@
+# The answers of bzmore (bzip2) 1.0.8 to the cases in testdata/applets/bzmore.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: bzmore (bzip2) 1.0.8
+cases:
+- name: a file
+  stdout: |
+    ------> a.bz2 <------
+    one
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: a plain file
+  stdout: |
+    ------> a <------
+    one
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+- name: a missing file
+  stdout: |
+    ------> nof.bz2 <------
+  stderr: "bzip2: Can't open input file nof.bz2: No such file or directory.\n"
+  status: 0
+- name: a line without its end
+  stdout: |-
+    ------> n.bz2 <------
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: n.bz2
+    data64: QlpoOTFBWSZTWbtwGxAAAAEBAAIBoAAhmBmBYXckU4UJC7cBsQA=
+    mode: "644"
+- name: a long file
+  stdout: |
+    ------> s.bz2 <------
+    1
+    2
+    3
+    4
+    5
+    6
+    7
+    8
+    9
+    10
+    11
+    12
+    13
+    14
+    15
+    16
+    17
+    18
+    19
+    20
+    21
+    22
+    23
+    24
+    25
+    26
+    27
+    28
+    29
+    30
+    31
+    32
+    33
+    34
+    35
+    36
+    37
+    38
+    39
+    40
+    41
+    42
+    43
+    44
+    45
+    46
+    47
+    48
+    49
+    50
+    51
+    52
+    53
+    54
+    55
+    56
+    57
+    58
+    59
+  stderr: ""
+  status: 0
+  files:
+  - path: s.bz2
+    data64: QlpoOTFBWSZTWXeIvHQAACDIAAAQf+AgAGhQYT/VQNI0/1VPU0exvkTV9es2AocAkIBAHe97d3eZmZz4OSobFyoLNyoHGpUAqoAABrQfi7kinChIO8ReOgA=
+    mode: "644"
+- name: a cut file
+  stdout: |
+    ------> t.bz2 <------
+  stderr: ""
+  status: 0
+  files:
+  - path: t.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5Ig==
+    mode: "644"
+- name: two files at the end of the input
+  stdout: "------> a.bz2 <------\none\ntwo\n--More--(Next file: b) \n------> b <------\none\nthree\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: two files and a key
+  stdout: "------> a.bz2 <------\none\ntwo\n--More--(Next file: b) \n------> b <------\none\nthree\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: two files and the key q
+  stdout: "------> a.bz2 <------\none\ntwo\n--More--(Next file: b) \n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: three files and the key s
+  stdout: "------> a.bz2 <------\none\ntwo\n--More--(Next file: b) \n--More--(Next file: n) \n------> n <------\none"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+  - path: "n"
+    data: one
+    mode: "644"
+- name: the standard input
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0

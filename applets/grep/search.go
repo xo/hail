@@ -196,6 +196,7 @@ func (s *searcher) search(name string, r io.Reader, size int64) {
 	}
 	o := s.o
 	switch {
+	case o.quiet:
 	case o.list == listMatching && fsrch.count > 0, o.list == listNonMatching && fsrch.count == 0:
 		s.paint(s.color(func(c *colors) string { return c.file }), name)
 		if o.null {

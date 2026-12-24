@@ -1,0 +1,2068 @@
+# The answers of cpio (GNU cpio) 2.15 to the cases in testdata/applets/cpio.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: cpio (GNU cpio) 2.15
+cases:
+- name: no mode
+  stdout: ""
+  stderr: "cpio: You must specify one of -oipt options.\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: two modes
+  stdout: ""
+  stderr: "cpio: Mode already defined\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: create and pass
+  stdout: ""
+  stderr: "cpio: Mode already defined\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: the same mode twice
+  stdout: ""
+  stderr: "cpio: Mode already defined\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: pass without a folder
+  stdout: ""
+  stderr: "cpio: Not enough arguments\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: pass with two folders
+  stdout: ""
+  stderr: "cpio: Too many arguments\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: create with an operand
+  stdout: ""
+  stderr: "cpio: Too many arguments\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: create and list
+  stdout: ""
+  stderr: "cpio: --list is meaningless with --create\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: pass and list
+  stdout: ""
+  stderr: "cpio: --list is meaningless with --pass-through\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: create with -d
+  stdout: ""
+  stderr: "cpio: --make-directories is meaningless with --create\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: create with -u
+  stdout: ""
+  stderr: "cpio: --unconditional is meaningless with --create\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: create with -m
+  stdout: ""
+  stderr: "cpio: --preserve-modification-time is meaningless with --create\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: create with -l
+  stdout: ""
+  stderr: "cpio: --link is meaningless with --create\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: create with -I
+  stdout: ""
+  stderr: "cpio: -I is meaningless with --create\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: create with -r
+  stdout: ""
+  stderr: "cpio: --rename is meaningless with --create\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: create with -b
+  stdout: ""
+  stderr: "cpio: --swap-bytes (--swap) is meaningless with --create\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: create with -S
+  stdout: ""
+  stderr: "cpio: --swap-halfwords (--swap) is meaningless with --create\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: create with --to-stdout
+  stdout: ""
+  stderr: "cpio: --to-stdout is meaningless with --create\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: create with --sparse
+  stdout: ""
+  stderr: "cpio: --sparse is meaningless with --create\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: create with --no-preserve-owner
+  stdout: ""
+  stderr: "cpio: --no-preserve-owner is meaningless with --create\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: extract with -A
+  stdout: ""
+  stderr: "cpio: --append is meaningless with --extract\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: extract with -L
+  stdout: ""
+  stderr: "cpio: --dereference is meaningless with --extract\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: extract with -a
+  stdout: ""
+  stderr: "cpio: --reset is meaningless with --extract\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: extract with -l
+  stdout: ""
+  stderr: "cpio: --link is meaningless with --extract\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: extract with -O
+  stdout: ""
+  stderr: "cpio: -O is meaningless with --extract\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: extract with --reproducible
+  stdout: ""
+  stderr: "cpio: --renumber-inodes is meaningless with --extract\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: extract with --ignore-devno
+  stdout: ""
+  stderr: "cpio: --ignore-devno is meaningless with --extract\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: pass with -r
+  stdout: ""
+  stderr: "cpio: --rename is meaningless with --pass-through\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: pass with -s
+  stdout: ""
+  stderr: "cpio: --swap-bytes (--swap) is meaningless with --pass-through\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: pass with -A
+  stdout: ""
+  stderr: "cpio: --append is meaningless with --pass-through\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: pass with -H
+  stdout: ""
+  stderr: "cpio: Archive format is not specified in copy-pass mode (use --format option)\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: pass with -F
+  stdout: ""
+  stderr: "cpio: -F can be used only with --create or --extract\n"
+  status: 2
+- name: pass with --no-absolute-filenames
+  stdout: ""
+  stderr: "cpio: --no-absolute-pathnames is meaningless with --pass-through\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: pass with --to-stdout
+  stdout: ""
+  stderr: "cpio: --to-stdout is meaningless with --pass-through\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: to the standard output with -d
+  stdout: ""
+  stderr: "cpio: --make-directories is meaningless with --to-stdout\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: to the standard output with -m
+  stdout: ""
+  stderr: "cpio: --preserve-modification-time is meaningless with --to-stdout\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: a bad format
+  stdout: ""
+  stderr: "cpio: invalid archive format `foo'; valid formats are:\ncrc newc odc bin ustar tar (all-caps also recognized)\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: two formats
+  stdout: ""
+  stderr: "cpio: Archive format multiply defined\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: a bad block size
+  stdout: ""
+  stderr: "cpio: invalid block size\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: a block size of zero
+  stdout: ""
+  stderr: "cpio: invalid block size\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: a bad warning
+  stdout: ""
+  stderr: "cpio: Invalid value for --warning option: x\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: append without an archive
+  stdout: ""
+  stderr: "cpio: --append is used but no archive file name is given (use -F or -O options)\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: two archives to write
+  stdout: ""
+  stderr: "cpio: Both -O and -F are used in copy-out mode\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: two archives to read
+  stdout: ""
+  stderr: "cpio: Both -I and -F are used in copy-in mode\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: an unknown long option
+  stdout: ""
+  stderr: "cpio: unrecognized option '--foo'\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 64
+- name: an unknown short option
+  stdout: ""
+  stderr: "cpio: invalid option -- 'x'\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 64
+- name: an ambiguous option
+  stdout: ""
+  stderr: "cpio: option '--no' is ambiguous; possibilities: '--nonmatching' '--no-absolute-filenames' '--no-preserve-owner'\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 64
+- name: an option without its value
+  stdout: ""
+  stderr: "cpio: option requires an argument -- 'H'\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 64
+- name: an ambiguous option of files
+  stdout: ""
+  stderr: "cpio: option '--fo' is ambiguous; possibilities: '--force-local' '--format'\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 64
+- name: an ambiguous option of the version
+  stdout: ""
+  stderr: "cpio: option '--ver' is ambiguous; possibilities: '--verbose' '--version'\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 64
+- name: an owner that is not there
+  stdout: ""
+  stderr: "cpio: nosuchuser: invalid user\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: a group that is not there
+  stdout: ""
+  stderr: "cpio: :nosuchgroup: invalid group\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: no owner
+  stdout: ""
+  stderr: "cpio: : can not omit both user and group\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: an owner of a colon
+  stdout: ""
+  stderr: "cpio: :: can not omit both user and group\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: the group of a number
+  stdout: ""
+  stderr: "cpio: 5.: cannot get the login group of a numeric UID\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: an owner with --no-preserve-owner
+  stdout: ""
+  stderr: "cpio: --no-preserve-owner cannot be used with --owner\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: --no-preserve-owner with an owner
+  stdout: ""
+  stderr: "cpio: --owner cannot be used with --no-preserve-owner\nTry 'cpio --help' or 'cpio --usage' for more information.\n"
+  status: 2
+- name: an archive that is not there
+  stdout: ""
+  stderr: "cpio: Cannot open nope: No such file or directory\n"
+  status: 2
+- name: an archive with an empty name
+  stdout: ""
+  stderr: "cpio: Cannot open : No such file or directory\n"
+  status: 2
+- name: patterns that are not there
+  stdout: ""
+  stderr: "cpio: nope: Cannot open: No such file or directory\n"
+  status: 2
+- name: a folder that is not there
+  stdout: ""
+  stderr: "cpio: cannot change to directory `nope': No such file or directory\n"
+  status: 2
+- name: append to an archive that is not there
+  stdout: ""
+  stderr: "cpio: Cannot open nope: No such file or directory\n"
+  status: 2
+- name: write in a folder that is not there
+  stdout: ""
+  stderr: "cpio: Cannot open no/x: No such file or directory\n"
+  status: 2
+- name: list newc
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: |
+    2 blocks
+  status: 0
+- name: list newc verbosely
+  stdout: "drwxr-xr-x   1 root     root            0 Jan  2  1970 d\n-rw-r--r--   1 root     root            6 Jan  2  1970 d/a\n-rwxr-xr-x   1 root     root            1 Jan  2  1970 d/b\nlrwxrwxrwx   1 root     root            3 Jan  2  1970 l -> d/a\n-r--------   1 root     root           10 Jan  2  1970 r\ndrwx------   1 root     root            0 Jan  2  1970 d/e\n-rw-r-----   1 root     root            4 Jan  2  1970 d/e/f\n"
+  stderr: |
+    2 blocks
+  status: 0
+- name: list newc with -H
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: |
+    2 blocks
+  status: 0
+- name: list crc
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: |
+    2 blocks
+  status: 0
+- name: list crc verbosely
+  stdout: "drwxr-xr-x   1 root     root            0 Jan  2  1970 d\n-rw-r--r--   1 root     root            6 Jan  2  1970 d/a\n-rwxr-xr-x   1 root     root            1 Jan  2  1970 d/b\nlrwxrwxrwx   1 root     root            3 Jan  2  1970 l -> d/a\n-r--------   1 root     root           10 Jan  2  1970 r\ndrwx------   1 root     root            0 Jan  2  1970 d/e\n-rw-r-----   1 root     root            4 Jan  2  1970 d/e/f\n"
+  stderr: |
+    2 blocks
+  status: 0
+- name: list crc with -H
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: |
+    2 blocks
+  status: 0
+- name: list odc
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: |
+    2 blocks
+  status: 0
+- name: list odc verbosely
+  stdout: "drwxr-xr-x   1 root     root            0 Jan  2  1970 d\n-rw-r--r--   1 root     root            6 Jan  2  1970 d/a\n-rwxr-xr-x   1 root     root            1 Jan  2  1970 d/b\nlrwxrwxrwx   1 root     root            3 Jan  2  1970 l -> d/a\n-r--------   1 root     root           10 Jan  2  1970 r\ndrwx------   1 root     root            0 Jan  2  1970 d/e\n-rw-r-----   1 root     root            4 Jan  2  1970 d/e/f\n"
+  stderr: |
+    2 blocks
+  status: 0
+- name: list odc with -H
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: |
+    2 blocks
+  status: 0
+- name: list bin
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: |
+    1 block
+  status: 0
+- name: list bin verbosely
+  stdout: "drwxr-xr-x   1 root     root            0 Jan  2  1970 d\n-rw-r--r--   1 root     root            6 Jan  2  1970 d/a\n-rwxr-xr-x   1 root     root            1 Jan  2  1970 d/b\nlrwxrwxrwx   1 root     root            3 Jan  2  1970 l -> d/a\n-r--------   1 root     root           10 Jan  2  1970 r\ndrwx------   1 root     root            0 Jan  2  1970 d/e\n-rw-r-----   1 root     root            4 Jan  2  1970 d/e/f\n"
+  stderr: |
+    1 block
+  status: 0
+- name: list bin with -H
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: |
+    1 block
+  status: 0
+- name: list swp
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: "cpio: warning: archive header has reverse byte-order\n1 block\n"
+  status: 0
+- name: list swp verbosely
+  stdout: "drwxr-xr-x   1 root     root            0 Jan  2  1970 d\n-rw-r--r--   1 root     root            6 Jan  2  1970 d/a\n-rwxr-xr-x   1 root     root            1 Jan  2  1970 d/b\nlrwxrwxrwx   1 root     root            3 Jan  2  1970 l -> d/a\n-r--------   1 root     root           10 Jan  2  1970 r\ndrwx------   1 root     root            0 Jan  2  1970 d/e\n-rw-r-----   1 root     root            4 Jan  2  1970 d/e/f\n"
+  stderr: "cpio: warning: archive header has reverse byte-order\n1 block\n"
+  status: 0
+- name: list swp with -H
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: "cpio: warning: archive header has reverse byte-order\n1 block\n"
+  status: 0
+- name: list ustar
+  stdout: |
+    d/
+    d/a
+    d/h
+    l
+  stderr: |
+    6 blocks
+  status: 0
+- name: list ustar verbosely
+  stdout: "drwxr-xr-x   1 5        6               0 Jan  2  1970 d/\n-rw-r--r--   1 root     root            6 Jan  2  1970 d/a\n-rw-r--r--   1 5        6               0 Jan  2  1970 d/h\nlrwxrwxrwx   1 5        6               0 Jan  2  1970 l -> d/a\n"
+  stderr: |
+    6 blocks
+  status: 0
+- name: list ustar with -H
+  stdout: |
+    d/
+    d/a
+    d/h
+    l
+  stderr: |
+    6 blocks
+  status: 0
+- name: list numbers of owners
+  stdout: "drwxr-xr-x   1 0        0               0 Jan  2  1970 d\n-rw-r--r--   1 0        0               6 Jan  2  1970 d/a\n-rwxr-xr-x   1 0        0               1 Jan  2  1970 d/b\nlrwxrwxrwx   1 0        0               3 Jan  2  1970 l -> d/a\n-r--------   1 0        0              10 Jan  2  1970 r\ndrwx------   1 0        0               0 Jan  2  1970 d/e\n-rw-r-----   1 0        0               4 Jan  2  1970 d/e/f\n"
+  stderr: |
+    2 blocks
+  status: 0
+- name: list with -i
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: |
+    2 blocks
+  status: 0
+- name: list with NUL
+  stdout: d d/a d/b l r d/e d/e/f 
+  stderr: |
+    2 blocks
+  status: 0
+- name: list verbosely with NUL
+  stdout: "drwxr-xr-x   1 root     root            0 Jan  2  1970 d\n-rw-r--r--   1 root     root            6 Jan  2  1970 d/a\n-rwxr-xr-x   1 root     root            1 Jan  2  1970 d/b\nlrwxrwxrwx   1 root     root            3 Jan  2  1970 l -> d/a\n-r--------   1 root     root           10 Jan  2  1970 r\ndrwx------   1 root     root            0 Jan  2  1970 d/e\n-rw-r-----   1 root     root            4 Jan  2  1970 d/e/f\n"
+  stderr: |
+    2 blocks
+  status: 0
+- name: list quietly
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: ""
+  status: 0
+- name: list with dots
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: |
+    
+    2 blocks
+  status: 0
+- name: list in capital letters
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: |
+    2 blocks
+  status: 0
+- name: list with -c
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: |
+    2 blocks
+  status: 0
+- name: list in blocks of 5120 bytes
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: |
+    1 block
+  status: 0
+- name: list in blocks of 100 bytes
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: |
+    10 blocks
+  status: 0
+- name: list in blocks of two
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: |
+    1 block
+  status: 0
+- name: list a pattern
+  stdout: |
+    d/a
+    d/b
+    d/e
+    d/e/f
+  stderr: |
+    2 blocks
+  status: 0
+- name: list two patterns
+  stdout: |
+    l
+    d/e/f
+  stderr: |
+    2 blocks
+  status: 0
+- name: list what does not match
+  stdout: |
+    l
+    r
+  stderr: |
+    2 blocks
+  status: 0
+- name: list with a set
+  stdout: |
+    d/a
+    d/b
+    l
+    r
+    d/e
+  stderr: |
+    2 blocks
+  status: 0
+- name: list with patterns of a file
+  stdout: |
+    d/a
+    l
+  stderr: |
+    2 blocks
+  status: 0
+  files:
+  - path: p
+    data: |
+      d/a
+      
+      l
+    mode: "644"
+- name: list a file
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: |
+    2 blocks
+  status: 0
+  files:
+  - path: x.cpio
+    data: "0707070000000000000407550000000000000000010000000000025060000000200000000000d\x000707070000000000001006440000000000000000010000000000025060000000400000000006d/a\x00hello\n0707070000000000001007550000000000000000010000000000025060000000400000000001d/b\x00x0707070000000000001207770000000000000000010000000000025060000000200000000003l\x00d/a0707070000000000001004000000000000000000010000000000025060000000200000000012r\x00only read\n0707070000000000000407000000000000000000010000000000025060000000400000000000d/e\x000707070000000000001006400000000000000000010000000000025060000000600000000004d/e/f\x00deep0707070000000000000000000000000000000000010000000000000000000001300000000000TRAILER!!!\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+    mode: "644"
+- name: list a file with -I
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: |
+    2 blocks
+  status: 0
+  files:
+  - path: x.cpio
+    data: "0707070000000000000407550000000000000000010000000000025060000000200000000000d\x000707070000000000001006440000000000000000010000000000025060000000400000000006d/a\x00hello\n0707070000000000001007550000000000000000010000000000025060000000400000000001d/b\x00x0707070000000000001207770000000000000000010000000000025060000000200000000003l\x00d/a0707070000000000001004000000000000000000010000000000025060000000200000000012r\x00only read\n0707070000000000000407000000000000000000010000000000025060000000400000000000d/e\x000707070000000000001006400000000000000000010000000000025060000000600000000004d/e/f\x00deep0707070000000000000000000000000000000000010000000000000000000001300000000000TRAILER!!!\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+    mode: "644"
+- name: list a file with a colon
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: |
+    2 blocks
+  status: 0
+  files:
+  - path: a:b
+    data: "0707070000000000000407550000000000000000010000000000025060000000200000000000d\x000707070000000000001006440000000000000000010000000000025060000000400000000006d/a\x00hello\n0707070000000000001007550000000000000000010000000000025060000000400000000001d/b\x00x0707070000000000001207770000000000000000010000000000025060000000200000000003l\x00d/a0707070000000000001004000000000000000000010000000000025060000000200000000012r\x00only read\n0707070000000000000407000000000000000000010000000000025060000000400000000000d/e\x000707070000000000001006400000000000000000010000000000025060000000600000000004d/e/f\x00deep0707070000000000000000000000000000000000010000000000000000000001300000000000TRAILER!!!\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+    mode: "644"
+- name: list devices and other types
+  stdout: "crw-rw-rw-   1 root     root       1,   3 Jan  2  1970 c\nbrw-r-----   1 root     root       8,  17 Jan  2  1970 b\nprw-r--r--   1 root     root            0 Jan  2  1970 p\nsrwxr-xr-x   1 root     root            0 Jan  2  1970 s\n?rw-r--r--   1 root     root            0 Jan  2  1970 x\n-rwxrwxrwt   1 root     root            0 Jan  2  1970 st\n-rws--s--x   1 root     root            0 Jan  2  1970 su\n-rw-r--r-- 1234 4000000  12345678        1 Jan  1  1970 big\n"
+  stderr: |
+    3 blocks
+  status: 0
+- name: list a device of HP-UX
+  stdout: "crw-rw-rw-   1 root     root       1,   3 Jan  2  1970 c\n"
+  stderr: |
+    1 block
+  status: 0
+- name: list a time after 2038
+  stdout: "-rw-r--r--   1 root     root            1 Feb  7  2106 a\n"
+  stderr: |
+    1 block
+  status: 0
+- name: list types of ustar
+  stdout: "crw-r--r--   1 5        6          0,   0 Jan  2  1970 c\nprw-r--r--   1 5        6               0 Jan  2  1970 p\n-rw-r--r--   1 5        6               1 Jan  2  1970 f\n-rw-r--r--   1 5        6               1 Jan  2  1970 v\n-rwsrwsrwt   1 5        6               1 Jan  2  1970 o\n"
+  stderr: |
+    9 blocks
+  status: 0
+- name: no archive
+  stdout: ""
+  stderr: "cpio: premature end of archive\n"
+  status: 2
+- name: no archive with -H bin
+  stdout: ""
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: no archive with -H newc
+  stdout: ""
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: no archive with -H ustar
+  stdout: ""
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: zeros
+  stdout: ""
+  stderr: "cpio: premature end of archive\n"
+  status: 2
+- name: zeros of ustar
+  stdout: ""
+  stderr: |
+    1 block
+  status: 0
+- name: zeros of newc
+  stdout: ""
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: junk before the archive
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: "cpio: warning: skipped 80 bytes of junk\n3 blocks\n"
+  status: 0
+- name: one byte of junk
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: "cpio: warning: skipped 1 byte of junk\n2 blocks\n"
+  status: 0
+- name: junk in the archive
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: "cpio: warning: skipped 4 bytes of junk\n2 blocks\n"
+  status: 0
+- name: another format
+  stdout: ""
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: a newc archive cut at 20 bytes
+  stdout: ""
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: a newc archive cut at 60 bytes
+  stdout: ""
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: a newc archive cut at 130 bytes
+  stdout: |
+    d
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: a newc archive cut at 400 bytes
+  stdout: |
+    d
+    d/a
+    d/b
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: a odc archive cut at 20 bytes
+  stdout: ""
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: a odc archive cut at 60 bytes
+  stdout: ""
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: a odc archive cut at 130 bytes
+  stdout: |
+    d
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: a odc archive cut at 400 bytes
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: a bin archive cut at 20 bytes
+  stdout: ""
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: a bin archive cut at 60 bytes
+  stdout: |
+    d
+    d/a
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: a bin archive cut at 130 bytes
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: a bin archive cut at 400 bytes
+  stdout: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+  stderr: |
+    1 block
+  status: 0
+- name: a ustar archive cut in a header
+  stdout: |
+    d/
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: a ustar archive cut in the data
+  stdout: |
+    d/
+    d/a
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: a number that is not one
+  stdout: "-r-xr-----   1 0        0               1 Jan  2  1970 a\n"
+  stderr: "cpio: Malformed number 0000816Z\n1 block\n"
+  status: 0
+- name: a number of odc that is not one
+  stdout: "?--x------   1 0        0               1 Jan  2  1970 a\n"
+  stderr: "cpio: Malformed number 10x644\n1 block\n"
+  status: 0
+- name: a name of no length
+  stdout: |
+    b
+  stderr: "cpio: malformed header: file name of zero length\n1 block\n"
+  status: 0
+- name: an empty name
+  stdout: |
+    .
+    b
+  stderr: "cpio: Substituting `.' for empty member name\n1 block\n"
+  status: 0
+- name: a huge name
+  stdout: ""
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: a huge file
+  stdout: |
+    a
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: a huge link
+  stdout: ""
+  stderr: "cpio: premature end of file\n"
+  status: 2
+- name: extract newc
+  stdout: ""
+  stderr: |
+    2 blocks
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "700"
+  - path: d/e/f
+    data: deep
+    mode: "640"
+  - path: l
+    link: d/a
+  - path: r
+    data: |
+      only read
+    mode: "400"
+- name: extract crc
+  stdout: ""
+  stderr: |
+    2 blocks
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "700"
+  - path: d/e/f
+    data: deep
+    mode: "640"
+  - path: l
+    link: d/a
+  - path: r
+    data: |
+      only read
+    mode: "400"
+- name: extract odc
+  stdout: ""
+  stderr: |
+    2 blocks
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "700"
+  - path: d/e/f
+    data: deep
+    mode: "640"
+  - path: l
+    link: d/a
+  - path: r
+    data: |
+      only read
+    mode: "400"
+- name: extract bin
+  stdout: ""
+  stderr: |
+    1 block
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "700"
+  - path: d/e/f
+    data: deep
+    mode: "640"
+  - path: l
+    link: d/a
+  - path: r
+    data: |
+      only read
+    mode: "400"
+- name: extract swp
+  stdout: ""
+  stderr: "cpio: warning: archive header has reverse byte-order\n1 block\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "700"
+  - path: d/e/f
+    data: deep
+    mode: "640"
+  - path: l
+    link: d/a
+  - path: r
+    data: |
+      only read
+    mode: "400"
+- name: extract ustar
+  stdout: ""
+  stderr: "d\nd/a\ncpio: d/a linked to d/h\nd/h\nl\n6 blocks\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/h
+    data: |
+      hello
+    mode: "644"
+  - path: l
+    link: d/a
+- name: extract verbosely
+  stdout: ""
+  stderr: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+    2 blocks
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "700"
+  - path: d/e/f
+    data: deep
+    mode: "640"
+  - path: l
+    link: d/a
+  - path: r
+    data: |
+      only read
+    mode: "400"
+- name: extract with dots
+  stdout: ""
+  stderr: |
+    .......
+    2 blocks
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "700"
+  - path: d/e/f
+    data: deep
+    mode: "640"
+  - path: l
+    link: d/a
+  - path: r
+    data: |
+      only read
+    mode: "400"
+- name: extract with names and dots
+  stdout: ""
+  stderr: |
+    d
+    .d/a
+    .d/b
+    .l
+    .r
+    .d/e
+    .d/e/f
+    .
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "700"
+  - path: d/e/f
+    data: deep
+    mode: "640"
+  - path: l
+    link: d/a
+  - path: r
+    data: |
+      only read
+    mode: "400"
+- name: extract with a umask
+  stdout: ""
+  stderr: |
+    2 blocks
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "700"
+  - path: d/e/f
+    data: deep
+    mode: "640"
+  - path: l
+    link: d/a
+  - path: r
+    data: |
+      only read
+    mode: "400"
+- name: extract without -d
+  stdout: ""
+  stderr: "cpio: p/q: Cannot open: No such file or directory\ncpio: p/l: Cannot create symlink to 't': No such file or directory\ncpio: p/d: Cannot mkdir: No such file or directory\n2 blocks\n"
+  status: 2
+  files:
+  - path: a
+    data: x
+    mode: "644"
+  - path: b
+    data: "y"
+    mode: "644"
+- name: make missing folders
+  stdout: ""
+  stderr: |
+    1 block
+  status: 0
+  files:
+  - path: p
+    dir: true
+    mode: "755"
+  - path: p/q
+    dir: true
+    mode: "755"
+  - path: p/q/a
+    data: x
+    mode: "644"
+  - path: p/s
+    dir: true
+    mode: "755"
+  - path: p/s/l
+    link: t
+  - path: p/t
+    dir: true
+    mode: "755"
+  - path: p/t/d
+    dir: true
+    mode: "711"
+- name: make missing folders with a umask
+  stdout: ""
+  stderr: |
+    1 block
+  status: 0
+  files:
+  - path: p
+    dir: true
+    mode: "750"
+  - path: p/q
+    dir: true
+    mode: "750"
+  - path: p/q/a
+    data: x
+    mode: "644"
+- name: extract a pattern
+  stdout: ""
+  stderr: |
+    d/e
+    d/e/f
+    2 blocks
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "700"
+  - path: d/e/f
+    data: deep
+    mode: "640"
+- name: extract what does not match
+  stdout: ""
+  stderr: |
+    l
+    r
+    2 blocks
+  status: 0
+  files:
+  - path: l
+    link: d/a
+  - path: r
+    data: |
+      only read
+    mode: "400"
+- name: extract in a folder
+  stdout: ""
+  stderr: |
+    2 blocks
+  status: 0
+  files:
+  - path: sub
+    dir: true
+    mode: "755"
+  - path: sub/d
+    dir: true
+    mode: "755"
+  - path: sub/d/a
+    data: |
+      hello
+    mode: "644"
+  - path: sub/d/b
+    data: x
+    mode: "755"
+  - path: sub/d/e
+    dir: true
+    mode: "700"
+  - path: sub/d/e/f
+    data: deep
+    mode: "640"
+  - path: sub/l
+    link: d/a
+  - path: sub/r
+    data: |
+      only read
+    mode: "400"
+- name: extract to the standard output
+  stdout: |-
+    hello
+    xonly read
+    deep
+  stderr: |
+    d
+    d/a
+    d/b
+    l
+    r
+    d/e
+    d/e/f
+    2 blocks
+  status: 0
+- name: extract one file to the standard output
+  stdout: deep
+  stderr: ""
+  status: 0
+- name: extract sparse files
+  stdout: ""
+  stderr: |
+    8 blocks
+  status: 0
+  files:
+  - path: a
+    data:                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             x
+    mode: "644"
+  - path: b
+    data: x                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            
+    mode: "644"
+  - path: c
+    data:                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+    mode: "644"
+- name: swap bytes
+  stdout: badcfehgbadcfehgjiabc
+  stderr: "a\nb\ncpio: cannot swap bytes of c: odd number of bytes\nc\n1 block\n"
+  status: 0
+- name: swap halfwords
+  stdout: cdabghefabcdefghijabc
+  stderr: "a\ncpio: cannot swap halfwords of b: odd number of halfwords\nb\ncpio: cannot swap halfwords of c: odd number of halfwords\nc\n1 block\n"
+  status: 0
+- name: swap both
+  stdout: dcbahgfebadcfehgjiabc
+  stderr: "a\ncpio: cannot swap halfwords of b: odd number of halfwords\nb\ncpio: cannot swap halfwords of c: odd number of halfwords\ncpio: cannot swap bytes of c: odd number of bytes\nc\n1 block\n"
+  status: 0
+- name: a bad sum
+  stdout: ""
+  stderr: "cpio: a: checksum error (0x214, should be 0x5)\na\nb\n1 block\n"
+  status: 0
+  files:
+  - path: a
+    data: hello
+    mode: "644"
+  - path: b
+    data: x
+    mode: "644"
+- name: check the sums
+  stdout: ""
+  stderr: "cpio: a: checksum error (0x214, should be 0x5)\na\nb\n1 block\n"
+  status: 0
+- name: check the sums of newc
+  stdout: ""
+  stderr: |
+    d
+    d/a
+    d/b
+    r
+    d/e
+    d/e/f
+    2 blocks
+  status: 0
+- name: keep newer files
+  stdout: ""
+  stderr: "cpio: a not created: newer or same age version exists\na\nf\ncpio: f not created: newer or same age version exists\nf\ng\n2 blocks\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      old
+    mode: "644"
+  - path: f
+    dir: true
+    mode: "711"
+  - path: f/x
+    data: |
+      x
+    mode: "644"
+  - path: g
+    data: x
+    mode: "644"
+- name: replace newer files
+  stdout: ""
+  stderr: "a\nf\ncpio: cannot remove current f: Directory not empty\nf\ng\n2 blocks\n"
+  status: 0
+  files:
+  - path: a
+    data: new
+    mode: "644"
+  - path: f
+    dir: true
+    mode: "711"
+  - path: f/x
+    data: |
+      x
+    mode: "644"
+  - path: g
+    data: x
+    mode: "644"
+- name: replace an older file
+  stdout: ""
+  stderr: |
+    a
+    1 block
+  status: 0
+  files:
+  - path: a
+    data: new
+    mode: "644"
+- name: a file twice
+  stdout: ""
+  stderr: "a\ncpio: a not created: newer or same age version exists\na\n1 block\n"
+  status: 0
+  files:
+  - path: a
+    data: one
+    mode: "644"
+- name: a file twice with -u
+  stdout: ""
+  stderr: |
+    a
+    a
+    1 block
+  status: 0
+  files:
+  - path: a
+    data: two
+    mode: "644"
+- name: a folder over a file
+  stdout: ""
+  stderr: |
+    1 block
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+- name: a file over an empty folder
+  stdout: ""
+  stderr: |
+    1 block
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "644"
+- name: a file in the way of a folder
+  stdout: ""
+  stderr: "cpio: `a' exists but is not a directory\ncpio: a/b/c: Cannot open: Not a directory\n1 block\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      old
+    mode: "644"
+- name: bits of the mode
+  stdout: ""
+  stderr: |
+    2 blocks
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "4755"
+  - path: b
+    data: x
+    mode: "2755"
+  - path: c
+    data: x
+    mode: "444"
+  - path: d
+    dir: true
+    mode: "1777"
+- name: a named pipe
+  stdout: ""
+  stderr: |
+    p
+    1 block
+  status: 0
+  files:
+  - path: p
+    data: (p---------)
+    mode: "600"
+- name: an unknown type
+  stdout: ""
+  stderr: "cpio: x: unknown file type\nx\nb\n1 block\n"
+  status: 0
+  files:
+  - path: b
+    data: "y"
+    mode: "644"
+- name: a link to nothing
+  stdout: ""
+  stderr: "cpio: l: Cannot create symlink to '': No such file or directory\nl\n1 block\n"
+  status: 2
+- name: names with dots
+  stdout: ""
+  stderr: |
+    2 blocks
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "644"
+  - path: b
+    data: "y"
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/c
+    data: z
+    mode: "644"
+  - path: d/e
+    data: w
+    mode: "644"
+- name: names with spaces
+  stdout: ""
+  stderr: |
+    a b
+    d e/f g
+    1 block
+  status: 0
+  files:
+  - path: a b
+    data: x
+    mode: "644"
+  - path: d e
+    dir: true
+    mode: "755"
+  - path: d e/f g
+    data: "y"
+    mode: "644"
+- name: hard links of newc
+  stdout: ""
+  stderr: "a\nx/b\ncpio: c linked to x/b\ncpio: c linked to a\nc\nz\ny\ncpio: y linked to z\n2 blocks\n"
+  status: 0
+  files:
+  - path: a
+    data: DATA
+    mode: "644"
+  - path: c
+    data: DATA
+    mode: "644"
+  - path: x
+    dir: true
+    mode: "755"
+  - path: x/b
+    data: DATA
+    mode: "644"
+  - path: "y"
+    mode: "644"
+  - path: z
+    mode: "644"
+- name: hard links of odc
+  stdout: ""
+  stderr: "a\ncpio: a linked to b\nb\ncpio: a linked to x/c\nx/c\n1 block\n"
+  status: 0
+  files:
+  - path: a
+    data: A
+    mode: "644"
+  - path: b
+    data: A
+    mode: "644"
+  - path: x
+    dir: true
+    mode: "755"
+  - path: x/c
+    data: A
+    mode: "644"
+- name: hard links without their data
+  stdout: ""
+  stderr: "a\nx/b\ncpio: x/b linked to a\n2 blocks\n"
+  status: 0
+  files:
+  - path: a
+    data: DATA
+    mode: "644"
+  - path: x
+    dir: true
+    mode: "755"
+  - path: x/b
+    data: DATA
+    mode: "644"
+- name: hard links without their first name
+  stdout: ""
+  stderr: |
+    c
+    2 blocks
+  status: 0
+  files:
+  - path: c
+    data: DATA
+    mode: "644"
+- name: a hard link of ustar without its file
+  stdout: ""
+  stderr: "cpio: cannot link d/a to d/h: No such file or directory\nd/h\n6 blocks\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: remove a leading slash
+  stdout: ""
+  stderr: "cpio: Removing leading `/' from member names\na\nd/b\ncpio: Removing leading `//' from member names\nc\nd\n2 blocks\n"
+  status: 0
+  files:
+  - path: a
+    data: x
+    mode: "644"
+  - path: c
+    data: z
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/b
+    data: "y"
+    mode: "644"
+- name: a file under a link of the archive
+  stdout: ""
+  stderr: "l\ncpio: `l' exists but is not a directory\ncpio: l/x: Cannot open: Not a directory\nl/x\nd\n1 block\n"
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: l
+    link: d
+- name: a file in the place of a link of the archive
+  stdout: ""
+  stderr: "l\ncpio: l not created: newer or same age version exists\nl\n1 block\n"
+  status: 0
+  files:
+  - path: l
+    link: d
+- name: create an empty archive in bin
+  stdout: ""
+  stdout64: x3EAAAAAAAAAAAAAAQAAAAAAAAALAAAAAABUUkFJTEVSISEhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+  stderr: |
+    1 block
+  status: 0
+- name: create an empty archive in odc
+  stdout: "0707070000000000000000000000000000000000010000000000000000000001300000000000TRAILER!!!\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+  stderr: |
+    1 block
+  status: 0
+- name: create an empty archive in newc
+  stdout: "07070100000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000B00000000TRAILER!!!\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+  stderr: |
+    1 block
+  status: 0
+- name: create an empty archive in crc
+  stdout: "07070200000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000B00000000TRAILER!!!\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+  stderr: |
+    1 block
+  status: 0
+- name: create an empty archive in ustar
+  stdout:                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+  stderr: |
+    2 blocks
+  status: 0
+- name: create an empty archive in tar
+  stdout:                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+  stderr: |
+    2 blocks
+  status: 0
+- name: create an empty archive in hpbin
+  stdout: ""
+  stdout64: x3EAAAAAAAAAAAAAAQAAAAAAAAALAAAAAABUUkFJTEVSISEhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+  stderr: |
+    1 block
+  status: 0
+- name: create an empty archive in hpodc
+  stdout: "0707070000000000000000000000000000000000010000000000000000000001300000000000TRAILER!!!\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+  stderr: |
+    1 block
+  status: 0
+- name: create an empty archive by default
+  stdout: ""
+  stdout64: x3EAAAAAAAAAAAAAAQAAAAAAAAALAAAAAABUUkFJTEVSISEhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+  stderr: |
+    1 block
+  status: 0
+- name: create in blocks of 5120 bytes
+  stdout: ""
+  stdout64: x3EAAAAAAAAAAAAAAQAAAAAAAAALAAAAAABUUkFJTEVSISEhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+  stderr: |
+    1 block
+  status: 0
+- name: create in blocks of 1000 bytes
+  stdout: ""
+  stdout64: x3EAAAAAAAAAAAAAAQAAAAAAAAALAAAAAABUUkFJTEVSISEhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+  stderr: |
+    1 block
+  status: 0
+- name: create from a blank line
+  stdout: ""
+  stdout64: x3EAAAAAAAAAAAAAAQAAAAAAAAALAAAAAABUUkFJTEVSISEhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+  stderr: "cpio: blank line ignored\n"
+  status: 0
+- name: create from a name that is not there
+  stdout: ""
+  stdout64: x3EAAAAAAAAAAAAAAQAAAAAAAAALAAAAAABUUkFJTEVSISEhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+  stderr: "cpio: nope: Cannot stat: No such file or directory\n1 block\n"
+  status: 2
+- name: create to a file
+  stdout: ""
+  stderr: |
+    1 block
+  status: 0
+  files:
+  - path: x.cpio
+    data64: x3EAAAAAAAAAAAAAAQAAAAAAAAALAAAAAABUUkFJTEVSISEhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+    mode: "644"
+- name: create over a file
+  stdout: ""
+  stderr: |
+    1 block
+  status: 0
+  files:
+  - path: x.cpio
+    data64: x3EAAAAAAAAAAAAAAQAAAAAAAAALAAAAAABUUkFJTEVSISEhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+    mode: "644"
+- name: append nothing
+  stdout: ""
+  stderr: |
+    1 block
+  status: 0
+  files:
+  - path: x.cpio
+    data: |-
+      07070100000000000041ED0000000000000000000000010001518000000000000000000000000000000000000000000000000200000000d 07070100000000000081A40000000000000000000000010001518000000006000000000000000000000000000000000000000400000000d/a   hello
+        07070100000000000081ED0000000000000000000000010001518000000001000000000000000000000000000000000000000400000000d/b   x   070701000000000000A1FF0000000000000000000000010001518000000003000000000000000000000000000000000000000200000000l d/a 0707010000000000008100000000000000000000000001000151800000000A000000000000000000000000000000000000000200000000r only read
+        07070100000000000041C00000000000000000000000010001518000000000000000000000000000000000000000000000000400000000d/e   07070100000000000081A00000000000000000000000010001518000000004000000000000000000000000000000000000000600000000d/e/f deep07070100000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000B00000000TRAILER!!!                                                                        
+    mode: "644"
+- name: append to another format
+  stdout: ""
+  stderr: "cpio: premature end of file\n"
+  status: 2
+  files:
+  - path: x.cpio
+    data: |-
+      07070100000000000041ED0000000000000000000000010001518000000000000000000000000000000000000000000000000200000000d 07070100000000000081A40000000000000000000000010001518000000006000000000000000000000000000000000000000400000000d/a   hello
+        07070100000000000081ED0000000000000000000000010001518000000001000000000000000000000000000000000000000400000000d/b   x   070701000000000000A1FF0000000000000000000000010001518000000003000000000000000000000000000000000000000200000000l d/a 0707010000000000008100000000000000000000000001000151800000000A000000000000000000000000000000000000000200000000r only read
+        07070100000000000041C00000000000000000000000010001518000000000000000000000000000000000000000000000000400000000d/e   07070100000000000081A00000000000000000000000010001518000000004000000000000000000000000000000000000000600000000d/e/f deep07070100000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000B00000000TRAILER!!!                                                                        
+    mode: "644"
+- name: pass
+  stdout: ""
+  stderr: |
+    1 block
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: l
+    link: d/a
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/d
+    dir: true
+    mode: "755"
+  - path: o/d/a
+    data: |
+      hello
+    mode: "644"
+  - path: o/d/b
+    data: x
+    mode: "755"
+  - path: o/l
+    link: d/a
+- name: pass verbosely
+  stdout: ""
+  stderr: |
+    o/d
+    o/d/a
+    o/d/b
+    o/l
+    1 block
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: l
+    link: d/a
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/d
+    dir: true
+    mode: "755"
+  - path: o/d/a
+    data: |
+      hello
+    mode: "644"
+  - path: o/d/b
+    data: x
+    mode: "755"
+  - path: o/l
+    link: d/a
+- name: pass with dots
+  stdout: ""
+  stderr: |
+    ....
+    1 block
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: l
+    link: d/a
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/d
+    dir: true
+    mode: "755"
+  - path: o/d/a
+    data: |
+      hello
+    mode: "644"
+  - path: o/d/b
+    data: x
+    mode: "755"
+  - path: o/l
+    link: d/a
+- name: pass one file without -d
+  stdout: ""
+  stderr: "cpio: o/d/a: Cannot open: No such file or directory\n0 blocks\n"
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: l
+    link: d/a
+  - path: o
+    dir: true
+    mode: "755"
+- name: pass one file with -d
+  stdout: ""
+  stderr: |
+    o/d/a
+    1 block
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: l
+    link: d/a
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/d
+    dir: true
+    mode: "755"
+  - path: o/d/a
+    data: |
+      hello
+    mode: "644"
+- name: pass to a new folder
+  stdout: ""
+  stderr: |
+    new/x/d
+    new/x/d/a
+    new/x/d/b
+    new/x/l
+    1 block
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: l
+    link: d/a
+  - path: new
+    dir: true
+    mode: "755"
+  - path: new/x
+    dir: true
+    mode: "755"
+  - path: new/x/d
+    dir: true
+    mode: "755"
+  - path: new/x/d/a
+    data: |
+      hello
+    mode: "644"
+  - path: new/x/d/b
+    data: x
+    mode: "755"
+  - path: new/x/l
+    link: d/a
+  - path: o
+    dir: true
+    mode: "755"
+- name: pass with links
+  stdout: ""
+  stderr: "o/d\ncpio: d/a linked to o/d/a\no/d/a\ncpio: d/b linked to o/d/b\no/d/b\no/l\n0 blocks\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: l
+    link: d/a
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/d
+    dir: true
+    mode: "755"
+  - path: o/d/a
+    data: |
+      hello
+    mode: "644"
+  - path: o/d/b
+    data: x
+    mode: "755"
+  - path: o/l
+    link: d/a
+- name: pass with NUL
+  stdout: ""
+  stderr: |
+    1 block
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: l
+    link: d/a
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/d
+    dir: true
+    mode: "755"
+  - path: o/d/a
+    data: |
+      hello
+    mode: "644"
+  - path: o/l
+    link: d/a
+- name: pass and follow links
+  stdout: ""
+  stderr: |
+    1 block
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: l
+    link: d/a
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/l
+    data: |
+      hello
+    mode: "644"
+- name: pass a name that is not there
+  stdout: ""
+  stderr: "cpio: nope: Cannot stat: No such file or directory\ncpio: blank line ignored\no/d/a\n1 block\n"
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: l
+    link: d/a
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/d
+    dir: true
+    mode: "755"
+  - path: o/d/a
+    data: |
+      hello
+    mode: "644"
+- name: pass names with dots
+  stdout: ""
+  stderr: |
+    o/./d/a
+    o/./l
+    o/d
+    1 block
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: l
+    link: d/a
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/d
+    dir: true
+    mode: "755"
+  - path: o/d/a
+    data: |
+      hello
+    mode: "644"
+  - path: o/l
+    link: d/a
+- name: pass over a folder
+  stdout: ""
+  stderr: "cpio: cannot remove current o/d/a: Directory not empty\n0 blocks\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/b
+    data: x
+    mode: "755"
+  - path: l
+    link: d/a
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/d
+    dir: true
+    mode: "755"
+  - path: o/d/a
+    dir: true
+    mode: "755"
+  - path: o/d/a/x
+    data: "1"
+    mode: "644"
+- name: list a file of ustar with a slash at its end
+  stdout: "-rwxr-xr-x   1 5        6               0 Jan  2  1970 sock/\n-rw-r--r--   1 5        6               1 Jan  2  1970 b\n"
+  stderr: |
+    4 blocks
+  status: 0
+- name: extract a file of ustar with a slash at its end
+  stdout: ""
+  stderr: "cpio: sock/: Cannot open: Is a directory\nsock/\nb\n4 blocks\n"
+  status: 2
+  files:
+  - path: b
+    data: x
+    mode: "644"

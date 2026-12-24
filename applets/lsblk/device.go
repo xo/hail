@@ -29,6 +29,11 @@ type reader struct {
 	mounts     []mount
 	swaps      []string
 	mountsRead bool
+	// hostDevs holds the devices of the part Blocks of the host, and files
+	// their attributes, by the paths that they have on Linux. files is nil
+	// on a system with /sys. See host.go.
+	hostDevs []*device
+	files    map[string]string
 }
 
 // device is one block device: a whole device of /sys/block, or a partition
@@ -48,6 +53,10 @@ type device struct {
 	kids     []*device
 	kidsRead bool
 	props    *props
+	// host is the device as the part Blocks of the host gives it, or nil,
+	// and below is true for a device of the host that is on another.
+	host  *applet.BlockDevice
+	below bool
 }
 
 // mount is a line of mountinfo.
@@ -55,6 +64,8 @@ type mount struct {
 	maj, min     uint64
 	root, target string
 	source       string
+	// fstype is the type of the file system, for a mount of the host.
+	fstype string
 }
 
 // newReader returns a reader for the flags o.
@@ -72,6 +83,13 @@ func (r *reader) sys(p string) string {
 
 // readFile reads the file p of the system, up to maxFile bytes.
 func (r *reader) readFile(p string) ([]byte, error) {
+	if r.files != nil {
+		s, ok := r.files[p]
+		if !ok {
+			return nil, fs.ErrNotExist
+		}
+		return []byte(s), nil
+	}
 	f, err := r.inv.Open(r.sys(p))
 	if err != nil {
 		return nil, err
@@ -289,6 +307,17 @@ func (r *reader) kept(d *device) bool {
 // roots returns the whole devices that sit on no other device, which are
 // the roots of the tree.
 func (r *reader) roots(ctx context.Context) ([]*device, error) {
+	if r.files != nil {
+		var list []*device
+		for _, d := range r.hostDevs {
+			// A device of the host without a size is one that only root
+			// can ask, so it shows.
+			if !d.below && r.majorShown(d.maj) && r.kept(d) {
+				list = append(list, d)
+			}
+		}
+		return list, nil
+	}
 	names, err := r.readDir("/sys/block")
 	if err != nil {
 		if r.root != "" {
@@ -314,6 +343,9 @@ func (r *reader) roots(ctx context.Context) ([]*device, error) {
 // writes why it cannot. lsblk finds a whole device by the name of the file
 // in /sys/block, and else by its number.
 func (r *reader) operand(arg string) *device {
+	if r.files != nil {
+		return r.hostOperand(arg)
+	}
 	info, err := r.inv.Stat(arg)
 	if err != nil {
 		r.inv.Errorf("%s: %s", arg, applet.ErrorText(err))
@@ -423,7 +455,7 @@ func (d *device) mountsOf() (list []mount, swap bool) {
 	}
 	for i := len(d.r.mounts) - 1; i >= 0; i-- {
 		m := d.r.mounts[i]
-		if m.maj == d.maj && m.min == d.min || m.source == p {
+		if d.host != nil && d.isSource(m.source) || d.host == nil && (m.maj == d.maj && m.min == d.min || m.source == p) {
 			list = append(list, m)
 		}
 	}
@@ -513,6 +545,9 @@ func (d *device) hctl() ([4]uint64, bool) {
 
 // transport returns the transport of d, as sata, usb or nvme.
 func (d *device) transport() string {
+	if d.host != nil {
+		return d.host.Transport
+	}
 	h, ok := d.hctl()
 	if !ok {
 		switch {
@@ -571,6 +606,9 @@ func (d *device) chain() []string {
 // hotplug reports whether a device in the chain of d says that it is
 // removable, before one says that it is fixed.
 func (d *device) hotplug() bool {
+	if d.host != nil {
+		return d.whole().host.Removable || d.whole().host.Transport == "usb"
+	}
 	for _, p := range d.chain() {
 		switch s, _ := d.r.attr(p, "removable"); s {
 		case "removable":
@@ -610,6 +648,9 @@ func (d *device) queue(name string) string {
 
 // devType returns the type of d, as disk, part, crypt or lvm.
 func (d *device) devType() string {
+	if d.host != nil {
+		return strings.ToLower(d.host.Type)
+	}
 	var t string
 	switch {
 	case d.disk != nil:

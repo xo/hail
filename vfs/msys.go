@@ -258,6 +258,17 @@ func (m MSYS) Shell(p string) string {
 	return strings.ReplaceAll(p, `\`, "/")
 }
 
+// volumeNames returns the drive and the folder of the shell of the volume
+// that is mounted at the path of Windows root, as in "C:" and "/c" for C:\,
+// as df of Git Bash shows them. A volume on a folder or on a share has its
+// path with "/" as its source.
+func volumeNames(m MSYS, root string) (source, target string) {
+	root = strings.TrimRight(root, `\/`)
+	source = strings.ReplaceAll(root, `\`, "/")
+	// A drive shows as /c, also when a mount such as /tmp names it.
+	return source, MSYS{Root: m.Root}.Shell(root)
+}
+
 // ShellList returns the list of the shell, joined by ":", of the list of
 // Windows v, joined by ";", as Git Bash reads PATH as it starts. An empty
 // element is dropped. A value that holds no ";", no "\" and no drive is a

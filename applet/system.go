@@ -18,7 +18,7 @@ func SystemHost() Host {
 		Clock:  systemClock{},
 		System: systemInfo{fs: vfs.OS()},
 		Users:  &FileUsers{FS: vfs.OS()},
-		Procs:  &FileProcs{FS: vfs.OS()},
+		Procs:  systemProcs(),
 		// The acts on the system.
 		Locks:    systemLocks{},
 		Signals:  systemSignals{},
@@ -27,6 +27,9 @@ func SystemHost() Host {
 		Terms:    systemTerminals{},
 		Sched:    systemSched{},
 		Kernel:   systemKernel{},
+		Params:   hostParams(),
+		Mounts:   hostMounts(),
+		Blocks:   hostBlocks(),
 		Privs:    systemPrivs{},
 		IPC:      systemIPC{},
 		// NetConfig speaks rtnetlink on Linux, and reads the routing

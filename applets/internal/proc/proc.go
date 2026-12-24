@@ -8,6 +8,8 @@ import (
 	"bytes"
 	"errors"
 	"io/fs"
+	"path"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -279,6 +281,69 @@ func TTYName(tty int64) string {
 		return "console"
 	}
 	return strconv.FormatInt(major, 10) + "," + strconv.FormatInt(minor, 10)
+}
+
+// Terminal returns the name of the terminal of p, as ps names it, or "?"
+// when it has none. The numbers of the terminals are not those of Linux on
+// every system, so a part Procs that names them itself comes first.
+func (p *Proc) Terminal() string {
+	tty := p.Field(FieldTTY)
+	n, ok := p.procs.(interface {
+		TTYName(tty int64) (string, bool)
+	})
+	if !ok || tty == 0 {
+		return TTYName(tty)
+	}
+	if s, ok := n.TTYName(tty); ok {
+		return s
+	}
+	return "?"
+}
+
+// CommLen returns the most bytes of the name of a command that the system
+// keeps: 15 on Linux. A name of that length can be the start of a longer
+// one.
+func CommLen(procs applet.Procs) int {
+	if c, ok := procs.(interface{ CommLen() int }); ok {
+		return c.CommLen()
+	}
+	return 15
+}
+
+// SameName reports whether the names or the paths of the programs a and b
+// name one program: whether they are equal, or on Windows whether they are
+// equal without case and without the suffix ".exe".
+func SameName(a, b string) bool {
+	return sameName(a, b, runtime.GOOS == "windows")
+}
+
+// sameName is SameName, for Windows when windows is true.
+func sameName(a, b string, windows bool) bool {
+	if a == b || !windows {
+		return a == b
+	}
+	const suffix = ".exe"
+	trim := func(s string) string {
+		if n := len(s) - len(suffix); n > 0 && strings.EqualFold(s[n:], suffix) {
+			return s[:n]
+		}
+		return s
+	}
+	return strings.EqualFold(trim(a), trim(b))
+}
+
+// Base returns the last element of the path p, as path.Base does. On
+// Windows, a backslash separates the elements too.
+func Base(p string) string {
+	return base(p, runtime.GOOS == "windows")
+}
+
+// base is Base, for Windows when windows is true.
+func base(p string, windows bool) string {
+	if windows {
+		p = strings.ReplaceAll(p, `\`, "/")
+	}
+	return path.Base(p)
 }
 
 // Self returns the ID of the process that runs the applet of inv, and

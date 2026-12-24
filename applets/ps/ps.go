@@ -790,7 +790,7 @@ func (ps *lister) addList(o *options, name, flag, s string) error {
 			}
 		}
 		o.lists = append(o.lists, selection{match: func(r *row) bool {
-			t := proc.TTYName(r.p.Field(proc.FieldTTY))
+			t := r.p.Terminal()
 			for _, it := range items {
 				it = strings.TrimPrefix(it, "/dev/")
 				if it == t || (it == "-" || it == "?") && t == "?" || "tty"+it == t || "pts/"+it == t {

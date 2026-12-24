@@ -383,21 +383,21 @@ func (l *lister) sessionTTY(s *utmp.Session, r *utmp.Record) string {
 			continue
 		}
 		if p.tty != 0 {
-			return ttyName(p.tty)
+			return ttyName(p)
 		}
 		for _, q := range l.procs[i:] {
 			if q.ppid == p.pid && q.tty != 0 {
-				return ttyName(q.tty)
+				return ttyName(q)
 			}
 		}
 	}
 	return ""
 }
 
-// ttyName returns the name of the terminal of the number tty, at most
+// ttyName returns the name of the terminal of the process p, at most
 // utmp.NameSize bytes.
-func ttyName(tty int64) string {
-	s := proc.TTYName(tty)
+func ttyName(p *wProc) string {
+	s := p.p.Terminal()
 	return s[:min(len(s), utmp.NameSize)]
 }
 
@@ -824,7 +824,7 @@ func (l *lister) terminals() {
 
 // terminalUser writes the line of one terminal for -t.
 func (l *lister) terminalUser(first, last *wProc, jcpu int64) {
-	tty := ttyName(first.tty)
+	tty := ttyName(first)
 	uname := "?"
 	var s *utmp.Session
 	var r *utmp.Record

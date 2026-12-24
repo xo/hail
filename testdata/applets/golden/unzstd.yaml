@@ -1,0 +1,123 @@
+# The answers of *** Zstandard CLI (64-bit) v1.6.0, by Yann Collet *** to the cases in testdata/applets/unzstd.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***"
+cases:
+- name: decompress a file
+  stdout: ""
+  stderr: "a.zst               : 6 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: decompress into a name
+  stdout: ""
+  stderr: "c                   : 6 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: x
+    data: |
+      hello
+    mode: "644"
+- name: decompress the standard input
+  stdout: |
+    world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+  stderr: ""
+  status: 0
+- name: a file with no suffix
+  stdout: ""
+  stderr: "zstd: c: unknown suffix (.zst/.tzst/.gz/.tgz/.lzma/.xz/.txz/.lz4/.tlz4 expected). Can't derive the output file name. Specify it with -o dstFileName. Ignoring.\n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: compress with -z
+  stdout: ""
+  stderr: |
+    a                    :316.67%   (     6 B =>     19 B, a.zst) 
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: several files
+  stdout: ""
+  stderr: "2 files decompressed :     19 bytes total \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b
+    data: |
+      another line
+    mode: "644"
+  - path: b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: -c
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: -t
+  stdout: ""
+  stderr: "c                   : 6 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: a bad file
+  stdout: ""
+  stderr: "zstd: a.zst: unsupported format \n"
+  status: 1
+  files:
+  - path: a.zst
+    data: |
+      hello
+    mode: "644"
+- name: --rm
+  stdout: ""
+  stderr: "a.zst               : 6 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: -l
+  stdout: |
+    Frames  Skips  Compressed  Uncompressed  Ratio  Check  Filename
+         1      0      19   B         6   B  0.316  XXH64  a.zst
+  stderr: ""
+  status: 0
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: the console as the output
+  stdout: |
+    hello
+  stderr: ""
+  status: 0

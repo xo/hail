@@ -105,6 +105,9 @@ type row struct {
 	// Browser is false for a command that the browser build cannot run,
 	// such as ps (W139).
 	Browser *bool `yaml:"browser"`
+	// Windows is true for a command that a build with every applet has only
+	// on Windows, such as cygpath. Its own tag adds it on every system.
+	Windows bool `yaml:"windows"`
 }
 
 // browserLacks reports whether the browser build lists the name of the row
@@ -266,10 +269,30 @@ func versionLine(r row, ref reference) string {
 		// first. Arch Linux writes the patch level with "_", and Debian
 		// with "-".
 		return fmt.Sprintf("OpenBSD netcat (Debian patchlevel %s)", strings.ReplaceAll(ref.Release, "_", "-"))
+	case r.Reference == "gzip":
+		// gzip names itself without GNU. gunzip, zegrep and zfgrep are
+		// scripts that run gzip and zgrep.
+		switch r.Name {
+		case "gzip":
+			return fmt.Sprintf("gzip %s", ref.Release)
+		case "zegrep", "zfgrep":
+			return fmt.Sprintf("zgrep (gzip) %s", ref.Release)
+		}
+		return fmt.Sprintf("%s (gzip) %s", r.Name, ref.Release)
+	case r.Reference == "openssh":
+		// the programs of OpenSSH have no --version, and ssh -V prints
+		// this name and the release of OpenSSL
+		return fmt.Sprintf("OpenSSH_%s", ref.Release)
 	case strings.HasPrefix(ref.Program, "GNU "):
 		return fmt.Sprintf("%s (%s) %s", r.Name, ref.Program, ref.Release)
 	case r.Reference == "file":
 		return fmt.Sprintf("file-%s", ref.Release)
+	case r.Reference == "xz" && r.Package == "zwrap":
+		// the scripts print their own names
+		return fmt.Sprintf("%s (%s) %s", r.Name, ref.Program, ref.Release)
+	case r.Reference == "bzip2" && r.Package == "zwrap":
+		// the scripts of bzip2 print no version
+		return fmt.Sprintf("%s (bzip2) %s", r.Name, ref.Release)
 	case r.Reference == "xz":
 		// every name of xz prints the name xz
 		return fmt.Sprintf("xz (%s) %s", ref.Program, ref.Release)
@@ -298,11 +321,21 @@ func versionLine(r row, ref reference) string {
 		// less adds the library of its regular expressions, which the
 		// manifest does not pin.
 		return fmt.Sprintf("less %s", ref.Release)
+	case r.Name == "zipinfo":
+		// zipinfo has a release of its own inside UnZip.
+		return "ZipInfo 3.00"
+	case r.Name == "funzip":
+		// funzip takes any flag as a password, and prints no version.
+		return fmt.Sprintf("funzip (UnZip) %s0", ref.Release)
 	case r.Reference == "unzip":
 		// UnZip writes its release with two digits after the point, and
 		// then its date and its maintainer, which the manifest does not
 		// pin.
 		return fmt.Sprintf("UnZip %s0", ref.Release)
+	case r.Reference == "7zip":
+		// 7-Zip has no --version. Its first line adds the copyright and
+		// the date.
+		return fmt.Sprintf("7-Zip (z) %s (x64)", ref.Release)
 	case r.Reference == "zip":
 		// Zip prints its copyright first, then this line and its date.
 		return fmt.Sprintf("This is Zip %s", ref.Release)
@@ -316,10 +349,25 @@ func versionLine(r row, ref reference) string {
 		// ncurses adds the date of its patch, which the manifest does
 		// not pin.
 		return fmt.Sprintf("ncurses %s", ref.Release)
+	case r.Reference == "lz4":
+		// every name of lz4 prints the name lz4
+		return fmt.Sprintf("*** lz4 v%s 64-bit multithread, by Yann Collet ***", ref.Release)
+	case r.Name == "zstdcat":
+		// zstdcat is quiet, and zstd --quiet --version prints the release alone
+		return ref.Release
+	case r.Reference == "zstd":
+		// the names zstd and unzstd print the name Zstandard
+		return fmt.Sprintf("*** Zstandard CLI (64-bit) v%s, by Yann Collet ***", ref.Release)
 	case r.Reference == "curl":
 		// curl adds the system, its libraries and their releases, which
 		// the manifest does not pin.
 		return fmt.Sprintf("curl %s", ref.Release)
+	case r.Reference == "brotli" || r.Reference == "lzip":
+		// each names itself and its release alone
+		return fmt.Sprintf("%s %s", ref.Program, ref.Release)
+	case r.Reference == "ncompress":
+		// every name of ncompress prints this line for -V
+		return fmt.Sprintf("Compress version: (N)compress %s", ref.Release)
 	}
 	return ""
 }
@@ -337,11 +385,15 @@ func allFile(r row) string {
 
 // allFileAs returns the file of applets/all that adds the variable ident
 // of the package of the row r, behind the tag tag. The browser build
-// leaves out an applet that it cannot run (W139).
+// leaves out an applet that it cannot run (W139), and only a build for
+// Windows has an applet for Windows.
 func allFileAs(r row, tag, ident string) string {
 	constraint := tag + " || applets"
 	if r.browserLacks() {
 		constraint = tag + " && !js || applets && !js"
+	}
+	if r.Windows {
+		constraint = tag + " || applets && windows"
 	}
 	return header + fmt.Sprintf(`//go:build %s
 
@@ -401,6 +453,10 @@ func Tag(name string) string {
 // package: the name with its first letter and each letter after "-" or "."
 // in upper case, such as Cat, Md5sum and RunParts.
 func Ident(name string) string {
+	if name == "7z" {
+		// A name of Go cannot start with a digit.
+		return "SevenZip"
+	}
 	var b strings.Builder
 	up := true
 	for _, c := range name {

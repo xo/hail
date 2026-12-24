@@ -37,11 +37,9 @@ const (
 
 // unzipOptions holds what the flags of unzip ask for.
 type unzipOptions struct {
-	// mode is 'x' to extract, 'l' and 'v' to list, 't' to test, 'p' to
-	// write to the standard output, and 'Z' for zipinfo.
-	mode byte
-	// names is true for zipinfo -1 and -2, which list only the names.
-	names     bool
+	// mode is 'x' to extract, 'l' and 'v' to list, 't' to test, and 'p' to
+	// write to the standard output.
+	mode      byte
 	quiet     int
 	overwrite bool
 	never     bool
@@ -62,9 +60,8 @@ type unzipper struct {
 	status int
 	// size is the size of the archive in bytes.
 	size int64
-	// files holds the members, and attrs their internal attributes.
+	// files holds the members.
 	files []*zip.File
-	attrs []uint16
 	// in reads the answers to the questions of unzip.
 	in *bufio.Reader
 	// all and none hold the answers A and N, for every file after.
@@ -82,7 +79,7 @@ func unzipSpec() applet.Spec {
 			Bool("verbose", "list the members with their sizes, methods and CRCs, or show the version", ox.Short("v"), ox.ShortOnly()).
 			Bool("test", "test the data of the members", ox.Short("t"), ox.ShortOnly()).
 			Bool("pipe", "write the members to the standard output", ox.Short("p"), ox.ShortOnly()).
-			Bool("zipinfo", "list the members as zipinfo does: -Z1 for the names only", ox.Short("Z"), ox.ShortOnly()).
+			Bool("zipinfo", "run zipinfo with the rest of the arguments", ox.Short("Z"), ox.ShortOnly()).
 			String("exdir", "extract the members into the folder DIR", ox.Short("d"), ox.ShortOnly(), ox.Spec("DIR")).
 			Bool("exclude", "leave out the members that match the names after it", ox.Short("x"), ox.ShortOnly()).
 			Bool("overwrite", "replace a file that exists, without a question", ox.Short("o"), ox.ShortOnly()).
@@ -102,6 +99,13 @@ func help(inv *applet.Invocation, w io.Writer, spec applet.Spec) {
 
 // runUnzip runs unzip.
 func runUnzip(ctx context.Context, inv *applet.Invocation) applet.Result {
+	if len(inv.Args) > 1 && strings.HasPrefix(inv.Args[1], "-Z") {
+		args := inv.Args[2:]
+		if inv.Args[1] != "-Z" {
+			args = append([]string{"-" + inv.Args[1][2:]}, args...)
+		}
+		return zipinfo(ctx, inv, args)
+	}
 	o, res, ok := parseUnzip(inv)
 	if !ok {
 		return res
@@ -133,14 +137,6 @@ func parseUnzip(inv *applet.Invocation) (*unzipOptions, applet.Result, bool) {
 			return nil, applet.Exit(0), false
 		}
 	}
-	zipinfo := strings.HasPrefix(args[0], "-Z")
-	if zipinfo {
-		o.mode = 'Z'
-		args[0] = "-" + args[0][2:]
-		if args[0] == "-" {
-			args = args[1:]
-		}
-	}
 	i := 0
 	for ; i < len(args); i++ {
 		a := args[i]
@@ -151,7 +147,7 @@ func parseUnzip(inv *applet.Invocation) (*unzipOptions, applet.Result, bool) {
 			i++
 			break
 		}
-		next, res, ok := o.flags(inv, a, args[i+1:], zipinfo)
+		next, res, ok := o.flags(inv, a, args[i+1:])
 		if !ok {
 			return nil, res, false
 		}
@@ -167,7 +163,7 @@ func parseUnzip(inv *applet.Invocation) (*unzipOptions, applet.Result, bool) {
 		switch {
 		case a == "-x":
 			list = &o.exclude
-		case strings.HasPrefix(a, "-d") && !zipinfo:
+		case strings.HasPrefix(a, "-d"):
 			if a != "-d" {
 				o.dir = a[2:]
 			} else if i+1 < len(args) {
@@ -189,25 +185,15 @@ func parseUnzip(inv *applet.Invocation) (*unzipOptions, applet.Result, bool) {
 
 // flags reads the word of flags a, with rest the words after it. It
 // returns how many words of rest a flag took.
-func (o *unzipOptions) flags(inv *applet.Invocation, a string, rest []string, zipinfo bool) (int, applet.Result, bool) {
+func (o *unzipOptions) flags(inv *applet.Invocation, a string, rest []string) (int, applet.Result, bool) {
 	for j := 1; j < len(a); j++ {
 		c := a[j]
-		if zipinfo {
-			switch c {
-			case '1', '2':
-				o.names = true
-			case 's':
-				o.names = false
-			default:
-				return 0, unzipUsage(inv), false
-			}
-			continue
-		}
 		switch c {
 		case 'l', 'v', 't', 'p':
 			o.mode = c
 		case 'Z':
-			o.mode = 'Z'
+			fmt.Fprintln(inv.Stderr, "error:  -Z must be first option for ZipInfo mode (check UNZIP variable?)")
+			return 0, unzipUsage(inv), false
 		case 'q':
 			o.quiet++
 		case 'o':
@@ -289,8 +275,7 @@ func (u *unzipper) open() (*zip.Reader, func(), bool) {
 		}
 		ra, closeIt = strings.NewReader(string(b)), func() {}
 	}
-	if u.o.quiet == 0 && (u.o.mode == 'x' || u.o.mode == 't' || u.o.mode == 'l' || u.o.mode == 'v') ||
-		u.o.mode == 'Z' && !u.o.names && len(u.o.include) == 0 {
+	if u.o.quiet == 0 && (u.o.mode == 'x' || u.o.mode == 't' || u.o.mode == 'l' || u.o.mode == 'v') {
 		fmt.Fprintf(u.out, "Archive:  %s\n", u.o.archive)
 	}
 	zr, err := zip.NewReader(ra, u.size)
@@ -310,7 +295,6 @@ func (u *unzipper) open() (*zip.Reader, func(), bool) {
 		return nil, nil, false
 	}
 	u.files = zr.File
-	u.attrs = internalAttrs(ra, u.size, len(zr.File))
 	return zr, closeIt, true
 }
 
@@ -322,11 +306,7 @@ func (u *unzipper) run() applet.Result {
 	}
 	defer closeIt()
 	if len(u.files) == 0 {
-		if u.o.mode == 'Z' && !u.o.names {
-			fmt.Fprintf(u.out, "Zip file size: %d bytes, number of entries: 0\nEmpty zipfile.\n", u.size)
-		} else if u.o.mode != 'Z' {
-			u.warn("warning [%s]:  zipfile is empty\n", u.o.archive)
-		}
+		u.warn("warning [%s]:  zipfile is empty\n", u.o.archive)
 		return applet.Exit(statusWarn)
 	}
 	sel := u.selected()
@@ -335,8 +315,6 @@ func (u *unzipper) run() applet.Result {
 		u.list(sel)
 	case 'v':
 		u.listVerbose(sel)
-	case 'Z':
-		u.zipinfo(sel)
 	case 't':
 		u.test(sel)
 	case 'p':
@@ -375,7 +353,7 @@ func (u *unzipper) selected() []int {
 			sel = append(sel, i)
 		}
 	}
-	listing := u.o.mode == 'l' || u.o.mode == 'v' || u.o.mode == 'Z'
+	listing := u.o.mode == 'l' || u.o.mode == 'v'
 	for k, p := range u.o.include {
 		if !found[k] && !listing {
 			u.warn("caution: filename not matched:  %s\n", p)

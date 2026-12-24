@@ -154,7 +154,7 @@ func findColumn(name string) *column {
 		if name == "tname" {
 			header = "TTY"
 		}
-		c := textColumn(header, 8, left, func(r *row) string { return proc.TTYName(r.p.Field(proc.FieldTTY)) })
+		c := textColumn(header, 8, left, func(r *row) string { return r.p.Terminal() })
 		c.key = stat(proc.FieldTTY)
 		return c
 	case "time", "cputime":

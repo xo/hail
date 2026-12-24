@@ -34,10 +34,25 @@ import (
 )
 
 // Less is the applet less.
-var Less = &applet.Command{Name: "less", Run: run}
+var Less = &applet.Command{Name: "less", Run: func(ctx context.Context, inv *applet.Invocation) applet.Result {
+	return Run(ctx, inv, nil)
+}}
 
-// run runs less.
-func run(ctx context.Context, inv *applet.Invocation) applet.Result {
+// Filter opens the file name, or the standard input for "-", through a
+// program that writes what less shows for it, as the command of LESSOPEN
+// does.
+type Filter func(name string) Filtered
+
+// Filtered is the output of a program that a [Filter] started.
+type Filtered interface {
+	io.Reader
+	// Close ends the program and returns its exit status. A second Close
+	// returns the same status.
+	Close() int
+}
+
+// Run runs less. With a filter, each file goes through it, as for zless.
+func Run(ctx context.Context, inv *applet.Invocation, filter Filter) applet.Result {
 	o := defaults()
 	ps := &parser{o: o, opts: table(), fatal: -1, warn: func(format string, args ...any) {
 		_, _ = io.WriteString(inv.Stderr, fmt.Sprintf(format, args...)+"\n")
@@ -69,9 +84,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return applet.Exit(1)
 	}
 	if !inv.IsTerminal(1) {
-		return cat(inv, o.files)
+		return cat(inv, o.files, filter)
 	}
-	return page(ctx, inv, o)
+	return page(ctx, inv, o, filter)
 }
 
 // help writes the help of ox, with the options of less.
@@ -115,16 +130,44 @@ func fileError(err error) string {
 	return applet.ErrorText(err)
 }
 
+// filtered returns the output of filter for the file name, or nil when the
+// program of the filter failed without an output. Then less shows the file
+// itself.
+func filtered(filter Filter, name string) *doc {
+	in := filter(name)
+	b := make([]byte, 1)
+	if _, err := io.ReadFull(in, b); err != nil {
+		b = nil
+		if in.Close() != 0 {
+			return nil
+		}
+	}
+	if name == "-" {
+		name = ""
+	}
+	d := newDoc(name, io.MultiReader(bytes.NewReader(b), in), nil, true)
+	d.filtered = in
+	return d
+}
+
 // openDoc opens the file name, or the standard input for "-", which
 // *stdin keeps, because it cannot be read again.
-func openDoc(inv *applet.Invocation, name string, stdin **doc) (*doc, error) {
+func openDoc(inv *applet.Invocation, name string, stdin **doc, filter Filter) (*doc, error) {
 	if name == "-" {
+		if *stdin == nil && filter != nil {
+			*stdin = filtered(filter, name)
+		}
 		if *stdin == nil {
 			*stdin = newDoc("", inv.Stdin, nil, true)
 		}
 		return *stdin, nil
 	}
 	fi, err := inv.Stat(name)
+	if filter != nil && (err != nil || !fi.IsDir()) {
+		if d := filtered(filter, name); d != nil {
+			return d, nil
+		}
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -147,7 +190,7 @@ func openDoc(inv *applet.Invocation, name string, stdin **doc) (*doc, error) {
 // output is not a terminal. Until a file opens, a message goes to the
 // standard error, and after it to the standard output, as less writes it.
 // The status is 1 when no file opens.
-func cat(inv *applet.Invocation, files []string) applet.Result {
+func cat(inv *applet.Invocation, files []string, filter Filter) applet.Result {
 	if len(files) == 0 {
 		files = []string{"-"}
 	}
@@ -155,7 +198,7 @@ func cat(inv *applet.Invocation, files []string) applet.Result {
 	var stdin *doc
 	opened := false
 	for _, name := range files {
-		d, err := openDoc(inv, name, &stdin)
+		d, err := openDoc(inv, name, &stdin, filter)
 		if err != nil {
 			w := inv.Stderr
 			if opened {
@@ -172,7 +215,10 @@ func cat(inv *applet.Invocation, files []string) applet.Result {
 		if rerr == nil {
 			_, rerr = io.Copy(out, d.r)
 		}
-		d.close()
+		if st := d.close(); st != 0 {
+			// The message comes after the output of the program.
+			fmt.Fprintf(out, "Input preprocessor failed (status %d)\n", st)
+		}
 		var pe *fs.PathError
 		if rerr != nil && !errors.As(rerr, &pe) && (applet.IsPipe(rerr) || out.Buffered() > 0) {
 			return inv.WriteError(rerr)
@@ -188,9 +234,9 @@ func cat(inv *applet.Invocation, files []string) applet.Result {
 }
 
 // page shows the files on the terminal.
-func page(ctx context.Context, inv *applet.Invocation, o *options) applet.Result {
+func page(ctx context.Context, inv *applet.Invocation, o *options, filter Filter) applet.Result {
 	p := &pager{
-		ctx: ctx, inv: inv, o: o, crlf: &crlf{w: inv.Stdout},
+		ctx: ctx, inv: inv, o: o, filter: filter, crlf: &crlf{w: inv.Stdout},
 		tc:   loadCaps(inv),
 		mode: lineMode{raw: o.raw, utf8: inv.LocaleUTF8("LC_CTYPE"), tabs: o.tabs},
 		rows: 24, cols: 80,

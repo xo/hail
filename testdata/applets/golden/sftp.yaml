@@ -1,0 +1,554 @@
+# The answers of OpenSSH_10.6p2 to the cases in testdata/applets/sftp.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: OpenSSH_10.6p2
+cases:
+- name: no arguments
+  stdout: ""
+  stderr: "usage: sftp [-46AaCfNpqrv] [-B buffer_size] [-b batchfile] [-c cipher]\n          [-D sftp_server_command] [-F ssh_config] [-i identity_file]\n          [-J destination] [-l limit] [-o ssh_option] [-P port]\n          [-R num_requests] [-S program] [-s subsystem | sftp_server]\n          [-X sftp_option] destination\n"
+  status: 1
+- name: an unknown option
+  stdout: ""
+  stderr: "unknown option -- z\r\nusage: sftp [-46AaCfNpqrv] [-B buffer_size] [-b batchfile] [-c cipher]\n          [-D sftp_server_command] [-F ssh_config] [-i identity_file]\n          [-J destination] [-l limit] [-o ssh_option] [-P port]\n          [-R num_requests] [-S program] [-s subsystem | sftp_server]\n          [-X sftp_option] destination\n"
+  status: 1
+- name: the option for help
+  stdout: ""
+  stderr: "usage: sftp [-46AaCfNpqrv] [-B buffer_size] [-b batchfile] [-c cipher]\n          [-D sftp_server_command] [-F ssh_config] [-i identity_file]\n          [-J destination] [-l limit] [-o ssh_option] [-P port]\n          [-R num_requests] [-S program] [-s subsystem | sftp_server]\n          [-X sftp_option] destination\n"
+  status: 1
+- name: an option without its value
+  stdout: ""
+  stderr: "option requires an argument -- P\r\nusage: sftp [-46AaCfNpqrv] [-B buffer_size] [-b batchfile] [-c cipher]\n          [-D sftp_server_command] [-F ssh_config] [-i identity_file]\n          [-J destination] [-l limit] [-o ssh_option] [-P port]\n          [-R num_requests] [-S program] [-s subsystem | sftp_server]\n          [-X sftp_option] destination\n"
+  status: 1
+- name: an unknown option in a group
+  stdout: ""
+  stderr: "unknown option -- z\r\nusage: sftp [-46AaCfNpqrv] [-B buffer_size] [-b batchfile] [-c cipher]\n          [-D sftp_server_command] [-F ssh_config] [-i identity_file]\n          [-J destination] [-l limit] [-o ssh_option] [-P port]\n          [-R num_requests] [-S program] [-s subsystem | sftp_server]\n          [-X sftp_option] destination\n"
+  status: 1
+- name: three operands
+  stdout: ""
+  stderr: "usage: sftp [-46AaCfNpqrv] [-B buffer_size] [-b batchfile] [-c cipher]\n          [-D sftp_server_command] [-F ssh_config] [-i identity_file]\n          [-J destination] [-l limit] [-o ssh_option] [-P port]\n          [-R num_requests] [-S program] [-s subsystem | sftp_server]\n          [-X sftp_option] destination\n"
+  status: 1
+- name: version 1
+  stdout: ""
+  stderr: "SSH protocol v.1 is no longer supported\r\n"
+  status: 255
+- name: a bad port
+  stdout: ""
+  stderr: "Bad port \"x y\"\n\r\n"
+  status: 255
+- name: the port zero
+  stdout: ""
+  stderr: "Bad port \"0\"\n\r\n"
+  status: 255
+- name: a bad buffer
+  stdout: ""
+  stderr: "Invalid buffer size \"0\"\r\n"
+  status: 255
+- name: a buffer that is no number
+  stdout: ""
+  stderr: "Invalid buffer size \"12x\"\r\n"
+  status: 255
+- name: a bad number of requests
+  stdout: ""
+  stderr: "Invalid number of requests \"x\"\r\n"
+  status: 255
+- name: a bad limit
+  stdout: ""
+  stderr: "usage: sftp [-46AaCfNpqrv] [-B buffer_size] [-b batchfile] [-c cipher]\n          [-D sftp_server_command] [-F ssh_config] [-i identity_file]\n          [-J destination] [-l limit] [-o ssh_option] [-P port]\n          [-R num_requests] [-S program] [-s subsystem | sftp_server]\n          [-X sftp_option] destination\n"
+  status: 1
+- name: a limit that is too large
+  stdout: ""
+  stderr: "usage: sftp [-46AaCfNpqrv] [-B buffer_size] [-b batchfile] [-c cipher]\n          [-D sftp_server_command] [-F ssh_config] [-i identity_file]\n          [-J destination] [-l limit] [-o ssh_option] [-P port]\n          [-R num_requests] [-S program] [-s subsystem | sftp_server]\n          [-X sftp_option] destination\n"
+  status: 1
+- name: a wrong option of the protocol
+  stdout: ""
+  stderr: "Invalid -X option\r\n"
+  status: 255
+- name: a wrong size with a unit
+  stdout: ""
+  stderr: "Invalid buffer size \"1x\": Invalid argument\r\n"
+  status: 255
+- name: a size that is too large
+  stdout: ""
+  stderr: "Invalid buffer size \"1M\": Invalid argument\r\n"
+  status: 255
+- name: a wrong number of requests with -X
+  stdout: ""
+  stderr: "Invalid number of requests \"0\": too small\r\n"
+  status: 255
+- name: a batch file that is not there
+  stdout: ""
+  stderr: "No such file or directory (nope).\r\n"
+  status: 255
+- name: two batch files
+  stdout: ""
+  stderr: "Batch file already specified.\r\n"
+  status: 255
+- name: no host
+  stdout: ""
+  stderr: "Missing hostname\nusage: sftp [-46AaCfNpqrv] [-B buffer_size] [-b batchfile] [-c cipher]\n          [-D sftp_server_command] [-F ssh_config] [-i identity_file]\n          [-J destination] [-l limit] [-o ssh_option] [-P port]\n          [-R num_requests] [-S program] [-s subsystem | sftp_server]\n          [-X sftp_option] destination\n"
+  status: 1
+- name: an address with a wrong port
+  stdout: ""
+  stderr: "usage: sftp [-46AaCfNpqrv] [-B buffer_size] [-b batchfile] [-c cipher]\n          [-D sftp_server_command] [-F ssh_config] [-i identity_file]\n          [-J destination] [-l limit] [-o ssh_option] [-P port]\n          [-R num_requests] [-S program] [-s subsystem | sftp_server]\n          [-X sftp_option] destination\n"
+  status: 1
+- name: an address without a host
+  stdout: ""
+  stderr: "usage: sftp [-46AaCfNpqrv] [-B buffer_size] [-b batchfile] [-c cipher]\n          [-D sftp_server_command] [-F ssh_config] [-i identity_file]\n          [-J destination] [-l limit] [-o ssh_option] [-P port]\n          [-R num_requests] [-S program] [-s subsystem | sftp_server]\n          [-X sftp_option] destination\n"
+  status: 1
+- name: an empty direct server
+  stdout: ""
+  stderr: "No sftp server specified via -D\r\n"
+  status: 255
+- name: a direct server that is not there
+  stdout: ""
+  stderr: "exec: ./nope: No such file or directory\nConnection closed\r\n"
+  status: 255
+- name: a direct server with an open quote
+  stdout: ""
+  stderr: "Parse -D arguments: invalid format\r\n"
+  status: 255
+- name: a program that ends at once
+  stdout: ""
+  stderr: "Connection closed\r\n"
+  status: 255
+- name: the arguments of ssh
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: args
+    data: |
+      -oForwardX11 no
+      -oPermitLocalCommand no
+      -oClearAllForwardings yes
+      -oControlMaster no
+      -4
+      -6
+      -A
+      -C
+      -q
+      -v
+      -F
+      cfg
+      -J
+      jump
+      -c
+      aes
+      -i
+      id
+      -o
+      A b
+      -oForwardAgent no
+      -oPort 2222
+      -l
+      me
+      -s
+      --
+      127.0.0.1
+      sftp
+    mode: "644"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done > args\nexec /usr/lib/ssh/sftp-server\n"
+    mode: "755"
+- name: the arguments of ssh with a path of a server
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: args
+    data: |
+      -oForwardX11 no
+      -oPermitLocalCommand no
+      -oClearAllForwardings yes
+      -oControlMaster no
+      -obatchmode yes
+      -oForwardAgent no
+      --
+      ::1
+      /x/y
+    mode: "644"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done > args\nexec /usr/lib/ssh/sftp-server\n"
+    mode: "755"
+- name: the arguments of ssh with a subsystem
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: args
+    data: |
+      -oForwardX11 no
+      -oPermitLocalCommand no
+      -oClearAllForwardings yes
+      -oControlMaster no
+      -q
+      -oForwardAgent no
+      -l
+      -dash
+      -s
+      --
+      -host
+      sub
+    mode: "644"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: g
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done > args\nexec /usr/lib/ssh/sftp-server\n"
+    mode: "755"
+- name: the arguments of ssh with an address
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: args
+    data: |
+      -oForwardX11 no
+      -oPermitLocalCommand no
+      -oClearAllForwardings yes
+      -oControlMaster no
+      -q
+      -oForwardAgent no
+      -oPort 22
+      -l
+      a b
+      -s
+      --
+      127.0.0.1
+      sftp
+    mode: "644"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: h
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done > args\nexec /usr/lib/ssh/sftp-server\n"
+    mode: "755"
+- name: the messages of a connection
+  stdout: ""
+  stderr: |
+    Connected to 127.0.0.1.
+  status: 0
+  files:
+  - path: args
+    data: |
+      -oForwardX11 no
+      -oPermitLocalCommand no
+      -oClearAllForwardings yes
+      -oControlMaster no
+      -oForwardAgent no
+      -l
+      me
+      -s
+      --
+      127.0.0.1
+      sftp
+    mode: "644"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done > args\nexec /usr/lib/ssh/sftp-server\n"
+    mode: "755"
+- name: a file of the server
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: args
+    data: |
+      -oForwardX11 no
+      -oPermitLocalCommand no
+      -oClearAllForwardings yes
+      -oControlMaster no
+      -q
+      -oForwardAgent no
+      -s
+      --
+      127.0.0.1
+      sftp
+    mode: "644"
+  - path: copy
+    data: |
+      file
+    mode: "644"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done > args\nexec /usr/lib/ssh/sftp-server\n"
+    mode: "755"
+- name: two files that are not there
+  stdout: ""
+  stderr: "No such file or directory (nope).\r\n"
+  status: 255
+- name: the messages of a direct server
+  stdout: |
+    sftp> version
+    SFTP protocol version 3
+    sftp> bye
+  stderr: |
+    Attached to /usr/lib/ssh/sftp-server.
+  status: 0
+- name: copies in a batch
+  stdout: |
+    sftp> cd d
+    sftp> get one
+    sftp> put f up
+    sftp> lcd d
+    sftp> get -p ../f
+    sftp> !exit 1
+    sftp> ls
+    f    one  two  up   
+    sftp> ls -a1
+    .
+    ..
+    f
+    one
+    two
+    up
+  stderr: "Shell exited with status 1\r\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      file
+    mode: "644"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: d/up
+    data: |
+      file
+    mode: "644"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: one
+    data: |
+      1
+    mode: "644"
+  - path: two
+    data: |
+      22
+    mode: "600"
+- name: a batch that ends on an error
+  stdout: |
+    sftp> mkdir a
+    sftp> rm nope?
+  stderr: "remote delete /w/nope?: No such file or directory\r\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: f
+    data: |
+      file
+    mode: "644"
+- name: a batch that goes on after an error
+  stdout: |
+    sftp> mkdir a
+    sftp> -rm nope?
+  stderr: "remote delete /w/nope?: No such file or directory\r\nremote rmdir \"/w/d\": Failure\r\n"
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: b
+    dir: true
+    mode: "755"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: f
+    data: |
+      file
+    mode: "644"
+- name: a batch in a file
+  stdout: |
+    sftp> put d e
+    Entering d/
+    sftp> chmod 700 e/*
+    sftp> rename e/one e/three
+    sftp> ln -s three e/link
+    sftp> ls -1 e
+    e/link
+    e/three
+    e/two
+  stderr: ""
+  status: 0
+  files:
+  - path: cmds
+    data: |
+      put d e
+      chmod 700 e/*
+      rename e/one e/three
+      ln -s three e/link
+      ls -1 e
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/link
+    link: three
+  - path: e/three
+    data: |
+      1
+    mode: "700"
+  - path: e/two
+    data: |
+      22
+    mode: "700"
+- name: commands that are wrong
+  stdout: "sftp> foo\nsftp> get\nsftp> put -x a\nsftp> cd a\\\nsftp> chmod x f\nsftp> rename a\nsftp> ls 'x\nsftp> mkdir\nsftp> lumask 9\nsftp> ls -Q\n"
+  stderr: "Invalid command.\r\nYou must specify at least one path after a get command.\r\nput: Invalid flag -x\r\nUnterminated quoted argument\r\nYou must supply a numeric argument to the chmod command.\r\nYou must specify two paths after a rename command.\r\nUnterminated quoted argument\r\nYou must specify a path after a mkdir command.\r\nYou must supply a numeric argument to the lumask command.\r\nls: Invalid flag -Q\r\n"
+  status: 0
+- name: the help
+  stdout: |
+    sftp> ?
+    Available commands:
+    bye                                Quit sftp
+    cd path                            Change remote directory to 'path'
+    chgrp [-h] grp path                Change group of file 'path' to 'grp'
+    chmod [-h] mode path               Change permissions of file 'path' to 'mode'
+    chown [-h] own path                Change owner of file 'path' to 'own'
+    copy oldpath newpath               Copy remote file
+    cp oldpath newpath                 Copy remote file
+    df [-hi] [path]                    Display statistics for current directory or
+                                       filesystem containing 'path'
+    exit                               Quit sftp
+    get [-afpR] remote [local]         Download file
+    help                               Display this help text
+    lcd path                           Change local directory to 'path'
+    lls [ls-options [path]]            Display local directory listing
+    lmkdir [-p] path                   Create local directory
+    ln [-s] oldpath newpath            Link remote file (-s for symlink)
+    lpwd                               Print local working directory
+    ls [-1afhlnrSt] [path]             Display remote directory listing
+    lumask umask                       Set local umask to 'umask'
+    mkdir [-p] path                    Create remote directory
+    progress                           Toggle display of progress meter
+    put [-afpR] local [remote]         Upload file
+    pwd                                Display remote working directory
+    quit                               Quit sftp
+    reget [-fpR] remote [local]        Resume download file
+    rename oldpath newpath             Rename remote file
+    reput [-fpR] local [remote]        Resume upload file
+    rm path                            Delete remote file
+    rmdir path                         Remove remote directory
+    symlink oldpath newpath            Symlink remote file
+    version                            Show SFTP version
+    !command                           Execute 'command' in local shell
+    !                                  Escape to local shell
+    ?                                  Synonym for help
+  stderr: ""
+  status: 0
+- name: the umask
+  stdout: "sftp> lumask 077\nLocal umask: 077\nsftp> get f g\nsftp> lmkdir h\nsftp> lmkdir -p i/j\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: g
+    data: |
+      file
+    mode: "600"
+  - path: h
+    dir: true
+    mode: "700"
+  - path: i
+    dir: true
+    mode: "700"
+  - path: i/j
+    dir: true
+    mode: "700"
+- name: a file that goes on
+  stdout: |
+    sftp> reget big part
+    sftp> reget big part
+    sftp> put -a part big2
+  stderr: ""
+  status: 0
+  files:
+  - path: big
+    data: 0123456789
+    mode: "644"
+  - path: big2
+    data: 0123456789
+    mode: "644"
+  - path: part
+    data: 0123456789
+    mode: "644"

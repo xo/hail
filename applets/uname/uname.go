@@ -1,6 +1,7 @@
 // Package uname holds the applets uname and arch, which follow uname and
 // arch of GNU coreutils (D47, D51). Both read the fields of uname(2) from
-// the part System of the host.
+// the part System of the host. Windows has no uname(2), and there the part
+// makes the fields from the version of Windows.
 package uname
 
 import (
@@ -31,7 +32,8 @@ const (
 	fOS
 )
 
-// unknown is what GNU uname prints for -p and -i on Linux.
+// unknown is what GNU uname prints for -p and -i on Linux, and for a field
+// that the system does not give.
 const unknown = "unknown"
 
 // runUname runs uname.
@@ -67,7 +69,11 @@ func runUname(_ context.Context, inv *applet.Invocation) applet.Result {
 		inv.Errorf("cannot get system name: %s", applet.ErrorText(err))
 		return applet.Exit(1)
 	}
-	values := []string{u.Sysname, u.Nodename, u.Release, u.Version, u.Machine, unknown, unknown, osName(u.Sysname)}
+	processor := u.Processor
+	if processor == "" {
+		processor = unknown
+	}
+	values := []string{u.Sysname, u.Nodename, u.Release, u.Version, u.Machine, processor, unknown, applet.UnameOS(u.Sysname)}
 	var b strings.Builder
 	if labeled {
 		labels := []string{"Kernel name", "Node name", "Kernel release", "Kernel version", "Machine", "Processor", "Hardware platform", "Operating system"}
@@ -121,14 +127,6 @@ func uname(inv *applet.Invocation) (applet.Uname, error) {
 		return applet.Uname{}, errors.ErrUnsupported
 	}
 	return inv.Host.System.Uname()
-}
-
-// osName returns what uname -o prints for the kernel sysname.
-func osName(sysname string) string {
-	if sysname == "Linux" {
-		return "GNU/Linux"
-	}
-	return sysname
 }
 
 // write writes s to the standard output of inv.

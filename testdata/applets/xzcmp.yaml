@@ -1,0 +1,189 @@
+# The cases of the applet xzcmp. internal/cmd/appletgolden records the answers
+# of xzcmp of XZ Utils 5.8.5 to them in golden/xzcmp.yaml. Compressed files are in base64.
+cases:
+  - name: "one file"
+    args: ["xzcmp", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "one file that differs"
+    args: ["xzcmp", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "a", data: "one\nthree\n"}
+  - name: "two files"
+    args: ["xzcmp", "a.xz", "b.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="}
+  - name: "two equal files"
+    args: ["xzcmp", "a.xz", "c.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "c.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "two plain files"
+    args: ["xzcmp", "a", "b"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "the first compressed"
+    args: ["xzcmp", "a.xz", "b"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "the second compressed"
+    args: ["xzcmp", "a", "b.xz"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+      - {path: "b.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="}
+  - name: "a file with itself"
+    args: ["xzcmp", "a.xz", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "three files"
+    args: ["xzcmp", "a", "b", "a.xz"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+      - {path: "b", data: "one\nthree\n"}
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "no file"
+    args: ["xzcmp"]
+  - name: "a missing file"
+    args: ["xzcmp", "nof.xz"]
+  - name: "a missing file of two"
+    args: ["xzcmp", "a.xz", "nof"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "one plain file"
+    args: ["xzcmp", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "one file without the plain one"
+    args: ["xzcmp", "a.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "a file that is not compressed"
+    args: ["xzcmp", "j.xz", "a"]
+    files:
+      - {path: "j.xz", data: "junkjunk\n"}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a file that is not compressed alone"
+    args: ["xzcmp", "j.xz"]
+    files:
+      - {path: "j.xz", data: "junkjunk\n"}
+      - {path: "j", data: "one\ntwo\n"}
+  - name: "a name with a space"
+    args: ["xzcmp", "x y.xz", "a"]
+    files:
+      - {path: "x y.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a folder"
+    args: ["xzcmp", "d", "a"]
+    files:
+      - {path: "d", dir: true}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "silent"
+    args: ["xzcmp", "-s", "a.xz", "b.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="}
+  - name: "all bytes"
+    args: ["xzcmp", "-l", "a.xz", "b"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "all bytes of two"
+    args: ["xzcmp", "-l", "a.xz", "b.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="}
+  - name: "an end"
+    args: ["xzcmp", "a.xz", "n"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "n", data: "one"}
+  - name: "an end of two"
+    args: ["xzcmp", "a.xz", "n.xz"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "n.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQACb25lAAB+5RDF1WpsmgABGwMLL7kQH7bzfQEAAAAABFla"}
+  - name: "an unknown flag"
+    args: ["xzcmp", "--foo", "a.xz", "b"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "the end of the flags"
+    args: ["xzcmp", "--", "a.xz", "b"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "the standard input"
+    args: ["xzcmp", "-", "a"]
+    stdin64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "the standard input second"
+    args: ["xzcmp", "a.xz", "-"]
+    stdin64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "the standard input twice"
+    args: ["xzcmp", "-", "-"]
+    stdin64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="
+  - name: "the standard input with a file"
+    args: ["xzcmp", "-", "a.xz"]
+    stdin64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+  - name: "another program"
+    args: ["xzcmp", "a.xz", "b"]
+    env: ["CMP=echo x"]
+    skip: "the tests in memory have no runner of programs"
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "a gzip file"
+    args: ["xzcmp", "a.gz", "b.xz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAJb25lCnRocmVlCgAAAG3rldzbGibJAAEiChUa4WcftvN9AQAAAAAEWVo="}
+  - name: "a bzip2 file"
+    args: ["xzcmp", "a.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a file .txz"
+    args: ["xzcmp", "a.txz"]
+    files:
+      - {path: "a.txz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "a.tar", data: "one\ntwo\n"}
+  - name: "a file .tbz2"
+    args: ["xzcmp", "a.tbz2"]
+    files:
+      - {path: "a.tbz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "a.tar", data: "one\ntwo\n"}
+  - name: "a file .tgz"
+    args: ["xzcmp", "a.tgz"]
+    files:
+      - {path: "a.tgz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "a.tar", data: "one\ntwo\n"}
+  - name: "a file .lzma"
+    args: ["xzcmp", "a.lzma"]
+    files:
+      - {path: "a.lzma", data64: "XQAAgAD//////////wA3m4jM9sZgMdka6wv//2hIAAA="}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a file of compress"
+    args: ["xzcmp", "a.Z", "b"]
+    files:
+      - {path: "a.Z", data64: "H52Qb9yUUUDnzhsF"}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "a cut file"
+    args: ["xzcmp", "t.xz", "a"]
+    files:
+      - {path: "t.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEk="}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a flag after the files"
+    args: ["xzcmp", "a.xz", "b", "-s"]
+    files:
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQAHb25lCnR3bwoAUauer1d1cEkAASAIuxnZux+2830BAAAAAARZWg=="}
+      - {path: "b", data: "one\nthree\n"}

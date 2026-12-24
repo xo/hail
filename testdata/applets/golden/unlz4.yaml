@@ -1,0 +1,109 @@
+# The answers of *** lz4 v1.11.1 64-bit multithread, by Yann Collet *** to the cases in testdata/applets/unlz4.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: "*** lz4 v1.11.1 64-bit multithread, by Yann Collet ***"
+cases:
+- name: decompress a file
+  stdout: ""
+  stderr: "Decoding file a \n\rDecompressed : 0 MiB  \r                                                                               \ra.lz4                          : decoded 6 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+- name: decompress into a name
+  stdout: ""
+  stderr: "\rDecompressed : 0 MiB  \r                                                                               \rc                              : decoded 6 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: o
+    data: |
+      hello
+    mode: "644"
+- name: decompress the standard input
+  stdout: |
+    world world world world world world world
+  stderr: ""
+  status: 0
+- name: a file with no suffix
+  stdout: ""
+  stderr: "Cannot determine an output filename \nIncorrect parameters\nUsage : \n      unlz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
+  status: 1
+  files:
+  - path: c
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+- name: compress with -z
+  stdout: ""
+  stderr: "Compressed filename will be : a.lz4 \n\rRead : 0 MiB   ==> 416.67%   \r                                                                               \rCompressed 6 bytes into 25 bytes ==> 416.67%\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+- name: several files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: b
+    data: |
+      world world world world world world world
+    mode: "644"
+  - path: b.lz4
+    data64: BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y=
+    mode: "644"
+- name: -c
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+- name: -t
+  stdout: ""
+  stderr: "\rDecompressed : 0 MiB  \r                                                                               \rc                              : decoded 6 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+- name: a bad file
+  stdout: ""
+  stderr: "Error 44 : Unrecognized header : file cannot be decoded \n"
+  status: 44
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: o
+    mode: "600"
+- name: --rm
+  stdout: ""
+  stderr: "Decoding file a \n\rDecompressed : 0 MiB  \r                                                                               \ra.lz4                          : decoded 6 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"

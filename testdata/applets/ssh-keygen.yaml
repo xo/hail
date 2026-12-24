@@ -1,0 +1,853 @@
+# The cases of the applet ssh-keygen (D51). internal/cmd/appletgolden records
+# the answers of ssh-keygen of OpenSSH to them in golden/ssh-keygen.yaml.
+# Each case gives -f, because ssh-keygen finds its default files in the home
+# directory of the database of users, whatever $HOME says. The keys are only
+# for these cases. The tests in applets/sshkeygen run what has a random
+# result, such as a new key, a new passphrase and a certificate, and what
+# holds the name of the user and the host.
+cases:
+  - name: "an unknown option"
+    args: ["ssh-keygen", "-f", "x", "-%"]
+  - name: "an option without its value"
+    args: ["ssh-keygen", "-f"]
+  - name: "a long option"
+    args: ["ssh-keygen", "-f", "x", "--bogus"]
+  - name: "two operands"
+    args: ["ssh-keygen", "-f", "x", "a", "b"]
+  - name: "a fingerprint of a public key"
+    args: ["ssh-keygen", "-l", "-f", "ed.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ed.pub"
+        data: &ed_pub |
+          ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz ed key
+        mode: "644"
+  - name: "a fingerprint of a private key"
+    args: ["ssh-keygen", "-l", "-f", "ed"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ed"
+        data: &ed |
+          -----BEGIN OPENSSH PRIVATE KEY-----
+          b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+          QyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMwAAAJB4p/uueKf7
+          rgAAAAtzc2gtZWQyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMw
+          AAAECzurh+QIOz4253b5SH2ZG7MLSrO9XoyjTXV6sF+ZYusQc2ntbQuRh1ZA5sgXopvM89
+          cxtDT4WDnXHXtUyKhRMzAAAABmVkIGtleQECAwQFBgc=
+          -----END OPENSSH PRIVATE KEY-----
+        mode: "600"
+  - name: "a fingerprint of a locked key"
+    args: ["ssh-keygen", "-l", "-f", "enc"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "enc"
+        data: &enc |
+          -----BEGIN OPENSSH PRIVATE KEY-----
+          b3BlbnNzaC1rZXktdjEAAAAACmFlczI1Ni1jdHIAAAAGYmNyeXB0AAAAGAAAABAVCiZOkC
+          DhmZ9XL8zNImgfAAAAAgAAAAEAAAAzAAAAC3NzaC1lZDI1NTE5AAAAIOg7Z//ltCkAOqQL
+          lvPnKYwTwvTaVdVvYRU1LFss6T8pAAAAkInMLJjmdK8IfXmXuvxh7v9VViDgV4VtHvV1NB
+          6i7sDvLr5EWeLHrWCYn1wfVmsMZM4QZMnZ9LD2aESvSdjL74SzMOvkuRA6qFiU1iVZUoWe
+          DVfu41zaCrW7Ufgo0u8T+AU1SholfHrwlefFTp2sY04XzyNtkKJqJUijzMTym+dKKN/dcT
+          yGAjvzQJKJep3K7w==
+          -----END OPENSSH PRIVATE KEY-----
+        mode: "600"
+  - name: "a fingerprint of a PEM key"
+    args: ["ssh-keygen", "-l", "-f", "pem"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "pem"
+        data: &pem |
+          -----BEGIN RSA PRIVATE KEY-----
+          MIICXQIBAAKBgQDnQ1KRZn4oTrKZBqz2BQmiTvILmEEA1D36m5AUB22hJaO1dpA9
+          XhTEXsPmeUKx0Z5pD18FU3ZMhCEYEOnwQ3KxPpnnxCRjt6Wfhw32nmglPnYSurHc
+          8ZXqMESVFQ4ARhdhXD8DSdCO4+AqNQ1SbJxSxw6115uTBnNxscG1EZNWMQIDAQAB
+          AoGAKZ1KsVFhKD2pE7JI02hqqGNOWNnH8K9Ai+UMUx5XEuVkBRZVtEVGtWNcGw/8
+          +WR//eW/MoUnR3OLRPpeLlbkvzqscZYF+QV6mEiHYWV3LsGib05M4mo0DndfhhRa
+          m+MAbzNXCRn/ic43+h2Z0T3O2mSfUgMRuRUCDmfMNhv0YAECQQD5v6eUggsq3F0h
+          z035NTbjuLwlWq4XEvdcvl1u47uOh/O5/EXXCCNirDkX2tR3z3y+CEDFn0qSOmy/
+          8Cl7u9IBAkEA7Q03CXWxJr8EuJEKnazsjoIvjvneDiTlVh5bg1SzshrJs5QRzdra
+          p2RBkoHyKovs56qkKu75DX+apQvgSRgkMQJBAMpqJuwaKernByRr3Apqsr4F75dm
+          00ooOQuVziwdrtlqHoNSj1gkZGmIpA1Ncn5YUAXEspp46/twFsvJXhXGuAECQQCi
+          L4NzVnGxB8pMGPhBbvmeexXc5bn2xWmfZT/JeB9GASv1UJ5p0I3/LwnqGjw8veWF
+          j2uo8D237ZE50QlQGVNRAkAeSTqVEfuW82KGf6rn7gs/dUWNxZJ5jRASwFnv6oDd
+          kBnaoMz/6EkVi+Tm4R59GARNN3/u0CrLy/OQxR545fsO
+          -----END RSA PRIVATE KEY-----
+        mode: "600"
+  - name: "a fingerprint with MD5"
+    args: ["ssh-keygen", "-l", "-E", "md5", "-f", "rsa.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "rsa.pub"
+        data: &rsa_pub |
+          ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R rsa
+        mode: "644"
+  - name: "a fingerprint with SHA512"
+    args: ["ssh-keygen", "-l", "-E", "sha512", "-f", "ec.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ec.pub"
+        data: &ec_pub |
+          ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ== ec
+        mode: "644"
+  - name: "a bad hash"
+    args: ["ssh-keygen", "-l", "-E", "crc", "-f", "ec.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ec.pub"
+        data: *ec_pub
+        mode: "644"
+  - name: "randomart"
+    args: ["ssh-keygen", "-lv", "-f", "ed.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ed.pub"
+        data: *ed_pub
+        mode: "644"
+  - name: "randomart of RSA with MD5"
+    args: ["ssh-keygen", "-lv", "-E", "md5", "-f", "rsa.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "rsa.pub"
+        data: *rsa_pub
+        mode: "644"
+  - name: "bubblebabble"
+    args: ["ssh-keygen", "-B", "-f", "ec.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ec.pub"
+        data: *ec_pub
+        mode: "644"
+  - name: "fingerprints of many keys"
+    args: ["ssh-keygen", "-l", "-f", "known"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "known"
+        data: &known |
+          plain.example,10.0.0.1 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+          # note
+          [port.example]:2222 ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==
+          @cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo
+          @revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R
+        mode: "644"
+  - name: "a fingerprint of the standard input"
+    args: ["ssh-keygen", "-l", "-f", "-"]
+    stdin: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz ed key\n"
+  - name: "a fingerprint of a certificate"
+    args: ["ssh-keygen", "-l", "-f", "user-cert.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "user-cert.pub"
+        data: &user_cert_pub |
+          ssh-ed25519-cert-v01@openssh.com AAAAIHNzaC1lZDI1NTE5LWNlcnQtdjAxQG9wZW5zc2guY29tAAAAIClVgj/iInsHID5NtaxAYzorT9rUED1Oq0WMYjIv5VmTAAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMzAAAAAAAAACoAAAABAAAAB3VzZXIgaWQAAAAQAAAABWFsaWNlAAAAA2JvYgAAAABeC+EAAAAAAHDb2IAAAABGAAAADWZvcmNlLWNvbW1hbmQAAAANAAAACS9iaW4vdHJ1ZQAAAA5zb3VyY2UtYWRkcmVzcwAAAA4AAAAKMTAuMC4wLjAvOAAAABIAAAAKcGVybWl0LXB0eQAAAAAAAAAAAAAAMwAAAAtzc2gtZWQyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaAAAAFMAAAALc3NoLWVkMjU1MTkAAABA7k8sUIhqt0YZixj2xMxylb64eGHUFIkhsC5xvVM7XrfQMa3Lalu5jiK9oICYkV2QMjHalB/wAiLzO61Gvl+XDQ== ed key
+        mode: "644"
+  - name: "a fingerprint of a missing file"
+    args: ["ssh-keygen", "-l", "-f", "none"]
+  - name: "a fingerprint of a file with no key"
+    args: ["ssh-keygen", "-l", "-f", "x"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "x"
+        data: "no key here\n"
+        mode: "644"
+  - name: "a fingerprint of an empty file"
+    args: ["ssh-keygen", "-l", "-f", "x"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "x"
+        data: ""
+        mode: "644"
+  - name: "the public key"
+    args: ["ssh-keygen", "-y", "-f", "ed"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ed"
+        data: *ed
+        mode: "600"
+  - name: "the public key of RSA"
+    args: ["ssh-keygen", "-y", "-f", "rsa"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "rsa"
+        data: &rsa |
+          -----BEGIN OPENSSH PRIVATE KEY-----
+          b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAABFwAAAAdzc2gtcn
+          NhAAAAAwEAAQAAAQEA5T2snqVua5YYxYzL+0rs/OUalHDG/5DLR7hEjz38cCL8gPgP3vPZ
+          +29uou8J/ZedXbE1lbr1IxTZfyC+ytt1NmqCg6tE96mkyjKVTiUopjilwlt0BlojysYR1n
+          spSDoAVBgklt+dLHi7kykjh4N4tDDLJfYmwtnZxMwEXVdacePopS4R00p5RQ199tByPSYk
+          qg7cCvUW/lq/0CX5/Ifqm/B7hXkRvKRebH638dAq7JU/eVVoy7opOhogsbbMFuJ2DtmKp7
+          UnIFpbvl0fzSinFXgys3/00Z/4Anflig7ckK3xcvYcSzer26HAuALTV519m09YSl6DYfuC
+          L1Fhda6fUQAAA7gVx81vFcfNbwAAAAdzc2gtcnNhAAABAQDlPayepW5rlhjFjMv7Suz85R
+          qUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3
+          qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzA
+          RdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0Crs
+          lT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9h
+          xLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9RAAAAAwEAAQAAAQBJKsGtUyTmrt4SM4mp
+          l7UDVMaCiWpiiJ7xMbWkOIcZbXlFWqeKJC+3ak4YMA5yw9EE5fox4525SD7RLiznR1tmdm
+          FY0DHvkFRZ+wIfkomiYCM74P+rxVp2LnjkCaRX+rc/IAORqiaa2qAX7MH7zzEX5hj48VNW
+          zryMbQeZmTdzcM2COAaxes62efNKuiXD4OjNZUddHwtRPdAklJILq+/3fyI+R/OoXStHxF
+          GEwloYU2tUR+4J/mWHGFmw5pHlKEch4EWPXT7xJLjTS98Gm1ikANxtjg3O9mqfv2nxOtXp
+          BKlkSJ/RyfdKon+p8F1uqWpTIUFyM5khz1uc+sih6rEfAAAAgAZvgYpyf0AZkh1NrsBd+G
+          p04qXou+B9DPw/a0sawOomXN2zAudwcxKAIoK1eKF1iyNg30o9CkvRhMVKvsEQdpgVSygO
+          uXtqPg5hmZ3/cxMeJxThVfciPIcXtuB9ONYZniUxt4eC1/mtihEK1dFmAvpWdm+9omX089
+          kWrBGdP7GrAAAAgQD7Rj18ISnrwAhsdBwdAaje5SwgTHMzIWamTETAa2veM/azZ4aJSH7I
+          aTshTbvIjzPo/Yi1nD42BoGK+mZFUhpHc4EUiTtfPDnP5jlkKmdrdUmwrD5x7DXVeK7BhR
+          iTSoECGZ+mi/nwTpxJJV/7/cbqNbwaue4WR1p2J5MIV8t6UwAAAIEA6Y1apSi+RMttHHfQ
+          Fw9o+QFQA68CJREOvQFVqTQ4GPhHf+3MbEOyTZqnXBpcWUaEt7RIkx8URVQXRMw7sVsnrQ
+          wuGsM+6m3/ox2djsaN3VqckGELVsnG9QoU/8LKeHF8pVGQ6PfN47wkcgFI1yegEL5XJfNQ
+          XPsYuP/vxauX80sAAAADcnNh
+          -----END OPENSSH PRIVATE KEY-----
+        mode: "600"
+  - name: "the public key of ECDSA"
+    args: ["ssh-keygen", "-y", "-f", "ec"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ec"
+        data: &ec |
+          -----BEGIN OPENSSH PRIVATE KEY-----
+          b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAiAAAABNlY2RzYS
+          1zaGEyLW5pc3RwMzg0AAAACG5pc3RwMzg0AAAAYQR+KWJfgSUQCMUCR4Hb/HWetonNvL6z
+          0ZUR/ibv6Sebbd2X0PqJXg8PI1fMUFjp1A/KoYnAaDHPDwC2g3pLEL/uJ9uoGWpwk9RpBL
+          +OfmmiZNWmBFwL8ymvlIxZBdS9r1EAAADQCim+2gopvtoAAAATZWNkc2Etc2hhMi1uaXN0
+          cDM4NAAAAAhuaXN0cDM4NAAAAGEEfiliX4ElEAjFAkeB2/x1nraJzby+s9GVEf4m7+knm2
+          3dl9D6iV4PDyNXzFBY6dQPyqGJwGgxzw8AtoN6SxC/7ifbqBlqcJPUaQS/jn5pomTVpgRc
+          C/Mpr5SMWQXUva9RAAAAMFSnbW4GvxhdkQcJ5oewytnOV0klycefQtrvwehMDHq1sF0HRY
+          MlQsqXcXv2p1tqQgAAAAJlYwECAwQFBg==
+          -----END OPENSSH PRIVATE KEY-----
+        mode: "600"
+  - name: "the public key of a PEM key"
+    args: ["ssh-keygen", "-y", "-f", "pem"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "pem"
+        data: *pem
+        mode: "600"
+  - name: "the public key of a locked key"
+    args: ["ssh-keygen", "-y", "-P", "secret", "-f", "enc"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "enc"
+        data: *enc
+        mode: "600"
+  - name: "a wrong passphrase"
+    args: ["ssh-keygen", "-y", "-P", "wrong", "-f", "enc"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "enc"
+        data: *enc
+        mode: "600"
+  - name: "an open mode"
+    skipos: &modes {windows: "Windows keeps only the read-only flag of a file, so hail does not check who can read a key"}
+    args: ["ssh-keygen", "-y", "-f", "ed"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ed"
+        data: *ed
+        mode: "644"
+  - name: "a mode open to the group"
+    skipos: *modes
+    args: ["ssh-keygen", "-y", "-f", "ed"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ed"
+        data: *ed
+        mode: "640"
+  - name: "the public key of a missing file"
+    args: ["ssh-keygen", "-y", "-f", "none"]
+  - name: "the public key of a public key"
+    args: ["ssh-keygen", "-y", "-f", "k"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "k"
+        data: *ed_pub
+        mode: "600"
+  - name: "a wrong old passphrase"
+    args: ["ssh-keygen", "-p", "-P", "wrong", "-N", "another", "-f", "enc"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "enc"
+        data: *enc
+        mode: "600"
+  - name: "a wrong passphrase for the comment"
+    args: ["ssh-keygen", "-c", "-C", "new", "-P", "wrong", "-f", "enc"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "enc"
+        data: *enc
+        mode: "600"
+  - name: "an unknown type"
+    args: ["ssh-keygen", "-t", "dog", "-N", "", "-f", "x"]
+  - name: "the old type DSA"
+    args: ["ssh-keygen", "-t", "dsa", "-N", "", "-f", "x"]
+  - name: "too few bits of RSA"
+    args: ["ssh-keygen", "-t", "rsa", "-b", "512", "-N", "", "-f", "x"]
+  - name: "too many bits of RSA"
+    args: ["ssh-keygen", "-t", "rsa", "-b", "99999", "-N", "", "-f", "x"]
+  - name: "bad bits of ECDSA"
+    args: ["ssh-keygen", "-t", "ecdsa", "-b", "100", "-N", "", "-f", "x"]
+  - name: "bits that are no number"
+    args: ["ssh-keygen", "-t", "rsa", "-b", "x", "-N", "", "-f", "x"]
+  - name: "a file that is there"
+    args: ["ssh-keygen", "-t", "ed25519", "-N", "", "-f", "ed"]
+    stdin: "n\n"
+    env: ["TZ=UTC"]
+    files:
+      - path: "ed"
+        data: *ed
+        mode: "600"
+  - name: "a folder that is not there"
+    args: ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", "no/x"]
+  - name: "export to PKCS8"
+    args: ["ssh-keygen", "-e", "-m", "PKCS8", "-f", "rsa.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "rsa.pub"
+        data: *rsa_pub
+        mode: "644"
+  - name: "export to PEM"
+    args: ["ssh-keygen", "-e", "-m", "PEM", "-f", "rsa.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "rsa.pub"
+        data: *rsa_pub
+        mode: "644"
+  - name: "export of ECDSA to PKCS8"
+    args: ["ssh-keygen", "-e", "-m", "PKCS8", "-f", "ec.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ec.pub"
+        data: *ec_pub
+        mode: "644"
+  - name: "export of Ed25519 to PEM"
+    args: ["ssh-keygen", "-e", "-m", "PEM", "-f", "ed.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ed.pub"
+        data: *ed_pub
+        mode: "644"
+  - name: "export to a bad format"
+    args: ["ssh-keygen", "-e", "-m", "dog", "-f", "ed.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ed.pub"
+        data: *ed_pub
+        mode: "644"
+  - name: "import from RFC 4716"
+    args: ["ssh-keygen", "-i", "-f", "ed.rfc"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ed.rfc"
+        data: &ed_rfc |
+          ---- BEGIN SSH2 PUBLIC KEY ----
+          Comment: "256-bit ED25519, converted by user@host from OpenSSH"
+          AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+          ---- END SSH2 PUBLIC KEY ----
+        mode: "644"
+  - name: "import from PKCS8"
+    args: ["ssh-keygen", "-i", "-m", "PKCS8", "-f", "rsa.pkcs8"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "rsa.pkcs8"
+        data: &rsa_pkcs8 |
+          -----BEGIN PUBLIC KEY-----
+          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5T2snqVua5YYxYzL+0rs
+          /OUalHDG/5DLR7hEjz38cCL8gPgP3vPZ+29uou8J/ZedXbE1lbr1IxTZfyC+ytt1
+          NmqCg6tE96mkyjKVTiUopjilwlt0BlojysYR1nspSDoAVBgklt+dLHi7kykjh4N4
+          tDDLJfYmwtnZxMwEXVdacePopS4R00p5RQ199tByPSYkqg7cCvUW/lq/0CX5/Ifq
+          m/B7hXkRvKRebH638dAq7JU/eVVoy7opOhogsbbMFuJ2DtmKp7UnIFpbvl0fzSin
+          FXgys3/00Z/4Anflig7ckK3xcvYcSzer26HAuALTV519m09YSl6DYfuCL1Fhda6f
+          UQIDAQAB
+          -----END PUBLIC KEY-----
+        mode: "644"
+  - name: "import of ECDSA from PKCS8"
+    args: ["ssh-keygen", "-i", "-m", "PKCS8", "-f", "ec.pkcs8"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ec.pkcs8"
+        data: &ec_pkcs8 |
+          -----BEGIN PUBLIC KEY-----
+          MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEfiliX4ElEAjFAkeB2/x1nraJzby+s9GV
+          Ef4m7+knm23dl9D6iV4PDyNXzFBY6dQPyqGJwGgxzw8AtoN6SxC/7ifbqBlqcJPU
+          aQS/jn5pomTVpgRcC/Mpr5SMWQXUva9R
+          -----END PUBLIC KEY-----
+        mode: "644"
+  - name: "import from PEM"
+    args: ["ssh-keygen", "-i", "-m", "PEM", "-f", "rsa.pem"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "rsa.pem"
+        data: &rsa_pem |
+          -----BEGIN RSA PUBLIC KEY-----
+          MIIBCgKCAQEA5T2snqVua5YYxYzL+0rs/OUalHDG/5DLR7hEjz38cCL8gPgP3vPZ
+          +29uou8J/ZedXbE1lbr1IxTZfyC+ytt1NmqCg6tE96mkyjKVTiUopjilwlt0Bloj
+          ysYR1nspSDoAVBgklt+dLHi7kykjh4N4tDDLJfYmwtnZxMwEXVdacePopS4R00p5
+          RQ199tByPSYkqg7cCvUW/lq/0CX5/Ifqm/B7hXkRvKRebH638dAq7JU/eVVoy7op
+          OhogsbbMFuJ2DtmKp7UnIFpbvl0fzSinFXgys3/00Z/4Anflig7ckK3xcvYcSzer
+          26HAuALTV519m09YSl6DYfuCL1Fhda6fUQIDAQAB
+          -----END RSA PUBLIC KEY-----
+        mode: "644"
+  - name: "import of a file with no key"
+    args: ["ssh-keygen", "-i", "-f", "msg"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "msg"
+        data: &msg |
+          hello
+        mode: "644"
+  - name: "import of a missing file"
+    args: ["ssh-keygen", "-i", "-f", "none"]
+  - name: "find a host"
+    args: ["ssh-keygen", "-F", "plain.example", "-f", "known"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "known"
+        data: *known
+        mode: "644"
+  - name: "find an address"
+    args: ["ssh-keygen", "-F", "10.0.0.1", "-f", "known"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "known"
+        data: *known
+        mode: "644"
+  - name: "find a host with a port"
+    args: ["ssh-keygen", "-F", "[port.example]:2222", "-f", "known"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "known"
+        data: *known
+        mode: "644"
+  - name: "find a host of an authority"
+    args: ["ssh-keygen", "-F", "a.ca.example", "-f", "known"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "known"
+        data: *known
+        mode: "644"
+  - name: "find a revoked host"
+    args: ["ssh-keygen", "-F", "bad.example", "-f", "known"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "known"
+        data: *known
+        mode: "644"
+  - name: "find a host that is not there"
+    args: ["ssh-keygen", "-F", "none.example", "-f", "known"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "known"
+        data: *known
+        mode: "644"
+  - name: "find a hashed host"
+    args: ["ssh-keygen", "-F", "plain.example", "-f", "hashed"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "hashed"
+        data: &hashed |
+          |1|VEP8Vde6dDDRLCqvFfjqPaG8xMk=|d6R6j/ZA/RqlR+AtP8A8f8ldO2k= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+          |1|1/X68h3YlsNxtx9ORtT/lhV8st0=|HlZH2SpC6dSYdrKBwp75lsJFVtw= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+          # note
+          |1|+JCjr3DtpptBs0PcjFVm6zXwEwU=|5GehFJ2fE8OFnHaa8ARKx3PG4U0= ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH4pYl+BJRAIxQJHgdv8dZ62ic28vrPRlRH+Ju/pJ5tt3ZfQ+oleDw8jV8xQWOnUD8qhicBoMc8PALaDeksQv+4n26gZanCT1GkEv45+aaJk1aYEXAvzKa+UjFkF1L2vUQ==
+          @cert-authority *.ca.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo
+          @revoked bad.example ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDlPayepW5rlhjFjMv7Suz85RqUcMb/kMtHuESPPfxwIvyA+A/e89n7b26i7wn9l51dsTWVuvUjFNl/IL7K23U2aoKDq0T3qaTKMpVOJSimOKXCW3QGWiPKxhHWeylIOgBUGCSW350seLuTKSOHg3i0MMsl9ibC2dnEzARdV1px4+ilLhHTSnlFDX320HI9JiSqDtwK9Rb+Wr/QJfn8h+qb8HuFeRG8pF5sfrfx0CrslT95VWjLuik6GiCxtswW4nYO2YqntScgWlu+XR/NKKcVeDKzf/TRn/gCd+WKDtyQrfFy9hxLN6vbocC4AtNXnX2bT1hKXoNh+4IvUWF1rp9R
+        mode: "644"
+  - name: "find a hashed host with a port"
+    args: ["ssh-keygen", "-F", "[port.example]:2222", "-f", "hashed"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "hashed"
+        data: *hashed
+        mode: "644"
+  - name: "find with fingerprints"
+    args: ["ssh-keygen", "-l", "-F", "plain.example", "-f", "known"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "known"
+        data: *known
+        mode: "644"
+  - name: "find with randomart"
+    args: ["ssh-keygen", "-lv", "-F", "10.0.0.1", "-f", "hashed"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "hashed"
+        data: *hashed
+        mode: "644"
+  - name: "find quietly"
+    args: ["ssh-keygen", "-q", "-F", "plain.example", "-f", "known"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "known"
+        data: *known
+        mode: "644"
+  - name: "find in a missing file"
+    args: ["ssh-keygen", "-F", "a", "-f", "none"]
+  - name: "remove a host"
+    args: ["ssh-keygen", "-R", "plain.example", "-f", "known"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "known"
+        data: *known
+        mode: "644"
+  - name: "remove a hashed host"
+    args: ["ssh-keygen", "-R", "plain.example", "-f", "hashed"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "hashed"
+        data: *hashed
+        mode: "644"
+  - name: "remove a host that is not there"
+    args: ["ssh-keygen", "-R", "none.example", "-f", "known"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "known"
+        data: *known
+        mode: "644"
+  - name: "find in a damaged file"
+    args: ["ssh-keygen", "-F", "a.example", "-f", "k"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "k"
+        data: "a.example ssh-ed25519 AAAA\nb.example\n"
+        mode: "644"
+  - name: "hash a hashed file"
+    args: ["ssh-keygen", "-H", "-f", "hashed"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "hashed"
+        data: *hashed
+        mode: "644"
+  - name: "print a certificate of a user"
+    args: ["ssh-keygen", "-L", "-f", "user-cert.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "user-cert.pub"
+        data: *user_cert_pub
+        mode: "644"
+  - name: "print a certificate of a host"
+    args: ["ssh-keygen", "-L", "-f", "host-cert.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "host-cert.pub"
+        data: &host_cert_pub |
+          ssh-ed25519-cert-v01@openssh.com AAAAIHNzaC1lZDI1NTE5LWNlcnQtdjAxQG9wZW5zc2guY29tAAAAICB7ZMyrngvMjtGIs9dYPfswoed978pNmo3V5FN53itxAAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMzAAAAAAAAAAAAAAACAAAABGhvc3QAAAANAAAACWguZXhhbXBsZQAAAAAAAAAA//////////8AAAAAAAAAAAAAAAAAAAAzAAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdoAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEBttIY8nFdKubX9CpOutGlxwBDYWCyy/N9fo7evLLhgFd+G/BIkbc1kIHvqprv8JCweorLYajH0ATHeA0kRm2QM ed key
+        mode: "644"
+  - name: "print a key that is no certificate"
+    args: ["ssh-keygen", "-L", "-f", "ed.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ed.pub"
+        data: *ed_pub
+        mode: "644"
+  - name: "print a missing certificate"
+    args: ["ssh-keygen", "-L", "-f", "none"]
+  - name: "sign with no identity"
+    args: ["ssh-keygen", "-s", "ca", "ed.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ca"
+        data: &ca |
+          -----BEGIN OPENSSH PRIVATE KEY-----
+          b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+          QyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaAAAAIgoVNaOKFTW
+          jgAAAAtzc2gtZWQyNTUxOQAAACCrySJDBFgusVKcBZslA5pS/LKkBZDVxFZb7DRtaxiHaA
+          AAAEAbkms9EMoFeiqTzmbszQ0ooZNbcVsv0aqG45EgrnYdtKvJIkMEWC6xUpwFmyUDmlL8
+          sqQFkNXEVlvsNG1rGIdoAAAAAmNhAQID
+          -----END OPENSSH PRIVATE KEY-----
+        mode: "600"
+      - path: "ed.pub"
+        data: *ed_pub
+        mode: "644"
+  - name: "sign with a missing authority"
+    args: ["ssh-keygen", "-s", "none", "-I", "id", "ed.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ed.pub"
+        data: *ed_pub
+        mode: "644"
+  - name: "sign a missing key"
+    args: ["ssh-keygen", "-s", "ca", "-I", "id", "none.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ca"
+        data: *ca
+        mode: "600"
+  - name: "sign a certificate"
+    args: ["ssh-keygen", "-s", "ca", "-I", "id", "user-cert.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ca"
+        data: *ca
+        mode: "600"
+      - path: "user-cert.pub"
+        data: *user_cert_pub
+        mode: "644"
+  - name: "sign with a bad validity"
+    args: ["ssh-keygen", "-s", "ca", "-I", "id", "-V", "dog", "ed.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ca"
+        data: *ca
+        mode: "600"
+      - path: "ed.pub"
+        data: *ed_pub
+        mode: "644"
+  - name: "sign with a validity that ends first"
+    args: ["ssh-keygen", "-s", "ca", "-I", "id", "-V", "20300101:20200101", "ed.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ca"
+        data: *ca
+        mode: "600"
+      - path: "ed.pub"
+        data: *ed_pub
+        mode: "644"
+  - name: "sign with a bad serial"
+    args: ["ssh-keygen", "-s", "ca", "-I", "id", "-z", "x", "ed.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ca"
+        data: *ca
+        mode: "600"
+      - path: "ed.pub"
+        data: *ed_pub
+        mode: "644"
+  - name: "sign with a bad option"
+    args: ["ssh-keygen", "-s", "ca", "-I", "id", "-O", "dog", "ed.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ca"
+        data: *ca
+        mode: "600"
+      - path: "ed.pub"
+        data: *ed_pub
+        mode: "644"
+  - name: "sign with an open mode"
+    skipos: *modes
+    args: ["ssh-keygen", "-s", "ca", "-I", "id", "ed.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ca"
+        data: *ca
+        mode: "644"
+      - path: "ed.pub"
+        data: *ed_pub
+        mode: "644"
+  - name: "sign the standard input"
+    args: ["ssh-keygen", "-Y", "sign", "-n", "file", "-f", "ed"]
+    stdin: "hello\n"
+    env: ["TZ=UTC"]
+    files:
+      - path: "ed"
+        data: *ed
+        mode: "600"
+  - name: "sign with SHA256"
+    args: ["ssh-keygen", "-Y", "sign", "-n", "file", "-O", "hashalg=sha256", "-f", "ed"]
+    stdin: "hello\n"
+    env: ["TZ=UTC"]
+    files:
+      - path: "ed"
+        data: *ed
+        mode: "600"
+  - name: "sign with RSA"
+    args: ["ssh-keygen", "-Y", "sign", "-n", "file", "-f", "rsa"]
+    stdin: "hello\n"
+    env: ["TZ=UTC"]
+    files:
+      - path: "rsa"
+        data: *rsa
+        mode: "600"
+  - name: "sign a file"
+    args: ["ssh-keygen", "-Y", "sign", "-n", "file", "-f", "ed", "msg"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ed"
+        data: *ed
+        mode: "600"
+      - path: "msg"
+        data: *msg
+        mode: "644"
+  - name: "sign a missing file"
+    args: ["ssh-keygen", "-Y", "sign", "-n", "file", "-f", "ed", "none"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ed"
+        data: *ed
+        mode: "600"
+  - name: "sign with no namespace"
+    args: ["ssh-keygen", "-Y", "sign", "-f", "ed"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ed"
+        data: *ed
+        mode: "600"
+  - name: "check a signature"
+    args: ["ssh-keygen", "-Y", "check-novalidate", "-n", "file", "-s", "msg.sig"]
+    stdin: "hello\n"
+    env: ["TZ=UTC"]
+    files:
+      - path: "msg.sig"
+        data: &msg_sig |
+          -----BEGIN SSH SIGNATURE-----
+          U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgBzae1tC5GHVkDmyBeim8zz1zG0
+          NPhYOdcde1TIqFEzMAAAAEZmlsZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUx
+          OQAAAEDTSLOWWHPgsEvh1AJYwUxelSIKvM+8+4PHEPAnJHtEBuNdnB90p0ZgQsc3C0s6A4
+          9oJzhVpJ9KUCONyU22/coO
+          -----END SSH SIGNATURE-----
+        mode: "644"
+  - name: "check a signature of another text"
+    args: ["ssh-keygen", "-Y", "check-novalidate", "-n", "file", "-s", "msg.sig"]
+    stdin: "other\n"
+    env: ["TZ=UTC"]
+    files:
+      - path: "msg.sig"
+        data: *msg_sig
+        mode: "644"
+  - name: "check a signature of another namespace"
+    args: ["ssh-keygen", "-Y", "check-novalidate", "-n", "mail", "-s", "msg.sig"]
+    stdin: "hello\n"
+    env: ["TZ=UTC"]
+    files:
+      - path: "msg.sig"
+        data: *msg_sig
+        mode: "644"
+  - name: "check a missing signature"
+    args: ["ssh-keygen", "-Y", "check-novalidate", "-n", "file", "-s", "none"]
+    stdin: "hello\n"
+    env: ["TZ=UTC"]
+    files:
+  - name: "check a file that is no signature"
+    args: ["ssh-keygen", "-Y", "check-novalidate", "-n", "file", "-s", "msg"]
+    stdin: "hello\n"
+    env: ["TZ=UTC"]
+    files:
+      - path: "msg"
+        data: *msg
+        mode: "644"
+  - name: "verify a signature"
+    args: ["ssh-keygen", "-Y", "verify", "-n", "file", "-f", "signers", "-I", "alice@example", "-s", "msg.sig"]
+    stdin: "hello\n"
+    env: ["TZ=UTC"]
+    files:
+      - path: "signers"
+        data: &signers |
+          alice@example namespaces="file" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+          *@ca.example cert-authority ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvJIkMEWC6xUpwFmyUDmlL8sqQFkNXEVlvsNG1rGIdo
+          old@example valid-before="20200101" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAc2ntbQuRh1ZA5sgXopvM89cxtDT4WDnXHXtUyKhRMz
+        mode: "644"
+      - path: "msg.sig"
+        data: *msg_sig
+        mode: "644"
+  - name: "verify quietly"
+    args: ["ssh-keygen", "-q", "-Y", "verify", "-n", "file", "-f", "signers", "-I", "alice@example", "-s", "msg.sig"]
+    stdin: "hello\n"
+    env: ["TZ=UTC"]
+    files:
+      - path: "signers"
+        data: *signers
+        mode: "644"
+      - path: "msg.sig"
+        data: *msg_sig
+        mode: "644"
+  - name: "verify another identity"
+    args: ["ssh-keygen", "-Y", "verify", "-n", "file", "-f", "signers", "-I", "bob@example", "-s", "msg.sig"]
+    stdin: "hello\n"
+    env: ["TZ=UTC"]
+    files:
+      - path: "signers"
+        data: *signers
+        mode: "644"
+      - path: "msg.sig"
+        data: *msg_sig
+        mode: "644"
+  - name: "verify an expired identity"
+    args: ["ssh-keygen", "-Y", "verify", "-n", "file", "-f", "signers", "-I", "old@example", "-O", "verify-time=20250101", "-s", "msg.sig"]
+    stdin: "hello\n"
+    env: ["TZ=UTC"]
+    files:
+      - path: "signers"
+        data: *signers
+        mode: "644"
+      - path: "msg.sig"
+        data: *msg_sig
+        mode: "644"
+  - name: "verify another text"
+    args: ["ssh-keygen", "-Y", "verify", "-n", "file", "-f", "signers", "-I", "alice@example", "-s", "msg.sig"]
+    stdin: "other\n"
+    env: ["TZ=UTC"]
+    files:
+      - path: "signers"
+        data: *signers
+        mode: "644"
+      - path: "msg.sig"
+        data: *msg_sig
+        mode: "644"
+  - name: "verify a revoked key"
+    args: ["ssh-keygen", "-Y", "verify", "-n", "file", "-f", "signers", "-I", "alice@example", "-r", "ed.pub", "-s", "msg.sig"]
+    stdin: "hello\n"
+    env: ["TZ=UTC"]
+    files:
+      - path: "signers"
+        data: *signers
+        mode: "644"
+      - path: "msg.sig"
+        data: *msg_sig
+        mode: "644"
+      - path: "ed.pub"
+        data: *ed_pub
+        mode: "644"
+  - name: "verify with no identity"
+    args: ["ssh-keygen", "-Y", "verify", "-n", "file", "-f", "signers", "-s", "msg.sig"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "signers"
+        data: *signers
+        mode: "644"
+      - path: "msg.sig"
+        data: *msg_sig
+        mode: "644"
+  - name: "find the principals"
+    args: ["ssh-keygen", "-Y", "find-principals", "-f", "signers", "-s", "msg.sig"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "signers"
+        data: *signers
+        mode: "644"
+      - path: "msg.sig"
+        data: *msg_sig
+        mode: "644"
+  - name: "match the principals"
+    args: ["ssh-keygen", "-Y", "match-principals", "-f", "signers", "-I", "x@ca.example"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "signers"
+        data: *signers
+        mode: "644"
+  - name: "match no principals"
+    args: ["ssh-keygen", "-Y", "match-principals", "-f", "signers", "-I", "nobody"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "signers"
+        data: *signers
+        mode: "644"
+  - name: "an unknown operation of a signature"
+    args: ["ssh-keygen", "-Y", "dog", "-n", "x", "-f", "ed"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ed"
+        data: *ed
+        mode: "600"
+  - name: "the records of DNS"
+    args: ["ssh-keygen", "-r", "host.example", "-f", "ed.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ed.pub"
+        data: *ed_pub
+        mode: "644"
+  - name: "the generic records of DNS"
+    args: ["ssh-keygen", "-r", "host.example", "-g", "-f", "ec.pub"]
+    env: ["TZ=UTC"]
+    files:
+      - path: "ec.pub"
+        data: *ec_pub
+        mode: "644"
+  - name: "the records of DNS of a missing file"
+    args: ["ssh-keygen", "-r", "host.example", "-f", "none"]

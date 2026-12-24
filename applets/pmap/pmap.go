@@ -252,7 +252,7 @@ func modeText(perms string) string {
 
 // mapName names the map m: the base name of its file, its whole path with
 // -p, or a name in brackets for a map without a file. stack is the start
-// of the stack of the process.
+// of the stack of the process, or 0 on a system that only names the map.
 func (o *options) mapName(m mapping, stack uint64) string {
 	if o.kernel && m.name != "" && !strings.Contains(m.name, "/") {
 		return m.name
@@ -266,7 +266,7 @@ func (o *options) mapName(m mapping, stack uint64) string {
 		}
 		return m.name[i:]
 	}
-	if stack >= m.start && stack <= m.end {
+	if stack >= m.start && stack <= m.end || m.name == "[stack]" {
 		return "  [ stack ]"
 	}
 	return "  [ anon ]"

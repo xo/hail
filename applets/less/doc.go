@@ -22,7 +22,9 @@ type doc struct {
 	r    io.Reader
 	// closer closes a file that less opened, or is nil.
 	closer io.Closer
-	data   []byte
+	// filtered is the program whose output less shows, or nil.
+	filtered Filtered
+	data     []byte
 	// eof is true after a read gave the end of the input, and err holds
 	// an error of a read.
 	eof bool
@@ -102,12 +104,17 @@ func newDoc(name string, r io.Reader, closer io.Closer, pipe bool) *doc {
 	return &doc{name: name, r: r, closer: closer, lines: []int64{0}, top: -1, known: -1, pipe: pipe}
 }
 
-// close closes the file of d, when less opened it.
-func (d *doc) close() {
+// close closes the file of d, when less opened it. It returns the status of
+// the program that filters d, or 0.
+func (d *doc) close() int {
 	if d.closer != nil {
 		_ = d.closer.Close()
 		d.closer = nil
 	}
+	if d.filtered != nil {
+		return d.filtered.Close()
+	}
+	return 0
 }
 
 // readMore reads one more chunk. It returns false at the end of the input

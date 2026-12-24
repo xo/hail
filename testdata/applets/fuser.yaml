@@ -7,22 +7,24 @@ cases:
   - name: a file that does not exist
     args: [fuser, nofile]
   - name: a file that no process uses
+    skipos: &nofiles {dragonfly: "hail does not read the processes of DragonFly BSD", netbsd: "NetBSD does not tell which file a descriptor has open, and fuser says so", openbsd: "hail does not read the processes of OpenBSD"}
     args: [fuser, f]
     files:
       - path: f
   - name: a file that no process uses, with all
-    skipos: &skip1 {darwin: "macOS has no /proc, where the applet reads the processes", windows: "Windows has no /proc, where the applet reads the processes"}
+    skipos: *nofiles
     args: [fuser, -a, f]
     files:
       - path: f
   - name: a file that no process uses, verbose
+    skipos: *nofiles
     args: [fuser, -v, f]
     files:
       - path: f
   - name: two files that do not exist
     args: [fuser, -u, nofile, nofile2]
   - name: the list of signals
-    skipos: &skip2 {darwin: "macOS numbers and names its signals in another way than Linux", windows: "Windows has no signals. hail names the signals of Linux there, without the real-time signals and the second names CLD and POLL"}
+    skipos: &skip2 {dragonfly: "DragonFly BSD numbers and names its signals in another way than Linux", darwin: "macOS numbers and names its signals in another way than Linux", freebsd: "FreeBSD numbers and names its signals in another way than Linux", netbsd: "NetBSD numbers and names its signals in another way than Linux", openbsd: "OpenBSD numbers and names its signals in another way than Linux", windows: "Windows has no signals. hail names the signals of Linux there, without the real-time signals and the second names CLD and POLL"}
     args: [fuser, -l]
   - name: a port that is not a number
     args: [fuser, -n, tcp, x]
@@ -31,6 +33,7 @@ cases:
     files:
       - path: f
   - name: a signal and kill, on a file that no process uses
+    skipos: *nofiles
     args: [fuser, -k, -HUP, f]
     files:
       - path: f

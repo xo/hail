@@ -1,4 +1,4 @@
-//go:build !unix || wasip2
+//go:build (!unix && !windows) || wasip2
 
 package applet
 

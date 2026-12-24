@@ -108,6 +108,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return res
 	}
 	switch {
+	case o.verbose && o.quiet:
+		usage("options -l and -s are incompatible")
+		return applet.Exit(2)
 	case len(ops) == 0:
 		usage("missing operand after %s", inv.Quote(inv.Args[len(inv.Args)-1]))
 		return applet.Exit(2)
@@ -230,9 +233,7 @@ func (c *comparer) run(ctx context.Context) applet.Result {
 	}
 	for i, in := range ins {
 		if in.dir {
-			if !o.quiet {
-				inv.Error(&fs.PathError{Op: "read", Path: c.names[i], Err: syscall.EISDIR})
-			}
+			inv.Error(&fs.PathError{Op: "read", Path: c.names[i], Err: syscall.EISDIR})
 			return applet.Exit(2)
 		}
 	}

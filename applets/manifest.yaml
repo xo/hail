@@ -45,6 +45,11 @@ releases:
   busybox: "1.38.0"
 
 references:
+  7zip:
+    program: 7-Zip
+    release: "26.06"
+    license: LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause
+    arch: 7zip
   attr:
     program: attr
     release: "2.6.0"
@@ -60,6 +65,11 @@ references:
     release: "2.47"
     license: GPL-2.0-or-later GPL-3.0-or-later LGPL-2.0-or-later LGPL-3.0-or-later GFDL-1.3 FSFAP
     arch: binutils
+  brotli:
+    program: brotli
+    release: "1.2.1"
+    license: MIT
+    arch: brotli
   bzip2:
     program: bzip2
     release: "1.0.8"
@@ -177,6 +187,16 @@ references:
     release: "0.32"
     license: GPL
     arch: lsscsi
+  lz4:
+    program: LZ4
+    release: "1.11.1"
+    license: GPL-2.0-or-later
+    arch: lz4
+  lzip:
+    program: lzip
+    release: "1.26"
+    license: GPL-2.0-or-later
+    arch: lzip
   lzop:
     program: lzop
     release: "1.04"
@@ -187,6 +207,11 @@ references:
     release: "0.70"
     license: GPL
     arch: moreutils
+  ncompress:
+    program: ncompress
+    release: "5.0"
+    license: LicenseRef-Public-Domain
+    arch: ncompress
   ncurses:
     program: ncurses
     release: "6.6"
@@ -202,6 +227,11 @@ references:
     release: "1.239_1"
     license: BSD-2-Clause BSD-3-Clause
     arch: openbsd-netcat
+  openssh:
+    program: OpenSSH
+    release: "10.6p2"
+    license: 0BSD BSD-2-Clause BSD-3-Clause ISC LicenseRef-Public-Domain MIT
+    arch: openssh
   patch:
     program: GNU patch
     release: "2.8.1"
@@ -315,6 +345,11 @@ references:
     # later. internal/zcase pins the same commit and the SHA-256 of z.sh.
     commit: "d37a763a6a30e1b32766fecc3b8ffd6127f8a0fd"
     license: WTFPL
+  zstd:
+    program: Zstandard
+    release: "1.6.0"
+    license: BSD-3-Clause GPL-2.0-only
+    arch: zstd
 
 suites:
   busybox: "The testsuite of BusyBox 1.38.0, under testsuite/ of its release."
@@ -338,6 +373,12 @@ suites:
   xz: "The tests of XZ Utils 5.8.5, from its release."
 
 applets:
+  - name: 7z
+    lists: [other]
+    tier: "3"
+    reference: 7zip
+    package: sevenzip
+    reason: "The maintainer asked for 7z. It has its own reader and writer of .7z, and its bytes can differ from those of 7-Zip, while each reads what the other writes (D63)."
   - name: "["
     lists: [coreutils, busybox]
     tier: Builtin
@@ -372,10 +413,11 @@ applets:
     reason: "Kernel modules, devices and clocks, as root."
   - name: ar
     lists: [busybox]
-    tier: Later
+    tier: "3"
     reference: binutils
+    package: ar
     suites: [busybox]
-    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+    reason: "The format is small, and the applet reads and writes it itself. debug/elf of Go gives the symbols of the table that a linker reads."
   - name: arch
     lists: [coreutils, busybox]
     tier: "1"
@@ -485,6 +527,13 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: brotli
+    lists: [other]
+    tier: "3"
+    reference: brotli
+    package: brotli
+    job: stdin
+    reason: "It runs github.com/andybalholm/brotli, a pure Go port of the library of brotli. The compressed bytes can differ from those of brotli, which D63 allows. Each program reads what the other writes, and the flags, names, messages and statuses are those of brotli. It has no dictionary (-D)."
   - name: bunzip2
     lists: [busybox]
     tier: "2"
@@ -505,6 +554,27 @@ applets:
     job: stdin
     suites: [busybox, toybox]
     reason: "Go decompresses both formats, and the output is the same bytes."
+  - name: bzcmp
+    lists: [other]
+    tier: "3"
+    reference: bzip2
+    package: zwrap
+    job: stdin
+    reason: "It runs the applet cmp on the uncompressed contents of files, through a pipe in the process. The reference is a script of the shell."
+  - name: bzdiff
+    lists: [other]
+    tier: "3"
+    reference: bzip2
+    package: zwrap
+    job: stdin
+    reason: "It runs the applet diff on the uncompressed contents of files, through a pipe in the process. The reference is a script of the shell."
+  - name: bzgrep
+    lists: [other]
+    tier: "3"
+    reference: bzip2
+    package: zwrap
+    job: stdin
+    reason: "It runs the applet grep on the uncompressed contents of files, through a pipe in the process. The reference is a script of the shell."
   - name: bzip2
     lists: [busybox]
     tier: "2"
@@ -512,6 +582,20 @@ applets:
     package: bzip2
     job: stdin
     reason: "It compresses with a copy of the writer of github.com/dsnet/compress/bzip2 in applets/bzip2/internal/bzip2w. The compressed bytes differ from those of bzip2, which D63 allows. Each program reads what the other writes, and the flags, names, messages and statuses are those of bzip2 (W156)."
+  - name: bzless
+    lists: [other]
+    tier: "3"
+    reference: bzip2
+    package: zwrap
+    job: stdin
+    reason: "It runs the applet less on the uncompressed contents of files, through a pipe in the process. The reference is a script of the shell."
+  - name: bzmore
+    lists: [other]
+    tier: "3"
+    reference: bzip2
+    package: zwrap
+    job: stdin
+    reason: "It runs the applet more on the uncompressed contents of files, through a pipe in the process. The reference is a script of the shell."
   - name: cal
     lists: [busybox]
     tier: "2"
@@ -635,6 +719,13 @@ applets:
     package: comm
     suites: [coreutils, busybox, toybox]
     reason: "Fields and `--check-order`. Only the C locale at first, because the order of glibc in other locales is not in Go."
+  - name: compress
+    lists: [other]
+    tier: "2"
+    reference: ncompress
+    package: compress
+    job: stdin
+    reason: "The applet reads and writes the format .Z itself, because compress/lzw of Go stops at 12 bits. The compressed bytes are those of ncompress, except with -b 9."
   - name: conspy
     lists: [busybox]
     tier: Out
@@ -652,10 +743,11 @@ applets:
     reason: "Sparse files, reflinks, hard links, owners, times, extended attributes, `--backup`, the same file twice, and `mv` across file systems. `install -s` runs `strip`."
   - name: cpio
     lists: [busybox]
-    tier: Later
+    tier: "3"
     reference: cpio
+    package: cpio
     suites: [cpio, busybox, toybox]
-    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+    reason: "The formats of cpio are small, and the applet reads and writes them itself."
   - name: crc32
     lists: [busybox]
     tier: Out
@@ -699,6 +791,13 @@ applets:
     job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
+  - name: cygpath
+    lists: [other]
+    tier: "2"
+    package: cygpath
+    windows: true
+    spec: docs/decisions/D036-on-windows-the-shell-shows-a-path-as-git-bash-does-as-in-c-users.md
+    reason: "Scripts for Git Bash call it. The maintainer decided on 2026-12-25 that hail has the flags -u, -w and -m, on Windows only."
   - name: date
     lists: [coreutils, busybox]
     tier: "3"
@@ -1058,6 +1157,13 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: funzip
+    lists: [other]
+    tier: "3"
+    reference: unzip
+    package: zip
+    job: stdin
+    reason: "funzip of Info-ZIP UnZip 6.00: it writes the first member of a zip archive, or the data of a gzip file, to the standard output."
   - name: fuser
     lists: [busybox]
     tier: "2"
@@ -1553,6 +1659,20 @@ applets:
     tier: Later
     reference: usbutils
     reason: The names of devices come from databases of IDs that the image does not hold.
+  - name: lz4
+    lists: [other]
+    tier: "2"
+    reference: lz4
+    package: lz4
+    job: stdin
+    reason: "It reads and writes the formats of LZ4 with a package of hail, applets/internal/lz4. The compressed bytes differ from those of lz4, which D63 allows. Each program reads what the other writes, and the flags, names, messages and statuses are those of lz4."
+  - name: lz4cat
+    lists: [other]
+    tier: "2"
+    reference: lz4
+    package: lz4
+    job: stdin
+    reason: "It is lz4 -dcfm."
   - name: lzcat
     lists: [busybox]
     tier: "2"
@@ -1561,6 +1681,13 @@ applets:
     job: stdin
     suites: [xz]
     reason: "A decompressor on github.com/ulikunitz/xz, the module that github.com/xo/magic uses, which streams the exact bytes in bounded memory (W121). The applet reads the containers itself, for the messages of xz. It compresses as `xz` does (W156)."
+  - name: lzip
+    lists: [other]
+    tier: "3"
+    reference: lzip
+    package: lzip
+    job: stdin
+    reason: "It compresses with github.com/ulikunitz/xz/lzma, and decodes and lists the format itself, for the messages of lzip and for a dictionary that grows with the data. The compressed bytes differ from those of lzip, which D63 allows. Each program reads what the other writes, and the flags, names, messages and statuses are those of lzip."
   - name: lzma
     lists: [busybox]
     tier: "2"
@@ -2180,6 +2307,14 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: scp
+    lists: [other]
+    tier: "3"
+    job: always
+    browser: false
+    reference: openssh
+    package: scp
+    reason: "It copies files over the SFTP protocol, or over the old protocol of rcp with -O. It starts the program ssh for the connection, as OpenSSH does."
   - name: script
     lists: [busybox]
     tier: Later
@@ -2297,6 +2432,22 @@ applets:
     lists: [busybox]
     tier: Out
     reason: Supervisors of services.
+  - name: sftp
+    lists: [other]
+    tier: "3"
+    job: always
+    browser: false
+    reference: openssh
+    package: sftp
+    reason: "It copies files over the SFTP protocol, with commands or a batch file. It starts the program ssh for the connection, as OpenSSH does. It has no line editor."
+  - name: sftp-server
+    lists: [other]
+    tier: "3"
+    job: always
+    browser: false
+    reference: openssh
+    package: sftpserver
+    reason: "The server side of sftp and scp, which sshd starts for a client."
   - name: sh
     lists: [busybox]
     tier: Out
@@ -2405,6 +2556,46 @@ applets:
     package: sponge
     job: stdin
     reason: "The maintainer chose it on 2026-12-19 (W152). It reads the whole standard input, and then writes it to a file, or adds it with `-a`. It writes the file in place and not through a temporary file and a rename, so it keeps the file, its links and its mode."
+  - name: ssh
+    lists: [other]
+    tier: "3"
+    browser: false
+    reference: openssh
+    package: ssh
+    job: always
+    reason: "The maintainer chose the applet. It follows ssh of OpenSSH, on golang.org/x/crypto/ssh, with ssh_config, known_hosts, the agent, forwardings and jumps."
+  - name: ssh-add
+    lists: [other]
+    tier: "3"
+    job: always
+    browser: false
+    reference: openssh
+    package: sshadd
+    reason: "It gives keys to an agent, over a socket of Unix, and lists and removes them. It works with `ssh-agent` of OpenSSH and of hail. It has no keys of a FIDO device, no PKCS #11 and no constraints on the destination."
+  - name: ssh-agent
+    lists: [other]
+    tier: "3"
+    job: always
+    browser: false
+    reference: openssh
+    package: sshagent
+    reason: "It holds private keys in memory and signs with them. It goes on in the background as a new process of the same program, because a program in Go cannot fork. It has no keys of a FIDO device and no PKCS #11, and refuses a key with a constraint on the destination."
+  - name: ssh-keygen
+    lists: [other]
+    tier: "3"
+    job: always
+    browser: false
+    reference: openssh
+    package: sshkeygen
+    reason: "It makes, reads, changes and signs keys of the types Ed25519, ECDSA, RSA and ML-DSA-44 with Ed25519, and reads known_hosts. It has no keys of a FIDO device, no PKCS #11, no moduli and no lists of revoked keys (KRL)."
+  - name: sshd
+    lists: [other]
+    tier: "3"
+    browser: false
+    reference: openssh
+    package: sshd
+    job: always
+    reason: "The maintainer chose the applet. It follows sshd of OpenSSH, for the user that runs it only, with authorized_keys and the subsystem sftp. Under hail its sessions run in hail."
   - name: ssl_client
     lists: [busybox]
     tier: Out
@@ -2744,10 +2935,12 @@ applets:
     reason: "One system call each. `tty` names the terminal of the real descriptor behind the virtual one."
   - name: uncompress
     lists: [busybox]
-    tier: Later
-    reference: gzip
-    suites: [gzip, busybox]
-    reason: "Each needs a format that Go does not have, or a pure Go module whose output is not yet compared."
+    tier: "2"
+    reference: ncompress
+    package: compress
+    job: stdin
+    suites: [busybox]
+    reason: "It is compress -d of ncompress. The uncompress of Arch Linux is a script of GNU gzip."
   - name: unexpand
     lists: [coreutils, busybox]
     tier: "1"
@@ -2783,6 +2976,13 @@ applets:
     package: unlink
     suites: [coreutils]
     reason: Few options and no locale.
+  - name: unlz4
+    lists: [other]
+    tier: "2"
+    reference: lz4
+    package: lz4
+    job: stdin
+    reason: "It is lz4 -d."
   - name: unlzma
     lists: [busybox]
     tier: "2"
@@ -2819,6 +3019,13 @@ applets:
     package: zip
     suites: [busybox, toybox]
     reason: "archive/zip of Go reads the format. The applet lists, tests and extracts, and never writes outside the folder of the extraction, as tar does (W153)."
+  - name: unzstd
+    lists: [other]
+    tier: "2"
+    reference: zstd
+    package: zstd
+    job: stdin
+    reason: "It is zstd -d."
   - name: uptime
     lists: [coreutils, busybox]
     tier: "2"
@@ -2995,6 +3202,55 @@ applets:
     job: stdin
     suites: [xz, toybox]
     reason: "A decompressor on github.com/ulikunitz/xz, the module that github.com/xo/magic uses, which streams the exact bytes in bounded memory (W121). The applet reads the containers itself, for the messages of xz. It compresses as `xz` does (W156)."
+  - name: xzcmp
+    lists: [other]
+    tier: "3"
+    reference: xz
+    package: zwrap
+    job: stdin
+    reason: "It runs the applet cmp on the uncompressed contents of files, through a pipe in the process. The reference is a script of the shell."
+  - name: xzdiff
+    lists: [other]
+    tier: "3"
+    reference: xz
+    package: zwrap
+    job: stdin
+    reason: "It runs the applet diff on the uncompressed contents of files, through a pipe in the process. The reference is a script of the shell."
+  - name: xzegrep
+    lists: [other]
+    tier: "3"
+    reference: xz
+    package: zwrap
+    job: stdin
+    reason: "It runs the applet grep on the uncompressed contents of files, through a pipe in the process. The reference is a script of the shell."
+  - name: xzfgrep
+    lists: [other]
+    tier: "3"
+    reference: xz
+    package: zwrap
+    job: stdin
+    reason: "It runs the applet grep on the uncompressed contents of files, through a pipe in the process. The reference is a script of the shell."
+  - name: xzgrep
+    lists: [other]
+    tier: "3"
+    reference: xz
+    package: zwrap
+    job: stdin
+    reason: "It runs the applet grep on the uncompressed contents of files, through a pipe in the process. The reference is a script of the shell."
+  - name: xzless
+    lists: [other]
+    tier: "3"
+    reference: xz
+    package: zwrap
+    job: stdin
+    reason: "It runs the applet less on the uncompressed contents of files, through a pipe in the process. The reference is a script of the shell."
+  - name: xzmore
+    lists: [other]
+    tier: "3"
+    reference: xz
+    package: zwrap
+    job: stdin
+    reason: "It runs the applet more on the uncompressed contents of files, through a pipe in the process. The reference is a script of the shell."
   - name: "yes"
     lists: [coreutils, busybox]
     tier: "1"
@@ -3020,9 +3276,90 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: zcmp
+    lists: [other]
+    tier: "3"
+    reference: gzip
+    package: zwrap
+    job: stdin
+    reason: "It runs the applet cmp on the uncompressed contents of files, through a pipe in the process. The reference is a script of the shell."
+  - name: zdiff
+    lists: [other]
+    tier: "3"
+    reference: gzip
+    package: zwrap
+    job: stdin
+    reason: "It runs the applet diff on the uncompressed contents of files, through a pipe in the process. The reference is a script of the shell."
+  - name: zegrep
+    lists: [other]
+    tier: "3"
+    reference: gzip
+    package: zwrap
+    job: stdin
+    reason: "It runs the applet grep on the uncompressed contents of files, through a pipe in the process. The reference is a script of the shell."
+  - name: zfgrep
+    lists: [other]
+    tier: "3"
+    reference: gzip
+    package: zwrap
+    job: stdin
+    reason: "It runs the applet grep on the uncompressed contents of files, through a pipe in the process. The reference is a script of the shell."
+  - name: zforce
+    lists: [other]
+    tier: "3"
+    reference: gzip
+    package: zwrap
+    reason: "It gives each gzip file the suffix .gz."
+  - name: zgrep
+    lists: [other]
+    tier: "3"
+    reference: gzip
+    package: zwrap
+    job: stdin
+    reason: "It runs the applet grep on the uncompressed contents of files, through a pipe in the process. The reference is a script of the shell."
   - name: zip
     lists: [other]
     tier: "3"
     reference: zip
     package: zip
     reason: "The maintainer asked for zip on 2026-12-19. It writes with archive/zip of Go, and its bytes can differ from those of Info-ZIP, while each reads what the other writes (D63, W153)."
+  - name: zipinfo
+    lists: [other]
+    tier: "3"
+    reference: unzip
+    package: zip
+    reason: "zipinfo of Info-ZIP UnZip 6.00. unzip -Z runs the same code."
+  - name: zless
+    lists: [other]
+    tier: "3"
+    reference: gzip
+    package: zwrap
+    job: stdin
+    reason: "It runs the applet less on the uncompressed contents of files, through a pipe in the process. The reference is a script of the shell."
+  - name: zmore
+    lists: [other]
+    tier: "3"
+    reference: gzip
+    package: zwrap
+    job: stdin
+    reason: "It runs the applet more on the uncompressed contents of files, through a pipe in the process. The reference is a script of the shell."
+  - name: znew
+    lists: [other]
+    tier: "3"
+    reference: gzip
+    package: zwrap
+    reason: "It compresses .Z files again as .gz files. The applet gzip reads the .Z files."
+  - name: zstd
+    lists: [other]
+    tier: "2"
+    reference: zstd
+    package: zstd
+    job: stdin
+    reason: "It reads and writes the format of Zstandard with github.com/klauspost/compress. The compressed bytes differ from those of zstd, which D63 allows. Each program reads what the other writes, and the flags, names, messages and statuses are those of zstd."
+  - name: zstdcat
+    lists: [other]
+    tier: "2"
+    reference: zstd
+    package: zstd
+    job: stdin
+    reason: "It is zstd -dcfq."

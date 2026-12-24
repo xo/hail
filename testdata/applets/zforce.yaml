@@ -1,0 +1,68 @@
+# The cases of the applet zforce. internal/cmd/appletgolden records the answers
+# of zforce of GNU gzip 1.15 to them in golden/zforce.yaml. Compressed files are in base64.
+cases:
+  - name: "a gzip file"
+    args: ["zforce", "a"]
+    files:
+      - {path: "a", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a plain file"
+    args: ["zforce", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a file with the suffix"
+    args: ["zforce", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "other suffixes"
+    args: ["zforce", "a-gz", "a.z", "a-z", "a.tgz", "a.taz"]
+    files:
+      - {path: "a-gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "a.z", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "a-z", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "a.tgz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "a.taz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a suffix that it does not know"
+    args: ["zforce", "a.Z"]
+    files:
+      - {path: "a.Z", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a missing file"
+    args: ["zforce", "nof"]
+  - name: "a folder"
+    args: ["zforce", "d"]
+    files:
+      - {path: "d", dir: true}
+  - name: "no file"
+    args: ["zforce"]
+  - name: "two files"
+    args: ["zforce", "a", "n", "b"]
+    files:
+      - {path: "a", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "n", data64: "H4sIAAAAAAAC/8vPSwUA8YZsegMAAAA="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "a missing file and a file"
+    args: ["zforce", "nof", "a"]
+    files:
+      - {path: "a", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a new name that is there"
+    args: ["zforce", "a"]
+    files:
+      - {path: "a", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"}
+  - name: "a link"
+    args: ["zforce", "l"]
+    files:
+      - {path: "l", link: "a"}
+      - {path: "a", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a file in a folder"
+    args: ["zforce", "d/a"]
+    files:
+      - {path: "d", dir: true}
+      - {path: "d/a", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "an empty file"
+    args: ["zforce", "empty"]
+    files:
+      - {path: "empty", data: ""}
+  - name: "a cut file"
+    args: ["zforce", "t"]
+    files:
+      - {path: "t", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oS"}

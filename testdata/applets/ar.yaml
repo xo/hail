@@ -1,0 +1,419 @@
+# The cases of the applet ar (D51). internal/cmd/appletgolden records the
+# answers of ar of GNU binutils 2.47 to them in golden/ar.yaml.
+cases:
+  - name: "list"
+    args: ["ar", "t", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "list with a dash"
+    args: ["ar", "-t", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "list verbosely"
+    args: ["ar", "tv", "x.a"]
+    env: ["TZ=UTC"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              86400       1000  100   100751  2         `\n1\nb/              1700000000  0     0     104755  2         `\n2\n"}
+  - name: "list in a zone"
+    args: ["ar", "tv", "x.a"]
+    env: ["TZ=EST5"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              86400       1000  100   100751  2         `\n1\nb/              1700000000  0     0     104755  2         `\n2\n"}
+  - name: "list the offsets"
+    args: ["ar", "tO", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "list verbosely with the offsets"
+    args: ["ar", "tvO", "x.a"]
+    env: ["TZ=UTC"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              86400       1000  100   100751  2         `\n1\nb/              1700000000  0     0     104755  2         `\n2\n"}
+  - name: "list one member"
+    args: ["ar", "t", "x.a", "b"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "list a member twice"
+    args: ["ar", "t", "x.a", "a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     2         `\n1\nb/              0           0     0     644     2         `\n2\na/              0           0     0     644     2         `\n3\n"}
+  - name: "list a member that is not there"
+    args: ["ar", "t", "x.a", "nope", "a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "list by the last part of a path"
+    args: ["ar", "t", "x.a", "some/dir/a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "list by the whole path"
+    args: ["ar", "tP", "x.a", "some/a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "print"
+    args: ["ar", "p", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "print verbosely"
+    args: ["ar", "pv", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "print one member"
+    args: ["ar", "p", "x.a", "b"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "print a missing member"
+    args: ["ar", "p", "x.a", "nope"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "extract"
+    args: ["ar", "x", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "extract verbosely"
+    args: ["ar", "xv", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "extract one member"
+    args: ["ar", "x", "x.a", "b"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "extract with the modes"
+    args: ["ar", "x", "x.a", "a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              86400       1000  100   100751  2         `\n1\nb/              1700000000  0     0     104755  2         `\n2\n"}
+  - name: "extract with the times"
+    args: ["ar", "xo", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "extract a missing member"
+    args: ["ar", "x", "x.a", "nope"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "extract the second instance"
+    args: ["ar", "xN", "2", "x.a", "a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     2         `\n1\nb/              0           0     0     644     2         `\n2\na/              0           0     0     644     2         `\n3\n"}
+  - name: "extract over a file"
+    args: ["ar", "x", "x.a", "a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+      - {"path": "a", "data": "longer than before\n"}
+  - name: "extract the last of two"
+    args: ["ar", "x", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     2         `\n1\nb/              0           0     0     644     2         `\n2\na/              0           0     0     644     2         `\n3\n"}
+  - name: "extract into a folder"
+    args: ["ar", "x", "--output", "out", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+      - {"path": "out", "dir": true}
+  - name: "extract into a folder with ="
+    args: ["ar", "x", "--output=out", "x.a", "a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+      - {"path": "out", "dir": true}
+  - name: "extract into a missing folder"
+    args: ["ar", "x", "--output=out", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "extract with a small umask"
+    args: ["ar", "x", "x.a"]
+    umask: "077"
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "a name that leaves the folder"
+    args: ["ar", "xv", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\n//              0           0     0     644     24        `\n../../evil/\nlong name/\n\n/0              0           0     0     644     2         `\ne\n/12             0           0     0     644     2         `\nl\n"}
+  - name: "list long names"
+    args: ["ar", "t", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\n//              0           0     0     644     24        `\n../../evil/\nlong name/\n\n/0              0           0     0     644     2         `\ne\n/12             0           0     0     644     2         `\nl\n"}
+  - name: "make"
+    args: ["ar", "rc", "n.a", "a", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "odd"}
+      - {"path": "a_long_name_of_a_member.txt", "data": "xx"}
+  - name: "make with a message"
+    args: ["ar", "r", "n.a", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "odd"}
+      - {"path": "a_long_name_of_a_member.txt", "data": "xx"}
+  - name: "make verbosely"
+    args: ["ar", "rcv", "n.a", "a", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "odd"}
+      - {"path": "a_long_name_of_a_member.txt", "data": "xx"}
+  - name: "make with long names"
+    args: ["ar", "rc", "n.a", "a", "a_long_name_of_a_member.txt", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "odd"}
+      - {"path": "a_long_name_of_a_member.txt", "data": "xx"}
+  - name: "make with cut names"
+    args: ["ar", "rcf", "n.a", "a_long_name_of_a_member.txt", "a_long_name_for_object.o"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "odd"}
+      - {"path": "a_long_name_of_a_member.txt", "data": "xx"}
+      - {"path": "a_long_name_for_object.o", "data": ""}
+  - name: "names of 15 and 16 characters"
+    args: ["ar", "rc", "n.a", "123456789012345", "1234567890123456"]
+    files:
+      - {"path": "123456789012345", "data": "1\n"}
+      - {"path": "1234567890123456", "data": "2\n"}
+  - name: "make an empty archive"
+    args: ["ar", "rc", "n.a"]
+  - name: "make from a path"
+    args: ["ar", "rc", "n.a", "d/f"]
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/f", "data": "x\n"}
+  - name: "make with a small umask"
+    args: ["ar", "rc", "n.a", "a"]
+    umask: "077"
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "odd"}
+      - {"path": "a_long_name_of_a_member.txt", "data": "xx"}
+  - name: "make in a missing folder"
+    args: ["ar", "rc", "no/n.a", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "odd"}
+      - {"path": "a_long_name_of_a_member.txt", "data": "xx"}
+  - name: "make with a file that is not there"
+    args: ["ar", "r", "n.a", "nope"]
+  - name: "add a file that is not there"
+    args: ["ar", "r", "x.a", "nope"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "replace"
+    args: ["ar", "r", "x.a", "a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+      - {"path": "a", "data": "new\n"}
+      - {"path": "c", "data": "sea\n"}
+  - name: "replace and add verbosely"
+    args: ["ar", "rv", "x.a", "a", "c"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+      - {"path": "a", "data": "new\n"}
+      - {"path": "c", "data": "sea\n"}
+  - name: "replace the first of two"
+    args: ["ar", "r", "x.a", "a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     2         `\n1\nb/              0           0     0     644     2         `\n2\na/              0           0     0     644     2         `\n3\n"}
+      - {"path": "a", "data": "new\n"}
+  - name: "add after a member"
+    args: ["ar", "rva", "a", "x.a", "c"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+      - {"path": "a", "data": "new\n"}
+      - {"path": "c", "data": "sea\n"}
+  - name: "add before a member"
+    args: ["ar", "rvb", "a", "x.a", "c"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+      - {"path": "a", "data": "new\n"}
+      - {"path": "c", "data": "sea\n"}
+  - name: "add with i"
+    args: ["ar", "rvi", "b", "x.a", "c"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+      - {"path": "a", "data": "new\n"}
+      - {"path": "c", "data": "sea\n"}
+  - name: "add two after a member"
+    args: ["ar", "ra", "a", "x.a", "c", "d"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+      - {"path": "a", "data": "new\n"}
+      - {"path": "c", "data": "sea\n"}
+      - {"path": "d", "data": "d\n"}
+  - name: "add two before a member"
+    args: ["ar", "rb", "b", "x.a", "c", "d"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+      - {"path": "a", "data": "new\n"}
+      - {"path": "c", "data": "sea\n"}
+      - {"path": "d", "data": "d\n"}
+  - name: "replace before a member"
+    args: ["ar", "rb", "a", "x.a", "b"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+      - {"path": "b", "data": "new\n"}
+  - name: "add beside a missing member"
+    args: ["ar", "ra", "nope", "x.a", "c"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+      - {"path": "a", "data": "new\n"}
+      - {"path": "c", "data": "sea\n"}
+  - name: "append"
+    args: ["ar", "q", "x.a", "a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+      - {"path": "a", "data": "new\n"}
+      - {"path": "c", "data": "sea\n"}
+  - name: "append verbosely"
+    args: ["ar", "qv", "x.a", "a", "c"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+      - {"path": "a", "data": "new\n"}
+      - {"path": "c", "data": "sea\n"}
+  - name: "append to a new archive"
+    args: ["ar", "q", "n.a", "a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+      - {"path": "a", "data": "new\n"}
+      - {"path": "c", "data": "sea\n"}
+  - name: "u without U"
+    args: ["ar", "ru", "x.a", "a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+      - {"path": "a", "data": "new\n"}
+      - {"path": "c", "data": "sea\n"}
+  - name: "keep the metadata of the others"
+    args: ["ar", "r", "x.a", "c"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              86400       1000  100   100751  2         `\n1\nb/              1700000000  0     0     104755  2         `\n2\n"}
+      - {"path": "c", "data": "sea\n"}
+  - name: "delete"
+    args: ["ar", "d", "x.a", "a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "delete verbosely"
+    args: ["ar", "dv", "x.a", "b", "nope"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "delete the second instance"
+    args: ["ar", "dvN", "2", "x.a", "a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     2         `\n1\nb/              0           0     0     644     2         `\n2\na/              0           0     0     644     2         `\n3\n"}
+  - name: "delete the first of two"
+    args: ["ar", "d", "x.a", "a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     2         `\n1\nb/              0           0     0     644     2         `\n2\na/              0           0     0     644     2         `\n3\n"}
+  - name: "delete from a missing archive"
+    args: ["ar", "d", "n.a", "a"]
+  - name: "delete every member"
+    args: ["ar", "d", "x.a", "a", "b"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "move to the end"
+    args: ["ar", "mv", "x.a", "a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "move before a member"
+    args: ["ar", "mb", "a", "x.a", "b"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "move after a member"
+    args: ["ar", "ma", "b", "x.a", "a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "move a missing member"
+    args: ["ar", "m", "x.a", "nope"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "move two"
+    args: ["ar", "ma", "a", "x.a", "b", "c"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     2         `\na\nb/              0           0     0     644     2         `\nb\nc/              0           0     0     644     2         `\nc\nd/              0           0     0     644     2         `\nd\n"}
+  - name: "s on an archive with no objects"
+    args: ["ar", "s", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "a missing archive"
+    args: ["ar", "t", "n.a"]
+  - name: "print a missing archive"
+    args: ["ar", "p", "n.a"]
+  - name: "s on a missing archive"
+    args: ["ar", "s", "n.a"]
+  - name: "a file that is no archive"
+    args: ["ar", "t", "x.a"]
+    files:
+      - {"path": "x.a", "data": "junk junk"}
+  - name: "an empty file"
+    args: ["ar", "t", "x.a"]
+    files:
+      - {"path": "x.a", "data": ""}
+  - name: "replace in a file that is no archive"
+    args: ["ar", "r", "x.a", "a"]
+    files:
+      - {"path": "x.a", "data": "junk junk junk"}
+      - {"path": "a", "data": ""}
+  - name: "an archive with no members"
+    args: ["ar", "tv", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\n"}
+  - name: "a short header"
+    args: ["ar", "t", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\nshort"}
+  - name: "a short second header"
+    args: ["ar", "t", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\nshort"}
+  - name: "a damaged header"
+    args: ["ar", "t", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     2         xx1\n"}
+  - name: "a damaged second header"
+    args: ["ar", "t", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\na/              0           0     0     644     2         xx1\n"}
+  - name: "list data that ends early"
+    args: ["ar", "t", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     100       `\n1\n"}
+  - name: "print data that ends early"
+    args: ["ar", "p", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     100       `\n1\n"}
+  - name: "extract data that ends early"
+    args: ["ar", "x", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     100       `\n1\n"}
+  - name: "a long name with no table"
+    args: ["ar", "t", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\n/99             0           0     0     644     2         `\n1\n"}
+  - name: "a name of BSD"
+    args: ["ar", "tv", "x.a"]
+    env: ["TZ=UTC"]
+    files:
+      - {"path": "x.a", "data64": "ITxhcmNoPgojMS80ICAgICAgICAgICAgMCAgICAgICAgICAgMCAgICAgMCAgICAgNjQ0ICAgICA2ICAgICAgICAgYAphYgAAMQo="}
+  - name: "print a member of BSD"
+    args: ["ar", "p", "x.a"]
+    files:
+      - {"path": "x.a", "data64": "ITxhcmNoPgojMS80ICAgICAgICAgICAgMCAgICAgICAgICAgMCAgICAgMCAgICAgNjQ0ICAgICA2ICAgICAgICAgYAphYgAAMQo="}
+  - name: "a name with spaces for padding"
+    args: ["ar", "t", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\nab              0           0     0     644     2         `\n1\n"}
+  - name: "two operations"
+    args: ["ar", "rt", "x.a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "N with t"
+    args: ["ar", "tN", "2", "x.a", "a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "N of 0"
+    args: ["ar", "xN", "0", "x.a", "a"]
+    files:
+      - {"path": "x.a", "data": "!<arch>\na/              0           0     0     644     6         `\nhello\nb/              0           0     0     644     3         `\nodd\n"}
+  - name: "no arguments"
+    args: ["ar"]
+    skip: "the text of the usage is that of hail (D53)"
+  - name: "a bad letter"
+    args: ["ar", "z", "x.a"]
+    skip: "the text of the usage is that of hail (D53)"
+  - name: "a bad long option"
+    args: ["ar", "--bogus"]
+    skip: "the text of the usage is that of hail (D53)"
+  - name: "no archive"
+    args: ["ar", "t"]
+    skip: "the text of the usage is that of hail (D53)"

@@ -14,6 +14,9 @@ A new decision gets the next number and a file of its own. Add its row here.
 `TestTheDecisionIndexIsComplete` fails when a decision has no row or a row is
 wrong, and it prints the row to add. D2 holds the layout.
 
+The numbers D66 to D72 are not in use. Work that was lost before it was
+committed used D69 to D72, so the numbers go on from D73.
+
 Other `xo` repositories keep their own decision logs with the same numbering. A
 reference to one of theirs names the repository, as in "usql's D1". A bare
 number means a decision of hail.
@@ -70,7 +73,7 @@ number means a decision of hail.
 | [D48](D048-hail-runs-an-applet-in-its-own-process-when-the-file-that-the-search-finds-is-hail.md) | hail runs an applet in its own process when the file that the search finds is hail | Proposed |
 | [D49](D049-an-applet-takes-its-whole-world-from-its-invocation.md) | An applet takes its whole world from its invocation | Proposed |
 | [D50](D050-each-applet-sits-behind-a-build-tag-and-guests-build-in-a-module-of-their-own.md) | Each applet sits behind a build tag, and guests build in a module of their own | Proposed |
-| [D51](D051-gnu-on-linux-amd64-is-the-reference-for-every-applet-through-golden-files.md) | GNU on Linux amd64 is the reference for every applet, through golden files | Proposed. Amended by D58 for hail nano, and on 2026-12-11 for commands that GNU does not have |
+| [D51](D051-gnu-on-linux-amd64-is-the-reference-for-every-applet-through-golden-files.md) | GNU on Linux amd64 is the reference for every applet, through golden files | Proposed. Amended by D58 for hail nano, by D73 for dmesg on two BSD systems, and on 2026-12-11 for commands that GNU does not have |
 | [D52](D052-a-guest-program-runs-as-a-copy-of-hail.md) | A guest program runs as a copy of hail | Proposed. Amended on 2026-12-11 for builds that cannot start a process |
 | [D53](D053-an-applet-gives-its-help-and-its-version-as-hail-gives-them.md) | An applet gives its help and its version as hail gives them | Decided |
 | [D54](D054-each-applet-also-builds-as-a-standalone-binary-from-applets-cmd.md) | Each applet also builds as a standalone binary from applets/cmd | Proposed |
@@ -85,3 +88,5 @@ number means a decision of hail.
 | [D63](D063-a-compression-applet-matches-the-interface-and-the-round-trip-not-the-bytes.md) | A compression applet matches the interface and the round trip, not the bytes | Decided. Amends rule 1 of D47 for the applets that compress |
 | [D64](D064-curl-is-an-applet-with-the-flags-that-scripts-use-most.md) | curl is an applet with the flags that scripts use most | Decided. Amends rule 1 of D47 for this applet only |
 | [D65](D065-python-and-perl-are-guests-of-the-full-build.md) | Python and Perl are guests of the full build | Decided. Amends rule 2 of D47 for these two guests only |
+| [D73](D073-dmesg-on-freebsd-and-dragonfly-bsd-hides-the-messages-of-programs.md) | dmesg on FreeBSD and DragonFly BSD hides the messages of programs | Decided. Amends D51 for dmesg on these two systems only |
+| [D74](D074-on-windows-uname-names-git-bash-and-hail-has-cygpath.md) | On Windows, uname names Git Bash, and hail has cygpath | Decided |

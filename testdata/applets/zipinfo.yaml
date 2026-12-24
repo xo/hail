@@ -1,0 +1,483 @@
+# The cases of the applet zipinfo. internal/cmd/appletgolden records the
+# answers of ZipInfo 3.00, of Info-ZIP UnZip 6.00, to them in
+# golden/zipinfo.yaml. Python wrote the archives in base64 record by record,
+# because no zip writes most of these fields. a.zip is an archive as zip
+# writes it, hosts.zip has an entry of each system, methods.zip one of each
+# method, extra.zip each field of the extra data, dos.zip the attributes of
+# MS-DOS, times.zip the kinds of times and names.zip the kinds of names. The
+# others are archives with a fault or a rare record.
+cases:
+  - name: flag -s
+    args: ["zipinfo", "-s", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: &a "UEsDBBQAAAAAAGIYIigAAAAAAAAAAAAAAAACAAAAZC9QSwMEFAAAAAAAYhgiKAeh6t0CAAAAAgAAAAcAGABkL2EudHh0VVQFAAMlwG44dXgLAAEE6AMAAAToAwAAYQpQSwMEFAACAAgAYhgiKMbHhKYKAAAAZAAAAAUACQBkL3J1blVUBQADJcBuODAxMjM0NTY3ODlQSwMEFAAAAAgAYhgiKEdCrScUAAAAUMMAAAMAAABiaWd4eHh4eHh4eHh4eHh4eHh4eHh4eFBLAQIeAxQAAAAAAGIYIigAAAAAAAAAAAAAAAACAAAAAAAAAAAAEADtQQAAAABkL1BLAQIeAxQAAAAAAGIYIigHoerdAgAAAAIAAAAHABgAAAAAAAEAAACkgSAAAABkL2EudHh0VVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DFAACAAgAYhgiKMbHhKYKAAAAZAAAAAUACQAAAAAAAAAAAO2JXwAAAGQvcnVuVVQFAAMlwG44UEsBAh4DFAAAAAgAYhgiKEdCrScUAAAAUMMAAAMAAAATAAAAAAAAAKSBlQAAAGJpZ3RoZSBiaWcgb25lDQpsaW5lIDJQSwUGAAAAAAQABAD9AAAAygAAABQAYW4gYXJjaGl2ZQ0Kb2YgaGFpbAo="}
+  - name: flag -m
+    args: ["zipinfo", "-m", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -l
+    args: ["zipinfo", "-l", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -v
+    args: ["zipinfo", "-v", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -1
+    args: ["zipinfo", "-1", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -2
+    args: ["zipinfo", "-2", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -h
+    args: ["zipinfo", "-h", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -t
+    args: ["zipinfo", "-t", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -z
+    args: ["zipinfo", "-z", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -T
+    args: ["zipinfo", "-T", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -2ht
+    args: ["zipinfo", "-2ht", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -ht
+    args: ["zipinfo", "-ht", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -1z
+    args: ["zipinfo", "-1z", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -2z
+    args: ["zipinfo", "-2z", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -vz
+    args: ["zipinfo", "-vz", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -vt
+    args: ["zipinfo", "-vt", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -lT
+    args: ["zipinfo", "-lT", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -hv
+    args: ["zipinfo", "-hv", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag --h
+    args: ["zipinfo", "--h", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag --t
+    args: ["zipinfo", "--t", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -C
+    args: ["zipinfo", "-C", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -M
+    args: ["zipinfo", "-M", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -l-t
+    args: ["zipinfo", "-l-t", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -v-h
+    args: ["zipinfo", "-v-h", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -Z
+    args: ["zipinfo", "-Z", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: flag -W
+    args: ["zipinfo", "-W", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: no flag
+    args: ["zipinfo", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: the suffix
+    args: ["zipinfo", "a"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: the suffix in capitals
+    args: ["zipinfo", "a"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.ZIP, data64: *a}
+  - name: two words of flags
+    args: ["zipinfo", "-l", "-T", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: the last format wins
+    args: ["zipinfo", "-v", "-1", "a.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: one member
+    args: ["zipinfo", "one.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: one.zip, data64: &one "UEsDBBQAAAAMAGIYIih6em/tAwAAAOgDAAABAAAAZmhpClBLAQIeAxQAAAAMAGIYIih6em/tAwAAAOgDAAABAAAAAAAAAAAAAACkgQAAAABmUEsFBgAAAAABAAEALwAAACIAAAAAAA=="}
+  - name: some names
+    args: ["zipinfo", "a.zip", "d/*"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: some names with the header
+    args: ["zipinfo", "-ht", "a.zip", "d/a*"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: the header and a name
+    args: ["zipinfo", "-h", "a.zip", "big"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: a name that is missing
+    args: ["zipinfo", "a.zip", "big", "q", "z*"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: only names that are missing
+    args: ["zipinfo", "a.zip", "q"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: names to leave out
+    args: ["zipinfo", "-1", "a.zip", "-x", "d/*"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: names and names to leave out
+    args: ["zipinfo", "-1", "a.zip", "d/*", "-x", "*.txt", "q"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: every name left out
+    args: ["zipinfo", "a.zip", "-x", "*"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: case matters
+    args: ["zipinfo", "-1", "a.zip", "BIG"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: case does not matter
+    args: ["zipinfo", "-1C", "a.zip", "BIG", "D/A*"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: -W and d/*
+    args: ["zipinfo", "-1W", "a.zip", "d/*"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: -W and d/a*
+    args: ["zipinfo", "-1W", "a.zip", "d/a*"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: -W and *
+    args: ["zipinfo", "-1W", "a.zip", "*"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: -W and */run
+    args: ["zipinfo", "-1W", "a.zip", "*/run"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: a set
+    args: ["zipinfo", "-1", "a.zip", "[a-c]*"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: a folder with -d
+    args: ["zipinfo", "-1", "a.zip", "-d", "x"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: the variable ZIPINFO
+    args: ["zipinfo", "a.zip"]
+    env: ["TZ=UTC0", "ZIPINFO=-1"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: the variable ZIPINFOOPT
+    args: ["zipinfo", "a.zip"]
+    env: ["TZ=UTC0", "ZIPINFO= ", "ZIPINFOOPT=-l \"-T\""]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: a flag after the variable
+    args: ["zipinfo", "-s", "a.zip"]
+    env: ["TZ=UTC0", "ZIPINFO=-1"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: a time zone
+    args: ["zipinfo", "a.zip"]
+    env: ["TZ=EST5"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: a time zone in the verbose listing
+    args: ["zipinfo", "-v", "a.zip", "d/a.txt"]
+    env: ["TZ=EST5"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: hosts
+    args: ["zipinfo", "hosts.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: hosts.zip, data64: &hosts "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"}
+  - name: hosts verbose
+    args: ["zipinfo", "-v", "hosts.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: hosts.zip, data64: *hosts}
+  - name: methods
+    args: ["zipinfo", "methods.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: methods.zip, data64: &methods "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"}
+  - name: methods verbose
+    args: ["zipinfo", "-v", "methods.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: methods.zip, data64: *methods}
+  - name: dos
+    args: ["zipinfo", "dos.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: dos.zip, data64: &dos "UEsDBBQAAAAAAGIYIih6em/tAwAAAAMAAAAFAAAAYS5jb21oaQpQSwMEFAAAAAAAYhgiKHp6b+0DAAAAAwAAAAIAAAByb2hpClBLAwQUAAAAAABiGCIoAAAAAAAAAAAAAAAABAAAAGRpci9QSwMEFAAAAAAAYhgiKHp6b+0DAAAAAwAAAAIAAABoc2hpClBLAwQUAAAAAABiGCIoAAAAAAAAAAAAAAAAAwAAAHZvbFBLAwQUAAAAAABiGCIoenpv7QMAAAADAAAAAwAAAGFsbGhpClBLAwQUAAAAAABiGCIoenpv7QMAAAADAAAACAAAAHdpdGhtb2RlaGkKUEsBAh4AFAAAAAAAYhgiKHp6b+0DAAAAAwAAAAUAAAAAAAAAAAAAAAAAAAAAAGEuY29tUEsBAh4AFAAAAAAAYhgiKHp6b+0DAAAAAwAAAAIAAAAAAAAAAAABAAAAJgAAAHJvUEsBAh4AFAAAAAAAYhgiKAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAQAAAASQAAAGRpci9QSwECHgAUAAAAAABiGCIoenpv7QMAAAADAAAAAgAAAAAAAAAAAAYAAABrAAAAaHNQSwECHgAUAAAAAABiGCIoAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAgAAACOAAAAdm9sUEsBAh4LFAAAAAAAYhgiKHp6b+0DAAAAAwAAAAMAAAAAAAAAAAD3AAAArwAAAGFsbFBLAQIeABQAAAAAAGIYIih6em/tAwAAAAMAAAAIAAAAAAAAAAAAAACAgdMAAAB3aXRobW9kZVBLBQYAAAAABwAHAF0BAAD8AAAAAAA="}
+  - name: dos verbose
+    args: ["zipinfo", "-v", "dos.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: dos.zip, data64: *dos}
+  - name: times
+    args: ["zipinfo", "times.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: times.zip, data64: &times "UEsDBBQAAAAAAAAAAAB6em/tAwAAAAMAAAAEAAAAemVyb2hpClBLAwQUAAAAAAD/////enpv7QMAAAADAAAAAwAAAG1heGhpClBLAwQUAAAAAAAAAAAAenpv7QMAAAADAAAAAgAJAHV0VVQFAAMlwG44aGkKUEsDBBQAAAAAAP///396em/tAwAAAAMAAAAEAAkAbGF0ZVVUBQAB/////2hpClBLAwQUAAAAAABiGCIoenpv7QMAAAADAAAABQAJAGVhcmx5VVQFAAH/////aGkKUEsDBBQAAAAAAGIYIih6em/tAwAAAAMAAAADAAwAb2xkVVgIAAUAAAAlwG44aGkKUEsDBBQAAAAAAGIYIih6em/tAwAAAAMAAAADAAAAZ210aGkKUEsDBBQAAAAAAGIYIih6em/tAwAAAAMAAAADAAAAZmF0aGkKUEsBAh4DFAAAAAAAAAAAAHp6b+0DAAAAAwAAAAQAAAAAAAAAAAAAAKSBAAAAAHplcm9QSwECHgMUAAAAAAD/////enpv7QMAAAADAAAAAwAAAAAAAAAAAAAApIElAAAAbWF4UEsBAh4DFAAAAAAAAAAAAHp6b+0DAAAAAwAAAAIACQAAAAAAAAAAAKSBSQAAAHV0VVQFAAMlwG44UEsBAh4DFAAAAAAA////f3p6b+0DAAAAAwAAAAQACQAAAAAAAAAAAKSBdQAAAGxhdGVVVAUAAf////9QSwECHgMUAAAAAABiGCIoenpv7QMAAAADAAAABQAJAAAAAAAAAAAApIGjAAAAZWFybHlVVAUAAf////9QSwECHgMUAAAAAABiGCIoenpv7QMAAAADAAAAAwAMAAAAAAAAAAAApIHSAAAAb2xkVVgIAAUAAAAlwG44UEsBAh4DFAAAAAAAYhgiKHp6b+0DAAAAAwAAAAMAAAAAAAAAAAAAwKSBAgEAAGdtdFBLAQIeABQAAAAAAGIYIih6em/tAwAAAAMAAAADAAAAAAAAAAAAAIAAACYBAABmYXRQSwUGAAAAAAgACACyAQAASgEAAAAA"}
+  - name: times verbose
+    args: ["zipinfo", "-v", "times.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: times.zip, data64: *times}
+  - name: methods with the ratio
+    args: ["zipinfo", "-m", "methods.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: methods.zip, data64: *methods}
+  - name: times in digits
+    args: ["zipinfo", "-T", "times.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: times.zip, data64: *times}
+  - name: extra fields
+    args: ["zipinfo", "-v", "extra.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: extra.zip, data64: &extra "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"}
+  - name: names
+    args: ["zipinfo", "names.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: names.zip, data64: &names "UEsDBBQAAAgAAGIYIih6em/tAwAAAAMAAAANAA8Aw6nigqzwn5iALnR4dHV4CwABBOgDAAAE6AMAAGhpClBLAwQUAAAAAABiGCIoenpv7QMAAAADAAAABQAWAHBsYWludXASAAHPYiAZw6nigqzwn5iALnR4dGhpClBLAwQUAAAAAABiGCIoenpv7QMAAAADAAAAAwAWAGJhZHVwEgABYWJjZMOp4oKs8J+YgC50eHRoaQpQSwMEFAAAAAAAYhgiKHp6b+0DAAAAAwAAAAIAFgB2MnVwEgACYWJjZMOp4oKs8J+YgC50eHRoaQpQSwMEFAAAAAAAYhgiKHp6b+0DAAAAAwAAAAQACQBzYW1ldXAFAAFE8VD8aGkKUEsDBBQAAAAAAGIYIih6em/tAwAAAAMAAAAIAAAAY3RsARtbbQpoaQpQSwMEFAAAAAAAYhgiKHp6b+0DAAAAAwAAAA0AAADDqeKCrPCfmIAudHh0aGkKUEsBAh4DFAAACAAAYhgiKHp6b+0DAAAAAwAAAA0ADwAAAAAAAAAAAKSBAAAAAMOp4oKs8J+YgC50eHR1eAsAAQToAwAABOgDAABQSwECHgMUAAAAAABiGCIoenpv7QMAAAADAAAABQAWAAAAAAAAAAAApIE9AAAAcGxhaW51cBIAAc9iIBnDqeKCrPCfmIAudHh0UEsBAh4DFAAAAAAAYhgiKHp6b+0DAAAAAwAAAAMAFgAAAAAAAAAAAKSBeQAAAGJhZHVwEgABYWJjZMOp4oKs8J+YgC50eHRQSwECHgMUAAAAAABiGCIoenpv7QMAAAADAAAAAgAWAAAAAAAAAAAApIGzAAAAdjJ1cBIAAmFiY2TDqeKCrPCfmIAudHh0UEsBAh4DFAAAAAAAYhgiKHp6b+0DAAAAAwAAAAQACQAAAAAAAAAAAKSB7AAAAHNhbWV1cAUAAUTxUPxQSwECHgMUAAAAAABiGCIoenpv7QMAAAADAAAACAAAAAAAAAAAAAAApIEaAQAAY3RsARtbbQpQSwECHgMUAAAAAABiGCIoenpv7QMAAAADAAAADQAAAAAAAAAAAAAApIFDAQAAw6nigqzwn5iALnR4dFBLBQYAAAAABwAHAMwBAABxAQAAAAA="}
+  - name: names in UTF-8
+    args: ["zipinfo", "-1", "names.zip"]
+    env: ["TZ=UTC0", "LC_ALL=C.UTF-8"]
+    files:
+      - {path: names.zip, data64: *names}
+  - name: names with -U
+    args: ["zipinfo", "-1U", "names.zip"]
+    env: ["TZ=UTC0", "LC_ALL=C.UTF-8"]
+    files:
+      - {path: names.zip, data64: *names}
+  - name: names with -UU
+    args: ["zipinfo", "-1UU", "names.zip"]
+    env: ["TZ=UTC0", "LC_ALL=C.UTF-8"]
+    files:
+      - {path: names.zip, data64: *names}
+  - name: archive empty
+    args: ["zipinfo", "empty.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: empty.zip, data64: &empty "UEsFBgAAAAAAAAAAAAAAAAAAAAAAAA=="}
+  - name: archive prefix
+    args: ["zipinfo", "prefix.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: prefix.zip, data64: &prefix "IyEvYmluL3NoClBLAwQUAAAAAABiGCIoenpv7QMAAAADAAAAAQAAAGZoaQpQSwECHgMUAAAAAABiGCIoenpv7QMAAAADAAAAAQAAAAAAAAAAAAAApIEAAAAAZlBLBQYAAAAAAQABAC8AAAAiAAAAAAA="}
+  - name: archive prefix1
+    args: ["zipinfo", "prefix1.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: prefix1.zip, data64: &prefix1 "I1BLAwQUAAAAAABiGCIoenpv7QMAAAADAAAAAQAAAGZoaQpQSwECHgMUAAAAAABiGCIoenpv7QMAAAADAAAAAQAAAAAAAAAAAAAApIEAAAAAZlBLBQYAAAAAAQABAC8AAAAiAAAAAAA="}
+  - name: archive count
+    args: ["zipinfo", "count.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: count.zip, data64: &count "UEsDBBQAAAAAAGIYIih6em/tAwAAAAMAAAABAAAAZmhpClBLAQIeAxQAAAAAAGIYIih6em/tAwAAAAMAAAABAAAAAAAAAAAAAACkgQAAAABmUEsFBgAAAAADAAMALwAAACIAAAAAAA=="}
+  - name: archive disk
+    args: ["zipinfo", "disk.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: disk.zip, data64: &disk "UEsDBBQAAAAAAGIYIih6em/tAwAAAAMAAAABAAAAZmhpClBLAQIeAxQAAAAAAGIYIih6em/tAwAAAAMAAAABAAAAAAACAAAAAACkgQAAAABmUEsFBgIAAQABAAEALwAAACIAAAAAAA=="}
+  - name: archive disk2
+    args: ["zipinfo", "disk2.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: disk2.zip, data64: &disk2 "UEsDBBQAAAAAAGIYIih6em/tAwAAAAMAAAABAAAAZmhpClBLAQIeAxQAAAAAAGIYIih6em/tAwAAAAMAAAABAAAAAAAAAAAAAACkgQAAAABmUEsFBgEAAgABAAEALwAAACIAAAAAAA=="}
+  - name: archive cutcom
+    args: ["zipinfo", "cutcom.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: cutcom.zip, data64: &cutcom "UEsDBBQAAAAAAGIYIih6em/tAwAAAAMAAAABAAAAZmhpClBLAQIeAxQAAAAAAGIYIih6em/tAwAAAAMAAAABAAAAAAAAAAAAAACkgQAAAABmUEsFBgAAAAABAAEALwAAACIAAAAJAGFiYw=="}
+  - name: archive esc
+    args: ["zipinfo", "esc.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: esc.zip, data64: &esc "UEsDBBQAAAAAAGIYIih6em/tAwAAAAMAAAABAAAAZmhpClBLAQIeAxQAAAAAAGIYIih6em/tAwAAAAMAAAABAAAABQAAAAAAAACkgQAAAABmG1sxbXhQSwUGAAAAAAEAAQA0AAAAIgAAAAQAG1sySg=="}
+  - name: archive missing
+    args: ["zipinfo", "missing.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: missing.zip, data64: &missing "BBQAAAAAAGIYIih6em/tAwAAAAMAAAABAAAAZmhpClBLAQIeAxQAAAAAAGIYIih6em/tAwAAAAMAAAABAAAAAAAAAAAAAACkgQAAAABmUEsFBgAAAAABAAEALwAAACIAAAAAAA=="}
+  - name: archive zip64
+    args: ["zipinfo", "zip64.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: zip64.zip, data64: &zip64 "UEsDBBQAAAAAAGIYIih6em/tAwAAAP////8FAAwAYmlnNjQBAAgAAPIFKgEAAABoaQpQSwECHgMUAAAAAABiGCIoenpv7QMAAAD/////BQAMAAAAAAAAAAAApIEAAAAAYmlnNjQBAAgAAPIFKgEAAABQSwYGLAAAAAAAAAAtAC0AAAAAAAAAAAABAAAAAAAAAAEAAAAAAAAAPwAAAAAAAAAyAAAAAAAAAFBLBgcAAAAAcQAAAAAAAAABAAAAUEsFBgAAAAD/////PwAAAP////8AAA=="}
+  - name: archive short64
+    args: ["zipinfo", "short64.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: short64.zip, data64: &short64 "UEsDBBQAAAAAAGIYIih6em/tAwAAAP////8BAAcAZgEAAwBhYmNoaQpQSwECHgMUAAAAAABiGCIoenpv7QMAAAD/////AQAHAAAAAAAAAAAApIEAAAAAZgEAAwBhYmNQSwUGAAAAAAEAAQA2AAAAKQAAAAAA"}
+  - name: archive empty verbose
+    args: ["zipinfo", "-v", "empty.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: empty.zip, data64: *empty}
+  - name: archive prefix verbose
+    args: ["zipinfo", "-v", "prefix.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: prefix.zip, data64: *prefix}
+  - name: archive disk verbose
+    args: ["zipinfo", "-v", "disk.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: disk.zip, data64: *disk}
+  - name: archive cutcom verbose
+    args: ["zipinfo", "-v", "cutcom.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: cutcom.zip, data64: *cutcom}
+  - name: archive esc verbose
+    args: ["zipinfo", "-v", "esc.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: esc.zip, data64: *esc}
+  - name: archive zip64 verbose
+    args: ["zipinfo", "-v", "zip64.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: zip64.zip, data64: *zip64}
+  - name: a comment that is cut
+    args: ["zipinfo", "-z", "cutcom.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: cutcom.zip, data64: *cutcom}
+  - name: an empty archive with -1
+    args: ["zipinfo", "-1", "empty.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: empty.zip, data64: *empty}
+  - name: not an archive
+    args: ["zipinfo", "junk"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: junk, data64: &junk "bm90IGFuIGFyY2hpdmUK"}
+  - name: not an archive with -1
+    args: ["zipinfo", "-1", "junk.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: junk.zip, data64: *junk}
+  - name: a missing archive
+    args: ["zipinfo", "nosuch"]
+    env: ["TZ=UTC0"]
+  - name: a folder
+    args: ["zipinfo", "dir"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: dir, dir: true}
+  - name: a wildcard of one archive
+    args: ["zipinfo", "-1", "a*.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: a wildcard of no archive
+    args: ["zipinfo", "q*.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: a wildcard of a broken archive
+    args: ["zipinfo", "j*.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: junk.zip, data64: *junk}
+  - name: a wildcard in a folder
+    args: ["zipinfo", "-t", "d/[a]*.zip"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/a.zip, data64: *a}

@@ -1,0 +1,1157 @@
+# The answers of OpenSSH_10.6p2 to the cases in testdata/applets/scp.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: OpenSSH_10.6p2
+cases:
+- name: no arguments
+  stdout: ""
+  stderr: "usage: scp [-346ABCOpqRrTv] [-c cipher] [-D sftp_server_path] [-F ssh_config]\n           [-i identity_file] [-J destination] [-l limit] [-o ssh_option]\n           [-P port] [-S program] [-X sftp_option] source ... target\n"
+  status: 1
+- name: one operand
+  stdout: ""
+  stderr: "usage: scp [-346ABCOpqRrTv] [-c cipher] [-D sftp_server_path] [-F ssh_config]\n           [-i identity_file] [-J destination] [-l limit] [-o ssh_option]\n           [-P port] [-S program] [-X sftp_option] source ... target\n"
+  status: 1
+- name: an unknown option
+  stdout: ""
+  stderr: "scp: unknown option -- z\r\nusage: scp [-346ABCOpqRrTv] [-c cipher] [-D sftp_server_path] [-F ssh_config]\n           [-i identity_file] [-J destination] [-l limit] [-o ssh_option]\n           [-P port] [-S program] [-X sftp_option] source ... target\n"
+  status: 1
+- name: the option for help
+  stdout: ""
+  stderr: "scp: unknown option -- h\r\nusage: scp [-346ABCOpqRrTv] [-c cipher] [-D sftp_server_path] [-F ssh_config]\n           [-i identity_file] [-J destination] [-l limit] [-o ssh_option]\n           [-P port] [-S program] [-X sftp_option] source ... target\n"
+  status: 1
+- name: an option without its value
+  stdout: ""
+  stderr: "-P: No such file or directory\n"
+  status: 1
+- name: an option that getopt knows and scp does not
+  stdout: ""
+  stderr: "usage: scp [-346ABCOpqRrTv] [-c cipher] [-D sftp_server_path] [-F ssh_config]\n           [-i identity_file] [-J destination] [-l limit] [-o ssh_option]\n           [-P port] [-S program] [-X sftp_option] source ... target\n"
+  status: 1
+- name: version 1
+  stdout: ""
+  stderr: "scp: SSH protocol v.1 is no longer supported\r\n"
+  status: 255
+- name: a bad port
+  stdout: ""
+  stderr: "scp: bad port \"x y\"\n\r\n"
+  status: 255
+- name: the port zero
+  stdout: ""
+  stderr: "scp: bad port \"0\"\n\r\n"
+  status: 255
+- name: a bad limit
+  stdout: ""
+  stderr: "usage: scp [-346ABCOpqRrTv] [-c cipher] [-D sftp_server_path] [-F ssh_config]\n           [-i identity_file] [-J destination] [-l limit] [-o ssh_option]\n           [-P port] [-S program] [-X sftp_option] source ... target\n"
+  status: 1
+- name: a limit that is too large
+  stdout: ""
+  stderr: "usage: scp [-346ABCOpqRrTv] [-c cipher] [-D sftp_server_path] [-F ssh_config]\n           [-i identity_file] [-J destination] [-l limit] [-o ssh_option]\n           [-P port] [-S program] [-X sftp_option] source ... target\n"
+  status: 1
+- name: a wrong option of the protocol
+  stdout: ""
+  stderr: "scp: Invalid -X option\r\n"
+  status: 255
+- name: a wrong size with a unit
+  stdout: ""
+  stderr: "scp: Invalid buffer size \"1x\": Invalid argument\r\n"
+  status: 255
+- name: a program that ends at once
+  stdout: ""
+  stderr: "scp: Connection closed\r\n"
+  status: 255
+- name: an address with a wrong port
+  stdout: ""
+  stderr: "scp://127.0.0.1:x/a: invalid uri\n"
+  status: 1
+- name: a target with a wrong address
+  stdout: ""
+  stderr: "scp:///b: invalid uri\n"
+  status: 1
+- name: a wrong name of a user
+  stdout: ""
+  stderr: "a'b: invalid user name\n"
+  status: 1
+- name: a target that is not there
+  stdout: ""
+  stderr: "nope: No such file or directory\n"
+  status: 1
+- name: a target that is no directory
+  stdout: ""
+  stderr: "d/one: Not a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: the arguments of ssh
+  stdout: ""
+  stderr: "Executing: program ./ssh host 127.0.0.1, user me, command sftp\nscp: debug1: stat remote: No such file or directory\r\nscp: debug1: truncating at 5\r\n"
+  status: 0
+  files:
+  - path: args
+    data: |
+      -x
+      -oPermitLocalCommand=no
+      -oClearAllForwardings=yes
+      -oRemoteCommand=none
+      -oRequestTTY=no
+      -oControlMaster=no
+      -4
+      -6
+      -A
+      -C
+      -q
+      -v
+      -F
+      cfg
+      -J
+      jump
+      -c
+      aes
+      -i
+      id
+      -o
+      A b
+      -oForwardAgent=no
+      -p
+      2222
+      -l
+      me
+      -s
+      --
+      127.0.0.1
+      sftp
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: g
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: the arguments of ssh with -B and an address
+  stdout: ""
+  stderr: "a b: invalid user name\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: the arguments of ssh with an IPv6 address
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: args
+    data: |
+      -x
+      -oPermitLocalCommand=no
+      -oClearAllForwardings=yes
+      -oRemoteCommand=none
+      -oRequestTTY=no
+      -oControlMaster=no
+      -oForwardAgent=no
+      -s
+      --
+      ::1
+      sftp
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: h
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: the arguments of ssh with the old protocol
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: args
+    data: |
+      -x
+      -oPermitLocalCommand=no
+      -oClearAllForwardings=yes
+      -oRemoteCommand=none
+      -oRequestTTY=no
+      -oControlMaster=no
+      -oForwardAgent=no
+      -p
+      22
+      -l
+      me
+      --
+      127.0.0.1
+      scp -r -p -f d
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: g
+    dir: true
+    mode: "755"
+  - path: g/one
+    data: |
+      1
+    mode: "644"
+  - path: g/two
+    data: |
+      22
+    mode: "600"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: the arguments of ssh with the old protocol to a host
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: args
+    data: |
+      -x
+      -oPermitLocalCommand=no
+      -oClearAllForwardings=yes
+      -oRemoteCommand=none
+      -oRequestTTY=no
+      -oControlMaster=no
+      -oForwardAgent=no
+      --
+      127.0.0.1
+      scp -d -t e
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/f
+    data: |
+      file
+    mode: "644"
+  - path: e/one
+    data: |
+      1
+    mode: "644"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: a direct server
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: g
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: a direct server that is not there
+  stdout: ""
+  stderr: "./nope: No such file or directory\nscp: Connection closed\r\n"
+  status: 255
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: a tree to a host
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: args
+    data: |
+      -x
+      -oPermitLocalCommand=no
+      -oClearAllForwardings=yes
+      -oRemoteCommand=none
+      -oRequestTTY=no
+      -oControlMaster=no
+      -oForwardAgent=no
+      -s
+      --
+      127.0.0.1
+      sftp
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/d
+    dir: true
+    mode: "755"
+  - path: e/d/one
+    data: |
+      1
+    mode: "644"
+  - path: e/d/two
+    data: |
+      22
+    mode: "600"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: a tree from a host
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: args
+    data: |
+      -x
+      -oPermitLocalCommand=no
+      -oClearAllForwardings=yes
+      -oRemoteCommand=none
+      -oRequestTTY=no
+      -oControlMaster=no
+      -oForwardAgent=no
+      -s
+      --
+      127.0.0.1
+      sftp
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: g
+    dir: true
+    mode: "755"
+  - path: g/one
+    data: |
+      1
+    mode: "644"
+  - path: g/two
+    data: |
+      22
+    mode: "600"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: a directory without -r
+  stdout: ""
+  stderr: "scp: download d/: not a regular file\r\n"
+  status: 1
+  files:
+  - path: args
+    data: |
+      -x
+      -oPermitLocalCommand=no
+      -oClearAllForwardings=yes
+      -oRemoteCommand=none
+      -oRequestTTY=no
+      -oControlMaster=no
+      -oForwardAgent=no
+      -s
+      --
+      127.0.0.1
+      sftp
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: files that a pattern matches
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: args
+    data: |
+      -x
+      -oPermitLocalCommand=no
+      -oClearAllForwardings=yes
+      -oRemoteCommand=none
+      -oRequestTTY=no
+      -oControlMaster=no
+      -oForwardAgent=no
+      -s
+      --
+      127.0.0.1
+      sftp
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/one
+    data: |
+      1
+    mode: "644"
+  - path: e/two
+    data: |
+      22
+    mode: "600"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: files that a pattern matches with the old protocol
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: args
+    data: |
+      -x
+      -oPermitLocalCommand=no
+      -oClearAllForwardings=yes
+      -oRemoteCommand=none
+      -oRequestTTY=no
+      -oControlMaster=no
+      -oForwardAgent=no
+      --
+      127.0.0.1
+      scp -f d/one
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/one
+    data: |
+      1
+    mode: "644"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: a file that is not there
+  stdout: ""
+  stderr: "scp: nope: No such file or directory\r\n"
+  status: 1
+  files:
+  - path: args
+    data: |
+      -x
+      -oPermitLocalCommand=no
+      -oClearAllForwardings=yes
+      -oRemoteCommand=none
+      -oRequestTTY=no
+      -oControlMaster=no
+      -oForwardAgent=no
+      -s
+      --
+      127.0.0.1
+      sftp
+      -x
+      -oPermitLocalCommand=no
+      -oClearAllForwardings=yes
+      -oRemoteCommand=none
+      -oRequestTTY=no
+      -oControlMaster=no
+      -oForwardAgent=no
+      -s
+      --
+      127.0.0.1
+      sftp
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/f
+    data: |
+      file
+    mode: "644"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: a local file that is not there
+  stdout: ""
+  stderr: "scp: stat local \"nope\": No such file or directory\r\n"
+  status: 255
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: a local copy
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: g
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: between two hosts
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: args
+    data: |
+      -x
+      -oPermitLocalCommand=no
+      -oClearAllForwardings=yes
+      -oRemoteCommand=none
+      -oRequestTTY=no
+      -oControlMaster=no
+      -oForwardAgent=no
+      -l
+      me
+      -s
+      --
+      127.0.0.1
+      sftp
+      -x
+      -oPermitLocalCommand=no
+      -oClearAllForwardings=yes
+      -oRemoteCommand=none
+      -oRequestTTY=no
+      -oControlMaster=no
+      -oForwardAgent=no
+      -s
+      --
+      127.0.0.1
+      sftp
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: g
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: between two hosts with the old protocol
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: g
+    data: |
+      file
+    mode: "644"
+  - path: run
+    data: "#!/bin/sh\nfor a; do :; done\nexec /bin/sh -c \"$a\"\n"
+    mode: "755"
+- name: the messages of -v
+  stdout: ""
+  stderr: "Executing: cp -- f g\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: g
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: a source
+  stdout: |-
+    C0644 5 f
+    file
+     
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: a source of a tree
+  stdout: "C0644 2 one\n1\n\x00\x01scp: d/nope: No such file or directory\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: a source of a directory without -r
+  stdout: "\x01scp: d: not a regular file\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: a source that gets an error
+  stdout: |
+    C0644 5 f
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: a sink
+  stdout:      
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/x
+    data: ab
+    mode: "640"
+  - path: e/y
+    mode: "600"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: a sink of a tree
+  stdout:        
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/x
+    dir: true
+    mode: "750"
+  - path: e/x/y
+    data: a
+    mode: "604"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: a sink with a wrong name
+  stdout: "\x00\x01scp: error: unexpected filename: ../x\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: a sink with a wrong record
+  stdout: "\x00\x00\x00\x01scp: protocol error: expected control record\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/x
+    mode: "640"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: a sink with a wrong mode
+  stdout: "\x00\x01scp: protocol error: bad mode\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: a sink without a directory
+  stdout: "\x01scp: f: Not a directory\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"
+- name: a sink with two targets
+  stdout: "\x01scp: ambiguous target\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/one
+    data: |
+      1
+    mode: "644"
+  - path: d/two
+    data: |
+      22
+    mode: "600"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      file
+    mode: "644"
+  - path: ssh
+    data: "#!/bin/sh\nfor a; do echo \"$a\"; done >> args\ncase $a in\nsftp) exec /usr/lib/ssh/sftp-server;;\n*) exec /bin/sh -c \"$a\";;\nesac\n"
+    mode: "755"

@@ -16,19 +16,19 @@ cases:
   - name: a bad bracket
     args: [pgrep, "[a"]
   - name: no match
-    skipos: &skip1 {darwin: "macOS has no /proc, where the applet reads the processes", windows: "Windows has no /proc, where the applet reads the processes"}
+    skipos: &noprocs {dragonfly: "hail does not read the processes of DragonFly BSD", openbsd: "hail does not read the processes of OpenBSD"}
     args: [pgrep, nosuchprocess]
   - name: no match, counted
-    skipos: *skip1
+    skipos: *noprocs
     args: [pgrep, -c, nosuchprocess]
   - name: a long name
-    skipos: *skip1
+    skipos: &long {dragonfly: "DragonFly BSD does not cut the name of a process at 15 characters", darwin: "macOS does not cut the name of a process at 15 characters", freebsd: "FreeBSD does not cut the name of a process at 15 characters", netbsd: "NetBSD does not cut the name of a process at 15 characters", openbsd: "OpenBSD does not cut the name of a process at 15 characters", windows: "Windows does not cut the name of a process at 15 characters"}
     args: [pgrep, nosuchprocessname]
   - name: a long name, counted
-    skipos: *skip1
+    skipos: *long
     args: [pgrep, -c, nosuchprocessname]
   - name: an exact name
-    skipos: *skip1
+    skipos: *noprocs
     args: [pgrep, -x, nosuchprocess]
   - name: an unknown user
     args: [pgrep, -u, nosuchuser, x]
@@ -45,28 +45,28 @@ cases:
   - name: a bad process
     args: [pgrep, -p, x]
   - name: a process that does not exist
-    skipos: *skip1
+    skipos: *noprocs
     args: [pgrep, -p, "99999999"]
   - name: a process that does not exist, counted
-    skipos: *skip1
+    skipos: *noprocs
     args: [pgrep, -c, -p, "99999999,99999998"]
   - name: a list with empty items
-    skipos: *skip1
+    skipos: *noprocs
     args: [pgrep, -p, ",99999999,,"]
   - name: a process too large
-    skipos: *skip1
+    skipos: *noprocs
     args: [pgrep, -p, "4294967296"]
   - name: a parent that does not exist
-    skipos: *skip1
+    skipos: *noprocs
     args: [pgrep, -P, "99999999"]
   - name: a terminal that does not exist
-    skipos: *skip1
+    skipos: *noprocs
     args: [pgrep, -t, nosuchtty]
   - name: a state that no process has
-    skipos: *skip1
+    skipos: *noprocs
     args: [pgrep, -r, X]
   - name: older with letters
-    skipos: *skip1
+    skipos: *noprocs
     args: [pgrep, -O, 1x, nosuchprocess]
   - name: a pid file that does not exist
     args: [pgrep, -F, nofile]
@@ -75,7 +75,7 @@ cases:
     files:
       - path: pf
   - name: a pid file of a process that does not exist
-    skipos: *skip1
+    skipos: *noprocs
     args: [pgrep, -F, pf]
     files:
       - path: pf
@@ -88,16 +88,16 @@ cases:
   - name: -L without -F
     args: [pgrep, -L, x]
   - name: the signal, taken
-    skipos: *skip1
+    skipos: *noprocs
     args: [pgrep, --signal, "9", nosuchprocess]
   - name: quiet
-    skipos: *skip1
+    skipos: *noprocs
     args: [pgrep, --quiet, nosuchprocess]
   - name: a bad list of namespaces
     args: [pgrep, --ns, "1", --nslist, foo, x]
   - name: an environment that no process has
-    skipos: *skip1
+    skipos: *noprocs
     args: [pgrep, --env, NOSUCHVAR_QQ=1]
   - name: a control group that no process has
-    skipos: *skip1
+    skipos: *noprocs
     args: [pgrep, --cgroup, /nosuch/group]

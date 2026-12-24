@@ -52,8 +52,8 @@ func TestProcessRunner(t *testing.T) {
 	if res.Status != 3 || out.String() != "in 1\n" || errOut.String() != "e\n" {
 		t.Errorf("status %d, out %q, err %q", res.Status, out.String(), errOut.String())
 	}
-	res, err = r.Run(context.Background(), inv, []string{"sh", "-c", "kill -TERM $$"})
-	if err != nil || res.Signal != syscall.SIGTERM || res.Status != 143 {
+	res, err = r.Run(context.Background(), inv, []string{"sh", "-c", "kill -KILL $$"})
+	if err != nil || res.Signal != syscall.SIGKILL || res.Status != 137 {
 		t.Errorf("killed: %+v %v", res, err)
 	}
 }
@@ -159,5 +159,19 @@ func TestProcessRunnerKeepsLargeInput(t *testing.T) {
 	}
 	if got := strings.TrimSpace(out.String()); got != "300000" {
 		t.Errorf("wc -c wrote %q, want %d", got, size)
+	}
+}
+
+// TestProcessRunnerArg0 gives a program another argv[0] than its path.
+func TestProcessRunnerArg0(t *testing.T) {
+	inv, out, _ := runnerInv(t, "")
+	r := &ProcessRunner{Umask: 0o022}
+	res, err := r.RunAttr(context.Background(), inv, []string{"sh", "-c", "echo $0"}, ProcAttr{Arg0: "-other"})
+	// The "-" makes a login shell, and the profile of NetBSD prints a text.
+	if err != nil || res.Status != 0 || !strings.HasSuffix(out.String(), "-other\n") {
+		t.Errorf("%+v %v, out %q", res, err, out.String())
+	}
+	if _, err := r.RunAttr(context.Background(), inv, []string{"no-such-program-x"}, ProcAttr{Arg0: "-other"}); err == nil || !strings.Contains(err.Error(), "no-such-program-x") {
+		t.Errorf("a program that is not there: %v", err)
 	}
 }

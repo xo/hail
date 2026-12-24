@@ -1,0 +1,117 @@
+# The answers of znew (gzip) 1.15 to the cases in testdata/applets/znew.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: znew (gzip) 1.15
+cases:
+- name: no file
+  stdout: ""
+  stderr: "znew: invalid number of operands; try `znew --help' for help\n"
+  status: 1
+- name: no file and a flag
+  stdout: ""
+  stderr: "znew: invalid number of operands; try `znew --help' for help\n"
+  status: 1
+- name: a missing file
+  stdout: |
+    a.Z not found
+  stderr: ""
+  status: 1
+- name: a missing file without a suffix
+  stdout: |
+    a.Z not found
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+- name: a damaged file
+  stdout: |
+    error while uncompressing bad.Z
+  stderr: "\ngzip: bad.Z: corrupt input.\n"
+  status: 1
+  files:
+  - path: bad.Z
+    data64: H52Q/////w==
+    mode: "644"
+- name: a damaged file with -t
+  stdout: |
+    error while uncompressing bad.Z
+  stderr: "\ngzip: bad.Z: corrupt input.\n"
+  status: 1
+  files:
+  - path: bad.Z
+    data64: H52Q/////w==
+    mode: "644"
+- name: a damaged file with -K
+  stdout: |
+    error while uncompressing bad.Z
+  stderr: "\ngzip: bad.Z: corrupt input.\n"
+  status: 1
+  files:
+  - path: bad.Z
+    data64: H52Q/////w==
+    mode: "644"
+- name: the flag -P
+  stdout: |
+    nof.Z not found
+  stderr: "znew: warning: obsolete option -P ignored\n"
+  status: 1
+- name: a flag that gzip does not know
+  stdout: |
+    error while recompressing a, left uncompressed
+  stderr: "gzip: invalid option -- 'j'\nTry `gzip --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+- name: a flag that gzip does not know with -t
+  stdout: |
+    error while recompressing a
+  stderr: "gzip: invalid option -- 'j'\nTry `gzip --help' for more information.\n"
+  status: 1
+  files:
+  - path: a.Z
+    data64: H52Qb9yUUUDnzhsF
+    mode: "644"
+- name: a file that is smaller
+  stdout: "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.Z smaller than nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.gz -- unchanged\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.Z
+    data64: H52QYcKIESimYMCBBg0KDHhwIUGHCRsmLIjwYUSCFRUyxHgRoUeKDzcOZJjx4MiFFEFyROmwZceLED2KlEgTpEqUGTVu5BhxZEmWJmW6nNmSp0+SKX3mPMoyJ86iNJEqPGmyqFKSPC1WdHnzKsavDVcyndp1qM2tEyFijTnxKFWlKpOmxVkyZdOQYnvelYq06te2bM2etBsW7E7CEjWe1Rl0a1iyh81m7auXKlfBT53qXQn0rNSkfOWK/Ij47ePIcf+GTDu1sV23nF2/dtxW9E3UQ1dbxPr6sWetVWEb/aiW7eCdQQsTbn2Z9lXNNpHXvst4OeSaoqGW/jx8bWvneYXiNSxzLFHLzN/GZT23dlnvlg03dVsZrGm1g50jnj+6717dtql2m4CrqQdacn4phtZ1zPUXG1PSkTbaS0uRRhZ02JHHl2yFJUicawTKp91hx733oXSnJYjchIn1ppNcAdI2E2BCQXigfsX519h/DpqWX3LERUefi8ERyVqE5S31VGJ4PWcekZkNmCSI6Alp3U/K0WVhagvCiOJ0HypIHW8DZnjZaUfy1t9i+7HoppC5wfbTdCnCZx+Yf/XWYollbTZXZCSiBSJ3M8rJmXjlwQfnnX6+tKSMjuWJ5WwkOkhddV7tqdiGKEJVU3fjOclpdOepF1VWoI214KNHpkdlocDhdx5+cFlnXKox2UeUikmuVxpMne2oXHaeWqhblLuJ6WSiFypZ4oqUoQnpZ6ryZ6qLBmbmX35dyUgejEpOqGpdWgWJKp6f0qfmkuUi+B25YgFl7ay5htYrbvZSK6GgU9qm4Gah/mmnVT5COGOsklLW03FMPidfraFG9e+puqKZ78JAjodwvNfJ6zGCO3op6LAEr/nsv77WaB6tIQcHKGOw6gruWt7lpbDMvwYm7qteqmamwl2amidwLy4KU10oy+xycVvu6lt2c3bZoaJyvljoyOPSnKW6URfZoHhcQU3xiZumdjWHQ+fMrZlcp/0wr8ZaWiu4c3OMHWSzYb3bq0DiyrWepKor23ffUiorau4FGWmBe2e8ot+rpmxrnXARanW/fGqoY6kPI83wfdtVGCGT8gbd8oUb9vuorLdBniG3He2679+tSthjs93SGrhklMdrldexYskomYNXqjXaNvIbH9iiE//b05+je/ON+gJ2duzTlt3kxsqS3jKrJhqeJvV+fR+wlRgXCDGASNPcc5gnBlzspg0nS/R6T/sMsrQfoyx8+ZUjXI2ghTdgZa4z/prPAMmVNKcIZlyxQ+CwmIWzFmlJaOZqkqHGB6fFhexHFaPLXkAIP890LVJPalxuYMUlEL4MKw==
+    mode: "644"
+- name: a folder
+  stdout: |
+    d.Z not found
+  stderr: ""
+  status: 1
+  files:
+  - path: d.Z
+    dir: true
+    mode: "755"
+- name: the plain file is there
+  stdout: |
+    error while uncompressing a.Z
+  stderr: "gzip: a already exists;\tnot overwritten\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      three
+    mode: "644"
+  - path: a.Z
+    data64: H52Qb9yUUUDnzhsF
+    mode: "644"
+- name: two missing files
+  stdout: |
+    a.Z not found
+    b.Z not found
+  stderr: ""
+  status: 1

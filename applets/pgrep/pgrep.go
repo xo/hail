@@ -210,7 +210,7 @@ func run(ctx context.Context, inv *applet.Invocation, kill bool) applet.Result {
 		fmt.Fprintf(out, "%d\n", len(found))
 	}
 	if len(found) == 0 && m.long {
-		inv.Errorf("pattern that searches for process name longer than 15 characters will result in zero matches")
+		inv.Errorf("pattern that searches for process name longer than %d characters will result in zero matches", proc.CommLen(procs))
 		io.WriteString(inv.Stderr, "Try `"+name+" -f' option to match against the complete command line.\n")
 	}
 	if err := out.Flush(); err != nil {
@@ -226,7 +226,8 @@ type matcher struct {
 	name  string
 	procs applet.Procs
 	re    *regex.Regexp
-	// long is true for a pattern of more than 15 bytes without -f.
+	// long is true for a pattern without -f of more bytes than the name
+	// of a command has, 15 on Linux.
 	long bool
 	// ids holds the numbers of each list of IDs, by its letter.
 	ids map[byte][]int64
@@ -299,9 +300,7 @@ func (m *matcher) prepare(operands []string) (res applet.Result, ok bool) {
 	}
 	if len(operands) == 1 {
 		pat := operands[0]
-		if !o.full && len(pat) > 15 {
-			m.long = true
-		}
+		m.long = !o.full && len(pat) > proc.CommLen(inv.Host.Procs)
 		if o.exact {
 			pat = "^(" + pat + ")$"
 		}
@@ -520,7 +519,7 @@ func (m *matcher) match(p *proc.Proc) bool {
 		}
 	}
 	if len(m.ttys) > 0 {
-		name := proc.TTYName(p.Field(proc.FieldTTY))
+		name := p.Terminal()
 		if !slices.ContainsFunc(m.ttys, func(t string) bool {
 			return strings.TrimPrefix(t, "/dev/") == name || t == "-" && name == "?"
 		}) {

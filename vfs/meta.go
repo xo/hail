@@ -118,9 +118,10 @@ type MknodFS interface {
 	// Mknod makes the named file. The type bits of mode give its kind:
 	// [fs.ModeDevice] for a block device, [fs.ModeDevice] with
 	// [fs.ModeCharDevice] for a character device, [fs.ModeNamedPipe] for a
-	// named pipe, and none for an empty regular file. dev is the number of
-	// the device, as makedev(3) makes it. The permission bits are final, as
-	// for [MkdirFS.Mkdir].
+	// named pipe, [fs.ModeSocket] for a socket that no process listens on,
+	// and none for an empty regular file. dev is the number of the device,
+	// as makedev(3) makes it. The permission bits are final, as for
+	// [MkdirFS.Mkdir].
 	//
 	// If there is an error, it is of type [*fs.PathError].
 	Mknod(name string, mode fs.FileMode, dev uint64) error
@@ -201,6 +202,12 @@ type Statfs struct {
 	ID uint64
 	// Flags holds the flags of the mount, as ST_RDONLY.
 	Flags uint64
+	// Source is the device or the server of the file system, and Target
+	// the folder that it is mounted on, as f_mntfromname and f_mntonname
+	// of macOS and the BSD systems give them. On Windows, Source is the
+	// drive, as in C:, and Target its folder in the form of the shell, as
+	// in /c. Both are empty where statfs has no such field, as on Linux.
+	Source, Target string
 }
 
 // StatfsFS is a file system that gives its statistics.

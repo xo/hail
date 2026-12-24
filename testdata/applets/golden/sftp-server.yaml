@@ -1,0 +1,166 @@
+# The answers of OpenSSH_10.6p2 to the cases in testdata/applets/sftp-server.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: OpenSSH_10.6p2
+cases:
+- name: the requests
+  stdout: |
+    open
+    close
+    read
+    write
+    lstat
+    fstat
+    setstat
+    fsetstat
+    opendir
+    readdir
+    remove
+    mkdir
+    rmdir
+    realpath
+    stat
+    rename
+    readlink
+    symlink
+    posix-rename
+    statvfs
+    fstatvfs
+    hardlink
+    fsync
+    lsetstat
+    limits
+    expand-path
+    copy-data
+    home-directory
+    users-groups-by-id
+  stderr: ""
+  status: 0
+- name: the requests in another case
+  stdout: |
+    open
+    close
+    read
+    write
+    lstat
+    fstat
+    setstat
+    fsetstat
+    opendir
+    readdir
+    remove
+    mkdir
+    rmdir
+    realpath
+    stat
+    rename
+    readlink
+    symlink
+    posix-rename
+    statvfs
+    fstatvfs
+    hardlink
+    fsync
+    lsetstat
+    limits
+    expand-path
+    copy-data
+    home-directory
+    users-groups-by-id
+  stderr: ""
+  status: 0
+- name: a wrong query
+  stdout: ""
+  stderr: |
+    Invalid query type
+  status: 1
+- name: an unknown option
+  stdout: ""
+  stderr: "usage: sftp-server [-ehR] [-d start_directory] [-f log_facility] [-l log_level]\n\t[-P denied_requests] [-p allowed_requests] [-u umask]\n       sftp-server -Q protocol_feature\n"
+  status: 1
+- name: the option for help
+  stdout: ""
+  stderr: "usage: sftp-server [-ehR] [-d start_directory] [-f log_facility] [-l log_level]\n\t[-P denied_requests] [-p allowed_requests] [-u umask]\n       sftp-server -Q protocol_feature\n"
+  status: 1
+- name: an option without its value
+  stdout: ""
+  stderr: "usage: sftp-server [-ehR] [-d start_directory] [-f log_facility] [-l log_level]\n\t[-P denied_requests] [-p allowed_requests] [-u umask]\n       sftp-server -Q protocol_feature\n"
+  status: 1
+- name: an option without its value in a group
+  stdout: ""
+  stderr: "usage: sftp-server [-ehR] [-d start_directory] [-f log_facility] [-l log_level]\n\t[-P denied_requests] [-p allowed_requests] [-u umask]\n       sftp-server -Q protocol_feature\n"
+  status: 1
+- name: a wrong level
+  stdout: ""
+  stderr: |
+    Unrecognized internal syslog level code -1
+  status: 1
+- name: a wrong facility
+  stdout: ""
+  stderr: |
+    Unrecognized internal syslog facility code -1
+  status: 1
+- name: a wrong facility and -e
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: no input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: no input with flags
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a command of a shell
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a query before a wrong option
+  stdout: |
+    open
+    close
+    read
+    write
+    lstat
+    fstat
+    setstat
+    fsetstat
+    opendir
+    readdir
+    remove
+    mkdir
+    rmdir
+    realpath
+    stat
+    rename
+    readlink
+    symlink
+    posix-rename
+    statvfs
+    fstatvfs
+    hardlink
+    fsync
+    lsetstat
+    limits
+    expand-path
+    copy-data
+    home-directory
+    users-groups-by-id
+  stderr: ""
+  status: 0
+- name: a request before the first packet
+  stdout: ""
+  stderr: "Received 3 request before init\r\n"
+  status: 255
+- name: an extended request before the first packet
+  stdout: ""
+  stderr: "Received extended request before init\r\n"
+  status: 255
+- name: a start directory that is not there
+  stdout: ""
+  stderr: "chdir to \"%nope\" failed: No such file or directory\r\n"
+  status: 0
+- name: a wrong SSH_CONNECTION
+  stdout: ""
+  stderr: "Malformed SSH_CONNECTION variable: \"192.0.2.1\"\r\n"
+  status: 255

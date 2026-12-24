@@ -18,7 +18,7 @@ import (
 // parent sees what it sees from the GNU program. The standalone binaries
 // under applets/cmd call it (D54).
 func Main(cmd *Command) {
-	MainArgs(cmd, os.Args, base(os.Args[0]) == cmd.Name)
+	runMain(cmd, os.Args, base(os.Args[0]) == cmd.Name, nil)
 }
 
 // MainArgs runs the applet cmd as Main does, with the arguments args in
@@ -26,9 +26,18 @@ func Main(cmd *Command) {
 // calls it for hail --applet=cp, with the arguments after that option and
 // direct false (D48, D53).
 func MainArgs(cmd *Command, args []string, direct bool) {
+	runMain(cmd, args, direct, []string{"--applet=" + cmd.Name})
+}
+
+// runMain runs the applet cmd as a whole process. self holds the arguments
+// that make the program of the process run the applet.
+func runMain(cmd *Command, args []string, direct bool, self []string) {
 	inv := Process(cmd)
 	inv.Args = args
 	inv.Direct = direct
+	if exe, err := os.Executable(); err == nil {
+		inv.Self = append([]string{exe}, self...)
+	}
 	ctx, cancel := context.WithCancelCause(context.Background())
 	inv.cancel = cancel
 	res := runRecover(ctx, cmd, inv)

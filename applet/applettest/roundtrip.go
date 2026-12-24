@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"os"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -24,9 +25,16 @@ func Reference(t testing.TB, stdin []byte, argv ...string) ([]byte, string, int)
 		t.Fatal(err)
 	}
 	var stdout, stderr bytes.Buffer
+	env := applet.Environ{"LC_ALL=C", "PATH=" + os.Getenv("PATH")}
+	if runtime.GOOS == "windows" {
+		// The OpenSSH of Windows ends with the status 255 without them.
+		for _, name := range []string{"PROGRAMDATA", "SYSTEMROOT"} {
+			env = append(env, name+"="+os.Getenv(name))
+		}
+	}
 	inv := &applet.Invocation{
 		Args: argv, Stdin: bytes.NewReader(stdin), Stdout: &stdout, Stderr: &stderr,
-		FS: vfs.OS(), Dir: dir, Env: applet.Environ{"LC_ALL=C", "PATH=" + os.Getenv("PATH")},
+		FS: vfs.OS(), Dir: dir, Env: env,
 		Umask: 0o22, Host: applet.SystemHost(), Runner: &applet.ProcessRunner{Umask: 0o22},
 	}
 	if _, err := inv.LookPath(argv[0]); err != nil {

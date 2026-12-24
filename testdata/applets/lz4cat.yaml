@@ -1,0 +1,56 @@
+# The cases of the applet lz4cat, which is lz4 -dcfm (D51).
+cases:
+  - name: "one file"
+    args: ["lz4cat", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "several files"
+    args: ["lz4cat", "a.lz4", "b.lz4"]
+    files:
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+      - {"path": "b.lz4", "data64": "BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y="}
+  - name: "data of another format"
+    args: ["lz4cat", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "data of another format among the files"
+    args: ["lz4cat", "a.lz4", "a", "b.lz4"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+      - {"path": "b.lz4", "data64": "BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y="}
+  - name: "the standard input"
+    args: ["lz4cat"]
+    stdin64: "BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y="
+  - name: "a missing file"
+    args: ["lz4cat", "nofile", "a.lz4"]
+    files:
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "an empty file"
+    args: ["lz4cat", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "a short file"
+    args: ["lz4cat", "c"]
+    files:
+      - {"path": "c", "data": "abc"}
+  - name: "compress with -z"
+    args: ["lz4cat", "-z", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--rm"
+    args: ["lz4cat", "--rm", "a.lz4"]
+    files:
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "a dash"
+    args: ["lz4cat", "-"]
+    stdin64: "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="
+  - name: "-v"
+    args: ["lz4cat", "-v", "a"]
+    skip: "-v writes the time and the number of threads"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "a cut frame"
+    args: ["lz4cat", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+Q=="}

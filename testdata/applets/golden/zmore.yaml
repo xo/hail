@@ -1,0 +1,203 @@
+# The answers of zmore (gzip) 1.15 to the cases in testdata/applets/zmore.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: zmore (gzip) 1.15
+cases:
+- name: a file
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: two files
+  stdout: |
+    ::::::::::::::
+    a.gz
+    ::::::::::::::
+    one
+    two
+    ::::::::::::::
+    b
+    ::::::::::::::
+    one
+    three
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: a missing file
+  stdout: "gzip: nof.gz: No such file or directory\n"
+  stderr: ""
+  status: 0
+- name: a missing file and a file
+  stdout: "::::::::::::::\nnof\n::::::::::::::\ngzip: nof.gz: No such file or directory\n::::::::::::::\na.gz\n::::::::::::::\none\ntwo\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a cut file
+  stdout: "one\ntwo\n\ngzip: t.gz: unexpected end of file\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: t.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oS
+    mode: "644"
+- name: a file that is not compressed
+  stdout: |
+    junkjunk
+  stderr: ""
+  status: 0
+  files:
+  - path: j.gz
+    data: |
+      junkjunk
+    mode: "644"
+- name: an unknown flag
+  stdout: ""
+  stderr: "zmore: -x: unknown option; try 'zmore --help' for help\n"
+  status: 1
+- name: the end of the flags
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a long file
+  stdout: |
+    1
+    2
+    3
+    4
+    5
+    6
+    7
+    8
+    9
+    10
+    11
+    12
+    13
+    14
+    15
+    16
+    17
+    18
+    19
+    20
+    21
+    22
+    23
+    24
+    25
+    26
+    27
+    28
+    29
+    30
+    31
+    32
+    33
+    34
+    35
+    36
+    37
+    38
+    39
+    40
+    41
+    42
+    43
+    44
+    45
+    46
+    47
+    48
+    49
+    50
+    51
+    52
+    53
+    54
+    55
+    56
+    57
+    58
+    59
+  stderr: ""
+  status: 0
+  files:
+  - path: s.gz
+    data64: H4sIAAAAAAAC/w3OyQHAMBDCwL+qMbD46L+xpAGNhAlD2RwuDy0kZBQ0qGijgy56eGFh4+DBxRsffPEji4j8yZAhJZsccsljFiPGzC8OU2Yzh7nMo4uKmob+Q6WbHnrp4wNejBp2qAAAAA==
+    mode: "644"
+- name: an empty file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: e.gz
+    data64: H4sIAAAAAAAC/wMAAAAAAAAAAAA=
+    mode: "644"
+- name: the standard input
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0
+- name: the standard input by name
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0
+- name: another pager
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: an empty pager
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a pager that fails
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a pager with a flag
+  stdout: |
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"

@@ -2,6 +2,12 @@
 // setarch of util-linux (D47, D51). Each runs a program with an execution
 // domain and the flags of personality(2). In a whole process, the program
 // replaces the process, as D57 says.
+//
+// Only Linux has personality(2). Elsewhere setarch runs a program for the
+// architecture of the machine, which needs no setting. FreeBSD can also turn
+// off the random layout of the address space for -R, and macOS can run the
+// part for x86_64 of a program on a machine with arm64, through arch(1). Any
+// other setting fails.
 package setarch
 
 import (
@@ -80,6 +86,13 @@ type arch struct {
 	persona uint32
 }
 
+// rosettaArch is the architecture that a machine with arm64 and macOS also
+// runs, and rosettaProgram the program of macOS that asks for it.
+const (
+	rosettaArch    = "x86_64"
+	rosettaProgram = "/usr/bin/arch"
+)
+
 // archs returns the architectures that setarch takes on the machine
 // machine, in the order of --list.
 func archs(machine string) []arch {
@@ -90,6 +103,12 @@ func archs(machine string) []arch {
 			list = append(list, arch{n, perLinux32})
 		}
 		list = append(list, arch{"x86_64", perLinux})
+	case "amd64":
+		// The BSD systems name the machine amd64.
+		list = append(list, arch{"x86_64", perLinux}, arch{"amd64", perLinux})
+	case "arm64":
+		// macOS, FreeBSD and OpenBSD name the machine arm64.
+		list = append(list, arch{"aarch64", perLinux}, arch{"arm64", perLinux})
 	case "aarch64", "armv8l":
 		list = append(list, arch{"armv7l", perLinux32}, arch{"armv8l", perLinux32}, arch{"aarch64", perLinux})
 	default:
@@ -157,24 +176,32 @@ func run(ctx context.Context, inv *applet.Invocation, implied string) applet.Res
 	if !ok {
 		return res
 	}
-	machine := ""
+	var u applet.Uname
 	if inv.Host.System != nil {
-		if u, err := inv.Host.System.Uname(); err == nil {
-			machine = u.Machine
-		}
+		u, _ = inv.Host.System.Uname()
 	}
+	machine := u.Machine
+	// A part System that gives no name of the kernel is one of a test.
+	linux := u.Sysname == "Linux" || u.Sysname == ""
+	rosetta := u.Sysname == "Darwin" && machine == "arm64"
 	switch {
 	case list:
 		for _, a := range archs(machine) {
-			out.WriteString(a.name + "\n")
+			if linux || a.persona == perLinux {
+				out.WriteString(a.name + "\n")
+			}
+		}
+		if rosetta {
+			out.WriteString(rosettaArch + "\n")
 		}
 		return flush(inv, out, 0)
 	case show:
 		return showPersona(inv, out, showText, showGiven, pid)
 	}
 	persona := uint32(perLinux)
+	rosetta = rosetta && archName == rosettaArch
 	if archName != "" {
-		found := false
+		found := rosetta
 		for _, a := range archs(machine) {
 			if a.name == archName {
 				persona, found = a.persona, true
@@ -200,8 +227,15 @@ func run(ctx context.Context, inv *applet.Invocation, implied string) applet.Res
 		return inv.WriteError(err)
 	}
 	attr := applet.ProcAttr{Replace: true}
-	attr.Settings.SetPersonality, attr.Settings.Personality = true, persona|set
-	res, err := wrap.Run(ctx, inv, operands, attr)
+	if linux || persona|set != perLinux {
+		// PER_LINUX with no flag asks nothing of another system.
+		attr.Settings.SetPersonality, attr.Settings.Personality = true, persona|set
+	}
+	argv := operands
+	if rosetta {
+		argv = append([]string{rosettaProgram, "-" + rosettaArch}, operands...)
+	}
+	res, err := wrap.Run(ctx, inv, argv, attr)
 	if err == nil {
 		return res
 	}

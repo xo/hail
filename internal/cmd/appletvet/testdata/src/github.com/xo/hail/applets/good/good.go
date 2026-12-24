@@ -84,3 +84,14 @@ func Uses(w io.Writer) error {
 	t := applet.Go(func() { local++ })
 	return errors.Join(t.Wait())
 }
+
+// otherSystem is plain code that only a build for another system calls. It
+// makes calls, and no init function reaches it.
+func otherSystem(w io.Writer) {
+	otherLine(w)
+}
+
+// otherLine is code that only otherSystem calls.
+func otherLine(w io.Writer) {
+	fmt.Fprintln(w, "x")
+}

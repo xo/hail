@@ -1,0 +1,2548 @@
+# The answers of 7-Zip (z) 26.06 (x64) to the cases in testdata/applets/7z.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: 7-Zip (z) 26.06 (x64)
+cases:
+- name: add a folder
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive:\n3 folders, 4 files, 15 bytes (1 KiB)\n\nCreating archive: ../a.7z\n\nAdd new data to archive: 3 folders, 4 files, 15 bytes (1 KiB)\n\n\nFiles read from disk: 3\nArchive size: 265 bytes (1 KiB)\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add files
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive:\n2 files, 5 bytes (1 KiB)\n\nCreating archive: ../a.7z\n\nAdd new data to archive: 2 files, 5 bytes (1 KiB)\n\n\nFiles read from disk: 2\nArchive size: 139 bytes (1 KiB)\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add everything
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive:\n3 folders, 4 files, 15 bytes (1 KiB)\n\nCreating archive: ../a.7z\n\nAdd new data to archive: 3 folders, 4 files, 15 bytes (1 KiB)\n\n\nFiles read from disk: 3\nArchive size: 265 bytes (1 KiB)\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with the names
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive:\n3 folders, 4 files, 15 bytes (1 KiB)\n\nCreating archive: ../a.7z\n\nAdd new data to archive: 3 folders, 4 files, 15 bytes (1 KiB)\n\n+ t/a\n+ t/d/b\n+ t/x\n\nFiles read from disk: 3\nArchive size: 265 bytes (1 KiB)\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add a name that does not exist
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive:\n1 file, 2 bytes (1 KiB)\n\nCreating archive: ../a.7z\n\nAdd new data to archive: 1 file, 2 bytes (1 KiB)\n\n\nFiles read from disk: 1\nArchive size: 100 bytes (1 KiB)\n\nScan WARNINGS for files and folders:\n\nnope : errno=2 : No such file or directory\n----------------\nScan WARNINGS: 1\n"
+  stderr: "\nWARNING: errno=2 : No such file or directory\nnope\n\n"
+  status: 1
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add only a name that does not exist
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive:\n0 files, 0 bytes\n\nCreating archive: ../a.7z\n\nAdd new data to archive: 0 files, 0 bytes\n\n\nFiles read from disk: 0\nArchive size: 32 bytes (1 KiB)\n\nScan WARNINGS for files and folders:\n\nnope : errno=2 : No such file or directory\n----------------\nScan WARNINGS: 1\n"
+  stderr: "\nWARNING: errno=2 : No such file or directory\nnope\n\n"
+  status: 1
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with wildcards
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive:\n2 folders, 4 files, 15 bytes (1 KiB)\n\nCreating archive: ../a.7z\n\nAdd new data to archive: 2 folders, 4 files, 15 bytes (1 KiB)\n\n+ t/a\n+ t/d/b\n+ t/x\n\nFiles read from disk: 3\nArchive size: 245 bytes (1 KiB)\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: leave files out
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive:\n2 folders, 3 files, 12 bytes (1 KiB)\n\nCreating archive: ../a.7z\n\nAdd new data to archive: 2 folders, 3 files, 12 bytes (1 KiB)\n\n+ t/a\n+ t/x\n\nFiles read from disk: 2\nArchive size: 214 bytes (1 KiB)\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add from a list
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive:\n2 files, 5 bytes (1 KiB)\n\nCreating archive: ../a.7z\n\nAdd new data to archive: 2 files, 5 bytes (1 KiB)\n\n+ t/a\n+ t/d/b\n\nFiles read from disk: 2\nArchive size: 139 bytes (1 KiB)\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    data: |+
+      t/a
+      "t/d/b"
+
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add from a list that does not exist
+  stdout: |+
+    
+    7-Zip (z) 26.06 (x64)
+     locale=C.UTF-8
+
+  stderr: "\n\nCommand Line Error:\nThe file operation error for listfile\nerrno=2 : No such file or directory\nl\n"
+  status: 7
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: a name with an at sign after --
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive:\n1 file, 2 bytes (1 KiB)\n\nCreating archive: ../a.7z\n\nAdd new data to archive: 1 file, 2 bytes (1 KiB)\n\n+ @l\n\nFiles read from disk: 1\nArchive size: 100 bytes (1 KiB)\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: "@l"
+    data: |
+      x
+    mode: "644"
+- name: add and delete the files
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive:\n1 folder, 2 files, 5 bytes (1 KiB)\n\nCreating archive: ../a.7z\n\nAdd new data to archive: 1 folder, 2 files, 5 bytes (1 KiB)\n\n\nFiles read from disk: 2\nArchive size: 159 bytes (1 KiB)\n\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add in silence
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with LZMA in silence
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: a new archive gets an extension
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive:\n1 file, 2 bytes (1 KiB)\n\nCreating archive: ../a.7z\n\nAdd new data to archive: 1 file, 2 bytes (1 KiB)\n\n\nFiles read from disk: 1\nArchive size: 100 bytes (1 KiB)\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: a new zip
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive:\n3 folders, 4 files, 15 bytes (1 KiB)\n\nCreating archive: ../a.zip\n\nAdd new data to archive: 3 folders, 4 files, 15 bytes (1 KiB)\n\n+ t/a\n+ t/d/b\n+ t/x\n+ t/z\n\nFiles read from disk: 4\nArchive size: 869 bytes (1 KiB)\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: a new tar
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive:\n3 folders, 4 files, 15 bytes (1 KiB)\n\nCreating archive: ../a.tar\n\nAdd new data to archive: 3 folders, 4 files, 15 bytes (1 KiB)\n\n+ t/\n+ t/a\n+ t/d/\n+ t/d/b\n+ t/n/\n+ t/x\n+ t/z\n\nFiles read from disk: 7\nArchive size: 6144 bytes (6 KiB)\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: a new gzip of two files
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive:\n2 files, 2 bytes (1 KiB)\n\nCreating archive: ../a.gz\n\nAdd new data to archive: 2 files, 2 bytes (1 KiB)\n\n"
+  stderr: "\n\nSystem ERROR:\nE_INVALIDARG : One or more arguments are invalid\n"
+  status: 2
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add the standard input
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nCreating archive: ../a.7z\n\nAdd new data to archive: 1 file\n\n+ name\n\nFiles read from disk: 1\nArchive size: 104 bytes (1 KiB)\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+- name: 7z cannot go to the standard output
+  stdout: ""
+  stderr: "\n\nSystem ERROR:\nE_NOTIMPL : Not implemented\n"
+  status: 2
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: duplicate names
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive:\n2 files, 3 bytes (1 KiB)\n\nCreating archive: ../a.7z\n\n"
+  stderr: |
+    
+    
+    ERROR:
+    Duplicate filename on disk:
+    a
+    a
+  status: 2
+  files:
+  - path: a
+    data: x
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: a bad level
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive:\n1 file, 2 bytes (1 KiB)\n\nCreating archive: ../a.7z\n\n"
+  stderr: "\n\nSystem ERROR:\nE_INVALIDARG : One or more arguments are invalid\n"
+  status: 2
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: a bad method
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive:\n1 file, 2 bytes (1 KiB)\n\nCreating archive: ../a.7z\n\nAdd new data to archive: 1 file, 2 bytes (1 KiB)\n\n"
+  stderr: "\n\nSystem ERROR:\nE_INVALIDARG : One or more arguments are invalid\n"
+  status: 2
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: a bad property
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive:\n1 file, 2 bytes (1 KiB)\n\nCreating archive: ../a.7z\n\n"
+  stderr: "\n\nSystem ERROR:\nE_INVALIDARG : One or more arguments are invalid\n"
+  status: 2
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: store links
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive:\n1 folder, 2 files, 2 bytes (1 KiB)\n\nCreating archive: ../a.7z\n\nAdd new data to archive: 1 folder, 2 files, 3 bytes (1 KiB)\n\n+ t/a\n+ t/l\n\nFiles read from disk: 2\nArchive size: 149 bytes (1 KiB)\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/l
+    link: a
+- name: delete a file
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nOpen archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\nUpdating archive: a.7z\n\n\nDelete data from archive: 1 file, 2 bytes (1 KiB)\nKeep old data in archive: 3 folders, 3 files, 75 bytes (1 KiB)\nAdd new data to archive: 0 files, 0 bytes\n\n= #1\n= t/c\n= #2\n= t/d/b\n\nFiles read from disk: 0\nArchive size: 305 bytes (1 KiB)\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAS6mEdxSwAAAAAAAADGAAAAAAAAAMYM/PNhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQpiYgoBBAYAAglIAwAHCwIAAQEAAQEADEgDAAgKAfYlAZxnJgwDAAAFBg4B8A8BEBkPAAAAAAAAAAAAAAAAAAAAETEAdAAAAHQALwBkAAAAdAAvAG4AAAB0AC8AegAAAHQALwBjAAAAdAAvAGQALwBiAAAAGQIAABQyAQAirpQeR9rVASKulB5H2tUBIq6UHkfa1QEirpQeR9rVASKulB5H2tUBIq6UHkfa1QEVGgEAEIDtQRCA7UEQgO1BIICkgSCA7YEggICBAAA=
+    mode: "644"
+- name: delete a file that is not there
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nOpen archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\nUpdating archive: a.7z\n\nKeep old data in archive: 3 folders, 4 files, 77 bytes (1 KiB)\nAdd new data to archive: 0 files, 0 bytes\n\n\nFiles read from disk: 0\nArchive size: 327 bytes (1 KiB)\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAQwxoBZTQAAAAAAAADaAAAAAAAAAIJTw25hCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgEEBgADCQJIAwAHCwMAAQEAAQEAAQEADAJIAwAICgEHoerd9iUBnGcmDAMAAAUHDgHwDwEQGQYAAAAAAAAROQB0AAAAdAAvAGQAAAB0AC8AbgAAAHQALwB6AAAAdAAvAGEAAAB0AC8AYwAAAHQALwBkAC8AYgAAABkCAAAUOgEAIq6UHkfa1QEirpQeR9rVASKulB5H2tUBIq6UHkfa1QEirpQeR9rVASKulB5H2tUBIq6UHkfa1QEVHgEAEIDtQRCA7UEQgO1BIICkgSCApIEggO2BIICAgQAA
+    mode: "644"
+- name: delete by wildcard
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nOpen archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\nUpdating archive: a.7z\n\n\nDelete data from archive: 1 file, 2 bytes (1 KiB)\nKeep old data in archive: 3 folders, 3 files, 75 bytes (1 KiB)\nAdd new data to archive: 0 files, 0 bytes\n\n\nFiles read from disk: 0\nArchive size: 305 bytes (1 KiB)\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAS6mEdxSwAAAAAAAADGAAAAAAAAAMYM/PNhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQpiYgoBBAYAAglIAwAHCwIAAQEAAQEADEgDAAgKAfYlAZxnJgwDAAAFBg4B8A8BEBkPAAAAAAAAAAAAAAAAAAAAETEAdAAAAHQALwBkAAAAdAAvAG4AAAB0AC8AegAAAHQALwBjAAAAdAAvAGQALwBiAAAAGQIAABQyAQAirpQeR9rVASKulB5H2tUBIq6UHkfa1QEirpQeR9rVASKulB5H2tUBIq6UHkfa1QEVGgEAEIDtQRCA7UEQgO1BIICkgSCA7YEggICBAAA=
+    mode: "644"
+- name: delete from an archive that does not exist
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nCreating archive: ../b.7z\n\nAdd new data to archive: 0 files, 0 bytes\n\n\nFiles read from disk: 0\nArchive size: 32 bytes (1 KiB)\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+- name: rename
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nOpen archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\nUpdating archive: a.7z\n\nKeep old data in archive: 3 folders, 4 files, 77 bytes (1 KiB)\nAdd new data to archive: 0 files, 0 bytes\n\n\nFiles read from disk: 0\nArchive size: 327 bytes (1 KiB)\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAARHwDZMTQAAAAAAAADaAAAAAAAAAG7/tI1hCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgEEBgADCQJIAwAHCwMAAQEAAQEAAQEADAJIAwAICgEHoerd9iUBnGcmDAMAAAUHDgHwDwEQGQYAAAAAAAAROQB0AAAAdAAvAGQAAAB0AC8AbgAAAHQALwB6AAAAdAAvAHEAAAB0AC8AYwAAAHQALwBkAC8AYgAAABkCAAAUOgEAIq6UHkfa1QEirpQeR9rVASKulB5H2tUBIq6UHkfa1QEirpQeR9rVASKulB5H2tUBIq6UHkfa1QEVHgEAEIDtQRCA7UEQgO1BIICkgSCApIEggO2BIICAgQAA
+    mode: "644"
+- name: rename a folder
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nOpen archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\nUpdating archive: a.7z\n\nKeep old data in archive: 3 folders, 4 files, 77 bytes (1 KiB)\nAdd new data to archive: 0 files, 0 bytes\n\n= #0\n= t/a\n= #1\n= t/c\n= #2\n= t/d/b\n\nFiles read from disk: 0\nArchive size: 327 bytes (1 KiB)\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAATwcP3rTQAAAAAAAADaAAAAAAAAAIRiAN1hCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgEEBgADCQJIAwAHCwMAAQEAAQEAAQEADAJIAwAICgEHoerd9iUBnGcmDAMAAAUHDgHwDwEQGQYAAAAAAAAROQB1AAAAdQAvAGQAAAB1AC8AbgAAAHUALwB6AAAAdQAvAGEAAAB1AC8AYwAAAHUALwBkAC8AYgAAABkCAAAUOgEAIq6UHkfa1QEirpQeR9rVASKulB5H2tUBIq6UHkfa1QEirpQeR9rVASKulB5H2tUBIq6UHkfa1QEVHgEAEIDtQRCA7UEQgO1BIICkgSCApIEggO2BIICAgQAA
+    mode: "644"
+- name: rename with one name
+  stdout: |+
+    
+    7-Zip (z) 26.06 (x64)
+     locale=C.UTF-8
+
+  stderr: |
+    
+    
+    Command Line Error:
+    There is no second file name for rename pair:
+    t/a
+  status: 7
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+- name: rename in an archive that does not exist
+  stdout: |+
+    
+    7-Zip (z) 26.06 (x64)
+     locale=C.UTF-8
+
+  stderr: |
+    
+    
+    ERROR:
+    can't find archive
+  status: 2
+- name: change a file that is no archive
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nOpen archive: a.7z\n"
+  stderr: "ERROR: a.7z\na.7z\nOpen ERROR: Cannot open the file as [7z] archive\n\n\nERRORS:\nIs not archive\n\n\nSystem ERROR:\nerrno=1 : Operation not permitted\n"
+  status: 2
+  files:
+  - path: a.7z
+    data: |
+      no archive
+    mode: "644"
+  - path: b
+    data: |
+      b
+    mode: "644"
+- name: change an archive with more data
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nOpen archive: a.7z\n\nWARNINGS:\nThere are data after the end of archive\n\n--\nPath = a.7z\nType = 7z\nWARNINGS:\nThere are data after the end of archive\nPhysical Size = 257\nTail Size = 5\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n\nError:\nThere is some data block after the end of the archive\n"
+  stderr: "\n\nSystem ERROR:\nE_NOTIMPL : Not implemented\n"
+  status: 2
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAB0YWlsCg==
+    mode: "644"
+  - path: b
+    data: |
+      b
+    mode: "644"
+- name: list lzma2
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 203 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 203\nHeaders Size = 183\nMethod = LZMA2:12\nSolid = +\nBlocks = 1\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 D....            0            0  t\n2020-02-03 04:05:06 D....            0            0  t/d\n2020-02-03 04:05:06 D....            0            0  t/n\n2020-02-03 04:05:06 ....A            0            0  t/z\n2020-02-03 04:05:06 ....A            2           20  t/a\n2020-02-03 04:05:06 ....A           72               t/c\n2020-02-03 04:05:06 ....A            3               t/d/b\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                 77           20  4 files, 3 folders\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAS6hkSjigAAAAAAAAAhAAAAAAAAAE8fILPgAEwADF0AMIKIZri1KZb51MBgAAAAgTMHrg/PObAMB8hDf0Gx+v4jr3FxmJi/zYrtq0gFnNzdLN2nVbP1bElMFiTQ/Y0pTxkjJb4JxIEeEvxPPeztny02q0cQcSkd+WwOQ26cDRSNofK1Z/egu6e8NKTkkPNK78YbSDR2mx5RXCeyy/9DTGX4AAAXBhQBCXYABwsBAAEjAwEBBV0AEAAADIDaCgFOnU6UAAA=
+    mode: "644"
+- name: list every property of lzma2
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 203 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 203\nHeaders Size = 183\nMethod = LZMA2:12\nSolid = +\nBlocks = 1\n\n----------\nPath = t\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/d\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/n\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/z\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/a\nSize = 2\nPacked Size = 20\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = DDEAA107\nEncrypted = -\nMethod = LZMA2:12\nBlock = 0\n\nPath = t/c\nSize = 72\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rwxr-xr-x\nCRC = 9C0125F6\nEncrypted = -\nMethod = LZMA2:12\nBlock = 0\n\nPath = t/d/b\nSize = 3\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-------\nCRC = 030C2667\nEncrypted = -\nMethod = LZMA2:12\nBlock = 0\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAS6hkSjigAAAAAAAAAhAAAAAAAAAE8fILPgAEwADF0AMIKIZri1KZb51MBgAAAAgTMHrg/PObAMB8hDf0Gx+v4jr3FxmJi/zYrtq0gFnNzdLN2nVbP1bElMFiTQ/Y0pTxkjJb4JxIEeEvxPPeztny02q0cQcSkd+WwOQ26cDRSNofK1Z/egu6e8NKTkkPNK78YbSDR2mx5RXCeyy/9DTGX4AAAXBhQBCXYABwsBAAEjAwEBBV0AEAAADIDaCgFOnU6UAAA=
+    mode: "644"
+- name: test lzma2
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 203 bytes (1 KiB)\n\nTesting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 203\nHeaders Size = 183\nMethod = LZMA2:12\nSolid = +\nBlocks = 1\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 203\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAS6hkSjigAAAAAAAAAhAAAAAAAAAE8fILPgAEwADF0AMIKIZri1KZb51MBgAAAAgTMHrg/PObAMB8hDf0Gx+v4jr3FxmJi/zYrtq0gFnNzdLN2nVbP1bElMFiTQ/Y0pTxkjJb4JxIEeEvxPPeztny02q0cQcSkd+WwOQ26cDRSNofK1Z/egu6e8NKTkkPNK78YbSDR2mx5RXCeyy/9DTGX4AAAXBhQBCXYABwsBAAEjAwEBBV0AEAAADIDaCgFOnU6UAAA=
+    mode: "644"
+- name: extract lzma2
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 203 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 203\nHeaders Size = 183\nMethod = LZMA2:12\nSolid = +\nBlocks = 1\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 203\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAS6hkSjigAAAAAAAAAhAAAAAAAAAE8fILPgAEwADF0AMIKIZri1KZb51MBgAAAAgTMHrg/PObAMB8hDf0Gx+v4jr3FxmJi/zYrtq0gFnNzdLN2nVbP1bElMFiTQ/Y0pTxkjJb4JxIEeEvxPPeztny02q0cQcSkd+WwOQ26cDRSNofK1Z/egu6e8NKTkkPNK78YbSDR2mx5RXCeyy/9DTGX4AAAXBhQBCXYABwsBAAEjAwEBBV0AEAAADIDaCgFOnU6UAAA=
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/t
+    dir: true
+    mode: "755"
+  - path: o/t/a
+    data: |
+      a
+    mode: "644"
+  - path: o/t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: o/t/d
+    dir: true
+    mode: "755"
+  - path: o/t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: o/t/n
+    dir: true
+    mode: "755"
+  - path: o/t/z
+    mode: "644"
+- name: list lzma
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 200 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 200\nHeaders Size = 187\nMethod = LZMA:12\nSolid = +\nBlocks = 1\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 D....            0            0  t\n2020-02-03 04:05:06 D....            0            0  t/d\n2020-02-03 04:05:06 D....            0            0  t/n\n2020-02-03 04:05:06 ....A            0            0  t/z\n2020-02-03 04:05:06 ....A            2           13  t/a\n2020-02-03 04:05:06 ....A           72               t/c\n2020-02-03 04:05:06 ....A            3               t/d/b\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                 77           13  4 files, 3 folders\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAATfsZeRhwAAAAAAAAAhAAAAAAAAADIZitMAMIKIZri1KZb51MBgAACBMweuD86xsaEJKq7VYmTbT6ScUZgImLi2S/Mr1zqMe09mok8d6sxKPQUpzw+H+gUvZjiPRYzmiyTlSSv375XcSwH4CLHEM678CpMD0oIRx5GXZLsDTeu3IJaDSoWuLqHjIoBlm6bjVXJgfw8JF6cE1xYhLopcAAAXBg0BCXoABwsBAAEjAwEBBV0AEAAADIDaCgG+JpQnAAA=
+    mode: "644"
+- name: list every property of lzma
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 200 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 200\nHeaders Size = 187\nMethod = LZMA:12\nSolid = +\nBlocks = 1\n\n----------\nPath = t\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/d\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/n\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/z\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/a\nSize = 2\nPacked Size = 13\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = DDEAA107\nEncrypted = -\nMethod = LZMA:12\nBlock = 0\n\nPath = t/c\nSize = 72\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rwxr-xr-x\nCRC = 9C0125F6\nEncrypted = -\nMethod = LZMA:12\nBlock = 0\n\nPath = t/d/b\nSize = 3\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-------\nCRC = 030C2667\nEncrypted = -\nMethod = LZMA:12\nBlock = 0\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAATfsZeRhwAAAAAAAAAhAAAAAAAAADIZitMAMIKIZri1KZb51MBgAACBMweuD86xsaEJKq7VYmTbT6ScUZgImLi2S/Mr1zqMe09mok8d6sxKPQUpzw+H+gUvZjiPRYzmiyTlSSv375XcSwH4CLHEM678CpMD0oIRx5GXZLsDTeu3IJaDSoWuLqHjIoBlm6bjVXJgfw8JF6cE1xYhLopcAAAXBg0BCXoABwsBAAEjAwEBBV0AEAAADIDaCgG+JpQnAAA=
+    mode: "644"
+- name: test lzma
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 200 bytes (1 KiB)\n\nTesting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 200\nHeaders Size = 187\nMethod = LZMA:12\nSolid = +\nBlocks = 1\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 200\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAATfsZeRhwAAAAAAAAAhAAAAAAAAADIZitMAMIKIZri1KZb51MBgAACBMweuD86xsaEJKq7VYmTbT6ScUZgImLi2S/Mr1zqMe09mok8d6sxKPQUpzw+H+gUvZjiPRYzmiyTlSSv375XcSwH4CLHEM678CpMD0oIRx5GXZLsDTeu3IJaDSoWuLqHjIoBlm6bjVXJgfw8JF6cE1xYhLopcAAAXBg0BCXoABwsBAAEjAwEBBV0AEAAADIDaCgG+JpQnAAA=
+    mode: "644"
+- name: extract lzma
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 200 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 200\nHeaders Size = 187\nMethod = LZMA:12\nSolid = +\nBlocks = 1\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 200\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAATfsZeRhwAAAAAAAAAhAAAAAAAAADIZitMAMIKIZri1KZb51MBgAACBMweuD86xsaEJKq7VYmTbT6ScUZgImLi2S/Mr1zqMe09mok8d6sxKPQUpzw+H+gUvZjiPRYzmiyTlSSv375XcSwH4CLHEM678CpMD0oIRx5GXZLsDTeu3IJaDSoWuLqHjIoBlm6bjVXJgfw8JF6cE1xYhLopcAAAXBg0BCXoABwsBAAEjAwEBBV0AEAAADIDaCgG+JpQnAAA=
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/t
+    dir: true
+    mode: "755"
+  - path: o/t/a
+    data: |
+      a
+    mode: "644"
+  - path: o/t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: o/t/d
+    dir: true
+    mode: "755"
+  - path: o/t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: o/t/n
+    dir: true
+    mode: "755"
+  - path: o/t/z
+    mode: "644"
+- name: list copy
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 D....            0            0  t\n2020-02-03 04:05:06 D....            0            0  t/d\n2020-02-03 04:05:06 D....            0            0  t/n\n2020-02-03 04:05:06 ....A            0            0  t/z\n2020-02-03 04:05:06 ....A            2            2  t/a\n2020-02-03 04:05:06 ....A           72           72  t/c\n2020-02-03 04:05:06 ....A            3            3  t/d/b\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                 77           77  4 files, 3 folders\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+- name: list every property of copy
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n----------\nPath = t\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/d\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/n\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/z\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/a\nSize = 2\nPacked Size = 2\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = DDEAA107\nEncrypted = -\nMethod = Copy\nBlock = 0\n\nPath = t/c\nSize = 72\nPacked Size = 72\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rwxr-xr-x\nCRC = 9C0125F6\nEncrypted = -\nMethod = Copy\nBlock = 1\n\nPath = t/d/b\nSize = 3\nPacked Size = 3\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-------\nCRC = 030C2667\nEncrypted = -\nMethod = Copy\nBlock = 2\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+- name: test copy
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nTesting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 257\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+- name: extract copy
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 257\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/t
+    dir: true
+    mode: "755"
+  - path: o/t/a
+    data: |
+      a
+    mode: "644"
+  - path: o/t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: o/t/d
+    dir: true
+    mode: "755"
+  - path: o/t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: o/t/n
+    dir: true
+    mode: "755"
+  - path: o/t/z
+    mode: "644"
+- name: list bcj
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 208 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 208\nHeaders Size = 188\nMethod = LZMA2:12 BCJ\nSolid = +\nBlocks = 1\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 D....            0            0  t\n2020-02-03 04:05:06 D....            0            0  t/d\n2020-02-03 04:05:06 D....            0            0  t/n\n2020-02-03 04:05:06 ....A            0            0  t/z\n2020-02-03 04:05:06 ....A            2           20  t/a\n2020-02-03 04:05:06 ....A           72               t/c\n2020-02-03 04:05:06 ....A            3               t/d/b\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                 77           20  4 files, 3 folders\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAARNXJSGjwAAAAAAAAAhAAAAAAAAAHmisCjgAEwADF0AMIKIZri1KZb51MBgAAAAgTMHrg/PObAMB7DD2i1te3N/va/U0u0quJa3T0zPKqjG6j5/1+Faocg2kj0V3kKhbrfBCFdCP+5kBlB7EDq2VTykiryXmD5MBYrApz/rYgqMTRgybm3ys2oGLzwhk7cz9dsl+vwU6RTJGZuC7ugla1mQmuwtiDMAABcGFAEJewAHCwEAASMDAQEFXQAQAAAMgNoKAees228AAA==
+    mode: "644"
+- name: list every property of bcj
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 208 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 208\nHeaders Size = 188\nMethod = LZMA2:12 BCJ\nSolid = +\nBlocks = 1\n\n----------\nPath = t\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/d\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/n\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/z\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/a\nSize = 2\nPacked Size = 20\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = DDEAA107\nEncrypted = -\nMethod = BCJ LZMA2:12\nBlock = 0\n\nPath = t/c\nSize = 72\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rwxr-xr-x\nCRC = 9C0125F6\nEncrypted = -\nMethod = BCJ LZMA2:12\nBlock = 0\n\nPath = t/d/b\nSize = 3\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-------\nCRC = 030C2667\nEncrypted = -\nMethod = BCJ LZMA2:12\nBlock = 0\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAARNXJSGjwAAAAAAAAAhAAAAAAAAAHmisCjgAEwADF0AMIKIZri1KZb51MBgAAAAgTMHrg/PObAMB7DD2i1te3N/va/U0u0quJa3T0zPKqjG6j5/1+Faocg2kj0V3kKhbrfBCFdCP+5kBlB7EDq2VTykiryXmD5MBYrApz/rYgqMTRgybm3ys2oGLzwhk7cz9dsl+vwU6RTJGZuC7ugla1mQmuwtiDMAABcGFAEJewAHCwEAASMDAQEFXQAQAAAMgNoKAees228AAA==
+    mode: "644"
+- name: test bcj
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 208 bytes (1 KiB)\n\nTesting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 208\nHeaders Size = 188\nMethod = LZMA2:12 BCJ\nSolid = +\nBlocks = 1\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 208\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAARNXJSGjwAAAAAAAAAhAAAAAAAAAHmisCjgAEwADF0AMIKIZri1KZb51MBgAAAAgTMHrg/PObAMB7DD2i1te3N/va/U0u0quJa3T0zPKqjG6j5/1+Faocg2kj0V3kKhbrfBCFdCP+5kBlB7EDq2VTykiryXmD5MBYrApz/rYgqMTRgybm3ys2oGLzwhk7cz9dsl+vwU6RTJGZuC7ugla1mQmuwtiDMAABcGFAEJewAHCwEAASMDAQEFXQAQAAAMgNoKAees228AAA==
+    mode: "644"
+- name: extract bcj
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 208 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 208\nHeaders Size = 188\nMethod = LZMA2:12 BCJ\nSolid = +\nBlocks = 1\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 208\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAARNXJSGjwAAAAAAAAAhAAAAAAAAAHmisCjgAEwADF0AMIKIZri1KZb51MBgAAAAgTMHrg/PObAMB7DD2i1te3N/va/U0u0quJa3T0zPKqjG6j5/1+Faocg2kj0V3kKhbrfBCFdCP+5kBlB7EDq2VTykiryXmD5MBYrApz/rYgqMTRgybm3ys2oGLzwhk7cz9dsl+vwU6RTJGZuC7ugla1mQmuwtiDMAABcGFAEJewAHCwEAASMDAQEFXQAQAAAMgNoKAees228AAA==
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/t
+    dir: true
+    mode: "755"
+  - path: o/t/a
+    data: |
+      a
+    mode: "644"
+  - path: o/t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: o/t/d
+    dir: true
+    mode: "755"
+  - path: o/t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: o/t/n
+    dir: true
+    mode: "755"
+  - path: o/t/z
+    mode: "644"
+- name: list delta
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 212 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 212\nHeaders Size = 196\nMethod = Delta LZMA:12\nSolid = +\nBlocks = 1\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 D....            0            0  t\n2020-02-03 04:05:06 D....            0            0  t/d\n2020-02-03 04:05:06 D....            0            0  t/n\n2020-02-03 04:05:06 ....A            0            0  t/z\n2020-02-03 04:05:06 ....A            2           16  t/a\n2020-02-03 04:05:06 ....A           72               t/c\n2020-02-03 04:05:06 ....A            3               t/d/b\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                 77           16  4 files, 3 folders\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAARTSKbqkgAAAAAAAAAiAAAAAAAAAITqe/4AMIJ8Bbi20qpCXTnEvUAAAACBMweuD87ysgwHsMPam2yzhKTWSOnDoa4ecm4XGcWsgj1HTkqfUKbZkGQHztD/Yd4fr8H3yGIZr84vloLD+v7FrJ/czA2LkJ0CHwdilgNFIJRXSn0NOMAYqUKMimfLXvaHz5KY/xGWZ5eoEzw7k7LkhjvAjzQa/YgdV7KkzjQAABcGEAEJgIIABwsBAAEjAwEBBV0AEAAADIDqCgGMxJT8AAA=
+    mode: "644"
+- name: list every property of delta
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 212 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 212\nHeaders Size = 196\nMethod = Delta LZMA:12\nSolid = +\nBlocks = 1\n\n----------\nPath = t\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/d\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/n\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/z\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/a\nSize = 2\nPacked Size = 16\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = DDEAA107\nEncrypted = -\nMethod = Delta:2 LZMA:12\nBlock = 0\n\nPath = t/c\nSize = 72\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rwxr-xr-x\nCRC = 9C0125F6\nEncrypted = -\nMethod = Delta:2 LZMA:12\nBlock = 0\n\nPath = t/d/b\nSize = 3\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-------\nCRC = 030C2667\nEncrypted = -\nMethod = Delta:2 LZMA:12\nBlock = 0\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAARTSKbqkgAAAAAAAAAiAAAAAAAAAITqe/4AMIJ8Bbi20qpCXTnEvUAAAACBMweuD87ysgwHsMPam2yzhKTWSOnDoa4ecm4XGcWsgj1HTkqfUKbZkGQHztD/Yd4fr8H3yGIZr84vloLD+v7FrJ/czA2LkJ0CHwdilgNFIJRXSn0NOMAYqUKMimfLXvaHz5KY/xGWZ5eoEzw7k7LkhjvAjzQa/YgdV7KkzjQAABcGEAEJgIIABwsBAAEjAwEBBV0AEAAADIDqCgGMxJT8AAA=
+    mode: "644"
+- name: test delta
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 212 bytes (1 KiB)\n\nTesting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 212\nHeaders Size = 196\nMethod = Delta LZMA:12\nSolid = +\nBlocks = 1\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 212\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAARTSKbqkgAAAAAAAAAiAAAAAAAAAITqe/4AMIJ8Bbi20qpCXTnEvUAAAACBMweuD87ysgwHsMPam2yzhKTWSOnDoa4ecm4XGcWsgj1HTkqfUKbZkGQHztD/Yd4fr8H3yGIZr84vloLD+v7FrJ/czA2LkJ0CHwdilgNFIJRXSn0NOMAYqUKMimfLXvaHz5KY/xGWZ5eoEzw7k7LkhjvAjzQa/YgdV7KkzjQAABcGEAEJgIIABwsBAAEjAwEBBV0AEAAADIDqCgGMxJT8AAA=
+    mode: "644"
+- name: extract delta
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 212 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 212\nHeaders Size = 196\nMethod = Delta LZMA:12\nSolid = +\nBlocks = 1\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 212\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAARTSKbqkgAAAAAAAAAiAAAAAAAAAITqe/4AMIJ8Bbi20qpCXTnEvUAAAACBMweuD87ysgwHsMPam2yzhKTWSOnDoa4ecm4XGcWsgj1HTkqfUKbZkGQHztD/Yd4fr8H3yGIZr84vloLD+v7FrJ/czA2LkJ0CHwdilgNFIJRXSn0NOMAYqUKMimfLXvaHz5KY/xGWZ5eoEzw7k7LkhjvAjzQa/YgdV7KkzjQAABcGEAEJgIIABwsBAAEjAwEBBV0AEAAADIDqCgGMxJT8AAA=
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/t
+    dir: true
+    mode: "755"
+  - path: o/t/a
+    data: |
+      a
+    mode: "644"
+  - path: o/t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: o/t/d
+    dir: true
+    mode: "755"
+  - path: o/t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: o/t/n
+    dir: true
+    mode: "755"
+  - path: o/t/z
+    mode: "644"
+- name: list deflate
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 202 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 202\nHeaders Size = 182\nMethod = Deflate\nSolid = +\nBlocks = 1\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 D....            0            0  t\n2020-02-03 04:05:06 D....            0            0  t/d\n2020-02-03 04:05:06 D....            0            0  t/n\n2020-02-03 04:05:06 ....A            0            0  t/z\n2020-02-03 04:05:06 ....A            2           20  t/a\n2020-02-03 04:05:06 ....A           72               t/c\n2020-02-03 04:05:06 ....A            3               t/d/b\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                 77           20  4 files, 3 folders\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAQY3cyDiQAAAAAAAAAhAAAAAAAAANy/fWatwTEBAAAAgrCfltA/hCXcxA+KAQAAgTMHrg/PObAMB8hDbALXhTqWhNXcJ5y1k8eWMJ5Ly1Q+HLt3P47JNZUr94ARauenzsm5dnwGbGDBeUWxmTmgLXdVx1gj2LZMDOlCX8brrKOkmGKCjK2xheg32vJDqyaty8pdGzR/o8ZAIRFulGT6WnAAABcGFAEJdQAHCwEAASMDAQEFXQAQAAAMgNoKARFiO2gAAA==
+    mode: "644"
+- name: list every property of deflate
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 202 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 202\nHeaders Size = 182\nMethod = Deflate\nSolid = +\nBlocks = 1\n\n----------\nPath = t\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/d\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/n\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/z\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/a\nSize = 2\nPacked Size = 20\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = DDEAA107\nEncrypted = -\nMethod = Deflate\nBlock = 0\n\nPath = t/c\nSize = 72\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rwxr-xr-x\nCRC = 9C0125F6\nEncrypted = -\nMethod = Deflate\nBlock = 0\n\nPath = t/d/b\nSize = 3\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-------\nCRC = 030C2667\nEncrypted = -\nMethod = Deflate\nBlock = 0\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAQY3cyDiQAAAAAAAAAhAAAAAAAAANy/fWatwTEBAAAAgrCfltA/hCXcxA+KAQAAgTMHrg/PObAMB8hDbALXhTqWhNXcJ5y1k8eWMJ5Ly1Q+HLt3P47JNZUr94ARauenzsm5dnwGbGDBeUWxmTmgLXdVx1gj2LZMDOlCX8brrKOkmGKCjK2xheg32vJDqyaty8pdGzR/o8ZAIRFulGT6WnAAABcGFAEJdQAHCwEAASMDAQEFXQAQAAAMgNoKARFiO2gAAA==
+    mode: "644"
+- name: test deflate
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 202 bytes (1 KiB)\n\nTesting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 202\nHeaders Size = 182\nMethod = Deflate\nSolid = +\nBlocks = 1\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 202\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAQY3cyDiQAAAAAAAAAhAAAAAAAAANy/fWatwTEBAAAAgrCfltA/hCXcxA+KAQAAgTMHrg/PObAMB8hDbALXhTqWhNXcJ5y1k8eWMJ5Ly1Q+HLt3P47JNZUr94ARauenzsm5dnwGbGDBeUWxmTmgLXdVx1gj2LZMDOlCX8brrKOkmGKCjK2xheg32vJDqyaty8pdGzR/o8ZAIRFulGT6WnAAABcGFAEJdQAHCwEAASMDAQEFXQAQAAAMgNoKARFiO2gAAA==
+    mode: "644"
+- name: extract deflate
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 202 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 202\nHeaders Size = 182\nMethod = Deflate\nSolid = +\nBlocks = 1\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 202\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAQY3cyDiQAAAAAAAAAhAAAAAAAAANy/fWatwTEBAAAAgrCfltA/hCXcxA+KAQAAgTMHrg/PObAMB8hDbALXhTqWhNXcJ5y1k8eWMJ5Ly1Q+HLt3P47JNZUr94ARauenzsm5dnwGbGDBeUWxmTmgLXdVx1gj2LZMDOlCX8brrKOkmGKCjK2xheg32vJDqyaty8pdGzR/o8ZAIRFulGT6WnAAABcGFAEJdQAHCwEAASMDAQEFXQAQAAAMgNoKARFiO2gAAA==
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/t
+    dir: true
+    mode: "755"
+  - path: o/t/a
+    data: |
+      a
+    mode: "644"
+  - path: o/t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: o/t/d
+    dir: true
+    mode: "755"
+  - path: o/t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: o/t/n
+    dir: true
+    mode: "755"
+  - path: o/t/z
+    mode: "644"
+- name: list bzip2
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 228 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 228\nHeaders Size = 182\nMethod = BZip2\nSolid = +\nBlocks = 1\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 D....            0            0  t\n2020-02-03 04:05:06 D....            0            0  t/d\n2020-02-03 04:05:06 D....            0            0  t/n\n2020-02-03 04:05:06 ....A            0            0  t/z\n2020-02-03 04:05:06 ....A            2           46  t/a\n2020-02-03 04:05:06 ....A           72               t/c\n2020-02-03 04:05:06 ....A            3               t/d/b\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                 77           46  4 files, 3 folders\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAS4WPooowAAAAAAAAAhAAAAAAAAAO6czxZCWmg5MUFZJlNZmrlO6wAAAkUAABAIADAAIAAiHqfqgwwS2Xi7kinChITVyndYAACBMweuD9Dij7yfP0c759F2vJ6thGYauxs344igqWvZkf81D6bBUnJqo06Jl8q6tpcMXkaRRg1/5yyHeU6F1aGNs/chu9VAo5yxYRF+2HRtxpvDxtLysoehGAzsbmQGP2r9d/6rSeBt2fFgS6tJIEaHvAAAFwYuAQl1AAcLAQABIwMBAQVdABAAAAyA2goBhF7BRwAA
+    mode: "644"
+- name: list every property of bzip2
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 228 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 228\nHeaders Size = 182\nMethod = BZip2\nSolid = +\nBlocks = 1\n\n----------\nPath = t\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/d\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/n\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/z\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/a\nSize = 2\nPacked Size = 46\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = DDEAA107\nEncrypted = -\nMethod = BZip2\nBlock = 0\n\nPath = t/c\nSize = 72\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rwxr-xr-x\nCRC = 9C0125F6\nEncrypted = -\nMethod = BZip2\nBlock = 0\n\nPath = t/d/b\nSize = 3\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-------\nCRC = 030C2667\nEncrypted = -\nMethod = BZip2\nBlock = 0\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAS4WPooowAAAAAAAAAhAAAAAAAAAO6czxZCWmg5MUFZJlNZmrlO6wAAAkUAABAIADAAIAAiHqfqgwwS2Xi7kinChITVyndYAACBMweuD9Dij7yfP0c759F2vJ6thGYauxs344igqWvZkf81D6bBUnJqo06Jl8q6tpcMXkaRRg1/5yyHeU6F1aGNs/chu9VAo5yxYRF+2HRtxpvDxtLysoehGAzsbmQGP2r9d/6rSeBt2fFgS6tJIEaHvAAAFwYuAQl1AAcLAQABIwMBAQVdABAAAAyA2goBhF7BRwAA
+    mode: "644"
+- name: test bzip2
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 228 bytes (1 KiB)\n\nTesting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 228\nHeaders Size = 182\nMethod = BZip2\nSolid = +\nBlocks = 1\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 228\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAS4WPooowAAAAAAAAAhAAAAAAAAAO6czxZCWmg5MUFZJlNZmrlO6wAAAkUAABAIADAAIAAiHqfqgwwS2Xi7kinChITVyndYAACBMweuD9Dij7yfP0c759F2vJ6thGYauxs344igqWvZkf81D6bBUnJqo06Jl8q6tpcMXkaRRg1/5yyHeU6F1aGNs/chu9VAo5yxYRF+2HRtxpvDxtLysoehGAzsbmQGP2r9d/6rSeBt2fFgS6tJIEaHvAAAFwYuAQl1AAcLAQABIwMBAQVdABAAAAyA2goBhF7BRwAA
+    mode: "644"
+- name: extract bzip2
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 228 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 228\nHeaders Size = 182\nMethod = BZip2\nSolid = +\nBlocks = 1\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 228\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAS4WPooowAAAAAAAAAhAAAAAAAAAO6czxZCWmg5MUFZJlNZmrlO6wAAAkUAABAIADAAIAAiHqfqgwwS2Xi7kinChITVyndYAACBMweuD9Dij7yfP0c759F2vJ6thGYauxs344igqWvZkf81D6bBUnJqo06Jl8q6tpcMXkaRRg1/5yyHeU6F1aGNs/chu9VAo5yxYRF+2HRtxpvDxtLysoehGAzsbmQGP2r9d/6rSeBt2fFgS6tJIEaHvAAAFwYuAQl1AAcLAQABIwMBAQVdABAAAAyA2goBhF7BRwAA
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/t
+    dir: true
+    mode: "755"
+  - path: o/t/a
+    data: |
+      a
+    mode: "644"
+  - path: o/t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: o/t/d
+    dir: true
+    mode: "755"
+  - path: o/t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: o/t/n
+    dir: true
+    mode: "755"
+  - path: o/t/z
+    mode: "644"
+- name: list arm64
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 207 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 207\nHeaders Size = 187\nMethod = ARM64 LZMA2:12\nSolid = +\nBlocks = 1\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 D....            0            0  t\n2020-02-03 04:05:06 D....            0            0  t/d\n2020-02-03 04:05:06 D....            0            0  t/n\n2020-02-03 04:05:06 ....A            0            0  t/z\n2020-02-03 04:05:06 ....A            2           20  t/a\n2020-02-03 04:05:06 ....A           72               t/c\n2020-02-03 04:05:06 ....A            3               t/d/b\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                 77           20  4 files, 3 folders\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAS9S1F0jgAAAAAAAAAhAAAAAAAAALt4syLgAEwADF0AMIKIZri1KZb51MBgAAAAgTMHrg/PObAMB7DD2i1tezY1oiiBNx3N0xOZrRmQuA3IWfNiyL0zXUjcY8ONbuByqnDVPVvNupyMnZl/QAZLKui1bMg3AHo8g4DzJI58n/UvivpGV7zTfT2ElwHBGR3XPXkgQKNlSHuupM2zuehNBMQ3BC+xLAAAFwYUAQl6AAcLAQABIwMBAQVdABAAAAyA2goBNAYznQAA
+    mode: "644"
+- name: list every property of arm64
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 207 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 207\nHeaders Size = 187\nMethod = ARM64 LZMA2:12\nSolid = +\nBlocks = 1\n\n----------\nPath = t\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/d\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/n\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/z\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/a\nSize = 2\nPacked Size = 20\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = DDEAA107\nEncrypted = -\nMethod = ARM64 LZMA2:12\nBlock = 0\n\nPath = t/c\nSize = 72\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rwxr-xr-x\nCRC = 9C0125F6\nEncrypted = -\nMethod = ARM64 LZMA2:12\nBlock = 0\n\nPath = t/d/b\nSize = 3\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-------\nCRC = 030C2667\nEncrypted = -\nMethod = ARM64 LZMA2:12\nBlock = 0\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAS9S1F0jgAAAAAAAAAhAAAAAAAAALt4syLgAEwADF0AMIKIZri1KZb51MBgAAAAgTMHrg/PObAMB7DD2i1tezY1oiiBNx3N0xOZrRmQuA3IWfNiyL0zXUjcY8ONbuByqnDVPVvNupyMnZl/QAZLKui1bMg3AHo8g4DzJI58n/UvivpGV7zTfT2ElwHBGR3XPXkgQKNlSHuupM2zuehNBMQ3BC+xLAAAFwYUAQl6AAcLAQABIwMBAQVdABAAAAyA2goBNAYznQAA
+    mode: "644"
+- name: test arm64
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 207 bytes (1 KiB)\n\nTesting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 207\nHeaders Size = 187\nMethod = ARM64 LZMA2:12\nSolid = +\nBlocks = 1\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 207\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAS9S1F0jgAAAAAAAAAhAAAAAAAAALt4syLgAEwADF0AMIKIZri1KZb51MBgAAAAgTMHrg/PObAMB7DD2i1tezY1oiiBNx3N0xOZrRmQuA3IWfNiyL0zXUjcY8ONbuByqnDVPVvNupyMnZl/QAZLKui1bMg3AHo8g4DzJI58n/UvivpGV7zTfT2ElwHBGR3XPXkgQKNlSHuupM2zuehNBMQ3BC+xLAAAFwYUAQl6AAcLAQABIwMBAQVdABAAAAyA2goBNAYznQAA
+    mode: "644"
+- name: extract arm64
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 207 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 207\nHeaders Size = 187\nMethod = ARM64 LZMA2:12\nSolid = +\nBlocks = 1\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 207\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAS9S1F0jgAAAAAAAAAhAAAAAAAAALt4syLgAEwADF0AMIKIZri1KZb51MBgAAAAgTMHrg/PObAMB7DD2i1tezY1oiiBNx3N0xOZrRmQuA3IWfNiyL0zXUjcY8ONbuByqnDVPVvNupyMnZl/QAZLKui1bMg3AHo8g4DzJI58n/UvivpGV7zTfT2ElwHBGR3XPXkgQKNlSHuupM2zuehNBMQ3BC+xLAAAFwYUAQl6AAcLAQABIwMBAQVdABAAAAyA2goBNAYznQAA
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/t
+    dir: true
+    mode: "755"
+  - path: o/t/a
+    data: |
+      a
+    mode: "644"
+  - path: o/t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: o/t/d
+    dir: true
+    mode: "755"
+  - path: o/t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: o/t/n
+    dir: true
+    mode: "755"
+  - path: o/t/z
+    mode: "644"
+- name: list bcj2
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 236 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 236\nHeaders Size = 208\nMethod = LZMA:12 BCJ2\nSolid = +\nBlocks = 1\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 D....            0            0  t\n2020-02-03 04:05:06 D....            0            0  t/d\n2020-02-03 04:05:06 D....            0            0  t/n\n2020-02-03 04:05:06 ....A            0            0  t/z\n2020-02-03 04:05:06 ....A            2           28  t/a\n2020-02-03 04:05:06 ....A           72               t/c\n2020-02-03 04:05:06 ....A            3               t/d/b\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                 77           28  4 files, 3 folders\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAT4vQNUqgAAAAAAAAAiAAAAAAAAABtPBU0AMIKIZri1KZb51MBgAAAAAAAAAAAAAAAAAAAAAACBMweubb8n7vZrMpOyGqt4L4zr+G54GXOjMhD7QIaZr/29EFu32xH1GDCRw5x9Ltfaa3nKTNbEyGvSJuS86dr5beCZN1nbLYW/o43uNXmZM98kCGGBrE7v4VU2J3IzGDdn4xtvCBN4hoA6AC/e2ZEYAkF/3CjE2BPxZmU2Ehu3Yy9W7afUZlh2lQQAABcGHAEJgI4ABwsBAAEjAwEBBV0AEAAADIEKCgGkFFdqAAA=
+    mode: "644"
+- name: list every property of bcj2
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 236 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 236\nHeaders Size = 208\nMethod = LZMA:12 BCJ2\nSolid = +\nBlocks = 1\n\n----------\nPath = t\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/d\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/n\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/z\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/a\nSize = 2\nPacked Size = 28\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = DDEAA107\nEncrypted = -\nMethod = BCJ2 LZMA:12 LZMA:12 LZMA:12\nBlock = 0\n\nPath = t/c\nSize = 72\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rwxr-xr-x\nCRC = 9C0125F6\nEncrypted = -\nMethod = BCJ2 LZMA:12 LZMA:12 LZMA:12\nBlock = 0\n\nPath = t/d/b\nSize = 3\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-------\nCRC = 030C2667\nEncrypted = -\nMethod = BCJ2 LZMA:12 LZMA:12 LZMA:12\nBlock = 0\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAT4vQNUqgAAAAAAAAAiAAAAAAAAABtPBU0AMIKIZri1KZb51MBgAAAAAAAAAAAAAAAAAAAAAACBMweubb8n7vZrMpOyGqt4L4zr+G54GXOjMhD7QIaZr/29EFu32xH1GDCRw5x9Ltfaa3nKTNbEyGvSJuS86dr5beCZN1nbLYW/o43uNXmZM98kCGGBrE7v4VU2J3IzGDdn4xtvCBN4hoA6AC/e2ZEYAkF/3CjE2BPxZmU2Ehu3Yy9W7afUZlh2lQQAABcGHAEJgI4ABwsBAAEjAwEBBV0AEAAADIEKCgGkFFdqAAA=
+    mode: "644"
+- name: test bcj2
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 236 bytes (1 KiB)\n\nTesting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 236\nHeaders Size = 208\nMethod = LZMA:12 BCJ2\nSolid = +\nBlocks = 1\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 236\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAT4vQNUqgAAAAAAAAAiAAAAAAAAABtPBU0AMIKIZri1KZb51MBgAAAAAAAAAAAAAAAAAAAAAACBMweubb8n7vZrMpOyGqt4L4zr+G54GXOjMhD7QIaZr/29EFu32xH1GDCRw5x9Ltfaa3nKTNbEyGvSJuS86dr5beCZN1nbLYW/o43uNXmZM98kCGGBrE7v4VU2J3IzGDdn4xtvCBN4hoA6AC/e2ZEYAkF/3CjE2BPxZmU2Ehu3Yy9W7afUZlh2lQQAABcGHAEJgI4ABwsBAAEjAwEBBV0AEAAADIEKCgGkFFdqAAA=
+    mode: "644"
+- name: extract bcj2
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 236 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 236\nHeaders Size = 208\nMethod = LZMA:12 BCJ2\nSolid = +\nBlocks = 1\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 236\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAT4vQNUqgAAAAAAAAAiAAAAAAAAABtPBU0AMIKIZri1KZb51MBgAAAAAAAAAAAAAAAAAAAAAACBMweubb8n7vZrMpOyGqt4L4zr+G54GXOjMhD7QIaZr/29EFu32xH1GDCRw5x9Ltfaa3nKTNbEyGvSJuS86dr5beCZN1nbLYW/o43uNXmZM98kCGGBrE7v4VU2J3IzGDdn4xtvCBN4hoA6AC/e2ZEYAkF/3CjE2BPxZmU2Ehu3Yy9W7afUZlh2lQQAABcGHAEJgI4ABwsBAAEjAwEBBV0AEAAADIEKCgGkFFdqAAA=
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/t
+    dir: true
+    mode: "755"
+  - path: o/t/a
+    data: |
+      a
+    mode: "644"
+  - path: o/t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: o/t/d
+    dir: true
+    mode: "755"
+  - path: o/t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: o/t/n
+    dir: true
+    mode: "755"
+  - path: o/t/z
+    mode: "644"
+- name: list ppmd
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 199 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 199\nHeaders Size = 187\nMethod = PPMD\nSolid = +\nBlocks = 1\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 D....            0            0  t\n2020-02-03 04:05:06 D....            0            0  t/d\n2020-02-03 04:05:06 D....            0            0  t/n\n2020-02-03 04:05:06 ....A            0            0  t/z\n2020-02-03 04:05:06 ....A            2           12  t/a\n2020-02-03 04:05:06 ....A           72               t/c\n2020-02-03 04:05:06 ....A            3               t/d/b\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                 77           12  4 files, 3 folders\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAT+BKFnhgAAAAAAAAAhAAAAAAAAAFlffhkAYKmHUnVdWrENIjAAAIEzB64PzpwGxQkqrtViZvpcyoJ+zXwn7ID2bJAWdURL7U0Sujg0MaJImYVTkjQkVmIQ1kYSoyg0X2vxanyLKwxNbEOtggbVsRokEufcdxbS0sbODlTk8MeVsEUAXLjgLgYGylfM5Woz10PmXtRo1/KOkI5cCx4AABcGDAEJegAHCwEAASMDAQEFXQAQAAAMgNoKAb4Yeq0AAA==
+    mode: "644"
+- name: list every property of ppmd
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 199 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 199\nHeaders Size = 187\nMethod = PPMD\nSolid = +\nBlocks = 1\n\n----------\nPath = t\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/d\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/n\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/z\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/a\nSize = 2\nPacked Size = 12\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = DDEAA107\nEncrypted = -\nMethod = PPMD:o6:mem16\nBlock = 0\n\nPath = t/c\nSize = 72\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rwxr-xr-x\nCRC = 9C0125F6\nEncrypted = -\nMethod = PPMD:o6:mem16\nBlock = 0\n\nPath = t/d/b\nSize = 3\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-------\nCRC = 030C2667\nEncrypted = -\nMethod = PPMD:o6:mem16\nBlock = 0\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAT+BKFnhgAAAAAAAAAhAAAAAAAAAFlffhkAYKmHUnVdWrENIjAAAIEzB64PzpwGxQkqrtViZvpcyoJ+zXwn7ID2bJAWdURL7U0Sujg0MaJImYVTkjQkVmIQ1kYSoyg0X2vxanyLKwxNbEOtggbVsRokEufcdxbS0sbODlTk8MeVsEUAXLjgLgYGylfM5Woz10PmXtRo1/KOkI5cCx4AABcGDAEJegAHCwEAASMDAQEFXQAQAAAMgNoKAb4Yeq0AAA==
+    mode: "644"
+- name: list nosolid
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 209 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 209\nHeaders Size = 181\nMethod = LZMA2:12\nSolid = -\nBlocks = 3\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 D....            0            0  t\n2020-02-03 04:05:06 D....            0            0  t/d\n2020-02-03 04:05:06 D....            0            0  t/n\n2020-02-03 04:05:06 ....A            0            0  t/z\n2020-02-03 04:05:06 ....A            2            6  t/a\n2020-02-03 04:05:06 ....A           72           15  t/c\n2020-02-03 04:05:06 ....A            3            7  t/d/b\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                 77           28  4 files, 3 folders\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAARkunlbkAAAAAAAAAAhAAAAAAAAAH2whhUBAAFhCgDgAEcAB10AMO5kCgAAAAABAAJiYgoAAACBMweuT56tVjAi39xgpscnDVroWbfedJqzrpgH6R0PbhTkE2NvL0AKEE4cfWPPaVHl5WjKGDoQ4HVlRynu1TfzPwaOlRciBkoFASLdrnVX2I2+WLu06odZYURvxSVOfZRilTIIAccqrUqJ7hPgaUEeAAAXBhwBCXQABwsBAAEjAwEBBV0AEAAADIDaCgE/coJIAAA=
+    mode: "644"
+- name: list every property of nosolid
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 209 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 209\nHeaders Size = 181\nMethod = LZMA2:12\nSolid = -\nBlocks = 3\n\n----------\nPath = t\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/d\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/n\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/z\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/a\nSize = 2\nPacked Size = 6\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = DDEAA107\nEncrypted = -\nMethod = LZMA2:12\nBlock = 0\n\nPath = t/c\nSize = 72\nPacked Size = 15\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rwxr-xr-x\nCRC = 9C0125F6\nEncrypted = -\nMethod = LZMA2:12\nBlock = 1\n\nPath = t/d/b\nSize = 3\nPacked Size = 7\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-------\nCRC = 030C2667\nEncrypted = -\nMethod = LZMA2:12\nBlock = 2\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAARkunlbkAAAAAAAAAAhAAAAAAAAAH2whhUBAAFhCgDgAEcAB10AMO5kCgAAAAABAAJiYgoAAACBMweuT56tVjAi39xgpscnDVroWbfedJqzrpgH6R0PbhTkE2NvL0AKEE4cfWPPaVHl5WjKGDoQ4HVlRynu1TfzPwaOlRciBkoFASLdrnVX2I2+WLu06odZYURvxSVOfZRilTIIAccqrUqJ7hPgaUEeAAAXBhwBCXQABwsBAAEjAwEBBV0AEAAADIDaCgE/coJIAAA=
+    mode: "644"
+- name: test nosolid
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 209 bytes (1 KiB)\n\nTesting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 209\nHeaders Size = 181\nMethod = LZMA2:12\nSolid = -\nBlocks = 3\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 209\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAARkunlbkAAAAAAAAAAhAAAAAAAAAH2whhUBAAFhCgDgAEcAB10AMO5kCgAAAAABAAJiYgoAAACBMweuT56tVjAi39xgpscnDVroWbfedJqzrpgH6R0PbhTkE2NvL0AKEE4cfWPPaVHl5WjKGDoQ4HVlRynu1TfzPwaOlRciBkoFASLdrnVX2I2+WLu06odZYURvxSVOfZRilTIIAccqrUqJ7hPgaUEeAAAXBhwBCXQABwsBAAEjAwEBBV0AEAAADIDaCgE/coJIAAA=
+    mode: "644"
+- name: extract nosolid
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 209 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 209\nHeaders Size = 181\nMethod = LZMA2:12\nSolid = -\nBlocks = 3\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 209\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAARkunlbkAAAAAAAAAAhAAAAAAAAAH2whhUBAAFhCgDgAEcAB10AMO5kCgAAAAABAAJiYgoAAACBMweuT56tVjAi39xgpscnDVroWbfedJqzrpgH6R0PbhTkE2NvL0AKEE4cfWPPaVHl5WjKGDoQ4HVlRynu1TfzPwaOlRciBkoFASLdrnVX2I2+WLu06odZYURvxSVOfZRilTIIAccqrUqJ7hPgaUEeAAAXBhwBCXQABwsBAAEjAwEBBV0AEAAADIDaCgE/coJIAAA=
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/t
+    dir: true
+    mode: "755"
+  - path: o/t/a
+    data: |
+      a
+    mode: "644"
+  - path: o/t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: o/t/d
+    dir: true
+    mode: "755"
+  - path: o/t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: o/t/n
+    dir: true
+    mode: "755"
+  - path: o/t/z
+    mode: "644"
+- name: list link
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 198 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 198\nHeaders Size = 180\nMethod = LZMA2:12\nSolid = +\nBlocks = 1\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 D....            0            0  l\n2020-02-03 04:05:06 ....A            2           18  l/a\n2020-02-03 04:05:06 ....A            4               l/abs\n2020-02-03 04:05:06 ....A            1               l/k\n2020-02-03 04:05:06 ....A            7               l/up\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                 14           18  4 files, 1 folders\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASG9ed9hQAAAAAAAAAhAAAAAAAAAMCFQXMBAA1hCi9ldGNhLi4vLi4veAAAAIEzB64PzxYxDAfIQ39Bsfr931/lO+589PjrftzFpSDMEw/vq4jufVn6Io1/os2I/ZPKF4KPbUWJoA7v1j9M7zONJqmB1hXOCpLz3XlVrQf+wcEjQHERPcs6AcA84uxG4Kl5eIyCvIWcxNmLi2VgcgAAFwYSAQlzAAcLAQABIwMBAQVdABAAAAyAsgoBKCARegAA
+    mode: "644"
+- name: list every property of link
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 198 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 198\nHeaders Size = 180\nMethod = LZMA2:12\nSolid = +\nBlocks = 1\n\n----------\nPath = l\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.0000000\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = l/a\nSize = 2\nPacked Size = 18\nModified = 2020-02-03 04:05:06.0000000\nAttributes = A -rw-r--r--\nCRC = DDEAA107\nEncrypted = -\nMethod = LZMA2:12\nBlock = 0\n\nPath = l/abs\nSize = 4\nPacked Size = \nModified = 2020-02-03 04:05:06.0000000\nAttributes = A lrwxrwxrwx\nCRC = 08E1E5AF\nEncrypted = -\nMethod = LZMA2:12\nBlock = 0\n\nPath = l/k\nSize = 1\nPacked Size = \nModified = 2020-02-03 04:05:06.0000000\nAttributes = A lrwxrwxrwx\nCRC = E8B7BE43\nEncrypted = -\nMethod = LZMA2:12\nBlock = 0\n\nPath = l/up\nSize = 7\nPacked Size = \nModified = 2020-02-03 04:05:06.0000000\nAttributes = A lrwxrwxrwx\nCRC = 422533A8\nEncrypted = -\nMethod = LZMA2:12\nBlock = 0\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASG9ed9hQAAAAAAAAAhAAAAAAAAAMCFQXMBAA1hCi9ldGNhLi4vLi4veAAAAIEzB64PzxYxDAfIQ39Bsfr931/lO+589PjrftzFpSDMEw/vq4jufVn6Io1/os2I/ZPKF4KPbUWJoA7v1j9M7zONJqmB1hXOCpLz3XlVrQf+wcEjQHERPcs6AcA84uxG4Kl5eIyCvIWcxNmLi2VgcgAAFwYSAQlzAAcLAQABIwMBAQVdABAAAAyAsgoBKCARegAA
+    mode: "644"
+- name: extract links
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 198 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 198\nHeaders Size = 180\nMethod = LZMA2:12\nSolid = +\nBlocks = 1\n\n\nSub items Errors: 1\n\nArchives with Errors: 1\n\nSub items Errors: 1\n"
+  stderr: "ERROR: Dangerous link path was ignored : l/up : ../../x\n"
+  status: 2
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASG9ed9hQAAAAAAAAAhAAAAAAAAAMCFQXMBAA1hCi9ldGNhLi4vLi4veAAAAIEzB64PzxYxDAfIQ39Bsfr931/lO+589PjrftzFpSDMEw/vq4jufVn6Io1/os2I/ZPKF4KPbUWJoA7v1j9M7zONJqmB1hXOCpLz3XlVrQf+wcEjQHERPcs6AcA84uxG4Kl5eIyCvIWcxNmLi2VgcgAAFwYSAQlzAAcLAQABIwMBAQVdABAAAAyAsgoBKCARegAA
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/l
+    dir: true
+    mode: "755"
+  - path: o/l/a
+    data: |
+      a
+    mode: "644"
+  - path: o/l/abs
+    link: /w/o/etc
+  - path: o/l/k
+    link: a
+  - path: o/l/up
+    mode: "644"
+- name: list encrypted data
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 240 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 240\nHeaders Size = 208\nMethod = LZMA2:12 7zAES\nSolid = +\nBlocks = 1\n\n----------\nPath = t\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/d\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/n\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/z\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/a\nSize = 2\nPacked Size = 32\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = DDEAA107\nEncrypted = +\nMethod = LZMA2:12 7zAES:19\nBlock = 0\n\nPath = t/c\nSize = 72\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rwxr-xr-x\nCRC = 9C0125F6\nEncrypted = +\nMethod = LZMA2:12 7zAES:19\nBlock = 0\n\nPath = t/d/b\nSize = 3\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-------\nCRC = 030C2667\nEncrypted = +\nMethod = LZMA2:12 7zAES:19\nBlock = 0\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAQetO5JrgAAAAAAAAAiAAAAAAAAADK9Jp1x/JV6TdyErDTDLQ4y0X+xGmnwkDILv+7kQ0JR2/AYMwAAgTMHrg/QDrA8nzkQnJ+m1TPasi6wdOT/5bKD9d6X3o5of6p0aqZboFQDXnN3UwWHnr8FJOeZjP2R5wsFPpTjWMTxzQ8HMGbDYgsE/q+FwXHVPtb/HhNUxgOPgrxh9uJc6fIdxBGJt00VtiogA8xeKMLf4mLrRytulRIcQR9HCKxmJ51vFRtDOiatAAAXBiABCYCOAAcLAQABIwMBAQVdABAAAAyA6goBonKMsQAA
+    mode: "644"
+- name: list an encrypted header
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 270 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 270\nHeaders Size = 238\nMethod = LZMA2:12 7zAES\nSolid = +\nBlocks = 1\n\n----------\nPath = t\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/d\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/n\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = D drwxr-xr-x\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/z\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = \nEncrypted = -\nMethod = \nBlock = \n\nPath = t/a\nSize = 2\nPacked Size = 32\nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-r--r--\nCRC = DDEAA107\nEncrypted = +\nMethod = LZMA2:12 7zAES:19\nBlock = 0\n\nPath = t/c\nSize = 72\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rwxr-xr-x\nCRC = 9C0125F6\nEncrypted = +\nMethod = LZMA2:12 7zAES:19\nBlock = 0\n\nPath = t/d/b\nSize = 3\nPacked Size = \nModified = 2020-02-03 04:05:06.7891234\nAttributes = A -rw-------\nCRC = 030C2667\nEncrypted = +\nMethod = LZMA2:12 7zAES:19\nBlock = 0\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASBpTsEsAAAAAAAAAA+AAAAAAAAAOcCDYFjLREBxSm8eSMlWSJoeN2if3+ifvV6ewLDMA0XIHWSVr+XAw7fXmVnndsLk0l/7ah+FNuN9Oj6qmEvBJg7GtopeZKCFmJ3ejMyj+VRDsIxmzGNPU3UQKAUNdB/5Gj+k1yXrmlRdyg+54MlechFcLkPszc/bpXDcqmOcLxtoUpffpHohVXolUu+sD45rxO+tjLwLN3E+6KLyAepNci13FUcFN1WdRK1arLdU/11iriebRcGIAEJgJAABwsBAAIkBvEHARJTDzBpaFox0tyeH8I6zN7lLM0jAwEBBV0AEAAAAQAMgI6A6goB4bMCYAAA
+    mode: "644"
+- name: list an encrypted header with a wrong password
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 270 bytes (1 KiB)\n\nListing archive: a.7z\n\n\nErrors: 1\n"
+  stderr: "\nERROR: a.7z : Cannot open encrypted archive. Wrong password?\n\n\n"
+  status: 2
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASBpTsEsAAAAAAAAAA+AAAAAAAAAOcCDYFjLREBxSm8eSMlWSJoeN2if3+ifvV6ewLDMA0XIHWSVr+XAw7fXmVnndsLk0l/7ah+FNuN9Oj6qmEvBJg7GtopeZKCFmJ3ejMyj+VRDsIxmzGNPU3UQKAUNdB/5Gj+k1yXrmlRdyg+54MlechFcLkPszc/bpXDcqmOcLxtoUpffpHohVXolUu+sD45rxO+tjLwLN3E+6KLyAepNci13FUcFN1WdRK1arLdU/11iriebRcGIAEJgJAABwsBAAIkBvEHARJTDzBpaFox0tyeH8I6zN7lLM0jAwEBBV0AEAAAAQAMgI6A6goB4bMCYAAA
+    mode: "644"
+- name: test an encrypted header without a password
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 270 bytes (1 KiB)\n\nTesting archive: a.7z\n\nEnter password:\n\n"
+  stderr: |
+    
+    
+    Break signaled
+  status: 255
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASBpTsEsAAAAAAAAAA+AAAAAAAAAOcCDYFjLREBxSm8eSMlWSJoeN2if3+ifvV6ewLDMA0XIHWSVr+XAw7fXmVnndsLk0l/7ah+FNuN9Oj6qmEvBJg7GtopeZKCFmJ3ejMyj+VRDsIxmzGNPU3UQKAUNdB/5Gj+k1yXrmlRdyg+54MlechFcLkPszc/bpXDcqmOcLxtoUpffpHohVXolUu+sD45rxO+tjLwLN3E+6KLyAepNci13FUcFN1WdRK1arLdU/11iriebRcGIAEJgJAABwsBAAIkBvEHARJTDzBpaFox0tyeH8I6zN7lLM0jAwEBBV0AEAAAAQAMgI6A6goB4bMCYAAA
+    mode: "644"
+- name: test an encrypted header with the password at the prompt
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 270 bytes (1 KiB)\n\nTesting archive: a.7z\n\nEnter password:\n--\nPath = a.7z\nType = 7z\nPhysical Size = 270\nHeaders Size = 238\nMethod = LZMA2:12 7zAES\nSolid = +\nBlocks = 1\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 270\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASBpTsEsAAAAAAAAAA+AAAAAAAAAOcCDYFjLREBxSm8eSMlWSJoeN2if3+ifvV6ewLDMA0XIHWSVr+XAw7fXmVnndsLk0l/7ah+FNuN9Oj6qmEvBJg7GtopeZKCFmJ3ejMyj+VRDsIxmzGNPU3UQKAUNdB/5Gj+k1yXrmlRdyg+54MlechFcLkPszc/bpXDcqmOcLxtoUpffpHohVXolUu+sD45rxO+tjLwLN3E+6KLyAepNci13FUcFN1WdRK1arLdU/11iriebRcGIAEJgJAABwsBAAIkBvEHARJTDzBpaFox0tyeH8I6zN7lLM0jAwEBBV0AEAAAAQAMgI6A6goB4bMCYAAA
+    mode: "644"
+- name: extract encrypted data
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 240 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 240\nHeaders Size = 208\nMethod = LZMA2:12 7zAES\nSolid = +\nBlocks = 1\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 240\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAQetO5JrgAAAAAAAAAiAAAAAAAAADK9Jp1x/JV6TdyErDTDLQ4y0X+xGmnwkDILv+7kQ0JR2/AYMwAAgTMHrg/QDrA8nzkQnJ+m1TPasi6wdOT/5bKD9d6X3o5of6p0aqZboFQDXnN3UwWHnr8FJOeZjP2R5wsFPpTjWMTxzQ8HMGbDYgsE/q+FwXHVPtb/HhNUxgOPgrxh9uJc6fIdxBGJt00VtiogA8xeKMLf4mLrRytulRIcQR9HCKxmJ51vFRtDOiatAAAXBiABCYCOAAcLAQABIwMBAQVdABAAAAyA6goBonKMsQAA
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: extract encrypted data with a wrong password
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 240 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 240\nHeaders Size = 208\nMethod = LZMA2:12 7zAES\nSolid = +\nBlocks = 1\n\n\nSub items Errors: 3\n\nArchives with Errors: 1\n\nSub items Errors: 3\n"
+  stderr: "ERROR: Data Error in encrypted file. Wrong password? : t/a\nERROR: Data Error in encrypted file. Wrong password? : t/c\nERROR: Data Error in encrypted file. Wrong password? : t/d/b\n"
+  status: 2
+  files:
+  - path: a.7z
+    data64: N3q8ryccAAQetO5JrgAAAAAAAAAiAAAAAAAAADK9Jp1x/JV6TdyErDTDLQ4y0X+xGmnwkDILv+7kQ0JR2/AYMwAAgTMHrg/QDrA8nzkQnJ+m1TPasi6wdOT/5bKD9d6X3o5of6p0aqZboFQDXnN3UwWHnr8FJOeZjP2R5wsFPpTjWMTxzQ8HMGbDYgsE/q+FwXHVPtb/HhNUxgOPgrxh9uJc6fIdxBGJt00VtiogA8xeKMLf4mLrRytulRIcQR9HCKxmJ51vFRtDOiatAAAXBiABCYCOAAcLAQABIwMBAQVdABAAAAyA6goBonKMsQAA
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/t
+    dir: true
+    mode: "755"
+  - path: o/t/d
+    dir: true
+    mode: "755"
+  - path: o/t/n
+    dir: true
+    mode: "755"
+  - path: o/t/z
+    mode: "644"
+- name: list without the first lines
+  stdout: |
+    2020-02-03 04:05:06 D....            0            0  t
+    2020-02-03 04:05:06 D....            0            0  t/d
+    2020-02-03 04:05:06 D....            0            0  t/n
+    2020-02-03 04:05:06 ....A            0            0  t/z
+    2020-02-03 04:05:06 ....A            2            2  t/a
+    2020-02-03 04:05:06 ....A           72           72  t/c
+    2020-02-03 04:05:06 ....A            3            3  t/d/b
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+- name: list one name
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 ....A            2            2  t/a\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                  2            2  1 files\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+- name: list a name in the folders below
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 ....A            3            3  t/d/b\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                  3            3  1 files\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+- name: list a name that is not there
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n------------------- ----- ------------ ------------  ------------------------\n                                     0            0  0 files\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+- name: list an archive that does not exist
+  stdout: |
+    
+    7-Zip (z) 26.06 (x64)
+     locale=C.UTF-8
+    
+    Scanning the drive for archives:
+  stderr: "\nERROR: errno=2 : No such file or directory\nnope.7z\n\n\n\nSystem ERROR:\nerrno=2 : No such file or directory\n"
+  status: 2
+- name: list two archives
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n2 files, 457 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nPhysical Size = 200\nHeaders Size = 187\nMethod = LZMA:12\nSolid = +\nBlocks = 1\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 D....            0            0  t\n2020-02-03 04:05:06 D....            0            0  t/d\n2020-02-03 04:05:06 D....            0            0  t/n\n2020-02-03 04:05:06 ....A            0            0  t/z\n2020-02-03 04:05:06 ....A            2           13  t/a\n2020-02-03 04:05:06 ....A           72               t/c\n2020-02-03 04:05:06 ....A            3               t/d/b\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                 77           13  4 files, 3 folders\n\nListing archive: b.7z\n\n--\nPath = b.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 D....            0            0  t\n2020-02-03 04:05:06 D....            0            0  t/d\n2020-02-03 04:05:06 D....            0            0  t/n\n2020-02-03 04:05:06 ....A            0            0  t/z\n2020-02-03 04:05:06 ....A            2            2  t/a\n2020-02-03 04:05:06 ....A           72           72  t/c\n2020-02-03 04:05:06 ....A            3            3  t/d/b\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                 77           77  4 files, 3 folders\n\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                154           90  8 files, 6 folders\n\nArchives: 2\nVolumes: 2\nTotal archives size: 457\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAATfsZeRhwAAAAAAAAAhAAAAAAAAADIZitMAMIKIZri1KZb51MBgAACBMweuD86xsaEJKq7VYmTbT6ScUZgImLi2S/Mr1zqMe09mok8d6sxKPQUpzw+H+gUvZjiPRYzmiyTlSSv375XcSwH4CLHEM678CpMD0oIRx5GXZLsDTeu3IJaDSoWuLqHjIoBlm6bjVXJgfw8JF6cE1xYhLopcAAAXBg0BCXoABwsBAAEjAwEBBV0AEAAADIDaCgG+JpQnAAA=
+    mode: "644"
+  - path: b.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+- name: the case of the command and the switches
+  stdout: |
+    2020-02-03 04:05:06 D....            0            0  t
+    2020-02-03 04:05:06 D....            0            0  t/d
+    2020-02-03 04:05:06 D....            0            0  t/n
+    2020-02-03 04:05:06 ....A            0            0  t/z
+    2020-02-03 04:05:06 ....A            2            2  t/a
+    2020-02-03 04:05:06 ....A           72           72  t/c
+    2020-02-03 04:05:06 ....A            3            3  t/d/b
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+- name: list z.zip
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 876 bytes (1 KiB)\n\nListing archive: z.zip\n\n--\nPath = z.zip\nType = zip\nPhysical Size = 876\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 D....            0            0  t\n2020-02-03 04:05:06 .....            2            2  t/a\n2020-02-03 04:05:06 .....           72           17  t/c\n2020-02-03 04:05:06 D....            0            0  t/d\n2020-02-03 04:05:06 .....            3            3  t/d/b\n2020-02-03 04:05:06 D....            0            0  t/n\n2020-02-03 04:05:06 .....            0            0  t/z\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                 77           22  4 files, 3 folders\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: z.zip
+    data64: UEsDBBQAAAAAAKQgQ1AAAAAAAAAAAAAAAAACAAAAdC9QSwMECgAAAAAApCBDUAeh6t0CAAAAAgAAAAMAAAB0L2FhClBLAwQUAAAACACkIENQ9iUBnBEAAABIAAAAAwAAAHQvY63BsQAAAACAsD/L/CWSaPNBUEsDBBQAAAAAAKQgQ1AAAAAAAAAAAAAAAAAEAAAAdC9kL1BLAwQKAAAAAACkIENQZyYMAwMAAAADAAAABQAAAHQvZC9iYmIKUEsDBBQAAAAAAKQgQ1AAAAAAAAAAAAAAAAAEAAAAdC9uL1BLAwQKAAAAAACkIENQAAAAAAAAAAAAAAAAAwAAAHQvelBLAQI/AxQAAAAAAKQgQ1AAAAAAAAAAAAAAAAACACQAAAAAAAAAEIDtQQAAAAB0LwoAIAAAAAAAAQAYACKulB5H2tUBAAAAAAAAAAAAAAAAAAAAAFBLAQI/AwoAAAAAAKQgQ1AHoerdAgAAAAIAAAADACQAAAAAAAAAIICkgSAAAAB0L2EKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMUAAAACACkIENQ9iUBnBEAAABIAAAAAwAkAAAAAAAAACCA7YFDAAAAdC9jCgAgAAAAAAABABgAIq6UHkfa1QEAAAAAAAAAAAAAAAAAAAAAUEsBAj8DFAAAAAAApCBDUAAAAAAAAAAAAAAAAAQAJAAAAAAAAAAQgO1BdQAAAHQvZC8KACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMKAAAAAACkIENQZyYMAwMAAAADAAAABQAkAAAAAAAAACCAgIGXAAAAdC9kL2IKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMUAAAAAACkIENQAAAAAAAAAAAAAAAABAAkAAAAAAAAABCA7UG9AAAAdC9uLwoAIAAAAAAAAQAYACKulB5H2tUBAAAAAAAAAAAAAAAAAAAAAFBLAQI/AwoAAAAAAKQgQ1AAAAAAAAAAAAAAAAADACQAAAAAAAAAIICkgd8AAAB0L3oKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwUGAAAAAAcABwBWAgAAAAEAAAAA
+    mode: "644"
+- name: list every property of z.zip
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 876 bytes (1 KiB)\n\nListing archive: z.zip\n\n--\nPath = z.zip\nType = zip\nPhysical Size = 876\n\n----------\nPath = t\nFolder = +\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nCreated = \nAccessed = \nAttributes = D drwxr-xr-x\nEncrypted = -\nComment = \nCRC = \nMethod = Store\nCharacteristics = NTFS\nHost OS = Unix\nVersion = 20\nVolume Index = 0\nOffset = 0\n\nPath = t/a\nFolder = -\nSize = 2\nPacked Size = 2\nModified = 2020-02-03 04:05:06.7891234\nCreated = \nAccessed = \nAttributes =  -rw-r--r--\nEncrypted = -\nComment = \nCRC = DDEAA107\nMethod = Store\nCharacteristics = NTFS\nHost OS = Unix\nVersion = 10\nVolume Index = 0\nOffset = 32\n\nPath = t/c\nFolder = -\nSize = 72\nPacked Size = 17\nModified = 2020-02-03 04:05:06.7891234\nCreated = \nAccessed = \nAttributes =  -rwxr-xr-x\nEncrypted = -\nComment = \nCRC = 9C0125F6\nMethod = Deflate\nCharacteristics = NTFS\nHost OS = Unix\nVersion = 20\nVolume Index = 0\nOffset = 67\n\nPath = t/d\nFolder = +\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nCreated = \nAccessed = \nAttributes = D drwxr-xr-x\nEncrypted = -\nComment = \nCRC = \nMethod = Store\nCharacteristics = NTFS\nHost OS = Unix\nVersion = 20\nVolume Index = 0\nOffset = 117\n\nPath = t/d/b\nFolder = -\nSize = 3\nPacked Size = 3\nModified = 2020-02-03 04:05:06.7891234\nCreated = \nAccessed = \nAttributes =  -rw-------\nEncrypted = -\nComment = \nCRC = 030C2667\nMethod = Store\nCharacteristics = NTFS\nHost OS = Unix\nVersion = 10\nVolume Index = 0\nOffset = 151\n\nPath = t/n\nFolder = +\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nCreated = \nAccessed = \nAttributes = D drwxr-xr-x\nEncrypted = -\nComment = \nCRC = \nMethod = Store\nCharacteristics = NTFS\nHost OS = Unix\nVersion = 20\nVolume Index = 0\nOffset = 189\n\nPath = t/z\nFolder = -\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nCreated = \nAccessed = \nAttributes =  -rw-r--r--\nEncrypted = -\nComment = \nCRC = 00000000\nMethod = Store\nCharacteristics = NTFS\nHost OS = Unix\nVersion = 10\nVolume Index = 0\nOffset = 223\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: z.zip
+    data64: UEsDBBQAAAAAAKQgQ1AAAAAAAAAAAAAAAAACAAAAdC9QSwMECgAAAAAApCBDUAeh6t0CAAAAAgAAAAMAAAB0L2FhClBLAwQUAAAACACkIENQ9iUBnBEAAABIAAAAAwAAAHQvY63BsQAAAACAsD/L/CWSaPNBUEsDBBQAAAAAAKQgQ1AAAAAAAAAAAAAAAAAEAAAAdC9kL1BLAwQKAAAAAACkIENQZyYMAwMAAAADAAAABQAAAHQvZC9iYmIKUEsDBBQAAAAAAKQgQ1AAAAAAAAAAAAAAAAAEAAAAdC9uL1BLAwQKAAAAAACkIENQAAAAAAAAAAAAAAAAAwAAAHQvelBLAQI/AxQAAAAAAKQgQ1AAAAAAAAAAAAAAAAACACQAAAAAAAAAEIDtQQAAAAB0LwoAIAAAAAAAAQAYACKulB5H2tUBAAAAAAAAAAAAAAAAAAAAAFBLAQI/AwoAAAAAAKQgQ1AHoerdAgAAAAIAAAADACQAAAAAAAAAIICkgSAAAAB0L2EKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMUAAAACACkIENQ9iUBnBEAAABIAAAAAwAkAAAAAAAAACCA7YFDAAAAdC9jCgAgAAAAAAABABgAIq6UHkfa1QEAAAAAAAAAAAAAAAAAAAAAUEsBAj8DFAAAAAAApCBDUAAAAAAAAAAAAAAAAAQAJAAAAAAAAAAQgO1BdQAAAHQvZC8KACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMKAAAAAACkIENQZyYMAwMAAAADAAAABQAkAAAAAAAAACCAgIGXAAAAdC9kL2IKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMUAAAAAACkIENQAAAAAAAAAAAAAAAABAAkAAAAAAAAABCA7UG9AAAAdC9uLwoAIAAAAAAAAQAYACKulB5H2tUBAAAAAAAAAAAAAAAAAAAAAFBLAQI/AwoAAAAAAKQgQ1AAAAAAAAAAAAAAAAADACQAAAAAAAAAIICkgd8AAAB0L3oKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwUGAAAAAAcABwBWAgAAAAEAAAAA
+    mode: "644"
+- name: test z.zip
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 876 bytes (1 KiB)\n\nTesting archive: z.zip\n--\nPath = z.zip\nType = zip\nPhysical Size = 876\n\nT t/\nT t/a\nT t/c\nT t/d/\nT t/d/b\nT t/n/\nT t/z\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 876\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: z.zip
+    data64: UEsDBBQAAAAAAKQgQ1AAAAAAAAAAAAAAAAACAAAAdC9QSwMECgAAAAAApCBDUAeh6t0CAAAAAgAAAAMAAAB0L2FhClBLAwQUAAAACACkIENQ9iUBnBEAAABIAAAAAwAAAHQvY63BsQAAAACAsD/L/CWSaPNBUEsDBBQAAAAAAKQgQ1AAAAAAAAAAAAAAAAAEAAAAdC9kL1BLAwQKAAAAAACkIENQZyYMAwMAAAADAAAABQAAAHQvZC9iYmIKUEsDBBQAAAAAAKQgQ1AAAAAAAAAAAAAAAAAEAAAAdC9uL1BLAwQKAAAAAACkIENQAAAAAAAAAAAAAAAAAwAAAHQvelBLAQI/AxQAAAAAAKQgQ1AAAAAAAAAAAAAAAAACACQAAAAAAAAAEIDtQQAAAAB0LwoAIAAAAAAAAQAYACKulB5H2tUBAAAAAAAAAAAAAAAAAAAAAFBLAQI/AwoAAAAAAKQgQ1AHoerdAgAAAAIAAAADACQAAAAAAAAAIICkgSAAAAB0L2EKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMUAAAACACkIENQ9iUBnBEAAABIAAAAAwAkAAAAAAAAACCA7YFDAAAAdC9jCgAgAAAAAAABABgAIq6UHkfa1QEAAAAAAAAAAAAAAAAAAAAAUEsBAj8DFAAAAAAApCBDUAAAAAAAAAAAAAAAAAQAJAAAAAAAAAAQgO1BdQAAAHQvZC8KACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMKAAAAAACkIENQZyYMAwMAAAADAAAABQAkAAAAAAAAACCAgIGXAAAAdC9kL2IKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMUAAAAAACkIENQAAAAAAAAAAAAAAAABAAkAAAAAAAAABCA7UG9AAAAdC9uLwoAIAAAAAAAAQAYACKulB5H2tUBAAAAAAAAAAAAAAAAAAAAAFBLAQI/AwoAAAAAAKQgQ1AAAAAAAAAAAAAAAAADACQAAAAAAAAAIICkgd8AAAB0L3oKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwUGAAAAAAcABwBWAgAAAAEAAAAA
+    mode: "644"
+- name: extract z.zip
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 876 bytes (1 KiB)\n\nExtracting archive: z.zip\n--\nPath = z.zip\nType = zip\nPhysical Size = 876\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 876\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/t
+    dir: true
+    mode: "755"
+  - path: o/t/a
+    data: |
+      a
+    mode: "644"
+  - path: o/t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: o/t/d
+    dir: true
+    mode: "755"
+  - path: o/t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: o/t/n
+    dir: true
+    mode: "755"
+  - path: o/t/z
+    mode: "644"
+  - path: z.zip
+    data64: UEsDBBQAAAAAAKQgQ1AAAAAAAAAAAAAAAAACAAAAdC9QSwMECgAAAAAApCBDUAeh6t0CAAAAAgAAAAMAAAB0L2FhClBLAwQUAAAACACkIENQ9iUBnBEAAABIAAAAAwAAAHQvY63BsQAAAACAsD/L/CWSaPNBUEsDBBQAAAAAAKQgQ1AAAAAAAAAAAAAAAAAEAAAAdC9kL1BLAwQKAAAAAACkIENQZyYMAwMAAAADAAAABQAAAHQvZC9iYmIKUEsDBBQAAAAAAKQgQ1AAAAAAAAAAAAAAAAAEAAAAdC9uL1BLAwQKAAAAAACkIENQAAAAAAAAAAAAAAAAAwAAAHQvelBLAQI/AxQAAAAAAKQgQ1AAAAAAAAAAAAAAAAACACQAAAAAAAAAEIDtQQAAAAB0LwoAIAAAAAAAAQAYACKulB5H2tUBAAAAAAAAAAAAAAAAAAAAAFBLAQI/AwoAAAAAAKQgQ1AHoerdAgAAAAIAAAADACQAAAAAAAAAIICkgSAAAAB0L2EKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMUAAAACACkIENQ9iUBnBEAAABIAAAAAwAkAAAAAAAAACCA7YFDAAAAdC9jCgAgAAAAAAABABgAIq6UHkfa1QEAAAAAAAAAAAAAAAAAAAAAUEsBAj8DFAAAAAAApCBDUAAAAAAAAAAAAAAAAAQAJAAAAAAAAAAQgO1BdQAAAHQvZC8KACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMKAAAAAACkIENQZyYMAwMAAAADAAAABQAkAAAAAAAAACCAgIGXAAAAdC9kL2IKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMUAAAAAACkIENQAAAAAAAAAAAAAAAABAAkAAAAAAAAABCA7UG9AAAAdC9uLwoAIAAAAAAAAQAYACKulB5H2tUBAAAAAAAAAAAAAAAAAAAAAFBLAQI/AwoAAAAAAKQgQ1AAAAAAAAAAAAAAAAADACQAAAAAAAAAIICkgd8AAAB0L3oKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwUGAAAAAAcABwBWAgAAAAEAAAAA
+    mode: "644"
+- name: list e.zip
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 411 bytes (1 KiB)\n\nListing archive: e.zip\n\n--\nPath = e.zip\nType = zip\nPhysical Size = 411\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 .....            2           14  t/a\n2020-02-03 04:05:06 D....            0            0  t/d\n2020-02-03 04:05:06 .....            3           15  t/d/b\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                  5           29  2 files, 1 folders\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: e.zip
+    data64: UEsDBBQAAQAAAKQgQ1AHoerdDgAAAAIAAAADAAAAdC9hjheg/kIRZm9/0s9kwM9QSwMEFAAAAAAApCBDUAAAAAAAAAAAAAAAAAQAAAB0L2QvUEsDBBQAAQAAAKQgQ1BnJgwDDwAAAAMAAAAFAAAAdC9kL2LE8mNUuXPov8Yns/YoTk5QSwECPwMUAAEAAACkIENQB6Hq3Q4AAAACAAAAAwAkAAAAAAAAACCApIEAAAAAdC9hCgAgAAAAAAABABgAIq6UHkfa1QEAAAAAAAAAAAAAAAAAAAAAUEsBAj8DFAAAAAAApCBDUAAAAAAAAAAAAAAAAAQAJAAAAAAAAAAQgO1BLwAAAHQvZC8KACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMUAAEAAACkIENQZyYMAw8AAAADAAAABQAkAAAAAAAAACCAgIFRAAAAdC9kL2IKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwUGAAAAAAMAAwACAQAAgwAAAAAA
+    mode: "644"
+- name: list every property of e.zip
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 411 bytes (1 KiB)\n\nListing archive: e.zip\n\n--\nPath = e.zip\nType = zip\nPhysical Size = 411\n\n----------\nPath = t/a\nFolder = -\nSize = 2\nPacked Size = 14\nModified = 2020-02-03 04:05:06.7891234\nCreated = \nAccessed = \nAttributes =  -rw-r--r--\nEncrypted = +\nComment = \nCRC = DDEAA107\nMethod = ZipCrypto Store\nCharacteristics = NTFS : Encrypt\nHost OS = Unix\nVersion = 20\nVolume Index = 0\nOffset = 0\n\nPath = t/d\nFolder = +\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06.7891234\nCreated = \nAccessed = \nAttributes = D drwxr-xr-x\nEncrypted = -\nComment = \nCRC = \nMethod = Store\nCharacteristics = NTFS\nHost OS = Unix\nVersion = 20\nVolume Index = 0\nOffset = 47\n\nPath = t/d/b\nFolder = -\nSize = 3\nPacked Size = 15\nModified = 2020-02-03 04:05:06.7891234\nCreated = \nAccessed = \nAttributes =  -rw-------\nEncrypted = +\nComment = \nCRC = 030C2667\nMethod = ZipCrypto Store\nCharacteristics = NTFS : Encrypt\nHost OS = Unix\nVersion = 20\nVolume Index = 0\nOffset = 81\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: e.zip
+    data64: UEsDBBQAAQAAAKQgQ1AHoerdDgAAAAIAAAADAAAAdC9hjheg/kIRZm9/0s9kwM9QSwMEFAAAAAAApCBDUAAAAAAAAAAAAAAAAAQAAAB0L2QvUEsDBBQAAQAAAKQgQ1BnJgwDDwAAAAMAAAAFAAAAdC9kL2LE8mNUuXPov8Yns/YoTk5QSwECPwMUAAEAAACkIENQB6Hq3Q4AAAACAAAAAwAkAAAAAAAAACCApIEAAAAAdC9hCgAgAAAAAAABABgAIq6UHkfa1QEAAAAAAAAAAAAAAAAAAAAAUEsBAj8DFAAAAAAApCBDUAAAAAAAAAAAAAAAAAQAJAAAAAAAAAAQgO1BLwAAAHQvZC8KACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMUAAEAAACkIENQZyYMAw8AAAADAAAABQAkAAAAAAAAACCAgIFRAAAAdC9kL2IKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwUGAAAAAAMAAwACAQAAgwAAAAAA
+    mode: "644"
+- name: test e.zip
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 411 bytes (1 KiB)\n\nTesting archive: e.zip\n--\nPath = e.zip\nType = zip\nPhysical Size = 411\n\nT t/a\nT t/d/\nT t/d/b\nEverything is Ok\n\nFolders: 1\nFiles: 2\nSize:       5\nCompressed: 411\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: e.zip
+    data64: UEsDBBQAAQAAAKQgQ1AHoerdDgAAAAIAAAADAAAAdC9hjheg/kIRZm9/0s9kwM9QSwMEFAAAAAAApCBDUAAAAAAAAAAAAAAAAAQAAAB0L2QvUEsDBBQAAQAAAKQgQ1BnJgwDDwAAAAMAAAAFAAAAdC9kL2LE8mNUuXPov8Yns/YoTk5QSwECPwMUAAEAAACkIENQB6Hq3Q4AAAACAAAAAwAkAAAAAAAAACCApIEAAAAAdC9hCgAgAAAAAAABABgAIq6UHkfa1QEAAAAAAAAAAAAAAAAAAAAAUEsBAj8DFAAAAAAApCBDUAAAAAAAAAAAAAAAAAQAJAAAAAAAAAAQgO1BLwAAAHQvZC8KACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMUAAEAAACkIENQZyYMAw8AAAADAAAABQAkAAAAAAAAACCAgIFRAAAAdC9kL2IKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwUGAAAAAAMAAwACAQAAgwAAAAAA
+    mode: "644"
+- name: extract e.zip
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 411 bytes (1 KiB)\n\nExtracting archive: e.zip\n--\nPath = e.zip\nType = zip\nPhysical Size = 411\n\nEverything is Ok\n\nFolders: 1\nFiles: 2\nSize:       5\nCompressed: 411\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: e.zip
+    data64: UEsDBBQAAQAAAKQgQ1AHoerdDgAAAAIAAAADAAAAdC9hjheg/kIRZm9/0s9kwM9QSwMEFAAAAAAApCBDUAAAAAAAAAAAAAAAAAQAAAB0L2QvUEsDBBQAAQAAAKQgQ1BnJgwDDwAAAAMAAAAFAAAAdC9kL2LE8mNUuXPov8Yns/YoTk5QSwECPwMUAAEAAACkIENQB6Hq3Q4AAAACAAAAAwAkAAAAAAAAACCApIEAAAAAdC9hCgAgAAAAAAABABgAIq6UHkfa1QEAAAAAAAAAAAAAAAAAAAAAUEsBAj8DFAAAAAAApCBDUAAAAAAAAAAAAAAAAAQAJAAAAAAAAAAQgO1BLwAAAHQvZC8KACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMUAAEAAACkIENQZyYMAw8AAAADAAAABQAkAAAAAAAAACCAgIFRAAAAdC9kL2IKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwUGAAAAAAMAAwACAQAAgwAAAAAA
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/t
+    dir: true
+    mode: "755"
+  - path: o/t/a
+    data: |
+      a
+    mode: "644"
+  - path: o/t/d
+    dir: true
+    mode: "755"
+  - path: o/t/d/b
+    data: |
+      bb
+    mode: "600"
+- name: list t.tar
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 6144 bytes (6 KiB)\n\nListing archive: t.tar\n\n--\nPath = t.tar\nType = tar\nPhysical Size = 6144\nHeaders Size = 4608\nCode Page = UTF-8\nCharacteristics = GNU ASCII\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 D....            0            0  t\n2020-02-03 04:05:06 .....            2          512  t/a\n2020-02-03 04:05:06 .....           72          512  t/c\n2020-02-03 04:05:06 D....            0            0  t/d\n2020-02-03 04:05:06 .....            3          512  t/d/b\n2020-02-03 04:05:06 D....            0            0  t/n\n2020-02-03 04:05:06 .....            0            0  t/z\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                 77         1536  4 files, 3 folders\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: t.tar
+    data: |-
+      t/                                                                                                  0000755 0000000 0000000 00000000000 13615715762 006224  5                                                                                                    ustar                                                                                                                                                                                                                                                          t/a                                                                                                 0000644 0000000 0000000 00000000002 13615715762 006357  0                                                                                                    ustar                                                                                                                                                                                                                                                          a
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    t/c                                                                                                 0000755 0000000 0000000 00000000110 13615715762 006364  0                                                                                                    ustar                                                                                                                                                                                                                                                          aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                                                                                                                                                                                                                                                                                                                                                                                                                                                              t/d/                                                                                                0000755 0000000 0000000 00000000000 13615715762 006447  5                                                                                                    ustar                                                                                                                                                                                                                                                          t/d/b                                                                                               0000600 0000000 0000000 00000000003 13615715762 006574  0                                                                                                    ustar                                                                                                                                                                                                                                                          bb
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   t/n/                                                                                                0000755 0000000 0000000 00000000000 13615715762 006461  5                                                                                                    ustar                                                                                                                                                                                                                                                          t/z                                                                                                 0000644 0000000 0000000 00000000000 13615715762 006406  0                                                                                                    ustar                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
+    mode: "644"
+- name: list every property of t.tar
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 6144 bytes (6 KiB)\n\nListing archive: t.tar\n\n--\nPath = t.tar\nType = tar\nPhysical Size = 6144\nHeaders Size = 4608\nCode Page = UTF-8\nCharacteristics = GNU ASCII\n\n----------\nPath = t\nFolder = +\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06\nCreated = \nAccessed = \nMode = drwxr-xr-x\nUser = \nGroup = \nUser ID = 0\nGroup ID = 0\nSymbolic Link = \nHard Link = \nCharacteristics = 5 GNU ASCII\nComment = \nDevice Major = \nDevice Minor = \n\nPath = t/a\nFolder = -\nSize = 2\nPacked Size = 512\nModified = 2020-02-03 04:05:06\nCreated = \nAccessed = \nMode = -rw-r--r--\nUser = \nGroup = \nUser ID = 0\nGroup ID = 0\nSymbolic Link = \nHard Link = \nCharacteristics = 0 GNU ASCII\nComment = \nDevice Major = \nDevice Minor = \n\nPath = t/c\nFolder = -\nSize = 72\nPacked Size = 512\nModified = 2020-02-03 04:05:06\nCreated = \nAccessed = \nMode = -rwxr-xr-x\nUser = \nGroup = \nUser ID = 0\nGroup ID = 0\nSymbolic Link = \nHard Link = \nCharacteristics = 0 GNU ASCII\nComment = \nDevice Major = \nDevice Minor = \n\nPath = t/d\nFolder = +\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06\nCreated = \nAccessed = \nMode = drwxr-xr-x\nUser = \nGroup = \nUser ID = 0\nGroup ID = 0\nSymbolic Link = \nHard Link = \nCharacteristics = 5 GNU ASCII\nComment = \nDevice Major = \nDevice Minor = \n\nPath = t/d/b\nFolder = -\nSize = 3\nPacked Size = 512\nModified = 2020-02-03 04:05:06\nCreated = \nAccessed = \nMode = -rw-------\nUser = \nGroup = \nUser ID = 0\nGroup ID = 0\nSymbolic Link = \nHard Link = \nCharacteristics = 0 GNU ASCII\nComment = \nDevice Major = \nDevice Minor = \n\nPath = t/n\nFolder = +\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06\nCreated = \nAccessed = \nMode = drwxr-xr-x\nUser = \nGroup = \nUser ID = 0\nGroup ID = 0\nSymbolic Link = \nHard Link = \nCharacteristics = 5 GNU ASCII\nComment = \nDevice Major = \nDevice Minor = \n\nPath = t/z\nFolder = -\nSize = 0\nPacked Size = 0\nModified = 2020-02-03 04:05:06\nCreated = \nAccessed = \nMode = -rw-r--r--\nUser = \nGroup = \nUser ID = 0\nGroup ID = 0\nSymbolic Link = \nHard Link = \nCharacteristics = 0 GNU ASCII\nComment = \nDevice Major = \nDevice Minor = \n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: t.tar
+    data: |-
+      t/                                                                                                  0000755 0000000 0000000 00000000000 13615715762 006224  5                                                                                                    ustar                                                                                                                                                                                                                                                          t/a                                                                                                 0000644 0000000 0000000 00000000002 13615715762 006357  0                                                                                                    ustar                                                                                                                                                                                                                                                          a
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    t/c                                                                                                 0000755 0000000 0000000 00000000110 13615715762 006364  0                                                                                                    ustar                                                                                                                                                                                                                                                          aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                                                                                                                                                                                                                                                                                                                                                                                                                                                              t/d/                                                                                                0000755 0000000 0000000 00000000000 13615715762 006447  5                                                                                                    ustar                                                                                                                                                                                                                                                          t/d/b                                                                                               0000600 0000000 0000000 00000000003 13615715762 006574  0                                                                                                    ustar                                                                                                                                                                                                                                                          bb
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   t/n/                                                                                                0000755 0000000 0000000 00000000000 13615715762 006461  5                                                                                                    ustar                                                                                                                                                                                                                                                          t/z                                                                                                 0000644 0000000 0000000 00000000000 13615715762 006406  0                                                                                                    ustar                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
+    mode: "644"
+- name: test t.tar
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 6144 bytes (6 KiB)\n\nTesting archive: t.tar\n--\nPath = t.tar\nType = tar\nPhysical Size = 6144\nHeaders Size = 4608\nCode Page = UTF-8\nCharacteristics = GNU ASCII\n\nT t/\nT t/a\nT t/c\nT t/d/\nT t/d/b\nT t/n/\nT t/z\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 6144\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: t.tar
+    data: |-
+      t/                                                                                                  0000755 0000000 0000000 00000000000 13615715762 006224  5                                                                                                    ustar                                                                                                                                                                                                                                                          t/a                                                                                                 0000644 0000000 0000000 00000000002 13615715762 006357  0                                                                                                    ustar                                                                                                                                                                                                                                                          a
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    t/c                                                                                                 0000755 0000000 0000000 00000000110 13615715762 006364  0                                                                                                    ustar                                                                                                                                                                                                                                                          aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                                                                                                                                                                                                                                                                                                                                                                                                                                                              t/d/                                                                                                0000755 0000000 0000000 00000000000 13615715762 006447  5                                                                                                    ustar                                                                                                                                                                                                                                                          t/d/b                                                                                               0000600 0000000 0000000 00000000003 13615715762 006574  0                                                                                                    ustar                                                                                                                                                                                                                                                          bb
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   t/n/                                                                                                0000755 0000000 0000000 00000000000 13615715762 006461  5                                                                                                    ustar                                                                                                                                                                                                                                                          t/z                                                                                                 0000644 0000000 0000000 00000000000 13615715762 006406  0                                                                                                    ustar                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
+    mode: "644"
+- name: extract t.tar
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 6144 bytes (6 KiB)\n\nExtracting archive: t.tar\n--\nPath = t.tar\nType = tar\nPhysical Size = 6144\nHeaders Size = 4608\nCode Page = UTF-8\nCharacteristics = GNU ASCII\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 6144\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/t
+    dir: true
+    mode: "755"
+  - path: o/t/a
+    data: |
+      a
+    mode: "644"
+  - path: o/t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: o/t/d
+    dir: true
+    mode: "755"
+  - path: o/t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: o/t/n
+    dir: true
+    mode: "755"
+  - path: o/t/z
+    mode: "644"
+  - path: t.tar
+    data: |-
+      t/                                                                                                  0000755 0000000 0000000 00000000000 13615715762 006224  5                                                                                                    ustar                                                                                                                                                                                                                                                          t/a                                                                                                 0000644 0000000 0000000 00000000002 13615715762 006357  0                                                                                                    ustar                                                                                                                                                                                                                                                          a
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    t/c                                                                                                 0000755 0000000 0000000 00000000110 13615715762 006364  0                                                                                                    ustar                                                                                                                                                                                                                                                          aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                                                                                                                                                                                                                                                                                                                                                                                                                                                              t/d/                                                                                                0000755 0000000 0000000 00000000000 13615715762 006447  5                                                                                                    ustar                                                                                                                                                                                                                                                          t/d/b                                                                                               0000600 0000000 0000000 00000000003 13615715762 006574  0                                                                                                    ustar                                                                                                                                                                                                                                                          bb
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   t/n/                                                                                                0000755 0000000 0000000 00000000000 13615715762 006461  5                                                                                                    ustar                                                                                                                                                                                                                                                          t/z                                                                                                 0000644 0000000 0000000 00000000000 13615715762 006406  0                                                                                                    ustar                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
+    mode: "644"
+- name: list a.gz
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 37 bytes (1 KiB)\n\nListing archive: a.gz\n\n--\nPath = a.gz\nType = gzip\nHeaders Size = 12\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 .....           72           37  c\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                 72           37  1 files\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sICPKbN14EA2MArcGxAAAAAICwP8v8JZJo80H2JQGcSAAAAA==
+    mode: "644"
+- name: list every property of a.gz
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 37 bytes (1 KiB)\n\nListing archive: a.gz\n\n--\nPath = a.gz\nType = gzip\nHeaders Size = 12\n\n----------\nPath = c\nSize = 72\nPacked Size = 37\nModified = 2020-02-03 04:05:06\nHost OS = Unix\nCRC = 9C0125F6\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sICPKbN14EA2MArcGxAAAAAICwP8v8JZJo80H2JQGcSAAAAA==
+    mode: "644"
+- name: test a.gz
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 37 bytes (1 KiB)\n\nTesting archive: a.gz\n--\nPath = a.gz\nType = gzip\nHeaders Size = 12\n\nT c\nEverything is Ok\n\nSize:       72\nCompressed: 37\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sICPKbN14EA2MArcGxAAAAAICwP8v8JZJo80H2JQGcSAAAAA==
+    mode: "644"
+- name: extract a.gz
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 37 bytes (1 KiB)\n\nExtracting archive: a.gz\n--\nPath = a.gz\nType = gzip\nHeaders Size = 12\n\nEverything is Ok\n\nSize:       72\nCompressed: 37\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sICPKbN14EA2MArcGxAAAAAICwP8v8JZJo80H2JQGcSAAAAA==
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "644"
+- name: list a.xz
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 64 bytes (1 KiB)\n\nListing archive: a.xz\n\n--\nPath = a.xz\nType = xz\nPhysical Size = 64\nMethod = LZMA2:12 CRC32\nStreams = 1\nBlocks = 1\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n                    .....           72           64  a\n------------------- ----- ------------ ------------  ------------------------\n                                    72           64  1 files\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAAFpIt42AgAhAQAAAAA3J5fW4ABHAAddADDuZAoAAAAAAPYlAZwAAR9IF3LblZBCmQ0BAAAAAAFZWg==
+    mode: "644"
+- name: list every property of a.xz
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 64 bytes (1 KiB)\n\nListing archive: a.xz\n\n--\nPath = a.xz\nType = xz\nPhysical Size = 64\nMethod = LZMA2:12 CRC32\nStreams = 1\nBlocks = 1\n\n----------\nSize = 72\nPacked Size = 64\nMethod = LZMA2:12 CRC32\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAAFpIt42AgAhAQAAAAA3J5fW4ABHAAddADDuZAoAAAAAAPYlAZwAAR9IF3LblZBCmQ0BAAAAAAFZWg==
+    mode: "644"
+- name: test a.xz
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 64 bytes (1 KiB)\n\nTesting archive: a.xz\n--\nPath = a.xz\nType = xz\nPhysical Size = 64\nMethod = LZMA2:12 CRC32\nStreams = 1\nBlocks = 1\n\nT a\nEverything is Ok\n\nSize:       72\nCompressed: 64\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAAFpIt42AgAhAQAAAAA3J5fW4ABHAAddADDuZAoAAAAAAPYlAZwAAR9IF3LblZBCmQ0BAAAAAAFZWg==
+    mode: "644"
+- name: extract a.xz
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 64 bytes (1 KiB)\n\nExtracting archive: a.xz\n--\nPath = a.xz\nType = xz\nPhysical Size = 64\nMethod = LZMA2:12 CRC32\nStreams = 1\nBlocks = 1\n\nEverything is Ok\n\nSize:       72\nCompressed: 64\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.xz
+    data64: /Td6WFoAAAFpIt42AgAhAQAAAAA3J5fW4ABHAAddADDuZAoAAAAAAPYlAZwAAR9IF3LblZBCmQ0BAAAAAAFZWg==
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/a
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "644"
+- name: list a.bz2
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 43 bytes (1 KiB)\n\nListing archive: a.bz2\n\n--\nPath = a.bz2\nType = bzip2\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n                    .....                            a\n------------------- ----- ------------ ------------  ------------------------\n                                                 43  1 files\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWabD4oAAAALFAAAQCAAgACAAISMGY6DC7kinChIU2HxQAA==
+    mode: "644"
+- name: list every property of a.bz2
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 43 bytes (1 KiB)\n\nListing archive: a.bz2\n\n--\nPath = a.bz2\nType = bzip2\n\n----------\nSize = \nPacked Size = \n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWabD4oAAAALFAAAQCAAgACAAISMGY6DC7kinChIU2HxQAA==
+    mode: "644"
+- name: test a.bz2
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 43 bytes (1 KiB)\n\nTesting archive: a.bz2\n--\nPath = a.bz2\nType = bzip2\n\nT a\nEverything is Ok\n\nSize:       72\nCompressed: 43\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWabD4oAAAALFAAAQCAAgACAAISMGY6DC7kinChIU2HxQAA==
+    mode: "644"
+- name: extract a.bz2
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 43 bytes (1 KiB)\n\nExtracting archive: a.bz2\n--\nPath = a.bz2\nType = bzip2\n\nEverything is Ok\n\nSize:       72\nCompressed: 43\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWabD4oAAAALFAAAQCAAgACAAISMGY6DC7kinChIU2HxQAA==
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/a
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "644"
+- name: extract a zip with a wrong password
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 411 bytes (1 KiB)\n\nExtracting archive: e.zip\n--\nPath = e.zip\nType = zip\nPhysical Size = 411\n\n\nSub items Errors: 2\n\nArchives with Errors: 1\n\nSub items Errors: 2\n"
+  stderr: "ERROR: Wrong password : t/a\nERROR: Wrong password : t/d/b\n"
+  status: 2
+  files:
+  - path: e.zip
+    data64: UEsDBBQAAQAAAKQgQ1AHoerdDgAAAAIAAAADAAAAdC9hjheg/kIRZm9/0s9kwM9QSwMEFAAAAAAApCBDUAAAAAAAAAAAAAAAAAQAAAB0L2QvUEsDBBQAAQAAAKQgQ1BnJgwDDwAAAAMAAAAFAAAAdC9kL2LE8mNUuXPov8Yns/YoTk5QSwECPwMUAAEAAACkIENQB6Hq3Q4AAAACAAAAAwAkAAAAAAAAACCApIEAAAAAdC9hCgAgAAAAAAABABgAIq6UHkfa1QEAAAAAAAAAAAAAAAAAAAAAUEsBAj8DFAAAAAAApCBDUAAAAAAAAAAAAAAAAAQAJAAAAAAAAAAQgO1BLwAAAHQvZC8KACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMUAAEAAACkIENQZyYMAw8AAAADAAAABQAkAAAAAAAAACCAgIFRAAAAdC9kL2IKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwUGAAAAAAMAAwACAQAAgwAAAAAA
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/t
+    dir: true
+    mode: "755"
+  - path: o/t/a
+    mode: "644"
+  - path: o/t/d
+    dir: true
+    mode: "755"
+  - path: o/t/d/b
+    mode: "600"
+- name: extract gzip from the standard input to the standard output
+  stdout: |
+    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  stderr: ""
+  status: 0
+- name: test with the names
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nTesting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\nT t/n/\nT t/c\nEverything is Ok\n\nFolders: 1\nFiles: 1\nSize:       72\nCompressed: 257\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+- name: test a cut archive
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 60 bytes (1 KiB)\n\nTesting archive: a.7z\n\nCan't open as archive: 1\nFiles: 0\nSize:       0\nCompressed: 0\n"
+  stderr: "ERROR: a.7z\na.7z\nOpen ERROR: Cannot open the file as [7z] archive\n\n\nERRORS:\nUnexpected end of archive\n"
+  status: 2
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh
+    mode: "644"
+- name: list a cut archive
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 60 bytes (1 KiB)\n\nListing archive: a.7z\n\n\nErrors: 1\n"
+  stderr: "\nERROR: a.7z : a.7z\nOpen ERROR: Cannot open the file as [7z] archive\n\n\nERRORS:\nUnexpected end of archive\n\n"
+  status: 2
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh
+    mode: "644"
+- name: test a damaged archive
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nTesting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n\nSub items Errors: 1\n\nArchives with Errors: 1\n\nSub items Errors: 1\n"
+  stderr: "ERROR: CRC Failed : t/a\n"
+  status: 2
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thWGFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+- name: extract a damaged archive
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n\nSub items Errors: 1\n\nArchives with Errors: 1\n\nSub items Errors: 1\n"
+  stderr: "ERROR: CRC Failed : t/a\n"
+  status: 2
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thWGFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/t
+    dir: true
+    mode: "755"
+  - path: o/t/a
+    data: aX
+    mode: "644"
+  - path: o/t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: o/t/d
+    dir: true
+    mode: "755"
+  - path: o/t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: o/t/n
+    dir: true
+    mode: "755"
+  - path: o/t/z
+    mode: "644"
+- name: test an archive with more data
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 262 bytes (1 KiB)\n\nTesting archive: a.7z\n\nWARNINGS:\nThere are data after the end of archive\n\n--\nPath = a.7z\nType = 7z\nWARNINGS:\nThere are data after the end of archive\nPhysical Size = 257\nTail Size = 5\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\nEverything is Ok\n\nArchives with Warnings: 1\n\nWarnings: 1\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 262\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAB0YWlsCg==
+    mode: "644"
+- name: list an archive with more data
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 262 bytes (1 KiB)\n\nListing archive: a.7z\n\n--\nPath = a.7z\nType = 7z\nWARNINGS:\nThere are data after the end of archive\nPhysical Size = 257\nTail Size = 5\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n   Date      Time    Attr         Size   Compressed  Name\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06 D....            0            0  t\n2020-02-03 04:05:06 D....            0            0  t/d\n2020-02-03 04:05:06 D....            0            0  t/n\n2020-02-03 04:05:06 ....A            0            0  t/z\n2020-02-03 04:05:06 ....A            2            2  t/a\n2020-02-03 04:05:06 ....A           72           72  t/c\n2020-02-03 04:05:06 ....A            3            3  t/d/b\n------------------- ----- ------------ ------------  ------------------------\n2020-02-03 04:05:06                 77           77  4 files, 3 folders\n\nWarnings: 1\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAB0YWlsCg==
+    mode: "644"
+- name: test a file that is no archive
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 11 bytes (1 KiB)\n\nTesting archive: a.txt\n\nCan't open as archive: 1\nFiles: 0\nSize:       0\nCompressed: 0\n"
+  stderr: "ERROR: a.txt\nCannot open the file as archive\n\n"
+  status: 2
+  files:
+  - path: a.txt
+    data: |
+      no archive
+    mode: "644"
+- name: test a file with a wrong extension
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nTesting archive: a.zip\nWARNING:\na.zip\nCannot open the file as [zip] archive\nThe file is open as [7z] archive\n\n--\nPath = a.zip\nOpen WARNING: Cannot open the file as [zip] archive\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\nEverything is Ok\n\nArchives with Warnings: 1\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 257\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.zip
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+- name: test with a wrong type
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nTesting archive: a.7z\n\nCan't open as archive: 1\nFiles: 0\nSize:       0\nCompressed: 0\n"
+  stderr: "ERROR: a.7z\na.7z\nOpen ERROR: Cannot open the file as [zip] archive\n\n\nERRORS:\nIs not archive\n"
+  status: 2
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+- name: test with an unknown type
+  stdout: |+
+    
+    7-Zip (z) 26.06 (x64)
+     locale=C.UTF-8
+
+  stderr: |
+    
+    
+    ERROR:
+    Unsupported archive type
+  status: 2
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+- name: test an empty file
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 0 bytes\n\nTesting archive: a.7z\n\nCan't open as archive: 1\nFiles: 0\nSize:       0\nCompressed: 0\n"
+  stderr: "ERROR: a.7z\nCannot open the file as archive\n\n"
+  status: 2
+  files:
+  - path: a.7z
+    mode: "644"
+- name: test with checksums
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nTesting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 257\n\nCRC32  for data:              7CF7ED64-00000001\nCRC32  for data and names:    B4A55D3A-00000003\n\nSHA1   for data:              897fb996df7e7091e51ed6e43943ec77bd665d5a-00000001\nSHA1   for data and names:    e0ba5bf3cb48b05ef62fdbf8260960c9aece61c2-00000002\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+- name: test two archives
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n2 files, 514 bytes (1 KiB)\n\nTesting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\nEverything is Ok\n\nTesting archive: b.7z\n--\nPath = b.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n\nSub items Errors: 1\n\nArchives: 2\nOK archives: 1\nArchives with Errors: 1\n\nSub items Errors: 1\n"
+  stderr: "ERROR: CRC Failed : t/a\n"
+  status: 2
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+  - path: b.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thWGFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+- name: extract one name
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n- t/d/b\nEverything is Ok\n\nSize:       3\nCompressed: 257\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/t
+    dir: true
+    mode: "755"
+  - path: o/t/d
+    dir: true
+    mode: "755"
+  - path: o/t/d/b
+    data: |
+      bb
+    mode: "600"
+- name: extract without the paths
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n- t/\n- t/d/\n- t/n/\n- t/z\n- t/a\n- t/c\n- t/d/b\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 257\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/a
+    data: |
+      a
+    mode: "644"
+  - path: o/b
+    data: |
+      bb
+    mode: "600"
+  - path: o/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: o/d
+    dir: true
+    mode: "755"
+  - path: o/n
+    dir: true
+    mode: "755"
+  - path: o/t
+    dir: true
+    mode: "755"
+  - path: o/z
+    mode: "644"
+- name: extract into the working folder
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\nEverything is Ok\n\nSize:       2\nCompressed: 257\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+- name: extract into a folder of the name of the archive
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\nEverything is Ok\n\nSize:       2\nCompressed: 257\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/t
+    dir: true
+    mode: "755"
+  - path: a/t/a
+    data: |
+      a
+    mode: "644"
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+- name: extract without the first folder
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 257\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: extract to the standard output
+  stdout: |
+    a
+    bb
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+- name: extract a name that is not there
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n\nNo files to process\nEverything is Ok\n\nFiles: 0\nSize:       0\nCompressed: 257\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+- name: extract into a file
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n\n"
+  stderr: "\nERROR:\nCannot create output directory : errno=17 : File exists : f/\n\n\nSystem ERROR:\nerrno=17 : File exists\n"
+  status: 2
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+- name: extract over a file with -y
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n- t/\n- t/d/\n- t/n/\n- t/z\n- t/a\n- t/c\n- t/d/b\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 257\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: extract over a file with -aoa
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n- t/\n- t/d/\n- t/n/\n- t/z\n- t/a\n- t/c\n- t/d/b\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 257\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: extract over a file with -aos
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n- t/\n- t/d/\n- t/n/\n- t/z\n. t/a\n- t/c\n- t/d/b\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 257\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      old
+    mode: "644"
+  - path: t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: extract over a file with -aou
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n- t/\n- t/d/\n- t/n/\n- t/z\n- t/a\n- t/c\n- t/d/b\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 257\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      old
+    mode: "644"
+  - path: t/a_1
+    data: |
+      a
+    mode: "644"
+  - path: t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: extract over a file with -aot
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n- t/\n- t/d/\n- t/n/\n- t/z\n- t/a\n- t/c\n- t/d/b\nEverything is Ok\n\nFolders: 3\nFiles: 4\nSize:       77\nCompressed: 257\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/a_1
+    data: |
+      old
+    mode: "644"
+  - path: t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: extract over a folder
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning the drive for archives:\n1 file, 257 bytes (1 KiB)\n\nExtracting archive: a.7z\n--\nPath = a.7z\nType = 7z\nPhysical Size = 257\nHeaders Size = 180\nMethod = Copy\nSolid = -\nBlocks = 3\n\n\nSub items Errors: 1\n\nArchives with Errors: 1\n\nSub items Errors: 1\n"
+  stderr: "ERROR: Cannot delete output folder : errno=39 : Directory not empty : ./t/a\n"
+  status: 2
+  files:
+  - path: a.7z
+    data64: N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA=
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    dir: true
+    mode: "755"
+  - path: t/a/x
+    data: x
+    mode: "644"
+  - path: t/c
+    data: |
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: checksum of a file
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning\n1 file, 2 bytes (1 KiB)\n\nCRC32             Size  Name\n-------- -------------  ------------\nDDEAA107             2  h/a\n-------- -------------  ------------\nDDEAA107             2  \n\nSize: 2\n\nCRC32  for data:              DDEAA107\n\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: h
+    dir: true
+    mode: "755"
+  - path: h/a
+    data: |
+      a
+    mode: "644"
+  - path: h/b
+    data: |
+      bb
+    mode: "644"
+- name: checksums of a folder
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning\n1 folder, 2 files, 5 bytes (1 KiB)\n\nCRC32             Size  Name\n-------- -------------  ------------\n                        h/\nDDEAA107             2  h/a\n030C2667             3  h/b\n-------- -------------  ------------\nE0F6C76E-00000000             5  \n\nFolders: 1\nFiles: 2\nSize: 5\n\nCRC32  for data:              E0F6C76E-00000000\nCRC32  for data and names:    5966A3BA-00000000\n\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: h
+    dir: true
+    mode: "755"
+  - path: h/a
+    data: |
+      a
+    mode: "644"
+  - path: h/b
+    data: |
+      bb
+    mode: "644"
+- name: every checksum
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning\n2 files, 5 bytes (1 KiB)\n\nCRC32    CRC64            SHA256                                                           SHA1                                     BLAKE2sp                                                         MD5                              XXH64            SHA384                                                                                           SHA512                                                                                                                           SHA3-256                                                                  Size  Name\n-------- ---------------- ---------------------------------------------------------------- ---------------------------------------- ---------------------------------------------------------------- -------------------------------- ---------------- ------------------------------------------------------------------------------------------------ -------------------------------------------------------------------------------------------------------------------------------- ---------------------------------------------------------------- -------------  ------------\nDDEAA107 D4459D93B83F4713 87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7 3f786850e387550fdab836ed7e6dc881de23001b 7c05921ef2f50138ca20a987e67ef1de06e7a047032b82037a758c90be9546d1 60b725f10c9c85c70d97880dfe8191b3 FBBDE8981ECCC855 927b2f0395e4ce326f4ab759c75aa5fc399f7d6c3037b2deb4095279ca7ced3ca70f68f3574148680fc52d6c15bc8914 162b0b32f02482d5aca0a7c93dd03ceac3acd7e410a5f18f3fb990fc958ae0df6f32233b91831eaf99ca581a8c4ddf9c8ba315ac482db6d4ea01cc7884a635be be5215abf72333a73b992dafdf4ab59884b948452e0015cfaddaa0b87a0e4515             2  h/a\n030C2667 B6CA88981C856840 a81c31ac62620b9215a14ff00544cb07a55b765594f3ab3be77e70923ae27cf1 9619a9b308cdebee40f6cef018fef0f4d0de2939 78d9f592b44ad7c5e9f5c04ba04675872c815bc6bf4d4a2dbe445645115a49f9 bfcc9da4f2e1d313c63cd0a4ee7604e9 2C041326EC6341CD bd539a779d932ed86f50cb05d071b31bea5759635d0cd52ba71c2655a22e295dabd726beaa1787d52612a08a3c90300b 7418931d060007ed9c3e0668d57da336635edb2e6ef9707e8215ffa086cbc91729ce2398edf361b34dfbbb023dd0756c6cd39766624e3e27bb466db9a5f103ea 7c637b3799c45a5ace0d49bd47ca62d5bbe1237bb0df2297416157c08ebdc675             3  h/b\n-------- ---------------- ---------------------------------------------------------------- ---------------------------------------- ---------------------------------------------------------------- -------------------------------- ---------------- ------------------------------------------------------------------------------------------------ -------------------------------------------------------------------------------------------------------------------------------- ---------------------------------------------------------------- -------------  ------------\nE0F6C76E-00000000 8B10262BD4C4AF53-00000001 2f5fc07185e248c31bffcabe42340bec1a65dc8679d427f9618e4ef3feb1a2b8-00000001 d5911104ec5441fe1aaf05de976bb976af022a54-00000000 f4de87b1a640d9fdb3166ad386c566663368fc0dc378cc3038bae2d5cfef8fca-00000001 1f84c395ff7d59dbd3d358b2ecf8959c-00000001 27C1FBBF0B300A22-00000001 4fcfc97a3278fd0adf9a825f97cc581824f7d6cf8d43870a5c2678ce6cab169a52e78eb10259cf3d36d7cdf6514cba1f-00000000 8a439e4ff62489c249dfad31134ee020270bb3137f9e620ec2ce8f9d1c56aaf7980047d37e778062e7c5141dc91d5509f876ad12ab7bf4fba54839322a9839a8-00000001 3ab690e290e88d010aa7766c2715186e409b6cc0dedf3766ef3bf87809cc0b8b-00000000             5  \n\nFiles: 2\nSize: 5\n\nCRC32  for data:              E0F6C76E-00000000\nCRC32  for data and names:    47416F2B-00000000\n\nCRC64  for data:              8B10262BD4C4AF53-00000001\nCRC64  for data and names:    E83F30F96E40D907-00000000\n\nSHA256 for data:              2f5fc07185e248c31bffcabe42340bec1a65dc8679d427f9618e4ef3feb1a2b8-00000001\nSHA256 for data and names:    93389ed7bef951f3359ce577a9b668b60bb141c9b6e199b7e4e2994144df65f9-00000000\n\nSHA1   for data:              d5911104ec5441fe1aaf05de976bb976af022a54-00000000\nSHA1   for data and names:    023520ec8253a4ae151669af4b2fcedc520f308c-00000000\n\nBLAKE2sp for data:              f4de87b1a640d9fdb3166ad386c566663368fc0dc378cc3038bae2d5cfef8fca-00000001\nBLAKE2sp for data and names:    8ecfd75032f0ea955eb7911b395a343842c9a7aac3d752a058d0c8cab608b978-00000000\n\nMD5    for data:              1f84c395ff7d59dbd3d358b2ecf8959c-00000001\nMD5    for data and names:    ebb5a2dd664caa8ebbec757b23ffd41c-00000001\n\nXXH64  for data:              27C1FBBF0B300A22-00000001\nXXH64  for data and names:    217E4EC8B45707CF-00000001\n\nSHA384 for data:              4fcfc97a3278fd0adf9a825f97cc581824f7d6cf8d43870a5c2678ce6cab169a52e78eb10259cf3d36d7cdf6514cba1f-00000000\nSHA384 for data and names:    a4565b6188932c83d493d75d94eaf2f12c3f7cca49dc5435cbeeb0fe1128026b6cbf36f8ecac5f64fdf41ab54259ad30-00000001\n\nSHA512 for data:              8a439e4ff62489c249dfad31134ee020270bb3137f9e620ec2ce8f9d1c56aaf7980047d37e778062e7c5141dc91d5509f876ad12ab7bf4fba54839322a9839a8-00000001\nSHA512 for data and names:    18df7e4cdb47dd52e6ca43f2c78db349e00b69b82802f7a90be59b52777913b50c21762d743c77f18d8e6784b6ea1c58ead18cf82ce7b445f2ad7cbb2bbca07f-00000001\n\nSHA3-256 for data:              3ab690e290e88d010aa7766c2715186e409b6cc0dedf3766ef3bf87809cc0b8b-00000000\nSHA3-256 for data and names:    4219e04e257c0c73f5dee51dd530e0faf6eb3473eb081bb28f7614b07e934ccf-00000000\n\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: h
+    dir: true
+    mode: "755"
+  - path: h/a
+    data: |
+      a
+    mode: "644"
+  - path: h/b
+    data: |
+      bb
+    mode: "644"
+- name: checksum of the standard input
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nSHA256                                                                    Size  Name\n---------------------------------------------------------------- -------------  ------------\n73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac             2  [Content]\n---------------------------------------------------------------- -------------  ------------\n73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac             2  \n\nSize: 2\n\nSHA256 for data:              73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac\n\nEverything is Ok\n"
+  stderr: ""
+  status: 0
+- name: checksum of a file that does not exist
+  stdout: "\n7-Zip (z) 26.06 (x64)\n locale=C.UTF-8\n\nScanning\n0 files, 0 bytes\n\nCRC32             Size  Name\n-------- -------------  ------------\n-------- -------------  ------------\n00000000-00000000             0  \n\nFiles: 0\nSize: 0\n\nCRC32  for data:              00000000-00000000\nCRC32  for data and names:    00000000-00000000\n\n\nScan WARNINGS for files and folders:\n\nnope : errno=2 : No such file or directory\n----------------\nScan WARNINGS: 1\n"
+  stderr: "\nWARNING: errno=2 : No such file or directory\nnope\n\n"
+  status: 1
+- name: an unknown checksum
+  stdout: |+
+    
+    7-Zip (z) 26.06 (x64)
+     locale=C.UTF-8
+    
+    Scanning
+    1 file, 2 bytes (1 KiB)
+
+  stderr: "\n\nSystem ERROR:\nE_NOTIMPL : Not implemented\n"
+  status: 2
+  files:
+  - path: h
+    dir: true
+    mode: "755"
+  - path: h/a
+    data: |
+      a
+    mode: "644"
+  - path: h/b
+    data: |
+      bb
+    mode: "644"
+- name: no command after a switch
+  stdout: |+
+    
+    7-Zip (z) 26.06 (x64)
+     locale=C.UTF-8
+
+  stderr: |
+    
+    
+    Command Line Error:
+    The command must be specified
+  status: 7
+- name: an unknown command
+  stdout: |+
+    
+    7-Zip (z) 26.06 (x64)
+     locale=C.UTF-8
+
+  stderr: |
+    
+    
+    Command Line Error:
+    Unsupported command:
+    foo
+  status: 7
+- name: no archive
+  stdout: |+
+    
+    7-Zip (z) 26.06 (x64)
+     locale=C.UTF-8
+
+  stderr: |
+    
+    
+    Command Line Error:
+    Cannot find archive name
+  status: 7
+- name: no archive to extract
+  stdout: |+
+    
+    7-Zip (z) 26.06 (x64)
+     locale=C.UTF-8
+
+  stderr: |
+    
+    
+    Command Line Error:
+    Cannot find archive name
+  status: 7
+- name: an unknown switch
+  stdout: ""
+  stderr: |
+    
+    
+    Command Line Error:
+    Unknown switch:
+    -zz
+  status: 7
+- name: a switch that is too long
+  stdout: ""
+  stderr: |
+    
+    
+    Command Line Error:
+    Too long switch:
+    -anx
+  status: 7
+- name: a switch that is too short
+  stdout: ""
+  stderr: |
+    
+    
+    Command Line Error:
+    Too short switch:
+    -o
+  status: 7
+- name: a wrong letter after a switch
+  stdout: ""
+  stderr: |
+    
+    
+    Command Line Error:
+    Incorrect switch postfix:
+    -aoz
+  status: 7
+- name: a wrong level of -bb
+  stdout: ""
+  stderr: |
+    
+    
+    Command Line Error:
+    Unsupported switch postfix -bb
+    1x
+  status: 7
+- name: a switch twice
+  stdout: ""
+  stderr: |
+    
+    
+    Command Line Error:
+    Multiple instances for switch:
+    -y
+  status: 7
+- name: a wrong type of a wildcard
+  stdout: |+
+    
+    7-Zip (z) 26.06 (x64)
+     locale=C.UTF-8
+
+  stderr: |
+    
+    
+    Command Line Error:
+    Incorrect wildcard type marker
+    %foo
+  status: 7

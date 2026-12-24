@@ -1,0 +1,449 @@
+# The answers of Compress version: (N)compress 5.0 to the cases in testdata/applets/compress.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: "Compress version: (N)compress 5.0"
+cases:
+- name: a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.Z
+    data64: H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C
+    mode: "640"
+- name: a file, verbosely
+  stdout: ""
+  stderr: "a:  -- replaced with a.Z Compression: 35.22%\n"
+  status: 0
+  files:
+  - path: a.Z
+    data64: H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C
+    mode: "644"
+- name: keep the file
+  stdout: ""
+  stderr: "a:  -- replaced with a.Z Compression: 35.22%\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+  - path: a.Z
+    data64: H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C
+    mode: "644"
+- name: quiet after verbose
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.Z
+    data64: H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C
+    mode: "644"
+- name: to the standard output
+  stdout: ""
+  stdout64: H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+- name: to the standard output, verbosely
+  stdout: ""
+  stdout64: H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+- name: two files to the standard output
+  stdout: ""
+  stdout64: H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0CH52QaMqwYfNGAQ==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+  - path: b
+    data: |
+      hello
+    mode: "644"
+- name: a file that does not get smaller
+  stdout: ""
+  stderr: ""
+  status: 2
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: a file that does not get smaller, verbosely
+  stdout: ""
+  stderr: "a: No compression -- a unchanged\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: a file that does not get smaller, by force
+  stdout: ""
+  stderr: "a:  -- replaced with a.Z Compression: -66.66%\n"
+  status: 0
+  files:
+  - path: a.Z
+    data64: H52QaMqwYfNGAQ==
+    mode: "644"
+- name: an empty file
+  stdout: ""
+  stderr: "a: No compression -- a unchanged\n"
+  status: 2
+  files:
+  - path: a
+    mode: "644"
+- name: an empty file by force
+  stdout: ""
+  stderr: "a:  -- replaced with a.Z Compression: 100.00%\n"
+  status: 0
+  files:
+  - path: a.Z
+    data64: H52Q
+    mode: "644"
+- name: an empty file to the standard output
+  stdout: ""
+  stdout64: H52Q
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+- name: a file after one that does not get smaller
+  stdout: ""
+  stderr: ""
+  status: 2
+  files:
+  - path: a.Z
+    data64: H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C
+    mode: "644"
+  - path: b
+    data: |
+      hello
+    mode: "644"
+- name: the standard input
+  stdout: ""
+  stdout64: H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C
+  stderr: ""
+  status: 0
+- name: the standard input, verbosely
+  stdout: ""
+  stdout64: H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C
+  stderr: "Compression: 35.22%\n"
+  status: 0
+- name: the standard input that does not get smaller
+  stdout: ""
+  stdout64: H52QaMqwYfNGAQ==
+  stderr: "Compression: -66.66%\n"
+  status: 2
+- name: the standard input by force
+  stdout: ""
+  stdout64: H52QaMqwYfNGAQ==
+  stderr: "Compression: -66.66%\n"
+  status: 0
+- name: the empty standard input
+  stdout: ""
+  stdout64: H52Q
+  stderr: ""
+  status: 2
+- name: a dash is no name
+  stdout: ""
+  stdout64: H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C
+  stderr: ""
+  status: 0
+- name: the width of the codes
+  stdout: ""
+  stdout64: H52MMRTIUDBDAQ0FNRTYUHBDAQ4FORTEgCExYIyBMQrGOBgjYYyFMRrGeBgjogyKMgLKGCijoIyDMhLKWCijoYyHMiLOoDgj4IyBMwrOODgj4YyFMxrOeDgjIg2KNALSGEijII2DNBLSWEijIY2HNCLWoFgjYI2BNQrWOFgjYY2FNRrWeFgjog2KNgLaGGijoI2DNhLaWGijoY2HNiLeoHgj4I2BNwreOHgj4Y2FNxreeHgjIg6KOALiGIijII6DOBLiWIijIY6HOCLmoJgjYI6BOQrmOJgjYY6FORrmeJgj4kSKEy3CwAhDIwyOMDzCAAlDJAySMIxPrGjxYkWNGyt6/FhR5MiKxk9KTLkeY8v1HGOuB1lzPcmcEnfmt/gzv8ah+Xl0VH4iLZWfcU9JFJWCGFWlIEdZKQhSVwqSFJZEY2Fo0VkYarQWhh69haFIc2Fo3F0S5ZUiRn2lyFFgKYJUWIokJSbRYjda9NiNGk12o0eX3SjSZjca95lEoSGJUWlIcpQakiC1hiRJsUk0m5UW3WalRrtZ6dFvVoo0nJUmwYASDCotJ1Bza8IU3Zo0VbcmTtkJtF1KKnmXkkvhpSQTeSnZdF5KJqm3kkorCfTeSjDJtxJN9a2EE34todSTQP215BKALck0YEs2GdiSSQm+pNJUAjn4EkwRvkQThS/hdGFMKJUlEIcxufRhTDKJGJNNJcZkEoozqbSXQC3OBBOMM9E040w42VgTSo0JtGNNLvlYk0xB1mQTkTWZdORNKo0mEJM3wfTkTTRJeRNOVeaEUm0CaZmTS13mJBOYOdk0Zk46mUkQmgMDxeZORL25E1Jy7sRUnT3xFINP3vUkVHg9GUVeT0qd15NO6v3kU6I/CfUSQfL9hFR9PzGFX1A8XRoUUEERBGBQRg0YlFIGBqVTgkP5hOpQQl1FUIRDIUXhUExdWBRPthYFVFoEfViUUSIWpVSJRemE4lE+HXuUUH8RBONRSM14FFM2JsVTtUkBFRlBPiZlVJBJKUVkUjoduZRP5i4l1GkEPbkUUlIuxVSVTfFEb1NA5UZQl00ZBWZTSo3ZVEQ=
+  stderr: ""
+  status: 0
+- name: the width in the word of the flag
+  stdout: ""
+  stdout64: H52KMRTIUDBDAQ0FNRTYUHBDAQ4FORTEgCExYIyBMQrGOBgjYYyFMRrGeBgjogyKMgLKGCijoIyDMhLKWCijoYyHMiLOoDgj4IyBMwrOODgj4YyFMxrOeDgjIg2KNALSGEijII2DNBLSWEijIY2HNCLWoFgjYI2BNQrWOFgjYY2FNRrWeFgjog2KNgLaGGijoI2DNhLaWGijoY2HNiLeoHgj4I2BNwreOHgj4Y2FNxreeHgjIg6KOALiGIijII6DOBLiWIijIY6HOCLmoJgjYI6BOQrmOJgjYY6FORrmeJgj4kSKEy3CwAhDIwyOMDzCAAlDJAySMIxPrGjxYkWNGyt6/FhR5MiKxk9KTLkeY8v1HGOuB1lzPcmcEnfmt/gzv8ah+Xl0VH4iLZWfcU9JFJWCGFWlIEdZKQhSVwqSFJZEY2Fo0VkYarQWhh69haFIc2Fo3F0S5ZUiRn2lyFFgKYJUWIokJSbRYjda9NiNGk12o0eX3SjSZjca95lEoSGJUWlIcpQakiC1hiRJsUk0m5UW3WalRrtZ6dFvVoo0nJUmwYASDCotJ1Bza8IU3Zo0VbcmTtkJtF1KKnmXkkvhpSQTeSnZdF5KJqm3kkorCfTeSjDJtxJN9a2EE34todSTQP215BKALck0YEs2GdiSSQm+pNJUAjn4EkwRvkQThS/hdGFMKJUlEIcxufRhTDKJGJNNJcZkEoozqbSXQC3OBBOMM9E040w42VgTSo0JtGNNLvlYk0xB1mQTkTWZdORNKo0mEJM3wfTkTTRJeRNOVeaEUm0CaZmTS13mJBOYOdk0Zk46mUkQmgMDxeZORL25E1Jy7sRUnT3xFINP3vUkVHg9GUVeT0qd15NO6v3kU6I/CfUSQfL9hFR9PzGFX1A8XRoUUEERBGBQRg0YlFIGBqVTgkP5hOpQQl1FUIRDIUXhUExdWBRPthYFVFoEfViUUSIWpVSJRemE4lE+HXuUUH8RBONRSM14FFM2JsVTtUkBFRlBPiZlVJBJKUVkUjoduZRP5i4l1GkEPbkUUlIuxVSVTfFEb1NA5UZQl00ZBWZTSo3ZVEQ=
+  stderr: ""
+  status: 0
+- name: a width that is too large
+  stdout: ""
+  stdout64: H52QMRTIUDBDAQ0FNRTYUHBDAQ4FORTEgCExYIyBMQrGOBgjYYyFMRrGeBgjogyKMgLKGCijoIyDMhLKWCijoYyHMiLOoDgj4IyBMwrOODgj4YyFMxrOeDgjIg2KNALSGEijII2DNBLSWEijIY2HNCLWoFgjYI2BNQrWOFgjYY2FNRrWeFgjog2KNgLaGGijoI2DNhLaWGijoY2HNiLeoHgj4I2BNwreOHgj4Y2FNxreeHgjIg6KOALiGIijII6DOBLiWIijIY6HOCLmoJgjYI6BOQrmOJgjYY6FORrmeJgj4kSKEy3CwAhDIwyOMDzCAAlDJAySMIxPrGjxYkWNGyt6/FhR5MiKxk9KTLkeY8v1HGOuB1lzPcmcEnfmt/gzv8ah+Xl0VH4iLZWfcU9JFJWCGFWlIEdZKQhSVwqSFJZEY2Fo0VkYarQWhh69haFIc2Fo3F0S5ZUiRn2lyFFgKYJUWIokJSbRYjda9NiNGk12o0eX3SjSZjca95lEoSGJUWlIcpQakiC1hiRJsUk0m5UW3WalRrtZ6dFvVoo0nJUmwYASDCotJ1Bza8IU3Zo0VbcmTtkJtF1KKnmXkkvhpSQTeSnZdF5KJqm3kkorCfTeSjDJtxJN9a2EE34todSTQP215BKALck0YEs2GdiSSQm+pNJUAjn4EkwRvkQThS/hdGFMKJUlEIcxufRhTDKJGJNNJcZkEoozqbSXQC3OBBOMM9E040w42VgTSo0JtGNNLvlYk0xB1mQTkTWZdORNKo0mEJM3wfTkTTRJeRNOVeaEUm0CaZmTS13mJBOYOdk0Zk46mUkQmgMDxeZORL25E1Jy7sRUnT3xFINP3vUkVHg9GUVeT0qd15NO6v3kU6I/CfUSQfL9hFR9PzGFX1A8XRoUUEERBGBQRg0YlFIGBqVTgkP5hOpQQl1FUIRDIUXhUExdWBRPthYFVFoEfViUUSIWpVSJRemE4lE+HXuUUH8RBONRSM14FFM2JsVTtUkBFRlBPiZlVJBJKUVkUjoduZRP5i4l1GkEPbkUUlIuxVSVTfFEb1NA5UZQl00ZBWZTSo3ZVEQ=
+  stderr: ""
+  status: 0
+- name: a width that is not a number
+  stdout: ""
+  stdout64: H52JdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C
+  stderr: ""
+  status: 0
+- name: no width
+  stdout: ""
+  stderr: "Missing maxbits\nUsage: compress [-dfhvcVr] [-b maxbits] [--] [path ...]\n  --   Halt option processing and treat all remaining args as paths.\n  -d   If given, decompression is done instead.\n  -c   Write output on stdout, don't remove original.\n  -k   Keep input files (do not automatically remove).\n  -b   Parameter limits the max number of bits/code.\n  -f   Forces output file to be generated, even if one already.\n       exists, and even if no space is saved by compressing.\n       If -f is not used, the user will be prompted if stdin is.\n       a tty, otherwise, the output file will not be overwritten.\n  -h   This help output.\n  -v   Write compression statistics.\n  -V   Output version and compile options.\n  -r   Recursive. If a path is a directory, compress everything in it.\n"
+  status: 1
+- name: flags after the name
+  stdout: ""
+  stderr: "a:  -- replaced with a.Z Compression: 35.22%\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+  - path: a.Z
+    data64: H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C
+    mode: "644"
+- name: two dashes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: -v.Z
+    data64: H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C
+    mode: "644"
+- name: a flag that ncompress does not have
+  stdout: ""
+  stderr: "Unknown flag: 'X'; Usage: compress [-dfhvcVr] [-b maxbits] [--] [path ...]\n  --   Halt option processing and treat all remaining args as paths.\n  -d   If given, decompression is done instead.\n  -c   Write output on stdout, don't remove original.\n  -k   Keep input files (do not automatically remove).\n  -b   Parameter limits the max number of bits/code.\n  -f   Forces output file to be generated, even if one already.\n       exists, and even if no space is saved by compressing.\n       If -f is not used, the user will be prompted if stdin is.\n       a tty, otherwise, the output file will not be overwritten.\n  -h   This help output.\n  -v   Write compression statistics.\n  -V   Output version and compile options.\n  -r   Recursive. If a path is a directory, compress everything in it.\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+- name: a long flag
+  stdout: ""
+  stderr: "Unknown flag: '-'; Usage: compress [-dfhvcVr] [-b maxbits] [--] [path ...]\n  --   Halt option processing and treat all remaining args as paths.\n  -d   If given, decompression is done instead.\n  -c   Write output on stdout, don't remove original.\n  -k   Keep input files (do not automatically remove).\n  -b   Parameter limits the max number of bits/code.\n  -f   Forces output file to be generated, even if one already.\n       exists, and even if no space is saved by compressing.\n       If -f is not used, the user will be prompted if stdin is.\n       a tty, otherwise, the output file will not be overwritten.\n  -h   This help output.\n  -v   Write compression statistics.\n  -V   Output version and compile options.\n  -r   Recursive. If a path is a directory, compress everything in it.\n"
+  status: 1
+- name: a flag for files without a header
+  stdout: ""
+  stdout64: H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+- name: help
+  stdout: "Usage: compress [-dfhvcVr] [-b maxbits] [--] [path ...]\n  --   Halt option processing and treat all remaining args as paths.\n  -d   If given, decompression is done instead.\n  -c   Write output on stdout, don't remove original.\n  -k   Keep input files (do not automatically remove).\n  -b   Parameter limits the max number of bits/code.\n  -f   Forces output file to be generated, even if one already.\n       exists, and even if no space is saved by compressing.\n       If -f is not used, the user will be prompted if stdin is.\n       a tty, otherwise, the output file will not be overwritten.\n  -h   This help output.\n  -v   Write compression statistics.\n  -V   Output version and compile options.\n  -r   Recursive. If a path is a directory, compress everything in it.\n"
+  stderr: ""
+  status: 0
+- name: a file with the suffix
+  stdout: ""
+  stderr: "a.Z: already has .Z suffix -- no change\n"
+  status: 1
+  files:
+  - path: a.Z
+    data: x
+    mode: "644"
+- name: a file with the suffix to the standard output
+  stdout: ""
+  stdout64: H52QeAA=
+  stderr: ""
+  status: 0
+  files:
+  - path: a.Z
+    data: x
+    mode: "644"
+- name: a file that is not there
+  stdout: ""
+  stderr: "x: No such file or directory\n"
+  status: 1
+  files:
+  - path: a.Z
+    data64: H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C
+    mode: "644"
+- name: an empty name
+  stdout: ""
+  stderr: |
+    No such file or directory
+  status: 1
+- name: the output exists
+  stdout: ""
+  stderr: |
+    a.Z already exists.
+    a.Z not overwritten
+  status: 1
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+  - path: a.Z
+    data: old
+    mode: "644"
+- name: overwrite the output
+  stdout: ""
+  stderr: "a:  -- replaced with a.Z Compression: 35.22%\n"
+  status: 0
+  files:
+  - path: a.Z
+    data64: H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C
+    mode: "644"
+- name: the output is a directory
+  stdout: ""
+  stderr: "Can't remove old output file\na.Z: Is a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+  - path: a.Z
+    dir: true
+    mode: "755"
+- name: a question, and the answer yes
+  stdout: ""
+  stderr: "a.Z already exists.\nDo you wish to overwrite a.Z (y or n)? "
+  status: 0
+  files:
+  - path: a.Z
+    data64: H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C
+    mode: "644"
+- name: a question, and no answer
+  stdout: ""
+  stderr: "a.Z already exists.\nDo you wish to overwrite a.Z (y or n)? stdin: Success\na.Z not overwritten\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+  - path: a.Z
+    data: old
+    mode: "644"
+- name: a link
+  stdout: ""
+  stderr: "l is not a directory or a regular file - ignored\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+  - path: l
+    link: a
+- name: a link by force
+  stdout: ""
+  stderr: "l is not a directory or a regular file - ignored\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+  - path: l
+    link: a
+- name: a directory
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a directory, verbosely
+  stdout: ""
+  stderr: "d is a directory -- ignored\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: the files of a directory
+  stdout: ""
+  stderr: "d/e/a:  -- replaced with d/e/a.Z Compression: 35.22%\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/a.Z
+    data64: H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C
+    mode: "644"
+- name: the files of a directory that are done
+  stdout: ""
+  stderr: |
+    no files processed after recursive search
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.Z
+    data64: H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C
+    mode: "644"
+- name: an empty directory
+  stdout: ""
+  stderr: |
+    no files processed after recursive search
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: the mode
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.Z
+    data64: H52QdNCUARGnTpoxa0CIkfPmjhsQZt7gAaGmThs4c0C8sVNGDoiAA9mE0ZMHBJk3ZxSAJGgQoUKGDiFKpGgRo0aOHleKJGkSpUqBLA8mXNjwYcSJFS9m3NjxI9CdJU+mXFlQ6MuiMpHWXIrTaciRUX0C
+    mode: "600"
+- name: decompress with -d
+  stdout: ""
+  stderr: "a.Z:  -- replaced with a\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"

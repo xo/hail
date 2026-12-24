@@ -310,6 +310,10 @@ func (w *writer) value(d, parent *device, id int) string {
 	case "FSAVAIL", "FSSIZE", "FSUSED", "FSUSE%":
 		return w.fsStat(d, columns[id].name, size)
 	case "SIZE":
+		if d.host != nil && d.host.Size == 0 {
+			// The system does not say the size.
+			return ""
+		}
 		return size(d.size())
 	case "START":
 		s, _ := d.r.attr(d.dir, "start")
@@ -385,6 +389,9 @@ func (w *writer) value(d, parent *device, id int) string {
 	case "MQ":
 		if n := d.mqueues(); n > 0 {
 			return fmt.Sprintf("%3d", n)
+		}
+		if d.host != nil {
+			return ""
 		}
 		return "1"
 	case "HCTL":

@@ -565,6 +565,8 @@ func (m *Mem) Mknod(name string, mode fs.FileMode, dev uint64) error {
 		typ = fs.ModeDevice
 	case mode&fs.ModeNamedPipe != 0:
 		typ = fs.ModeNamedPipe
+	case mode&fs.ModeSocket != 0:
+		typ = fs.ModeSocket
 	}
 	var err error
 	if typ&fs.ModeDevice != 0 && m.uid != 0 {

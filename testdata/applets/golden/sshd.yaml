@@ -1,0 +1,474 @@
+# The answers of OpenSSH_10.6p2 to the cases in testdata/applets/sshd.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: OpenSSH_10.6p2
+cases:
+- name: a bad port
+  stdout: ""
+  stderr: |
+    Bad port number.
+  status: 1
+- name: a bad login grace time
+  stdout: ""
+  stderr: |
+    Invalid login grace time.
+  status: 1
+- name: an operand
+  stdout: ""
+  stderr: |
+    Extra argument extra.
+  status: 1
+- name: an unknown keyword of -o
+  stdout: ""
+  stderr: "command-line: line 0: Bad configuration option: Foo\r\n"
+  status: 1
+- name: a bad flag in -o
+  stdout: ""
+  stderr: "command-line line 0: unsupported option \"x\".\r\n"
+  status: 255
+- name: a configuration file that is not there
+  stdout: ""
+  stderr: "nofile: No such file or directory\n"
+  status: 1
+- name: no key of the host
+  stdout: ""
+  stderr: "Unable to load host key: /w/nokey\r\nsshd: no hostkeys available -- exiting.\r\n"
+  status: 1
+- name: a key with open modes
+  stdout: ""
+  stderr: "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\r\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\r\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\r\nPermissions 0644 for '/w/hk' are too open.\r\nIt is required that your private key files are NOT accessible by others.\r\nThis private key will be ignored.\r\nUnable to load host key \"/w/hk\": bad permissions\r\nUnable to load host key: /w/hk\r\nsshd: no hostkeys available -- exiting.\r\n"
+  status: 1
+  files:
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "644"
+- name: a file that is not a key
+  stdout: ""
+  stderr: "Unable to load host key \"/w/hk\": invalid format\r\nUnable to load host key: /w/hk\r\nsshd: no hostkeys available -- exiting.\r\n"
+  status: 1
+  files:
+  - path: hk
+    data: |
+      not a key
+    mode: "600"
+- name: a good configuration
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: conf
+    data: |
+      Port 2222
+      ListenAddress 127.0.0.1
+      ListenAddress [::1]:2223
+      PermitRootLogin no
+      MaxAuthTries 3
+      MaxStartups 10:30:60
+      AuthorizedKeysFile .ssh/authorized_keys
+      AcceptEnv LANG LC_*
+      Subsystem sftp internal-sftp -l INFO
+      Match User nobody,!root Address 10.0.0.0/8
+       PermitTTY no
+       ForceCommand echo "a b"
+      Match all
+       X11Forwarding no
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: an unknown keyword
+  stdout: ""
+  stderr: "conf: line 2: Bad configuration option: Hos\r\nconf line 3: no argument after keyword \"Nope\"\r\nconf: terminating, 2 bad configuration options\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      Port 2222
+      Hos x
+      Nope
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a bad port in a file
+  stdout: ""
+  stderr: "conf line 1: Badly formatted port number.\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      Port x
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a keyword without a value
+  stdout: ""
+  stderr: "conf line 2: no argument after keyword \"Port\"\r\nconf: terminating, 1 bad configuration options\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: "# a comment\nPort\n"
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a bad flag in a file
+  stdout: ""
+  stderr: "conf line 1: unsupported option \"maybe\".\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      StrictModes maybe
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a bad number
+  stdout: ""
+  stderr: "conf line 1: MaxAuthTries integer value invalid.\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      MaxAuthTries x
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a bad time
+  stdout: ""
+  stderr: "conf line 1: invalid time value.\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      LoginGraceTime x
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a bad MaxStartups
+  stdout: ""
+  stderr: "conf line 1: Invalid MaxStartups spec.\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      MaxStartups 10:200:5
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a bad log level
+  stdout: ""
+  stderr: "conf line 1: unsupported log level 'loud'\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      LogLevel loud
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a bad facility
+  stdout: ""
+  stderr: "conf line 1: unsupported log facility 'x'\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      SyslogFacility x
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a bad PermitRootLogin
+  stdout: ""
+  stderr: "conf line 1: unsupported option \"maybe\".\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      PermitRootLogin maybe
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a subsystem without a command
+  stdout: ""
+  stderr: "conf line 1: Subsystem missing argument.\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      Subsystem sftp
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a keyword that Match does not take
+  stdout: ""
+  stderr: "conf line 2: Directive 'Port' is not allowed within a Match block\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      Match User x
+       Port 22
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a bad condition of Match
+  stdout: ""
+  stderr: "Unsupported Match attribute foo\r\nconf line 1: Bad Match condition\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      Match foo x
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a bad address of Match
+  stdout: ""
+  stderr: "Invalid Match address argument '10.0.0.0/99' at line 1\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      Match Address 10.0.0.0/99
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: more words than the keyword takes
+  stdout: ""
+  stderr: "conf line 1: keyword StrictModes extra arguments at end of line\r\nconf: terminating, 1 bad configuration options\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      StrictModes yes no
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a bad PermitOpen
+  stdout: ""
+  stderr: "conf line 1: PermitOpen bad port number\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      PermitOpen x
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a bad list of ciphers
+  stdout: ""
+  stderr: "conf line 1: Bad SSH2 cipher spec 'nope'.\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      Ciphers nope
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: an open quote
+  stdout: ""
+  stderr: "conf line 1: invalid quotes\r\nconf: terminating, 1 bad configuration options\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      Banner "x
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: a bad SetEnv
+  stdout: ""
+  stderr: "conf line 1: Invalid environment.\r\n"
+  status: 255
+  files:
+  - path: conf
+    data: |
+      SetEnv x
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"
+- name: an Include that matches no file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: conf
+    data: |
+      Include /nofile/*.conf
+      Port 1
+    mode: "600"
+  - path: hk
+    data: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5WwAAAIj7mtDq+5rQ
+      6gAAAAtzc2gtZWQyNTUxOQAAACDg6QWpuCFsbrXst59O2wZRoEVHBKq1VwzFITA+lsJ5Ww
+      AAAEAXI1IGnKWM4vgyhQ6EQCCe+ZH013+AcEkpEEip42oWc+DpBam4IWxutey3n07bBlGg
+      RUcEqrVXDMUhMD6WwnlbAAAABHRlc3QB
+      -----END OPENSSH PRIVATE KEY-----
+    mode: "600"

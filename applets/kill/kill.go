@@ -351,7 +351,7 @@ func (k *killer) find(name string) ([]int, error) {
 	self := k.inv.PID()
 	var pids []int
 	for _, p := range all {
-		if p.Comm != name || p.PID == self {
+		if !proc.SameName(p.Comm, name) || p.PID == self {
 			continue
 		}
 		if uid >= 0 && p.IDs("Uid")[0] != uid {

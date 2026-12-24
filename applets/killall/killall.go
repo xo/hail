@@ -26,9 +26,6 @@ import (
 // Killall is the applet killall.
 var Killall = &applet.Command{Name: "killall", Run: run}
 
-// commLen is the length at which the kernel cuts the name of a command.
-const commLen = 15
-
 // options holds what the flags of killall ask for.
 type options struct {
 	exact, icase, group, interactive, quiet, regexp, verbose, wait bool
@@ -263,15 +260,16 @@ func (k *killer) matcher(name string) (func(*proc.Proc) bool, error) {
 		}
 		return func(p *proc.Proc) bool {
 			exe, err := k.procs.ReadLink(p.PID, "exe")
-			return err == nil && strings.TrimSuffix(exe, " (deleted)") == abs
+			return err == nil && proc.SameName(strings.TrimSuffix(exe, " (deleted)"), abs)
 		}, nil
 	}
 	eq := func(a, b string) bool {
 		if o.icase {
 			return strings.EqualFold(a, b)
 		}
-		return a == b
+		return proc.SameName(a, b)
 	}
+	commLen := proc.CommLen(k.procs)
 	return func(p *proc.Proc) bool {
 		if len(name) <= commLen || len(p.Comm) < commLen {
 			return eq(p.Comm, name)
@@ -280,7 +278,7 @@ func (k *killer) matcher(name string) (func(*proc.Proc) bool, error) {
 		// of the command line, or the first part of the name when there
 		// is no command line and -e was not given.
 		if args := p.Cmdline(); len(args) > 0 {
-			return eq(path.Base(args[0]), name)
+			return eq(proc.Base(args[0]), name)
 		}
 		return !o.exact && eq(p.Comm, name[:commLen])
 	}, nil
@@ -289,7 +287,7 @@ func (k *killer) matcher(name string) (func(*proc.Proc) bool, error) {
 // longName returns the name of the command of p, from its command line
 // when the kernel cut the name.
 func (k *killer) longName(p *proc.Proc) string {
-	if len(p.Comm) >= commLen {
+	if len(p.Comm) >= proc.CommLen(k.procs) {
 		if args := p.Cmdline(); len(args) > 0 && strings.HasPrefix(path.Base(args[0]), p.Comm) {
 			return path.Base(args[0])
 		}

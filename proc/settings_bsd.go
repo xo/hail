@@ -8,13 +8,12 @@ import (
 )
 
 // applySettings sets s on the process, which then calls execve. The
-// niceness, the root directory and the IDs work as on Linux. The other
-// settings are features of Linux, and fail. It returns the setting that
+// niceness, the root directory and the IDs work as on Linux, and FreeBSD has
+// one flag of the personality. The other settings are features of Linux, and
+// fail. It returns the setting that
 // failed and its error.
 func applySettings(s *Settings) (Setting, error) {
 	switch {
-	case s.SetPersonality:
-		return SettingPersonality, errors.ErrUnsupported
 	case s.SetIOPrio:
 		return SettingIOPrio, errors.ErrUnsupported
 	case s.Sched != nil:
@@ -23,6 +22,11 @@ func applySettings(s *Settings) (Setting, error) {
 		return SettingCPUs, errors.ErrUnsupported
 	case s.Privs != nil:
 		return s.Privs.first(), errors.ErrUnsupported
+	}
+	if s.SetPersonality {
+		if err := setPersonality(s.Personality); err != nil {
+			return SettingPersonality, err
+		}
 	}
 	if s.Nice != 0 {
 		prio, err := syscall.Getpriority(syscall.PRIO_PROCESS, 0)

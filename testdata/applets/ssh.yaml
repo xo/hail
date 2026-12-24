@@ -1,0 +1,110 @@
+# The cases of the applet ssh (D51). internal/cmd/appletgolden records the
+# answers of OpenSSH to them in golden/ssh.yaml. No case reads ~/.ssh: each
+# one fails before it reads a file, or gives -F and IdentityFile=none. No case reaches the network, but for the closed port 1 of
+# 127.0.0.1. The tests in applets/ssh run the applet against a server.
+cases:
+  - name: no arguments
+    args: [ssh]
+  - name: an unknown option
+    args: [ssh, -F, none, "-3", h]
+  - name: an option without its value
+    args: [ssh, -F, none, -p]
+  - name: a bad port
+    args: [ssh, -F, none, -p, x, h]
+  - name: a port that is too large
+    args: [ssh, -F, none, -p, "70000", h]
+  - name: protocol 1
+    args: [ssh, -F, none, "-1", h]
+  - name: an unknown keyword of -o
+    args: [ssh, -F, none, -o, Foo=1, h]
+  - name: a keyword of -o without a value
+    args: [ssh, -F, none, -o, Port, h]
+  - name: a bad port in -o
+    args: [ssh, -F, none, -o, Port=x, h]
+  - name: a bad flag in -o
+    args: [ssh, -F, none, -o, BatchMode=bad, h]
+  - name: a bad value of StrictHostKeyChecking
+    args: [ssh, -F, none, -o, StrictHostKeyChecking=bad, h]
+  - name: a bad time in -o
+    args: [ssh, -F, none, -o, ConnectTimeout=bad, h]
+  - name: a configuration file that is not there
+    args: [ssh, -F, nofile, h]
+  - name: an unknown keyword in a file
+    args: [ssh, -F, conf, h]
+    files:
+      - path: conf
+        data: "Host *\n Hos x\n Port 1\n Nope y\n"
+        mode: "600"
+  - name: a bad port in a file
+    args: [ssh, -F, conf, h]
+    files:
+      - path: conf
+        data: "# a comment\n\nPort x\n"
+        mode: "600"
+  - name: an open quote in a file
+    args: [ssh, -F, conf, h]
+    files:
+      - path: conf
+        data: "User \"x\n"
+        mode: "600"
+  - name: a configuration file that others can write
+    args: [ssh, -F, conf, -o, Port=1, 127.0.0.1]
+    files:
+      - path: conf
+        data: "User x\nPort 1\nIdentityFile none\nIdentityAgent none\n"
+        mode: "666"
+  - name: a bad local forwarding
+    args: [ssh, -F, none, -L, x, h]
+  - name: a bad remote forwarding
+    args: [ssh, -F, none, -R, "a:b:c:d:e", h]
+  - name: a bad dynamic forwarding
+    args: [ssh, -F, none, -D, "x:y", h]
+  - name: a bad stdio forwarding
+    args: [ssh, -F, none, -W, x, h]
+  - name: a bad jump
+    args: [ssh, -F, none, -J, "a b", h]
+  - name: two jumps
+    args: [ssh, -F, none, -J, a, -J, b, h]
+  - name: a jump and a proxy command
+    args: [ssh, -F, none, -o, ProxyCommand=x, -J, a, h]
+  - name: a bad escape character
+    args: [ssh, -F, none, -e, xx, h]
+  - name: a bad cipher
+    args: [ssh, -F, none, -c, nope, h]
+  - name: a bad MAC
+    args: [ssh, -F, none, -m, nope, h]
+  - name: a host with a wrong character
+    args: [ssh, -F, none, "a$b"]
+  - name: a host that starts with a dash
+    args: [ssh, -F, none, --, -h]
+  - name: a user with a wrong character
+    args: [ssh, -F, none, "a;b@h"]
+  - name: no subsystem
+    args: [ssh, -F, none, -s, h]
+  - name: a command twice
+    args: [ssh, -F, none, -o, RemoteCommand=x, h, y]
+  - name: a closed port
+    args: [ssh, -F, none, -o, IdentityFile=none, -T, -p, "1", 127.0.0.1, "true"]
+  - name: a closed port by a file
+    args: [ssh, -F, conf, -o, IdentityFile=none, -T, near, "true"]
+    files:
+      - path: conf
+        data: "Host far\n Port 2\nHost n?ar !nea\n HostName 127.0.0.1\n Port 1\n"
+        mode: "600"
+  - name: a closed port by Match
+    args: [ssh, -F, conf, -o, IdentityFile=none, -T, near, "true"]
+    files:
+      - path: conf
+        data: "Match host far\n Port 2\nMatch originalhost near user other\n Port 3\nMatch all\n HostName 127.0.0.1\n Port 1\n"
+        mode: "600"
+  - name: a closed port by an address of ssh
+    args: [ssh, -F, none, -o, IdentityFile=none, -T, "ssh://me@127.0.0.1:1", "true"]
+  - name: quiet to a closed port
+    args: [ssh, -F, none, -o, IdentityFile=none, -T, -q, -p, "1", 127.0.0.1, "true"]
+  - name: a log file that does not open
+    args: [ssh, -F, none, -o, IdentityFile=none, -T, -E, no/file, -p, "1", 127.0.0.1, "true"]
+  - name: an identity file that is not there
+    args: [ssh, -F, none, -o, IdentityFile=none, -T, -i, nofile, -p, "1", 127.0.0.1, "true"]
+  - name: a proxy command that ends
+    args: [ssh, -F, none, -T, -o, IdentityFile=none, -o, IdentityAgent=none, -o, UserKnownHostsFile=none, -o, GlobalKnownHostsFile=none, -o, ProxyCommand=false, h, "true"]
+    skip: "it starts a program"

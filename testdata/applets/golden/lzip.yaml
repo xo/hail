@@ -1,0 +1,1203 @@
+# The answers of lzip 1.26 to the cases in testdata/applets/lzip.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: lzip 1.26
+cases:
+- name: a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+    mode: "640"
+- name: a file, verbosely
+  stdout: ""
+  stderr: "  a:  0.077:1, 1300.00% ratio, -1200.00% saved, 3 in, 39 out.\n"
+  status: 0
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+- name: keep the file
+  stdout: ""
+  stderr: "  a:  0.077:1, 1300.00% ratio, -1200.00% saved, 3 in, 39 out.\n"
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+  - path: a.lz
+    data64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+- name: to the standard output
+  stdout: ""
+  stdout64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+  stderr: "  a:  0.077:1, 1300.00% ratio, -1200.00% saved, 3 in, 39 out.\n"
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: two files to the standard output
+  stdout: ""
+  stdout64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAATFpJUAEMADQaPVAr3///+AIAAHp6b+0DAAAAAAAAACcAAAAAAAAA
+  stderr: "  a:          0.077:1, 1300.00% ratio, -1200.00% saved, 3 in, 39 out.\n  long.name:  0.077:1, 1300.00% ratio, -1200.00% saved, 3 in, 39 out.\n"
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+  - path: long.name
+    data: |
+      hi
+    mode: "644"
+- name: an empty file
+  stdout: ""
+  stderr: "  a:  0 in, 36 out.\n"
+  status: 0
+  files:
+  - path: a.lz
+    data64: TFpJUAEMAIP/+///wAAAAAAAAAAAAAAAAAAAACQAAAAAAAAA
+    mode: "644"
+- name: the standard input
+  stdout: ""
+  stdout64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+  stderr: ""
+  status: 0
+- name: the standard input among the files
+  stdout: ""
+  stdout64: TFpJUAEMADQaPVAr3///+AIAAHp6b+0DAAAAAAAAACcAAAAAAAAA
+  stderr: "  (stdin):  0.077:1, 1300.00% ratio, -1200.00% saved, 3 in, 39 out.\n  a:        0.077:1, 1300.00% ratio, -1200.00% saved, 3 in, 39 out.\n"
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+  - path: a.lz
+    data64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+- name: an output file
+  stdout: ""
+  stderr: "  a:  0.077:1, 1300.00% ratio, -1200.00% saved, 3 in, 39 out.\n"
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+  - path: x
+    dir: true
+    mode: "755"
+  - path: x/y
+    dir: true
+    mode: "755"
+  - path: x/y/z
+    data64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+- name: an output file for two inputs
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+  - path: b
+    data: |
+      hi
+    mode: "644"
+  - path: x
+    data64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAATFpJUAEMADQaPVAr3///+AIAAHp6b+0DAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+- name: an output file for the standard input
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: x.lz
+    data64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+- name: an output file with the suffix for the standard input
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: x.tlz
+    data64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+- name: an output file that is a directory
+  stdout: ""
+  stderr: "lzip: x/: Can't create output file: Is a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: an output file below a file
+  stdout: ""
+  stderr: "lzip: a/x: Error creating intermediate directory: Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: the output exists
+  stdout: ""
+  stderr: "lzip: a.lz: Output file already exists, skipping.\n"
+  status: 1
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+  - path: a.lz
+    data: old
+    mode: "644"
+- name: overwrite the output
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+- name: a file with the suffix
+  stdout: ""
+  stderr: "lzip: a.lz: Input file already has '.lz' suffix, ignored.\nlzip: b.tlz: Input file already has '.tlz' suffix, ignored.\n"
+  status: 1
+  files:
+  - path: a.lz
+    data: abc
+    mode: "644"
+- name: compress a file with the suffix
+  stdout: ""
+  stderr: "  a.lz:  0.077:1, 1300.00% ratio, -1200.00% saved, 3 in, 39 out.\n"
+  status: 0
+  files:
+  - path: a.lz.lz
+    data64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+- name: the levels
+  stdout: ""
+  stdout64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: a dictionary and a match length
+  stdout: ""
+  stdout64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: volumes
+  stdout: ""
+  stderr: "  a:  0.077:1, 1300.00% ratio, -1200.00% saved, 3 in, 39 out.\n"
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+  - path: a00001.lz
+    data64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+- name: volumes with a prefix
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x00001.lz
+    data64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+- name: volumes for two files with a prefix
+  stdout: ""
+  stderr: "lzip: Only can compress one file when using '-o' and '-S'.\nTry 'lzip --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: volumes to the standard output
+  stdout: ""
+  stdout64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+  stderr: ""
+  status: 0
+- name: a file that is not there
+  stdout: ""
+  stderr: "lzip: x: Can't open input file: No such file or directory\n"
+  status: 1
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+- name: a directory
+  stdout: ""
+  stderr: "lzip: d: Input file is not a regular file.\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: an empty name
+  stdout: ""
+  stderr: "lzip: : Can't open input file: No such file or directory\n"
+  status: 1
+- name: help
+  stdout: "Lzip is a lossless data compressor.\n\nUsage: lzip [options] [files]\n\nOptions:\n  -h                             display usage help and exit\n      --help                     display full help and exit\n  -V, --version                  output version information and exit\n  -a, --trailing-error           exit with error status if trailing data\n  -b, --member-size=<bytes>      set member size limit of multimember files\n  -c, --stdout                   write to standard output, keep input files\n  -d, --decompress               decompress, test compressed file integrity\n  -f, --force                    overwrite existing output files\n  -F, --recompress               force re-compression of compressed files\n  -k, --keep                     keep (don't delete) input files\n  -l, --list                     print (un)compressed file sizes\n  -m, --match-length=<bytes>     set match length limit in bytes [36]\n  -o, --output=<file>            write to <file>, keep input files\n  -q, --quiet                    suppress all messages\n  -s, --dictionary-size=<bytes>  set dictionary size limit in bytes [8 MiB]\n  -S, --volume-size=<bytes>      set volume size limit in bytes\n  -t, --test                     test compressed file integrity\n  -v, --verbose                  be verbose (a 2nd -v gives more)\n  -0 .. -9                       set compression level [default 6]\n      --loose-trailing           allow trailing data seeming corrupt header\n\nLzip replaces each named file with a (de)compressed version.\nIf no file names are given, or if a file is '-', lzip compresses or\ndecompresses from standard input to standard output.\n"
+  stderr: ""
+  status: 0
+- name: an unknown letter
+  stdout: ""
+  stderr: "lzip: invalid option -- 'z'\nTry 'lzip --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "lzip: unrecognized option '--bogus=3'\nTry 'lzip --help' for more information.\n"
+  status: 1
+- name: an ambiguous flag
+  stdout: ""
+  stderr: "lzip: option '--v' is ambiguous\nTry 'lzip --help' for more information.\n"
+  status: 1
+- name: a short form of a flag
+  stdout: |
+    hello, hello
+  stderr: ""
+  status: 0
+  files:
+  - path: ok.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: a value that is not allowed
+  stdout: ""
+  stderr: "lzip: option '--keep' doesn't allow an argument\nTry 'lzip --help' for more information.\n"
+  status: 1
+- name: no value
+  stdout: ""
+  stderr: "lzip: option requires an argument -- 'b'\nTry 'lzip --help' for more information.\n"
+  status: 1
+- name: no value for a long flag
+  stdout: ""
+  stderr: "lzip: option '--output' requires an argument\nTry 'lzip --help' for more information.\n"
+  status: 1
+- name: two operations
+  stdout: ""
+  stderr: "lzip: Only one operation can be specified.\nTry 'lzip --help' for more information.\n"
+  status: 1
+  files:
+  - path: ok.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: a bad number 1
+  stdout: ""
+  stderr: "lzip: '1': Value out of limits [4096,512Mi] in option '-s'.\n"
+  status: 1
+- name: a bad number 2
+  stdout: ""
+  stderr: "lzip: 'x': Bad or missing numerical argument in option '-s'.\n"
+  status: 1
+- name: a bad number 3
+  stdout: ""
+  stderr: "lzip: '1K': Bad multiplier in numerical argument of option '-s'.\n"
+  status: 1
+- name: a bad number 4
+  stdout: ""
+  stderr: "lzip: '4': Value out of limits [5,273] in option '-m'.\n"
+  status: 1
+- name: a bad number 5
+  stdout: ""
+  stderr: "lzip: '-5': Value out of limits [5,273] in option '-m'.\n"
+  status: 1
+- name: a bad number 6
+  stdout: ""
+  stderr: "lzip: '99999': Value out of limits [100k,4Ei] in option '-S'.\n"
+  status: 1
+- name: a bad number 7
+  stdout: ""
+  stderr: "lzip: '3Pi': Value out of limits [100k,2Pi] in option '--member-size'.\n"
+  status: 1
+- name: a bad number 8
+  stdout: ""
+  stderr: "lzip: '0x': Bad or missing numerical argument in option '-b'.\n"
+  status: 1
+- name: a bad number 9
+  stdout: ""
+  stderr: "lzip: '12__3': Bad or missing numerical argument in option '-b'.\n"
+  status: 1
+- name: a bad number 10
+  stdout: ""
+  stderr: "lzip: '99999999999999999999': Value out of limits [100k,2Pi] in option '-b'.\n"
+  status: 1
+- name: a number 1
+  stdout: ""
+  stdout64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: a number 2
+  stdout: ""
+  stdout64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: a number 3
+  stdout: ""
+  stdout64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: a number 4
+  stdout: ""
+  stdout64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: a number 5
+  stdout: ""
+  stdout64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: two dashes
+  stdout: ""
+  stderr: "  -a:  0.077:1, 1300.00% ratio, -1200.00% saved, 3 in, 39 out.\n"
+  status: 0
+  files:
+  - path: -a.lz
+    data64: TFpJUAEMADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+- name: quiet
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: decompress a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: ok
+    data: |
+      hello, hello
+    mode: "600"
+- name: decompress a file, verbosely
+  stdout: ""
+  stderr: "  ok.lz: done\n"
+  status: 0
+  files:
+  - path: ok
+    data: |
+      hello, hello
+    mode: "644"
+- name: decompress a .tlz file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.tar
+    data: |
+      hello, hello
+    mode: "644"
+  - path: a.tlz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: decompress a file without the suffix
+  stdout: ""
+  stderr: "lzip: a: Can't guess original name -- using 'a.out'\n  a: done\n"
+  status: 0
+  files:
+  - path: a.out
+    data: |
+      hello, hello
+    mode: "644"
+- name: decompress to the standard output
+  stdout: |
+    hello, hello
+    hi
+  stderr: ""
+  status: 0
+  files:
+  - path: h.lz
+    data64: TFpJUAEMADQaPVAr3///+AIAAHp6b+0DAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+  - path: ok.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: decompress the standard input
+  stdout: |
+    hello, hello
+    hi
+  stderr: "  (stdin): done\n"
+  status: 0
+- name: decompress to an output file
+  stdout: ""
+  stderr: "  ok.lz: done\n  h.lz:  done\n"
+  status: 0
+  files:
+  - path: h.lz
+    data64: TFpJUAEMADQaPVAr3///+AIAAHp6b+0DAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+  - path: ok.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+  - path: x
+    data: |
+      hello, hello
+      hi
+    mode: "644"
+- name: decompress over a file
+  stdout: ""
+  stderr: "lzip: ok: Output file already exists, skipping.\n"
+  status: 1
+  files:
+  - path: h
+    data: |
+      hi
+    mode: "644"
+  - path: ok
+    data: old
+    mode: "644"
+  - path: ok.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: test with -t
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: ok.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: test with -tv
+  stdout: ""
+  stderr: "  ok.lz: ok\n"
+  status: 0
+  files:
+  - path: ok.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: test with -tvv
+  stdout: ""
+  stderr: "  ok.lz:          13 out,         46 in. ok\n"
+  status: 0
+  files:
+  - path: ok.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: test with -tvvv
+  stdout: ""
+  stderr: "  ok.lz:  0.283:1, 353.85% ratio, -253.85% saved,          13 out,         46 in. ok\n"
+  status: 0
+  files:
+  - path: ok.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: test with -tvvvv
+  stdout: ""
+  stderr: "  ok.lz: dict    4 KiB,  0.283:1, 353.85% ratio, -253.85% saved, CRC 1F2625DB,          13 out,         46 in. ok\n"
+  status: 0
+  files:
+  - path: ok.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: test two files
+  stdout: ""
+  stderr: "  ok.lz: ok\nlzip: h.lz: File ends unexpectedly at member header.\nlzip: x: Can't open input file: No such file or directory\nlzip: warning: 1 file failed the test.\n"
+  status: 2
+  files:
+  - path: h.lz
+    data: LZIP
+    mode: "644"
+  - path: ok.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: test an empty file
+  stdout: ""
+  stderr: "lzip: a.lz: File ends unexpectedly at member header.\n"
+  status: 2
+  files:
+  - path: a.lz
+    mode: "644"
+- name: list an empty file
+  stdout: ""
+  stderr: "lzip: a.lz: Input file is empty.\n"
+  status: 2
+  files:
+  - path: a.lz
+    mode: "644"
+- name: decompress an empty file
+  stdout: ""
+  stderr: "lzip: a.lz: File ends unexpectedly at member header.\nlzip: a: Deleting output file, if it exists.\n"
+  status: 2
+  files:
+  - path: a.lz
+    mode: "644"
+- name: test a short header
+  stdout: ""
+  stderr: "lzip: a.lz: File ends unexpectedly at member header.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data: LZIP
+    mode: "644"
+- name: list a short header
+  stdout: ""
+  stderr: "lzip: a.lz: Input file is truncated.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data: LZIP
+    mode: "644"
+- name: decompress a short header
+  stdout: ""
+  stderr: "lzip: a.lz: File ends unexpectedly at member header.\nlzip: a: Deleting output file, if it exists.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data: LZIP
+    mode: "644"
+- name: test another format
+  stdout: ""
+  stderr: "lzip: a.lz: Bad magic number (file not in lzip format).\n"
+  status: 2
+  files:
+  - path: a.lz
+    data: hello, hello, hello
+    mode: "644"
+- name: list another format
+  stdout: ""
+  stderr: "lzip: a.lz: Bad magic number (file not in lzip format).\n"
+  status: 2
+  files:
+  - path: a.lz
+    data: hello, hello, hello
+    mode: "644"
+- name: decompress another format
+  stdout: ""
+  stderr: "lzip: a.lz: Bad magic number (file not in lzip format).\nlzip: a: Deleting output file, if it exists.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data: hello, hello, hello
+    mode: "644"
+- name: test an old version
+  stdout: ""
+  stderr: "  a.lz: Version 0 member format not supported.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAAMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: list an old version
+  stdout: ""
+  stderr: "lzip: a.lz: Version 0 member format not supported.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAAMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: decompress an old version
+  stdout: ""
+  stderr: "  a.lz: Version 0 member format not supported.\nlzip: a: Deleting output file, if it exists.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAAMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: test a bad dictionary
+  stdout: ""
+  stderr: "  a.lz: Invalid dictionary size in member header.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEDADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: list a bad dictionary
+  stdout: ""
+  stderr: "lzip: a.lz: Invalid dictionary size in member header.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEDADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: decompress a bad dictionary
+  stdout: ""
+  stderr: "  a.lz: Invalid dictionary size in member header.\nlzip: a: Deleting output file, if it exists.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEDADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: test a bad first byte
+  stdout: ""
+  stderr: "  a.lz: Nonzero first LZMA byte.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMATQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: list a bad first byte
+  stdout: "   dict    memb    uncompressed     compressed   saved  name\n   4 KiB     1               13             46 -253.85%  a.lz\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lz
+    data64: TFpJUAEMATQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: decompress a bad first byte
+  stdout: ""
+  stderr: "  a.lz: Nonzero first LZMA byte.\nlzip: a: Deleting output file, if it exists.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMATQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: test data that ends early
+  stdout: ""
+  stderr: "  a.lz: File ends unexpectedly at pos 16\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2Q==
+    mode: "644"
+- name: list data that ends early
+  stdout: ""
+  stderr: "lzip: a.lz: Input file is truncated.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2Q==
+    mode: "644"
+- name: decompress data that ends early
+  stdout: ""
+  stderr: "  a.lz: File ends unexpectedly at pos 16\nlzip: a: Deleting output file, if it exists.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2Q==
+    mode: "644"
+- name: test no trailer
+  stdout: ""
+  stderr: "  a.lz: Trailer truncated at trailer position 0; some checks may fail.\nCRC mismatch; stored 00000000, computed 1F2625DB\nData size mismatch; stored 0 (0x0), computed 13 (0xD)\nMember size mismatch; stored 0 (0x0), computed 26 (0x1A)\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwAA=
+    mode: "644"
+- name: list no trailer
+  stdout: ""
+  stderr: "lzip: a.lz: Input file is truncated.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwAA=
+    mode: "644"
+- name: decompress no trailer
+  stdout: ""
+  stderr: "  a.lz: Trailer truncated at trailer position 0; some checks may fail.\nCRC mismatch; stored 00000000, computed 1F2625DB\nData size mismatch; stored 0 (0x0), computed 13 (0xD)\nMember size mismatch; stored 0 (0x0), computed 26 (0x1A)\nlzip: a: Deleting output file, if it exists.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwAA=
+    mode: "644"
+- name: test half a trailer
+  stdout: ""
+  stderr: "  a.lz: Trailer truncated at trailer position 11; some checks may fail.\nMember size mismatch; stored 0 (0x0), computed 37 (0x25)\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAA==
+    mode: "644"
+- name: list half a trailer
+  stdout: ""
+  stderr: "lzip: a.lz: Bad trailer at pos 17\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAA==
+    mode: "644"
+- name: decompress half a trailer
+  stdout: ""
+  stderr: "  a.lz: Trailer truncated at trailer position 11; some checks may fail.\nMember size mismatch; stored 0 (0x0), computed 37 (0x25)\nlzip: a: Deleting output file, if it exists.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAA==
+    mode: "644"
+- name: test a bad checksum
+  stdout: ""
+  stderr: "  a.lz: CRC mismatch; stored 00000005, computed 352441C2\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADCYiKRKjp//9mOAAAUAAAADAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+- name: list a bad checksum
+  stdout: "   dict    memb    uncompressed     compressed   saved  name\n   4 KiB     1                3             39 -1200.00%  a.lz\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADCYiKRKjp//9mOAAAUAAAADAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+- name: decompress a bad checksum
+  stdout: ""
+  stderr: "  a.lz: CRC mismatch; stored 00000005, computed 352441C2\nlzip: a: Deleting output file, if it exists.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADCYiKRKjp//9mOAAAUAAAADAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+- name: test bad sizes
+  stdout: ""
+  stderr: "  a.lz: Data size mismatch; stored 506_381_209_866_536_711 (0x707070707070707), computed 13 (0xD)\nMember size mismatch; stored 506_381_209_866_536_711 (0x707070707070707), computed 46 (0x2E)\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfBwcHBwcHBwcHBwcHBwcHBw==
+    mode: "644"
+- name: list bad sizes
+  stdout: ""
+  stderr: "lzip: a.lz: Bad trailer at pos 26\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfBwcHBwcHBwcHBwcHBwcHBw==
+    mode: "644"
+- name: decompress bad sizes
+  stdout: ""
+  stderr: "  a.lz: Data size mismatch; stored 506_381_209_866_536_711 (0x707070707070707), computed 13 (0xD)\nMember size mismatch; stored 506_381_209_866_536_711 (0x707070707070707), computed 46 (0x2E)\nlzip: a: Deleting output file, if it exists.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfBwcHBwcHBwcHBwcHBwcHBw==
+    mode: "644"
+- name: test a distance that is too large
+  stdout: ""
+  stderr: "  a.lz: Decoder error at pos 15\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADCYiKO5OXlj//9mWAAA37J7gwUAAAAAAAAAKQAAAAAAAAA=
+    mode: "644"
+- name: list a distance that is too large
+  stdout: "   dict    memb    uncompressed     compressed   saved  name\n   4 KiB     1                5             41 -720.00%  a.lz\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADCYiKO5OXlj//9mWAAA37J7gwUAAAAAAAAAKQAAAAAAAAA=
+    mode: "644"
+- name: decompress a distance that is too large
+  stdout: ""
+  stderr: "  a.lz: Decoder error at pos 15\nlzip: a: Deleting output file, if it exists.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADCYiKO5OXlj//9mWAAA37J7gwUAAAAAAAAAKQAAAAAAAAA=
+    mode: "644"
+- name: test a distance of a repeat
+  stdout: ""
+  stderr: "  a.lz: dict    4 KiB,  0.125:1, 800.00% ratio, -700.00% saved, CRC 0C476FCD,           5 out,         40 in. ok\n"
+  status: 0
+  files:
+  - path: a.lz
+    data64: TFpJUAEMANAwlIykRcKf//awQADNb0cMBQAAAAAAAAAoAAAAAAAAAA==
+    mode: "644"
+- name: list a distance of a repeat
+  stdout: "   dict    memb    uncompressed     compressed   saved  name\n   4 KiB     1                5             40 -700.00%  a.lz\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lz
+    data64: TFpJUAEMANAwlIykRcKf//awQADNb0cMBQAAAAAAAAAoAAAAAAAAAA==
+    mode: "644"
+- name: decompress a distance of a repeat
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data:   abc
+    mode: "644"
+- name: test another marker
+  stdout: ""
+  stderr: "  a.lz: Unsupported marker code '3'\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADCYiKTkWp//+1p49b/9HMpAwkEkNQMAAAAAAAAALAAAAAAAAAA=
+    mode: "644"
+- name: list another marker
+  stdout: ""
+  stderr: "lzip: a.lz: Bad trailer at pos 24\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADCYiKTkWp//+1p49b/9HMpAwkEkNQMAAAAAAAAALAAAAAAAAAA=
+    mode: "644"
+- name: decompress another marker
+  stdout: ""
+  stderr: "  a.lz: Unsupported marker code '3'\nlzip: a: Deleting output file, if it exists.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADCYiKTkWp//+1p49b/9HMpAwkEkNQMAAAAAAAAALAAAAAAAAAA=
+    mode: "644"
+- name: test no marker
+  stdout: ""
+  stderr: "  a.lz: Decoder error at pos 22\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADCYiJB3TqDCQSQ1AwAAAAAAAAAiAAAAAAAAAA==
+    mode: "644"
+- name: list no marker
+  stdout: ""
+  stderr: "lzip: a.lz: Input file is truncated.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADCYiJB3TqDCQSQ1AwAAAAAAAAAiAAAAAAAAAA==
+    mode: "644"
+- name: decompress no marker
+  stdout: ""
+  stderr: "  a.lz: Decoder error at pos 22\nlzip: a: Deleting output file, if it exists.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADCYiJB3TqDCQSQ1AwAAAAAAAAAiAAAAAAAAAA==
+    mode: "644"
+- name: test an empty member
+  stdout: ""
+  stderr: "  a.lz: dict    4 KiB, CRC 00000000,           0 out,         36 in. ok\n  a.lz: dict    4 KiB,  0.283:1, 353.85% ratio, -253.85% saved, CRC 1F2625DB,          13 out,         46 in. ok\nlzip: a.lz: Empty member not allowed.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMAIP/+///wAAAAAAAAAAAAAAAAAAAACQAAAAAAAAATFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: list an empty member
+  stdout: "   dict    memb    uncompressed     compressed   saved  name\n   4 KiB     2               13             82 -530.77%  a.lz\n member      data_pos      data_size     member_pos    member_size\n     1              0              0              0             36\n     2              0             13             36             46\n"
+  stderr: "lzip: a.lz: Empty member not allowed.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMAIP/+///wAAAAAAAAAAAAAAAAAAAACQAAAAAAAAATFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: decompress an empty member
+  stdout: ""
+  stderr: "lzip: a.lz: Empty member not allowed.\nlzip: a: Deleting output file, if it exists.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMAIP/+///wAAAAAAAAAAAAAAAAAAAACQAAAAAAAAATFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: test two empty members
+  stdout: ""
+  stderr: "  a.lz: dict    4 KiB, CRC 00000000,           0 out,         36 in. ok\n  a.lz: dict    4 KiB, CRC 00000000,           0 out,         36 in. ok\nlzip: a.lz: Empty member not allowed.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMAIP/+///wAAAAAAAAAAAAAAAAAAAACQAAAAAAAAATFpJUAEMAIP/+///wAAAAAAAAAAAAAAAAAAAACQAAAAAAAAA
+    mode: "644"
+- name: list two empty members
+  stdout: "   dict    memb    uncompressed     compressed   saved  name\n   4 KiB     2                0             72   -INF%  a.lz\n member      data_pos      data_size     member_pos    member_size\n     1              0              0              0             36\n     2              0              0             36             36\n"
+  stderr: "lzip: a.lz: Empty member not allowed.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMAIP/+///wAAAAAAAAAAAAAAAAAAAACQAAAAAAAAATFpJUAEMAIP/+///wAAAAAAAAAAAAAAAAAAAACQAAAAAAAAA
+    mode: "644"
+- name: decompress two empty members
+  stdout: ""
+  stderr: "lzip: a.lz: Empty member not allowed.\nlzip: a: Deleting output file, if it exists.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMAIP/+///wAAAAAAAAAAAAAAAAAAAACQAAAAAAAAATFpJUAEMAIP/+///wAAAAAAAAAAAAAAAAAAAACQAAAAAAAAA
+    mode: "644"
+- name: test trailing data
+  stdout: ""
+  stderr: "  a.lz: dict    4 KiB,  0.283:1, 353.85% ratio, -253.85% saved, CRC 1F2625DB,          13 out,         46 in. ok\n  a.lz: first bytes of trailing data = 67 61 72 62 61 67 'garbag'\n"
+  status: 0
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAGdhcmJhZ2U=
+    mode: "644"
+- name: list trailing data
+  stdout: "   dict    memb    uncompressed     compressed   saved  name\n   4 KiB     1+t             13             46 -253.85%  a.lz\n member      data_pos      data_size     member_pos    member_size\n     1              0             13              0             46\n tdata                                           46              7\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAGdhcmJhZ2U=
+    mode: "644"
+- name: decompress trailing data
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello, hello
+    mode: "644"
+- name: test trailing data like a header
+  stdout: ""
+  stderr: "  a.lz: dict    4 KiB,  0.283:1, 353.85% ratio, -253.85% saved, CRC 1F2625DB,          13 out,         46 in. ok\n  a.lz: Corrupt header in multimember file.\nfirst bytes of trailing data = 4C 5A 78 50 67 61 'LZxPga'\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaeFBnYXJiYWdl
+    mode: "644"
+- name: list trailing data like a header
+  stdout: ""
+  stderr: "lzip: a.lz: Corrupt header in multimember file.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaeFBnYXJiYWdl
+    mode: "644"
+- name: decompress trailing data like a header
+  stdout: ""
+  stderr: "  a.lz: Corrupt header in multimember file.\nfirst bytes of trailing data = 4C 5A 78 50 67 61 'LZxPga'\nlzip: a: Deleting output file, if it exists.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaeFBnYXJiYWdl
+    mode: "644"
+- name: test a short second header
+  stdout: ""
+  stderr: "  a.lz: dict    4 KiB,  0.283:1, 353.85% ratio, -253.85% saved, CRC 1F2625DB,          13 out,         46 in. ok\n  a.lz: Truncated header in multimember file.\ntrailing data = 4C 5A 49 'LZI'\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSQ==
+    mode: "644"
+- name: list a short second header
+  stdout: ""
+  stderr: "lzip: a.lz: Last member in input file is truncated.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSQ==
+    mode: "644"
+- name: decompress a short second header
+  stdout: ""
+  stderr: "  a.lz: Truncated header in multimember file.\ntrailing data = 4C 5A 49 'LZI'\nlzip: a: Deleting output file, if it exists.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSQ==
+    mode: "644"
+- name: test a bad second member
+  stdout: ""
+  stderr: "  a.lz: dict    4 KiB,  0.283:1, 353.85% ratio, -253.85% saved, CRC 1F2625DB,          13 out,         46 in. ok\n  a.lz: Trailer truncated at trailer position 4; some checks may fail.\nData size mismatch; stored 0 (0x0), computed 13 (0xD)\nMember size mismatch; stored 0 (0x0), computed 30 (0x1E)\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSVABDAA0GUnbhVzR1dlQ/bgD///7M8AA2yUmHw==
+    mode: "644"
+- name: list a bad second member
+  stdout: ""
+  stderr: "lzip: a.lz: Last member in input file is truncated or corrupt.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSVABDAA0GUnbhVzR1dlQ/bgD///7M8AA2yUmHw==
+    mode: "644"
+- name: decompress a bad second member
+  stdout: ""
+  stderr: "  a.lz: Trailer truncated at trailer position 4; some checks may fail.\nData size mismatch; stored 0 (0x0), computed 13 (0xD)\nMember size mismatch; stored 0 (0x0), computed 30 (0x1E)\nlzip: a: Deleting output file, if it exists.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSVABDAA0GUnbhVzR1dlQ/bgD///7M8AA2yUmHw==
+    mode: "644"
+- name: test a bad second trailer
+  stdout: ""
+  stderr: "  a.lz: dict    4 KiB,  0.283:1, 353.85% ratio, -253.85% saved, CRC 1F2625DB,          13 out,         46 in. ok\n  a.lz: Member size mismatch; stored 72_057_594_037_927_982 (0x10000000000002E), computed 46 (0x2E)\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSVABDAA0GUnbhVzR1dlQ/bgD///7M8AA2yUmHw0AAAAAAAAALgAAAAAAAAE=
+    mode: "644"
+- name: list a bad second trailer
+  stdout: ""
+  stderr: "lzip: a.lz: Last member in input file is truncated or corrupt.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSVABDAA0GUnbhVzR1dlQ/bgD///7M8AA2yUmHw0AAAAAAAAALgAAAAAAAAE=
+    mode: "644"
+- name: decompress a bad second trailer
+  stdout: ""
+  stderr: "  a.lz: Member size mismatch; stored 72_057_594_037_927_982 (0x10000000000002E), computed 46 (0x2E)\nlzip: a: Deleting output file, if it exists.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSVABDAA0GUnbhVzR1dlQ/bgD///7M8AA2yUmHw0AAAAAAAAALgAAAAAAAAE=
+    mode: "644"
+- name: test a large dictionary
+  stdout: ""
+  stderr: "  a.lz: dict  512 MiB,  0.077:1, 1300.00% ratio, -1200.00% saved, CRC 352441C2,           3 out,         39 in. ok\n"
+  status: 0
+  files:
+  - path: a.lz
+    data64: TFpJUAEdADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+- name: list a large dictionary
+  stdout: "   dict    memb    uncompressed     compressed   saved  name\n 512 MiB     1                3             39 -1200.00%  a.lz\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lz
+    data64: TFpJUAEdADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+- name: decompress a large dictionary
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: test a dictionary that is no multiple of 1024
+  stdout: ""
+  stderr: "  a.lz: dict   7680 B,  0.077:1, 1300.00% ratio, -1200.00% saved, CRC 352441C2,           3 out,         39 in. ok\n"
+  status: 0
+  files:
+  - path: a.lz
+    data64: TFpJUAEtADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+- name: list a dictionary that is no multiple of 1024
+  stdout: "   dict    memb    uncompressed     compressed   saved  name\n  7680 B     1                3             39 -1200.00%  a.lz\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lz
+    data64: TFpJUAEtADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+- name: decompress a dictionary that is no multiple of 1024
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: trailing data with -a
+  stdout: |
+    hello, hello
+  stderr: "  a.lz: first bytes of trailing data = 67 61 72 62 61 67 'garbag'\nlzip: a.lz: Trailing data not allowed.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAGdhcmJhZ2U=
+    mode: "644"
+- name: list trailing data with -a
+  stdout: ""
+  stderr: "lzip: a.lz: Trailing data not allowed.\n"
+  status: 2
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAGdhcmJhZ2U=
+    mode: "644"
+- name: trailing data like a header with --loose-trailing
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaeFBnYXJiYWdl
+    mode: "644"
+- name: an empty member on the standard input
+  stdout: ""
+  stderr: "  (stdin): ok\n"
+  status: 0
+- name: list
+  stdout: "  uncompressed     compressed   saved  name\n            13             46 -253.85%  ok.lz\n            16             85 -431.25%  m.lz\n             3             39 -1200.00%  h.lz\n            32            170 -431.25%  (totals)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: h.lz
+    data64: TFpJUAEMADQaPVAr3///+AIAAHp6b+0DAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+  - path: m.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSVABDAA0Gj1QK9////gCAAB6em/tAwAAAAAAAAAnAAAAAAAAAHh4
+    mode: "644"
+  - path: ok.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: list, verbosely
+  stdout: "   dict    memb    uncompressed     compressed   saved  name\n   4 KiB     1               13             46 -253.85%  ok.lz\n   4 KiB     2+t             16             85 -431.25%  m.lz\n   4 KiB     1                3             39 -1200.00%  h.lz\n                             32            170 -431.25%  (totals)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: h.lz
+    data64: TFpJUAEMADQaPVAr3///+AIAAHp6b+0DAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+  - path: m.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSVABDAA0Gj1QK9////gCAAB6em/tAwAAAAAAAAAnAAAAAAAAAHh4
+    mode: "644"
+  - path: ok.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: list the members
+  stdout: "   dict    memb    uncompressed     compressed   saved  name\n   4 KiB     1               13             46 -253.85%  ok.lz\n   4 KiB     2+t             16             85 -431.25%  m.lz\n member      data_pos      data_size     member_pos    member_size\n     1              0             13              0             46\n     2             13              3             46             39\n tdata                                           85              2\n\n   dict    memb    uncompressed     compressed   saved  name\n   4 KiB     1                3             39 -1200.00%  h.lz\n   4 KiB     2+t             16             85 -431.25%  m.lz\n member      data_pos      data_size     member_pos    member_size\n     1              0             13              0             46\n     2             13              3             46             39\n tdata                                           85              2\n\n                   uncompressed     compressed   saved\n                             48            255 -431.25%  (totals)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: h.lz
+    data64: TFpJUAEMADQaPVAr3///+AIAAHp6b+0DAAAAAAAAACcAAAAAAAAA
+    mode: "644"
+  - path: m.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSVABDAA0Gj1QK9////gCAAB6em/tAwAAAAAAAAAnAAAAAAAAAHh4
+    mode: "644"
+  - path: ok.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: list a directory and a file that is not there
+  stdout: "  uncompressed     compressed   saved  name\n            13             46 -253.85%  ok.lz\n"
+  stderr: "lzip: d: Input file is not a regular file.\nlzip: x: Can't open input file: No such file or directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: ok.lz
+    data64: TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==
+    mode: "644"
+- name: compress to a terminal
+  stdout: ""
+  stderr: "lzip: (stdout): I won't write compressed data to a terminal.\n"
+  status: 1
+  files:
+  - path: a
+    data: abc
+    mode: "644"
+- name: decompress a terminal
+  stdout: ""
+  stderr: "lzip: (stdin): I won't read compressed data from a terminal.\n"
+  status: 2

@@ -1,0 +1,149 @@
+# The answers of zforce (gzip) 1.15 to the cases in testdata/applets/zforce.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: zforce (gzip) 1.15
+cases:
+- name: a gzip file
+  stdout: |
+    file replaced
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a plain file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+- name: a file with the suffix
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: other suffixes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a-gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: a-z
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: a.taz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: a.tgz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: a.z
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a suffix that it does not know
+  stdout: |
+    file replaced
+  stderr: ""
+  status: 0
+  files:
+  - path: a.Z.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a missing file
+  stdout: "zforce: operand is not a file\n"
+  stderr: ""
+  status: 1
+- name: a folder
+  stdout: "zforce: operand is not a file\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: no file
+  stdout: ""
+  stderr: "zforce: invalid number of operands; try `zforce --help' for help\n"
+  status: 1
+- name: two files
+  stdout: |
+    file replaced
+    file replaced
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+  - path: n.gz
+    data64: H4sIAAAAAAAC/8vPSwUA8YZsegMAAAA=
+    mode: "644"
+- name: a missing file and a file
+  stdout: "zforce: operand is not a file\nfile replaced\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a new name that is there
+  stdout: |
+    file replaced
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a link
+  stdout: |
+    file replaced
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: l.gz
+    link: a
+- name: a file in a folder
+  stdout: |
+    file replaced
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: an empty file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: empty
+    mode: "644"
+- name: a cut file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oS
+    mode: "644"

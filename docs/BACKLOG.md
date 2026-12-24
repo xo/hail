@@ -12,6 +12,10 @@ govern it:
 2. An identifier is never reused.
 3. An identifier is never renumbered.
 
+The numbers W162 to W199 are not in use. The items of 2026-12-25 start at
+W200, because work that was lost before it was committed can have used the
+numbers between.
+
 An item that is finished or abandoned keeps its heading and gains a status
 after a colon, as in `## W1. Set up the repository: Done`. The statuses are
 `Done`, `Dropped` and `Superseded by Wn`. A heading with no status is open.
@@ -2440,6 +2444,9 @@ Add `hail-openbsd` to the incus project `hail`, to `contrib/vm/hail-vm.sh`
 and to [VMS.md](VMS.md), as the VM for NetBSD is. Run the tests of hail and
 the golden cases of the applets there.
 
+On 2026-12-25 the VM `hail-openbsd` exists, and VMS.md says how it was made.
+No run of hail is in this item yet. W212 holds the runs of the applets.
+
 ## W106. patch
 
 Write the applet `patch` with the scope that "patch" of APPLETS.md lists:
@@ -2748,6 +2755,9 @@ tier "Later" as its applet lands.
 On 2026-12-07 `unxz`, `xzcat`, `unlzma` and `lzcat` are applets of the
 tier 2. `xz` stays in the tier Later until its bytes match the
 reference. No zstd applet is in the manifest yet.
+
+D63 changed the rule for a compressor on 2026-12-19. `xz` and `lzma`
+compress since W156, and W203 added `zstd`.
 
 ## W122. The inputs of an applet beyond its flags
 
@@ -4332,3 +4342,372 @@ macOS runs the half for its processor.
   universal binary ran in the macOS VM, which is on x86_64. Its half for
   arm64 keeps the ad hoc signature that Go gives it. The next tag runs the
   half for arm64 on the runner.
+
+## W200. An archive changed the mode of a file outside the folder: Done
+
+The applets `tar` and `unzip` had this fault of security. With `-p`, `tar`
+set the mode of a folder of the archive at the end of the run. An archive
+could hold a symbolic link `x` to a path outside, and then a folder `x/`. The
+mode of the folder then went to the file outside. A link `x` that was on the
+disk before the run gave the same result, in `tar -p` and in `unzip`.
+
+- `tar` had the fault from v0.1.0 to v0.2.0, and `unzip` in v0.2.0. The
+  builds of a release and the packages hold no applets, so they were not
+  affected. Only a build with `-tags applets`, with the tag of one of the two
+  applets, or from `applets/cmd` was.
+- A folder of the archive now replaces a link in its place. `tar` gives a
+  mode at the end only to the folder that it found or made. `unzip` leaves
+  the mode and the time of a folder that was there before.
+- `TestExtractInside` in `applets/tar` and two cases of `unzip` hold it.
+- The release v0.2.1 is prepared with this fix alone.
+
+The same review found that `tar` removed a file that the archive holds twice,
+as `tar -cf a.tar f f` writes a file with more than one link. `tar` now keeps
+it, as GNU tar does.
+
+## W201. debootstrap under hail: Done
+
+On 2026-12-25 debootstrap 1.0.145 installed Debian trixie, with the variant
+minbase, into a disk image. hail and its applets ran the script. The tree
+was the same as that of a control run without hail. The control run took
+228 s, and hail took 250 s. The run found these faults, now fixed:
+
+- `tar` as root gives a file the owner and the set-user-ID, set-group-ID and
+  sticky bits of the archive, as GNU tar does. It takes `--same-owner`,
+  `--no-same-owner` and `--no-same-permissions`.
+- In `tar`, a hard link to a symbolic link is that link too. A file or a
+  link replaces an empty folder, and a folder replaces a file.
+- `unzip` leaves the mode and the time of a folder that was there before, as
+  Info-ZIP does.
+- `grep -E` with many simple branches, such as `^a|^b|c$`, was slow. The
+  package `regex` compares such branches directly (`regex/texts.go`). A
+  search of 56 MB went from 12.6 s to 1.3 s. The whole run took 397 s before
+  this change.
+
+One difference is left. When an archive holds two links with one name, GNU
+tar keeps the first and hail keeps the last.
+
+## W202. The applets ar and cpio: Done
+
+`ar` follows GNU binutils 2.47, and `cpio` follows GNU cpio 2.15. Both were
+in the tier Later, and are now in tier 3. "ar and cpio" in
+[APPLETS.md](APPLETS.md) says what differs.
+
+- `ar.yaml` holds 94 cases and `cpio.yaml` 214. `TestObjects` of `ar` checks
+  the table of symbols with a C compiler, when there is one.
+- `TestReference` of `cpio` compares the bytes of new archives in all eight
+  formats, and extracts each archive with both programs.
+- `TestSafe` and `FuzzRead` of `cpio` check that nothing outside the folder
+  changes.
+
+Left for later: thin archives, scripts of MRI and `-l` in `ar`, and archives
+on another host or on several volumes in `cpio`.
+
+## W203. The applets zstd and lz4: Done
+
+`zstd`, `unzstd` and `zstdcat` follow Zstandard 1.6.0. `lz4`, `unlz4` and
+`lz4cat` follow LZ4 1.11.1. "Compressors" in [APPLETS.md](APPLETS.md) says
+what differs.
+
+- `github.com/klauspost/compress` was an indirect module and is now a direct
+  one. PLAN.md asks a maintainer about it.
+- The round trips run both ways for each format and for levels from
+  `--fast` to `--ultra -22`. `TestMemory` checks the memory for headers of a
+  hostile file.
+- On 240 MB of files, zstd took 0.6 s at `-3` and the applet 3.1 s. The
+  applet took 0.9 s to decompress, and zstd 0.8 s. These are single runs on
+  a busy machine.
+- Under Go and TinyGo the tests pass.
+
+W217 holds what is left.
+
+## W204. The applets brotli, lzip, compress and uncompress: Done
+
+`brotli` follows brotli 1.2.1, `lzip` follows lzip 1.26, and `compress` and
+`uncompress` follow ncompress 5.0. "Compressors" in
+[APPLETS.md](APPLETS.md) says what differs.
+
+- `github.com/andybalholm/brotli` is a new module. PLAN.md asks a maintainer
+  about it. Its reader fails on a good stream whose last bytes come in a
+  short read, so the applet never gives it a short last piece. `TestChunks`
+  covers this. The fault can go to the project of the module.
+- The tests of each package run the reference both ways when it is on
+  `PATH`. The tests pass under Go and TinyGo.
+- hail has two readers of `.Z`. `applets/gzip/unlzw.go` follows GNU gzip and
+  `applets/compress/lzw.go` follows ncompress. They differ on damaged data,
+  because the references do, so both stay.
+
+W218 holds what is left.
+
+## W205. The wrappers of the compressors, zipinfo and funzip: Done
+
+The package `applets/zwrap` holds nine applets for the scripts of gzip 1.15,
+five for those of bzip2 1.0.8 and seven for those of XZ Utils 5.8.5.
+`applets/zip` holds `zipinfo` and `funzip` of Info-ZIP UnZip 6.00.
+"Compressors" and "zipinfo and funzip" in [APPLETS.md](APPLETS.md) say what
+differs. The work also changed other applets:
+
+- `gzip`, `gunzip` and `zcat` read `.Z` files. The first line of `--version`
+  is that of GNU gzip.
+- `cmp` with `-l` and `-s` is an error. `cmp -s` of a folder gives its
+  message. `-q` of `grep` wins over `-c`, `-l` and `-L`.
+- `less.Run` takes a filter that gives the text of a file.
+
+Left for later: `gzexe`, `bzegrep` and `bzfgrep`.
+
+## W206. The applet 7z: Done
+
+`7z` follows 7-Zip 26.06. "7z" in [APPLETS.md](APPLETS.md) says what it does
+and what differs.
+
+- `7z.yaml` holds 165 cases. `TestReference` checks the round trip both ways
+  for 17 sets of switches. It skips when no `7z` is on `PATH`.
+- `FuzzRead` reads random data as each type, and `FuzzOpen` as `.7z`.
+- `TestLateAttributes` and `TestLinkPlace` check that no mode, time or link
+  goes outside the folder of the extraction.
+- The review found that an empty answer to "Enter password:" wrote plain
+  data and said nothing. `7z` now encrypts with an empty password, as 7-Zip
+  does. `TestEmptyPassword` covers it.
+
+W219 holds what is left.
+
+## W207. The applets ssh-keygen, ssh-agent and ssh-add: Done
+
+They follow OpenSSH 10.6p2. "The programs of SSH" in
+[APPLETS.md](APPLETS.md) gives the design. The package
+`applets/internal/sshkey` holds the keys, `known_hosts`, `authorized_keys`,
+the certificates and the client of the agent.
+
+- `applet.Invocation` has the new field `Self`, the command that starts the
+  applet as a process of its own. `WatchSignals` and `GuardMemory` serve
+  `ssh-agent`, and do nothing for an applet in the shell. PLAN.md asks a
+  maintainer about them.
+- `TestInterop` of `ssh-agent` runs `ssh-add` of hail and of OpenSSH against
+  both agents, and compares the answers.
+- The tests pass under Go and TinyGo.
+
+W216 holds what is left.
+
+## W208. The applets scp, sftp and sftp-server: Done
+
+They follow OpenSSH 10.6p2, over SFTP version 3 and over the old protocol of
+rcp. `applets/internal/sftp` holds the protocol.
+
+- `TestCompare` of `scp` and `sftp` runs OpenSSH and the applet on the same
+  tree. `TestServerReplies` compares the bytes of the answers with
+  `sftp-server` of OpenSSH.
+- `FuzzServe`, `FuzzClient` and `FuzzSink` give random data to each side.
+- The tests pass under Go and TinyGo.
+
+W216 holds what is left.
+
+## W209. The applets ssh and sshd: Done
+
+They follow OpenSSH 10.6p2. `applets/internal/sshconf` reads both
+configurations, and `applets/internal/sshpipe` copies a forwarding.
+
+- `applets/ssh` runs against `sshd` of OpenSSH. `applets/sshd` runs each test
+  with the applet `ssh` and with `ssh` of OpenSSH.
+- On 2026-12-25 a script ran `ssh-keygen`, `ssh-agent`, `ssh-add`, `sshd`,
+  `ssh`, `scp` and `sftp` of one build of hail against each other. All 12
+  checks passed. A server with a changed key was refused.
+- The tests pass under Go and TinyGo. The run on FreeBSD found that the PATH
+  of a session lacked `/bin`, where FreeBSD keeps `cat` and `ls`. It holds
+  `/bin` now.
+- Under TinyGo, a write to a socket whose other side is gone ended the whole
+  process with SIGPIPE. `applet/sockets_tinygo_linux.go` and
+  `applet/network_tinygo_linux.go` now send with MSG_NOSIGNAL. This also
+  fixes `nc` and `logger`.
+
+W214, W215, W216 and W223 hold what is left.
+
+## W210. The process applets on FreeBSD, NetBSD, macOS and Windows
+
+`ps`, `pgrep`, `pkill`, `pidof`, `killall`, `kill`, `pstree`, `pwdx`, `pmap`,
+`fuser`, `free`, `uptime`, `w`, `vmstat`, `top`, `renice` and `tail --pid`
+read the processes of these systems. "The process commands outside Linux" in
+[APPLETS.md](APPLETS.md) gives the design and the limits. The code is there.
+This item stays open until W212 holds the results of each system.
+
+- `applet/hostprocs.go` writes the files of `/proc` from what a system
+  gives. `procs_freebsd.go`, `procs_netbsd.go`, `procs_darwin.go` and
+  `procs_windows.go` hold the calls.
+- The files `procdecode*.go` read the structures. They build on every
+  system, so their tests run on Linux.
+
+Left for later: threads, sockets in `fuser`, logged-in users outside Linux,
+and a part for OpenBSD and DragonFly BSD.
+
+## W211. The system applets outside Linux, and cygpath
+
+`uname`, `arch`, `hostid`, `df`, `sysctl`, `dmesg`, `setarch` and `lsblk` run
+on macOS, Windows and the BSD systems, and Windows has `cygpath` (D73, D74).
+"The system commands outside Linux" in [APPLETS.md](APPLETS.md) gives the
+tables. The code is there. This item stays open until W212 holds the results
+of each system.
+
+- `hostid` on FreeBSD printed a wrong number, because it read the text of
+  `/etc/hostid`. It asks the kernel now.
+- `dmesg` on NetBSD reads the seven digits after the point of a time.
+  `TestMicroseconds` holds the case that 2.2770000 is 2.277 s.
+- `go build` for DragonFly BSD failed in `vfs/os_stat_bsd.go`, and works now.
+- The rule `init` of `internal/cmd/appletvet` took a function that only the
+  code of another system calls for one that only `init` calls. A function now
+  counts only when `init` reaches it.
+
+W220 holds what is left.
+
+## W212. Run the applets of W210 and W211 on the real systems
+
+Run the tests of the packages that W200 to W211 changed in each VM of
+[VMS.md](VMS.md), and compare each applet with the program of the system.
+This table holds the results:
+
+| System | Date | Tests of the packages | Beside the programs of the system |
+| --- | --- | --- | --- |
+| FreeBSD 14.5 | 2026-12-25 | Pass | `uname`, `df`, `dmesg`, `lsblk`, `ps`, `pgrep`, `pidof`, `pkill`, `pwdx`, `pmap`, `renice`, `fuser`, `free`, `vmstat`, `uptime`, `top` and `setarch -R` agree. `sysctl` shows 7,961 of 7,975 values. |
+| NetBSD 11.1 | 2026-12-25 | Pass | `uname`, `df`, `dmesg`, `lsblk`, `ps`, `pgrep`, `pidof`, `pkill`, `pwdx`, `renice`, `free`, `vmstat`, `uptime` and `top` agree. `fuser` says that it cannot read the open files. `setarch -R` fails, because the system has no such setting for a program. `sysctl` lacks the names under `user`, and writes times and averages as FreeBSD does. |
+| OpenBSD 8.0 | 2026-12-25 | Pass | `uname`, `df` and `lsblk` agree. `sysctl` shows 39 of 395 names. hail does not read the processes or the kernel messages of OpenBSD, and the applets that need them say so and fail (W220). |
+| Windows 11 | 2026-12-25 | Pass | `uname`, `hostid`, `df`, `lsblk`, `ps`, `pidof`, `pwdx`, `renice`, `fuser`, `free` and `uptime` agree with the values of PowerShell. `ssh`, `scp` and `sftp` work with an OpenSSH server on Linux. `cygpath` agrees with Git Bash on 56 of 75 paths, and W220 lists the rest. `pgrep -x ping` does not find `PING.EXE`, and PLAN.md asks about it. `dmesg` is unsupported, and `sysctl -a` prints nothing. |
+| macOS | No VM | | |
+| DragonFly BSD | No VM | | |
+
+The runs found these faults, now fixed:
+
+- FreeBSD: the `PATH` of a session of `sshd` had no `/bin`, so `cat` and `ls`
+  were not found.
+- NetBSD: `free` and `uptime` failed, and `vmstat` and `top` showed zeros. The
+  kernel gives `vm.uvmexp2` the size 0 when a call asks for its size.
+- NetBSD: the uptime and the times of `ps` were wrong. `kern.boottime` holds
+  nanoseconds there, and hail read microseconds.
+
+- OpenBSD: `uname -v` did not name the build of the kernel, as in
+  `GENERIC.MP#27`.
+- Windows: the times of the processors were 0 in `vmstat` and `top`. Windows
+  takes only a buffer of whole records.
+- Windows: `fuser` complained about a file that the system does not hold,
+  such as a file in memory.
+- Windows: `ssh`, `scp` and `sftp` ended at once, because Windows has no IDs
+  of Unix. hail now takes the user from `USER` or `USERNAME`.
+- Windows: a missing socket of `ssh-agent` gave the message for a dead
+  network.
+- All systems: `tar` deleted a file that the archive holds twice as a hard
+  link.
+
+`TestSystemProcs` in `applet` now reads the processes and the counters of the
+host, so that a run on each system finds such a fault. The `ssh-keygen` of
+NetBSD 11.1 cannot write an encrypted key in the form PKCS8, and fails at
+some other steps with keys of its own. The tests skip those steps there.
+
+Checks that a run must also hold:
+
+- FreeBSD: a jail, a user with `security.bsd.see_other_uids=0`, `dmesg` with
+  `kern.msgbuf_show_timestamp` at 0, 1 and 2, and `lsblk` with geli, gmirror
+  and ZFS.
+- NetBSD: `dmesg` with `kern.log_ts_prec` at 0, 7 and 9, and `lsblk` as root
+  on wedges.
+- Windows: `ps` in Git Bash, Windows Terminal and `cmd`, and `lsblk` without
+  the rights of an administrator.
+- macOS: that the binary starts, `sudo dmesg`, and the times on arm64.
+
+## W213. The applets rar and unrar
+
+`rar` and `unrar` wait for the package `compress/rar` of
+`github.com/xo/magic`. When a release of magic holds it, require that release
+in `go.mod`, and write both applets on it. The reference is the program of
+RARLAB. Do not commit a `go.work` that names a copy of magic.
+
+## W214. A terminal in sshd, and the escape character of ssh
+
+`sshd` refuses a request for a terminal, so `ssh HOST` from a terminal does
+not work with it. Open a pseudo-terminal for a session, pass on the size of
+the window, and give the session its own process group. Then make the escape
+character of `ssh` and a stop with Ctrl-Z work.
+
+## W215. One reader of the key files of SSH
+
+`applets/internal/sshconf/keyfile.go` and `applets/internal/sshkey` both read
+private keys. Make `ssh` and `sshd` use `sshkey`. Under TinyGo, `ssh` reads
+only an unencrypted key in the form of OpenSSH
+(`applets/internal/sshconf/parsekey_tinygo.go`), to keep the signature of
+ML-DSA out of its build. `ssh-keygen` and `ssh-agent` hold that code and
+build under TinyGo, so the reason is only the time of the build. Measure
+that time before the change (W223).
+
+## W216. What the programs of SSH lack
+
+- `sftp`: a line editor, and a SIGINT that ends only one command.
+- `ssh-keygen` and `sshd`: lists of revoked keys in the format KRL.
+- `ssh-add` and `ssh-agent`: constraints on the destination.
+- `ssh-agent`: a check of the user of a client.
+- `ssh`: the shared connection of ControlMaster, and compression.
+- `sshd`: certificates of users, `~/.ssh/rc` and `PerSourcePenalties`.
+- Keys of a FIDO device and PKCS #11, which need hardware or a library.
+
+## W217. What zstd lacks
+
+- `--patch-from` with a search for matches at a long distance. That needs a
+  writer of blocks in hail or in the module.
+- `--train` and its forms. The package `dict` of klauspost/compress is a
+  possible base.
+- `-b`, the benchmark, of `zstd` and of `lz4`.
+
+A maintainer says first which of these are wanted.
+
+## W218. What brotli and lzip lack
+
+- `brotli -D`, a dictionary, and a window above 24 bits when it writes. Both
+  need work in `github.com/andybalholm/brotli`.
+- `lzip`: a search that uses `-m`, and the line of progress.
+
+## W219. What 7z lacks
+
+- Reading PPMd, Deflate64 and the filter for RISC-V, and AES in a zip
+  archive.
+- Writing BZip2, so also a new `.bz2`. `applets/bzip2/internal/bzip2w` can do
+  it from a shared place.
+- Volumes, self-extracting archives and the switch `-u`.
+
+## W220. What the system applets lack outside Linux
+
+- The processes of OpenBSD and DragonFly BSD. hail has no reader for them, so
+  `ps`, `pgrep`, `free` and the others that need one fail there.
+- `dmesg` on OpenBSD. The call of `golang.org/x/sys` gets the size 0 for
+  `kern.msgbuf`.
+- `sysctl` on OpenBSD reads a fixed table of names and sets nothing.
+- `lsblk`: swap and ZFS on FreeBSD, the sizes on OpenBSD and DragonFly BSD,
+  and the model of a disk.
+- `cygpath` on Windows. Git Bash makes the letter of a drive upper case,
+  resolves `..`, writes `a//b` with one separator, and gives `NUL` for
+  `/dev/null`. hail does none of these. hail also has another root folder,
+  `C:\hail`, which is right (D36).
+- `hostid` on Windows has no reference. PLAN.md asks about its number.
+
+## W221. Samples from the real systems for the tests
+
+The tests of the parsers of W210 and W211 read samples that were written by
+hand, from the source and the headers of each system. Record the same data in
+each VM of [VMS.md](VMS.md), and put it in the tests. Remove the names and the
+addresses of the host first.
+
+## W222. go vet fails for Windows on 386
+
+`GOOS=windows GOARCH=386 go vet` fails in `proc/proc_windows_test.go` and
+`interp/sighub_windows.go`. The status 0xC000013A does not fit an `int` of 32
+bits there. No release holds a build for this system.
+
+## W223. The time of a TinyGo build with the programs of SSH
+
+TinyGo passes the arrays of ML-DSA by value, and LLVM needs minutes for its
+signature. The build and the test of `applets/ssh` took 305 s on 2026-12-25,
+and of `applets/sshd` 195 s. A build of hail with `-tags applets,noasm` took
+1017 s, while two other builds ran. Measure the whole build alone, with and
+without the programs of SSH, and make sure that the limits of time in CI hold. If they do not, find out
+which code links ML-DSA.
+
+## W224. More systems
+
+Work before 2026-12-24 also planned these parts, and none of them is in
+hail: a table of the applets for each system, ports to Plan 9 and AIX, and
+the processes of illumos, Solaris and AIX. A maintainer says first which of
+them are wanted.

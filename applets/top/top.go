@@ -862,6 +862,10 @@ func statusKB(p *proc.Proc, name string) int64 {
 
 // userName returns the name of the user uid, or its number.
 func (t *topper) userName(uid int) string {
+	if uid < 0 {
+		// Windows has no IDs of users.
+		return "?"
+	}
 	if s, ok := t.users[uid]; ok {
 		return s
 	}

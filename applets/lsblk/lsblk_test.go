@@ -205,8 +205,8 @@ func TestUdev(t *testing.T) {
 	}
 }
 
-// TestNoSys checks lsblk on a system without /sys, as macOS and the BSD
-// systems are: it fails without --sysroot, and finds no device with it.
+// TestNoSys checks lsblk on a system without /sys and without the part Blocks
+// of the host: it fails without --sysroot, and finds no device with it.
 func TestNoSys(t *testing.T) {
 	mem := vfs.NewMem()
 	stdout, stderr, st := runLsblk(mem, nil)

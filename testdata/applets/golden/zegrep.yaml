@@ -1,0 +1,50 @@
+# The answers of zgrep (gzip) 1.15 to the cases in testdata/applets/zegrep.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: zgrep (gzip) 1.15
+cases:
+- name: a file
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: two files
+  stdout: |
+    a.gz:one
+    b.gz:one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA
+    mode: "644"
+- name: no pattern
+  stdout: ""
+  stderr: "zgrep: 1: missing pattern; try `zgrep --help' for help\n"
+  status: 1
+- name: a flag that is not supported
+  stdout: ""
+  stderr: "zgrep: option not supported\n"
+  status: 2
+- name: a missing file
+  stdout: ""
+  stderr: "gzip: nof.gz: No such file or directory\n"
+  status: 2
+- name: names
+  stdout: |
+    a.gz
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA
+    mode: "644"

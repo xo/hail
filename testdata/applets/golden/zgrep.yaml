@@ -1,0 +1,748 @@
+# The answers of zgrep (gzip) 1.15 to the cases in testdata/applets/zgrep.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: zgrep (gzip) 1.15
+cases:
+- name: a file
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a plain file
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+- name: no match
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: two files
+  stdout: |
+    a.gz:one
+    b:one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: two files without names
+  stdout: |
+    one
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: one file with its name
+  stdout: |
+    a.gz:one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: the long flag for the name
+  stdout: |
+    a.gz:one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a match in one of two files
+  stdout: |
+    a.gz:two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA
+    mode: "644"
+- name: no pattern
+  stdout: ""
+  stderr: "zgrep: 1: missing pattern; try `zgrep --help' for help\n"
+  status: 1
+- name: no value of -e
+  stdout: ""
+  stderr: "zgrep: 1: -e option requires an argument\n"
+  status: 1
+- name: no value of -A
+  stdout: ""
+  stderr: "zgrep: 1: -A option requires an argument\n"
+  status: 1
+- name: no value of --file
+  stdout: ""
+  stderr: "zgrep: 1: --file option requires an argument\n"
+  status: 1
+- name: a missing file
+  stdout: ""
+  stderr: "gzip: nof.gz: No such file or directory\n"
+  status: 2
+- name: a missing file without a suffix
+  stdout: ""
+  stderr: "gzip: nof.gz: No such file or directory\n"
+  status: 2
+- name: a missing file among others
+  stdout: |
+    a.gz:one
+    b.gz:one
+  stderr: "gzip: nof.gz: No such file or directory\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA
+    mode: "644"
+- name: a file without its suffix
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a folder
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a folder and a file
+  stdout: |
+    a.gz:one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: a cut file
+  stdout: |
+    one
+  stderr: "\ngzip: t.gz: unexpected end of file\n"
+  status: 2
+  files:
+  - path: t.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oS
+    mode: "644"
+- name: a damaged file
+  stdout: |
+    one
+  stderr: "\ngzip: crc.gz: invalid compressed data--crc error\n"
+  status: 2
+  files:
+  - path: crc.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgAAAAAACAAAAA==
+    mode: "644"
+- name: a file with bytes at the end
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: tail.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAHh4
+    mode: "644"
+- name: two members
+  stdout: |
+    one
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: two.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAB+LCAAAAAAAAv/Lz0vlKskoSk3lAgBX+DglCgAAAA==
+    mode: "644"
+- name: a bad expression
+  stdout: ""
+  stderr: "grep: Unmatched ( or \\(\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: an unknown flag
+  stdout: ""
+  stderr: "grep: unrecognized option '--foo'\nUsage: grep [OPTION]... PATTERNS [FILE]...\nTry 'grep --help' for more information.\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: count
+  stdout: |
+    a.gz:1
+    b.gz:1
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA
+    mode: "644"
+- name: names of files
+  stdout: |
+    b.gz
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA
+    mode: "644"
+- name: names of files without a match
+  stdout: |
+    a.gz
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA
+    mode: "644"
+- name: names in a cluster
+  stdout: |
+    a.gz
+  stderr: "gzip: nof.gz: No such file or directory\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: names with the long flag
+  stdout: |
+    a.gz
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: names with the other long flag
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: quiet
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: quiet and no match
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a cluster
+  stdout: |
+    2:two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a cluster with a value
+  stdout: |
+    1:one
+    2-two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a cluster with a value of its own
+  stdout: |
+    1:one
+    2-two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: context as a number
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: context in a cluster
+  stdout: |
+    1-one
+    2:two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: the flag -e
+  stdout: |
+    a.gz:two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA
+    mode: "644"
+- name: two flags -e
+  stdout: |
+    a.gz:two
+    b.gz:three
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA
+    mode: "644"
+- name: the flag -e in one word
+  stdout: |
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: the flag --regexp
+  stdout: |
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: the flag --regexp with a value
+  stdout: |
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: patterns of a file
+  stdout: |
+    a.gz:two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA
+    mode: "644"
+  - path: pat
+    data: |
+      two
+    mode: "644"
+- name: patterns of a file in one word
+  stdout: |
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: pat
+    data: |
+      two
+    mode: "644"
+- name: patterns of a file with the long flag
+  stdout: |
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: pat
+    data: |
+      two
+    mode: "644"
+- name: patterns of a missing file
+  stdout: ""
+  stderr: "cat: nof: No such file or directory\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: patterns of an empty file
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: empty
+    mode: "644"
+- name: the end of the flags
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a pattern with a dash
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a name with a space
+  stdout: |
+    x y.gz:one
+  stderr: ""
+  status: 0
+  files:
+  - path: x y.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: the flag -r
+  stdout: ""
+  stderr: "zgrep: option not supported\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: the flag -z
+  stdout: ""
+  stderr: "zgrep: option not supported\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: the flag --include
+  stdout: ""
+  stderr: "zgrep: option not supported\n"
+  status: 2
+- name: the flag --null
+  stdout: ""
+  stderr: "zgrep: option not supported\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: the flag -E
+  stdout: |
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: the flag -F
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: the flag -o
+  stdout: |
+    wo
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: the flag -m
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: the flag -b
+  stdout: |
+    4:two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: the flag --color
+  stdout: |
+    t[01;31m[Kw[m[Ko
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: the flag --label
+  stdout: |
+    L:one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a binary file
+  stdout: ""
+  stderr: "grep: bin.gz: binary file matches\n"
+  status: 0
+  files:
+  - path: bin.gz
+    data64: H4sIAAAAAAAC/8vPS2VgLCnP5wIAyHUP8wkAAAA=
+    mode: "644"
+- name: a binary file as text
+  stdout: |
+    one two
+  stderr: ""
+  status: 0
+  files:
+  - path: bin.gz
+    data64: H4sIAAAAAAAC/8vPS2VgLCnP5wIAyHUP8wkAAAA=
+    mode: "644"
+- name: a line without its end
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: n.gz
+    data64: H4sIAAAAAAAC/8vPSwUA8YZsegMAAAA=
+    mode: "644"
+- name: a file of compress
+  stdout: |
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.Z
+    data64: H52Qb9yUUUDnzhsF
+    mode: "644"
+- name: a damaged file of compress
+  stdout: ""
+  stderr: "\ngzip: j.Z: corrupt input.\n"
+  status: 2
+  files:
+  - path: j.Z
+    data64: H52Q/////w==
+    mode: "644"
+- name: a file that is not compressed
+  stdout: |
+    junkjunk
+  stderr: ""
+  status: 0
+  files:
+  - path: j.gz
+    data: |
+      junkjunk
+    mode: "644"
+- name: an empty file
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: e.gz
+    data64: H4sIAAAAAAAC/wMAAAAAAAAAAAA=
+    mode: "644"
+- name: an empty pattern
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a name twice
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: an early end of grep
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: s.gz
+    data64: H4sIAAAAAAAC/w3OyQHAMBDCwL+qMbD46L+xpAGNhAlD2RwuDy0kZBQ0qGijgy56eGFh4+DBxRsffPEji4j8yZAhJZsccsljFiPGzC8OU2Yzh7nMo4uKmob+Q6WbHnrp4wNejBp2qAAAAA==
+    mode: "644"
+- name: the standard input
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+- name: the standard input among files
+  stdout: |
+    a.gz:one
+    (standard input):one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: the plain standard input
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+- name: the standard input with its name
+  stdout: |
+    (standard input):one
+  stderr: ""
+  status: 0
+- name: the standard input with -l
+  stdout: |
+    -
+  stderr: ""
+  status: 0
+- name: patterns of the standard input
+  stdout: |
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: patterns of two files
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: pat
+    data: |
+      two
+    mode: "644"
+- name: patterns of the standard input by name
+  stdout: |
+    a.gz:two
+    b.gz:three
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA
+    mode: "644"
+- name: flags end at the pattern with POSIXLY_CORRECT
+  stdout: |
+    a.gz:one
+  stderr: "gzip: -c.gz: No such file or directory\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: another program
+  stdout: |
+    1:one
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: another program and patterns of the standard input
+  stdout: |
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"

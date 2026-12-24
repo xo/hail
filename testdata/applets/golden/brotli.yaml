@@ -1,0 +1,1010 @@
+# The answers of brotli 1.2.1 to the cases in testdata/applets/brotli.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: brotli 1.2.1
+cases:
+- name: a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "640"
+  - path: a.br
+    data64: odgGQGSkdDMXgR6sv6T1AEUjIN/QwmADDhwSyNvE7tBphbPZ8ThRYSnYCK9Wf5gUBQ==
+    mode: "640"
+- name: remove the file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.br
+    data64: odgGQGSkdDMXgR6sv6T1AEUjIN/QwmADDhwSyNvE7tBphbPZ8ThRYSnYCK9Wf5gUBQ==
+    mode: "644"
+- name: keep the mode of a new file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "640"
+  - path: a.br
+    data64: odgGQGSkdDMXgR6sv6T1AEUjIN/QwmADDhwSyNvE7tBphbPZ8ThRYSnYCK9Wf5gUBQ==
+    mode: "600"
+- name: two files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+  - path: a.br
+    data64: odgGACCaJ+2WqfNKHCJP5fhzFIl0Kyszk+CMcMrTEHiRV+0D3KIgV4v9D57ReA==
+    mode: "644"
+  - path: b
+    data: |
+      hi
+    mode: "644"
+  - path: b.br
+    data: "!\b\x00\x04hi\n\x03"
+    mode: "644"
+- name: to the standard output
+  stdout: ""
+  stdout64: odgGQGSkdDMXgR6sv6T1AEUjIN/QwmADDhwSyNvE7tBphbPZ8ThRYSnYCK9Wf5gUBQ==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+- name: an output file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+  - path: x
+    data64: odgGQGSkdDMXgR6sv6T1AEUjIN/QwmADDhwSyNvE7tBphbPZ8ThRYSnYCK9Wf5gUBQ==
+    mode: "644"
+- name: an output file with a long flag
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+  - path: x
+    data64: odgGACCaJ+2WqfNKHCJP5fhzFIl0Kyszk+CMcMrTEHiRV+0D3KIgV4v9D57ReA==
+    mode: "644"
+- name: one output file for two inputs
+  stdout: ""
+  stderr: "failed to open output file [x]: File exists\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+  - path: b
+    data: |
+      hi
+    mode: "644"
+  - path: x
+    data64: odgGQGSkdDMXgR6sv6T1AEUjIN/QwmADDhwSyNvE7tBphbPZ8ThRYSnYCK9Wf5gUBQ==
+    mode: "644"
+- name: an empty file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    mode: "644"
+  - path: a.br
+    data64: oQE=
+    mode: "644"
+- name: the standard input
+  stdout: ""
+  stdout64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+  stderr: ""
+  status: 0
+- name: a dash
+  stdout: ""
+  stdout64: DwGAaGkKAw==
+  stderr: ""
+  status: 0
+- name: the empty standard input
+  stdout: ?
+  stderr: ""
+  status: 0
+- name: a name of no bytes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+  - path: a.br
+    data64: odgGQGSkdDMXgR6sv6T1AEUjIN/QwmADDhwSyNvE7tBphbPZ8ThRYSnYCK9Wf5gUBQ==
+    mode: "644"
+- name: a level
+  stdout: "Usage: brotli [OPTION]... [FILE]...\nOptions:\n  -#                          compression level (0-9)\n  -c, --stdout                write on standard output\n  -d, --decompress            decompress\n  -f, --force                 force output file overwrite\n  -h, --help                  display this help and exit\n  -j, --rm                    remove source file(s)\n  -s, --squash                remove destination file if larger than source\n  -k, --keep                  keep source file(s) (default)\n  -n, --no-copy-stat          do not copy source file(s) attributes\n  -o FILE, --output=FILE      output file (only if 1 input file)\n  -q NUM, --quality=NUM       compression level (0-11)\n  -t, --test                  test compressed file integrity\n  -v, --verbose               verbose mode\n  -w NUM, --lgwin=NUM         set LZ77 window size (0, 10-24)\n                              window size = 2**NUM - 16\n                              0 lets compressor choose the optimal value\n  --large_window=NUM          use incompatible large-window brotli\n                              bitstream with window size (0, 10-30)\n                              WARNING: this format is not compatible\n                              with brotli RFC 7932 and may not be\n                              decodable with regular brotli decoders\n  -C B64, --comment=B64       set comment; argument is base64-decoded first;\n                              (maximal decoded length: 80)\n                              when decoding: check stream comment;\n                              when encoding: embed comment (fingerprint)\n  -D FILE, --dictionary=FILE  use FILE as raw (LZ77) dictionary\n  -K, --concatenated          allows concatenated brotli streams as input\n  -S SUF, --suffix=SUF        output file suffix (default:'.br')\n  -V, --version               display version and exit\n  -Z, --best                  use best compression level (11) (default)\nSimple options could be coalesced, i.e. '-9kf' is equivalent to '-9 -k -f'.\nWith no FILE, or when FILE is -, read standard input.\nAll arguments after '--' are treated as files.\n"
+  stderr: |
+    expected parameter for argument -q
+  status: 1
+- name: the level 3
+  stdout: ""
+  stdout64: odgGAAAqG+uUtFwxPeKlkW5h6XQabXkZITqdAkMXYeU6QFt3yGri/0GRZQ8=
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+- name: the level 4
+  stdout: ""
+  stdout64: odgGACCaJ+2WqfNKHCJP5fjTFKh0SwtdzSTIwbdwytMQeJFX7QPcog+MV4v9D57ReA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+- name: the level 5
+  stdout: ""
+  stdout64: odgGACCaJ+2WqfNKHCJP5fhzFIl0Kyszk+CMcMrTEHiRV+0D3KIgV4v9D57ReA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+- name: the level 6
+  stdout: ""
+  stdout64: odgGACCaJ+2WqfNKHCJP5fhzFIl0Kyszk+CMcMrTEHiRV+0D3KIgV4v9D57ReA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+- name: the level 7
+  stdout: ""
+  stdout64: odgGACCaJ+2WqfNKHCJP5fhzFIl0Kyszk+CMcMrTEHiRV+0D3KIgV4v9D57ReA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+- name: the level 8
+  stdout: ""
+  stdout64: odgGACCaJ+2WqfNKHCJP5fhzFIl0Kyszk+CMcMrTEHiRV+0D3KIgV4v9D57ReA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+- name: the level 9
+  stdout: ""
+  stdout64: odgGACCaJ+2WqfNKHCJP5fhzFIl0Kyszk+CMcMrTEHiRV+0D3KIgV4v9D57ReA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+- name: the level 10
+  stdout: ""
+  stdout64: odgGQGSkdDMXgR6sv6T1AEUjIN/QwmADDhwSyNvE7tBphbPZ8ThRYSnYCK9Wf5gUBQ==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+- name: the level 11
+  stdout: ""
+  stdout64: odgGQGSkdDMXgR6sv6T1AEUjIN/QwmADDhwSyNvE7tBphbPZ8ThRYSnYCK9Wf5gUBQ==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+- name: the best level
+  stdout: ""
+  stdout64: odgGQGSkdDMXgR6sv6T1AEUjIN/QwmADDhwSyNvE7tBphbPZ8ThRYSnYCK9Wf5gUBQ==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+- name: the window 0
+  stdout: ""
+  stdout64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+  stderr: ""
+  status: 0
+- name: the window 10
+  stdout: ""
+  stdout64: odgGQGSkdDMXgR6sv6T1AEUjIN/QwmADDhwSyNvE7tBphbPZ8ThRYSnYCK9Wf5gUBQ==
+  stderr: ""
+  status: 0
+- name: the window 16
+  stdout: ""
+  stdout64: YhsAkZHSzVwEerD+ktYDFI2AfEMLgw04cEggbxO7Q6cVzmbH40SFpWAjvFr9YVIU
+  stderr: ""
+  status: 0
+- name: the window 17
+  stdout: ""
+  stdout64: gdgGQGSkdDMXgR6sv6T1AEUjIN/QwmADDhwSyNvE7tBphbPZ8ThRYSnYCK9Wf5gUBQ==
+  stderr: ""
+  status: 0
+- name: the window 18
+  stdout: ""
+  stdout64: E9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+  stderr: ""
+  status: 0
+- name: the window 24
+  stdout: ""
+  stdout64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+  stderr: ""
+  status: 0
+- name: a large window that is not large
+  stdout: ""
+  stdout64: F9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+  stderr: ""
+  status: 0
+- name: a comment
+  stdout: |-
+    o hello hi
+    
+  stderr: ""
+  status: 0
+- name: a comment with a small window
+  stdout: ""
+  stdout64: IYsAaGVsbG8QAAhoaQoD
+  stderr: ""
+  status: 0
+- name: a comment with a window of 16 bits
+  stdout: ",\x02hello\x10\x00\bhi\n\x03"
+  stderr: ""
+  status: 0
+- name: a suffix
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+  - path: a.x
+    data64: odgGQGSkdDMXgR6sv6T1AEUjIN/QwmADDhwSyNvE7tBphbPZ8ThRYSnYCK9Wf5gUBQ==
+    mode: "644"
+- name: a file that is not there
+  stdout: ""
+  stderr: "failed to open input file [x]: No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+- name: a directory
+  stdout: ""
+  stderr: "failed to read input [d]: Is a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: the output exists
+  stdout: ""
+  stderr: "failed to open output file [a.br]: File exists\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+  - path: a.br
+    data: old
+    mode: "644"
+- name: overwrite the output
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+  - path: a.br
+    data64: odgGQGSkdDMXgR6sv6T1AEUjIN/QwmADDhwSyNvE7tBphbPZ8ThRYSnYCK9Wf5gUBQ==
+    mode: "644"
+- name: the output is a directory
+  stdout: ""
+  stderr: "failed to open output file [a.br]: Is a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+  - path: a.br
+    dir: true
+    mode: "755"
+- name: an output below a file that is not there
+  stdout: ""
+  stderr: "failed to open output file [x/y]: No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+- name: squash a file that gets larger
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hi
+    mode: "644"
+- name: squash and remove a file that gets larger
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hi
+    mode: "644"
+- name: squash a file that gets smaller
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.br
+    data64: odgGQGSkdDMXgR6sv6T1AEUjIN/QwmADDhwSyNvE7tBphbPZ8ThRYSnYCK9Wf5gUBQ==
+    mode: "644"
+- name: two dashes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: -a
+    data: |
+      hi
+    mode: "644"
+  - path: -a.br
+    data: "!\b\x00\x04hi\n\x03"
+    mode: "644"
+- name: verbosely
+  stdout: ""
+  stderr: "Compressed [a]: 220 B -> 49 B in 0.00 sec\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+  - path: a.br
+    data64: odgGQGSkdDMXgR6sv6T1AEUjIN/QwmADDhwSyNvE7tBphbPZ8ThRYSnYCK9Wf5gUBQ==
+    mode: "644"
+- name: help
+  stdout: ""
+  stderr: "Usage: brotli [OPTION]... [FILE]...\nOptions:\n  -#                          compression level (0-9)\n  -c, --stdout                write on standard output\n  -d, --decompress            decompress\n  -f, --force                 force output file overwrite\n  -h, --help                  display this help and exit\n  -j, --rm                    remove source file(s)\n  -s, --squash                remove destination file if larger than source\n  -k, --keep                  keep source file(s) (default)\n  -n, --no-copy-stat          do not copy source file(s) attributes\n  -o FILE, --output=FILE      output file (only if 1 input file)\n  -q NUM, --quality=NUM       compression level (0-11)\n  -t, --test                  test compressed file integrity\n  -v, --verbose               verbose mode\n  -w NUM, --lgwin=NUM         set LZ77 window size (0, 10-24)\n                              window size = 2**NUM - 16\n                              0 lets compressor choose the optimal value\n  --large_window=NUM          use incompatible large-window brotli\n                              bitstream with window size (0, 10-30)\n                              WARNING: this format is not compatible\n                              with brotli RFC 7932 and may not be\n                              decodable with regular brotli decoders\n  -C B64, --comment=B64       set comment; argument is base64-decoded first;\n                              (maximal decoded length: 80)\n                              when decoding: check stream comment;\n                              when encoding: embed comment (fingerprint)\n  -D FILE, --dictionary=FILE  use FILE as raw (LZ77) dictionary\n  -K, --concatenated          allows concatenated brotli streams as input\n  -S SUF, --suffix=SUF        output file suffix (default:'.br')\n  -V, --version               display version and exit\n  -Z, --best                  use best compression level (11) (default)\nSimple options could be coalesced, i.e. '-9kf' is equivalent to '-9 -k -f'.\nWith no FILE, or when FILE is -, read standard input.\nAll arguments after '--' are treated as files.\n"
+  status: 0
+- name: decompress a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "600"
+  - path: t.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+    mode: "600"
+- name: decompress and remove a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+- name: decompress to the standard output
+  stdout: |
+    the quick brown fox jumps over the lazy dog
+    the quick brown fox jumps over the lazy dog
+    the quick brown fox jumps over the lazy dog
+    the quick brown fox jumps over the lazy dog
+    the quick brown fox jumps over the lazy dog
+  stderr: ""
+  status: 0
+  files:
+  - path: t.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+    mode: "644"
+- name: decompress the standard input
+  stdout: |
+    the quick brown fox jumps over the lazy dog
+    the quick brown fox jumps over the lazy dog
+    the quick brown fox jumps over the lazy dog
+    the quick brown fox jumps over the lazy dog
+    the quick brown fox jumps over the lazy dog
+  stderr: ""
+  status: 0
+- name: decompress to an output file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: t.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+    mode: "644"
+  - path: x
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+- name: decompress a file without the suffix
+  stdout: ""
+  stderr: |
+    empty output file name for [a] input file
+  status: 1
+  files:
+  - path: a
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+    mode: "644"
+  - path: t.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+    mode: "644"
+- name: decompress a file with a name that is only the suffix
+  stdout: ""
+  stderr: |
+    empty output file name for [.br] input file
+  status: 1
+  files:
+  - path: .br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+    mode: "644"
+- name: decompress a file with another suffix
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+  - path: t.x
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+    mode: "644"
+- name: decompress over a file
+  stdout: ""
+  stderr: "failed to open output file [t]: File exists\n"
+  status: 1
+  files:
+  - path: t
+    data: old
+    mode: "644"
+  - path: t.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+    mode: "644"
+- name: decompress a file that is not there
+  stdout: ""
+  stderr: "failed to open input file [x.br]: No such file or directory\n"
+  status: 1
+  files:
+  - path: t.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+    mode: "644"
+- name: test a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: h.br
+    data64: DwGAaGkKAw==
+    mode: "644"
+  - path: t.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+    mode: "644"
+- name: test a file without the suffix
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data64: DwGAaGkKAw==
+    mode: "644"
+- name: a good comment
+  stdout: |
+    hi
+  stderr: ""
+  status: 0
+  files:
+  - path: c.br
+    data: |-
+      o hello hi
+      
+    mode: "644"
+- name: test an empty file
+  stdout: ""
+  stderr: "corrupt input [a.br]\nreason: truncated input\n"
+  status: 1
+  files:
+  - path: a.br
+    mode: "644"
+- name: decompress an empty file
+  stdout: ""
+  stderr: |
+    corrupt input [a.br]
+  status: 1
+  files:
+  - path: a.br
+    mode: "644"
+  - path: t.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+    mode: "644"
+- name: decompress with -c an empty file
+  stdout: ""
+  stderr: |
+    corrupt input [a.br]
+  status: 1
+  files:
+  - path: a.br
+    mode: "644"
+- name: test a file that ends early
+  stdout: ""
+  stderr: "corrupt input [a.br]\nreason: truncated input\n"
+  status: 1
+  files:
+  - path: a.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5Bs=
+    mode: "644"
+- name: decompress a file that ends early
+  stdout: ""
+  stderr: |
+    corrupt input [a.br]
+  status: 1
+  files:
+  - path: a.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5Bs=
+    mode: "644"
+  - path: t.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+    mode: "644"
+- name: decompress with -c a file that ends early
+  stdout: ""
+  stderr: |
+    corrupt input [a.br]
+  status: 1
+  files:
+  - path: a.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5Bs=
+    mode: "644"
+- name: test extra data
+  stdout: ""
+  stderr: "corrupt input [a.br]\nreason: extra input\n"
+  status: 1
+  files:
+  - path: a.br
+    data64: DwGAaGkKA2dhcmJhZ2U=
+    mode: "644"
+- name: decompress extra data
+  stdout: ""
+  stderr: |
+    corrupt input [a.br]
+  status: 1
+  files:
+  - path: a.br
+    data64: DwGAaGkKA2dhcmJhZ2U=
+    mode: "644"
+  - path: t.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+    mode: "644"
+- name: decompress with -c extra data
+  stdout: |
+    hi
+  stderr: |
+    corrupt input [a.br]
+  status: 1
+  files:
+  - path: a.br
+    data64: DwGAaGkKA2dhcmJhZ2U=
+    mode: "644"
+- name: test two streams
+  stdout: ""
+  stderr: "corrupt input [a.br]\nreason: extra input\n"
+  status: 1
+  files:
+  - path: a.br
+    data64: DwGAaGkKAx/bAIiMlG7mItCD9Ze0HqBoBOQbWhhswIFDAnmb2B06rXA2Ox4nKiwFG+HV6g+Tog==
+    mode: "644"
+- name: decompress two streams
+  stdout: ""
+  stderr: |
+    corrupt input [a.br]
+  status: 1
+  files:
+  - path: a.br
+    data64: DwGAaGkKAx/bAIiMlG7mItCD9Ze0HqBoBOQbWhhswIFDAnmb2B06rXA2Ox4nKiwFG+HV6g+Tog==
+    mode: "644"
+  - path: t.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+    mode: "644"
+- name: decompress with -c two streams
+  stdout: |
+    hi
+  stderr: |
+    corrupt input [a.br]
+  status: 1
+  files:
+  - path: a.br
+    data64: DwGAaGkKAx/bAIiMlG7mItCD9Ze0HqBoBOQbWhhswIFDAnmb2B06rXA2Ox4nKiwFG+HV6g+Tog==
+    mode: "644"
+- name: test another format
+  stdout: ""
+  stderr: "corrupt input [a.br]\nreason: FORMAT_HUFFMAN_SPACE (-7)\n"
+  status: 1
+  files:
+  - path: a.br
+    data: |
+      hello, hello, hello
+    mode: "644"
+- name: decompress another format
+  stdout: ""
+  stderr: |
+    corrupt input [a.br]
+  status: 1
+  files:
+  - path: a.br
+    data: |
+      hello, hello, hello
+    mode: "644"
+  - path: t.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+    mode: "644"
+- name: decompress with -c another format
+  stdout: ""
+  stderr: |
+    corrupt input [a.br]
+  status: 1
+  files:
+  - path: a.br
+    data: |
+      hello, hello, hello
+    mode: "644"
+- name: test a bad window
+  stdout: ""
+  stderr: "corrupt input [a.br]\nreason: FORMAT_WINDOW_BITS (-13)\n"
+  status: 1
+  files:
+  - path: a.br
+    data64: kR8f2wCIjJRu5iLQg/WXtB6gaATkG1oYbMCBQwJ5m9gdOq1wNjseJyosBRvh1eoPk6I=
+    mode: "644"
+- name: decompress a bad window
+  stdout: ""
+  stderr: |
+    corrupt input [a.br]
+  status: 1
+  files:
+  - path: a.br
+    data64: kR8f2wCIjJRu5iLQg/WXtB6gaATkG1oYbMCBQwJ5m9gdOq1wNjseJyosBRvh1eoPk6I=
+    mode: "644"
+  - path: t.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+    mode: "644"
+- name: decompress with -c a bad window
+  stdout: ""
+  stderr: |
+    corrupt input [a.br]
+  status: 1
+  files:
+  - path: a.br
+    data64: kR8f2wCIjJRu5iLQg/WXtB6gaATkG1oYbMCBQwJ5m9gdOq1wNjseJyosBRvh1eoPk6I=
+    mode: "644"
+- name: test a bad padding
+  stdout: ""
+  stderr: "corrupt input [a.br]\nreason: FORMAT_RESERVED (-2)\n"
+  status: 1
+  files:
+  - path: a.br
+    data64: If////8=
+    mode: "644"
+- name: decompress a bad padding
+  stdout: ""
+  stderr: |
+    corrupt input [a.br]
+  status: 1
+  files:
+  - path: a.br
+    data64: If////8=
+    mode: "644"
+  - path: t.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+    mode: "644"
+- name: decompress with -c a bad padding
+  stdout: ""
+  stderr: |
+    corrupt input [a.br]
+  status: 1
+  files:
+  - path: a.br
+    data64: If////8=
+    mode: "644"
+- name: test a byte of the end that is missing
+  stdout: ""
+  stderr: "corrupt input [a.br]\nreason: truncated input\n"
+  status: 1
+  files:
+  - path: a.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5M=
+    mode: "644"
+- name: decompress a byte of the end that is missing
+  stdout: ""
+  stderr: |
+    corrupt input [a.br]
+  status: 1
+  files:
+  - path: a.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5M=
+    mode: "644"
+  - path: t.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5Oi
+    mode: "644"
+- name: decompress with -c a byte of the end that is missing
+  stdout: ""
+  stderr: |
+    corrupt input [a.br]
+  status: 1
+  files:
+  - path: a.br
+    data64: H9sAiIyUbuYi0IP1l7QeoGgE5BtaGGzAgUMCeZvYHTqtcDY7HicqLAUb4dXqD5M=
+    mode: "644"
+- name: a comment that is too short
+  stdout: ""
+  stderr: "corrupt input [c.br]\nreason: comment mismatch\n"
+  status: 1
+  files:
+  - path: c.br
+    data: |-
+      o hello hi
+      
+    mode: "644"
+- name: another comment
+  stdout: ""
+  stderr: |
+    corrupt input [c.br]
+  status: 1
+  files:
+  - path: c.br
+    data: |-
+      o hello hi
+      
+    mode: "644"
+- name: a comment that is not there
+  stdout: |
+    hi
+  stderr: |
+    corrupt input [h.br]
+  status: 0
+  files:
+  - path: h.br
+    data64: DwGAaGkKAw==
+    mode: "644"
+- name: streams one after the other
+  stdout: |
+    hi
+    the quick brown fox jumps over the lazy dog
+    the quick brown fox jumps over the lazy dog
+    the quick brown fox jumps over the lazy dog
+    the quick brown fox jumps over the lazy dog
+    the quick brown fox jumps over the lazy dog
+    hi
+  stderr: ""
+  status: 0
+  files:
+  - path: a.br
+    data64: DwGAaGkKAx/bAIiMlG7mItCD9Ze0HqBoBOQbWhhswIFDAnmb2B06rXA2Ox4nKiwFG+HV6g+Tog8BgGhpCgM=
+    mode: "644"
+- name: streams and other data
+  stdout: ""
+  stderr: |
+    corrupt input [a.br]
+  status: 1
+  files:
+  - path: a.br
+    data64: DwGAaGkKAx/bAIiMlG7mItCD9Ze0HqBoBOQbWhhswIFDAnmb2B06rXA2Ox4nKiwFG+HV6g+TomdhcmJhZ2U=
+    mode: "644"
+- name: a stream that ends early after another one
+  stdout: |
+    hi
+  stderr: "extra input\ncorrupt input [a.br]\nreason: truncated input\n"
+  status: 1
+  files:
+  - path: a.br
+    data64: DwGAaGkKAx/bAIiMlG7mIg==
+    mode: "644"
+- name: a terminal
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+  - path: a.br
+    data64: odgGQGSkdDMXgR6sv6T1AEUjIN/QwmADDhwSyNvE7tBphbPZ8ThRYSnYCK9Wf5gUBQ==
+    mode: "644"
+- name: the standard output is a terminal
+  stdout: ""
+  stderr: |
+    Use -h help. Use -f to force output to a terminal.
+  status: 1
+  files:
+  - path: a
+    data: |
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+      the quick brown fox jumps over the lazy dog
+    mode: "644"
+- name: the standard input is a terminal
+  stdout: ""
+  stderr: |
+    Use -h help. Use -f to force input from a terminal.
+  status: 1

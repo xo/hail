@@ -1,0 +1,122 @@
+# The answers of *** lz4 v1.11.1 64-bit multithread, by Yann Collet *** to the cases in testdata/applets/lz4cat.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: "*** lz4 v1.11.1 64-bit multithread, by Yann Collet ***"
+cases:
+- name: one file
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+- name: several files
+  stdout: |
+    hello
+    world world world world world world world
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: b.lz4
+    data64: BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y=
+    mode: "644"
+- name: data of another format
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: data of another format among the files
+  stdout: |
+    hello
+    hello
+    world world world world world world world
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: b.lz4
+    data64: BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y=
+    mode: "644"
+- name: the standard input
+  stdout: |
+    world world world world world world world
+  stderr: ""
+  status: 0
+- name: a missing file
+  stdout: |
+    hello
+  stderr: "nofile: No such file or directory \n"
+  status: 1
+  files:
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+- name: an empty file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    mode: "644"
+- name: a short file
+  stdout: ""
+  stderr: "Error 40 : Unrecognized header : Magic Number unreadable \n"
+  status: 40
+  files:
+  - path: c
+    data: abc
+    mode: "644"
+- name: compress with -z
+  stdout: ""
+  stdout64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: --rm
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+- name: a dash
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+- name: -v
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: a cut frame
+  stdout: |
+    hello
+  stderr: "Error 26 : LZ4F frame decoding could not complete: invalid frame \n"
+  status: 26
+  files:
+  - path: c
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+Q==
+    mode: "644"

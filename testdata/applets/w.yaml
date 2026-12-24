@@ -8,7 +8,7 @@
 # in memory. w needs /proc, which macOS and Windows do not have.
 cases:
   - name: a user who is not logged in
-    skipos: &noproc {darwin: "w needs /proc", windows: "w needs /proc"}
+    skipos: &noproc {dragonfly: "hail does not read the processes of DragonFly BSD", openbsd: "hail does not read the processes of OpenBSD"}
     args: [w, -h, hail_no_such_user]
   - name: the short format
     skipos: *noproc

@@ -5,6 +5,9 @@
 // invocation. With --sysroot it reads the same files under a folder, and the
 // properties from the file dev/NAME there, as util-linux does. It probes no
 // device, as blkid would.
+//
+// macOS, the BSD systems and Windows have no /sys. There lsblk shows what the
+// part Blocks of the host knows, which is less: see host.go.
 package lsblk
 
 import (
@@ -114,11 +117,19 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if st >= 0 {
 		return applet.Exit(st)
 	}
-	if !o.all && !o.hasMajors {
-		// The RAM disks are hidden by default.
+	hostBlocks := inv.Host.Blocks != nil && o.sysroot == ""
+	if !o.all && !o.hasMajors && !hostBlocks {
+		// The RAM disks of Linux are hidden by default. The major number 1
+		// is that of every disk on macOS.
 		o.majors, o.hasMajors = []uint64{1}, true
 	}
 	r := newReader(inv, &o)
+	if hostBlocks {
+		if err := r.readHost(); err != nil {
+			inv.Errorf("%s", applet.ErrorText(applet.Unwrap(err)))
+			return applet.Exit(exitAllFailed)
+		}
+	}
 	var roots []*device
 	failed := 0
 	if len(operands) > 0 {

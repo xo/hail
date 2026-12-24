@@ -12,25 +12,25 @@ cases:
   - name: a bad pattern
     args: [pkill, "("]
   - name: no match
-    skipos: &skip1 {darwin: "macOS has no /proc, where the applet reads the processes", windows: "Windows has no /proc, where the applet reads the processes"}
+    skipos: &noprocs {dragonfly: "hail does not read the processes of DragonFly BSD", openbsd: "hail does not read the processes of OpenBSD"}
     args: [pkill, nosuchprocess]
   - name: no match, counted
-    skipos: *skip1
+    skipos: *noprocs
     args: [pkill, -c, nosuchprocess]
   - name: no match, with a signal by name
-    skipos: *skip1
+    skipos: *noprocs
     args: [pkill, -KILL, nosuchprocess]
   - name: no match, with a signal in lower case
-    skipos: *skip1
+    skipos: *noprocs
     args: [pkill, -kill, -e, nosuchprocess]
   - name: no match, with --signal
-    skipos: *skip1
+    skipos: *noprocs
     args: [pkill, --signal, HUP, nosuchprocess]
   - name: a long name
-    skipos: *skip1
+    skipos: &long {dragonfly: "DragonFly BSD does not cut the name of a process at 15 characters", darwin: "macOS does not cut the name of a process at 15 characters", freebsd: "FreeBSD does not cut the name of a process at 15 characters", netbsd: "NetBSD does not cut the name of a process at 15 characters", openbsd: "OpenBSD does not cut the name of a process at 15 characters", windows: "Windows does not cut the name of a process at 15 characters"}
     args: [pkill, nosuchprocessname]
   - name: a process that does not exist
-    skipos: *skip1
+    skipos: *noprocs
     args: [pkill, -p, "99999999"]
   - name: an unknown user
     args: [pkill, -u, nosuchuser, x]

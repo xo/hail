@@ -1,0 +1,56 @@
+# The cases of the applet ssh-add (D51). internal/cmd/appletgolden records the
+# answers of ssh-add of OpenSSH to them in golden/ssh-add.yaml. No case
+# reaches an agent, and none reads the home directory. The tests in
+# applets/sshagent run ssh-add against agents of the test.
+cases:
+  - name: "no agent"
+    args: ["ssh-add", "-l"]
+  - name: "no agent for a file"
+    args: ["ssh-add", "ed"]
+    files:
+      - path: "ed"
+        data: &ed |
+          -----BEGIN OPENSSH PRIVATE KEY-----
+          b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+          QyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMwAAAJB4p/uueKf7
+          rgAAAAtzc2gtZWQyNTUxOQAAACAHNp7W0LkYdWQObIF6KbzPPXMbQ0+Fg51x17VMioUTMw
+          AAAECzurh+QIOz4253b5SH2ZG7MLSrO9XoyjTXV6sF+ZYusQc2ntbQuRh1ZA5sgXopvM89
+          cxtDT4WDnXHXtUyKhRMzAAAABmVkIGtleQECAwQFBgc=
+          -----END OPENSSH PRIVATE KEY-----
+        mode: "600"
+  - name: "an agent that is not there"
+    args: ["ssh-add", "-l"]
+    env: ["SSH_AUTH_SOCK=none"]
+  - name: "an empty name of an agent"
+    args: ["ssh-add", "-l"]
+    env: ["SSH_AUTH_SOCK="]
+  - name: "an agent that is a file"
+    args: ["ssh-add", "-D"]
+    skip: "the socket is on the real system"
+    env: ["SSH_AUTH_SOCK=f"]
+    files:
+      - path: "f"
+        data: "x\n"
+        mode: "644"
+  - name: "an unknown option"
+    args: ["ssh-add", "-%"]
+  - name: "a long option"
+    args: ["ssh-add", "--bogus"]
+  - name: "an option without its value"
+    args: ["ssh-add", "-t"]
+  - name: "a bad lifetime"
+    args: ["ssh-add", "-t", "dog", "x"]
+  - name: "a bad hash"
+    args: ["ssh-add", "-E", "crc", "-l"]
+  - name: "-l twice"
+    args: ["ssh-add", "-l", "-l"]
+  - name: "-l and -L"
+    args: ["ssh-add", "-L", "-l"]
+  - name: "-x and -X"
+    args: ["ssh-add", "-x", "-X"]
+  - name: "-l and -D"
+    args: ["ssh-add", "-l", "-D"]
+  - name: "-x and -Q"
+    args: ["ssh-add", "-xQ"]
+  - name: "test with no keys and no agent"
+    args: ["ssh-add", "-T"]

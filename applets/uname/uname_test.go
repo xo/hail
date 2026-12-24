@@ -67,3 +67,32 @@ func TestFields(t *testing.T) {
 		t.Errorf("arch x: got %q (%d)", got, st)
 	}
 }
+
+// TestSystems runs uname on hosts that are not Linux. A name of the
+// processor that the system knows prints with -p, and with -a too.
+func TestSystems(t *testing.T) {
+	freebsd := applet.Uname{Sysname: "FreeBSD", Nodename: "f", Release: "14.1-RELEASE", Version: "FreeBSD 14.1-RELEASE GENERIC", Machine: "amd64", Processor: "amd64"}
+	windows := applet.Uname{Sysname: "MINGW64_NT-10.0-22631", Nodename: "w", Release: "10.0.22631", Version: "Build 22631.4602", Machine: "x86_64"}
+	for _, tt := range []struct {
+		info applet.Uname
+		args []string
+		want string
+	}{
+		{freebsd, []string{"-a"}, "FreeBSD f 14.1-RELEASE FreeBSD 14.1-RELEASE GENERIC amd64 amd64 FreeBSD\n"},
+		{freebsd, []string{"-p"}, "amd64\n"},
+		{freebsd, []string{"-i"}, "unknown\n"},
+		{freebsd, []string{"-o"}, "FreeBSD\n"},
+		{windows, nil, "MINGW64_NT-10.0-22631\n"},
+		{windows, []string{"-a"}, "MINGW64_NT-10.0-22631 w 10.0.22631 Build 22631.4602 x86_64 Msys\n"},
+		{windows, []string{"-or"}, "10.0.22631 Msys\n"},
+	} {
+		var out bytes.Buffer
+		inv := &applet.Invocation{
+			Args: append([]string{"uname"}, tt.args...), Stdin: strings.NewReader(""),
+			Stdout: &out, Stderr: &out, Host: applet.Host{System: &applet.FixedSystem{Info: tt.info}}, Applet: "uname",
+		}
+		if st := Uname.Run(context.Background(), inv).Status; st != 0 || out.String() != tt.want {
+			t.Errorf("%s %q: got %q (%d), want %q", tt.info.Sysname, tt.args, out.String(), st, tt.want)
+		}
+	}
+}

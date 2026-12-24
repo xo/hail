@@ -24,6 +24,8 @@ import (
 // with Info-ZIP.
 func TestGolden(t *testing.T) {
 	applettest.Golden(t, Unzip)
+	applettest.Golden(t, Zipinfo)
+	applettest.Golden(t, Funzip)
 	applettest.Golden(t, Zip)
 }
 

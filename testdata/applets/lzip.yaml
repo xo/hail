@@ -1,0 +1,576 @@
+# The cases of the applet lzip (D51). internal/cmd/appletgolden records the
+# answers of lzip 1.26 to them in golden/lzip.yaml. The compressed bytes of
+# the applet can differ from those of lzip (D63), so a case that compresses
+# has an input without a match, for which both write the same bytes.
+cases:
+  - name: "a file"
+    args: ["lzip", "a"]
+    files:
+      - {"path": "a", "data": "abc", "mode": "640"}
+  - name: "a file, verbosely"
+    args: ["lzip", "-v", "a"]
+    files:
+      - {"path": "a", "data": "abc"}
+  - name: "keep the file"
+    args: ["lzip", "-kvv", "a"]
+    files:
+      - {"path": "a", "data": "abc"}
+  - name: "to the standard output"
+    args: ["lzip", "-cv", "a"]
+    files:
+      - {"path": "a", "data": "abc"}
+  - name: "two files to the standard output"
+    args: ["lzip", "-cv", "a", "long.name"]
+    files:
+      - {"path": "a", "data": "abc"}
+      - {"path": "long.name", "data": "hi\n"}
+  - name: "an empty file"
+    args: ["lzip", "-v", "a"]
+    files:
+      - {"path": "a", "data": ""}
+  - name: "the standard input"
+    args: ["lzip"]
+    stdin: "abc"
+  - name: "the standard input among the files"
+    args: ["lzip", "-kv", "-", "a", "-"]
+    stdin: "hi\n"
+    files:
+      - {"path": "a", "data": "abc"}
+  - name: "an output file"
+    args: ["lzip", "-vo", "x/y/z", "a"]
+    files:
+      - {"path": "a", "data": "abc"}
+  - name: "an output file for two inputs"
+    args: ["lzip", "-o", "x", "a", "b"]
+    files:
+      - {"path": "a", "data": "abc"}
+      - {"path": "b", "data": "hi\n"}
+  - name: "an output file for the standard input"
+    args: ["lzip", "-o", "x"]
+    stdin: "abc"
+  - name: "an output file with the suffix for the standard input"
+    args: ["lzip", "-o", "x.tlz"]
+    stdin: "abc"
+  - name: "an output file that is a directory"
+    args: ["lzip", "-o", "x/", "a"]
+    files:
+      - {"path": "a", "data": "abc"}
+  - name: "an output file below a file"
+    skipos: &notdir {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
+    args: ["lzip", "-o", "a/x", "a"]
+    files:
+      - {"path": "a", "data": "abc"}
+  - name: "the output exists"
+    args: ["lzip", "a"]
+    files:
+      - {"path": "a", "data": "abc"}
+      - {"path": "a.lz", "data": "old"}
+  - name: "overwrite the output"
+    args: ["lzip", "-f", "a"]
+    files:
+      - {"path": "a", "data": "abc"}
+      - {"path": "a.lz", "data": "old"}
+  - name: "a file with the suffix"
+    args: ["lzip", "a.lz", "b.tlz"]
+    files:
+      - {"path": "a.lz", "data": "abc"}
+  - name: "compress a file with the suffix"
+    args: ["lzip", "-Fv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data": "abc"}
+  - name: "the levels"
+    args: ["lzip", "-0", "-9", "--fast", "--best", "-3", "-c", "a"]
+    files:
+      - {"path": "a", "data": "abc"}
+  - name: "a dictionary and a match length"
+    args: ["lzip", "-s", "20", "-m273", "-c", "a"]
+    files:
+      - {"path": "a", "data": "abc"}
+  - name: "volumes"
+    args: ["lzip", "-S100k", "-v", "a"]
+    files:
+      - {"path": "a", "data": "abc"}
+  - name: "volumes with a prefix"
+    args: ["lzip", "-S", "100kB", "-o", "d/x", "a"]
+    files:
+      - {"path": "a", "data": "abc"}
+  - name: "volumes for two files with a prefix"
+    args: ["lzip", "-S", "100kB", "-o", "x", "a", "b"]
+    files:
+      - {"path": "a", "data": "abc"}
+  - name: "volumes to the standard output"
+    args: ["lzip", "-S100k"]
+    stdin: "abc"
+  - name: "a file that is not there"
+    args: ["lzip", "x", "a"]
+    files:
+      - {"path": "a", "data": "abc"}
+  - name: "a directory"
+    args: ["lzip", "d"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "an empty name"
+    args: ["lzip", ""]
+  - name: "help"
+    args: ["lzip", "-h"]
+    skip: "the help of hail has its own words (D53)"
+  - name: "an unknown letter"
+    args: ["lzip", "-z"]
+  - name: "an unknown flag"
+    args: ["lzip", "--bogus=3"]
+  - name: "an ambiguous flag"
+    args: ["lzip", "--v"]
+  - name: "a short form of a flag"
+    args: ["lzip", "--dec", "--std", "ok.lz"]
+    files:
+      - {"path": "ok.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "a value that is not allowed"
+    args: ["lzip", "--keep=1"]
+  - name: "no value"
+    args: ["lzip", "-b"]
+  - name: "no value for a long flag"
+    args: ["lzip", "--output="]
+  - name: "two operations"
+    args: ["lzip", "-dt", "ok.lz"]
+    files:
+      - {"path": "ok.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "a bad number 1"
+    args: ["lzip", "-s", "1"]
+  - name: "a bad number 2"
+    args: ["lzip", "-s", "x"]
+  - name: "a bad number 3"
+    args: ["lzip", "-s", "1K"]
+  - name: "a bad number 4"
+    args: ["lzip", "-m", "4"]
+  - name: "a bad number 5"
+    args: ["lzip", "-m", "-5"]
+  - name: "a bad number 6"
+    args: ["lzip", "-S", "99999"]
+  - name: "a bad number 7"
+    args: ["lzip", "--mem=3Pi"]
+  - name: "a bad number 8"
+    args: ["lzip", "-b", "0x"]
+  - name: "a bad number 9"
+    args: ["lzip", "-b", "12__3"]
+  - name: "a bad number 10"
+    args: ["lzip", "-b", "99999999999999999999"]
+  - name: "a number 1"
+    args: ["lzip", "-s", "0x1_000", "-c", "a"]
+    files:
+      - {"path": "a", "data": "abc"}
+  - name: "a number 2"
+    args: ["lzip", "-b", "100_000", "-c", "a"]
+    files:
+      - {"path": "a", "data": "abc"}
+  - name: "a number 3"
+    args: ["lzip", "-b", "0303240", "-c", "a"]
+    files:
+      - {"path": "a", "data": "abc"}
+  - name: "a number 4"
+    args: ["lzip", "-S", "1Mi", "-c", "a"]
+    files:
+      - {"path": "a", "data": "abc"}
+  - name: "a number 5"
+    args: ["lzip", "-s", "4KiB", "-c", "a"]
+    files:
+      - {"path": "a", "data": "abc"}
+  - name: "two dashes"
+    args: ["lzip", "-v", "--", "-a"]
+    files:
+      - {"path": "-a", "data": "abc"}
+  - name: "quiet"
+    args: ["lzip", "-q", "x", "a.lz"]
+  - name: "decompress a file"
+    args: ["lzip", "-d", "ok.lz"]
+    files:
+      - {"path": "ok.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA==", "mode": "600"}
+  - name: "decompress a file, verbosely"
+    args: ["lzip", "-dv", "ok.lz"]
+    files:
+      - {"path": "ok.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "decompress a .tlz file"
+    args: ["lzip", "-dk", "a.tlz"]
+    files:
+      - {"path": "a.tlz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "decompress a file without the suffix"
+    args: ["lzip", "-dv", "a"]
+    files:
+      - {"path": "a", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "decompress to the standard output"
+    args: ["lzip", "-dc", "ok.lz", "h.lz"]
+    files:
+      - {"path": "ok.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+      - {"path": "h.lz", "data64": "TFpJUAEMADQaPVAr3///+AIAAHp6b+0DAAAAAAAAACcAAAAAAAAA"}
+  - name: "decompress the standard input"
+    args: ["lzip", "-dv"]
+    stdin64: "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSVABDAA0Gj1QK9////gCAAB6em/tAwAAAAAAAAAnAAAAAAAAAA=="
+  - name: "decompress to an output file"
+    args: ["lzip", "-dvo", "x", "ok.lz", "h.lz"]
+    files:
+      - {"path": "ok.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+      - {"path": "h.lz", "data64": "TFpJUAEMADQaPVAr3///+AIAAHp6b+0DAAAAAAAAACcAAAAAAAAA"}
+  - name: "decompress over a file"
+    args: ["lzip", "-d", "ok.lz", "h.lz"]
+    files:
+      - {"path": "ok.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+      - {"path": "ok", "data": "old"}
+      - {"path": "h.lz", "data64": "TFpJUAEMADQaPVAr3///+AIAAHp6b+0DAAAAAAAAACcAAAAAAAAA"}
+  - name: "test with -t"
+    args: ["lzip", "-t", "ok.lz"]
+    files:
+      - {"path": "ok.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "test with -tv"
+    args: ["lzip", "-tv", "ok.lz"]
+    files:
+      - {"path": "ok.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "test with -tvv"
+    args: ["lzip", "-tvv", "ok.lz"]
+    files:
+      - {"path": "ok.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "test with -tvvv"
+    args: ["lzip", "-tvvv", "ok.lz"]
+    files:
+      - {"path": "ok.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "test with -tvvvv"
+    args: ["lzip", "-tvvvv", "ok.lz"]
+    files:
+      - {"path": "ok.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "test two files"
+    args: ["lzip", "-tv", "ok.lz", "h.lz", "x"]
+    files:
+      - {"path": "ok.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+      - {"path": "h.lz", "data64": "TFpJUA=="}
+  - name: "test an empty file"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": ""}
+  - name: "list an empty file"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": ""}
+  - name: "decompress an empty file"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": ""}
+  - name: "test a short header"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAE="}
+  - name: "list a short header"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAE="}
+  - name: "decompress a short header"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAE="}
+  - name: "test another format"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "aGVsbG8sIGhlbGxvLCBoZWxsbw=="}
+  - name: "list another format"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "aGVsbG8sIGhlbGxvLCBoZWxsbw=="}
+  - name: "decompress another format"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "aGVsbG8sIGhlbGxvLCBoZWxsbw=="}
+  - name: "test an old version"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAAMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "list an old version"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAAMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "decompress an old version"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAAMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "test a bad dictionary"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEDADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "list a bad dictionary"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEDADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "decompress a bad dictionary"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEDADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "test a bad first byte"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMATQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "list a bad first byte"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMATQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "decompress a bad first byte"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMATQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "test data that ends early"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2Q=="}
+  - name: "list data that ends early"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2Q=="}
+  - name: "decompress data that ends early"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2Q=="}
+  - name: "test no trailer"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwAA="}
+  - name: "list no trailer"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwAA="}
+  - name: "decompress no trailer"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwAA="}
+  - name: "test half a trailer"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAA=="}
+  - name: "list half a trailer"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAA=="}
+  - name: "decompress half a trailer"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAA=="}
+  - name: "test a bad checksum"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADCYiKRKjp//9mOAAAUAAAADAAAAAAAAACcAAAAAAAAA"}
+  - name: "list a bad checksum"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADCYiKRKjp//9mOAAAUAAAADAAAAAAAAACcAAAAAAAAA"}
+  - name: "decompress a bad checksum"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADCYiKRKjp//9mOAAAUAAAADAAAAAAAAACcAAAAAAAAA"}
+  - name: "test bad sizes"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfBwcHBwcHBwcHBwcHBwcHBw=="}
+  - name: "list bad sizes"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfBwcHBwcHBwcHBwcHBwcHBw=="}
+  - name: "decompress bad sizes"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfBwcHBwcHBwcHBwcHBwcHBw=="}
+  - name: "test a distance that is too large"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADCYiKO5OXlj//9mWAAA37J7gwUAAAAAAAAAKQAAAAAAAAA="}
+  - name: "list a distance that is too large"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADCYiKO5OXlj//9mWAAA37J7gwUAAAAAAAAAKQAAAAAAAAA="}
+  - name: "decompress a distance that is too large"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADCYiKO5OXlj//9mWAAA37J7gwUAAAAAAAAAKQAAAAAAAAA="}
+  - name: "test a distance of a repeat"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMANAwlIykRcKf//awQADNb0cMBQAAAAAAAAAoAAAAAAAAAA=="}
+  - name: "list a distance of a repeat"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMANAwlIykRcKf//awQADNb0cMBQAAAAAAAAAoAAAAAAAAAA=="}
+  - name: "decompress a distance of a repeat"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMANAwlIykRcKf//awQADNb0cMBQAAAAAAAAAoAAAAAAAAAA=="}
+  - name: "test another marker"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADCYiKTkWp//+1p49b/9HMpAwkEkNQMAAAAAAAAALAAAAAAAAAA="}
+  - name: "list another marker"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADCYiKTkWp//+1p49b/9HMpAwkEkNQMAAAAAAAAALAAAAAAAAAA="}
+  - name: "decompress another marker"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADCYiKTkWp//+1p49b/9HMpAwkEkNQMAAAAAAAAALAAAAAAAAAA="}
+  - name: "test no marker"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADCYiJB3TqDCQSQ1AwAAAAAAAAAiAAAAAAAAAA=="}
+  - name: "list no marker"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADCYiJB3TqDCQSQ1AwAAAAAAAAAiAAAAAAAAAA=="}
+  - name: "decompress no marker"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADCYiJB3TqDCQSQ1AwAAAAAAAAAiAAAAAAAAAA=="}
+  - name: "test an empty member"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMAIP/+///wAAAAAAAAAAAAAAAAAAAACQAAAAAAAAATFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "list an empty member"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMAIP/+///wAAAAAAAAAAAAAAAAAAAACQAAAAAAAAATFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "decompress an empty member"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMAIP/+///wAAAAAAAAAAAAAAAAAAAACQAAAAAAAAATFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+  - name: "test two empty members"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMAIP/+///wAAAAAAAAAAAAAAAAAAAACQAAAAAAAAATFpJUAEMAIP/+///wAAAAAAAAAAAAAAAAAAAACQAAAAAAAAA"}
+  - name: "list two empty members"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMAIP/+///wAAAAAAAAAAAAAAAAAAAACQAAAAAAAAATFpJUAEMAIP/+///wAAAAAAAAAAAAAAAAAAAACQAAAAAAAAA"}
+  - name: "decompress two empty members"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMAIP/+///wAAAAAAAAAAAAAAAAAAAACQAAAAAAAAATFpJUAEMAIP/+///wAAAAAAAAAAAAAAAAAAAACQAAAAAAAAA"}
+  - name: "test trailing data"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAGdhcmJhZ2U="}
+  - name: "list trailing data"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAGdhcmJhZ2U="}
+  - name: "decompress trailing data"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAGdhcmJhZ2U="}
+  - name: "test trailing data like a header"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaeFBnYXJiYWdl"}
+  - name: "list trailing data like a header"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaeFBnYXJiYWdl"}
+  - name: "decompress trailing data like a header"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaeFBnYXJiYWdl"}
+  - name: "test a short second header"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSQ=="}
+  - name: "list a short second header"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSQ=="}
+  - name: "decompress a short second header"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSQ=="}
+  - name: "test a bad second member"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSVABDAA0GUnbhVzR1dlQ/bgD///7M8AA2yUmHw=="}
+  - name: "list a bad second member"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSVABDAA0GUnbhVzR1dlQ/bgD///7M8AA2yUmHw=="}
+  - name: "decompress a bad second member"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSVABDAA0GUnbhVzR1dlQ/bgD///7M8AA2yUmHw=="}
+  - name: "test a bad second trailer"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSVABDAA0GUnbhVzR1dlQ/bgD///7M8AA2yUmHw0AAAAAAAAALgAAAAAAAAE="}
+  - name: "list a bad second trailer"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSVABDAA0GUnbhVzR1dlQ/bgD///7M8AA2yUmHw0AAAAAAAAALgAAAAAAAAE="}
+  - name: "decompress a bad second trailer"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSVABDAA0GUnbhVzR1dlQ/bgD///7M8AA2yUmHw0AAAAAAAAALgAAAAAAAAE="}
+  - name: "test a large dictionary"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEdADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA"}
+  - name: "list a large dictionary"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEdADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA"}
+  - name: "decompress a large dictionary"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEdADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA"}
+  - name: "test a dictionary that is no multiple of 1024"
+    args: ["lzip", "-tvvvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEtADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA"}
+  - name: "list a dictionary that is no multiple of 1024"
+    args: ["lzip", "-lvv", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEtADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA"}
+  - name: "decompress a dictionary that is no multiple of 1024"
+    args: ["lzip", "-d", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEtADCYiKRKjp//9mOAAMJBJDUDAAAAAAAAACcAAAAAAAAA"}
+  - name: "trailing data with -a"
+    args: ["lzip", "-dca", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAGdhcmJhZ2U="}
+  - name: "list trailing data with -a"
+    args: ["lzip", "-la", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAGdhcmJhZ2U="}
+  - name: "trailing data like a header with --loose-trailing"
+    args: ["lzip", "-t", "--loose-trailing", "a.lz"]
+    files:
+      - {"path": "a.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaeFBnYXJiYWdl"}
+  - name: "an empty member on the standard input"
+    args: ["lzip", "-tv"]
+    stdin64: "TFpJUAEMAIP/+///wAAAAAAAAAAAAAAAAAAAACQAAAAAAAAATFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="
+  - name: "list"
+    args: ["lzip", "-l", "ok.lz", "m.lz", "h.lz"]
+    files:
+      - {"path": "ok.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+      - {"path": "m.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSVABDAA0Gj1QK9////gCAAB6em/tAwAAAAAAAAAnAAAAAAAAAHh4"}
+      - {"path": "h.lz", "data64": "TFpJUAEMADQaPVAr3///+AIAAHp6b+0DAAAAAAAAACcAAAAAAAAA"}
+  - name: "list, verbosely"
+    args: ["lzip", "-lv", "ok.lz", "m.lz", "h.lz"]
+    files:
+      - {"path": "ok.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+      - {"path": "m.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSVABDAA0Gj1QK9////gCAAB6em/tAwAAAAAAAAAnAAAAAAAAAHh4"}
+      - {"path": "h.lz", "data64": "TFpJUAEMADQaPVAr3///+AIAAHp6b+0DAAAAAAAAACcAAAAAAAAA"}
+  - name: "list the members"
+    args: ["lzip", "-lvv", "ok.lz", "m.lz", "h.lz", "m.lz"]
+    files:
+      - {"path": "ok.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+      - {"path": "m.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAExaSVABDAA0Gj1QK9////gCAAB6em/tAwAAAAAAAAAnAAAAAAAAAHh4"}
+      - {"path": "h.lz", "data64": "TFpJUAEMADQaPVAr3///+AIAAHp6b+0DAAAAAAAAACcAAAAAAAAA"}
+  - name: "list a directory and a file that is not there"
+    args: ["lzip", "-l", "d", "x", "ok.lz"]
+    files:
+      - {"path": "ok.lz", "data64": "TFpJUAEMADQZSduFXNHV2VD9uAP///szwADbJSYfDQAAAAAAAAAuAAAAAAAAAA=="}
+      - {"path": "d", "dir": true}
+  - name: "compress to a terminal"
+    args: ["lzip", "-k", "-c", "a"]
+    terminal: {"stdout": true}
+    files:
+      - {"path": "a", "data": "abc"}
+  - name: "decompress a terminal"
+    args: ["lzip", "-d"]
+    terminal: {"stdin": true}

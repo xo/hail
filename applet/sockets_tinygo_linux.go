@@ -367,10 +367,13 @@ func (c *fdConn) Read(p []byte) (int, error) {
 	}
 }
 
+// Write sends p. A peer that is gone gives the error EPIPE, as under Go, and
+// not SIGPIPE. The signal ends a program by TinyGo, and so one client could
+// end a whole server.
 func (c *fdConn) Write(p []byte) (int, error) {
 	written := 0
 	for written < len(p) {
-		n, err := unix.Write(c.fd, p[written:])
+		n, err := unix.SendmsgN(c.fd, p[written:], nil, nil, unix.MSG_NOSIGNAL)
 		if err == unix.EINTR {
 			continue
 		}

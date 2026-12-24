@@ -3275,3 +3275,21 @@ cases:
       foo
       y
     mode: "644"
+- name: no count with -q
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      b
+    mode: "644"
+- name: no names with -q
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      b
+    mode: "644"

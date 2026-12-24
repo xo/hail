@@ -857,7 +857,7 @@ func (p *pager) open(i int) (*doc, error) {
 	if p.docs[i] != nil {
 		return p.docs[i], nil
 	}
-	d, err := openDoc(p.inv, p.names[i], &p.stdin)
+	d, err := openDoc(p.inv, p.names[i], &p.stdin, p.filter)
 	if err == nil && !d.pipe && p.isBinary(d) {
 		c := p.query(fmt.Sprintf("%q may be a binary file.  See it anyway? ", p.names[i]))
 		if c != 'y' && c != 'Y' {

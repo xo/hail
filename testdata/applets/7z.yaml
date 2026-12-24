@@ -1,0 +1,730 @@
+# The cases of the applet 7z (D51). internal/cmd/appletgolden records the
+# answers of 7-Zip 26.06 to them in golden/7z.yaml, without the copyright and
+# the facts of the machine in its first lines. The packed bytes of the applet
+# can differ from those of 7-Zip (D63), and 7z prints the size of an archive.
+# So a case that writes an archive stores the data (-mx0 -mhc=off), or writes
+# nothing (-bso0), and has its archive outside the working folder, as
+# ../a.7z. The unit tests check the round trips. A tmpfs lists the newest file
+# first, so each case makes the files of a folder in the reverse order of
+# their names. 7-Zip made the archives in this file, from a tree with the
+# times of 2020-02-03 and the password "secret", or "pw" for e.zip.
+cases:
+  - name: "add a folder"
+    args: ["7z", "a", "../a.7z", "t", "-mx0", "-mhc=off"]
+    env: [TZ=UTC]
+    files: &f1
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+  - name: "add files"
+    args: ["7z", "a", "../a.7z", "t/a", "t/d/b", "-mx0", "-mhc=off"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add everything"
+    args: ["7z", "a", "../a.7z", "-mx0", "-mhc=off"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with the names"
+    args: ["7z", "a", "../a.7z", "t", "-bb1", "-mx0", "-mhc=off"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add a name that does not exist"
+    args: ["7z", "a", "../a.7z", "nope", "t/a", "-mx0", "-mhc=off"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add only a name that does not exist"
+    args: ["7z", "a", "../a.7z", "nope", "-mx0", "-mhc=off"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with wildcards"
+    args: ["7z", "a", "../a.7z", "-bb1", "-r", "*b", "t/?", "-mx0", "-mhc=off"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "leave files out"
+    args: ["7z", "a", "../a.7z", "t", "-bb1", "-xr!b", "-x!t/n", "-mx0", "-mhc=off"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add from a list"
+    args: ["7z", "a", "../a.7z", "@l", "-bb1", "-mx0", "-mhc=off"]
+    env: [TZ=UTC]
+    files: &f2
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+      - {path: "l", data: "t/a\n\"t/d/b\"\n\n"}
+  - name: "add from a list that does not exist"
+    args: ["7z", "a", "../a.7z", "@l", "-mx0", "-mhc=off"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "a name with an at sign after --"
+    args: ["7z", "a", "../a.7z", "-bb1", "-mx0", "-mhc=off", "--", "@l"]
+    env: [TZ=UTC]
+    files: &f3
+      - {path: "@l", data: "x\n"}
+  - name: "add and delete the files"
+    args: ["7z", "a", "../a.7z", "t/d", "t/a", "-sdel", "-mx0", "-mhc=off"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add in silence"
+    args: ["7z", "a", "../a.7z", "t", "-bso0"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with LZMA in silence"
+    args: ["7z", "a", "../a.7z", "t", "-m0=lzma", "-mx9", "-bso0"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "a new archive gets an extension"
+    args: ["7z", "a", "../a", "t/a", "-mx0", "-mhc=off"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "a new zip"
+    args: ["7z", "a", "-tzip", "../a", "t", "-bb1", "-mx0"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "a new tar"
+    args: ["7z", "a", "../a.tar", "t", "-bb1"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "a new gzip of two files"
+    args: ["7z", "a", "../a.gz", "t/a", "t/z"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add the standard input"
+    args: ["7z", "a", "../a.7z", "-siname", "-bb1", "-mx0", "-mhc=off"]
+    env: [TZ=UTC]
+    stdin: "hello\n"
+  - name: "7z cannot go to the standard output"
+    args: ["7z", "a", "x", "-t7z", "t/a", "-so"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "duplicate names"
+    args: ["7z", "a", "../a.7z", "./t/a", "a", "-mx0", "-mhc=off"]
+    env: [TZ=UTC]
+    files: &f4
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+      - {path: "a", data: "x"}
+  - name: "a bad level"
+    args: ["7z", "a", "../a.7z", "t/a", "-mx=foo"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "a bad method"
+    args: ["7z", "a", "../a.7z", "t/a", "-m0=foo"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "a bad property"
+    args: ["7z", "a", "../a.7z", "t/a", "-mfoo=1"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "store links"
+    args: ["7z", "a", "../a.7z", "t", "-snl", "-bb1", "-mx0", "-mhc=off"]
+    env: [TZ=UTC]
+    files: &f5
+      - {path: "t", dir: true}
+      - {path: "t/l", link: "a"}
+      - {path: "t/a", data: "a\n"}
+  - name: "delete a file"
+    args: ["7z", "d", "a.7z", "t/a", "-bb3", "-mx0", "-mhc=off"]
+    env: [TZ=UTC]
+    files: &f6
+      - {path: "a.7z", data64: "N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA="}
+  - name: "delete a file that is not there"
+    args: ["7z", "d", "a.7z", "nope", "-mx0", "-mhc=off"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "delete by wildcard"
+    args: ["7z", "d", "a.7z", "-r", "*a", "-mx0", "-mhc=off"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "delete from an archive that does not exist"
+    args: ["7z", "d", "../b.7z", "x", "-mhc=off"]
+    env: [TZ=UTC]
+  - name: "rename"
+    args: ["7z", "rn", "a.7z", "t/a", "t/q", "-mhc=off"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "rename a folder"
+    args: ["7z", "rn", "a.7z", "t", "u", "-mhc=off", "-bb3"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "rename with one name"
+    args: ["7z", "rn", "a.7z", "t/a"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "rename in an archive that does not exist"
+    args: ["7z", "rn", "../b.7z", "x", "y"]
+    env: [TZ=UTC]
+  - name: "change a file that is no archive"
+    args: ["7z", "a", "a.7z", "b"]
+    env: [TZ=UTC]
+    files: &f7
+      - {path: "a.7z", data: "no archive\n"}
+      - {path: "b", data: "b\n"}
+  - name: "change an archive with more data"
+    args: ["7z", "a", "a.7z", "b"]
+    env: [TZ=UTC]
+    files: &f8
+      - {path: "a.7z", data64: "N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAB0YWlsCg=="}
+      - {path: "b", data: "b\n"}
+  - name: "list lzma2"
+    args: ["7z", "l", "a.7z"]
+    env: [TZ=UTC]
+    files: &f9
+      - {path: "a.7z", data64: "N3q8ryccAAS6hkSjigAAAAAAAAAhAAAAAAAAAE8fILPgAEwADF0AMIKIZri1KZb51MBgAAAAgTMHrg/PObAMB8hDf0Gx+v4jr3FxmJi/zYrtq0gFnNzdLN2nVbP1bElMFiTQ/Y0pTxkjJb4JxIEeEvxPPeztny02q0cQcSkd+WwOQ26cDRSNofK1Z/egu6e8NKTkkPNK78YbSDR2mx5RXCeyy/9DTGX4AAAXBhQBCXYABwsBAAEjAwEBBV0AEAAADIDaCgFOnU6UAAA="}
+  - name: "list every property of lzma2"
+    args: ["7z", "l", "-slt", "a.7z"]
+    env: [TZ=UTC]
+    files: *f9
+  - name: "test lzma2"
+    args: ["7z", "t", "a.7z"]
+    env: [TZ=UTC]
+    files: *f9
+  - name: "extract lzma2"
+    args: ["7z", "x", "a.7z", "-oo"]
+    env: [TZ=UTC]
+    files: *f9
+  - name: "list lzma"
+    args: ["7z", "l", "a.7z"]
+    env: [TZ=UTC]
+    files: &f10
+      - {path: "a.7z", data64: "N3q8ryccAATfsZeRhwAAAAAAAAAhAAAAAAAAADIZitMAMIKIZri1KZb51MBgAACBMweuD86xsaEJKq7VYmTbT6ScUZgImLi2S/Mr1zqMe09mok8d6sxKPQUpzw+H+gUvZjiPRYzmiyTlSSv375XcSwH4CLHEM678CpMD0oIRx5GXZLsDTeu3IJaDSoWuLqHjIoBlm6bjVXJgfw8JF6cE1xYhLopcAAAXBg0BCXoABwsBAAEjAwEBBV0AEAAADIDaCgG+JpQnAAA="}
+  - name: "list every property of lzma"
+    args: ["7z", "l", "-slt", "a.7z"]
+    env: [TZ=UTC]
+    files: *f10
+  - name: "test lzma"
+    args: ["7z", "t", "a.7z"]
+    env: [TZ=UTC]
+    files: *f10
+  - name: "extract lzma"
+    args: ["7z", "x", "a.7z", "-oo"]
+    env: [TZ=UTC]
+    files: *f10
+  - name: "list copy"
+    args: ["7z", "l", "a.7z"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "list every property of copy"
+    args: ["7z", "l", "-slt", "a.7z"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "test copy"
+    args: ["7z", "t", "a.7z"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "extract copy"
+    args: ["7z", "x", "a.7z", "-oo"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "list bcj"
+    args: ["7z", "l", "a.7z"]
+    env: [TZ=UTC]
+    files: &f11
+      - {path: "a.7z", data64: "N3q8ryccAARNXJSGjwAAAAAAAAAhAAAAAAAAAHmisCjgAEwADF0AMIKIZri1KZb51MBgAAAAgTMHrg/PObAMB7DD2i1te3N/va/U0u0quJa3T0zPKqjG6j5/1+Faocg2kj0V3kKhbrfBCFdCP+5kBlB7EDq2VTykiryXmD5MBYrApz/rYgqMTRgybm3ys2oGLzwhk7cz9dsl+vwU6RTJGZuC7ugla1mQmuwtiDMAABcGFAEJewAHCwEAASMDAQEFXQAQAAAMgNoKAees228AAA=="}
+  - name: "list every property of bcj"
+    args: ["7z", "l", "-slt", "a.7z"]
+    env: [TZ=UTC]
+    files: *f11
+  - name: "test bcj"
+    args: ["7z", "t", "a.7z"]
+    env: [TZ=UTC]
+    files: *f11
+  - name: "extract bcj"
+    args: ["7z", "x", "a.7z", "-oo"]
+    env: [TZ=UTC]
+    files: *f11
+  - name: "list delta"
+    args: ["7z", "l", "a.7z"]
+    env: [TZ=UTC]
+    files: &f12
+      - {path: "a.7z", data64: "N3q8ryccAARTSKbqkgAAAAAAAAAiAAAAAAAAAITqe/4AMIJ8Bbi20qpCXTnEvUAAAACBMweuD87ysgwHsMPam2yzhKTWSOnDoa4ecm4XGcWsgj1HTkqfUKbZkGQHztD/Yd4fr8H3yGIZr84vloLD+v7FrJ/czA2LkJ0CHwdilgNFIJRXSn0NOMAYqUKMimfLXvaHz5KY/xGWZ5eoEzw7k7LkhjvAjzQa/YgdV7KkzjQAABcGEAEJgIIABwsBAAEjAwEBBV0AEAAADIDqCgGMxJT8AAA="}
+  - name: "list every property of delta"
+    args: ["7z", "l", "-slt", "a.7z"]
+    env: [TZ=UTC]
+    files: *f12
+  - name: "test delta"
+    args: ["7z", "t", "a.7z"]
+    env: [TZ=UTC]
+    files: *f12
+  - name: "extract delta"
+    args: ["7z", "x", "a.7z", "-oo"]
+    env: [TZ=UTC]
+    files: *f12
+  - name: "list deflate"
+    args: ["7z", "l", "a.7z"]
+    env: [TZ=UTC]
+    files: &f13
+      - {path: "a.7z", data64: "N3q8ryccAAQY3cyDiQAAAAAAAAAhAAAAAAAAANy/fWatwTEBAAAAgrCfltA/hCXcxA+KAQAAgTMHrg/PObAMB8hDbALXhTqWhNXcJ5y1k8eWMJ5Ly1Q+HLt3P47JNZUr94ARauenzsm5dnwGbGDBeUWxmTmgLXdVx1gj2LZMDOlCX8brrKOkmGKCjK2xheg32vJDqyaty8pdGzR/o8ZAIRFulGT6WnAAABcGFAEJdQAHCwEAASMDAQEFXQAQAAAMgNoKARFiO2gAAA=="}
+  - name: "list every property of deflate"
+    args: ["7z", "l", "-slt", "a.7z"]
+    env: [TZ=UTC]
+    files: *f13
+  - name: "test deflate"
+    args: ["7z", "t", "a.7z"]
+    env: [TZ=UTC]
+    files: *f13
+  - name: "extract deflate"
+    args: ["7z", "x", "a.7z", "-oo"]
+    env: [TZ=UTC]
+    files: *f13
+  - name: "list bzip2"
+    args: ["7z", "l", "a.7z"]
+    env: [TZ=UTC]
+    files: &f14
+      - {path: "a.7z", data64: "N3q8ryccAAS4WPooowAAAAAAAAAhAAAAAAAAAO6czxZCWmg5MUFZJlNZmrlO6wAAAkUAABAIADAAIAAiHqfqgwwS2Xi7kinChITVyndYAACBMweuD9Dij7yfP0c759F2vJ6thGYauxs344igqWvZkf81D6bBUnJqo06Jl8q6tpcMXkaRRg1/5yyHeU6F1aGNs/chu9VAo5yxYRF+2HRtxpvDxtLysoehGAzsbmQGP2r9d/6rSeBt2fFgS6tJIEaHvAAAFwYuAQl1AAcLAQABIwMBAQVdABAAAAyA2goBhF7BRwAA"}
+  - name: "list every property of bzip2"
+    args: ["7z", "l", "-slt", "a.7z"]
+    env: [TZ=UTC]
+    files: *f14
+  - name: "test bzip2"
+    args: ["7z", "t", "a.7z"]
+    env: [TZ=UTC]
+    files: *f14
+  - name: "extract bzip2"
+    args: ["7z", "x", "a.7z", "-oo"]
+    env: [TZ=UTC]
+    files: *f14
+  - name: "list arm64"
+    args: ["7z", "l", "a.7z"]
+    env: [TZ=UTC]
+    files: &f15
+      - {path: "a.7z", data64: "N3q8ryccAAS9S1F0jgAAAAAAAAAhAAAAAAAAALt4syLgAEwADF0AMIKIZri1KZb51MBgAAAAgTMHrg/PObAMB7DD2i1tezY1oiiBNx3N0xOZrRmQuA3IWfNiyL0zXUjcY8ONbuByqnDVPVvNupyMnZl/QAZLKui1bMg3AHo8g4DzJI58n/UvivpGV7zTfT2ElwHBGR3XPXkgQKNlSHuupM2zuehNBMQ3BC+xLAAAFwYUAQl6AAcLAQABIwMBAQVdABAAAAyA2goBNAYznQAA"}
+  - name: "list every property of arm64"
+    args: ["7z", "l", "-slt", "a.7z"]
+    env: [TZ=UTC]
+    files: *f15
+  - name: "test arm64"
+    args: ["7z", "t", "a.7z"]
+    env: [TZ=UTC]
+    files: *f15
+  - name: "extract arm64"
+    args: ["7z", "x", "a.7z", "-oo"]
+    env: [TZ=UTC]
+    files: *f15
+  - name: "list bcj2"
+    args: ["7z", "l", "a.7z"]
+    env: [TZ=UTC]
+    files: &f16
+      - {path: "a.7z", data64: "N3q8ryccAAT4vQNUqgAAAAAAAAAiAAAAAAAAABtPBU0AMIKIZri1KZb51MBgAAAAAAAAAAAAAAAAAAAAAACBMweubb8n7vZrMpOyGqt4L4zr+G54GXOjMhD7QIaZr/29EFu32xH1GDCRw5x9Ltfaa3nKTNbEyGvSJuS86dr5beCZN1nbLYW/o43uNXmZM98kCGGBrE7v4VU2J3IzGDdn4xtvCBN4hoA6AC/e2ZEYAkF/3CjE2BPxZmU2Ehu3Yy9W7afUZlh2lQQAABcGHAEJgI4ABwsBAAEjAwEBBV0AEAAADIEKCgGkFFdqAAA="}
+  - name: "list every property of bcj2"
+    args: ["7z", "l", "-slt", "a.7z"]
+    env: [TZ=UTC]
+    files: *f16
+  - name: "test bcj2"
+    args: ["7z", "t", "a.7z"]
+    env: [TZ=UTC]
+    files: *f16
+  - name: "extract bcj2"
+    args: ["7z", "x", "a.7z", "-oo"]
+    env: [TZ=UTC]
+    files: *f16
+  - name: "list ppmd"
+    args: ["7z", "l", "a.7z"]
+    env: [TZ=UTC]
+    files: &f17
+      - {path: "a.7z", data64: "N3q8ryccAAT+BKFnhgAAAAAAAAAhAAAAAAAAAFlffhkAYKmHUnVdWrENIjAAAIEzB64PzpwGxQkqrtViZvpcyoJ+zXwn7ID2bJAWdURL7U0Sujg0MaJImYVTkjQkVmIQ1kYSoyg0X2vxanyLKwxNbEOtggbVsRokEufcdxbS0sbODlTk8MeVsEUAXLjgLgYGylfM5Woz10PmXtRo1/KOkI5cCx4AABcGDAEJegAHCwEAASMDAQEFXQAQAAAMgNoKAb4Yeq0AAA=="}
+  - name: "list every property of ppmd"
+    args: ["7z", "l", "-slt", "a.7z"]
+    env: [TZ=UTC]
+    files: *f17
+  - name: "list nosolid"
+    args: ["7z", "l", "a.7z"]
+    env: [TZ=UTC]
+    files: &f18
+      - {path: "a.7z", data64: "N3q8ryccAARkunlbkAAAAAAAAAAhAAAAAAAAAH2whhUBAAFhCgDgAEcAB10AMO5kCgAAAAABAAJiYgoAAACBMweuT56tVjAi39xgpscnDVroWbfedJqzrpgH6R0PbhTkE2NvL0AKEE4cfWPPaVHl5WjKGDoQ4HVlRynu1TfzPwaOlRciBkoFASLdrnVX2I2+WLu06odZYURvxSVOfZRilTIIAccqrUqJ7hPgaUEeAAAXBhwBCXQABwsBAAEjAwEBBV0AEAAADIDaCgE/coJIAAA="}
+  - name: "list every property of nosolid"
+    args: ["7z", "l", "-slt", "a.7z"]
+    env: [TZ=UTC]
+    files: *f18
+  - name: "test nosolid"
+    args: ["7z", "t", "a.7z"]
+    env: [TZ=UTC]
+    files: *f18
+  - name: "extract nosolid"
+    args: ["7z", "x", "a.7z", "-oo"]
+    env: [TZ=UTC]
+    files: *f18
+  - name: "list link"
+    args: ["7z", "l", "a.7z"]
+    env: [TZ=UTC]
+    files: &f19
+      - {path: "a.7z", data64: "N3q8ryccAASG9ed9hQAAAAAAAAAhAAAAAAAAAMCFQXMBAA1hCi9ldGNhLi4vLi4veAAAAIEzB64PzxYxDAfIQ39Bsfr931/lO+589PjrftzFpSDMEw/vq4jufVn6Io1/os2I/ZPKF4KPbUWJoA7v1j9M7zONJqmB1hXOCpLz3XlVrQf+wcEjQHERPcs6AcA84uxG4Kl5eIyCvIWcxNmLi2VgcgAAFwYSAQlzAAcLAQABIwMBAQVdABAAAAyAsgoBKCARegAA"}
+  - name: "list every property of link"
+    args: ["7z", "l", "-slt", "a.7z"]
+    env: [TZ=UTC]
+    files: *f19
+  - name: "extract links"
+    args: ["7z", "x", "a.7z", "-oo"]
+    env: [TZ=UTC]
+    files: *f19
+  - name: "list encrypted data"
+    args: ["7z", "l", "-slt", "a.7z"]
+    env: [TZ=UTC]
+    files: &f20
+      - {path: "a.7z", data64: "N3q8ryccAAQetO5JrgAAAAAAAAAiAAAAAAAAADK9Jp1x/JV6TdyErDTDLQ4y0X+xGmnwkDILv+7kQ0JR2/AYMwAAgTMHrg/QDrA8nzkQnJ+m1TPasi6wdOT/5bKD9d6X3o5of6p0aqZboFQDXnN3UwWHnr8FJOeZjP2R5wsFPpTjWMTxzQ8HMGbDYgsE/q+FwXHVPtb/HhNUxgOPgrxh9uJc6fIdxBGJt00VtiogA8xeKMLf4mLrRytulRIcQR9HCKxmJ51vFRtDOiatAAAXBiABCYCOAAcLAQABIwMBAQVdABAAAAyA6goBonKMsQAA"}
+  - name: "list an encrypted header"
+    args: ["7z", "l", "-slt", "a.7z", "-psecret"]
+    env: [TZ=UTC]
+    files: &f21
+      - {path: "a.7z", data64: "N3q8ryccAASBpTsEsAAAAAAAAAA+AAAAAAAAAOcCDYFjLREBxSm8eSMlWSJoeN2if3+ifvV6ewLDMA0XIHWSVr+XAw7fXmVnndsLk0l/7ah+FNuN9Oj6qmEvBJg7GtopeZKCFmJ3ejMyj+VRDsIxmzGNPU3UQKAUNdB/5Gj+k1yXrmlRdyg+54MlechFcLkPszc/bpXDcqmOcLxtoUpffpHohVXolUu+sD45rxO+tjLwLN3E+6KLyAepNci13FUcFN1WdRK1arLdU/11iriebRcGIAEJgJAABwsBAAIkBvEHARJTDzBpaFox0tyeH8I6zN7lLM0jAwEBBV0AEAAAAQAMgI6A6goB4bMCYAAA"}
+  - name: "list an encrypted header with a wrong password"
+    args: ["7z", "l", "a.7z", "-pno"]
+    env: [TZ=UTC]
+    files: *f21
+  - name: "test an encrypted header without a password"
+    args: ["7z", "t", "a.7z"]
+    env: [TZ=UTC]
+    files: *f21
+  - name: "test an encrypted header with the password at the prompt"
+    args: ["7z", "t", "a.7z"]
+    env: [TZ=UTC]
+    stdin: "secret\n"
+    files: *f21
+  - name: "extract encrypted data"
+    args: ["7z", "x", "a.7z", "-psecret"]
+    env: [TZ=UTC]
+    files: *f20
+  - name: "extract encrypted data with a wrong password"
+    args: ["7z", "x", "a.7z", "-pno", "-oo"]
+    env: [TZ=UTC]
+    files: *f20
+  - name: "list without the first lines"
+    args: ["7z", "l", "-ba", "a.7z"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "list one name"
+    args: ["7z", "l", "a.7z", "t/a"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "list a name in the folders below"
+    args: ["7z", "l", "a.7z", "b", "-r"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "list a name that is not there"
+    args: ["7z", "l", "a.7z", "nope"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "list an archive that does not exist"
+    args: ["7z", "l", "nope.7z"]
+    env: [TZ=UTC]
+  - name: "list two archives"
+    args: ["7z", "l", "a.7z", "-ai!b.7z"]
+    env: [TZ=UTC]
+    files: &f22
+      - {path: "b.7z", data64: "N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA="}
+      - {path: "a.7z", data64: "N3q8ryccAATfsZeRhwAAAAAAAAAhAAAAAAAAADIZitMAMIKIZri1KZb51MBgAACBMweuD86xsaEJKq7VYmTbT6ScUZgImLi2S/Mr1zqMe09mok8d6sxKPQUpzw+H+gUvZjiPRYzmiyTlSSv375XcSwH4CLHEM678CpMD0oIRx5GXZLsDTeu3IJaDSoWuLqHjIoBlm6bjVXJgfw8JF6cE1xYhLopcAAAXBg0BCXoABwsBAAEjAwEBBV0AEAAADIDaCgG+JpQnAAA="}
+  - name: "the case of the command and the switches"
+    args: ["7z", "L", "a.7z", "-BA"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "list z.zip"
+    args: ["7z", "l", "z.zip"]
+    env: [TZ=UTC]
+    files: &f23
+      - {path: "z.zip", data64: "UEsDBBQAAAAAAKQgQ1AAAAAAAAAAAAAAAAACAAAAdC9QSwMECgAAAAAApCBDUAeh6t0CAAAAAgAAAAMAAAB0L2FhClBLAwQUAAAACACkIENQ9iUBnBEAAABIAAAAAwAAAHQvY63BsQAAAACAsD/L/CWSaPNBUEsDBBQAAAAAAKQgQ1AAAAAAAAAAAAAAAAAEAAAAdC9kL1BLAwQKAAAAAACkIENQZyYMAwMAAAADAAAABQAAAHQvZC9iYmIKUEsDBBQAAAAAAKQgQ1AAAAAAAAAAAAAAAAAEAAAAdC9uL1BLAwQKAAAAAACkIENQAAAAAAAAAAAAAAAAAwAAAHQvelBLAQI/AxQAAAAAAKQgQ1AAAAAAAAAAAAAAAAACACQAAAAAAAAAEIDtQQAAAAB0LwoAIAAAAAAAAQAYACKulB5H2tUBAAAAAAAAAAAAAAAAAAAAAFBLAQI/AwoAAAAAAKQgQ1AHoerdAgAAAAIAAAADACQAAAAAAAAAIICkgSAAAAB0L2EKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMUAAAACACkIENQ9iUBnBEAAABIAAAAAwAkAAAAAAAAACCA7YFDAAAAdC9jCgAgAAAAAAABABgAIq6UHkfa1QEAAAAAAAAAAAAAAAAAAAAAUEsBAj8DFAAAAAAApCBDUAAAAAAAAAAAAAAAAAQAJAAAAAAAAAAQgO1BdQAAAHQvZC8KACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMKAAAAAACkIENQZyYMAwMAAAADAAAABQAkAAAAAAAAACCAgIGXAAAAdC9kL2IKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMUAAAAAACkIENQAAAAAAAAAAAAAAAABAAkAAAAAAAAABCA7UG9AAAAdC9uLwoAIAAAAAAAAQAYACKulB5H2tUBAAAAAAAAAAAAAAAAAAAAAFBLAQI/AwoAAAAAAKQgQ1AAAAAAAAAAAAAAAAADACQAAAAAAAAAIICkgd8AAAB0L3oKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwUGAAAAAAcABwBWAgAAAAEAAAAA"}
+  - name: "list every property of z.zip"
+    args: ["7z", "l", "-slt", "z.zip"]
+    env: [TZ=UTC]
+    files: *f23
+  - name: "test z.zip"
+    args: ["7z", "t", "z.zip", "-ppw", "-bb1"]
+    env: [TZ=UTC]
+    files: *f23
+  - name: "extract z.zip"
+    args: ["7z", "x", "z.zip", "-oo", "-ppw"]
+    env: [TZ=UTC]
+    files: *f23
+  - name: "list e.zip"
+    args: ["7z", "l", "e.zip"]
+    env: [TZ=UTC]
+    files: &f24
+      - {path: "e.zip", data64: "UEsDBBQAAQAAAKQgQ1AHoerdDgAAAAIAAAADAAAAdC9hjheg/kIRZm9/0s9kwM9QSwMEFAAAAAAApCBDUAAAAAAAAAAAAAAAAAQAAAB0L2QvUEsDBBQAAQAAAKQgQ1BnJgwDDwAAAAMAAAAFAAAAdC9kL2LE8mNUuXPov8Yns/YoTk5QSwECPwMUAAEAAACkIENQB6Hq3Q4AAAACAAAAAwAkAAAAAAAAACCApIEAAAAAdC9hCgAgAAAAAAABABgAIq6UHkfa1QEAAAAAAAAAAAAAAAAAAAAAUEsBAj8DFAAAAAAApCBDUAAAAAAAAAAAAAAAAAQAJAAAAAAAAAAQgO1BLwAAAHQvZC8KACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwECPwMUAAEAAACkIENQZyYMAw8AAAADAAAABQAkAAAAAAAAACCAgIFRAAAAdC9kL2IKACAAAAAAAAEAGAAirpQeR9rVAQAAAAAAAAAAAAAAAAAAAABQSwUGAAAAAAMAAwACAQAAgwAAAAAA"}
+  - name: "list every property of e.zip"
+    args: ["7z", "l", "-slt", "e.zip"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "test e.zip"
+    args: ["7z", "t", "e.zip", "-ppw", "-bb1"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "extract e.zip"
+    args: ["7z", "x", "e.zip", "-oo", "-ppw"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "list t.tar"
+    args: ["7z", "l", "t.tar"]
+    env: [TZ=UTC]
+    files: &f25
+      - {path: "t.tar", data64: "dC8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAwMDA3NTUAMDAwMDAwMAAwMDAwMDAwADAwMDAwMDAwMDAwADEzNjE1NzE1NzYyADAwNjIyNAAgNQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB1c3RhciAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0L2EAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAwMDY0NAAwMDAwMDAwADAwMDAwMDAAMDAwMDAwMDAwMDIAMTM2MTU3MTU3NjIAMDA2MzU3ACAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHVzdGFyICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGEKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdC9jAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAwMDA3NTUAMDAwMDAwMAAwMDAwMDAwADAwMDAwMDAwMTEwADEzNjE1NzE1NzYyADAwNjM2NAAgMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB1c3RhciAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHQvZC8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwMDAwNzU1ADAwMDAwMDAAMDAwMDAwMAAwMDAwMDAwMDAwMAAxMzYxNTcxNTc2MgAwMDY0NDcAIDUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdXN0YXIgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdC9kL2IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAwMDA2MDAAMDAwMDAwMAAwMDAwMDAwADAwMDAwMDAwMDAzADEzNjE1NzE1NzYyADAwNjU3NAAgMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB1c3RhciAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABiYgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHQvbi8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwMDAwNzU1ADAwMDAwMDAAMDAwMDAwMAAwMDAwMDAwMDAwMAAxMzYxNTcxNTc2MgAwMDY0NjEAIDUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdXN0YXIgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdC96AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAwMDA2NDQAMDAwMDAwMAAwMDAwMDAwADAwMDAwMDAwMDAwADEzNjE1NzE1NzYyADAwNjQwNgAgMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB1c3RhciAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}
+  - name: "list every property of t.tar"
+    args: ["7z", "l", "-slt", "t.tar"]
+    env: [TZ=UTC]
+    files: *f25
+  - name: "test t.tar"
+    args: ["7z", "t", "t.tar", "-ppw", "-bb1"]
+    env: [TZ=UTC]
+    files: *f25
+  - name: "extract t.tar"
+    args: ["7z", "x", "t.tar", "-oo", "-ppw"]
+    env: [TZ=UTC]
+    files: *f25
+  - name: "list a.gz"
+    args: ["7z", "l", "a.gz"]
+    env: [TZ=UTC]
+    files: &f26
+      - {path: "a.gz", data64: "H4sICPKbN14EA2MArcGxAAAAAICwP8v8JZJo80H2JQGcSAAAAA=="}
+  - name: "list every property of a.gz"
+    args: ["7z", "l", "-slt", "a.gz"]
+    env: [TZ=UTC]
+    files: *f26
+  - name: "test a.gz"
+    args: ["7z", "t", "a.gz", "-ppw", "-bb1"]
+    env: [TZ=UTC]
+    files: *f26
+  - name: "extract a.gz"
+    args: ["7z", "x", "a.gz", "-oo", "-ppw"]
+    env: [TZ=UTC]
+    files: *f26
+  - name: "list a.xz"
+    args: ["7z", "l", "a.xz"]
+    env: [TZ=UTC]
+    files: &f27
+      - {path: "a.xz", data64: "/Td6WFoAAAFpIt42AgAhAQAAAAA3J5fW4ABHAAddADDuZAoAAAAAAPYlAZwAAR9IF3LblZBCmQ0BAAAAAAFZWg=="}
+  - name: "list every property of a.xz"
+    args: ["7z", "l", "-slt", "a.xz"]
+    env: [TZ=UTC]
+    files: *f27
+  - name: "test a.xz"
+    args: ["7z", "t", "a.xz", "-ppw", "-bb1"]
+    env: [TZ=UTC]
+    files: *f27
+  - name: "extract a.xz"
+    args: ["7z", "x", "a.xz", "-oo", "-ppw"]
+    env: [TZ=UTC]
+    files: *f27
+  - name: "list a.bz2"
+    args: ["7z", "l", "a.bz2"]
+    env: [TZ=UTC]
+    files: &f28
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWabD4oAAAALFAAAQCAAgACAAISMGY6DC7kinChIU2HxQAA=="}
+  - name: "list every property of a.bz2"
+    args: ["7z", "l", "-slt", "a.bz2"]
+    env: [TZ=UTC]
+    files: *f28
+  - name: "test a.bz2"
+    args: ["7z", "t", "a.bz2", "-ppw", "-bb1"]
+    env: [TZ=UTC]
+    files: *f28
+  - name: "extract a.bz2"
+    args: ["7z", "x", "a.bz2", "-oo", "-ppw"]
+    env: [TZ=UTC]
+    files: *f28
+  - name: "extract a zip with a wrong password"
+    args: ["7z", "x", "e.zip", "-oo", "-pno"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "extract gzip from the standard input to the standard output"
+    args: ["7z", "x", "-tgzip", "-si", "-so"]
+    env: [TZ=UTC]
+    stdin64: "H4sICPKbN14EA2MArcGxAAAAAICwP8v8JZJo80H2JQGcSAAAAA=="
+  - name: "test with the names"
+    args: ["7z", "t", "-bb3", "a.7z", "t/c", "t/n"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "test a cut archive"
+    args: ["7z", "t", "a.7z"]
+    env: [TZ=UTC]
+    files: &f29
+      - {path: "a.7z", data64: "N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh"}
+  - name: "list a cut archive"
+    args: ["7z", "l", "a.7z"]
+    env: [TZ=UTC]
+    files: *f29
+  - name: "test a damaged archive"
+    args: ["7z", "t", "a.7z"]
+    env: [TZ=UTC]
+    files: &f30
+      - {path: "a.7z", data64: "N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thWGFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA="}
+  - name: "extract a damaged archive"
+    args: ["7z", "x", "a.7z", "-oo"]
+    env: [TZ=UTC]
+    files: *f30
+  - name: "test an archive with more data"
+    args: ["7z", "t", "a.7z"]
+    env: [TZ=UTC]
+    files: &f31
+      - {path: "a.7z", data64: "N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAB0YWlsCg=="}
+  - name: "list an archive with more data"
+    args: ["7z", "l", "a.7z"]
+    env: [TZ=UTC]
+    files: *f31
+  - name: "test a file that is no archive"
+    args: ["7z", "t", "a.txt"]
+    env: [TZ=UTC]
+    files: &f32
+      - {path: "a.txt", data: "no archive\n"}
+  - name: "test a file with a wrong extension"
+    args: ["7z", "t", "a.zip"]
+    env: [TZ=UTC]
+    files: &f33
+      - {path: "a.zip", data64: "N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA="}
+  - name: "test with a wrong type"
+    args: ["7z", "t", "a.7z", "-tzip"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "test with an unknown type"
+    args: ["7z", "t", "a.7z", "-tfoo"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "test an empty file"
+    args: ["7z", "t", "a.7z"]
+    env: [TZ=UTC]
+    files: &f34
+      - {path: "a.7z", data: ""}
+  - name: "test with checksums"
+    args: ["7z", "t", "a.7z", "-scrcSHA1", "-scrcCRC32"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "test two archives"
+    args: ["7z", "t", "a.7z", "-ai!b.7z"]
+    env: [TZ=UTC]
+    files: &f35
+      - {path: "b.7z", data64: "N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thWGFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA="}
+      - {path: "a.7z", data64: "N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA="}
+  - name: "extract one name"
+    args: ["7z", "x", "a.7z", "t/d/b", "-oo", "-bb1"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "extract without the paths"
+    args: ["7z", "e", "a.7z", "-oo", "-bb1"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "extract into the working folder"
+    args: ["7z", "x", "a.7z", "t/a"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "extract into a folder of the name of the archive"
+    args: ["7z", "x", "a.7z", "-o*", "t/a"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "extract without the first folder"
+    args: ["7z", "x", "a.7z", "-spe", "-ot"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "extract to the standard output"
+    args: ["7z", "x", "-so", "a.7z", "t/a", "t/d/b"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "extract a name that is not there"
+    args: ["7z", "x", "a.7z", "nope"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "extract into a file"
+    args: ["7z", "x", "a.7z", "-of"]
+    env: [TZ=UTC]
+    files: &f36
+      - {path: "a.7z", data64: "N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA="}
+      - {path: "f", data: "x"}
+  - name: "extract over a file with -y"
+    args: ["7z", "x", "a.7z", "-y", "-bb2"]
+    env: [TZ=UTC]
+    files: &f37
+      - {path: "a.7z", data64: "N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA="}
+      - {path: "t", dir: true}
+      - {path: "t/a", data: "old\n"}
+  - name: "extract over a file with -aoa"
+    args: ["7z", "x", "a.7z", "-aoa", "-bb2"]
+    env: [TZ=UTC]
+    files: *f37
+  - name: "extract over a file with -aos"
+    args: ["7z", "x", "a.7z", "-aos", "-bb2"]
+    env: [TZ=UTC]
+    files: *f37
+  - name: "extract over a file with -aou"
+    args: ["7z", "x", "a.7z", "-aou", "-bb2"]
+    env: [TZ=UTC]
+    files: *f37
+  - name: "extract over a file with -aot"
+    args: ["7z", "x", "a.7z", "-aot", "-bb2"]
+    env: [TZ=UTC]
+    files: *f37
+  - name: "extract over a folder"
+    args: ["7z", "x", "a.7z", "-y"]
+    env: [TZ=UTC]
+    files: &f38
+      - {path: "a.7z", data64: "N3q8ryccAASQv/b1wAAAAAAAAAAhAAAAAAAAADgdk7thCmFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmJiCgAAgTMHrk+eTyDAKdDN0yAkYdLJmWhPNRgAyJG9ThZFIDgpajnQfwSEZ+Eg3G5HwYqYRlQFsciTG04B1D0kPzuKmRa9OomCBJvgxIe2+61/2QKN/V60LbP+w3jALJmlFcLgI5k83r+9GqXt0swkgHTgAAAXBk0BCXMABwsBAAEjAwEBBV0AEAAADIDaCgGCU8NuAAA="}
+      - {path: "t", dir: true}
+      - {path: "t/a", dir: true}
+      - {path: "t/a/x", data: "x"}
+  - name: "checksum of a file"
+    args: ["7z", "h", "h/a"]
+    env: [TZ=UTC]
+    files: &f39
+      - {path: "h", dir: true}
+      - {path: "h/b", data: "bb\n"}
+      - {path: "h/a", data: "a\n"}
+  - name: "checksums of a folder"
+    args: ["7z", "h", "h"]
+    env: [TZ=UTC]
+    files: *f39
+  - name: "every checksum"
+    args: ["7z", "h", "-scrc*", "h/a", "h/b"]
+    env: [TZ=UTC]
+    files: *f39
+  - name: "checksum of the standard input"
+    args: ["7z", "h", "-si", "-scrcSHA256"]
+    env: [TZ=UTC]
+    stdin: "x\n"
+  - name: "checksum of a file that does not exist"
+    args: ["7z", "h", "nope"]
+    env: [TZ=UTC]
+  - name: "an unknown checksum"
+    args: ["7z", "h", "-scrcfoo", "h/a"]
+    env: [TZ=UTC]
+    files: *f39
+  - name: "no command after a switch"
+    args: ["7z", "-y"]
+    env: [TZ=UTC]
+  - name: "an unknown command"
+    args: ["7z", "foo", "a.7z"]
+    env: [TZ=UTC]
+  - name: "no archive"
+    args: ["7z", "a"]
+    env: [TZ=UTC]
+  - name: "no archive to extract"
+    args: ["7z", "x"]
+    env: [TZ=UTC]
+  - name: "an unknown switch"
+    args: ["7z", "a", "-zz", "a.7z"]
+    env: [TZ=UTC]
+  - name: "a switch that is too long"
+    args: ["7z", "a", "-anx", "a.7z"]
+    env: [TZ=UTC]
+  - name: "a switch that is too short"
+    args: ["7z", "a", "-o", "a.7z"]
+    env: [TZ=UTC]
+  - name: "a wrong letter after a switch"
+    args: ["7z", "x", "-aoz", "a.7z"]
+    env: [TZ=UTC]
+  - name: "a wrong level of -bb"
+    args: ["7z", "x", "-bb1x", "a.7z"]
+    env: [TZ=UTC]
+  - name: "a switch twice"
+    args: ["7z", "x", "-y", "-y", "a.7z"]
+    env: [TZ=UTC]
+  - name: "a wrong type of a wildcard"
+    args: ["7z", "a", "../a.7z", "-i%foo"]
+    env: [TZ=UTC]

@@ -159,6 +159,9 @@ func RunWith(cmd *applet.Command, c *Case, runner applet.Runner) (*Answer, error
 		Runner: runner,
 	}
 	inv.Host.Users = Users()
+	// The mounts, the devices and the parameters of the host are not those
+	// of the file system in memory.
+	inv.Host.Mounts, inv.Host.Blocks, inv.Host.Params = nil, nil, nil
 	if t := c.Terminal; t != nil {
 		// Each descriptor on the terminal writes to one buffer, and only
 		// those descriptors are the terminal. A read of the terminal gives

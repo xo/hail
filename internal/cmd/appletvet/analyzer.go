@@ -448,10 +448,10 @@ func (c *vetter) initCall(n *ast.CallExpr) bool {
 }
 
 // findInitOnly finds the functions of the package that only init calls.
-// An unexported function belongs when each reference to it is a call in
-// an init function, in the value of a package variable, or in another
-// such function. A reference that is not a call, or that is in a function
-// literal, can run after init.
+// An unexported function belongs when init reaches it, and each reference
+// to it is a call in an init function, in the value of a package variable,
+// or in another such function. A reference that is not a call, or that is
+// in a function literal, can run after init.
 func (c *vetter) findInitOnly() {
 	// later stands for code that can run after init
 	later := &types.Func{}
@@ -504,7 +504,7 @@ func (c *vetter) findInitOnly() {
 		}
 	}
 	// another package can call an exported function at any time, and the
-	// runtime calls main. A function that nothing calls never runs
+	// runtime calls main
 	c.initOnly = map[*types.Func]bool{}
 	for _, f := range c.files {
 		for _, decl := range f.Decls {
@@ -530,4 +530,23 @@ func (c *vetter) findInitOnly() {
 			}
 		}
 	}
+	// A function that no init function reaches does not run at init. It can
+	// be plain code that only a build for another system calls.
+	reached := map[*types.Func]bool{}
+	for changed := true; changed; {
+		changed = false
+		for fn := range c.initOnly {
+			if reached[fn] {
+				continue
+			}
+			for _, from := range refs[fn] {
+				if from == nil || reached[from] {
+					reached[fn] = true
+					changed = true
+					break
+				}
+			}
+		}
+	}
+	c.initOnly = reached
 }

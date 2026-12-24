@@ -1,0 +1,181 @@
+# The cases of the applet zdiff. internal/cmd/appletgolden records the answers
+# of zdiff of GNU gzip 1.15 to them in golden/zdiff.yaml. Compressed files are in base64.
+cases:
+  - name: "one file"
+    args: ["zdiff", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "one file that differs"
+    args: ["zdiff", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "a", data: "one\nthree\n"}
+  - name: "two files"
+    args: ["zdiff", "a.gz", "b.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b.gz", data64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"}
+  - name: "two equal files"
+    args: ["zdiff", "a.gz", "c.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "c.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "two plain files"
+    args: ["zdiff", "a", "b"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "the first compressed"
+    args: ["zdiff", "a.gz", "b"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "the second compressed"
+    args: ["zdiff", "a", "b.gz"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+      - {path: "b.gz", data64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"}
+  - name: "a file with itself"
+    args: ["zdiff", "a.gz", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "three files"
+    args: ["zdiff", "a", "b", "a.gz"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+      - {path: "b", data: "one\nthree\n"}
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "no file"
+    args: ["zdiff"]
+  - name: "a missing file"
+    args: ["zdiff", "nof.gz"]
+  - name: "a missing file of two"
+    args: ["zdiff", "a.gz", "nof"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "one plain file"
+    args: ["zdiff", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "one file without the plain one"
+    args: ["zdiff", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a file that is not compressed"
+    args: ["zdiff", "j.gz", "a"]
+    files:
+      - {path: "j.gz", data: "junkjunk\n"}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a file that is not compressed alone"
+    args: ["zdiff", "j.gz"]
+    files:
+      - {path: "j.gz", data: "junkjunk\n"}
+      - {path: "j", data: "one\ntwo\n"}
+  - name: "a name with a space"
+    args: ["zdiff", "x y.gz", "a"]
+    files:
+      - {path: "x y.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a folder"
+    args: ["zdiff", "d", "a"]
+    files:
+      - {path: "d", dir: true}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "brief"
+    args: ["zdiff", "-q", "a.gz", "b"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "an unknown flag"
+    args: ["zdiff", "--foo", "a.gz", "b"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "normal with a flag"
+    args: ["zdiff", "-w", "a.gz", "b"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "two flags"
+    args: ["zdiff", "-i", "-w", "a", "b.gz"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+      - {path: "b.gz", data64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"}
+  - name: "the end of the flags"
+    args: ["zdiff", "--", "a.gz", "b"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "the standard input"
+    args: ["zdiff", "-", "a"]
+    stdin64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "the standard input second"
+    args: ["zdiff", "a.gz", "-"]
+    stdin64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "the standard input twice"
+    args: ["zdiff", "-", "-"]
+    stdin64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"
+  - name: "the standard input with a file"
+    args: ["zdiff", "-", "a.gz"]
+    stdin64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "another program"
+    args: ["zdiff", "a.gz", "b"]
+    env: ["DIFF=echo x"]
+    skip: "the tests in memory have no runner of programs"
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "an empty name"
+    args: ["zdiff", ""]
+  - name: "a cut file"
+    args: ["zdiff", "t.gz", "a"]
+    files:
+      - {path: "t.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oS"}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a flag without its value"
+    args: ["zdiff", "-U"]
+  - name: "a missing file with a folder"
+    args: ["zdiff", "nof/a.gz"]
+  - name: "a file of compress"
+    args: ["zdiff", "a.Z", "b"]
+    files:
+      - {path: "a.Z", data64: "H52Qb9yUUUDnzhsF"}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "a file .tgz"
+    args: ["zdiff", "a.tgz"]
+    files:
+      - {path: "a.tgz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a name with two suffixes"
+    args: ["zdiff", "a.gz.gz"]
+    files:
+      - {path: "a.gz.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "a.gz", data: "one\ntwo\n"}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a flag after the files"
+    args: ["zdiff", "a.gz", "b", "-q"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "a suffix with a dash"
+    args: ["zdiff", "a-gz"]
+    files:
+      - {path: "a-gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "context as a value"
+    args: ["zdiff", "-U", "1", "--label", "A", "--label", "B", "a.gz", "b"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "no lines around"
+    args: ["zdiff", "-U0", "--label=A", "--label=B", "a.gz", "b.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b.gz", data64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"}

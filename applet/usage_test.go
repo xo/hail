@@ -24,8 +24,8 @@ func TestRunUsage(t *testing.T) {
 	if runtime.GOOS == "linux" && u.MaxRSS <= 0 {
 		t.Errorf("no maximum resident set size: %+v", u)
 	}
-	res, _, err = r.RunUsage(context.Background(), inv, []string{"sh", "-c", "kill -TERM $$"})
-	if err != nil || res.Signal != syscall.SIGTERM || res.Status != 143 {
+	res, _, err = r.RunUsage(context.Background(), inv, []string{"sh", "-c", "kill -KILL $$"})
+	if err != nil || res.Signal != syscall.SIGKILL || res.Status != 137 {
 		t.Errorf("killed: %+v %v", res, err)
 	}
 	if _, _, err := r.RunUsage(context.Background(), inv, []string{"no-such-program-x"}); !errors.Is(err, fs.ErrNotExist) {

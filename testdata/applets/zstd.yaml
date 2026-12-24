@@ -1,0 +1,1925 @@
+# The cases of the applet zstd (D51). internal/cmd/appletgolden records the
+# answers of zstd 1.6.0 to them in golden/zstd.yaml. The compressed bytes of
+# the applet can differ from those of zstd (D63), but they are the same for
+# the short inputs here. The data that the cases decompress comes from zstd,
+# gzip, xz and lz4.
+cases:
+  - name: "compress a file"
+    args: ["zstd", "a"]
+    files:
+      - {"path": "a", "data": "hello\n", "mode": "640"}
+  - name: "compress a file into a name"
+    args: ["zstd", "a", "-o", "c"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "compress an empty file"
+    args: ["zstd", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "compress the standard input"
+    args: ["zstd"]
+    stdin: "hello\n"
+  - name: "compress the empty standard input"
+    args: ["zstd"]
+  - name: "compress a dash"
+    args: ["zstd", "-"]
+    stdin: "hello\n"
+  - name: "compress a dash into a name"
+    args: ["zstd", "-", "-o", "c"]
+    stdin: "hello\n"
+  - name: "compress to the standard output"
+    args: ["zstd", "-c", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "compress a file and a dash"
+    args: ["zstd", "a", "-"]
+    stdin: "another line\n"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "two dashes with -c"
+    args: ["zstd", "-c", "-", "-"]
+    stdin: "hello\n"
+  - name: "compress into /dev/null"
+    args: ["zstd", "a", "-o", "/dev/null"]
+    skip: "/dev/null is not in the file system in memory"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "two files"
+    args: ["zstd", "a", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "two files with -c"
+    args: ["zstd", "-c", "a", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "two files with -v"
+    args: ["zstd", "-v", "a", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "two files with -v and -c"
+    args: ["zstd", "-v", "-c", "a", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "two empty files"
+    args: ["zstd", "e", "g"]
+    files:
+      - {"path": "e", "data": ""}
+      - {"path": "g", "data": ""}
+  - name: "two files into a name"
+    args: ["zstd", "a", "b", "-o", "c"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "two files into a name and yes"
+    args: ["zstd", "a", "b", "-o", "c"]
+    stdin: "y\n"
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "two files into a name and no"
+    args: ["zstd", "a", "b", "-o", "c"]
+    stdin: "n\n"
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "two files into a name with -f"
+    args: ["zstd", "a", "b", "-f", "-o", "c"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "two files into a name with -q"
+    args: ["zstd", "-q", "a", "b", "-o", "c"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "two files into a name with --rm"
+    args: ["zstd", "a", "b", "-f", "--rm", "-o", "c"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "two inputs into a name with a dash"
+    args: ["zstd", "a", "-", "-o", "c"]
+    stdin: "y\n"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "two files into a name that exists"
+    args: ["zstd", "a", "b", "-o", "c"]
+    stdin: "y\nn\n"
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+      - {"path": "c", "data": "another line\n"}
+  - name: "a missing file"
+    args: ["zstd", "nofile"]
+  - name: "a missing file and a file"
+    args: ["zstd", "nofile", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "two missing files"
+    args: ["zstd", "x", "y"]
+  - name: "an empty name"
+    args: ["zstd", ""]
+  - name: "a directory"
+    args: ["zstd", "d"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "a directory as the output"
+    args: ["zstd", "a", "-o", "d"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+  - name: "a missing folder of the output"
+    args: ["zstd", "a", "-o", "nodir/c"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "a device"
+    args: ["zstd", "/dev/null"]
+    skip: "/dev/null is not in the file system in memory"
+  - name: "a device with -f"
+    args: ["zstd", "-f", "/dev/null"]
+    skip: "/dev/null is not in the file system in memory"
+  - name: "an output that exists"
+    args: ["zstd", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "an output that exists and yes"
+    args: ["zstd", "a"]
+    stdin: "y\n"
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "an output that exists and Yes"
+    args: ["zstd", "b", "-o", "a"]
+    stdin: "Yes\n"
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "an output that exists and no"
+    args: ["zstd", "a"]
+    stdin: "n\n"
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "an output that exists and a space"
+    args: ["zstd", "b", "-o", "a"]
+    stdin: " y\n"
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "an output that exists with -q"
+    args: ["zstd", "-q", "b", "-o", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "an output that exists with -qq"
+    args: ["zstd", "-qq", "b", "-o", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "an output that exists with -f"
+    args: ["zstd", "-f", "b", "-o", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "an output that exists and the standard input"
+    args: ["zstd", "-o", "a"]
+    stdin: "y\n"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the input as the output"
+    args: ["zstd", "a", "-o", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the input as the output with -f"
+    args: ["zstd", "-f", "a", "-o", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "a link"
+    args: ["zstd", "l"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "l", "link": "a"}
+  - name: "a link and a file"
+    args: ["zstd", "l", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+      - {"path": "l", "link": "a"}
+  - name: "a link with -f"
+    args: ["zstd", "-f", "l"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "l", "link": "a"}
+  - name: "a link with -c"
+    args: ["zstd", "-c", "l"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "l", "link": "a"}
+  - name: "a link as the output"
+    args: ["zstd", "a", "-o", "l"]
+    stdin: "n\n"
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+      - {"path": "l", "link": "b"}
+  - name: "a link as the output with -f"
+    args: ["zstd", "-f", "a", "-o", "l"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+      - {"path": "l", "link": "b"}
+  - name: "a dangling link as the output"
+    args: ["zstd", "a", "-o", "l"]
+    stdin: "n\n"
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "l", "link": "nowhere"}
+  - name: "a dangling link as the output with -f"
+    args: ["zstd", "-f", "a", "-o", "l"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "l", "link": "nowhere"}
+  - name: "the mode of the input"
+    args: ["zstd", "a"]
+    files:
+      - {"path": "a", "data": "hello\n", "mode": "4751"}
+  - name: "the mode of the standard input"
+    args: ["zstd", "-o", "c"]
+    stdin: "hello\n"
+    umask: "027"
+  - name: "the mode of two files"
+    args: ["zstd", "-f", "a", "b", "-o", "c"]
+    umask: "027"
+    files:
+      - {"path": "a", "data": "hello\n", "mode": "600"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "--rm"
+    args: ["zstd", "--rm", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--rm with -c"
+    args: ["zstd", "--rm", "-c", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--rm with -c and -v"
+    args: ["zstd", "-v", "--rm", "-c", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--rm and then -k"
+    args: ["zstd", "--rm", "-k", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--rm with -t"
+    args: ["zstd", "-t", "--rm", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "--rm with several files"
+    args: ["zstd", "--rm", "a", "nofile", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "--rm with a dash"
+    args: ["zstd", "--rm", "-o", "c"]
+    stdin: "hello\n"
+  - name: "--rm with a bad file"
+    args: ["zstd", "-d", "--rm", "c.zst"]
+    files:
+      - {"path": "c.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4g="}
+  - name: "a name after --"
+    args: ["zstd", "--", "-x"]
+    files:
+      - {"path": "-x", "data": "hello\n"}
+  - name: "a flag after a name"
+    args: ["zstd", "a", "-q"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "a dash after --"
+    args: ["zstd", "--", "-"]
+    stdin: "hello\n"
+  - name: "the level -1"
+    args: ["zstd", "-1", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the level -9"
+    args: ["zstd", "-9", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the level -19"
+    args: ["zstd", "-19", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the level -20"
+    args: ["zstd", "-20", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the level -22 --ultra"
+    args: ["zstd", "-22", "--ultra", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the level -99 --ultra"
+    args: ["zstd", "-99", "--ultra", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the level -0"
+    args: ["zstd", "-0", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the level --fast"
+    args: ["zstd", "--fast", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the level --fast=3"
+    args: ["zstd", "--fast=3", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the level --fast=999999999"
+    args: ["zstd", "--fast=999999999", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the level -3K"
+    args: ["zstd", "-3K", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the level -4294967295"
+    args: ["zstd", "-4294967295", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "a level that is too large"
+    args: ["zstd", "-99999999999", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--fast=0"
+    args: ["zstd", "--fast=0", "a"]
+    skip: "the help of hail has its own words (D53)"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--fastx"
+    args: ["zstd", "--fastx", "a"]
+    skip: "the help of hail has its own words (D53)"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--fast that is too large"
+    args: ["zstd", "--fast=99999999999", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "an unknown flag"
+    args: ["zstd", "-y", "a"]
+    skip: "the help of hail has its own words (D53)"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "an unknown flag with -q"
+    args: ["zstd", "-qy", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "an unknown long flag"
+    args: ["zstd", "--bes", "a"]
+    skip: "the help of hail has its own words (D53)"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "an unknown long flag with -q"
+    args: ["zstd", "-q", "--bes", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "an unknown flag with -qq"
+    args: ["zstd", "-qq", "-y", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "an unknown flag among others"
+    args: ["zstd", "-qkyv", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--version"
+    args: ["zstd", "--version"]
+    skip: "hail names itself after the first line (D53)"
+  - name: "--help"
+    args: ["zstd", "--help"]
+    skip: "the help of hail has its own words (D53)"
+  - name: "-qV"
+    args: ["zstd", "-qV"]
+  - name: "-o without a value"
+    args: ["zstd", "a", "-o"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "-o and a flag"
+    args: ["zstd", "a", "-o", "-f"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "-o= and a name"
+    args: ["zstd", "a", "-o=c"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "-o with a flag after it"
+    args: ["zstd", "a", "-of", "c"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "c", "data": "another line\n"}
+  - name: "-o and a dash"
+    args: ["zstd", "a", "-o", "-"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "-o twice"
+    args: ["zstd", "a", "-o", "b", "-o", "c"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "-o and then -c"
+    args: ["zstd", "a", "-o", "b", "-c"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "-c and then -o"
+    args: ["zstd", "-c", "a", "-o", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "ZSTD_CLEVEL is 'x'"
+    args: ["zstd", "a"]
+    env: ["ZSTD_CLEVEL=x"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "ZSTD_CLEVEL is '-5'"
+    args: ["zstd", "a"]
+    env: ["ZSTD_CLEVEL=-5"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "ZSTD_CLEVEL is '+4'"
+    args: ["zstd", "a"]
+    env: ["ZSTD_CLEVEL=+4"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "ZSTD_CLEVEL is ''"
+    args: ["zstd", "a"]
+    env: ["ZSTD_CLEVEL="]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "ZSTD_CLEVEL is '-'"
+    args: ["zstd", "a"]
+    env: ["ZSTD_CLEVEL=-"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "ZSTD_CLEVEL is '3K'"
+    args: ["zstd", "a"]
+    env: ["ZSTD_CLEVEL=3K"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "ZSTD_CLEVEL is '3x'"
+    args: ["zstd", "a"]
+    env: ["ZSTD_CLEVEL=3x"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "ZSTD_CLEVEL is '99999999999'"
+    args: ["zstd", "a"]
+    env: ["ZSTD_CLEVEL=99999999999"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "ZSTD_CLEVEL is '30'"
+    args: ["zstd", "a"]
+    env: ["ZSTD_CLEVEL=30"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "ZSTD_NBTHREADS is 'x'"
+    args: ["zstd", "a"]
+    env: ["ZSTD_NBTHREADS=x"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "ZSTD_NBTHREADS is '2'"
+    args: ["zstd", "a"]
+    env: ["ZSTD_NBTHREADS=2"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "ZSTD_NBTHREADS is ''"
+    args: ["zstd", "a"]
+    env: ["ZSTD_NBTHREADS="]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "ZSTD_NBTHREADS is '-1'"
+    args: ["zstd", "a"]
+    env: ["ZSTD_NBTHREADS=-1"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "ZSTD_NBTHREADS is '99999999999'"
+    args: ["zstd", "a"]
+    env: ["ZSTD_NBTHREADS=99999999999"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "ZSTD_NBTHREADS is '0'"
+    args: ["zstd", "a"]
+    env: ["ZSTD_NBTHREADS=0"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "ZSTD_NBTHREADS that is bad with -d"
+    args: ["zstd", "-d", "a.zst"]
+    env: ["ZSTD_NBTHREADS=x"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "ZSTD_NBTHREADS that is bad with -T"
+    args: ["zstd", "-T2", "a"]
+    env: ["ZSTD_NBTHREADS=x"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "ZSTD_NBTHREADS and --rsyncable"
+    args: ["zstd", "--rsyncable", "a"]
+    env: ["ZSTD_NBTHREADS=0"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag -T0"
+    args: ["zstd", "-T0", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag -T2"
+    args: ["zstd", "-T2", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --threads=2"
+    args: ["zstd", "--threads=2", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --threads 2"
+    args: ["zstd", "--threads", "2", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --single-thread"
+    args: ["zstd", "--single-thread", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --auto-threads=logical"
+    args: ["zstd", "--auto-threads=logical", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --auto-threads physical"
+    args: ["zstd", "--auto-threads", "physical", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --adapt"
+    args: ["zstd", "--adapt", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --adapt=min=1,max=5"
+    args: ["zstd", "--adapt=min=1,max=5", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --rsyncable"
+    args: ["zstd", "--rsyncable", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --sparse"
+    args: ["zstd", "--sparse", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --no-sparse"
+    args: ["zstd", "--no-sparse", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --asyncio"
+    args: ["zstd", "--asyncio", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --no-asyncio"
+    args: ["zstd", "--no-asyncio", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --jobsize=1M"
+    args: ["zstd", "--jobsize=1M", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag -B1M"
+    args: ["zstd", "-B1M", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --long"
+    args: ["zstd", "--long", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --long=20"
+    args: ["zstd", "--long=20", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --ultra --long=31"
+    args: ["zstd", "--ultra", "--long=31", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --zstd=wlog=20,strat=6"
+    args: ["zstd", "--zstd=wlog=20,strat=6", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --zstd=windowLog=12,chainLog=10,hashLog=10,searchLog=2,minMatch=4,targetLength=4,strategy=9,overlapLog=2,ldmHashLog=8,ldmMinMatch=16,ldmBucketSizeLog=3,ldmHashRateLog=2"
+    args: ["zstd", "--zstd=windowLog=12,chainLog=10,hashLog=10,searchLog=2,minMatch=4,targetLength=4,strategy=9,overlapLog=2,ldmHashLog=8,ldmMinMatch=16,ldmBucketSizeLog=3,ldmHashRateLog=2", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --size-hint=99"
+    args: ["zstd", "--size-hint=99", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --target-compressed-block-size=2000"
+    args: ["zstd", "--target-compressed-block-size=2000", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --no-row-match-finder"
+    args: ["zstd", "--no-row-match-finder", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --row-match-finder"
+    args: ["zstd", "--row-match-finder", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --compress-literals"
+    args: ["zstd", "--compress-literals", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --no-compress-literals"
+    args: ["zstd", "--no-compress-literals", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --no-progress"
+    args: ["zstd", "--no-progress", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --no-check"
+    args: ["zstd", "--no-check", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --check"
+    args: ["zstd", "--check", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag -C"
+    args: ["zstd", "-C", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --no-content-size"
+    args: ["zstd", "--no-content-size", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --no-dictID"
+    args: ["zstd", "--no-dictID", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --content-size"
+    args: ["zstd", "--content-size", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --mmap-dict"
+    args: ["zstd", "--mmap-dict", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag -n"
+    args: ["zstd", "-n", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag -M9"
+    args: ["zstd", "-M9", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --memory=1GiB"
+    args: ["zstd", "--memory=1GiB", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the flag --format=zstd"
+    args: ["zstd", "--format=zstd", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--progress"
+    args: ["zstd", "--progress", "a"]
+    skip: "the applet writes no progress"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--progress with -c"
+    args: ["zstd", "--progress", "-c", "a"]
+    skip: "the applet writes no progress"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--progress with -d"
+    args: ["zstd", "--progress", "-d", "a.zst"]
+    skip: "the applet writes no progress"
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "--progress with -q"
+    args: ["zstd", "-q", "--progress", "a"]
+    skip: "the applet writes no progress"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag -T99999999999"
+    args: ["zstd", "-T99999999999", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --threads=x"
+    args: ["zstd", "--threads=x", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --threads"
+    args: ["zstd", "a", "--threads"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --threads -k"
+    args: ["zstd", "--threads", "-k", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --maxdict=x"
+    args: ["zstd", "--maxdict=x", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --memory=1T"
+    args: ["zstd", "--memory=1T", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --stream-size=x"
+    args: ["zstd", "--stream-size=x", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --adapt --single-thread"
+    args: ["zstd", "--adapt", "--single-thread", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --rsyncable --single-thread"
+    args: ["zstd", "--rsyncable", "--single-thread", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --jobsize=5 --single-thread"
+    args: ["zstd", "--jobsize=5", "--single-thread", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --long=5"
+    args: ["zstd", "--long=5", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --long=32"
+    args: ["zstd", "--long=32", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --zstd=wlog=9"
+    args: ["zstd", "--zstd=wlog=9", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --zstd=strat=10"
+    args: ["zstd", "--zstd=strat=10", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --zstd=clog=99"
+    args: ["zstd", "--zstd=clog=99", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --zstd=mml=2"
+    args: ["zstd", "--zstd=mml=2", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --zstd=slog=99999999999"
+    args: ["zstd", "--zstd=slog=99999999999", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --jobsize=2G"
+    args: ["zstd", "--jobsize=2G", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --adapt=min=5,max=3 with -q"
+    args: ["zstd", "-q", "--adapt=min=5,max=3", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --adapt=x with -q"
+    args: ["zstd", "-q", "--adapt=x", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --zstd=foo=1 with -q"
+    args: ["zstd", "-q", "--zstd=foo=1", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --zstd=wlog with -q"
+    args: ["zstd", "-q", "--zstd=wlog", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --zstd=wlog=20x with -q"
+    args: ["zstd", "-q", "--zstd=wlog=20x", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --longx with -q"
+    args: ["zstd", "-q", "--longx", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --train-x with -q"
+    args: ["zstd", "-q", "--train-x", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the bad flag --format=zip with -q"
+    args: ["zstd", "-q", "--format=zip", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--stream-size"
+    args: ["zstd", "--stream-size=6"]
+    stdin: "hello\n"
+  - name: "--stream-size that is too large"
+    args: ["zstd", "--stream-size=7"]
+    stdin: "hello\n"
+  - name: "--stream-size that is too small"
+    args: ["zstd", "--stream-size=5"]
+    stdin: "hello\n"
+  - name: "--stream-size with a file"
+    args: ["zstd", "--stream-size=5", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--format=gzip"
+    args: ["zstd", "--format=gzip", "a"]
+    skip: "the compressed bytes differ (D63)"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--format=xz"
+    args: ["zstd", "--format=xz", "a"]
+    skip: "the compressed bytes differ (D63)"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--format=lzma"
+    args: ["zstd", "--format=lzma", "a"]
+    skip: "the compressed bytes differ (D63)"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--format=lz4"
+    args: ["zstd", "--format=lz4", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--format=lz4 of an empty file"
+    args: ["zstd", "--format=lz4", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "--format=lz4 with --no-check"
+    args: ["zstd", "--format=lz4", "--no-check", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--format=lz4 of the standard input"
+    args: ["zstd", "--format=lz4"]
+    stdin: "hello\n"
+  - name: "-r"
+    args: ["zstd", "-r", "d"]
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/x", "data": "hello\n"}
+  - name: "-r with two folders"
+    args: ["zstd", "-r", "d", "o"]
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "o", "dir": true}
+      - {"path": "d/x", "data": "hello\n"}
+      - {"path": "o/y", "data": "another line\n"}
+  - name: "-r with a folder in a folder"
+    args: ["zstd", "-r", "d/"]
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/s", "dir": true}
+      - {"path": "d/s/x", "data": "hello\n"}
+  - name: "-r with an empty folder"
+    args: ["zstd", "-r", "d"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "-r with a file"
+    args: ["zstd", "-r", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "-r with a missing file"
+    args: ["zstd", "-r", "x", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "-r with a link in the folder"
+    args: ["zstd", "-r", "d"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/x", "data": "another line\n"}
+      - {"path": "d/l", "link": "../a"}
+  - name: "-r and -f with a link in the folder"
+    args: ["zstd", "-rf", "d"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/x", "data": "another line\n"}
+      - {"path": "d/l", "link": "../a"}
+  - name: "--filelist"
+    args: ["zstd", "--filelist", "l"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+      - {"path": "l", "data": "a\nb\n"}
+  - name: "--filelist with no last newline"
+    args: ["zstd", "--filelist=l"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+      - {"path": "l", "data": "a\nb"}
+  - name: "--filelist with an empty line"
+    args: ["zstd", "--filelist", "l"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "l", "data": "a\n\n"}
+  - name: "an empty --filelist"
+    args: ["zstd", "--filelist", "l"]
+    files:
+      - {"path": "l", "data": ""}
+  - name: "a missing --filelist"
+    args: ["zstd", "--filelist", "l"]
+  - name: "a folder as --filelist"
+    args: ["zstd", "--filelist", "d"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "two lists and a name"
+    args: ["zstd", "b", "--filelist", "l", "--filelist", "m"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+      - {"path": "e", "data": ""}
+      - {"path": "l", "data": "a\n"}
+      - {"path": "m", "data": "e\n"}
+  - name: "--output-dir-flat"
+    args: ["zstd", "--output-dir-flat", "o", "a", "d/x"]
+    files:
+      - {"path": "o", "dir": true}
+      - {"path": "d", "dir": true}
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "d/x", "data": "another line\n"}
+  - name: "--output-dir-flat with a slash"
+    args: ["zstd", "--output-dir-flat=o/", "a"]
+    files:
+      - {"path": "o", "dir": true}
+      - {"path": "a", "data": "hello\n"}
+  - name: "--output-dir-flat with two equal names"
+    args: ["zstd", "--output-dir-flat", "o", "a", "d/a"]
+    files:
+      - {"path": "o", "dir": true}
+      - {"path": "d", "dir": true}
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "d/a", "data": "another line\n"}
+  - name: "a missing --output-dir-flat"
+    args: ["zstd", "--output-dir-flat", "o", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "an empty --output-dir-flat"
+    args: ["zstd", "--output-dir-flat=", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--output-dir-flat with -d"
+    args: ["zstd", "-d", "--output-dir-flat", "o", "a.zst", "d/b.zst", "x"]
+    files:
+      - {"path": "o", "dir": true}
+      - {"path": "d", "dir": true}
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "d/b.zst", "data64": "KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM="}
+  - name: "--output-dir-flat with -d and two equal names"
+    args: ["zstd", "-d", "--output-dir-flat", "o", "a.tzst", "a.tar.zst"]
+    files:
+      - {"path": "o", "dir": true}
+      - {"path": "a.tzst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "a.tar.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "--output-dir-flat with --exclude-compressed"
+    args: ["zstd", "--exclude-compressed", "--output-dir-flat", "o", "a.gz", "d/a.gz", "a"]
+    files:
+      - {"path": "o", "dir": true}
+      - {"path": "d", "dir": true}
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "a.gz", "data": "hello\n"}
+      - {"path": "d/a.gz", "data": "another line\n"}
+  - name: "--output-dir-flat with -o"
+    args: ["zstd", "--output-dir-flat", "o", "a", "-o", "c"]
+    files:
+      - {"path": "o", "dir": true}
+      - {"path": "a", "data": "hello\n"}
+  - name: "--output-dir-mirror"
+    args: ["zstd", "--output-dir-mirror", "m", "a", "d/x"]
+    files:
+      - {"path": "d", "mode": "750", "dir": true}
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "d/x", "data": "another line\n"}
+  - name: "--output-dir-mirror with -r"
+    args: ["zstd", "-r", "--output-dir-mirror", "m/", "d"]
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/s", "dir": true}
+      - {"path": "d/s/x", "data": "hello\n"}
+      - {"path": "d/y", "data": "another line\n"}
+  - name: "--output-dir-mirror with .."
+    args: ["zstd", "--output-dir-mirror", "m", "d/../a", "b"]
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "--output-dir-mirror with ./"
+    args: ["zstd", "--output-dir-mirror", "m", "./d/x"]
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/x", "data": "another line\n"}
+  - name: "--output-dir-mirror with -d"
+    args: ["zstd", "-d", "--output-dir-mirror", "m", "d/a.zst", "d/../a.zst"]
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "d/a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "--output-dir-mirror in a missing folder"
+    args: ["zstd", "--output-dir-mirror", "x/m", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "an empty --output-dir-mirror"
+    args: ["zstd", "--output-dir-mirror=", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--exclude-compressed"
+    args: ["zstd", "--exclude-compressed", "a", "b.gz", "c.jpg"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b.gz", "data": "another line\n"}
+      - {"path": "c.jpg", "data": "another line\n"}
+  - name: "--exclude-compressed alone"
+    args: ["zstd", "--exclude-compressed", "b.gz"]
+    files:
+      - {"path": "b.gz", "data": "another line\n"}
+  - name: "a missing dictionary"
+    args: ["zstd", "-D", "x", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "a folder as the dictionary"
+    args: ["zstd", "-D", "d", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+  - name: "no dictionary"
+    args: ["zstd", "a", "-D"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the input as the dictionary"
+    args: ["zstd", "-D", "a", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "a short dictionary"
+    args: ["zstd", "-D", "a", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "an empty dictionary"
+    args: ["zstd", "-D", "e", "b"]
+    files:
+      - {"path": "e", "data": ""}
+      - {"path": "b", "data": "another line\n"}
+  - name: "a dictionary with another content"
+    args: ["zstd", "-D", "b", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "decompress with a dictionary"
+    args: ["zstd", "-d", "-D", "r", "c.zst"]
+    files:
+      - {"path": "r", "data": "world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world\n"}
+      - {"path": "c.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "a bad dictionary"
+    args: ["zstd", "-D", "c", "-t", "a.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "c", "data64": "N6Qw7AEAAABhYmNkZWZnaGlqa2w="}
+  - name: "a bad dictionary and -c"
+    args: ["zstd", "-c", "-D", "c", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "c", "data64": "N6Qw7AEAAABhYmNkZWZnaGlqa2w="}
+  - name: "-D and --patch-from"
+    args: ["zstd", "-D", "b", "--patch-from=b", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "--patch-from with two files"
+    args: ["zstd", "--patch-from=b", "a", "e"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+      - {"path": "e", "data": ""}
+  - name: "--patch-from with the standard input"
+    args: ["zstd", "--patch-from=b"]
+    stdin: "hello\n"
+    files:
+      - {"path": "b", "data": "another line\n"}
+  - name: "--patch-from with the standard input and its size"
+    args: ["zstd", "--patch-from=b", "--stream-size=6"]
+    stdin: "hello\n"
+    files:
+      - {"path": "b", "data": "another line\n"}
+  - name: "--patch-from"
+    args: ["zstd", "--patch-from=b", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "a missing --patch-from"
+    args: ["zstd", "--patch-from=b", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--patch-apply"
+    args: ["zstd", "--patch-apply=b", "a.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "b", "data": "another line\n"}
+  - name: "decompress a patch"
+    args: ["zstd", "-d", "--patch-from=r", "n.zst"]
+    files:
+      - {"path": "r", "data": "world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world\n"}
+      - {"path": "n.zst", "data64": "KLUv/WTdAS0BAJggCiAKIAphbm90aGVyIGxpbmUKBgBgQAUYBwaUAUPAgN6NEgRIbT2D"}
+  - name: "decompress a patch with --patch-apply"
+    args: ["zstd", "--patch-apply", "r", "n.zst"]
+    files:
+      - {"path": "r", "data": "world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world\n"}
+      - {"path": "n.zst", "data64": "KLUv/WTdAS0BAJggCiAKIAphbm90aGVyIGxpbmUKBgBgQAUYBwaUAUPAgN6NEgRIbT2D"}
+  - name: "decompress a patch without its file"
+    args: ["zstd", "-t", "n.zst"]
+    files:
+      - {"path": "n.zst", "data64": "KLUv/WTdAS0BAJggCiAKIAphbm90aGVyIGxpbmUKBgBgQAUYBwaUAUPAgN6NEgRIbT2D"}
+  - name: "decompress"
+    args: ["zstd", "-d", "a.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ==", "mode": "640"}
+  - name: "decompress into a name"
+    args: ["zstd", "-d", "c", "-o", "x"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "decompress the standard input"
+    args: ["zstd", "-d"]
+    stdin64: "KLUv/STwdQAAOHdvcmxkIAoBAOZQpQhfZ1gw"
+  - name: "decompress to the standard output"
+    args: ["zstd", "-dc", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/STwdQAAOHdvcmxkIAoBAOZQpQhfZ1gw"}
+  - name: "decompress with -v"
+    args: ["zstd", "-dv", "a.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "decompress a repeat"
+    args: ["zstd", "-d", "r.zst"]
+    files:
+      - {"path": "r.zst", "data64": "KLUv/STwdQAAOHdvcmxkIAoBAOZQpQhfZ1gw"}
+  - name: "decompress two files"
+    args: ["zstd", "-d", "a.zst", "b.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "b.zst", "data64": "KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM="}
+  - name: "decompress two files with -c"
+    args: ["zstd", "-dc", "a.zst", "b.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "b.zst", "data64": "KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM="}
+  - name: "decompress two files into a name"
+    args: ["zstd", "-d", "a.zst", "b.zst", "-o", "c"]
+    stdin: "y\n"
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "b.zst", "data64": "KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM="}
+  - name: "decompress two files into a folder"
+    args: ["zstd", "-df", "a.zst", "b.zst", "-o", "d"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "b.zst", "data64": "KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM="}
+      - {"path": "d", "dir": true}
+  - name: "decompress an output that exists"
+    args: ["zstd", "-d", "a.zst"]
+    stdin: "n\n"
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "a", "data": "hello\n"}
+  - name: "decompress with -f"
+    args: ["zstd", "-df", "a.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "a", "data": "another line\n"}
+  - name: "decompress a directory"
+    args: ["zstd", "-d", "d"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "decompress a missing file"
+    args: ["zstd", "-d", "x.zst"]
+  - name: "decompress a missing file and a file"
+    args: ["zstd", "-d", "x.zst", "a.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "decompress with -T"
+    args: ["zstd", "-d", "-T2", "a.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "decompress with -T1"
+    args: ["zstd", "-d", "-T1", "a.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "decompress with --rm"
+    args: ["zstd", "-d", "--rm", "a.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "the suffix .zstd"
+    args: ["zstd", "-d", "a.zstd"]
+    files:
+      - {"path": "a.zstd", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "the suffix .tzst"
+    args: ["zstd", "-d", "a.tzst"]
+    files:
+      - {"path": "a.tzst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "the suffix .tgz"
+    args: ["zstd", "-d", "a.tgz"]
+    files:
+      - {"path": "a.tgz", "data64": "H4sIAAAAAAAAAyvPL8pJUSgfKSQXAIEWAZTwAAAA"}
+  - name: "the suffix .txz"
+    args: ["zstd", "-d", "a.txz"]
+    files:
+      - {"path": "a.txz", "data64": "/Td6WFoAAATm1rRGBMAW8AEhARYAAAAAAAAAAODut9TgAO8ADl0AO5vKq3QE/KVZwq70AAAAAAC4DiSQxy6XtwABMvABAAAAQ0VverHEZ/sCAAAAAARZWg=="}
+  - name: "the suffix .tlz4"
+    args: ["zstd", "-d", "a.tlz4"]
+    files:
+      - {"path": "a.tlz4", "data64": "BCJNGGRApxAAAABvd29ybGQgBgDSUG9ybGQKAAAAADuI2pY="}
+  - name: "the suffix .gz"
+    args: ["zstd", "-d", "a.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAAyvPL8pJUSgfKSQXAIEWAZTwAAAA"}
+  - name: "the suffix .xz"
+    args: ["zstd", "-d", "a.xz"]
+    files:
+      - {"path": "a.xz", "data64": "/Td6WFoAAATm1rRGBMAW8AEhARYAAAAAAAAAAODut9TgAO8ADl0AO5vKq3QE/KVZwq70AAAAAAC4DiSQxy6XtwABMvABAAAAQ0VverHEZ/sCAAAAAARZWg=="}
+  - name: "the suffix .lzma"
+    args: ["zstd", "-d", "a.lzma"]
+    files:
+      - {"path": "a.lzma", "data64": "XQAAgAD//////////wA7m8qrdAT8pVnC5epv///mKQAA"}
+  - name: "the suffix .lz4"
+    args: ["zstd", "-d", "a.lz4"]
+    files:
+      - {"path": "a.lz4", "data64": "BCJNGGRApxAAAABvd29ybGQgBgDSUG9ybGQKAAAAADuI2pY="}
+  - name: "no suffix"
+    args: ["zstd", "-d", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "another suffix"
+    args: ["zstd", "-d", "a.b"]
+    files:
+      - {"path": "a.b", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "a name that is only the suffix"
+    args: ["zstd", "-d", ".zst"]
+    files:
+      - {"path": ".zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "a suffix in a folder"
+    args: ["zstd", "-d", "d.zst/a"]
+    files:
+      - {"path": "d.zst", "dir": true}
+      - {"path": "d.zst/a", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "test"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "test with -q"
+    args: ["zstd", "-tq", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "test with -o"
+    args: ["zstd", "-t", "c", "-o", "x"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "test with -c"
+    args: ["zstd", "-tc", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "test two files"
+    args: ["zstd", "-t", "a.zst", "b.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "b.zst", "data64": "KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM="}
+  - name: "test a good and a bad file"
+    args: ["zstd", "-t", "a.zst", "e"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "e", "data": ""}
+  - name: "test with -v"
+    args: ["zstd", "-tv", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "an empty file"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data": ""}
+  - name: "a short file"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data": "abc"}
+  - name: "another format"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data": "hello\n"}
+  - name: "another format with -dc"
+    args: ["zstd", "-dc", "c"]
+    files:
+      - {"path": "c", "data": "hello\n"}
+  - name: "another format with -dcf"
+    args: ["zstd", "-dcf", "c"]
+    files:
+      - {"path": "c", "data": "hello\n"}
+  - name: "a short file with -dcf"
+    args: ["zstd", "-dcf", "c"]
+    files:
+      - {"path": "c", "data": "ab"}
+  - name: "an empty file with -dcf"
+    args: ["zstd", "-dcf", "c"]
+    files:
+      - {"path": "c", "data": ""}
+  - name: "another format with --no-pass-through"
+    args: ["zstd", "-dcf", "--no-pass-through", "c"]
+    files:
+      - {"path": "c", "data": "hello\n"}
+  - name: "another format with --pass-through"
+    args: ["zstd", "-d", "--pass-through", "c", "-o", "x"]
+    files:
+      - {"path": "c", "data": "hello\n"}
+  - name: "a frame and another format with --pass-through"
+    args: ["zstd", "-d", "--pass-through", "c", "-o", "x"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kWFub3RoZXIgbGluZQo="}
+  - name: "another format into a name with -f"
+    args: ["zstd", "-df", "c", "-o", "x"]
+    files:
+      - {"path": "c", "data": "hello\n"}
+  - name: "two frames"
+    args: ["zstd", "-dc", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kSi1L/0kDWkAAGFub3RoZXIgbGluZQqlzTBT"}
+  - name: "a frame and other data"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kWhlbGxvCg=="}
+  - name: "a frame and other data with -d"
+    args: ["zstd", "-d", "c", "-o", "x"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kWhlbGxvCg=="}
+  - name: "a frame and a short rest"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kWFi"}
+  - name: "frames of each format"
+    args: ["zstd", "-dc", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kR+LCAAAAAAAAAMrzy/KSVEoHykkFwCBFgGU8AAAAP03elhaAAAE5ta0RgTAFvABIQEWAAAAAAAAAADg7rfU4ADvAA5dADubyqt0BPylWcKu9AAAAAAAuA4kkMcul7cAATLwAQAAAENFb3qxxGf7AgAAAAAEWVpdAACAAP//////////ADubyqt0BPylWcLl6m///+YpAAAEIk0YZECnEAAAAG93b3JsZCAGANJQb3JsZAoAAAAAO4jalii1L/0kDWkAAGFub3RoZXIgbGluZQqlzTBT"}
+  - name: "frames of each format with -t"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kR+LCAAAAAAAAAMrzy/KSVEoHykkFwCBFgGU8AAAAP03elhaAAAE5ta0RgTAFvABIQEWAAAAAAAAAADg7rfU4ADvAA5dADubyqt0BPylWcKu9AAAAAAAuA4kkMcul7cAATLwAQAAAENFb3qxxGf7AgAAAAAEWVpdAACAAP//////////ADubyqt0BPylWcLl6m///+YpAAAEIk0YZECnEAAAAG93b3JsZCAGANJQb3JsZAoAAAAAO4jallAqTRgDAAAAYWJjKLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM="}
+  - name: "a frame cut to 4 bytes"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/Q=="}
+  - name: "a frame cut to 5 bytes"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQ="}
+  - name: "a frame cut to 6 bytes"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQG"}
+  - name: "a frame cut to 8 bytes"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQA="}
+  - name: "a frame cut to 9 bytes"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAA"}
+  - name: "a frame cut to 12 bytes"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVs"}
+  - name: "a frame cut to 15 bytes"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8K"}
+  - name: "a frame cut to 18 bytes"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9"}
+  - name: "a cut frame with -d"
+    args: ["zstd", "-d", "c", "-o", "x"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9"}
+  - name: "a bad checksum"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9AA=="}
+  - name: "a bad checksum with --no-check"
+    args: ["zstd", "-t", "--no-check", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9AA=="}
+  - name: "a bad checksum with -dc"
+    args: ["zstd", "-dcq", "c"]
+    skip: "zstd drops the data that it decodes in one step with the fault"
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9AA=="}
+  - name: "a wrong size"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQHMQAAaGVsbG8KU4i9kQ=="}
+  - name: "a size that is too small"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQFMQAAaGVsbG8KU4i9kQ=="}
+  - name: "a frame with a reserved bit"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SwGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "a frame with a reserved block"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGNwAAaGVsbG8KU4i9kQ=="}
+  - name: "a block that is too large"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/QAA////eHh4eHh4eHh4"}
+  - name: "bad literals"
+    args: ["zstd", "-t", "c"]
+    skip: "zstd names the dictionary, which the frame does not use"
+    files:
+      - {"path": "c", "data64": "KLUv/QAAJQAA/////w=="}
+  - name: "a repeat of a byte"
+    args: ["zstd", "-dc", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/QBQA0AAeA=="}
+  - name: "a frame with a dictionary"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/QEABwEAAA=="}
+  - name: "a window of 128 MB"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/QCIAQAA"}
+  - name: "a window of 144 MB"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/QCJAQAA"}
+  - name: "a window of 256 MB with --long=28"
+    args: ["zstd", "-t", "--long=28", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/QCQAQAA"}
+  - name: "a window of 1.375 GB"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/QCjAQAA"}
+  - name: "a window of 3 GB"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/QCsAQAA"}
+  - name: "a window that is too large"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/QCwAQAA"}
+  - name: "a window above --memory"
+    args: ["zstd", "-t", "--memory=1MB", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/QBQAQAA"}
+  - name: "a window above -M"
+    args: ["zstd", "-t", "-M100000", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/QBQAQAA"}
+  - name: "data that needs all its size as the window"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/eAAAAAAAAEAAAEAAA=="}
+  - name: "data of 200 MB as the window"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/aAAAIAMAQAA"}
+  - name: "--memory that is too small"
+    args: ["zstd", "-t", "-M1023", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "--long=5 with -t"
+    args: ["zstd", "-t", "--long=5", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "--long=31 with -t"
+    args: ["zstd", "-t", "--long=31", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "a skippable frame"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "UCpNGAMAAABhYmM="}
+  - name: "a skippable frame and a frame"
+    args: ["zstd", "-dc", "c"]
+    files:
+      - {"path": "c", "data64": "UCpNGAMAAABhYmMotS/9JAYxAABoZWxsbwpTiL2R"}
+  - name: "a cut skippable frame"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "UCpNGAMAAABhYg=="}
+  - name: "a cut size of a skippable frame"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "UCpNGAMA"}
+  - name: "a skippable frame of 4 GB"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "UCpNGP////9hYmM="}
+  - name: "gzip"
+    args: ["zstd", "-dc", "c"]
+    files:
+      - {"path": "c", "data64": "H4sIAAAAAAAAAyvPL8pJUSgfKSQXAIEWAZTwAAAA"}
+  - name: "a cut gzip file"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "H4sIAAAAAAAAAyvPL8pJUSgfKSQX"}
+  - name: "a cut header of gzip"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "H4sIAAAAAAA="}
+  - name: "a cut end of gzip"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "H4sIAAAAAAAAAyvPL8pJUSgfKSQXAIEWAZTwAA=="}
+  - name: "a bad checksum of gzip"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "H4sIAAAAAAAAAyvPL8pJUSgfKSQXAIEWAXh4eHh4"}
+  - name: "a bad block of gzip"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "H4sIAAAAAAAAA////////////w=="}
+  - name: "a bad method of gzip"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "H4sHAAAAAAAAAyvPL8pJUSgfKSQXAIEWAZTwAAAA"}
+  - name: "two members of gzip"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "H4sIAAAAAAAAAyvPL8pJUSgfKSQXAIEWAZTwAAAAH4sIAAAAAAAAAyvPL8pJUSgfKSQXAIEWAZTwAAAA"}
+  - name: "gzip and other data"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "H4sIAAAAAAAAAyvPL8pJUSgfKSQXAIEWAZTwAAAAaGVsbG8K"}
+  - name: "gzip and zeros"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "H4sIAAAAAAAAAyvPL8pJUSgfKSQXAIEWAZTwAAAAAAAAAAAAAAA="}
+  - name: "xz"
+    args: ["zstd", "-dc", "c"]
+    files:
+      - {"path": "c", "data64": "/Td6WFoAAATm1rRGBMAW8AEhARYAAAAAAAAAAODut9TgAO8ADl0AO5vKq3QE/KVZwq70AAAAAAC4DiSQxy6XtwABMvABAAAAQ0VverHEZ/sCAAAAAARZWg=="}
+  - name: "a cut xz file"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "/Td6WFoAAATm1rRGBMAW8AEhARYAAAAAAAAAAODut9TgAO8ADl0AO5vKq3QE/KVZwq70AAAAAAC4DiSQxy6XtwABMvABAAAAQ0VverHEZw=="}
+  - name: "a cut header of xz"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "/Td6WFoAAAQ="}
+  - name: "a bad check of xz"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "/Td6WFoAAATm1rRGBMAW8AEhARYAAAAAAAAAAODut9TgAO8ADl0AO5vKq3QE/KVZeHh4eAAAAAC4DiSQxy6XtwABMvABAAAAQ0VverHEZ/sCAAAAAARZWg=="}
+  - name: "a bad header of xz"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "/Td6WFoAAP/m1rRGBMAW8AEhARYAAAAAAAAAAODut9TgAO8ADl0AO5vKq3QE/KVZwq70AAAAAAC4DiSQxy6XtwABMvABAAAAQ0VverHEZ/sCAAAAAARZWg=="}
+  - name: "a bad magic number of xz"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "/TdhYmNkZWZnaGlqa2xtbg=="}
+  - name: "two streams of xz"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "/Td6WFoAAATm1rRGBMAW8AEhARYAAAAAAAAAAODut9TgAO8ADl0AO5vKq3QE/KVZwq70AAAAAAC4DiSQxy6XtwABMvABAAAAQ0VverHEZ/sCAAAAAARZWv03elhaAAAE5ta0RgTAFvABIQEWAAAAAAAAAADg7rfU4ADvAA5dADubyqt0BPylWcKu9AAAAAAAuA4kkMcul7cAATLwAQAAAENFb3qxxGf7AgAAAAAEWVo="}
+  - name: "xz and zeros"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "/Td6WFoAAATm1rRGBMAW8AEhARYAAAAAAAAAAODut9TgAO8ADl0AO5vKq3QE/KVZwq70AAAAAAC4DiSQxy6XtwABMvABAAAAQ0VverHEZ/sCAAAAAARZWgAAAAA="}
+  - name: "xz and other data"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "/Td6WFoAAATm1rRGBMAW8AEhARYAAAAAAAAAAODut9TgAO8ADl0AO5vKq3QE/KVZwq70AAAAAAC4DiSQxy6XtwABMvABAAAAQ0VverHEZ/sCAAAAAARZWmhlbGxvCg=="}
+  - name: "xz above --memory"
+    args: ["zstd", "-t", "--memory=32MB", "c"]
+    files:
+      - {"path": "c", "data64": "/Td6WFoAAATm1rRGBMAW8AEhARwAAAAAAAAAAH5kmUHgAO8ADl0AO5vKq3QE/KVZwq70AAAAAAC4DiSQxy6XtwABMvABAAAAQ0VverHEZ/sCAAAAAARZWg=="}
+  - name: "lzma above --memory"
+    args: ["zstd", "-t", "--memory=32MB", "c"]
+    files:
+      - {"path": "c", "data64": "XQAAAAT//////////wA7m8qrdAT8pVnC5epv///mKQAA"}
+  - name: "lzma"
+    args: ["zstd", "-dc", "c"]
+    files:
+      - {"path": "c", "data64": "XQAAgAD//////////wA7m8qrdAT8pVnC5epv///mKQAA"}
+  - name: "a cut lzma file"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "XQAAgAD//////////wA7m8qrdAT8pVnC"}
+  - name: "a cut header of lzma"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "XQAAgAD/////"}
+  - name: "bad data of lzma"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "XQAAgAD//////////wA7eHh4eHh4pVnC5epv///mKQAA"}
+  - name: "two streams of lzma"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "XQAAgAD//////////wA7m8qrdAT8pVnC5epv///mKQAAXQAAgAD//////////wA7m8qrdAT8pVnC5epv///mKQAA"}
+  - name: "lzma and other data"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "XQAAgAD//////////wA7m8qrdAT8pVnC5epv///mKQAAaGVsbG8K"}
+  - name: "lz4"
+    args: ["zstd", "-dc", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApxAAAABvd29ybGQgBgDSUG9ybGQKAAAAADuI2pY="}
+  - name: "a cut lz4 file"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApxAAAABvd29ybGQgBgDSUG9ybGQ="}
+  - name: "a cut header of lz4"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGQ="}
+  - name: "a bad checksum of lz4"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApxAAAABvd29ybGQgBgDSUG9ybGQKAAAAADuI2gA="}
+  - name: "a bad header of lz4"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRAABAAAABvd29ybGQgBgDSUG9ybGQKAAAAADuI2pY="}
+  - name: "two frames of lz4"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApxAAAABvd29ybGQgBgDSUG9ybGQKAAAAADuI2pYEIk0YZECnEAAAAG93b3JsZCAGANJQb3JsZAoAAAAAO4jalg=="}
+  - name: "lz4 and other data"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApxAAAABvd29ybGQgBgDSUG9ybGQKAAAAADuI2pZoZWxsbwo="}
+  - name: "the legacy format of lz4"
+    args: ["zstd", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "AiFMGBAAAABvd29ybGQgBgDSUG9ybGQK"}
+  - name: "--list"
+    args: ["zstd", "-l", "a.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "--list of two files"
+    args: ["zstd", "--list", "a.zst", "b.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "b.zst", "data64": "KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM="}
+  - name: "--list with -v"
+    args: ["zstd", "-lv", "r.zst"]
+    files:
+      - {"path": "r.zst", "data64": "KLUv/STwdQAAOHdvcmxkIAoBAOZQpQhfZ1gw"}
+  - name: "--list with -vv"
+    args: ["zstd", "-lvv", "r.zst"]
+    files:
+      - {"path": "r.zst", "data64": "KLUv/STwdQAAOHdvcmxkIAoBAOZQpQhfZ1gw"}
+  - name: "--list with -q"
+    args: ["zstd", "-lq", "a.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "--list with -r"
+    args: ["zstd", "-lr", "d"]
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/x", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "--list of a frame with no size"
+    args: ["zstd", "-l", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/QRYMQAAaGVsbG8KU4i9kQ=="}
+  - name: "--list -v of a frame with no size"
+    args: ["zstd", "-lv", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/QRYMQAAaGVsbG8KU4i9kQ=="}
+  - name: "--list of a frame with no checksum"
+    args: ["zstd", "-l", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SDwdQAAOHdvcmxkIAoBAOZQpQg="}
+  - name: "--list -v of a frame with no checksum"
+    args: ["zstd", "-lv", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SDwdQAAOHdvcmxkIAoBAOZQpQg="}
+  - name: "--list of two frames"
+    args: ["zstd", "-l", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kSi1L/0k8HUAADh3b3JsZCAKAQDmUKUIX2dYMA=="}
+  - name: "--list -v of two frames"
+    args: ["zstd", "-lv", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kSi1L/0k8HUAADh3b3JsZCAKAQDmUKUIX2dYMA=="}
+  - name: "--list of a frame and a skippable frame"
+    args: ["zstd", "-l", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kVAqTRgDAAAAYWJj"}
+  - name: "--list -v of a frame and a skippable frame"
+    args: ["zstd", "-lv", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kVAqTRgDAAAAYWJj"}
+  - name: "--list of a skippable frame"
+    args: ["zstd", "-l", "c"]
+    files:
+      - {"path": "c", "data64": "UCpNGAMAAABhYmM="}
+  - name: "--list -v of a skippable frame"
+    args: ["zstd", "-lv", "c"]
+    files:
+      - {"path": "c", "data64": "UCpNGAMAAABhYmM="}
+  - name: "--list of a cut skippable frame"
+    args: ["zstd", "-l", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kVAqTRgDAAAAYWI="}
+  - name: "--list -v of a cut skippable frame"
+    args: ["zstd", "-lv", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kVAqTRgDAAAAYWI="}
+  - name: "--list of a cut size of a skippable frame"
+    args: ["zstd", "-l", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kVAqTRgDAAA="}
+  - name: "--list -v of a cut size of a skippable frame"
+    args: ["zstd", "-lv", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kVAqTRgDAAA="}
+  - name: "--list of a cut frame"
+    args: ["zstd", "-l", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/STwdQAA"}
+  - name: "--list -v of a cut frame"
+    args: ["zstd", "-lv", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/STwdQAA"}
+  - name: "--list of a cut checksum"
+    args: ["zstd", "-l", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9"}
+  - name: "--list -v of a cut checksum"
+    args: ["zstd", "-lv", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9"}
+  - name: "--list of a cut block"
+    args: ["zstd", "-l", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbA=="}
+  - name: "--list -v of a cut block"
+    args: ["zstd", "-lv", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbA=="}
+  - name: "--list of an empty file"
+    args: ["zstd", "-l", "c"]
+    files:
+      - {"path": "c", "data": ""}
+  - name: "--list -v of an empty file"
+    args: ["zstd", "-lv", "c"]
+    files:
+      - {"path": "c", "data": ""}
+  - name: "--list of a short file"
+    args: ["zstd", "-l", "c"]
+    files:
+      - {"path": "c", "data": "abcde"}
+  - name: "--list -v of a short file"
+    args: ["zstd", "-lv", "c"]
+    files:
+      - {"path": "c", "data": "abcde"}
+  - name: "--list of another format"
+    args: ["zstd", "-l", "c"]
+    files:
+      - {"path": "c", "data": "hello\nanother line\n"}
+  - name: "--list -v of another format"
+    args: ["zstd", "-lv", "c"]
+    files:
+      - {"path": "c", "data": "hello\nanother line\n"}
+  - name: "--list of a frame and other data"
+    args: ["zstd", "-l", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kWhlbGxvCg=="}
+  - name: "--list -v of a frame and other data"
+    args: ["zstd", "-lv", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kWhlbGxvCg=="}
+  - name: "--list of a frame and a short rest"
+    args: ["zstd", "-l", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kWFi"}
+  - name: "--list -v of a frame and a short rest"
+    args: ["zstd", "-lv", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kWFi"}
+  - name: "--list of a frame with a reserved bit"
+    args: ["zstd", "-l", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SwGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "--list -v of a frame with a reserved bit"
+    args: ["zstd", "-lv", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/SwGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "--list of a frame with a dictionary"
+    args: ["zstd", "-l", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/QEABwEAAA=="}
+  - name: "--list -v of a frame with a dictionary"
+    args: ["zstd", "-lv", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/QEABwEAAA=="}
+  - name: "--list of frames with two dictionaries"
+    args: ["zstd", "-l", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/QEABwEAACi1L/0BAAgBAAA="}
+  - name: "--list -v of frames with two dictionaries"
+    args: ["zstd", "-lv", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/QEABwEAACi1L/0BAAgBAAA="}
+  - name: "--list of a large size"
+    args: ["zstd", "-l", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/eAAAAAAgAEAAAEAAA=="}
+  - name: "--list -v of a large size"
+    args: ["zstd", "-lv", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/eAAAAAAgAEAAAEAAA=="}
+  - name: "--list of a window of 7 MB"
+    args: ["zstd", "-l", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/QBmAQAA"}
+  - name: "--list -v of a window of 7 MB"
+    args: ["zstd", "-lv", "c"]
+    files:
+      - {"path": "c", "data64": "KLUv/QBmAQAA"}
+  - name: "--list of a missing file"
+    args: ["zstd", "-l", "x"]
+  - name: "--list of a missing file and a file"
+    args: ["zstd", "-lv", "x", "a.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "--list of a folder"
+    args: ["zstd", "-l", "d"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "--list of files with a fault"
+    args: ["zstd", "-l", "a.zst", "a", "x", "b.zst"]
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b.zst", "data64": "KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM="}
+  - name: "--list without a file"
+    args: ["zstd", "-l"]
+  - name: "--list of a dash"
+    args: ["zstd", "-l", "-"]
+    stdin64: "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="
+  - name: "--list of files with no size"
+    args: ["zstd", "-l", "c", "a.zst"]
+    files:
+      - {"path": "c", "data64": "KLUv/QRYMQAAaGVsbG8KU4i9kQ=="}
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "--list of files with no checksum"
+    args: ["zstd", "-l", "c", "a.zst"]
+    files:
+      - {"path": "c", "data64": "KLUv/SAGMQAAaGVsbG8K"}
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "the console as the input"
+    args: ["zstd"]
+    terminal: {"stdin": true}
+  - name: "the console as the output"
+    args: ["zstd"]
+    stdin: "hello\n"
+    terminal: {"stdout": true}
+  - name: "the console as the output of a file"
+    args: ["zstd", "a"]
+    terminal: {"stdout": true}
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the console as the output of a file with -c"
+    args: ["zstd", "-dc", "c"]
+    terminal: {"stdout": true}
+    files:
+      - {"path": "c", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "the console as the output of a dash and a file"
+    args: ["zstd", "a", "-"]
+    stdin: "another line\n"
+    terminal: {"stdout": true}
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the console as the input of --list"
+    args: ["zstd", "-l"]
+    terminal: {"stdin": true}
+  - name: "-vv"
+    args: ["zstd", "-vv", "a"]
+    skip: "-vv writes the time and the parameters of the library"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--show-default-cparams"
+    args: ["zstd", "--show-default-cparams", "a"]
+    skip: "the applet does not have the parameters of the library"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--show-default-cparams with -d"
+    args: ["zstd", "-d", "--show-default-cparams", "a.zst"]
+    skip: "the applet does not have the parameters of the library"
+    files:
+      - {"path": "a.zst", "data64": "KLUv/SQGMQAAaGVsbG8KU4i9kQ=="}
+  - name: "--train"
+    args: ["zstd", "--train", "a", "b"]
+    skip: "the applet does not train a dictionary"
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "another line\n"}
+  - name: "--trace"
+    args: ["zstd", "--trace", "t", "a"]
+    skip: "the applet does not write a trace"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "-p"
+    args: ["zstd", "-p", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "-p with a number"
+    args: ["zstd", "-p3", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}

@@ -1,0 +1,201 @@
+# The answers of 1.6.0 to the cases in testdata/applets/zstdcat.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: 1.6.0
+cases:
+- name: one file
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: several files
+  stdout: |
+    hello
+    another line
+  stderr: ""
+  status: 0
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: data of another format
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: data of another format among the files
+  stdout: |
+    hello
+    hello
+    another line
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: a frame and data of another format
+  stdout: |
+    hello
+    another line
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kWFub3RoZXIgbGluZQo=
+    mode: "644"
+- name: the standard input
+  stdout: |
+    world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+  stderr: ""
+  status: 0
+- name: a missing file
+  stdout: |
+    hello
+  stderr: "zstd: can't stat x : No such file or directory -- ignored \n"
+  status: 1
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: an empty file
+  stdout: |
+    hello
+  stderr: "zstd: e: unexpected end of file \n"
+  status: 1
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: e
+    mode: "644"
+- name: a short file
+  stdout: abc
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: abc
+    mode: "644"
+- name: compress with -z
+  stdout: ""
+  stdout64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: --rm
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: a dash
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+- name: -v
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+- name: -vv with two files
+  stdout: |
+    hello
+    another line
+  stderr: "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***\nzstd: WARNING: all input files will be processed and concatenated into stdout. \nThe concatenated output CANNOT regenerate original file names nor directory structure. \na.zst               : 6 bytes \nb.zst               : 13 bytes \n2 files decompressed :     19 bytes total \n"
+  status: 0
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: b.zst
+    data64: KLUv/SQNaQAAYW5vdGhlciBsaW5lCqXNMFM=
+    mode: "644"
+- name: a cut frame
+  stdout: |
+    hello
+  stderr: "c : Read error (39) : premature end \n"
+  status: 1
+  files:
+  - path: c
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9
+    mode: "644"
+- name: a link
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: l
+    link: a.zst
+- name: -o
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.zst
+    data64: KLUv/SQGMQAAaGVsbG8KU4i9kQ==
+    mode: "644"
+  - path: x
+    data: |
+      hello
+    mode: "644"
+- name: no pass-through
+  stdout: ""
+  stderr: "zstd: a: unsupported format \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: gzip
+  stdout: |
+    world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world world
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data64: H4sIAAAAAAAAAyvPL8pJUSgfKSQXAIEWAZTwAAAA
+    mode: "644"
+- name: a folder
+  stdout: ""
+  stderr: "zstd: d is a directory -- ignored \n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"

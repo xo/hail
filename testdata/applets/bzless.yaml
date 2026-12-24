@@ -1,0 +1,52 @@
+# The cases of the applet bzless. internal/cmd/appletgolden records the answers
+# of bzless of bzip2 1.0.8 to them in golden/bzless.yaml. Compressed files are in base64.
+cases:
+  - name: "a file"
+    args: ["bzless", "a.bz2"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+  - name: "a plain file"
+    args: ["bzless", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "a missing file"
+    args: ["bzless", "nof.bz2"]
+  - name: "a line without its end"
+    args: ["bzless", "n.bz2"]
+    files:
+      - {path: "n.bz2", data64: "QlpoOTFBWSZTWbtwGxAAAAEBAAIBoAAhmBmBYXckU4UJC7cBsQA="}
+  - name: "a long file"
+    args: ["bzless", "s.bz2"]
+    files:
+      - {path: "s.bz2", data64: "QlpoOTFBWSZTWXeIvHQAACDIAAAQf+AgAGhQYT/VQNI0/1VPU0exvkTV9es2AocAkIBAHe97d3eZmZz4OSobFyoLNyoHGpUAqoAABrQfi7kinChIO8ReOgA="}
+  - name: "a cut file"
+    args: ["bzless", "t.bz2"]
+    files:
+      - {path: "t.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5Ig=="}
+  - name: "two files at the end of the input"
+    args: ["bzless", "a.bz2", "b"]
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "two files and a key"
+    args: ["bzless", "a.bz2", "b"]
+    stdin64: "eA=="
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "two files and the key q"
+    args: ["bzless", "a.bz2", "b"]
+    stdin64: "cQ=="
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "three files and the key s"
+    args: ["bzless", "a.bz2", "b", "n"]
+    stdin64: "c3g="
+    files:
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"}
+      - {path: "b", data: "one\nthree\n"}
+      - {path: "n", data: "one"}
+  - name: "the standard input"
+    args: ["bzless"]
+    stdin64: "QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA"

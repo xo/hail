@@ -1,0 +1,309 @@
+# The answers of bzdiff (bzip2) 1.0.8 to the cases in testdata/applets/bzdiff.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: bzdiff (bzip2) 1.0.8
+cases:
+- name: one file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: one file that differs
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      three
+    mode: "644"
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: two files
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b.bz2
+    data64: QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA=
+    mode: "644"
+- name: two equal files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: c.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: two plain files
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: the first compressed
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: the second compressed
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: b.bz2
+    data64: QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA=
+    mode: "644"
+- name: a file with itself
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: three files
+  stdout: "Usage: bzdiff [diff_options] file [file]\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: no file
+  stdout: "Usage: bzdiff [diff_options] file [file]\n"
+  stderr: ""
+  status: 1
+- name: a missing file
+  stdout: "bzdiff: nof.bz2 not found or not a regular file\n"
+  stderr: ""
+  status: 1
+- name: a missing file of two
+  stdout: "bzdiff: nof not found or not a regular file\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: one plain file
+  stdout: |
+    0a1,2
+    > one
+    > two
+  stderr: "bzip2: Can't open input file a.bz2: No such file or directory.\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+- name: one file without the plain one
+  stdout: ""
+  stderr: "diff: a: No such file or directory\n"
+  status: 2
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+- name: a file that is not compressed
+  stdout: |
+    1c1,2
+    < junkjunk
+    ---
+    > one
+    > two
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: j.bz2
+    data: |
+      junkjunk
+    mode: "644"
+- name: a file that is not compressed alone
+  stdout: |
+    0a1,2
+    > one
+    > two
+  stderr: "bzip2: j.bz2 is not a bzip2 file.\n"
+  status: 1
+  files:
+  - path: j
+    data: |
+      one
+      two
+    mode: "644"
+  - path: j.bz2
+    data: |
+      junkjunk
+    mode: "644"
+- name: a folder
+  stdout: "bzdiff: d not found or not a regular file\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: unified
+  stdout: "bzdiff: A not found or not a regular file\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b.bz2
+    data64: QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA=
+    mode: "644"
+- name: brief
+  stdout: "Files - and b differ\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: an unknown flag
+  stdout: ""
+  stderr: "diff: unrecognized option '--foo'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: normal with a flag
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: two flags
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: b.bz2
+    data64: QlpoOTFBWSZTWRbWGasAAAPBgAAQAkGUACAAMQwBDTGotdCi8XckU4UJAW1hmrA=
+    mode: "644"
+- name: another program
+  stdout: "x - b\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bz2
+    data64: QlpoOTFBWSZTWacUK3cAAALBgAAQAgGEgCAAIYAMAjj1G4u5IpwoSFOKFbuA
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"

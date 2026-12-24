@@ -146,6 +146,10 @@ cases:
     env: [TZ=UTC0]
     files: &plain
       - {path: a.tgz, data64: "H4sIAAAAAAACA+3WSwqDMBSF4TvuKrKDPMxjPYpCBwXB2v1XOmstigMvLfm/SQIKGZyccHsrp3OLktJrXXyuX/alRCcmiYLHfW4nY2Qax3nrv73vf6q3rUr+OcaN/MN7/n65AY0YR/6nay+CivW2+4H+N+v+J/qvoet4AOru/2A1+n9o/vPO58j8p+GqcMb++7/KP8QgxmsMp5Xnf1PKv5RyKP+UxQTyBwAAAAAAAAAAOOwJnVX1cgAoAAA="}
+  - name: extract a file that the archive holds twice
+    args: [tar, -xf, twice.tgz]
+    files:
+      - {path: twice.tgz, data64: "H4sIAAAAAAAAA+3TOwqAMBBF0aldRZYwYj7rCUTs/ezfCBZiowiOhfc0Q2BgHoRX5H1aRe+32aagx7kLoqnzMfhQH7JtpyhODbLJMs15dE6Wi73BIoy9kufcfB0CnykGN677r+f+x672v7UI9/P+9wY3Hv1/4v8BAAAAAAAAAAAAAADuWAErNrX9ACgAAA=="}
   - name: list long
     args: [tar, -tvf, a.tgz]
     env: [TZ=UTC0]

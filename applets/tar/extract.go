@@ -92,7 +92,7 @@ func (t *tarrer) openInput() (io.Reader, func(), applet.Result, bool) {
 // symlink is a symbolic link that tar makes at the end of an extraction.
 type symlink struct {
 	name, target string
-	mtime        time.Time
+	hdr          *tar.Header
 	// member is the clean name of the member, and id the key of the
 	// placeholder that holds its place.
 	member string
@@ -102,10 +102,12 @@ type symlink struct {
 // dirTime is a folder whose mode and time tar sets at the end of an
 // extraction, after it made the files in it.
 type dirTime struct {
-	name  string
-	mode  fs.FileMode
-	mtime time.Time
-	id    [2]uint64
+	name string
+	mode fs.FileMode
+	hdr  *tar.Header
+	// setMode is true when tar gives the folder its mode.
+	setMode bool
+	id      [2]uint64
 }
 
 // read lists or extracts the members of the archive.
@@ -173,17 +175,18 @@ func (t *tarrer) read() applet.Result {
 		if err != nil {
 			continue
 		}
-		// Only the folder that tar found or made gets the mode. Another file
-		// can have its place by now, such as a symbolic link of the archive,
+		// Only the folder that tar made gets the mode. Another file can
+		// have its place by now, such as a symbolic link of the archive,
 		// which leads out of the folder of the extraction.
 		if fi, err := fs.Lstat(fsys, rel); err != nil || !fi.IsDir() || fileID(fi) != d.id {
 			continue
 		}
-		if t.o.preserve {
+		t.setOwner(fsys, rel, d.name, d.hdr)
+		if d.setMode {
 			_ = vfs.Chmod(fsys, rel, d.mode)
 		}
 		if !t.o.touch {
-			_ = vfs.Chtimes(fsys, rel, d.mtime, d.mtime, false)
+			_ = vfs.Chtimes(fsys, rel, d.hdr.ModTime, d.hdr.ModTime, false)
 		}
 	}
 	for i, name := range t.names {
@@ -410,15 +413,15 @@ func (t *tarrer) extract(tr *tar.Reader, hdr *tar.Header, links *[]symlink, dirs
 		t.warn("%s: Cannot open: %s", name, applet.ErrorText(err))
 		return nil
 	}
-	mode := fs.FileMode(hdr.Mode).Perm()
+	// The bits setuid, setgid and sticky come only with the modes of the
+	// archive.
+	mode := fileMode(hdr.Mode)
 	if !t.o.preserve {
-		mode &^= t.inv.Umask
+		mode = mode.Perm() &^ t.inv.Umask
 	}
 	t.parents(name)
 	switch hdr.Typeflag {
 	case tar.TypeDir:
-		// A symbolic link in the place of the folder is not that folder,
-		// even when it leads to one. The folder replaces it, as for GNU tar.
 		fi, err := fs.Lstat(fsys, rel)
 		made := err != nil || !fi.IsDir()
 		if made && err == nil && t.o.keepOld {
@@ -429,7 +432,7 @@ func (t *tarrer) extract(tr *tar.Reader, hdr *tar.Header, links *[]symlink, dirs
 			if !t.removeOld(fsys, rel, name) {
 				return nil
 			}
-			if err = vfs.Mkdir(fsys, rel, mode|0o700); err == nil {
+			if err = vfs.Mkdir(fsys, rel, mode.Perm()|0o700); err == nil {
 				fi, err = fs.Lstat(fsys, rel)
 			}
 			if err != nil {
@@ -437,12 +440,15 @@ func (t *tarrer) extract(tr *tar.Reader, hdr *tar.Header, links *[]symlink, dirs
 				return nil
 			}
 		}
-		*dirs = append(*dirs, dirTime{target, mode, hdr.ModTime, fileID(fi)})
-		if made && mode&0o700 != 0o700 || t.o.preserve {
-			_ = vfs.Chmod(fsys, rel, mode)
-		}
+		*dirs = append(*dirs, dirTime{target, mode, hdr, t.o.preserve || made && mode&0o700 != 0o700, fileID(fi)})
 	case tar.TypeReg, tar.TypeRegA, 7:
-		f, ok := t.createFile(fsys, rel, name, mode)
+		perm := mode.Perm()
+		if t.o.sameOwner {
+			// Only the user who runs tar reads the file until it has its
+			// owner and its mode.
+			perm &= 0o700
+		}
+		f, ok := t.createFile(fsys, rel, name, perm)
 		if !ok {
 			return nil
 		}
@@ -454,7 +460,7 @@ func (t *tarrer) extract(tr *tar.Reader, hdr *tar.Header, links *[]symlink, dirs
 		if cerr != nil {
 			t.warn("%s: Cannot close: %s", name, applet.ErrorText(cerr))
 		}
-		t.finishFile(fsys, rel, hdr, mode)
+		t.finishFile(fsys, rel, name, hdr, mode)
 	case tar.TypeSymlink:
 		if _, err := fs.Lstat(fsys, rel); err == nil && t.o.keepOld {
 			t.warn("%s: Cannot create symlink to %s: %s", name, t.inv.Quote(hdr.Linkname), applet.ErrorText(fs.ErrExist))
@@ -467,12 +473,7 @@ func (t *tarrer) extract(tr *tar.Reader, hdr *tar.Header, links *[]symlink, dirs
 			return nil
 		}
 		_ = f.Close()
-		l := symlink{name: target, target: hdr.Linkname, mtime: hdr.ModTime, member: path.Clean(name)}
-		if fi, err := fs.Lstat(fsys, rel); err == nil {
-			l.id = fileID(fi)
-		}
-		t.waiting[l.member] = len(*links)
-		*links = append(*links, l)
+		t.wait(fsys, rel, links, symlink{name: target, target: hdr.Linkname, hdr: hdr, member: path.Clean(name)})
 	case tar.TypeLink:
 		old, ok := t.safeName(hdr.Linkname, "hard link targets")
 		if !ok {
@@ -483,10 +484,15 @@ func (t *tarrer) extract(tr *tar.Reader, hdr *tar.Header, links *[]symlink, dirs
 			// without a word.
 			return nil
 		}
+		ofs, orel, err := t.inv.Resolve(t.osPath(old))
+		if err == nil && ofs == fsys && sameFile(fsys, orel, rel) {
+			// The archive holds the file twice, as "tar -cf a.tar f f" writes
+			// a file with more than one link. The link is there already.
+			return nil
+		}
 		if !t.removeOld(fsys, rel, name) {
 			return nil
 		}
-		ofs, orel, err := t.inv.Resolve(t.osPath(old))
 		if err == nil {
 			if ofs != fsys {
 				err = errors.New("invalid cross-device link")
@@ -496,31 +502,40 @@ func (t *tarrer) extract(tr *tar.Reader, hdr *tar.Header, links *[]symlink, dirs
 		}
 		if err != nil {
 			t.warn("%s: Cannot hard link to %s: %s", name, t.inv.Quote(old), applet.ErrorText(err))
+			return nil
+		}
+		if i, ok := t.waiting[path.Clean(old)]; ok {
+			// A hard link to a symbolic link is that link too.
+			l := (*links)[i]
+			l.name, l.member = target, path.Clean(name)
+			t.wait(fsys, rel, links, l)
 		}
 	case tar.TypeFifo:
 		if !t.removeOld(fsys, rel, name) {
 			return nil
 		}
-		if err := vfs.Mkfifo(fsys, rel, mode); err != nil {
+		if err := vfs.Mkfifo(fsys, rel, mode.Perm()); err != nil {
 			t.warn("%s: Cannot mkfifo: %s", name, applet.ErrorText(err))
 			return nil
 		}
-		t.finishFile(fsys, rel, hdr, mode)
+		t.finishFile(fsys, rel, name, hdr, mode)
 	case tar.TypeChar, tar.TypeBlock:
 		if !t.removeOld(fsys, rel, name) {
 			return nil
 		}
-		m := mode | fs.ModeDevice
+		m := mode.Perm() | fs.ModeDevice
 		if hdr.Typeflag == tar.TypeChar {
 			m |= fs.ModeCharDevice
 		}
 		dev := uint64(hdr.Devminor&0xff) | uint64(hdr.Devmajor&0xfff)<<8 | uint64(hdr.Devminor&^0xff)<<12 | uint64(hdr.Devmajor&^0xfff)<<32
 		if err := vfs.Mknod(fsys, rel, m, dev); err != nil {
 			t.warn("%s: Cannot mknod: %s", name, applet.ErrorText(err))
+			return nil
 		}
+		t.finishFile(fsys, rel, name, hdr, mode)
 	default:
 		t.warn("%s: Unknown file type '%c', extracted as normal file", name, hdr.Typeflag)
-		f, ok := t.createFile(fsys, rel, name, mode)
+		f, ok := t.createFile(fsys, rel, name, mode.Perm())
 		if ok {
 			_, _ = io.Copy(f, tr)
 			_ = f.Close()
@@ -566,10 +581,16 @@ func (t *tarrer) removeOld(fsys fs.FS, rel, name string) bool {
 		t.warn("%s: Cannot open: %s", name, applet.ErrorText(fs.ErrExist))
 		return false
 	}
+	clean := path.Clean(name)
 	if fi.IsDir() {
+		// An empty folder makes room, as for GNU tar. The caller reports
+		// a folder that stays.
+		if clean != "." && clean != "/" {
+			_ = vfs.Remove(fsys, rel)
+		}
 		return true
 	}
-	delete(t.waiting, path.Clean(name))
+	delete(t.waiting, clean)
 	if err := vfs.Remove(fsys, rel); err != nil {
 		t.warn("%s: Cannot unlink: %s", name, applet.ErrorText(err))
 		return false
@@ -591,20 +612,51 @@ func (t *tarrer) createFile(fsys fs.FS, rel, name string, mode fs.FileMode) (vfs
 	return f, true
 }
 
-// finishFile sets the mode and the time of a file that tar made.
-func (t *tarrer) finishFile(fsys fs.FS, rel string, hdr *tar.Header, mode fs.FileMode) {
-	if t.o.preserve {
-		m := mode
-		if hdr.Mode&0o4000 != 0 {
-			m |= fs.ModeSetuid
+// fileMode returns the mode of a header with its bits setuid, setgid and
+// sticky.
+func fileMode(mode int64) fs.FileMode {
+	m := fs.FileMode(mode).Perm()
+	if mode&0o4000 != 0 {
+		m |= fs.ModeSetuid
+	}
+	if mode&0o2000 != 0 {
+		m |= fs.ModeSetgid
+	}
+	if mode&0o1000 != 0 {
+		m |= fs.ModeSticky
+	}
+	return m
+}
+
+// setOwner gives the file rel, which the messages call name, the owner of
+// hdr. As GNU tar does, it takes the ID of a name that the system knows,
+// and else the number in the archive. It does not follow a link.
+func (t *tarrer) setOwner(fsys fs.FS, rel, name string, hdr *tar.Header) {
+	if !t.o.sameOwner {
+		return
+	}
+	uid, gid := hdr.Uid, hdr.Gid
+	if !t.o.numericOwner {
+		if id, ok := t.userID(hdr.Uname); ok && hdr.Uname != "" {
+			uid = id
 		}
-		if hdr.Mode&0o2000 != 0 {
-			m |= fs.ModeSetgid
+		if id, ok := t.groupID(hdr.Gname); ok && hdr.Gname != "" {
+			gid = id
 		}
-		if hdr.Mode&0o1000 != 0 {
-			m |= fs.ModeSticky
-		}
-		_ = vfs.Chmod(fsys, rel, m)
+	}
+	if err := vfs.Lchown(fsys, rel, uid, gid); err != nil {
+		t.warn("%s: Cannot change ownership to uid %d, gid %d: %s", name, uid, gid, applet.ErrorText(err))
+	}
+}
+
+// finishFile sets the owner, the mode and the time of a file that tar
+// made. The owner comes first, because a change of the owner clears the
+// bits setuid and setgid, and because a file must not get them while it
+// still belongs to the user who runs tar.
+func (t *tarrer) finishFile(fsys fs.FS, rel, name string, hdr *tar.Header, mode fs.FileMode) {
+	t.setOwner(fsys, rel, name, hdr)
+	if t.o.preserve || t.o.sameOwner {
+		_ = vfs.Chmod(fsys, rel, mode)
 	}
 	if !t.o.touch {
 		_ = vfs.Chtimes(fsys, rel, hdr.ModTime, hdr.ModTime, false)
@@ -615,6 +667,34 @@ func (t *tarrer) finishFile(fsys fs.FS, rel string, hdr *tar.Header, mode fs.Fil
 func fileID(fi fs.FileInfo) [2]uint64 {
 	id, _, _ := vfs.FileID(fi)
 	return id
+}
+
+// sameFile says whether the names a and b hold one file that is not a folder.
+func sameFile(fsys fs.FS, a, b string) bool {
+	fa, err := fs.Lstat(fsys, a)
+	if err != nil || fa.IsDir() {
+		return false
+	}
+	if a == b {
+		return true
+	}
+	fb, err := fs.Lstat(fsys, b)
+	if err != nil {
+		return false
+	}
+	ida, _, oka := vfs.FileID(fa)
+	idb, _, okb := vfs.FileID(fb)
+	return oka && okb && ida == idb
+}
+
+// wait keeps the symbolic link l, whose placeholder is the file rel, until
+// the end of the extraction.
+func (t *tarrer) wait(fsys fs.FS, rel string, links *[]symlink, l symlink) {
+	if fi, err := fs.Lstat(fsys, rel); err == nil {
+		l.id = fileID(fi)
+	}
+	t.waiting[l.member] = len(*links)
+	*links = append(*links, l)
 }
 
 // makeLink replaces the placeholder of the symbolic link l with the link. It
@@ -632,8 +712,9 @@ func (t *tarrer) makeLink(l symlink) {
 		t.warn("%s: Cannot create symlink to %s: %s", l.name, t.inv.Quote(l.target), applet.ErrorText(err))
 		return
 	}
+	t.setOwner(fsys, rel, l.name, l.hdr)
 	if !t.o.touch {
-		_ = vfs.Chtimes(fsys, rel, l.mtime, l.mtime, false)
+		_ = vfs.Chtimes(fsys, rel, l.hdr.ModTime, l.hdr.ModTime, false)
 	}
 }
 

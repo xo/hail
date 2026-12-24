@@ -1,0 +1,489 @@
+# The answers of zdiff (gzip) 1.15 to the cases in testdata/applets/zdiff.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: zdiff (gzip) 1.15
+cases:
+- name: one file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: one file that differs
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      three
+    mode: "644"
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: two files
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA
+    mode: "644"
+- name: two equal files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: c.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: two plain files
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: the first compressed
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: the second compressed
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA
+    mode: "644"
+- name: a file with itself
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: three files
+  stdout: ""
+  stderr: "zdiff: extra operand\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: no file
+  stdout: ""
+  stderr: "zdiff: missing operand\n"
+  status: 2
+- name: a missing file
+  stdout: ""
+  stderr: "zdiff: nof.gz: No such file or directory\n"
+  status: 2
+- name: a missing file of two
+  stdout: ""
+  stderr: "zdiff: nof: No such file or directory\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: one plain file
+  stdout: ""
+  stderr: "zdiff: unknown compressed file extension\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+- name: one file without the plain one
+  stdout: ""
+  stderr: "diff: a: No such file or directory\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a file that is not compressed
+  stdout: |
+    1c1,2
+    < junkjunk
+    ---
+    > one
+    > two
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: j.gz
+    data: |
+      junkjunk
+    mode: "644"
+- name: a file that is not compressed alone
+  stdout: |
+    0a1,2
+    > one
+    > two
+  stderr: "\ngzip: j.gz: not in gzip format\n"
+  status: 2
+  files:
+  - path: j
+    data: |
+      one
+      two
+    mode: "644"
+  - path: j.gz
+    data: |
+      junkjunk
+    mode: "644"
+- name: a name with a space
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: x y.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a folder
+  stdout: ""
+  stderr: "diff: d/a: No such file or directory\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: brief
+  stdout: "Files - and b differ\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: an unknown flag
+  stdout: ""
+  stderr: "diff: unrecognized option '--foo'\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: normal with a flag
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: two flags
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA
+    mode: "644"
+- name: the end of the flags
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: the standard input
+  stdout: |
+    2c2
+    < three
+    ---
+    > two
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+- name: the standard input second
+  stdout: |
+    1,2d0
+    < one
+    < two
+  stderr: ""
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: the standard input twice
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: the standard input with a file
+  stdout: |
+    2c2
+    < three
+    ---
+    > two
+  stderr: ""
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: another program
+  stdout: "x -- - b\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: an empty name
+  stdout: ""
+  stderr: "zdiff: empty file name\n"
+  status: 2
+- name: a cut file
+  stdout: ""
+  stderr: "\ngzip: t.gz: unexpected end of file\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: t.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oS
+    mode: "644"
+- name: a flag without its value
+  stdout: ""
+  stderr: "zdiff: : option requires an argument -- '-U'\n"
+  status: 2
+- name: a missing file with a folder
+  stdout: ""
+  stderr: "zdiff: nof/a.gz: No such file or directory\n"
+  status: 2
+- name: a file of compress
+  stdout: |
+    2c2
+    < two
+    ---
+    > three
+  stderr: ""
+  status: 1
+  files:
+  - path: a.Z
+    data64: H52Qb9yUUUDnzhsF
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: a file .tgz
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: a.tgz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a name with two suffixes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: a.gz
+    data: |
+      one
+      two
+    mode: "644"
+  - path: a.gz.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: a flag after the files
+  stdout: "Files - and b differ\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: a suffix with a dash
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+    mode: "644"
+  - path: a-gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+- name: context as a value
+  stdout: ""
+  stderr: "zdiff: extra operand\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b
+    data: |
+      one
+      three
+    mode: "644"
+- name: no lines around
+  stdout: "--- A\n+++ B\n@@ -2 +2 @@\n-two\n+three\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA
+    mode: "644"

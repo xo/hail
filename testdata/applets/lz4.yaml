@@ -1,0 +1,1084 @@
+# The cases of the applet lz4 (D51). internal/cmd/appletgolden records the
+# answers of lz4 1.11.1 to them in golden/lz4.yaml. The compressed bytes of
+# the applet can differ from those of lz4 (D63), but they are the same for
+# the short inputs here. The data that the cases decompress comes from lz4.
+cases:
+  - name: "compress a file"
+    args: ["lz4", "a"]
+    files:
+      - {"path": "a", "data": "hello\n", "mode": "640"}
+  - name: "compress a file into a name"
+    args: ["lz4", "a", "c"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "compress the standard input"
+    args: ["lz4"]
+    stdin: "hello\n"
+  - name: "compress the empty standard input"
+    args: ["lz4"]
+  - name: "compress a dash"
+    args: ["lz4", "-"]
+    stdin: "hello\n"
+  - name: "compress a dash into a name"
+    args: ["lz4", "-", "c"]
+    stdin: "hello\n"
+  - name: "compress stdin into a name"
+    args: ["lz4", "stdin", "c"]
+    stdin: "world world world world world world world\n"
+  - name: "compress a file into a dash"
+    args: ["lz4", "a", "-"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "compress a file into stdout"
+    args: ["lz4", "a", "stdout"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "compress a file into null"
+    args: ["lz4", "a", "null"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "compress a file into /dev/null"
+    args: ["lz4", "a", "/dev/null"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "compress an empty file"
+    args: ["lz4", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "compress to the standard output"
+    args: ["lz4", "-c", "b"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "a repeat"
+    args: ["lz4", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "a missing file"
+    args: ["lz4", "nofile"]
+  - name: "a missing file with an output"
+    args: ["lz4", "nofile", "b"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "a missing folder of the output"
+    args: ["lz4", "a", "nodir/c"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "an empty name"
+    args: ["lz4", ""]
+  - name: "an empty name of the output"
+    args: ["lz4", "a", ""]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "a directory"
+    args: ["lz4", "d"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "a directory as the output"
+    args: ["lz4", "a", "d"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+  - name: "a directory as the output with -f"
+    args: ["lz4", "-f", "a", "d"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+  - name: "an output that exists"
+    args: ["lz4", "a", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "an output that exists and yes"
+    args: ["lz4", "a", "b"]
+    stdin: "y\n"
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "an output that exists and Yes"
+    args: ["lz4", "a", "b"]
+    stdin: "Yes\n"
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "an output that exists and no"
+    args: ["lz4", "a", "b"]
+    stdin: "n\n"
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "an output that exists and a space"
+    args: ["lz4", "a", "b"]
+    stdin: " y\n"
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "an output that exists with -q"
+    args: ["lz4", "-q", "a", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "an output that exists with -f"
+    args: ["lz4", "-f", "a", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "the input as the output"
+    args: ["lz4", "a", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the input as the output with -f"
+    args: ["lz4", "-f", "a", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the input as the output with -d"
+    args: ["lz4", "-d", "a.lz4", "a.lz4"]
+    files:
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "a link to a file"
+    args: ["lz4", "l"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "l", "link": "a"}
+  - name: "a link as the output with -f"
+    args: ["lz4", "-f", "a", "l"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "world world world world world world world\n"}
+      - {"path": "l", "link": "b"}
+  - name: "a dangling link as the output"
+    args: ["lz4", "a", "l"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "l", "link": "nowhere"}
+  - name: "a dangling link as the output with -f"
+    args: ["lz4", "-f", "a", "l"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "l", "link": "nowhere"}
+  - name: "the mode of the input"
+    args: ["lz4", "a"]
+    files:
+      - {"path": "a", "data": "hello\n", "mode": "4755"}
+  - name: "--rm"
+    args: ["lz4", "--rm", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--rm with -c"
+    args: ["lz4", "--rm", "-c", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--rm and then -k"
+    args: ["lz4", "--rm", "-k", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "-k and then --rm"
+    args: ["lz4", "-k", "--rm", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--rm with -t"
+    args: ["lz4", "-t", "--rm", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "--rm with several files"
+    args: ["lz4", "--rm", "-m", "a", "nofile", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "a third operand"
+    args: ["lz4", "a", "o", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "a third operand with -f"
+    args: ["lz4", "-f", "a", "o", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "a name after --"
+    args: ["lz4", "--", "-x"]
+    files:
+      - {"path": "-x", "data": "hello\n"}
+  - name: "a flag after --"
+    args: ["lz4", "--", "a", "-m"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "a level"
+    args: ["lz4", "-9", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "a high level"
+    args: ["lz4", "-12", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "a level above the last"
+    args: ["lz4", "-99", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "a level with a suffix"
+    args: ["lz4", "-9K", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "level 0"
+    args: ["lz4", "-0", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "a level that is too large"
+    args: ["lz4", "-99999999999", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "--best"
+    args: ["lz4", "--best", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "--fast"
+    args: ["lz4", "--fast", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "--fast=3"
+    args: ["lz4", "--fast=3", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "--fast=0"
+    args: ["lz4", "--fast=0", "b", "c"]
+    skip: "the help of hail has its own words (D53)"
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "--fast that is too large"
+    args: ["lz4", "--fast=99999999999", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "an unknown flag"
+    args: ["lz4", "-y", "a"]
+    skip: "the help of hail has its own words (D53)"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "an unknown long flag"
+    args: ["lz4", "--bes", "a"]
+    skip: "the help of hail has its own words (D53)"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the blocks of -B4"
+    args: ["lz4", "-B4", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "the blocks of -B5"
+    args: ["lz4", "-B5", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "the blocks of -B7"
+    args: ["lz4", "-B7", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "the blocks of -B64K"
+    args: ["lz4", "-B64K", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "the blocks of -B1K"
+    args: ["lz4", "-B1K", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "the blocks of -B32"
+    args: ["lz4", "-B32", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "the blocks of -B40"
+    args: ["lz4", "-B40", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "the blocks of -B300000"
+    args: ["lz4", "-B300000", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "the blocks of -B5000000"
+    args: ["lz4", "-B5000000", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "the blocks of -B4D"
+    args: ["lz4", "-B4D", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "the blocks of -BXD"
+    args: ["lz4", "-BXD", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "the blocks of -BX"
+    args: ["lz4", "-BX", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "the blocks of -BD"
+    args: ["lz4", "-BD", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "the blocks of -BI"
+    args: ["lz4", "-BI", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "the blocks of -B"
+    args: ["lz4", "-B", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "the blocks of -BX4"
+    args: ["lz4", "-BX4", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "small blocks that are linked"
+    args: ["lz4", "-B32D", "b", "c"]
+    skip: "the applet can choose other matches (D63)"
+    files:
+      - {"path": "b", "data": "world world world world world world world\nxworld world world world world world world\nxworld world world world world world world\nx"}
+  - name: "a block size that is too small"
+    args: ["lz4", "-B3", "b", "c"]
+    skip: "the help of hail has its own words (D53)"
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "a block size that is too large"
+    args: ["lz4", "-B99999999999", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "a letter of -B"
+    args: ["lz4", "-BA", "b", "c"]
+    skip: "the help of hail has its own words (D53)"
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "a flag after -B"
+    args: ["lz4", "-B4q", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "-q before -B"
+    args: ["lz4", "-qB4", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "-q after -B"
+    args: ["lz4", "-B4", "-q", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "--no-frame-crc"
+    args: ["lz4", "--no-frame-crc", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "--no-crc"
+    args: ["lz4", "--no-crc", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "--no-frame-crc and --frame-crc"
+    args: ["lz4", "--no-frame-crc", "--frame-crc", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "--content-size"
+    args: ["lz4", "--content-size", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "--content-size with an empty file"
+    args: ["lz4", "--content-size", "e", "c"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "--content-size with the standard input"
+    args: ["lz4", "--content-size"]
+    stdin: "hello\n"
+  - name: "--content-size with -l"
+    args: ["lz4", "--content-size", "-l", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "flags that change nothing"
+    args: ["lz4", "--no-sparse", "--sparse", "--favor-decSpeed", "--single-thread", "-S", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "-T"
+    args: ["lz4", "-T4", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "-T with no number"
+    args: ["lz4", "-T", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "-T with a bad number"
+    args: ["lz4", "-Tx", "b", "c"]
+    skip: "the help of hail has its own words (D53)"
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "--threads"
+    args: ["lz4", "--threads=2", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "--threads with a word"
+    args: ["lz4", "--threads", "2", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "--threads with a bad number"
+    args: ["lz4", "--threads=2x", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "--threads with no word"
+    args: ["lz4", "--threads"]
+  - name: "--threads with a flag"
+    args: ["lz4", "--threads", "-1", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "--memory with a bad size"
+    args: ["lz4", "--memory=x", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "--memory with a size that is too large"
+    args: ["lz4", "--memory=99999999999999999999999", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "--memory"
+    args: ["lz4", "--memory=1G", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "the legacy format"
+    args: ["lz4", "-l", "b", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "the legacy format of an empty file"
+    args: ["lz4", "-l", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "a dictionary"
+    args: ["lz4", "-D", "b", "b", "c"]
+    skip: "the applet can choose other matches (D63)"
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "a dictionary in the word"
+    args: ["lz4", "-Db", "a", "c"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "a dictionary that is missing"
+    args: ["lz4", "-D", "nofile", "a", "c"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "a dictionary that is a directory"
+    args: ["lz4", "-D", "d", "a", "c"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+  - name: "a dictionary that is empty"
+    args: ["lz4", "-D", "e", "a", "c"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "e", "data": ""}
+  - name: "no dictionary"
+    args: ["lz4", "-D"]
+    skip: "the help of hail has its own words (D53)"
+  - name: "a dictionary with -d"
+    args: ["lz4", "-D", "b", "-dc", "c"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+      - {"path": "c", "data64": "BCJNGGRApwoAAAAPKgASUG9ybGQKAAAAALW/L6Y="}
+  - name: "a frame that needs a dictionary"
+    args: ["lz4", "-dc", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwoAAAAPKgASUG9ybGQKAAAAALW/L6Y="}
+  - name: "a missing dictionary with -d"
+    args: ["lz4", "-D", "nofile", "-d", "a", "o"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "LZ4_CLEVEL is '9'"
+    args: ["lz4", "b", "c"]
+    env: ["LZ4_CLEVEL=9"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "LZ4_CLEVEL is ''"
+    args: ["lz4", "b", "c"]
+    env: ["LZ4_CLEVEL="]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "LZ4_CLEVEL is '-3'"
+    args: ["lz4", "b", "c"]
+    env: ["LZ4_CLEVEL=-3"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "LZ4_CLEVEL is 'x'"
+    args: ["lz4", "b", "c"]
+    env: ["LZ4_CLEVEL=x"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "LZ4_CLEVEL is '99999999999'"
+    args: ["lz4", "b", "c"]
+    env: ["LZ4_CLEVEL=99999999999"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "LZ4_CLEVEL is '3k'"
+    args: ["lz4", "b", "c"]
+    env: ["LZ4_CLEVEL=3k"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "LZ4_CLEVEL is '3K'"
+    args: ["lz4", "b", "c"]
+    env: ["LZ4_CLEVEL=3K"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "LZ4_CLEVEL with -q"
+    args: ["lz4", "-q", "b", "c"]
+    env: ["LZ4_CLEVEL=x"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "LZ4_NBWORKERS"
+    args: ["lz4", "b", "c"]
+    env: ["LZ4_NBWORKERS=2"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "LZ4_NBWORKERS that is bad"
+    args: ["lz4", "b", "c"]
+    env: ["LZ4_NBWORKERS=x"]
+    files:
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "several files"
+    args: ["lz4", "-m", "a", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "several files with one missing"
+    args: ["lz4", "-m", "a", "nofile", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "several files with two missing"
+    args: ["lz4", "-m", "nofile", "a", "nofile2"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "several files and a directory"
+    args: ["lz4", "-m", "d", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+  - name: "several files that exist"
+    args: ["lz4", "-m", "a", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "world world world world world world world\n"}
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+      - {"path": "b.lz4", "data64": "BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y="}
+  - name: "several files that exist with -f"
+    args: ["lz4", "-mf", "a", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "world world world world world world world\n"}
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+      - {"path": "b.lz4", "data64": "BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y="}
+  - name: "several files to the standard output"
+    args: ["lz4", "-mc", "a", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "several files and a dash"
+    args: ["lz4", "-m", "a", "-"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "a dash and a file"
+    args: ["lz4", "-m", "-", "a"]
+    stdin: "world world world world world world world\n"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "-m and a dash"
+    args: ["lz4", "-m", "-"]
+    stdin: "world world world world world world world\n"
+  - name: "-m and no file"
+    args: ["lz4", "-m"]
+    stdin: "world world world world world world world\n"
+  - name: "-m after two files"
+    args: ["lz4", "a", "b", "-m"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "-m between the files"
+    args: ["lz4", "a", "-m", "b"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "several files and the name null"
+    args: ["lz4", "-m", "a", "null"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "several files and the name stdin"
+    args: ["lz4", "-m", "a", "stdin"]
+    stdin: "world world world world world world world\n"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "a compressed file after another"
+    args: ["lz4", "-m", "a", "a.lz4"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "a compressed file first"
+    args: ["lz4", "-m", "a.lz4", "b"]
+    files:
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+      - {"path": "b", "data": "world world world world world world world\n"}
+  - name: "-r"
+    args: ["lz4", "-r", "d"]
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/x", "data": "hello\n"}
+  - name: "-r with a link and hidden files"
+    args: ["lz4", "-r", "d"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/.h", "dir": true}
+      - {"path": "d/.h/i", "data": "world world world world world world world\n"}
+      - {"path": "d/l", "link": "../a"}
+  - name: "-r with a slash"
+    args: ["lz4", "-r", "d/"]
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/x", "data": "hello\n"}
+  - name: "-r with an empty directory"
+    args: ["lz4", "-r", "d"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "-r and -d with another suffix"
+    args: ["lz4", "-dr", "d"]
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/k", "data": "hello\n"}
+  - name: "-r and -d"
+    args: ["lz4", "-dr", "d"]
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/k.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "-r and a missing file"
+    args: ["lz4", "-rd", "nofile"]
+  - name: "-r and -c"
+    args: ["lz4", "-rc", "d", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/x", "data": "world world world world world world world\n"}
+  - name: "-r alone"
+    args: ["lz4", "-r"]
+    stdin: "hello\n"
+  - name: "decompress a file"
+    args: ["lz4", "a.lz4"]
+    files:
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==", "mode": "640"}
+  - name: "decompress with -d"
+    args: ["lz4", "-d", "a.lz4"]
+    files:
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "decompress into a name"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "decompress to the standard output"
+    args: ["lz4", "-dc", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "decompress a suffix to the standard output"
+    args: ["lz4", "-c", "a.lz4"]
+    files:
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "decompress the standard input"
+    args: ["lz4", "-d"]
+    stdin64: "BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y="
+  - name: "decompress the standard input into a name"
+    args: ["lz4", "-d", "-", "o"]
+    stdin64: "BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y="
+  - name: "decompress the empty standard input"
+    args: ["lz4", "-d"]
+  - name: "decompress an empty file"
+    args: ["lz4", "-d", "e.lz4"]
+    files:
+      - {"path": "e.lz4", "data": ""}
+  - name: "decompress a file with no suffix"
+    args: ["lz4", "-d", "c"]
+    skip: "the help of hail has its own words (D53)"
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "decompress a name that is only the suffix"
+    args: ["lz4", "-d", ".lz4"]
+    skip: "the help of hail has its own words (D53)"
+    files:
+      - {"path": ".lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "decompress a missing file"
+    args: ["lz4", "-d", "nofile", "o"]
+  - name: "decompress a directory"
+    args: ["lz4", "-d", "d", "o"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "decompress into a file that exists"
+    args: ["lz4", "a.lz4"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "decompress into a file that exists with -f"
+    args: ["lz4", "-f", "a.lz4"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "decompress into /dev/null"
+    args: ["lz4", "-d", "c", "/dev/null"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "decompress a long name"
+    args: ["lz4", "-df", "aaaaaaaaaabbbbbbbbbbccccccccccddddddddd", "o"]
+    files:
+      - {"path": "aaaaaaaaaabbbbbbbbbbccccccccccddddddddd", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "decompress several files"
+    args: ["lz4", "-dm", "a.lz4", "b.lz4"]
+    files:
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+      - {"path": "b.lz4", "data64": "BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y="}
+  - name: "decompress several files that exist"
+    args: ["lz4", "-dm", "a.lz4", "b.lz4"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "b", "data": "world world world world world world world\n"}
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+      - {"path": "b.lz4", "data64": "BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y="}
+  - name: "decompress several files with another suffix"
+    args: ["lz4", "-dm", "a", "c", "b.lz4"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+      - {"path": "b.lz4", "data64": "BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y="}
+  - name: "decompress several files with a bad file"
+    args: ["lz4", "-dm", "a.lz4", "b.lz4"]
+    files:
+      - {"path": "a.lz4", "data": "zzzz"}
+      - {"path": "b.lz4", "data64": "BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y="}
+  - name: "-z after -d"
+    args: ["lz4", "-dz", "a", "c"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "-d after -z"
+    args: ["lz4", "-zd", "a", "c"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "-z with the suffix"
+    args: ["lz4", "-z", "c.lz4"]
+    files:
+      - {"path": "c.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "-t and -z"
+    args: ["lz4", "-tz", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "-t"
+    args: ["lz4", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "-t with -c"
+    args: ["lz4", "-tc", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "-t with -f"
+    args: ["lz4", "-tf", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "-t with the standard input"
+    args: ["lz4", "-t"]
+    stdin64: "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="
+  - name: "-t with several files"
+    args: ["lz4", "-tm", "nofile", "a.lz4", "b.lz4"]
+    files:
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+      - {"path": "b.lz4", "data64": "BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y="}
+  - name: "-t with a bad file"
+    args: ["lz4", "-t", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "-t with a short file"
+    args: ["lz4", "-t", "c"]
+    files:
+      - {"path": "c", "data": "abc"}
+  - name: "a bad file with -c"
+    args: ["lz4", "-dc", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "a bad file with -dcf"
+    args: ["lz4", "-dcf", "a"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "a bad file with -df"
+    args: ["lz4", "-df", "a", "o"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "a bad file with -qq"
+    args: ["lz4", "-qqd", "a", "o"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "a short file with -dcf"
+    args: ["lz4", "-dcf", "c"]
+    files:
+      - {"path": "c", "data": "abc"}
+  - name: "two frames"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlAQiTRhkQKcQAAAAb3dvcmxkIAYADFBvcmxkCgAAAAC1vy+m"}
+  - name: "a frame and a cut frame"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlAQiTRhkQKcQAA=="}
+  - name: "a frame and two bytes"
+    args: ["lz4", "-t", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlHp6"}
+  - name: "a frame and other data"
+    args: ["lz4", "-qt", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlHp6enp6enp6eno="}
+  - name: "a frame and a legacy frame"
+    args: ["lz4", "-qt", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlAIhTBgHAAAAYGhlbGxvCg=="}
+  - name: "a frame and a skippable frame"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlFAqTRgDAAAAYWJj"}
+  - name: "a frame, a skippable frame and a frame"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlFAqTRgDAAAAYWJjBCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y="}
+  - name: "a frame and a cut skippable frame"
+    args: ["lz4", "-qt", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlFAqTRgDAAAAYQ=="}
+  - name: "a skippable frame"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "UCpNGAMAAABhYmM="}
+  - name: "a skippable frame and a frame"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "UCpNGAMAAABhYmMEIk0YZECnBgAAgGhlbGxvCgAAAAD5W2uU"}
+  - name: "a cut skippable frame"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "UCpNGAMAAABhYg=="}
+  - name: "a cut size of a skippable frame"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "UCpNGAMA"}
+  - name: "a cut header"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGGQ="}
+  - name: "a cut block"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZQ=="}
+  - name: "a cut end"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAA=="}
+  - name: "a cut checksum"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+Vtr"}
+  - name: "a bad checksum of the data"
+    args: ["lz4", "-d", "c", "o"]
+    skip: "lz4 drops the data that it decodes in one step with the fault"
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrAA=="}
+  - name: "a bad checksum of the header"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRAAAYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "a bad version"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGKRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "a reserved flag"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGGZApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "a bad block size"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGGQwpwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "a reserved bit of the block size"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGGTApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "a block that is too large"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRAp////39oZWxsbwoAAAAA+VtrlA=="}
+  - name: "a bad checksum of a block"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGHRAvQYAAIBoZWxsbwoAAAAAAAAAAPlba5Q="}
+  - name: "a bad block"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApxAAAAD//////////wAMUG9ybGQKAAAAALW/L6Y="}
+  - name: "the size of the data"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "linked blocks"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGERAXhAAAABvd29ybGQgBgACUGxkIHdvDQAAAAUeAB0KJABQIHdvcmwNAAAADzwAAAQqAFBvcmxkIAoAAAAPYAAGUG9ybGQKAAAAACo9dmk="}
+  - name: "blocks with checksums"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "BCJNGFRArhAAAABvd29ybGQgBgACUGxkIHdvEVpq6w0AAAAFHgAdCiQAUCB3b3JsT7AfmA0AAAAPPAAABCoAUG9ybGQg1c2D4AoAAAAPYAAGUG9ybGQKApn1qwAAAAAqPXZp"}
+  - name: "a legacy frame"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "AiFMGAcAAABgaGVsbG8K"}
+  - name: "two legacy frames"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "AiFMGAcAAABgaGVsbG8KAiFMGBAAAABvd29ybGQgBgAMUG9ybGQK"}
+  - name: "a legacy frame and a frame"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "AiFMGAcAAABgaGVsbG8KBCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "a legacy frame and other data"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "AiFMGAcAAABgaGVsbG8Kenp6eg=="}
+  - name: "a legacy frame and two bytes"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "AiFMGAcAAABgaGVsbG8Keno="}
+  - name: "a legacy frame and other data with -c"
+    args: ["lz4", "-dc", "c"]
+    files:
+      - {"path": "c", "data64": "AiFMGAcAAABgaGVsbG8Kenp6eg=="}
+  - name: "a legacy frame and other data with -dcf"
+    args: ["lz4", "-dcf", "c"]
+    files:
+      - {"path": "c", "data64": "AiFMGAcAAABgaGVsbG8Kenp6enp6"}
+  - name: "an empty legacy frame"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "AiFMGA=="}
+  - name: "a cut legacy frame"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "AiFMGAcAAABgaGVsbA=="}
+  - name: "a damaged legacy frame"
+    args: ["lz4", "-d", "c", "o"]
+    files:
+      - {"path": "c", "data64": "AiFMGAIAAABQYQ=="}
+  - name: "--list"
+    args: ["lz4", "--list", "a.lz4", "b.lz4"]
+    files:
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+      - {"path": "b.lz4", "data64": "BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y="}
+  - name: "--list with a size"
+    args: ["lz4", "--list", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "--list with a large size"
+    args: ["lz4", "--list", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGFBAwAsBAAAfAAEA/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////+dQAAAAAADriXInkQAAAA8BAP///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////w9QAAAAAADiA+0yAAAAAA=="}
+  - name: "--list with several frames"
+    args: ["lz4", "--list", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlAQiTRhkQKcQAAAAb3dvcmxkIAYADFBvcmxkCgAAAAC1vy+m"}
+  - name: "--list with several kinds"
+    args: ["lz4", "--list", "c"]
+    files:
+      - {"path": "c", "data64": "UCpNGAMAAABhYmMEIk0YZECnBgAAgGhlbGxvCgAAAAD5W2uUAiFMGAcAAABgaGVsbG8K"}
+  - name: "--list with several block sizes"
+    args: ["lz4", "--list", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlAQiTRhkUAgdAQAAHwABAP////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////9pUAAAAAAAAAAAAOQxu9E="}
+  - name: "--list with a legacy frame"
+    args: ["lz4", "--list", "c"]
+    files:
+      - {"path": "c", "data64": "AiFMGAcAAABgaGVsbG8KBCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "--list with a skippable frame"
+    args: ["lz4", "--list", "c"]
+    files:
+      - {"path": "c", "data64": "UCpNGAMAAABhYmM="}
+  - name: "--list with -v"
+    args: ["lz4", "--list", "-v", "c", "a.lz4"]
+    files:
+      - {"path": "c", "data64": "UCpNGAMAAABhYmMEIk0YZECnBgAAgGhlbGxvCgAAAAD5W2uUAiFMGAcAAABgaGVsbG8KBCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlAQiTRhgQIIQAAAAb3dvcmxkIAYADFBvcmxkCgAAAAA="}
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "--list with a file of another format"
+    args: ["lz4", "--list", "a.lz4", "a", "b.lz4"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+      - {"path": "b.lz4", "data64": "BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y="}
+  - name: "--list with -v and a file of another format"
+    args: ["lz4", "--list", "-v", "a.lz4", "a", "b.lz4"]
+    files:
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+      - {"path": "b.lz4", "data64": "BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y="}
+  - name: "--list with a missing file"
+    args: ["lz4", "--list", "nofile"]
+  - name: "--list with a directory"
+    args: ["lz4", "--list", "d"]
+    files:
+      - {"path": "d", "dir": true}
+  - name: "--list with an empty file"
+    args: ["lz4", "--list", "e"]
+    files:
+      - {"path": "e", "data": ""}
+  - name: "--list with a cut file"
+    args: ["lz4", "--list", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBo"}
+  - name: "--list with two more bytes"
+    args: ["lz4", "--list", "c"]
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlHp6"}
+  - name: "--list with a cut skippable frame"
+    args: ["lz4", "--list", "c"]
+    files:
+      - {"path": "c", "data64": "UCpNGAMA"}
+  - name: "--list with -m"
+    args: ["lz4", "-m", "--list", "a.lz4"]
+    files:
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "--list with -r"
+    args: ["lz4", "--list", "-r", "d"]
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/x", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "--list with -v and a folder"
+    args: ["lz4", "--list", "-v", "d/x"]
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/x", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "-l with the suffix"
+    args: ["lz4", "-l", "a.lz4", "o"]
+    files:
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "the console as the input"
+    args: ["lz4"]
+    terminal: {"stdin": true}
+  - name: "the console as the input with -d"
+    args: ["lz4", "-d", "-", "o"]
+    terminal: {"stdin": true}
+  - name: "the console as the output"
+    args: ["lz4", "a", "-"]
+    terminal: {"stdout": true}
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "the console as the output with -c"
+    args: ["lz4", "-dc", "c"]
+    terminal: {"stdout": true}
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "the console as the output with -d"
+    args: ["lz4", "-d", "c", "-"]
+    terminal: {"stdout": true}
+    files:
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "-v"
+    args: ["lz4", "-v", "a", "c"]
+    skip: "-v writes the time and the number of threads"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "--version"
+    args: ["lz4", "--version"]
+    skip: "hail names itself after the first line (D53)"
+  - name: "--help"
+    args: ["lz4", "--help"]
+    skip: "the help of hail has its own words (D53)"
+  - name: "-b"
+    args: ["lz4", "-b", "a"]
+    skip: "the applet has no benchmark"
+    files:
+      - {"path": "a", "data": "hello\n"}

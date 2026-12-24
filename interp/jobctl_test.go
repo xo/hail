@@ -48,7 +48,7 @@ func TestJobBuiltins(t *testing.T) {
 			stdout: "st=STOP\n[1]+  Stopped                    sh -c 'kill -STOP $$; echo resumed'\nresumed\nfg=0\n"},
 		// The last wait warns that the job stopped, or says nothing when
 		// the shell saw it die first, in bash too.
-		{name: "wait returns when a job stops", script: `set -m; sh -c 'kill -STOP $$; echo resumed' & wait %1; echo "w=$(kill -l $?)"; jobs -s | wc -l | tr -d ' '; { kill -9 %1; wait; } 2>/dev/null`,
+		{name: "wait returns when a job stops", script: `set -m; sh -c 'kill -STOP $$; echo resumed' & wait %1; echo "w=$(kill -l $?)"; jobs -s | wc -l | tr -d ' '; exec 2>/dev/null; kill -9 %1; wait`,
 			stdout: "w=STOP\n1\n"},
 		// jobs.tests of bash lists the job at once, as bg would.
 		{name: "kill -s CONT makes a stopped job run in the background", script: `set -m; sh -c 'kill -STOP $$; sleep 2' & wait %1; kill -s CONT %1; jobs; { kill -9 %1; wait; } 2>/dev/null; echo end`,

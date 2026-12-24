@@ -116,17 +116,31 @@ func (s systemInfo) cpuQuota() int {
 	}
 }
 
-// HostID returns the identifier of the host, as gethostid of glibc gives
-// it: the first four bytes of /etc/hostid, in the order of the machine, or
-// the first IPv4 address of the host name in /etc/hosts, with its halves
-// swapped. hail reads no module of NSS (D47), so it fails with an error
-// that wraps ErrNotFound when neither file gives an identifier.
+// HostID returns the identifier of the host. On Linux it is the one that
+// gethostid of glibc gives, from the files that [hostID] reads. macOS and the
+// BSD systems keep it in the kernel, as kern.hostid. On Windows it is the
+// first 32 bits of the identifier of the machine, MachineGuid.
 func (s systemInfo) HostID() (uint32, error) {
-	return hostID(s.fs, uname)
+	return systemHostID(s.fs)
+}
+
+// guidHostID returns the first 32 bits of the identifier guid, as in
+// 2f9a51c0-....
+func guidHostID(guid string) (uint32, bool) {
+	first, _, _ := strings.Cut(strings.TrimPrefix(guid, "{"), "-")
+	if len(first) != 8 {
+		return 0, false
+	}
+	v, err := strconv.ParseUint(first, 16, 32)
+	return uint32(v), err == nil
 }
 
 // hostID returns the identifier of the host whose files ns holds, as
-// [systemInfo.HostID] finds it. uname gives the name of the host.
+// gethostid of glibc gives it: the first four bytes of /etc/hostid, in the
+// order of the machine, or the first IPv4 address of the host name in
+// /etc/hosts, with its halves swapped. uname gives the name of the host. hail
+// reads no module of NSS (D47), so it fails with an error that wraps
+// ErrNotFound when neither file gives an identifier.
 func hostID(ns vfs.Namespace, uname func() (Uname, error)) (uint32, error) {
 	if buf, err := readLimit(ns, "/etc/hostid", 4); err == nil && len(buf) == 4 {
 		return binary.NativeEndian.Uint32(buf), nil
@@ -205,7 +219,7 @@ func (f *FixedSystem) HostID() (uint32, error) {
 // such as the system that a host page makes up for the browser build
 // (W140). Every processor that Go counts is usable and installed. HostID
 // reads /etc/hostid and /etc/hosts of FS, as [systemInfo.HostID] reads
-// those of the system.
+// those of a Linux system.
 type NamedSystem struct {
 	// FS holds /etc/hostid and /etc/hosts.
 	FS vfs.Namespace

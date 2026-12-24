@@ -717,6 +717,10 @@ compares the answer with the golden one.
    ```bash
    TMPDIR=/dev/shm PATH=/var/tmp/hail-suites/icdiff-release-2.0.10:$PATH go run ./internal/cmd/appletgolden icdiff
    ```
+
+   The section "References that are not on PATH" below says where the
+   programs for `7z`, `lzip`, `compress`, `sftp-server` and `bzcmp` come
+   from.
 3. Write the applet, and add `package: NAME` to its row in the manifest.
 4. Write the files that the manifest implies: `applets/cmd/NAME/main.go`,
    `applets/all/NAME.go` and `applet/known.go`:
@@ -769,6 +773,70 @@ not an applet, fail as bash fails for a command that it does not find:
 `hail: cp: command not found`, with status 127. hail starts no shell
 then. The shell does not yet run an applet when it finds a link to hail
 on `PATH` (W82).
+
+### References that are not on PATH
+
+These references need a step before `appletgolden` can record or check
+their answers, and before the round trips of their packages run. Without the
+program, those tests skip.
+
+- `sftp-server` is a part of OpenSSH that no `PATH` names. On Arch Linux it
+  is in `/usr/lib/ssh`:
+
+  ```bash
+  TMPDIR=/dev/shm PATH=/usr/lib/ssh:$PATH go run ./internal/cmd/appletgolden sftp-server
+  ```
+
+- The reference of `7z` is the official build of 7-Zip for Linux. The archive
+  has the program under the name `7zz`, so make a link `7z`:
+
+  ```bash
+  mkdir -p /var/tmp/hail-refs/7zip/bin /var/tmp/hail-refs/7zip/path && cd /var/tmp/hail-refs/7zip && curl -fLO https://github.com/ip7z/7zip/releases/download/26.06/7z2606-linux-x64.tar.xz
+  ```
+
+  ```bash
+  cd /var/tmp/hail-refs/7zip && echo "2b539cf067b2ad48e1baa5093dbaa8818b73542d1222a0ffde9dc5f2922ea62e  7z2606-linux-x64.tar.xz" | sha256sum -c && tar -xJf 7z2606-linux-x64.tar.xz -C bin && ln -s ../bin/7zz path/7z
+  ```
+
+  Then put `/var/tmp/hail-refs/7zip/path` first on `PATH`.
+- `lzip` 1.26 comes from
+  `https://download.savannah.gnu.org/releases/lzip/lzip-1.26.tar.gz`, with
+  the SHA-256 sum
+  `641cf30961525cbe3b340cc883436c8854e9f5032f459f444de4782b621e6572`. Build it
+  with `./configure` and `make`.
+- `compress` and `uncompress` of ncompress 5.0 come from
+  `https://github.com/vapier/ncompress/archive/refs/tags/v5.0.tar.gz`, with
+  the SHA-256 sum
+  `96ec931d06ab827fccad377839bfb91955274568392ddecf809e443443aead46`. A
+  current gcc needs an older standard of C. DIR is the folder of the
+  install:
+
+  ```bash
+  make PREFIX=DIR CFLAGS="-O2 -std=gnu89 -w" install_core
+  ```
+
+- `bzcmp` and `bzless` are links to `bzdiff` and `bzmore` that a package of
+  bzip2 can leave out. Make the two links in a folder that is on `PATH`.
+
+`appletgolden` reads the release of the programs of OpenSSH from `ssh -V`.
+`funzip` and the scripts of bzip2 print no release, so the tool trusts the
+ones on `PATH`. Make sure that they are bzip2 1.0.8 and UnZip 6.00.
+
+### Testing the programs of SSH
+
+The tests of `applets/ssh`, `applets/sshd`, `applets/scp`, `applets/sftp`,
+`applets/sftpserver`, `applets/sshkeygen`, `applets/sshagent` and
+`applets/sshadd` run each applet against OpenSSH, and skip those parts where
+OpenSSH is not installed. They use free ports of 127.0.0.1 and a home folder
+of their own, and never `~/.ssh`.
+
+- A probe by hand must give `-F` with a configuration of its own, because
+  `ssh` takes the home folder from the database of users and not from
+  `$HOME`.
+- `sshd` refuses an `authorized_keys` below a folder that others can write,
+  such as `/var/tmp`. Use a private folder.
+- Under TinyGo, add `-no-debug` for `applets/ssh` and `applets/sshd`, and give
+  the build of one package ten minutes (W223).
 
 ### A case on a terminal
 

@@ -53,17 +53,19 @@ type options struct {
 	owner, group    string
 	mtimeText       string
 	numericOwner    bool
-	format          string
-	keepOld         bool
-	touch           bool
-	deref           bool
-	absolute        bool
-	stripText       string
-	blockText       string
-	blocking        int
-	wildcards       bool
-	mtime           time.Time
-	hasMtime        bool
+	// sameOwner gives each file the owner of the archive.
+	sameOwner bool
+	format    string
+	keepOld   bool
+	touch     bool
+	deref     bool
+	absolute  bool
+	stripText string
+	blockText string
+	blocking  int
+	wildcards bool
+	mtime     time.Time
+	hasMtime  bool
 }
 
 // tarrer holds the state of one run of tar.
@@ -138,6 +140,13 @@ func envOptions(inv *applet.Invocation, spec func() applet.Spec) (applet.Result,
 // run runs tar.
 func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	o := &options{}
+	if users := inv.Host.Users; users != nil {
+		// GNU tar extracts the owners and the modes of the archive when
+		// root runs it, unless a flag says otherwise.
+		if ids, err := users.IDs(); err == nil && ids.EUID == 0 {
+			o.preserve, o.sameOwner = true, true
+		}
+	}
 	inv.Args = oldStyle(inv.Args)
 	spec := func() applet.Spec {
 		return applet.Spec{
@@ -167,8 +176,8 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 				Bool("preserve-permissions", "extract the modes of the archive, without the umask", ox.Short("p"), ox.Bind(&o.preserve)).
 				Bool("same-permissions", "the same as --preserve-permissions", ox.Bind(&o.preserve)).
 				Hook("no-same-permissions", "apply the umask to the modes of the archive", func(*ox.Context) { o.preserve = false }).
-				Hook("same-owner", "taken, and left out: tar does not run as root", func(*ox.Context) {}).
-				Hook("no-same-owner", "extract the files as the user who runs tar", func(*ox.Context) {}).
+				Bool("same-owner", "give the files the owners of the archive, the default for root", ox.Bind(&o.sameOwner)).
+				Hook("no-same-owner", "extract the files as the user who runs tar", func(*ox.Context) { o.sameOwner = false }).
 				String("strip-components", "remove NUMBER leading parts of each name on extraction", ox.Spec("NUMBER"), ox.Bind(&o.stripText)).
 				Array("exclude", "leave out the files that match PATTERN", ox.Spec("PATTERN"), ox.Bind(&o.excludes)).
 				Array("exclude-from", "leave out the files that match a pattern of FILE", ox.Short("X"), ox.Spec("FILE"), ox.Bind(&o.excludeFrom)).

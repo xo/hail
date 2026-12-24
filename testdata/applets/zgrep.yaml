@@ -1,0 +1,340 @@
+# The cases of the applet zgrep. internal/cmd/appletgolden records the answers
+# of zgrep of GNU gzip 1.15 to them in golden/zgrep.yaml. Compressed files are in base64.
+cases:
+  - name: "a file"
+    args: ["zgrep", "one", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a plain file"
+    args: ["zgrep", "one", "a"]
+    files:
+      - {path: "a", data: "one\ntwo\n"}
+  - name: "no match"
+    args: ["zgrep", "x", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "two files"
+    args: ["zgrep", "one", "a.gz", "b"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "two files without names"
+    args: ["zgrep", "-h", "one", "a.gz", "b"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b", data: "one\nthree\n"}
+  - name: "one file with its name"
+    args: ["zgrep", "-H", "one", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "the long flag for the name"
+    args: ["zgrep", "--with-filename", "one", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a match in one of two files"
+    args: ["zgrep", "two", "b.gz", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b.gz", data64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"}
+  - name: "no pattern"
+    args: ["zgrep"]
+  - name: "no value of -e"
+    args: ["zgrep", "-e"]
+  - name: "no value of -A"
+    args: ["zgrep", "-A"]
+  - name: "no value of --file"
+    args: ["zgrep", "--file"]
+  - name: "a missing file"
+    args: ["zgrep", "one", "nof.gz"]
+  - name: "a missing file without a suffix"
+    args: ["zgrep", "one", "nof"]
+  - name: "a missing file among others"
+    args: ["zgrep", "one", "a.gz", "nof", "b.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b.gz", data64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"}
+  - name: "a file without its suffix"
+    args: ["zgrep", "one", "a"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a folder"
+    args: ["zgrep", "one", "d"]
+    files:
+      - {path: "d", dir: true}
+  - name: "a folder and a file"
+    args: ["zgrep", "one", "d", "a.gz"]
+    files:
+      - {path: "d", dir: true}
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a cut file"
+    args: ["zgrep", "one", "t.gz"]
+    files:
+      - {path: "t.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oS"}
+  - name: "a damaged file"
+    args: ["zgrep", "one", "crc.gz"]
+    files:
+      - {path: "crc.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgAAAAAACAAAAA=="}
+  - name: "a file with bytes at the end"
+    args: ["zgrep", "one", "tail.gz"]
+    files:
+      - {path: "tail.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAHh4"}
+  - name: "two members"
+    args: ["zgrep", "one", "two.gz"]
+    files:
+      - {path: "two.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAB+LCAAAAAAAAv/Lz0vlKskoSk3lAgBX+DglCgAAAA=="}
+  - name: "a bad expression"
+    args: ["zgrep", "\\(", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "an unknown flag"
+    args: ["zgrep", "--foo", "one", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "count"
+    args: ["zgrep", "-c", "one", "a.gz", "b.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b.gz", data64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"}
+  - name: "names of files"
+    args: ["zgrep", "-l", "three", "a.gz", "b.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b.gz", data64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"}
+  - name: "names of files without a match"
+    args: ["zgrep", "-L", "three", "a.gz", "b.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b.gz", data64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"}
+  - name: "names in a cluster"
+    args: ["zgrep", "-lv", "one", "a.gz", "nof"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "names with the long flag"
+    args: ["zgrep", "--files-with-matches", "one", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "names with the other long flag"
+    args: ["zgrep", "--files-without-match", "one", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "quiet"
+    args: ["zgrep", "-q", "one", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "quiet and no match"
+    args: ["zgrep", "-q", "x", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a cluster"
+    args: ["zgrep", "-inv", "ONE", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a cluster with a value"
+    args: ["zgrep", "-inA1", "ONE", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a cluster with a value of its own"
+    args: ["zgrep", "-inA", "1", "ONE", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "context as a number"
+    args: ["zgrep", "-1", "two", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "context in a cluster"
+    args: ["zgrep", "-1n", "two", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "the flag -e"
+    args: ["zgrep", "-e", "two", "a.gz", "b.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b.gz", data64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"}
+  - name: "two flags -e"
+    args: ["zgrep", "-e", "two", "-e", "three", "a.gz", "b.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b.gz", data64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"}
+  - name: "the flag -e in one word"
+    args: ["zgrep", "-etwo", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "the flag --regexp"
+    args: ["zgrep", "--regexp=two", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "the flag --regexp with a value"
+    args: ["zgrep", "--regexp", "two", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "patterns of a file"
+    args: ["zgrep", "-f", "pat", "a.gz", "b.gz"]
+    files:
+      - {path: "pat", data: "two\n"}
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b.gz", data64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"}
+  - name: "patterns of a file in one word"
+    args: ["zgrep", "-fpat", "a.gz"]
+    files:
+      - {path: "pat", data: "two\n"}
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "patterns of a file with the long flag"
+    args: ["zgrep", "--file=pat", "a.gz"]
+    files:
+      - {path: "pat", data: "two\n"}
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "patterns of a missing file"
+    args: ["zgrep", "-f", "nof", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "patterns of an empty file"
+    args: ["zgrep", "-f", "empty", "a.gz"]
+    files:
+      - {path: "empty", data: ""}
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "the end of the flags"
+    args: ["zgrep", "--", "one", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a pattern with a dash"
+    args: ["zgrep", "--", "-x", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a name with a space"
+    args: ["zgrep", "-H", "one", "x y.gz"]
+    files:
+      - {path: "x y.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "the flag -r"
+    args: ["zgrep", "-r", "one", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "the flag -z"
+    args: ["zgrep", "-z", "one", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "the flag --include"
+    args: ["zgrep", "--include=x", "one"]
+  - name: "the flag --null"
+    args: ["zgrep", "--null", "one", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "the flag -E"
+    args: ["zgrep", "-E", "two|x", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "the flag -F"
+    args: ["zgrep", "-F", "o.e", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "the flag -o"
+    args: ["zgrep", "-o", "w.", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "the flag -m"
+    args: ["zgrep", "-m", "1", "o", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "the flag -b"
+    args: ["zgrep", "-b", "two", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "the flag --color"
+    args: ["zgrep", "--color=always", "w", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "the flag --label"
+    args: ["zgrep", "--label", "L", "-H", "one", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a binary file"
+    args: ["zgrep", "one", "bin.gz"]
+    files:
+      - {path: "bin.gz", data64: "H4sIAAAAAAAC/8vPS2VgLCnP5wIAyHUP8wkAAAA="}
+  - name: "a binary file as text"
+    args: ["zgrep", "-a", "one", "bin.gz"]
+    files:
+      - {path: "bin.gz", data64: "H4sIAAAAAAAC/8vPS2VgLCnP5wIAyHUP8wkAAAA="}
+  - name: "a line without its end"
+    args: ["zgrep", "one", "n.gz"]
+    files:
+      - {path: "n.gz", data64: "H4sIAAAAAAAC/8vPSwUA8YZsegMAAAA="}
+  - name: "a file of compress"
+    args: ["zgrep", "two", "a.Z"]
+    files:
+      - {path: "a.Z", data64: "H52Qb9yUUUDnzhsF"}
+  - name: "a damaged file of compress"
+    args: ["zgrep", "two", "j.Z"]
+    files:
+      - {path: "j.Z", data64: "H52Q/////w=="}
+  - name: "a file that is not compressed"
+    args: ["zgrep", "junk", "j.gz"]
+    files:
+      - {path: "j.gz", data: "junkjunk\n"}
+  - name: "an empty file"
+    args: ["zgrep", "x", "e.gz"]
+    files:
+      - {path: "e.gz", data64: "H4sIAAAAAAAC/wMAAAAAAAAAAAA="}
+  - name: "an empty pattern"
+    args: ["zgrep", "", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a name twice"
+    args: ["zgrep", "-h", "-H", "one", "a.gz"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "an early end of grep"
+    args: ["zgrep", "-q", "1", "s.gz"]
+    files:
+      - {path: "s.gz", data64: "H4sIAAAAAAAC/w3OyQHAMBDCwL+qMbD46L+xpAGNhAlD2RwuDy0kZBQ0qGijgy56eGFh4+DBxRsffPEji4j8yZAhJZsccsljFiPGzC8OU2Yzh7nMo4uKmob+Q6WbHnrp4wNejBp2qAAAAA=="}
+  - name: "the standard input"
+    args: ["zgrep", "one"]
+    stdin64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="
+  - name: "the standard input among files"
+    args: ["zgrep", "one", "a.gz", "-"]
+    stdin64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "the plain standard input"
+    args: ["zgrep", "one", "-"]
+    stdin64: "b25lCnR3bwo="
+  - name: "the standard input with its name"
+    args: ["zgrep", "-H", "one", "-"]
+    stdin64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"
+  - name: "the standard input with -l"
+    args: ["zgrep", "-l", "one", "-"]
+    stdin64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"
+  - name: "patterns of the standard input"
+    args: ["zgrep", "-f", "-", "a.gz"]
+    stdin64: "dHdvCg=="
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "patterns of two files"
+    args: ["zgrep", "-f", "-", "-f", "pat", "a.gz"]
+    stdin64: "b25lCg=="
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "pat", data: "two\n"}
+  - name: "patterns of the standard input by name"
+    args: ["zgrep", "-f", "/dev/stdin", "a.gz", "b.gz"]
+    stdin64: "dHdvCnRocmVlCg=="
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+      - {path: "b.gz", data64: "H4sIAAAAAAAC/8vPS+UqyShKTeUCAFf4OCUKAAAA"}
+  - name: "flags end at the pattern with POSIXLY_CORRECT"
+    args: ["zgrep", "one", "-c", "a.gz"]
+    env: ["POSIXLY_CORRECT=1"]
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "another program"
+    args: ["zgrep", "-n", "one", "a.gz"]
+    env: ["GREP=grep -i"]
+    skip: "the tests in memory have no runner of programs"
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "another program and patterns of the standard input"
+    args: ["zgrep", "-f", "-", "a.gz"]
+    env: ["GREP=grep -i"]
+    stdin64: "VFdPCg=="
+    skip: "the tests in memory have no runner of programs"
+    files:
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}

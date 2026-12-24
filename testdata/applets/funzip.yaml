@@ -1,0 +1,112 @@
+# The cases of the applet funzip. internal/cmd/appletgolden records the
+# answers of funzip of Info-ZIP UnZip 6.00 to them in golden/funzip.yaml.
+# Info-ZIP Zip 3.0 and gzip wrote the archives in base64. The password of an
+# archive is pw. pi.zip and pie.zip come from a pipe, so that the CRC and the
+# sizes are after the data.
+cases:
+  - name: a member
+    args: ["funzip", "s.zip"]
+    files:
+      - {path: s.zip, data64: &s "UEsDBBQAAAAIAINQIih2BaSIBAIAAEQEAAABAAAAcx3TyxEFIQwDwbuiQQIM5J/Yjvfuep9pYUVTS1ulo6snD9ly5CkvecslH/nKTxmKlShTWcpWSjnKVZ7m0LQmHzk1l+bWLM2jeTWf1tCyVrT4xqW1tUrraF2tpz20rR3tqc0P2tqlfbSv9lMNlVVRTdVS8XtLdVRX9XSGjnWiM3WWztbh7xydq/N0h651ozt1l+7WLV3+7dV9ekPPetGbektv65Xe0SNG1yDHoMcgyKDIIMmgySDKoMogy+Duz8Zdh+tyna7bdbyu1/noZwI63Zc7GpqIpqLJaDqakKakSWlaejYEd+Q0PU1QU9QkNU1NVFPVZPVqMe4oa9KatiauqWvymr4msCns3bTcEdlUNplNZxPalDapTWsT29Ub4I7eJrgpbpKb5ia6qW6ym+4+PRbuSG/am/imvslv+hsAI2AIfHtV3KFgGIyDgTAShsJYGAyj4dfz6/0xQDyCR/AIHsEjeASP4BE84h4qd3gEj+ARPIJH8Age6T33oP9Fc9eb7lH3qnvWveseNh7BI3hk9vS5wyN4BI/gETyCR/AIHsEjq98Id3gEj+ARPIJH8AgewSN4ZPdj4g6P4BE8gkfwCB7BI3gEj1S/Ou7wCB7BI3gEj+ARPIJH8Mjp58kdHsEjeASP4BE8gkfwCB65/Y65wyN4BI/gETyCR/AIHsEjrx98v/ihD1BLAQIeAxQAAAAIAINQIih2BaSIBAIAAEQEAAABAAAAAAAAAAEAAACkgQAAAABzUEsFBgAAAAABAAEALwAAACMCAAAAAA=="}
+  - name: two members
+    args: ["funzip", "two.zip"]
+    files:
+      - {path: two.zip, data64: &two "UEsDBBQAAAAIAINQIih2BaSIBAIAAEQEAAABAAAAcx3TyxEFIQwDwbuiQQIM5J/Yjvfuep9pYUVTS1ulo6snD9ly5CkvecslH/nKTxmKlShTWcpWSjnKVZ7m0LQmHzk1l+bWLM2jeTWf1tCyVrT4xqW1tUrraF2tpz20rR3tqc0P2tqlfbSv9lMNlVVRTdVS8XtLdVRX9XSGjnWiM3WWztbh7xydq/N0h651ozt1l+7WLV3+7dV9ekPPetGbektv65Xe0SNG1yDHoMcgyKDIIMmgySDKoMogy+Duz8Zdh+tyna7bdbyu1/noZwI63Zc7GpqIpqLJaDqakKakSWlaejYEd+Q0PU1QU9QkNU1NVFPVZPVqMe4oa9KatiauqWvymr4msCns3bTcEdlUNplNZxPalDapTWsT29Ub4I7eJrgpbpKb5ia6qW6ym+4+PRbuSG/am/imvslv+hsAI2AIfHtV3KFgGIyDgTAShsJYGAyj4dfz6/0xQDyCR/AIHsEjeASP4BE84h4qd3gEj+ARPIJH8Age6T33oP9Fc9eb7lH3qnvWveseNh7BI3hk9vS5wyN4BI/gETyCR/AIHsEjq98Id3gEj+ARPIJH8AgewSN4ZPdj4g6P4BE8gkfwCB7BI3gEj1S/Ou7wCB7BI3gEj+ARPIJH8Mjp58kdHsEjeASP4BE8gkfwCB65/Y65wyN4BI/gETyCR/AIHsEjrx98v/ihD1BLAwQKAAAAAACDUCIoenpv7QMAAAADAAAAAQAAAGhoaQpQSwECHgMUAAAACACDUCIodgWkiAQCAABEBAAAAQAAAAAAAAABAAAApIEAAAAAc1BLAQIeAwoAAAAAAINQIih6em/tAwAAAAMAAAABAAAAAAAAAAEAAACkgSMCAABoUEsFBgAAAAACAAIAXgAAAEUCAAAAAA=="}
+  - name: a stored member
+    args: ["funzip", "st.zip"]
+    files:
+      - {path: st.zip, data64: &st "UEsDBAoAAAAAAINQIih6em/tAwAAAAMAAAABAAAAaGhpClBLAQIeAwoAAAAAAINQIih6em/tAwAAAAMAAAABAAAAAAAAAAAAAACkgQAAAABoUEsFBgAAAAABAAEALwAAACIAAAAAAA=="}
+  - name: sizes after the data
+    args: ["funzip", "pi.zip"]
+    files:
+      - {path: pi.zip, data64: &pi "UEsDBC0ACAAIADMNmV0AAAAA//////////8BABQALQEAEAAAAAAAAAAAAAAAAAAAAAAAHdPLEQUhDAPBu6JBAgzkn9iO9+56n2lhRVNLW6WjqycP2XLkKS95yyUf+cpPGYqVKFNZylZKOcpVnubQtCYfOTWX5tYszaN5NZ/W0LJWtPjGpbW1SutoXa2nPbStHe2pzQ/a2qV9tK/2Uw2VVVFN1VLxe0t1VFf1dIaOdaIzdZbO1uHvHJ2r83SHrnWjO3WX7tYtXf7t1X16Q8960Zt6S2/rld7RI0bXIMegxyDIoMggyaDJIMqgyiDL4O7Pxl2H63Kdrtt1vK7X+ehnAjrdlzsamoimosloOpqQpqRJaVp6NgR35DQ9TVBT1CQ1TU1UU9Vk9Wox7ihr0pq2Jq6pa/KaviawKezdtNwR2VQ2mU1nE9qUNqlNaxPb1Rvgjt4muClukpvmJrqpbrKb7j49Fu5Ib9qb+Ka+yW/6GwAjYAh8e1XcoWAYjIOBMBKGwlgYDKPh1/Pr/TFAPIJH8AgewSN4BI/gETziHip3eASP4BE8gkfwCB7pPfeg/0Vz15vuUfeqe9a96x42HsEjeGT29LnDI3gEj+ARPIJH8AgewSOr3wh3eASP4BE8gkfwCB7BI3hk92PiDo/gETyCR/AIHsEjeASPVL867vAIHsEjeASP4BE8gkfwyOnnyR0ewSN4BI/gETyCR/AIHrn9jrnDI3gEj+ARPIJH8AgewSOvH3y/+KEPUEsHCHYFpIgEAgAAAAAAAEQEAAAAAAAAUEsBAh4DLQAIAAgAMw2ZXXYFpIgEAgAARAQAAAEAAAAAAAAAAQAAAIARAAAAAC1QSwUGAAAAAAEAAQAvAAAATwIAAAAA"}
+  - name: another method
+    args: ["funzip", "bz.zip"]
+    files:
+      - {path: bz.zip, data64: &bz "UEsDBC4AAAAMAINQIih2BaSIWQEAAEQEAAABAAAAc0JaaDYxQVkmU1n6sp+iAAC1SAAAEH/gQAKQNhwAMapR5T/KoVT9ME/1VIVP9VMep+lB1H//qlJv1U/yqkfciavN8+8gA06AwSBYUCgWEgYOgNIAPOABrjoDyADToDBIFhQKBYSBg6A0gA84AGOEgWFAoFhIGDoDSADzgAOHCqra0tttskkkigAAAABKI5bbbtstttt3ve973WiaIRNEImiETRCJohE0QiaIRNEImiETW5ybbba/qrbbbve973vX9YmiETQDaAbQDaAbQDaAbQDaAbW5zG221lv/tttmkkkt/fAAAABu7btttfbattsmkklsAAAAG7tt5ttfttvW2yTSSW+gAAADd2233bXy22+W2STSS36AAAAN3bbb3a9bbb9tkkmkt8AAAAG7tttpqtttvtkkk0t4AAAAfO3nm220tW2232ySSfv2AAAA+H8LuSKcKEh9WU/RAFBLAQIeAy4AAAAMAINQIih2BaSIWQEAAEQEAAABAAAAAAAAAAAAAACkgQAAAABzUEsFBgAAAAABAAEALwAAAHgBAAAAAA=="}
+  - name: a gzip file
+    args: ["funzip", "gz.gz"]
+    files:
+      - {path: gz.gz, data64: &gz "H4sIAAAAAAAC/x3TyxEFIQwDwbuiQQIM5J/Yjvfuep9pYUVTS1ulo6snD9ly5CkvecslH/nKTxmKlShTWcpWSjnKVZ7m0LQmHzk1l+bWLM2jeTWf1tCyVrT4xqW1tUrraF2tpz20rR3tqc0P2tqlfbSv9lMNlVVRTdVS8XtLdVRX9XSGjnWiM3WWztbh7xydq/N0h651ozt1l+7WLV3+7dV9ekPPetGbektv65Xe0SNG1yDHoMcgyKDIIMmgySDKoMogy+Duz8Zdh+tyna7bdbyu1/noZwI63Zc7GpqIpqLJaDqakKakSWlaejYEd+Q0PU1QU9QkNU1NVFPVZPVqMe4oa9KatiauqWvymr4msCns3bTcEdlUNplNZxPalDapTWsT29Ub4I7eJrgpbpKb5ia6qW6ym+4+PRbuSG/am/imvslv+hsAI2AIfHtV3KFgGIyDgTAShsJYGAyj4dfz6/0xQDyCR/AIHsEjeASP4BE84h4qd3gEj+ARPIJH8Age6T33oP9Fc9eb7lH3qnvWveseNh7BI3hk9vS5wyN4BI/gETyCR/AIHsEjq98Id3gEj+ARPIJH8AgewSN4ZPdj4g6P4BE8gkfwCB7BI3gEj1S/Ou7wCB7BI3gEj+ARPIJH8Mjp58kdHsEjeASP4BE8gkfwCB65/Y65wyN4BI/gETyCR/AIHsEjrx98v/ihD3YFpIhEBAAA"}
+  - name: a gzip file with a name and a comment
+    args: ["funzip", "gzn.gz"]
+    files:
+      - {path: gzn.gz, data64: &gzn "H4sIGAAAAAAC/25hbWUAbm90ZQAd08sRBSEMA8G7okECDOSf2I737nqfaWFFU0tbpaOrJw/ZcuQpL3nLJR/5yk8ZipUoU1nKVko5ylWe5tC0Jh85NZfm1izNo3k1n9bQsla0+MaltbVK62hdrac9tK0d7anND9rapX20r/ZTDZVVUU3VUvF7S3VUV/V0ho51ojN1ls7W4e8cnavzdIeudaM7dZfu1i1d/u3VfXpDz3rRm3pLb+uV3tEjRtcgx6DHIMigyCDJoMkgyqDKIMvg7s/GXYfrcp2u23W8rtf56GcCOt2XOxqaiKaiyWg6mpCmpElpWno2BHfkND1NUFPUJDVNTVRT1WT1ajHuKGvSmrYmrqlr8pq+JrAp7N203BHZVDaZTWcT2pQ2qU1rE9vVG+CO3ia4KW6Sm+YmuqluspvuPj0W7khv2pv4pr7Jb/obACNgCHx7VdyhYBiMg4EwEobCWBgMo+HX8+v9MUA8gkfwCB7BI3gEj+ARPOIeKnd4BI/gETyCR/AIHuk996D/RXPXm+5R96p71r3rHjYewSN4ZPb0ucMjeASP4BE8gkfwCB7BI6vfCHd4BI/gETyCR/AIHsEjeGT3Y+IOj+ARPIJH8AgewSN4BI9Uvzru8AgewSN4BI/gETyCR/DI6efJHR7BI3gEj+ARPIJH8Ageuf2OucMjeASP4BE8gkfwCB7BI68ffL/4oQ92BaSIRAQAAA=="}
+  - name: a gzip file with extra data
+    args: ["funzip", "gzx.gz"]
+    files:
+      - {path: gzx.gz, data64: &gzx "H4sIBAAAAAAC/wMAYWJjHdPLEQUhDAPBu6JBAgzkn9iO9+56n2lhRVNLW6WjqycP2XLkKS95yyUf+cpPGYqVKFNZylZKOcpVnubQtCYfOTWX5tYszaN5NZ/W0LJWtPjGpbW1SutoXa2nPbStHe2pzQ/a2qV9tK/2Uw2VVVFN1VLxe0t1VFf1dIaOdaIzdZbO1uHvHJ2r83SHrnWjO3WX7tYtXf7t1X16Q8960Zt6S2/rld7RI0bXIMegxyDIoMggyaDJIMqgyiDL4O7Pxl2H63Kdrtt1vK7X+ehnAjrdlzsamoimosloOpqQpqRJaVp6NgR35DQ9TVBT1CQ1TU1UU9Vk9Wox7ihr0pq2Jq6pa/KaviawKezdtNwR2VQ2mU1nE9qUNqlNaxPb1Rvgjt4muClukpvmJrqpbrKb7j49Fu5Ib9qb+Ka+yW/6GwAjYAh8e1XcoWAYjIOBMBKGwlgYDKPh1/Pr/TFAPIJH8AgewSN4BI/gETziHip3eASP4BE8gkfwCB7pPfeg/0Vz15vuUfeqe9a96x42HsEjeGT29LnDI3gEj+ARPIJH8AgewSOr3wh3eASP4BE8gkfwCB7BI3hk92PiDo/gETyCR/AIHsEjeASPVL867vAIHsEjeASP4BE8gkfwyOnnyR0ewSN4BI/gETyCR/AIHrn9jrnDI3gEj+ARPIJH8AgewSOvH3y/+KEPdgWkiEQEAAA="}
+  - name: a wrong CRC
+    args: ["funzip", "crc.zip"]
+    files:
+      - {path: crc.zip, data64: &crc "UEsDBAoAAAAAAINQIih6em/tAwAAAAMAAAABAAAAaGhvClBLAQIeAwoAAAAAAINQIih6em/tAwAAAAMAAAABAAAAAAAAAAAAAACkgQAAAABoUEsFBgAAAAABAAEALwAAACIAAAAAAA=="}
+  - name: a wrong length
+    args: ["funzip", "len.zip"]
+    files:
+      - {path: len.zip, data64: &len "UEsDBBQAAAAIAINQIih2BaSIBAIAAAEEAAABAAAAcx3TyxEFIQwDwbuiQQIM5J/Yjvfuep9pYUVTS1ulo6snD9ly5CkvecslH/nKTxmKlShTWcpWSjnKVZ7m0LQmHzk1l+bWLM2jeTWf1tCyVrT4xqW1tUrraF2tpz20rR3tqc0P2tqlfbSv9lMNlVVRTdVS8XtLdVRX9XSGjnWiM3WWztbh7xydq/N0h651ozt1l+7WLV3+7dV9ekPPetGbektv65Xe0SNG1yDHoMcgyKDIIMmgySDKoMogy+Duz8Zdh+tyna7bdbyu1/noZwI63Zc7GpqIpqLJaDqakKakSWlaejYEd+Q0PU1QU9QkNU1NVFPVZPVqMe4oa9KatiauqWvymr4msCns3bTcEdlUNplNZxPalDapTWsT29Ub4I7eJrgpbpKb5ia6qW6ym+4+PRbuSG/am/imvslv+hsAI2AIfHtV3KFgGIyDgTAShsJYGAyj4dfz6/0xQDyCR/AIHsEjeASP4BE84h4qd3gEj+ARPIJH8Age6T33oP9Fc9eb7lH3qnvWveseNh7BI3hk9vS5wyN4BI/gETyCR/AIHsEjq98Id3gEj+ARPIJH8AgewSN4ZPdj4g6P4BE8gkfwCB7BI3gEj1S/Ou7wCB7BI3gEj+ARPIJH8Mjp58kdHsEjeASP4BE8gkfwCB65/Y65wyN4BI/gETyCR/AIHsEjrx98v/ihD1BLAQIeAxQAAAAIAINQIih2BaSIBAIAAEQEAAABAAAAAAAAAAEAAACkgQAAAABzUEsFBgAAAAABAAEALwAAACMCAAAAAA=="}
+  - name: a wrong length of a stored member
+    args: ["funzip", "slen.zip"]
+    files:
+      - {path: slen.zip, data64: &slen "UEsDBAoAAAAAAINQIih6em/tAwAAAAEAAAABAAAAaGhpClBLAQIeAwoAAAAAAINQIih6em/tAwAAAAMAAAABAAAAAAAAAAAAAACkgQAAAABoUEsFBgAAAAABAAEALwAAACIAAAAAAA=="}
+  - name: a gzip file that is cut
+    args: ["funzip", "gzcut.gz"]
+    files:
+      - {path: gzcut.gz, data64: &gzcut "H4sIAAAAAAAC/x3TyxEFIQwDwbuiQQIM5J/Yjvfuep9pYUVTS1ulo6snD9ly5CkvecslH/nKTxmKlShTWcpWSjnKVZ7m0LQmHzk1l+bWLM2jeTWf1tCyVrT4xqW1tUrraF2tpz20rR3tqc0P2tqlfbSv9lMNlVVRTdVS8XtLdVRX9XSGjnWiM3WWztbh7xydq/N0h651ozt1l+7WLV3+7dV9ekPPetGbektv65Xe0SNG1yDHoMcgyKDIIMmgySDKoMogy+Duz8Zdh+tyna7bdbyu1/noZwI63Zc7GpqIpqLJaDqakKakSWlaejYEd+Q0PU1QU9QkNU1NVFPVZPVqMe4oa9KatiauqWvymr4msCns3bTcEdlUNplNZxPalDapTWsT29Ub4I7eJrgpbpKb5ia6qW6ym+4+PRbuSG/am/imvslv+hsAI2AIfHtV3KFgGIyDgTAShsJYGAyj4dfz6/0xQDyCR/AIHsEjeASP4BE84h4qd3gEj+ARPIJH8Age6T33oP9Fc9eb7lH3qnvWveseNh7BI3hk9vS5wyN4BI/gETyCR/AIHsEjq98Id3gEj+ARPIJH8AgewSN4ZPdj4g6P4BE8gkfwCB7BI3gEj1S/Ou7wCB7BI3gEj+ARPIJH8Mjp58kdHsEjeASP4BE8gkfwCB65/Y65wyN4BI/gETyCR/AIHsEjrx98v/ihD3YFpIhE"}
+  - name: a gzip header that is cut
+    args: ["funzip", "gz4.gz"]
+    files:
+      - {path: gz4.gz, data64: &gz4 "H4sIAA=="}
+  - name: a gzip file with another method
+    args: ["funzip", "gzm.gz"]
+    files:
+      - {path: gzm.gz, data64: &gzm "H4sHAAAAAAAC/x3TyxEFIQwDwbuiQQIM5J/Yjvfuep9pYUVTS1ulo6snD9ly5CkvecslH/nKTxmKlShTWcpWSjnKVZ7m0LQmHzk1l+bWLM2jeTWf1tCyVrT4xqW1tUrraF2tpz20rR3tqc0P2tqlfbSv9lMNlVVRTdVS8XtLdVRX9XSGjnWiM3WWztbh7xydq/N0h651ozt1l+7WLV3+7dV9ekPPetGbektv65Xe0SNG1yDHoMcgyKDIIMmgySDKoMogy+Duz8Zdh+tyna7bdbyu1/noZwI63Zc7GpqIpqLJaDqakKakSWlaejYEd+Q0PU1QU9QkNU1NVFPVZPVqMe4oa9KatiauqWvymr4msCns3bTcEdlUNplNZxPalDapTWsT29Ub4I7eJrgpbpKb5ia6qW6ym+4+PRbuSG/am/imvslv+hsAI2AIfHtV3KFgGIyDgTAShsJYGAyj4dfz6/0xQDyCR/AIHsEjeASP4BE84h4qd3gEj+ARPIJH8Age6T33oP9Fc9eb7lH3qnvWveseNh7BI3hk9vS5wyN4BI/gETyCR/AIHsEjq98Id3gEj+ARPIJH8AgewSN4ZPdj4g6P4BE8gkfwCB7BI3gEj1S/Ou7wCB7BI3gEj+ARPIJH8Mjp58kdHsEjeASP4BE8gkfwCB65/Y65wyN4BI/gETyCR/AIHsEjrx98v/ihD3YFpIhEBAAA"}
+  - name: a gzip file in parts
+    args: ["funzip", "gzp.gz"]
+    files:
+      - {path: gzp.gz, data64: &gzp "H4sIAgAAAAAC/x3TyxEFIQwDwbuiQQIM5J/Yjvfuep9pYUVTS1ulo6snD9ly5CkvecslH/nKTxmKlShTWcpWSjnKVZ7m0LQmHzk1l+bWLM2jeTWf1tCyVrT4xqW1tUrraF2tpz20rR3tqc0P2tqlfbSv9lMNlVVRTdVS8XtLdVRX9XSGjnWiM3WWztbh7xydq/N0h651ozt1l+7WLV3+7dV9ekPPetGbektv65Xe0SNG1yDHoMcgyKDIIMmgySDKoMogy+Duz8Zdh+tyna7bdbyu1/noZwI63Zc7GpqIpqLJaDqakKakSWlaejYEd+Q0PU1QU9QkNU1NVFPVZPVqMe4oa9KatiauqWvymr4msCns3bTcEdlUNplNZxPalDapTWsT29Ub4I7eJrgpbpKb5ia6qW6ym+4+PRbuSG/am/imvslv+hsAI2AIfHtV3KFgGIyDgTAShsJYGAyj4dfz6/0xQDyCR/AIHsEjeASP4BE84h4qd3gEj+ARPIJH8Age6T33oP9Fc9eb7lH3qnvWveseNh7BI3hk9vS5wyN4BI/gETyCR/AIHsEjq98Id3gEj+ARPIJH8AgewSN4ZPdj4g6P4BE8gkfwCB7BI3gEj1S/Ou7wCB7BI3gEj+ARPIJH8Mjp58kdHsEjeASP4BE8gkfwCB65/Y65wyN4BI/gETyCR/AIHsEjrx98v/ihD3YFpIhEBAAA"}
+  - name: not a local header
+    args: ["funzip", "pk.zip"]
+    files:
+      - {path: pk.zip, data64: &pk "UEsBAnp6eno="}
+  - name: sizes that are cut
+    args: ["funzip", "picut.zip"]
+    files:
+      - {path: picut.zip, data64: &picut "UEsDBC0ACAAIADMNmV0AAAAA//////////8BABQALQEAEAAAAAAAAAAAAAAAAAAAAAAAHdPLEQUhDAPBu6JBAgzkn9iO9+56n2lhRVNLW6WjqycP2XLkKS95yyUf+cpPGYqVKFNZylZKOcpVnubQtCYfOTWX5tYszaN5NZ/W0LJWtPjGpbW1SutoXa2nPbStHe2pzQ/a2qV9tK/2Uw2VVVFN1VLxe0t1VFf1dIaOdaIzdZbO1uHvHJ2r83SHrnWjO3WX7tYtXf7t1X16Q8960Zt6S2/rld7RI0bXIMegxyDIoMggyaDJIMqgyiDL4O7Pxl2H63Kdrtt1vK7X+ehnAjrdlzsamoimosloOpqQpqRJaVp6NgR35DQ9TVBT1CQ1TU1UU9Vk9Wox7ihr0pq2Jq6pa/KaviawKezdtNwR2VQ2mU1nE9qUNqlNaxPb1Rvgjt4muClukpvmJrqpbrKb7j49Fu5Ib9qb+Ka+yW/6GwAjYAh8e1XcoWAYjIOBMBKGwlgYDKPh1/Pr/TFAPIJH8AgewSN4BI/gETziHip3eASP4BE8gkfwCB7pPfeg/0Vz15vuUfeqe9a96x42HsEjeGT29LnDI3gEj+ARPIJH8AgewSOr3wh3eASP4BE8gkfwCB7BI3hk92PiDo/gETyCR/AIHsEjeASPVL867vAIHsEjeASP4BE8gkfwyOnnyR0ewSN4BI/gETyCR/AIHrn9jrnDI3gEj+ARPIJH8AgewSOvH3y/+KEPUEsHCHY="}
+  - name: damaged data
+    args: ["funzip", "damaged.zip"]
+    files:
+      - {path: damaged.zip, data64: &damaged "UEsDBBQAAAAIAINQIih2BaSIBAIAAEQEAAABAAAAc////xEFIQwDwbuiQQIM5J/Yjvfuep9pYUVTS1ulo6snD9ly5CkvecslH/nKTxmKlShTWcpWSjnKVZ7m0LQmHzk1l+bWLM2jeTWf1tCyVrT4xqW1tUrraF2tpz20rR3tqc0P2tqlfbSv9lMNlVVRTdVS8XtLdVRX9XSGjnWiM3WWztbh7xydq/N0h651ozt1l+7WLV3+7dV9ekPPetGbektv65Xe0SNG1yDHoMcgyKDIIMmgySDKoMogy+Duz8Zdh+tyna7bdbyu1/noZwI63Zc7GpqIpqLJaDqakKakSWlaejYEd+Q0PU1QU9QkNU1NVFPVZPVqMe4oa9KatiauqWvymr4msCns3bTcEdlUNplNZxPalDapTWsT29Ub4I7eJrgpbpKb5ia6qW6ym+4+PRbuSG/am/imvslv+hsAI2AIfHtV3KFgGIyDgTAShsJYGAyj4dfz6/0xQDyCR/AIHsEjeASP4BE84h4qd3gEj+ARPIJH8Age6T33oP9Fc9eb7lH3qnvWveseNh7BI3hk9vS5wyN4BI/gETyCR/AIHsEjq98Id3gEj+ARPIJH8AgewSN4ZPdj4g6P4BE8gkfwCB7BI3gEj1S/Ou7wCB7BI3gEj+ARPIJH8Mjp58kdHsEjeASP4BE8gkfwCB65/Y65wyN4BI/gETyCR/AIHsEjrx98v/ihD1BLAQIeAxQAAAAIAINQIih2BaSIBAIAAEQEAAABAAAAAAAAAAEAAACkgQAAAABzUEsFBgAAAAABAAEALwAAACMCAAAAAA=="}
+  - name: a password
+    args: ["funzip", "-pw", "en.zip"]
+    files:
+      - {path: en.zip, data64: &en "UEsDBBQACQAIAINQIih2BaSIEAIAAEQEAAABAAAAc5YjeEAfw291vc/jsy2LYxvJDy6raR8XeEN0Xk2UBROB6XIEuLbl7goPYBOzVBK1Yh3d/Dk1kA64t4+pC4AmC7djBG/hpOfb/dMkWNoQesPdnHXnWV/ElKHfLf9Osi3MUilVupW9SOr6lCCEeSeWQj8hHBuRCkLXIGSybhtnhUzs+2594ZjckxE12LPZ/K01KlTLoBGxMBD/YSTHjQi9a/Zy8LNN2bH8CE9rUvHW+I2UigO/2+sBDZwFlCEkXAZjWHBeJA+8kGDPKDa4G15dJipg8Jh+ffj1QjIUbbJYnp8T0370ARlhz9MBXbl1u+GvvgEoSdCQSuEFK6sZ+BJexzOcpv1obFkPcP4jibmcZ9Vp3x8sDrpGOoe7mWs5a4bpzYoaz8q1iQo9FdSxOCK54DQVZ3Md0rETrajA0A45Hwv6q2jKW3oB3YHKJReXvRA0QBGmhEjeWdB/452X0zp24kOwXHEl7BEZrq500vvMoAY4CegWdKj5ozL6tamZ4RURoLmPtzNudjxt5QcPCviIjoSqDXEaJggg7+hLYIu6lrWdqSpwgIQLXs3PtPRTk11oyGMsvr36t2K4wGvdWtBqIUEdcmVf7GmNS8olt/uGRr8rghBo8dWrWQLrz90mJ1RuEZuHwXj8fTOF4cEilBTZT8g8PWqC/pI+jku5n9ScIxqRlnoWG8sCpkKJF0b72BwvxVBLBwh2BaSIEAIAAEQEAABQSwECHgMUAAkACACDUCIodgWkiBACAABEBAAAAQAAAAAAAAABAAAApIEAAAAAc1BLBQYAAAAAAQABAC8AAAA/AgAAAAA="}
+  - name: a password of a stored member
+    args: ["funzip", "-pw", "en0.zip"]
+    files:
+      - {path: en0.zip, data64: &en0 "UEsDBAoACQAAAINQIih6em/tDwAAAAMAAAABAAAAaDCbI/0ENXg3HThqyvhPx1BLBwh6em/tDwAAAAMAAABQSwECHgMKAAkAAACDUCIoenpv7Q8AAAADAAAAAQAAAAAAAAAAAAAApIEAAAAAaFBLBQYAAAAAAQABAC8AAAA+AAAAAAA="}
+  - name: a password with the sizes after the data
+    args: ["funzip", "-pw", "pie.zip"]
+    files:
+      - {path: pie.zip, data64: &pie "UEsDBC0ACQAIADMNmV0AADMN//////////8BABQALQEAEAAAAAAAAAAAAAAAAAAAAAAAmc+tTHDwGuta4riNqxBh+UY/RvGQh3aHR0hzZmGf+Iz5XOYirgnfmxorczfAebEkRB3RUUjN52YU7hUkPpVXlMc5wijaX8WHspnap4IxyHxnszIkDPTw5FZb147DNozIfdK2vfqNGGddhVxkuw2+BvU0bEh/MjhE2Ox5sOp/7JJxLXLqYW+JOWa4vbJCK6sbpo72+a3usURzxeeACmulv82xf0OmdBMv+Mc5B97ZiyWd8nVVcpTPg7qDi5KlplRnUmOnTPrd5shvabn0MxpXJFtGc9ZNDEdBZVm8zBCjW7uDoAg9bBa0UUyc2i4+BMz7olw7WzKisGzXOD2NxGysVEgCQt4lkvBSRCepcNk8jG49h6fgbKvaWXjaGN+0ihWJ+OxXtdd+xWSGM31B83YriGR+iNUc67SA9U7HOQMbHQpqnMHqmSCCid6/NUrQZE6jvoi/MsaoOyZsCkrpF3VjtYaMrkQnXNeRGc2Mq1+mvjfl8kY+JCMcd64o78UAK4lX7+vxu0YOv/Rpn6oCbZO9CDXWNkMaPfKw3G9VVF+6vx0XLOGfCe3iIV5/hjKxUJpGGrPFEV1fKHcGXUuWxdvrc3pa7XKdoK19SZ+ZgavJu8xuqWgxCZsMIG8+hfsYtYyCYdLLikBcZzCsGPRMQWKAUr6ZEhUjIWihaXGJ1BvKp/bED7UPjjbSwvB/9pmlloOBUEsHCHYFpIgQAgAAAAAAAEQEAAAAAAAAUEsBAh4DLQAJAAgAMw2ZXXYFpIgQAgAARAQAAAEAAAAAAAAAAQAAAIARAAAAAC1QSwUGAAAAAAEAAQAvAAAAWwIAAAAA"}
+  - name: a wrong password
+    args: ["funzip", "-no", "en.zip"]
+    files:
+      - {path: en.zip, data64: *en}
+  - name: a password that is not needed
+    args: ["funzip", "-no", "s.zip"]
+    files:
+      - {path: s.zip, data64: *s}
+  - name: a missing file
+    args: ["funzip", "nosuch"]
+  - name: a text file
+    args: ["funzip", "t"]
+    files:
+      - {path: t, data: "text\n"}
+  - name: an empty input
+    args: ["funzip"]
+  - name: the standard input
+    args: ["funzip"]
+    stdin64: "UEsDBBQAAAAIAINQIih2BaSIBAIAAEQEAAABAAAAcx3TyxEFIQwDwbuiQQIM5J/Yjvfuep9pYUVTS1ulo6snD9ly5CkvecslH/nKTxmKlShTWcpWSjnKVZ7m0LQmHzk1l+bWLM2jeTWf1tCyVrT4xqW1tUrraF2tpz20rR3tqc0P2tqlfbSv9lMNlVVRTdVS8XtLdVRX9XSGjnWiM3WWztbh7xydq/N0h651ozt1l+7WLV3+7dV9ekPPetGbektv65Xe0SNG1yDHoMcgyKDIIMmgySDKoMogy+Duz8Zdh+tyna7bdbyu1/noZwI63Zc7GpqIpqLJaDqakKakSWlaejYEd+Q0PU1QU9QkNU1NVFPVZPVqMe4oa9KatiauqWvymr4msCns3bTcEdlUNplNZxPalDapTWsT29Ub4I7eJrgpbpKb5ia6qW6ym+4+PRbuSG/am/imvslv+hsAI2AIfHtV3KFgGIyDgTAShsJYGAyj4dfz6/0xQDyCR/AIHsEjeASP4BE84h4qd3gEj+ARPIJH8Age6T33oP9Fc9eb7lH3qnvWveseNh7BI3hk9vS5wyN4BI/gETyCR/AIHsEjq98Id3gEj+ARPIJH8AgewSN4ZPdj4g6P4BE8gkfwCB7BI3gEj1S/Ou7wCB7BI3gEj+ARPIJH8Mjp58kdHsEjeASP4BE8gkfwCB65/Y65wyN4BI/gETyCR/AIHsEjrx98v/ihD1BLAQIeAxQAAAAIAINQIih2BaSIBAIAAEQEAAABAAAAAAAAAAEAAACkgQAAAABzUEsFBgAAAAABAAEALwAAACMCAAAAAA=="
+  - name: a password and the standard input
+    args: ["funzip", "-pw"]
+    stdin64: "UEsDBBQACQAIAINQIih2BaSIEAIAAEQEAAABAAAAc5YjeEAfw291vc/jsy2LYxvJDy6raR8XeEN0Xk2UBROB6XIEuLbl7goPYBOzVBK1Yh3d/Dk1kA64t4+pC4AmC7djBG/hpOfb/dMkWNoQesPdnHXnWV/ElKHfLf9Osi3MUilVupW9SOr6lCCEeSeWQj8hHBuRCkLXIGSybhtnhUzs+2594ZjckxE12LPZ/K01KlTLoBGxMBD/YSTHjQi9a/Zy8LNN2bH8CE9rUvHW+I2UigO/2+sBDZwFlCEkXAZjWHBeJA+8kGDPKDa4G15dJipg8Jh+ffj1QjIUbbJYnp8T0370ARlhz9MBXbl1u+GvvgEoSdCQSuEFK6sZ+BJexzOcpv1obFkPcP4jibmcZ9Vp3x8sDrpGOoe7mWs5a4bpzYoaz8q1iQo9FdSxOCK54DQVZ3Md0rETrajA0A45Hwv6q2jKW3oB3YHKJReXvRA0QBGmhEjeWdB/452X0zp24kOwXHEl7BEZrq500vvMoAY4CegWdKj5ozL6tamZ4RURoLmPtzNudjxt5QcPCviIjoSqDXEaJggg7+hLYIu6lrWdqSpwgIQLXs3PtPRTk11oyGMsvr36t2K4wGvdWtBqIUEdcmVf7GmNS8olt/uGRr8rghBo8dWrWQLrz90mJ1RuEZuHwXj8fTOF4cEilBTZT8g8PWqC/pI+jku5n9ScIxqRlnoWG8sCpkKJF0b72BwvxVBLBwh2BaSIEAIAAEQEAABQSwECHgMUAAkACACDUCIodgWkiBACAABEBAAAAQAAAAAAAAABAAAApIEAAAAAc1BLBQYAAAAAAQABAC8AAAA/AgAAAAA="
