@@ -93,6 +93,10 @@ func (t *tarrer) openInput() (io.Reader, func(), applet.Result, bool) {
 type symlink struct {
 	name, target string
 	mtime        time.Time
+	// member is the clean name of the member, and id the key of the
+	// placeholder that holds its place.
+	member string
+	id     [2]uint64
 }
 
 // dirTime is a folder whose mode and time tar sets at the end of an
@@ -101,6 +105,7 @@ type dirTime struct {
 	name  string
 	mode  fs.FileMode
 	mtime time.Time
+	id    [2]uint64
 }
 
 // read lists or extracts the members of the archive.
@@ -157,13 +162,21 @@ func (t *tarrer) read() applet.Result {
 			return t.fatal("%s: %s", t.o.file, applet.ErrorText(err))
 		}
 	}
-	for _, l := range links {
-		t.makeLink(l)
+	for i, l := range links {
+		if n, ok := t.waiting[l.member]; ok && n == i {
+			t.makeLink(l)
+		}
 	}
 	for i := len(dirs) - 1; i >= 0; i-- {
 		d := dirs[i]
 		fsys, rel, err := t.inv.Resolve(d.name)
 		if err != nil {
+			continue
+		}
+		// Only the folder that tar found or made gets the mode. Another file
+		// can have its place by now, such as a symbolic link of the archive,
+		// which leads out of the folder of the extraction.
+		if fi, err := fs.Lstat(fsys, rel); err != nil || !fi.IsDir() || fileID(fi) != d.id {
 			continue
 		}
 		if t.o.preserve {
@@ -404,13 +417,28 @@ func (t *tarrer) extract(tr *tar.Reader, hdr *tar.Header, links *[]symlink, dirs
 	t.parents(name)
 	switch hdr.Typeflag {
 	case tar.TypeDir:
-		err := vfs.Mkdir(fsys, rel, mode|0o700)
-		if err != nil && !errors.Is(err, fs.ErrExist) {
-			t.warn("%s: Cannot mkdir: %s", name, applet.ErrorText(err))
+		// A symbolic link in the place of the folder is not that folder,
+		// even when it leads to one. The folder replaces it, as for GNU tar.
+		fi, err := fs.Lstat(fsys, rel)
+		made := err != nil || !fi.IsDir()
+		if made && err == nil && t.o.keepOld {
+			// GNU tar keeps the old file without a word.
 			return nil
 		}
-		*dirs = append(*dirs, dirTime{target, mode, hdr.ModTime})
-		if err == nil && mode&0o700 != 0o700 || t.o.preserve {
+		if made {
+			if !t.removeOld(fsys, rel, name) {
+				return nil
+			}
+			if err = vfs.Mkdir(fsys, rel, mode|0o700); err == nil {
+				fi, err = fs.Lstat(fsys, rel)
+			}
+			if err != nil {
+				t.warn("%s: Cannot mkdir: %s", name, applet.ErrorText(err))
+				return nil
+			}
+		}
+		*dirs = append(*dirs, dirTime{target, mode, hdr.ModTime, fileID(fi)})
+		if made && mode&0o700 != 0o700 || t.o.preserve {
 			_ = vfs.Chmod(fsys, rel, mode)
 		}
 	case tar.TypeReg, tar.TypeRegA, 7:
@@ -439,7 +467,12 @@ func (t *tarrer) extract(tr *tar.Reader, hdr *tar.Header, links *[]symlink, dirs
 			return nil
 		}
 		_ = f.Close()
-		*links = append(*links, symlink{target, hdr.Linkname, hdr.ModTime})
+		l := symlink{name: target, target: hdr.Linkname, mtime: hdr.ModTime, member: path.Clean(name)}
+		if fi, err := fs.Lstat(fsys, rel); err == nil {
+			l.id = fileID(fi)
+		}
+		t.waiting[l.member] = len(*links)
+		*links = append(*links, l)
 	case tar.TypeLink:
 		old, ok := t.safeName(hdr.Linkname, "hard link targets")
 		if !ok {
@@ -536,6 +569,7 @@ func (t *tarrer) removeOld(fsys fs.FS, rel, name string) bool {
 	if fi.IsDir() {
 		return true
 	}
+	delete(t.waiting, path.Clean(name))
 	if err := vfs.Remove(fsys, rel); err != nil {
 		t.warn("%s: Cannot unlink: %s", name, applet.ErrorText(err))
 		return false
@@ -577,15 +611,23 @@ func (t *tarrer) finishFile(fsys fs.FS, rel string, hdr *tar.Header, mode fs.Fil
 	}
 }
 
-// makeLink replaces the placeholder of the symbolic link l with the link.
+// fileID returns the key of the file fi, or zeros when the system has none.
+func fileID(fi fs.FileInfo) [2]uint64 {
+	id, _, _ := vfs.FileID(fi)
+	return id
+}
+
+// makeLink replaces the placeholder of the symbolic link l with the link. It
+// does nothing when another file has the place.
 func (t *tarrer) makeLink(l symlink) {
 	fsys, rel, err := t.inv.Resolve(l.name)
 	if err != nil {
 		return
 	}
-	if fi, err := fs.Lstat(fsys, rel); err == nil && fi.Mode().IsRegular() && fi.Size() == 0 {
-		_ = vfs.Remove(fsys, rel)
+	if fi, err := fs.Lstat(fsys, rel); err != nil || !fi.Mode().IsRegular() || fi.Size() != 0 || fileID(fi) != l.id {
+		return
 	}
+	_ = vfs.Remove(fsys, rel)
 	if err := vfs.Symlink(fsys, l.target, rel); err != nil {
 		t.warn("%s: Cannot create symlink to %s: %s", l.name, t.inv.Quote(l.target), applet.ErrorText(err))
 		return

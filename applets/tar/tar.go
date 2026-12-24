@@ -78,6 +78,9 @@ type tarrer struct {
 	failed bool
 	// removed holds the prefixes that a message already named.
 	removed map[string]bool
+	// waiting holds the index of the symbolic link that waits for each place,
+	// by the clean name of the member.
+	waiting map[string]int
 	// width is the width of the owner, the group and the size in a
 	// long listing. It grows with the widest one so far.
 	width int
@@ -203,7 +206,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if o.op == 0 {
 		return inv.Usage(statusFail, "You must specify one of the '-Acdtrux', '--delete' or '--test-label' options")
 	}
-	t := &tarrer{ctx: ctx, inv: inv, o: o, removed: map[string]bool{}, width: 19}
+	t := &tarrer{ctx: ctx, inv: inv, o: o, removed: map[string]bool{}, waiting: map[string]int{}, width: 19}
 	t.loc = inv.Zone()
 	if o.stripText != "" {
 		n, err := strconv.Atoi(o.stripText)

@@ -255,12 +255,14 @@ func (u *unzipper) member(f *zip.File, name, shown string, links *[]deferredLink
 			if u.o.quiet == 0 {
 				fmt.Fprintf(u.out, "   creating: %s\n", shown)
 			}
+			// As for Info-ZIP, a folder that is there already keeps its mode
+			// and its time. It can also be a link that leads elsewhere.
+			*dirs = append(*dirs, dirTime{target, u.mode(f, true), modTime(&f.FileHeader, u.loc)})
 		} else if !fi.IsDir() {
 			u.warn("checkdir error:  %s exists but is not directory\n                 unable to process %s.\n", target, shown)
 			u.raise(statusError)
 			return nil
 		}
-		*dirs = append(*dirs, dirTime{target, u.mode(f, true), modTime(&f.FileHeader, u.loc)})
 		return nil
 	}
 	if !u.readable(f, shown) {

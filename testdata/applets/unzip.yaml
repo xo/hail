@@ -23,6 +23,17 @@ cases:
     files:
       - {path: a.zip, data64: *a}
       - {path: out, dir: true}
+  - name: extract into folders that exist with modes of their own
+    args: [unzip, a.zip]
+    files:
+      - {path: a.zip, data64: *a}
+      - {path: d, dir: true, mode: "0700"}
+  - name: extract through a link to a folder that exists
+    args: [unzip, a.zip]
+    files:
+      - {path: a.zip, data64: *a}
+      - {path: e, dir: true, mode: "0700"}
+      - {path: d, link: e}
   - name: extract members with the fields of Unix
     args: [unzip, u.zip]
     files:
