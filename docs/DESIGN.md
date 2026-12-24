@@ -1035,8 +1035,9 @@ compiles. The maintainer decided on 2026-11-29 that TinyGo on macOS,
 Windows, FreeBSD and NetBSD is not supported (D30).
 
 CI pins TinyGo 0.45.0, and the go line of `go.mod` stays at a release of Go
-that it builds (D45). CI tests hail with Go on Linux, macOS and Windows,
-and runs `tinygo test` on Linux (D17). Every build and test of Go in CI
+that it builds (D45). CI tests hail with Go on Linux and Windows, and runs
+`tinygo test` on Linux (D17). A maintainer starts the tests on macOS by hand
+(D75). Every build and test of Go in CI
 sets `CGO_ENABLED=0`. ox, inputrc and rline import `os/user`, which links
 the C library when cgo is on, and a step of CI fails when a build links
 `runtime/cgo`.

@@ -1,6 +1,6 @@
 # D30. TinyGo builds of hail are supported on Linux and WebAssembly only
 
-Status: Decided. Amends D4 and D24.
+Status: Decided. Amends D4 and D24. Amended by D75.
 
 The maintainer decided on 2026-11-29 that a build of hail by TinyGo needs
 to work only on Linux and on WebAssembly. The WebAssembly builds are the

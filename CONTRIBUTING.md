@@ -95,17 +95,17 @@ RUN='Win|Windows|Shebang|CRReader|MSYS' contrib/vm/hail-vm.sh test win ./interp
 
 ## CI
 
-CI is two workflows of GitHub Actions, in `.github/workflows`. Every build
+CI is three workflows of GitHub Actions, in `.github/workflows`. Every build
 and test by Go in them sets `CGO_ENABLED=0`.
 
 `test.yml` runs for each push and each pull request. It has five jobs:
 
-- `test` runs on Linux on amd64 and arm64, on macOS and on Windows. It
+- `test` runs on Linux on amd64 and arm64, and on Windows. It
   makes sure that gofmt finds nothing to change, builds hail, and makes
   sure that no build links `runtime/cgo`. It runs `go vet` in the root
-  module and in the module in `test/`, and then `go test`. On Linux and
-  macOS, the tests run through `contrib/contain.sh`. On Linux, it also
-  checks the rules of the applets with `internal/cmd/appletvet` (W81).
+  module and in the module in `test/`, and then `go test`. On Linux, the
+  tests run through `contrib/contain.sh`, and the job also checks the rules
+  of the applets with `internal/cmd/appletvet` (W81).
 - `tinygo` builds and tests hail with TinyGo 0.45.0 on Linux, with
   `-stack-size=8MB` (D45, D28, D30). It leaves out the tools under
   `internal`.
@@ -115,11 +115,16 @@ and test by Go in them sets `CGO_ENABLED=0`.
   `test/` that drives the page in Chrome. It installs wazero, wasmtime and
   wasm-tools, and uses the Google Chrome and the node of the runner.
 - `cross` builds and vets hail with Go for each release target that no
-  runner tests: macOS on amd64, Windows on arm64, FreeBSD and NetBSD.
+  runner tests: macOS, Windows on arm64, FreeBSD and NetBSD.
 - `compat` runs the YAML cases under a build of Go and a build of TinyGo,
   and prints the report. It fails when the count of the cases that pass
   falls below the floor of the build. The floors are in the matrix of the
   job.
+
+`macos.yml` tests hail with Go on macOS. It runs only when a maintainer
+starts it on the Actions page, because GitHub often has no free runner for
+macOS (D75). So a green run of `test.yml` says nothing about the tests on
+macOS. Start `macos.yml` before a release.
 
 The count of the YAML cases that pass on the runner can differ from the
 count on the host that recorded the golden files. The harness puts the

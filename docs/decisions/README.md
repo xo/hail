@@ -39,7 +39,7 @@ number means a decision of hail.
 | [D14](D014-key-bindings-come-from-inputrc-and-then-config-yaml.md) | Key bindings come from inputrc and then config.yaml | Decided |
 | [D15](D015-rline-measures-a-prompt-without-the-bytes-in-brackets.md) | rline measures a prompt without the bytes in brackets | Decided |
 | [D16](D016-ci-pins-tinygo-0-44-0-and-the-go-line-follows-it.md) | CI pins TinyGo 0.44.0, and the go line follows it | Decided. Superseded by D45 |
-| [D17](D017-ci-tests-linux-macos-windows-and-tinygo-on-linux.md) | CI tests Linux, macOS, Windows and TinyGo on Linux | Decided. Amended by D32 |
+| [D17](D017-ci-tests-linux-macos-windows-and-tinygo-on-linux.md) | CI tests Linux, macOS, Windows and TinyGo on Linux | Decided. Amended by D32 and D75 |
 | [D18](D018-started-as-sh-hail-acts-as-bash-does-under-that-name.md) | Started as sh, hail acts as bash does under that name | Decided. Amends D3. Superseded by D19 |
 | [D19](D019-the-name-and-the-mode-of-hail-decide-which-startup-files-it-reads.md) | The name and the mode of hail decide which startup files it reads | Decided. Supersedes D3, D10, D13 and D18. Amended by D59 |
 | [D20](D020-hail-has-a-browser-build-that-a-person-can-try.md) | hail has a browser build that a person can try | Decided |
@@ -52,7 +52,7 @@ number means a decision of hail.
 | [D27](D027-config-yaml-holds-key-bindings-as-lines-of-an-inputrc-file.md) | config.yaml holds key bindings as lines of an inputrc file | Proposed |
 | [D28](D028-a-build-of-tinygo-gives-each-goroutine-a-stack-of-8-mb.md) | A build of TinyGo gives each goroutine a stack of 8 MB | Decided |
 | [D29](D029-a-job-that-another-process-can-signal-runs-under-a-keeper.md) | A job that another process can signal runs under a keeper | Proposed. Amends D6 |
-| [D30](D030-tinygo-builds-of-hail-are-supported-on-linux-and-webassembly-only.md) | TinyGo builds of hail are supported on Linux and WebAssembly only | Decided. Amends D4 and D24 |
+| [D30](D030-tinygo-builds-of-hail-are-supported-on-linux-and-webassembly-only.md) | TinyGo builds of hail are supported on Linux and WebAssembly only | Decided. Amends D4 and D24. Amended by D75 |
 | [D31](D031-the-browser-page-is-built-in-hail-until-the-shared-repository-has-a-name.md) | The browser page is built in hail until the shared repository has a name | Decided. Amends D21 |
 | [D32](D032-ci-tests-the-webassembly-builds.md) | CI tests the WebAssembly builds | Decided. Amends D17 |
 | [D33](D033-the-line-takes-the-colors-of-a-style-of-transit-and-onedark-is-the-default.md) | The line takes the colors of a style of transit, and onedark is the default | Proposed |
@@ -90,3 +90,4 @@ number means a decision of hail.
 | [D65](D065-python-and-perl-are-guests-of-the-full-build.md) | Python and Perl are guests of the full build | Decided. Amends rule 2 of D47 for these two guests only |
 | [D73](D073-dmesg-on-freebsd-and-dragonfly-bsd-hides-the-messages-of-programs.md) | dmesg on FreeBSD and DragonFly BSD hides the messages of programs | Decided. Amends D51 for dmesg on these two systems only |
 | [D74](D074-on-windows-uname-names-git-bash-and-hail-has-cygpath.md) | On Windows, uname names Git Bash, and hail has cygpath | Decided |
+| [D75](D075-the-tests-on-macos-start-by-hand.md) | The tests on macOS start by hand | Decided. Amends D17 and D30 |

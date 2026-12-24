@@ -16,7 +16,8 @@ env:
   WASMTIME_VERSION: 51.0.0
 
 jobs:
-  # Go on Linux on amd64 and arm64, on macOS and on Windows (D17)
+  # Go on Linux on amd64 and arm64, and on Windows (D17). macos.yml tests
+  # on macOS, and a maintainer starts it by hand (D75)
   test:
     name: Test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -27,7 +28,6 @@ jobs:
         os:
           - ubuntu-24.04
           - ubuntu-24.04-arm
-          - macos-latest
           - windows-latest
     defaults:
       run:
@@ -481,7 +481,7 @@ jobs:
       # keep the pairs in step with the matrix of release.yml
       - name: Build and vet
         run: |
-          for pair in darwin/amd64 windows/arm64 freebsd/amd64 netbsd/amd64; do
+          for pair in darwin/amd64 darwin/arm64 windows/arm64 freebsd/amd64 netbsd/amd64; do
             echo "== $pair"
             GOOS=${pair%/*} GOARCH=${pair#*/} go build -o /dev/null .
             GOOS=${pair%/*} GOARCH=${pair#*/} go vet ./...
