@@ -622,7 +622,7 @@ question.
 ### icdiff
 
 The maintainer decided on 2026-12-11 that `icdiff` is an applet. It is the
-icdiff of Jeff Kaufman, which shows two files side by side in color (W133).
+the program icdiff, which shows two files side by side in color (W133).
 D51 makes it the reference, because GNU has no such program. The maintainer
 answered the questions of the applet on the same day:
 
@@ -962,7 +962,7 @@ internet.
 The maintainer decided on 2026-12-12 that `awk` is an applet that runs
 GoAWK, and that it does not have to give every answer of GNU awk (W137).
 This changes rule 3 of the request for `awk`. GoAWK is an interpreter of
-AWK in pure Go by Ben Hoyt, under the MIT license. The maintainer decided
+AWK in pure Go, under the MIT license. The maintainer decided
 on 2026-12-18 that hail keeps a copy of its code, in
 `applets/awk/internal/goawk`, and follows its commits (D60, W146). The copy
 is at v1.33.0, with the hook `Config.Exec` that hail offered to GoAWK.

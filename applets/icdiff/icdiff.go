@@ -1,5 +1,5 @@
 // Package icdiff is the applet icdiff, which shows two files side by side
-// in color, as icdiff 2.0.10 of Jeff Kaufman shows them under Python 3.14,
+// in color, as icdiff 2.0.10 shows them under Python 3.14,
 // and the applet git-icdiff, which shows the changes of git with it
 // (W133). The applet is written from the behavior of icdiff, and not from
 // its code.

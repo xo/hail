@@ -3329,7 +3329,7 @@ checks the output file and the file that the editor gets.
 ## W133. The applet icdiff: Done
 
 The maintainer asked on 2026-12-11 for the applet `icdiff`, the same
-program as icdiff 2.0.10 of Jeff Kaufman, and for its script `git-icdiff`
+program as icdiff 2.0.10, and for its script `git-icdiff`
 as a second name. D51 makes it the reference. It is icdiff at the tag
 `release-2.0.10` under Python 3.14. `contrib/fetch-applet-sources.sh`
 fetches it, and `appletgolden` records its answers with the fetched

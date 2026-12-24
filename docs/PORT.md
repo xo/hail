@@ -27,7 +27,7 @@ brush.
 | Archive | `https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz` |
 | Size of the archive | 11,355,854 bytes |
 | SHA-256 of the archive | `0d5cd86965f869a26cf64f4b71be7b96f90a3ba8b3d74e27e8e9d9d5550f31ba` |
-| Signature | `bash-5.3.tar.gz.sig`, a good signature from Chet Ramey, DSA key `7C0135FB088AAF6C66C650B9BB5869F064EA74AB`, made on 2025-07-30 |
+| Signature | `bash-5.3.tar.gz.sig`, a good signature by the maintainer of bash, DSA key `7C0135FB088AAF6C66C650B9BB5869F064EA74AB`, made on 2025-07-30 |
 | License | GPLv3 or later. The repository never holds a file of it (D8) |
 
 The signature was checked on 2026-11-28 against `gnu-keyring.gpg` from
