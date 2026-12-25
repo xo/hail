@@ -264,14 +264,13 @@ jobs:
           # shellcheck disable=SC2086
           contrib/contain.sh tinygo test -tags noasm -stack-size=8MB $pkgs
 
-  # The applets under TinyGo on Linux (D54, W87, W107). The builds of the
-  # standalone applets take most of the time, so they have a job of their
-  # own, apart from the unit tests of TinyGo. On run 47752156762 they took
-  # more than 39 minutes
-  tinygo-applets:
-    name: Test the TinyGo applets
+  # The applets under TinyGo on Linux (D54, W87, W107): hail with every
+  # applet, through a link for each one. The standalone applets have the
+  # job below
+  tinygo-hail:
+    name: Test the TinyGo build of hail with every applet
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -309,16 +308,84 @@ jobs:
           mkdir -p "$RUNNER_TEMP/applets-hail"
           tinygo build -tags noasm -stack-size=8MB -o "$RUNNER_TEMP/applets-hail/hail" .
 
-      # each applet builds as a binary of its own with TinyGo too (D54,
-      # W107). Go builds them in the test of each system. The decoder of
-      # zstd in klauspost/compress builds under TinyGo only with the tag
-      # noasm, which the applet file needs (W121). Only klauspost/compress
-      # reads the tag, so every build of TinyGo here passes it. go list
-      # leaves out the applets that TinyGo does not build, such as curl (D78)
+      - name: Start a systemd user manager
+        uses: ./.github/actions/user-systemd
+
+      # the cases of scp and sftp start the sftp-server of OpenSSH by its
+      # path in Arch Linux. Ubuntu has the program in another folder
+      - name: Link the server of sftp
+        run: |
+          test -x /usr/lib/openssh/sftp-server
+          [ -e /usr/lib/ssh/sftp-server ] || sudo ln -sfn /usr/lib/openssh /usr/lib/ssh
+
+      # the golden cases of the applets on a real folder, through links to
+      # the TinyGo build of hail (W87, W107). appletgolden is a tool, so Go
+      # builds it, and it runs the cases inside limits of its own. The step
+      # prints the size of the build, and does not judge it (W88). go list
+      # leaves out the applets that TinyGo does not build, such as curl
+      # (D78). The cases run under /dev/shm, a tmpfs, as in the job test
+      - name: Run the cases of the applets through hail
+        env:
+          TMPDIR: /dev/shm
+        run: |
+          go build -o "$RUNNER_TEMP/appletgolden" ./internal/cmd/appletgolden
+          contrib/applet-sizes.sh "$RUNNER_TEMP/applets-hail"
+          # shellcheck disable=SC2046
+          "$RUNNER_TEMP/appletgolden" -build links -dir "$RUNNER_TEMP/applets-hail" $(go list -tags tinygo,noasm -f '{{.ImportPath}}' ./applets/cmd/... | sed 's|.*/||')
+          "$RUNNER_TEMP/appletgolden" -check "$RUNNER_TEMP/applets-hail"
+
+  # Each applet builds as a binary of its own with TinyGo too (D54, W107).
+  # The builds take most of the time. On 2026-12-25 one job for all of them
+  # went over its limit of 90 minutes, so four jobs share them
+  tinygo-applets:
+    name: Test the TinyGo applets (${{ matrix.part }} of 4)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      # TinyGo builds with the Go on the path
+      - name: Install Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Install TinyGo
+        uses: acifani/setup-tinygo@v3
+        with:
+          tinygo-version: ${{ env.TINYGO_VERSION }}
+
+      - name: Versions
+        run: |
+          go version
+          tinygo version
+
+      # The job tinygo-hail saves this cache, because its build compiles
+      # almost every package. A part that ended first would save less
+      - name: Restore the cache of TinyGo
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.cache/tinygo
+          key: tinygo-${{ env.TINYGO_VERSION }}-${{ hashFiles('go.sum') }}
+          restore-keys: tinygo-${{ env.TINYGO_VERSION }}-
+
+      # Go builds the standalone applets in the test of each system. The
+      # decoder of zstd in klauspost/compress builds under TinyGo only with
+      # the tag noasm, which the applet file needs (W121). Only
+      # klauspost/compress reads the tag, so every build of TinyGo here
+      # passes it. go list leaves out the applets that TinyGo does not
+      # build, such as curl (D78)
       - name: Build the standalone applets
+        env:
+          PART: ${{ matrix.part }}
         run: |
           mkdir -p "$RUNNER_TEMP/applets-tinygo"
-          go list -tags tinygo,noasm -f '{{.ImportPath}}' ./applets/cmd/... | sed 's|.*/||' > "$RUNNER_TEMP/names"
+          go list -tags tinygo,noasm -f '{{.ImportPath}}' ./applets/cmd/... | sed 's|.*/||' | awk -v k="$PART" 'NR % 4 == k % 4' > "$RUNNER_TEMP/names"
           sed 's|.*|applets/cmd/&/|' "$RUNNER_TEMP/names" | xargs -P "$(nproc)" -I{} sh -c 'tinygo build -tags noasm -stack-size=8MB -o "$RUNNER_TEMP/applets-tinygo/$(basename "$1")" "./$1"' sh {}
 
       - name: Start a systemd user manager
@@ -331,21 +398,16 @@ jobs:
           test -x /usr/lib/openssh/sftp-server
           [ -e /usr/lib/ssh/sftp-server ] || sudo ln -sfn /usr/lib/openssh /usr/lib/ssh
 
-      # the golden cases of the applets on a real folder, through each
-      # standalone binary of TinyGo and through a link to the TinyGo build
-      # of hail with every applet (W87, W107). appletgolden is a tool, so
-      # Go builds it, and it runs the cases inside limits of its own. The
-      # step prints the size of each build, and fails on none (W88). The
-      # cases run under /dev/shm, a tmpfs, as in the job test
+      # the golden cases of the applets of this part, on a real folder,
+      # through the standalone binaries of TinyGo. The cases of an applet of
+      # another part count as cases with no program, and do not fail
       - name: Run the cases of the applets through the binaries
         env:
           TMPDIR: /dev/shm
         run: |
           go build -o "$RUNNER_TEMP/appletgolden" ./internal/cmd/appletgolden
-          contrib/applet-sizes.sh "$RUNNER_TEMP/applets-tinygo" "$RUNNER_TEMP/applets-hail"
+          contrib/applet-sizes.sh "$RUNNER_TEMP/applets-tinygo"
           "$RUNNER_TEMP/appletgolden" -check "$RUNNER_TEMP/applets-tinygo"
-          "$RUNNER_TEMP/appletgolden" -build links -dir "$RUNNER_TEMP/applets-hail" $(cat "$RUNNER_TEMP/names")
-          "$RUNNER_TEMP/appletgolden" -check "$RUNNER_TEMP/applets-hail"
 
   # The build with the tag gnubash, which holds the texts of the help of
   # GNU bash (D38). git does not keep the texts. The job builds the pinned
