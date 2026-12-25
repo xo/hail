@@ -565,9 +565,11 @@ func (s *Shell) runStages(seq []syntax.Command) ([]int, error) {
 			continue
 		}
 		wg.Add(1)
+		started := make(chan struct{})
 		go func() {
 			defer wg.Done()
 			defer s.fam.doneTask()
+			close(started)
 			statuses[i] = subs[i].runInSubshell(func() error { return subs[i].runStage(c) })
 			childEnded(s.pending)
 		}()
@@ -576,6 +578,7 @@ func (s *Shell) runStages(seq []syntax.Command) ([]int, error) {
 			// process of a stage of bash runs while the shell forks the
 			// next. In { echo hi; exit 55; } | false, echo then writes
 			// before false ends, and the stage ends with 55, not 141.
+			<-started
 			runtime.Gosched()
 		}
 	}

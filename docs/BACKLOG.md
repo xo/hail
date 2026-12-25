@@ -5100,3 +5100,11 @@ On Windows, `id`, `whoami`, `groups` and `logname` failed, because Windows has
 no user IDs. `applet/users_windows.go` now reads the token of the process, and
 gives the numbers of Git Bash. "Users outside Linux" of
 [APPLETS.md](APPLETS.md) holds the rules and the limits.
+
+## W249. fg can wait without end for a job that stops again at once
+
+The YAML case "fg notices a job it continued stopping again" starts a job that
+stops itself two times. On 2026-12-26, on a host under load, `fg` did not return
+in 1 of 24 runs of a build of 2026-12-25, and in 1 of 3 full runs of the cases
+with a later build. The case passes on an idle host. The part of the shell that
+waits for a job must not miss the second stop.
