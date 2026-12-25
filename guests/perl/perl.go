@@ -5,7 +5,7 @@
 
 //go:build !tinygo && !js && !wasip1 && !386 && !arm && !mips && !mipsle
 
-// Package perl is the guest perl of the full build of hail (D65). It runs
+// Package perl is the guest perl of hail (D65). It runs
 // Perl 5.44 from github.com/goccy/go-perl, which is Perl compiled to
 // WebAssembly and translated to Go.
 //
@@ -35,10 +35,8 @@ import (
 	"github.com/xo/hail/applet/signame"
 )
 
-// Commands holds the guest of this package.
-var Commands = []*applet.Command{
-	{Name: "perl", Run: run},
-}
+// Perl is the guest perl.
+var Perl = &applet.Command{Name: "perl", Run: run}
 
 // failure is the status of perl for a command line that it refuses and for
 // a program that it cannot start.
@@ -84,7 +82,7 @@ var versionProgram = []string{
 	`print "\nThis is perl $r, version $v, subversion $s ($^V) built for $Config{archname}\n\n";`,
 	`print "Perl may be copied only under the terms of either the Artistic License or the\n";`,
 	`print "GNU General Public License, which may be found in the Perl 5 source kit.\n\n";`,
-	`print "This perl is go-perl, in the full build of hail.\n\n";`,
+	`print "This perl is go-perl, in hail.\n\n";`,
 }
 
 // run runs the perl command line of inv in this process, which is a copy

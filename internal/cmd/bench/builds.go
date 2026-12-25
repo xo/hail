@@ -17,7 +17,7 @@ type hailBuild struct {
 	name string
 	// compiler is "Go" or "TinyGo".
 	compiler string
-	// applets is set for a build with -tags applets.
+	// applets is set for a build with every applet.
 	applets bool
 	// packer is "" for the build as the compiler wrote it, or the flag of
 	// upx that packed the build without symbols: "--best" or "--lzma".
@@ -133,19 +133,22 @@ func buildHail(dir string, tinygo, upx, reuse bool) ([]hailBuild, error) {
 }
 
 // compileHail builds hail with the compiler, "Go" or "TinyGo", into out,
-// with cgo off (rule 2) and with -tags applets when applets is set.
+// with cgo off (rule 2), and with the tag no_applets when applets is not
+// set.
 func compileHail(compiler string, applets bool, out string) error {
 	var args []string
 	switch compiler {
 	case "Go":
 		args = []string{"go", "build"}
-		if applets {
-			args = append(args, "-tags", "applets")
+		if !applets {
+			args = append(args, "-tags", "no_applets")
 		}
 	case "TinyGo":
 		args = []string{"tinygo", "build", "-stack-size=8MB"}
 		if applets {
-			args = append(args, "-tags", "applets,noasm")
+			args = append(args, "-tags", "noasm")
+		} else {
+			args = append(args, "-tags", "no_applets")
 		}
 	default:
 		return fmt.Errorf("building hail: unknown compiler %q", compiler)

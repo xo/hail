@@ -24,6 +24,10 @@ var testApplets = map[string]*applet.Command{
 		fmt.Fprintf(inv.Stdout, "%s|%s|%t\n", strings.Join(inv.Args, " "), inv.ShortName(), inv.Direct)
 		return applet.Exit(3)
 	}},
+	// hailprobe is the name of no program, so that no PATH finds one.
+	"hailprobe": {Name: "hailprobe", Run: func(context.Context, *applet.Invocation) applet.Result {
+		return applet.Exit(3)
+	}},
 	// yes ends by SIGTERM.
 	"yes": {Name: "yes", Run: func(context.Context, *applet.Invocation) applet.Result {
 		return applet.Killed(syscall.SIGTERM)

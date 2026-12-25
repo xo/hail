@@ -1,7 +1,6 @@
 # Applets
 
-This document plans a build of hail for small images of embedded Linux. In
-that build, one `hail` binary runs the standard commands, such as `cp`, `ls`
+This document plans the applets of hail. One `hail` binary runs the standard commands, such as `cp`, `ls`
 and `cat`, inside the shell, without a process for each. BusyBox does the
 same in C. The plan began on 2026-12-06 with the decisions D47 to D52 and
 the work items W80 to W105.
@@ -14,9 +13,9 @@ AGENTS.md, and every build and test by TinyGo passes `-stack-size=8MB`
 (D28).
 
 An applet is a command that hail holds in its own code and runs in the
-process of the shell. A link is a file on the disk, such as `/usr/bin/cp`,
-that is a symbolic link or a hard link to the `hail` binary. A guest is a
-large Go program, such as `usql` or `kubectl`, that a build links into hail.
+process of the shell. A large program, such as `python3` or `perl`, is an
+applet too, and always runs in a process of its own (D52). A link is a file on the disk, such as `/usr/bin/cp`,
+that is a symbolic link or a hard link to the `hail` binary.
 
 ## What the maintainer asked for
 
@@ -29,8 +28,8 @@ The maintainer asked on 2026-12-06 for these properties:
 2. `--help` comes from ox, as for hail itself, with a text close to the text
    of the original command.
 3. A command that interprets a language, such as awk, sed, perl or python,
-   stays out. Its real binary goes into the image. D65 makes python and
-   perl guests of the full build.
+   stays out. Its real binary goes into the image. D65 and
+   D76 make python and perl applets of hail.
 4. Other common commands, such as `ip`, can be applets too.
 5. The code is pure Go, with no cgo.
 6. Each applet sits behind a build tag. One build can hold every applet, and
@@ -70,7 +69,7 @@ missing.
 | Help and flags | ox parses the command line of hail, with abbreviations of long flags and optional values. `ox/_tools/oximport` reads the flags of programs such as `cp`, `du`, `tar`, `kubectl` and `podman`, and writes ox programs with the same flags. | The changes to ox in W85, such as flags with a short name only and the old numeric options. |
 | Regular expressions | On 2026-12-06, `=~` turned a POSIX ERE into the syntax of the package `regexp` of Go (`interp/regex.go`), with no back references. The package `regex` of W93 now gives POSIX BRE and ERE with back references to `=~` and to the applets. | An engine for POSIX BRE and ERE with back references, for `grep`, `expr`, `csplit`, `nl` and `find -regex` (W93). |
 | Text and time | `printf`, `test`, `echo` and `strftime` are in `interp`. The module `pattern` matches globs (D40). Locales C, UTF-8 and Big5 are known (D41). | These pieces as packages that an applet can import, outside `interp`. |
-| Main | `main.go` at the root of the module calls `app.Main`. The package `app` reads the name of the binary for `bash`, `sh` and `rbash` (D19), and another module can import it to build hail with guests (W86). | A fast path for the name of an applet. |
+| Main | `main.go` at the root of the module calls `app.Main`. The package `app` reads the name of the binary for `bash`, `sh` and `rbash` (D19), and another module can import it to build hail with commands of its own (W86). | A fast path for the name of an applet. |
 
 ### What a process costs
 
@@ -1672,11 +1671,12 @@ details that the models and the code added.
    message, such as `hail: cp: command not found`, with status 127, as in
    bash. The image must install the links. BusyBox has a mode that runs an
    applet with no link. The maintainer decided on 2026-12-06 that hail has
-   such a mode behind a setting that is off by default: the option
-   `applet_fallback` of `shopt`. When it is on, an applet of this build runs
-   when the search finds no file of its name. `config.yaml` can turn it on
-   for an interactive shell, and a script turns it on with
-   `shopt -s applet_fallback`.
+   such a mode: the option `applet_fallback` of `shopt`. When it is on, an
+   applet of this build runs when the search finds no file of its name. The
+   maintainer decided on 2026-12-25 that it is on under the name `hail`, and
+   off under `bash`, `sh` and `rbash` (D76). `config.yaml` can change it for
+   an interactive shell, and a script changes it with `shopt`. A restricted
+   shell never runs an applet this way.
 7. A build that cannot start a process, such as the WebAssembly builds, has
    no binary to compare with. It starts with `applet_fallback` on.
 8. `exec cp` replaces the shell with a copy of hail named `cp`, as it
@@ -1759,8 +1759,8 @@ line of bash, so `hail cp` runs a script named `cp`. The maintainer accepted
 `hail --applet=cp` on 2026-12-06. bash has no option of that name.
 
 The options `applet_fallback` and `applet_process` of `shopt` exist only in
-a build that holds an applet. So `shopt` in any other build lists what bash
-lists.
+a build that holds an applet. `shopt` lists them under the name `hail` only, so
+that under `bash`, `sh` and `rbash` it lists what bash lists (D76).
 
 ### Windows and the other systems
 
@@ -2145,12 +2145,12 @@ skips those three. No applet and no family of applets has one of those
 names. The entry point of the standalone binaries stays in the package
 `applet`, as in `applet.Main(cp.Command)`.
 
-Each file of `applets/all` has a line such as `//go:build applet_cp ||
-applets`. So `-tags applet_cp,applet_ls` builds two applets, and `-tags
-applets` builds every applet of tiers 1 to 3 that its milestone finished. Go
-has no tag that implies another, so the generator writes the `||`. An applet
-of tier "Later" or "Out" has no tag. `internal/cmd/appletgen` is the
-generator.
+Each file of `applets/all` has a line such as `//go:build (!no_applets ||
+applet_cp) && !no_applet_cp`. A build holds every applet by default. The tag
+`no_applets` leaves them all out, `applet_cp` puts one back, and
+`no_applet_cp` leaves one out (D76). Go has no tag that implies another, so
+the generator writes the whole line. An applet of tier "Later" or "Out" has
+no tag. `internal/cmd/appletgen` is the generator.
 
 A row of the manifest with `browser: false` names a command that the
 browser build cannot run, because it needs the processes, the kernel or the
@@ -2167,20 +2167,16 @@ field too, such as `uptime`, `w` and `mount`. Its tag adds only the command
 that fails. It joins the tools of rule 13 of AGENTS.md, and rules 4, 12 and
 14 do not apply to it.
 
-A guest has the tag `guest_<name>`, and `-tags guests` builds them all. A
-guest brings large modules, such as those of Kubernetes. `go mod tidy`
-reads every tag, so a module that a tagged file of hail imports goes into
-the `go.mod` and `go.sum` of hail. So the guests live in a module of their own,
-`github.com/xo/hail/full`, with its own `go.mod`. That module builds the
-full binary. It needs the shell as a package that it can import, so the
-main function of hail moved into the package `app`, and `main.go` at the
-root calls it (W86). D40 made `pattern` a module for a similar reason.
+Some applets are large Go programs that must have a process of their own,
+such as `python3` and `perl` (D52). A row of the manifest with `guest: true`
+names one. Its package is a folder under `guests/`, it has no standalone
+binary, and it builds with Go only. The main function of hail is the package
+`app`, and `main.go` at the root calls it (W86).
 
-A module that builds hail with a guest calls `app.Main` with
-`app.WithApplets`. A command that the project does not know as an applet
-becomes known as a guest: the shell runs it as a job of its own, and as a
-copy of hail where hail can start a process (D52). In the browser build,
-`app.WithFiles` gives the files of the page.
+Another module can build hail with commands of its own. It calls `app.Main`
+with `app.WithApplets`. The shell runs a command that the project does not
+know as a job of its own, and as a copy of hail where hail can start a process
+(D52). In the browser build, `app.WithFiles` gives the files of the page.
 
 ### Standalone binaries
 
@@ -2209,7 +2205,7 @@ standalone binary, from its own equivalent of `main.go` at
 A standalone binary also gives the size of each applet alone for W88. W107
 holds the work.
 
-## Guests: usql, iv, kubectl and podman
+## Large programs: usql, iv, kubectl and podman
 
 D52 holds the rules. The maintainer proposed two ways for a large tool: a
 front end of ox, which oximport can draft from the tree of cobra commands,
@@ -2230,12 +2226,12 @@ reads the process and not the shell.
   `containers_image_openpgp`, has no cgo. It is a client, and needs a podman
   service on the same or another host.
 
-So a guest always runs as a copy of hail with the name of the guest, and
+So such an applet always runs as a copy of hail with its own name, and
 never in the process of the shell. The maintainer decided this on
 2026-12-06 (D52).
 That process gets the real environment and directory from the starter, so
-the code of the guest sees what it expects. The image saves the disk of a
-second Go runtime and of the modules that hail and the guest share. It does
+the code of the applet sees what it expects. The image saves the disk of a
+second Go runtime and of the modules that hail and the applet share. It does
 not save the start of a process. The front end of ox is still worth it for
 completion and for help in the style of hail.
 
@@ -2245,33 +2241,32 @@ protocol. Its own repository and its own agents maintain it. `iv` parses its
 command line with ox already, so it needs no new front end. By default `iv`
 is cgo code, because its `blitz` decoder is. With the tag `noblitz`, or with
 cgo off, it builds in pure Go, without the decoder that draws Markdown, HTML
-and web pages. So the module `full` builds `iv` with the tag `noblitz`.
+and web pages. So hail builds `iv` with the tag `noblitz`.
 Its command package calls `os/signal` for animated playback, which works
 in a copy of hail as it works in the binary of `iv`.
 
-W88 measures the size that each guest adds: the size of the stripped build
-with the guest, less the size without it, for Go and for TinyGo. Modules that
-two guests share count once, so W88 also measures the full build. The
-maintainer decided on 2026-12-06 that no build has a limit of size for
-now.
+W88 measures the size that each such applet adds: the size of the stripped
+build with it, less the size without it, for Go and for TinyGo. Modules that
+two applets share count once. The maintainer decided on 2026-12-06 that no
+build has a limit of size for now.
 
 ### Python and Perl
 
-D65 holds the rules. The module `full` adds three guests: `python3` and
-`python` run CPython 3.14.6 from `github.com/goccy/go-python`, and `perl`
-runs Perl 5.44.0 from `github.com/goccy/go-perl`. Each module is the
-interpreter compiled to WebAssembly and translated to Go. The guests build
-with Go only, and stay out of the browser build. Perl also stays out of
-the builds for 32 bits. Build the full binary in `full/`:
+D65 and D76 hold the rules. The applets `python3` and `python` run CPython
+3.14.6 from `github.com/goccy/go-python`, and `perl` runs Perl 5.44.0 from
+`github.com/goccy/go-perl`. Each module is the interpreter compiled to
+WebAssembly and translated to Go. They build with Go only, and stay out of the
+browser build. Perl also stays out of the builds for 32 bits. A build without
+the two has these tags:
 
 ```sh
-go build -tags applets,guests -o hail .
+go build -tags no_applet_python,no_applet_python3,no_applet_perl -o hail .
 ```
 
-Each guest runs as a copy of hail, from a link with its name or as
-`hail --applet=python3`. The interpreter gets the files of the host, the
-environment, the directory, the standard streams, the network, the
-resolver and the programs of the host.
+Each one runs as a copy of hail: from a shell with the name `hail`, from a link
+with its name, or as `hail --applet=python3`. The interpreter gets the files of
+the host, the environment, the directory, the standard streams, the network,
+the resolver and the programs of the host.
 
 `python3` takes:
 
@@ -2282,7 +2277,7 @@ resolver and the programs of the host.
 - `-B`, `-b`, `-d`, `-E`, `-I`, `-O`, `-P`, `-q`, `-R`, `-s`, `-S`, `-v`,
   `-x`, `-W arg` and `-X opt`, which change nothing.
 
-`python3` has no interactive mode. go-python has no fork, so the guest
+`python3` has no interactive mode. go-python has no fork, so the applet
 gives `subprocess` a `_fork_exec` and gives `os` a `system`, both on
 `os.posix_spawn`. A child cannot get `preexec_fn`, a new session, a
 process group, a user, groups or a umask. An error of a child gives the
@@ -2550,7 +2545,7 @@ through hail:
 | Wrappers | `sudo env cp` when the environment holds a function `cp` | A wrapper finds a file on `PATH`, never a function, an alias or a builtin. |
 | Trees | A directory that becomes a symbolic link during `sudo rm -r` | Operations relative to an open directory, and no fallback to paths. |
 | The shell of root | A loop or an allocation without end in an applet of an interactive shell of root | The fuzz properties, and a copy of hail for each applet of a shell of root (D48). |
-| Guests | The `init` of a package of `kubectl` runs when the full binary runs as `cp` | An audit of `init`, or a binary of its own (D52). |
+| Large programs | The `init` of a package of `kubectl` runs when hail runs as `cp` | An audit of `init`, or a binary of its own (D52). |
 | The supply chain | A fetched suite or a module that changed | Pinned checksums, `govulncheck`, and fetched code run in containers. |
 
 ### The tests
@@ -2661,7 +2656,7 @@ Linux (rules 1 and 8 of AGENTS.md).
    dispatch by identity and the fast path of `main` (W82), cancellation, the
    stop gate and the statuses of applets (W83), the new parts of `vfs`
    (W84), the changes to ox in its repository (W85), the main function as a
-   package and the module of the full build (W86), and the harness of the
+   package (W86), and the harness of the
    cases (W87).
 3. Measure. W88 records the size, the time to start through a link, and the
    memory, with a first applet. No build has a limit of size for now.
@@ -2675,7 +2670,7 @@ Linux (rules 1 and 8 of AGENTS.md).
    `find` and `xargs` (W99), the archivers (W100), the processes (W101),
    `ip` (W102), the wrappers and the other applets of tier 3 (W103), and
    `patch` (W106).
-7. Guests: `usql` first, then the others that a maintainer chooses, such
+7. Large programs: `usql` first, then the others that a maintainer chooses, such
    as `iv`, `kubectl` and `podman-remote`, each as a copy of hail (W104). The standalone binaries (W107) and the fuzz targets (W108) come
    with each applet from milestone 4 on, and the fuzzing against GNU (W109)
    starts with tier 1.

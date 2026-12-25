@@ -55,6 +55,9 @@ type cmdline struct {
 	// dump is -D, or +D, which bash takes as -D. It holds the form that the
 	// command line gave.
 	dump string
+	// asHail is true under the name hail, and false under bash, sh and
+	// rbash (D76).
+	asHail bool
 	// options holds the options of set and shopt, in the order of the
 	// command line.
 	options []cmdOption
@@ -97,8 +100,8 @@ func (cl *cmdline) set(name string, on bool) {
 // before.
 func (cl *cmdline) listOptions(shopt, commands bool) {
 	if shopt {
-		cl.listing.WriteString(interp.ListShopts(interp.ShoptNames(hasApplets()), commands, func(name string) bool {
-			return interp.OptionDefault(name, true)
+		cl.listing.WriteString(interp.ListShopts(interp.ShoptNames(hasApplets() && cl.asHail), commands, func(name string) bool {
+			return name == "applet_fallback" && cl.asHail || interp.OptionDefault(name, true)
 		}))
 		return
 	}
@@ -235,6 +238,7 @@ func run(h *host) int {
 	if h.exe != "" {
 		cfg.Path, cfg.Self = h.exe, h.exe
 	}
+	cfg.AsHail = cl.asHail
 	if cfg.Applets != nil {
 		cfg.Binary = h.openBinary()
 	}
@@ -357,7 +361,10 @@ func jobTerminal(h *host, cl *cmdline) (*os.File, bool) {
 // that holds the long options, and the arguments after the options. After
 // an error, the command line holds what ox read before the error.
 func parseArgs(argv []string) (*cmdline, context.Context, []string, error) {
-	cl := new(cmdline)
+	// Under the name hail, an applet runs for a name that PATH does not
+	// find. Under bash, sh and rbash, hail finds the programs that bash
+	// finds, and lists the options that bash lists (D76).
+	cl := &cmdline{asHail: shellName(argv[0]) == ""}
 	var ctx context.Context
 	var args []string
 	err := ox.RunError(context.Background(), append(commandOptions(cl, argv),

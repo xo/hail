@@ -74,15 +74,15 @@ var shoptNames = []string{
 }
 
 // appletShopts lists the options of shopt that only a build with an applet
-// has, so that shopt in any other build lists what bash lists (D48).
+// has (D48). shopt lists them under the name hail only, so that under bash,
+// sh and rbash it lists what bash lists (D76).
 // applet_fallback runs an applet for a name that PATH does not find, and
 // applet_process runs each applet as a copy of hail.
 var appletShopts = []string{"applet_fallback", "applet_process"}
 
 // hailShopts lists the other options of shopt that only hail has. Every
-// build takes them by name, and a build that holds an applet also lists
-// them, as it lists appletShopts. So a build without an applet lists what
-// bash lists. hailz turns on the builtin z (builtin_z.go, W143).
+// build takes them by name, and shopt lists them where it lists
+// appletShopts. hailz turns on the builtin z (builtin_z.go, W143).
 var hailShopts = []string{"hailz"}
 
 // IsShopt reports whether name is an option of shopt, in a build that holds
@@ -92,11 +92,11 @@ func IsShopt(name string, applets bool) bool {
 }
 
 // ShoptNames returns the options of shopt, in the order that shopt lists
-// them. With applets, the list holds the options of a build that holds an
+// them. With hail, the list holds the options of a build that holds an
 // applet (D48) and the other options of hail, each in its place in the
 // order.
-func ShoptNames(applets bool) []string {
-	if !applets {
+func ShoptNames(hail bool) []string {
+	if !hail {
 		return slices.Clone(shoptNames)
 	}
 	names := append(slices.Clone(appletShopts), shoptNames...)
@@ -119,15 +119,14 @@ type options struct {
 	// applets is true in a shell of a build that holds an applet. Its
 	// shopt then has the options of appletShopts.
 	applets bool
+	// listHail is true when shopt lists the options that only hail has.
+	listHail bool
 }
 
 // names returns the options of shopt of o, in the order that shopt lists
 // them.
 func (o options) names() []string {
-	if o.applets {
-		return ShoptNames(true)
-	}
-	return shoptNames
+	return ShoptNames(o.applets && o.listHail)
 }
 
 // isShopt reports whether name is an option of shopt of o.
@@ -249,7 +248,8 @@ func OptionDefault(name string, shopt bool) bool {
 	if shopt {
 		if name == "applet_fallback" {
 			// A build that cannot start a process runs an applet for a
-			// name that PATH does not find (D48).
+			// name that PATH does not find (D48). The main function knows
+			// the default of a shell with the name hail (D76).
 			return !proc.CanStart
 		}
 		return o.shopt[name]

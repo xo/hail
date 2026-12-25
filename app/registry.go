@@ -6,8 +6,8 @@ import (
 )
 
 // lookupApplet returns the applet name of this build, or nil. A build
-// holds the applets that its tags name, such as applet_cp, or every applet
-// with the tag applets (D50). The tests replace it.
+// holds every applet, and with the tag no_applets only those that its tags
+// name, such as applet_cp (D76). The tests replace it.
 var lookupApplet = all.Lookup
 
 // appletNames returns the names of the applets of this build, which a

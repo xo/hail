@@ -32,9 +32,10 @@ func TestMain(m *testing.M) {
 	// runs the applet before it looks for the option of a starter.
 	if os.Getenv(asHail) == "1" {
 		lookupApplet = testApplet
-		if os.Getenv(withApplets) == "1" {
-			hasApplets = func() bool { return true }
-		}
+		// Without withApplets, the copy acts as a build with the tag
+		// no_applets.
+		has := os.Getenv(withApplets) == "1"
+		hasApplets = func() bool { return has }
 		runApplet(os.Args)
 	}
 	// A copy of the test binary that is a starter or a keeper of hail,

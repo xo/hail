@@ -2142,26 +2142,26 @@ the names and kinds of the flags. Write the help of each applet in the
 words of hail, and the tool that writes the texts of the reference programs
 for the tag `gnuapplets` into files that git ignores (D53).
 
-## W86. The main function as a package, and the module of the full build: Done
+## W86. The main function as a package, and a build with Python and Perl: Done
 
 Move the main function of hail into a package that another module can
 import, and keep `main.go` as the call to it. Make the module
 `github.com/xo/hail/full` of D50, which builds hail with every applet and
-the guests. Make sure that `go mod tidy` in the root module adds no module
-of a guest.
+Python and Perl. Make sure that `go mod tidy` in the root module adds no module
+of those two.
 
 The first part was done on 2026-12-11. Package main is now the package
 `app`, and `main.go` at the root calls `app.Main`. `app.WithApplets` adds
-commands, such as a guest of D52, and `app.WithFiles` gives the files of
+commands, such as `usql` (D52), and `app.WithFiles` gives the files of
 the browser build. The tests of the package main moved with it, under
 `app/`, with `app/testdata/pty` and `app/testdata/wasm`.
 
 The second part was done on 2026-12-19, in W160. The module
 `github.com/xo/hail/full` is in the folder `full/`. Its `go.mod` requires
 hail with a `replace` to `..`, and its package main calls `app.Main` with
-`app.WithApplets` for its guests. `go build -tags applets,guests` in
-`full/` gives every applet and every guest. `go mod tidy` in the root
-module adds no module of a guest.
+`app.WithApplets` for Python and Perl. `go build -tags applets,guests` in
+`full/` gives every applet, Python and Perl. On 2026-12-25 the module and its
+tags went away, and every build holds every applet (D76, W225).
 
 ## W87. The cases of the applets and their harness
 
@@ -2278,7 +2278,7 @@ tests of GNU bash and the suites of D42 with the links first on `PATH`.
 
 Extend `internal/cmd/bench` to record, for Go and for TinyGo: the size of
 the stripped binary with no applet, with each applet alone, with `-tags
-applets`, with each guest, and with all; the time to run an applet through
+applets`, with each large program (D52), and with all; the time to run an applet through
 a link that another program runs; the time to run an applet in the shell;
 and the memory of a pipeline of ten applets. On 2026-12-06 a copy of hail
 took 1.9 ms to start and a C program 0.3 ms. The maintainer decided on
@@ -2428,15 +2428,15 @@ process: add each attribute to `proc.Attr`, and set it in the starter and
 in the spawner of TinyGo. Then the other applets of tier 3: `tail -f`
 and `tail -F`, `dd`, `stty`, `df`, `fmt`, `pr` and `ptx`.
 
-## W104. Guests
+## W104. usql and other large programs
 
-Link `usql` as a guest of the module `full` (D50), and make it take its
-invocation (D49) in its own repository. Then the other guests that a
+Link `usql` as an applet that runs as a copy of hail (D52), and make it take its
+invocation (D49) in its own repository. Then the other programs that a
 maintainer chooses, such as `iv`, `kubectl` and `podman-remote`, each as a
 copy of hail (D52). `iv` comes from `github.com/kenshaw/iv`, built with the
 tag `noblitz` so that it has no cgo, and it parses with ox already. Draft
-each other front end with oximport. Audit the `init` functions of a guest
-before it goes into the full binary (D56). Record the size that each adds (W88).
+each other front end with oximport. Audit the `init` functions of a program
+before it goes into hail (D56). Record the size that each adds (W88).
 
 ## W105. A VM for OpenBSD
 
@@ -3265,7 +3265,7 @@ Left out:
 - Each frame copies each line on the screen. A line of many megabytes
   is slow to draw.
 
-## W130. Applets and guests in the browser build: Done
+## W130. Applets and usql in the browser build: Done
 
 Done on 2026-12-11, for the demo of usql on a web page (D52). In a hosted
 shell:
@@ -4245,21 +4245,21 @@ Left for later:
   `applet.TLSOptions`.
 - HTTP/2, brotli, zstd and the expansion of `{}` and `[]` in a URL.
 
-## W160. Python and Perl as guests of the full build: Done
+## W160. Python and Perl as applets: Done
 
-Add `python3`, `python` and `perl` as guests of the module `full`, as D65
-decides. Each is an `applet.Command` that runs as a copy of hail (D52).
+Add `python3`, `python` and `perl` to the module `full`, as D65 decides. On
+2026-12-25 they moved to `guests/` in the main module (D76, W225). Each is an `applet.Command` that runs as a copy of hail (D52).
 
 Done on 2026-12-19, with go-python v0.4.0 (pythonwasm2go v0.4.0) and
 go-perl v0.4.0 (perlwasm2go v0.3.2):
 
 - `full/main.go` is the package main of the module `full` (W86). The files
-  `full/guest_python.go` and `full/guest_perl.go` add each guest behind
+  `full/guest_python.go` and `full/guest_perl.go` add each one behind
   its tag, `guest_python`, `guest_perl` or `guests`.
 - `full/guests/python` has a front end of its own on the API of go-python.
   The package `cli` of go-python starts each interpreter in the directory
   `/`, and unpacks the standard library into a new directory under the
-  temporary directory at each start without removing it. The guest starts
+  temporary directory at each start without removing it. The applet starts
   in the directory of the process, keeps the library in memory at
   `/usr/lib/hail/python3.14`, and adds `-m`, a program on the standard
   input and `-u`.
@@ -4272,12 +4272,12 @@ go-perl v0.4.0 (perlwasm2go v0.3.2):
   the switches of perlrun except `-d`, `-D`, `-u` and `-V`, and the
   variable `PERL5OPT`. The program is the process (`HostProcess`), with
   `fork`, the descriptors of the process and the system logger.
-- The tests in `full/` run each guest as a copy of the test binary, with
+- The tests in `full/` run each one as a copy of the test binary, with
   a limit of time, and compare it with the `python3` and the `perl` of the
   host where they are on PATH. They cover `-c`, a script with arguments,
   the standard input, `-m`, `import json, re, os, subprocess`, `sys.exit`,
   an uncaught exception, `perl -e`, `-ne`, `-lane`, `-F`, `-pi`, `-0777`,
-  `-M`, `system`, `exit`, `die`, a signal, and the guests through the
+  `-M`, `system`, `exit`, `die`, a signal, and both through the
   shell from a link on PATH. The job `full` of CI builds and tests the
   module on Linux, and vets it for Windows and macOS.
 
@@ -4297,7 +4297,7 @@ user, 38 MB under `~/.cache/go-perl`.
 
 What does not work:
 
-- A child of a guest does not start through `proc` (D65). Each module
+- A child of Python or of Perl does not start through `proc` (D65). Each module
   starts it in its own code, with `os/exec` or `syscall.StartProcess`.
 - `python3` has no interactive mode. A command line with no program
   reads the program from the standard input only when that is not a
@@ -4308,12 +4308,12 @@ What does not work:
   in `[Errno 44] No such file or directory`, where CPython gives 2.
 - subprocess cannot give a child `preexec_fn`, a session, a process group,
   a user, groups or a umask.
-- `sys.executable` and `$^X` name the guest only when a link named after
+- `sys.executable` and `$^X` name the program only when a link named after
   it started it. Under `hail --applet=python3` `sys.executable` is empty,
   and `$^X` names hail.
 - perl ends with status 255 for a command line that it refuses, where
   perl gives the value of `errno`, such as 25.
-- Perl is not in the builds for 32 bits (D65), and neither guest is in a
+- Perl is not in the builds for 32 bits (D65), and neither of the two is in a
   build of TinyGo or of the browser.
 
 A fix for 32 bits is open upstream as goccy/go-perl#29. When it is in a
@@ -4711,3 +4711,50 @@ Work before 2026-12-24 also planned these parts, and none of them is in
 hail: a table of the applets for each system, ports to Plan 9 and AIX, and
 the processes of illumos, Solaris and AIX. A maintainer says first which of
 them are wanted.
+
+## W225. Every applet in every build: Done
+
+Make every build hold every applet, with Python and Perl, and remove the module
+`full` (D76). Run them by default in a shell with the name `hail`.
+
+Done on 2026-12-25:
+
+- `internal/cmd/appletgen` writes the tags `no_applets`, `applet_NAME` and
+  `no_applet_NAME`. The manifest has a row for `perl`, `python` and `python3`,
+  and the fields `guest` and `bits64`.
+- `full/guests` is now `guests`, and the tests of `full/` are in the root.
+- `applet_fallback` is on under the name `hail` (`Config.AsHail` in `interp`).
+- `test.yml` has no job `full`, and its job `cross` has a job for each system.
+
+The tests cover each name of the shell, a restricted shell, and the lists of
+`shopt`. The YAML cases give the same count as before, 3,730.
+
+## W226. An applet that type and command -v can find
+
+Under the name `hail`, an applet runs with no file on `PATH`, and `type cat`
+and `command -v cat` still say that there is none (D48, D76). So a script that
+asks `command -v python3` first does not use the applet. A maintainer decides
+what the two print. PLAN.md asks.
+
+## W227. The users of macOS
+
+macOS keeps most users in Open Directory and not in `/etc/passwd`, and
+`applet.FileUsers` reads the files only. On macOS 15.8.3, on 2026-12-25,
+`whoami` and `logname` found no name for a normal user, `ls -l` and `id`
+wrote numbers for users and for some groups, and `ssh` ended with "No user
+exists for uid 501". Ten tests of `applets/ssh` fail for this reason. The
+prompt of the shell has the name, because it asks `os/user` (`promptUser` in
+`interp`).
+
+The fix is a part Users for macOS that reads the files first and then asks
+`getpwuid_r`, `getpwnam_r`, `getgrgid_r` and `getgrnam_r` of the C library,
+as `procs_darwin.go` calls other functions of it with no cgo. `os/user` is
+not enough, because it has no shell of a user and no members of a group.
+
+## W228. TinyGo for WASI with every applet
+
+A build of TinyGo for `wasip1` or `wasip2` holds the shell alone (D76). With
+every applet, `wasm-opt --asyncify -Oz` took 31 GB for `wasip1` on
+2026-12-25, and with `-no-debug` it went past 12 GB for both targets. The
+browser build with its applets fits in the 16 GB of the runner. Find out which
+applets cost the most, and whether another level of `-opt` needs less.

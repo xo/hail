@@ -8,7 +8,7 @@
 //   - applets/all/<name>_js.go, one file for each name that the browser
 //     build lists and cannot run, which adds a command that fails (W139).
 //   - applets/cmd/<name>/main.go, the standalone binary of each applet that
-//     has a package.
+//     has a package under applets/.
 //
 // A row of the manifest has a package when the applet is written. Run it
 // from the root of the repository after a change to the manifest:
@@ -105,9 +105,16 @@ type row struct {
 	// Browser is false for a command that the browser build cannot run,
 	// such as ps (W139).
 	Browser *bool `yaml:"browser"`
-	// Windows is true for a command that a build with every applet has only
-	// on Windows, such as cygpath. Its own tag adds it on every system.
+	// Windows is true for a command that a build has by default only on
+	// Windows, such as cygpath. Its own tag adds it on every system.
 	Windows bool `yaml:"windows"`
+	// Guest is true for a program that runs only as a copy of hail (D52),
+	// such as perl. Its package is under guests/, it has no standalone
+	// binary, and it builds with Go only.
+	Guest bool `yaml:"guest"`
+	// Bits64 is true for a command that no target of 32 bits builds, such
+	// as perl (D65).
+	Bits64 bool `yaml:"bits64"`
 }
 
 // browserLacks reports whether the browser build lists the name of the row
@@ -193,6 +200,9 @@ func generate(root string) (map[string][]byte, error) {
 			return nil, err
 		}
 		files[filepath.Join("applets", "all", r.Name+".go")] = all
+		if r.Guest {
+			continue
+		}
 		cmd, err := gofmt(cmdFile(r))
 		if err != nil {
 			return nil, err
@@ -230,6 +240,9 @@ func knownFile(m *manifest) ([]byte, error) {
 			b.WriteString(", Job: JobAlways")
 		case "stdin":
 			b.WriteString(", Job: JobStdin")
+		}
+		if r.Guest {
+			b.WriteString(", Process: true")
 		}
 		b.WriteString("},\n")
 	}
@@ -384,27 +397,47 @@ func allFile(r row) string {
 }
 
 // allFileAs returns the file of applets/all that adds the variable ident
-// of the package of the row r, behind the tag tag. The browser build
-// leaves out an applet that it cannot run (W139), and only a build for
-// Windows has an applet for Windows.
+// of the package of the row r, behind the tag tag.
 func allFileAs(r row, tag, ident string) string {
-	constraint := tag + " || applets"
-	if r.browserLacks() {
-		constraint = tag + " && !js || applets && !js"
-	}
-	if r.Windows {
-		constraint = tag + " || applets && windows"
+	dir := "applets"
+	if r.Guest {
+		dir = "guests"
 	}
 	return header + fmt.Sprintf(`//go:build %s
 
 package all
 
-import "github.com/xo/hail/applets/%s"
+import "github.com/xo/hail/%s/%s"
 
 func init() {
 	add(%s.%s)
 }
-`, constraint, r.Package, r.Package, ident)
+`, constraint(r, tag), dir, r.Package, r.Package, ident)
+}
+
+// constraint returns the build line of the row r, behind the tag tag. A
+// build holds every applet by default (D76). The tag no_applets leaves
+// them all out, the tag of an applet puts it back, and no_ before its tag
+// leaves it out. The browser build leaves out an applet that it cannot run
+// (W139), and only a build for Windows has an applet for Windows by
+// default. A guest needs a process of its own and the packages of Go that
+// TinyGo lacks (D52, D65).
+func constraint(r row, tag string) string {
+	byDefault := "!no_applets"
+	if r.Windows {
+		byDefault = "!no_applets && windows"
+	}
+	line := fmt.Sprintf("(%s || %s) && !no_%s", byDefault, tag, tag)
+	switch {
+	case r.Guest:
+		line += " && !tinygo && !js && !wasip1"
+	case r.browserLacks():
+		line += " && !js"
+	}
+	if r.Bits64 {
+		line += " && !386 && !arm && !mips && !mipsle"
+	}
+	return line
 }
 
 // lackFile returns applets/all/<name>_js.go for the row r, whose name the
@@ -412,14 +445,15 @@ func init() {
 // it to js. The tag of the name keeps it in the builds that ask for the
 // applet, as the file of the applet does in the other builds.
 func lackFile(r row) string {
-	return header + fmt.Sprintf(`//go:build %s || applets
+	tag := Tag(r.Name)
+	return header + fmt.Sprintf(`//go:build (!no_applets || %s) && !no_%s
 
 package all
 
 func init() {
 	addLacking(%q)
 }
-`, Tag(r.Name), r.Name)
+`, tag, tag, r.Name)
 }
 
 // cmdFile returns applets/cmd/<name>/main.go for the row r.

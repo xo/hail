@@ -29,18 +29,19 @@ func wasmTest(t *testing.T) {
 // buildWasm builds hail with the compiler, "go" or "tinygo", for the
 // target, "wasip1", "wasip2" or "js", and returns the path of the build.
 // Only TinyGo builds "wasip2" (W31). It skips the test when the compiler is
-// not on the path. The build of js has the tags of ps and uptime, which the
-// browser build lists and cannot run, and so holds no code of an applet
-// (W139).
+// not on the path. The build has the tag no_applets, because the tests are
+// about the shell, and TinyGo builds the shell alone three times faster. The
+// build of js has the tags of ps and uptime, which the browser build lists
+// and cannot run (W139).
 func buildWasm(t *testing.T, compiler, target string) string {
 	t.Helper()
 	if _, err := exec.LookPath(compiler); err != nil {
 		t.Skipf("%s is not on the path", compiler)
 	}
 	out := filepath.Join(t.TempDir(), "hail.wasm")
-	var tags []string
+	tags := []string{"-tags", "no_applets"}
 	if target == "js" {
-		tags = []string{"-tags", "applet_ps,applet_uptime"}
+		tags = []string{"-tags", "no_applets,applet_ps,applet_uptime"}
 	}
 	var cmd *exec.Cmd
 	if compiler == "go" {

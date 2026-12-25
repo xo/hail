@@ -1,4 +1,4 @@
-//go:build (guest_perl || guests) && unix && !tinygo && !386 && !arm && !mips && !mipsle
+//go:build (!no_applets || applet_perl) && !no_applet_perl && unix && !tinygo && !386 && !arm && !mips && !mipsle
 
 package main
 

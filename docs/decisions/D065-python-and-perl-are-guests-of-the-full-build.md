@@ -1,6 +1,6 @@
 # D65. Python and Perl are guests of the full build
 
-Status: Decided. Amends rule 2 of D47 for these two guests only.
+Status: Decided. Amends rule 2 of D47 for these two guests only. Amended by D76 for the module.
 
 The maintainer decided on 2026-12-19 that Python and Perl come into hail as
 guests of the full build (D50, D52). Rule 2 of D47 keeps out a command that

@@ -41,7 +41,7 @@ jobs:
         run: |
           go build ./...
           go build -o "hail$(go env GOEXE)" .
-          go build -tags applets -o "hail-applets$(go env GOEXE)" .
+          go build -tags no_applets -o "hail-shell$(go env GOEXE)" .
 
       # CGO_ENABLED=0 above keeps runtime/cgo out. This step fails when a
       # change brings it back, such as a step or a script that turns cgo on

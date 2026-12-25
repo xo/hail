@@ -14,15 +14,17 @@ import (
 
 // initApplets sets up the applets of the shell from cfg. The options
 // applet_fallback and applet_process exist only in a build that holds an
-// applet. applet_fallback is on only in a build that cannot start a
-// process, and SetInteractive turns applet_process on (D48).
+// applet. applet_fallback starts on under the name hail, and in a
+// build that cannot start a process. SetInteractive turns
+// applet_process on (D48, D76).
 func (s *Shell) initApplets(cfg Config) {
 	s.applets = cfg.Applets
 	if s.applets == nil {
 		return
 	}
-	s.opts.applets = true
-	s.opts.shopt["applet_fallback"] = !proc.CanStart
+	s.opts.applets, s.opts.listHail = true, cfg.AsHail
+	s.fallbackDefault = cfg.AsHail || !proc.CanStart
+	s.opts.shopt["applet_fallback"] = s.fallbackDefault
 	s.binary = newHailBinary(cfg.Binary)
 	s.appletCopies = appletCopies(s.ns)
 }
@@ -30,11 +32,19 @@ func (s *Shell) initApplets(cfg Config) {
 // shareApplets gives the new shell s the applets of the shell p, with the
 // options of a new shell that is not interactive.
 func (s *Shell) shareApplets(p *Shell) {
-	s.applets, s.binary, s.appletCopies = p.applets, p.binary, p.appletCopies
+	s.applets, s.binary, s.appletCopies, s.fallbackDefault = p.applets, p.binary, p.appletCopies, p.fallbackDefault
 	if s.applets != nil {
-		s.opts.applets = true
-		s.opts.shopt["applet_fallback"] = !proc.CanStart
+		s.opts.applets, s.opts.listHail = true, p.opts.listHail
+		s.opts.shopt["applet_fallback"] = s.fallbackDefault
 	}
+}
+
+// appletFallback reports whether an applet runs for a name that PATH does
+// not find: applet_fallback is on, and the shell is not restricted. PATH is
+// the list of the programs that a restricted shell can run (D39, D76). A
+// build that cannot start a process has only its applets.
+func (s *Shell) appletFallback() bool {
+	return s.opts.shopt["applet_fallback"] && (!s.opts.restricted || !proc.CanStart)
 }
 
 // runNoFile runs the applet cmd for the command args, whose name the search
@@ -62,7 +72,7 @@ func (s *Shell) wrapperRunner() applet.Runner {
 		proc:     pr,
 		finder:   s.finder(),
 		inShell:  s.appletInShell(),
-		fallback: s.opts.shopt["applet_fallback"],
+		fallback: s.appletFallback(),
 		self:     s.self,
 	}
 }

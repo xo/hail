@@ -187,7 +187,7 @@ jobs:
         run: |
           dir=build/${{ matrix.goos }}/wasm
           mkdir -p "$dir"
-          tinygo build -stack-size=8MB -no-debug -target ${{ matrix.target }} -o "$dir/$APP.wasm" .
+          tinygo build -tags noasm -stack-size=8MB -no-debug -target ${{ matrix.target }} -o "$dir/$APP.wasm" .
           cp LICENSE "$dir"
           files=("$APP.wasm" LICENSE)
           if [ "${{ matrix.goos }}" = js ]; then

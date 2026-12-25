@@ -114,6 +114,11 @@ type Config struct {
 	// applet_fallback and applet_process, and a file that the search finds
 	// runs its applet in the process of the shell when it is Binary (D48).
 	Applets func(name string) *applet.Command
+	// AsHail is true for a shell that runs under the name hail, and false
+	// under bash, sh and rbash. With Applets, it starts the shell with
+	// applet_fallback on, so that an applet runs for a name that PATH does
+	// not find, and shopt lists the options that only hail has (D76).
+	AsHail bool
 	// Binary is the binary of hail, which the main function opens at
 	// start-up. The shell holds it open, so that no other file takes its
 	// identity (D56). nil runs every file that the search finds as a
@@ -196,6 +201,8 @@ type Shell struct {
 	applets      func(name string) *applet.Command
 	binary       *hailBinary
 	appletCopies bool
+	// fallbackDefault is the state of applet_fallback in a new shell.
+	fallbackDefault bool
 	// bashHelp is Config.BashHelp.
 	bashHelp bool
 	// noErrExit counts the contexts where set -e does not apply, such as

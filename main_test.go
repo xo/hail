@@ -16,8 +16,8 @@ import (
 	"github.com/xo/hail/proc"
 )
 
-// asHail is the variable that makes the test binary run as the full build
-// of hail, so that a test can start a guest as a copy of hail.
+// asHail is the variable that makes the test binary run as hail,
+// so that a test can start a guest as a copy of hail.
 const asHail = "HAIL_TEST_AS_HAIL"
 
 // limit is the time that one run of a guest can take before the test

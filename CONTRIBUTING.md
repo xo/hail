@@ -29,7 +29,7 @@ supported (D30). The tools under `internal` are not part of hail, and run
 under Go only, so leave them out:
 
 ```bash
-tinygo test -stack-size=8MB $(go list ./... | grep -v /internal/)
+tinygo test -tags noasm -stack-size=8MB $(go list ./... | grep -v -e /internal/ -e /guests/)
 ```
 
 The package `pattern` is a Go module of its own (D40), and `./...` at the
@@ -42,11 +42,11 @@ cd pattern && go test ./... && tinygo test -stack-size=8MB ./...
 Every build of hail by TinyGo, and every test, needs `-stack-size=8MB`. Under
 TinyGo each goroutine has a stack of fixed size, 64 KB without the flag, and
 a deep recursion in a pipeline stage crashes hail. `TestGoroutineStack` fails
-without the flag. D28 holds the measurements. Build hail with TinyGo in the
-same way:
+without the flag. D28 holds the measurements. A build of hail also needs the
+tag `noasm`, because the applets `file` and `zstd` need it (W121):
 
 ```bash
-tinygo build -stack-size=8MB -o hail .
+tinygo build -tags noasm -stack-size=8MB -o hail .
 ```
 
 Run the tests that start hail through `contrib/contain.sh`, as the section
@@ -56,12 +56,16 @@ on running a build of hail safely says:
 contrib/contain.sh go test ./...
 ```
 
+The first build compiles Python and Perl, which needs about 5 GB of memory.
+`contrib/contain.sh` allows 4 GB, and ends such a run with no message. So
+build hail once with `go build .` before you run the tests.
+
 Under TinyGo each goroutine is a thread, and the tests of `interp` start
 more than the 1024 tasks that `contrib/contain.sh` allows by default. Give
 the TinyGo tests a higher limit:
 
 ```bash
-HAIL_TASKS=8192 HAIL_MEMORY=8G contrib/contain.sh tinygo test -stack-size=8MB $(go list ./... | grep -v /internal/)
+HAIL_TASKS=8192 HAIL_MEMORY=8G contrib/contain.sh tinygo test -tags noasm -stack-size=8MB $(go list ./... | grep -v -e /internal/ -e /guests/)
 ```
 
 On Linux, the tests of the interactive shell run hail on a pseudo-terminal,
@@ -114,8 +118,8 @@ and test by Go in them sets `CGO_ENABLED=0`.
   `HAIL_WASM_TEST=1` and runs `TestWASI`, `TestBrowser` and the test in
   `test/` that drives the page in Chrome. It installs wazero, wasmtime and
   wasm-tools, and uses the Google Chrome and the node of the runner.
-- `cross` builds and vets hail with Go for each release target that no
-  runner tests: macOS, Windows on arm64, FreeBSD and NetBSD.
+- `cross` builds and vets hail with Go for each target that no runner tests:
+  macOS, Windows on arm64, FreeBSD, NetBSD, OpenBSD and Linux on 386.
 - `compat` runs the YAML cases under a build of Go and a build of TinyGo,
   and prints the report. It fails when the count of the cases that pass
   falls below the floor of the build. The floors are in the matrix of the
@@ -124,7 +128,8 @@ and test by Go in them sets `CGO_ENABLED=0`.
 `macos.yml` tests hail with Go on macOS. It runs only when a maintainer
 starts it on the Actions page, because GitHub often has no free runner for
 macOS (D75). So a green run of `test.yml` says nothing about the tests on
-macOS. Start `macos.yml` before a release.
+macOS. Start `macos.yml` before a release. [VMS.md](docs/VMS.md) describes
+a VM with macOS on x86_64, which runs the tests without a runner of GitHub.
 
 The count of the YAML cases that pass on the runner can differ from the
 count on the host that recorded the golden files. The harness puts the
@@ -748,19 +753,15 @@ compares the answer with the golden one.
 6. Check the rules of an applet, as "Checking the rules of an applet"
    says.
 
-A build of hail holds the applets that its tags name, such as
-`-tags applet_cat,applet_ls`, or every applet with `-tags applets` (D50).
-TinyGo also needs the tag `noasm` for the applet `file` (W121):
+A build of hail holds every applet. With the tag `no_applets`, it holds only
+the applets that other tags name. `no_applet_NAME` leaves one out (D76):
 
 ```bash
-go build -tags applets -o hail .
+go build -tags no_applets,applet_cat,applet_ls -o hail .
 ```
 
-```bash
-tinygo build -tags applets,noasm -stack-size=8MB -o hail .
-```
-
-Such a build runs an applet in two ways (D48). A link to hail that has the
+hail runs an applet in three ways (D48, D76). A shell with the name `hail`
+runs an applet when `PATH` has no program of its name. A link to hail that has the
 name of an applet, such as `cp`, runs that applet with every argument, and
 hail reads none of its own options. The first argument `--applet=NAME` runs
 the applet `NAME` with the arguments after it:
@@ -901,11 +902,10 @@ root, the limits or the priority of the process. It uses no `unsafe` and
 no `go:linkname`, writes no variable of a package after init, has no
 `init` with side effects, starts a goroutine only through `applet.Go`, and
 imports only the packages of the allowed list. Run it from the root of the
-repository, with the tag `applets` so that `applets/all` holds every
-applet:
+repository:
 
 ```bash
-go run ./internal/cmd/appletvet -tags applets
+go run ./internal/cmd/appletvet
 ```
 
 Each message names its rule and the decision that the rule comes from,
@@ -915,7 +915,7 @@ problem. It checks the files that the `GOOS` and the `GOARCH` of the
 environment build, so set them to check the files of another system:
 
 ```bash
-GOOS=windows go run ./internal/cmd/appletvet -tags applets
+GOOS=windows go run ./internal/cmd/appletvet
 ```
 
 `internal/cmd/appletvet/rules.go` holds the rules, the calls that each
@@ -983,7 +983,7 @@ applet. With `-build go` or `-build tinygo`, the programs are the
 standalone binaries, built with Go or with TinyGo, `-stack-size=8MB` and
 the tag `noasm`. TinyGo takes about 20 seconds for each binary, and the
 tool runs two of its builds at a time. With `-build hail` or
-`-build hail-tinygo`, the folder holds hail built with `-tags applets`, and
+`-build hail-tinygo`, the folder holds hail with every applet, and
 a link to it for each applet. `-build links` makes only the links, to a
 build of hail that the folder holds already:
 
@@ -1129,7 +1129,7 @@ go build -tags gnubash -o hail .
 ```
 
 ```bash
-tinygo build -tags gnubash -stack-size=8MB -o hail .
+tinygo build -tags gnubash,noasm -stack-size=8MB -o hail .
 ```
 
 A build with the tag fails when the two files are not there. Run the tests
@@ -1150,7 +1150,7 @@ limits of processes and memory, and each run of a script has a time limit.
 Build hail with Go, and with TinyGo and `-stack-size=8MB` (D28):
 
 ```bash
-go build -o hail . && tinygo build -stack-size=8MB -o hail-tinygo .
+go build -o hail . && tinygo build -tags noasm -stack-size=8MB -o hail-tinygo .
 ```
 
 To compare with brush, build it from the release that `docs/PORT.md` pins,
@@ -1321,7 +1321,7 @@ go run ./internal/cmd/bench --sizes --brush /var/tmp/hail-brush/brush --brush-co
 ```
 
 The tool builds hail four times under `builds` in the folder of `--data`:
-with Go and with TinyGo, each without applets and with `-tags applets`.
+with Go and with TinyGo, each with the tag `no_applets` and with every applet.
 TinyGo adds the tag `noasm` to a build with applets, and builds one at a
 time. Each build gets a copy without symbols, made by `strip` of binutils.
 `upx --best` and `upx --lzma` pack that copy. The tool also builds the
@@ -1490,8 +1490,14 @@ Build the WASI build with each compiler:
 
 ```bash
 GOOS=wasip1 GOARCH=wasm go build -o hail.wasm .
-tinygo build -stack-size=8MB -target wasip1 -o hail.wasm .
+tinygo build -tags no_applets -stack-size=8MB -target wasip1 -o hail.wasm .
 ```
+
+The build of TinyGo for WASI holds the shell alone. TinyGo runs `wasm-opt`,
+which needs too much memory for a build with every applet. On 2026-12-25 it
+used 31 GB for `wasip1` until Linux ended it, and with `-no-debug` it went
+past a limit of 12 GB. The build of Go holds the applets. If you try TinyGo with
+applets, run it through `contrib/contain.sh`.
 
 Go 1.27.4 has no port for `wasip2`, so only TinyGo builds it (W31). TinyGo
 links the build with `wasm-tools`, which must be on the path. Install
@@ -1499,7 +1505,7 @@ wasm-tools 1.263.0 from its release on GitHub into a folder outside the
 repository, and add that folder to the path:
 
 ```bash
-tinygo build -stack-size=8MB -target wasip2 -o hail.wasm .
+tinygo build -tags no_applets -stack-size=8MB -target wasip2 -o hail.wasm .
 ```
 
 TinyGo 0.45.0 builds `wasip2` as Linux on 32-bit ARM with the tag
@@ -1523,7 +1529,7 @@ Build the browser build with each compiler:
 
 ```bash
 GOOS=js GOARCH=wasm go build -o hail.wasm .
-tinygo build -stack-size=8MB -target wasm -o hail.wasm .
+tinygo build -tags noasm -no-debug -stack-size=8MB -target wasm -o hail.wasm .
 ```
 
 The page ships the build of TinyGo (D22). Build it with `-no-debug`, which
@@ -1628,7 +1634,7 @@ under `vendor/` beside the page. The page then loads nothing from another
 host.
 
 Another module can pack its own build of hail, such as a build with a
-guest that calls `app.Main` with `app.WithApplets` (W86). Run the tool from
+command of its own that calls `app.Main` with `app.WithApplets` (W86). Run the tool from
 the root of that module, with `-pkg` naming its main package:
 
 ```bash

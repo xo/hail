@@ -1,4 +1,4 @@
-//go:build (guest_python || guests) && unix && !tinygo
+//go:build (!no_applets || (applet_python && applet_python3)) && !no_applet_python && !no_applet_python3 && unix && !tinygo
 
 package main
 

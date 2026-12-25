@@ -1,7 +1,8 @@
 // Package all is the registry of the applets of a build of hail (D50). Each
-// generated file of this folder adds one applet behind its build tags, such
-// as applet_cp or applets, so a build holds the applets that its tags name.
-// internal/cmd/appletgen writes the files from applets/manifest.yaml.
+// generated file of this folder adds one applet behind its build tags. A
+// build holds every applet by default. The tag no_applets leaves them all
+// out, a tag such as applet_cp puts one back, and a tag such as no_applet_cp
+// leaves one out (D76). internal/cmd/appletgen writes the files from applets/manifest.yaml.
 package all
 
 import (

@@ -70,11 +70,11 @@ number means a decision of hail.
 | [D45](D045-ci-pins-tinygo-0-45-0-and-the-go-line-follows-it.md) | CI pins TinyGo 0.45.0, and the go line follows it | Decided. Supersedes D16 |
 | [D46](D046-a-coprocess-ends-for-its-variables-after-1-ms.md) | A coprocess ends for its variables after 1 ms | Decided |
 | [D47](D047-the-applets-of-hail-are-the-simple-commands-whose-answers-can-match-gnu.md) | The applets of hail are the simple commands whose answers can match GNU | Proposed |
-| [D48](D048-hail-runs-an-applet-in-its-own-process-when-the-file-that-the-search-finds-is-hail.md) | hail runs an applet in its own process when the file that the search finds is hail | Proposed |
+| [D48](D048-hail-runs-an-applet-in-its-own-process-when-the-file-that-the-search-finds-is-hail.md) | hail runs an applet in its own process when the file that the search finds is hail | Proposed. Amended by D76 for the name hail |
 | [D49](D049-an-applet-takes-its-whole-world-from-its-invocation.md) | An applet takes its whole world from its invocation | Proposed |
-| [D50](D050-each-applet-sits-behind-a-build-tag-and-guests-build-in-a-module-of-their-own.md) | Each applet sits behind a build tag, and guests build in a module of their own | Proposed |
+| [D50](D050-each-applet-sits-behind-a-build-tag-and-guests-build-in-a-module-of-their-own.md) | Each applet sits behind a build tag, and guests build in a module of their own | Proposed. Amended by D76 for the tags and the module of the guests |
 | [D51](D051-gnu-on-linux-amd64-is-the-reference-for-every-applet-through-golden-files.md) | GNU on Linux amd64 is the reference for every applet, through golden files | Proposed. Amended by D58 for hail nano, by D73 for dmesg on two BSD systems, and on 2026-12-11 for commands that GNU does not have |
-| [D52](D052-a-guest-program-runs-as-a-copy-of-hail.md) | A guest program runs as a copy of hail | Proposed. Amended on 2026-12-11 for builds that cannot start a process |
+| [D52](D052-a-guest-program-runs-as-a-copy-of-hail.md) | A guest program runs as a copy of hail | Proposed. Amended on 2026-12-11 for builds that cannot start a process, and by D76 for the module |
 | [D53](D053-an-applet-gives-its-help-and-its-version-as-hail-gives-them.md) | An applet gives its help and its version as hail gives them | Decided |
 | [D54](D054-each-applet-also-builds-as-a-standalone-binary-from-applets-cmd.md) | Each applet also builds as a standalone binary from applets/cmd | Proposed |
 | [D55](D055-every-applet-has-a-fuzz-target-and-every-run-holds-the-same-properties.md) | Every applet has a fuzz target, and every run holds the same properties | Proposed |
@@ -87,7 +87,8 @@ number means a decision of hail.
 | [D62](D062-jq-is-an-applet-on-gojq.md) | jq is an applet on gojq | Decided. Amends rule 2 of D47 for this applet only |
 | [D63](D063-a-compression-applet-matches-the-interface-and-the-round-trip-not-the-bytes.md) | A compression applet matches the interface and the round trip, not the bytes | Decided. Amends rule 1 of D47 for the applets that compress |
 | [D64](D064-curl-is-an-applet-with-the-flags-that-scripts-use-most.md) | curl is an applet with the flags that scripts use most | Decided. Amends rule 1 of D47 for this applet only |
-| [D65](D065-python-and-perl-are-guests-of-the-full-build.md) | Python and Perl are guests of the full build | Decided. Amends rule 2 of D47 for these two guests only |
+| [D65](D065-python-and-perl-are-guests-of-the-full-build.md) | Python and Perl are guests of the full build | Decided. Amends rule 2 of D47 for these two guests only. Amended by D76 for the module |
 | [D73](D073-dmesg-on-freebsd-and-dragonfly-bsd-hides-the-messages-of-programs.md) | dmesg on FreeBSD and DragonFly BSD hides the messages of programs | Decided. Amends D51 for dmesg on these two systems only |
 | [D74](D074-on-windows-uname-names-git-bash-and-hail-has-cygpath.md) | On Windows, uname names Git Bash, and hail has cygpath | Decided |
 | [D75](D075-the-tests-on-macos-start-by-hand.md) | The tests on macOS start by hand | Decided. Amends D17 and D30 |
+| [D76](D076-a-build-holds-every-applet-and-the-name-hail-runs-them.md) | A build holds every applet, and the name hail runs them | Decided. Amends D48, D50, D52 and D65 |

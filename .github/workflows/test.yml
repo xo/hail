@@ -21,7 +21,7 @@ jobs:
   test:
     name: Test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -65,7 +65,7 @@ jobs:
         run: |
           go build ./...
           go build -o "hail$(go env GOEXE)" .
-          go build -tags applets -o "hail-applets$(go env GOEXE)" .
+          go build -tags no_applets -o "hail-shell$(go env GOEXE)" .
 
       # CGO_ENABLED=0 above keeps runtime/cgo out. This step fails when a
       # change brings it back, such as a step or a script that turns cgo on
@@ -94,13 +94,12 @@ jobs:
           (cd test && go vet ./...)
           (cd pattern && go vet ./...)
 
-      # the rules of D49 and D56 for the applets (W81). The tag applets
-      # gives applets/all every applet. The analyzer reads the files of
-      # Linux, and starts no copy of hail
+      # the rules of D49 and D56 for the applets (W81). The analyzer reads
+      # the files of Linux, and starts no copy of hail
       - name: Check the rules of the applets
         if: runner.os == 'Linux'
         run: |
-          go run ./internal/cmd/appletvet -tags applets
+          go run ./internal/cmd/appletvet
 
       - name: Start a systemd user manager
         if: runner.os == 'Linux'
@@ -124,8 +123,16 @@ jobs:
           fi
           (cd pattern && go test ./...)
 
+      # the cases of scp and sftp start the sftp-server of OpenSSH by its
+      # path in Arch Linux. Ubuntu has the program in another folder
+      - name: Link the server of sftp
+        if: runner.os == 'Linux'
+        run: |
+          test -x /usr/lib/openssh/sftp-server
+          [ -e /usr/lib/ssh/sftp-server ] || sudo ln -sfn /usr/lib/openssh /usr/lib/ssh
+
       # the golden cases of the applets on a real folder, through each
-      # standalone binary and through a link to hail-applets (W87, W107).
+      # standalone binary and through a link to hail (W87, W107).
       # The step prints the size of each binary, and fails on none (W88).
       # appletgolden runs them inside limits of its own (rule 15). The
       # cases of a terminal need the pseudo-terminal of Linux. The goldens
@@ -141,7 +148,7 @@ jobs:
           contrib/applet-sizes.sh "$RUNNER_TEMP/applets-go"
           "$RUNNER_TEMP/appletgolden" -check "$RUNNER_TEMP/applets-go"
           mkdir -p "$RUNNER_TEMP/applets-hail"
-          cp hail-applets "$RUNNER_TEMP/applets-hail/hail"
+          cp hail "$RUNNER_TEMP/applets-hail/hail"
           "$RUNNER_TEMP/appletgolden" -build links -dir "$RUNNER_TEMP/applets-hail"
           "$RUNNER_TEMP/appletgolden" -check "$RUNNER_TEMP/applets-hail"
 
@@ -177,7 +184,7 @@ jobs:
           tinygo version
 
       - name: Build
-        run: tinygo build -stack-size=8MB -o hail .
+        run: tinygo build -tags noasm -stack-size=8MB -o hail .
 
       - name: Start a systemd user manager
         uses: ./.github/actions/user-systemd
@@ -191,7 +198,7 @@ jobs:
           HAIL_TASKS: '8192'
           HAIL_MEMORY: 8G
         run: |
-          contrib/contain.sh tinygo test -tags noasm -stack-size=8MB $(go list ./... | grep -v -e /internal/ -e /applets/)
+          contrib/contain.sh tinygo test -tags noasm -stack-size=8MB $(go list ./... | grep -v -e /internal/ -e /applets/ -e /guests/)
           (cd pattern && ../contrib/contain.sh tinygo test -stack-size=8MB ./...)
 
   # The unit tests of the packages under applets, under TinyGo on Linux
@@ -276,7 +283,7 @@ jobs:
       - name: Build hail with every applet
         run: |
           mkdir -p "$RUNNER_TEMP/applets-hail"
-          tinygo build -tags applets,noasm -stack-size=8MB -o "$RUNNER_TEMP/applets-hail/hail" .
+          tinygo build -tags noasm -stack-size=8MB -o "$RUNNER_TEMP/applets-hail/hail" .
 
       # each applet builds as a binary of its own with TinyGo too (D54,
       # W107). Go builds them in the test of each system. The decoder of
@@ -290,6 +297,13 @@ jobs:
 
       - name: Start a systemd user manager
         uses: ./.github/actions/user-systemd
+
+      # the cases of scp and sftp start the sftp-server of OpenSSH by its
+      # path in Arch Linux. Ubuntu has the program in another folder
+      - name: Link the server of sftp
+        run: |
+          test -x /usr/lib/openssh/sftp-server
+          [ -e /usr/lib/ssh/sftp-server ] || sudo ln -sfn /usr/lib/openssh /usr/lib/ssh
 
       # the golden cases of the applets on a real folder, through each
       # standalone binary of TinyGo and through a link to the TinyGo build
@@ -315,7 +329,7 @@ jobs:
   gnubash:
     name: Test the tag gnubash
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -347,7 +361,7 @@ jobs:
         run: |
           go build -tags gnubash -o /dev/null .
           go vet -tags gnubash ./...
-          tinygo build -tags gnubash -stack-size=8MB -o /dev/null .
+          tinygo build -tags gnubash,noasm -stack-size=8MB -o /dev/null .
 
       - name: Start a systemd user manager
         uses: ./.github/actions/user-systemd
@@ -355,7 +369,7 @@ jobs:
       - name: Test
         run: |
           contrib/contain.sh go test -tags gnubash -run 'Help|PlusOptions' ./app ./interp
-          contrib/contain.sh tinygo test -tags gnubash -stack-size=8MB -run 'Help' ./app ./interp
+          contrib/contain.sh tinygo test -tags gnubash,noasm -stack-size=8MB -run 'Help' ./app ./interp
 
   # Both builds for WebAssembly, by both compilers (D22), and their tests.
   # Only TinyGo builds the WASI build for wasip2 (W31). The test of
@@ -368,7 +382,7 @@ jobs:
   wasm:
     name: Test WebAssembly
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -423,18 +437,16 @@ jobs:
           GOOS=wasip1 GOARCH=wasm go build -o hail-wasip1-go.wasm .
           GOOS=js GOARCH=wasm go build -o hail-js-go.wasm .
 
+      # the browser build has every applet that runs there, as hail.xoxo.sh
+      # serves it. The os package of TinyGo for the browser lacks some
+      # functions, such as SameFile, that an applet can call. The builds for
+      # WASI hold the shell alone, because wasm-opt needs more memory than
+      # the runner has for a build with every applet (D76)
       - name: Build with TinyGo
         run: |
-          tinygo build -stack-size=8MB -target wasip1 -o hail-wasip1-tinygo.wasm .
-          tinygo build -stack-size=8MB -target wasip2 -o hail-wasip2-tinygo.wasm .
-          tinygo build -stack-size=8MB -no-debug -target wasm -o hail-js-tinygo.wasm .
-
-      # the browser build with every applet, as hail.xoxo.sh serves it. The
-      # os package of TinyGo for the browser lacks some functions, such as
-      # SameFile, that an applet can call
-      - name: Build with TinyGo and every applet
-        run: |
-          tinygo build -stack-size=8MB -no-debug -target wasm -tags applets,noasm -o hail-js-tinygo-applets.wasm .
+          tinygo build -tags no_applets -stack-size=8MB -target wasip1 -o hail-wasip1-tinygo.wasm .
+          tinygo build -tags no_applets -stack-size=8MB -target wasip2 -o hail-wasip2-tinygo.wasm .
+          tinygo build -tags noasm -stack-size=8MB -no-debug -target wasm -o hail-js-tinygo.wasm .
 
       - name: Sizes
         run: |
@@ -466,9 +478,25 @@ jobs:
   # workflow runs only for a tag, so this job finds a pair that does not
   # build before a tag does
   cross:
-    name: Build for each release target
+    name: Build for ${{ matrix.goos }}/${{ matrix.goarch }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # keep the pairs in step with the matrix of release.yml. OpenBSD has
+        # no release, and hail keeps building there (W39). The WebAssembly
+        # builds of TinyGo have an int of 32 bits, and a build for 32-bit
+        # Linux finds a constant that overflows it before they do. Each pair
+        # compiles Python and Perl, so each has a job of its own (D76)
+        include:
+          - { goos: darwin, goarch: amd64 }
+          - { goos: darwin, goarch: arm64 }
+          - { goos: windows, goarch: arm64 }
+          - { goos: freebsd, goarch: amd64 }
+          - { goos: netbsd, goarch: amd64 }
+          - { goos: openbsd, goarch: amd64 }
+          - { goos: linux, goarch: '386' }
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -478,61 +506,13 @@ jobs:
         with:
           go-version-file: go.mod
 
-      # keep the pairs in step with the matrix of release.yml
       - name: Build and vet
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
         run: |
-          for pair in darwin/amd64 darwin/arm64 windows/arm64 freebsd/amd64 netbsd/amd64; do
-            echo "== $pair"
-            GOOS=${pair%/*} GOARCH=${pair#*/} go build -o /dev/null .
-            GOOS=${pair%/*} GOARCH=${pair#*/} go vet ./...
-          done
-
-      # OpenBSD has no release, and hail keeps building there (W39)
-      - name: Build and vet for OpenBSD
-        run: |
-          GOOS=openbsd GOARCH=amd64 go build -o /dev/null .
-          GOOS=openbsd GOARCH=amd64 go vet ./...
-
-      # The WebAssembly builds of TinyGo have an int of 32 bits. A build for
-      # 32-bit Linux finds a constant that overflows it before they do.
-      - name: Build and vet for 32 bits
-        run: |
-          GOOS=linux GOARCH=386 go build -o /dev/null .
-          GOOS=linux GOARCH=386 go vet ./...
-
-  # The module full: hail with every applet and the guests python3, python
-  # and perl (W86, D65). The guests build with Go only, and perl leaves out
-  # the targets of 32 bits
-  full:
-    name: Full build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: full
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Install Go
-        uses: actions/setup-go@v7
-        with:
-          go-version-file: full/go.mod
-          cache-dependency-path: full/go.sum
-
-      - name: Build
-        run: go build -tags applets,guests -o /dev/null .
-
-      - name: Test
-        run: go test -tags applets,guests ./...
-
-      - name: Vet
-        run: |
-          go vet -tags applets,guests ./...
-          for pair in windows/amd64 darwin/arm64 linux/386; do
-            echo "== $pair"
-            GOOS=${pair%/*} GOARCH=${pair#*/} go vet -tags applets,guests ./...
-          done
+          go build -o /dev/null .
+          go vet ./...
 
   # The YAML cases of brush, under a build of hail by Go and by TinyGo
   # (W5, D25). The job fails when the count of the cases that pass falls
@@ -588,7 +568,7 @@ jobs:
       - name: Build hail with TinyGo
         if: matrix.build == 'tinygo'
         run: |
-          tinygo build -stack-size=8MB -o hail .
+          tinygo build -tags noasm -stack-size=8MB -o hail .
 
       # the harness is a tool, and always builds with Go
       - name: Build the harness

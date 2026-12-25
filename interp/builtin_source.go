@@ -252,7 +252,7 @@ func builtinExec(s *Shell, args []string) (int, error) {
 		return 1, nil
 	}
 	path, err := s.lookPath(rest[0])
-	if err != nil && errors.Is(err, errNotFound) && s.opts.shopt["applet_fallback"] && s.appletFor(rest[0]) != nil && s.self != "" && proc.CanStart {
+	if err != nil && errors.Is(err, errNotFound) && s.appletFallback() && s.appletFor(rest[0]) != nil && s.self != "" && proc.CanStart {
 		// No file has the name, and a copy of hail named after the applet
 		// replaces the shell (D48).
 		path, err = s.self, nil

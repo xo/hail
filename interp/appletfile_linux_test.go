@@ -2,6 +2,8 @@ package interp
 
 import (
 	"bytes"
+	"context"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -231,5 +233,46 @@ func TestConfinedLabel(t *testing.T) {
 		if got := unconfinedLabel(label); got != want {
 			t.Errorf("unconfinedLabel(%q) = %v, want %v", label, got, want)
 		}
+	}
+}
+
+// TestAppletFallbackDefault checks that Config.AsHail starts a shell
+// with applet_fallback on, and that a restricted shell runs no applet that
+// PATH does not find, whatever the option says (D76).
+func TestAppletFallbackDefault(t *testing.T) {
+	probe := &applet.Command{Name: "appletprobe", Run: func(_ context.Context, inv *applet.Invocation) applet.Result {
+		_, _ = io.WriteString(inv.Stdout, "applet\n")
+		return applet.Exit(0)
+	}}
+	for _, tt := range []struct {
+		name, script string
+		fallback     bool
+		stdout       string
+	}{
+		{"on", "appletprobe", true, "applet\n"},
+		{"off", "appletprobe; echo $?", false, "127\n"},
+		{"turned off", "shopt -u applet_fallback; appletprobe; echo $?", true, "127\n"},
+		{"restricted", "set -r; appletprobe; echo $?", true, "127\n"},
+		{"restricted with the option", "set -r; shopt -s applet_fallback; appletprobe; echo $?", false, "127\n"},
+		{"restricted exec", "set -r; exec appletprobe", true, ""},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var stdout, stderr bytes.Buffer
+			sh := New(Config{
+				Name: "bash", Dir: t.TempDir(), Env: []string{"PATH=/nonexistent"},
+				Stdout: &stdout, Stderr: &stderr, AsHail: tt.fallback,
+				Applets: func(name string) *applet.Command {
+					if name == probe.Name {
+						return probe
+					}
+					return nil
+				},
+			})
+			defer sh.close()
+			_ = sh.RunString(tt.script)
+			if stdout.String() != tt.stdout {
+				t.Errorf("got %q and %q, want %q", stdout.String(), stderr.String(), tt.stdout)
+			}
+		})
 	}
 }

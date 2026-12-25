@@ -81,14 +81,14 @@ each measure, and BACKLOG.md holds what is left.
 - The tests of GNU bash are fetched when the tests run, and never committed
   (D8). The answers of bash 5.3 to the YAML cases of brush are golden files
   in the repository, so every machine runs every case (D25).
-- A build for embedded Linux runs simple standard commands, such as `cp`
-  and `ls`, as applets behind build tags. A script runs them in the
-  process of the shell.
+- hail runs standard commands, such as `cp` and `ls`, as applets. A script
+  runs them in the process of the shell. Every build holds them, and a build
+  tag leaves them out (D76).
   [APPLETS.md](APPLETS.md) holds the plan, which proposes D47 to D52. The
   maintainer decided on 2026-12-06 how an applet gives its help and its
   version (D53), and the parts of D47, D48, D51 and D52 that carry that
-  date. On that day the maintainer also decided that a guest always runs
-  as a copy of hail (D52), that an interactive shell, a shell of root and
+  date. On that day the maintainer also decided that an applet such as
+  `usql` always runs as a copy of hail (D52), that an interactive shell, a shell of root and
   a confined shell run each applet as a copy of hail (D48), that
   `--version` keeps the first line of its reference (D53), and that hail
   as root removes the variables of the Go runtime (D56). TinyGo builds the
@@ -183,7 +183,11 @@ decided. The number 4 belongs to an old question that D36 answered.
 19. The generator names the Go variables `SshKeygen`, `SshAgent` and `Sshd`.
     Go style asks for `SSHKeygen`. Does the generator need a field for the
     name?
-20. Where do the tests of macOS run now, and are VMs for DragonFly BSD and
-    OmniOS wanted? [VMS.md](VMS.md) says why there are none.
+20. Are VMs for DragonFly BSD and OmniOS wanted? [VMS.md](VMS.md) says why
+    there are none.
 21. Are the numbers from D73 and W200 right? D66 to D72 and W162 to W199
     are not in use.
+22. Must `type` and `command -v` find an applet that has no file on `PATH`,
+    in a shell with the name `hail` (W226)? Recommended: yes, with an answer
+    such as `cat is an applet of hail`, and the name alone for `command -v`,
+    as for a builtin.

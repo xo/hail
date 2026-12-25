@@ -153,6 +153,48 @@ func TestShellDispatch(t *testing.T) {
 	}
 }
 
+// TestAppletByName checks what the name of hail decides: under hail, an
+// applet runs for a name that PATH does not find, and shopt lists the
+// options that only hail has. Under bash, sh and rbash neither holds, and
+// each name takes the options by name (D76).
+func TestAppletByName(t *testing.T) {
+	self, _ := appletLinks(t, "tty")
+	env := []string{"LC_ALL=C", "PATH=/nonexistent", asHail + "=1", withApplets + "=1"}
+	const missing = "127\n"
+	for _, tt := range []struct {
+		argv []string
+		want string
+	}{
+		{[]string{"hail", "-c", "echo x"}, "x\n"},
+		{[]string{"hail", "-c", "hailprobe; echo $?"}, "3\n"},
+		{[]string{"/usr/bin/hail", "-c", "hailprobe; echo $?"}, "3\n"},
+		{[]string{"hail", "+O", "applet_fallback", "-c", "hailprobe; echo $?"}, missing},
+		{[]string{"hail", "-r", "-c", "hailprobe; echo $?"}, missing},
+		{[]string{"bash", "-c", "hailprobe; echo $?"}, missing},
+		{[]string{"-bash", "-c", "hailprobe; echo $?"}, missing},
+		{[]string{"sh", "-c", "hailprobe; echo $?"}, missing},
+		{[]string{"rbash", "-c", "hailprobe; echo $?"}, missing},
+		{[]string{"bash", "-O", "applet_fallback", "-c", "hailprobe; echo $?"}, "3\n"},
+		{[]string{"hail", "-c", "shopt -p; true"}, "applet_fallback"},
+		{[]string{"hail", "-O"}, "applet_fallback"},
+		{[]string{"bash", "-c", "shopt -p; true"}, ""},
+		{[]string{"bash", "-O"}, ""},
+	} {
+		stdout, stderr, _ := runProgram(t, 30*time.Second, self, env, tt.argv...)
+		if strings.HasSuffix(tt.want, "\n") {
+			if stdout != tt.want {
+				t.Errorf("%q gives %q and %q, want %q", tt.argv, stdout, stderr, tt.want)
+			}
+			continue
+		}
+		for _, name := range []string{"applet_fallback", "applet_process", "hailz"} {
+			if got, want := strings.Contains(stdout, name), tt.want != ""; got != want {
+				t.Errorf("%q lists %s: %v, want %v", tt.argv, name, got, want)
+			}
+		}
+	}
+}
+
 // TestAppletWhere checks where an applet runs: in the shell in a script, as
 // a copy of hail with applet_process, in an interactive shell, and in a
 // shell of root (D48).
@@ -167,10 +209,10 @@ func TestAppletWhere(t *testing.T) {
 		fallback   string
 		appletProc string
 	}{
-		{"script", []string{"-c", script}, true, "off", "off"},
-		{"applet_process", []string{"-O", "applet_process", "-c", script}, false, "off", "on"},
-		{"interactive", []string{"-i", "-c", script}, false, "off", "on"},
-		{"interactive without", []string{"-i", "+O", "applet_process", "-c", script}, true, "off", "off"},
+		{"script", []string{"-c", script}, true, "on", "off"},
+		{"applet_process", []string{"-O", "applet_process", "-c", script}, false, "on", "on"},
+		{"interactive", []string{"-i", "-c", script}, false, "on", "on"},
+		{"interactive without", []string{"-i", "+O", "applet_process", "-c", script}, true, "on", "off"},
 	}
 	for _, test := range tests {
 		stdout, stderr, st := runProgram(t, 30*time.Second, self, env, append([]string{"hail"}, test.args...)...)

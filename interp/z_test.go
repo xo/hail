@@ -260,9 +260,10 @@ complete=1
 	}
 }
 
-// TestShoptHailzListed checks that shopt lists hailz in a build that holds
-// an applet, and not in a build without one, whose shopt lists what bash
-// lists (D48). Both take the name, and EnableZ turns it on in both.
+// TestShoptHailzListed checks that shopt lists hailz in a shell with
+// applets and the name hail, and not in another shell, whose shopt lists
+// what bash lists (D48, D76). Both take the name, and EnableZ turns it on in
+// both.
 func TestShoptHailzListed(t *testing.T) {
 	for _, applets := range []bool{false, true} {
 		var stdout, stderr bytes.Buffer
@@ -274,6 +275,7 @@ func TestShoptHailzListed(t *testing.T) {
 		}
 		if applets {
 			cfg.Applets = func(string) *applet.Command { return nil }
+			cfg.AsHail = true
 		}
 		sh := New(cfg)
 		sh.EnableZ()

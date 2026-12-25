@@ -1,4 +1,4 @@
-//go:build (guests || (guest_python && guest_perl)) && unix && !tinygo && !386 && !arm && !mips && !mipsle
+//go:build !no_applets && !no_applet_perl && !no_applet_python3 && unix && !tinygo && !386 && !arm && !mips && !mipsle
 
 package main
 
@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// TestShell runs the guests through the shell of the full build, from a
+// TestShell runs the guests through the shell of hail, from a
 // link on PATH, as a user runs them.
 func TestShell(t *testing.T) {
 	self, err := os.Executable()

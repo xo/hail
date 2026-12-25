@@ -20,8 +20,8 @@ the VM stopped, after the setup that this document describes.
 none.
 
 The VMs were made new on 2026-12-25. The VMs before them, on the development
-host of the maintainer, are gone. There is no VM for macOS now. The section
-on macOS says why.
+host of the maintainer, are gone. A fifth VM runs macOS. It is not a VM of
+hail alone, and the section on macOS describes it.
 
 ## Access
 
@@ -207,13 +207,33 @@ days while the VM runs and reaches the server. If the VM does not run for 180
 days, or you restore an old snapshot, run `/ato` again. If the activation
 fails, tell a maintainer, and use no other way.
 
+## macOS
+
+Since 2026-12-25 the maintainer has a VM with macOS 15.8.3 on x86_64, which
+all projects share. `hail-vm.sh` does not manage it. You reach it with SSH.
+
+- Work only in a folder of your own, and delete the folder at the end.
+- Do not change a setting, and do not restart the VM. Another project can
+  use it at the same time.
+- Before a long run, read the load with `uptime`. Tests with a time limit
+  can fail on a busy VM.
+- Build the test binaries on Linux with `GOOS=darwin GOARCH=amd64`, and run
+  them on the VM. `go test -exec` does this with a script that copies each
+  binary.
+- Limit the memory of each run. macOS has no systemd, so
+  `contrib/contain.sh` limits only the count of processes there.
+- Start the tests from a shell that does not ignore SIGINT. A script starts
+  a command with `&` in this state, unless it runs `set -m` first. The tests
+  of signals then fail.
+
+The VM does not run binaries for arm64. For arm64, `cross` in `test.yml`
+builds and vets hail, and `macos.yml` runs the tests (D75).
+
+`hail-vm.sh` still knows the name `mac`, for a VM `hail-macos` that no longer
+exists.
+
 ## The systems that have no VM
 
-- macOS: Apple allows macOS in a VM only on Apple hardware, and a maintainer
-  must decide where the VM runs. The kernel of macOS for x86_64 runs only on
-  Intel processors, unless QEMU presents one. The old VM did this with
-  `raw.qemu`, which a restricted project of incus refuses. `hail-vm.sh`
-  still knows the name `mac`, for a VM `hail-macos`.
 - DragonFly BSD: version 6.4.2 has no driver for the VirtIO devices of the
   cluster, which follow VirtIO 1.0 without the older interface. On
   2026-12-25 its ISO started with each disk on NVMe (`io.bus=nvme`), but the

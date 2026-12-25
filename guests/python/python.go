@@ -3,7 +3,7 @@
 
 //go:build !tinygo && !js && !wasip1
 
-// Package python is the guest python3 of the full build of hail (D65). It
+// Package python is the guest python3 of hail (D65). It
 // runs CPython 3.14 from github.com/goccy/go-python, which is CPython
 // compiled to WebAssembly and translated to Go.
 //
@@ -34,12 +34,12 @@ import (
 	"github.com/xo/hail/applet"
 )
 
-// Commands holds the guests of this package: python3, and python for the
-// scripts that name it.
-var Commands = []*applet.Command{
-	{Name: "python3", Run: run},
-	{Name: "python", Run: run},
-}
+// Python3 is the guest python3, and Python is the same guest for the
+// scripts that name python.
+var (
+	Python3 = &applet.Command{Name: "python3", Run: run}
+	Python  = &applet.Command{Name: "python", Run: run}
+)
 
 // version is the version of CPython in go-python.
 const version = "Python 3.14.6"

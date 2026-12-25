@@ -249,7 +249,7 @@ func build(module, pkg string, useGo bool) (string, error) {
 		runtime = filepath.Join(root, "targets", "wasm_exec.js")
 		// D28: every build of TinyGo names the size of the stack. D22:
 		// the page ships the build without debug information.
-		cmd = exec.Command("tinygo", "build", "-no-debug", "-stack-size=8MB", "-target", "wasm", "-o", module, pkg)
+		cmd = exec.Command("tinygo", "build", "-tags", "noasm", "-no-debug", "-stack-size=8MB", "-target", "wasm", "-o", module, pkg)
 	}
 	cmd.Stdout, cmd.Stderr = os.Stderr, os.Stderr
 	log.Printf("running %s", strings.Join(cmd.Args, " "))

@@ -4,6 +4,8 @@ go 1.27.4
 
 require (
 	github.com/andybalholm/brotli v1.3.0
+	github.com/goccy/go-perl v0.4.0
+	github.com/goccy/go-python v0.4.0
 	github.com/goccy/go-yaml v1.19.2
 	github.com/itchyny/gojq v0.12.21
 	github.com/itchyny/timefmt-go v0.1.9
@@ -30,6 +32,8 @@ require (
 
 require (
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
+	github.com/goccy/perlwasm2go v0.3.2 // indirect
+	github.com/goccy/pythonwasm2go v0.4.0 // indirect
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 )

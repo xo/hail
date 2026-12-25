@@ -62,9 +62,14 @@ type row struct {
 	// Browser is false for a command that the browser build lists and
 	// cannot run, such as ps (W139).
 	Browser *bool `yaml:"browser"`
-	// Windows is true for a command that a build with every applet has only
-	// on Windows, such as cygpath.
+	// Windows is true for a command that a build has by default only on
+	// Windows, such as cygpath.
 	Windows bool `yaml:"windows"`
+	// Guest is true for a program that runs only as a copy of hail, such as
+	// perl (D52). Its package is under guests/.
+	Guest bool `yaml:"guest"`
+	// Bits64 is true for a command that no target of 32 bits builds.
+	Bits64 bool `yaml:"bits64"`
 }
 
 // tiers are the tiers of D47.
@@ -176,8 +181,12 @@ func TestTheManifestIsConsistent(t *testing.T) {
 			if slices.Contains(reserved, r.Package) {
 				t.Errorf("%s: the package %s is a reserved folder", r.Name, r.Package)
 			}
-			if _, err := os.Stat(r.Package); err != nil {
-				t.Errorf("%s: no package %s under applets/", r.Name, r.Package)
+			dir := r.Package
+			if r.Guest {
+				dir = filepath.Join("..", "guests", r.Package)
+			}
+			if _, err := os.Stat(dir); err != nil {
+				t.Errorf("%s: no package %s", r.Name, dir)
 			}
 		}
 	}

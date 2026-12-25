@@ -37,6 +37,11 @@
 # build, and status 126. A row of tier Later or Out can have the field too,
 # so that the browser build lists a name that hail does not have yet.
 #
+# The field guest is true for a program that runs only as a copy of hail,
+# such as perl (D52). Its package is a folder under guests/, and it has no
+# binary of its own. The field bits64 is true for a command that no target
+# of 32 bits builds.
+#
 # docs/APPLETS.md groups the rows in tables and gives the plan. Where the two
 # differ, this file holds the current state.
 
@@ -242,6 +247,11 @@ references:
     release: "3.15.0"
     license: GPL-2.0-only
     arch: pciutils
+  perl:
+    program: Perl
+    release: "5.44.0"
+    license: GPL-1.0-or-later OR Artistic-1.0-Perl
+    arch: perl
   procps-ng:
     program: procps-ng
     release: "4.0.7"
@@ -252,6 +262,11 @@ references:
     release: "23.7"
     license: GPL
     arch: psmisc
+  python:
+    program: Python
+    release: "3.14.6"
+    license: PSF-2.0
+    arch: python
   run-parts:
     program: run-parts of debianutils
     release: "5.24"
@@ -2014,6 +2029,16 @@ applets:
     package: pathchk
     suites: [coreutils]
     reason: Few options and no locale.
+  - name: perl
+    lists: [other]
+    tier: "3"
+    browser: false
+    reference: perl
+    package: perl
+    guest: true
+    bits64: true
+    job: always
+    reason: "The maintainer decided on 2026-12-19 that hail has perl, which go-perl gives (D65). No test records its answers."
   - name: pgrep
     lists: [busybox]
     tier: "2"
@@ -2148,6 +2173,24 @@ applets:
     package: pwdx
     suites: [procps-ng]
     reason: "Each reads `/proc` and has one format of procps-ng."
+  - name: python
+    lists: [other]
+    tier: "3"
+    browser: false
+    reference: python
+    package: python
+    guest: true
+    job: always
+    reason: "The maintainer decided on 2026-12-19 that hail has python3 and python, which go-python gives (D65). No test records their answers."
+  - name: python3
+    lists: [other]
+    tier: "3"
+    browser: false
+    reference: python
+    package: python
+    guest: true
+    job: always
+    reason: "The maintainer decided on 2026-12-19 that hail has python3 and python, which go-python gives (D65). No test records their answers."
   - name: raidautorun
     lists: [busybox]
     tier: Out

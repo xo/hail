@@ -1297,7 +1297,7 @@ and hail nano see a terminal. A session of the terminal claims the input
 of the console (`Console.Claim`). While an applet holds it, the read that
 the line editor of the shell keeps waiting takes no key, as a terminal
 gives its input to the group of the foreground only. Only the newest
-claim reads keys. A guest that runs hail nano keeps its own claim, and
+claim reads keys. An applet that runs hail nano keeps its own claim, and
 nano takes every key until it ends. Ctrl-C of the page
 ends the context of an applet of the foreground with SIGINT, as SIGINT
 ends it on a terminal.
@@ -1305,7 +1305,7 @@ ends it on a terminal.
 A page cannot start a process. So `hail`, `sh`, `bash` and `rbash` start a
 new shell in the process of the shell, with the files, the directory, the
 environment and the terminal of the command (`app/nested.go`). This holds
-in every build where `proc.CanStart` is false, under WASI too. A guest
+in every build where `proc.CanStart` is false, under WASI too. An applet
 that runs `sh -c`, such as `\!` of usql, gets a shell this way (D52).
 
 Four gaps stay open:

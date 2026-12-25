@@ -224,7 +224,7 @@ func TestParseArgsListing(t *testing.T) {
 		{[]string{"-Oo"}, []string{"extglob             \toff", "errexit        \toff"}, 86},
 	} {
 		t.Run(strings.Join(tt.argv, " "), func(t *testing.T) {
-			cl, _, _, err := parseArgs(append([]string{"hail"}, tt.argv...))
+			cl, _, _, err := parseArgs(append([]string{"bash"}, tt.argv...))
 			if err != nil {
 				t.Fatalf("parseArgs: %v", err)
 			}

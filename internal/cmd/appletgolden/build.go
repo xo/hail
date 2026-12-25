@@ -18,9 +18,9 @@ import (
 //   - go: the standalone binary of applets/cmd/NAME, built with Go.
 //   - tinygo: the same binary built with TinyGo, -stack-size=8MB and the
 //     tag noasm (W121), at most two builds at once (rule 15).
-//   - hail: hail built with Go and -tags applets, as dir/hail, and a link
+//   - hail: hail built with Go, as dir/hail, and a link
 //     to it for each name.
-//   - hail-tinygo: hail built with TinyGo and -tags applets,noasm, and a
+//   - hail-tinygo: hail built with TinyGo and -tags noasm, and a
 //     link to it for each name.
 //   - links: a link for each name to dir/hail, which is there already,
 //     such as a build of CI.
@@ -62,9 +62,9 @@ func buildPrograms(kind, dir string, names []string, jobs int) error {
 		var err error
 		switch kind {
 		case "hail":
-			err = goTool("go", "build", "-tags", "applets", "-o", out, ".")
+			err = goTool("go", "build", "-o", out, ".")
 		case "hail-tinygo":
-			err = goTool("tinygo", "build", "-tags", "applets,noasm", "-stack-size=8MB", "-o", out, ".")
+			err = goTool("tinygo", "build", "-tags", "noasm", "-stack-size=8MB", "-o", out, ".")
 		default:
 			_, err = os.Stat(out)
 		}

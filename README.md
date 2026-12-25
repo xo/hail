@@ -46,6 +46,9 @@ WebAssembly.
 - hail uses no cgo and links no C library. It runs natively on Windows,
   without MSYS or Cygwin, and it builds with [TinyGo][tinygo] and for
   WebAssembly.
+- One binary also holds more than 250 commands, such as `ls`, `grep`, `tar`,
+  `curl`, `jq`, `ssh`, `python3` and `perl`. A script can use them on a
+  machine that lacks them.
 - The interactive shell has line editing in emacs or vi mode, your inputrc,
   history, Tab completion that works with bash-completion, colors as you
   type in any of 168 styles, and job control.
@@ -70,11 +73,16 @@ CGO_ENABLED=0 go build .
 
 On Linux, you can also build hail with TinyGo. Give TinyGo the flag
 `-stack-size=8MB`, which hail needs for a deep recursion
-([D28](docs/decisions/D028-a-build-of-tinygo-gives-each-goroutine-a-stack-of-8-mb.md)):
+([D28](docs/decisions/D028-a-build-of-tinygo-gives-each-goroutine-a-stack-of-8-mb.md)),
+and the tag `noasm`:
 
 ```bash
-tinygo build -stack-size=8MB .
+tinygo build -tags noasm -stack-size=8MB .
 ```
+
+A build holds every applet, which is a command that hail has inside it. The
+section [Applets](#applets) says how to leave applets out. The first build
+with Go compiles Python and Perl, and needs about 5 GB of memory.
 
 Each release on the [Releases][releases] page holds builds for Linux,
 macOS and Windows on amd64 and arm64, for FreeBSD and NetBSD on amd64, and
@@ -224,6 +232,51 @@ Put functions in a bash script, and name the script under `source`.
 hail applies the settings in this order: `env`, the prompts and the history,
 `set`, `shopt`, `aliases`, `editor.vi`, `editor.style`, `editor.bindings`,
 `z`, and then the scripts of `source`. A script can change what the keys set.
+
+### Applets
+
+An applet is a command that hail holds in its own binary, such as `ls`, `sed`,
+`tar`, `ssh`, `python3` or `perl`. When you start hail as `hail`, and `PATH`
+has no program of a name, hail runs the applet of that name:
+
+```bash
+hail -c 'python3 -c "print(6 * 7)"'
+```
+
+A program on `PATH` wins over the applet. To run the applet in any case, name
+it on the command line:
+
+```bash
+hail --applet=ls -l
+```
+
+A link to hail with the name of an applet also runs the applet:
+
+```bash
+ln -s "$(command -v hail)" ~/bin/jq
+```
+
+`shopt -u applet_fallback` turns off the applets that have no link. The
+option is off when hail starts as `bash`, `sh` or `rbash`, and `config.yaml`
+can turn it off under `shopt`.
+
+Build tags choose the applets of a build:
+
+| Tags | Applets |
+| --- | --- |
+| None | Every applet |
+| `no_applets` | None |
+| `no_applets,applet_ls,applet_cp` | `ls` and `cp` only |
+| `no_applet_python,no_applet_python3,no_applet_perl` | Every applet but Python and Perl |
+
+```bash
+CGO_ENABLED=0 go build -tags no_applets .
+```
+
+On Linux on amd64, a build without symbols is 88 MB with every applet, 32 MB
+without Python and Perl, and 12 MB with none. TinyGo and the browser build
+have no Python and no Perl. [applets/manifest.yaml](applets/manifest.yaml)
+lists the applets.
 
 ### Jumping to a directory with z
 

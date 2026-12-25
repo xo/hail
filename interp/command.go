@@ -288,7 +288,7 @@ func (s *Shell) runExternal(args []string) error {
 		return nil
 	}
 	path, err := s.lookPathIn(name, std)
-	if err != nil && errors.Is(err, errNotFound) && s.opts.shopt["applet_fallback"] {
+	if err != nil && errors.Is(err, errNotFound) && s.appletFallback() {
 		// No file has the name, and an applet of this build runs (D48).
 		if cmd := s.appletFor(name); cmd != nil {
 			return s.runNoFile(cmd, args)

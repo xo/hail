@@ -21,7 +21,7 @@
 //
 // -build puts a program for each applet in the folder DIR: the standalone
 // binaries of applets/cmd built with Go or with TinyGo, or a link for each
-// applet to a build of hail with -tags applets. -check runs each case
+// applet to a build of hail. -check runs each case
 // through the program of its name in DIR, with DIR first on PATH, and
 // compares the answer with the golden one. -fuzz runs random arguments and
 // random input under the program in DIR and under the reference, and

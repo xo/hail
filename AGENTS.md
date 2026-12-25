@@ -62,7 +62,7 @@ of `docs/PLAN.md`. Ask the maintainers.
    supported. Code for one compiler goes behind `//go:build tinygo` or
    `//go:build !tinygo`, in a file that names the reason. Build with both
    on Linux before you say that a change works. Every build and test of hail
-   by TinyGo passes `-stack-size=8MB` (D28).
+   by TinyGo passes `-stack-size=8MB` (D28) and `-tags noasm` (D76).
 2. hail is pure Go. Do not add cgo, and do not add a module that needs it.
    `internal/brushref` is a Rust program that only the tests use, to compare
    the parser with brush-parser. It is not part of hail.
@@ -183,7 +183,7 @@ for a rule or for something still to decide.
 | `xo/terminfo` | The color depth of the terminal |
 | `xo/usql` | The peer whose conventions hail follows, such as `config.yaml` |
 | `xo/dbmeta` | The peer whose layout of documents hail follows |
-| `kenshaw/iv` | The sister project: a command line image viewer that uses terminal graphics, and a guest of the full build. It lives under `kenshaw`, not `xo` |
+| `kenshaw/iv` | The sister project: a command line image viewer that uses terminal graphics, and planned as an applet. It lives under `kenshaw`, not `xo` |
 
 Each repository records its own decisions as `D1`, `D2` and so on. A reference
 to another repository's decision names the repository, as in "usql's D1". A
