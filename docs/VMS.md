@@ -1,7 +1,7 @@
 # The VMs that test hail
 
 hail runs on Linux, macOS and Windows (D17), and builds of Go also run on
-FreeBSD and NetBSD. Four virtual machines test it on Windows, FreeBSD,
+FreeBSD, NetBSD and OpenBSD. Four virtual machines test it on Windows, FreeBSD,
 NetBSD and OpenBSD. They run on the cluster of the maintainer, which is
 managed by incus, in a project that other work shares.
 `contrib/vm/hail-vm.sh` starts and stops them, runs a command in them, and

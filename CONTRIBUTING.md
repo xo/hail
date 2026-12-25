@@ -148,7 +148,8 @@ they fall back to `ulimit -u`, and the step prints a warning.
 
 `release.yml` runs when a maintainer pushes a tag that starts with `v`. It
 builds hail with Go for Linux, macOS and Windows on amd64 and arm64, and for
-FreeBSD and NetBSD on amd64. main.go has no variable for the version. Go
+FreeBSD, NetBSD and OpenBSD on amd64. main.go has no variable for the
+version. Go
 takes the version from the tag, and the job makes sure that each binary
 holds it. The job also builds the WASI builds for `wasip1` and `wasip2`
 and the browser build with TinyGo and `-no-debug`. The archive of the browser build holds the

@@ -2,8 +2,8 @@
 
 `hail` is a bash shell written in pure Go. It runs your bash scripts, and you
 can use it as your shell at the terminal. It is one static binary with no C
-library, for Linux, macOS, Windows, FreeBSD and NetBSD, and it also runs as
-WebAssembly.
+library, for Linux, macOS, Windows, FreeBSD, NetBSD and OpenBSD, and it also
+runs as WebAssembly.
 
 <p align="center">
   <img src="docs/demos/demo.gif" alt="hail colors a for loop and a pipeline in the style onedark as they are typed, runs them, and completes a command, a variable and a file name with Tab" width="80%"/>
@@ -85,8 +85,8 @@ section [Applets](#applets) says how to leave applets out. The first build
 with Go compiles Python and Perl, and needs about 5 GB of memory.
 
 Each release on the [Releases][releases] page holds builds for Linux,
-macOS and Windows on amd64 and arm64, for FreeBSD and NetBSD on amd64, and
-the builds of TinyGo for WASI and for the browser.
+macOS and Windows on amd64 and arm64, for FreeBSD, NetBSD and OpenBSD on
+amd64, and the builds of TinyGo for WASI and for the browser.
 
 On macOS and Linux, install hail with Homebrew:
 
