@@ -120,6 +120,8 @@ jobs:
         if: runner.os == 'Linux'
         continue-on-error: true
         run: |
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends libmpfr-dev
           contrib/build-references.sh gawk
           echo /var/tmp/hail-refs/pinned/bin >> "$GITHUB_PATH"
 

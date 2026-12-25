@@ -84,7 +84,7 @@ func TestStop(t *testing.T) {
 		"scale=3000000;x=a(1)\n",
 		"scale=3000000;x=e(1);l(2)\n",
 		"scale=1000000;s(1)+c(1)+j(1,1)\n",
-		"define f(x){return(f(x+1)+f(x))}\nwhile(1)f(1)\n",
+		"define f(x){if(x>99)return(0);return(f(x+1)+f(x+1))}\nf(1)\n",
 		"obase=7;x=3^20000000;x\n",
 		"for(;;)print 1\n",
 	} {

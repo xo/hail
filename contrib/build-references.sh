@@ -112,13 +112,20 @@ compile() {
 		return
 		;;
 	esac
-	./configure "$@"
-	make -j"$jobs"
-	make install
-	if [ "$name" = gzip ]; then
+	./configure "$@" && make -j"$jobs" && make install || return 1
+	case $name in
+	gawk)
+		# Without MPFR, gawk 5.4.1 prints 0 for an empty element of an array.
+		if ! "$prefix/bin/gawk" --version | grep -q MPFR; then
+			echo "gawk needs the headers of MPFR, which are in libmpfr-dev on Debian and Ubuntu"
+			return 1
+		fi
+		;;
+	gzip)
 		# The applet uncompress follows ncompress.
 		rm "$prefix/bin/uncompress"
-	fi
+		;;
+	esac
 }
 
 # build NAME RELEASE SUM URL fetches, checks and builds one program.
