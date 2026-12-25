@@ -1,6 +1,6 @@
-# The answers of grep (GNU grep) 3.12-modified to the cases in testdata/applets/egrep.yaml,
+# The answers of grep (GNU grep) 3.12 to the cases in testdata/applets/egrep.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: grep (GNU grep) 3.12-modified
+reference: grep (GNU grep) 3.12
 cases:
 - name: an extended pattern
   stdout: |

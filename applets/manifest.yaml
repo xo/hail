@@ -292,11 +292,6 @@ references:
     release: "4.10"
     license: GPL-3.0-or-later
     arch: sed
-  shadow:
-    program: shadow
-    release: 4.20.5
-    license: 0BSD BSD-3-Clause
-    arch: shadow
   sharutils:
     program: GNU sharutils
     release: "4.15.2"
@@ -1248,7 +1243,7 @@ applets:
   - name: groups
     lists: [coreutils, busybox]
     tier: "2"
-    reference: shadow
+    reference: coreutils
     package: id
     reason: "Pure Go reads `/etc/passwd` and `/etc/group`. NSS modules, such as LDAP, are not read, and an embedded image rarely has them."
   - name: gunzip

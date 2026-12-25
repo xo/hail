@@ -1,6 +1,6 @@
-# The answers of /usr/bin/clear: invalid option -- '-' to the cases in testdata/applets/clear.yaml,
+# The answers of ncurses 6.6 to the cases in testdata/applets/clear.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: "/usr/bin/clear: invalid option -- '-'"
+reference: ncurses 6.6
 cases:
 - name: no TERM
   stdout: ""

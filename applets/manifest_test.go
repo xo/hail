@@ -398,3 +398,28 @@ func busyboxNames(dir string) ([]string, error) {
 	slices.Sort(names)
 	return slices.Compact(names), nil
 }
+
+// TestTheReferencesToBuild checks that contrib/build-references.sh builds the
+// releases that the manifest pins.
+func TestTheReferencesToBuild(t *testing.T) {
+	m := readManifest(t)
+	buf, err := os.ReadFile(filepath.Join("..", "contrib", "build-references.sh"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, list, _ := strings.Cut(string(buf), "\nlist=\"\n")
+	list, _, ok := strings.Cut(list, "\n\"\n")
+	if !ok {
+		t.Fatal("build-references.sh has no list")
+	}
+	for line := range strings.Lines(list) {
+		f := strings.Fields(line)
+		if len(f) != 4 {
+			t.Errorf("the line %q does not hold a name, a release, a sum and a URL", line)
+			continue
+		}
+		if ref, ok := m.References[f[0]]; !ok || ref.Release != f[1] {
+			t.Errorf("build-references.sh builds %s %s, and the manifest pins %q", f[0], f[1], ref.Release)
+		}
+	}
+}

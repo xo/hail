@@ -1,6 +1,6 @@
-# The answers of find (GNU findutils) 4.11.0-modified to the cases in testdata/applets/find.yaml,
+# The answers of find (GNU findutils) 4.11.0 to the cases in testdata/applets/find.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: find (GNU findutils) 4.11.0-modified
+reference: find (GNU findutils) 4.11.0
 cases:
 - name: a missing starting point
   stdout: ""

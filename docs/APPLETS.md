@@ -133,10 +133,10 @@ its reason, its reference and its suites. On 2026-12-06 it held 43 names of
 tier 1, 77 of tier 2, 35 of tier 3, 15 wrappers, 7 builtins, 55 for later,
 and 224 out. Later that day the maintainer moved `uuencode`, `uudecode` and
 `iptunnel` to later, because few systems use them now. Where two programs of a command are common, the reference is
-the program that Arch Linux installs (D51). So four programs of coreutils
+the program that Arch Linux installs (D51). So three programs of coreutils
 follow another reference, because Arch installs another program under
-their names: `groups` follows shadow, `hostname` GNU inetutils, `kill`
-util-linux, and `uptime` procps-ng. The maintainer added `file` later that day, in
+their names: `hostname` follows GNU inetutils, `kill` util-linux, and
+`uptime` procps-ng. The maintainer added `file` later that day, in
 the list `other` of names that neither release has (W120). On 2026-12-11
 the maintainer added `icdiff` and `git-icdiff` to that list (D51, W133).
 On 2026-12-19 the maintainer added nine names to that list: `colrm`,
@@ -163,9 +163,8 @@ The reference is upstream GNU coreutils, built from source at a pinned
 release (D51). A distribution can patch a command, as some patch `uname -p`
 and `cut -c`, and the patch is not the reference.
 
-The applets follow release 9.13 since 2026-12-25. When the system has an
-older release, build the pinned one and put its programs first on `PATH`
-before `internal/cmd/appletgolden` records an answer. These rules of 9.13
+The applets follow release 9.13 since 2026-12-25. `contrib/build-references.sh`
+builds the pinned release for `internal/cmd/appletgolden`. These rules of 9.13
 reach many programs:
 
 - On a terminal, `basename`, `dirname`, `pwd`, `readlink`, `realpath`,

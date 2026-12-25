@@ -105,6 +105,24 @@ jobs:
         if: runner.os == 'Linux'
         uses: ./.github/actions/user-systemd
 
+      # the tests of the copy of GoAWK compare with gawk only when it is of
+      # the pinned series, and Ubuntu 24.04 has an older one. Without the
+      # pinned gawk they skip that comparison, so a mirror of GNU that does
+      # not answer does not stop the job
+      - name: Restore the pinned gawk
+        if: runner.os == 'Linux'
+        uses: actions/cache@v6
+        with:
+          path: /var/tmp/hail-refs/pinned
+          key: refs-gawk-${{ runner.arch }}-${{ hashFiles('contrib/build-references.sh') }}
+
+      - name: Build the pinned gawk
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        run: |
+          contrib/build-references.sh gawk
+          echo /var/tmp/hail-refs/pinned/bin >> "$GITHUB_PATH"
+
       # the tests start hail, so on Unix they run inside the limits of
       # contrib/contain.sh (AGENTS.md rule 15). contain.sh is a bash script
       # for Unix, and Windows has no ulimit, so there they run without it.

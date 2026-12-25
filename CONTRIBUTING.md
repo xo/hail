@@ -693,19 +693,34 @@ case in a file system in memory, with the working directory `/w`, and
 compares the answer with the golden one.
 
 1. Write the cases. `applet/applettest/case.go` describes each field.
-2. Record the answers of the reference on Linux. The reference must be the
-   release that `applets/manifest.yaml` pins:
+2. Record the answers of the reference on Linux. The reference is always the
+   release that `applets/manifest.yaml` pins. The maintainer decided this on
+   2026-12-25, because a system moves on to later releases. Build the pinned
+   programs outside the repository. The script takes some minutes the first
+   time, and one name or more after it builds only those programs:
 
    ```bash
-   go run ./internal/cmd/appletgolden cat
+   contrib/build-references.sh
    ```
 
+   Then record with these programs first on `PATH`:
+
+   ```bash
+   TMPDIR=/dev/shm PATH=/var/tmp/hail-refs/pinned/bin:$PATH go run ./internal/cmd/appletgolden cat
+   ```
+
+   The script builds the programs whose release a system often does not have.
+   For another program, use the one of the system when it has the pinned
+   release, and build that release when it does not. When you change a pin
+   that the script builds, change the script too. A test compares the two.
+
    The tool runs the reference in a temporary folder and writes the folder
-   as `/w` in the answers. It refuses a reference of another release, unless
-   you give it `-any`. The temporary folder must be on a tmpfs, because
-   `du`, `ls -U`, `lsattr` and `stat` give other answers on other file
-   systems. If `/tmp` is not a tmpfs, set `TMPDIR=/dev/shm`. The tool
-   refuses another file system.
+   as `/w` in the answers. It refuses a reference of another release. `chattr`,
+   `lsattr`, `nologin` and `xxd` print no release, so make sure that they are
+   of the package that the tool names. The temporary folder must be on a
+   tmpfs, because `du`, `ls -U`, `lsattr` and `stat` give other answers on
+   other file systems. If `/tmp` is not a tmpfs, set `TMPDIR=/dev/shm`. The
+   tool refuses another file system.
 
    When the manifest pins a commit after the release, as it does for
    `file`, build the reference at that commit, put it first on `PATH`, and
@@ -816,17 +831,8 @@ program, those tests skip.
   the SHA-256 sum
   `641cf30961525cbe3b340cc883436c8854e9f5032f459f444de4782b621e6572`. Build it
   with `./configure` and `make`.
-- `compress` and `uncompress` of ncompress 5.0 come from
-  `https://github.com/vapier/ncompress/archive/refs/tags/v5.0.tar.gz`, with
-  the SHA-256 sum
-  `96ec931d06ab827fccad377839bfb91955274568392ddecf809e443443aead46`. A
-  current gcc needs an older standard of C. DIR is the folder of the
-  install:
-
-  ```bash
-  make PREFIX=DIR CFLAGS="-O2 -std=gnu89 -w" install_core
-  ```
-
+- `contrib/build-references.sh` builds `compress` and `uncompress` of
+  ncompress 5.0.
 - GNU gzip has no `gzcat`. Its reference is `gzip -cd` under that name. Put
   a file `gzcat` with these two lines in a folder that is on `PATH`, and make
   it executable:
